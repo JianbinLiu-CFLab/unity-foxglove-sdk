@@ -56,7 +56,7 @@
     "test_msgs_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "60dd1bf1b0ad4d6a3080512ef580ca39faae178f52732a2f196e55aa1217209155bf1d62cacb6643abddd2307892072c72d3c63f5200287c02b880f87a2745e5"
+      "sha512": "527a6143fd16728b2ae8d5dad387cfff3e8f37253689015177537a6e18e7f146455ea2e6a50afe7bf1e954358d060a5c74c19e18cfcb4d452fbe9988944d02eb"
     },
     "action_msgs_assembly/0.0.0.0": {
       "type": "reference",

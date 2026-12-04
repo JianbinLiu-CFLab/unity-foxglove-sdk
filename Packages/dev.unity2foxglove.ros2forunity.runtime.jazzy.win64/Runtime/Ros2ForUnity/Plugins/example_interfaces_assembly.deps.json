@@ -65,7 +65,7 @@
     "example_interfaces_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "f8801623ae9f1afc39f75dacd09fd32e8cbf5c907f51164c72d3ee328134b282a4e6c8b7052f5c690971e7d5c4a1a40577788b0fd65064a1142c9e043900a07a"
+      "sha512": "03d1350529c167a72c70ca3655ad642037d3c7c39b165a8ec19248eb3d2560b530817076f1feccbc86e1e6736a3e202954dcd5fcaaeacbfddb8ef5066b050810"
     },
     "action_msgs_assembly/0.0.0.0": {
       "type": "reference",

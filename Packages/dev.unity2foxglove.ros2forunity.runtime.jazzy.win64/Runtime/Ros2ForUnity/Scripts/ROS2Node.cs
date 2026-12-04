@@ -1,5 +1,10 @@
 // Copyright 2019-2021 Robotec.ai.
-// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// Modifications Copyright (c) 2026 Jianbin Liu.
+//
+// Fork modifications:
+// - Added disposal-safe node facade helpers and timestamp update support for sensor utilities.
+// - Centralized node liveness checks through WithLiveNode() before delegating to ros2cs.
+// - Preserved compatibility overloads for existing generic remove-call sites.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -27,7 +32,6 @@ namespace ROS2
 /// </summary>
 public class ROS2Node : IDisposable
 {
-    // U2F-LOCAL-PATCH: retain native ownership when deterministic disposal fails so shutdown can retry.
     private const string DefaultNodeName = "unity_ros2_node"; // Fallback only; callers creating multiple nodes should pass unique names.
 
     internal INode node;
@@ -46,8 +50,10 @@ public class ROS2Node : IDisposable
     internal object spinGate;
     private static readonly TimeSpan SpinGateTimeout = TimeSpan.FromMilliseconds(250);
     private readonly int ownerThreadId;
+    private readonly ROS2ForUnity.ContextGeneration contextGeneration;
     private volatile bool disposed;
     private bool disposing;
+    private Exception releaseFailure;
 
     /// <summary>
     /// Returns whether this facade has disposed its underlying ros2cs node.
@@ -63,10 +69,22 @@ public class ROS2Node : IDisposable
         }
     }
 
+    internal bool IsReleasedSuccessfully
+    {
+        get
+        {
+            lock (mutex)
+            {
+                return disposed && releaseFailure == null;
+            }
+        }
+    }
+
     // Use ROS2UnityComponent to create a node
-    internal ROS2Node(string unityROS2NodeName = DefaultNodeName)
+    internal ROS2Node(ROS2ForUnity.ContextGeneration generation, string unityROS2NodeName = DefaultNodeName)
     {
         ownerThreadId = Environment.CurrentManagedThreadId;
+        contextGeneration = generation;
         name = unityROS2NodeName;
         node = Ros2cs.CreateNode(name);
         NativeNode = node;
@@ -122,15 +140,9 @@ public class ROS2Node : IDisposable
     /// <param name="topicName">topic that will be used for publishing</param>
     public Publisher<T> CreateSensorPublisher<T>(string topicName) where T : Message, new()
     {
-        // ros2cs copies QoS settings during publisher creation; set the sensor-data policies
-        // explicitly because some Windows runtime builds do not map the SENSOR_DATA preset.
+        // ros2cs copies QoS settings during publisher creation; this temporary profile only configures that call.
         using (QualityOfServiceProfile sensorProfile = new QualityOfServiceProfile(QosPresetProfile.SENSOR_DATA))
         {
-            sensorProfile.SetPolicies(
-                HistoryPolicy.QOS_POLICY_HISTORY_KEEP_LAST,
-                1,
-                ReliabilityPolicy.QOS_POLICY_RELIABILITY_BEST_EFFORT,
-                DurabilityPolicy.QOS_POLICY_DURABILITY_VOLATILE);
             return CreatePublisher<T>(topicName, sensorProfile);
         }
     }
@@ -224,13 +236,7 @@ public class ROS2Node : IDisposable
         where I : Message, new()
         where O : Message, new()
     {
-        if (qos != null)
-            return WithLiveNode("create service", liveNode => liveNode.CreateService<I, O>(topic, callback, qos));
-
-        using (QualityOfServiceProfile defaultQos = new QualityOfServiceProfile(QosPresetProfile.DEFAULT))
-        {
-            return WithLiveNode("create service", liveNode => liveNode.CreateService<I, O>(topic, callback, defaultQos));
-        }
+        return WithLiveNode("create service", liveNode => liveNode.CreateService<I, O>(topic, callback, qos));
     }
 
     /// <inheritdoc cref="INode.RemoveService"/>
@@ -247,13 +253,7 @@ public class ROS2Node : IDisposable
         where I : Message, new()
         where O : Message, new()
     {
-        if (qos != null)
-            return WithLiveNode("create client", liveNode => liveNode.CreateClient<I, O>(topic, qos));
-
-        using (QualityOfServiceProfile defaultQos = new QualityOfServiceProfile(QosPresetProfile.DEFAULT))
-        {
-            return WithLiveNode("create client", liveNode => liveNode.CreateClient<I, O>(topic, defaultQos));
-        }
+        return WithLiveNode("create client", liveNode => liveNode.CreateClient<I, O>(topic, qos));
     }
 
     /// <inheritdoc cref="INode.RemoveClient"/>
@@ -270,28 +270,24 @@ public class ROS2Node : IDisposable
     /// </summary>
     public bool TryDispose()
     {
+        NativeReleaseResult result = TryRelease();
+        return result == NativeReleaseResult.Succeeded || result == NativeReleaseResult.AlreadyReleased;
+    }
+
+    internal NativeReleaseResult TryRelease()
+    {
         if (Environment.CurrentManagedThreadId != ownerThreadId)
-            return false;
+            return NativeReleaseResult.RetryableFailure;
 
         INode nodeToDispose;
         ROS2Clock clockToDispose;
         lock (mutex)
         {
             if (disposed)
-            {
-                return true;
-            }
+                return releaseFailure == null ? NativeReleaseResult.AlreadyReleased : NativeReleaseResult.TerminalFailure;
 
             if (disposing)
-            {
-                return false;
-            }
-
-            if (node == null && clock == null)
-            {
-                disposed = true;
-                return true;
-            }
+                return NativeReleaseResult.RetryableFailure;
 
             disposing = true;
             nodeToDispose = node;
@@ -300,72 +296,62 @@ public class ROS2Node : IDisposable
 
         try
         {
-            if (nodeToDispose != null)
+            NativeReleaseResult result = NativeReleaseResult.Succeeded;
+            Exception error = null;
+            try
             {
-                if (!Ros2cs.Ok())
-                {
-                    lock (mutex)
+                if (nodeToDispose != null && !WithSpinGate(() =>
                     {
-                        disposing = false;
-                    }
-                    return false;
-                }
-
-                if (!WithSpinGate(() =>
-                    {
-                        Ros2cs.RemoveNode(nodeToDispose);
+                        result = Ros2cs.TryRemoveNode(nodeToDispose, out error);
                         return true;
                     }))
                 {
-                    lock (mutex)
-                    {
-                        disposing = false;
-                    }
-                    return false;
+                    return NativeReleaseResult.RetryableFailure;
                 }
             }
+            catch (Exception exception)
+            {
+                result = NativeReleaseResult.TerminalFailure;
+                error = exception;
+            }
+
+            if (result == NativeReleaseResult.RetryableFailure)
+            {
+                return result;
+            }
+
+            try
+            {
+                clockToDispose?.Dispose();
+            }
+            catch (Exception exception)
+            {
+                result = NativeReleaseResult.TerminalFailure;
+                error = error == null ? exception : new AggregateException(error, exception);
+            }
+
+            if (result == NativeReleaseResult.TerminalFailure)
+            {
+                error = error ?? new InvalidOperationException("Native release failed for ROS2 node '" + name + "'.");
+                ROS2ForUnity.RecordTerminalNodeRelease(contextGeneration, error);
+            }
+
+            lock (mutex)
+            {
+                node = null;
+                clock = null;
+                releaseFailure = error;
+                disposed = true;
+            }
+            return result;
         }
-        catch (Exception exception)
+        finally
         {
-            Debug.LogWarning("Failed to remove ROS2 node '" + name + "' during dispose: " + exception.Message);
             lock (mutex)
             {
                 disposing = false;
             }
-            return false;
         }
-
-        lock (mutex)
-        {
-            if (ReferenceEquals(node, nodeToDispose))
-                node = null;
-        }
-
-        if (clockToDispose != null)
-        {
-            try
-            {
-                clockToDispose.Dispose();
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning("Failed to dispose ROS2 clock for node '" + name + "': " + exception.Message);
-                lock (mutex)
-                {
-                    disposing = false;
-                }
-                return false;
-            }
-        }
-
-        lock (mutex)
-        {
-            if (ReferenceEquals(clock, clockToDispose))
-                clock = null;
-            disposing = false;
-            disposed = true;
-        }
-        return true;
     }
 
     public void Dispose()
@@ -376,10 +362,20 @@ public class ROS2Node : IDisposable
                 "ROS2Node disposal must be requested from its lifecycle owner thread; use TryDispose on that thread.");
         }
 
-        if (!TryDispose())
+        if (disposed)
+        {
+            return;
+        }
+
+        NativeReleaseResult result = TryRelease();
+        if (result == NativeReleaseResult.RetryableFailure)
         {
             throw new InvalidOperationException(
-                "ROS2Node disposal did not complete; the native node remains owned for retry.");
+                "ROS2Node disposal remains pending and can be retried on its lifecycle owner thread.");
+        }
+        if (result == NativeReleaseResult.TerminalFailure)
+        {
+            throw new InvalidOperationException("ROS2Node disposal failed.", releaseFailure);
         }
     }
 

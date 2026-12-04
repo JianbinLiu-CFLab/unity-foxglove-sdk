@@ -29,7 +29,7 @@
     "std_srvs_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "9cd0d4c95e4713168f97c24ce89654d8a22383d1c864a0158db0e00f3826634ae275c97efd95c63f9836b18d3c755fb0998c21042d3cdcf9403da2d85fe299fb"
+      "sha512": "4dffa6ce2831812a5fb595c0cdc83ff0c9853061cf574926924e02884a3508618d7f3cb9d7be365561c4ad52005701fda0566efd2581e3d69d022b1b00e3b83e"
     },
     "ros2cs_common/0.0.0.0": {
       "type": "reference",

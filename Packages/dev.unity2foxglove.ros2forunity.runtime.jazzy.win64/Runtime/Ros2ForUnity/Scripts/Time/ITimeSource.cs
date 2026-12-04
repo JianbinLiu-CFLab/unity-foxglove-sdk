@@ -1,6 +1,5 @@
 // Copyright 2022 Robotec.ai.
-// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
-// U2F-LOCAL-PATCH: match newer ros2cs bool-returning ITimeSource contract.
+// Modifications Copyright (c) 2026 Jianbin Liu.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -18,7 +17,7 @@ namespace ROS2
 {
 
 /// <summary>
-/// Interface for acquiring time as ROS-compatible timestamp fields from a concrete time source.
+/// Interface for acquiring ROS-compatible timestamp fields from a concrete time source.
 /// </summary>
 public interface ITimeSource
 {

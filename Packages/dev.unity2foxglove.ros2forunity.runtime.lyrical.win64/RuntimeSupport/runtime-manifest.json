@@ -30,10 +30,10 @@
     }
   ],
   "artifactName": "Ros2ForUnity_lyrical_standalone_windows_x86_64.zip",
-  "artifactSha256": "b31f12cccd2c702ec18c5f5ededce9239d8a2bbe244d54b5526606a96a3a5b71",
-  "artifactSize": 25216929,
+  "artifactSha256": "e676e08bab914b4d8640609826282b4a10c245afbdeb70b026879d166fe28893",
+  "artifactSize": 25260096,
   "inventoryFile": "RuntimeSupport/r2fu-lyrical-win64-runtime-inventory.json",
-  "inventoryFileCount": 1229,
+  "inventoryFileCount": 1251,
   "runtimeRoot": "Runtime/Ros2ForUnity",
   "pluginPath": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64",
   "sourceBasis": "Local Lyrical rebuild from RobotecAI ROS2 For Unity and ros2cs sources with Windows ROS2 Lyrical dependency closure",

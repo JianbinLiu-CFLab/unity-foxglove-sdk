@@ -39,15 +39,7 @@ public class UnityTimeSource : ITimeSource
   public UnityTimeSource()
   {
     mainThreadId = Thread.CurrentThread.ManagedThreadId;
-    try
-    {
-      lastReadingSecs = Time.timeAsDouble;
-    }
-    catch (UnityException exception)
-    {
-      throw new InvalidOperationException(
-        "UnityTimeSource must be constructed on the Unity main thread.", exception);
-    }
+    lastReadingSecs = Time.timeAsDouble;
   }
 
   /// <summary>

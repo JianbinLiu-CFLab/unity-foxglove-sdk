@@ -23,6 +23,7 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -36,19 +37,37 @@ namespace ROS2
 /// Handles ROS2cs validation, initialization, and shutdown for R2FU.
 /// Wraps reference-counted init/shutdown so multiple callers can share one ROS 2 context.
 /// </summary>
-/// <remarks>Phase192 source sections: ROS2ForUnity.Lifecycle.cs, ROS2ForUnity.ProcessEnvironmentLease.cs</remarks>
-internal partial class ROS2ForUnity : IDisposable
+internal class ROS2ForUnity : IDisposable
 {
-    private static bool isInitialized = false;
+    private enum LifecycleState
+    {
+        Uninitialized,
+        Initialized,
+        ShuttingDown,
+        ShutdownPending,
+        NativeShutdownPending,
+        /// <summary>Terminal native Context failure. Restart the process or reload the Editor domain before initializing again.</summary>
+        ShutdownFailed
+    }
+
+    private const int ShutdownAttemptsPerBatch = 2;
+    private const int NativeShutdownAttemptsPerBatch = 3;
+    private const int NativeShutdownRetryDelayMilliseconds = 50;
+    private const string StandaloneDistroOwnerEnvVar = "R2FU_STANDALONE_ROS_DISTRO_OWNER_PID";
     private static readonly object initMutex = new object();
-    private static bool shutdownInProgress = false;
-    private static bool nativeShutdownCompleted = false;
-    private const int MaxShutdownRetryAttempts = 3;
-#if UNITY_EDITOR
-    private static bool shutdownRetryScheduled = false;
-#endif
-    private static int shutdownRetryAttempts = 0;
+    private static LifecycleState lifecycleState = LifecycleState.Uninitialized;
+    private static bool shutdownCompletionInProgress = false;
+    private static bool shutdownCompletionPending = false;
     private static int referenceCount = 0;
+    internal sealed class ContextGeneration
+    {
+        internal readonly List<Exception> NodeReleaseErrors = new List<Exception>();
+        internal NativeReleaseResult NativeShutdownResult = NativeReleaseResult.AlreadyReleased;
+        internal Exception NativeShutdownError;
+    }
+
+    private static ContextGeneration contextGeneration = new ContextGeneration();
+    internal ContextGeneration Generation { get; }
     // Prevents repeatedly prepending the plugin path across multiple ROS2ForUnity instances.
     private static bool pathConfigured = false;
     private static string ros2ForUnityAssetFolderName = "Ros2ForUnity";
@@ -62,8 +81,11 @@ internal partial class ROS2ForUnity : IDisposable
     private static readonly Lazy<string> pluginPath = new Lazy<string>(ComputePluginPath);
     // Kept as a field so the exact delegate instance can be unregistered during shutdown.
     private static ConsoleCancelEventHandler consoleCancelHandler;
-    private const string expectedRmwImplementation = "rmw_fastrtps_cpp";
     private const string Ros2csSpinFallbackEnvVar = "ROS2CS_SPIN_FALLBACK";
+
+    // Windows standalone ROS 2 libraries read getenv() through UCRT, so mirror managed env writes there.
+    [DllImport("ucrtbase.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
+    private static extern int _wputenv_s(string name, string value);
 
 #if UNITY_EDITOR
     // Unity editor domain reloads can construct this class repeatedly; avoid duplicate global handlers.
@@ -102,7 +124,7 @@ internal partial class ROS2ForUnity : IDisposable
     private static bool InEditor() {
         return Application.isEditor;
     }
-    
+
     private static string GetOSName()
     {
         switch (GetOS())
@@ -115,7 +137,7 @@ internal partial class ROS2ForUnity : IDisposable
                 throw new System.NotSupportedException("Only Linux and Windows are supported");
         }
     }
-    
+
     private static string GetEnvPathVariableName()
     {
       string envVariable = "LD_LIBRARY_PATH";
@@ -133,17 +155,18 @@ internal partial class ROS2ForUnity : IDisposable
 
     private static void SetProcessEnvironmentVariable(string name, string value)
     {
-        Ros2ForUnityProcessEnvironmentLease.Set(name, value, GetOS() == Platform.Windows);
-    }
-
-    private static void SetProcessEnvironmentPathVariable(string name, string value, string pathEntry, char separator)
-    {
-        Ros2ForUnityProcessEnvironmentLease.SetPath(
-            name,
-            value,
-            pathEntry,
-            separator,
-            GetOS() == Platform.Windows);
+        Environment.SetEnvironmentVariable(name, value);
+        if (GetOS() == Platform.Windows)
+        {
+            // ROS 2 Windows binaries use the dynamic UCRT, so update the CRT environment
+            // as well as the managed process environment for native getenv callers.
+            int result = _wputenv_s(name, value);
+            if (result != 0)
+            {
+                throw new InvalidOperationException(
+                    "Failed to set Windows CRT environment variable '" + name + "' (ucrtbase _wputenv_s returned " + result + ")");
+            }
+        }
     }
 
     /// <summary>
@@ -152,6 +175,12 @@ internal partial class ROS2ForUnity : IDisposable
     public static string GetRos2ForUnityPath()
     {
         return ros2ForUnityPath.Value;
+    }
+
+    internal static void PrewarmUnityMainThreadPaths()
+    {
+        _ = ros2ForUnityPath.Value;
+        _ = pluginPath.Value;
     }
 
     private static string ComputeRos2ForUnityPath()
@@ -198,9 +227,6 @@ internal partial class ROS2ForUnity : IDisposable
             // Unity2Foxglove package path support: keep upstream asset-folder fallback.
             return assetPath;
         }
-
-        // Player metadata and share files are staged under StreamingAssets by the
-        // build preprocessor, which becomes <App>_Data/StreamingAssets at runtime.
         return Path.Combine(Application.streamingAssetsPath, ros2ForUnityAssetFolderName);
     }
 
@@ -215,9 +241,13 @@ internal partial class ROS2ForUnity : IDisposable
     private static string ComputePluginPath()
     {
         char separator = Path.DirectorySeparatorChar;
-        // Unity copies package plugins to <App>_Data/Plugins for a Player,
-        // while the Editor keeps them below the package asset root.
-        string path = InEditor() ? GetRos2ForUnityPath() : Application.dataPath;
+        string ros2ForUnityPath = GetRos2ForUnityPath();
+        string path = ros2ForUnityPath;
+
+        // Editor: Assets/Ros2ForUnity/Plugins/<OS>/x86_64
+        // Windows Player: <App>_Data/Plugins/x86_64
+        // Linux Player: <App>_Data/Plugins
+
         path += separator + "Plugins";
 
         if (InEditor()) {
@@ -259,7 +289,7 @@ internal partial class ROS2ForUnity : IDisposable
 
         if (String.IsNullOrEmpty(currentPath))
         {
-            SetProcessEnvironmentPathVariable(GetEnvPathVariableName(), pluginPath, pluginPath, envPathSep);
+            SetProcessEnvironmentVariable(GetEnvPathVariableName(), pluginPath);
             pathConfigured = true;
             return;
         }
@@ -277,61 +307,84 @@ internal partial class ROS2ForUnity : IDisposable
             }
         }
 
-        SetProcessEnvironmentPathVariable(
-            GetEnvPathVariableName(),
-            pluginPath + envPathSep + currentPath,
-            pluginPath,
-            envPathSep);
+        SetProcessEnvironmentVariable(GetEnvPathVariableName(), pluginPath + envPathSep + currentPath);
         pathConfigured = true;
     }
 
     private static void SetStandalonePrefixPath()
     {
         string prefixPath = GetRos2ForUnityPath();
+        string prefixSource = "asset root";
         string streamingAssetsPrefixPath = Path.Combine(Application.streamingAssetsPath, ros2ForUnityAssetFolderName);
         string pluginPrefixPath = GetPluginPath();
         // 1. StreamingAssets: preferred for standalone runtime share data copied beside the Player.
         if (Directory.Exists(Path.Combine(streamingAssetsPrefixPath, "share")))
         {
             prefixPath = streamingAssetsPrefixPath;
+            prefixSource = "StreamingAssets";
         }
         // 2. Plugins dir: compact standalone plugin bundle layout.
         else if (Directory.Exists(Path.Combine(pluginPrefixPath, "share")))
         {
             prefixPath = pluginPrefixPath;
+            prefixSource = "plugin directory";
         }
         // 3. Asset root: Editor or non-standalone fallback.
         else if (!Directory.Exists(Path.Combine(prefixPath, "share")))
         {
             Debug.LogWarning("Standalone AMENT_PREFIX_PATH fallback has no share directory: " + prefixPath);
         }
-        // U2F-LOCAL-PATCH: standalone runtime must not inherit a sourced ROS2 workspace.
-        SetProcessEnvironmentVariable("AMENT_PREFIX_PATH", prefixPath);
+        string currentPrefixPath = Environment.GetEnvironmentVariable("AMENT_PREFIX_PATH");
+        char envPathSep = GetOS() == Platform.Windows ? ';' : ':';
+
+        if (String.IsNullOrEmpty(currentPrefixPath))
+        {
+            SetProcessEnvironmentVariable("AMENT_PREFIX_PATH", prefixPath);
+            Debug.Log("AMENT_PREFIX_PATH set to: " + prefixPath + " (source: " + prefixSource + ")");
+            return;
+        }
+
+        StringComparison comparison = GetOS() == Platform.Windows
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        foreach (string entry in currentPrefixPath.Split(envPathSep))
+        {
+            if (String.Equals(entry.Trim(), prefixPath, comparison))
+            {
+                Debug.Log("AMENT_PREFIX_PATH already contains: " + prefixPath + " (source: " + prefixSource + ")");
+                return;
+            }
+        }
+
+        SetProcessEnvironmentVariable("AMENT_PREFIX_PATH", prefixPath + envPathSep + currentPrefixPath);
+        Debug.Log("AMENT_PREFIX_PATH prepended with: " + prefixPath + " (source: " + prefixSource + ")");
     }
 
     private static void SetStandaloneRmwImplementation()
     {
-        // U2F-LOCAL-PATCH: standalone runtime owns its RMW selection.
-        SetProcessEnvironmentVariable("RMW_IMPLEMENTATION", "rmw_fastrtps_cpp");
+        if (String.IsNullOrEmpty(Environment.GetEnvironmentVariable("RMW_IMPLEMENTATION")))
+        {
+            // Fast-RTPS is the bundled standalone RMW; callers may override before ROS2ForUnity initializes.
+            SetProcessEnvironmentVariable("RMW_IMPLEMENTATION", "rmw_fastrtps_cpp");
+        }
     }
 
     private static void SetStandaloneRosDistro(string ros2Codename)
     {
-        // U2F-LOCAL-PATCH: standalone runtime owns ROS_DISTRO even when Unity was launched from another ROS shell.
-        SetProcessEnvironmentVariable("ROS_DISTRO", ros2Codename);
+        if (String.IsNullOrEmpty(Environment.GetEnvironmentVariable("ROS_DISTRO")))
+        {
+            SetProcessEnvironmentVariable("ROS_DISTRO", ros2Codename);
+            Environment.SetEnvironmentVariable(StandaloneDistroOwnerEnvVar, GetCurrentProcessId());
+        }
     }
 
-    private static void WarnIfStandaloneRosDistroOverride(string sourcedRosDistro, string packagedRos2Version)
+    private static string GetCurrentProcessId()
     {
-        if (string.IsNullOrEmpty(sourcedRosDistro)
-            || string.Equals(sourcedRosDistro, packagedRos2Version, StringComparison.OrdinalIgnoreCase))
+        using (var process = System.Diagnostics.Process.GetCurrentProcess())
         {
-            return;
+            return process.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
-
-        Debug.LogWarning(
-            "Ignoring sourced ROS_DISTRO '" + sourcedRosDistro +
-            "' because standalone runtime package provides '" + packagedRos2Version + "'.");
     }
 
     private static void SetStandaloneRos2csSpinFallback(string ros2Codename)
@@ -392,7 +445,7 @@ internal partial class ROS2ForUnity : IDisposable
         if (string.IsNullOrEmpty(ros2SourcedCodename)) {
             return ros2FromRos4UMetadata;
         }
-        
+
         return ros2SourcedCodename;
     }
 
@@ -402,11 +455,7 @@ internal partial class ROS2ForUnity : IDisposable
     /// </summary>
     public void CheckIntegrity()
     {
-        CheckIntegrity(GetROSVersionSourced());
-    }
-
-    private void CheckIntegrity(string ros2SourcedCodename)
-    {
+        string ros2SourcedCodename = GetROSVersionSourced();
         string ros2FromRos2csMetadata = GetMetadataValue(ros2csMetadata, "/ros2cs/ros2");
         string ros2FromRos4UMetadata = GetMetadataValue(ros2ForUnityMetadata, "/ros2_for_unity/ros2");
 
@@ -424,6 +473,13 @@ internal partial class ROS2ForUnity : IDisposable
             FailIntegrity(errMessage);
         }
 
+        if (IsStandalone() && !string.IsNullOrEmpty(ros2SourcedCodename)
+            && (ros2SourcedCodename != ros2FromRos4UMetadata
+                || Environment.GetEnvironmentVariable(StandaloneDistroOwnerEnvVar) != GetCurrentProcessId()))
+        {
+            string errMessage = "You should not source ROS2 in 'ros2-for-unity' standalone build.";
+            FailIntegrity(errMessage);
+        }
     }
 
     private static void FailIntegrity(string errMessage)
@@ -488,21 +544,6 @@ internal partial class ROS2ForUnity : IDisposable
         }
     }
 
-    private static void ValidateRmwImplementation(string rmwImpl)
-    {
-        if (string.Equals(rmwImpl, expectedRmwImplementation, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        string errMessage =
-            "ROS2 For Unity runtime was built for RMW implementation '" +
-            expectedRmwImplementation + "' but initialized with '" + rmwImpl +
-            "'. Ensure RMW_IMPLEMENTATION is unset or set to '" +
-            expectedRmwImplementation + "'.";
-        FailIntegrity(errMessage);
-    }
-
     private void RegisterCtrlCHandler()
     {
 #if ENABLE_MONO
@@ -531,9 +572,7 @@ internal partial class ROS2ForUnity : IDisposable
     {
         if (doc.DocumentElement == null)
         {
-            throw new InvalidOperationException(
-                "Metadata document is empty while reading " + valuePath +
-                ". LoadMetadata() must complete before metadata-backed properties are read.");
+            throw new InvalidOperationException("Metadata document is empty while reading " + valuePath);
         }
 
         XmlNode node = doc.DocumentElement.SelectSingleNode(valuePath);
@@ -564,7 +603,7 @@ internal partial class ROS2ForUnity : IDisposable
         throw new InvalidOperationException("Metadata value is not a boolean: " + valuePath + " = " + value);
     }
 
-    private void LoadMetadata() 
+    private void LoadMetadata()
     {
         char separator = Path.DirectorySeparatorChar;
         try
@@ -600,19 +639,40 @@ internal partial class ROS2ForUnity : IDisposable
     }
 
     /// <summary>
+    /// Acquires a context reference and invokes registration while holding the lifecycle admission lock.
+    /// </summary>
+    internal static ROS2ForUnity AcquireContextOwner(Action<ROS2ForUnity> onAcquired)
+    {
+        lock (initMutex)
+        {
+            ROS2ForUnity instance = new ROS2ForUnity();
+            onAcquired(instance);
+            return instance;
+        }
+    }
+
+    /// <summary>
     /// Creates or shares the process-wide ROS2cs context and configures runtime paths.
     /// </summary>
     internal ROS2ForUnity()
     {
         lock (initMutex)
         {
-            if (shutdownInProgress)
+            if (lifecycleState == LifecycleState.ShuttingDown
+                || lifecycleState == LifecycleState.ShutdownPending
+                || lifecycleState == LifecycleState.NativeShutdownPending)
             {
                 throw new InvalidOperationException("Ros2 For Unity is shutting down and cannot create a new context reference.");
             }
 
-            if (isInitialized)
+            if (lifecycleState == LifecycleState.ShutdownFailed)
             {
+                throw new InvalidOperationException("Ros2 For Unity shutdown failed and cannot create a new context reference.");
+            }
+
+            if (lifecycleState == LifecycleState.Initialized)
+            {
+                Generation = contextGeneration;
                 referenceCount++;
                 ownsReference = true;
                 return;
@@ -620,142 +680,81 @@ internal partial class ROS2ForUnity : IDisposable
 
             // Load metadata
             LoadMetadata();
-            string sourcedRosDistroBeforeStandalonePatch = GetROSVersionSourced();
-            bool standaloneBuild = IsStandalone();
-            string currentRos2Version = standaloneBuild
-                ? GetMetadataValue(ros2csMetadata, "/ros2cs/ros2")
-                : GetROSVersion();
-            string standalone = standaloneBuild ? "standalone" : "non-standalone";
+            string currentRos2Version = GetROSVersion();
+            string standalone = IsStandalone() ? "standalone" : "non-standalone";
 
             // Self checks
             CheckROSSupport(currentRos2Version);
-            WarnIfStandaloneRosDistroOverride(sourcedRosDistroBeforeStandalonePatch, currentRos2Version);
-            CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch);
+            CheckIntegrity();
+            bool standaloneBuild = IsStandalone();
             WarnIfLyricalSpinFallbackUnset(currentRos2Version, standaloneBuild);
 
-            Ros2ForUnityProcessEnvironmentLease.Begin();
-            bool nativeInitialized = false;
-            bool nativeShutdownSucceeded = true;
+            // Library loading
+            if (standaloneBuild)
+            {
+                // For standalone, currentRos2Version comes from metadata, not ROS_DISTRO.
+                // SetStandaloneRosDistro must stay after CheckROSSupport/CheckIntegrity.
+                SetStandaloneRosDistro(currentRos2Version);
+                SetStandaloneRos2csSpinFallback(currentRos2Version);
+                SetStandalonePrefixPath();
+                SetStandaloneRmwImplementation();
+                SetStandaloneRcutilsConsoleMode();
+            }
+            if (GetOS() == Platform.Windows) {
+                // Windows version can run standalone, modifies PATH to ensure all plugins visibility.
+                if (!pathConfigured)
+                {
+                    // pathConfigured is intentionally not reset on shutdown; the process PATH
+                    // persists across Play/Stop when Unity domain reload is disabled.
+                    SetEnvPathVariable();
+                }
+            } else {
+                // For foxy, it is necessary to use modified version of librcpputils to resolve custom msgs packages.
+                ROS2.GlobalVariables.absolutePath = GetPluginPath() + "/";
+                if (currentRos2Version == "foxy") {
+                    ROS2.GlobalVariables.preloadLibrary = true;
+                    ROS2.GlobalVariables.preloadLibraryName = "librcpputils.so";
+                }
+            }
+
+            // Initialize
+            ConnectLoggers();
+            Ros2ForUnityNativePluginBootstrap.SealNativeLibraryRegistration();
+            // Each attempt gets its own generation, so a failed Init never records its rollback in the previous one.
+            contextGeneration = new ContextGeneration();
             try
             {
-                // Library loading
-                if (standaloneBuild)
-                {
-                    // For standalone, currentRos2Version comes from metadata, not ROS_DISTRO.
-                    // SetStandaloneRosDistro must stay after CheckROSSupport/CheckIntegrity.
-                    SetStandaloneRosDistro(currentRos2Version);
-                    SetStandaloneRos2csSpinFallback(currentRos2Version);
-                    SetStandalonePrefixPath();
-                    SetStandaloneRmwImplementation();
-                    SetStandaloneRcutilsConsoleMode();
-                }
-                if (GetOS() == Platform.Windows) {
-                    // Windows version can run standalone, modifies PATH to ensure all plugins visibility.
-                    if (!pathConfigured)
-                    {
-                        // The active environment lease restores PATH after the last safe shutdown.
-                        SetEnvPathVariable();
-                    }
-                } else {
-                    // For foxy, it is necessary to use modified version of librcpputils to resolve custom msgs packages.
-                    ROS2.GlobalVariables.absolutePath = GetPluginPath() + "/";
-                    if (currentRos2Version == "foxy") {
-                        ROS2.GlobalVariables.preloadLibrary = true;
-                        ROS2.GlobalVariables.preloadLibraryName = "librcpputils.so";
-                    }
-                }
+                Ros2cs.Init();
+                RegisterCtrlCHandler();
 
-                // Initialize
-                ConnectLoggers();
-                Ros2ForUnityNativePluginBootstrap.SealNativeLibraryRegistration();
-                try
-                {
-                    Ros2cs.Init();
-                    nativeInitialized = true;
-                    nativeShutdownCompleted = false;
-                }
-                catch
-                {
-                    Ros2ForUnityNativePluginBootstrap.ResetNativeLibraryRegistration();
-                    throw;
-                }
-                try
-                {
-                    RegisterCtrlCHandler();
+                string rmwImpl = Ros2cs.GetRMWImplementation();
 
-                    string rmwImpl = Ros2cs.GetRMWImplementation();
-                    ValidateRmwImplementation(rmwImpl);
+                Debug.Log("ROS2 version: " + currentRos2Version + ". Build type: " + standalone + ". RMW: " + rmwImpl);
 
-                    Debug.Log("ROS2 version: " + currentRos2Version + ". Build type: " + standalone + ". RMW: " + rmwImpl);
-
-    #if UNITY_EDITOR
-                    RegisterEditorHandlers();
-    #endif
-                }
-                catch
-                {
-                    // A post-init validation failure must release the native
-                    // context and callbacks before the constructor propagates.
-                    try { UnregisterCtrlCHandlerStatic(); } catch { }
-                    try
-                    {
-                        Ros2cs.Shutdown();
-                        nativeShutdownCompleted = true;
-                        nativeShutdownSucceeded = true;
-                    }
-                    catch
-                    {
-                        nativeShutdownSucceeded = false;
-                    }
-                    if (nativeShutdownSucceeded)
-                    {
-                        try
-                        {
-                            Ros2ForUnityNativePluginBootstrap.ResetNativeLibraryRegistration();
-                        }
-                        catch
-                        {
-                            nativeShutdownSucceeded = false;
-                        }
-                    }
-                    else if (nativeInitialized)
-                    {
-                        isInitialized = true;
-                        referenceCount = 1;
-                        ownsReference = true;
-                        shutdownInProgress = true;
-                    }
-                    throw;
-                }
-                isInitialized = true;
+#if UNITY_EDITOR
+                RegisterEditorHandlers();
+#endif
+                Generation = contextGeneration;
+                lifecycleState = LifecycleState.Initialized;
                 referenceCount = 1;
                 ownsReference = true;
             }
             catch
             {
-                if (nativeInitialized && !nativeShutdownSucceeded)
-                {
-                    CompleteShutdownShared();
-                }
-                else
-                {
-                    bool environmentRestored = Ros2ForUnityProcessEnvironmentLease.Abort(GetOS() == Platform.Windows);
-                    if (environmentRestored)
-                    {
-                        pathConfigured = false;
-                    }
-                    else
-                    {
-                        shutdownInProgress = true;
-                        shutdownRetryAttempts = 0;
-                        Debug.LogError("ROS2 For Unity startup rollback could not fully restore the process environment; cleanup remains pending.");
-#if UNITY_EDITOR
-                        ScheduleShutdownRetry();
-#endif
-                    }
-                }
+                // A failed Ros2cs.Init can still own the native context while its rollback is pending, so the
+                // native result decides the state: released ends Uninitialized, retryable stays
+                // NativeShutdownPending with registration sealed, terminal ends ShutdownFailed.
+                CompleteNativeShutdownLocked();
                 throw;
             }
+        }
+    }
+
+    private static void ThrowIfUninitialized(string callContext)
+    {
+        if (lifecycleState != LifecycleState.Initialized)
+        {
+            throw new InvalidOperationException("Ros2 For Unity is not initialized, can't " + callContext);
         }
     }
 
@@ -767,7 +766,7 @@ internal partial class ROS2ForUnity : IDisposable
     {
         lock (initMutex)
         {
-            if (!isInitialized)
+            if (lifecycleState != LifecycleState.Initialized)
             {
                 return false;
             }
@@ -778,7 +777,367 @@ internal partial class ROS2ForUnity : IDisposable
     /// <summary>
     /// Releases this instance's reference to the shared ROS2cs context and shuts it down when last owner exits.
     /// </summary>
+    internal void DestroyROS2ForUnity()
+    {
+        bool shouldNotify = false;
+        lock (initMutex)
+        {
+            if (!ownsReference)
+            {
+                return;
+            }
 
+            ownsReference = false;
+            if (referenceCount > 0)
+            {
+                referenceCount--;
+            }
+
+            if (lifecycleState == LifecycleState.ShuttingDown
+                || lifecycleState == LifecycleState.ShutdownPending)
+            {
+                shouldNotify = true;
+            }
+            else if (referenceCount == 0)
+            {
+                shouldNotify = TryBeginShutdownLocked();
+            }
+        }
+
+        if (shouldNotify)
+        {
+            RetryPendingShutdown();
+        }
+    }
+
+    /// <summary>
+    /// Releases this instance's shared ROS2cs context reference.
+    /// </summary>
+    public void Dispose()
+    {
+        DestroyROS2ForUnity();
+        GC.SuppressFinalize(this);
+    }
+
+    private static void ShutdownShared()
+    {
+        if (RetryPendingNativeShutdown())
+        {
+            return;
+        }
+
+        bool shouldShutdown = false;
+        lock (initMutex)
+        {
+            shouldShutdown = TryBeginShutdownLocked();
+        }
+
+        if (shouldShutdown)
+        {
+            RetryPendingShutdown();
+        }
+    }
+
+    private static bool TryBeginShutdownLocked()
+    {
+        if (lifecycleState == LifecycleState.ShuttingDown
+            || lifecycleState == LifecycleState.ShutdownPending
+            || lifecycleState == LifecycleState.NativeShutdownPending
+            || lifecycleState == LifecycleState.ShutdownFailed)
+        {
+            return false;
+        }
+
+        if (lifecycleState != LifecycleState.Initialized)
+        {
+            referenceCount = 0;
+            return false;
+        }
+
+        lifecycleState = LifecycleState.ShuttingDown;
+        return true;
+    }
+
+    private static void CompleteShutdownShared()
+    {
+        for (int attempt = 0; attempt < ShutdownAttemptsPerBatch; attempt++)
+        {
+            lock (initMutex)
+            {
+                lifecycleState = LifecycleState.ShuttingDown;
+                shutdownCompletionPending = false;
+            }
+
+            // Executor stops happen outside initMutex. Tick() calls Ok(), which also takes initMutex.
+            bool executorsStopped;
+            try
+            {
+                executorsStopped = ROS2UnityComponent.StopAllExecutorsForRosShutdown();
+            }
+            catch (Exception e)
+            {
+                executorsStopped = false;
+                Debug.LogException(e);
+            }
+
+            lock (initMutex)
+            {
+                if (executorsStopped)
+                {
+                    CompleteNativeShutdownLocked();
+                    return;
+                }
+
+                lifecycleState = LifecycleState.ShutdownPending;
+                if (!shutdownCompletionPending)
+                {
+                    shutdownCompletionInProgress = false;
+                    return;
+                }
+            }
+        }
+
+        ThreadPool.QueueUserWorkItem(_ => CompleteShutdownShared());
+    }
+
+    private static void CompleteNativeShutdownLocked()
+    {
+        lifecycleState = LifecycleState.NativeShutdownPending;
+        shutdownCompletionPending = false;
+        shutdownCompletionInProgress = true;
+        if (TryReleaseNativeContextLocked() == NativeReleaseResult.RetryableFailure)
+        {
+            QueueNativeShutdownRetriesLocked(NativeShutdownAttemptsPerBatch - 1);
+        }
+    }
+
+    private static bool QueueNativeShutdownRetriesLocked(int attempts)
+    {
+        shutdownCompletionInProgress = ThreadPool.QueueUserWorkItem(_ =>
+        {
+            for (int attempt = 0; attempt < attempts; attempt++)
+            {
+                Thread.Sleep(NativeShutdownRetryDelayMilliseconds);
+                lock (initMutex)
+                {
+                    if (TryReleaseNativeContextLocked() != NativeReleaseResult.RetryableFailure)
+                    {
+                        return;
+                    }
+                    if (attempt + 1 == attempts)
+                    {
+                        shutdownCompletionInProgress = false;
+                    }
+                }
+            }
+        });
+        return shutdownCompletionInProgress;
+    }
+
+    internal static bool RetryPendingNativeShutdown()
+    {
+        lock (initMutex)
+        {
+            return lifecycleState == LifecycleState.NativeShutdownPending
+                && !shutdownCompletionInProgress
+                && QueueNativeShutdownRetriesLocked(NativeShutdownAttemptsPerBatch);
+        }
+    }
+
+    private static NativeReleaseResult TryReleaseNativeContextLocked()
+    {
+        NativeReleaseResult result;
+        Exception error;
+        try
+        {
+            result = Ros2cs.TryShutdown(out error);
+        }
+        catch (Exception exception)
+        {
+            result = NativeReleaseResult.TerminalFailure;
+            error = exception;
+        }
+
+        contextGeneration.NativeShutdownResult = result == NativeReleaseResult.AlreadyReleased
+            ? NativeReleaseResult.Succeeded
+            : result;
+        contextGeneration.NativeShutdownError = error;
+
+        if (result == NativeReleaseResult.RetryableFailure)
+        {
+            Debug.LogWarning("Ros2 For Unity native shutdown remains pending: " + error?.Message);
+            return result;
+        }
+
+        shutdownCompletionInProgress = false;
+        referenceCount = 0;
+        lifecycleState = result == NativeReleaseResult.TerminalFailure
+            ? LifecycleState.ShutdownFailed
+            : LifecycleState.Uninitialized;
+
+#if UNITY_EDITOR
+        UnregisterEditorHandlers();
+#endif
+        UnregisterCtrlCHandlerStatic();
+        if (error != null)
+        {
+            Debug.LogException(error);
+        }
+
+        if (lifecycleState == LifecycleState.Uninitialized)
+        {
+            Ros2ForUnityNativePluginBootstrap.ResetNativeLibraryRegistration();
+        }
+
+        return result;
+    }
+
+    internal static NativeReleaseResult LastContextShutdownResult
+    {
+        get
+        {
+            lock (initMutex)
+            {
+                NativeReleaseResult result = contextGeneration.NativeShutdownResult;
+                if (result == NativeReleaseResult.Succeeded && contextGeneration.NodeReleaseErrors.Count > 0)
+                {
+                    return NativeReleaseResult.TerminalFailure;
+                }
+                return result;
+            }
+        }
+    }
+
+    internal static Exception LastContextShutdownError
+    {
+        get
+        {
+            lock (initMutex)
+            {
+                Exception error = contextGeneration.NativeShutdownError;
+                if (contextGeneration.NativeShutdownResult == NativeReleaseResult.AlreadyReleased
+                    || contextGeneration.NativeShutdownResult == NativeReleaseResult.RetryableFailure
+                    || contextGeneration.NodeReleaseErrors.Count == 0)
+                {
+                    return error;
+                }
+
+                var errors = new List<Exception>(contextGeneration.NodeReleaseErrors);
+                if (error != null)
+                {
+                    errors.Add(error);
+                }
+                return new AggregateException("ROS 2 resources failed to release.", errors);
+            }
+        }
+    }
+
+    internal static void RecordTerminalNodeRelease(ContextGeneration generation, Exception error)
+    {
+        lock (initMutex)
+        {
+            generation.NodeReleaseErrors.Add(error);
+        }
+        Debug.LogException(error);
+    }
+
+    internal static void RetryPendingShutdown()
+    {
+        lock (initMutex)
+        {
+            if (lifecycleState != LifecycleState.ShuttingDown
+                && lifecycleState != LifecycleState.ShutdownPending)
+            {
+                return;
+            }
+
+            if (shutdownCompletionInProgress)
+            {
+                shutdownCompletionPending = true;
+                return;
+            }
+
+            shutdownCompletionInProgress = true;
+        }
+
+        CompleteShutdownShared();
+    }
+
+    private static void UnregisterCtrlCHandlerStatic()
+    {
+#if ENABLE_MONO
+        if (consoleCancelHandler != null)
+        {
+            Console.CancelKeyPress -= consoleCancelHandler;
+            consoleCancelHandler = null;
+        }
+#endif
+    }
+
+#if UNITY_EDITOR
+    private static void RegisterEditorHandlers()
+    {
+        if (editorHandlersRegistered)
+        {
+            return;
+        }
+
+        EditorApplication.playModeStateChanged += EditorPlayStateChanged;
+        EditorApplication.quitting += ShutdownShared;
+        AssemblyReloadEvents.beforeAssemblyReload += BeforeAssemblyReload;
+        editorHandlersRegistered = true;
+    }
+
+    private static void UnregisterEditorHandlers()
+    {
+        if (!editorHandlersRegistered)
+        {
+            return;
+        }
+
+        EditorApplication.playModeStateChanged -= EditorPlayStateChanged;
+        EditorApplication.quitting -= ShutdownShared;
+        AssemblyReloadEvents.beforeAssemblyReload -= BeforeAssemblyReload;
+        editorHandlersRegistered = false;
+    }
+
+    private static void EditorPlayStateChanged(PlayModeStateChange change)
+    {
+        if (change == PlayModeStateChange.ExitingPlayMode)
+        {
+            ShutdownShared();
+        }
+    }
+
+    private static void BeforeAssemblyReload()
+    {
+        ShutdownShared();
+        // Best-effort retry window: a retry that stops the executor can wait longer than this on its own join timeout.
+        System.Diagnostics.Stopwatch elapsed = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            lock (initMutex)
+            {
+                if (lifecycleState == LifecycleState.Uninitialized
+                    || lifecycleState == LifecycleState.ShutdownFailed)
+                {
+                    return;
+                }
+            }
+            if (elapsed.ElapsedMilliseconds >= 500)
+            {
+                Debug.LogWarning("ROS2ForUnity: native shutdown did not finish before the assembly reload.");
+                return;
+            }
+
+            // Update() cannot run while the main thread waits here, so drive the pending retries directly.
+            ROS2UnityCore.RetryPendingShutdownsOnCurrentThread();
+            RetryPendingShutdown();
+            RetryPendingNativeShutdown();
+            Thread.Sleep(10);
+        }
+    }
+#endif
 }
 
 }  // namespace ROS2

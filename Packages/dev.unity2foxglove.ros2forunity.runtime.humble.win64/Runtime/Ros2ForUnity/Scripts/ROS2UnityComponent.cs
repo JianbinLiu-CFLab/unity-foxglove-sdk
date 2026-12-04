@@ -1,5 +1,6 @@
 // Copyright 2019-2021 Robotec.ai.
 // Modifications Copyright (c) 2026 Jianbin Liu.
+// Local patch: keep executor shutdown bounded and preserve nodes when the executor cannot stop cleanly.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -25,45 +26,45 @@ namespace ROS2
 /// <summary>
 /// The principal MonoBehaviour class for handling ros2 nodes and executables.
 /// Use this to create ros2 node, check ros2 status.
-/// Spins and executes actions (e. g. clock, sensor publish triggers) in a dedicated thread.
-/// Multiple component instances are expected to work because the underlying ROS2 layer reference-counts init/shutdown.
+/// Spins and executes actions (e. g. clock, sensor publish triggers) in a dedicated thread
+/// TODO: this is meant to be used as a one-of (a singleton). Enforce. However, things should work
+/// anyway with more than one since the underlying library can handle multiple init and shutdown calls,
+/// and does node name uniqueness check independently.
 /// </summary>
+[DefaultExecutionOrder(-100)]
+[DisallowMultipleComponent]
 public class ROS2UnityComponent : MonoBehaviour
 {
-    private static readonly object instancesMutex = new object();
     private static readonly HashSet<ROS2UnityComponent> instances = new HashSet<ROS2UnityComponent>();
+    private static readonly object instancesMutex = new object();
 
     private ROS2ForUnity ros2forUnity;
     private List<ROS2Node> nodes;
     private List<INode> ros2csNodes; // For performance in spinning
     private List<Action> executableActions;
     private HashSet<Action> executableActionSet;
-    private readonly List<Action> actionsSnapshot = new List<Action>();
-    private readonly List<INode> nodesSnapshot = new List<INode>();
     private readonly List<ROS2Node> pendingNodeDisposals = new List<ROS2Node>();
+    private readonly List<Func<bool>> pendingParticipantRemovals = new List<Func<bool>>();
     private int collectionVersion = 0;
     private int snapshotVersion = -1;
+    private ROS2ExecutorSnapshot cachedSnapshot;
+    private ROS2ExecutorSnapshot executingSnapshot;
     private bool nodeSnapshotInFlight = false;
     private bool initialized = false;
-    private volatile bool executorStarted = false;
-    private volatile bool quitting = false;
     private volatile bool cachedOk = false;
     private volatile bool runtimeShutdownRequested = false;
     private volatile bool shutdownRequested = false;
     private int shutdownInProgress = 0;
     private bool disposed = false;
-    private Thread executorThread;
+    private ROS2ExecutorLifecycle executor;
     private int lifecycleOwnerThreadId;
     private SynchronizationContext lifecycleSynchronizationContext;
     private int shutdownDispatchScheduled;
-    private int interval = 2;  // Spinning / executor interval in ms
-    private readonly object mutex = new object();
-    private double spinTimeout = 0.0001;
-    /// <summary>Held around SpinOnce; ROS2Node removals take it so they never overlap rcl_wait.</summary>
-    private readonly object spinGate = new object();
+    private object mutex = new object();
 
     public bool Ok()
     {
+        bool needsConstruct;
         lock (mutex)
         {
             if (shutdownRequested || disposed)
@@ -72,13 +73,25 @@ public class ROS2UnityComponent : MonoBehaviour
             if (initialized && cachedOk && nodes != null && ros2forUnity != null)
                 return true;
 
-            if (ros2forUnity == null)
+            needsConstruct = ros2forUnity == null;
+        }
+
+        if (needsConstruct)
+        {
+            try
             {
                 EnsureNotExecutorThread();
                 LazyConstruct();
             }
+            catch (ObjectDisposedException)
+            {
+                return false;
+            }
+        }
 
-            if (nodes == null)
+        lock (mutex)
+        {
+            if (shutdownRequested || disposed || nodes == null || ros2forUnity == null)
             {
                 cachedOk = false;
                 return false;
@@ -123,17 +136,27 @@ public class ROS2UnityComponent : MonoBehaviour
                 lifecycleSynchronizationContext = SynchronizationContext.Current;
             }
 
-            ros2forUnity = new ROS2ForUnity();
             runtimeShutdownRequested = false;
             nodes = new List<ROS2Node>();
             ros2csNodes = new List<INode>();
             executableActions = new List<Action>();
             executableActionSet = new HashSet<Action>();
+            executor = new ROS2ExecutorLifecycle(
+                CaptureSnapshot,
+                SnapshotFinished,
+                OnExecutorStopped,
+                ReportExecutorException,
+                2,
+                0.0001);
 
-            lock (instancesMutex)
+            ros2forUnity = ROS2ForUnity.AcquireContextOwner(context =>
             {
-                instances.Add(this);
-            }
+                ros2forUnity = context;
+                lock (instancesMutex)
+                {
+                    instances.Add(this);
+                }
+            });
         }
     }
 
@@ -148,7 +171,7 @@ public class ROS2UnityComponent : MonoBehaviour
 
         foreach (ROS2UnityComponent component in snapshot)
         {
-            if (component == null)
+            if (ReferenceEquals(component, null))
                 continue;
 
             if (!component.StopForRosShutdown())
@@ -171,6 +194,7 @@ public class ROS2UnityComponent : MonoBehaviour
                 "ROS2UnityComponent lifecycle owner was established on another thread.");
         }
         lifecycleSynchronizationContext = SynchronizationContext.Current;
+        ROS2ForUnity.PrewarmUnityMainThreadPaths();
     }
 
     void Start()
@@ -193,8 +217,8 @@ public class ROS2UnityComponent : MonoBehaviour
                     throw new InvalidOperationException("Cannot create node " + name + ". A node with this name already exists!");
                 }
             }
-            ROS2Node node = new ROS2Node(name);
-            node.spinGate = spinGate;
+            ROS2Node node = new ROS2Node(ros2forUnity.Generation, name);
+            node.spinGate = executor.SpinGate;
             nodes.Add(node);
             ros2csNodes.Add(node.NativeNode);
             collectionVersion++;
@@ -212,6 +236,7 @@ public class ROS2UnityComponent : MonoBehaviour
         TryRemoveNode(node, false);
     }
 
+    /// <returns>True if removed from execution or accepted for deferred release, false if removal failed.</returns>
     public bool TryRemoveNode(ROS2Node node, bool dispose = true)
     {
         if (dispose)
@@ -228,10 +253,14 @@ public class ROS2UnityComponent : MonoBehaviour
         {
             if (nodes == null || ros2csNodes == null)
             {
-                return node.IsDisposed;
+                return node.IsReleasedSuccessfully;
             }
 
-            if (dispose && nodeSnapshotInFlight && nodesSnapshot.Contains(node.NativeNode))
+            nodeIndex = nodes.IndexOf(node);
+            nativeIndex = ros2csNodes.IndexOf(node.NativeNode);
+            if (dispose && !node.IsDisposed && nodeSnapshotInFlight
+                && executingSnapshot != null
+                && executingSnapshot.Nodes.Contains(node.NativeNode))
             {
                 nodes.Remove(node);
                 ros2csNodes.Remove(node.NativeNode);
@@ -241,11 +270,9 @@ public class ROS2UnityComponent : MonoBehaviour
                 return true;
             }
 
-            nodeIndex = nodes.IndexOf(node);
-            nativeIndex = ros2csNodes.IndexOf(node.NativeNode);
             if (nodeIndex < 0 && nativeIndex < 0)
             {
-                return node.IsDisposed;
+                return node.IsReleasedSuccessfully;
             }
 
             nodes.Remove(node);
@@ -258,9 +285,10 @@ public class ROS2UnityComponent : MonoBehaviour
             return true;
         }
 
-        if (node.TryDispose())
+        NativeReleaseResult result = node.TryRelease();
+        if (result != NativeReleaseResult.RetryableFailure)
         {
-            return true;
+            return result != NativeReleaseResult.TerminalFailure;
         }
 
         lock (mutex)
@@ -291,6 +319,8 @@ public class ROS2UnityComponent : MonoBehaviour
     /// Works as a simple executor registration analogue. These functions will be called with each Tick()
     /// Actions need to take care of correct call resolution by checking in their body (TODO)
     /// Make sure actions are lightweight (TODO - separate out threads for spinning and executables?)
+    /// Executor ticks run from a versioned snapshot outside the registration lock; after
+    /// UnregisterExecutable returns, an action that was already captured may run once more.
     /// </summary>
     public void RegisterExecutable(Action executable)
     {
@@ -313,93 +343,78 @@ public class ROS2UnityComponent : MonoBehaviour
         {
             if (executableActions != null)
             {
-                if (executableActionSet.Remove(executable))
+                if (executableActionSet != null)
                 {
-                    executableActions.Remove(executable);
+                    executableActionSet.Remove(executable);
+                }
+                if (executableActions.Remove(executable))
+                {
                     collectionVersion++;
                 }
             }
         }
     }
 
-    /// <summary>
-    /// "Executor" thread will tick all clocks and spin the node
-    /// </summary>
-    private void Tick()
+    private ROS2ExecutorSnapshot CaptureSnapshot()
     {
-        while (!quitting)
+        lock (mutex)
         {
-            bool hasSnapshot = false;
+            PruneDisposedNodesLocked();
+            bool canRun = !disposed
+                && ros2forUnity != null
+                && nodes != null
+                && executableActions != null
+                && ros2csNodes != null
+                && ros2forUnity.Ok();
 
-            lock (mutex)
+            cachedOk = canRun;
+            if (!canRun)
             {
-                PruneDisposedNodesLocked();
-                if (!quitting && !disposed && ros2forUnity != null && nodes != null && ros2forUnity.Ok())
-                {
-                    cachedOk = true;
-                    if (snapshotVersion != collectionVersion)
-                    {
-                        actionsSnapshot.Clear();
-                        actionsSnapshot.AddRange(executableActions);
-                        nodesSnapshot.Clear();
-                        nodesSnapshot.AddRange(ros2csNodes);
-                        snapshotVersion = collectionVersion;
-                    }
-                    nodeSnapshotInFlight = nodesSnapshot.Count > 0;
-                    hasSnapshot = true;
-                }
-                else
-                {
-                    cachedOk = false;
-                }
+                nodeSnapshotInFlight = false;
+                executingSnapshot = null;
+                return null;
             }
 
-            if (hasSnapshot)
+            if (cachedSnapshot == null || snapshotVersion != collectionVersion)
             {
-                try
-                {
-                    foreach (Action action in actionsSnapshot)
-                    {
-                        try
-                        {
-                            action();
-                        }
-                        catch (Exception e)
-                        {
-                            Debug.LogException(e);
-                        }
-                    }
-
-                    if (nodesSnapshot.Count > 0)
-                    {
-                        try
-                        {
-                            lock (spinGate)
-                            {
-                                Ros2cs.SpinOnce(nodesSnapshot, spinTimeout);
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            if (!quitting)
-                            {
-                                Debug.LogException(e);
-                            }
-                        }
-                    }
-                }
-                finally
-                {
-                    lock (mutex)
-                    {
-                        nodeSnapshotInFlight = false;
-                        Monitor.PulseAll(mutex);
-                    }
-                }
+                cachedSnapshot = new ROS2ExecutorSnapshot(
+                    executableActions.ToArray(),
+                    new List<INode>(ros2csNodes));
+                snapshotVersion = collectionVersion;
             }
 
-            Thread.Sleep(interval);
+            executingSnapshot = cachedSnapshot;
+            nodeSnapshotInFlight = cachedSnapshot.Nodes.Count > 0;
+            return cachedSnapshot;
         }
+    }
+
+    private void SnapshotFinished()
+    {
+        lock (mutex)
+        {
+            nodeSnapshotInFlight = false;
+            executingSnapshot = null;
+            Monitor.PulseAll(mutex);
+        }
+
+        // The executor keeps running while this component is disabled and gets no Update(), so it also drives the
+        // pending removals here, after SpinOnce has released the spin gate.
+        RetryPendingParticipantRemovals();
+    }
+
+    private void OnExecutorStopped()
+    {
+        if (runtimeShutdownRequested)
+        {
+            ScheduleShutdownRetry();
+        }
+        ROS2ForUnity.RetryPendingShutdown();
+    }
+
+    private static void ReportExecutorException(Exception exception)
+    {
+        Debug.LogException(exception);
     }
 
     private void RetryPendingNodeDisposals()
@@ -415,18 +430,18 @@ public class ROS2UnityComponent : MonoBehaviour
 
         foreach (ROS2Node node in pending)
         {
-            bool disposedNode;
+            NativeReleaseResult result;
             try
             {
-                disposedNode = node.TryDispose();
+                result = node.TryRelease();
             }
             catch (Exception e)
             {
                 Debug.LogException(e);
-                disposedNode = false;
+                result = NativeReleaseResult.RetryableFailure;
             }
 
-            if (!disposedNode)
+            if (result == NativeReleaseResult.RetryableFailure)
             {
                 lock (mutex)
                 {
@@ -437,10 +452,60 @@ public class ROS2UnityComponent : MonoBehaviour
         }
     }
 
-    void FixedUpdate()
+    /// <summary>
+    /// Keeps retrying a participant removal from Update() and from the executor thread until it returns true, for
+    /// owners such as a disabled or destroyed Sensor that no longer get Update() themselves. Disposing the nodes also
+    /// ends the removal.
+    /// </summary>
+    internal void DeferParticipantRemoval(Func<bool> removal)
+    {
+        lock (mutex)
+        {
+            pendingParticipantRemovals.Add(removal);
+        }
+    }
+
+    private void RetryPendingParticipantRemovals()
+    {
+        List<Func<bool>> pending;
+        lock (mutex)
+        {
+            if (pendingParticipantRemovals.Count == 0)
+                return;
+            pending = new List<Func<bool>>(pendingParticipantRemovals);
+            pendingParticipantRemovals.Clear();
+        }
+
+        foreach (Func<bool> removal in pending)
+        {
+            bool removed;
+            try
+            {
+                removed = removal();
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                removed = false;
+            }
+
+            if (!removed)
+            {
+                lock (mutex)
+                {
+                    pendingParticipantRemovals.Add(removal);
+                }
+            }
+        }
+    }
+
+    void Update()
     {
         if (IsLifecycleOwnerThread())
+        {
             RetryPendingNodeDisposals();
+            RetryPendingParticipantRemovals();
+        }
 
         ROS2UnityCore.RetryPendingShutdownsOnCurrentThread();
         if (runtimeShutdownRequested && IsLifecycleOwnerThread())
@@ -450,56 +515,36 @@ public class ROS2UnityComponent : MonoBehaviour
             return;
         }
 
-        if (executorStarted)
+        if (executor == null || executor.IsRunning)
         {
             return;
         }
 
-        // Start on the first fixed-timestep update so executor spin timing follows Unity physics cadence.
         StartExecutor();
     }
 
     private void StartExecutor()
     {
-        Thread threadToStart = null;
-        bool previousInitialized;
-        bool previousExecutorStarted;
-        bool previousQuitting;
-        bool previousCachedOk;
         lock (mutex)
         {
-            if (initialized || disposed || runtimeShutdownRequested || ros2forUnity == null || nodes == null)
+            if (initialized || executor == null || executor.IsRunning || shutdownRequested || disposed || runtimeShutdownRequested || ros2forUnity == null || nodes == null)
             {
                 return;
             }
 
-            previousInitialized = initialized;
-            previousExecutorStarted = executorStarted;
-            previousQuitting = quitting;
-            previousCachedOk = cachedOk;
-            quitting = false;
-            executorThread = new Thread(() => Tick());
-            executorThread.IsBackground = true;
             initialized = true;
-            executorStarted = true;
-            threadToStart = executorThread;
         }
+
         try
         {
-            threadToStart.Start();
+            executor.Start();
         }
         catch
         {
             lock (mutex)
             {
-                if (ReferenceEquals(executorThread, threadToStart))
-                {
-                    executorThread = null;
-                    initialized = previousInitialized;
-                    executorStarted = previousExecutorStarted;
-                    quitting = previousQuitting;
-                    cachedOk = previousCachedOk;
-                }
+                initialized = false;
+                cachedOk = false;
             }
             throw;
         }
@@ -549,18 +594,11 @@ public class ROS2UnityComponent : MonoBehaviour
 
     private void MarkRuntimeShutdown()
     {
-        ROS2ForUnity runtimeToDestroy;
         lock (mutex)
         {
-            runtimeToDestroy = ros2forUnity;
             ros2forUnity = null;
             cachedOk = false;
             runtimeShutdownRequested = true;
-        }
-
-        if (runtimeToDestroy != null)
-        {
-            runtimeToDestroy.DestroyROS2ForUnity();
         }
     }
 
@@ -601,36 +639,34 @@ public class ROS2UnityComponent : MonoBehaviour
 
     private bool StopExecutor()
     {
-        quitting = true;
-        Thread threadToJoin = Volatile.Read(ref executorThread);
+        if (executor == null)
+        {
+            lock (mutex)
+            {
+                initialized = false;
+                cachedOk = false;
+            }
+            return true;
+        }
 
-        if (threadToJoin == Thread.CurrentThread)
+        if (executor.IsExecutorThread)
         {
             Debug.LogError(
                 "ROS2UnityComponent cannot stop or dispose from its executor thread.");
             return false;
         }
 
-        if (threadToJoin != null)
+        if (!executor.Stop())
         {
-            if (!threadToJoin.Join(TimeSpan.FromSeconds(2)))
-            {
-                Debug.LogWarning("ROS2UnityComponent executor thread did not stop within 2 seconds");
-                return false;
-            }
+            Debug.LogWarning("ROS2UnityComponent executor thread did not stop within 2 seconds");
+            return false;
         }
 
         lock (mutex)
         {
-            if (ReferenceEquals(executorThread, threadToJoin))
-            {
-                executorThread = null;
-                initialized = false;
-                executorStarted = false;
-                cachedOk = false;
-            }
+            initialized = false;
+            cachedOk = false;
         }
-
         return true;
     }
 
@@ -652,18 +688,18 @@ public class ROS2UnityComponent : MonoBehaviour
         foreach (ROS2Node node in nodesToDispose)
         {
             var nativeNode = node.NativeNode;
-            bool disposedNode;
+            NativeReleaseResult result;
             try
             {
-                disposedNode = node.TryDispose();
+                result = node.TryRelease();
             }
             catch (Exception e)
             {
                 Debug.LogException(e);
-                disposedNode = false;
+                result = NativeReleaseResult.RetryableFailure;
             }
 
-            if (!disposedNode)
+            if (result == NativeReleaseResult.RetryableFailure)
             {
                 allDisposed = false;
                 continue;
@@ -702,7 +738,6 @@ public class ROS2UnityComponent : MonoBehaviour
                 }
 
                 shutdownRequested = true;
-                executorStarted = false;
                 cachedOk = false;
             }
 
@@ -761,7 +796,6 @@ public class ROS2UnityComponent : MonoBehaviour
             disposed = true;
             shutdownRequested = true;
             initialized = false;
-            executorStarted = false;
             cachedOk = false;
             instance = ros2forUnity;
             ros2forUnity = null;
@@ -769,11 +803,18 @@ public class ROS2UnityComponent : MonoBehaviour
             executableActionSet = null;
             nodes = null;
             ros2csNodes = null;
-            actionsSnapshot.Clear();
-            nodesSnapshot.Clear();
+            cachedSnapshot = null;
+            executingSnapshot = null;
+            ROS2ExecutorLifecycle lifecycle = executor;
+            executor = null;
             nodeSnapshotInFlight = false;
             collectionVersion++;
             snapshotVersion = -1;
+            if (lifecycle != null)
+            {
+                lifecycle.DisposeLifecycle();
+            }
+
         }
 
         lock (instancesMutex)
@@ -784,17 +825,24 @@ public class ROS2UnityComponent : MonoBehaviour
         return true;
     }
 
+    private void ThrowIfDisposed()
+    {
+        if (shutdownRequested || disposed)
+        {
+            throw new ObjectDisposedException(nameof(ROS2UnityComponent));
+        }
+    }
+
     private bool IsLifecycleOwnerThread()
     {
         int ownerThread = Volatile.Read(ref lifecycleOwnerThreadId);
         return ownerThread != 0
             && Environment.CurrentManagedThreadId == ownerThread
-            && !ReferenceEquals(Volatile.Read(ref executorThread), Thread.CurrentThread);
+            && (executor == null || executor.IsLifecycleOwnerThread);
     }
 
     private void EnsureNotExecutorThread()
     {
-        Thread thread = Volatile.Read(ref executorThread);
         int currentThreadId = Environment.CurrentManagedThreadId;
         int observedOwnerThreadId = Interlocked.CompareExchange(
             ref lifecycleOwnerThreadId,
@@ -804,7 +852,7 @@ public class ROS2UnityComponent : MonoBehaviour
             ? currentThreadId
             : observedOwnerThreadId;
         if (ownerThread != currentThreadId
-            || (thread != null && ReferenceEquals(thread, Thread.CurrentThread)))
+            || (executor != null && executor.IsExecutorThread))
         {
             throw new InvalidOperationException(
                 "ROS2UnityComponent lifecycle operations must be requested from the lifecycle owner thread.");
@@ -815,7 +863,7 @@ public class ROS2UnityComponent : MonoBehaviour
     {
         if (!Monitor.TryEnter(mutex, TimeSpan.FromMilliseconds(250)))
         {
-            Debug.LogError("ROS2UnityComponent could not acquire state lock after executor timeout; native ownership remains active.");
+            Debug.LogError("ROS2UnityComponent could not acquire node lock after executor timeout; nodes remain quarantined by the stuck executor.");
             return;
         }
 
@@ -826,14 +874,6 @@ public class ROS2UnityComponent : MonoBehaviour
         finally
         {
             Monitor.Exit(mutex);
-        }
-    }
-
-    private void ThrowIfDisposed()
-    {
-        if (shutdownRequested || disposed)
-        {
-            throw new ObjectDisposedException(nameof(ROS2UnityComponent));
         }
     }
 
@@ -872,6 +912,11 @@ public class ROS2UnityComponent : MonoBehaviour
 
     void OnDestroy()
     {
+        if (disposed)
+        {
+            return;
+        }
+
         Shutdown();
     }
 }

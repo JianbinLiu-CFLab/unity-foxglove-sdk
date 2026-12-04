@@ -5,7 +5,6 @@
 // - Added disposal-safe node facade helpers and timestamp update support for sensor utilities.
 // - Centralized node liveness checks through WithLiveNode() before delegating to ros2cs.
 // - Preserved compatibility overloads for existing generic remove-call sites.
-// - Serialized entity and node removal with the owning executor's SpinOnce.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -33,7 +32,6 @@ namespace ROS2
 /// </summary>
 public class ROS2Node : IDisposable
 {
-    // U2F-LOCAL-PATCH: retain native ownership when deterministic disposal fails so shutdown can retry.
     private const string DefaultNodeName = "unity_ros2_node"; // Fallback only; callers creating multiple nodes should pass unique names.
 
     internal INode node;
@@ -52,8 +50,10 @@ public class ROS2Node : IDisposable
     internal object spinGate;
     private static readonly TimeSpan SpinGateTimeout = TimeSpan.FromMilliseconds(250);
     private readonly int ownerThreadId;
+    private readonly ROS2ForUnity.ContextGeneration contextGeneration;
     private volatile bool disposed;
     private bool disposing;
+    private Exception releaseFailure;
 
     /// <summary>
     /// Returns whether this facade has disposed its underlying ros2cs node.
@@ -69,173 +69,26 @@ public class ROS2Node : IDisposable
         }
     }
 
+    internal bool IsReleasedSuccessfully
+    {
+        get
+        {
+            lock (mutex)
+            {
+                return disposed && releaseFailure == null;
+            }
+        }
+    }
+
     // Use ROS2UnityComponent to create a node
-    internal ROS2Node(string unityROS2NodeName = DefaultNodeName)
+    internal ROS2Node(ROS2ForUnity.ContextGeneration generation, string unityROS2NodeName = DefaultNodeName)
     {
         ownerThreadId = Environment.CurrentManagedThreadId;
+        contextGeneration = generation;
         name = unityROS2NodeName;
         node = Ros2cs.CreateNode(name);
         NativeNode = node;
         clock = new ROS2Clock();
-    }
-
-    /// <summary>
-    /// Attempts to release the underlying ros2cs node and this node's owned ROS clock.
-    /// </summary>
-    public bool TryDispose()
-    {
-        if (Environment.CurrentManagedThreadId != ownerThreadId)
-            return false;
-
-        INode nodeToDispose;
-        ROS2Clock clockToDispose;
-        lock (mutex)
-        {
-            if (disposed)
-            {
-                return true;
-            }
-
-            if (disposing)
-            {
-                return false;
-            }
-
-            if (node == null && clock == null)
-            {
-                disposed = true;
-                return true;
-            }
-
-            disposing = true;
-            nodeToDispose = node;
-            clockToDispose = clock;
-        }
-
-        try
-        {
-            if (nodeToDispose != null)
-            {
-                if (!Ros2cs.Ok())
-                {
-                    lock (mutex)
-                    {
-                        disposing = false;
-                    }
-                    return false;
-                }
-
-                if (!WithSpinGate(() =>
-                    {
-                        Ros2cs.RemoveNode(nodeToDispose);
-                        return true;
-                    }))
-                {
-                    lock (mutex)
-                    {
-                        disposing = false;
-                    }
-                    return false;
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            Debug.LogException(e);
-            lock (mutex)
-            {
-                disposing = false;
-            }
-            return false;
-        }
-
-        lock (mutex)
-        {
-            if (ReferenceEquals(node, nodeToDispose))
-            {
-                node = null;
-            }
-        }
-
-        if (clockToDispose != null)
-        {
-            try
-            {
-                clockToDispose.Dispose();
-            }
-            catch (Exception e)
-            {
-                Debug.LogException(e);
-                lock (mutex)
-                {
-                    disposing = false;
-                }
-                return false;
-            }
-        }
-
-        lock (mutex)
-        {
-            if (ReferenceEquals(clock, clockToDispose))
-            {
-                clock = null;
-            }
-            disposing = false;
-            disposed = true;
-        }
-        return true;
-    }
-
-    public void Dispose()
-    {
-        if (Environment.CurrentManagedThreadId != ownerThreadId)
-        {
-            throw new InvalidOperationException(
-                "ROS2Node disposal must be requested from its lifecycle owner thread; use TryDispose on that thread.");
-        }
-
-        if (!TryDispose())
-        {
-            throw new InvalidOperationException(
-                "ROS2Node disposal did not complete; the native node remains owned for retry.");
-        }
-    }
-
-    /// <summary>
-    /// Attempts to stamp a header message with current ROS time.
-    /// Returns false without throwing if the node or clock has already been disposed.
-    /// </summary>
-    internal bool TryUpdateROSTimestamp(ref MessageWithHeader message)
-    {
-        if (disposed)
-        {
-            return false;
-        }
-
-        ROS2Clock clockToUse = null;
-        lock (mutex)
-        {
-            if (disposed || clock == null)
-            {
-                return false;
-            }
-
-            clockToUse = clock;
-        }
-
-        try
-        {
-            clockToUse.UpdateROSTimestamp(ref message);
-            return true;
-        }
-        catch (ObjectDisposedException)
-        {
-            return false;
-        }
-        catch (InvalidOperationException)
-        {
-            return false;
-        }
     }
 
     private void ThrowIfUninitializedLocked(string callContext)
@@ -269,8 +122,8 @@ public class ROS2Node : IDisposable
         }
     }
 
-    // Acquires mutex, asserts node is live, then executes action under the lock.
-    // All factory/removal methods should go through this helper to share the liveness contract.
+    // Hold the mutex through the native action so Dispose cannot retire the
+    // captured node until the caller has finished using it.
     private TResult WithLiveNode<TResult>(string callContext, Func<INode, TResult> action)
     {
         lock (mutex)
@@ -343,6 +196,9 @@ public class ROS2Node : IDisposable
     /// <param name="subscription">subscrition to remove, returned from CreateSubscription</param>
     public bool RemoveSubscription(ISubscriptionBase subscription)
     {
+        if (disposed)
+            return false;
+
         return WithSpinGate(() => WithLiveNode("remove subscription", liveNode => liveNode.RemoveSubscription(subscription)));
     }
 
@@ -361,6 +217,9 @@ public class ROS2Node : IDisposable
     /// <param name="publisher">publisher to remove, returned from CreatePublisher or CreateSensorPublisher</param>
     public bool RemovePublisher(IPublisherBase publisher)
     {
+        if (disposed)
+            return false;
+
         return WithSpinGate(() => WithLiveNode("remove publisher", liveNode => liveNode.RemovePublisher(publisher)));
     }
 
@@ -383,6 +242,9 @@ public class ROS2Node : IDisposable
     /// <inheritdoc cref="INode.RemoveService"/>
     public bool RemoveService(IServiceBase service)
     {
+        if (disposed)
+            return false;
+
         return WithSpinGate(() => WithLiveNode("remove service", liveNode => liveNode.RemoveService(service)));
     }
 
@@ -397,7 +259,161 @@ public class ROS2Node : IDisposable
     /// <inheritdoc cref="INode.RemoveClient"/>
     public bool RemoveClient(IClientBase client)
     {
+        if (disposed)
+            return false;
+
         return WithSpinGate(() => WithLiveNode("remove client", liveNode => liveNode.RemoveClient(client)));
+    }
+
+    /// <summary>
+    /// Attempts to release the underlying ros2cs node and this node's owned ROS clock.
+    /// </summary>
+    public bool TryDispose()
+    {
+        NativeReleaseResult result = TryRelease();
+        return result == NativeReleaseResult.Succeeded || result == NativeReleaseResult.AlreadyReleased;
+    }
+
+    internal NativeReleaseResult TryRelease()
+    {
+        if (Environment.CurrentManagedThreadId != ownerThreadId)
+            return NativeReleaseResult.RetryableFailure;
+
+        INode nodeToDispose;
+        ROS2Clock clockToDispose;
+        lock (mutex)
+        {
+            if (disposed)
+                return releaseFailure == null ? NativeReleaseResult.AlreadyReleased : NativeReleaseResult.TerminalFailure;
+
+            if (disposing)
+                return NativeReleaseResult.RetryableFailure;
+
+            disposing = true;
+            nodeToDispose = node;
+            clockToDispose = clock;
+        }
+
+        try
+        {
+            NativeReleaseResult result = NativeReleaseResult.Succeeded;
+            Exception error = null;
+            try
+            {
+                if (nodeToDispose != null && !WithSpinGate(() =>
+                    {
+                        result = Ros2cs.TryRemoveNode(nodeToDispose, out error);
+                        return true;
+                    }))
+                {
+                    return NativeReleaseResult.RetryableFailure;
+                }
+            }
+            catch (Exception exception)
+            {
+                result = NativeReleaseResult.TerminalFailure;
+                error = exception;
+            }
+
+            if (result == NativeReleaseResult.RetryableFailure)
+            {
+                return result;
+            }
+
+            try
+            {
+                clockToDispose?.Dispose();
+            }
+            catch (Exception exception)
+            {
+                result = NativeReleaseResult.TerminalFailure;
+                error = error == null ? exception : new AggregateException(error, exception);
+            }
+
+            if (result == NativeReleaseResult.TerminalFailure)
+            {
+                error = error ?? new InvalidOperationException("Native release failed for ROS2 node '" + name + "'.");
+                ROS2ForUnity.RecordTerminalNodeRelease(contextGeneration, error);
+            }
+
+            lock (mutex)
+            {
+                node = null;
+                clock = null;
+                releaseFailure = error;
+                disposed = true;
+            }
+            return result;
+        }
+        finally
+        {
+            lock (mutex)
+            {
+                disposing = false;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        if (Environment.CurrentManagedThreadId != ownerThreadId)
+        {
+            throw new InvalidOperationException(
+                "ROS2Node disposal must be requested from its lifecycle owner thread; use TryDispose on that thread.");
+        }
+
+        if (disposed)
+        {
+            return;
+        }
+
+        NativeReleaseResult result = TryRelease();
+        if (result == NativeReleaseResult.RetryableFailure)
+        {
+            throw new InvalidOperationException(
+                "ROS2Node disposal remains pending and can be retried on its lifecycle owner thread.");
+        }
+        if (result == NativeReleaseResult.TerminalFailure)
+        {
+            throw new InvalidOperationException("ROS2Node disposal failed.", releaseFailure);
+        }
+    }
+
+    /// <summary>
+    /// Attempts to stamp a header message with current ROS time.
+    /// Returns false without throwing if the node or clock has already been disposed.
+    /// </summary>
+    internal bool TryUpdateROSTimestamp(ref MessageWithHeader message)
+    {
+        if (disposed)
+        {
+            return false;
+        }
+
+        ROS2Clock clockToUse = null;
+        lock (mutex)
+        {
+            if (disposed || clock == null)
+            {
+                return false;
+            }
+
+            clockToUse = clock;
+        }
+
+        try
+        {
+            clockToUse.UpdateROSTimestamp(ref message);
+            return true;
+        }
+        catch (ObjectDisposedException)
+        {
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
     }
 }
 

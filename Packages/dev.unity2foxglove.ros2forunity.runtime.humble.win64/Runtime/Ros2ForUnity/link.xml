@@ -1,0 +1,13 @@
+<!--
+  Copyright (c) 2026 Jianbin Liu.
+  Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+  ros2cs binds rcl through delegates marked [UnmanagedFunctionPointer]. With managed code stripping
+  (observed at Medium) a Mono Player passes their string arguments (node and topic names) wrongly, so rcl sees only the
+  first character, for example "/" for "/chatter". Keeping the attribute type intact prevents that.
+-->
+<linker>
+  <assembly fullname="mscorlib">
+    <type fullname="System.Runtime.InteropServices.UnmanagedFunctionPointerAttribute" preserve="all"/>
+  </assembly>
+</linker>

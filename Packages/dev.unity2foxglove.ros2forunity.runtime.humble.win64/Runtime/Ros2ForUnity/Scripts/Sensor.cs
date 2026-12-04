@@ -75,6 +75,13 @@ public abstract class ISensor : MonoBehaviour
 /// <summary>
 /// A base template class for the sensor. The type is the message type of sensor data.
 /// </summary>
+/// <remarks>
+/// The sensor owns its publisher. Disabling or destroying the component unregisters the executor callback and
+/// removes the publisher from its node; removal is deferred while an executor publish call is still running or the
+/// executor holds the spin gate, and ROS2UnityComponent keeps retrying it after the sensor is disabled or destroyed.
+/// The sensor also owns every reading returned by AcquireValue() and disposes it after publishing, when a newer
+/// reading replaces an unpublished one, and when the ROS participants are released.
+/// </remarks>
 public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, new()
 {
     /// <summary>
@@ -82,7 +89,8 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
     /// Implemented in subclasses.
     /// </summary>
     /// <returns>The message which contains the sensor data.
-    /// Mind that the header for message is handled in a generic way by this class.</returns>
+    /// Mind that the header for message is handled in a generic way by this class.
+    /// Return a new instance for every call and do not keep a reference to it: the base class disposes it.</returns>
     protected abstract T AcquireValue();
 
     /// <summary>
@@ -99,21 +107,19 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
     // Avoid division by zero and near-zero update intervals when users edit desiredUpdateFreq in the Inspector.
     private const double MinimumFrequencyHz = 0.001;
     private double cachedDesiredUpdateFreq = Double.NaN;
-    private Publisher<T> publisher;
     private PublisherOwnership publisherOwnership;
     private ROS2UnityComponent ros2UnityComponent;
-    private ROS2Node ros2Node;
     private string ownerAgentName;
     private string cachedFrameName;
-    private string cachedFrameOwnerAgent;
-    private string cachedFrameId;
+    private string cachedFrameID;
+    private string cachedOwnerAgentName;
 
+    // Pending reading. Null once the executor has taken it for publishing.
     private T readings;
-    private bool newReadings;
     private readonly object readingsMutex = new object();
-    private bool publisherCleanupPending;
-    private bool rosParticipantsDisposed = true;
     private readonly List<PublisherOwnership> retiredPublisherOwnerships = new List<PublisherOwnership>();
+    // Component that retries the retired publisher removals after this sensor stops getting Update().
+    private ROS2UnityComponent publisherRemovalRetrier;
 
     private sealed class PublisherOwnership
     {
@@ -126,22 +132,20 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
         internal ROS2Node Node { get; }
         internal Publisher<T> Publisher { get; }
         internal int ActiveCalls { get; set; }
-        internal bool Retired { get; set; }
         internal bool RemovalClaimed { get; set; }
     }
 
     public override string frameName()
     {
-        if (cachedFrameName != null
-            && string.Equals(cachedFrameOwnerAgent, ownerAgentName, StringComparison.Ordinal)
-            && string.Equals(cachedFrameId, frameID, StringComparison.Ordinal))
+        if (!String.Equals(cachedFrameID, frameID, StringComparison.Ordinal) ||
+            !String.Equals(cachedOwnerAgentName, ownerAgentName, StringComparison.Ordinal))
         {
-            return cachedFrameName;
+            cachedFrameID = frameID;
+            cachedOwnerAgentName = ownerAgentName;
+            cachedFrameName = String.IsNullOrEmpty(ownerAgentName)
+                ? frameID
+                : ownerAgentName + "/" + frameID;
         }
-
-        cachedFrameOwnerAgent = ownerAgentName;
-        cachedFrameId = frameID;
-        cachedFrameName = String.IsNullOrEmpty(ownerAgentName) ? frameID : ownerAgentName + "/" + frameID;
         return cachedFrameName;
     }
 
@@ -170,6 +174,8 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
     /// <summary>
     /// See superclass definition
     /// </summary>
+    /// <exception cref="InvalidOperationException">The node is not OK, the topic name is empty, or the
+    /// participants were already created and not released by disabling or destroying the component.</exception>
     public override void CreateROSParticipants(ROS2UnityComponent ros2Unity, ROS2Node node, string agentName)
     {
         if (!ros2Unity.Ok())
@@ -184,44 +190,34 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
 
         lock (readingsMutex)
         {
-            if (publisher != null || publisherOwnership != null)
+            if (publisherOwnership != null)
             {
                 throw new System.InvalidOperationException("ROS participants have already been created for sensor " + this);
             }
         }
 
         ownerAgentName = agentName;
-        cachedFrameOwnerAgent = ownerAgentName;
-        cachedFrameId = frameID;
+        cachedFrameID = frameID;
+        cachedOwnerAgentName = ownerAgentName;
         cachedFrameName = String.IsNullOrEmpty(ownerAgentName) ? frameID : ownerAgentName + "/" + frameID;
-        string nsName = (agentName ?? String.Empty).Replace(" ", "_");
-        var createdPublisher = node.CreateSensorPublisher<T>(nsName + "/" + topicName);
+        string nsName = agentName.Replace(" ", "_");
+        Publisher<T> createdPublisher = node.CreateSensorPublisher<T>(nsName + "/" + topicName);
         lock (readingsMutex)
         {
             ros2UnityComponent = ros2Unity;
-            ros2Node = node;
-            publisher = createdPublisher;
             publisherOwnership = new PublisherOwnership(node, createdPublisher);
-            publisherCleanupPending = retiredPublisherOwnerships.Count > 0;
-            rosParticipantsDisposed = false;
         }
+
         try
         {
-            ros2UnityComponent.RegisterExecutable(ExecutorThreadSensorPublishAction);
+            ros2Unity.RegisterExecutable(ExecutorThreadSensorPublishAction);
         }
         catch
         {
-            try
-            {
-                UnregisterExecutable();
-            }
-            catch (Exception cleanup)
-            {
-                Debug.LogException(cleanup);
-            }
+            ReleaseRosParticipants();
             throw;
         }
-        // Preserve the inspector-configured publishing gate; callers opt in explicitly.
+        publishing = true;
     }
 
     /// <summary>
@@ -230,41 +226,34 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
     /// </summary>
     internal void ExecutorThreadSensorPublishAction()
     {
-        T readingToPublish = null;
-        PublisherOwnership ownershipToUse = null;
-        Publisher<T> publisherToUse = null;
-        ROS2UnityComponent componentToUse = null;
-        ROS2Node nodeToUse = null;
-
+        T readingToPublish;
+        PublisherOwnership ownershipToUse;
+        ROS2UnityComponent componentToUse;
         lock (readingsMutex)
         {
-            if (rosParticipantsDisposed || !newReadings || publisherOwnership == null || !publishing
-                || publisherOwnership.Node == null || publisherOwnership.Node.IsDisposed)
+            if (readings == null || !publishing || publisherOwnership == null || publisherOwnership.Node.IsDisposed)
             {
                 return;
             }
 
             readingToPublish = readings;
-            newReadings = false;
+            readings = null;
             ownershipToUse = publisherOwnership;
-            publisherToUse = ownershipToUse.Publisher;
             componentToUse = ros2UnityComponent;
-            nodeToUse = ownershipToUse.Node;
             ownershipToUse.ActiveCalls++;
         }
 
         try
         {
-            if (readingToPublish == null || componentToUse == null || nodeToUse == null || !componentToUse.Ok())
+            if (componentToUse != null && componentToUse.Ok())
             {
-                return;
+                ownershipToUse.Publisher.Publish(readingToPublish);
             }
-
-            publisherToUse.Publish(readingToPublish);
         }
         finally
         {
-            CompletePublisherCall(ownershipToUse);
+            DisposeReading(readingToPublish);
+            CompletePublishCall(ownershipToUse);
         }
     }
 
@@ -275,11 +264,7 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
     /// </summary>
     void Update()
     {
-        if (RetryPendingPublisherCleanup())
-        {
-            return;
-        }
-
+        RetryPendingPublisherRemovals();
         VisualiseEffects();
         OnUpdate();
         UpdateReadingOnMainThread();
@@ -291,21 +276,14 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
 
         PublisherOwnership ownershipToUse;
         ROS2UnityComponent componentToUse;
-        ROS2Node nodeToUse;
         lock (readingsMutex)
         {
-            if (rosParticipantsDisposed || !publishing || publisherOwnership == null
-                || publisherOwnership.Node == null || publisherOwnership.Node.IsDisposed)
-            {
-                return;
-            }
-
             ownershipToUse = publisherOwnership;
             componentToUse = ros2UnityComponent;
-            nodeToUse = ownershipToUse.Node;
         }
 
-        if (componentToUse == null || !componentToUse.Ok())
+        if (!publishing || ownershipToUse == null || ownershipToUse.Node.IsDisposed ||
+            componentToUse == null || !componentToUse.Ok())
         {
             return;
         }
@@ -322,23 +300,34 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
             return;
         }
 
-        acquiredReading.SetHeaderFrame(frameName());
-        MessageWithHeader acquiredHeader = acquiredReading;
-        if (!nodeToUse.TryUpdateROSTimestamp(ref acquiredHeader))
+        // The sensor owns the acquired reading until it is stored in readings, also when an exception is thrown.
+        T readingToDispose = acquiredReading;
+        bool timestamped = false;
+        try
         {
-            UnregisterExecutable();
-            return;
+            acquiredReading.SetHeaderFrame(frameName());
+            MessageWithHeader acquiredHeader = acquiredReading;
+            timestamped = ownershipToUse.Node.TryUpdateROSTimestamp(ref acquiredHeader);
+            if (timestamped)
+            {
+                lock (readingsMutex)
+                {
+                    if (ReferenceEquals(publisherOwnership, ownershipToUse))
+                    {
+                        readingToDispose = ReferenceEquals(readings, acquiredReading) ? null : readings;
+                        readings = acquiredReading;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            DisposeReading(readingToDispose);
         }
 
-        lock (readingsMutex)
+        if (!timestamped)
         {
-            if (rosParticipantsDisposed || !ReferenceEquals(publisherOwnership, ownershipToUse))
-            {
-                return;
-            }
-
-            readings = acquiredReading;
-            newReadings = true;
+            ReleaseRosParticipants();
         }
     }
 
@@ -352,26 +341,21 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
         CalculateFrameTime();
     }
 
-    void OnEnable()
-    {
-        RetryPendingPublisherCleanup();
-    }
-
     /// <summary>
-    /// Unregisters the executor callback before Unity disables this component, then invokes subclass cleanup.
+    /// Releases the ROS participants before Unity disables this component, then invokes subclass cleanup.
     /// </summary>
     void OnDisable()
     {
-        UnregisterExecutable();
+        ReleaseRosParticipants();
         OnSensorDisable();
     }
 
     /// <summary>
-    /// Unregisters the executor callback before Unity destroys this component, then invokes subclass cleanup.
+    /// Releases the ROS participants before Unity destroys this component, then invokes subclass cleanup.
     /// </summary>
     void OnDestroy()
     {
-        UnregisterExecutable();
+        ReleaseRosParticipants();
         OnSensorDestroy();
     }
 
@@ -389,129 +373,163 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
     {
     }
 
-    private void UnregisterExecutable()
+    private static void DisposeReading(T reading)
+    {
+        if (reading == null)
+        {
+            return;
+        }
+
+        try
+        {
+            reading.Dispose();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("Failed to dispose sensor reading: " + ex.Message);
+        }
+    }
+
+    private void ReleaseRosParticipants()
     {
         ROS2UnityComponent componentToUnregister;
         lock (readingsMutex)
         {
             componentToUnregister = ros2UnityComponent;
-            rosParticipantsDisposed = true;
-            publishing = false;
+            ros2UnityComponent = null;
         }
+        publishing = false;
 
         if (componentToUnregister != null)
         {
             componentToUnregister.UnregisterExecutable(ExecutorThreadSensorPublishAction);
         }
 
-        PublisherOwnership ownershipToRemove = null;
+        T readingToDispose;
         lock (readingsMutex)
         {
-            ros2UnityComponent = null;
-            ros2Node = null;
-            publisher = null;
+            readingToDispose = readings;
             readings = null;
-            newReadings = false;
-            var ownershipToRetire = publisherOwnership;
-            publisherOwnership = null;
-            if (ownershipToRetire != null)
+            if (publisherOwnership != null)
             {
-                ownershipToRetire.Retired = true;
-                retiredPublisherOwnerships.Add(ownershipToRetire);
-                if (ownershipToRetire.ActiveCalls == 0 && !ownershipToRetire.RemovalClaimed)
-                {
-                    ownershipToRetire.RemovalClaimed = true;
-                    ownershipToRemove = ownershipToRetire;
-                }
+                retiredPublisherOwnerships.Add(publisherOwnership);
+                publisherOwnership = null;
             }
-            publisherCleanupPending = retiredPublisherOwnerships.Count > 0;
         }
 
-        TryCompletePublisherRemoval(ownershipToRemove);
+        DisposeReading(readingToDispose);
+        RetryPendingPublisherRemovals();
+        HandOffPendingPublisherRemovals(componentToUnregister);
     }
 
-    private void CompletePublisherCall(PublisherOwnership ownership)
+    // A disabled or destroyed sensor no longer gets Update(), so the longer-lived component keeps retrying.
+    private void HandOffPendingPublisherRemovals(ROS2UnityComponent component)
     {
-        PublisherOwnership ownershipToRemove = null;
-        lock (readingsMutex)
-        {
-            ownership.ActiveCalls--;
-            if (ownership.ActiveCalls == 0 && ownership.Retired && !ownership.RemovalClaimed)
-            {
-                ownership.RemovalClaimed = true;
-                ownershipToRemove = ownership;
-            }
-        }
-
-        TryCompletePublisherRemoval(ownershipToRemove);
-    }
-
-    private bool RetryPendingPublisherCleanup()
-    {
-        PublisherOwnership ownershipToRemove = null;
-        lock (readingsMutex)
-        {
-            if (!publisherCleanupPending)
-            {
-                return false;
-            }
-
-            foreach (var ownership in retiredPublisherOwnerships)
-            {
-                if (ownership.ActiveCalls == 0 && !ownership.RemovalClaimed)
-                {
-                    ownership.RemovalClaimed = true;
-                    ownershipToRemove = ownership;
-                    break;
-                }
-            }
-        }
-
-        TryCompletePublisherRemoval(ownershipToRemove);
-        lock (readingsMutex)
-        {
-            return publisherCleanupPending;
-        }
-    }
-
-    private void TryCompletePublisherRemoval(PublisherOwnership ownership)
-    {
-        if (ownership == null)
+        if (component == null)
         {
             return;
         }
 
-        var removed = TryRemovePublisher(ownership.Node, ownership.Publisher);
         lock (readingsMutex)
         {
-            if (removed)
+            if (retiredPublisherOwnerships.Count == 0 || ReferenceEquals(publisherRemovalRetrier, component))
             {
-                retiredPublisherOwnerships.Remove(ownership);
-                publisherCleanupPending = retiredPublisherOwnerships.Count > 0;
+                return;
             }
-            else
+            publisherRemovalRetrier = component;
+        }
+        component.DeferParticipantRemoval(() => RetryHandedOffPublisherRemovals(component));
+    }
+
+    private bool RetryHandedOffPublisherRemovals(ROS2UnityComponent component)
+    {
+        RetryPendingPublisherRemovals();
+        lock (readingsMutex)
+        {
+            if (retiredPublisherOwnerships.Count > 0)
             {
-                ownership.RemovalClaimed = false;
-                publisherCleanupPending = true;
+                return false;
+            }
+            if (ReferenceEquals(publisherRemovalRetrier, component))
+            {
+                publisherRemovalRetrier = null;
+            }
+            return true;
+        }
+    }
+
+    private void CompletePublishCall(PublisherOwnership ownership)
+    {
+        bool retired;
+        lock (readingsMutex)
+        {
+            ownership.ActiveCalls--;
+            retired = !ReferenceEquals(publisherOwnership, ownership);
+        }
+
+        if (retired)
+        {
+            RetryPendingPublisherRemovals();
+        }
+    }
+
+    private void RetryPendingPublisherRemovals()
+    {
+        while (true)
+        {
+            PublisherOwnership ownershipToRemove = null;
+            lock (readingsMutex)
+            {
+                foreach (PublisherOwnership ownership in retiredPublisherOwnerships)
+                {
+                    if (ownership.ActiveCalls == 0 && !ownership.RemovalClaimed)
+                    {
+                        ownership.RemovalClaimed = true;
+                        ownershipToRemove = ownership;
+                        break;
+                    }
+                }
+            }
+
+            if (ownershipToRemove == null)
+            {
+                return;
+            }
+
+            bool removed = TryRemovePublisher(ownershipToRemove);
+            lock (readingsMutex)
+            {
+                if (removed)
+                {
+                    retiredPublisherOwnerships.Remove(ownershipToRemove);
+                }
+                else
+                {
+                    // Keep it for the next retry; stop retrying in this call.
+                    ownershipToRemove.RemovalClaimed = false;
+                    return;
+                }
             }
         }
     }
 
-    private static bool TryRemovePublisher(ROS2Node nodeToUse, Publisher<T> publisherToRemove)
+    // RemovePublisher also returns false when the spin gate times out, so only a disposed publisher or node counts
+    // as removed; a publisher removed elsewhere is disposed by its node.
+    private static bool TryRemovePublisher(PublisherOwnership ownership)
     {
-        if (nodeToUse == null || publisherToRemove == null || nodeToUse.IsDisposed)
+        if (ownership.Node.IsDisposed || ownership.Publisher.IsDisposed)
         {
             return true;
         }
 
         try
         {
-            return nodeToUse.RemovePublisher(publisherToRemove);
+            return ownership.Node.RemovePublisher(ownership.Publisher) || ownership.Publisher.IsDisposed;
         }
-        catch (Exception cleanup)
+        catch (Exception ex)
         {
-            Debug.LogException(cleanup);
-            return nodeToUse.IsDisposed;
+            Debug.LogWarning("Failed to remove ROS2 sensor publisher during cleanup: " + ex.Message);
+            return ownership.Node.IsDisposed || ownership.Publisher.IsDisposed;
         }
     }
 
