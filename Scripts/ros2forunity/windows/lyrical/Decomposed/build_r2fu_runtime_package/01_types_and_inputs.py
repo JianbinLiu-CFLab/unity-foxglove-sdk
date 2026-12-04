@@ -52,6 +52,8 @@ def require_inputs(paths: BuildPaths) -> tuple[dict[str, object], RuntimeArtifac
         raise ValueError(f"Unexpected artifact name: {paths.artifact.name}")
 
     artifact_hash = sha256_file(paths.artifact)
+    if artifact_hash != EXPECTED_ARTIFACT_SHA256:
+        raise ValueError(f"Runtime artifact sha256 does not match pinned Lyrical handoff: {artifact_hash} != {EXPECTED_ARTIFACT_SHA256}")
     artifact_size = paths.artifact.stat().st_size
 
     if not paths.inventory.exists():
