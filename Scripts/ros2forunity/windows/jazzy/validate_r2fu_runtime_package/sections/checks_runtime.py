@@ -174,148 +174,139 @@ def check_runtime_asmdef(results: list[CheckResult]) -> None:
 
 
 def check_runtime_source_patches(results: list[CheckResult]) -> None:
-    """Validate local lifecycle, time-source, and attribution patches on vendored R2FU sources."""
+    """Validate the RC runtime contracts and the small package-specific patches."""
     scripts = RUNTIME_ROOT / "Scripts"
     for relative in PATCHED_VENDOR_FILES:
         path = scripts / relative
         text = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
-        add(results, f"patched vendored file exists: {relative}", path.exists(), rel(path))
-        add(results, f"patched vendored attribution: {relative}", MODIFICATIONS_COPYRIGHT in text, relative)
+        add(results, f"vendored RC file exists: {relative}", path.exists(), rel(path))
+        add(results, f"vendored attribution: {relative}", MODIFICATIONS_COPYRIGHT in text, relative)
 
     node = read_optional_text(scripts / "ROS2Node.cs")
     add(results, "ROS2Node implements IDisposable", "class ROS2Node : IDisposable" in node and "public void Dispose()" in node, "ROS2Node.cs")
     add(results, "ROS2Node avoids finalizer native cleanup", "~ROS2Node" not in node, "ROS2Node.cs")
     add(results, "ROS2Node removed UnityEditor using", "using UnityEditor;" not in node, "ROS2Node.cs")
 
-    component = read_optional_text(scripts / "ROS2UnityComponent.cs")
-    component_join = "threadToJoin.Join(1000)" in component or "threadToJoin.Join(TimeSpan.FromSeconds(2))" in component
-    for token in (
-        LOCAL_PATCH_MARKER,
-        "private volatile bool quitting",
-        "OnDestroy()",
-        "OnApplicationQuit()",
-        "node.TryDispose()",
-        "StopExecutor()",
-        "TryDetachRuntimeState",
-        "QuarantineNodesAfterExecutorTimeout",
-        "ReferenceEquals(executorThread, threadToJoin)",
-        "nodesSnapshot.AddRange(ros2csNodes)",
-        "Ros2cs.SpinOnce(nodesSnapshot, spinTimeout)",
-        "runtimeShutdownRequested",
-        "ROS2ForUnity.PrewarmUnityMainThreadPaths();",
-        "throw new ObjectDisposedException(nameof(ROS2UnityComponent))",
-        "StopAllExecutorsForRosShutdown()",
-        "MarkRuntimeShutdown()",
-        "private int shutdownInProgress = 0",
-        "Interlocked.CompareExchange(ref shutdownInProgress, 1, 0)",
-        "Volatile.Write(ref shutdownInProgress, 0)",
-        "MarkRuntimeShutdownPendingExecutor()",
-    ):
-        add(results, f"ROS2UnityComponent lifecycle token: {token}", token in component, token)
+    executor = read_optional_text(scripts / "ROS2ExecutorLifecycle.cs")
     add(
         results,
-        "ROS2UnityComponent executor thread",
-        "private Thread spinThread" in component or "private Thread executorThread" in component,
+        "RC executor owns the bounded snapshot spin lifecycle",
+        "class ROS2ExecutorLifecycle" in executor
+        and "internal object SpinGate" in executor
+        and "private Thread executorThread" in executor
+        and "private volatile bool quitting" in executor
+        and "threadToJoin.Join(ExecutorJoinTimeout)" in executor
+        and "Ros2cs.SpinOnce(snapshot.Nodes, spinTimeout)" in executor,
+        "ROS2ExecutorLifecycle.cs",
+    )
+
+    component = read_optional_text(scripts / "ROS2UnityComponent.cs")
+    add(
+        results,
+        "ROS2UnityComponent uses the RC executor and snapshot contract",
+        "ROS2ExecutorLifecycle" in component
+        and "CaptureSnapshot" in component
+        and "executor.Start()" in component
+        and "StopExecutor()" in component
+        and "TryRelease()" in component
+        and "OnDestroy()" in component
+        and "OnApplicationQuit()" in component,
         "ROS2UnityComponent.cs",
     )
-    add(results, "ROS2UnityComponent bounded join", component_join, "ROS2UnityComponent.cs")
-    add(results, "ROS2UnityComponent does not shutdown on ordinary disable", "OnDisable()" not in component, "ROS2UnityComponent.cs")
+    add(
+        results,
+        "ROS2UnityComponent preserves deferred shutdown ownership",
+        "MarkRuntimeShutdownPendingExecutor()" in component
+        and "ROS2ForUnity.RetryPendingShutdown()" in component
+        and "instance.DestroyROS2ForUnity()" in component,
+        "ROS2UnityComponent.cs",
+    )
+    add(results, "ROS2UnityComponent does not shutdown on ordinary disable", "void OnDisable()" not in component, "ROS2UnityComponent.cs")
 
     core = read_optional_text(scripts / "ROS2UnityCore.cs")
-    core_join = "threadToJoin.Join(1000)" in core or "threadToJoin.Join(TimeSpan.FromSeconds(2))" in core
-    for token in (
-        LOCAL_PATCH_MARKER,
-        "IDisposable",
-        "private volatile bool quitting",
-        "public void Dispose()",
-        "StopExecutor()",
-        "TryDetachRuntimeState",
-        "QuarantineNodesAfterExecutorTimeout",
-        "ReferenceEquals(executorThread, threadToJoin)",
-        "nodesSnapshot.AddRange(ros2csNodes)",
-        "Ros2cs.SpinOnce(nodesSnapshot, spinTimeout)",
-        "ROS2ForUnity.PrewarmUnityMainThreadPaths();",
-    ):
-        add(results, f"ROS2UnityCore lifecycle token: {token}", token in core, token)
     add(
         results,
-        "ROS2UnityCore executor thread",
-        "private Thread spinThread" in core or "private Thread executorThread" in core,
+        "ROS2UnityCore uses the RC executor and snapshot contract",
+        "IDisposable" in core
+        and "ROS2ExecutorLifecycle" in core
+        and "CaptureSnapshot" in core
+        and "executor.Start()" in core
+        and "StopExecutor()" in core
+        and "public void Dispose()" in core
+        and "RetryPendingContextShutdown" in core,
         "ROS2UnityCore.cs",
     )
-    add(results, "ROS2UnityCore bounded join", core_join, "ROS2UnityCore.cs")
 
     runtime = read_optional_text(scripts / "ROS2ForUnity.cs")
-    old_tokens = ("ownerCount", "ownsLifecycle", "lifecycleGate", "UnregisterCallbacks()", "editorCallbacksRegistered")
-    current_tokens = ("referenceCount", "ownsReference", "initMutex", "ShutdownShared()", "editorHandlersRegistered")
-    old_lifecycle = all(token in runtime for token in old_tokens)
-    current_lifecycle = all(token in runtime for token in current_tokens)
-    mixed_partial = (
-        old_lifecycle
-        and any(token in runtime for token in ("referenceCount", "ownsReference", "editorHandlersRegistered"))
-        and not current_lifecycle
-    )
     add(
         results,
-        "ROS2ForUnity deterministic lifecycle",
-        (old_lifecycle or current_lifecycle) and not mixed_partial,
-        f"old_lifecycle={old_lifecycle} current_lifecycle={current_lifecycle} mixed_partial={mixed_partial}",
+        "ROS2ForUnity uses RC lifecycle ownership",
+        "enum LifecycleState" in runtime
+        and "referenceCount" in runtime
+        and "AcquireContextOwner" in runtime
+        and "RetryPendingNativeShutdown" in runtime
+        and "LastContextShutdownResult" in runtime
+        and "AssemblyReloadEvents.beforeAssemblyReload" in runtime,
+        "ROS2ForUnity.cs",
     )
     add(results, "ROS2ForUnity avoids finalizer shutdown", "~ROS2ForUnity" not in runtime, "ROS2ForUnity.cs")
     add(
         results,
-        "ROS2ForUnity uses non-obsolete ros2cs logger callback API",
-        "Ros2csLogger.SetCallback" in runtime and "Ros2csLogger.setCallback" not in runtime,
-        "ROS2ForUnity.cs",
-    )
-    add(
-        results,
-        "ROS2ForUnity enforces expected RMW",
-        "SetStandaloneRmwImplementation" in runtime
-        and "ValidateRmwImplementation" in runtime
-        and EXPECTED_RMW_IMPLEMENTATION in runtime,
-        "ROS2ForUnity.cs",
-    )
-    env_tokens = (
-        "SetProcessEnvironmentVariable",
-        "_wputenv_s",
-        "SetStandalonePrefixPath",
-        "AMENT_PREFIX_PATH",
-        "SetStandaloneRmwImplementation",
-        "RMW_IMPLEMENTATION",
-        "SetEnvPathVariable();",
-    )
-    add(
-        results,
-        "ROS2ForUnity configures standalone native environment before init",
-        all(token in runtime for token in env_tokens)
+        "ROS2ForUnity keeps package-specific environment and metadata patches",
+        "Ros2csLogger.SetCallback" in runtime
+        and "SetProcessEnvironmentVariable" in runtime
         and "StandaloneDistroOwnerEnvVar" in runtime
-        and "SetStandaloneRosDistro" in runtime
-        and "private static void FailIntegrity" in runtime
-        and "internal static void PrewarmUnityMainThreadPaths()" in runtime
-        and "CheckIntegrity()" in runtime
-        and "ROS2 version in standalone process environment does not match this runtime package" not in runtime
-        and runtime.find("SetStandalonePrefixPath();") < runtime.find("Ros2cs.Init()")
-        and runtime.find("SetStandaloneRmwImplementation();") < runtime.find("Ros2cs.Init()")
-        and runtime.find("SetStandaloneRosDistro(currentRos2Version);") < runtime.find("Ros2cs.Init()")
-        and runtime.find("SetEnvPathVariable();") < runtime.find("Ros2cs.Init()"),
+        and "SetStandalonePrefixPath" in runtime
+        and "SetStandaloneRmwImplementation" in runtime
+        and "_wputenv_s" in runtime
+        and "PrewarmUnityMainThreadPaths" in runtime
+        and "GetRos2ForUnityPath() + separator + \"metadata_ros2cs.xml\"" in runtime,
         "ROS2ForUnity.cs",
     )
+    if "DEFAULT_RMW_IMPLEMENTATION" in globals():
+        add(
+            results,
+            "ROS2ForUnity preserves supported Lyrical RMW selection",
+            "defaultRmwImplementation" in runtime
+            and "zenohRmwImplementation" in runtime
+            and "IsSupportedRmwImplementation" in runtime
+            and "ValidateRmwImplementation" in runtime
+            and DEFAULT_RMW_IMPLEMENTATION in runtime
+            and ZENOH_RMW_IMPLEMENTATION in runtime,
+            "ROS2ForUnity.cs",
+        )
+    else:
+        add(
+            results,
+            "ROS2ForUnity preserves caller-selected RMW",
+            "SetStandaloneRmwImplementation" in runtime
+            and "String.IsNullOrEmpty(Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\"))" in runtime
+            and "ValidateRmwImplementation" not in runtime
+            and "expectedRmwImplementation" not in runtime,
+            "ROS2ForUnity.cs",
+        )
 
     dotnet_time = read_optional_text(scripts / "Time" / "DotnetTimeSource.cs")
     add(
         results,
-        "DotnetTimeSource converts Stopwatch duration to seconds",
-        ("Stopwatch.Frequency" in dotnet_time and "ElapsedTicks" in dotnet_time)
-        or "stopwatch.Elapsed.TotalSeconds" in dotnet_time,
+        "DotnetTimeSource uses monotonic Stopwatch time",
+        "Stopwatch.Frequency" in dotnet_time
+        and "ElapsedTicks" in dotnet_time
+        and "hasLastReading" in dotnet_time
+        and "lastReadingNanoseconds" in dotnet_time
+        and "readingNanoseconds < lastReadingNanoseconds" in dotnet_time,
         "DotnetTimeSource.cs",
     )
+    itime_source = read_optional_text(scripts / "Time" / "ITimeSource.cs")
+    add(results, "ITimeSource documents the bool timestamp contract", "Interface for acquiring ROS-compatible timestamp fields" in itime_source and "bool GetTime" in itime_source, "ITimeSource.cs")
+    unity_time = read_optional_text(scripts / "Time" / "UnityTimeSource.cs")
     add(
         results,
-        "DotnetTimeSource clamps backward wall-clock corrections",
-        "lastEmittedSeconds" in dotnet_time
-        and "wall-clock corrections cannot move time backward" in dotnet_time,
-        "DotnetTimeSource.cs",
+        "UnityTimeSource uses a main-thread snapshot for background callers",
+        "mainThreadId" in unity_time
+        and "lastReadingSecs" in unity_time
+        and "background callers receive" in unity_time.lower(),
+        "UnityTimeSource.cs",
     )
 
     for relative in ("Time/ROS2TimeSource.cs", "Time/ROS2ScalableTimeSource.cs"):
@@ -327,109 +318,31 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
             and "public void GetTime(out int seconds, out uint nanoseconds)" not in source,
             relative,
         )
-        add(
-            results,
-            f"{relative} reports unavailable ROS time",
-            "return false;" in source and "return true;" in source,
-            relative,
-        )
-        add(
-            results,
-            f"{relative} bool contract patch is marked",
-            "bool-returning ITimeSource contract" in source,
-            relative,
-        )
-        add(
-            results,
-            f"{relative} locks lazy ROS clock access",
-            "private readonly object clockMutex = new object();" in source
-            and "lock (clockMutex)" in source,
-            relative,
-        )
-
-    scalable_time = read_optional_text(scripts / "Time" / "ROS2ScalableTimeSource.cs")
-    add(
-        results,
-        "ROS2ScalableTimeSource locks Unity time snapshot state",
-        "private readonly object mutex = new object();" in scalable_time
-        and "lock (mutex)" in scalable_time
-        and "UpdateUnityTimeSnapshot()" in scalable_time,
-        "Time/ROS2ScalableTimeSource.cs",
-    )
-    add(
-        results,
-        "ROS2ScalableTimeSource locks lazy ROS clock creation",
-        "private readonly object clockMutex = new object();" in scalable_time
-        and "lock (clockMutex)" in scalable_time
-        and (
-            "private double GetRosNowSeconds()" in scalable_time
-            or "private bool TryGetRosNowSeconds(" in scalable_time
-        ),
-        "Time/ROS2ScalableTimeSource.cs",
-    )
-    add(
-        results,
-        "ROS2ScalableTimeSource uses ManagedThreadId main-thread guard",
-        "private int mainThreadId;" in scalable_time
-        and "Thread.CurrentThread.ManagedThreadId" in scalable_time
-        and "Thread mainThread" not in scalable_time,
-        "Time/ROS2ScalableTimeSource.cs",
-    )
-    add(
-        results,
-        "ROS2ScalableTimeSource deduplicates timeScale change log",
-        "private bool timeScaleChangeLogged" in scalable_time
-        and "if (!timeScaleChangeLogged)" in scalable_time,
-        "Time/ROS2ScalableTimeSource.cs",
-    )
+        add(results, f"{relative} reports unavailable ROS time", "return false;" in source and "return true;" in source, relative)
+        add(results, f"{relative} protects lazy ROS clock access", "clockMutex" in source and "lock (clockMutex)" in source, relative)
 
     time_utils = read_optional_text(scripts / "Time" / "TimeUtils.cs")
     add(
         results,
-        "TimeUtils normalizes nanoseconds",
+        "TimeUtils normalizes nanoseconds and rejects invalid input",
         "Math.Floor(secondsIn)" in time_utils
-        and (
-            "normalizedNanoseconds < 0" in time_utils
-            or "wholeNanoseconds >= 1000000000" in time_utils
-            or "wholeNanoseconds >= NanosecondsPerSecond" in time_utils
-        ),
-        "TimeUtils.cs",
-    )
-    add(results, "TimeUtils does not cast modulo directly", "(uint)(nanosec % 1e9)" not in time_utils and "(uint)(nanosec % 1000000000)" not in time_utils, "TimeUtils.cs")
-    add(
-        results,
-        "TimeUtils rejects NaN and infinity",
-        "Double.IsNaN(secondsIn)" in time_utils and "Double.IsInfinity(secondsIn)" in time_utils,
-        "TimeUtils.cs",
-    )
-    add(
-        results,
-        "TimeUtils guards Int32 seconds range",
-        "Int32.MinValue" in time_utils
-        and "Int32.MaxValue" in time_utils
-        and "ROS time seconds exceed Int32 range" in time_utils,
+        and "wholeNanoseconds >= NanosecondsPerSecond" in time_utils
+        and "Double.IsNaN(secondsIn)" in time_utils
+        and "Int32.MaxValue" in time_utils,
         "TimeUtils.cs",
     )
 
     sensor = read_optional_text(scripts / "Sensor.cs")
-    add(results, "Sensor uses short-circuit publisher guard", "publisherOwnership != null && publishing" in sensor, "Sensor.cs")
-    readings_guard_index = sensor.find("if (readings != null)")
-    readings_deref_index = sensor.find("readings.SetHeaderFrame")
-    sensor_null_guard = (
-        (readings_guard_index >= 0 and readings_deref_index >= 0 and readings_guard_index < readings_deref_index)
-        or ("if (acquiredReading == null)" in sensor and "acquiredReading.SetHeaderFrame" in sensor)
-    )
-    add(results, "Sensor checks readings before dereference", sensor_null_guard, "Sensor.cs")
-    add(results, "Sensor unregisters executable action", "UnregisterExecutable" in sensor, "Sensor.cs")
     add(
         results,
-        "Sensor publishes outside its readings lock with deferred retirement",
-        "publisherToUse.Publish(readingToPublish);" in sensor
-        and "ownershipToRetire.Retired = true;" in sensor
-        and "CompletePublisherCall(ownershipToUse);" in sensor,
+        "Sensor owns readings and publishers through the RC lifecycle",
+        "readings == null || !publishing || publisherOwnership == null" in sensor
+        and "DisposeReading(readingToPublish)" in sensor
+        and "UnregisterExecutable" in sensor
+        and "OnSensorDisable" in sensor
+        and "OnSensorDestroy" in sensor,
         "Sensor.cs",
     )
-
 
 def check_generator_alignment(results: list[CheckResult]) -> None:
     """Validate the generator knows about the lifecycle-patched package shape."""

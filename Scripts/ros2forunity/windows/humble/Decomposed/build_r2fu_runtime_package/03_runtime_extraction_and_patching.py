@@ -17,6 +17,8 @@ def extract_runtime(paths: BuildPaths) -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             with archive.open(info) as source, target.open("wb") as destination:
                 shutil.copyfileobj(source, destination)
+            if relative.as_posix() == "Ros2ForUnity/Scripts/Time/DotnetTimeSource.cs":
+                write_text(target, target.read_text(encoding="utf-8"))
 
 
 def normalize_ros2cs_plugin_roots(package: Path) -> None:
@@ -77,6 +79,7 @@ def patch_ros2_for_unity(package: Path) -> None:
     text = source.read_text(encoding="utf-8")
     text = patch_ros2cs_logger_callback_api(text)
     text = patch_runtime_metadata_path(text)
+    text = "\n".join(line.rstrip() for line in text.splitlines()) + "\n"
     if UNITY_PACKAGE_PATH_PATCH_MARKER in text:
         write_text(source, text)
         return

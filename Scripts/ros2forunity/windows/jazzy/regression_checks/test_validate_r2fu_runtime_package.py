@@ -472,7 +472,8 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         ).read_text(encoding="utf-8", errors="replace")
 
         self.assertIn("SetStandaloneRmwImplementation", source)
-        self.assertIn("ValidateRmwImplementation", source)
+        self.assertIn("String.IsNullOrEmpty(Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\"))", source)
+        self.assertNotIn("ValidateRmwImplementation", source)
         self.assertIn("rmw_fastrtps_cpp", source)
 
     def test_runtime_asmdef_is_windows_constrained(self) -> None:

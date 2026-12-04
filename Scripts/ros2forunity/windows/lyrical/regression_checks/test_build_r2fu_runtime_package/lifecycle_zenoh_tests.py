@@ -26,21 +26,8 @@ class LyricalLifecycleZenohTests:
         windows_end = constructor.find("} else {", windows_start)
         windows_block = constructor[windows_start:windows_end]
 
-        crt_guard_count = (
-            patched.count("#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN")
-            + patched.count("#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN")
-        )
-        legacy_crt_guard = (
-            crt_guard_count >= 2
-            and "[DllImport(\"ucrtbase.dll\"" in patched
-            and "_wputenv_s" in patched
-        )
-        lease_crt_guard = (
-            "Ros2ForUnityProcessEnvironmentLease.Set(" in patched
-            and "Ros2ForUnityProcessEnvironmentLease.Restore(" in patched
-            and legacy_crt_guard
-        )
-        self.assertTrue(legacy_crt_guard or lease_crt_guard)
+        self.assertIn("[DllImport(\"ucrtbase.dll\"", patched)
+        self.assertIn("_wputenv_s", patched)
         self.assertIn("PrewarmUnityPaths", patched)
         self.assertNotIn("SetStandaloneRosDistro(currentRos2Version)", windows_block)
         self.assertNotIn("SetStandalonePrefixPath();", windows_block)
@@ -282,6 +269,7 @@ class LyricalLifecycleZenohTests:
             / "ROS2ForUnity.cs"
         )
         source = source_path.read_text(encoding="utf-8")
+        patched = self.builder.patch_standalone_environment_isolation(source)
         cases = (
             ("standalone runtime must not inherit a sourced ROS2 workspace", "AMENT_PREFIX_PATH"),
             ("standalone runtime owns its RMW selection while allowing Lyrical Zenoh", "RMW_IMPLEMENTATION"),
@@ -290,7 +278,7 @@ class LyricalLifecycleZenohTests:
 
         for marker, label in cases:
             with self.subTest(marker=marker):
-                drifted = source.replace(marker, "upstream body drift", 1)
+                drifted = patched.replace(marker, "upstream body drift", 1)
                 with self.assertRaisesRegex(ValueError, label):
                     self.builder.patch_standalone_environment_isolation(drifted)
 

@@ -423,7 +423,8 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         )
 
         self.assertIn("SetStandaloneRmwImplementation", source)
-        self.assertIn("ValidateRmwImplementation", source)
+        self.assertIn("String.IsNullOrEmpty(Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\"))", source)
+        self.assertNotIn("ValidateRmwImplementation", source)
         self.assertIn("rmw_fastrtps_cpp", source)
 
     def test_runtime_asmdef_is_windows_constrained(self) -> None:
@@ -447,7 +448,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         )
 
         self.assertEqual(1, source.count("private static extern int _wputenv_s"))
-        self.assertIn("_wputenv_s(name, value ?? String.Empty)", source)
+        self.assertIn("_wputenv_s(name, value)", source)
 
     def test_generator_alignment_reports_missing_generator_as_failed_check(self) -> None:
         """Missing generator source should produce a structured failed result."""
