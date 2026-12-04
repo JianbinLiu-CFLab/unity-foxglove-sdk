@@ -197,18 +197,8 @@ def runtime_asmdef() -> dict[str, object]:
 
 
 def collect_local_patch_overlays(package: Path) -> dict[str, str]:
-    """Capture committed local patches before regenerating from the upstream artifact."""
-    scripts = package / "Runtime" / "Ros2ForUnity" / "Scripts"
-    if not scripts.exists():
-        return {}
-
-    overlays: dict[str, str] = {}
-    for path in scripts.rglob("*.cs"):
-        text = path.read_text(encoding="utf-8", errors="replace")
-        relative = path.relative_to(package).as_posix()
-        if LOCAL_PATCH_MARKER in text or relative in LOCAL_PATCH_OVERLAY_FILES:
-            overlays[relative] = text
-    return overlays
+    """Do not replay whole upstream scripts during RC regeneration."""
+    return {}
 
 
 def collect_meta_overlays(package: Path) -> dict[str, bytes]:

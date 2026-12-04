@@ -34,7 +34,7 @@ PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
 PACKAGE_VERSION = "0.1.0-preview.1"
 RUNTIME_ID = "r2fu-jazzy-win64"
 ARTIFACT_NAME = "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip"
-EXPECTED_ARTIFACT_SHA256 = "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d"
+EXPECTED_ARTIFACT_SHA256 = "e790298444770e66eb20a1046d1597e9cb48a1c647bde8f36154c0915fa31a10"
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
 DEFAULT_ARTIFACT = ROOT / "r2fu-runtime-artifacts" / "jazzy" / "windows_x86_64" / ARTIFACT_NAME
@@ -52,17 +52,7 @@ UPSTREAM_LICENSE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Upst
 UNITY_PACKAGE_PATH_PATCH_MARKER = "Unity2Foxglove package path support"
 LOCAL_PATCH_MARKER = "U2F-LOCAL-PATCH"
 MODIFICATIONS_COPYRIGHT = "Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors."
-LOCAL_PATCH_OVERLAY_FILES = {
-    "Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs",
-    "Runtime/Ros2ForUnity/Scripts/ROS2Node.cs",
-    "Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs",
-    "Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs",
-    "Runtime/Ros2ForUnity/Scripts/Sensor.cs",
-    "Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs",
-    "Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.ProcessEnvironmentLease.cs",
-    "Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs",
-    "Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs",
-}
+LOCAL_PATCH_OVERLAY_FILES: set[str] = set()
 PHASE161_ADDED_DLLS = (
     "Ros2ForUnity/Plugins/Windows/x86_64/actionlib_msgs__rosidl_generator_c.dll",
     "Ros2ForUnity/Plugins/Windows/x86_64/actionlib_msgs__rosidl_typesupport_c.dll",

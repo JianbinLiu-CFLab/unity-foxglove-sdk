@@ -34,6 +34,7 @@ PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"
 PACKAGE_VERSION = "0.1.0-preview.1"
 RUNTIME_ID = "r2fu-lyrical-win64"
 ARTIFACT_NAME = "Ros2ForUnity_lyrical_standalone_windows_x86_64.zip"
+EXPECTED_ARTIFACT_SHA256 = "e676e08bab914b4d8640609826282b4a10c245afbdeb70b026879d166fe28893"
 DEFAULT_RMW_IMPLEMENTATION = "rmw_fastrtps_cpp"
 ZENOH_RMW_IMPLEMENTATION = "rmw_zenoh_cpp"
 SUPPORTED_RMW_IMPLEMENTATIONS = (DEFAULT_RMW_IMPLEMENTATION, ZENOH_RMW_IMPLEMENTATION)
@@ -53,7 +54,7 @@ CRITICAL_RUNTIME_FILES = (
 )
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-DEFAULT_ARTIFACT = ROOT / "build" / "dist" / ARTIFACT_NAME
+DEFAULT_ARTIFACT = ROOT / "r2fu-runtime-artifacts" / "lyrical" / "windows_x86_64" / ARTIFACT_NAME
 DEFAULT_INVENTORY = (
     ROOT
     / "Packages"
@@ -67,17 +68,7 @@ UPSTREAM_LICENSE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Upst
 UNITY_PACKAGE_PATH_PATCH_MARKER = "Unity2Foxglove package path support"
 LOCAL_PATCH_MARKER = "U2F-LOCAL-PATCH"
 MODIFICATIONS_COPYRIGHT = "Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors."
-LOCAL_PATCH_OVERLAY_FILES = {
-    "Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs",
-    "Runtime/Ros2ForUnity/Scripts/ROS2Node.cs",
-    "Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs",
-    "Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs",
-    "Runtime/Ros2ForUnity/Scripts/Sensor.cs",
-    "Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs",
-    "Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.ProcessEnvironmentLease.cs",
-    "Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs",
-    "Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs",
-}
+LOCAL_PATCH_OVERLAY_FILES: set[str] = set()
 
 
 _PHASE192_SECTION_MANIFEST_PATH = Path(__file__).with_name("section_manifest.py")

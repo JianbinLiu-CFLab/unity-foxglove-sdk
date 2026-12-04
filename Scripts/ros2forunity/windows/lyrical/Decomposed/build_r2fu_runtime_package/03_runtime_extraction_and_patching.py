@@ -77,36 +77,28 @@ def prune_non_contract_examples(package: Path) -> None:
 
 
 def patch_ros2_for_unity(package: Path) -> None:
-    """Patch ROS2ForUnity.cs so the runtime can live inside a Unity package."""
+    """Patch only Unity package paths while preserving the RC lifecycle implementation."""
     source = package / "Runtime" / "Ros2ForUnity" / "Scripts" / "ROS2ForUnity.cs"
     text = source.read_text(encoding="utf-8")
     text = patch_ros2cs_logger_callback_api(text)
     text = patch_runtime_metadata_path(text)
     if UNITY_PACKAGE_PATH_PATCH_MARKER in text:
-        text = patch_rmw_guard(text)
-        text = patch_standalone_environment_isolation(text)
-        text = patch_runtime_lifecycle_safety(text)
         write_text(source, text)
         return
+    anchor = '    private static string ros2ForUnityAssetFolderName = "Ros2ForUnity";' + chr(10)
     if "unity2FoxgloveRuntimePackageName" not in text:
-        text = text.replace(
-            '    private static string ros2ForUnityAssetFolderName = "Ros2ForUnity";\n',
-            '    private static string ros2ForUnityAssetFolderName = "Ros2ForUnity";\n' + PACKAGE_CONSTANTS_BLOCK,
-        )
-    old_copyright = "// Modifications Copyright (c) 2026 Jianbin Liu.\n"
-    new_copyright = "// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.\n"
-    if old_copyright not in text:
-        raise ValueError("Could not find upstream modifications copyright line to patch.")
-    text = text.replace(old_copyright, new_copyright, 1)
-    if UPSTREAM_PATH_BLOCK in text:
-        text = text.replace(UPSTREAM_PATH_BLOCK, PACKAGE_PATH_BLOCK)
-    elif UPSTREAM_COMPUTE_PATH_BLOCK in text:
-        text = text.replace(UPSTREAM_COMPUTE_PATH_BLOCK, PACKAGE_COMPUTE_PATH_BLOCK)
-    else:
-        raise ValueError("Could not find upstream ROS2ForUnity path block to patch.")
-    text = patch_rmw_guard(text)
-    text = patch_standalone_environment_isolation(text)
-    text = patch_runtime_lifecycle_safety(text)
+        text = text.replace(anchor, anchor + PACKAGE_CONSTANTS_BLOCK, 1)
+    old_copyright = "// Modifications Copyright (c) 2026 Jianbin Liu." + chr(10)
+    new_copyright = "// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors." + chr(10)
+    if old_copyright in text:
+        text = text.replace(old_copyright, new_copyright, 1)
+    if UNITY_PACKAGE_PATH_PATCH_MARKER not in text:
+        if UPSTREAM_PATH_BLOCK in text:
+            text = text.replace(UPSTREAM_PATH_BLOCK, PACKAGE_PATH_BLOCK, 1)
+        elif UPSTREAM_COMPUTE_PATH_BLOCK in text:
+            text = text.replace(UPSTREAM_COMPUTE_PATH_BLOCK, PACKAGE_COMPUTE_PATH_BLOCK, 1)
+        else:
+            raise ValueError("Could not find upstream ROS2ForUnity path block to patch.")
     write_text(source, text)
 
 
