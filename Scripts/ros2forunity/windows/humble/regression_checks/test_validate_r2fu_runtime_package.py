@@ -422,7 +422,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
             self.validator.RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs"
         )
 
-        self.assertIn("expectedRmwImplementation", source)
+        self.assertIn("SetStandaloneRmwImplementation", source)
         self.assertIn("ValidateRmwImplementation", source)
         self.assertIn("rmw_fastrtps_cpp", source)
 

@@ -81,37 +81,25 @@ class LyricalRuntimeOverlayTests:
             ),
         )
 
-    def test_sensor_overlay_survives_runtime_regeneration(self) -> None:
-        """The patched Sensor source must be restored after an upstream refresh."""
+    def test_sensor_source_is_not_replayed_as_an_overlay(self) -> None:
+        """Sensor.cs comes from the pinned RC source."""
         with tempfile.TemporaryDirectory() as temp:
             package = Path(temp) / "package"
             sensor = package / "Runtime" / "Ros2ForUnity" / "Scripts" / "Sensor.cs"
             sensor.parent.mkdir(parents=True)
             sensor.write_text("patched sensor\n", encoding="utf-8")
 
-            overlays = self.builder.collect_local_patch_overlays(package)
-            relative = "Runtime/Ros2ForUnity/Scripts/Sensor.cs"
-            self.assertEqual("patched sensor\n", overlays[relative])
+            self.assertEqual({}, self.builder.collect_local_patch_overlays(package))
 
-            sensor.write_text("upstream sensor\n", encoding="utf-8")
-            self.builder.apply_local_patch_overlays(package, overlays)
-            self.assertEqual("patched sensor\n", sensor.read_text(encoding="utf-8"))
-
-    def test_ros2_for_unity_overlay_survives_runtime_regeneration(self) -> None:
-        """The lifecycle/environment patch must be restored after an upstream refresh."""
+    def test_ros2_for_unity_source_is_not_replayed_as_an_overlay(self) -> None:
+        """ROS2ForUnity.cs comes from the pinned RC source."""
         with tempfile.TemporaryDirectory() as temp:
             package = Path(temp) / "package"
             source = package / "Runtime" / "Ros2ForUnity" / "Scripts" / "ROS2ForUnity.cs"
             source.parent.mkdir(parents=True)
             source.write_text("process environment lease marker\n", encoding="utf-8")
 
-            overlays = self.builder.collect_local_patch_overlays(package)
-            relative = "Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs"
-            self.assertEqual("process environment lease marker\n", overlays[relative])
-
-            source.write_text("upstream source\n", encoding="utf-8")
-            self.builder.apply_local_patch_overlays(package, overlays)
-            self.assertEqual("process environment lease marker\n", source.read_text(encoding="utf-8"))
+            self.assertEqual({}, self.builder.collect_local_patch_overlays(package))
 
     def test_patch_ros2_for_unity_requires_copyright_replacement(self) -> None:
         """Patch generation fails when the expected copyright line is absent."""
@@ -216,8 +204,9 @@ class LyricalRuntimeOverlayTests:
 
             paths = self.builder.BuildPaths(artifact, inventory, root / "package")
             with mock.patch.object(self.builder, "UPSTREAM_LICENSE", root / "missing" / "LICENSE.AL2"):
-                with self.assertRaisesRegex(FileNotFoundError, "Missing upstream ROS2 For Unity license"):
-                    self.builder.require_inputs(paths)
+                with mock.patch.object(self.builder, "EXPECTED_ARTIFACT_SHA256", self.builder.sha256_file(artifact)):
+                    with self.assertRaisesRegex(FileNotFoundError, "Missing upstream ROS2 For Unity license"):
+                        self.builder.require_inputs(paths)
 
     def test_patch_rmw_guard_replaces_multiline_validate_body(self) -> None:
         """RMW guard replacement handles an upstream multiline validation body."""

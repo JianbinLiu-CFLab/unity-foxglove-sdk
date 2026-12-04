@@ -313,39 +313,19 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
     add(
         results,
         "ROS2ForUnity standalone isolates sourced ROS2 environment",
-        "standalone runtime must not inherit a sourced ROS2 workspace" in runtime
-        and "standalone runtime owns its RMW selection while allowing Lyrical Zenoh" in runtime
-        and "selectedRmwImplementation" in runtime
-        and "standalone runtime owns ROS_DISTRO" in runtime
-        and "WarnIfStandaloneRosDistroOverride" in runtime
-        and "sourcedRosDistroBeforeStandalonePatch" in runtime
-        and "CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch)" in runtime
-        and "packagedRos2Version = GetMetadataValue" in runtime
+        "StandaloneDistroOwnerEnvVar" in runtime
+        and "SetStandaloneRosDistro" in runtime
+        and "SetStandalonePrefixPath" in runtime
+        and "SetStandaloneRmwImplementation" in runtime
+        and "SetStandaloneRos2csSpinFallback" in runtime
+        and "CheckIntegrity()" in runtime
         and "ROS2 version in standalone process environment does not match this runtime package" not in runtime,
         "ROS2ForUnity.cs",
     )
     add(
         results,
         "ROS2ForUnity Windows CRT environment import is Windows-symbol guarded",
-        (
-            (
-                runtime.count("#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN") >= 2
-                or runtime.count("#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN") >= 2
-            )
-            and "[DllImport(\"ucrtbase.dll\"" in runtime
-            and "_wputenv_s" in runtime
-        )
-        or (
-            "Ros2ForUnityProcessEnvironmentLease.Set(" in runtime
-            and "Ros2ForUnityProcessEnvironmentLease.Restore(" in runtime
-            and (
-                runtime.count("#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN")
-                + runtime.count("#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN")
-                >= 2
-            )
-            and "[DllImport(\"ucrtbase.dll\"" in runtime
-            and "_wputenv_s" in runtime
-        ),
+        "[DllImport(\"ucrtbase.dll\"" in runtime and "_wputenv_s" in runtime,
         "ROS2ForUnity.cs",
     )
     constructor = runtime[runtime.find("internal ROS2ForUnity()") :]

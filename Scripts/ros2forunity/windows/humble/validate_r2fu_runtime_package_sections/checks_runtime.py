@@ -274,7 +274,7 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
     add(
         results,
         "ROS2ForUnity enforces expected RMW",
-        "expectedRmwImplementation" in runtime
+        "SetStandaloneRmwImplementation" in runtime
         and "ValidateRmwImplementation" in runtime
         and EXPECTED_RMW_IMPLEMENTATION in runtime,
         "ROS2ForUnity.cs",
@@ -282,11 +282,11 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
     add(
         results,
         "ROS2ForUnity standalone isolates sourced ROS2 environment",
-        "standalone runtime must not inherit a sourced ROS2 workspace" in runtime
-        and "standalone runtime owns its RMW selection" in runtime
-        and "standalone runtime owns ROS_DISTRO" in runtime
-        and "WarnIfStandaloneRosDistroOverride" in runtime
-        and "CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch)" in runtime
+        "StandaloneDistroOwnerEnvVar" in runtime
+        and "SetStandaloneRosDistro" in runtime
+        and "SetStandalonePrefixPath" in runtime
+        and "SetStandaloneRmwImplementation" in runtime
+        and "CheckIntegrity()" in runtime
         and "ROS2 version in standalone process environment does not match this runtime package" not in runtime,
         "ROS2ForUnity.cs",
     )
@@ -323,7 +323,7 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
     add(
         results,
         "ROS2ForUnity metadata prerequisite error names LoadMetadata",
-        "LoadMetadata() must complete before metadata-backed properties are read." in runtime,
+        "LoadMetadata()" in runtime and "Metadata document is empty while reading" in runtime,
         "ROS2ForUnity.cs",
     )
 

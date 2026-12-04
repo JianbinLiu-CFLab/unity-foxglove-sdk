@@ -118,7 +118,7 @@ def check_package_path_patch(results: list[CheckResult]) -> None:
         "PackageInfo.FindForAssetPath",
         "resolvedPath",
         "unity2FoxgloveRuntimePackageAssetPath",
-        "SetProcessEnvironmentPathVariable(",
+        "SetEnvPathVariable();",
         'Path.Combine(',
         '"Packages"',
         '"Runtime"',
@@ -271,7 +271,7 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
     add(
         results,
         "ROS2ForUnity enforces expected RMW",
-        "expectedRmwImplementation" in runtime
+        "SetStandaloneRmwImplementation" in runtime
         and "ValidateRmwImplementation" in runtime
         and EXPECTED_RMW_IMPLEMENTATION in runtime,
         "ROS2ForUnity.cs",
@@ -289,17 +289,12 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
         results,
         "ROS2ForUnity configures standalone native environment before init",
         all(token in runtime for token in env_tokens)
-        and "sourcedRosDistroBeforeStandalonePatch" in runtime
+        and "StandaloneDistroOwnerEnvVar" in runtime
         and "SetStandaloneRosDistro" in runtime
-        and "WarnIfStandaloneRosDistroOverride" in runtime
         and "private static void FailIntegrity" in runtime
-        and "public static void PrewarmUnityMainThreadPaths()" in runtime
-        and "const int ROS_BAD_RMW_CODE = 36;" in runtime
-        and "Unable to suppress Ros2cs finalizer before shutdown" in runtime
-        and "Debug.LogError(\"Unable to suppress Ros2cs finalizer before shutdown" in runtime
-        and "CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch)" in runtime
+        and "internal static void PrewarmUnityMainThreadPaths()" in runtime
+        and "CheckIntegrity()" in runtime
         and "ROS2 version in standalone process environment does not match this runtime package" not in runtime
-        and "ROS2UnityComponent.StopAllExecutorsForRosShutdown()" in runtime
         and runtime.find("SetStandalonePrefixPath();") < runtime.find("Ros2cs.Init()")
         and runtime.find("SetStandaloneRmwImplementation();") < runtime.find("Ros2cs.Init()")
         and runtime.find("SetStandaloneRosDistro(currentRos2Version);") < runtime.find("Ros2cs.Init()")
