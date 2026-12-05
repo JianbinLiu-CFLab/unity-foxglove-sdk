@@ -89,6 +89,15 @@
       "replacement": "ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock, Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
       "base_count": 5,
       "head_count": 4
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "reason": "Exercise the installed sensor rate, frame owner, cleanup warning and repeated teardown on all distros.",
+      "replacement": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorClampsTheFrameIntervalAndKeepsTheRequestedFrequency",
+      "base_count": 24,
+      "head_count": 22
     }
   ]
 }
