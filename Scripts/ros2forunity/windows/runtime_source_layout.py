@@ -5,12 +5,14 @@ from pathlib import Path
 
 
 def _clock_edit(source: str, before: str, after: str) -> str:
+    """Require a unique RC clock edit anchor before replacing it."""
     if source.count(before) != 1:
         raise ValueError(f"Unexpected RC clock source at {before.splitlines()[0]!r}")
     return source.replace(before, after)
 
 
 def _preserve_clock_lifetime(path: Path) -> None:
+    """Keep disposal terminal and sample ROS time outside the snapshot lock."""
     source = path.read_text(encoding="utf-8")
     if "using System.Threading;" not in source:
         source = _clock_edit(source, "using System;", "using System;\nusing System.Threading;")
@@ -72,6 +74,7 @@ def _preserve_clock_lifetime(path: Path) -> None:
 
 
 def split_rc_context_source(main: Path) -> None:
+    """Split the patched context at the ownership boundary and verify both emitted files."""
     original = main.read_bytes()
     eol = b"\r\n" if b"\r\n" in original else b"\n"
     declaration = b"internal class ROS2ForUnity : IDisposable"
@@ -97,8 +100,7 @@ def split_rc_context_source(main: Path) -> None:
     section.parent.mkdir(parents=True, exist_ok=True)
     header = original[:original.index(namespace) + len(namespace)]
     section_header = header + eol + b"internal partial class ROS2ForUnity" + eol + b"{" + eol
-    marker = b"/// <remarks>Phase192 source sections: ROS2ForUnity.Lifecycle.cs</remarks>" + eol
-    partial = marker + declaration.replace(b"internal class", b"internal partial class")
+    partial = declaration.replace(b"internal class", b"internal partial class")
     main.write_bytes(original[:cut].replace(declaration, partial) + closing)
     section.write_bytes(section_header + original[cut:])
 
@@ -110,6 +112,7 @@ def split_rc_context_source(main: Path) -> None:
 
 
 def _standalone_rmw_guard(source: str, supported: tuple[str, ...]) -> str:
+    """Check requested and loaded middleware against the standalone package contents."""
     guard = "    private static void SetStandaloneRmwImplementation()\n"
     selection = "                SetStandaloneRosDistro(currentRos2Version);"
     reported = "                string rmwImpl = Ros2cs.GetRMWImplementation();"

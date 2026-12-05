@@ -37,7 +37,6 @@ namespace ROS2
 /// Handles ROS2cs validation, initialization, and shutdown for R2FU.
 /// Wraps reference-counted init/shutdown so multiple callers can share one ROS 2 context.
 /// </summary>
-/// <remarks>Phase192 source sections: ROS2ForUnity.Lifecycle.cs</remarks>
 internal partial class ROS2ForUnity : IDisposable
 {
     private enum LifecycleState
