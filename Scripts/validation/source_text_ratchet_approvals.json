@@ -1,1 +1,94 @@
-{"approvals": []}
+{
+  "approvals": [
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
+      "validation_flag": "--phase111f",
+      "class": "A",
+      "reason": "Retain executor stop, quarantine and ownership checks against the RC lifecycle, including the bounded native release path.",
+      "replacement": "--phase111f",
+      "base_count": 8,
+      "head_count": 6
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase128Validation.cs",
+      "validation_flag": "--phase128",
+      "class": "B",
+      "reason": "Compare the installed release manifest and its inventory with the adopted archive.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease",
+      "base_count": 31,
+      "head_count": 30
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
+      "validation_flag": "--phase134-28",
+      "class": "A",
+      "reason": "Run acquisition with a null sample and verify the registered executor sends no message.",
+      "replacement": "EmptyAcquisitionReturnsWithoutPublishing",
+      "base_count": 3,
+      "head_count": 2
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_30Validation.cs",
+      "validation_flag": "--phase163-30",
+      "class": "A",
+      "reason": "Exercise standalone distro ownership, native rejection cleanup and release of the live context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, PackagedContextValidatesRmwBeforeInitAndRollsBackARejectedNativeResult, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_count": 3,
+      "head_count": 1
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_31Validation.cs",
+      "validation_flag": "--phase163-31",
+      "class": "A",
+      "reason": "Exercise standalone distro ownership, reject an unbundled middleware selection before initialization and release the context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries",
+      "base_count": 7,
+      "head_count": 4
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs",
+      "validation_flag": "--phase163-32",
+      "class": "A",
+      "reason": "Exercise the supported Lyrical middleware modes, ownership and orderly shutdown with a live context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
+      "base_count": 13,
+      "head_count": 9
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuHumbleRuntimePackageValidation.cs",
+      "validation_flag": "--phase160",
+      "class": "A",
+      "reason": "Read installed provenance and metadata, and exercise middleware validation and context shutdown.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_count": 12,
+      "head_count": 5
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuHumbleRuntimePackageValidation.cs",
+      "validation_flag": "--phase160",
+      "class": "B",
+      "reason": "Read installed provenance and metadata, and exercise middleware validation and context shutdown.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_count": 8,
+      "head_count": 5
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
+      "validation_flag": "--phase146b",
+      "class": "A",
+      "reason": "Validate release metadata and exercise default, explicit and panel-selected middleware.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, PanelSelectionWinsOverInheritedMiddleware",
+      "base_count": 6,
+      "head_count": 5
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "reason": "Exercise offset initialization outside the Unity snapshot lock and the first, repeated and recovered clock warnings.",
+      "replacement": "ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock, Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
+      "base_count": 5,
+      "head_count": 4
+    }
+  ]
+}
