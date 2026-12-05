@@ -28,19 +28,74 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool BridgeUpdatePrewarmsRos2FromGuardedPlayMode(string source)
         {
-            var body = MethodBody(source, "private void Update()");
-            if (body.Length == 0)
-                return false;
+            var options = Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default
+                .WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
+            var syntax = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source, options).GetRoot();
+            var update = syntax.DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "Update" && m.ParameterList.Parameters.Count == 0);
+            var bridge = (Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax)update.Parent;
+            var rechecksWarmRuntime = bridge.Identifier.ValueText == "Ros2ForUnityImuNativeBridge";
+            var scanGate = File.ReadAllText(RepoPath(AdapterPackage + "/Runtime/Ros2ForUnityNativeScanGate.cs"));
+            var probe = @"using Unity2Foxglove.Ros2ForUnity.Native;
+public sealed class NativeBridgePrewarmProbe
+{
+    private bool IsShuttingDown, _ros2RuntimeWasReady, healthy;
+    private double _nextScanAt;
+    private string calls = """";
+    private sealed class OutputPolicy { public bool Enabled; }
+    private readonly OutputPolicy Ros2NativeOutputPolicy = new OutputPolicy();
+    private sealed class Clock { public double unscaledTimeAsDouble; }
+    private readonly Clock Time = new Clock();
+    private void ClearBindings() => calls += ""clear "";
+    private void RefreshBindings() => calls += ""refresh "";
+    private bool EnsureRos2UnityReady()
+    {
+        calls += ""ensure "";
+        return _ros2RuntimeWasReady = healthy;
+    }
+    public static string Run(bool shutdown, bool enabled, bool ready, bool health, bool scanDue, double[] times)
+    {
+        var instance = new NativeBridgePrewarmProbe { IsShuttingDown = shutdown, _ros2RuntimeWasReady = ready,
+            healthy = health, _nextScanAt = scanDue ? 0 : 2 };
+        instance.Ros2NativeOutputPolicy.Enabled = enabled;
+        var traces = new string[times.Length];
+        for (int i = 0; i < times.Length; i++)
+        {
+            instance.Time.unscaledTimeAsDouble = times[i];
+            instance.calls = """";
+            instance.Update();
+            traces[i] = instance.calls.TrimEnd();
+        }
+        return string.Join(""|"", traces);
+    }
+    private void Update() " + update.Body.ToFullString() + "}";
 
-            var shutdownGate = body.IndexOf("if (IsShuttingDown", StringComparison.Ordinal);
-            var ensure = body.IndexOf("EnsureRos2UnityReady()", StringComparison.Ordinal);
-            var refresh = body.IndexOf("RefreshBindings();", StringComparison.Ordinal);
-            return shutdownGate >= 0
-                   && ensure > shutdownGate
-                   && refresh > ensure
-                   && (body.Contains("!_ros2RuntimeWasReady", StringComparison.Ordinal)
-                       || body.Contains("runtimeWasReadyAtStart", StringComparison.Ordinal))
-                   && !body.Contains("ROS2UnityComponent", StringComparison.Ordinal);
+            var compilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create("NativeBridgePrewarmProbe",
+                new[] { Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(probe, options),
+                        Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(scanGate, options) },
+                new[] { Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(object).Assembly.Location) },
+                new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary));
+            using var image = new MemoryStream();
+            var emit = compilation.Emit(image);
+            if (!emit.Success)
+                throw new InvalidOperationException(string.Join(Environment.NewLine, emit.Diagnostics));
+            var probeType = System.Reflection.Assembly.Load(image.ToArray()).GetType("NativeBridgePrewarmProbe", true);
+            var run = (Func<bool, bool, bool, bool, bool, double[], string>)probeType.GetMethod("Run")
+                .CreateDelegate(typeof(Func<bool, bool, bool, bool, bool, double[], string>));
+            var once = new[] { 1.0 };
+            var warmScan = rechecksWarmRuntime ? "ensure refresh" : "refresh";
+            return run(true, true, false, true, true, once) == "clear"
+                && run(true, true, true, true, true, once) == "clear"
+                && run(true, true, true, true, false, once) == "clear"
+                && run(false, false, false, true, true, once) == "clear"
+                && run(false, false, true, true, true, once) == "clear"
+                && run(false, false, true, true, false, once) == "clear"
+                && run(false, true, false, false, true, once) == "ensure"
+                && run(false, true, false, true, false, once) == "ensure"
+                && run(false, true, false, true, true, once) == "ensure refresh"
+                && run(false, true, true, false, false, once) == ""
+                && run(false, true, true, false, true, once) == (rechecksWarmRuntime ? "ensure" : "refresh")
+                && run(false, true, true, true, true, new[] { 1.0, 1.25, 1.5 }) == warmScan + "||" + warmScan;
         }
 
         private static bool BridgeCallbackGetterUsesReadyRuntimeOnly(string source)

@@ -83,17 +83,28 @@ C:\ros2_lyrical\ros2-windows
 
 ## Recreate Junctions
 
-Run from this directory:
+Run this from the repository root. Set `$distros` to the distributions installed on this machine. The loop keeps each junction that already points to its expected installation.
 
 ```powershell
-if (Test-Path .\ros2_humble)  { Remove-Item .\ros2_humble  -Force }
-if (Test-Path .\ros2_jazzy)   { Remove-Item .\ros2_jazzy   -Force }
-if (Test-Path .\ros2_lyrical) { Remove-Item .\ros2_lyrical -Force }
-New-Item -ItemType Junction -Path .\ros2_humble  -Target C:\ros2_humble\ros2-windows
-New-Item -ItemType Junction -Path .\ros2_jazzy   -Target C:\ros2_jazzy\ros2-windows
-New-Item -ItemType Junction -Path .\ros2_lyrical -Target C:\ros2_lyrical\ros2-windows
+$distros = 'humble', 'jazzy', 'lyrical'
+$linkRoot = '.\ros2-windows'
+$entries = Get-ChildItem -LiteralPath $linkRoot -Force -ErrorAction Stop
+
+foreach ($distro in $distros) {
+    $name = "ros2_$distro"
+    $target = "C:\$name\ros2-windows"
+    $linkPath = Join-Path $linkRoot $name
+    $entry = $entries | Where-Object { $_.Name -eq $name }
+
+    if (-not (Test-Path -LiteralPath $target -PathType Container)) {
+        throw "ROS 2 installation directory is missing: $target"
+    }
+    if ($null -eq $entry) {
+        New-Item -ItemType Junction -Path $linkPath -Target $target -ErrorAction Stop
+    } elseif ($entry.LinkType -ne 'Junction' -or ([string]$entry.Target).TrimEnd('\') -ne $target) {
+        throw "Inspect '$linkPath' before continuing. Expected a junction to '$target'."
+    }
+}
 ```
 
-If a junction already exists and points to the correct target, leave it alone.
-If it points somewhere else, verify the intended local install path before
-removing or recreating it.
+If an existing junction points elsewhere, inspect its target first. To replace it, rename the confirmed junction to an unused name and rerun the example for that distribution. If a regular file or directory occupies the link path, inspect its contents before deciding how to resolve the name conflict.

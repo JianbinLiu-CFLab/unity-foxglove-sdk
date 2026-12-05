@@ -3,24 +3,20 @@
 Optional Windows x64 package for publishing Unity2Foxglove topics to
 Foxglove Cloud through the official Foxglove Remote Access Gateway C ABI.
 
-This package is default-off and disabled by default. Enabling it publishes live
-Unity scene data to Foxglove Cloud. Phase 171 starts as outbound-only visualization: local
-channel registrations and publishes can be mirrored to the native gateway,
-while ClientPublish, Services, Parameters, Assets, and ConnectionGraph remain
-future opt-ins.
+The gateway is disabled by default. On Windows x64 Editor and WindowsStandalone64 it can mirror local channel registrations and publications to Foxglove Cloud for outbound-only visualization. ClientPublish, Services, Parameters, Assets and ConnectionGraph are outside the gateway's scope.
 
-Use `FOXGLOVE_DEVICE_TOKEN` or editor-only storage for device tokens. Do not
-serialize production tokens into scenes and do not log them.
+## Install and configure
 
-Supported platform:
+1. Install the [core SDK](../dev.unity2foxglove.sdk/README.md) first. The gateway's [package manifest](package.json) declares it as the only direct UPM dependency.
+2. In Unity Package Manager, install this package from disk by selecting `Packages/dev.unity2foxglove.remotegateway.win64/package.json` in the checkout used for the native build. This step also applies to the repository demo, whose default manifest omits the gateway.
+3. Add `FoxgloveRemoteGatewayController` to the scene GameObject that has `FoxgloveManager`, or assign that manager in the controller's Inspector. Leave **Enable Remote Gateway** off, save the scene and close the project before launching it with the acceptance helper.
 
-- Windows x64 Editor and WindowsStandalone64.
+The controller reads `FOXGLOVE_DEVICE_TOKEN` first. The Editor can also read the `Unity2Foxglove.RemoteGateway.DeviceToken` key from `EditorUserSettings`. The acceptance helper requires the environment variable in the shell that launches Unity. Keep production tokens out of scenes and logs.
 
-Unsupported in Phase 171:
+## Native build
 
-- WebGL, consoles, macOS, Linux, mobile, and inbound cloud control.
+For a fresh build, prepare a clean Foxglove SDK checkout in `third-party/foxglove-sdk/` at the `sourceCommit` in the [native artifact manifest](Runtime/Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json). The [native build helper](../../Scripts/remotegateway/build_foxglove_c_win64.py) checks that revision and builds its `c/` crate with Cargo for `x86_64-pc-windows-msvc` and the `remote-access` feature.
 
-Native artifacts are built by `Scripts/remotegateway/build_foxglove_c_win64.py`.
 The script builds outside `Packages/` first, records artifact metadata, and only
 copies approved plugin files into `Runtime/Plugins/Windows/x86_64/` when
 explicitly requested. The tracked manifest stays unchanged during that copy and
@@ -29,34 +25,17 @@ reviewed artifact replacement is intended, then commit the resulting manifest.
 
 ## Real Foxglove Cloud acceptance
 
-This package does not commit generated native artifacts. For manual cloud
-acceptance on Windows, build the official C ABI DLL locally and launch Unity
-from the same shell that owns the token environment variable.
-
-Recommended helper:
+The checkout includes the artifact manifest. The helper builds, copies and verifies `foxglove.dll` before launching Unity. Run it from the repository root in the PowerShell session where you set `FOXGLOVE_DEVICE_TOKEN`.
 
 ```powershell
-$env:FOXGLOVE_DEVICE_TOKEN="YOUR_TOKEN"
 python Scripts/remotegateway/run_cloud_acceptance.py
 ```
 
-If Unity is not found automatically:
-
-```powershell
-$env:FOXGLOVE_DEVICE_TOKEN="YOUR_TOKEN"
-python Scripts/remotegateway/run_cloud_acceptance.py --unity-exe "C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe"
-```
-
-The helper runs `Scripts/remotegateway/build_foxglove_c_win64.py
---copy-to-package`, checks the copied `foxglove.dll` against the freshly staged
-manifest (without replacing the tracked package manifest), starts Unity with
-`-projectPath Unity2Foxglove`, and writes a run-specific checklist under
-`build/remotegateway/cloud-acceptance/`. With `--skip-native-build`, it first
-requires the package manifest bytes to match the manifest committed at `HEAD`.
+The helper opens the repository's `Unity2Foxglove/` demo by default. Use `--project-path` for another project and `--unity-exe` for a specific Editor. It prints the path to the run checklist. Use `--skip-native-build` only with a DLL matching the artifact manifest committed at `HEAD`.
 
 Manual validation steps:
 
-1. Wait for Unity import/compile to finish.
+1. Wait for Unity to finish compiling and open the scene containing the manager and controller.
 2. Enter Play Mode.
 3. Confirm the local `FoxgloveManager` is running and the local WebSocket path
    still works.
@@ -70,16 +49,12 @@ Manual validation steps:
 
 Pass criteria:
 
-- Default closed: with the gateway checkbox off, no cloud connection starts and
-  local publishing remains unaffected.
+- With the default-off checkbox cleared, confirm that the gateway stays disconnected while local publishing continues.
 - Failure closed: missing token, invalid token, or missing native DLL produces a
   warning/failure state without breaking the local WebSocket link.
 - Cloud outbound path: existing visualization topics mirror to Cloud after the
   success log.
 - Lifecycle: repeated toggles and Play Mode shutdown do not hang Unity and do
   not leave native gateway threads running.
-- Scope: Phase 171 v1 validates outbound visualization only. ClientPublish,
-  Services, Parameters, Assets, and ConnectionGraph are intentionally not
-  expected.
 
 Do not commit generated `foxglove.dll`, `foxglove.dll.lib`, or `foxglove.pdb`.

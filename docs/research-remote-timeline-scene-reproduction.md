@@ -1,64 +1,60 @@
-# Foxglove-Owned Timeline and Deterministic Unity Scene Reproduction
+# Replaying Recorded Scene State in Unity from the Foxglove Timeline
 
-Original architecture review: 2026-07-20
-Last code-alignment review: 2026-09-21
+Originally reviewed on 2026-07-20. Implementation checked on 2026-12-05. [Repository revision `ccf779441`](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/tree/ccf7794417f7dd139b727c27214aefaa6d7dbb4d)
 
 ## Abstract
 
-Unity2Foxglove replay treats Foxglove as the interactive time owner and Unity as a deterministic scene-state follower. Foxglove opens the recorded MCAP through the Manager's local Remote files endpoint, so its Timeline, Plot, 3D, camera, and other panels retain their native file-playback behavior. The `Unity Replay Sync` extension observes Foxglove's global playback cursor and forwards only that cursor to a loopback Unity endpoint. Unity reads the same MCAP locally and applies the state that belongs at that time.
+Foxglove owns interactive replay time. Its Desktop app opens the recorded MCAP through Unity's HTTP file endpoint, so the Timeline, Plot and other panels can read the original recording. The `Unity Replay Sync` panel sends the playhead time to Unity. Unity reads the same file and applies recorded values to the scene objects that its replay adapter can resolve.
 
-This is not a message-forwarding loop. Foxglove owns play, pause, timeline seek, and Plot-driven seek. Unity owns scene reconstruction, bounded callback delivery, message decoding, and conflict resolution between recorded sources that can target the same Unity object. The default product path keeps `Follow Unity replay` off: Foxglove's native player advances the timeline, and Unity follows it.
+Determinism here refers to which recorded samples Unity selects and which channel may write a mapped object's pose. The resulting pose can still change when a Unity script or physics step runs. In the default workflow, `Follow Unity replay` is off and Foxglove's native player controls the pace.
 
-## 1. Product Contract
+## 1. Who Controls Replay Time
 
-The normal workflow has one time owner:
+Foxglove controls replay as the owner of replay time in the default workflow. Unity remains a scene reproduction follower. Unity follows the Foxglove timeline when selecting the recorded scene state to apply.
 
 ```text
 Foxglove Remote files player
         -> currentTime / didSeek
 Unity Replay Sync panel
-        -> authenticated loopback cursor POST
+        -> loopback cursor POST
 Unity replay controller
         -> MCAP range advance or latest-at snapshot
 Unity scene adapter
-        -> deterministic main-thread state application
+        -> main-thread writes to mapped objects
 ```
 
-The corresponding responsibilities are:
+Each component handles a different part of that workflow.
 
 | Owner | Responsibility |
 | --- | --- |
 | Foxglove | Loads the MCAP, displays the full navigable time range, renders Plot curves and other panels, and owns play/pause/seek. |
 | Unity Replay Sync | Observes Foxglove render state, preserves timestamp precision, and forwards a bounded stream of cursor updates. |
-| Unity cursor endpoint | Authenticates loopback requests, validates/clamps time, and retains only the latest pending cursor. |
-| Unity replay runtime | Chooses smooth range advance versus latest-at seek and drains the MCAP without republishing replay data to Foxglove. |
+| Unity cursor endpoint | Validates the HTTP request and passes it to the runtime. The runtime clamps the target to its playback range and keeps the latest pending cursor. |
+| Unity replay runtime | Selects recorded messages over a forward interval or takes a snapshot for a seek using the latest sample at or before the requested time on each eligible channel. It queues the selected batch for scene listeners. |
 | Scene adapter | Decodes payloads, resolves targets, arbitrates competing pose sources, and mutates Unity objects on the main thread. |
 
-Foxglove controls replay; Unity follows the Foxglove timeline. In the Inspector this workflow is named `Foxglove Timeline Replay`, and Foxglove is the owner of replay time. Unity remains a scene reproduction follower rather than a second playback clock.
+The Manager Inspector calls the file workflow `Foxglove Timeline Replay`. The similarly named `Follow Unity replay` switch belongs to the panel's experimental pacing mode (Section 5.2).
 
-## 2. User Workflow: Plot and Timeline Drive Unity
+## 2. Driving Unity from Plot and the Timeline
 
-1. Add or select `FoxgloveManager` in the Unity scene.
-2. Open `MCAP Record & Replay` and enable replay.
-3. Select the MCAP in `Replay File Path`.
-4. Open `Foxglove Timeline Replay` and enable `Foxglove as Replay Timeline`.
-5. Enter Play Mode. Replay Auto Play is unavailable in this mode because Foxglove owns time.
-6. Use `Copy Foxglove URL` or `Open in Foxglove`.
-7. In Foxglove, open the file as `Remote files` and add the `Unity Replay Sync` panel.
-8. Keep the panel's sync switch enabled. The sync switch is enabled by default.
-9. Add a Plot panel and select a numeric path such as a transform translation component, IMU value, or other recorded scalar.
-10. Play, pause, click the timeline, or click/drag within the Plot. Foxglove changes its global cursor; the extension forwards that cursor; Unity reconstructs the scene at the same time.
+1. Install the `Unity Replay Sync` extension in Foxglove Desktop. [Panel installation instructions](../Tools/foxglove-extensions/unity-cursor-bridge/README.md#install-the-panel)
+2. Select the `FoxgloveManager` in Unity. Under `MCAP Record & Replay`, enable replay and choose the recording in `Replay File Path`.
+3. For pose replay, check that an enabled `FoxgloveReplayObjectAdapter` can resolve the recorded frame or entity IDs to the intended Unity objects.
+4. Under `Foxglove Timeline Replay`, enable `Foxglove as Replay Timeline` and enter Play Mode. This disables Unity's Replay Auto Play.
+5. Choose `Open in Foxglove`, or paste the address from `Copy Foxglove URL` into Desktop's `Remote files` connection.
+6. Add `Unity Replay Sync` to the active Foxglove layout. Use the cursor endpoint address printed by Unity. If Unity has a cursor bearer token configured, enter the same token in the panel. Enable sync and leave `Follow Unity replay` off for native playback.
+7. Add a Plot of a recorded numeric field such as `/tf.translation.x`. Play the recording or seek from the playback bar or Plot. When Foxglove changes the global playhead, the panel forwards the cursor and Unity consumes the latest pending update on a replay tick.
 
-The Plot panel is not a special Unity control surface. It participates because seeking from Plot changes Foxglove's global playback time. The extension observes that global time, so the same path works for the playback bar, keyboard seeks, Log-panel timestamp navigation, and other Foxglove panels that move the cursor.
+Plot uses the same global cursor as the playback bar. The panel observes the resulting time change, so a Plot interaction that only pans or zooms the view supplies no new seek by itself.
 
 ## 3. Why the MCAP and Cursor Use Separate Channels
 
-The recorded data path and the control path solve different problems:
+The file and the playhead reach their consumers by different routes.
 
 ```mermaid
 flowchart LR
   Mcap["Unity local MCAP"]
-  Files["Authenticated /v1/files/*.mcap<br/>range-capable HTTP"]
+  Files["/v1/files/*.mcap<br/>HTTP byte ranges"]
   Foxglove["Foxglove native file player"]
   Panels["Timeline · Plot · 3D · Camera"]
   Sync["Unity Replay Sync"]
@@ -72,28 +68,25 @@ flowchart LR
   Mcap --> Replay --> Scene
 ```
 
-Foxglove accesses the file through HTTP range requests rather than requiring Unity to stream every panel sample over WebSocket. This gives Plot and other panels the whole recording as a seekable data source while allowing Foxglove to load chunks as needed.
+Foxglove reads byte ranges from the MCAP over HTTP. Plot and other panels can load samples from elsewhere in the recording while Unity reads the same file from disk.
 
-The cursor endpoint carries no MCAP payload. It carries only source, sequence, mode, seek intent, and a split `sec`/`nsec` timestamp. Keeping these paths separate avoids using data-fetch activity as a fake clock signal.
+A cursor POST contains a source name, a client sequence, the seek/advance mode, a `didSeek` flag and a split `sec`/`nsec` timestamp. The panel also includes start and end times when available. Unity clamps the target against its own playback range.
 
-> Do not infer Unity cursor state from `/v1/data`.
+Do not infer Unity cursor state from `/v1/data`. Foxglove may fetch a file range to fill a Plot or its playback buffer while the playhead stays still. In the default workflow, the panel sends the time it observes on the playhead. In experimental Follow mode it can also send time from its own clock (Section 5.2).
 
-Legacy diagnostic routes such as `/v1/manifest` and `/v1/data` describe Remote Data Loader content/ranges. They do not tell Unity which instant the user is viewing. Cursor truth comes from Foxglove extension render state.
+## 4. Serving the Recording over HTTP
 
-## 4. Phase139C Remote Data Loader Workflow
+The Manager exposes the selected recording at a direct URL such as `/v1/files/local-mcap.mcap`. Foxglove Desktop opens that URL with its stock `Remote files` connection. The file route accepts GET and HEAD and serves byte ranges, allowing Foxglove to read parts of an MCAP as needed. The same server exposes `/v1/manifest` for metadata and `/v1/data` for data queries. When a bearer token is configured for file access, the file server checks it separately from the cursor endpoint's token. [Foxglove HTTP remote files](https://docs.foxglove.dev/docs/visualization/connecting/cloud-data#http-remote-files)
 
-The initial Remote Data Loader work established the file/data plane and is retained as an architectural boundary:
+For Foxglove's Remote files connection, the URL must end with a filename and extension. Earlier revisions described this file workflow as the **Phase139C Remote Data Loader Workflow**.
 
-- Foxglove can inspect manifest/data ranges through `/v1/manifest` and `/v1/data` for diagnostic compatibility.
-- The product path exposes a direct MCAP URL such as `/v1/files/local-mcap.mcap` for Foxglove's stock `Remote files` connection.
-- The URL must end with a filename and extension so Foxglove identifies the recording format.
-- Range requests and CORS behavior allow continuous Plot inspection without pushing the complete file into one Unity response.
+The Desktop check in Section 10 exercised the direct file URL and showed continuous transform curves across the recording. A separate check established delivery of the playhead to Unity.
 
-That workflow proved direct file visualization and continuous curves. It did not, by itself, synchronize the Unity scene. The cursor bridge is the distinct control-plane addition.
+## 5. Forwarding the Foxglove Cursor to Unity
 
-## 5. Phase139D Unity Replay Sync Boundary
+The panel's sync switch is enabled by default, and its default cursor endpoint uses loopback. Earlier revisions referred to this integration as the **Phase139D Unity Replay Sync Boundary**.
 
-The Foxglove extension uses the documented panel render contract:
+The extension watches Foxglove's panel render state. [Foxglove render-state API](https://docs.foxglove.dev/docs/extensions/extension-api/type-aliases/RenderState)
 
 ```ts
 context.watch("currentTime");
@@ -108,41 +101,27 @@ context.onRender = (renderState, done) => {
 };
 ```
 
-The extension never derives the playhead from subscribed topic timestamps or Remote Data Loader byte ranges. It watches `renderState.currentTime`, carries `didSeek`, and uses `startTime`/`endTime` to present and constrain the current file range.
+The panel builds the cursor from `currentTime` and `didSeek`. The optional `startTime` and `endTime` fields describe the file range and help the experimental Follow mode stop at the end.
 
 ### 5.1 Precision and Backpressure
 
 JavaScript numbers cannot safely represent arbitrary nanosecond epoch timestamps as one integer. The panel therefore sends seconds and nanoseconds separately. Unity recombines them after validation.
 
-The current panel contract is bounded:
+In normal playback the panel uses a configurable rate of 60 Hz by default for ordinary time changes. An explicit seek can bypass the normal interval check. The panel keeps one POST in flight and can replace an unsent update with a newer one. A two-second request timeout releases the sender when Unity does not respond.
 
-- the default observation ceiling is 60 cursor updates per second;
-- at most one HTTP cursor request is in flight;
-- a newer cursor replaces an older unsent cursor;
-- a request times out after 2 seconds so a stalled Unity endpoint cannot freeze the panel permanently;
-- UI-driven seek pacing is approximately 10 Hz;
-- the loopback endpoint is bearer-token protected and rejects non-loopback ownership.
-
-The panel's enabled sync switch means “Foxglove time drives Unity.” It does not mean “Unity controls Foxglove.”
+POST and GET use the same loopback endpoint, `/v1/replay-cursor`. It checks the bearer token when one is configured. HTTP 202 means that Unity accepted the cursor into its mailbox. A newer request can replace it before Unity's main thread reads it. GET currently returns replay clock state and range. Per-request dispatch feedback is proposed in Section 12.1. [Unity cursor endpoint implementation](../Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs)
 
 ### 5.2 Experimental Follow Mode
 
-`Follow Unity replay` is optional and off by default. When Foxglove exposes the optional `seekPlayback` panel API, the extension can use acknowledged Unity progress to advance Foxglove in bounded steps. This is useful for experiments with unusually heavy Unity scenes, but it reverses the normal pacing relationship and can make image or point-cloud panels visibly re-seek.
+`Follow Unity replay` is optional and off by default. When the host exposes `seekPlayback`, the panel can pace its own clock from successful cursor POSTs. Each step uses the elapsed time between acknowledgements, capped at 150 ms of recording time. During the Follow loop, ordinary programmatic UI seeks are spaced at least 100 ms apart. [Foxglove panel API](https://docs.foxglove.dev/docs/extensions/extension-api/type-aliases/PanelExtensionContext#seekplayback)
 
-The production claim is therefore the simpler path: keep Follow off, use Foxglove's native play/pause/scrub controls, and let Unity follow. The extension feature-detects `seekPlayback`; it does not assume every Foxglove data source supports it.
+Use Follow with native playback paused so the two clocks do not drive the same playhead. Section 10 reports the observed playback speed and point-cloud flicker. Follow pacing under heavier scene workloads remains unmeasured.
 
 ## 6. Unity Cursor Admission and Scheduling
 
-`ExternalReplayCursorController` is a thread-safe mailbox, not a second replay engine. It:
+After the HTTP endpoint validates the payload, `ExternalReplayCursorController` clamps the requested time and retains at most one pending cursor. A newer accepted request replaces the previous pending request. An explicit seek to the same clamped time is accepted. An advance matching the last accepted time from the same endpoint instance is a duplicate. After the listener restarts, the previous listener's requests are rejected. The sequence identifies a request on the client. The endpoint currently reports only admission for that request.
 
-- the cursor admission path rejects malformed requests before the controller receives a typed request;
-- rejects duplicate or stale validated requests;
-- clamps accepted time to the replay range;
-- keeps one latest pending cursor rather than an unbounded command history;
-- exposes the last applied sequence/time for acknowledgements;
-- lets the Unity runtime drain work on its normal main-thread tick.
-
-`TickCoordinator` classifies each drained cursor:
+On the main thread, `TickCoordinator` classifies the cursor it drains.
 
 | Cursor relationship | Unity action |
 | --- | --- |
@@ -150,104 +129,106 @@ The production claim is therefore the simpler path: keep Follow off, use Foxglov
 | Explicit `didSeek` | Latest-at scene snapshot. |
 | Time moved backwards | Latest-at scene snapshot. |
 | Forward jump greater than 500 ms | Latest-at scene snapshot. |
-| Forward movement up to 500 ms | Range advance through every recorded message up to the cursor. |
+| Forward movement up to and including 500 ms | Select the due messages over the forward interval for scene dispatch. |
 
-The distinction matters. A seek needs a coherent state at one time. Normal forward playback needs all intermediate changes so a 100 Hz topic is not accidentally sampled down to the extension's render cadence.
+The 500 ms comparison uses the distance between cursor timestamps in the recording. A drag marked as an explicit seek takes the snapshot path when Unity next drains that cursor, even when the distance is zero. The default workflow has no fixed wait after a drag.
 
-During a scene-only forward advance, `ReplayController.ApplyTickToScene` temporarily removes the replay engine's per-tick message cap, drains the ordered interval, and sends each message to scene callbacks. It does not publish replay `MessageData` back to Foxglove. Foxglove already owns the MCAP, so echoing the same file through the live WebSocket path would interleave duplicate histories and create a feedback loop.
+For a forward advance, `ReplayController.ApplyTickToScene` temporarily lifts the engine's per-tick message-count limit, selects the due messages in log-time order and restores the limit. It offers the scene batch to the bounded callback queue (Section 8). This path has no WebSocket replay-data send. For a seek, `ApplySnapshotToScene` selects the latest available message at or before the target for each relevant channel. A channel with no prior sample supplies no pose.
 
-Large jumps use `ApplySnapshotToScene`, which selects the latest message at or before the target for each relevant channel. This is a latest-at state reconstruction, not a replay of every message from the beginning.
+## 7. Decoding Recorded Messages and Selecting Pose Sources
 
-## 7. Replay as Deterministic State Application
+Several recorded sources can affect the same scene object during replay.
 
-The scene adapter does more than decode messages. A recorded robotics scene is a multi-source state problem:
+- Transform and scene topics may both address the same `Transform`.
+- Data may be sparse, high-rate, duplicated or out of order across channels.
+- JSON and Protobuf payloads can coexist.
+- Some frame or entity IDs have no matching object in the current Unity scene.
+- A seek may deliver several candidate poses in one replay batch.
 
-- transform and scene topics may both address the same `Transform`;
-- data may be sparse, high-rate, duplicated, or out of order across channels;
-- JSON and Protobuf payloads can coexist;
-- some frame/entity names do not exist in the current Unity scene;
-- a single seek may deliver several candidate states before the replay batch is complete.
-
-Unity2Foxglove makes these cases explicit through classification, caching, bounded warning policy, and pose ownership arbitration.
+The adapter classifies each input, resolves a scene target and decides which source may write its pose.
 
 ### 7.1 Behavior Classification and Decoding
 
-`FoxgloveReplayObjectAdapter` classifies each channel once from schema, encoding, and topic fallback, then caches the result. For a payload that may be JSON, it performs a cheap leading-whitespace/object-marker scan before UTF-8/JObject parsing and enforces the configured payload bound. Non-JSON payloads go to the generated/registered Protobuf parser.
+The replay adapter uses the channel classification produced when the MCAP is loaded. If that classification is unavailable or ambiguous, it can inspect a JSON object's shape or use schema, encoding and topic information. It caches resolved pose classifications. A JSON object payload is checked against a 4 MiB limit before UTF-8 decoding and parsing. For recognized binary pose channels the adapter invokes the Protobuf parser for the corresponding message type.
 
-Replay decoding is intentionally not covered by FoxRun's zero-reflection claim. Dynamic recorded Protobuf objects may be read through `ReplayPropertyCache`, which caches reflected property access. The generated FoxRun live binding path and the dynamic replay adapter are different architectural surfaces.
+`ReplayPropertyCache` caches reflected accessors used to read fields from decoded Protobuf objects. The SDK's separate FoxRun live-data path uses generated bindings.
 
 ### 7.2 Target and Warning Caches
 
-Frame/entity resolution uses name caches and negative caches so a missing object does not trigger a scene-wide lookup for every message. After a target is resolved, integer Unity instance IDs key hot follow-up maps such as deferred pose targets and renderer state. This avoids repeated name resolution and string comparison; it does not turn all replay lookup into “zero GC,” nor does it change dictionary lookup from an imaginary linear scan.
+Frame and scene-entity IDs resolve to Unity objects through explicit mappings or name lookup. The adapter remembers successful matches and misses. Once it has a target, its Unity instance ID keys the deferred-pose and renderer maps.
 
-Missing frame/entity/topic warnings are de-duplicated to avoid log floods. Session reset clears positive caches, negative caches, warnings, behavior overrides, and ownership state so one recording cannot contaminate the next.
+A replay-session change resets pose ownership, deferred targets, cached renderer state, channel classifications, remembered misses and warning keys. The frame and entity name caches retain live object mappings. A destroyed target is removed when it is looked up again.
 
 ### 7.3 Pose Ownership Arbitration
 
-`ReplayPoseOwnershipArbiter` assigns each target Transform an owner identified by concrete channel ID and behavior. Its rules are deterministic:
+`ReplayPoseOwnershipArbiter` identifies the channel allowed to write a target's local position and rotation by its numeric MCAP channel ID and its decoded message type.
 
 1. Repeated poses from the current owner apply normally.
-2. Frame-transform data can take ownership immediately and pre-empt a deferred scene/unclassified candidate.
+2. A frame-transform channel can take ownership immediately. It can displace a pending scene pose in the initial batch or an established scene/unclassified owner in a later batch.
 3. At replay initialization, scene and unclassified poses are deferred until the current replay batch completes.
-4. If multiple deferred channels compete, the earlier first log time wins; equal times use the lower channel ID.
+4. Among competing deferred channels, the earliest first log time wins. A tie goes to the lower channel ID.
 5. A later pose from the winning deferred channel updates that candidate before the flush.
 6. If no frame-transform source wins, batch completion installs and applies the selected deferred scene pose.
-7. Later non-owner channels are skipped, with bounded de-duplicated diagnostics.
+7. Once a frame-transform channel owns a target, a different channel's competing pose is skipped. The adapter de-duplicates contention diagnostics.
 
-The deferral window is one replay initialization batch, not an arbitrary sleep or a fixed number of frames. It prevents a partially populated first batch from causing a visible pose flash while still making the winner reproducible.
-
-Scale, color, and other visual state remain independently applicable; pose ownership governs only competing position/rotation control of the same Transform.
+Deferral ends when the first matching replay batch completes. If a frame transform wins during that batch, the adapter never writes the provisional scene pose. It applies the winning position and rotation to the target's local transform. Scale and color updates can still apply independently. [Pose ownership implementation](../Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPoseOwnershipArbiter.cs)
 
 ## 8. Bounded Queues and History
 
-Scene callbacks are queued with explicit bounds: 8,192 callbacks and 64 MiB of payload. The queue is drained outside internal locks, and listener exceptions are logged without corrupting replay state.
+The scene callback queue admits up to 8,192 messages and 64 MiB of payload. A batch of ten messages uses ten slots. The queue admits or rejects the entire batch. Queue overflow produces a rate-limited warning. On drain, the controller releases the queue lock before calling listeners and logs listener failures. Acceptance of a cursor POST therefore gives no guarantee that its scene batch was delivered.
 
-Two panel-data paths remain intentionally distinct:
+Foxglove can obtain panel history in two ways.
 
-- **Remote files (default):** Foxglove reads the recording directly and reconstructs continuous Plot curves across the available MCAP range using its native file player and lookback behavior.
-- **WebSocket replay compatibility:** Unity can send bounded server-push history after a settled scrub. The compatibility window is 30 seconds, capped at 5,000 messages per request and 256 messages per Unity tick, with queue reserves protecting live control work.
+- **Remote files.** The native file player reads the recording and supplies historical samples to Plot. Plot can request data across the recording's available range.
+- **WebSocket replay.** After a scrub settles, subscribers can receive bounded server-push history for up to the preceding 30 seconds. The server retains at most 5,000 messages per request and sends up to 256 per Unity tick, subject to transport headroom.
 
-The bounded server-push history path is implemented; it is not the recommended way to obtain a full recording curve. Remaining work includes large-MCAP scrub latency optimization and better measurement of scene-apply cost under dense mixed schemas.
+These bounds describe the implementation. Cursor-to-scene latency under heavy load is one of the open measurements in Section 12.
 
 ## 9. Replay Isolation and Safety
 
-Explicit replay mode separates recorded state from live production:
+In explicit replay mode, the SDK applies the external cursor's selected values through scene callbacks. The built-in scene adapter writes local object state. The WebSocket history service described in Section 8 is a separate transport path.
 
-- when **Disable Live Publishers** is enabled during replay, live output is suppressed so old recorded samples are not advertised as current telemetry; normal replay leaves this option off by default;
-- replay scene application does not fan out to WebSocket or the native ROS2 typed bus;
-- the cursor endpoint accepts only the owned loopback/token contract;
-- range and snapshot work occurs through the replay engine, not arbitrary file reads from the extension;
-- schema identity mismatch can fail closed before scene application.
+`Disable Live Publishers` suppresses the SDK's live publishers while replay is active. The option defaults to off. An application with its own publishers or scene listeners must account for their effects separately. With strict schema identity checking, an incompatible recording can be rejected before scene application.
 
-These rules prevent the common failure where a replay appears correct visually while also publishing stale state back into a robot or another visualization session.
+## 10. Observed Results and Their Scope
 
-## 10. Validation Evidence
+### 10.1 Foxglove Desktop and Unity
 
-This revision distinguishes current code evidence from manual product evidence.
+The June checks used separate runs. One exercised file navigation, another followed a seek into Unity's input queue, and the playback trials recorded what the operator could see.
 
-| Evidence | Result and scope |
+| Check | Observation | What it establishes |
+| --- | --- | --- |
+| Remote file playback, 2026-06-06 | Desktop displayed camera, transforms, IMU and 3D point-cloud data from the HTTP-served MCAP. Plot showed continuous `/tf.translation.x` and `/tf.translation.y` curves, and scrubbing moved the playhead. | Foxglove could navigate this recording and plot its history. |
+| Cursor delivery, 2026-06-06 | After a timeline seek in Foxglove Desktop 2.54.0, Unity's production endpoint logged the installed panel's source, sequence and target time and queued the cursor. | The seek reached Unity's input queue. The check measured admission only. |
+| Native playback, 2026-06-14 | With Follow off, Unity followed Foxglove playback and the operator saw smooth motion. | A visual observation in the tested scene. The run did not measure per-object pose error. |
+| Experimental Follow, 2026-06-14 | Unity and the panel clock advanced at approximately 1× on this setup. At the end, playback parked and the operator could scrub again. Limiting UI seeks reduced visible point-cloud flicker, but some flicker remained. | Playback speed and visual continuity were observed under this workload. |
+
+The panel's automated tests exercise single-request pacing, timeout recovery and stopping at the end of the file. Separate SDK tests offer competing poses directly to the arbiter and inspect its ownership decisions. Neither type of test reads back a scene object's transform after a seek.
+
+### 10.2 Windows MCAP Query Benchmark
+
+On 2026-09-14 the Windows benchmark timed the selection of the latest sample at or before a target time, excluding fixture generation. The MCAP generator used seed `188042`. The quick and full fixtures had these SHA-256 digests.
+
+| Fixture | SHA-256 |
 | --- | --- |
-| Remote-file acceptance | Foxglove opened the direct MCAP URL, rendered continuous `/tf.translation.x/y` curves, and displayed camera, TF, IMU, and point-cloud data. Timeline scrubbing moved the Foxglove cursor. This proved the data plane, not Unity synchronization by itself. |
-| Cursor-bridge acceptance | A real Foxglove Desktop extension sent `foxglove-unity-cursor-bridge` requests to Unity and Unity accepted/applied the cursor. The evidence did not substitute a Python or curl client for the panel. |
-| Default follow-off acceptance | Foxglove native playback advanced while Unity followed smoothly. Extension tests and source-shape validations covered current-time watching, single-flight pacing, acknowledgement state, and failure recovery. |
-| Experimental follow acceptance | ACK-paced follow operated in the tested setup, but image/point-cloud continuity remained sensitive to repeated seeks. It is not promoted above the default follow-off workflow. |
-| Pose governance | Current arbiter source and automated tests establish deterministic ownership and deferral rules. Older visual acceptance predates the final arbiter and is not treated as complete manual proof of every competing-source case. |
+| Quick | `7DEAD571CA45350440D81B6A44CE7A8CE5A546112D8E493FE3D485BB396953B9` |
+| Full | `D54DD8938BC509850B9FAF1FE880851B469D4EB67C6746FF966F2496E277FCC8` |
 
-The corresponding local operator records used for this source-first revision are the Phase139C Remote Data Loader acceptance, Phase139D Unity Cursor Bridge acceptance, and Phase140K Unity Paced Replay Follow acceptance reports under `Developer/`. Those local reports define observation scope; they are not silently promoted to public cross-platform certification.
+On the quick fixture, three linear-scan runs produced p95 query times of 89.4408, 4.8338 and 6.1720 ms. The median of those three values was 6.1720 ms. The comparison used an upper bound of 10.1866 ms (median plus three median absolute deviations). The last indexed run had a p95 of 0.0678 ms. Both readers returned four messages with the same result digest. The indexed query decompressed one of two eligible chunks and scanned 30 headers. The linear scan decompressed 19 chunks and scanned 1,200 headers. [Recorded benchmark comparison](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/commit/165097ba0b1981b5d5d7e35973887ba499a7d8b9)
 
-## 11. Related Work and Boundary
+These measurements cover MCAP reads and sample selection on Windows. They exclude decoding into Unity objects, callback dispatch and rendered frames. Query latency across the proposed 16–64 MiB and 256 MiB/1 GiB workloads remains unmeasured in this comparison.
 
-Foxglove's native file playback already provides buffering, seek, lookback, latching, and panel synchronization. Its extension API exposes render state such as `currentTime` and `didSeek`, while `seekPlayback` is optional for data sources that support it. Unity2Foxglove builds on those contracts rather than replacing Foxglove's player.
+### 10.3 Unity Editor and Standalone Player Checks
 
-MCAP supplies the indexed robotics recording format. Rerun's latest-at and range-query distinction is a useful conceptual neighbor. ROS `rosbag2` and external MCAP players provide message replay. The Unity2Foxglove-specific composition is:
+On 2026-09-14, a Unity 6000.3.14f1 Editor probe issued five in-process cursor operations, including forward steps, a backward seek and a late jump. The probe advanced its own sequence, recorded one snapshot digest per operation and disposed the replay session. A separate Windows IL2CPP player loaded the same fixture, checked the end-of-recording snapshot and exited with code 0. The two checks exercised the replay engine directly. Neither run measured Foxglove-to-scene delivery or sampled an object's final pose.
 
-- Foxglove-native file analysis remains in Foxglove;
-- one small control channel carries Foxglove time to Unity;
-- Unity selects latest-at versus range advance based on cursor intent;
-- scene reconstruction resolves multi-source ownership rather than applying “last arrival wins”;
-- replay output is isolated from live transports.
+## 11. Related Work and Scope
 
-This is state reproduction, not deterministic simulation execution. Physics, random seeds, external services, and user scripts are not rewound by applying recorded telemetry.
+Foxglove's native file player supplies synchronized panel time. Panels such as Plot can load a range of historical data, while lookback supplies the most recent message on a topic when seeking. The extension reads `currentTime` and `didSeek` from the resulting render state. [Foxglove playback](https://docs.foxglove.dev/docs/visualization/playback), [Foxglove render-state API](https://docs.foxglove.dev/docs/extensions/extension-api/type-aliases/RenderState)
+
+MCAP specifies the recording and its optional indexes. Rerun also distinguishes a latest-at query, which retrieves state at a point in time, from a range query. ROS 2's rosbag2 and external MCAP players replay recorded messages. Unity2Foxglove connects a file player's interactive time to a Unity scene and resolves competing recorded sources for each mapped transform. [MCAP specification](https://mcap.dev/spec), [Rerun chunk store](https://docs.rs/rerun/latest/rerun/external/re_chunk_store/index.html), [rosbag2](https://github.com/ros2/rosbag2)
+
+Applying recorded telemetry writes selected object properties. Physics, random seeds, external services and user scripts retain their own state, so deterministic sample selection alone cannot establish a deterministic simulation.
 
 ## 12. Future Work
 
@@ -257,11 +238,33 @@ This is state reproduction, not deterministic simulation execution. Physics, ran
 4. Measure cursor-to-scene latency and dropped/coalesced cursor counts under heavy Unity frames.
 5. Evaluate future Foxglove panel APIs without introducing two simultaneous time owners.
 
+### 12.1 Verifying Scene Readiness After a Seek
+
+For a paused seek, do all named objects have the local poses recorded at the target time when a candidate rule declares Unity ready? How often does each rule give a false confirmation, and how much time and processing does it cost?
+
+Use one cursor writer and a fresh client sequence per POST. Start each trial with deliberately displaced objects and repeat the same seeks under light and heavy Unity workloads. Include a case where a script moves one child after dispatch. For each required child, a hand-authored table gives its binding and parent, the recording's SHA-256, the source channel and log time, and the expected Unity-local position and rotation for the latest sample at or before the clamped target. This reference is independent of the adapter's decoded values.
+
+Time all four methods from POST submission on the driver's monotonic clock and use the same deadline. The proposed receipt would give each accepted request a server-issued ID within the active replay session and endpoint lifetime. Capture that scope before sending. To claim a seek, match its fresh client sequence and clamped target time to a newly accepted ID in the same scope. A timestamp alone cannot distinguish two seeks to the same time.
+
+| Method | When the driver records a ready declaration |
+| --- | --- |
+| M0 · Fixed delay | 500 ms after sending the POST. This is an experimental baseline. The 500 ms threshold in Section 6 measures forward distance on the recording timeline. |
+| M1 · Admission | When the driver receives HTTP 202 for its POST. |
+| M2 · Dispatch feedback (proposed) | When a GET first shows the claimed ID as both the latest accepted and the last dispatched within that scope. Record the polling interval. |
+| M3 · State-verified feedback (proposed) | Require M2 and a nonempty seek snapshot. Let `F` be the Unity frame in which the test consumes the matching GET. In `F+1` and `F+2`, read every required local pose after the fixture's `LateUpdate` writers. Declare ready only if all poses pass in both frames and a closing GET still identifies that seek as current. |
+
+Use a separate observer to score all four methods. At the first fixture-controlled `LateUpdate` checkpoint after each declaration and again in the following frame, record the named children's local transforms after all fixture writers. Log the frame numbers and the delay to the first sample. Match those observations to the claimed request without moving the original declaration time, including for the fixed-delay and HTTP methods. Score the raw poses offline against the reference table. A changed scope, superseding request, missing binding or missed frame prevents a pose verdict for that seek.
+
+- **False ready rate.** A scored declaration is false if any required pose exceeds either tolerance at either checkpoint. Report false declarations divided by all independently scored declarations, with both counts and `N/A` for an empty denominator. Against all sent seeks, also report the fraction declaring ready, timeouts, superseded seeks and unscorable declarations (missing identity, reference or frame).
+- **Latency.** Report sample counts and p50, p95 and p99 for POST to declaration and, where both frames match, POST to the second independent sample. The two observations bound the claim to those frames. The proposed server metric `dispatchLatencyMs` would measure admission to completion of scene callback dispatch (or consumption of the ordered completion marker for an eligible empty query) on the server's monotonic clock.
+- **Pose accuracy and coverage.** Report position error in millimetres, the angular difference in degrees treating quaternions `q` and `−q` as the same rotation, and observed versus required object counts. The proposed Unity PlayMode fixture sets inclusive limits of 1 mm and 0.1° for every child at both checkpoints. The fixture controls the script order and excludes physics-driven bodies on the measured hierarchy. These checkpoints establish local pose agreement in the sampled frames only.
+- **Overhead.** Compare Unity main-thread CPU time, GC allocation per frame and frame time or FPS under the same workload and observer instrumentation.
+
+**Evidence status.** At revision `ccf779441`, callers can observe HTTP admission and read the replay clock. Per-seek dispatch receipts and the two-frame PlayMode pose check are proposed. The four-way comparison awaits measured dispatch timings and a real Unity run that both observes pose recovery and detects a deliberately induced drift. False-ready rates, end-to-end latency, overhead and any benefit to Follow pacing remain unmeasured.
+
 ## 13. Conclusion
 
-The key design choice is simple: Foxglove owns interactive replay time; Unity owns deterministic scene application. Remote files gives Foxglove the full analytical recording and native Plot behavior. Unity Replay Sync carries only precise, bounded cursor intent. Unity then applies either a latest-at snapshot or the complete forward interval, with explicit decoding, cache, ownership, and queue rules.
-
-That separation lowers user complexity and removes an entire class of feedback problems. The system is not merely “playing messages.” It is governing how a multi-source recorded world becomes one predictable Unity scene.
+Foxglove can navigate a recorded curve and send the playhead time to Unity. The Windows benchmark measured the cost of finding the corresponding recorded samples on one quick fixture. Whether each mapped object matches its recorded local pose after a timeline seek remains an open question. The proposed experiment would answer it for two specified Unity frames by tying the measurement to that seek's dispatch receipt.
 
 ## References
 
@@ -284,58 +287,3 @@ That separation lowers user complexity and removes an entire class of feedback p
 [9] ROS 2 Contributors. "rosbag2." https://github.com/ros2/rosbag2
 
 [10] Dexory / BotsAndUs. "foxglove_mcap_player." https://github.com/botsandus/foxglove_mcap_player
-
-## Evidence Scope
-
-This document reflects the current replay, cursor, extension, Manager Inspector, decoder, cache, and pose-arbitration code reviewed through 2026-09-21, plus scoped local Unity/Foxglove acceptance reports. Official Foxglove references support API and player behavior; they do not certify Unity2Foxglove. Experimental follow behavior and unmeasured performance are labeled accordingly.
-
-## Phase188 deterministic replay performance (2026-09-14)
-
-Phase188 measured the indexed latest-at replay path on deterministic MCAP
-fixtures generated with seed `188042`. The quick fixture hash was
-`7DEAD571CA45350440D81B6A44CE7A8CE5A546112D8E493FE3D485BB396953B9` and the
-full fixture hash was
-`D54DD8938BC509850B9FAF1FE880851B469D4EB67C6746FF966F2496E277FCC8`.
-The benchmark excludes fixture generation and validates repeated-run hash and
-result stability. The indexed reader and replay engine share the canonical
-ordering helpers and descending chunk-index order; their traversal adapters
-remain separate and are still an architecture follow-up for the full shared
-query-core requirement. The runner reports decompression, header, payload-copy,
-and returned-message counters. The quick run returned four messages from two eligible
-chunks while decompressing one chunk and scanning 30 headers.
-
-The current fixture is read/select dominated: measured p95 remained below the
-configured latency budget, so no speculative decoder fast path (188-C) or
-background stale-safe preparation (188-D) was activated. Stage timing fields
-remain fail-closed and the generic decoder path remains the semantic fallback.
-The real Unity 6000.3.14f1 Editor probe emitted `PHASE188_EDITOR_PASS` with
-five cursor operations (forward, backward, and a late jump), strict cursor
-sequence monotonicity, per-operation snapshot digests, and a disposed replay
-lifecycle. The explicit Windows IL2CPP entry point produced
-`FoxgloveDemo.exe` with build exit status 0 after the shader cache was warmed.
-The opt-in player smoke loaded the same fixture and emitted
-`PHASE188_PLAYER_PASS` with runtime exit status 0. These probes certify
-structural replay counters and process cleanup; they do not yet certify a full
-scene digest, cursor/range matrix, or listener lifecycle matrix. The acceptance
-evidence is recorded in
-`build/phase188/windows-il2cpp-player-runtime-v3/phase188-acceptance.json`
-and the corresponding Player log.
-
-For a frozen three-run quick-fixture comparison, the reference linear scan
-measured p95 values of `89.4408/4.8338/6.1720 ms` (median `6.1720 ms`), while
-the indexed candidate's latest p95 was `0.0678 ms`. The robust noise band is
-the baseline median plus three MAD (`10.1866 ms`); the candidate remains below
-that bound on every run. Both modes returned four messages from the same
-fixture (`7DEAD571CA45350440D81B6A44CE7A8CE5A546112D8E493FE3D485BB396953B9`),
-with the candidate decompressing 1 of 2 eligible chunks and scanning 30 headers
-versus 19 chunks and 1200 headers for the reference. The comparison artifact
-is `build/phase188/noise-compare-v2/phase188-replay-comparison.json`; semantic
-parity is based on equal returned-result SHA-256 digests and returned count.
-The fixture is still a small quick cell, not the 16--64 MiB quick matrix or
-256 MiB/1 GiB full matrix required for final large-scale performance claims.
-
-These results are Windows measurements, not platform-wide performance claims.
-They do not establish zero allocation, deterministic physics simulation,
-visual smoothness, prediction, interpolation, extrapolation, or multi-frame
-chase behavior. Live Foxglove/ROS2 output isolation and replay lifecycle
-cleanup remain required acceptance controls.

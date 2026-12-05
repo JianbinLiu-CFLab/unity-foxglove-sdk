@@ -90,7 +90,7 @@ public sealed partial class Phase173087ReviewTests
         [InlineData("humble")]
         [InlineData("jazzy")]
         [InlineData("lyrical")]
-        public void SourcedContextKeepsMiddlewareFromItsExternalInstallation(string distro)
+        public void ExternalMiddlewareIsPreservedForSourcedContexts(string distro)
         {
             var host = CompilePackagedContext(distro);
             var assets = host.GetType("UnityEngine.Application", true).GetField("streamingAssetsPath");
@@ -130,61 +130,10 @@ public sealed partial class Phase173087ReviewTests
         {
             var runtime = Path.Combine(TestSources.RepoRoot, "Packages", "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64", "Runtime");
             var scripts = Path.Combine(runtime, "Ros2ForUnity", "Scripts");
-            const string host = @"
-using System;
-using System.Collections.Generic;
-namespace UnityEngine {
-    public enum RuntimePlatform { LinuxEditor, LinuxPlayer, WindowsEditor, WindowsPlayer }
-    public static class Application {
-        public static RuntimePlatform platform => RuntimePlatform.LinuxPlayer;
-        public static bool isEditor => false;
-        public static string streamingAssetsPath;
-        public static string dataPath => streamingAssetsPath;
-        public static void Quit(int code) { }
-    }
-    public static class Debug {
-        public static void Log(object value) { }
-        public static void LogWarning(object value) { }
-        public static void LogError(object value) { }
-        public static void LogException(Exception error) { }
-    }
-}
-namespace ROS2 {
-    public static class Environment {
-        private static readonly Dictionary<string,string> values = new Dictionary<string,string>();
-        public static void SetEnvironmentVariable(string key, string value) => values[key] = value;
-        public static string GetEnvironmentVariable(string key) => values.TryGetValue(key, out var value) ? value : null;
-    }
-    public enum NativeReleaseResult { AlreadyReleased, Succeeded, RetryableFailure, TerminalFailure }
-    public static class Ros2cs {
-        public static int Initializations, Releases;
-        public static string Reported;
-        public static volatile bool HoldNativeRelease;
-        public static void Init() => Initializations++;
-        public static bool Ok() => Initializations > Releases;
-        public static string GetRMWImplementation() => Reported ?? Environment.GetEnvironmentVariable(""RMW_IMPLEMENTATION"");
-        public static NativeReleaseResult TryShutdown(out Exception error) {
-            error = null;
-            if (HoldNativeRelease) return NativeReleaseResult.RetryableFailure;
-            Releases++;
-            return NativeReleaseResult.Succeeded;
-        }
-    }
-    public static class GlobalVariables { public static string absolutePath, preloadLibraryName; public static bool preloadLibrary; }
-    public enum LogLevel { ERROR, WARNING, INFO, DEBUG }
-    public static class Ros2csLogger { public static LogLevel LogLevel; public static void SetCallback(LogLevel level, Action<string> callback) {} }
-    public static class Ros2ForUnityNativePluginBootstrap {
-        public static void SealNativeLibraryRegistration() {}
-        public static void ResetNativeLibraryRegistration() {}
-    }
-    public static class ROS2UnityCore { public static void RetryPendingShutdownsOnCurrentThread() {} }
-    public static class ROS2UnityComponent { public static bool StopAllExecutorsForRosShutdown() => true; }
-}
-";
             var sources = new[] {
                 File.ReadAllText(Path.Combine(scripts, "ROS2ForUnity.cs")),
                 File.ReadAllText(Path.Combine(scripts, "Decomposed", "ROS2ForUnity", "ROS2ForUnity.Lifecycle.cs")),
-                host
+                PackagedR2fuProbeSources.Context
             };
             var assembly = CompilePackagedRuntimeProbe("PackagedContext_" + distro, sources);
             assembly.GetType("UnityEngine.Application", true).GetField("streamingAssetsPath").SetValue(null, runtime);
@@ -210,6 +159,28 @@ namespace ROS2 {
                 .Split(Path.PathSeparator)
                 .Select(path => MetadataReference.CreateFromFile(path))
                 .ToArray();
+        }
+
+        private static void AssertRos2WarningThrottle(string path)
+        {
+            var source = TestSources.Text(path);
+            var assembly = PackagedRosClockTests.CompileInstalledClock(path, source);
+            var type = assembly.GetType("ROS2." + Path.GetFileNameWithoutExtension(path), true);
+            using var clock = (IDisposable)Activator.CreateInstance(type);
+            var read = type.GetMethod("GetTime").CreateDelegate<PackagedRosClockTests.TryReadClock>(clock);
+            var available = assembly.GetType("ROS2.Ros2cs", true).GetField("Available");
+            var warnings = assembly.GetType("UnityEngine.Debug", true).GetField("Warnings");
+            Assert.False(read(out var seconds, out var nanos));
+            Assert.Equal((0, 0u), (seconds, nanos));
+            Assert.False(read(out _, out _));
+            Assert.Equal(1, (int)warnings.GetValue(null));
+            available.SetValue(null, true);
+            Assert.True(read(out seconds, out nanos));
+            Assert.Equal((1700000000, 125000000u), (seconds, nanos));
+            available.SetValue(null, false);
+            Assert.False(read(out _, out _));
+            Assert.False(read(out _, out _));
+            Assert.Equal(2, (int)warnings.GetValue(null));
         }
 
         private static void AssertCleanupClearsPublisherAfterNativeRemoval(string source)

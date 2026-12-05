@@ -64,109 +64,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Theory]
-        [InlineData("humble")]
-        [InlineData("jazzy")]
-        [InlineData("lyrical")]
-        public void SensorDisposesEachReplacedPublishedOrRetiredReading(string distro)
-        {
-            var assembly = CompileSensorProbe(distro);
-            var sensorType = assembly.GetType("ROS2.SensorProbe", true);
-            var componentType = assembly.GetType("ROS2.ROS2UnityComponent", true);
-            var sensor = Activator.CreateInstance(sensorType);
-            var component = Activator.CreateInstance(componentType);
-            var node = Activator.CreateInstance(assembly.GetType("ROS2.ROS2Node", true));
-            var create = sensorType.GetMethod("CreateROSParticipants");
-            const BindingFlags lifecycle = BindingFlags.Instance | BindingFlags.NonPublic;
-            var update = sensorType.BaseType.GetMethod("Update", lifecycle);
-            var disable = sensorType.BaseType.GetMethod("OnDisable", lifecycle);
-            var destroy = sensorType.BaseType.GetMethod("OnDestroy", lifecycle);
-            var last = sensorType.GetProperty("LastReading");
-            var disposals = assembly.GetType("ROS2.TestMessage", true).GetProperty("Disposals");
-            var hooks = assembly.GetType("ROS2.SensorTestHooks", true);
-            using var releasePublish = (ManualResetEventSlim)hooks.GetField("ReleasePublish").GetValue(null);
-            using var enteredPublish = (ManualResetEventSlim)hooks.GetField("PublishEntered").GetValue(null);
-            releasePublish.Set();
-            try
-            {
-                create.Invoke(sensor, new[] { component, node, "robot" });
-                update.Invoke(sensor, null);
-                var first = last.GetValue(sensor);
-                update.Invoke(sensor, null);
-                var published = last.GetValue(sensor);
-                Assert.NotSame(first, published);
-                Assert.Equal(1, disposals.GetValue(first));
-                Assert.Equal(0, disposals.GetValue(published));
-                ((Action)componentType.GetProperty("Executable").GetValue(component))();
-                Assert.True(enteredPublish.IsSet);
-                Assert.Equal(1, disposals.GetValue(published));
-                update.Invoke(sensor, null);
-                var disabled = last.GetValue(sensor);
-                disable.Invoke(sensor, null);
-                Assert.Equal(1, disposals.GetValue(disabled));
-                Assert.Equal(1, sensorType.GetProperty("DisableObservedDisposals").GetValue(sensor));
-                create.Invoke(sensor, new[] { component, node, "robot" });
-                update.Invoke(sensor, null);
-                var destroyed = last.GetValue(sensor);
-                Assert.NotSame(disabled, destroyed);
-                destroy.Invoke(sensor, null);
-                Assert.Equal(1, disposals.GetValue(destroyed));
-                Assert.Equal(1, sensorType.GetProperty("DestroyObservedDisposals").GetValue(sensor));
-                Assert.Equal(1, disposals.GetValue(disabled));
-            }
-            finally
-            {
-                destroy.Invoke(sensor, null);
-            }
-        }
-
-        [Theory]
-        [InlineData("humble")]
-        [InlineData("jazzy")]
-        [InlineData("lyrical")]
-        public async Task SensorAcquiresOnUpdateAndRetriesFailedRemovalAfterUnregistering(string distro)
-        {
-            var host = CompileSensorProbe(distro);
-            var sensor = Activator.CreateInstance(host.GetType("ROS2.SensorProbe", true));
-            var component = Activator.CreateInstance(host.GetType("ROS2.ROS2UnityComponent", true));
-            var node = Activator.CreateInstance(host.GetType("ROS2.ROS2Node", true));
-            var type = sensor.GetType();
-            var callbacks = component.GetType();
-            var native = node.GetType();
-            var hooks = host.GetType("ROS2.SensorTestHooks", true);
-            using var release = (ManualResetEventSlim)hooks.GetField("ReleasePublish").GetValue(null);
-            using var entered = (ManualResetEventSlim)hooks.GetField("PublishEntered").GetValue(null);
-            const BindingFlags lifecycle = BindingFlags.NonPublic | BindingFlags.Instance;
-            type.GetMethod("CreateROSParticipants").Invoke(sensor, new[] { component, node, "robot" });
-            release.Set();
-            var worker = (Action)callbacks.GetProperty("Executable").GetValue(component);
-            await Task.Run(worker);
-            Assert.Equal(0, type.GetProperty("Acquisitions").GetValue(sensor));
-            var owner = Environment.CurrentManagedThreadId;
-            type.BaseType.GetMethod("Update", lifecycle).Invoke(sensor, null);
-            Assert.Equal(owner, type.GetProperty("ReadingThread").GetValue(sensor));
-            await Task.Run(worker);
-            Assert.True(entered.IsSet);
-            Assert.Equal(1, type.GetProperty("Acquisitions").GetValue(sensor));
-
-            native.GetProperty("RefuseRemoval").SetValue(node, true);
-            type.BaseType.GetMethod("OnDisable", lifecycle).Invoke(sensor, null);
-            Assert.Null(callbacks.GetProperty("Executable").GetValue(component));
-            var retry = Assert.IsType<Func<bool>>(callbacks.GetProperty("Deferred").GetValue(component));
-            Assert.False(retry());
-            var removed = (IList)native.GetProperty("RemovedPublishers").GetValue(node);
-            Assert.Empty(removed);
-            native.GetProperty("RefuseRemoval").SetValue(node, false);
-            Assert.True(retry());
-            Assert.True(retry());
-            var created = (IList)native.GetProperty("CreatedPublishers").GetValue(node);
-            Assert.Same(Assert.Single(created.Cast<object>()), Assert.Single(removed.Cast<object>()));
-        }
-
-        [Theory]
-        [InlineData("humble")]
-        [InlineData("jazzy")]
-        [InlineData("lyrical")]
-        public async Task RuntimeSensorCanRebindWhileTheRetiredPublisherFinishes(string distro)
+        [InlineData("humble", false)]
+        [InlineData("humble", true)]
+        [InlineData("jazzy", false)]
+        [InlineData("jazzy", true)]
+        [InlineData("lyrical", false)]
+        [InlineData("lyrical", true)]
+        public async Task RuntimeSensorCanRebindWhileTheRetiredPublisherFinishes(string distro, bool publishFails)
         {
             var assembly = CompileSensorProbe(distro);
             var sensorType = assembly.GetType("ROS2.SensorProbe", throwOnError: true);
@@ -180,35 +84,50 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 hooksType.GetField("ReleasePublish")?.GetValue(null));
             var publishEntered = Assert.IsType<ManualResetEventSlim>(
                 hooksType.GetField("PublishEntered")?.GetValue(null));
+            var removalEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var releaseRemoval = new ManualResetEventSlim();
+            hooksType.GetField("FailPublication").SetValue(null, publishFails);
             var create = sensorType.GetMethod("CreateROSParticipants");
             var sensorBase = sensorType.BaseType;
-            var dispose = sensorBase?.GetMethod(
-                "OnDisable",
-                BindingFlags.Instance | BindingFlags.NonPublic);
+            var dispose = sensorBase.GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic);
+            var update = sensorBase.GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic);
+            Task publication = null;
+            Task<Exception> duplicateBind = null;
 
             try
             {
-                create?.Invoke(sensor, new[] { component, node, "robot" });
-                sensorBase.GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(sensor, null);
+                create.Invoke(sensor, new[] { component, node, "robot" });
+                update.Invoke(sensor, null);
                 var executable = Assert.IsType<Action>(
                     componentType.GetProperty("Executable")?.GetValue(component));
-                var publishTask = Task.Run(executable);
+                publication = Task.Factory.StartNew(executable, CancellationToken.None,
+                    TaskCreationOptions.LongRunning, TaskScheduler.Default);
                 Assert.True(publishEntered.Wait(TimeSpan.FromSeconds(2)));
 
                 dispose.Invoke(sensor, null);
                 Assert.Empty((IList)nodeType.GetProperty("RemovedPublishers").GetValue(node));
-                var rebindError = Record.Exception(
-                    () => create?.Invoke(sensor, new[] { component, node, "robot" }));
-
-                Assert.Null(rebindError);
+                create.Invoke(sensor, new[] { component, node, "robot" });
                 Assert.Equal(2, nodeType.GetProperty("CreateCount")?.GetValue(node));
 
+                nodeType.GetField("BeforePublisherRemoval").SetValue(node, (Action)(() =>
+                {
+                    removalEntered.TrySetResult(true);
+                    releaseRemoval.Wait();
+                }));
                 releasePublish.Set();
-                var completed = await Task.WhenAny(
-                    publishTask,
-                    Task.Delay(TimeSpan.FromSeconds(2)));
-                Assert.Same(publishTask, completed);
-                await publishTask;
+                await removalEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                duplicateBind = Task.Factory.StartNew(
+                    () => Record.Exception(() => { create.Invoke(sensor, new[] { component, node, "robot" }); }),
+                    CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                var duplicate = Assert.IsType<TargetInvocationException>(
+                    await duplicateBind.WaitAsync(TimeSpan.FromSeconds(5)));
+                Assert.IsType<InvalidOperationException>(duplicate.InnerException);
+                releaseRemoval.Set();
+                var error = await Record.ExceptionAsync(() => publication.WaitAsync(TimeSpan.FromSeconds(5)));
+                if (publishFails)
+                    Assert.Equal("sensor publication failed", Assert.IsType<InvalidOperationException>(error).Message);
+                else
+                    Assert.Null(error);
 
                 var created = Assert.IsAssignableFrom<IList>(
                     nodeType.GetProperty("CreatedPublishers")?.GetValue(node));
@@ -222,6 +141,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             finally
             {
                 releasePublish.Set();
+                releaseRemoval.Set();
+                if (publication != null)
+                    await Record.ExceptionAsync(() => publication.WaitAsync(TimeSpan.FromSeconds(5)));
+                if (duplicateBind != null)
+                    await duplicateBind.WaitAsync(TimeSpan.FromSeconds(5));
                 dispose?.Invoke(sensor, null);
                 releasePublish.Dispose();
                 publishEntered.Dispose();
@@ -337,7 +261,7 @@ namespace ROS2
                 .Single(method => method.Identifier.ValueText == name && method.Body != null);
         }
 
-        private static Assembly CompileSensorProbe(string distro)
+        internal static Assembly CompileSensorProbe(string distro, string lifecycleProbe = "")
         {
             var path =
                 $"Packages/dev.unity2foxglove.ros2forunity.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs";
@@ -371,6 +295,7 @@ namespace ROS2
     {
         public static readonly ManualResetEventSlim PublishEntered = new ManualResetEventSlim(false);
         public static readonly ManualResetEventSlim ReleasePublish = new ManualResetEventSlim(false);
+        public static bool FailPublication;
     }
 
     public sealed class Publisher<T>
@@ -381,6 +306,7 @@ namespace ROS2
             SensorTestHooks.PublishEntered.Set();
             if (!SensorTestHooks.ReleasePublish.Wait(TimeSpan.FromSeconds(5)))
                 throw new TimeoutException(""Timed out waiting to release the publisher probe."");
+            if (SensorTestHooks.FailPublication) throw new InvalidOperationException(""sensor publication failed"");
         }
     }
 
@@ -403,6 +329,7 @@ namespace ROS2
         public bool IsDisposed { get; set; }
         public int CreateCount { get; private set; }
         public bool RefuseRemoval { get; set; }
+        public Action BeforePublisherRemoval;
         public List<object> CreatedPublishers { get; } = new List<object>();
         public List<object> RemovedPublishers { get; } = new List<object>();
 
@@ -417,6 +344,7 @@ namespace ROS2
         public bool TryUpdateROSTimestamp(ref MessageWithHeader value) => true;
         public bool RemovePublisher<T>(Publisher<T> publisher)
         {
+            BeforePublisherRemoval?.Invoke();
             if (RefuseRemoval) return false;
             RemovedPublishers.Add(publisher);
             publisher.IsDisposed = true;
@@ -424,7 +352,7 @@ namespace ROS2
         }
     }
 
-    public sealed class SensorProbe : Sensor<TestMessage>
+    public sealed partial class SensorProbe : Sensor<TestMessage>
     {
         public SensorProbe()
         {
@@ -433,8 +361,6 @@ namespace ROS2
         }
 
         public TestMessage LastReading { get; private set; }
-        public int DisableObservedDisposals { get; private set; }
-        public int DestroyObservedDisposals { get; private set; }
         public int Acquisitions { get; private set; }
         public int ReadingThread { get; private set; }
         protected override TestMessage AcquireValue()
@@ -443,8 +369,6 @@ namespace ROS2
             ReadingThread = Environment.CurrentManagedThreadId;
             return LastReading = new TestMessage();
         }
-        protected override void OnSensorDisable() => DisableObservedDisposals = LastReading?.Disposals ?? 0;
-        protected override void OnSensorDestroy() => DestroyObservedDisposals = LastReading?.Disposals ?? 0;
         protected override bool HasNewData() => true;
     }
 }
@@ -456,7 +380,7 @@ namespace ROS2
                 new[]
                 {
                     CSharpSyntaxTree.ParseText(TestSources.Text(path)),
-                    CSharpSyntaxTree.ParseText(probe)
+                    CSharpSyntaxTree.ParseText(probe + lifecycleProbe)
                 },
                 trusted.Split(Path.PathSeparator)
                     .Select(reference => MetadataReference.CreateFromFile(reference)),

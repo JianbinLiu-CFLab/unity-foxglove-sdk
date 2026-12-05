@@ -16,7 +16,7 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
 
 **Troubleshooting steps**:
 
-1. **Confirm Unity version**: the project requires Unity 6000.0 LTSC or later (developed on 6000.3.14f1 LTSC; compatible with 6000.0.74f1 LTSC). Unity 2022 is not supported.
+1. **Check the Editor version.** Use the one recorded in the demo's [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt).
 
 2. **Rebuild the Library directory**:
    - Close Unity Hub
@@ -34,23 +34,12 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
 
 **Troubleshooting steps**:
 
-1. **Check Package linkage**:
-   - Open `Window > Package Manager`
-   - Confirm `dev.unity2foxglove.sdk` appears in the package list (usually under "In Project" or "Custom")
-   - If the package does not exist:
-     - Check that `Packages/manifest.json` contains a reference to `dev.unity2foxglove.sdk`
-     - Confirm the `Packages/dev.unity2foxglove.sdk/` directory exists and contains `package.json`
+1. Open **Window > Package Manager** and look for `dev.unity2foxglove.sdk` under **In Project**. The demo's [manifest](../Packages/manifest.json) points to `file:../../Packages/dev.unity2foxglove.sdk`. Check that the [SDK package manifest](../../Packages/dev.unity2foxglove.sdk/package.json) exists at that location.
 
-2. **Check for package version conflicts**:
-   - The SDK depends on Newtonsoft.Json. Confirm `Packages/manifest.json` includes `com.unity.nuget.newtonsoft-json`
-   - Confirm no other package with the same name but a different version is conflicting
+2. If the errors mention Newtonsoft.Json, check that Unity resolved `com.unity.nuget.newtonsoft-json` in [packages-lock.json](../Packages/packages-lock.json). The SDK declares this dependency in its own package manifest.
 
 3. **Reimport**:
    - Right-click `Assets` in the Project window > **Reimport All** (takes a long time; use as a last resort)
-
-4. **Check .NET compatibility**:
-   - `Edit > Project Settings > Player > Other Settings > Configuration > Api Compatibility Level` should be `.NET Standard 2.1` or `.NET Framework`
-   - `Scripting Backend` should be `Mono` in the Editor (IL2CPP is only used during builds)
 
 ## 3. Port 8765 is occupied
 
@@ -64,12 +53,10 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
    ```
    If the output contains entries in `LISTENING` state, the port is occupied.
 
-2. **Close other Unity instances**: if you are running multiple Unity Editors or previously ran this project, a previous instance may still hold the port. Close all Unity processes and retry.
+2. If the listener is another instance of the demo, exit Play Mode or close that Player before starting the instance you want to test.
 
-3. **End the occupying process**: find the PID occupying port 8765 and end it via Task Manager.
-
-4. **Change the port** (alternative):
-   - Select the `Foxglove` GameObject in Unity's Hierarchy
+3. If the existing listener needs to stay running, choose a different port for the demo:
+   - Select the `FoxgloveManager` GameObject in `SampleScene`
    - Find the `FoxgloveManager` component in the Inspector
    - Modify the `Port` field (default 8765)
    - Use the new port when connecting Foxglove
@@ -89,15 +76,9 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
    - The demo binds `127.0.0.1` by default, meaning only the local machine can connect
    - To access from another machine, modify the FoxgloveManager bind address
 
-3. **Firewall check**:
-   - Check whether Windows Defender Firewall is blocking the connection
-   - Temporarily disable the firewall for testing (**for testing only; do not leave it off permanently**)
+3. **Check which demo instance is running.** In the Editor, open `Assets/Scenes/SampleScene.unity` and enter Play Mode. For standalone acceptance, launch the built Player and use its log for startup errors. Connect to the host and port of that instance.
 
-4. **Confirm Unity is in Play Mode**:
-   - The Unity Editor must be in Play Mode for the WebSocket server to start
-   - In Edit Mode (Play not pressed), FoxgloveManager is not initialized and cannot accept connections
-
-5. **Check Console logs**:
+4. **Check Console logs**:
    - Open Unity Console (`Window > General > Console`)
    - Server startup log is printed when entering Play Mode
    - Confirm there are no WebSocket-related red errors
@@ -108,23 +89,10 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
 
 **Troubleshooting steps**:
 
-1. **Confirm the Hub GameObject exists**:
-   - Find the GameObject named `Hub` in Unity's Hierarchy
-   - Confirm `Hub` has the `TestLog` component (a partial class with `[FoxRun]` attributes)
-
-2. **Confirm FoxRun Source Generator is working**:
-   - In Unity Editor, `[FoxRun]` attributes are processed by the Roslyn Source Generator, which dynamically generates IL code
-   - Confirm the project compiles without errors (no red errors in the Console)
-   - Check that a generated `.g.cs` file for your FoxRun class exists under `Assets/Scripts/Generated/` (as a physical fallback for IL2CPP builds)
-
-3. **Confirm FoxgloveManager configuration**:
-   - The `FoxgloveManager` component should have an ISG Registry reference field
-   - If this reference is empty, the Source Generator cannot auto-register
-
-4. **Rebuild Generated files**:
-   - Delete `.cs` files under `Assets/Scripts/Generated/`
-   - Trigger script recompilation in the Unity Editor (`Assets > Reimport` or `Edit > Preferences > External Tools > Regenerate project files`)
-   - Re-enter Play Mode
+1. In `SampleScene`, select the `Testlog` GameObject and confirm its `TestLog` component is active. This component declares `/debug/position` and `/debug/health`.
+2. In the Editor, resolve any C# compilation errors. The FoxRun Roslyn generator produces C# during compilation. The runtime creates a `FoxgloveLogHub` and scans active log sources.
+3. For an IL2CPP Player, check the Unity build log for the FoxRun preprocessing step and any subsequent generation or compile errors. Launch the resulting Player and reconnect Foxglove.
+4. In the full layout's telemetry Raw Messages panel, select `/debug/position` and then `/debug/health`. Wait for new messages on each topic. See the [manual verification workflow](../README.md#manual-verification-workflow).
 
 ## 6. Camera shows a black screen
 
@@ -132,22 +100,9 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
 
 **Troubleshooting steps**:
 
-1. **Confirm camera target**:
-   - Select `Main Camera` in Unity's Hierarchy
-   - Confirm the `FoxgloveCameraPublisher`'s `_camera` field in the Inspector references `Main Camera`
-   - Confirm `Target Texture` is None (using the camera's default render target)
-
-2. **Confirm rendering is working**:
-   - Check that the Unity Editor Game view displays normally (if the Game view is also black, it is a rendering issue, not an SDK issue)
-   - Confirm the scene has at least basic lighting and visible objects
-
-3. **Confirm the Game view is visible**:
-   - The Unity Editor's Game view must be visible (not minimized or in a hidden tab)
-   - Keep the Game view in front or drag it to a standalone floating window
-
-4. **Check compressed image quality**:
-   - FoxgloveCameraPublisher sends images in JPEG compressed format
-   - Lowering Quality may make the image blurry but should not cause a black screen
+1. In the Image panel, select `/unity/camera` and check whether new images arrive. In `SampleScene`, `Main Camera` has both a `Camera` and an enabled `FoxgloveCameraPublisher`.
+2. Move the cube in front of the camera and check that the scene is lit. In the Editor, the Game view can help you check the framing. The publisher renders its own capture camera into a render texture and reads it back with `AsyncGPUReadback`.
+3. For standalone acceptance, launch the graphical Player with graphics enabled. Check the Player log for camera capture or GPU readback errors.
 
 ## 7. Parameters panel is empty
 
@@ -155,21 +110,9 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
 
 **Troubleshooting steps**:
 
-1. **Confirm you selected the Parameters panel, not the Topics panel**: Foxglove has two tabs on the left -- **Topics** and **Parameters**. Ensure you have switched to the Parameters tab.
-
-2. **Confirm FoxgloveDemoSetup is working**:
-   - Select the `Foxglove` GameObject in Unity's Hierarchy
-   - Confirm the `FoxgloveDemoSetup` component exists and is enabled
-   - Confirm the `_manager` field references the `FoxgloveManager` component on the same GameObject
-
-3. **Check capabilities**:
-   - Confirm FoxgloveManager's serverInfo.capabilities includes `"parameters"`
-   - Parameter registration happens in `FoxgloveDemoSetup.Start()`; confirm corresponding logs in the Console
-
-4. **Disconnect and reconnect**:
-   - Disconnect in Foxglove
-   - Exit Play Mode in Unity and re-enter
-   - Reconnect Foxglove
+1. Open the Parameters panel in [FoxgloveFullLayout.json](../Configs/FoxgloveFullLayout.json) and connect to the running demo.
+2. In `SampleScene`, the `FoxgloveManager` GameObject holds both `FoxgloveManager` and `FoxgloveDemoSetup`. Check that both are enabled. The setup can find the manager on the same object when the Inspector reference is empty.
+3. Check that the server advertises `parameters`. Once the runtime is available, the demo setup registers `/cube/color` and `/cube/scale`. If you restarted the scene or Player, reconnect to that instance and look for both names.
 
 ## 8. Services /cube/reset_pose not found
 
@@ -177,18 +120,9 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
 
 **Troubleshooting steps**:
 
-1. **Manually enter the service name**:
-   - In the Service Call panel, click the gear icon (Settings) in the top-right
-   - Manually enter `/cube/reset_pose` in the **Service name** field
-   - Close settings; the panel should display the service
-
-2. **Confirm the service is registered**:
-   - Same as Parameters panel troubleshooting; check the `FoxgloveDemoSetup` component
-   - Check that serverInfo.capabilities includes `"services"`
-
-3. **Check Console logs**:
-   - `FoxgloveDemoSetup.Start()` calls `rt.RegisterService()`
-   - If this call fails, the Console should show error details
+1. Connect to the running demo and open the full layout's Call Service panel. It selects `/cube/reset_pose` with `{}` as the request.
+2. If the service is missing, confirm that the server advertises `services` and `FoxgloveDemoSetup` is active on `FoxgloveManager`. Its `ResetPose` method carries a `[FoxService]` attribute. The generated provider registers the service through `FoxgloveServiceHub`. Check for compilation or registration errors in the Unity Console or Player log.
+3. Move the cube, then call the service. A successful response contains `"status": "ok"` and the cube returns to the origin. A `cube not found` response means the service was reached but could not find the scene object.
 
 ## 9. MCAP recording file is empty
 
@@ -212,27 +146,11 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
 
 ## 10. Layout import fails
 
-**Symptom**: Foxglove cannot import the `FoxgloveSimpleLayout.json` file.
+**Symptom.** The layout import fails, or the imported layout is missing the panels used in acceptance.
 
-**Troubleshooting steps**:
-
-1. **Confirm Foxglove version**:
-   - Foxglove Layout format may vary slightly between versions
-   - Ensure you are using a newer version of Foxglove Desktop (2.0 or above)
-
-2. **Confirm correct file path**:
-   - The file is at `Packages/dev.unity2foxglove.sdk/Samples~/BasicVisualization/FoxgloveSimpleLayout.json`
-   - The path is relative to the repository root (not the `Unity2Foxglove/` project directory)
-
-3. **Use paste import**:
-   - Open the `.json` file in a text editor (e.g., VS Code, Notepad)
-   - Select all and copy
-   - In Foxglove: `Layout > Import > Paste layout JSON`
-   - Paste into the dialog and confirm
-
-4. **Check JSON format**:
-   - If the file was accidentally modified, the JSON may be corrupted
-   - Verify the file format with an online JSON validator
+1. Import the demo project's [FoxgloveFullLayout.json](../Configs/FoxgloveFullLayout.json) from `Unity2Foxglove/Configs/`.
+2. If the file picker cannot access the checkout, open this JSON file in a text editor and use Foxglove's paste-layout import with its full contents.
+3. Check for the Call Service panel configured for `/cube/reset_pose` and the Publish panel configured for `/unity/client_log`. See the [expected panels](../README.md#expected-panels) for the complete layout.
 
 ## 11. IL2CPP build issues
 
@@ -245,7 +163,7 @@ If none of the above steps resolve the issue, collect the following information:
 - Unity version (`Help > About Unity`)
 - Foxglove Desktop version (`Help > About`)
 - Operating system version
-- Complete error logs from the Unity Console (select all red errors, right-click > `Copy All Compendium`)
+- Relevant Unity Console messages for an Editor run, or the Player log for a standalone run
 - `.mcap` recording file (if there are recording issues)
 
 Then consult the SDK documentation (`Packages/dev.unity2foxglove.sdk/Documentation~/`) or file an issue.
