@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from .foundation import *
-from Scripts.validation.source_decomposition.source_layout import read_split_csharp_source
 
 
 class LyricalLifecycleZenohTests:
@@ -9,30 +8,19 @@ class LyricalLifecycleZenohTests:
 
     def test_standalone_isolation_keeps_windows_env_setup_single_pass(self) -> None:
         """Standalone env ownership should not be repeated in the Windows PATH block."""
-        facade = (
-            ROOT
-            / "Packages"
-            / self.builder.PACKAGE_NAME
-            / "Runtime"
-            / "Ros2ForUnity"
-            / "Scripts"
-            / "ROS2ForUnity.cs"
-        )
-        source = read_split_csharp_source(facade)
+        scripts = ROOT / "Packages" / self.builder.PACKAGE_NAME / "Runtime" / "Ros2ForUnity" / "Scripts"
+        context = (scripts / "ROS2ForUnity.cs").read_text(encoding="utf-8")
+        lifecycle = (scripts / "Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs").read_text(encoding="utf-8")
+        before_windows, windows = lifecycle.split("if (GetOS() == Platform.Windows)", 1)
 
-        patched = self.builder.patch_standalone_environment_isolation(source)
-        constructor = patched[patched.find("internal ROS2ForUnity()") :]
-        windows_start = constructor.find("if (GetOS() == Platform.Windows)")
-        windows_end = constructor.find("} else {", windows_start)
-        windows_block = constructor[windows_start:windows_end]
-
-        self.assertIn("[DllImport(\"ucrtbase.dll\"", patched)
-        self.assertIn("_wputenv_s", patched)
-        self.assertIn("PrewarmUnityPaths", patched)
-        self.assertNotIn("SetStandaloneRosDistro(currentRos2Version)", windows_block)
-        self.assertNotIn("SetStandalonePrefixPath();", windows_block)
-        self.assertNotIn("SetStandaloneRmwImplementation();", windows_block)
-        self.assertNotIn("SetStandaloneRcutilsConsoleMode();", windows_block)
+        self.assertIn('[DllImport("ucrtbase.dll"', context)
+        self.assertIn("_wputenv_s(name, value)", context)
+        self.assertIn("PrewarmUnityMainThreadPaths()", context)
+        for call in ("SetStandaloneRosDistro(currentRos2Version);", "SetStandalonePrefixPath();",
+                     "SetStandaloneRmwImplementation();", "SetStandaloneRcutilsConsoleMode();"):
+            with self.subTest(call=call):
+                self.assertEqual(1, before_windows.count(call))
+                self.assertNotIn(call, windows)
 
     def test_component_patch_prewarms_paths_and_removes_dead_shutdown_reset(self) -> None:
         """ROS2UnityComponent patch should prewarm Unity API paths and remove the dead reset."""
@@ -257,30 +245,25 @@ class LyricalLifecycleZenohTests:
         with self.assertRaisesRegex(ValueError, "UnityTimeSource main-thread guard"):
             self.builder.patch_unity_time_source_main_thread_guard(unity_time)
 
-    def test_standalone_isolation_fails_closed_when_method_bodies_drift(self) -> None:
-        """Already-patched method bodies cannot lose their safety marker silently."""
-        source_path = (
-            ROOT
-            / "Packages"
-            / "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"
-            / "Runtime"
-            / "Ros2ForUnity"
-            / "Scripts"
-            / "ROS2ForUnity.cs"
+    def test_rc_preparation_rejects_missing_or_duplicate_middleware_anchors(self) -> None:
+        """Reject ambiguous changes to the RC middleware initialization before writing package files."""
+        anchors = (
+            "    private static void SetStandaloneRmwImplementation()",
+            "                SetStandaloneRosDistro(currentRos2Version);",
+            "                string rmwImpl = Ros2cs.GetRMWImplementation();",
         )
-        source = source_path.read_text(encoding="utf-8")
-        patched = self.builder.patch_standalone_environment_isolation(source)
-        cases = (
-            ("standalone runtime must not inherit a sourced ROS2 workspace", "AMENT_PREFIX_PATH"),
-            ("standalone runtime owns its RMW selection while allowing Lyrical Zenoh", "RMW_IMPLEMENTATION"),
-            ("standalone runtime owns ROS_DISTRO even when Unity was launched from another ROS shell", "ROS_DISTRO"),
-        )
-
-        for marker, label in cases:
-            with self.subTest(marker=marker):
-                drifted = patched.replace(marker, "upstream body drift", 1)
-                with self.assertRaisesRegex(ValueError, label):
-                    self.builder.patch_standalone_environment_isolation(drifted)
+        with tempfile.TemporaryDirectory() as temp:
+            scripts = Path(temp)
+            main = scripts / "ROS2ForUnity.cs"
+            template = "\n".join(anchors) + "\n"
+            for anchor in anchors:
+                for count in (0, 2):
+                    with self.subTest(anchor=anchor, count=count):
+                        source = template.replace(anchor + "\n", (anchor + "\n") * count)
+                        main.write_text(source, encoding="utf-8")
+                        with self.assertRaisesRegex(ValueError, "standalone initialization or native RMW lookup"):
+                            self.builder.prepare_rc_runtime_sources(scripts, self.builder.SUPPORTED_RMW_IMPLEMENTATIONS)
+                        self.assertEqual(source, main.read_text(encoding="utf-8"))
 
     def test_patch_ros_time_source_contract_updates_dotnet_copyright(self) -> None:
         """Patch DotnetTimeSource copyright alongside bool-returning time contracts."""
