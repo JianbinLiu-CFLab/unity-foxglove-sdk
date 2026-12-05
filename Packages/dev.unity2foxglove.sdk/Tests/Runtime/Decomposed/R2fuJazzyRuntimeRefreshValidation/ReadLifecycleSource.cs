@@ -86,8 +86,10 @@ public sealed class NativeBridgePrewarmProbe
             var warmScan = rechecksWarmRuntime ? "ensure refresh" : "refresh";
             return run(true, true, false, true, true, once) == "clear"
                 && run(true, true, true, true, true, once) == "clear"
+                && run(true, true, true, true, false, once) == "clear"
                 && run(false, false, false, true, true, once) == "clear"
                 && run(false, false, true, true, true, once) == "clear"
+                && run(false, false, true, true, false, once) == "clear"
                 && run(false, true, false, false, true, once) == "ensure"
                 && run(false, true, false, true, false, once) == "ensure"
                 && run(false, true, false, true, true, once) == "ensure refresh"
