@@ -67,33 +67,56 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("humble")]
         [InlineData("jazzy")]
         [InlineData("lyrical")]
-        public void RuntimeSensorsDeferPublisherRemovalUntilPublishReturns(string distro)
+        public void SensorDisposesEachReplacedPublishedOrRetiredReading(string distro)
         {
-            var path =
-                $"Packages/dev.unity2foxglove.ros2forunity.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs";
-            var executor = Method(path, "ExecutorThreadSensorPublishAction");
-            var dispose = distro == "jazzy"
-                ? Method(path, "DisposeRosParticipants")
-                : Method(path, "UnregisterExecutable");
-            var completion = Method(path, "CompletePublisherCall");
-
-            Assert.Contains(
-                "CompletePublisherCall(ownershipToUse);",
-                executor.ToFullString(),
-                StringComparison.Ordinal);
-            Assert.NotEmpty(
-                executor.DescendantNodes().OfType<FinallyClauseSyntax>());
-            Assert.Contains("Retired = true;", dispose.ToFullString(), StringComparison.Ordinal);
-            Assert.Contains(
-                "TryCompletePublisherRemoval(ownershipToRemove);",
-                completion.ToFullString(),
-                StringComparison.Ordinal);
-            var cleanup = Method(path, "TryCompletePublisherRemoval");
-            var remove = cleanup.DescendantNodes()
-                .OfType<InvocationExpressionSyntax>()
-                .Single(invocation => invocation.Expression.ToString()
-                    .Contains("TryRemovePublisher", StringComparison.Ordinal));
-            Assert.Empty(remove.Ancestors().OfType<LockStatementSyntax>());
+            var assembly = CompileSensorProbe(distro);
+            var sensorType = assembly.GetType("ROS2.SensorProbe", true);
+            var componentType = assembly.GetType("ROS2.ROS2UnityComponent", true);
+            var sensor = Activator.CreateInstance(sensorType);
+            var component = Activator.CreateInstance(componentType);
+            var node = Activator.CreateInstance(assembly.GetType("ROS2.ROS2Node", true));
+            var create = sensorType.GetMethod("CreateROSParticipants");
+            const BindingFlags lifecycle = BindingFlags.Instance | BindingFlags.NonPublic;
+            var update = sensorType.BaseType.GetMethod("Update", lifecycle);
+            var disable = sensorType.BaseType.GetMethod("OnDisable", lifecycle);
+            var destroy = sensorType.BaseType.GetMethod("OnDestroy", lifecycle);
+            var last = sensorType.GetProperty("LastReading");
+            var disposals = assembly.GetType("ROS2.TestMessage", true).GetProperty("Disposals");
+            var hooks = assembly.GetType("ROS2.SensorTestHooks", true);
+            using var releasePublish = (ManualResetEventSlim)hooks.GetField("ReleasePublish").GetValue(null);
+            using var enteredPublish = (ManualResetEventSlim)hooks.GetField("PublishEntered").GetValue(null);
+            releasePublish.Set();
+            try
+            {
+                create.Invoke(sensor, new[] { component, node, "robot" });
+                update.Invoke(sensor, null);
+                var first = last.GetValue(sensor);
+                update.Invoke(sensor, null);
+                var published = last.GetValue(sensor);
+                Assert.NotSame(first, published);
+                Assert.Equal(1, disposals.GetValue(first));
+                Assert.Equal(0, disposals.GetValue(published));
+                ((Action)componentType.GetProperty("Executable").GetValue(component))();
+                Assert.True(enteredPublish.IsSet);
+                Assert.Equal(1, disposals.GetValue(published));
+                update.Invoke(sensor, null);
+                var disabled = last.GetValue(sensor);
+                disable.Invoke(sensor, null);
+                Assert.Equal(1, disposals.GetValue(disabled));
+                Assert.Equal(1, sensorType.GetProperty("DisableObservedDisposals").GetValue(sensor));
+                create.Invoke(sensor, new[] { component, node, "robot" });
+                update.Invoke(sensor, null);
+                var destroyed = last.GetValue(sensor);
+                Assert.NotSame(disabled, destroyed);
+                destroy.Invoke(sensor, null);
+                Assert.Equal(1, disposals.GetValue(destroyed));
+                Assert.Equal(1, sensorType.GetProperty("DestroyObservedDisposals").GetValue(sensor));
+                Assert.Equal(1, disposals.GetValue(disabled));
+            }
+            finally
+            {
+                destroy.Invoke(sensor, null);
+            }
         }
 
         [Theory]
@@ -106,7 +129,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var sensorType = assembly.GetType("ROS2.SensorProbe", throwOnError: true);
             var componentType = assembly.GetType("ROS2.ROS2UnityComponent", throwOnError: true);
             var nodeType = assembly.GetType("ROS2.ROS2Node", throwOnError: true);
-            var messageType = assembly.GetType("ROS2.TestMessage", throwOnError: true);
             var hooksType = assembly.GetType("ROS2.SensorTestHooks", throwOnError: true);
             var sensor = Activator.CreateInstance(sensorType);
             var component = Activator.CreateInstance(componentType);
@@ -118,22 +140,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var create = sensorType.GetMethod("CreateROSParticipants");
             var sensorBase = sensorType.BaseType;
             var dispose = sensorBase?.GetMethod(
-                distro == "jazzy" ? "DisposeRosParticipants" : "UnregisterExecutable",
+                "OnDisable",
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
             try
             {
                 create?.Invoke(sensor, new[] { component, node, "robot" });
-                sensorBase?.GetField("readings", BindingFlags.Instance | BindingFlags.NonPublic)
-                    ?.SetValue(sensor, Activator.CreateInstance(messageType));
-                sensorBase?.GetField("newReadings", BindingFlags.Instance | BindingFlags.NonPublic)
-                    ?.SetValue(sensor, true);
+                sensorBase.GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(sensor, null);
                 var executable = Assert.IsType<Action>(
                     componentType.GetProperty("Executable")?.GetValue(component));
                 var publishTask = Task.Run(executable);
                 Assert.True(publishEntered.Wait(TimeSpan.FromSeconds(2)));
 
-                dispose?.Invoke(sensor, null);
+                dispose.Invoke(sensor, null);
+                Assert.Empty((IList)nodeType.GetProperty("RemovedPublishers").GetValue(node));
                 var rebindError = Record.Exception(
                     () => create?.Invoke(sensor, new[] { component, node, "robot" }));
 
@@ -182,7 +202,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var frameName = sensorType.GetMethod("frameName");
             var frameId = sensorType.GetField("frameID", BindingFlags.Instance | BindingFlags.Public);
             var dispose = sensorType.BaseType?.GetMethod(
-                distro == "jazzy" ? "DisposeRosParticipants" : "UnregisterExecutable",
+                "OnDisable",
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
             try
@@ -296,10 +316,12 @@ namespace UnityEngine
 
 namespace ROS2
 {
-    public interface MessageWithHeader { void SetHeaderFrame(string value); }
+    public interface MessageWithHeader : IDisposable { void SetHeaderFrame(string value); }
     public sealed class TestMessage : MessageWithHeader
     {
+        public int Disposals { get; private set; }
         public void SetHeaderFrame(string value) { }
+        void IDisposable.Dispose() => Disposals++;
     }
 
     public static class SensorTestHooks
@@ -310,6 +332,7 @@ namespace ROS2
 
     public sealed class Publisher<T>
     {
+        public bool IsDisposed { get; set; }
         public void Publish(T value)
         {
             SensorTestHooks.PublishEntered.Set();
@@ -321,6 +344,8 @@ namespace ROS2
     public sealed class ROS2UnityComponent
     {
         public Action Executable { get; private set; }
+        public Func<bool> Deferred { get; private set; }
+        internal void DeferParticipantRemoval(Func<bool> retry) => Deferred = retry;
         public bool Ok() => true;
         public void RegisterExecutable(Action executable) => Executable = executable;
         public void UnregisterExecutable(Action executable)
@@ -349,6 +374,7 @@ namespace ROS2
         public bool RemovePublisher<T>(Publisher<T> publisher)
         {
             RemovedPublishers.Add(publisher);
+            publisher.IsDisposed = true;
             return true;
         }
     }
@@ -361,7 +387,12 @@ namespace ROS2
             publishing = true;
         }
 
-        protected override TestMessage AcquireValue() => new TestMessage();
+        public TestMessage LastReading { get; private set; }
+        public int DisableObservedDisposals { get; private set; }
+        public int DestroyObservedDisposals { get; private set; }
+        protected override TestMessage AcquireValue() => LastReading = new TestMessage();
+        protected override void OnSensorDisable() => DisableObservedDisposals = LastReading?.Disposals ?? 0;
+        protected override void OnSensorDestroy() => DestroyObservedDisposals = LastReading?.Disposals ?? 0;
         protected override bool HasNewData() => true;
     }
 }
