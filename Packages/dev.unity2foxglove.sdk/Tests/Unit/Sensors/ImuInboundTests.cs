@@ -355,7 +355,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Sensors
         {
             var bridge = new Ros2ForUnityImuInboundBridge { gameObject = new UnityEngine.GameObject("imu") };
             var unity = new ROS2.ROS2UnityComponent();
-            var node = new ROS2.ROS2Node();
+            var node = new ROS2.ROS2Node(new ROS2.ROS2ForUnity.ContextGeneration());
             var subscription = new RetainedSubscription();
             SetBridgeField(bridge, "_ros2Unity", unity);
             SetBridgeField(bridge, "_node", node);

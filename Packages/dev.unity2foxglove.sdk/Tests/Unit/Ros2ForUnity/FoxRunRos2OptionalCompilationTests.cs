@@ -79,7 +79,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var expected = RelevantSignatures(Text(StubPath));
             Assert.NotEmpty(expected);
             Assert.Contains(
-                "ROS2Node.ctor[internal](string:unityROS2NodeName=DefaultNodeName)",
+                "ROS2Node.ctor[internal](ROS2ForUnity.ContextGeneration:generation,string:unityROS2NodeName=DefaultNodeName)",
                 expected);
             Assert.DoesNotContain(
                 expected,
