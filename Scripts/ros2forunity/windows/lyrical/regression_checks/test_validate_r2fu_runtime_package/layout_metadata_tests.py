@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from Scripts.validation.source_decomposition.source_layout import read_split_csharp_source
+
 import os
 import shutil
 
@@ -157,7 +159,7 @@ class RuntimeLayoutMetadataTests:
 
     def test_player_runtime_paths_use_streaming_assets_and_plugin_root(self) -> None:
         """Player metadata and native plugins must resolve from their build outputs."""
-        source = (self.validator.RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs").read_text(encoding="utf-8")
+        source = read_split_csharp_source(self.validator.RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs")
         self.assertIn("Application.streamingAssetsPath", source)
         self.assertIn("Application.dataPath", source)
         self.assertIn("StreamingAssets", source)
@@ -239,20 +241,23 @@ class RuntimeLayoutMetadataTests:
         failed = [result.name for result in results if not result.ok]
         self.assertEqual(2, len([name for name in failed if "spurious service_msgs" in name]))
 
-    def test_runtime_source_declares_rmw_guard(self) -> None:
-        """ROS2ForUnity startup path declares and enforces supported RMWs."""
-        source = (
-            self.validator.RUNTIME_ROOT
-            / "Scripts"
-            / "ROS2ForUnity.cs"
-        ).read_text(encoding="utf-8", errors="replace")
-
-        self.assertIn("defaultRmwImplementation", source)
-        self.assertIn("zenohRmwImplementation", source)
-        self.assertIn("IsSupportedRmwImplementation", source)
-        self.assertIn("ValidateRmwImplementation", source)
-        self.assertIn("rmw_fastrtps_cpp", source)
-        self.assertIn("rmw_zenoh_cpp", source)
+    def test_runtime_validator_detects_missing_post_init_rmw_check(self) -> None:
+        scripts = self.validator.RUNTIME_ROOT / "Scripts"
+        relative = Path("Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs")
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "Scripts"
+            (target / relative.parent).mkdir(parents=True)
+            (target / "ROS2ForUnity.cs").write_bytes((scripts / "ROS2ForUnity.cs").read_bytes())
+            lifecycle = (scripts / relative).read_text(encoding="utf-8")
+            for expected in (True, False):
+                with self.subTest(post_init_check=expected):
+                    candidate = lifecycle if expected else lifecycle.replace("ValidateStandaloneRmw(rmwImpl);", "")
+                    (target / relative).write_text(candidate, encoding="utf-8")
+                    self.validator.RUNTIME_ROOT = target.parent
+                    results = []
+                    self.validator.check_runtime_source_patches(results)
+                    check, = [result for result in results if result.name == "Standalone runtime checks requested and reported RMW"]
+                    self.assertEqual(expected, check.ok)
 
     def test_runtime_asmdef_is_windows_constrained(self) -> None:
         """The packaged runtime assembly must not compile in unsupported editors."""

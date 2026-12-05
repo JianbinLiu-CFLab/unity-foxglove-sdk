@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+from Scripts.validation.source_decomposition.source_layout import read_split_csharp_source
+
 import importlib.util
 import inspect
 import runpy
@@ -39,6 +41,16 @@ class RuntimePackageValidatorTests(unittest.TestCase):
     def setUp(self) -> None:
         """Load a fresh validator module for each test."""
         self.validator = load_validator_module()
+
+    def test_missing_sensor_source_reports_failed_ownership_check(self) -> None:
+        """An incomplete package produces a failed check without aborting the validator."""
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(self.validator, "RUNTIME_ROOT", Path(directory)):
+                checks = []
+                self.validator.check_runtime_source_patches(checks)
+        sensor = [check.ok for check in checks if check.detail == "Sensor.cs"
+                  and check.name.startswith("Sensor owns readings")]
+        self.assertEqual([False], sensor)
 
     def test_split_validator_preserves_signatures_and_repository_root(self) -> None:
         """The Jazzy split keeps public signatures and resolves the repository root."""
@@ -335,7 +347,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
 
     def test_player_runtime_paths_use_streaming_assets_and_plugin_root(self) -> None:
         """Player metadata and native plugins must resolve from their build outputs."""
-        source = (self.validator.RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs").read_text(encoding="utf-8")
+        source = read_split_csharp_source(self.validator.RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs")
         self.assertIn("Application.streamingAssetsPath", source)
         self.assertIn("Application.dataPath", source)
         self.assertIn("StreamingAssets", source)
@@ -463,18 +475,23 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         self.assertTrue(guard)
         self.assertTrue(guard[0].ok)
 
-    def test_runtime_source_declares_rmw_guard(self) -> None:
-        """ROS2ForUnity startup path declares and enforces the expected RMW."""
-        source = (
-            self.validator.RUNTIME_ROOT
-            / "Scripts"
-            / "ROS2ForUnity.cs"
-        ).read_text(encoding="utf-8", errors="replace")
-
-        self.assertIn("SetStandaloneRmwImplementation", source)
-        self.assertIn("String.IsNullOrEmpty(Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\"))", source)
-        self.assertNotIn("ValidateRmwImplementation", source)
-        self.assertIn("rmw_fastrtps_cpp", source)
+    def test_runtime_validator_detects_missing_post_init_rmw_check(self) -> None:
+        scripts = self.validator.RUNTIME_ROOT / "Scripts"
+        relative = Path("Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs")
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "Scripts"
+            (target / relative.parent).mkdir(parents=True)
+            (target / "ROS2ForUnity.cs").write_bytes((scripts / "ROS2ForUnity.cs").read_bytes())
+            lifecycle = (scripts / relative).read_text(encoding="utf-8")
+            for expected in (True, False):
+                with self.subTest(post_init_check=expected):
+                    candidate = lifecycle if expected else lifecycle.replace("ValidateStandaloneRmw(rmwImpl);", "")
+                    (target / relative).write_text(candidate, encoding="utf-8")
+                    self.validator.RUNTIME_ROOT = target.parent
+                    results = []
+                    self.validator.check_runtime_source_patches(results)
+                    check, = [result for result in results if result.name == "Standalone runtime checks requested and reported RMW"]
+                    self.assertEqual(expected, check.ok)
 
     def test_runtime_asmdef_is_windows_constrained(self) -> None:
         """The packaged runtime assembly must not compile in unsupported editors."""

@@ -140,6 +140,7 @@ def check_package_path_patch(results: list[CheckResult]) -> None:
     """Validate the ROS2ForUnity.cs package path patch."""
     source = RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs"
     text = source.read_text(encoding="utf-8", errors="replace") if source.exists() else ""
+    text += "\n" + read_optional_text(source.parent / "Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs")
     required = [
         "Unity2Foxglove package path support",
         PACKAGE_NAME,
@@ -256,7 +257,7 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
     )
 
     runtime = read_optional_text(scripts / "ROS2ForUnity.cs")
-    runtime += "\n" + read_optional_text(scripts / "Decomposed" / "ROS2ForUnity" / "ROS2ForUnity.Shutdown.cs")
+    runtime += "\n" + read_optional_text(scripts / "Decomposed" / "ROS2ForUnity" / "ROS2ForUnity.Lifecycle.cs")
     add(
         results,
         "ROS2ForUnity uses RC lifecycle ownership",
@@ -282,28 +283,16 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
         and "GetRos2ForUnityPath() + separator + \"metadata_ros2cs.xml\"" in runtime,
         "ROS2ForUnity.cs",
     )
-    if "DEFAULT_RMW_IMPLEMENTATION" in globals():
-        add(
-            results,
-            "ROS2ForUnity preserves supported Lyrical RMW selection",
-            "defaultRmwImplementation" in runtime
-            and "zenohRmwImplementation" in runtime
-            and "IsSupportedRmwImplementation" in runtime
-            and "ValidateRmwImplementation" in runtime
-            and DEFAULT_RMW_IMPLEMENTATION in runtime
-            and ZENOH_RMW_IMPLEMENTATION in runtime,
-            "ROS2ForUnity.cs",
-        )
-    else:
-        add(
-            results,
-            "ROS2ForUnity preserves caller-selected RMW",
-            "SetStandaloneRmwImplementation" in runtime
-            and "String.IsNullOrEmpty(Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\"))" in runtime
-            and "ValidateRmwImplementation" not in runtime
-            and "expectedRmwImplementation" not in runtime,
-            "ROS2ForUnity.cs",
-        )
+    selection = runtime.find("ValidateStandaloneRmw(requestedRmw);")
+    native_init = runtime.find("Ros2cs.Init();")
+    reported = runtime.find("ValidateStandaloneRmw(rmwImpl);")
+    add(
+        results,
+        "Standalone runtime checks requested and reported RMW",
+        0 <= selection < native_init < reported
+        and all(f'implementation == "{name}"' in runtime for name in (DEFAULT_RMW_IMPLEMENTATION, ZENOH_RMW_IMPLEMENTATION)),
+        "ROS2ForUnity.cs and ROS2ForUnity.Lifecycle.cs",
+    )
 
     dotnet_time = read_optional_text(scripts / "Time" / "DotnetTimeSource.cs")
     add(
