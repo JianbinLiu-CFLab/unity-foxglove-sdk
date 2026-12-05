@@ -11,7 +11,8 @@ class PackagePlatformBoundaryTests:
         staging = (ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Editor" / "Ros2ForUnityRuntimePlayerStaging.cs").read_text(encoding="utf-8")
         self.assertIn("CopyRequired", staging)
         self.assertNotIn("CopyIfPresent(Path.Combine(source, \"metadata_ros2_for_unity.xml\")", staging)
-        self.assertIn("Ros2ForUnityRuntimeSelection.RepositoryPackagesDirectory(project)", staging)
+        self.assertIn('PackageInfo.FindForAssetPath("Packages/" + selected.PackageName + "/package.json")', staging)
+        self.assertIn("return package.resolvedPath;", staging)
         self.assertNotIn('Path.Combine(project, "Packages", packageName)', staging)
         self.assertIn("StreamingAssets", staging)
 
