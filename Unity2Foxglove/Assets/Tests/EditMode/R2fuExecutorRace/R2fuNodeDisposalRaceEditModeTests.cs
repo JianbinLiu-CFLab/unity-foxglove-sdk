@@ -20,10 +20,57 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
 
         [Test]
         [Category("R2fuExecutorRace")]
+        public void ExecutorCannotDisposeItsOwnerOrNodes()
+        {
+            using (var core = new ROS2UnityCore())
+            using (var attempted = new ManualResetEventSlim(false))
+            {
+                var node = core.CreateNode("u2f_executor_ownership_" + Process.GetCurrentProcess().Id);
+                Exception failure = null;
+                Action callback = () =>
+                {
+                    if (attempted.IsSet)
+                        return;
+                    try
+                    {
+                        Assert.Throws<InvalidOperationException>(() => core.Dispose());
+                        Assert.Throws<InvalidOperationException>(() => core.TryRemoveNode(node));
+                        Assert.Throws<InvalidOperationException>(() => node.Dispose());
+                        Assert.That(node.TryDispose(), Is.False);
+                    }
+                    catch (Exception error)
+                    {
+                        failure = error;
+                    }
+                    finally
+                    {
+                        attempted.Set();
+                    }
+                };
+                core.RegisterExecutable(callback);
+                try
+                {
+                    Assert.That(attempted.Wait(TimeSpan.FromSeconds(10)), Is.True);
+                }
+                finally
+                {
+                    core.UnregisterExecutable(callback);
+                }
+                Assert.That(failure, Is.Null);
+                Assert.That(core.Ok(), Is.True);
+                var publisher = node.CreatePublisher<std_msgs.msg.String>("/u2f_executor_ownership_probe");
+                Assert.That(node.RemovePublisher(publisher), Is.True);
+                Assert.That(core.TryRemoveNode(node), Is.True);
+            }
+        }
+
+        [Test]
+        [Category("R2fuExecutorRace")]
         public void RemovingNodesWhileCoreExecutorSpinsKeepsTheProcessAlive()
         {
             RunNodeChurn(
-                (core, node, i) => Assert.That(core.TryRemoveNode(node), Is.True, "Node removal failed at iteration " + i + "."));
+                (core, node, i) => Assert.That(SpinWait.SpinUntil(() => core.TryRemoveNode(node), TimeSpan.FromSeconds(3)),
+                    Is.True, "Node removal did not complete at iteration " + i + "."));
         }
 
         [Test]

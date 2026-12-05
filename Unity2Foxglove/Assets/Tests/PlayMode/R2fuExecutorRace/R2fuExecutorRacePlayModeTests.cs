@@ -17,7 +17,6 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
     public sealed class R2fuExecutorRacePlayModeTests
     {
         private const int Iterations = 10000;
-        private const int StartupFixedUpdates = 10;
 
         [UnityTest]
         [Category("R2fuExecutorRace")]
@@ -25,11 +24,19 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         {
             var id = Process.GetCurrentProcess().Id;
             var host = new GameObject("u2f-r2fu-race");
+            var previousTimeScale = Time.timeScale;
             try
             {
+                Time.timeScale = 0;
                 var component = host.AddComponent<ROS2UnityComponent>();
-                for (var frame = 0; frame < StartupFixedUpdates; frame++)
-                    yield return new WaitForFixedUpdate();
+                int ticks = 0;
+                System.Action tick = () => Interlocked.Increment(ref ticks);
+                component.RegisterExecutable(tick);
+                var startup = Stopwatch.StartNew();
+                while (Volatile.Read(ref ticks) == 0 && startup.Elapsed.TotalSeconds < 10)
+                    yield return null;
+                component.UnregisterExecutable(tick);
+                Assert.That(Volatile.Read(ref ticks), Is.GreaterThan(0), "Executor did not start while game time was paused.");
                 Assert.That(component.Ok(), Is.True, "R2FU runtime did not initialize.");
 
                 var node = component.CreateNode("u2f_r2fu_race_component_" + id);
@@ -53,6 +60,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             }
             finally
             {
+                Time.timeScale = previousTimeScale;
                 Object.Destroy(host);
             }
 
