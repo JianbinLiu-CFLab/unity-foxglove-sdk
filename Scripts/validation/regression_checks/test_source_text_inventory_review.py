@@ -50,6 +50,33 @@ class SourceTextInventoryReviewTests(_FixtureSupport, unittest.TestCase):
                 report.unlink()
                 self.assertEqual(1, subprocess.run(command, capture_output=True).returncode)
 
+    def test_registered_runs_survive_cleanup_of_the_last_migration_approval(self):
+        """Cleaning up the historical approval must preserve the independently registered run."""
+        from Scripts.validation.source_text_inventory_behavior import REPLACEMENTS
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._git_fixture(directory)
+            catalog = root / REPLACEMENTS
+            name = "ProductTests.ConstructsProduct"
+            runs = {"sdk-xunit": [name]}
+            approval = {"file": "Packages/fixture/Tests/Runtime/FixtureValidation.cs",
+                        "class": "C", "validation_flag": "--phase-fixture",
+                        "base_signature": "1" * 64, "head_signature": "2" * 64,
+                        "reason": "The reviewed behavior test exercises the product.",
+                        "replacement": name, "behavior_tests": [{"file": "Tests/ProductTests.cs",
+                            "lane": "sdk-xunit", "test": name, "sha256": "3" * 64}]}
+            catalog.write_text(json.dumps({"replacements": [approval], "required_behavior_runs": runs}))
+            subprocess.run(["git", "-C", str(root), "add", str(catalog)], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "shipped migration"], check=True)
+            catalog.write_text(json.dumps({"replacements": [], "required_behavior_runs": runs}))
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(0, code, output)
+            subprocess.run(["git", "-C", str(root), "commit", "-qam", "clean historical approval"], check=True)
+            catalog.write_text(json.dumps({"replacements": []}))
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(1, code, output)
+            self.assertIn(f"missing registered behavior test in sdk-xunit: {name}", output)
+
     def test_behavior_migration_requires_the_trusted_transition_and_reviewed_test(self):
         """Permit a Class C retirement only for the exact reviewed replacement."""
         from Scripts.validation.source_text_inventory import inventory

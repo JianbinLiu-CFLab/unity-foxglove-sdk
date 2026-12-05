@@ -229,16 +229,24 @@ def _load_ratchet_replacements(
     root: Path, revision: str | None = None
 ) -> tuple[list[dict[str, object]], list[str]]:
     """Load exact Class C in-place replacement approvals from the trusted revision only."""
+    replacements, _, errors = _load_ratchet_catalog(root, revision)
+    return replacements, errors
+
+
+def _load_ratchet_catalog(
+    root: Path, revision: str | None = None
+) -> tuple[list[dict[str, object]], set[tuple[str, str]], list[str]]:
+    """Read the migration approvals and persistent registrations from one revision."""
     try:
         payload = _behavior.approval_document(root, revision)
-        _behavior.registered_runs(payload)
+        runs = _behavior.registered_runs(payload)
     except (FileNotFoundError, subprocess.CalledProcessError):
-        return [], []
+        return [], set(), []
     except ValueError as error:
-        return [], [str(error)]
+        return [], set(), [str(error)]
     entries = payload["replacements"]
     if not isinstance(entries, list):
-        return [], ["ratchet replacements must be a list"]
+        return [], runs, ["ratchet replacements must be a list"]
     errors: list[str] = []
     replacements: list[dict[str, object]] = []
     seen: set[tuple[str, str]] = set()
@@ -276,7 +284,7 @@ def _load_ratchet_replacements(
             errors.extend(entry_errors)
         else:
             replacements.append(entry)
-    return replacements, errors
+    return replacements, runs, errors
 
 def _apply_ratchet_replacements(
     root: Path,
@@ -286,13 +294,14 @@ def _apply_ratchet_replacements(
     head: tuple[dict[tuple[str, str, str], Counter[str]], dict[tuple[str, str, str], Counter[tuple[str, ...]]]],
 ) -> list[str]:
     """Clear Class A or C assertion changes whose exact signatures the trusted base approves."""
-    replacements, errors = _load_ratchet_replacements(root, revision)
-    if any(entry.get("behavior_tests") for entry in replacements):
+    replacements, trusted_runs, errors = _load_ratchet_catalog(root, revision)
+    head_runs = set()
+    if trusted_runs or any(entry.get("behavior_tests") for entry in replacements):
         try:
-            trusted_runs = _behavior.registered_runs(_behavior.approval_document(root, revision))
             head_runs = _behavior.registered_runs(_behavior.approval_document(root))
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             return [*errors, f"cannot read registered behavior tests: {error}"]
+    missing_runs = trusted_runs - head_runs
     for entry in replacements:
         if entry["class"] not in {"A", "C"}:
             continue
@@ -307,12 +316,11 @@ def _apply_ratchet_replacements(
                 f"SOURCE_TEXT_RATCHET_CLASS_C_DECREASE file={key[0]} flag={key[1]} "
                 f"base={base_count} head={head_count}"
             )
-            approved_runs = {(test["lane"], test["test"]) for test in tests}
-            required_runs = approved_runs if required_failure in failures else approved_runs & trusted_runs
-            missing_runs = required_runs - head_runs
-            if missing_runs:
-                errors.extend(f"missing registered behavior test in {lane}: {name}" for lane, name in sorted(missing_runs))
-                continue
+            if required_failure in failures:
+                approved_runs = {(test["lane"], test["test"]) for test in tests}
+                if not approved_runs <= head_runs:
+                    missing_runs.update(approved_runs - head_runs)
+                    continue
         if required_failure not in failures:
             continue
         base_signature = _ratchet_key_signature(base[0].get(key), base[1].get(key))
@@ -331,6 +339,7 @@ def _apply_ratchet_replacements(
             f"SOURCE_TEXT_RATCHET_REPLACEMENT_{verdict} file={key[0]} flag={key[1]} "
             f"base={base_signature} head={head_signature}"
         )
+    errors.extend(f"missing registered behavior test in {lane}: {name}" for lane, name in sorted(missing_runs))
     return errors
 
 def _apply_harness_replacements(
