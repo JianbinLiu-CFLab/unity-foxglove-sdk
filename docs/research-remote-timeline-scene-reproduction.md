@@ -10,7 +10,7 @@ Determinism here refers to which recorded samples Unity selects and which channe
 
 ## 1. Who Controls Replay Time
 
-Foxglove controls the playhead in the default workflow.
+Foxglove controls replay as the owner of replay time in the default workflow. Unity remains a scene reproduction follower. Unity follows the Foxglove timeline when selecting the recorded scene state to apply.
 
 ```text
 Foxglove Remote files player
@@ -72,15 +72,19 @@ Foxglove reads byte ranges from the MCAP over HTTP. Plot and other panels can lo
 
 A cursor POST contains a source name, a client sequence, the seek/advance mode, a `didSeek` flag and a split `sec`/`nsec` timestamp. The panel also includes start and end times when available. Unity clamps the target against its own playback range.
 
-Foxglove may fetch a file range to fill a Plot or its playback buffer while the playhead stays still. In the default workflow, the panel sends the time it observes on the playhead. In experimental Follow mode it can also send time from its own clock (Section 5.2).
+Do not infer Unity cursor state from `/v1/data`. Foxglove may fetch a file range to fill a Plot or its playback buffer while the playhead stays still. In the default workflow, the panel sends the time it observes on the playhead. In experimental Follow mode it can also send time from its own clock (Section 5.2).
 
 ## 4. Serving the Recording over HTTP
 
 The Manager exposes the selected recording at a direct URL such as `/v1/files/local-mcap.mcap`. Foxglove Desktop opens that URL with its stock `Remote files` connection. The file route accepts GET and HEAD and serves byte ranges, allowing Foxglove to read parts of an MCAP as needed. The same server exposes `/v1/manifest` for metadata and `/v1/data` for data queries. When a bearer token is configured for file access, the file server checks it separately from the cursor endpoint's token. [Foxglove HTTP remote files](https://docs.foxglove.dev/docs/visualization/connecting/cloud-data#http-remote-files)
 
+For Foxglove's Remote files connection, the URL must end with a filename and extension. Earlier revisions described this file workflow as the **Phase139C Remote Data Loader Workflow**.
+
 The Desktop check in Section 10 exercised the direct file URL and showed continuous transform curves across the recording. A separate check established delivery of the playhead to Unity.
 
 ## 5. Forwarding the Foxglove Cursor to Unity
+
+The panel's sync switch is enabled by default, and its default cursor endpoint uses loopback. Earlier revisions referred to this integration as the **Phase139D Unity Replay Sync Boundary**.
 
 The extension watches Foxglove's panel render state. [Foxglove render-state API](https://docs.foxglove.dev/docs/extensions/extension-api/type-aliases/RenderState)
 
