@@ -22,6 +22,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
     {
         static Ros2ForUnityRuntimePlayModeGuard()
         {
+            Ros2ForUnityRuntimeSelection.CaptureEditorLaunchRmw();
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
             EditorApplication.hierarchyChanged += InvalidateNativeDemandCache;
             CompilationPipeline.compilationStarted += OnCompilationStarted;

@@ -21,6 +21,31 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 {
     internal static partial class Ros2ForUnityRuntimeSelection
     {
+        private const string LaunchRmwKey = "Unity2Foxglove.R2FU.LaunchRmw";
+
+        internal static string CaptureEditorLaunchRmw()
+        {
+            if (!SessionState.GetBool(LaunchRmwKey + ".Captured", false))
+            {
+                SessionState.SetString(LaunchRmwKey, Environment.GetEnvironmentVariable("RMW_IMPLEMENTATION") ?? string.Empty);
+                SessionState.SetBool(LaunchRmwKey + ".Captured", true);
+            }
+            return SessionState.GetString(LaunchRmwKey, string.Empty);
+        }
+
+        private static void WarnIfPanelOverridesLaunchRmw(string external, string panel)
+        {
+            if (string.IsNullOrEmpty(external) || string.IsNullOrEmpty(panel)
+                || string.Equals(external, panel, StringComparison.Ordinal))
+                return;
+            var key = LaunchRmwKey + ".Warning." + panel + "/" + external;
+            if (SessionState.GetBool(key, false))
+                return;
+            SessionState.SetBool(key, true);
+            UnityEngine.Debug.LogWarning("Unity2Foxglove: Editor started with RMW_IMPLEMENTATION='" + external
+                + "'; the runtime panel selected '" + panel + "'. This Editor is using '" + panel + "'.");
+        }
+
         private static void ApplySelectedRuntimeEnvironment(
             string projectDirectory,
             Ros2ForUnityRuntimeDescriptor runtime,
@@ -31,6 +56,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
             try
             {
+                var externalRmw = CaptureEditorLaunchRmw();
                 var rmwImplementation = GetRmwImplementationForCommunicationMode(runtime, communicationMode);
                 Ros2ForUnityEditorEnvironmentLease.Set(
                     "RMW_IMPLEMENTATION",
@@ -40,6 +66,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                     projectDirectory,
                     runtime,
                     rmwImplementation);
+                WarnIfPanelOverridesLaunchRmw(externalRmw, rmwImplementation);
             }
             catch
             {
@@ -180,7 +207,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var communicationMode = GetCommunicationModeForRuntime(runtime);
             var rmwImplementation = GetRmwImplementationForCommunicationMode(runtime, communicationMode);
             if (!string.IsNullOrWhiteSpace(rmwImplementation))
+            {
                 replacementEnvironment.EnvironmentVariables["RMW_IMPLEMENTATION"] = rmwImplementation;
+                WarnIfPanelOverridesLaunchRmw(CaptureEditorLaunchRmw(), rmwImplementation);
+            }
 
             Ros2ForUnityZenohRouterSettings.ApplyToRestartProcess(
                 projectDirectory,
