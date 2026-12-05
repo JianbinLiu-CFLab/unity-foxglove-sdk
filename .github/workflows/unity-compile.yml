@@ -239,6 +239,14 @@ jobs:
           --test-category "!GraphicsAcceptance"
           --nographics
 
+      - name: Verify migrated EditMode behavior tests
+        shell: pwsh
+        run: python -I -B Scripts/validation/source_text_inventory_behavior.py unity-editmode build/unity-tests/editmode/results.xml
+
+      - name: Verify migrated PlayMode behavior tests
+        shell: pwsh
+        run: python -I -B Scripts/validation/source_text_inventory_behavior.py unity-playmode build/unity-tests/playmode/results.xml
+
       - name: Run Unity graphics acceptance tests
         if: always()
         shell: pwsh

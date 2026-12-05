@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 import json
+import hashlib
 from pathlib import Path
 
 from .test_source_text_inventory_semantics import _FixtureSupport
@@ -14,6 +15,216 @@ from .test_source_text_inventory_semantics import _FixtureSupport
 
 class SourceTextInventoryReviewTests(_FixtureSupport, unittest.TestCase):
     """Keep helper arguments and branch exits bound to existing inventory rows."""
+
+    def test_registered_behavior_must_execute_in_its_own_ci_report(self):
+        """A missing result, skipped case or same-named method in another class cannot pass."""
+        from Scripts.validation import source_text_inventory_behavior as behavior
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            catalog = root / behavior.REPLACEMENTS
+            catalog.parent.mkdir(parents=True)
+            report = root / "results.xml"
+            method = "Demo.ProductTests.ConstructsProduct"
+            trx = ('<TestRun xmlns="urn:trx"><TestDefinitions><UnitTest id="1">'
+                   '<TestMethod className="Demo.ProductTests" name="ConstructsProduct"/>'
+                   '</UnitTest><UnitTest id="2"><TestMethod className="Other.ProductTests" '
+                   'name="ConstructsProduct"/></UnitTest></TestDefinitions><Results>{}</Results></TestRun>')
+            nunit = '<test-run><test-suite>{}</test-suite></test-run>'
+            for lane, template, row, other, outcome in [
+                ("sdk-xunit", trx, '<UnitTestResult testId="1" outcome="{}"/>',
+                 '<UnitTestResult testId="2" outcome="Passed"/>', "NotExecuted"),
+                ("unity-editmode", nunit, '<test-case classname="Demo.ProductTests" methodname="ConstructsProduct" result="{}"/>',
+                 '<test-case classname="Other.ProductTests" methodname="ConstructsProduct" result="Passed"/>', "Skipped"),
+            ]:
+                catalog.write_text(json.dumps({"replacements": [], "required_behavior_runs": {lane: [method]}}))
+                command = [sys.executable, "-I", "-B", str(Path(behavior.__file__)), lane, str(report), "--root", str(root)]
+                for rows, expected in [(row.format("Passed"), 0), (other, 1), ("", 1),
+                                       (row.format("Passed") + row.format(outcome), 1), (row.format("Failed"), 1)]:
+                    with self.subTest(lane=lane, rows=rows):
+                        report.write_text(template.format(rows))
+                        run = subprocess.run(command, capture_output=True, text=True)
+                        self.assertEqual(expected, run.returncode, run.stdout + run.stderr)
+                        if expected:
+                            self.assertIn(method, run.stdout)
+                report.unlink()
+                self.assertEqual(1, subprocess.run(command, capture_output=True).returncode)
+
+    def test_registered_runs_survive_cleanup_of_the_last_migration_approval(self):
+        """Cleaning up the historical approval must preserve the independently registered run."""
+        from Scripts.validation.source_text_inventory_behavior import REPLACEMENTS
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._git_fixture(directory)
+            catalog = root / REPLACEMENTS
+            name = "ProductTests.ConstructsProduct"
+            runs = {"sdk-xunit": [name]}
+            approval = {"file": "Packages/fixture/Tests/Runtime/FixtureValidation.cs",
+                        "class": "C", "validation_flag": "--phase-fixture",
+                        "base_signature": "1" * 64, "head_signature": "2" * 64,
+                        "reason": "The reviewed behavior test exercises the product.",
+                        "replacement": name, "behavior_tests": [{"file": "Tests/ProductTests.cs",
+                            "lane": "sdk-xunit", "test": name, "sha256": "3" * 64}]}
+            catalog.write_text(json.dumps({"replacements": [approval], "required_behavior_runs": runs}))
+            subprocess.run(["git", "-C", str(root), "add", str(catalog)], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "shipped migration"], check=True)
+            catalog.write_text(json.dumps({"replacements": [], "required_behavior_runs": runs}))
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(0, code, output)
+            subprocess.run(["git", "-C", str(root), "commit", "-qam", "clean historical approval"], check=True)
+            catalog.write_text(json.dumps({"replacements": []}))
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(1, code, output)
+            self.assertIn(f"missing registered behavior test in sdk-xunit: {name}", output)
+
+    def test_behavior_migration_requires_the_trusted_transition_and_reviewed_test(self):
+        """Permit a Class C retirement only for the exact reviewed replacement."""
+        from Scripts.validation.source_text_inventory import inventory
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _ratchet_assertion_semantics, _ratchet_change_tokens, _ratchet_key_signature,
+            RATCHET_REPLACEMENTS_PATH,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._git_fixture(directory)
+            fixture = "Packages/fixture/Tests/Runtime/FixtureValidation.cs"
+            path = root / fixture
+            before = path.read_text(encoding="utf-8")
+            after = before.replace('        Check(source.Contains("Product"));\n', "")
+            test_file = "Unity2Foxglove/Assets/Tests/EditMode/ProductTests.cs"
+            test = root / test_file
+            test.parent.mkdir(parents=True)
+            test_source = (
+                "using NUnit.Framework;\npublic class ProductTests {\n"
+                "    [Test] public void ConstructsProduct() { Assert.IsNotNull(new Product()); }\n}\n"
+            )
+            key = (fixture.lower(), "--phase-fixture", "C")
+            rows = inventory(root)
+            approval = {
+                "file": fixture, "validation_flag": key[1], "class": "C",
+                "base_signature": _ratchet_key_signature(
+                    _ratchet_change_tokens(rows)[key], _ratchet_assertion_semantics(rows)[key]),
+                "head_signature": _ratchet_key_signature(None, None),
+                "reason": "The reviewed EditMode test constructs the actual product.",
+                "replacement": "Construct the product through its public constructor.",
+                "behavior_tests": [{
+                    "file": test_file, "test": "ProductTests.ConstructsProduct", "lane": "unity-editmode",
+                    "sha256": hashlib.sha256(test_source.encode()).hexdigest(),
+                }],
+            }
+            approvals = root / RATCHET_REPLACEMENTS_PATH
+            approvals.write_text(json.dumps({"replacements": [approval]}), encoding="utf-8")
+            path.write_text(after, encoding="utf-8")
+            test.write_bytes(test_source.replace("\n", "\r\n").encode())
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(1, code, output)
+            self.assertIn("CLASS_C_DECREASE", output)
+
+            subprocess.run(["git", "-C", str(root), "add", str(approvals)], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "approve migration"], check=True)
+            path.write_text(before, encoding="utf-8")
+            self.assertEqual(0, self._run_fixture_gate(root)[0])
+            path.write_text(after, encoding="utf-8")
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(1, code, output)
+            self.assertIn("ProductTests.ConstructsProduct", output)
+            required = {"unity-editmode": ["ProductTests.ConstructsProduct"]}
+            approvals.write_text(json.dumps({"replacements": [approval], "required_behavior_runs": required}))
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(0, code, output)
+            self.assertIn("BEHAVIOR_MIGRATION_APPROVED", output)
+
+            test.write_text(test_source.replace("Assert.IsNotNull(new Product());", ""), encoding="utf-8")
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(1, code, output)
+            self.assertIn("CLASS_C_DECREASE", output)
+            test.unlink()
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(1, code, output)
+            self.assertIn("CLASS_C_DECREASE", output)
+
+            test.write_bytes(test_source.replace("\n", "\r\n").encode())
+            for field in ("base_signature", "head_signature"):
+                with self.subTest(field=field):
+                    stale = dict(approval, **{field: "0" * 64})
+                    approvals.write_text(json.dumps({"replacements": [stale], "required_behavior_runs": required}), encoding="utf-8")
+                    subprocess.run(["git", "-C", str(root), "add", str(approvals)], check=True)
+                    subprocess.run(["git", "-C", str(root), "commit", "-qm", "stale signature"], check=True)
+                    code, output = self._run_fixture_gate(root)
+                    self.assertEqual(1, code, output)
+                    self.assertIn("CLASS_C_DECREASE", output)
+
+            approvals.write_text(json.dumps({"replacements": [approval], "required_behavior_runs": required}))
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "ship behavior migration"], check=True)
+            test.write_text(test_source.replace("IsNotNull(new Product())", "IsInstanceOf<Product>(new Product())"))
+            self.assertEqual(0, self._run_fixture_gate(root)[0])
+            for payload in ({"replacements": []}, {"replacements": [approval],
+                            "required_behavior_runs": {"unity-playmode": ["ProductTests.ConstructsProduct"]}}):
+                approvals.write_text(json.dumps(payload))
+                code, output = self._run_fixture_gate(root)
+                self.assertEqual(1, code, output)
+                self.assertIn("ProductTests.ConstructsProduct", output)
+
+    def test_behavior_migration_keeps_the_surviving_assertion_pinned(self):
+        """A partial retirement must retain the reviewed content of the surviving row."""
+        from Scripts.validation.source_text_inventory import inventory
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _ratchet_assertion_semantics, _ratchet_change_tokens, _ratchet_harness_signature, _ratchet_key_signature,
+            RATCHET_REPLACEMENTS_PATH,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._git_fixture(directory)
+            fixture = "Packages/fixture/Tests/Runtime/FixtureValidation.cs"
+            path = root / fixture
+            after = path.read_text(encoding="utf-8")
+            row = '        Check(source.Contains("Product"));'
+            before = after.replace(row, row + "\n" + row.replace("Product", "sealed"))
+            key = (fixture.lower(), "--phase-fixture", "C")
+
+            def signatures(source):
+                """Compute the independent assertion and harness signatures."""
+                path.write_text(source, encoding="utf-8")
+                rows = inventory(root)
+                assertion = _ratchet_key_signature(
+                    _ratchet_change_tokens(rows)[key], _ratchet_assertion_semantics(rows)[key])
+                return assertion, _ratchet_harness_signature(rows, key[:2])
+
+            target = "Unity2Foxglove/Assets/Tests/EditMode/ProductTests.cs"
+            (root / target).parent.mkdir(parents=True)
+            evidence = b"class ProductTests { [NUnit.Framework.Test] public void Sealed() { NUnit.Framework.Assert.IsTrue(typeof(Product).IsSealed); } }"
+            (root / target).write_bytes(evidence)
+            base_assertion, base_harness = signatures(before)
+            head_assertion, head_harness = signatures(after)
+            approval = {
+                "file": fixture, "validation_flag": key[1], "class": "C",
+                "base_signature": base_assertion, "head_signature": head_assertion,
+                "reason": "The EditMode test queries the compiled product type.",
+                "replacement": "ProductTests.Sealed",
+                "behavior_tests": [{"file": target, "test": "ProductTests.Sealed", "lane": "unity-editmode",
+                                    "sha256": hashlib.sha256(evidence).hexdigest()}],
+            }
+            path.write_text(before, encoding="utf-8")
+            harness = {
+                "file": fixture, "validation_flag": key[1], "class": "HARNESS",
+                "base_signature": base_harness, "head_signature": head_harness,
+                "reason": "Removing the second assertion changes this validation harness.",
+                "replacement": "FixtureValidation.Validate",
+            }
+            (root / RATCHET_REPLACEMENTS_PATH).write_text(
+                json.dumps({"replacements": [approval, harness], "required_behavior_runs": {
+                    "unity-editmode": ["ProductTests.Sealed"]}}), encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "approve partial retirement"], check=True)
+            path.write_text(after, encoding="utf-8")
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(0, code, output)
+            self.assertIn("BEHAVIOR_MIGRATION_APPROVED", output)
+            path.write_text(after.replace(row, row.replace("Product", "Other")), encoding="utf-8")
+            code, output = self._run_fixture_gate(root)
+            self.assertEqual(1, code, output)
+            self.assertIn("CLASS_C_DECREASE", output)
 
     def _harness_replacement_fixture(self, directory, head_signature=None):
         """Create a fixture with one exact trusted harness transition."""
