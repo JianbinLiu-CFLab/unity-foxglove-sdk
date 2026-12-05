@@ -17,7 +17,7 @@ def extract_runtime(paths: BuildPaths) -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             with archive.open(info) as source, target.open("wb") as destination:
                 shutil.copyfileobj(source, destination)
-            if relative.as_posix() == "Ros2ForUnity/Scripts/Time/DotnetTimeSource.cs":
+            if name == "Ros2ForUnity/Scripts/Time/DotnetTimeSource.cs":
                 write_text(target, target.read_text(encoding="utf-8"))
 
 

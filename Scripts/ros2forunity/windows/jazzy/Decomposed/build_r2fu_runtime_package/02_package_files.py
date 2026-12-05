@@ -389,7 +389,12 @@ def write_generated_metas(package: Path) -> None:
     files = [path for _, path in keyed_paths if path.is_file()]
     for directory in directories:
         ensure_generated_meta(package, directory, is_dir=True, existing_paths=existing_paths)
+    lifecycle_meta = package / "Runtime/Ros2ForUnity/Scripts/ROS2ExecutorLifecycle.cs.meta"
     for path in files:
+        if path == lifecycle_meta:
+            lines = path.read_text(encoding="utf-8").splitlines()
+            write_text(path, "\n".join(line.rstrip() for line in lines))
+            continue
         if path.name.lower().endswith(".dll.meta"):
             asset = path.with_suffix("")
             text = path.read_text(encoding="utf-8", errors="replace")
