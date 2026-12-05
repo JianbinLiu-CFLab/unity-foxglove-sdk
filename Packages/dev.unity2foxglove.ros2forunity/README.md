@@ -36,7 +36,7 @@ the call and provides the local failure through `error`.
 
 Local ROS2 command-line probes should use the repository-local `ros2-windows/` entrypoint, for example `ros2-windows/ros2_humble`, `ros2-windows/ros2_jazzy`, or `ros2-windows/ros2_lyrical`. Local ROS2 For Unity runtime ZIP inputs should use `r2fu-runtime-artifacts/<distro>/...`. These entrypoint directories keep machine-local installs and downloaded artifacts out of the package source tree.
 
-For Fast DDS peers, check Windows Firewall rules for UDP discovery and data traffic on the relevant network interface.
+For Fast DDS peers, check Windows Firewall rules for UDP discovery and data traffic on the interface that carries ROS2 traffic. WSL2 NAT can hide DDS discovery, and a VPN can change which interface carries the traffic. Verify delivery on the topology you intend to use, such as a physical Linux peer on the LAN or a bridged Linux VM.
 
 ROS2 For Unity graph snapshots can be intermittent in `ros2 topic list`; use actual publish/subscribe data flow as the current acceptance signal.
 
@@ -204,7 +204,7 @@ The adapter runtime and editor asmdefs remain `autoReferenced=true` on purpose. 
 
 The external source-only adapter samples may use `UNITY2FOXGLOVE_ROS2_FOR_UNITY` with an external ROS2 For Unity import. Per-distro runtime symbols are not compile gates. For the external asset-folder route, supply the Standalone symbol as described in the [sample setup](Samples~/ROS2%20For%20Unity%20External%20Adapter/README.md) and use that runtime on its own.
 
-Import **ROS2 For Unity External Adapter** from the adapter's **Samples** tab and add `Phase110Ros2ForUnityStringSmoke` to a GameObject. In Play Mode the sample exchanges `std_msgs/msg/String` on these topics.
+Import **ROS2 For Unity External Adapter** from the adapter's **Samples** tab. On a GameObject, choose **Add Component > Foxglove > ROS2 For Unity > String Smoke**. In Play Mode the sample exchanges `std_msgs/msg/String` on these topics.
 
 ```text
 /unity2foxglove/ros2forunity/string/out

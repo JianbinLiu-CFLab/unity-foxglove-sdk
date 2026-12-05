@@ -4,7 +4,7 @@ This package is an optional Windows x64 runtime for the Unity2Foxglove ROS2 For 
 
 ## Package Role
 
-For a Unity2Foxglove project, install the [core SDK](../dev.unity2foxglove.sdk/README.md) and the ROS2 For Unity adapter, then select Humble under **Active Runtime** in the Manager Inspector. The adapter declares the SDK as a dependency. [Adapter installation and runtime selection](../dev.unity2foxglove.ros2forunity/README.md#runtime-selection)
+For the combined Unity2Foxglove workflow, install the [core SDK](../dev.unity2foxglove.sdk/README.md) and the ROS2 For Unity adapter, then select Humble under **Active Runtime** in the Manager Inspector. The adapter declares the SDK as a dependency. [Adapter installation and runtime selection](../dev.unity2foxglove.ros2forunity/README.md#runtime-selection)
 
 For a runtime-only installation or diagnostics, use Unity Package Manager's **Install package from disk** and select `Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/package.json` in the checkout. The runtime declares no UPM dependencies.
 
