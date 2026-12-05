@@ -462,6 +462,73 @@ class SourceTextInventoryReviewTests(_FixtureSupport, unittest.TestCase):
             self.assertEqual(0, code, output)
             self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
 
+    def test_empty_harness_source_requires_the_reviewed_git_blobs(self):
+        """Only an exact trusted blob pair with no inventory rows may accompany a harness change."""
+        from Scripts.validation.source_text_inventory import main
+        import contextlib
+        import io
+
+        fixture_path = "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/ImuInboundTests.cs"
+        row_source = (
+            'public static class FixtureRow { public static void Validate() {\n'
+            '    var source = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+            '    Check(source.Contains("Product"));\n} }\n'
+        ).encode()
+        cases = ("exact", "wrong-base", "wrong-head", "head-only", "other-path",
+                 "base-row", "head-row", "dirty-tree", "absent-head", "unlisted-approval")
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                root = self._harness_replacement_fixture(directory)
+                changed = fixture_path
+                if case in ("other-path", "unlisted-approval"):
+                    changed = fixture_path.replace("ImuInboundTests.cs", "AnotherFixture.cs")
+                source = root / changed
+                source.parent.mkdir(parents=True, exist_ok=True)
+                before = row_source if case == "base-row" else b"public class OldFixture {}\n"
+                after = row_source if case == "head-row" else b"public class NewFixture {}\n"
+                source.write_bytes(before)
+
+                def git(*args, data=None):
+                    """Run Git in this isolated fixture and return its object ID or output."""
+                    return subprocess.check_output(["git", *args], cwd=root, input=data).decode().strip()
+
+                contract = root / "Scripts/validation/source_text_ratchet_replacements.json"
+                document = json.loads(contract.read_bytes())
+                document["replacements"].append({
+                    "file": changed if case == "unlisted-approval" else fixture_path,
+                    "validation_flag": "", "class": "HARNESS_BLOB",
+                    "base_signature": git("hash-object", "--stdin", data=before),
+                    "head_signature": git("hash-object", "--stdin", data=after),
+                    "reason": "Approve the reviewed zero-row fixture source transition.",
+                    "replacement": "Reviewed fixture change",
+                })
+                if case == "wrong-base":
+                    document["replacements"][-1]["base_signature"] = "0" * 40
+                elif case == "wrong-head":
+                    document["replacements"][-1]["head_signature"] = "0" * 40
+                approved = json.dumps(document)
+                if case != "head-only":
+                    contract.write_text(approved, encoding="utf-8")
+                git("add", "--", changed, str(contract))
+                git("commit", "-qm", "approve fixture")
+                trusted = git("rev-parse", "HEAD")
+                if case == "head-only":
+                    contract.write_text(approved, encoding="utf-8")
+                if case == "absent-head":
+                    source.unlink()
+                else:
+                    source.write_bytes(after)
+                git("add", "-A")
+                git("commit", "-qm", "consume approval")
+                if case == "dirty-tree":
+                    source.write_bytes(after + b"// additional changes\n")
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = main(["--root", str(root), "--base-ref", trusted, "--output", str(root / "build/inventory")])
+                self.assertEqual(0 if case == "exact" else 1, code, output.getvalue())
+                marker = "SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED"
+                self.assertEqual(case == "exact", marker in output.getvalue(), output.getvalue())
+
     def test_harness_replacements_cover_several_validation_files(self):
         """Allow exact harness approvals for every changed validation file in one change."""
         with tempfile.TemporaryDirectory() as directory:
