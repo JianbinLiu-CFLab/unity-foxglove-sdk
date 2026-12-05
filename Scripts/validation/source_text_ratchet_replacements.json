@@ -95,8 +95,8 @@
       "validation_flag": "BridgeUpdatePrewarmsRos2FromGuardedPlayMode",
       "class": "READER",
       "base_signature": "ac98fa23f2675b683b8672dd2a4e9dd2dbff377301634a5fdc167fee11cc6d9b",
-      "head_signature": "c2babdbda9839e875a4dcccc7906cbf6bbee01ac0be583e1afc798181a6cb212",
-      "reason": "Cover shutdown and disabled output on a warm runtime, and run each bridge across consecutive scan deadlines.",
+      "head_signature": "ca850af15a26c78a2639e7488491159282749eba58e24c97b54c57888fe6fcd1",
+      "reason": "Check immediate warm shutdown and disabled-output cleanup on both sides of the scan deadline, and run each bridge across consecutive deadlines.",
       "replacement": "Jazzy and Lyrical ValidateNativeBridgeLifecycleGuards execute all four Update bodies with the packaged Ros2ForUnityNativeScanGate."
     },
     {
