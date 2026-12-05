@@ -123,6 +123,49 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("humble")]
         [InlineData("jazzy")]
         [InlineData("lyrical")]
+        public async Task SensorAcquiresOnUpdateAndRetriesFailedRemovalAfterUnregistering(string distro)
+        {
+            var host = CompileSensorProbe(distro);
+            var sensor = Activator.CreateInstance(host.GetType("ROS2.SensorProbe", true));
+            var component = Activator.CreateInstance(host.GetType("ROS2.ROS2UnityComponent", true));
+            var node = Activator.CreateInstance(host.GetType("ROS2.ROS2Node", true));
+            var type = sensor.GetType();
+            var callbacks = component.GetType();
+            var native = node.GetType();
+            var hooks = host.GetType("ROS2.SensorTestHooks", true);
+            using var release = (ManualResetEventSlim)hooks.GetField("ReleasePublish").GetValue(null);
+            using var entered = (ManualResetEventSlim)hooks.GetField("PublishEntered").GetValue(null);
+            const BindingFlags lifecycle = BindingFlags.NonPublic | BindingFlags.Instance;
+            type.GetMethod("CreateROSParticipants").Invoke(sensor, new[] { component, node, "robot" });
+            release.Set();
+            var worker = (Action)callbacks.GetProperty("Executable").GetValue(component);
+            await Task.Run(worker);
+            Assert.Equal(0, type.GetProperty("Acquisitions").GetValue(sensor));
+            var owner = Environment.CurrentManagedThreadId;
+            type.BaseType.GetMethod("Update", lifecycle).Invoke(sensor, null);
+            Assert.Equal(owner, type.GetProperty("ReadingThread").GetValue(sensor));
+            await Task.Run(worker);
+            Assert.True(entered.IsSet);
+            Assert.Equal(1, type.GetProperty("Acquisitions").GetValue(sensor));
+
+            native.GetProperty("RefuseRemoval").SetValue(node, true);
+            type.BaseType.GetMethod("OnDisable", lifecycle).Invoke(sensor, null);
+            Assert.Null(callbacks.GetProperty("Executable").GetValue(component));
+            var retry = Assert.IsType<Func<bool>>(callbacks.GetProperty("Deferred").GetValue(component));
+            Assert.False(retry());
+            var removed = (IList)native.GetProperty("RemovedPublishers").GetValue(node);
+            Assert.Empty(removed);
+            native.GetProperty("RefuseRemoval").SetValue(node, false);
+            Assert.True(retry());
+            Assert.True(retry());
+            var created = (IList)native.GetProperty("CreatedPublishers").GetValue(node);
+            Assert.Same(Assert.Single(created.Cast<object>()), Assert.Single(removed.Cast<object>()));
+        }
+
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
         public async Task RuntimeSensorCanRebindWhileTheRetiredPublisherFinishes(string distro)
         {
             var assembly = CompileSensorProbe(distro);
@@ -359,6 +402,7 @@ namespace ROS2
     {
         public bool IsDisposed { get; set; }
         public int CreateCount { get; private set; }
+        public bool RefuseRemoval { get; set; }
         public List<object> CreatedPublishers { get; } = new List<object>();
         public List<object> RemovedPublishers { get; } = new List<object>();
 
@@ -373,6 +417,7 @@ namespace ROS2
         public bool TryUpdateROSTimestamp(ref MessageWithHeader value) => true;
         public bool RemovePublisher<T>(Publisher<T> publisher)
         {
+            if (RefuseRemoval) return false;
             RemovedPublishers.Add(publisher);
             publisher.IsDisposed = true;
             return true;
@@ -390,7 +435,14 @@ namespace ROS2
         public TestMessage LastReading { get; private set; }
         public int DisableObservedDisposals { get; private set; }
         public int DestroyObservedDisposals { get; private set; }
-        protected override TestMessage AcquireValue() => LastReading = new TestMessage();
+        public int Acquisitions { get; private set; }
+        public int ReadingThread { get; private set; }
+        protected override TestMessage AcquireValue()
+        {
+            Acquisitions++;
+            ReadingThread = Environment.CurrentManagedThreadId;
+            return LastReading = new TestMessage();
+        }
         protected override void OnSensorDisable() => DisableObservedDisposals = LastReading?.Disposals ?? 0;
         protected override void OnSensorDestroy() => DestroyObservedDisposals = LastReading?.Disposals ?? 0;
         protected override bool HasNewData() => true;
