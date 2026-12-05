@@ -87,7 +87,7 @@
       "class": "READER",
       "base_signature": "be895734875f72bb78eb7a7cc383abb2f8ce9d5f6e87fb25e509c1448081369b",
       "head_signature": "95a30e0ca6fe5cbe661a825270d9403385ff17f3397984d8abef24bc2d99f0ed",
-      "reason": "Convert this isolated source-reading assertion helper to an executed warning and recovery check for all six installed clocks.",
+      "reason": "Execute warning and recovery checks for all six clocks. At migration delivery, verify the reviewed fixture on the base, head and proposed merge.",
       "replacement": "Phase173087ReviewTests.Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages; Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PackagedRosClockTests.cs sha256 372e324d0ac1831adf251f6dd4c2262b55b8e9328ca4c183bbe69d8176fb74d6"
     }
   ]
