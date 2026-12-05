@@ -191,6 +191,36 @@ def _ratchet_harness_signature(rows: list[dict[str, object]], key: tuple[str, st
         json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
 
+def _valid_behavior_tests(tests: object) -> bool:
+    """Validate the test identifiers and source digests recorded by a migration."""
+    if not isinstance(tests, list) or not tests:
+        return False
+    for test in tests:
+        if not isinstance(test, dict) or set(test) != {"file", "test", "sha256"}:
+            return False
+        path, name, digest = test["file"], test["test"], test["sha256"]
+        if not isinstance(path, str) or re.search(r"[\\:\x00]", path) or any(
+            part in {"", ".", ".."} for part in path.split("/")
+        ):
+            return False
+        if not isinstance(name, str) or not re.fullmatch(r"\w+(?:\.\w+)+", name):
+            return False
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            return False
+    return True
+
+
+def _matches_behavior_tests(root: Path, tests: list[dict[str, str]]) -> bool:
+    """Verify the reviewed test sources with the same LF normalization as checker pins."""
+    for test in tests:
+        path = root.resolve() / test["file"]
+        if path.resolve() != path or not path.is_file():
+            return False
+        if hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != test["sha256"]:
+            return False
+    return True
+
+
 def _load_ratchet_replacements(
     root: Path, revision: str | None = None
 ) -> tuple[list[dict[str, object]], list[str]]:
@@ -223,11 +253,15 @@ def _load_ratchet_replacements(
     replacements: list[dict[str, object]] = []
     seen: set[tuple[str, str]] = set()
     for index, entry in enumerate(entries):
-        if not isinstance(entry, dict) or set(entry) != RATCHET_REPLACEMENT_FIELDS:
+        if not isinstance(entry, dict) or set(entry) - {"behavior_tests"} != RATCHET_REPLACEMENT_FIELDS:
             errors.append(f"replacement {index} has unexpected fields")
             continue
         key = (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), str(entry["class"]))
         entry_errors: list[str] = []
+        if "behavior_tests" in entry and (
+            entry["class"] != "C" or not _valid_behavior_tests(entry["behavior_tests"])
+        ):
+            entry_errors.append(f"replacement {index} has invalid behavior_tests")
         if key in seen:
             entry_errors.append(f"replacement {index} is duplicated")
         seen.add(key)
@@ -268,13 +302,28 @@ def _apply_ratchet_replacements(
             continue
         key = (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), entry["class"])
         message = f"SOURCE_TEXT_RATCHET_ASSERTION_CHANGED file={key[0]} flag={key[1]} class={key[2]}"
-        if message not in failures:
+        tests = entry.get("behavior_tests")
+        required_failure = message
+        if tests:
+            base_count = sum(base[0].get(key, {}).values())
+            head_count = sum(head[0].get(key, {}).values())
+            required_failure = (
+                f"SOURCE_TEXT_RATCHET_CLASS_C_DECREASE file={key[0]} flag={key[1]} "
+                f"base={base_count} head={head_count}"
+            )
+        if required_failure not in failures:
             continue
         base_signature = _ratchet_key_signature(base[0].get(key), base[1].get(key))
         head_signature = _ratchet_key_signature(head[0].get(key), head[1].get(key))
         verdict = "MISMATCH"
-        if entry["base_signature"] == base_signature and entry["head_signature"] == head_signature:
-            failures.remove(message)
+        if (entry["base_signature"] == base_signature and entry["head_signature"] == head_signature
+                and (not tests or _matches_behavior_tests(root, tests))):
+            if tests:
+                failures.remove(required_failure)
+                print(f"SOURCE_TEXT_RATCHET_BEHAVIOR_MIGRATION_APPROVED file={key[0]} flag={key[1]} "
+                      f"base={base_count} head={head_count} tests={','.join(test['test'] for test in tests)}")
+            if message in failures:
+                failures.remove(message)
             verdict = "APPROVED"
         print(
             f"SOURCE_TEXT_RATCHET_REPLACEMENT_{verdict} file={key[0]} flag={key[1]} "
