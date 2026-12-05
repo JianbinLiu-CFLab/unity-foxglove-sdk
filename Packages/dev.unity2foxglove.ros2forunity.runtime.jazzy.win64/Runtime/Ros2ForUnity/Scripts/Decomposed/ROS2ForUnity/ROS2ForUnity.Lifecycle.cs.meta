@@ -1,7 +1,11 @@
 fileFormatVersion: 2
-guid: 16008a72b4c4a0413b7f796f9cd97691
-TextScriptImporter:
+guid: 27ee4a5caa47411bbda9b7d2be3f1996
+MonoImporter:
   externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
   userData:
   assetBundleName:
   assetBundleVariant:
