@@ -18,20 +18,34 @@ namespace Unity.FoxgloveSDK.UnitTests
     [Trait("Domain", "Review")]
     public sealed class Phase173090ReviewTests
     {
-        [Fact]
-        public void Ros2TimeSourcesDoNotRecreateClocksAfterDispose()
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void Ros2TimeSourcesDoNotRecreateClocksAfterDispose(string distro)
         {
-            foreach (var path in new[]
+            var assembly = Harness.Phase173087ReviewTests.CompilePackagedRosClocks(distro);
+            assembly.GetType("ROS2.Ros2cs", true).GetField("Available").SetValue(null, true);
+            var releases = assembly.GetType("ROS2.Clock", true).GetField("Releases");
+            foreach (var name in new[] { "ROS2TimeSource", "ROS2ScalableTimeSource" })
             {
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs",
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs",
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs"
-            })
-            {
-                var source = Text(path);
-                Assert.Contains("private int disposed", source, StringComparison.Ordinal);
-                Assert.Contains("Volatile.Read(ref disposed)", source, StringComparison.Ordinal);
-                Assert.Contains("Interlocked.Exchange(ref disposed, 1)", source, StringComparison.Ordinal);
+                var type = assembly.GetType("ROS2." + name, true);
+                var source = (IDisposable)Activator.CreateInstance(type);
+                var read = type.GetMethod("GetTime");
+                var values = new object[] { 0, 0u };
+                var before = (int)releases.GetValue(null);
+                try
+                {
+                    Assert.True((bool)read.Invoke(source, values));
+                    source.Dispose();
+                    Assert.False((bool)read.Invoke(source, values));
+                    Assert.Equal(new object[] { 0, 0u }, values);
+                }
+                finally
+                {
+                    source.Dispose();
+                }
+                Assert.Equal(before + 1, (int)releases.GetValue(null));
             }
         }
 

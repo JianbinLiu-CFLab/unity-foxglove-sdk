@@ -40,6 +40,8 @@ public class ROS2ScalableTimeSource : ITimeSource, IDisposable
   // 3. After the first timeScale change, use Unity scaled time plus a one-time ROS offset forever.
   private double lastReadingSecs;
   private ROS2.Clock clock;
+  private volatile bool clockDisposed;
+  private int unavailableWarning;
   private double rosUnityTimeOffset = 0;
   private double initialTimeScale = 0;
   private bool rosUnityTimeOffsetAcquired = false;
@@ -59,13 +61,18 @@ public class ROS2ScalableTimeSource : ITimeSource, IDisposable
   /// <returns>False when ROS 2 is not initialized; otherwise true.</returns>
   public bool GetTime(out int seconds, out uint nanoseconds)
   {
+    seconds = 0;
+    nanoseconds = 0;
+    if (clockDisposed)
+      return false;
     if (!ROS2.Ros2cs.Ok())
     {
-      seconds = 0;
-      nanoseconds = 0;
-      Debug.LogWarning("Cannot acquire valid ros time, ros either not initialized or shut down already");
+      if (Interlocked.Exchange(ref unavailableWarning, 1) == 0)
+        Debug.LogWarning("Cannot acquire valid ros time, ros either not initialized or shut down already");
       return false;
     }
+    if (Volatile.Read(ref unavailableWarning) != 0)
+      Interlocked.Exchange(ref unavailableWarning, 0);
 
     bool isMainThread = mainThreadId == Thread.CurrentThread.ManagedThreadId;
     if (isMainThread)
@@ -75,19 +82,27 @@ public class ROS2ScalableTimeSource : ITimeSource, IDisposable
 
     double readingSecs;
     bool scaleChangedAtRead;
+    bool needsOffset;
     lock (mutex)
     {
       readingSecs = lastReadingSecs;
       scaleChangedAtRead = timeScaleChanged;
+      needsOffset = !rosUnityTimeOffsetAcquired;
     }
 
     if (!scaleChangedAtRead)
     {
       // Until Unity timeScale changes, preserve the default ROS/system clock behavior.
-      GetRosNow(out seconds, out nanoseconds);
+      if (!TryReadRosClock(out var now))
+        return false;
+      seconds = now.sec;
+      nanoseconds = now.nanosec;
     }
     else
     {
+      RosTime now = default;
+      if (needsOffset && !TryReadRosClock(out now))
+        return false;
       double adjustedTime;
       lock (mutex)
       {
@@ -95,7 +110,7 @@ public class ROS2ScalableTimeSource : ITimeSource, IDisposable
         if (!rosUnityTimeOffsetAcquired)
         {
           rosUnityTimeOffsetAcquired = true;
-          rosUnityTimeOffset = GetRosNowSeconds() - readingSecs;
+          rosUnityTimeOffset = now.Seconds - readingSecs;
         }
         adjustedTime = readingSecs + rosUnityTimeOffset;
       }
@@ -104,29 +119,17 @@ public class ROS2ScalableTimeSource : ITimeSource, IDisposable
     return true;
   }
 
-  private double GetRosNowSeconds()
+  private bool TryReadRosClock(out RosTime now)
   {
     lock (clockMutex)
     {
+      now = default;
+      if (clockDisposed)
+        return false;
       if (clock == null)
-      { // Create a clock which uses system time.
         clock = new ROS2.Clock();
-      }
-      return clock.Now.Seconds;
-    }
-  }
-
-  private void GetRosNow(out int seconds, out uint nanoseconds)
-  {
-    lock (clockMutex)
-    {
-      if (clock == null)
-      {
-        clock = new ROS2.Clock();
-      }
-      RosTime now = clock.Now;
-      seconds = now.sec;
-      nanoseconds = now.nanosec;
+      now = clock.Now;
+      return true;
     }
   }
 
@@ -159,6 +162,7 @@ public class ROS2ScalableTimeSource : ITimeSource, IDisposable
   {
     lock (clockMutex)
     {
+      clockDisposed = true;
       if (clock != null)
       {
         clock.Dispose();

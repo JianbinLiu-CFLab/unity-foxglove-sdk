@@ -14,6 +14,7 @@
 // limitations under the License.
 
 using System;
+using System.Threading;
 using UnityEngine;
 
 namespace ROS2
@@ -30,6 +31,8 @@ public class ROS2TimeSource : ITimeSource, IDisposable
 {
   private readonly object clockMutex = new object();
   private ROS2.Clock clock;
+  private volatile bool clockDisposed;
+  private int unavailableWarning;
 
   /// <summary>
   /// Acquires the current ROS 2 clock value.
@@ -37,17 +40,24 @@ public class ROS2TimeSource : ITimeSource, IDisposable
   /// <returns>False when ROS 2 is not initialized or has already shut down; otherwise true.</returns>
   public bool GetTime(out int seconds, out uint nanoseconds)
   {
+    seconds = 0;
+    nanoseconds = 0;
+    if (clockDisposed)
+      return false;
     if (!ROS2.Ros2cs.Ok())
     {
-      seconds = 0;
-      nanoseconds = 0;
-      Debug.LogWarning("Cannot acquire valid ros time, ros either not initialized or shut down already");
+      if (Interlocked.Exchange(ref unavailableWarning, 1) == 0)
+        Debug.LogWarning("Cannot acquire valid ros time, ros either not initialized or shut down already");
       return false;
     }
+    if (Volatile.Read(ref unavailableWarning) != 0)
+      Interlocked.Exchange(ref unavailableWarning, 0);
 
     RosTime now;
     lock (clockMutex)
     {
+      if (clockDisposed)
+        return false;
       if (clock == null)
       { // Create a clock which uses system time.
         clock = new ROS2.Clock();
@@ -67,6 +77,7 @@ public class ROS2TimeSource : ITimeSource, IDisposable
   {
     lock (clockMutex)
     {
+      clockDisposed = true;
       if (clock != null)
       {
         clock.Dispose();

@@ -37,20 +37,30 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("ResolveManager();", update, StringComparison.Ordinal);
         }
 
-        [Fact]
-        public void HumbleScalableTimeSourceDeduplicatesRosUnavailableWarningAndAvoidsNestedClockLock()
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock(string distro)
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs");
-            var generator = TestSources.Text("Scripts/ros2forunity/windows/humble/build_r2fu_runtime_package.py");
-            var getTime = TestSources.ExtractMethod(source, "public bool GetTime");
-
-            Assert.Contains("rosUnavailableWarningLogged", source, StringComparison.Ordinal);
-            Assert.Contains("Interlocked.Exchange(ref rosUnavailableWarningLogged, 1)", getTime, StringComparison.Ordinal);
-            Assert.DoesNotContain("rosUnityTimeOffset = GetRosNowSeconds() - readingSecs;", getTime, StringComparison.Ordinal);
-            Assert.Contains("double rosNowSecs;", getTime, StringComparison.Ordinal);
-            Assert.Contains("rosUnityTimeOffset = rosNowSecs - readingSecs;", getTime, StringComparison.Ordinal);
-            Assert.Contains("rosUnavailableWarningLogged", generator, StringComparison.Ordinal);
-            Assert.Contains("rosNowSecs = GetRosNowSeconds()", generator, StringComparison.Ordinal);
+            var assembly = Phase173087ReviewTests.CompilePackagedRosClocks(distro);
+            assembly.GetType("ROS2.Ros2cs", true).GetField("Available").SetValue(null, true);
+            var type = assembly.GetType("ROS2.ROS2ScalableTimeSource", true);
+            using var clock = (IDisposable)Activator.CreateInstance(type);
+            var snapshotLock = type.GetField("mutex", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(clock);
+            var reads = 0;
+            Action observeRead = () =>
+            {
+                Assert.False(System.Threading.Monitor.IsEntered(snapshotLock));
+                reads++;
+            };
+            assembly.GetType("ROS2.Clock", true).GetField("BeforeRead").SetValue(null, observeRead);
+            assembly.GetType("UnityEngine.Time", true).GetField("timeScale").SetValue(null, 0.5f);
+            var values = new object[] { 0, 0u };
+            var read = type.GetMethod("GetTime");
+            Assert.True((bool)read.Invoke(clock, values));
+            Assert.True((bool)read.Invoke(clock, values));
+            Assert.Equal(1, reads);
         }
 
         [Fact]
