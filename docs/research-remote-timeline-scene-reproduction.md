@@ -176,7 +176,7 @@ The scene callback queue admits up to 8,192 messages and 64 MiB of payload. A ba
 Foxglove can obtain panel history in two ways.
 
 - **Remote files.** The native file player reads the recording and supplies historical samples to Plot. Plot can request data across the recording's available range.
-- **WebSocket replay.** After a scrub settles, the server can send subscribers a history window covering up to the preceding 30 seconds. It retains at most 5,000 messages per request and sends up to 256 per Unity tick, subject to transport headroom.
+- **WebSocket replay.** After a scrub settles, subscribers can receive bounded server-push history for up to the preceding 30 seconds. The server retains at most 5,000 messages per request and sends up to 256 per Unity tick, subject to transport headroom.
 
 These bounds describe the implementation. Cursor-to-scene latency under heavy load is one of the open measurements in Section 12.
 
