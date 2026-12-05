@@ -46,7 +46,7 @@ def build_package(paths: BuildPaths) -> None:
         normalize_ros2cs_plugin_roots(paths.package)
         prune_non_contract_examples(paths.package)
         patch_ros2_for_unity(paths.package)
-        prepare_rc_runtime_sources(paths.package / "Runtime" / "Ros2ForUnity" / "Scripts")
+        prepare_rc_runtime_sources(paths.package / "Runtime" / "Ros2ForUnity" / "Scripts", SUPPORTED_RMW_IMPLEMENTATIONS)
         patch_zenoh_session_config_safety(paths.package)
         patch_zenoh_router_config_notes(paths.package)
         validate_ros2cs_metadata_descriptions(paths.package)

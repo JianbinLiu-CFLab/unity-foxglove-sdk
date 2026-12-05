@@ -71,25 +71,74 @@ def _preserve_clock_lifetime(path: Path) -> None:
     path.write_text(source, encoding="utf-8", newline="\n")
 
 
-def prepare_rc_runtime_sources(scripts: Path) -> None:
+def split_rc_context_source(main: Path) -> None:
+    original = main.read_bytes()
+    eol = b"\r\n" if b"\r\n" in original else b"\n"
+    declaration = b"internal class ROS2ForUnity : IDisposable"
+    namespace = b"namespace ROS2" + eol + b"{" + eol
+    closing = b"}" + eol * 2 + b"}  // namespace ROS2" + eol
+    anchor = b"    internal static ROS2ForUnity AcquireContextOwner("
+    if original.count(anchor) != 1:
+        raise ValueError("Expected exactly one AcquireContextOwner declaration")
+    cut = original.index(anchor)
+    if original.count(declaration) != 1 or original.count(namespace) != 1 or not original.endswith(closing):
+        raise ValueError("Unexpected ROS2ForUnity class or namespace")
+    lines = original[:cut].splitlines(keepends=True)
+    while lines and lines[-1].startswith(b"    ///"):
+        cut -= len(lines.pop())
+    if (not original[:cut].endswith(eol) or declaration not in original[:cut]
+            or sum(line.lstrip().startswith(b"#if ") for line in lines)
+            != sum(line.strip() == b"#endif" for line in lines)):
+        raise ValueError("AcquireContextOwner must start at an unconditional member boundary")
+
+    section = main.parent / "Decomposed" / "ROS2ForUnity" / "ROS2ForUnity.Lifecycle.cs"
+    if section.exists():
+        raise ValueError(f"Refusing to overwrite upstream lifecycle section: {section}")
+    section.parent.mkdir(parents=True, exist_ok=True)
+    header = original[:original.index(namespace) + len(namespace)]
+    section_header = header + eol + b"internal partial class ROS2ForUnity" + eol + b"{" + eol
+    marker = b"/// <remarks>Phase192 source sections: ROS2ForUnity.Lifecycle.cs</remarks>" + eol
+    partial = marker + declaration.replace(b"internal class", b"internal partial class")
+    main.write_bytes(original[:cut].replace(declaration, partial) + closing)
+    section.write_bytes(section_header + original[cut:])
+
+    facade = main.read_bytes()
+    lifecycle = section.read_bytes()
+    if (not facade.endswith(closing) or not lifecycle.startswith(section_header) or facade.count(partial) != 1
+            or facade[:-len(closing)].replace(partial, declaration) + lifecycle[len(section_header):] != original):
+        raise ValueError("ROS2ForUnity lifecycle split failed byte-for-byte round trip")
+
+
+def _standalone_rmw_guard(source: str, supported: tuple[str, ...]) -> str:
+    guard = "    private static void SetStandaloneRmwImplementation()\n"
+    selection = "                SetStandaloneRosDistro(currentRos2Version);"
+    reported = "                string rmwImpl = Ros2cs.GetRMWImplementation();"
+    if any(source.count(anchor) != 1 for anchor in (guard, selection, reported)):
+        raise ValueError("Unexpected standalone initialization or native RMW lookup in the RC")
+    allowed = " || ".join(f'implementation == "{value}"' for value in supported)
+    method = f"""    private static void ValidateStandaloneRmw(string implementation)
+    {{
+        if ({allowed})
+            return;
+        throw new InvalidOperationException("The standalone package only includes {', '.join(supported)}; RMW implementation was '" + implementation + "'.");
+    }}
+
+"""
+    source = source.replace(guard, method + guard)
+    source = source.replace(selection, """                string requestedRmw = Environment.GetEnvironmentVariable("RMW_IMPLEMENTATION");
+                if (!String.IsNullOrEmpty(requestedRmw))
+                    ValidateStandaloneRmw(requestedRmw);
+""" + selection)
+    return source.replace(reported, reported + "\n                if (standaloneBuild)\n                    ValidateStandaloneRmw(rmwImpl);")
+
+
+def prepare_rc_runtime_sources(scripts: Path, supported_rmw: tuple[str, ...]) -> None:
     """Adapt RC sources for SDK shutdown, clock ownership and the Unity compiler."""
     main = scripts / "ROS2ForUnity.cs"
-    text = main.read_text(encoding="utf-8")
-    declaration = "internal class ROS2ForUnity : IDisposable"
+    text = _standalone_rmw_guard(main.read_text(encoding="utf-8"), supported_rmw)
     shutdown = "    private static void ShutdownShared()\n"
-    namespace = "namespace ROS2\n{\n"
-    closing = "}\n\n}  // namespace ROS2\n"
-    if any(text.count(anchor) != 1 for anchor in (declaration, shutdown, namespace)) or not text.endswith(closing):
-        raise ValueError("Unexpected ROS2ForUnity declaration or shutdown section in the RC")
-
-    header, body = text.split(namespace)
-    context, shutdown_methods = body.split(shutdown)
-    section_name = "ROS2ForUnity.Shutdown.cs"
-    section_directory = scripts / "Decomposed" / "ROS2ForUnity"
-    section_directory.mkdir(parents=True, exist_ok=True)
-    section = section_directory / section_name
-    if section.exists():
-        raise ValueError(f"Refusing to overwrite upstream shutdown section: {section}")
+    if text.count(shutdown) != 1:
+        raise ValueError("Unexpected ROS2ForUnity shutdown section in the RC")
     readiness = (
         "#if UNITY_EDITOR\n"
         "    internal static bool IsShutdownCompleteForEditor()\n"
@@ -99,10 +148,8 @@ def prepare_rc_runtime_sources(scripts: Path) -> None:
         "    }\n"
         "#endif\n\n"
     )
-    section.write_text(header + namespace + "\ninternal partial class ROS2ForUnity\n{\n"
-                       + readiness + shutdown + shutdown_methods, encoding="utf-8", newline="\n")
-    facade = f"/// <remarks>Phase192 source sections: {section_name}</remarks>\ninternal partial class ROS2ForUnity : IDisposable"
-    main.write_text(header + namespace + context.replace(declaration, facade) + closing, encoding="utf-8", newline="\n")
+    main.write_text(text.replace(shutdown, readiness + shutdown), encoding="utf-8", newline="\n")
+    split_rc_context_source(main)
 
     executor = scripts / "ROS2ExecutorLifecycle.cs"
     text = executor.read_text(encoding="utf-8")

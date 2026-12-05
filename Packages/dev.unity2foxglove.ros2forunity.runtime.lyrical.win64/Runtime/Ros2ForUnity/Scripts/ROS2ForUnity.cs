@@ -37,7 +37,7 @@ namespace ROS2
 /// Handles ROS2cs validation, initialization, and shutdown for R2FU.
 /// Wraps reference-counted init/shutdown so multiple callers can share one ROS 2 context.
 /// </summary>
-/// <remarks>Phase192 source sections: ROS2ForUnity.Shutdown.cs</remarks>
+/// <remarks>Phase192 source sections: ROS2ForUnity.Lifecycle.cs</remarks>
 internal partial class ROS2ForUnity : IDisposable
 {
     private enum LifecycleState
@@ -82,9 +82,6 @@ internal partial class ROS2ForUnity : IDisposable
     private static readonly Lazy<string> pluginPath = new Lazy<string>(ComputePluginPath);
     // Kept as a field so the exact delegate instance can be unregistered during shutdown.
     private static ConsoleCancelEventHandler consoleCancelHandler;
-    private const string defaultRmwImplementation = "rmw_fastrtps_cpp";
-    private const string zenohRmwImplementation = "rmw_zenoh_cpp";
-    private const string supportedRmwImplementationsDescription = "rmw_fastrtps_cpp, rmw_zenoh_cpp";
     private const string Ros2csSpinFallbackEnvVar = "ROS2CS_SPIN_FALLBACK";
 
     // Windows standalone ROS 2 libraries read getenv() through UCRT, so mirror managed env writes there.
@@ -365,6 +362,13 @@ internal partial class ROS2ForUnity : IDisposable
         Debug.Log("AMENT_PREFIX_PATH prepended with: " + prefixPath + " (source: " + prefixSource + ")");
     }
 
+    private static void ValidateStandaloneRmw(string implementation)
+    {
+        if (implementation == "rmw_fastrtps_cpp" || implementation == "rmw_zenoh_cpp")
+            return;
+        throw new InvalidOperationException("The standalone package only includes rmw_fastrtps_cpp, rmw_zenoh_cpp; RMW implementation was '" + implementation + "'.");
+    }
+
     private static void SetStandaloneRmwImplementation()
     {
         if (String.IsNullOrEmpty(Environment.GetEnvironmentVariable("RMW_IMPLEMENTATION")))
@@ -548,26 +552,6 @@ internal partial class ROS2ForUnity : IDisposable
         }
     }
 
-    private static void ValidateRmwImplementation(string rmwImpl)
-    {
-        if (IsSupportedRmwImplementation(rmwImpl))
-        {
-            return;
-        }
-
-        string errMessage =
-            "ROS2 For Unity Lyrical runtime supports RMW implementations '" +
-            supportedRmwImplementationsDescription + "' but initialized with '" +
-            rmwImpl + "'. Ensure RMW_IMPLEMENTATION is unset or set to one of the supported values.";
-        FailIntegrity(errMessage);
-    }
-
-    private static bool IsSupportedRmwImplementation(string rmwImpl)
-    {
-        return string.Equals(rmwImpl, defaultRmwImplementation, StringComparison.Ordinal)
-            || string.Equals(rmwImpl, zenohRmwImplementation, StringComparison.Ordinal);
-    }
-
     private void RegisterCtrlCHandler()
     {
 #if ENABLE_MONO
@@ -660,188 +644,6 @@ internal partial class ROS2ForUnity : IDisposable
 #endif
             throw new InvalidOperationException(errMessage, e);
         }
-    }
-
-    /// <summary>
-    /// Acquires a context reference and invokes registration while holding the lifecycle admission lock.
-    /// </summary>
-    internal static ROS2ForUnity AcquireContextOwner(Action<ROS2ForUnity> onAcquired)
-    {
-        lock (initMutex)
-        {
-            ROS2ForUnity instance = new ROS2ForUnity();
-            onAcquired(instance);
-            return instance;
-        }
-    }
-
-    /// <summary>
-    /// Creates or shares the process-wide ROS2cs context and configures runtime paths.
-    /// </summary>
-    internal ROS2ForUnity()
-    {
-        lock (initMutex)
-        {
-            if (lifecycleState == LifecycleState.ShuttingDown
-                || lifecycleState == LifecycleState.ShutdownPending
-                || lifecycleState == LifecycleState.NativeShutdownPending)
-            {
-                throw new InvalidOperationException("Ros2 For Unity is shutting down and cannot create a new context reference.");
-            }
-
-            if (lifecycleState == LifecycleState.ShutdownFailed)
-            {
-                throw new InvalidOperationException("Ros2 For Unity shutdown failed and cannot create a new context reference.");
-            }
-
-            if (lifecycleState == LifecycleState.Initialized)
-            {
-                Generation = contextGeneration;
-                referenceCount++;
-                ownsReference = true;
-                return;
-            }
-
-            // Load metadata
-            LoadMetadata();
-            string currentRos2Version = GetROSVersion();
-            string standalone = IsStandalone() ? "standalone" : "non-standalone";
-
-            // Self checks
-            CheckROSSupport(currentRos2Version);
-            CheckIntegrity();
-            bool standaloneBuild = IsStandalone();
-            WarnIfLyricalSpinFallbackUnset(currentRos2Version, standaloneBuild);
-
-            // Library loading
-            if (standaloneBuild)
-            {
-                // For standalone, currentRos2Version comes from metadata, not ROS_DISTRO.
-                // SetStandaloneRosDistro must stay after CheckROSSupport/CheckIntegrity.
-                SetStandaloneRosDistro(currentRos2Version);
-                SetStandaloneRos2csSpinFallback(currentRos2Version);
-                SetStandalonePrefixPath();
-                SetStandaloneRmwImplementation();
-                SetStandaloneRcutilsConsoleMode();
-            }
-            if (GetOS() == Platform.Windows) {
-                // Windows version can run standalone, modifies PATH to ensure all plugins visibility.
-                if (!pathConfigured)
-                {
-                    // pathConfigured is intentionally not reset on shutdown; the process PATH
-                    // persists across Play/Stop when Unity domain reload is disabled.
-                    SetEnvPathVariable();
-                }
-            } else {
-                // For foxy, it is necessary to use modified version of librcpputils to resolve custom msgs packages.
-                ROS2.GlobalVariables.absolutePath = GetPluginPath() + "/";
-                if (currentRos2Version == "foxy") {
-                    ROS2.GlobalVariables.preloadLibrary = true;
-                    ROS2.GlobalVariables.preloadLibraryName = "librcpputils.so";
-                }
-            }
-
-            // Initialize
-            ConnectLoggers();
-            Ros2ForUnityNativePluginBootstrap.SealNativeLibraryRegistration();
-            // Each attempt gets its own generation, so a failed Init never records its rollback in the previous one.
-            contextGeneration = new ContextGeneration();
-            try
-            {
-                Ros2cs.Init();
-                RegisterCtrlCHandler();
-
-                string rmwImpl = Ros2cs.GetRMWImplementation();
-            ValidateRmwImplementation(rmwImpl);
-
-                Debug.Log("ROS2 version: " + currentRos2Version + ". Build type: " + standalone + ". RMW: " + rmwImpl);
-
-#if UNITY_EDITOR
-                RegisterEditorHandlers();
-#endif
-                Generation = contextGeneration;
-                lifecycleState = LifecycleState.Initialized;
-                referenceCount = 1;
-                ownsReference = true;
-            }
-            catch
-            {
-                // A failed Ros2cs.Init can still own the native context while its rollback is pending, so the
-                // native result decides the state: released ends Uninitialized, retryable stays
-                // NativeShutdownPending with registration sealed, terminal ends ShutdownFailed.
-                CompleteNativeShutdownLocked();
-                throw;
-            }
-        }
-    }
-
-    private static void ThrowIfUninitialized(string callContext)
-    {
-        if (lifecycleState != LifecycleState.Initialized)
-        {
-            throw new InvalidOperationException("Ros2 For Unity is not initialized, can't " + callContext);
-        }
-    }
-
-    /// <summary>
-    /// Check if ROS2 module is properly initialized and no shutdown was called yet
-    /// </summary>
-    /// <returns>The state of ROS2 module. Should be checked before attempting to create or use pubs/subs</returns>
-    public bool Ok()
-    {
-        lock (initMutex)
-        {
-            if (lifecycleState != LifecycleState.Initialized)
-            {
-                return false;
-            }
-            return Ros2cs.Ok();
-        }
-    }
-
-    /// <summary>
-    /// Releases this instance's reference to the shared ROS2cs context and shuts it down when last owner exits.
-    /// </summary>
-    internal void DestroyROS2ForUnity()
-    {
-        bool shouldNotify = false;
-        lock (initMutex)
-        {
-            if (!ownsReference)
-            {
-                return;
-            }
-
-            ownsReference = false;
-            if (referenceCount > 0)
-            {
-                referenceCount--;
-            }
-
-            if (lifecycleState == LifecycleState.ShuttingDown
-                || lifecycleState == LifecycleState.ShutdownPending)
-            {
-                shouldNotify = true;
-            }
-            else if (referenceCount == 0)
-            {
-                shouldNotify = TryBeginShutdownLocked();
-            }
-        }
-
-        if (shouldNotify)
-        {
-            RetryPendingShutdown();
-        }
-    }
-
-    /// <summary>
-    /// Releases this instance's shared ROS2cs context reference.
-    /// </summary>
-    public void Dispose()
-    {
-        DestroyROS2ForUnity();
-        GC.SuppressFinalize(this);
     }
 
 }

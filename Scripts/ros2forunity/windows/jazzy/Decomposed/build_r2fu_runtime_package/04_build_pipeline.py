@@ -27,7 +27,7 @@ def build_package(paths: BuildPaths) -> RuntimeArtifact:
         normalize_ros2cs_plugin_roots(paths.package)
         prune_non_contract_examples(paths.package)
         patch_ros2_for_unity(paths.package)
-        prepare_rc_runtime_sources(paths.package / "Runtime" / "Ros2ForUnity" / "Scripts")
+        prepare_rc_runtime_sources(paths.package / "Runtime" / "Ros2ForUnity" / "Scripts", ("rmw_fastrtps_cpp",))
         write_package_files(paths, inventory, artifact)
         patch_deps_json_sha512(paths.package)
         apply_meta_overlays(paths.package, meta_overlays)

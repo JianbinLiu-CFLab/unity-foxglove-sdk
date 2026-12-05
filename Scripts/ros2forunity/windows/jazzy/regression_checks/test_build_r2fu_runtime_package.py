@@ -41,6 +41,55 @@ class RuntimePackageExtractionTests(unittest.TestCase):
         """Load a fresh reference to the builder module for each test."""
         self.builder = load_builder_module()
 
+    def test_lifecycle_split_keeps_initializers_together_and_verifies_the_written_bytes(self) -> None:
+        from runtime_source_layout import split_rc_context_source
+
+        source = (b"// Modifications Copyright\n#if UNITY_EDITOR\nusing UnityEditor;\n#endif\nnamespace ROS2\n{\n"
+                  b"\ninternal class ROS2ForUnity : IDisposable\n{\n"
+                  b"    private static int first = 1;\n    private static int second = first + 1;\n\n"
+                  b"    /// <summary>Acquire.</summary>\n"
+                  b"    internal static ROS2ForUnity AcquireContextOwner() => null;\n"
+                  b"}\n\n}  // namespace ROS2\n")
+        for newline in (b"\n", b"\r\n"):
+            for damage in (False, True):
+                with self.subTest(newline=newline, damage=damage), tempfile.TemporaryDirectory() as temp:
+                    main = Path(temp) / "ROS2ForUnity.cs"
+                    main.write_bytes(source.replace(b"\n", newline))
+                    section = main.parent / "Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs"
+                    original_write = Path.write_bytes
+
+                    def write_file(path, data):
+                        if damage and path == section:
+                            data = data.replace(b"=> null", b"=> this")
+                        return original_write(path, data)
+
+                    with mock.patch.object(Path, "write_bytes", write_file):
+                        if damage:
+                            with self.assertRaisesRegex(ValueError, "round trip"):
+                                split_rc_context_source(main)
+                        else:
+                            split_rc_context_source(main)
+                            self.assertIn(b"int first = 1;" + newline + b"    private static int second", main.read_bytes())
+                            self.assertNotIn(b"AcquireContextOwner", main.read_bytes())
+                            self.assertNotIn(b"private static int", section.read_bytes())
+                            self.assertIn(b"/// <summary>Acquire.</summary>" + newline, section.read_bytes())
+                            self.assertTrue(section.read_bytes().startswith(source[:source.index(b"namespace")].replace(b"\n", newline)))
+
+    def test_lifecycle_split_rejects_a_missing_or_ambiguous_cut_point(self) -> None:
+        from runtime_source_layout import split_rc_context_source
+
+        with tempfile.TemporaryDirectory() as temp:
+            main = Path(temp) / "ROS2ForUnity.cs"
+            for count in (0, 2):
+                with self.subTest(count=count):
+                    text = ("namespace ROS2\n{\ninternal class ROS2ForUnity : IDisposable\n{\n"
+                            + "    internal static ROS2ForUnity AcquireContextOwner() => null;\n" * count
+                            + "}\n\n}  // namespace ROS2\n")
+                    main.write_bytes(text.encode())
+                    with self.assertRaisesRegex(ValueError, "AcquireContextOwner"):
+                        split_rc_context_source(main)
+                    self.assertEqual(text.encode(), main.read_bytes())
+
     def test_package_manifest_declares_other_runtime_packages_as_conflicts(self) -> None:
         """Jazzy must prevent Unity from installing a second distro runtime."""
         manifest = self.builder.package_json()
