@@ -1,41 +1,17 @@
 # Unity2Foxglove ROS2 For Unity
 
-This package is the optional ROS2 For Unity boundary for Unity2Foxglove.
-
-It provides facade/API boundaries, documentation, attribution records, and a source-only `ROS2 For Unity External Adapter` sample. ROS2 For Unity runtime binaries are not bundled here.
+This optional package connects Unity2Foxglove to ROS2 For Unity. It supplies the facade API, native transport bindings, Editor setup and Package Manager samples. ROS2 For Unity runtime binaries are not bundled in the adapter (`bundleStatus: not_bundled` in the [adoption manifest](Compliance/ros2-for-unity-adoption-manifest.json)). Each Windows distro package supplies its native runtime and generated standard-message assemblies.
 
 Projects upgrading from the former SDK-owned ROS endpoint and QoS API should
 follow the [breaking package-boundary upgrade guide](Documentation~/Breaking-Package-Boundary-Upgrade.md).
 
-The facade is an API boundary only when no runtime package is active. It compiles and reports missing runtime gracefully, but it is not end-user ready for ROS2 publishing until a runtime package or external ROS2 For Unity import provides the backing implementation.
+## Installation
 
-The current Windows x64 runtime work uses explicit candidate runtime packages. Humble, Jazzy, and Lyrical are packaged as separate candidates, and exactly one runtime package should be active in a Unity project manifest at a time. Runtime packages own the ROS2 For Unity standalone runtime files, manifests, checksums, inventory, and notices. This adapter package stays lightweight and compiles without a runtime package.
+1. In Unity Package Manager, install the [core SDK](../dev.unity2foxglove.sdk/README.md) from disk, then select `Packages/dev.unity2foxglove.ros2forunity/package.json` from the checkout. The SDK is the adapter's only direct UPM dependency.
+2. For packaged native ROS2 on Windows x64, choose exactly one active runtime for Humble, Jazzy or Lyrical before entering Play Mode. The [demo manifest](../../Unity2Foxglove/Packages/manifest.json) already selects the Jazzy Win64 runtime and its matching custom typesupport. See [Runtime selection](#runtime-selection) for other projects or distros.
+3. Standard-message samples use the message assemblies in the runtime. For native PointCloud2 input, import the [ROS2 PointCloud2 Inbound sample](Samples~/ROS2%20PointCloud2%20Inbound/README.md). For your own FoxRun DTOs, generate the interface source from your contracts and build the matching distro-specific typesupport. The checked-in interface and typesupport packages cover the [FoxRun Custom ROS2 Interface sample](Samples~/FoxRun%20Custom%20ROS2%20Interface/README.md).
 
-Use the core package when you want normal Unity-to-Foxglove workflows:
-
-```text
-Packages/dev.unity2foxglove.sdk
-```
-
-The core SDK supports Foxglove WebSocket streaming, MCAP recording, replay,
-and transport-neutral FoxRun. Install the standalone
-`dev.unity2foxglove.ros2bridge` package for the sidecar Bridge Provider.
-
-This optional package is reserved for users who later want Unity to participate as a ROS2 node through RobotecAI ROS2 For Unity while keeping the core SDK lightweight and ROS-free by default.
-
-## Current Status
-
-```text
-bundleStatus: not_bundled
-adapterStatus: external_assets_sample
-runtimePackages: dev.unity2foxglove.ros2forunity.runtime.humble.win64, dev.unity2foxglove.ros2forunity.runtime.jazzy.win64, dev.unity2foxglove.ros2forunity.runtime.lyrical.win64
-localRos2Entrypoint: <repo-root>/ros2-windows/ros2_<distro>
-localArtifactEntrypoint: <repo-root>/r2fu-runtime-artifacts/<distro>
-```
-
-The rebuilt Jazzy standalone route has exchanged simple `std_msgs/msg/String` topics bidirectionally with Windows ROS2 Jazzy while Unity itself is not launched from a local ROS2 environment. Humble and Lyrical are also available as candidate runtime packages and must be validated in a fresh Unity Editor process after switching from another loaded runtime.
-
-The current Windows x64 runtime packages have their runtime manifests, generated file inventories, checksums, and artifact-specific notices under repository-root `Packages/dev.unity2foxglove.ros2forunity.runtime.*` directories. The adapter package keeps compatibility records under `Compliance/` without bundling runtime binaries itself.
+The separate `dev.unity2foxglove.ros2bridge` package provides the loopback sidecar transport. Its [ROS2 Bridge Sample](../dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md) covers that installation and startup path.
 
 ## Runtime process contract
 
@@ -48,10 +24,7 @@ values still equal to its own writes when the last context closes, and preserves
 caller changes made while the context is active. A failed startup attempts the
 same rollback; an incomplete restore keeps cleanup pending and blocks a new
 context until cleanup succeeds.
-Runtime selection, distro changes, and communication-mode changes require a
-fresh Unity process because native libraries cannot be unloaded or safely mixed
-after initialization. Do not switch the runtime or RMW in an already-loaded
-Editor session; restart Unity and select exactly one runtime before Play Mode.
+Select the runtime and communication mode outside Play Mode. After native initialization, restart the Editor before using a different distro or RMW. A fresh Editor can make its first selection and enter Play Mode directly.
 
 ## Publish result contract
 
@@ -63,7 +36,7 @@ the call and provides the local failure through `error`.
 
 Local ROS2 command-line probes should use the repository-local `ros2-windows/` entrypoint, for example `ros2-windows/ros2_humble`, `ros2-windows/ros2_jazzy`, or `ros2-windows/ros2_lyrical`. Local ROS2 For Unity runtime ZIP inputs should use `r2fu-runtime-artifacts/<distro>/...`. These entrypoint directories keep machine-local installs and downloaded artifacts out of the package source tree.
 
-Windows Firewall may block inbound Fast DDS UDP discovery. WSL2, VPN, physical Linux host, or bridged Ubuntu VM are all valid ROS2 peer topologies once appropriate firewall allow rules are in place (see report 20 for root cause and fixes).
+For Fast DDS peers, check Windows Firewall rules for UDP discovery and data traffic on the relevant network interface.
 
 ROS2 For Unity graph snapshots can be intermittent in `ros2 topic list`; use actual publish/subscribe data flow as the current acceptance signal.
 
@@ -72,21 +45,12 @@ ROS2 For Unity graph snapshots can be intermittent in `ros2 topic list`; use act
 | Install set | Expected behavior |
 |---|---|
 | `dev.unity2foxglove.sdk` | Fully usable by itself for normal Foxglove WebSocket, MCAP, Replay, and FoxRun workflows. |
-| `dev.unity2foxglove.ros2forunity` | Installs with `dev.unity2foxglove.sdk`, compiles without a runtime package, and reports missing runtime gracefully. |
-| `dev.unity2foxglove.ros2forunity.runtime.*` | Candidate runtime packages kept under the repository root `Packages/`; only the active one is resolved by the Unity project manifest. |
-| Adapter + runtime | Enables Unity-as-ROS2-node publish/subscribe through ROS2 For Unity. |
-| SDK + adapter + runtime | Full combined Unity2Foxglove workflow. |
+| Adapter and SDK, with no runtime | The facade is an API boundary only. It compiles and reports a missing runtime. It is not end-user ready for ROS2 publishing until a runtime supplies the backing implementation. |
+| Distro runtime alone | Supplies ROS2 For Unity files and standard-message assemblies for Windows x64. It has no UPM dependency on the adapter or SDK. |
+| Adapter + one matching Win64 runtime | Adds native ROS2 publish and subscribe to the SDK project. |
+| Adapter + runtime + custom interface source and matching typesupport | Enables native FoxRun DTO contracts that match the interface lock. |
 
-Dependency direction is intentionally one-way:
-
-```text
-dev.unity2foxglove.sdk does not depend on ROS2 For Unity packages.
-dev.unity2foxglove.ros2forunity depends on dev.unity2foxglove.sdk, but can compile without runtime packages.
-dev.unity2foxglove.ros2forunity.runtime.* packages must not force the core SDK to load ROS2.
-Multiple candidate runtime packages may exist on disk, but exactly one active runtime is resolved in `Unity2Foxglove/Packages/manifest.json` per Unity project.
-```
-
-Runtime packages are expected to be package/release artifacts. They should carry their own manifest, checksum, file inventory, third-party notices, and license inventory.
+Each distro package includes a runtime manifest, a file inventory and third-party notices.
 
 ## Local Entrypoints
 
@@ -190,12 +154,7 @@ ROS2 interface for native `Publish`, `Subscribe`, and
 remains ROS-free and no custom typesupport is inferred or downloaded at
 runtime.
 
-Generate/revise the source package through the Manager's **Data Transport >
-ROS 2 Native Runtime (R2FU) — Shared > Custom FoxRun ROS 2 Interface**
-preflight controls. Resolve exactly one matching runtime package and exactly
-one matching distro-specific typesupport add-on before entering Play Mode. The
-source lock digest must match the selected add-on; a stale, multiple, missing,
-or incompatible add-on fails closed and creates no custom endpoint.
+In the Manager's **Data Transport** section, select **ROS 2 Native (R2FU)** as a Publish destination or Subscribe source. Its provider panel exposes **Custom FoxRun ROS 2 Interface** for source generation and preflight. Resolve one runtime and the matching distro-specific typesupport add-on before entering Play Mode. A custom endpoint requires the interface source digest to match the selected add-on.
 
 Use the matching `Scripts/smoke/ros2/phase181_*_acceptance.py` no-argument
 helper for a Windows-local Editor bring-up row. It waits for a correlated custom
@@ -215,18 +174,11 @@ During MCAP replay, the replay-output suppression boundary stops both the live
 WebSocket route and custom native ROS2 bus route, so replay does not emit a
 second real-time ROS2 stream.
 
-## External Adapter Sample
+## Runtime selection
 
-Install the adapter package and keep candidate runtime packages under the repository root `Packages/` directory:
+The ROS2 For Unity Runtime selector is in the `FoxgloveManager` Inspector under **Data Transport**. It discovers candidate runtime packages in the `Packages/` directory next to the Unity project folder. Use this sibling layout for your own project too. A runtime resolved from another location still needs a matching candidate in that directory for the selector to recognize it.
 
-```text
-dev.unity2foxglove.ros2forunity
-dev.unity2foxglove.ros2forunity.runtime.humble.win64
-dev.unity2foxglove.ros2forunity.runtime.jazzy.win64
-dev.unity2foxglove.ros2forunity.runtime.lyrical.win64
-```
-
-The Foxglove Manager Inspector exposes one `ROS2 For Unity Runtime` active runtime dropdown. Changing it edits `Unity2Foxglove/Packages/manifest.json` so exactly one runtime package is active, then Unity performs a normal package reimport and script compilation. This is intentionally slower than a scripting-define switch because Unity must not import two sets of ROS2 managed message DLLs or native runtime DLLs at once.
+Outside Play Mode, use the active runtime dropdown labeled **Active Runtime** to select [Humble](../dev.unity2foxglove.ros2forunity.runtime.humble.win64/README.md), [Jazzy](../dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/README.md) or [Lyrical](../dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/README.md). The selector updates the current project's `Packages/manifest.json` and requests a package reimport. It checks both the manifest and `Packages/packages-lock.json` for runtime packages, including a runtime brought in by a typesupport dependency.
 
 When the active runtime is Lyrical and the package contains the Zenoh payload, the Inspector also exposes a `Communication Mode` dropdown. `FastDDS (default)` sets `RMW_IMPLEMENTATION=rmw_fastrtps_cpp`; `Zenoh (rmw_zenoh_cpp)` sets `RMW_IMPLEMENTATION=rmw_zenoh_cpp` before ROS2 For Unity initializes. Zenoh mode is Lyrical-only and should be selected before entering Play Mode in a fresh Editor session.
 
@@ -244,20 +196,22 @@ UNITY2FOXGLOVE_ROS2_FOR_UNITY
 
 The native bridge asmdef includes both `Editor` and `WindowsStandalone64` because Editor Play Mode compiles against the active Standalone build target symbols in this workflow. The base symbol gates the native ROS2 bridge source in Editor Play Mode and Windows Standalone builds; it is not a per-distro runtime selector.
 
-Runtime detection uses the Unity project manifest as the single source of truth. Candidate packages are discovered by convention from repository-root `Packages/dev.unity2foxglove.ros2forunity.runtime.*` directories and are not copied into `Unity2Foxglove/Packages/` as embedded packages.
+For custom DTOs, check the selected typesupport after switching distros. The source lock, runtime and typesupport must match before the native custom endpoint can start.
 
 The adapter runtime and editor asmdefs remain `autoReferenced=true` on purpose. Imported Package Manager samples land in predefined project assemblies, so this convenience keeps the facade interfaces visible without requiring users to add sample asmdefs. The core SDK still has no reference to this optional package.
 
-The external source-only adapter samples may use `UNITY2FOXGLOVE_ROS2_FOR_UNITY` with an external ROS2 For Unity import. Per-distro runtime symbols are not compile gates. The base symbol is reconciled for the Standalone build target only.
+## External Adapter Sample
 
-The sample exposes one bidirectional `std_msgs/msg/String` smoke pair:
+The external source-only adapter samples may use `UNITY2FOXGLOVE_ROS2_FOR_UNITY` with an external ROS2 For Unity import. Per-distro runtime symbols are not compile gates. For the external asset-folder route, supply the Standalone symbol as described in the [sample setup](Samples~/ROS2%20For%20Unity%20External%20Adapter/README.md) and use that runtime on its own.
+
+Import **ROS2 For Unity External Adapter** from the adapter's **Samples** tab and add `Phase110Ros2ForUnityStringSmoke` to a GameObject. In Play Mode the sample exchanges `std_msgs/msg/String` on these topics.
 
 ```text
 /unity2foxglove/ros2forunity/string/out
 /unity2foxglove/ros2forunity/string/in
 ```
 
-Standard ROS2 visualization mapping starts after the external adapter sample and runtime package path are stable.
+For standard ROS2 visualization, import one of the RViz2 samples below.
 
 ## RViz2 Standard Visualization Acceptance
 
@@ -349,38 +303,13 @@ The default topics are conventional ROS2 names and can collide with real drivers
 
 ## PointCloud2 Native DDS Output
 
-When the adapter package and exactly one Win64 runtime package are installed,
-the PointCloud2 Native path is a product setting, not a sample component setup.
-In Unity:
+The native adapter sends packed point clouds to ROS2 as `sensor_msgs/msg/PointCloud2`. With the adapter and one Win64 runtime installed, configure the scene before entering Play Mode.
 
-1. On `FoxgloveManager`, enable `ROS2 Native (R2FU)`.
-2. On `FoxglovePointCloudPublisher`, choose `PointCloud2 Native`.
-3. Set the publisher topic and frame id, for example topic `/points` and frame
-   `os_lidar`.
-4. Leave `Publish PointCloud2 TF Anchor` disabled when your scene, SLAM, or
-   robot TF tree already publishes the frame. Enable it only as an RViz fallback
-   when no other `/tf` source resolves the PointCloud2 frame; the fallback
-   publishes `map -> <Frame Id>`.
+1. On `FoxgloveManager`, open **Data Transport > Publish Data > Publish Destinations** and select **ROS 2 Native (R2FU)**. This adds the native provider to the Manager's GameObject.
+2. On `FoxglovePointCloudPublisher`, select **Packed Provider Frame** under **Point Cloud Output**. Set **Topic** and **Frame Id**, for example `/points` and `os_lidar`.
+3. Under **Optional TF Anchor**, leave **Publish PackedPointCloud TF Anchor** off when another source owns the transform. Earlier instructions called this option `Publish PointCloud2 TF Anchor`. Enable it only as an RViz fallback when the cloud frame needs a connection to the fixed frame. Configure the parent and child frames, for example `map` and `os_lidar`.
 
-The optional R2FU package automatically subscribes to prepared
-`PointCloud2 Native` frames and publishes:
-
-```text
-/points
-/tf
-```
-
-The `/points` topic uses:
-
-```text
-sensor_msgs/msg/PointCloud2
-```
-
-The `/tf` anchor topic uses:
-
-```text
-tf2_msgs/msg/TFMessage
-```
+On the example topic, the adapter publishes `sensor_msgs/msg/PointCloud2` to `/points`. Enabling the optional anchor also publishes `tf2_msgs/msg/TFMessage` to `/tf`.
 
 No extra smoke component is required for the product path. The core SDK prepares
 the compacted full-stride payload before the R2FU bridge receives it, so the
@@ -395,6 +324,11 @@ ros2 topic info /points
 ros2 topic hz /points
 ros2 topic bw /points
 ros2 topic echo /points --once
+```
+
+If you enabled the TF anchor, check its output separately.
+
+```bash
 ros2 topic info /tf
 ros2 topic echo /tf --once
 ```

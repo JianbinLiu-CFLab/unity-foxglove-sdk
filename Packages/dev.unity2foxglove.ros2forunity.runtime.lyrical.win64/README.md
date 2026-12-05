@@ -4,17 +4,9 @@ This package is an optional Windows x64 runtime for the Unity2Foxglove ROS2 For 
 
 ## Package Role
 
-Install this package when a Unity project needs to run as a ROS2 node through ROS2 For Unity on Windows x64.
+For a Unity2Foxglove project, install the [core SDK](../dev.unity2foxglove.sdk/README.md) and the ROS2 For Unity adapter, then select Lyrical under **Active Runtime** in the Manager Inspector. The adapter declares the SDK as a dependency. [Adapter installation and runtime selection](../dev.unity2foxglove.ros2forunity/README.md#runtime-selection)
 
-This package is independent from `dev.unity2foxglove.sdk` and can import by itself. It does not provide the high-level Unity2Foxglove facade or samples by itself; those live in `dev.unity2foxglove.ros2forunity`.
-
-Recommended combinations:
-
-- `dev.unity2foxglove.ros2forunity.runtime.lyrical.win64` alone: imports runtime files, manifest, notices, and diagnostics.
-- `dev.unity2foxglove.ros2forunity` plus this runtime package: enables adapter-backed ROS2 publish/subscribe.
-- `dev.unity2foxglove.sdk` plus adapter plus this runtime package: enables the combined Unity2Foxglove workflow.
-
-The runtime package intentionally declares no UPM dependency on the facade package. It is a binary/runtime payload that must remain importable for diagnostics and artifact validation even when the adapter facade is not installed.
+For a runtime-only installation or diagnostics, use Unity Package Manager's **Install package from disk** and select `Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/package.json` in the checkout. The runtime declares no UPM dependencies.
 
 ## One Runtime Policy
 
@@ -22,7 +14,7 @@ Install only one `dev.unity2foxglove.ros2forunity.runtime.*` package in a Unity 
 
 Do not import the old `Assets/Ros2ForUnity` asset folder and this package in the same project. Use either an external asset-folder runtime or this package runtime.
 
-The script assembly is intentionally named `Unity2Foxglove.Ros2ForUnity.Runtime` across all distro runtime packages. The adapter package references that stable assembly name, while the one-runtime policy and package conflict metadata prevent multiple distro runtimes from being active in the same Unity project.
+The script assembly is intentionally named `Unity2Foxglove.Ros2ForUnity.Runtime` across all three distros. The one-runtime policy and package conflict metadata identify incompatible combinations. The adapter's selector checks the project's manifest and resolved package lock for multiple runtimes.
 
 ## Runtime Identity
 
@@ -62,7 +54,7 @@ The bundled `ROS2ForUnity.cs` keeps the upstream `Assets/Ros2ForUnity` lookup an
 Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity
 ```
 
-This patch is limited to locating runtime files from a Unity package. It does not change ROS2 For Unity node, publisher, subscriber, or DDS behavior.
+In a Windows Player, the runtime reads metadata and the ROS share tree from `<PlayerName>_Data/StreamingAssets/Ros2ForUnity` and loads native plugins from `<PlayerName>_Data/Plugins/x86_64`.
 
 ## Network Acceptance Notes
 
