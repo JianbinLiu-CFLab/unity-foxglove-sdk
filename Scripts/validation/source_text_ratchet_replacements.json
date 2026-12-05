@@ -707,6 +707,8 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.Phase173085ReviewTests.ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock",
       "Unity.FoxgloveSDK.UnitTests.Harness.Phase173087ReviewTests.PackagedContextValidatesRmwBeforeInitAndRollsBackARejectedNativeResult",
       "Unity.FoxgloveSDK.UnitTests.Harness.Phase173087ReviewTests.Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorClampsTheFrameIntervalAndKeepsTheRequestedFrequency",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorCleanupWarnsAndRebindingUsesTheNewFrameOwner",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.EmptyAcquisitionReturnsWithoutPublishing"
     ],
     "unity-editmode": [

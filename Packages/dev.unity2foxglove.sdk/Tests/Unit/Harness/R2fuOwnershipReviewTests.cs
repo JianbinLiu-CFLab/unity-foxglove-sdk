@@ -26,14 +26,77 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("humble")]
         [InlineData("jazzy")]
         [InlineData("lyrical")]
-        public void MissingAgentNamePublishesOnTheUnnamespacedSensorTopic(string distro)
+        public void SensorPublisherUsesTheConfiguredAgentNamespace(string distro)
+        {
+            var assembly = CompileSensorProbe(distro);
+            foreach (var (agent, topic) in new[] { ((string)null, "/topic"), ("", "/topic"),
+                         ("robot", "robot/topic"), ("left robot", "left_robot/topic") })
+            {
+                var sensor = Activator.CreateInstance(assembly.GetType("ROS2.SensorProbe", true));
+                var component = Activator.CreateInstance(assembly.GetType("ROS2.ROS2UnityComponent", true));
+                var node = Activator.CreateInstance(assembly.GetType("ROS2.ROS2Node", true));
+                sensor.GetType().GetMethod("CreateROSParticipants").Invoke(sensor, new[] { component, node, agent });
+                Assert.Equal(topic, node.GetType().GetProperty("LastPublisherTopic").GetValue(node));
+            }
+        }
+
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void SensorClampsTheFrameIntervalAndKeepsTheRequestedFrequency(string distro)
         {
             var assembly = CompileSensorProbe(distro);
             var sensor = Activator.CreateInstance(assembly.GetType("ROS2.SensorProbe", true));
-            var component = Activator.CreateInstance(assembly.GetType("ROS2.ROS2UnityComponent", true));
-            var node = Activator.CreateInstance(assembly.GetType("ROS2.ROS2Node", true));
-            sensor.GetType().GetMethod("CreateROSParticipants").Invoke(sensor, new[] { component, node, null });
-            Assert.Equal("/topic", node.GetType().GetProperty("LastPublisherTopic").GetValue(node));
+            var frequency = sensor.GetType().GetField("desiredUpdateFreq");
+            var validate = sensor.GetType().GetMethod("ValidateInspectorFrequency");
+            foreach (var (requested, interval) in new[] { (100.0, 0.02), (0.0, 1000.0), (25.0, 0.04) })
+            {
+                frequency.SetValue(sensor, requested);
+                Assert.Equal(interval, (double)validate.Invoke(sensor, null), 6);
+                Assert.Equal(requested, (double)frequency.GetValue(sensor));
+            }
+        }
+
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void SensorCleanupWarnsAndRebindingUsesTheNewFrameOwner(string distro)
+        {
+            var assembly = CompileSensorProbe(distro);
+            var sensorType = assembly.GetType("ROS2.SensorProbe", true);
+            var nodeType = assembly.GetType("ROS2.ROS2Node", true);
+            var host = Activator.CreateInstance(assembly.GetType("ROS2.ROS2UnityComponent", true));
+            var node = Activator.CreateInstance(nodeType);
+            var sensor = Activator.CreateInstance(sensorType);
+            var bind = sensorType.GetMethod("CreateROSParticipants");
+            var frame = sensorType.GetMethod("frameName");
+            const BindingFlags lifecycle = BindingFlags.Instance | BindingFlags.NonPublic;
+            var disable = sensorType.BaseType.GetMethod("OnDisable", lifecycle);
+            var destroy = sensorType.BaseType.GetMethod("OnDestroy", lifecycle);
+            var removed = (IList)nodeType.GetProperty("RemovedPublishers").GetValue(node);
+            bind.Invoke(sensor, new[] { host, node, "first" });
+            Assert.Equal("first/sensor", frame.Invoke(sensor, null));
+
+            var beforeRemoval = nodeType.GetField("BeforePublisherRemoval");
+            beforeRemoval.SetValue(node, (Action)(() => throw new InvalidOperationException("test removal")));
+            disable.Invoke(sensor, null);
+            var warning = assembly.GetType("UnityEngine.Debug", true).GetField("LastWarning");
+            Assert.Equal("Failed to remove ROS2 sensor publisher during cleanup: test removal", warning.GetValue(null));
+            Assert.Null(host.GetType().GetProperty("Executable").GetValue(host));
+            Assert.Empty(removed);
+            beforeRemoval.SetValue(node, null);
+            var retry = (Func<bool>)host.GetType().GetProperty("Deferred").GetValue(host);
+            Assert.True(retry());
+            disable.Invoke(sensor, null);
+            Assert.Single(removed);
+
+            bind.Invoke(sensor, new[] { host, node, "second" });
+            Assert.Equal("second/sensor", frame.Invoke(sensor, null));
+            destroy.Invoke(sensor, null);
+            destroy.Invoke(sensor, null);
+            Assert.Equal(2, removed.Count);
         }
 
         [Theory]
@@ -289,7 +352,8 @@ namespace UnityEngine
     public class MonoBehaviour { }
     public static class Debug
     {
-        public static void LogWarning(object value) { }
+        public static string LastWarning;
+        public static void LogWarning(object value) => LastWarning = value.ToString();
         public static void LogException(Exception value) { }
     }
     public static class Time { public static float fixedDeltaTime = 0.02f; }
@@ -370,6 +434,12 @@ namespace ROS2
 
     public sealed partial class SensorProbe : Sensor<TestMessage>
     {
+        public double ValidateInspectorFrequency()
+        {
+            OnValidate();
+            return desiredFrameTime;
+        }
+
         public SensorProbe()
         {
             topicName = ""topic"";
