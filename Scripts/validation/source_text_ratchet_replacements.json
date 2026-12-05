@@ -89,6 +89,15 @@
       "head_signature": "95a30e0ca6fe5cbe661a825270d9403385ff17f3397984d8abef24bc2d99f0ed",
       "reason": "Execute warning and recovery checks for all six clocks. At migration delivery, verify the reviewed fixture on the base, head and proposed merge.",
       "replacement": "Phase173087ReviewTests.Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages; Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PackagedRosClockTests.cs sha256 372e324d0ac1831adf251f6dd4c2262b55b8e9328ca4c183bbe69d8176fb74d6"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuJazzyRuntimeRefreshValidation/ReadLifecycleSource.cs",
+      "validation_flag": "BridgeUpdatePrewarmsRos2FromGuardedPlayMode",
+      "class": "READER",
+      "base_signature": "7eceae052d42aef89be294097b8a81960e4b4220f41fec7a9e9ed3bf7d9d0b32",
+      "head_signature": "ac98fa23f2675b683b8672dd2a4e9dd2dbff377301634a5fdc167fee11cc6d9b",
+      "reason": "Execute the four packaged native bridge Update methods across shutdown, disabled, cold-start and warm scan states.",
+      "replacement": "Jazzy and Lyrical ValidateNativeBridgeLifecycleGuards. Each private Update body runs with controlled readiness, time and binding callbacks."
     }
   ]
 }
