@@ -80,6 +80,15 @@
       "head_signature": "97b2cc5c488b263f602a2e4149e90d8e0a19479a7d8518a91ed30e2d0c0abb77",
       "reason": "The replay restart ordering test stops racing a thread-pool timer and checks worker exit or bounded retirement directly.",
       "replacement": "UnityReplayCursorEndpointGenerationTests restart ordering HARNESS"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
+      "validation_flag": "AssertRos2WarningThrottle",
+      "class": "READER",
+      "base_signature": "be895734875f72bb78eb7a7cc383abb2f8ce9d5f6e87fb25e509c1448081369b",
+      "head_signature": "95a30e0ca6fe5cbe661a825270d9403385ff17f3397984d8abef24bc2d99f0ed",
+      "reason": "Convert this isolated source-reading assertion helper to an executed warning and recovery check for all six installed clocks.",
+      "replacement": "Phase173087ReviewTests.Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages; Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PackagedRosClockTests.cs sha256 372e324d0ac1831adf251f6dd4c2262b55b8e9328ca4c183bbe69d8176fb74d6"
     }
   ]
 }
