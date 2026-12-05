@@ -241,8 +241,9 @@ internal partial class ROS2ForUnity : IDisposable
     private static string ComputePluginPath()
     {
         char separator = Path.DirectorySeparatorChar;
-        string ros2ForUnityPath = GetRos2ForUnityPath();
-        string path = ros2ForUnityPath;
+        string path = !InEditor() && GetOS() == Platform.Windows
+            ? Application.dataPath
+            : GetRos2ForUnityPath();
 
         // Editor: Assets/Ros2ForUnity/Plugins/<OS>/x86_64
         // Windows Player: <App>_Data/Plugins/x86_64

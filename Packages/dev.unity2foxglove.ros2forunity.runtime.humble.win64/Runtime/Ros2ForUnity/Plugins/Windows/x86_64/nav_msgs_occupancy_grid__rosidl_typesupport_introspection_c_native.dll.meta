@@ -24,7 +24,7 @@ PluginImporter:
         CPU: x86_64
         OS: Windows
   - first:
-      Standalone: Windows
+      Standalone: Win64
     second:
       enabled: 1
       settings:
