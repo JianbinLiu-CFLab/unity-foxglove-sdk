@@ -46,6 +46,7 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
         self.assertEqual(source, adoption["currentRecommendedRuntime"]["release"])
 
     def test_packaged_release_rejects_mixed_tags_and_invalid_source_revisions(self) -> None:
+        """Reject mismatched release tags and malformed repository revisions."""
         from Scripts.ros2forunity.windows.runtime_adoption_manifest import packaged_release
 
         template = "<metadata><version><sha>{}</sha><desc>{}</desc></version></metadata>"

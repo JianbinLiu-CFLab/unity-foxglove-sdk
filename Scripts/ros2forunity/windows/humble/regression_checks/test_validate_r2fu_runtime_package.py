@@ -417,6 +417,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         self.assertIn("README documents artifact SHA-256", failed)
 
     def test_runtime_validator_detects_missing_post_init_rmw_check(self) -> None:
+        """Remove the native middleware check and require the package validator to detect it."""
         scripts = self.validator.RUNTIME_ROOT / "Scripts"
         relative = Path("Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs")
         with tempfile.TemporaryDirectory() as temp:
