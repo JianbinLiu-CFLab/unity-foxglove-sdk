@@ -28,18 +28,61 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool BridgeUpdatePrewarmsRos2FromGuardedPlayMode(string source)
         {
-            var body = MethodBody(source, "private void Update()");
-            if (body.Length == 0)
-                return false;
+            var options = Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default
+                .WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
+            var syntax = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source, options).GetRoot();
+            var update = syntax.DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "Update" && m.ParameterList.Parameters.Count == 0);
+            var bridge = (Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax)update.Parent;
+            var rechecksWarmRuntime = bridge.Identifier.ValueText == "Ros2ForUnityImuNativeBridge";
+            var probe = @"public sealed class NativeBridgePrewarmProbe
+{
+    private bool IsShuttingDown, _ros2RuntimeWasReady, healthy;
+    private double _nextScanAt;
+    private string calls = """";
+    private sealed class OutputPolicy { public bool Enabled; }
+    private readonly OutputPolicy Ros2NativeOutputPolicy = new OutputPolicy();
+    private static class Time { public const double unscaledTimeAsDouble = 1; }
+    private static class Ros2ForUnityNativeScanGate
+    {
+        public static bool TryAdvance(double now, ref double next) => now >= next;
+    }
+    private void ClearBindings() => calls += ""clear "";
+    private void RefreshBindings() => calls += ""refresh "";
+    private bool EnsureRos2UnityReady()
+    {
+        calls += ""ensure "";
+        return _ros2RuntimeWasReady = healthy;
+    }
+    public static string Run(bool shutdown, bool enabled, bool ready, bool health, bool scanDue)
+    {
+        var instance = new NativeBridgePrewarmProbe { IsShuttingDown = shutdown, _ros2RuntimeWasReady = ready,
+            healthy = health, _nextScanAt = scanDue ? 0 : 2 };
+        instance.Ros2NativeOutputPolicy.Enabled = enabled;
+        instance.Update();
+        return instance.calls.TrimEnd();
+    }
+    private void Update() " + update.Body.ToFullString() + "}";
 
-            var shutdownGate = body.IndexOf("if (IsShuttingDown", StringComparison.Ordinal);
-            var ensure = body.IndexOf("EnsureRos2UnityReady()", StringComparison.Ordinal);
-            var refresh = body.IndexOf("RefreshBindings();", StringComparison.Ordinal);
-            return shutdownGate >= 0
-                   && ensure > shutdownGate
-                   && refresh > ensure
-                   && body.Contains("!_ros2RuntimeWasReady", StringComparison.Ordinal)
-                   && !body.Contains("ROS2UnityComponent", StringComparison.Ordinal);
+            var compilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create("NativeBridgePrewarmProbe",
+                new[] { Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(probe) },
+                new[] { Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(object).Assembly.Location) },
+                new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary));
+            using var image = new MemoryStream();
+            var emit = compilation.Emit(image);
+            if (!emit.Success)
+                throw new InvalidOperationException(string.Join(Environment.NewLine, emit.Diagnostics));
+            var probeType = System.Reflection.Assembly.Load(image.ToArray()).GetType("NativeBridgePrewarmProbe", true);
+            var run = (Func<bool, bool, bool, bool, bool, string>)probeType.GetMethod("Run")
+                .CreateDelegate(typeof(Func<bool, bool, bool, bool, bool, string>));
+            return run(true, true, false, true, true) == "clear"
+                && run(false, false, false, true, true) == "clear"
+                && run(false, true, false, false, true) == "ensure"
+                && run(false, true, false, true, false) == "ensure"
+                && run(false, true, false, true, true) == "ensure refresh"
+                && run(false, true, true, false, false) == ""
+                && run(false, true, true, false, true) == (rechecksWarmRuntime ? "ensure" : "refresh")
+                && run(false, true, true, true, true) == (rechecksWarmRuntime ? "ensure refresh" : "refresh");
         }
 
         private static bool BridgeCallbackGetterUsesReadyRuntimeOnly(string source)
