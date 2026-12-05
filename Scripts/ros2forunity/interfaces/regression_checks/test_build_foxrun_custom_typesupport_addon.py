@@ -356,6 +356,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
         self.assertNotIn('"rmw_fastrtps_cpp"', catalog)
 
     def test_rebuilding_plugins_preserves_installed_guids_and_imports_new_settings(self) -> None:
+        """Preserve existing plugin identities by relative path across Unity imports."""
         with self._fixture() as fixture:
             editor = fixture.root / "Unity.exe"
             editor.touch()

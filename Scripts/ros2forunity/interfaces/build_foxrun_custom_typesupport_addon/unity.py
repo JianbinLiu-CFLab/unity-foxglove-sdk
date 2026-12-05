@@ -17,10 +17,9 @@ __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 
 import os
+import re
 import subprocess
 from pathlib import Path
-
-import re
 
 from .models import *
 
@@ -29,6 +28,7 @@ _PLUGIN_GUID = re.compile(rb"(?m)^(guid:[ \t]+)([0-9A-Fa-f]{32})(?=[ \t]*\r?$)")
 
 
 def _retain_installed_plugin_guid(generated: Path, installed: Path) -> None:
+    """Keep the published asset GUID in the newly generated importer settings."""
     if not installed.is_file():
         return
     previous = _PLUGIN_GUID.findall(installed.read_bytes())
@@ -38,6 +38,7 @@ def _retain_installed_plugin_guid(generated: Path, installed: Path) -> None:
     if count != 1:
         raise CandidateBuildError("repair-unity-plugin-importer-metadata")
     generated.write_bytes(data)
+
 
 def _unity_executable(request: CandidateBuildRequest) -> Path:
     """Return the explicitly supplied Unity executable or the supported Unity 6000 location."""
