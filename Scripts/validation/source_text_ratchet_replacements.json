@@ -625,8 +625,8 @@
       "class": "HARNESS",
       "reason": "Validate the Jazzy archive, installed native metadata and wrapper lifecycle across the two RC source files.",
       "replacement": "--phase161",
-      "base_signature": "0687a9111028a6be0a9bfc1b34684d8d6f62097f644c10acbd9e265f32517f13",
-      "head_signature": "7079ab33af2f2a42a346dd7701741d425828db230420d6db4c4d0c85d6f1cb09"
+      "base_signature": "a5c5b78c21a8b145a23f12b00228f5a4a74b4c501c0257e78e027f98f5d67c16",
+      "head_signature": "e7174de3c44b490b31833854e1992285502d193a5aa2ea91abcd4854f99a5bb0"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
