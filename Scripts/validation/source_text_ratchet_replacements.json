@@ -509,7 +509,7 @@
       "reason": "Read the adoption manifest as JSON and use the declaration-aware method reader in the Humble validation.",
       "replacement": "--phase160",
       "base_signature": "07163d53bdb6488112344fd790c8c07b638a2db346ec599d1918a9e71899613b",
-      "head_signature": "0867f2c4a036c7dffa219beccebe6d1c51c09bfe956138dc8fca6121f1b83072"
+      "head_signature": "473c52bb7454e37fe7129e1fc1a3585e1db85cb4944a5aa82894629d69abfc98"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuLyricalRuntimePackageValidation/Phase162SmokeHelperCapturesZenohRouterFlow.cs",
@@ -518,7 +518,7 @@
       "reason": "Run the packaged executor at zero time scale, check shutdown and compare the installed release identity.",
       "replacement": "RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries, InstalledRuntimeAgreesWithItsAdoptedRelease",
       "base_signature": "cbcd43482d1a024624b14b10924dab60fa8175bb8ade1d7a80a68350dee3aaf6",
-      "head_signature": "005d2979a56854edd320cb1c5a6a3c7a4f8f2976ccfbe9ceace82ec982ae975c"
+      "head_signature": "321179b7e25cccfdb70c4736b128171485cc64afde8674e475253c8bca17b00d"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
@@ -617,7 +617,7 @@
       "reason": "Read installed provenance and metadata, and exercise middleware validation and context shutdown.",
       "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
       "base_signature": "65512cbd022e68734934d9f522306772ce41b543e60ae5070aeb40138970f66e",
-      "head_signature": "1d11a1fa8d42ee73f37ee15488214b708a6f6732071f8d20e19bd18d8836a2e5"
+      "head_signature": "d527e5d86c36a9e969df26f2980da3b9ea402b38de39be794f3b7bb3b2a1bee5"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuJazzyRuntimeRefreshValidation.cs",
@@ -625,8 +625,8 @@
       "class": "HARNESS",
       "reason": "Validate the Jazzy archive, installed native metadata and wrapper lifecycle across the two RC source files.",
       "replacement": "--phase161",
-      "base_signature": "a4456bd13c5e5d1af9e7751c0b0788a66eeba0fb7bbdea392c29cf03cc3e9451",
-      "head_signature": "46e8cea89bcf03af65a4e792aec576722aae9671d94ba069460c838ec0a51668"
+      "base_signature": "0687a9111028a6be0a9bfc1b34684d8d6f62097f644c10acbd9e265f32517f13",
+      "head_signature": "7079ab33af2f2a42a346dd7701741d425828db230420d6db4c4d0c85d6f1cb09"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
