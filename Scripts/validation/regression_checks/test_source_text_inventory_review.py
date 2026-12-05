@@ -17,6 +17,7 @@ class SourceTextInventoryReviewTests(_FixtureSupport, unittest.TestCase):
     """Keep helper arguments and branch exits bound to existing inventory rows."""
 
     def test_registered_behavior_must_execute_in_its_own_ci_report(self):
+        """A missing result, skipped case or same-named method in another class cannot pass."""
         from Scripts.validation import source_text_inventory_behavior as behavior
 
         with tempfile.TemporaryDirectory() as directory:

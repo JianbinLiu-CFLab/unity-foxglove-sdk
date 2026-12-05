@@ -15,6 +15,7 @@ METHOD = re.compile(r"\w+(?:\.\w+)+")
 
 
 def approval_document(root: Path, revision: str | None = None) -> dict:
+    """Read the approval catalog from the working tree or a specific Git revision."""
     if revision is None:
         raw = (root / REPLACEMENTS).read_bytes()
     else:
@@ -27,6 +28,7 @@ def approval_document(root: Path, revision: str | None = None) -> dict:
 
 
 def registered_runs(data: dict) -> set[tuple[str, str]]:
+    """Return the validated lane and method pairs enrolled for ongoing CI checks."""
     groups = data.get("required_behavior_runs", {})
     if not isinstance(groups, dict) or groups.keys() - LANES:
         raise ValueError("invalid required_behavior_runs lanes")
@@ -39,6 +41,7 @@ def registered_runs(data: dict) -> set[tuple[str, str]]:
 
 
 def check_report(lane: str, path: Path, expected: set[str]) -> list[str]:
+    """Find registered methods missing a passing run or containing an unsuccessful case."""
     if not expected:
         return []
     report = ET.parse(path).getroot()
@@ -60,6 +63,7 @@ def check_report(lane: str, path: Path, expected: set[str]) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Check one lane against its test runner's report."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lane", choices=sorted(LANES))
     parser.add_argument("report", type=Path)
