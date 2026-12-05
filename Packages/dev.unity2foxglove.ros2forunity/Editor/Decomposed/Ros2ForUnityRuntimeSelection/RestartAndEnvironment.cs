@@ -31,13 +31,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
             try
             {
-                // Bind the selected manifest identity before the optional runtime enters
-                // its native-ready path, so post-readiness diagnostics report observed
-                // process state instead of inferring a distro from the package display name.
-                Ros2ForUnityEditorEnvironmentLease.Set(
-                    "ROS_DISTRO",
-                    string.IsNullOrWhiteSpace(runtime.RosDistro) ? null : runtime.RosDistro);
-
                 var rmwImplementation = GetRmwImplementationForCommunicationMode(runtime, communicationMode);
                 Ros2ForUnityEditorEnvironmentLease.Set(
                     "RMW_IMPLEMENTATION",
@@ -184,9 +177,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
             replacementEnvironment.EnvironmentVariables[NativeLibraryPathVariableName()] =
                 BuildCleanRestartPath(projectDirectory, runtime, customTypesupport);
-            if (!string.IsNullOrWhiteSpace(runtime.RosDistro))
-                replacementEnvironment.EnvironmentVariables["ROS_DISTRO"] = runtime.RosDistro;
-
             var communicationMode = GetCommunicationModeForRuntime(runtime);
             var rmwImplementation = GetRmwImplementationForCommunicationMode(runtime, communicationMode);
             if (!string.IsNullOrWhiteSpace(rmwImplementation))
