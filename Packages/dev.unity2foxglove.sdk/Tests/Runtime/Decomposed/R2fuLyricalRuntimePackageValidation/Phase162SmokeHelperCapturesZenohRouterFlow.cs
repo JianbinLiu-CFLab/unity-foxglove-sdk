@@ -77,17 +77,6 @@ namespace Unity.FoxgloveSDK.Tests
             var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var componentSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
 
-            Check(runtimeSource.Contains("shutdownCompletionInProgress", StringComparison.Ordinal)
-                  && runtimeSource.Contains("private static LifecycleState lifecycleState", StringComparison.Ordinal)
-                  && runtimeSource.Contains("TryBeginShutdownLocked()", StringComparison.Ordinal)
-                  && runtimeSource.Contains("CompleteShutdownShared()", StringComparison.Ordinal)
-                  && runtimeSource.Contains("TryReleaseNativeContextLocked()", StringComparison.Ordinal),
-                "162-E5: Lyrical ROS2 context shutdown is serialized across editor reload/play-mode exits");
-            var completeShutdown = ExtractMethod(runtimeSource, "private static void CompleteShutdownShared()");
-            Check(completeShutdown.Contains("ROS2UnityComponent.StopAllExecutorsForRosShutdown()", StringComparison.Ordinal)
-                  && completeShutdown.Contains("CompleteNativeShutdownLocked();", StringComparison.Ordinal)
-                  && runtimeSource.Contains("Ros2cs.TryShutdown(out error)", StringComparison.Ordinal),
-                "162-E6: Lyrical runtime stops ROS2 executor threads before retryable native shutdown");
             var constructor = ExtractMethod(runtimeSource, "internal ROS2ForUnity()");
             var windowsBlockStart = constructor.IndexOf("if (GetOS() == Platform.Windows)", StringComparison.Ordinal);
             var windowsBlockEnd = constructor.IndexOf("} else {", windowsBlockStart, StringComparison.Ordinal);

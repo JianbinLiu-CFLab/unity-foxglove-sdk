@@ -195,7 +195,7 @@ namespace Unity.FoxgloveSDK.Tests
                            || meta.Contains("TextScriptImporter:", StringComparison.Ordinal)
                            || !meta.Contains("CPU: x86_64", StringComparison.Ordinal)
                            || !meta.Contains("OS: Windows", StringComparison.Ordinal)
-                           || !meta.Contains("Standalone: Windows", StringComparison.Ordinal);
+                           || !meta.Contains("Standalone: Win64", StringComparison.Ordinal);
                 })
                 .Select(Path.GetFileName)
                 .ToArray();

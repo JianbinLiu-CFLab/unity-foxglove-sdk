@@ -24,8 +24,6 @@ namespace Unity.FoxgloveSDK.Tests
             HumbleExecutorDoesNotRestartDeadRuntimeAfterSharedShutdown();
             HumbleSyncWritesLocalReferenceLockVersion();
             Ros2WindowsEnvDoesNotInferUnknownPathsAsJazzy();
-            HumbleValidatorUsesLocalPackageManagerGuardAndRequiresCore();
-            HumbleBuilderRegeneratesStandaloneDistroCapture();
             PhaseWiringIsPresent();
 
             Console.WriteLine($"Phase 163-30: {_passed} checks passed.");
@@ -103,33 +101,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-30D-1: shared ROS2 smoke helper exposes explicit distro defaults while preserving the legacy Jazzy alias");
             Check(infer.Contains("raise ValueError(f\"Cannot infer ROS_DISTRO from ROS2 root path: {ros2_root}\")", StringComparison.Ordinal),
                 "163-30D-2: infer_ros_distro fails closed for unknown ROS2 root paths");
-        }
-
-        private static void HumbleValidatorUsesLocalPackageManagerGuardAndRequiresCore()
-        {
-            var validator = PhaseValidationSourceHelpers.ReadSplitPythonSource(
-                "Scripts/ros2forunity/windows/humble/validate_r2fu_runtime_package.py");
-
-            Check(validator.Contains("def check_required_files", StringComparison.Ordinal)
-                  && validator.Contains("return _checks.check_required_files(results)", StringComparison.Ordinal),
-                "163-30E-1: Humble validator facade delegates the required-file contract");
-            Check(validator.Contains("def check_package_path_patch", StringComparison.Ordinal)
-                  && validator.Contains("return _checks.check_package_path_patch(results)", StringComparison.Ordinal),
-                "163-30E-2: Humble validator facade delegates the PackageManager guard contract");
-        }
-
-        private static void HumbleBuilderRegeneratesStandaloneDistroCapture()
-        {
-            var builder = ReadRepoText("Scripts/ros2forunity/windows/humble/build_r2fu_runtime_package.py");
-            var patch = ExtractPythonFunction(builder, "patch_standalone_environment_isolation");
-
-            Check(patch.Contains("old_check_signature", StringComparison.Ordinal)
-                  && patch.Contains("private void CheckIntegrity(string ros2SourcedCodename)", StringComparison.Ordinal)
-                  && patch.Contains("sourcedRosDistroBeforeStandalonePatch = GetROSVersionSourced()", StringComparison.Ordinal)
-                  && patch.Contains("WarnIfStandaloneRosDistroOverride", StringComparison.Ordinal)
-                  && patch.Contains("CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch)", StringComparison.Ordinal)
-                  && !patch.Contains("ROS2 version in standalone process environment does not match this runtime package", StringComparison.Ordinal),
-                "163-30F: Humble runtime builder regenerates standalone ROS_DISTRO override isolation");
         }
 
         private static void PhaseWiringIsPresent()

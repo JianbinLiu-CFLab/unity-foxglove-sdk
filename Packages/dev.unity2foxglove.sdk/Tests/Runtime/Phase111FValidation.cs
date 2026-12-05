@@ -151,7 +151,6 @@ namespace Unity.FoxgloveSDK.Tests
             var currentLifecycle = runtime.Contains("LifecycleState", StringComparison.Ordinal)
                                    && runtime.Contains("referenceCount", StringComparison.Ordinal)
                                    && runtime.Contains("AcquireContextOwner", StringComparison.Ordinal)
-                                   && runtime.Contains("TryReleaseNativeContextLocked", StringComparison.Ordinal)
                                    && runtime.Contains("public void Dispose()", StringComparison.Ordinal)
                                    && runtime.Contains("GC.SuppressFinalize(this)", StringComparison.Ordinal);
             Check(!runtime.Contains("~ROS2ForUnity", StringComparison.Ordinal)

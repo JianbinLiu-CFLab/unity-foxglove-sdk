@@ -700,5 +700,27 @@
       "base_signature": "df74e85a7b911ab30b95c9a13595360149d27a27990c1e3fa6259965047b0850",
       "head_signature": "36c3165af911f250b409ccae73f4045e04f6e4175307463fc86eb99383c309ce"
     }
-  ]
+  ],
+  "required_behavior_runs": {
+    "sdk-xunit": [
+      "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.InstalledRuntimeAgreesWithItsAdoptedRelease",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Phase173085ReviewTests.ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Phase173087ReviewTests.PackagedContextValidatesRmwBeforeInitAndRollsBackARejectedNativeResult",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Phase173087ReviewTests.Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.EmptyAcquisitionReturnsWithoutPublishing"
+    ],
+    "unity-editmode": [
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuExecutorRaceEditModeTests.ExecutorSnapshotsRemainStableUntilRegistrationsChange",
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries",
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.LoadedRuntimeMustExposeABooleanReadinessProbe",
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro",
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext",
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections"
+    ],
+    "unity-playmode": [
+      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive"
+    ]
+  }
 }

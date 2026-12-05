@@ -103,10 +103,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "146B-A6: runtime manifest records Lyrical identity and supported status");
 
             var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
+            var runtimeMetadata = JObject.Parse(manifest);
+            var middleware = runtimeMetadata["supportedRmwImplementations"].Values<string>().OrderBy(name => name, StringComparer.Ordinal);
             Check(runtimeSource.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", StringComparison.Ordinal)
-                  && runtimeSource.Contains("ValidateRmwImplementation", StringComparison.Ordinal)
-                  && runtimeSource.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal),
-                "146B-A7: ROS2ForUnity.cs has package path support and RMW guard");
+                  && (string)runtimeMetadata["defaultRmwImplementation"] == "rmw_fastrtps_cpp"
+                  && middleware.SequenceEqual(new[] { "rmw_fastrtps_cpp", "rmw_zenoh_cpp" })
+                  && middleware.All(name => File.Exists(RepoPath(RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/" + name + ".dll"))),
+                "146B-A7: Lyrical package path, default middleware and both supported native libraries are present");
 
             var asmdef = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef");
             Check(asmdef.Contains("\"Unity2Foxglove.Ros2ForUnity.Runtime\"", StringComparison.Ordinal)

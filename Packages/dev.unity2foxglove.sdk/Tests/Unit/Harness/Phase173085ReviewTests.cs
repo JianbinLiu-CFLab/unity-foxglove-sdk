@@ -43,7 +43,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("lyrical")]
         public void ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock(string distro)
         {
-            var assembly = Phase173087ReviewTests.CompilePackagedRosClocks(distro);
+            var path = PackagedRosClockTests.PackagedClockPath(distro, "ROS2ScalableTimeSource");
+            var assembly = PackagedRosClockTests.CompileInstalledClock(path, TestSources.Text(path));
             assembly.GetType("ROS2.Ros2cs", true).GetField("Available").SetValue(null, true);
             var type = assembly.GetType("ROS2.ROS2ScalableTimeSource", true);
             using var clock = (IDisposable)Activator.CreateInstance(type);

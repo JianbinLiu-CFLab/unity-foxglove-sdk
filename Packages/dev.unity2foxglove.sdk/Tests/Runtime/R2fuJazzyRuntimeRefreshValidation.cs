@@ -183,7 +183,7 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(meta.Contains("PluginImporter:", StringComparison.Ordinal)
                       && meta.Contains("CPU: x86_64", StringComparison.Ordinal)
                       && meta.Contains("OS: Windows", StringComparison.Ordinal)
-                      && meta.Contains("Standalone: Windows", StringComparison.Ordinal),
+                      && meta.Contains("Standalone: Win64", StringComparison.Ordinal),
                     "161-B-plugin-meta: " + dll + ".meta imports as Windows x86_64 native plugin");
             }
 

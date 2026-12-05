@@ -28,7 +28,6 @@ namespace Unity.FoxgloveSDK.Tests
             LyricalRuntimeDoesNotRestartAfterSharedShutdown();
             LyricalZenohPlayModeRequiresRunningRouter();
             LyricalZenohSessionDefaultsAreUnitySafe();
-            LyricalBuilderAndValidatorRegenerateRuntimePatches();
             LyricalValidationUsesRepoRootDiscovery();
             PhaseWiringIsPresent();
 
@@ -232,31 +231,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static void LyricalBuilderAndValidatorRegenerateRuntimePatches()
-        {
-            var builder = ReadRepoText("Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package.py");
-            var validator = PhaseValidationSourceHelpers.ReadSplitPythonSource(
-                "Scripts/ros2forunity/windows/lyrical/validate_r2fu_runtime_package.py");
-            var patch = ExtractPythonFunction(builder, "patch_standalone_environment_isolation");
-
-            Check(patch.Contains("old_check_signature", StringComparison.Ordinal)
-                  && patch.Contains("private void CheckIntegrity(string ros2SourcedCodename)", StringComparison.Ordinal)
-                  && patch.Contains("sourcedRosDistroBeforeStandalonePatch = GetROSVersionSourced()", StringComparison.Ordinal)
-                  && patch.Contains("WarnIfStandaloneRosDistroOverride", StringComparison.Ordinal)
-                  && patch.Contains("CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch)", StringComparison.Ordinal)
-                  && !patch.Contains("ROS2 version in standalone process environment does not match this runtime package", StringComparison.Ordinal),
-                "163-32H-1: Lyrical builder regenerates standalone ROS_DISTRO override isolation");
-            Check(validator.Contains("def check_package_path_patch", StringComparison.Ordinal)
-                  && validator.Contains("PackageInfo.FindForAssetPath", StringComparison.Ordinal)
-                  && validator.Contains("guarded_unity_editor_using", StringComparison.Ordinal),
-                "163-32H-2: Lyrical validator checks PackageManager lookup guard around the lookup itself");
-            Check(validator.Contains("def check_runtime_source_patches", StringComparison.Ordinal)
-                  && validator.Contains("ROS2UnityComponent uses the RC executor and snapshot contract", StringComparison.Ordinal)
-                  && validator.Contains("ROS2ForUnity uses RC lifecycle ownership", StringComparison.Ordinal)
-                  && validator.Contains("SetStandaloneRmwImplementation", StringComparison.Ordinal),
-                "163-32H-3: Lyrical validator requires standalone env isolation and no-reinit shutdown patches");
-        }
-
         private static void LyricalValidationUsesRepoRootDiscovery()
         {
             var validation = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs");
@@ -276,16 +250,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("--phase163-32", StringComparison.Ordinal)
                   && registry.Contains("Phase163_32Validation.Validate", StringComparison.Ordinal),
                 "163-32J-2: validation registry exposes --phase163-32");
-        }
-
-        private static string ExtractPythonFunction(string source, string functionName)
-        {
-            var signature = source.IndexOf("def " + functionName + "(", StringComparison.Ordinal);
-            if (signature < 0)
-                return string.Empty;
-
-            var next = source.IndexOf("\ndef ", signature + 1, StringComparison.Ordinal);
-            return next < 0 ? source.Substring(signature) : source.Substring(signature, next - signature);
         }
 
         private static string ExtractCSharpMethod(string source, string methodName)

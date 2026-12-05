@@ -28,7 +28,8 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
                 try
                 {
                     Assert.That(component.Ok(), Is.True);
-                    VerifyRegisteredActionSnapshots(component, component.RegisterExecutable, component.UnregisterExecutable);
+                    VerifyRegisteredSnapshots(component, component.RegisterExecutable, component.UnregisterExecutable,
+                        component.CreateNode, component.RemoveNode);
                 }
                 finally
                 {
@@ -46,11 +47,13 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             else
             {
                 using (var core = new ROS2UnityCore())
-                    VerifyRegisteredActionSnapshots(core, core.RegisterExecutable, core.UnregisterExecutable);
+                    VerifyRegisteredSnapshots(core, core.RegisterExecutable, core.UnregisterExecutable,
+                        core.CreateNode, core.RemoveNode);
             }
         }
 
-        private static void VerifyRegisteredActionSnapshots(object owner, Action<Action> register, Action<Action> unregister)
+        private static void VerifyRegisteredSnapshots(object owner, Action<Action> register, Action<Action> unregister,
+            Func<string, ROS2Node> createNode, Action<ROS2Node> removeNode)
         {
             const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
             var capture = owner.GetType().GetMethod("CaptureSnapshot", flags);
@@ -68,6 +71,19 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             Assert.That(actions.GetValue(removed), Is.Empty);
             Assert.That(actions.GetValue(registered), Is.EqualTo(new[] { action }));
             Assert.That(capture.Invoke(owner, null), Is.SameAs(removed));
+
+            var nodes = initial.GetType().GetField("Nodes", flags);
+            var node = createNode("u2f_snapshot_" + Process.GetCurrentProcess().Id);
+            var nativeNode = typeof(ROS2Node).GetProperty("NativeNode", flags).GetValue(node);
+            var withNode = capture.Invoke(owner, null);
+            Assert.That(nodes.GetValue(removed), Is.Empty);
+            Assert.That(nodes.GetValue(withNode), Is.EqualTo(new[] { nativeNode }));
+            Assert.That(capture.Invoke(owner, null), Is.SameAs(withNode));
+            removeNode(node);
+            var withoutNode = capture.Invoke(owner, null);
+            Assert.That(nodes.GetValue(withoutNode), Is.Empty);
+            Assert.That(nodes.GetValue(withNode), Is.EqualTo(new[] { nativeNode }));
+            Assert.That(capture.Invoke(owner, null), Is.SameAs(withoutNode));
         }
 
         private const int Iterations = 2000;

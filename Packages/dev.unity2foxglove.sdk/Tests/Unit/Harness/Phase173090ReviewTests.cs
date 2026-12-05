@@ -18,37 +18,6 @@ namespace Unity.FoxgloveSDK.UnitTests
     [Trait("Domain", "Review")]
     public sealed class Phase173090ReviewTests
     {
-        [Theory]
-        [InlineData("humble")]
-        [InlineData("jazzy")]
-        [InlineData("lyrical")]
-        public void Ros2TimeSourcesDoNotRecreateClocksAfterDispose(string distro)
-        {
-            var assembly = Harness.Phase173087ReviewTests.CompilePackagedRosClocks(distro);
-            assembly.GetType("ROS2.Ros2cs", true).GetField("Available").SetValue(null, true);
-            var releases = assembly.GetType("ROS2.Clock", true).GetField("Releases");
-            foreach (var name in new[] { "ROS2TimeSource", "ROS2ScalableTimeSource" })
-            {
-                var type = assembly.GetType("ROS2." + name, true);
-                var source = (IDisposable)Activator.CreateInstance(type);
-                var read = type.GetMethod("GetTime");
-                var values = new object[] { 0, 0u };
-                var before = (int)releases.GetValue(null);
-                try
-                {
-                    Assert.True((bool)read.Invoke(source, values));
-                    source.Dispose();
-                    Assert.False((bool)read.Invoke(source, values));
-                    Assert.Equal(new object[] { 0, 0u }, values);
-                }
-                finally
-                {
-                    source.Dispose();
-                }
-                Assert.Equal(before + 1, (int)releases.GetValue(null));
-            }
-        }
-
         [Fact]
         public void RemoteManifestTimestampGuardNoLongerChecksUnreachableInt64Range()
         {

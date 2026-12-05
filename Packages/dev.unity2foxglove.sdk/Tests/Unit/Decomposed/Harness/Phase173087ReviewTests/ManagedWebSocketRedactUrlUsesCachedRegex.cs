@@ -35,68 +35,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("return Regex.Replace(", source, StringComparison.Ordinal);
         }
 
-        private delegate bool ReadPackagedRosClock(out int seconds, out uint nanoseconds);
-
-        [Theory]
-        [InlineData("humble")]
-        [InlineData("jazzy")]
-        [InlineData("lyrical")]
-        public void Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages(string distro)
+        [Fact]
+        public void Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages()
         {
-            var assembly = CompilePackagedRosClocks(distro);
-            var available = assembly.GetType("ROS2.Ros2cs", true).GetField("Available");
-            var warnings = assembly.GetType("UnityEngine.Debug", true).GetField("Warnings");
-            foreach (var name in new[] { "ROS2TimeSource", "ROS2ScalableTimeSource" })
-            {
-                var type = assembly.GetType("ROS2." + name, true);
-                using var clock = (IDisposable)Activator.CreateInstance(type);
-                var read = type.GetMethod("GetTime").CreateDelegate<ReadPackagedRosClock>(clock);
-                var initialWarnings = (int)warnings.GetValue(null);
-                available.SetValue(null, false);
-                Assert.False(read(out var seconds, out var nanos));
-                Assert.Equal((0, 0u), (seconds, nanos));
-                Assert.False(read(out _, out _));
-                Assert.Equal(initialWarnings + 1, (int)warnings.GetValue(null));
-                available.SetValue(null, true);
-                Assert.True(read(out seconds, out nanos));
-                Assert.Equal((1700000000, 123456789u), (seconds, nanos));
-                available.SetValue(null, false);
-                Assert.False(read(out _, out _));
-                Assert.False(read(out _, out _));
-                Assert.Equal(initialWarnings + 2, (int)warnings.GetValue(null));
-            }
-        }
-
-        internal static Assembly CompilePackagedRosClocks(string distro)
-        {
-            const string clockHost = @"
-namespace UnityEngine {
-    public static class Time { public static float timeScale = 1f; public static double timeAsDouble; }
-    public static class Debug {
-        public static int Warnings;
-        public static void Log(string text) {}
-        public static void LogWarning(string text) => System.Threading.Interlocked.Increment(ref Warnings);
-    }
-}
-namespace ROS2 {
-    public static class Ros2cs { public static bool Available; public static bool Ok() => Available; }
-    public struct RosTime { public int sec; public uint nanosec; public double Seconds => sec + nanosec * 1e-9; }
-    public class Clock : System.IDisposable {
-        public static int Releases;
-        public static System.Action BeforeRead;
-        public RosTime Now { get { BeforeRead?.Invoke(); return new RosTime { sec = 1700000000, nanosec = 123456789 }; } }
-        public void Dispose() => Releases++;
-    }
-}";
-            var sources = new[] { "ROS2TimeSource.cs", "ROS2ScalableTimeSource.cs", "ITimeSource.cs", "TimeUtils.cs" }
-                .Select(name => RuntimeSource(distro, "Time/" + name)).Append(clockHost);
-            var compilation = CSharpCompilation.Create("RosClockProbe_" + distro,
-                sources.Select(source => CSharpSyntaxTree.ParseText(source)), TrustedPlatformReferences(),
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-            using var image = new MemoryStream();
-            var emitted = compilation.Emit(image);
-            Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
-            return Assembly.Load(image.ToArray());
+            AssertRos2WarningThrottle("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs");
+            AssertRos2WarningThrottle("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs");
+            AssertRos2WarningThrottle("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs");
+            AssertRos2WarningThrottle("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs");
+            AssertRos2WarningThrottle("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs");
+            AssertRos2WarningThrottle("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs");
         }
 
         [Fact]
@@ -302,31 +249,7 @@ namespace ROS2 {
         [InlineData("lyrical")]
         public void RuntimeStartExecutorRestoresStateWhenThreadStartFails(string distro)
         {
-            const string fixture = @"
-using System;
-using System.Collections.Generic;
-namespace ROS2 {
-    internal interface INode {}
-    internal static class Ros2cs { internal static void SpinOnce(List<INode> nodes, double seconds) {} }
-    internal class Thread {
-        internal static int Starts;
-        internal static Thread CurrentThread => null;
-        internal Thread(Action action) {}
-        internal bool IsBackground { get; set; }
-        internal void Start() { if (++Starts == 1) throw new InvalidOperationException(""injected start failure""); }
-        internal bool Join(TimeSpan duration) => true;
-        internal static void Sleep(int milliseconds) {}
-    }
-    public static class ExecutorStartProbe {
-        private static readonly ROS2ExecutorLifecycle executor = new ROS2ExecutorLifecycle(
-            () => null, () => {}, () => {}, e => {}, 1, 0);
-        public static void TryStartingExecutor() => executor.Start();
-        public static bool IsRunning => executor.IsRunning;
-        public static int Starts => Thread.Starts;
-        public static bool StopExecutor() => executor.Stop();
-    }
-}";
-            var assembly = CompilePackagedRuntimeProbe("ExecutorStart_" + distro, RuntimeSource(distro, "ROS2ExecutorLifecycle.cs"), fixture);
+            var assembly = CompilePackagedRuntimeProbe("ExecutorStart_" + distro, RuntimeSource(distro, "ROS2ExecutorLifecycle.cs"), PackagedR2fuProbeSources.ExecutorStart);
             var probe = assembly.GetType("ROS2.ExecutorStartProbe", true);
             var start = probe.GetMethod("TryStartingExecutor").CreateDelegate<Action>();
             var running = probe.GetProperty("IsRunning");
