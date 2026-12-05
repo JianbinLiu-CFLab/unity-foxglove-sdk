@@ -12,9 +12,11 @@ from collections import Counter
 from pathlib import Path
 
 try:
+    from . import source_text_inventory_behavior as _behavior
     from . import source_text_inventory_flow as _flow_module
     from . import source_text_inventory_readers as _readers_module
 except ImportError:
+    import source_text_inventory_behavior as _behavior
     import source_text_inventory_flow as _flow_module
     import source_text_inventory_readers as _readers_module
 
@@ -23,7 +25,7 @@ RATCHET_CLASSES = frozenset({"A", "B", "C", "UNKNOWN", "UNRESOLVED"})
 RATCHET_APPROVAL_FIELDS = frozenset(
     {"file", "validation_flag", "class", "base_count", "head_count", "reason", "replacement"}
 )
-RATCHET_REPLACEMENTS_PATH = Path("Scripts/validation/source_text_ratchet_replacements.json")
+RATCHET_REPLACEMENTS_PATH = _behavior.REPLACEMENTS
 RATCHET_REPLACEMENT_FIELDS = frozenset(
     {"file", "validation_flag", "class", "base_signature", "head_signature", "reason", "replacement"}
 )
@@ -196,14 +198,16 @@ def _valid_behavior_tests(tests: object) -> bool:
     if not isinstance(tests, list) or not tests:
         return False
     for test in tests:
-        if not isinstance(test, dict) or set(test) != {"file", "test", "sha256"}:
+        if not isinstance(test, dict) or set(test) != {"file", "test", "sha256", "lane"}:
+            return False
+        if not isinstance(test["lane"], str) or test["lane"] not in _behavior.LANES:
             return False
         path, name, digest = test["file"], test["test"], test["sha256"]
         if not isinstance(path, str) or re.search(r"[\\:\x00]", path) or any(
             part in {"", ".", ".."} for part in path.split("/")
         ):
             return False
-        if not isinstance(name, str) or not re.fullmatch(r"\w+(?:\.\w+)+", name):
+        if not isinstance(name, str) or not _behavior.METHOD.fullmatch(name):
             return False
         if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             return False
@@ -225,27 +229,13 @@ def _load_ratchet_replacements(
     root: Path, revision: str | None = None
 ) -> tuple[list[dict[str, object]], list[str]]:
     """Load exact Class C in-place replacement approvals from the trusted revision only."""
-    if revision is not None:
-        completed = subprocess.run(
-            ["git", "show", f"{revision}:{RATCHET_REPLACEMENTS_PATH.as_posix()}"],
-            cwd=root,
-            check=False,
-            capture_output=True,
-        )
-        if completed.returncode != 0:
-            return [], []
-        raw = completed.stdout.decode("utf-8")
-    else:
-        path = root / RATCHET_REPLACEMENTS_PATH
-        if not path.is_file():
-            return [], []
-        raw = path.read_text(encoding="utf-8")
     try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError:
-        return [], ["ratchet replacements must contain valid JSON"]
-    if not isinstance(payload, dict) or set(payload) != {"replacements"}:
-        return [], ["ratchet replacements must contain only the replacements field"]
+        payload = _behavior.approval_document(root, revision)
+        _behavior.registered_runs(payload)
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        return [], []
+    except ValueError as error:
+        return [], [str(error)]
     entries = payload["replacements"]
     if not isinstance(entries, list):
         return [], ["ratchet replacements must be a list"]
@@ -297,6 +287,12 @@ def _apply_ratchet_replacements(
 ) -> list[str]:
     """Clear Class A or C assertion changes whose exact signatures the trusted base approves."""
     replacements, errors = _load_ratchet_replacements(root, revision)
+    if any(entry.get("behavior_tests") for entry in replacements):
+        try:
+            trusted_runs = _behavior.registered_runs(_behavior.approval_document(root, revision))
+            head_runs = _behavior.registered_runs(_behavior.approval_document(root))
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            return [*errors, f"cannot read registered behavior tests: {error}"]
     for entry in replacements:
         if entry["class"] not in {"A", "C"}:
             continue
@@ -311,6 +307,12 @@ def _apply_ratchet_replacements(
                 f"SOURCE_TEXT_RATCHET_CLASS_C_DECREASE file={key[0]} flag={key[1]} "
                 f"base={base_count} head={head_count}"
             )
+            approved_runs = {(test["lane"], test["test"]) for test in tests}
+            required_runs = approved_runs if required_failure in failures else approved_runs & trusted_runs
+            missing_runs = required_runs - head_runs
+            if missing_runs:
+                errors.extend(f"missing registered behavior test in {lane}: {name}" for lane, name in sorted(missing_runs))
+                continue
         if required_failure not in failures:
             continue
         base_signature = _ratchet_key_signature(base[0].get(key), base[1].get(key))
