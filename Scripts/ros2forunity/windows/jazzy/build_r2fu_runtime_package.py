@@ -46,7 +46,6 @@ EXPECTED_ARTIFACT_SHA256 = "e790298444770e66eb20a1046d1597e9cb48a1c647bde8f36154
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
 DEFAULT_ARTIFACT = ROOT / "r2fu-runtime-artifacts" / "jazzy" / "windows_x86_64" / ARTIFACT_NAME
-DEFAULT_ROS2_BIN = ROOT / "ros2-windows" / "ros2_jazzy" / "bin"
 DEFAULT_INVENTORY = (
     ROOT
     / "Packages"
@@ -98,13 +97,6 @@ PHASE161_ADDED_DLLS = (
     "Ros2ForUnity/Plugins/actionlib_msgs_assembly.dll",
     "Ros2ForUnity/Plugins/stereo_msgs_assembly.dll",
 )
-PHASE161_SUPPLEMENTAL_RUNTIME_DLLS = (
-    "rosidl_dynamic_typesupport_fastrtps.dll",
-)
-PHASE161_SUPPLEMENTAL_RUNTIME_DLL_SHA256 = {
-    "rosidl_dynamic_typesupport_fastrtps.dll":
-        "0b09eda95a4f6b92bc7a0776818214b79a79edf77386465086423457eda07998",
-}
 V083_EXCLUDED_TEST_TYPESUPPORT_DLLS = (
     "Ros2ForUnity/Plugins/Windows/x86_64/test_msgs_complex_nested_key__rosidl_typesupport_c_native.dll",
     "Ros2ForUnity/Plugins/Windows/x86_64/test_msgs_complex_nested_key__rosidl_typesupport_fastrtps_c_native.dll",

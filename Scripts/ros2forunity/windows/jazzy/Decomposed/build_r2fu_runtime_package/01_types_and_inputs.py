@@ -5,7 +5,6 @@ class BuildPaths:
     artifact: Path
     inventory: Path
     package: Path
-    ros2_bin: Path
 
 
 @dataclass(frozen=True)
@@ -24,9 +23,9 @@ def parse_args(argv: list[str]) -> BuildPaths:
     parser.add_argument("--zip", type=Path, default=DEFAULT_ARTIFACT, help="Runtime zip artifact to package.")
     parser.add_argument("--inventory", type=Path, default=DEFAULT_INVENTORY, help="Runtime inventory JSON.")
     parser.add_argument("--package", type=Path, default=DEFAULT_PACKAGE, help="Runtime package output directory.")
-    parser.add_argument("--ros2-bin", type=Path, default=DEFAULT_ROS2_BIN, help="ROS 2 bin directory for supplemental DLLs.")
+    parser.add_argument("--ros2-bin", type=Path, help="Legacy option. Runtime DLLs are read from the pinned archive.")
     args = parser.parse_args(argv)
-    return BuildPaths(args.zip.resolve(), args.inventory.resolve(), args.package.resolve(), args.ros2_bin.resolve())
+    return BuildPaths(args.zip.resolve(), args.inventory.resolve(), args.package.resolve())
 
 
 def rel(path: Path) -> str:

@@ -47,28 +47,6 @@ def normalize_ros2cs_plugin_roots(package: Path) -> None:
         write_text(path, normalized)
 
 
-def copy_supplemental_runtime_dlls(package: Path, ros2_bin: Path) -> None:
-    """Copy Jazzy FastRTPS dependencies missing from the pinned R2FU artifact."""
-    plugin_root = package / "Runtime" / "Ros2ForUnity" / "Plugins" / "Windows" / "x86_64"
-    for name in PHASE161_SUPPLEMENTAL_RUNTIME_DLLS:
-        source = ros2_bin / name
-        if not source.exists():
-            raise FileNotFoundError(
-                f"Missing supplemental Jazzy runtime DLL {source}; "
-                "install the repo-local ros2-windows/ros2_jazzy entrypoint before rebuilding this package."
-            )
-        expected_hash = PHASE161_SUPPLEMENTAL_RUNTIME_DLL_SHA256.get(name)
-        if not expected_hash:
-            raise ValueError(f"Missing pinned SHA-256 for supplemental Jazzy runtime DLL {name}.")
-        actual_hash = sha256_file(source)
-        if actual_hash != expected_hash:
-            raise ValueError(
-                f"Supplemental Jazzy runtime DLL {source} does not match its pinned SHA-256: "
-                f"{actual_hash} != {expected_hash}"
-            )
-        shutil.copy2(source, plugin_root / name)
-
-
 def safe_runtime_zip_relative_path(name: str) -> Path:
     """Return the path under Runtime/Ros2ForUnity for a trusted zip entry name."""
     zip_path = PurePosixPath(name)

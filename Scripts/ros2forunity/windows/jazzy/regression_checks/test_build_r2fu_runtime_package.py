@@ -42,6 +42,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
         self.builder = load_builder_module()
 
     def test_lifecycle_split_keeps_initializers_together_and_verifies_the_written_bytes(self) -> None:
+        """Check field ordering, source bytes and detection of a damaged lifecycle file."""
         from runtime_source_layout import split_rc_context_source
 
         source = (b"// Modifications Copyright\n#if UNITY_EDITOR\nusing UnityEditor;\n#endif\nnamespace ROS2\n{\n"
@@ -59,6 +60,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
                     original_write = Path.write_bytes
 
                     def write_file(path, data):
+                        """Inject optional corruption into the emitted lifecycle section."""
                         if damage and path == section:
                             data = data.replace(b"=> null", b"=> this")
                         return original_write(path, data)
@@ -69,6 +71,8 @@ class RuntimePackageExtractionTests(unittest.TestCase):
                                 split_rc_context_source(main)
                         else:
                             split_rc_context_source(main)
+                            prefix = source[:source.index(b"    ///")].replace(b"internal class", b"internal partial class")
+                            self.assertEqual((prefix + b"}\n\n}  // namespace ROS2\n").replace(b"\n", newline), main.read_bytes())
                             self.assertIn(b"int first = 1;" + newline + b"    private static int second", main.read_bytes())
                             self.assertNotIn(b"AcquireContextOwner", main.read_bytes())
                             self.assertNotIn(b"private static int", section.read_bytes())
@@ -76,6 +80,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
                             self.assertTrue(section.read_bytes().startswith(source[:source.index(b"namespace")].replace(b"\n", newline)))
 
     def test_lifecycle_split_rejects_a_missing_or_ambiguous_cut_point(self) -> None:
+        """Require one lifecycle declaration before either file is written."""
         from runtime_source_layout import split_rc_context_source
 
         with tempfile.TemporaryDirectory() as temp:
@@ -120,7 +125,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
             with zipfile.ZipFile(archive, "w") as zip_file:
                 zip_file.writestr("Ros2ForUnity/../escape.txt", "nope")
 
-            paths = self.builder.BuildPaths(archive, root / "inventory.json", package, root / "ros2-bin")
+            paths = self.builder.BuildPaths(archive, root / "inventory.json", package)
 
             with self.assertRaises(ValueError):
                 self.builder.extract_runtime(paths)
@@ -136,7 +141,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
             with zipfile.ZipFile(archive, "w") as zip_file:
                 zip_file.writestr("Ros2ForUnity/Scripts/ROS2ForUnity.cs", "ok")
 
-            paths = self.builder.BuildPaths(archive, root / "inventory.json", package, root / "ros2-bin")
+            paths = self.builder.BuildPaths(archive, root / "inventory.json", package)
 
             self.builder.extract_runtime(paths)
 
@@ -262,7 +267,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
             package.mkdir(parents=True)
             sentinel = package / "sentinel.txt"
             sentinel.write_text("keep", encoding="utf-8")
-            paths = self.builder.BuildPaths(root / "runtime.zip", root / "inventory.json", package, root / "ros2-bin")
+            paths = self.builder.BuildPaths(root / "runtime.zip", root / "inventory.json", package)
             artifact = self.builder.RuntimeArtifact(
                 name=self.builder.ARTIFACT_NAME,
                 sha256="0" * 64,
@@ -292,7 +297,6 @@ class RuntimePackageExtractionTests(unittest.TestCase):
                 root / "runtime.zip",
                 root / "inventory.json",
                 package,
-                root / "ros2-bin",
             )
             artifact = self.builder.RuntimeArtifact(
                 name=self.builder.ARTIFACT_NAME,
@@ -335,7 +339,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
             package.mkdir()
             sentinel = package / "sentinel.txt"
             sentinel.write_text("keep", encoding="utf-8")
-            paths = self.builder.BuildPaths(root / "runtime.zip", root / "inventory.json", package, root / "ros2-bin")
+            paths = self.builder.BuildPaths(root / "runtime.zip", root / "inventory.json", package)
             artifact = self.builder.RuntimeArtifact(
                 name=self.builder.ARTIFACT_NAME,
                 sha256="0" * 64,
@@ -470,47 +474,20 @@ class RuntimePackageExtractionTests(unittest.TestCase):
         self.assertIn("PluginImporter:", data)
         self.assertIn("Standalone: Windows", data)
 
-    def test_copy_supplemental_runtime_dlls_uses_supplied_ros2_bin(self) -> None:
-        """Supplemental DLLs should come from the caller-selected ROS2 bin."""
+    def test_archive_alone_supplies_the_fastdds_dynamic_typesupport_library(self) -> None:
+        """Extract the packaged DLL without reading a local ROS installation."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
+            archive = root / "runtime.zip"
             package = root / "package"
-            plugin_root = package / "Runtime" / "Ros2ForUnity" / "Plugins" / "Windows" / "x86_64"
-            plugin_root.mkdir(parents=True)
-            ros2_bin = root / "custom-ros2-bin"
-            ros2_bin.mkdir()
-            for name in self.builder.PHASE161_SUPPLEMENTAL_RUNTIME_DLLS:
-                (ros2_bin / name).write_bytes(b"custom")
-
-            expected = {
-                name: hashlib.sha256(b"custom").hexdigest()
-                for name in self.builder.PHASE161_SUPPLEMENTAL_RUNTIME_DLLS
-            }
-            with mock.patch.object(self.builder, "PHASE161_SUPPLEMENTAL_RUNTIME_DLL_SHA256", expected):
-                self.builder.copy_supplemental_runtime_dlls(package, ros2_bin)
-
-            for name in self.builder.PHASE161_SUPPLEMENTAL_RUNTIME_DLLS:
-                self.assertEqual(b"custom", (plugin_root / name).read_bytes())
-
-    def test_copy_supplemental_runtime_dlls_rejects_tampered_source(self) -> None:
-        """Supplemental DLLs must match their pinned SHA-256 before copying."""
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            package = root / "package"
-            plugin_root = package / "Runtime" / "Ros2ForUnity" / "Plugins" / "Windows" / "x86_64"
-            plugin_root.mkdir(parents=True)
-            ros2_bin = root / "custom-ros2-bin"
-            ros2_bin.mkdir()
-            for name in self.builder.PHASE161_SUPPLEMENTAL_RUNTIME_DLLS:
-                (ros2_bin / name).write_bytes(b"tampered")
-
-            expected = {
-                name: hashlib.sha256(b"expected").hexdigest()
-                for name in self.builder.PHASE161_SUPPLEMENTAL_RUNTIME_DLLS
-            }
-            with mock.patch.object(self.builder, "PHASE161_SUPPLEMENTAL_RUNTIME_DLL_SHA256", expected):
-                with self.assertRaises(ValueError):
-                    self.builder.copy_supplemental_runtime_dlls(package, ros2_bin)
+            absent = root / "missing-ros2-bin"
+            dll = "Ros2ForUnity/Plugins/Windows/x86_64/rosidl_dynamic_typesupport_fastrtps.dll"
+            with zipfile.ZipFile(archive, "w") as artifact:
+                artifact.writestr(dll, b"from the pinned runtime archive")
+            paths = self.builder.parse_args(["--zip", str(archive), "--package", str(package), "--ros2-bin", str(absent)])
+            self.builder.extract_runtime(paths)
+            self.assertEqual(b"from the pinned runtime archive", (package / "Runtime" / dll).read_bytes())
+            self.assertFalse(absent.exists())
 
     def test_patch_standalone_environment_rejects_unpatched_path_call_site(self) -> None:
         """Bootstrap patching should fail if the managed PATH write call remains."""
@@ -550,7 +527,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            paths = self.builder.BuildPaths(artifact, inventory, root / "package", root / "ros2-bin")
+            paths = self.builder.BuildPaths(artifact, inventory, root / "package")
 
             with mock.patch.object(self.builder, "EXPECTED_ARTIFACT_SHA256", digest):
                 with self.assertRaises(ValueError):
