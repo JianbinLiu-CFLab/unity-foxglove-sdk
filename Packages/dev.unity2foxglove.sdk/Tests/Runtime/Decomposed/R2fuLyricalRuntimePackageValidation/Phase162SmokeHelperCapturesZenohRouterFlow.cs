@@ -205,9 +205,10 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var registry = ReadRepoText(RegistryPath);
             var adapterManifest = ReadRepoText(AdapterPackage + "/Compliance/ros2-for-unity-adoption-manifest.json");
+            var installed = JObject.Parse(ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json"));
             Check(registry.Contains("Ci(\"--phase162\", \"Phase 162: phase 146B validation for the R2FU Lyrical Win64 runtime package\", R2fuLyricalRuntimePackageValidation.ValidatePhase162", StringComparison.Ordinal),
                 "162-H1: validation registry wires --phase162");
-            Check(adapterManifest.Contains("\"artifactSha256\": \"" + CurrentLyricalArtifactSha() + "\"", StringComparison.Ordinal)
+            Check(adapterManifest.Contains("\"artifactSha256\": \"" + (string)installed["artifactSha256"] + "\"", StringComparison.Ordinal)
                   && adapterManifest.Contains("\"supportedRmwImplementations\"", StringComparison.Ordinal)
                   && adapterManifest.Contains("\"rmw_zenoh_cpp\"", StringComparison.Ordinal)
                   && adapterManifest.Contains("\"rosgraph_msgs_assembly.dll\"", StringComparison.Ordinal),

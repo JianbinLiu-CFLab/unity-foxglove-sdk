@@ -284,12 +284,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "162-A4: Lyrical ROS2ForUnity.cs selects default FastDDS or explicit Zenoh before native-visible init");
         }
 
-        private static string CurrentLyricalArtifactSha()
-        {
-            var manifest = JObject.Parse(ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json"));
-            return (string)manifest["artifactSha256"];
-        }
-
         private static void Phase162PayloadIncludesZenohAndBaselineAssets()
         {
             foreach (var relative in new[]

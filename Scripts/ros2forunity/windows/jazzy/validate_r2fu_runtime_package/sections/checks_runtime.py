@@ -309,7 +309,17 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
             relative,
         )
         add(results, f"{relative} reports unavailable ROS time", "return false;" in source and "return true;" in source, relative)
-        add(results, f"{relative} protects lazy ROS clock access", "clockMutex" in source and "lock (clockMutex)" in source, relative)
+        add(results, f"{relative} locks lazy ROS clock access", "private readonly object clockMutex" in source and "lock (clockMutex)" in source, relative)
+
+    scalable_path = "Time/ROS2ScalableTimeSource.cs"
+    scalable = read_optional_text(scripts / scalable_path)
+    add(results, "ROS2ScalableTimeSource locks Unity time snapshot state",
+        re.search(r"void\s+UpdateUnityTimeSnapshot\(\)\s*\{\s*lock\s*\(mutex\)", scalable) is not None,
+        scalable_path)
+    add(results, "ROS2ScalableTimeSource locks lazy ROS clock creation",
+        re.search(r"bool\s+TryReadRosClock\(out RosTime now\)\s*\{\s*lock\s*\(clockMutex\)"
+                  r"\s*\{[^{}]*clock = new ROS2\.Clock\(\);[^{}]*now = clock\.Now;", scalable) is not None,
+        scalable_path)
 
     time_utils = read_optional_text(scripts / "Time" / "TimeUtils.cs")
     add(
