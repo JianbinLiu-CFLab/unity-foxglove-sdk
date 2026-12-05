@@ -20,7 +20,24 @@ import os
 import subprocess
 from pathlib import Path
 
+import re
+
 from .models import *
+
+
+_PLUGIN_GUID = re.compile(rb"(?m)^(guid:[ \t]+)([0-9A-Fa-f]{32})(?=[ \t]*\r?$)")
+
+
+def _retain_installed_plugin_guid(generated: Path, installed: Path) -> None:
+    if not installed.is_file():
+        return
+    previous = _PLUGIN_GUID.findall(installed.read_bytes())
+    if len(previous) != 1:
+        raise CandidateBuildError("repair-unity-plugin-importer-metadata")
+    data, count = _PLUGIN_GUID.subn(lambda match: match[1] + previous[0][1], generated.read_bytes())
+    if count != 1:
+        raise CandidateBuildError("repair-unity-plugin-importer-metadata")
+    generated.write_bytes(data)
 
 def _unity_executable(request: CandidateBuildRequest) -> Path:
     """Return the explicitly supplied Unity executable or the supported Unity 6000 location."""
@@ -115,5 +132,9 @@ def _run_unity_plugin_importer(
     result = subprocess.run(command, shell=False, capture_output=True, text=True, errors="replace", check=False)
     if result.returncode != 0 or not all(path.is_file() for path in expected_meta):
         raise CandidateBuildError("repair-unity-plugin-importer-metadata")
+    installed = _repo_root(request) / "Packages" / addon_package_id(request.distro)
+    candidate = candidate_package_root(request)
+    for meta in expected_meta:
+        _retain_installed_plugin_guid(meta, installed / meta.relative_to(candidate))
 
 __all__ = [name for name in globals() if not name.startswith("__")]
