@@ -11,6 +11,7 @@ using UnityEngine;
 namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
 {
     [Category("R2fuExecutorRace")]
+    [Category("R2fuEditorRmw")]
     public sealed class R2fuEditorRmwSelectionTests
     {
         private static readonly Type Selection = Type.GetType(

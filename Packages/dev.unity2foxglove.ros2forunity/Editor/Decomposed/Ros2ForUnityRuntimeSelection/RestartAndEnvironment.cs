@@ -42,8 +42,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (SessionState.GetBool(key, false))
                 return;
             SessionState.SetBool(key, true);
-            UnityEngine.Debug.LogWarning("Unity2Foxglove: Editor started with RMW_IMPLEMENTATION='" + external
-                + "'; the runtime panel selected '" + panel + "'. This Editor is using '" + panel + "'.");
+            UnityEngine.Debug.LogWarning("Unity started with RMW_IMPLEMENTATION='" + external
+                + "'. The runtime panel selected '" + panel + "'. The Editor will start ROS using '" + panel + "'.");
         }
 
         private static void ApplySelectedRuntimeEnvironment(
