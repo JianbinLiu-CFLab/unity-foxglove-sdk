@@ -387,11 +387,23 @@ namespace ROS2
         private static void AssertRos2WarningThrottle(string path)
         {
             var source = TestSources.Text(path);
-
-            Assert.Contains("private int rosUnavailableWarningLogged = 0;", source, StringComparison.Ordinal);
-            Assert.Contains("Interlocked.Exchange(ref rosUnavailableWarningLogged, 1)", source, StringComparison.Ordinal);
-            Assert.Contains("Volatile.Read(ref rosUnavailableWarningLogged)", source, StringComparison.Ordinal);
-            Assert.Contains("Interlocked.Exchange(ref rosUnavailableWarningLogged, 0)", source, StringComparison.Ordinal);
+            var assembly = PackagedRosClockTests.CompileInstalledClock(path, source);
+            var type = assembly.GetType("ROS2." + Path.GetFileNameWithoutExtension(path), true);
+            using var clock = (IDisposable)Activator.CreateInstance(type);
+            var read = type.GetMethod("GetTime").CreateDelegate<PackagedRosClockTests.TryReadClock>(clock);
+            var available = assembly.GetType("ROS2.Ros2cs", true).GetField("Available");
+            var warnings = assembly.GetType("UnityEngine.Debug", true).GetField("Warnings");
+            Assert.False(read(out var seconds, out var nanos));
+            Assert.Equal((0, 0u), (seconds, nanos));
+            Assert.False(read(out _, out _));
+            Assert.Equal(1, (int)warnings.GetValue(null));
+            available.SetValue(null, true);
+            Assert.True(read(out seconds, out nanos));
+            Assert.Equal((1700000000, 125000000u), (seconds, nanos));
+            available.SetValue(null, false);
+            Assert.False(read(out _, out _));
+            Assert.False(read(out _, out _));
+            Assert.Equal(2, (int)warnings.GetValue(null));
         }
 
         private static void AssertCleanupClearsPublisherAfterNativeRemoval(string source)
