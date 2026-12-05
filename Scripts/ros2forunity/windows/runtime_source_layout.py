@@ -101,8 +101,7 @@ def _preserve_clock_source_ownership(path: Path) -> None:
         disposed = true;"""
     source = _replace_rc_anchor(source, release, """        lock (timeSourceGate)
         {
-            var timeSource = _timeSource;
-            _timeSource = null;
+            var timeSource = Interlocked.Exchange(ref _timeSource, null);
             (timeSource as IDisposable)?.Dispose();
         }""")
     path.write_text(source, encoding="utf-8", newline="\n")

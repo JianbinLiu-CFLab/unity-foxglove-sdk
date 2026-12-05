@@ -117,8 +117,7 @@ public class ROS2Clock : IDisposable
 
         lock (timeSourceGate)
         {
-            var timeSource = _timeSource;
-            _timeSource = null;
+            var timeSource = Interlocked.Exchange(ref _timeSource, null);
             (timeSource as IDisposable)?.Dispose();
         }
     }
