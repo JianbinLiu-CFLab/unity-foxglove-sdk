@@ -481,15 +481,9 @@ This package is an optional Windows x64 runtime for the Unity2Foxglove ROS2 For 
 
 ## Package Role
 
-Install this package when a Unity project needs to run as a ROS2 node through ROS2 For Unity on Windows x64.
+For the combined Unity2Foxglove workflow, install the [core SDK](../dev.unity2foxglove.sdk/README.md) and the ROS2 For Unity adapter, then select Jazzy under **Active Runtime** in the Manager Inspector. The adapter declares the SDK as a dependency. [Adapter installation and runtime selection](../dev.unity2foxglove.ros2forunity/README.md#runtime-selection)
 
-This package is independent from `dev.unity2foxglove.sdk` and can import by itself. It does not provide the high-level Unity2Foxglove facade or samples by itself; those live in `dev.unity2foxglove.ros2forunity`.
-
-Recommended combinations:
-
-- `dev.unity2foxglove.ros2forunity.runtime.jazzy.win64` alone: imports runtime files, manifest, notices, and diagnostics.
-- `dev.unity2foxglove.ros2forunity` plus this runtime package: enables adapter-backed ROS2 publish/subscribe.
-- `dev.unity2foxglove.sdk` plus adapter plus this runtime package: enables the combined Unity2Foxglove workflow.
+For a runtime-only installation or diagnostics, use Unity Package Manager's **Install package from disk** and select `Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/package.json` in the checkout. The runtime declares no UPM dependencies.
 
 ## One Runtime Policy
 
@@ -497,7 +491,7 @@ Install only one `dev.unity2foxglove.ros2forunity.runtime.*` package in a Unity 
 
 Do not import the old `Assets/Ros2ForUnity` asset folder and this package in the same project. Use either an external asset-folder runtime or this package runtime.
 
-The script assembly is intentionally named `Unity2Foxglove.Ros2ForUnity.Runtime` across all distro runtime packages. The adapter package references that stable assembly name, while the one-runtime policy and package conflict metadata prevent multiple distro runtimes from being active in the same Unity project.
+The script assembly is intentionally named `Unity2Foxglove.Ros2ForUnity.Runtime` across all three distros. The one-runtime policy and package conflict metadata identify incompatible combinations. The adapter's selector checks the project's manifest and resolved package lock for multiple runtimes.
 
 ## Runtime Identity
 
@@ -513,20 +507,9 @@ The runtime manifest is `RuntimeSupport/runtime-manifest.json`. The file invento
 
 ## Process Environment Contract
 
-The first active ROS2 For Unity context acquires a process-wide ROS environment lease
-for the variables it changes. It snapshots each prior value, including whether a
-value was unset, applies the packaged Jazzy runtime settings, and on the last
-safe shutdown conditionally restores only values still equal to the value it
-applied. If application code changes a value while the context is active, that
-caller change is preserved. A failed startup attempts the same rollback; an
-incomplete restore keeps the lease pending and blocks a new context until cleanup
-succeeds.
+The standalone runtime configures the process-wide ROS environment. Start with `ROS_DISTRO` unset. The runtime sets it and records the current process ID in `R2FU_STANDALONE_ROS_DISTRO_OWNER_PID`. It prepends the packaged share prefix to `AMENT_PREFIX_PATH`.
 
-The runtime may update `ROS_DISTRO`, `AMENT_PREFIX_PATH`,
-`RMW_IMPLEMENTATION`, runtime-specific `RCUTILS_*`/`ROS2CS_*`, and on Windows
-the native plugin `PATH`. `ROS_DOMAIN_ID`, DDS discovery/firewall settings, and
-other caller-owned values are not rewritten. Native DLLs cannot be unloaded or
-safely mixed after initialization, so restart Unity after changing the runtime package, distro, or communication mode.
+The default `RMW_IMPLEMENTATION` is `rmw_fastrtps_cpp`. The package includes only `rmw_fastrtps_cpp`. An explicit Manager Inspector selection takes precedence when entering Play Mode. In a standalone Player, an existing value must name a bundled middleware. The native libraries stay loaded for the lifetime of the process, so restart Unity after changing the runtime package, distro, or communication mode.
 
 ## Package Path Patch
 
@@ -536,7 +519,7 @@ The bundled `ROS2ForUnity.cs` keeps the upstream `Assets/Ros2ForUnity` lookup an
 Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity
 ```
 
-This patch is limited to locating runtime files from a Unity package. It does not change ROS2 For Unity node, publisher, subscriber, or DDS behavior.
+In a Windows Player, the runtime reads metadata and the ROS share tree from `<PlayerName>_Data/StreamingAssets/Ros2ForUnity` and loads native plugins from `<PlayerName>_Data/Plugins/x86_64`.
 
 ## Network Acceptance Notes
 
