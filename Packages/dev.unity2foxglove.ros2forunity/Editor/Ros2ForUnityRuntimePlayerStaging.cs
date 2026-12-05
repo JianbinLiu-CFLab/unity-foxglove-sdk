@@ -8,13 +8,14 @@ using System.Security.Cryptography;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.UnityLinker;
 using UnityEngine;
 
 namespace Unity2Foxglove.Ros2ForUnity.Editor
 {
     /// <summary>Stages selected R2FU metadata and share resources into Player StreamingAssets.
     /// </summary>
-    internal sealed class Ros2ForUnityRuntimePlayerStaging : IPreprocessBuildWithReport, IPostprocessBuildWithReport
+    internal sealed class Ros2ForUnityRuntimePlayerStaging : IPreprocessBuildWithReport, IPostprocessBuildWithReport, IUnityLinkerProcessor
     {
         private const string StagingRelativePath = "Assets/StreamingAssets/Ros2ForUnity";
         public int callbackOrder => 50;
@@ -31,6 +32,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (File.Exists(marker))
             {
                 Directory.Delete(destination, true);
+                File.Delete(destination + ".meta");
                 AssetDatabase.Refresh();
             }
         }
@@ -39,15 +41,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         {
             if (report.summary.platform != BuildTarget.StandaloneWindows64)
                 return;
-            var project = Directory.GetParent(Application.dataPath)?.FullName;
-            var status = Ros2ForUnityRuntimeSelection.GetStatus(project);
-            if (status == null || !status.HasSelection)
-                throw new BuildFailedException(
-                    status?.Diagnostic ?? "No active Windows ROS2 For Unity runtime package was found.");
-            var packageName = status.SelectedRuntime.PackageName;
-            var package = Path.Combine(
-                Ros2ForUnityRuntimeSelection.RepositoryPackagesDirectory(project),
-                packageName);
+            var package = SelectedPackageDirectory(out var selected);
             var source = Path.Combine(package, "Runtime", "Ros2ForUnity");
             var manifestSource = Path.Combine(package, "RuntimeSupport", "runtime-manifest.json");
             var destination = Path.Combine(Application.dataPath, "StreamingAssets", "Ros2ForUnity");
@@ -66,7 +60,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var manifestBytes = File.ReadAllBytes(manifestSource);
             File.WriteAllText(
                 Path.Combine(destination, ".unity2foxglove-staged"),
-                packageName + "|" + status.SelectedRuntime.RuntimeId + "|" + Hash(manifestBytes));
+                selected.PackageName + "|" + selected.RuntimeId + "|" + Hash(manifestBytes));
             CopyRequired(Path.Combine(source, "metadata_ros2_for_unity.xml"), destination);
             CopyRequired(Path.Combine(source, "metadata_ros2cs.xml"), destination);
             CopyRequired(
@@ -81,15 +75,32 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 CopyDirectory(packagedStreamingAssets, destination);
         }
 
-        public void OnPostprocessBuild(BuildReport report)
+        public string GenerateAdditionalLinkXmlFile(BuildReport report, UnityLinkerBuildPipelineData data)
         {
-            var destination = Path.Combine(Application.dataPath, "StreamingAssets", "Ros2ForUnity");
-            var marker = Path.Combine(destination, ".unity2foxglove-staged");
-            if (!File.Exists(marker))
-                return;
-            Directory.Delete(destination, true);
-            AssetDatabase.Refresh();
+            if (report.summary.platform != BuildTarget.StandaloneWindows64)
+                return null;
+            var path = Path.Combine(SelectedPackageDirectory(out _), "Runtime", "Ros2ForUnity", "link.xml");
+            if (!File.Exists(path))
+                throw new BuildFailedException("Selected ROS2 For Unity runtime has no linker descriptor: " + path);
+            return path;
         }
+
+        private static string SelectedPackageDirectory(out Ros2ForUnityRuntimeDescriptor selected)
+        {
+            var project = Directory.GetParent(Application.dataPath)?.FullName;
+            var status = Ros2ForUnityRuntimeSelection.GetStatus(project);
+            if (status == null || !status.HasSelection)
+                throw new BuildFailedException(
+                    status?.Diagnostic ?? "No active Windows ROS2 For Unity runtime package was found.");
+            selected = status.SelectedRuntime;
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssetPath("Packages/" + selected.PackageName + "/package.json");
+            if (string.IsNullOrEmpty(package?.resolvedPath))
+                throw new BuildFailedException("Unity could not resolve the selected runtime package: " + selected.PackageName);
+            return package.resolvedPath;
+        }
+
+        public void OnPostprocessBuild(BuildReport report)
+            => CleanupStaleStaging();
 
         private static void CopyRequired(string source, string destination)
         {
