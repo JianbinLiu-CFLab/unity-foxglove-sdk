@@ -6,11 +6,13 @@ Stream Unity real-time data (Transforms, scene entities, camera frames, custom f
 
 - Unity 6000.0 LTSC or later (developed on 6000.3.14f1 LTSC; compatible with 6000.0.74f1 LTSC)
 - Editor + Standalone Player. Windows is verified for v1.9.7; macOS/Linux are intended targets but not yet verified.
-- Dependency: `com.unity.nuget.newtonsoft-json` 3.2.1
+- The [package manifest](package.json) declares four direct UPM dependencies: `com.unity.nuget.newtonsoft-json` 3.2.1, `com.unity.burst` 1.8.18, `com.unity.collections` 2.5.5 and `com.unity.mathematics` 1.3.2. Package Manager resolves these when you install the SDK.
 
 ## Quick install
 
-Add to `Packages/manifest.json`:
+In Unity Package Manager, choose **Install package from disk** (also called **Add package from disk**) and select `Packages/dev.unity2foxglove.sdk/package.json` in the repository checkout.
+
+The repository's `Unity2Foxglove/` demo already has the following entry in its project manifest. If you manage another project's manifest by hand, merge the entry into its existing `dependencies` and adjust the `file:` path relative to that project's `Packages/` directory.
 
 ```json
 {
@@ -29,10 +31,10 @@ for those workflows.
 
 | If you need | Add alongside this SDK |
 | --- | --- |
-| Windows x64 Foxglove Cloud remote access | `dev.unity2foxglove.remotegateway.win64` |
-| ROS2 through the localhost sidecar bridge | `dev.unity2foxglove.ros2bridge` |
-| Direct native ROS2 using packaged standard messages | `dev.unity2foxglove.ros2forunity` and exactly one `dev.unity2foxglove.ros2forunity.runtime.<distro>.win64` package |
-| Direct native ROS2 using generated custom FoxRun DTOs | The facade, one matching runtime, `dev.unity2foxglove.foxrun.ros2.interfaces`, and the same-distro `dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.<distro>.win64` add-on |
+| Windows x64 Foxglove Cloud remote access | `dev.unity2foxglove.remotegateway.win64`. [Gateway setup](../dev.unity2foxglove.remotegateway.win64/README.md) |
+| ROS2 through the localhost sidecar bridge | `dev.unity2foxglove.ros2bridge`. [Bridge sample and sidecar setup](../dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md) |
+| Direct native ROS2 using packaged standard messages | `dev.unity2foxglove.ros2forunity` and exactly one `dev.unity2foxglove.ros2forunity.runtime.<distro>.win64` package. [Runtime selection](../dev.unity2foxglove.ros2forunity/README.md#runtime-selection) |
+| Direct native ROS2 using generated custom FoxRun DTOs | The adapter, one runtime, and interface source and typesupport generated for your DTOs and distro. The included `dev.unity2foxglove.foxrun.ros2.interfaces` and `dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.<distro>.win64` packages cover the [custom interface sample](../dev.unity2foxglove.ros2forunity/Samples~/FoxRun%20Custom%20ROS2%20Interface/README.md). |
 
 Do not install multiple packaged ROS2 runtimes or multiple custom typesupport
 add-ons in one Unity project. The full selection matrix, including the
@@ -41,17 +43,25 @@ external ROS2 For Unity alternative, is in the
 
 ## Minimal usage
 
-1. Create an empty GameObject in the scene and add the **FoxgloveManager** component
-2. On the GameObject you want to track, add a **FoxgloveTransformPublisher**
-3. Play > open Foxglove Desktop > connect to `ws://127.0.0.1:8765`
-4. View the GameObject's position and rotation in real time in the 3D panel
+1. Add **FoxgloveManager** to an empty GameObject and **FoxgloveTransformPublisher** to the object you want to track.
+2. Enter Play Mode and connect Foxglove Desktop to `ws://127.0.0.1:8765`. Select `/tf` in Raw Messages, then move or rotate the object and observe the transform update.
+3. For a ready-made 3D and camera example, import **Basic Visualization** from the SDK's **Samples** tab in Package Manager and open `Scenes/BasicVisualization.unity` from the imported sample. [Sample guide](Samples~/BasicVisualization/README.md)
+
+To publish a custom topic, save the following as `MyLogger.cs`, attach it to the object and select `/debug/position` in Raw Messages during Play Mode.
 
 ```csharp
-// Or use [FoxRun] for zero-code custom field publishing
+using UnityEngine;
+using Unity.FoxgloveSDK.Components;
+
 public partial class MyLogger : MonoBehaviour
 {
     [FoxRun("/debug/position")]
     private Vector3 _pos;
+
+    private void Update()
+    {
+        _pos = transform.position;
+    }
 }
 ```
 
@@ -91,6 +101,6 @@ Inspector fallback values:
 
 See [Documentation~/README.md](Documentation~/README.md).
 
-## Phase189 acceptance and upgrade note
+## Component MessagePack acceptance
 
-The maintained Phase189 scene exercises scalar, nested, JPEG, and point-cloud Component publishers. The session contract is immutable for a running Manager; changing a topic or encoding requires a Manager restart. MessagePack is intended for custom clients/extensions, remains schemaless on the wire, and does not transcode to JSON or Protobuf. `ProtobufPublisher` remains Protobuf-only and provider-only modes remain excluded. Use the coordinator and probe under `Scripts/smoke/websocket/` for the bounded manual workflow.
+The [Component MessagePack scene](../../Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase189ComponentMessagePackAcceptance.unity) exercises scalar, nested, JPEG, and point-cloud publishers. Restart the Manager after changing a topic or encoding. Custom clients and extensions receive schemaless MessagePack bytes. `ProtobufPublisher` uses Protobuf, and provider-only modes are outside this check. Run the [manual acceptance helper](../../Scripts/smoke/websocket/phase189_component_messagepack_manual.py) for the scene and its [WebSocket probe](../../Scripts/smoke/websocket/phase189_component_messagepack_probe.py).

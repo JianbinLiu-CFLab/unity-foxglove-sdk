@@ -48,61 +48,34 @@ Purpose:
 - Support a dry run before editing files.
 - Avoid git commits, tags, GitHub releases, or DOI changes. Those remain manual release steps.
 
-Basic usage:
+Check the current version in `Packages/dev.unity2foxglove.sdk/package.json`, then preview the intended next release. The script accepts an earlier version if you supply one.
 
 ```bash
-python Scripts/release/bump_version.py 1.2.0 --date 2026-05-11 --dry-run
-python Scripts/release/bump_version.py 1.2.0 --date 2026-05-11
+read -r -p 'Next release version (MAJOR.MINOR.PATCH): ' next_version
+python Scripts/release/bump_version.py "$next_version" --dry-run
 ```
+
+After reviewing the target version and the preview, omit `--dry-run` to apply that release bump.
 
 ## Unity IL2CPP Build
 
-Entry script:
+Build the demo from the repository root with [unity_il2cpp.py](unity_build/unity_il2cpp.py). It runs `FoxgloveBuild.BuildIl2CppFromCommandLine` and reports the build log and Player output paths.
 
-```text
-Scripts/unity_build/unity_il2cpp.py
-```
-
-Purpose:
-
-- One command to start a Unity batchmode IL2CPP build.
-- Supports Windows, Linux, and macOS standalone targets.
-- Creates a timestamped directory per build, keeping the log and Player output together.
-- Invokes Unity-side `FoxgloveBuild.BuildIl2CppFromCommandLine`.
-
-Basic usage from the workspace root:
-
-```bash
-python Scripts/unity_build/unity_il2cpp.py
-```
-
-The default target is selected based on the current system:
-
-- Windows: `win64`
-- Linux: `linux64`
-- macOS: `macos`
-
-Specifying a target:
-
-```bash
-python Scripts/unity_build/unity_il2cpp.py --target win64
-python Scripts/unity_build/unity_il2cpp.py --target linux64
-python Scripts/unity_build/unity_il2cpp.py --target macos
-```
-
-Dry run:
+Preview the target and paths first. A dry run also checks the required generated artifacts. Add `--allow-missing-unity` to the dry run to inspect the paths on a machine without Unity.
 
 ```bash
 python Scripts/unity_build/unity_il2cpp.py --target win64 --dry-run
 ```
 
-Specifying Unity:
+For a Windows build, close any Editor using the demo project, then run the following command. Use `--target linux64` on a configured Linux host. The target defaults to the host platform when omitted.
 
 ```bash
-python Scripts/unity_build/unity_il2cpp.py --target win64 --unity "/path/to/Unity"
+python Scripts/unity_build/unity_il2cpp.py --target win64
 ```
 
-Or set `UNITY_EXE` / `UNITY_PATH` in the shell before running the script.
+For macOS, open the demo on a Mac and choose **Foxglove > Build macOS IL2CPP**. The CLI accepts `--target macos --dry-run`, but its final build check treats the `.app` directory as a missing output.
+
+Use `--unity` or set `UNITY_EXE` or `UNITY_PATH` to choose a specific Unity Editor executable.
 
 Specifying output locations:
 
@@ -112,12 +85,7 @@ python Scripts/unity_build/unity_il2cpp.py --target win64 --build-dir build/Unit
 python Scripts/unity_build/unity_il2cpp.py --target win64 --output build/Unity/manual-win64/WindowsIL2CPP/FoxgloveDemo.exe
 ```
 
-Cross-platform notes:
-
-- Building for Linux/macOS requires the corresponding Unity Build Support modules.
-- A Windows host may not produce fully signed or releasable macOS Players; build macOS on macOS when possible.
-- IL2CPP builds are time-consuming. Use `--dry-run` first to validate parameters.
-- Close the Unity Editor before building to avoid Library/script compilation state conflicts.
+See the [IL2CPP Build Guide](../Unity2Foxglove/Docs/03%20Building%20IL2CPP%20Standalone.md) for prerequisites and Player acceptance steps.
 
 ## Performance Baseline
 
@@ -313,7 +281,7 @@ Purpose:
 
 - Connect to a local Foxglove WebSocket server.
 - Subscribe to the demo `/tf` channel.
-- Print decoded binary MessageData and Time frames for manual inspection.
+- Print `MessageData` and `Time` frame details for manual inspection. Use the [Topic Rate Probe](#smoke-topic-rate-probe) below to measure cadence.
 
 Basic usage:
 
@@ -337,12 +305,19 @@ Purpose:
 - Measure protocol-level `MessageData` cadence without relying on Foxglove UI rate smoothing.
 - Print wall-clock rate, log-time rate, interval jitter, payload size, and a target-rate verdict.
 
-Basic usage:
+The demo's [SampleScene](../Unity2Foxglove/Assets/Scenes/SampleScene.unity) configures both `/tf` and `/scene` publishers for 10 Hz. Use the configured publisher rate as the comparison target. Omitting `--target-hz` reports `MEASURED` when messages arrive. An advertised topic with no matching messages reports `NO_MESSAGES`.
+
+For a nonempty run with `--target-hz 10` and the default tolerances, a wall-clock receive rate below 9.5 Hz gives `LOW`. At or above 9.5 Hz, the result is `JITTERY` if more than `max(1, message_count // 50)` intervals exceed 150 ms in either the receive times or the message log times. Otherwise the result is `PASS`.
 
 ```bash
-python Scripts/smoke/websocket/topic_rate_probe.py --port 8765 --topic /tf --duration 15 --target-hz 40
+python Scripts/smoke/websocket/topic_rate_probe.py --port 8765 --topic /tf --duration 15 --target-hz 10
 python Scripts/smoke/websocket/topic_rate_probe.py --url ws://127.0.0.1:8765 --topic /scene --target-hz 10
-python Scripts/smoke/websocket/topic_rate_probe.py --url wss://127.0.0.1:8765 --insecure --token FoxRun --topic /tf --target-hz 40
+```
+
+For a local WSS endpoint configured with the example token `FoxRun`, use the same comparison target.
+
+```bash
+python Scripts/smoke/websocket/topic_rate_probe.py --url wss://127.0.0.1:8765 --insecure --token FoxRun --topic /tf --target-hz 10
 ```
 
 ## Smoke: fetchAsset Client
@@ -353,18 +328,15 @@ Entry script:
 Scripts/smoke/assets/fetch_asset_smoke.py
 ```
 
-Purpose:
-
-- Connect to a local Foxglove WebSocket server.
-- Send a `fetchAsset` request for a demo asset URI.
-- Validate the binary fetchAsset response and optionally save the payload.
-
-Basic usage:
+In the Unity Editor, enter Play Mode in the demo's `SampleScene`. Its `asset://demo/` root maps to `Unity2Foxglove/Assets/`. Run the following from the repository root to fetch [FoxgloveDemoSetup.cs](../Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs). Pass the URI explicitly because the client's default omits the `FullDemoVisualization/` directory.
 
 ```bash
-python Scripts/smoke/assets/fetch_asset_smoke.py
-python Scripts/smoke/assets/fetch_asset_smoke.py --uri asset://demo/Scripts/FoxgloveDemoSetup.cs --output build/smoke/fetched_demo.cs
+python Scripts/smoke/assets/fetch_asset_smoke.py --uri asset://demo/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs
 ```
+
+The client waits for a binary `FetchAssetResponse` (opcode `4`) with the requested ID (default `42`). It reports `[PASS]` only when the status is `0` and the UTF-8 decoded payload contains the case-sensitive text `FoxgloveDemoSetup`. A file without that marker yields `[FAIL]` even when the server returns status `0`.
+
+A passing run saves the payload to `build/smoke/fetched_demo.cs` by default. Use `--output` to choose a different path or `--output ""` in Bash to skip writing the file.
 
 ## Smoke: Phase 44 All Schemas MCAP
 

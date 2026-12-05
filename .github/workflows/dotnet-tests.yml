@@ -1104,6 +1104,8 @@ jobs:
 
       - name: Run Windows core xUnit tests
         shell: pwsh
+        env:
+          ThreadPoolMinThreads: "8"
         run: python -B Scripts/release/run_ci.py --only xunit
 
       - name: Run Windows FoxRun panel tests
