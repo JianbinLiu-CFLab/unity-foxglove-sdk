@@ -29,6 +29,11 @@ RATCHET_REPLACEMENTS_PATH = _behavior.REPLACEMENTS
 RATCHET_REPLACEMENT_FIELDS = frozenset(
     {"file", "validation_flag", "class", "base_signature", "head_signature", "reason", "replacement"}
 )
+EMPTY_HARNESS_SOURCES = frozenset({
+    "Packages/dev.unity2foxglove.sdk/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuOwnershipReviewTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/ImuInboundTests.cs",
+})
 DELEGATE_VARIANTS = frozenset(
     {"runtime", "runtime-adapter", "unit", "unit-adapter", "unit-native", "unit-manager", "bridge-unit"}
 )
@@ -263,16 +268,21 @@ def _load_ratchet_catalog(
         if key in seen:
             entry_errors.append(f"replacement {index} is duplicated")
         seen.add(key)
-        if entry["class"] not in {"A", "C", "READER", "HARNESS", "DELEGATE"}:
+        if entry["class"] not in {"A", "C", "READER", "HARNESS", "HARNESS_BLOB", "DELEGATE"}:
             entry_errors.append(f"replacement {index} has invalid class")
         if entry["class"] == "DELEGATE" and (
             not isinstance(entry["validation_flag"], str)
             or DELEGATE_REPLACEMENT_FLAG.fullmatch(entry["validation_flag"]) is None
         ):
             entry_errors.append(f"replacement {index} has invalid delegate validation_flag")
+        blob_pair = entry["class"] == "HARNESS_BLOB"
+        if blob_pair and (not isinstance(entry["file"], str) or entry["file"] not in EMPTY_HARNESS_SOURCES
+                          or entry["validation_flag"] != ""):
+            entry_errors.append(f"replacement {index} is not a reviewed zero-row source")
+        signature_pattern = r"[0-9a-f]{40}" if blob_pair else r"[0-9a-f]{64}"
         for field in ("base_signature", "head_signature"):
             value = entry[field]
-            if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+            if not isinstance(value, str) or re.fullmatch(signature_pattern, value) is None:
                 entry_errors.append(f"replacement {index} has invalid {field}")
         if entry["base_signature"] == entry["head_signature"]:
             entry_errors.append(f"replacement {index} does not change the assertion")
@@ -342,6 +352,19 @@ def _apply_ratchet_replacements(
     errors.extend(f"missing registered behavior test in {lane}: {name}" for lane, name in sorted(missing_runs))
     return errors
 
+def _matches_empty_harness_blob(root: Path, revision: str, entry: dict[str, object]) -> bool:
+    """Match the trusted path and both committed regular-file blobs against the scanned checkout."""
+    path = str(entry["file"])
+    expected = f":100644 100644 {entry['base_signature']} {entry['head_signature']} M\0{path}\0".encode()
+    diff = subprocess.run(
+        ["git", "diff", "--raw", "--no-abbrev", "--no-renames", "-z", revision, "HEAD", "--", path],
+        cwd=root, capture_output=True, check=True,
+    )
+    return diff.stdout == expected and subprocess.run(
+        ["git", "diff", "--quiet", "HEAD", "--", path], cwd=root, check=False,
+    ).returncode == 0
+
+
 def _apply_harness_replacements(
     root: Path,
     revision: str | None,
@@ -355,15 +378,22 @@ def _apply_harness_replacements(
     replacements, errors = _load_ratchet_replacements(root, revision)
     harness_paths = {_ratchet_path(item["file"]) for item in replacements if item["class"] == "HARNESS"}
     existing = subprocess.run(
-        ["git", "diff", "--no-renames", "--name-only", "--diff-filter=a", revision, "--", "*.cs"],
+        ["git", "diff", "--no-renames", "--name-only", "-z", "--diff-filter=a", revision, "--", "*.cs"],
         cwd=root,
         check=True,
         capture_output=True,
         text=True,
     ).stdout if harness_paths else ""
+    changed_paths = set(existing.split("\0")) - {""}
+    row_paths = {_ratchet_path(row["file"]) for rows in (base_rows, head_rows) for row in rows}
+    verified_empty_paths = {
+        str(entry["file"]) for entry in replacements
+        if revision and entry["class"] == "HARNESS_BLOB" and entry["file"] in changed_paths
+        and _ratchet_path(entry["file"]) not in row_paths and _matches_empty_harness_blob(root, revision, entry)
+    }
     scoped_paths = {
         path
-        for path in (_ratchet_path(line) for line in existing.splitlines() if line.strip())
+        for path in map(_ratchet_path, changed_paths - verified_empty_paths)
         if path.startswith("packages/") and path.split("/")[2:3] == ["tests"]
     }
     for entry in replacements:

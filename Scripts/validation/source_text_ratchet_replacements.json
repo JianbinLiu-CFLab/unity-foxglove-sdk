@@ -115,7 +115,7 @@
       "reason": "Run the packaged executor at zero time scale, check shutdown and compare the installed release identity.",
       "replacement": "RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries, InstalledRuntimeAgreesWithItsAdoptedRelease",
       "base_signature": "70f4d3223a122e8bf725e4bc3b934495efe6d6a4bca7cc76f6d7fdcd3885bce8",
-      "head_signature": "adcb9bbf062d2548c9ae4516177c476ae174dc7e541897a3e7263ed277e3309b",
+      "head_signature": "283847d9c00664629ea493202716bcfea5518411a62bed084a06d87f3dbeafef",
       "behavior_tests": [
         {
           "test": "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
@@ -518,7 +518,7 @@
       "reason": "Run the packaged executor at zero time scale, check shutdown and compare the installed release identity.",
       "replacement": "RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries, InstalledRuntimeAgreesWithItsAdoptedRelease",
       "base_signature": "cbcd43482d1a024624b14b10924dab60fa8175bb8ade1d7a80a68350dee3aaf6",
-      "head_signature": "321179b7e25cccfdb70c4736b128171485cc64afde8674e475253c8bca17b00d"
+      "head_signature": "8e6a0694fc85d31fb412b317b67accc7b012b983ef16d6a297765135cbb5f21a"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
@@ -635,7 +635,7 @@
       "reason": "Validate release metadata and exercise default, explicit and panel-selected middleware.",
       "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, PanelSelectionWinsOverInheritedMiddleware",
       "base_signature": "d17268650d25040c3cf0241b36df8b74a9cc867a9216baf8b5786d75eb73311e",
-      "head_signature": "ddb6f6be72eb3fed76c64b578ed34f550d4826f7164e1243625b3f14c3a45875"
+      "head_signature": "73003518063d233f25ebee1154e0246a2511b5762e52a1b0525a79c52317f06d"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
@@ -699,6 +699,110 @@
       "replacement": "Phase173100ReviewTests",
       "base_signature": "df74e85a7b911ab30b95c9a13595360149d27a27990c1e3fa6259965047b0850",
       "head_signature": "36c3165af911f250b409ccae73f4045e04f6e4175307463fc86eb99383c309ce"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "reason": "Exercise the installed sensor rate, frame owner, cleanup warning and repeated teardown on all distros.",
+      "replacement": "SensorRos2OptimizationTests RC compatibility A",
+      "base_signature": "19cf4d985191ff98453f7a3963005462c2d3700d51953cadfe3aab4b4693d836",
+      "head_signature": "c658df464812136f0143ba0e2392c8242f08f5fb90f0597340d8a6d7d9fc278a"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "reason": "Exercise the installed sensor rate, frame owner, cleanup warning and repeated teardown on all distros.",
+      "replacement": "SensorRos2OptimizationTests RC compatibility C",
+      "base_signature": "24e75e179edb972aeebf01ff2b964323bf3cebf8a80d05f6d31b3a1c26197342",
+      "head_signature": "c753bbf4d6ed58222dc5634df23609778789d62681142489d5f0fdbbaa32f952",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuOwnershipReviewTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorClampsTheFrameIntervalAndKeepsTheRequestedFrequency",
+          "sha256": "658325c288cf9d3890f4a00d602d07fd8e6c1be08b5a486a9b3ad1a34c449999",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuOwnershipReviewTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorCleanupWarnsAndRebindingUsesTheNewFrameOwner",
+          "sha256": "658325c288cf9d3890f4a00d602d07fd8e6c1be08b5a486a9b3ad1a34c449999",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "reason": "Check the RC shutdown validator at the method-scoped Phase163-32 call site.",
+      "replacement": "R2fuGuardHelperOptimizationTests RC compatibility C",
+      "base_signature": "a385e22b605e1cb6df474c7ccf3c4d3566598fd1b2866c970ee635e6b5223883",
+      "head_signature": "16fde9292d021ba54b9474c731db2083aec44bd8878c00539880af10eafe4148"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2OptionalCompilationTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "reason": "Pin the internal generation-aware constructor shared by the RC packages and compile stub.",
+      "replacement": "FoxRunRos2OptionalCompilationTests RC compatibility C",
+      "base_signature": "e4c062403975f31cbfaa497d5b0f82755953c5df924371f0fd0addb42ab28169",
+      "head_signature": "017ec91b3ed7983a921656b9bb7a4b481fe6f745185b53aaa0d86db7d1ce8b94"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Exercise the installed sensor rate, frame owner, cleanup warning and repeated teardown on all distros.",
+      "replacement": "SensorRos2OptimizationTests RC compatibility HARNESS",
+      "base_signature": "b664403dd968e8ad088018d64c16d7f5eb37ebcdb8f09bf2e0847b8f055f5dd9",
+      "head_signature": "c9367648c3ac2a2d985d670a8f0df3b15d605fe67978f0d4fd03c3efaa55541c"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Check the RC shutdown validator at the method-scoped Phase163-32 call site.",
+      "replacement": "R2fuGuardHelperOptimizationTests RC compatibility HARNESS",
+      "base_signature": "c4076114478fb838783459a8ee7c7e869e483a80ab96832e0e096ee5b37d888e",
+      "head_signature": "0657140bf5ca9152adf325b81f7067e78fc8e949737b92e462efd2ae856b72f8"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2OptionalCompilationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Pin the internal generation-aware constructor shared by the RC packages and compile stub.",
+      "replacement": "FoxRunRos2OptionalCompilationTests RC compatibility HARNESS",
+      "base_signature": "93141b011ca5627162adf136683789ae91ab1937ed75f9e59751c1a1250fb7b6",
+      "head_signature": "ce571de6d2a6e5a6855a66cbe072f5a67ee914c82035f8ef9f59b6dd759c0674"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "84f7fec164a3d17325c162e8940dd95e5f01e5fb",
+      "head_signature": "f0385f375d5c14897365520bec29d6c0f5e0d9ff",
+      "reason": "Compile against the RC generation-aware node constructor in the native test stub.",
+      "replacement": "Plan 213 Ros2ForUnityNativeCompileStubs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuOwnershipReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "f53c4e4cc852ec599f8e8ea41d48b142c8282fe4",
+      "head_signature": "aec3d9e24c6335ce16e4053c95fa42c6e234def0",
+      "reason": "Exercise packaged sensor topics, effective frame intervals, preserved configuration and cleanup outcomes.",
+      "replacement": "Plan 213 R2fuOwnershipReviewTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/ImuInboundTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "dd2ada708551b8ff9a02320f68c50ead3365ef78",
+      "head_signature": "88a6e23d43d66674994d9b906f6753f290e18afd",
+      "reason": "Construct the fixture node with its generation while retaining the host call-count assertion.",
+      "replacement": "Plan 213 ImuInboundTests"
     }
   ],
   "required_behavior_runs": {
