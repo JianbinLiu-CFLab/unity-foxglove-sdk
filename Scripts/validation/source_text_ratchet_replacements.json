@@ -98,6 +98,607 @@
       "head_signature": "ac98fa23f2675b683b8672dd2a4e9dd2dbff377301634a5fdc167fee11cc6d9b",
       "reason": "Execute the four packaged native bridge Update methods across shutdown, disabled, cold-start and warm scan states.",
       "replacement": "Jazzy and Lyrical ValidateNativeBridgeLifecycleGuards. Each private Update body runs with controlled readiness, time and binding callbacks."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuLyricalRuntimePackageValidation/Phase162SmokeHelperCapturesZenohRouterFlow.cs",
+      "validation_flag": "",
+      "class": "A",
+      "reason": "Run the packaged executor at zero time scale, check shutdown and compare the installed release identity.",
+      "replacement": "RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries, InstalledRuntimeAgreesWithItsAdoptedRelease",
+      "base_signature": "1c028b89ad490db1f0ed3f242b0296ea6339cc7cbbe97b387118be43214065d8",
+      "head_signature": "4f231b30dc1a06f3d19604239fad0c2f16e2a6c98306989c76407f30afafcc1c"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuLyricalRuntimePackageValidation/Phase162SmokeHelperCapturesZenohRouterFlow.cs",
+      "validation_flag": "",
+      "class": "C",
+      "reason": "Run the packaged executor at zero time scale, check shutdown and compare the installed release identity.",
+      "replacement": "RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries, InstalledRuntimeAgreesWithItsAdoptedRelease",
+      "base_signature": "70f4d3223a122e8bf725e4bc3b934495efe6d6a4bca7cc76f6d7fdcd3885bce8",
+      "head_signature": "adcb9bbf062d2548c9ae4516177c476ae174dc7e541897a3e7263ed277e3309b",
+      "behavior_tests": [
+        {
+          "test": "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
+          "file": "Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs",
+          "sha256": "1cc955f7302c0df6db249973cacf552e8102c0e6e7a177ff8f32a0bfcf460f13",
+          "lane": "unity-playmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.InstalledRuntimeAgreesWithItsAdoptedRelease",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InstalledR2fuReleaseTests.cs",
+          "sha256": "975c2461ad4464df13b9feb484d22af2ef5778637637f6692931be4a1ad2d5e7",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
+      "validation_flag": "--phase111f",
+      "class": "A",
+      "reason": "Retain executor stop, quarantine and ownership checks against the RC lifecycle, including the bounded native release path.",
+      "replacement": "--phase111f",
+      "base_signature": "b35084b4a962bc81e4be94fd323a38c593206e2c7717ff291cd873b0e8824c1b",
+      "head_signature": "1c03e7da8213453820cc5dbeb80a94c6bbf99040814c7b6589c72a021086cebd"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
+      "validation_flag": "--phase111f",
+      "class": "C",
+      "reason": "Retain executor stop, quarantine and ownership checks against the RC lifecycle, including the bounded native release path.",
+      "replacement": "--phase111f",
+      "base_signature": "521794ec632afd3fe43235a2930430ecab2d31361132408942f53ecc6cdab9d5",
+      "head_signature": "83f9e7ad4df696c9fc79d53c4b264f4bde6a278ff54ce03e8e68f807bff31016"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase128Validation.cs",
+      "validation_flag": "--phase128",
+      "class": "C",
+      "reason": "Compare the installed release manifest and its inventory with the adopted archive.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease",
+      "base_signature": "d841aa1c4fd7b91cdc69731228272b0f17914b0b8c813df660e9f524f350f864",
+      "head_signature": "34f987f5d61d5dd91776eac38eef4cc0b9db08dd7d48c1029d1f138525a6d9e9",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.InstalledRuntimeAgreesWithItsAdoptedRelease",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InstalledR2fuReleaseTests.cs",
+          "sha256": "975c2461ad4464df13b9feb484d22af2ef5778637637f6692931be4a1ad2d5e7",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
+      "validation_flag": "--phase134-28",
+      "class": "A",
+      "reason": "Run acquisition with a null sample and verify the registered executor sends no message.",
+      "replacement": "EmptyAcquisitionReturnsWithoutPublishing",
+      "base_signature": "84d174c7d0a149204f6e9be0684ead000d1e1d26919d8195cd9f898593f4a4e2",
+      "head_signature": "35d4a39424c195e06a4b9ef739109cdf8d513daf6698640e5efc15deafc1e44d"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
+      "validation_flag": "--phase134-28",
+      "class": "C",
+      "reason": "Run acquisition with a null sample and verify the registered executor sends no message.",
+      "replacement": "EmptyAcquisitionReturnsWithoutPublishing",
+      "base_signature": "1f4d918d6b032e0bf171e5f0ef992155641a35ca2a32a34087bb890ccf49f98a",
+      "head_signature": "c7ee5bcab43cad69948ff75811bf63555dbaddb38c10698b883bb9c08d70ea3c",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.EmptyAcquisitionReturnsWithoutPublishing",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuSensorLifecycleTests.cs",
+          "sha256": "5d3bd9fb95c068136435a06c84591b08d10b1a8efa392fec61ec60dbd8c1d7e0",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_30Validation.cs",
+      "validation_flag": "--phase163-30",
+      "class": "A",
+      "reason": "Exercise standalone distro ownership, native rejection cleanup and release of the live context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, PackagedContextValidatesRmwBeforeInitAndRollsBackARejectedNativeResult, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_signature": "b3342ce813046b6efc09e0e190c26ac0f7aa43e036b75641b70280259bab2cdd",
+      "head_signature": "99416583c2076d2a47fa9e9b1e9472c87d1403d968dbf41dac7b5b993cab1993"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_30Validation.cs",
+      "validation_flag": "--phase163-30",
+      "class": "C",
+      "reason": "Exercise standalone distro ownership, native rejection cleanup and release of the live context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, PackagedContextValidatesRmwBeforeInitAndRollsBackARejectedNativeResult, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_signature": "1fedf699cb997863085723edcc6381a340512a05d6f18dac0ecd18a5d67f7009",
+      "head_signature": "007785733d3a8bfa96ec5797252edcb3765ed2e4f37816f0350b2082933d3402",
+      "behavior_tests": [
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Phase173087ReviewTests.PackagedContextValidatesRmwBeforeInitAndRollsBackARejectedNativeResult",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
+          "sha256": "4797fb053e3d008fdefd1460311104aa026c74aabe8c91f195995ec087d8d75b",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_31Validation.cs",
+      "validation_flag": "--phase163-31",
+      "class": "A",
+      "reason": "Exercise standalone distro ownership, reject an unbundled middleware selection before initialization and release the context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries",
+      "base_signature": "1e1275c0a5ef3fa4ca0835ba3eb97380c7ed34294e6caa64c5773b152191775f",
+      "head_signature": "f9bb2457bc78e2a45e9ea4d43632f86896b1d4697ae7a54cdb5d7d8fbe8cbedb"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_31Validation.cs",
+      "validation_flag": "--phase163-31",
+      "class": "C",
+      "reason": "Exercise standalone distro ownership, reject an unbundled middleware selection before initialization and release the context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries",
+      "base_signature": "50ecec051855917c0d41a30ee2f1fc2f877d73c1af38269834bdf2068915a121",
+      "head_signature": "dd20771564a50216d4ec17039b39663472020627066748170c1a28376139f50b",
+      "behavior_tests": [
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs",
+      "validation_flag": "--phase163-32",
+      "class": "A",
+      "reason": "Exercise the supported Lyrical middleware modes, ownership and orderly shutdown with a live context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
+      "base_signature": "40bb5f279c2d03ddfc491f130ed3d627ade6c359e1ae14d27da9a53f3dbe1608",
+      "head_signature": "5a180396ca0055db124a930c10f5738c49e2bf9cffb1bc8e1729d3380825fff3"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs",
+      "validation_flag": "--phase163-32",
+      "class": "C",
+      "reason": "Exercise the supported Lyrical middleware modes, ownership and orderly shutdown with a live context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
+      "base_signature": "275b444678075a7a1bb906ae8ec353f4376cb740236a146910bb5c8427af3c06",
+      "head_signature": "2cbab7e875e1cdfd00520e0752ced41bb93fc56d2a7fbb35827eb193d1b0336f",
+      "behavior_tests": [
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
+          "file": "Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs",
+          "sha256": "1cc955f7302c0df6db249973cacf552e8102c0e6e7a177ff8f32a0bfcf460f13",
+          "lane": "unity-playmode"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuHumbleRuntimePackageValidation.cs",
+      "validation_flag": "--phase160",
+      "class": "A",
+      "reason": "Read installed provenance and metadata, and exercise middleware validation and context shutdown.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_signature": "3f023955c043a1d8447cb56a8967c969efff82cefff5d9a07869075845d508b9",
+      "head_signature": "d80149b90a42ecc112436231c338de37a1cc6887ac757386398989e6b2617aec"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuHumbleRuntimePackageValidation.cs",
+      "validation_flag": "--phase160",
+      "class": "C",
+      "reason": "Read installed provenance and metadata, and exercise middleware validation and context shutdown.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_signature": "2aedd0dec374e4db85851339fa7d025f14281d842e9c638f98458f9d4af7aa1c",
+      "head_signature": "2ff53fed84662d1eae9a4a79074530e5e3b1fde936cddec89c66be4539aa854c",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.InstalledRuntimeAgreesWithItsAdoptedRelease",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InstalledR2fuReleaseTests.cs",
+          "sha256": "975c2461ad4464df13b9feb484d22af2ef5778637637f6692931be4a1ad2d5e7",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuJazzyRuntimeRefreshValidation.cs",
+      "validation_flag": "--phase161",
+      "class": "C",
+      "reason": "Validate the Jazzy archive, installed native metadata and wrapper lifecycle across the two RC source files.",
+      "replacement": "--phase161",
+      "base_signature": "2baeacb595ec054a417759558b1f49aeaac983de1ae1dfe31d1d223cfe43e658",
+      "head_signature": "d87742f761e64681366fa25c15a20306d39f60ff139ef0b3d2b9ae58f759d829"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
+      "validation_flag": "--phase146b",
+      "class": "A",
+      "reason": "Validate release metadata and exercise default, explicit and panel-selected middleware.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, PanelSelectionWinsOverInheritedMiddleware",
+      "base_signature": "ce8dda73a921838ce7d444613262b6934595f581f78dd90739273738d9f4a2c7",
+      "head_signature": "125c93cf3cb46e4b320ef98df885bca51091a8c2eb0f62a2481219709c68dda7"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
+      "validation_flag": "--phase146b",
+      "class": "C",
+      "reason": "Validate release metadata and exercise default, explicit and panel-selected middleware.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, PanelSelectionWinsOverInheritedMiddleware",
+      "base_signature": "8ad4a07f65a37c2284d30509aaf999247dce63823c5830b5232a988f3f4b23ca",
+      "head_signature": "35e5e5c3a3d7a76cf8d1841327de3fec29fb2f7cb0408931fde0f2fd45e8d3a4",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.InstalledRuntimeAgreesWithItsAdoptedRelease",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InstalledR2fuReleaseTests.cs",
+          "sha256": "975c2461ad4464df13b9feb484d22af2ef5778637637f6692931be4a1ad2d5e7",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuEditorRmwSelectionTests.cs",
+          "sha256": "311a6c5598352a98798c400cc5df06ef27e3a291649acf1fbe49c9e02d199ad5",
+          "lane": "unity-editmode"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "reason": "Exercise cached snapshots of nodes and actions on both executor owners through registration and removal.",
+      "replacement": "ExecutorSnapshotsRemainStableUntilRegistrationsChange",
+      "base_signature": "62eb99fb2621e3890fe0cca0fe89e83526b3dc5648728bcc17a0037d18b68013",
+      "head_signature": "28fd63f13d6eda52398cfc69c822cbc5d2e0bdb70bd892b5484db761932c02a2",
+      "behavior_tests": [
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuExecutorRaceEditModeTests.ExecutorSnapshotsRemainStableUntilRegistrationsChange",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuExecutorRaceEditModeTests.cs",
+          "sha256": "ce899028e4c5c185d49e4d224376857541906899cfeda6acd3db0971fe44ef5e",
+          "lane": "unity-editmode"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/RuntimeNodeDisposalCommitsOnlyAfterNativeRemoval.cs",
+      "validation_flag": "",
+      "class": "C",
+      "reason": "Require the actual readiness result and an orderly successful reload before reacquisition.",
+      "replacement": "LoadedRuntimeMustExposeABooleanReadinessProbe, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_signature": "cc3a638c97d789bc38368e71839c547a6b70cb8dfb34271ea9bba6c42c608e6d",
+      "head_signature": "3f1b8f800471e25d4f9f513b8bb4562b1aa5e1886c3ce7bee366a72964c6a209",
+      "behavior_tests": [
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.LoadedRuntimeMustExposeABooleanReadinessProbe",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
+          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "lane": "unity-editmode"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "reason": "Exercise offset initialization outside the Unity snapshot lock and the first, repeated and recovered clock warnings.",
+      "replacement": "ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock, Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
+      "base_signature": "6d6ce7ec47549292366d16898e10d01c2c0af3d2f8160e5393f4d0e528d7447d",
+      "head_signature": "b2cbbb81a96c3c9a55349108f847d2716db891c936361ca3b55c219944949032"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "reason": "Exercise offset initialization outside the Unity snapshot lock and the first, repeated and recovered clock warnings.",
+      "replacement": "ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock, Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
+      "base_signature": "e02656f22a6561e8bea39204e5fc2add85d24f75459beda8db1885529c458d1b",
+      "head_signature": "9365645a209ed2d260b32be76fad80b5331cba05af6dd1a609f4391a2c9b1747",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Phase173085ReviewTests.ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",
+          "sha256": "75e0b16bdc8dcc63ff33c24584c7ed926868a5f084950862bfa6c97fe3e8a51b",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Phase173087ReviewTests.Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
+          "sha256": "ae0f0baed39045cce1a6074ef52cffe00f0a29f41b557b059144a19b283177d5",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase107Validation/IsAllowedRuntimeSource.cs",
+      "validation_flag": "--phase107",
+      "class": "HARNESS",
+      "reason": "The Phase 107 partial shares its parent harness which now compares the selected Jazzy archive and digest with its package manifest.",
+      "replacement": "--phase107",
+      "base_signature": "207b23e68f44d8a048d7a9579708386905b273522a0541156b84885bec1c312d",
+      "head_signature": "da5267fb06e0d22ef49053fa6969256a8ad7599ba79c179c41527ff3e607a961"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuHumbleRuntimePackageValidation/ValidationRegistryWiresPhase160.cs",
+      "validation_flag": "--phase160",
+      "class": "HARNESS",
+      "reason": "Read the adoption manifest as JSON and use the declaration-aware method reader in the Humble validation.",
+      "replacement": "--phase160",
+      "base_signature": "07163d53bdb6488112344fd790c8c07b638a2db346ec599d1918a9e71899613b",
+      "head_signature": "0867f2c4a036c7dffa219beccebe6d1c51c09bfe956138dc8fca6121f1b83072"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuLyricalRuntimePackageValidation/Phase162SmokeHelperCapturesZenohRouterFlow.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Run the packaged executor at zero time scale, check shutdown and compare the installed release identity.",
+      "replacement": "RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries, InstalledRuntimeAgreesWithItsAdoptedRelease",
+      "base_signature": "cbcd43482d1a024624b14b10924dab60fa8175bb8ade1d7a80a68350dee3aaf6",
+      "head_signature": "005d2979a56854edd320cb1c5a6a3c7a4f8f2976ccfbe9ceace82ec982ae975c"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
+      "validation_flag": "--phase107",
+      "class": "HARNESS",
+      "reason": "Compare the archive name and SHA in the Jazzy adoption record with its installed runtime manifest.",
+      "replacement": "--phase107",
+      "base_signature": "2b2c1d266d7a1c10d1c9decc330df80a21314daee7f80174b0fa95114df73a52",
+      "head_signature": "100d49d1fedc92186c136d4bb4bf4c4f7c8d3e67addc57f7936cfdb2c625739b"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
+      "validation_flag": "--phase111f",
+      "class": "HARNESS",
+      "reason": "Retain executor stop, quarantine and ownership checks against the RC lifecycle, including the bounded native release path.",
+      "replacement": "--phase111f",
+      "base_signature": "488844b8e0ddc044e11a668331a51cb4e56341bbee99077858895dd0da851ead",
+      "head_signature": "3f54d251cabed2c804f881e98de54d0d630971c2693201133ba65889053fd0ff"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115HValidation.cs",
+      "validation_flag": "--phase115h",
+      "class": "HARNESS",
+      "reason": "Check modification attribution on the RC-derived sources as the previous unconditional overlay files are retired.",
+      "replacement": "--phase115h",
+      "base_signature": "0dc494eeb8cf9f4e4530497ccaa99a2a4970e97862532353de2670c829f782f3",
+      "head_signature": "e22043412338ff3e3f96da1719af878e9560ac81360282397400dd9b8855e8a9"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase128Validation.cs",
+      "validation_flag": "--phase128",
+      "class": "HARNESS",
+      "reason": "Compare the installed release manifest and its inventory with the adopted archive.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease",
+      "base_signature": "310dde8ed32fb63ea4bb2e32694852aa7e18e17524757648bf133bfc3b210b49",
+      "head_signature": "436bacdaaadc4dcc752e542ab854f7bcaa87665969160bb308e85c515cb89d15"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_22Validation.cs",
+      "validation_flag": "--phase134-22",
+      "class": "HARNESS",
+      "reason": "Keep checks on metadata failures, package paths and deterministic teardown against the RC wrapper and its lifecycle partial.",
+      "replacement": "--phase134-22",
+      "base_signature": "860221a4d81a02a5bc146f8c5b6411cbbfa17ce8f97d046cf6419221c5ef9119",
+      "head_signature": "4a0ae9c4fe094cdee3641e428fe7d5b37dc98d702f072a974f0449be1bc1f6cc"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
+      "validation_flag": "--phase134-28",
+      "class": "HARNESS",
+      "reason": "Run acquisition with a null sample and verify the registered executor sends no message.",
+      "replacement": "EmptyAcquisitionReturnsWithoutPublishing",
+      "base_signature": "ec35b91b371afe43ec393e5b59d696817530679c5b698884ad660be9a073396e",
+      "head_signature": "851127d1e4f52b4ad930446c24f0f23686fb70bcb81eb31ba9812d281173303c"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_30Validation.cs",
+      "validation_flag": "--phase163-30",
+      "class": "HARNESS",
+      "reason": "Exercise standalone distro ownership, native rejection cleanup and release of the live context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, PackagedContextValidatesRmwBeforeInitAndRollsBackARejectedNativeResult, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_signature": "f5b2f15df6f1c933022a010168c1f51efde23f511c66037728c9c9cfb1101462",
+      "head_signature": "02fc0edccf80690d050a986d302e84a264c076e62167cb8b491a1051814ec6c8"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_31Validation.cs",
+      "validation_flag": "--phase163-31",
+      "class": "HARNESS",
+      "reason": "Exercise standalone distro ownership, reject an unbundled middleware selection before initialization and release the context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries",
+      "base_signature": "b23fbfee0a9f1409aa5a623a3d3fed7cc5e58a6ab92199b2e21b7ad886b02544",
+      "head_signature": "50f49e2821156abfde35b7469b685ec258e66f7e017398e93e32143d97e58b3d"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs",
+      "validation_flag": "--phase163-32",
+      "class": "HARNESS",
+      "reason": "Exercise the supported Lyrical middleware modes, ownership and orderly shutdown with a live context.",
+      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
+      "base_signature": "d371b8ea350d6497defacef7f780cfb120c326a1133df5a1ceb04001017bf19b",
+      "head_signature": "3b70ce4f82267dcb0f36dd2292b18b7ee3a652dc282e011ee23b153e7e910d43"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_28Validation.cs",
+      "validation_flag": "--phase164-28",
+      "class": "HARNESS",
+      "reason": "Verify cached readiness, sensor publishing and versioned node and action snapshots on the RC component and core.",
+      "replacement": "--phase164-28",
+      "base_signature": "c1137920dd9acf77176095a84474a3acd2a4ba46132c38b6b403342eea382c71",
+      "head_signature": "f08fb90710b87a3e309c673f4cd1ab10f754070a884e96b057e35e424f5f28bb"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuHumbleRuntimePackageValidation.cs",
+      "validation_flag": "--phase160",
+      "class": "HARNESS",
+      "reason": "Read installed provenance and metadata, and exercise middleware validation and context shutdown.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_signature": "65512cbd022e68734934d9f522306772ce41b543e60ae5070aeb40138970f66e",
+      "head_signature": "1d11a1fa8d42ee73f37ee15488214b708a6f6732071f8d20e19bd18d8836a2e5"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuJazzyRuntimeRefreshValidation.cs",
+      "validation_flag": "--phase161",
+      "class": "HARNESS",
+      "reason": "Validate the Jazzy archive, installed native metadata and wrapper lifecycle across the two RC source files.",
+      "replacement": "--phase161",
+      "base_signature": "a4456bd13c5e5d1af9e7751c0b0788a66eeba0fb7bbdea392c29cf03cc3e9451",
+      "head_signature": "46e8cea89bcf03af65a4e792aec576722aae9671d94ba069460c838ec0a51668"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
+      "validation_flag": "--phase146b",
+      "class": "HARNESS",
+      "reason": "Validate release metadata and exercise default, explicit and panel-selected middleware.",
+      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, PanelSelectionWinsOverInheritedMiddleware",
+      "base_signature": "d17268650d25040c3cf0241b36df8b74a9cc867a9216baf8b5786d75eb73311e",
+      "head_signature": "ddb6f6be72eb3fed76c64b578ed34f550d4826f7164e1243625b3f14c3a45875"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Exercise cached snapshots of nodes and actions on both executor owners through registration and removal.",
+      "replacement": "ExecutorSnapshotsRemainStableUntilRegistrationsChange",
+      "base_signature": "ed2acc77976a503096731f6efbc93abef51f2f1a6c3f02f2fdc643b7573d0bca",
+      "head_signature": "581fa55ae851c323f3b1f44e6096c654a19ff3d8107b64fcc83e4adf4081dfde"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Exercise bundled middleware selection before initialization and native rollback when the implementation differs.",
+      "replacement": "FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval",
+      "base_signature": "faee29b8afd9ca38ab68ce790ad2290b4dc1a0afd685c0a67430c1b584703270",
+      "head_signature": "4e089655b5ce7ca2f1a4a9d1da64db01a39e79b5cb78c50ace83cf1c2c034f2b"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Exercise the package metadata and process-owned distro across standalone initialization and restart.",
+      "replacement": "ManagedWebSocketRedactUrlUsesCachedRegex",
+      "base_signature": "3049175fc851490bb10787b81733e94d89152d7d47798e1fd70260075c4dcf91",
+      "head_signature": "9f8541e55879f323ff439acb2d2ee0ad2c3a18bad4d131f802d9ae284713fd58"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/RuntimeNodeDisposalCommitsOnlyAfterNativeRemoval.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Require the actual readiness result and an orderly successful reload before reacquisition.",
+      "replacement": "LoadedRuntimeMustExposeABooleanReadinessProbe, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_signature": "18a5784e41fc22fd6ee08c8f6c94575e2edeb1990359fe2d409e56f9fe1c34e5",
+      "head_signature": "ff9073f2a9d5773a7f4c6bcec0162823e99a88d012c21f20934eae87030e6ccb"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Exercise offset initialization outside the Unity snapshot lock and the first, repeated and recovered clock warnings.",
+      "replacement": "ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock, Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
+      "base_signature": "e126150dc47978af79a793af01c7e6139e66117535c39fc6b8d920628324c406",
+      "head_signature": "321d41532147fe66d1080e89a0f5901768c2031c5eba5c9c0115649b2c5cccf0"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173090ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "The six packaged clock disposal cases in PackagedRosClockTests replace field and Interlocked spelling checks.",
+      "replacement": "Phase173090ReviewTests",
+      "base_signature": "714e969bd3688177beacac17537a413d1e3dc328f5de14e207724a95ecd476c7",
+      "head_signature": "7fd3ce8b95c279f4cf73cc0cd1a44cba4e9820eff0cccc5e34a6ac6617b1f906"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173100ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "reason": "Execute the packaged clock across a backward wall clock correction.",
+      "replacement": "Phase173100ReviewTests",
+      "base_signature": "df74e85a7b911ab30b95c9a13595360149d27a27990c1e3fa6259965047b0850",
+      "head_signature": "36c3165af911f250b409ccae73f4045e04f6e4175307463fc86eb99383c309ce"
     }
   ]
 }
