@@ -238,6 +238,7 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
     )
 
     runtime = read_optional_text(scripts / "ROS2ForUnity.cs")
+    runtime += "\n" + read_optional_text(scripts / "Decomposed" / "ROS2ForUnity" / "ROS2ForUnity.Shutdown.cs")
     add(
         results,
         "ROS2ForUnity uses RC lifecycle ownership",

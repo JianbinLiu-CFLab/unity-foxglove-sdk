@@ -185,7 +185,7 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
     {
         try
         {
-            while (!Volatile.Read(ref quitting))
+            while (!quitting)
             {
                 ROS2ExecutorSnapshot snapshot = null;
                 try
@@ -247,7 +247,7 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
             }
             catch (Exception exception)
             {
-                if (!Volatile.Read(ref quitting))
+                if (!quitting)
                 {
                     reportException(exception);
                 }

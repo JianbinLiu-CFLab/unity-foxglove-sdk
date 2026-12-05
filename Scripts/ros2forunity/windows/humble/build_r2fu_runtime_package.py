@@ -26,6 +26,13 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 
+WINDOWS_SCRIPT_DIR = Path(__file__).resolve().parent.parent
+if str(WINDOWS_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(WINDOWS_SCRIPT_DIR))
+
+from runtime_source_layout import prepare_rc_runtime_sources
+
+
 REPO_ROOT_PARENT_DEPTH = 4
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
