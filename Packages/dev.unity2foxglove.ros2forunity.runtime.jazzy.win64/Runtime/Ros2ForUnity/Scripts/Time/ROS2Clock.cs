@@ -1,5 +1,5 @@
 // Copyright 2019-2022 Robotec.ai.
-// Modifications Copyright (c) 2026 Jianbin Liu.
+// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 // limitations under the License.
 
 using System;
+using System.Threading;
 using UnityEngine;
 
 namespace ROS2
@@ -25,7 +26,8 @@ namespace ROS2
 public class ROS2Clock : IDisposable
 {
     private ITimeSource _timeSource;
-    private bool disposed;
+    private readonly object timeSourceGate = new object();
+    private int disposed;
 
     /// <summary>
     /// Creates a clock backed by ROS2TimeSource.
@@ -90,13 +92,16 @@ public class ROS2Clock : IDisposable
 
     private void GetCurrentTime(out int seconds, out uint nanoseconds)
     {
-        if (disposed || _timeSource == null)
+        lock (timeSourceGate)
         {
-            throw new ObjectDisposedException(nameof(ROS2Clock));
-        }
-        if (!_timeSource.GetTime(out seconds, out nanoseconds))
-        {
-            throw new InvalidOperationException("Cannot acquire valid ROS2 time from the configured time source.");
+            if (Volatile.Read(ref disposed) != 0 || _timeSource == null)
+            {
+                throw new ObjectDisposedException(nameof(ROS2Clock));
+            }
+            if (!_timeSource.GetTime(out seconds, out nanoseconds))
+            {
+                throw new InvalidOperationException("Cannot acquire valid ROS2 time from the configured time source.");
+            }
         }
     }
 
@@ -105,18 +110,17 @@ public class ROS2Clock : IDisposable
     /// </summary>
     public void Dispose()
     {
-        if (disposed)
+        if (Interlocked.Exchange(ref disposed, 1) != 0)
         {
             return;
         }
 
-        IDisposable disposableTimeSource = _timeSource as IDisposable;
-        if (disposableTimeSource != null)
+        lock (timeSourceGate)
         {
-            disposableTimeSource.Dispose();
+            var timeSource = _timeSource;
+            _timeSource = null;
+            (timeSource as IDisposable)?.Dispose();
         }
-        _timeSource = null;
-        disposed = true;
     }
 }
 

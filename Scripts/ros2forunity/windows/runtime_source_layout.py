@@ -4,10 +4,10 @@
 from pathlib import Path
 
 
-def _clock_edit(source: str, before: str, after: str) -> str:
-    """Require a unique RC clock edit anchor before replacing it."""
+def _replace_rc_anchor(source: str, before: str, after: str) -> str:
+    """Require a unique RC source anchor before replacing it."""
     if source.count(before) != 1:
-        raise ValueError(f"Unexpected RC clock source at {before.splitlines()[0]!r}")
+        raise ValueError(f"Unexpected RC source at {before.splitlines()[0]!r}")
     return source.replace(before, after)
 
 
@@ -15,9 +15,9 @@ def _preserve_clock_lifetime(path: Path) -> None:
     """Keep disposal terminal and sample ROS time outside the snapshot lock."""
     source = path.read_text(encoding="utf-8")
     if "using System.Threading;" not in source:
-        source = _clock_edit(source, "using System;", "using System;\nusing System.Threading;")
+        source = _replace_rc_anchor(source, "using System;", "using System;\nusing System.Threading;")
     field = "  private ROS2.Clock clock;"
-    source = _clock_edit(source, field, field + "\n  private volatile bool clockDisposed;\n  private int unavailableWarning;")
+    source = _replace_rc_anchor(source, field, field + "\n  private volatile bool clockDisposed;\n  private int unavailableWarning;")
     unavailable = """    if (!ROS2.Ros2cs.Ok())
     {
       seconds = 0;
@@ -25,7 +25,7 @@ def _preserve_clock_lifetime(path: Path) -> None:
       Debug.LogWarning("Cannot acquire valid ros time, ros either not initialized or shut down already");
       return false;
     }"""
-    source = _clock_edit(source, unavailable, """    seconds = 0;
+    source = _replace_rc_anchor(source, unavailable, """    seconds = 0;
     nanoseconds = 0;
     if (clockDisposed)
       return false;
@@ -38,21 +38,21 @@ def _preserve_clock_lifetime(path: Path) -> None:
     if (Volatile.Read(ref unavailableWarning) != 0)
       Interlocked.Exchange(ref unavailableWarning, 0);""")
     dispose = "  public void Dispose()\n  {\n    lock (clockMutex)\n    {"
-    source = _clock_edit(source, dispose, dispose + "\n      clockDisposed = true;")
+    source = _replace_rc_anchor(source, dispose, dispose + "\n      clockDisposed = true;")
     if path.name == "ROS2TimeSource.cs":
         acquire = "    RosTime now;\n    lock (clockMutex)\n    {"
-        source = _clock_edit(source, acquire, acquire + "\n      if (clockDisposed)\n        return false;")
+        source = _replace_rc_anchor(source, acquire, acquire + "\n      if (clockDisposed)\n        return false;")
     else:
-        source = _clock_edit(source, "    bool scaleChangedAtRead;", "    bool scaleChangedAtRead;\n    bool needsOffset;")
-        source = _clock_edit(source, "      scaleChangedAtRead = timeScaleChanged;",
+        source = _replace_rc_anchor(source, "    bool scaleChangedAtRead;", "    bool scaleChangedAtRead;\n    bool needsOffset;")
+        source = _replace_rc_anchor(source, "      scaleChangedAtRead = timeScaleChanged;",
                              "      scaleChangedAtRead = timeScaleChanged;\n      needsOffset = !rosUnityTimeOffsetAcquired;")
-        source = _clock_edit(source, "      GetRosNow(out seconds, out nanoseconds);",
+        source = _replace_rc_anchor(source, "      GetRosNow(out seconds, out nanoseconds);",
                              "      if (!TryReadRosClock(out var now))\n        return false;\n      seconds = now.sec;\n      nanoseconds = now.nanosec;")
-        source = _clock_edit(source, "      double adjustedTime;", """      RosTime now = default;
+        source = _replace_rc_anchor(source, "      double adjustedTime;", """      RosTime now = default;
       if (needsOffset && !TryReadRosClock(out now))
         return false;
       double adjustedTime;""")
-        source = _clock_edit(source, "GetRosNowSeconds() - readingSecs", "now.Seconds - readingSecs")
+        source = _replace_rc_anchor(source, "GetRosNowSeconds() - readingSecs", "now.Seconds - readingSecs")
         begin = source.index("  private double GetRosNowSeconds()")
         end = source.index("  private void UpdateUnityTimeSnapshot()", begin)
         source = source[:begin] + """  private bool TryReadRosClock(out RosTime now)
@@ -70,6 +70,41 @@ def _preserve_clock_lifetime(path: Path) -> None:
   }
 
 """ + source[end:]
+    path.write_text(source, encoding="utf-8", newline="\n")
+
+
+def _preserve_clock_source_ownership(path: Path) -> None:
+    """Serialize timestamp reads with release of the injected time source."""
+    source = path.read_text(encoding="utf-8")
+    source = _replace_rc_anchor(source, "2026 Jianbin Liu.", "2026 Jianbin Liu and Unity2Foxglove contributors.")
+    source = _replace_rc_anchor(source, "using System;", "using System;\nusing System.Threading;")
+    source = _replace_rc_anchor(source, "    private bool disposed;",
+                                "    private readonly object timeSourceGate = new object();\n    private int disposed;")
+    read = """        if (disposed || _timeSource == null)
+        {
+            throw new ObjectDisposedException(nameof(ROS2Clock));
+        }
+        if (!_timeSource.GetTime(out seconds, out nanoseconds))
+        {
+            throw new InvalidOperationException("Cannot acquire valid ROS2 time from the configured time source.");
+        }"""
+    guarded = read.replace("disposed ||", "Volatile.Read(ref disposed) != 0 ||")
+    source = _replace_rc_anchor(source, read, "        lock (timeSourceGate)\n        {\n"
+                                + "\n".join("    " + line for line in guarded.splitlines()) + "\n        }")
+    source = _replace_rc_anchor(source, "        if (disposed)", "        if (Interlocked.Exchange(ref disposed, 1) != 0)")
+    release = """        IDisposable disposableTimeSource = _timeSource as IDisposable;
+        if (disposableTimeSource != null)
+        {
+            disposableTimeSource.Dispose();
+        }
+        _timeSource = null;
+        disposed = true;"""
+    source = _replace_rc_anchor(source, release, """        lock (timeSourceGate)
+        {
+            var timeSource = _timeSource;
+            _timeSource = null;
+            (timeSource as IDisposable)?.Dispose();
+        }""")
     path.write_text(source, encoding="utf-8", newline="\n")
 
 
@@ -167,3 +202,9 @@ def prepare_rc_runtime_sources(scripts: Path, supported_rmw: tuple[str, ...]) ->
     executor.write_text(text.replace("Volatile.Read(ref quitting)", "quitting"), encoding="utf-8", newline="\n")
     for clock_name in ("ROS2TimeSource.cs", "ROS2ScalableTimeSource.cs"):
         _preserve_clock_lifetime(scripts / "Time" / clock_name)
+    _preserve_clock_source_ownership(scripts / "Time" / "ROS2Clock.cs")
+    sensor = scripts / "Sensor.cs"
+    source = _replace_rc_anchor(sensor.read_text(encoding="utf-8"), 'agentName.Replace(" ", "_")',
+                                '(agentName ?? String.Empty).Replace(" ", "_")')
+    source = _replace_rc_anchor(source, "2026 Jianbin Liu.", "2026 Jianbin Liu and Unity2Foxglove contributors.")
+    sensor.write_text(source, encoding="utf-8", newline="\n")

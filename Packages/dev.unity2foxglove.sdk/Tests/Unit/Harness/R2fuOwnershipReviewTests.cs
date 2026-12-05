@@ -26,6 +26,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("humble")]
         [InlineData("jazzy")]
         [InlineData("lyrical")]
+        public void MissingAgentNamePublishesOnTheUnnamespacedSensorTopic(string distro)
+        {
+            var assembly = CompileSensorProbe(distro);
+            var sensor = Activator.CreateInstance(assembly.GetType("ROS2.SensorProbe", true));
+            var component = Activator.CreateInstance(assembly.GetType("ROS2.ROS2UnityComponent", true));
+            var node = Activator.CreateInstance(assembly.GetType("ROS2.ROS2Node", true));
+            sensor.GetType().GetMethod("CreateROSParticipants").Invoke(sensor, new[] { component, node, null });
+            Assert.Equal("/topic", node.GetType().GetProperty("LastPublisherTopic").GetValue(node));
+        }
+
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
         public void SensorParticipantCreationRejectsAnExistingPublisher(string distro)
         {
             var method = Method(
@@ -328,6 +342,7 @@ namespace ROS2
     {
         public bool IsDisposed { get; set; }
         public int CreateCount { get; private set; }
+        public string LastPublisherTopic { get; private set; }
         public bool RefuseRemoval { get; set; }
         public Action BeforePublisherRemoval;
         public List<object> CreatedPublishers { get; } = new List<object>();
@@ -335,6 +350,7 @@ namespace ROS2
 
         public Publisher<T> CreateSensorPublisher<T>(string topic)
         {
+            LastPublisherTopic = topic;
             var publisher = new Publisher<T>();
             CreateCount++;
             CreatedPublishers.Add(publisher);

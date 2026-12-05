@@ -1,5 +1,5 @@
 // Copyright 2019-2021 Robotec.ai.
-// Modifications Copyright (c) 2026 Jianbin Liu.
+// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -200,7 +200,7 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
         cachedFrameID = frameID;
         cachedOwnerAgentName = ownerAgentName;
         cachedFrameName = String.IsNullOrEmpty(ownerAgentName) ? frameID : ownerAgentName + "/" + frameID;
-        string nsName = agentName.Replace(" ", "_");
+        string nsName = (agentName ?? String.Empty).Replace(" ", "_");
         Publisher<T> createdPublisher = node.CreateSensorPublisher<T>(nsName + "/" + topicName);
         lock (readingsMutex)
         {
