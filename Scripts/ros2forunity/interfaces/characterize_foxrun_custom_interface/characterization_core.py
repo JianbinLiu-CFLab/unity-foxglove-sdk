@@ -32,6 +32,7 @@ def characterize(request: CharacterizationRequest, *, replace_existing: bool = F
             distro=request.distro,
             ros2_root=request.ros2_root,
             ros2cs_source=request.ros2cs_source,
+            ros2cs_install=request.ros2cs_install,
             r2fu_source=request.r2fu_source,
             build_root=request.build_root,
             generator=request.generator,

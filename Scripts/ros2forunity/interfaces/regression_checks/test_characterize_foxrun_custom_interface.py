@@ -330,6 +330,16 @@ except BaseException:
             self.assertEqual(expected, environment["CMAKE_PREFIX_PATH"].split(os.pathsep))
             self.assertEqual(expected, environment["COLCON_PREFIX_PATH"].split(os.pathsep))
 
+    def test_characterization_attests_the_ros2cs_install_used_to_build_the_addon(self) -> None:
+        """Pass the selected managed and native install to the provenance producer."""
+        with temporary_directory("characterize-") as temporary_root:
+            root = Path(temporary_root)
+            request = self._make_request(root, self._make_static_package(root))
+            with patch.object(characterization, "preflight_toolchain", side_effect=RuntimeError("stop before build")) as preflight:
+                with self.assertRaisesRegex(RuntimeError, "stop before build"):
+                    characterization.characterize(request)
+            self.assertEqual(request.ros2cs_install, preflight.call_args.args[0].ros2cs_install)
+
     def test_colcon_execution_streams_visible_progress_while_retaining_the_log(self) -> None:
         """A minutes-long native build must not look silent or lose its durable log."""
         with temporary_directory("characterize-") as temporary_root:
