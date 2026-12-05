@@ -3,26 +3,60 @@ from .foundation import *
 class R2fuArtifactHandoffTests(unittest.TestCase):
     """Keep source gates aligned with the current verified R2FU artifact handoff."""
 
-    def test_v090_runtime_artifact_pins_are_consistent(self) -> None:
-        """Every source gate must name the three verified v0.9.0 artifact digests."""
-        expected_by_path = {
-            "Scripts/ros2forunity/windows/humble/sync_r2fu_artifact_to_unity2foxglove.py": "6937f348b2abdf40614379173bb81ba55090dc1541cab616d1a0f1e248ceb5b0",
-            "Scripts/ros2forunity/windows/humble/validate_ros2forunity_package.py": "6937f348b2abdf40614379173bb81ba55090dc1541cab616d1a0f1e248ceb5b0",
-            "Scripts/ros2forunity/windows/jazzy/sync_r2fu_artifact_to_unity2foxglove.py": "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d",
-            "Scripts/ros2forunity/windows/jazzy/validate_r2fu_runtime_package.py": "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d",
-            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py": "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d",
-            "Scripts/ros2forunity/windows/lyrical/lyrical_artifact_config.py": "b31f12cccd2c702ec18c5f5ededce9239d8a2bbe244d54b5526606a96a3a5b71",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuHumbleRuntimePackageValidation.cs": "6937f348b2abdf40614379173bb81ba55090dc1541cab616d1a0f1e248ceb5b0",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuJazzyRuntimeRefreshValidation.cs": "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs": "b31f12cccd2c702ec18c5f5ededce9239d8a2bbe244d54b5526606a96a3a5b71",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs": "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase128Validation.cs": "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d",
+    def test_rc_artifact_and_source_pins_reach_the_installed_packages(self) -> None:
+        """The compliance record and shipped runtime identify the same verified release."""
+        from xml.etree import ElementTree
+        compliance = ROOT / "Packages/dev.unity2foxglove.ros2forunity/Compliance"
+        adoption = json.loads((compliance / "ros2-for-unity-adoption-manifest.json").read_bytes())
+        source = {
+            "releaseTag": "v1.0.0-rc.1",
+            "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
+            "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a",
         }
+        expected_archives = {
+            "humble": "34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2",
+            "jazzy": "e790298444770e66eb20a1046d1597e9cb48a1c647bde8f36154c0915fa31a10",
+            "lyrical": "e676e08bab914b4d8640609826282b4a10c245afbdeb70b026879d166fe28893",
+        }
+        for distro, digest in expected_archives.items():
+            with self.subTest(distro=distro):
+                entry, = [r for r in adoption["supportedRuntimePackages"] if r["rosDistro"] == distro]
+                package = ROOT / "Packages" / entry["packageName"]
+                manifest = json.loads((package / "RuntimeSupport/runtime-manifest.json").read_bytes())
+                inventory = json.loads((compliance / f"r2fu-{distro}-win64-runtime-inventory.json").read_bytes())
+                self.assertEqual(digest, inventory["sha256"])
+                for record in (entry, manifest):
+                    self.assertEqual(digest, record["artifactSha256"])
+                    self.assertEqual(source, record["release"])
+                for name, key in (("ros2_for_unity", "ros2ForUnitySha"), ("ros2cs", "ros2csSha")):
+                    xml = ElementTree.parse(package / "Runtime/Ros2ForUnity" / f"metadata_{name}.xml")
+                    self.assertEqual(source[key], xml.findtext("version/sha"))
+                    self.assertEqual(source["releaseTag"], xml.findtext("version/desc"))
+                directory = ROOT / "Scripts/ros2forunity/windows" / distro
+                with tempfile.TemporaryDirectory() as temp, mock.patch.object(sys, "path", sys.path[:]):
+                    builder = load_module(f"{distro}_handoff_builder", directory / "build_r2fu_runtime_package.py")
+                    sync = load_module(f"{distro}_handoff_sync", directory / "sync_r2fu_artifact_to_unity2foxglove.py")
+                    archive = Path(temp) / manifest["artifactName"]
+                    archive.write_bytes(b"unverified archive")
+                    paths = builder.parse_args(["--zip", str(archive)])
+                    with self.assertRaisesRegex(ValueError, digest):
+                        builder.require_inputs(paths)
+                    with self.assertRaisesRegex(ValueError, digest):
+                        sync.assert_artifact_matches_manifest(archive, None)
+        self.assertEqual(source, adoption["currentRecommendedRuntime"]["release"])
 
-        for relative_path, expected_sha256 in expected_by_path.items():
-            with self.subTest(path=relative_path):
-                source = read_python_validation_source(ROOT / relative_path)
-                self.assertIn(expected_sha256, source)
+    def test_packaged_release_rejects_mixed_tags_and_invalid_source_revisions(self) -> None:
+        from Scripts.ros2forunity.windows.runtime_adoption_manifest import packaged_release
+
+        template = "<metadata><version><sha>{}</sha><desc>{}</desc></version></metadata>"
+        with tempfile.TemporaryDirectory() as temp:
+            runtime = Path(temp)
+            (runtime / "metadata_ros2_for_unity.xml").write_text(template.format("a" * 40, "rc"), encoding="utf-8")
+            for revision, tag in (("b" * 40, "old"), ("invalid", "rc"), ("b" * 40, "")):
+                with self.subTest(revision=revision, tag=tag):
+                    (runtime / "metadata_ros2cs.xml").write_text(template.format(revision, tag), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "metadata_ros2cs.xml"):
+                        packaged_release(runtime)
 
     def test_runtime_adoption_sync_updates_only_the_selected_distro(self) -> None:
         """Serial runtime refreshes must preserve every other distro's verified metadata."""
@@ -41,6 +75,7 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
                 "currentRecommendedRuntime": {
                     "packageName": package_name,
                     "artifactSha256": "old-jazzy",
+                    "release": {"releaseTag": "previous"},
                     "artifactSize": 1,
                     "inventoryFileCount": 2,
                     "criticalRuntimeFiles": ["keep-current.dll"],
@@ -54,6 +89,7 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
                     {
                         "packageName": package_name,
                         "artifactSha256": "old-jazzy",
+                        "release": {"releaseTag": "previous"},
                         "artifactSize": 1,
                         "inventoryFileCount": 2,
                         "criticalRuntimeFiles": ["keep-supported.dll"],
@@ -86,6 +122,8 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
                 (compliance / "ros2-for-unity-adoption-manifest.json").read_text(encoding="utf-8")
             )
             humble, jazzy = updated["supportedRuntimePackages"]
+            self.assertNotIn("release", jazzy)
+            self.assertNotIn("release", updated["currentRecommendedRuntime"])
             self.assertEqual("keep-humble", humble["artifactSha256"])
             self.assertEqual("new-jazzy", jazzy["artifactSha256"])
             self.assertEqual(123, jazzy["artifactSize"])

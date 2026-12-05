@@ -4,7 +4,9 @@ def write_package_files(paths: BuildPaths, inventory: dict[str, object], artifac
     write_text(paths.package / "README.md", readme_text(artifact))
     shutil.copyfile(UPSTREAM_LICENSE, paths.package / "LICENSE")
     write_text(paths.package / "THIRD_PARTY_NOTICES.md", notices_text(inventory, artifact))
-    write_json(paths.package / "RuntimeSupport" / "runtime-manifest.json", runtime_manifest(artifact))
+    manifest = runtime_manifest(artifact)
+    manifest["release"] = packaged_release(paths.package / "Runtime" / "Ros2ForUnity")
+    write_json(paths.package / "RuntimeSupport" / "runtime-manifest.json", manifest)
     shutil.copyfile(paths.inventory, paths.package / "RuntimeSupport" / "r2fu-lyrical-win64-runtime-inventory.json")
     update_zenoh_config_inventory_hashes(paths.package)
     write_json(

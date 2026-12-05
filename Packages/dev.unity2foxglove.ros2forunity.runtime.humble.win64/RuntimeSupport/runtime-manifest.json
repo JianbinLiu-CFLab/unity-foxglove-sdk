@@ -32,5 +32,10 @@
     "reason": "Resolve the Editor runtime root from this Unity package and stage Player metadata/share under StreamingAssets.",
     "keepsAssetFolderFallback": true
   },
-  "freshProjectAcceptance": "deferred_to_install_acceptance"
+  "freshProjectAcceptance": "deferred_to_install_acceptance",
+  "release": {
+    "releaseTag": "v1.0.0-rc.1",
+    "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
+    "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+  }
 }

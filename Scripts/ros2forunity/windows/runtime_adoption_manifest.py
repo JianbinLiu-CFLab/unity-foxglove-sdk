@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import Iterable
+from xml.etree import ElementTree
 
 
 CORE_ARTIFACT_KEYS = (
@@ -29,6 +31,20 @@ def read_json(path: Path) -> dict[str, object]:
     if not isinstance(data, dict):
         raise ValueError(f"Expected a JSON object: {path}")
     return data
+
+
+def packaged_release(runtime: Path) -> dict[str, str]:
+    """Read both source revisions and the release tag from the vetted archive's metadata."""
+    release = {}
+    for name, key in (("ros2_for_unity", "ros2ForUnitySha"), ("ros2cs", "ros2csSha")):
+        version = ElementTree.parse(runtime / f"metadata_{name}.xml")
+        commit = version.findtext("version/sha") or ""
+        tag = version.findtext("version/desc")
+        if not re.fullmatch(r"[0-9a-f]{40}", commit) or not tag or tag != release.get("releaseTag", tag):
+            raise ValueError(f"Inconsistent source release in metadata_{name}.xml")
+        release["releaseTag"] = tag
+        release[key] = commit
+    return release
 
 
 def write_json(path: Path, data: dict[str, object]) -> None:
@@ -70,6 +86,10 @@ def _copy_manifest_fields(
     for key in keys:
         if key in runtime_manifest:
             target[key] = runtime_manifest[key]
+    if "release" in runtime_manifest:
+        target["release"] = runtime_manifest["release"]
+    else:
+        target.pop("release", None)
 
 
 def _require_manifest_fields(

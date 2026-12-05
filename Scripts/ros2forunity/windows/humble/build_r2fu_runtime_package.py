@@ -30,6 +30,7 @@ WINDOWS_SCRIPT_DIR = Path(__file__).resolve().parent.parent
 if str(WINDOWS_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(WINDOWS_SCRIPT_DIR))
 
+from runtime_adoption_manifest import packaged_release
 from runtime_source_layout import prepare_rc_runtime_sources
 
 

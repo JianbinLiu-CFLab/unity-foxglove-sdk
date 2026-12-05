@@ -49,7 +49,12 @@
       "Runtime artifact is local and not bundled in this adapter package.",
       "Windows Firewall may block inbound Fast DDS UDP discovery; configure allow rules for DDS ports.",
       "ros2 topic list graph snapshots can be intermittent; bidirectional data path is the current gate."
-    ]
+    ],
+    "release": {
+      "releaseTag": "v1.0.0-rc.1",
+      "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
+      "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+    }
   },
   "legacyRuntime": {
     "releaseAsset": "Ros2ForUnity_humble_standalone_windows11.zip",
@@ -83,7 +88,12 @@
         "spdlog.dll",
         "rosgraph_msgs_assembly.dll"
       ],
-      "sourceBasis": "Local Humble handoff/rebuild artifact for the runtime package; distinct from the legacy upstream windows11 release asset."
+      "sourceBasis": "Local Humble handoff/rebuild artifact for the runtime package; distinct from the legacy upstream windows11 release asset.",
+      "release": {
+        "releaseTag": "v1.0.0-rc.1",
+        "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
+        "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+      }
     },
     {
       "packageName": "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
@@ -106,7 +116,12 @@
         "rosgraph_msgs_assembly.dll",
         "rosgraph_msgs__rosidl_typesupport_fastrtps_c.dll",
         "rosgraph_msgs__rosidl_typesupport_fastrtps_cpp.dll"
-      ]
+      ],
+      "release": {
+        "releaseTag": "v1.0.0-rc.1",
+        "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
+        "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+      }
     },
     {
       "packageName": "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
@@ -153,7 +168,12 @@
         "rosgraph_msgs_assembly.dll",
         "rosgraph_msgs__rosidl_typesupport_fastrtps_c.dll",
         "rosgraph_msgs__rosidl_typesupport_fastrtps_cpp.dll"
-      ]
+      ],
+      "release": {
+        "releaseTag": "v1.0.0-rc.1",
+        "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
+        "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+      }
     }
   ],
   "packageComposition": {
