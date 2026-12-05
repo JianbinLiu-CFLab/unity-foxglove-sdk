@@ -256,7 +256,7 @@ def apply_meta_overlays(package: Path, overlays: dict[str, bytes]) -> None:
 
 def normalize_meta_overlay(relative: str, data: bytes) -> bytes:
     """Preserve legacy GUIDs while upgrading generated DLL metas to PluginImporter."""
-    if not relative.lower().endswith(".dll.meta") or b"PluginImporter:" in data:
+    if not relative.lower().endswith(".dll.meta"):
         return data
 
     guid = extract_unity_meta_guid(data.decode("utf-8", errors="replace"))
@@ -264,8 +264,12 @@ def normalize_meta_overlay(relative: str, data: bytes) -> bytes:
         return data
 
     asset_relative = relative.removesuffix(".meta")
-    text = generated_meta_text(Path(asset_relative), asset_relative, is_dir=False, guid=guid)
-    return text.encode("utf-8")
+    generated = generated_meta_text(Path(asset_relative), asset_relative, is_dir=False, guid=guid).encode("utf-8")
+    if b"PluginImporter:" in data:
+        previous = generated.replace(b"      Standalone: Win64\n", b"      Standalone: Windows\n")
+        if data.replace(b"\r\n", b"\n") != previous:
+            return data
+    return generated
 
 
 def extract_unity_meta_guid(text: str) -> str:
@@ -340,7 +344,7 @@ def generated_meta_text(path: Path, relative_path: str, is_dir: bool, guid: str 
             "        CPU: x86_64\n"
             "        OS: Windows\n"
             "  - first:\n"
-            "      Standalone: Windows\n"
+            "      Standalone: Win64\n"
             "    second:\n"
             "      enabled: 1\n"
             "      settings:\n"

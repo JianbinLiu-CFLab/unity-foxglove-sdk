@@ -139,6 +139,12 @@ def prepare_rc_runtime_sources(scripts: Path, supported_rmw: tuple[str, ...]) ->
     """Adapt RC sources for SDK shutdown, clock ownership and the Unity compiler."""
     main = scripts / "ROS2ForUnity.cs"
     text = _standalone_rmw_guard(main.read_text(encoding="utf-8"), supported_rmw)
+    plugin_root = "        string ros2ForUnityPath = GetRos2ForUnityPath();\n        string path = ros2ForUnityPath;"
+    if text.count(plugin_root) != 1:
+        raise ValueError("Unexpected native plugin path in the RC")
+    text = text.replace(plugin_root, """        string path = !InEditor() && GetOS() == Platform.Windows
+            ? Application.dataPath
+            : GetRos2ForUnityPath();""")
     shutdown = "    private static void ShutdownShared()\n"
     if text.count(shutdown) != 1:
         raise ValueError("Unexpected ROS2ForUnity shutdown section in the RC")

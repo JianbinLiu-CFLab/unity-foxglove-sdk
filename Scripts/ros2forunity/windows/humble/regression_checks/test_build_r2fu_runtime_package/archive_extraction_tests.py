@@ -93,7 +93,7 @@ class RuntimeArchiveExtractionTests:
 
         self.assertIn("guid: abcdefabcdefabcdefabcdefabcdefab", data)
         self.assertIn("PluginImporter:", data)
-        self.assertIn("Standalone: Windows", data)
+        self.assertIn("Standalone: Win64", data)
 
 
 __all__ = ["RuntimeArchiveExtractionTests"]

@@ -362,7 +362,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
         text = self.builder.generated_meta_text(Path(relative), relative, is_dir=False, guid="1" * 32)
 
         self.assertIn("PluginImporter:", text)
-        self.assertIn("Standalone: Windows", text)
+        self.assertIn("Standalone: Win64", text)
         self.assertIn("CPU: x86_64", text)
         self.assertNotIn("TextScriptImporter:", text)
 
@@ -472,7 +472,22 @@ class RuntimePackageExtractionTests(unittest.TestCase):
 
         self.assertIn("guid: abcdefabcdefabcdefabcdefabcdefab", data)
         self.assertIn("PluginImporter:", data)
-        self.assertIn("Standalone: Windows", data)
+        self.assertIn("Standalone: Win64", data)
+
+    def test_win64_upgrade_preserves_custom_plugin_importers(self) -> None:
+        """Upgrade the generated Win64 importer while preserving user settings and GUIDs."""
+        for asset in ("Plugins/ros2cs_core.dll", "Plugins/Windows/x86_64/rcl.dll"):
+            relative = "Runtime/Ros2ForUnity/" + asset
+            meta = relative + ".meta"
+            guid = "abcdefabcdefabcdefabcdefabcdefab"
+            current = self.builder.generated_meta_text(Path(relative), relative, False, guid=guid).encode()
+            previous = current.replace(b"Standalone: Win64", b"Standalone: Windows")
+            custom = previous.replace(b"isPreloaded: 0", b"isPreloaded: 1")
+            self.assertNotEqual(previous, current)
+            self.assertNotEqual(custom, previous)
+            for template in (previous, previous.replace(b"\n", b"\r\n"), current):
+                self.assertEqual(current, self.builder.normalize_meta_overlay(meta, template))
+            self.assertEqual(custom, self.builder.normalize_meta_overlay(meta, custom))
 
     def test_archive_alone_supplies_the_fastdds_dynamic_typesupport_library(self) -> None:
         """Extract the packaged DLL without reading a local ROS installation."""
