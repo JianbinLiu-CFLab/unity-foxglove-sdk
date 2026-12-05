@@ -5,8 +5,6 @@
 
 --phase137g    # Phase 137G
 --phase146a    # Phase 146A: validation for the project-level R2FU active runtime selector
---phase161     # Phase 161: validation for the R2FU Jazzy Win64 runtime refresh
---phase162     # Phase 162: phase 146B validation for the R2FU Lyrical Win64 runtime package
 --phase165     # R2FU native bridge hot path performance
 --phase171     # Phase 171: optional Remote Access Gateway package boundary
 --phase176     # Phase 176: FoxRun Subscribe Data and Publish panel
@@ -23,8 +21,6 @@
 --phase163-27  # Phase 163-27: validation for R2FU runtime selection and play-mode guards
 --phase163-28  # Phase 163-28: validation for R2FU native bridge lifecycle hardening
 --phase163-29  # Phase 163-29: validation for R2FU runtime package governance
---phase163-30  # Phase 163-30: validation for Humble runtime import and FastRTPS package path hardening
---phase163-31  # Phase 163-31: validation for Jazzy runtime refresh and package path hardening
 --phase163-36  # Phase 163-36: phase163-36 Unity demo scene and project-settings review closure
 --phase163-37  # Phase 163-37: phase163-37 SDK sample and public package example review closure
 --phase163-39  # Phase 163-39: phase163-39 ROS2 bridge sidecar and launch tooling review closure
@@ -41,7 +37,6 @@
 --phase164-20  # Phase 164-20
 --phase164-26  # Phase 164-26
 --phase164-27  # Phase 164-27
---phase164-28  # Phase 164-28
 --phase164-29  # Phase 164-29
 --phase164-31  # Phase 164-31
 --phase164-32  # Phase 164-32
