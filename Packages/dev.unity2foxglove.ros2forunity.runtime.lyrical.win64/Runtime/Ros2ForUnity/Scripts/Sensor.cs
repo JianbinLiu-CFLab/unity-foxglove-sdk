@@ -538,20 +538,21 @@ public abstract class Sensor<T> : ISensor where T : class, MessageWithHeader, ne
     /// </summary>
     void CalculateFrameTime()
     {
+        var clampedUpdateFreq = desiredUpdateFreq;
         double maxFrameFreq = 1.0 / Time.fixedDeltaTime;
-        if (desiredUpdateFreq > maxFrameFreq)
+        if (clampedUpdateFreq > maxFrameFreq)
         {
-            Debug.LogWarning("Desired frame rate of " + desiredUpdateFreq + " can't be met, "
+            Debug.LogWarning("Desired frame rate of " + clampedUpdateFreq + " can't be met, "
                             + "physics frequency is " + maxFrameFreq);
-            desiredUpdateFreq = maxFrameFreq;  //Can't go faster than physics
+            clampedUpdateFreq = maxFrameFreq;  //Can't go faster than physics
         }
-        if (desiredUpdateFreq < MinimumFrequencyHz)
+        if (clampedUpdateFreq < MinimumFrequencyHz)
         {
             Debug.LogWarning("Minimum frequency of " + MinimumFrequencyHz
-                             + " applied instead of " + desiredUpdateFreq);
-            desiredUpdateFreq = MinimumFrequencyHz;
+                             + " applied instead of " + clampedUpdateFreq);
+            clampedUpdateFreq = MinimumFrequencyHz;
         }
-        desiredFrameTime = 1.0 / desiredUpdateFreq;
+        desiredFrameTime = 1.0 / clampedUpdateFreq;
         cachedDesiredUpdateFreq = desiredUpdateFreq;
     }
 

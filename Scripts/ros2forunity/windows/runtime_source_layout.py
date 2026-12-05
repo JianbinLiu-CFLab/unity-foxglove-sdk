@@ -207,4 +207,21 @@ def prepare_rc_runtime_sources(scripts: Path, supported_rmw: tuple[str, ...]) ->
     source = _replace_rc_anchor(sensor.read_text(encoding="utf-8"), 'agentName.Replace(" ", "_")',
                                 '(agentName ?? String.Empty).Replace(" ", "_")')
     source = _replace_rc_anchor(source, "2026 Jianbin Liu.", "2026 Jianbin Liu and Unity2Foxglove contributors.")
+    frequency_bounds = """        double maxFrameFreq = 1.0 / Time.fixedDeltaTime;
+        if (desiredUpdateFreq > maxFrameFreq)
+        {
+            Debug.LogWarning("Desired frame rate of " + desiredUpdateFreq + " can't be met, "
+                            + "physics frequency is " + maxFrameFreq);
+            desiredUpdateFreq = maxFrameFreq;  //Can't go faster than physics
+        }
+        if (desiredUpdateFreq < MinimumFrequencyHz)
+        {
+            Debug.LogWarning("Minimum frequency of " + MinimumFrequencyHz
+                             + " applied instead of " + desiredUpdateFreq);
+            desiredUpdateFreq = MinimumFrequencyHz;
+        }
+        desiredFrameTime = 1.0 / desiredUpdateFreq;"""
+    source = _replace_rc_anchor(source, frequency_bounds,
+                                "        var clampedUpdateFreq = desiredUpdateFreq;\n" +
+                                frequency_bounds.replace("desiredUpdateFreq", "clampedUpdateFreq"))
     sensor.write_text(source, encoding="utf-8", newline="\n")
