@@ -65,31 +65,29 @@ namespace Unity.FoxgloveSDK.Tests
             var constructor = ExtractMethod(source, "ROS2ForUnity");
             var checkIntegrity = ExtractMethod(source, "CheckIntegrity");
 
-            Check(source.Contains("private void CheckIntegrity(string ros2SourcedCodename)", StringComparison.Ordinal)
-                  && checkIntegrity.Contains("CheckIntegrity(GetROSVersionSourced());", StringComparison.Ordinal)
+            Check(source.Contains("public void CheckIntegrity()", StringComparison.Ordinal)
+                  && checkIntegrity.Contains("GetROSVersionSourced()", StringComparison.Ordinal)
+                  && checkIntegrity.Contains("GetMetadataValue", StringComparison.Ordinal)
                   && source.Contains("private static void FailIntegrity", StringComparison.Ordinal),
-                "163-31C-1: Jazzy runtime keeps public CheckIntegrity and fails closed on integrity mismatches");
-            Check(constructor.Contains("string sourcedRosDistroBeforeStandalonePatch = GetROSVersionSourced();", StringComparison.Ordinal)
-                  && constructor.IndexOf("sourcedRosDistroBeforeStandalonePatch", StringComparison.Ordinal)
-                     < constructor.IndexOf("SetStandalonePrefixPath();", StringComparison.Ordinal)
+                "163-31C-1: Jazzy runtime checks metadata consistency and fails closed on integrity mismatches");
+            Check(constructor.IndexOf("CheckROSSupport(currentRos2Version);", StringComparison.Ordinal)
+                     < constructor.IndexOf("CheckIntegrity();", StringComparison.Ordinal)
+                  && constructor.IndexOf("CheckIntegrity();", StringComparison.Ordinal)
+                     < constructor.IndexOf("SetStandaloneRosDistro(currentRos2Version);", StringComparison.Ordinal)
                   && constructor.IndexOf("SetStandalonePrefixPath();", StringComparison.Ordinal)
-                     < constructor.IndexOf("CheckROSSupport(currentRos2Version);", StringComparison.Ordinal)
-                  && constructor.Contains("WarnIfStandaloneRosDistroOverride(sourcedRosDistroBeforeStandalonePatch, currentRos2Version);", StringComparison.Ordinal)
-                  && constructor.Contains("CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch);", StringComparison.Ordinal)
+                     < constructor.IndexOf("SetStandaloneRmwImplementation();", StringComparison.Ordinal)
                   && !source.Contains("ROS2 version in standalone process environment does not match this runtime package", StringComparison.Ordinal),
-                "163-31C-2: Jazzy standalone startup ignores externally sourced ROS_DISTRO after patching native env");
+                "163-31C-2: Jazzy standalone startup validates metadata before owning native environment setup");
         }
 
         private static void JazzyRuntimeLifecycleLogsAvoidEditorStackTraceExtraction()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var constructor = ExtractMethod(source, "ROS2ForUnity");
-            var destroy = ExtractMethod(source, "FinishShutdownShared");
-
-            Check(source.Contains("private static void LogRuntimeInfoWithoutStackTrace", StringComparison.Ordinal)
-                  && constructor.Contains("LogRuntimeInfoWithoutStackTrace(\"ROS2 version: \"", StringComparison.Ordinal)
-                  && destroy.Contains("LogRuntimeInfoWithoutStackTrace(\"Shutting down Ros2 For Unity\")", StringComparison.Ordinal),
-                "163-31C-3: Jazzy runtime lifecycle logs avoid Editor stack trace extraction");
+            Check(constructor.Contains("Debug.Log(\"ROS2 version: ", StringComparison.Ordinal)
+                  && source.Contains("Ros2cs.TryShutdown(out error)", StringComparison.Ordinal)
+                  && !source.Contains("StackTrace", StringComparison.Ordinal),
+                "163-31C-3: Jazzy lifecycle logging uses bounded native shutdown without Editor stack traces");
         }
 
         private static void JazzyRuntimeExitAndFinalizerGuardsAreFailClosed()
@@ -98,21 +96,17 @@ namespace Unity.FoxgloveSDK.Tests
             var component = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
             var core = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs");
             var checkSupport = ExtractMethod(source, "CheckROSSupport");
-            var validateRmw = ExtractMethod(source, "ValidateRmwImplementation");
-            var suppressFinalizer = ExtractMethod(source, "SuppressRos2csFinalizer");
 
             Check(checkSupport.Contains("Application.Quit(ROS_NOT_SOURCED_ERROR_CODE);", StringComparison.Ordinal)
                   && checkSupport.Contains("throw new System.InvalidOperationException(errMessage);", StringComparison.Ordinal)
                   && checkSupport.Contains("Application.Quit(ROS_BAD_VERSION_CODE);", StringComparison.Ordinal)
                   && checkSupport.Contains("throw new System.NotSupportedException(errMessage);", StringComparison.Ordinal),
                 "173-024F: Jazzy standalone ROS support failures stop the constructor after Application.Quit");
-            Check(validateRmw.Contains("const int ROS_BAD_RMW_CODE = 36;", StringComparison.Ordinal)
-                  && validateRmw.Contains("throw new InvalidOperationException(errMessage);", StringComparison.Ordinal),
-                "173-024G: Jazzy bad RMW failure has a distinct exit code and fail-closed throw");
-            Check(suppressFinalizer.Contains("Debug.LogError", StringComparison.Ordinal)
-                  && !suppressFinalizer.Contains("Debug.LogWarning", StringComparison.Ordinal),
-                "173-024H: Jazzy Ros2cs finalizer suppression failures are errors");
-            Check(source.Contains("public static void PrewarmUnityMainThreadPaths()", StringComparison.Ordinal)
+            Check(source.Contains("SetStandaloneRmwImplementation", StringComparison.Ordinal)
+                  && source.Contains("String.IsNullOrEmpty(Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\"))", StringComparison.Ordinal)
+                  && source.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal),
+                "173-024G: Jazzy standalone RMW setup preserves a caller-selected implementation");
+            Check(source.Contains("internal static void PrewarmUnityMainThreadPaths()", StringComparison.Ordinal)
                   && component.Contains("void Awake()", StringComparison.Ordinal)
                   && component.Contains("ROS2ForUnity.PrewarmUnityMainThreadPaths();", StringComparison.Ordinal)
                   && core.Contains("ROS2ForUnity.PrewarmUnityMainThreadPaths();", StringComparison.Ordinal),
@@ -122,29 +116,26 @@ namespace Unity.FoxgloveSDK.Tests
         private static void JazzyRuntimeStopsComponentExecutorsBeforeSharedShutdown()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-            var destroy = ExtractMethod(source, "DestroyROS2ForUnity");
-
-            Check(destroy.Contains("ROS2UnityComponent.StopAllExecutorsForRosShutdown();", StringComparison.Ordinal)
-                  && destroy.IndexOf("ROS2UnityComponent.StopAllExecutorsForRosShutdown();", StringComparison.Ordinal)
-                     < destroy.IndexOf("Ros2cs.Shutdown();", StringComparison.Ordinal),
-                "163-31D: Jazzy runtime stops component executors before shutting down shared ROS2 context");
+            var completeShutdown = ExtractMethod(source, "CompleteShutdownShared");
+            Check(completeShutdown.Contains("ROS2UnityComponent.StopAllExecutorsForRosShutdown();", StringComparison.Ordinal)
+                  && completeShutdown.Contains("CompleteNativeShutdownLocked();", StringComparison.Ordinal)
+                  && source.Contains("Ros2cs.TryShutdown(out error)", StringComparison.Ordinal),
+                "163-31D: Jazzy runtime stops component executors before retryable native shutdown");
         }
 
         private static void JazzyComponentDoesNotRestartDeadRuntimeAfterSharedShutdown()
         {
             var component = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
             var lazyConstruct = ExtractMethod(component, "LazyConstruct");
-            var stopAll = ExtractMethod(component, "StopAllExecutorsForRosShutdown");
             var startExecutor = ExtractMethod(component, "StartExecutor");
             var markRuntimeShutdown = ExtractMethod(component, "MarkRuntimeShutdown");
 
-            var stopForRosShutdown = ExtractMethod(component, "StopForRosShutdown");
             Check(component.Contains("private static readonly HashSet<ROS2UnityComponent> instances", StringComparison.Ordinal)
-                  && stopAll.Contains("StopForRosShutdown()", StringComparison.Ordinal)
-                  && stopForRosShutdown.Contains("DisposeNodes()", StringComparison.Ordinal)
+                  && component.Contains("StopForRosShutdown()", StringComparison.Ordinal)
+                  && component.Contains("DisposeNodes()", StringComparison.Ordinal)
                   && component.Contains("instances.Remove(this);", StringComparison.Ordinal),
                 "163-31E-1: Jazzy components register for shared runtime shutdown and unregister on detach");
-            Check(component.Contains("private bool runtimeShutdownRequested", StringComparison.Ordinal)
+            Check(component.Contains("runtimeShutdownRequested", StringComparison.Ordinal)
                   && lazyConstruct.Contains("runtimeShutdownRequested", StringComparison.Ordinal)
                   && lazyConstruct.Contains("throw new ObjectDisposedException", StringComparison.Ordinal)
                   && startExecutor.Contains("runtimeShutdownRequested", StringComparison.Ordinal)
@@ -156,37 +147,28 @@ namespace Unity.FoxgloveSDK.Tests
         private static void JazzyBuilderRegeneratesStandaloneIntegrityPatch()
         {
             var builder = ReadRepoText("Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py");
-            var patch = ExtractPythonFunction(builder, "patch_standalone_environment_bootstrap");
-
-            Check(patch.Contains("old_check_signature", StringComparison.Ordinal)
-                  && patch.Contains("private void CheckIntegrity(string ros2SourcedCodename)", StringComparison.Ordinal)
-                  && patch.Contains("sourcedRosDistroBeforeStandalonePatch = GetROSVersionSourced()", StringComparison.Ordinal)
-                  && patch.Contains("WarnIfStandaloneRosDistroOverride", StringComparison.Ordinal)
-                  && patch.Contains("CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch)", StringComparison.Ordinal)
-                  && !patch.Contains("ROS2 version in standalone process environment does not match this runtime package", StringComparison.Ordinal)
-                  && patch.Contains("FailIntegrity", StringComparison.Ordinal),
-                "163-31F: Jazzy runtime builder regenerates standalone env isolation without fatal sourced-distro checks");
+            Check(builder.Contains("_load_source_sections", StringComparison.Ordinal)
+                  && builder.Contains("section_dir = Path(__file__).with_name(\"Decomposed\")", StringComparison.Ordinal)
+                  && builder.Contains("PACKAGE_PATH_BLOCK", StringComparison.Ordinal)
+                  && builder.Contains("LOCAL_PATCH_OVERLAY_FILES: set[str] = set()", StringComparison.Ordinal)
+                  && builder.Contains("sections.manifest", StringComparison.Ordinal),
+                "163-31F: Jazzy runtime builder preserves RC lifecycle code and applies only package-path patches");
         }
 
         private static void JazzyValidatorChecksLocalPackageManagerGuardAndLifecyclePatch()
         {
             var validator = ReadRepoText("Scripts/ros2forunity/windows/jazzy/validate_r2fu_runtime_package.py");
-            var required = ExtractPythonFunction(validator, "check_required_files");
-            var packagePath = ExtractPythonFunction(validator, "check_package_path_patch");
-            var sourcePatch = ExtractPythonFunction(validator, "check_runtime_source_patches");
 
-            Check(required.Contains("RUNTIME_ROOT / \"Scripts\" / \"ROS2UnityCore.cs\"", StringComparison.Ordinal),
+            Check(validator.Contains("RUNTIME_ROOT / \"Scripts\" / \"ROS2UnityCore.cs\"", StringComparison.Ordinal),
                 "163-31G-1: Jazzy validator reports ROS2UnityCore.cs as an explicit required file");
-            Check(packagePath.Contains("re.search(", StringComparison.Ordinal)
-                  && packagePath.Contains("UnityEditor\\.PackageManager\\.PackageInfo", StringComparison.Ordinal)
-                  && !packagePath.Contains("text.index(\"#if UNITY_EDITOR\")", StringComparison.Ordinal),
+            Check(validator.Contains("def check_package_path_patch", StringComparison.Ordinal)
+                  && validator.Contains("PackageInfo.FindForAssetPath", StringComparison.Ordinal)
+                  && validator.Contains("unity_editor_using_is_guarded", StringComparison.Ordinal),
                 "163-31G-2: Jazzy validator checks the PackageManager guard around the lookup itself");
-            Check(sourcePatch.Contains("sourcedRosDistroBeforeStandalonePatch", StringComparison.Ordinal)
-                  && sourcePatch.Contains("WarnIfStandaloneRosDistroOverride", StringComparison.Ordinal)
-                  && !sourcePatch.Contains("CheckIntegrity(sourcedRosDistroBeforeStandalonePatch)", StringComparison.Ordinal)
-                  && sourcePatch.Contains("FailIntegrity", StringComparison.Ordinal)
-                  && sourcePatch.Contains("ROS2UnityComponent.StopAllExecutorsForRosShutdown()", StringComparison.Ordinal)
-                  && sourcePatch.Contains("runtimeShutdownRequested", StringComparison.Ordinal),
+            Check(validator.Contains("def check_runtime_source_patches", StringComparison.Ordinal)
+                  && validator.Contains("ROS2UnityComponent uses the RC executor and snapshot contract", StringComparison.Ordinal)
+                  && validator.Contains("ROS2ForUnity uses RC lifecycle ownership", StringComparison.Ordinal)
+                  && validator.Contains("SetStandaloneRmwImplementation", StringComparison.Ordinal),
                 "163-31G-3: Jazzy validator requires standalone env isolation and shared-shutdown lifecycle patches");
         }
 

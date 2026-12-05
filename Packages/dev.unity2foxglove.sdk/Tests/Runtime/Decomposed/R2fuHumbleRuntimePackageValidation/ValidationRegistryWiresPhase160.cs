@@ -89,55 +89,6 @@ namespace Unity.FoxgloveSDK.Tests
             return match.Success ? match.Groups[1].Value : string.Empty;
         }
 
-        private static string PlannedRuntimeSection(string json)
-        {
-            var match = Regex.Match(
-                json ?? string.Empty,
-                "\"plannedRuntimePackages\"\\s*:\\s*\\[(.*?)\\]",
-                RegexOptions.Singleline | RegexOptions.CultureInvariant);
-            return match.Success ? match.Groups[1].Value : string.Empty;
-        }
-
-        private static string ExtractMethodBody(string source, string methodName)
-        {
-            var marker = methodName + "(";
-            var signature = source.IndexOf(marker, StringComparison.Ordinal);
-            if (signature < 0)
-                return string.Empty;
-
-            var openBrace = source.IndexOf('{', signature);
-            if (openBrace < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = openBrace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(openBrace, i - openBrace + 1);
-                }
-            }
-
-            return string.Empty;
-        }
-
-        private static int CountSubstring(string source, string value)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += value.Length;
-            }
-
-            return count;
-        }
-
         private static void RunCheckGroup(string name, Action action)
         {
             try

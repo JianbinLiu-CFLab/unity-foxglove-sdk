@@ -77,46 +77,50 @@ namespace Unity.FoxgloveSDK.Tests
             var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var componentSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
 
-            Check(runtimeSource.Contains("shutdownInProgress", StringComparison.Ordinal)
-                  && runtimeSource.Contains("private static volatile bool isInitialized = false;", StringComparison.Ordinal)
+            Check(runtimeSource.Contains("shutdownCompletionInProgress", StringComparison.Ordinal)
+                  && runtimeSource.Contains("private static LifecycleState lifecycleState", StringComparison.Ordinal)
                   && runtimeSource.Contains("TryBeginShutdownLocked()", StringComparison.Ordinal)
-                  && runtimeSource.Contains("CompleteShutdownShared()", StringComparison.Ordinal),
+                  && runtimeSource.Contains("CompleteShutdownShared()", StringComparison.Ordinal)
+                  && runtimeSource.Contains("TryReleaseNativeContextLocked()", StringComparison.Ordinal),
                 "162-E5: Lyrical ROS2 context shutdown is serialized across editor reload/play-mode exits");
             var completeShutdown = ExtractMethod(runtimeSource, "private static void CompleteShutdownShared()");
-            var finishShutdown = ExtractMethod(runtimeSource, "private static void FinishShutdownShared()");
             Check(completeShutdown.Contains("ROS2UnityComponent.StopAllExecutorsForRosShutdown()", StringComparison.Ordinal)
-                  && completeShutdown.Contains("FinishShutdownShared();", StringComparison.Ordinal)
-                  && finishShutdown.Contains("Ros2cs.Shutdown()", StringComparison.Ordinal),
-                "162-E6: Lyrical runtime stops ROS2 executor threads before unloading Zenoh/RMW through Ros2cs.Shutdown");
+                  && completeShutdown.Contains("CompleteNativeShutdownLocked();", StringComparison.Ordinal)
+                  && runtimeSource.Contains("Ros2cs.TryShutdown(out error)", StringComparison.Ordinal),
+                "162-E6: Lyrical runtime stops ROS2 executor threads before retryable native shutdown");
             var constructor = ExtractMethod(runtimeSource, "internal ROS2ForUnity()");
             var windowsBlockStart = constructor.IndexOf("if (GetOS() == Platform.Windows)", StringComparison.Ordinal);
             var windowsBlockEnd = constructor.IndexOf("} else {", windowsBlockStart, StringComparison.Ordinal);
             var windowsBlock = windowsBlockStart >= 0 && windowsBlockEnd > windowsBlockStart
                 ? constructor.Substring(windowsBlockStart, windowsBlockEnd - windowsBlockStart)
                 : string.Empty;
-            Check(runtimeSource.Contains("#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN", StringComparison.Ordinal)
-                  && runtimeSource.Contains("PlatformNotSupportedException(\"Windows CRT environment updates require a Windows Unity build target.\")", StringComparison.Ordinal)
+            Check(windowsBlock.Contains("SetEnvPathVariable();", StringComparison.Ordinal)
+                  && constructor.IndexOf("SetStandaloneRosDistro(currentRos2Version)", StringComparison.Ordinal) < windowsBlockStart
+                  && constructor.IndexOf("SetStandalonePrefixPath();", StringComparison.Ordinal) < windowsBlockStart
+                  && constructor.IndexOf("SetStandaloneRmwImplementation();", StringComparison.Ordinal) < windowsBlockStart
+                  && constructor.IndexOf("SetStandaloneRcutilsConsoleMode();", StringComparison.Ordinal) < windowsBlockStart
                   && !windowsBlock.Contains("SetStandaloneRosDistro(currentRos2Version)", StringComparison.Ordinal)
                   && !windowsBlock.Contains("SetStandalonePrefixPath();", StringComparison.Ordinal)
                   && !windowsBlock.Contains("SetStandaloneRmwImplementation();", StringComparison.Ordinal)
                   && !windowsBlock.Contains("SetStandaloneRcutilsConsoleMode();", StringComparison.Ordinal),
-                "162-E6b: Lyrical Windows environment setup is symbol-guarded and not repeated after standalone setup");
+                "162-E6b: Lyrical Windows PATH setup follows standalone environment setup without repeating it");
             Check(componentSource.Contains("private static readonly HashSet<ROS2UnityComponent> instances", StringComparison.Ordinal)
                   && componentSource.Contains("instances.Add(this)", StringComparison.Ordinal)
                   && componentSource.Contains("instances.Remove(this)", StringComparison.Ordinal)
                   && componentSource.Contains("public static bool StopAllExecutorsForRosShutdown()", StringComparison.Ordinal),
                 "162-E7: Lyrical ROS2UnityComponent tracks active components for cooperative native shutdown");
             Check(componentSource.Contains("runtimeShutdownRequested", StringComparison.Ordinal)
-                  && componentSource.Contains("MarkRuntimeShutdown()", StringComparison.Ordinal)
-                  && componentSource.Contains("component.MarkRuntimeShutdown();", StringComparison.Ordinal)
+                  && componentSource.Contains("MarkRuntimeShutdownPendingExecutor()", StringComparison.Ordinal)
+                  && componentSource.Contains("if (runtimeShutdownRequested)", StringComparison.Ordinal)
                   && componentSource.Contains("throw new ObjectDisposedException(nameof(ROS2UnityComponent))", StringComparison.Ordinal)
                   && componentSource.Contains("ros2forUnity == null", StringComparison.Ordinal),
                 "162-E8: Lyrical ROS2UnityComponent does not reinitialize after shared runtime shutdown starts");
-            Check(componentSource.Contains("private void Awake()", StringComparison.Ordinal)
-                  && componentSource.Contains("ROS2ForUnity.PrewarmUnityPaths();", StringComparison.Ordinal)
-                  && !componentSource.Contains("            runtimeShutdownRequested = false;", StringComparison.Ordinal),
+            var awake = ExtractMethod(componentSource, "void Awake()");
+            Check(awake.Contains("ROS2ForUnity.PrewarmUnityMainThreadPaths();", StringComparison.Ordinal)
+                  && !awake.Contains("runtimeShutdownRequested = false;", StringComparison.Ordinal),
                 "162-E8b: Lyrical ROS2UnityComponent prewarms Unity path Lazy values and has no dead shutdown reset");
-            Check(runtimeSource.Contains("if (!isInitialized || shutdownInProgress)", StringComparison.Ordinal),
+            Check(runtimeSource.Contains("lifecycleState != LifecycleState.Initialized", StringComparison.Ordinal)
+                  && runtimeSource.Contains("return false;", StringComparison.Ordinal),
                 "162-E9: Lyrical runtime reports not-ready while native shutdown is in progress");
         }
 
@@ -172,10 +176,9 @@ namespace Unity.FoxgloveSDK.Tests
             foreach (var package in new[] { HumbleRuntimePackage, JazzyRuntimePackage, RuntimePackage })
             {
                 var node = ReadRepoText(package + "/Runtime/Ros2ForUnity/Scripts/ROS2Node.cs");
-                Check(node.Contains("SetPolicies(", StringComparison.Ordinal)
-                      && node.Contains("QOS_POLICY_HISTORY_KEEP_LAST", StringComparison.Ordinal)
-                      && node.Contains("QOS_POLICY_RELIABILITY_BEST_EFFORT", StringComparison.Ordinal)
-                      && node.Contains("QOS_POLICY_DURABILITY_VOLATILE", StringComparison.Ordinal),
+                Check(node.Contains("public Publisher<T> CreateSensorPublisher<T>(string topicName)", StringComparison.Ordinal)
+                      && node.Contains("QosPresetProfile.SENSOR_DATA", StringComparison.Ordinal)
+                      && node.Contains("CreatePublisher<T>(topicName, sensorProfile)", StringComparison.Ordinal),
                     "162-F-runtime: " + package + " CreateSensorPublisher explicitly maps sensor QoS");
             }
         }
@@ -185,8 +188,9 @@ namespace Unity.FoxgloveSDK.Tests
             var componentSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
             var okMethod = ExtractMethod(componentSource, "public bool Ok()");
             var startMethod = ExtractMethod(componentSource, "void Start()");
+            var updateMethod = ExtractMethod(componentSource, "void Update()");
             var startExecutorMethod = ExtractMethod(componentSource, "private void StartExecutor()");
-            var stopExecutorMethod = ExtractMethod(componentSource, "private void StopExecutor()");
+            var stopExecutorMethod = ExtractMethod(componentSource, "private bool StopExecutor()");
 
             Check(componentSource.Contains("[DisallowMultipleComponent]", StringComparison.Ordinal),
                 "162-G1: Lyrical ROS2UnityComponent prevents accidental duplicate components");
@@ -196,13 +200,16 @@ namespace Unity.FoxgloveSDK.Tests
                      < okMethod.LastIndexOf("lock (mutex)", StringComparison.Ordinal),
                 "162-G2: Lyrical Ok() releases its first mutex section before lazy ROS2 construction");
             Check(startMethod.Contains("LazyConstruct();", StringComparison.Ordinal)
-                  && startMethod.Contains("StartExecutor();", StringComparison.Ordinal),
-                "162-G3: Lyrical executor starts during Start() instead of waiting only for FixedUpdate");
-            Check(startExecutorMethod.Contains("executorThread.Name = \"ROS2UnityComponent.Executor\";", StringComparison.Ordinal),
-                "162-G4: Lyrical executor thread has a profiler/crash-dump name");
-            Check(stopExecutorMethod.Contains("Idempotent by design", StringComparison.Ordinal)
-                  && stopExecutorMethod.Contains("threadToJoin != null && threadToJoin != Thread.CurrentThread", StringComparison.Ordinal),
-                "162-G5: Lyrical StopExecutor documents and preserves idempotent bounded join semantics");
+                  && !startMethod.Contains("StartExecutor();", StringComparison.Ordinal)
+                  && updateMethod.Contains("StartExecutor();", StringComparison.Ordinal),
+                "162-G3: Lyrical executor starts from Update after construction, including timeScale = 0");
+            Check(startExecutorMethod.Contains("executor.Start();", StringComparison.Ordinal)
+                  && startExecutorMethod.Contains("executor.IsRunning", StringComparison.Ordinal),
+                "162-G4: Lyrical executor lifecycle owns thread startup and running-state checks");
+            Check(stopExecutorMethod.Contains("executor.IsExecutorThread", StringComparison.Ordinal)
+                  && stopExecutorMethod.Contains("executor.Stop()", StringComparison.Ordinal)
+                  && stopExecutorMethod.Contains("did not stop within 2 seconds", StringComparison.Ordinal),
+                "162-G5: Lyrical StopExecutor rejects self-stop and uses a bounded lifecycle stop");
         }
 
         private static void Phase162ValidationRegistryIsWired()
@@ -211,7 +218,7 @@ namespace Unity.FoxgloveSDK.Tests
             var adapterManifest = ReadRepoText(AdapterPackage + "/Compliance/ros2-for-unity-adoption-manifest.json");
             Check(registry.Contains("Ci(\"--phase162\", \"Phase 162: phase 146B validation for the R2FU Lyrical Win64 runtime package\", R2fuLyricalRuntimePackageValidation.ValidatePhase162", StringComparison.Ordinal),
                 "162-H1: validation registry wires --phase162");
-            Check(adapterManifest.Contains("\"artifactSha256\": \"" + Phase162ArtifactSha + "\"", StringComparison.Ordinal)
+            Check(adapterManifest.Contains("\"artifactSha256\": \"" + CurrentLyricalArtifactSha() + "\"", StringComparison.Ordinal)
                   && adapterManifest.Contains("\"supportedRmwImplementations\"", StringComparison.Ordinal)
                   && adapterManifest.Contains("\"rmw_zenoh_cpp\"", StringComparison.Ordinal)
                   && adapterManifest.Contains("\"rosgraph_msgs_assembly.dll\"", StringComparison.Ordinal),

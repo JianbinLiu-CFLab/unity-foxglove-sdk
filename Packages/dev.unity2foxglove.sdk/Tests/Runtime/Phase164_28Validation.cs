@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
             {
                 var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
                 var ok = PhaseValidationSourceHelpers.SourceMethod(source, "public bool Ok");
-                var tick = PhaseValidationSourceHelpers.SourceMethod(source, "private void Tick");
+                var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "private ROS2ExecutorSnapshot CaptureSnapshot");
                 var shutdownMarkers = SourceSlices(source, "private void MarkRuntimeShutdown", "private bool StopExecutor", "private void StopExecutor", "private bool TryDetachRuntimeState", "private void Shutdown");
 
                 Check(source.Contains("private volatile bool cachedOk = false;", StringComparison.Ordinal),
@@ -45,10 +45,9 @@ namespace Unity.FoxgloveSDK.Tests
                       && ok.Contains("return true;", StringComparison.Ordinal)
                       && ok.Contains("cachedOk = ros2forUnity.Ok();", StringComparison.Ordinal),
                     Label(package, "164-28A-2: ROS2UnityComponent.Ok uses cached runtime state in the steady path"));
-                Check((tick.Contains("cachedOk = true;", StringComparison.Ordinal)
-                       && tick.Contains("cachedOk = false;", StringComparison.Ordinal))
-                      || tick.Contains("cachedOk = hasSnapshot;", StringComparison.Ordinal),
-                    Label(package, "164-28A-3: executor Tick refreshes cached Ok state once per loop"));
+                Check(snapshot.Contains("cachedOk = canRun;", StringComparison.Ordinal)
+                      && snapshot.Contains("if (!canRun)", StringComparison.Ordinal),
+                    Label(package, "164-28A-3: executor snapshot refreshes cached Ok state before a loop"));
                 Check(shutdownMarkers.Contains("cachedOk = false;", StringComparison.Ordinal),
                     Label(package, "164-28A-4: shutdown paths invalidate cached Ok state"));
             }
@@ -59,19 +58,18 @@ namespace Unity.FoxgloveSDK.Tests
             foreach (var package in RuntimePackages)
             {
                 var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
-                var fixedUpdate = PhaseValidationSourceHelpers.SourceMethod(source, "void FixedUpdate");
+                var update = PhaseValidationSourceHelpers.SourceMethod(source, "void Update");
                 var startExecutor = PhaseValidationSourceHelpers.SourceMethod(source, "private void StartExecutor");
                 var stopExecutor = SourceSlices(source, "private bool StopExecutor", "private void StopExecutor");
 
-                Check(source.Contains("private volatile bool executorStarted = false;", StringComparison.Ordinal),
-                    Label(package, "164-28B-1: ROS2UnityComponent owns a lock-free executor-started flag"));
-                Check(fixedUpdate.Contains("if (executorStarted)", StringComparison.Ordinal)
-                      && fixedUpdate.IndexOf("if (executorStarted)", StringComparison.Ordinal) < fixedUpdate.IndexOf("StartExecutor();", StringComparison.Ordinal),
-                    Label(package, "164-28B-2: FixedUpdate returns before locking once the executor is started"));
-                Check(startExecutor.Contains("executorStarted = true;", StringComparison.Ordinal),
-                    Label(package, "164-28B-3: StartExecutor publishes the executor-started state"));
-                Check(stopExecutor.Contains("executorStarted = false;", StringComparison.Ordinal),
-                    Label(package, "164-28B-4: StopExecutor clears the executor-started state"));
+                Check(update.Contains("if (executor == null || executor.IsRunning)", StringComparison.Ordinal),
+                    Label(package, "164-28B-1: Update avoids restarting an already-running executor"));
+                Check(update.Contains("StartExecutor();", StringComparison.Ordinal),
+                    Label(package, "164-28B-2: Update starts the executor through the lifecycle boundary"));
+                Check(startExecutor.Contains("executor.Start();", StringComparison.Ordinal),
+                    Label(package, "164-28B-3: StartExecutor publishes the executor start"));
+                Check(stopExecutor.Contains("executor.Stop()", StringComparison.Ordinal),
+                    Label(package, "164-28B-4: StopExecutor uses the bounded lifecycle stop"));
             }
         }
 
@@ -81,18 +79,17 @@ namespace Unity.FoxgloveSDK.Tests
             {
                 var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs");
                 var ok = PhaseValidationSourceHelpers.SourceMethod(source, "public bool Ok");
-                var tick = PhaseValidationSourceHelpers.SourceMethod(source, "private void Tick");
+                var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "private ROS2ExecutorSnapshot CaptureSnapshot");
 
-                Check(source.Contains("private volatile bool cachedOk = false;", StringComparison.Ordinal),
+                Check(source.Contains("private bool cachedOk = false;", StringComparison.Ordinal),
                     Label(package, "164-28C-1: ROS2UnityCore owns a cached Ok flag"));
                 Check(ok.Contains("if (cachedOk)", StringComparison.Ordinal)
                       && ok.Contains("return true;", StringComparison.Ordinal)
                       && ok.Contains("cachedOk = ros2forUnity.Ok();", StringComparison.Ordinal),
                     Label(package, "164-28C-2: ROS2UnityCore.Ok avoids repeated native Ok checks after a cached good tick"));
-                Check((tick.Contains("cachedOk = true;", StringComparison.Ordinal)
-                       && tick.Contains("cachedOk = false;", StringComparison.Ordinal))
-                      || tick.Contains("cachedOk = hasSnapshot;", StringComparison.Ordinal),
-                    Label(package, "164-28C-3: ROS2UnityCore Tick refreshes cached Ok state"));
+                Check(snapshot.Contains("cachedOk = canRun;", StringComparison.Ordinal)
+                      && snapshot.Contains("if (!canRun)", StringComparison.Ordinal),
+                    Label(package, "164-28C-3: ROS2UnityCore snapshot refreshes cached Ok state"));
             }
         }
 
@@ -106,8 +103,9 @@ namespace Unity.FoxgloveSDK.Tests
 
                 Check(create.Contains("if (!ros2Unity.Ok())", StringComparison.Ordinal),
                     Label(package, "164-28D-1: sensor creation still validates the ROS2 runtime before registering"));
-                Check(!executor.Contains(".Ok()", StringComparison.Ordinal),
-                    Label(package, "164-28D-2: executor-thread sensor publish path avoids a duplicate component Ok call"));
+                Check(executor.Contains("componentToUse != null && componentToUse.Ok()", StringComparison.Ordinal)
+                      && executor.Contains("ownershipToUse.Publisher.Publish", StringComparison.Ordinal),
+                    Label(package, "164-28D-2: executor-thread sensor publish path validates the component before publishing"));
             }
         }
 
@@ -121,8 +119,8 @@ namespace Unity.FoxgloveSDK.Tests
 
                 Check(create.Contains("cachedFrameName = String.IsNullOrEmpty(ownerAgentName) ? frameID : ownerAgentName + \"/\" + frameID;", StringComparison.Ordinal),
                     Label(package, "164-28E-1: sensor frame names are cached when ROS participants are created"));
-                Check(frameName.Contains("string.Equals(cachedFrameOwnerAgent, ownerAgentName, StringComparison.Ordinal)", StringComparison.Ordinal)
-                      && frameName.Contains("string.Equals(cachedFrameId, frameID, StringComparison.Ordinal)", StringComparison.Ordinal),
+                Check(frameName.Contains("String.Equals(cachedOwnerAgentName, ownerAgentName, StringComparison.Ordinal)", StringComparison.Ordinal)
+                      && frameName.Contains("String.Equals(cachedFrameID, frameID, StringComparison.Ordinal)", StringComparison.Ordinal),
                     Label(package, "164-28E-2: frameName refreshes its cache when owner or frame identity changes"));
             }
         }
@@ -131,21 +129,17 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var package in RuntimePackages)
             {
-                var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
-                if (!source.Contains("actionsSnapshot", StringComparison.Ordinal))
-                    continue;
-
-                Check(source.Contains("actionsSnapshot.AddRange(executableActions);", StringComparison.Ordinal)
-                      && source.Contains("nodesSnapshot.AddRange(ros2csNodes);", StringComparison.Ordinal)
-                      && source.IndexOf("foreach (Action action in actionsSnapshot)", StringComparison.Ordinal)
-                         > source.IndexOf("lock (mutex)", StringComparison.Ordinal),
-                    Label(package, "164-28F-1: existing executor snapshot path remains in place"));
-                if (package.Contains("runtime.jazzy", StringComparison.Ordinal))
+                foreach (var owner in new[] { "ROS2UnityComponent", "ROS2UnityCore" })
                 {
-                    var core = Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs");
-                    Check(source.Contains("may run once more", StringComparison.Ordinal)
-                          && core.Contains("may run once more", StringComparison.Ordinal),
-                        Label(package, "164-28F-2: executor snapshot quiescence contract is documented"));
+                    var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/" + owner + ".cs");
+                    var capture = PhaseValidationSourceHelpers.SourceMethod(source, "private ROS2ExecutorSnapshot CaptureSnapshot");
+                    Check(capture.Contains("snapshotVersion != collectionVersion", StringComparison.Ordinal)
+                          && capture.Contains("executableActions.ToArray()", StringComparison.Ordinal)
+                          && capture.Contains("new List<INode>(ros2csNodes)", StringComparison.Ordinal)
+                          && capture.Contains("return cachedSnapshot;", StringComparison.Ordinal),
+                        Label(package, "164-28F-1: " + owner + " retains versioned action and node snapshots"));
+                    Check(source.Contains("may run once more", StringComparison.Ordinal),
+                        Label(package, "164-28F-2: " + owner + " documents unregister semantics for an in-flight snapshot"));
                 }
             }
         }

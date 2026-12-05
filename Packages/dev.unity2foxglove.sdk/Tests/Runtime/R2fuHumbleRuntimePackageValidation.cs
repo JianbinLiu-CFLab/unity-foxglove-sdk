@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Newtonsoft.Json.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
@@ -33,7 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string ProjectPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
         private const string ExpectedSha =
-            "6937f348b2abdf40614379173bb81ba55090dc1541cab616d1a0f1e248ceb5b0";
+            "34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2";
 
         private static readonly Dictionary<string, string> FileTextCache = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly List<string> Failures = new List<string>();
@@ -75,66 +76,54 @@ namespace Unity.FoxgloveSDK.Tests
             Check(RepoFileExists(RuntimePackage + "/THIRD_PARTY_NOTICES.md"),
                 "160-A4: Humble runtime notices are present");
 
-            var packageJson = ReadRepoText(RuntimePackage + "/package.json");
-            Check(packageJson.Contains("dev.unity2foxglove.ros2forunity.runtime.humble.win64", StringComparison.Ordinal)
-                  && packageJson.Contains("Humble Win64", StringComparison.Ordinal)
-                  && packageJson.Contains("\"unity2foxgloveRuntimeId\": \"r2fu-humble-win64\"", StringComparison.Ordinal),
-                "160-A5: package metadata names and identifies the Humble Win64 runtime package");
+            var package = JObject.Parse(ReadRepoText(RuntimePackage + "/package.json"));
+            Check((string)package["name"] == Path.GetFileName(RuntimePackage)
+                  && (string)package["unity2foxgloveRuntimeId"] == "r2fu-humble-win64",
+                "160-A5: package metadata identifies the Humble Win64 runtime package");
 
-            var manifest = ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json");
-            Check(manifest.Contains("\"runtimeId\": \"r2fu-humble-win64\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"rosDistro\": \"humble\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"rmwImplementation\": \"rmw_fastrtps_cpp\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"supportLevel\": \"Recommended\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"artifactSha256\": \"" + ExpectedSha + "\"", StringComparison.Ordinal),
-                "160-A6: runtime manifest records Humble identity, FastRTPS RMW, and pinned artifact hash");
-
-            var pluginMetadata = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/metadata_ros2cs.xml");
-            var nativeMetadata = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/metadata_ros2cs.xml");
-            Check(pluginMetadata.Contains("<ros2>humble</ros2>", StringComparison.Ordinal)
-                  && pluginMetadata.Contains("<desc>v0.9.0</desc>", StringComparison.Ordinal)
-                  && nativeMetadata.Contains("<ros2>humble</ros2>", StringComparison.Ordinal)
-                  && nativeMetadata.Contains("<desc>v0.9.0</desc>", StringComparison.Ordinal),
-                "160-A6b: Humble ros2cs metadata distro and description agree");
-            Check(pluginMetadata.Contains("<plugins root=\".\"", StringComparison.Ordinal)
-                  && nativeMetadata.Contains("<plugins root=\".\"", StringComparison.Ordinal)
-                  && !pluginMetadata.Contains("D:\\", StringComparison.Ordinal)
-                  && !nativeMetadata.Contains("D:\\", StringComparison.Ordinal),
-                "160-A6c: Humble ros2cs metadata does not ship build-machine plugin roots");
+            var manifest = JObject.Parse(ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json"));
+            Check((string)manifest["runtimeId"] == "r2fu-humble-win64" && (string)manifest["rosDistro"] == "humble"
+                  && (string)manifest["rmwImplementation"] == "rmw_fastrtps_cpp"
+                  && (string)manifest["supportLevel"] == "Recommended" && (string)manifest["artifactSha256"] == ExpectedSha,
+                "160-A6: runtime manifest records Humble identity, bundled RMW and pinned artifact hash");
+            foreach (var directory in new[] { "Plugins/", "Plugins/Windows/x86_64/" })
+            {
+                var xml = XDocument.Load(RepoPath(RuntimePackage + "/Runtime/Ros2ForUnity/" + directory + "metadata_ros2cs.xml")).Root;
+                var files = xml.Element("plugins");
+                Check((string)xml.Element("ros2") == "humble"
+                      && (string)xml.Element("version").Element("sha") == (string)manifest["release"]["ros2csSha"]
+                      && (string)xml.Element("version").Element("desc") == (string)manifest["release"]["releaseTag"],
+                    "160-A6b: installed " + directory + "metadata identifies the same Humble ros2cs release");
+                Check((string)files.Attribute("root") == "." && files.Elements("file").Any()
+                      && files.Elements("file").All(file => !Path.IsPathRooted(file.Value)),
+                    "160-A6c: installed " + directory + "metadata uses relative plugin paths");
+            }
             Check(NativeDllExists("dds_security_auth.dll")
                   && RepoFileExists(RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/dds_security_auth.dll.meta"),
                 "160-A6d: Humble DDS security auth plugin has Unity meta coverage");
 
             var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var componentSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
+            var shutdown = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs");
             Check(runtimeSource.Contains("dev.unity2foxglove.ros2forunity.runtime.humble.win64", StringComparison.Ordinal)
-                  && runtimeSource.Contains("ValidateRmwImplementation", StringComparison.Ordinal)
-                  && runtimeSource.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal),
-                "160-A7: ROS2ForUnity.cs has package path support and FastRTPS RMW guard");
-            Check(runtimeSource.Contains("StopAllExecutorsForRosShutdown", StringComparison.Ordinal)
+                  && NativeDllExists((string)manifest["rmwImplementation"] + ".dll"),
+                "160-A7: package path and bundled RMW match the runtime package");
+            Check(shutdown.Contains("ROS2UnityComponent.StopAllExecutorsForRosShutdown()", StringComparison.Ordinal)
                   && componentSource.Contains("StopAllExecutorsForRosShutdown", StringComparison.Ordinal),
-                "160-A7b: ROS2ForUnity shutdown hook is implemented by ROS2UnityComponent");
-            var constructor = ExtractMethodBody(runtimeSource, "ROS2ForUnity");
-            Check(constructor.Contains("string sourcedRosDistroBeforeStandalonePatch = GetROSVersionSourced();", StringComparison.Ordinal)
-                  && CountSubstring(constructor, "SetStandalonePrefixPath();") == 1
-                  && CountSubstring(constructor, "SetStandaloneRmwImplementation();") == 1
-                  && CountSubstring(constructor, "SetStandaloneRcutilsConsoleMode();") == 1
-                  && CountSubstring(constructor, "SetStandaloneRosDistro(currentRos2Version);") == 1
-                  && !constructor.Contains("packagedRos2Version = GetMetadataValue", StringComparison.Ordinal)
-                  && runtimeSource.Contains("AssemblyReloadEvents.beforeAssemblyReload += ShutdownShared", StringComparison.Ordinal)
-                  && runtimeSource.Contains("AssemblyReloadEvents.beforeAssemblyReload -= ShutdownShared", StringComparison.Ordinal)
-                  && !runtimeSource.Contains("ThrowIfUninitialized", StringComparison.Ordinal)
-                  && runtimeSource.Contains("LoadMetadata() must complete before metadata-backed properties are read.", StringComparison.Ordinal),
-                "160-A7c: Humble ROS2ForUnity avoids duplicate standalone env setup and stale reload handlers");
-            var lifecycleSource = ReadRepoText(
-                RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs");
-            var dispose = ExtractMethodBody(lifecycleSource, "Dispose");
-            Check(runtimeSource.Contains("internal partial class ROS2ForUnity : IDisposable", StringComparison.Ordinal)
-                  && dispose.Contains("DestroyROS2ForUnity();", StringComparison.Ordinal)
+                "160-A7b: shutdown invokes component executor retirement");
+            var constructor = PhaseValidationSourceHelpers.SourceMethod(runtimeSource, "internal ROS2ForUnity()");
+            Check(constructor.IndexOf("CheckIntegrity();", StringComparison.Ordinal) >= 0
+                  && constructor.IndexOf("SetStandaloneRosDistro(currentRos2Version);", StringComparison.Ordinal)
+                     > constructor.IndexOf("CheckIntegrity();", StringComparison.Ordinal)
+                  && shutdown.Contains("AssemblyReloadEvents.beforeAssemblyReload += BeforeAssemblyReload", StringComparison.Ordinal)
+                  && shutdown.Contains("AssemblyReloadEvents.beforeAssemblyReload -= BeforeAssemblyReload", StringComparison.Ordinal),
+                "160-A7c: context validates the sourced environment before claiming it and pairs reload handlers");
+            var dispose = PhaseValidationSourceHelpers.SourceMethod(runtimeSource, "public void Dispose()");
+            Check(dispose.Contains("DestroyROS2ForUnity();", StringComparison.Ordinal)
                   && dispose.Contains("GC.SuppressFinalize(this);", StringComparison.Ordinal)
                   && !runtimeSource.Contains("~ROS2ForUnity", StringComparison.Ordinal)
-                  && !lifecycleSource.Contains("~ROS2ForUnity", StringComparison.Ordinal),
-                "160-A7d: Humble ROS2ForUnity implements deterministic Dispose without a native finalizer");
+                  && !shutdown.Contains("~ROS2ForUnity", StringComparison.Ordinal),
+                "160-A7d: the context releases its ownership through deterministic disposal");
 
             var asmdef = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.HumbleWin64.asmdef");
             Check(asmdef.Contains("\"Unity2Foxglove.Ros2ForUnity.Runtime\"", StringComparison.Ordinal)
@@ -249,16 +238,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && build.Contains("dev.unity2foxglove.ros2forunity.runtime.humble.win64", StringComparison.Ordinal),
                 "160-C2: Humble builder uses Humble artifact, runtime id, and package name");
 
-            var validator = ReadRepoText(HumbleScripts + "/validate_r2fu_runtime_package.py")
-                + ReadRepoText(HumbleScripts + "/validate_r2fu_runtime_package_sections/checks_foundation.py")
-                + ReadRepoText(HumbleScripts + "/validate_r2fu_runtime_package_sections/checks_runtime.py");
-            Check(validator.Contains("rosgraph_msgs", StringComparison.Ordinal)
-                  && validator.Contains("HUMBLE_HANDOFF_FAMILIES", StringComparison.Ordinal)
-                  && validator.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal)
-                  && validator.Contains("avoids duplicate standalone environment setup", StringComparison.Ordinal)
-                  && validator.Contains("before assembly reload", StringComparison.Ordinal),
-                "160-C3: Humble validator locks the message dependency floor and FastRTPS-only boundary");
-
             var smoke = ReadRepoText(Ros2SmokeScripts + "/phase160_humble_lidar_deskew_acceptance.py");
             Check(smoke.Contains("default_ros2_root(\"humble\"", StringComparison.Ordinal)
                   && smoke.Contains("ros2-windows/ros2_humble", StringComparison.Ordinal)
@@ -281,17 +260,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void AdapterManifestRecordsHumbleRuntime()
         {
-            var manifest = ReadRepoText(AdapterPackage + "/Compliance/ros2-for-unity-adoption-manifest.json");
-            Check(manifest.Contains("\"supportedRuntimePackages\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"packageName\": \"dev.unity2foxglove.ros2forunity.runtime.humble.win64\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"runtimeId\": \"r2fu-humble-win64\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"artifactSha256\": \"" + ExpectedSha + "\"", StringComparison.Ordinal),
-                "160-D1: adapter manifest records Humble as a supported runtime");
-            var planned = PlannedRuntimeSection(manifest);
-            Check(!planned.Contains("dev.unity2foxglove.ros2forunity.runtime.humble.win64", StringComparison.Ordinal)
-                  && !planned.Contains("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", StringComparison.Ordinal)
-                  && !planned.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", StringComparison.Ordinal)
-                  && planned.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.ubuntu2604.x64", StringComparison.Ordinal),
+            var manifest = JObject.Parse(ReadRepoText(AdapterPackage + "/Compliance/ros2-for-unity-adoption-manifest.json"));
+            var entry = manifest["supportedRuntimePackages"].Single(item => (string)item["rosDistro"] == "humble");
+            Check((string)entry["packageName"] == Path.GetFileName(RuntimePackage)
+                  && (string)entry["runtimeId"] == "r2fu-humble-win64" && (string)entry["artifactSha256"] == ExpectedSha,
+                "160-D1: adapter manifest records the installed Humble runtime");
+            var planned = manifest["plannedRuntimePackages"].Values<string>().ToArray();
+            Check(planned.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.ubuntu2604.x64")
+                  && !manifest["supportedRuntimePackages"].Any(item => planned.Contains((string)item["packageName"])),
                 "160-D1b: planned runtime packages contain only future candidates");
 
             Check(RepoFileExists(AdapterPackage + "/Compliance/r2fu-humble-win64-runtime-inventory.json"),

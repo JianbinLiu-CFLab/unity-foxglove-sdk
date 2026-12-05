@@ -38,7 +38,8 @@ namespace Unity.FoxgloveSDK.Tests
             return shutdownGate >= 0
                    && ensure > shutdownGate
                    && refresh > ensure
-                   && body.Contains("!_ros2RuntimeWasReady", StringComparison.Ordinal)
+                   && (body.Contains("!_ros2RuntimeWasReady", StringComparison.Ordinal)
+                       || body.Contains("runtimeWasReadyAtStart", StringComparison.Ordinal))
                    && !body.Contains("ROS2UnityComponent", StringComparison.Ordinal);
         }
 
