@@ -236,6 +236,27 @@ namespace Unity2Foxglove.Tests.PlayMode
         }
 
         [Test]
+        public void RotationOnlyMismatchCannotPassPoseTolerance()
+        {
+            var inside = ReplayPoseError.Measure(
+                Vector3.zero,
+                Quaternion.identity,
+                Vector3.zero,
+                Quaternion.AngleAxis(0.0999f, Vector3.up));
+
+            var outside = ReplayPoseError.Measure(
+                Vector3.zero,
+                Quaternion.identity,
+                Vector3.zero,
+                Quaternion.AngleAxis(0.1001f, Vector3.up));
+
+            Assert.That(inside.IsWithinTolerance, Is.True);
+            Assert.That(outside.IsValid, Is.True);
+            Assert.That(outside.PositionMetres, Is.Zero);
+            Assert.That(outside.IsWithinTolerance, Is.False);
+        }
+
+        [Test]
         public void RepeatedFrameAndMissingWriterStampAreIncompleteEvidence()
         {
             var first = new ReplayPoseFrame(13, 13, 1, 2, null);
