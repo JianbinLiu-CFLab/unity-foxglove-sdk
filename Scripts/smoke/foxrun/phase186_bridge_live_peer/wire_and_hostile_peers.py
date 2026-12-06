@@ -30,7 +30,10 @@ async def _run_foxglove_async(config: Mapping[str, Any]) -> Mapping[str, Any]:
         expected = set(str(topic) for topic in config["topics"])
         channels: dict[str, dict[str, Any]] = {}
         while set(channels) != expected and time.monotonic() < deadline:
-            frame = await asyncio.wait_for(websocket.recv(), timeout=5.0)
+            try:
+                frame = await asyncio.wait_for(websocket.recv(), timeout=deadline - time.monotonic())
+            except asyncio.TimeoutError:
+                break
             if not isinstance(frame, str):
                 continue
             try:
@@ -61,7 +64,10 @@ async def _run_foxglove_async(config: Mapping[str, Any]) -> Mapping[str, Any]:
             any(count < required_count for count in delivered.values())
             and time.monotonic() < deadline
         ):
-            frame = await asyncio.wait_for(websocket.recv(), timeout=5.0)
+            try:
+                frame = await asyncio.wait_for(websocket.recv(), timeout=deadline - time.monotonic())
+            except asyncio.TimeoutError:
+                break
             if not isinstance(frame, bytes) or len(frame) < 13 or frame[0] != FOXGLOVE_MESSAGE_OPCODE:
                 continue
             topic = ids.get(struct.unpack_from("<I", frame, 1)[0])
