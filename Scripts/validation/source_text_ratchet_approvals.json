@@ -98,6 +98,24 @@
       "replacement": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorClampsTheFrameIntervalAndKeepsTheRequestedFrequency",
       "base_count": 24,
       "head_count": 22
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
+      "validation_flag": "--phase139d",
+      "class": "A",
+      "reason": "Exercise explicit snapshot, ordinary cursor range delivery, and separation from WebSocket replay data.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_count": 12,
+      "head_count": 10
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
+      "validation_flag": "--phase163-55",
+      "class": "A",
+      "reason": "Cover the advance and seek behavior in the runtime, with the literal-brace test retained.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_count": 2,
+      "head_count": 1
     }
   ]
 }
