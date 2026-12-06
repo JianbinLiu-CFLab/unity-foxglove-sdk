@@ -803,6 +803,138 @@
       "head_signature": "88a6e23d43d66674994d9b906f6753f290e18afd",
       "reason": "Construct the fixture node with its generation while retaining the host call-count assertion.",
       "replacement": "Plan 213 ImuInboundTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase139DValidation/VerifyMethodExtractorHandlesLiteralBraces.cs",
+      "validation_flag": "--phase139d",
+      "class": "C",
+      "reason": "Keep the literal-brace parser test. Removing its TickCoordinator caller removes the two inferred product-source rows.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_signature": "75e62c97fc445ada602db5bd821e763a34863dfa25262323ffa96f9f806691f9",
+      "head_signature": "d58ec3381e76bbe85a01adb573f99ce7b2b4f36ca50daf6ac452aa0aceb0deb6",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
+          "sha256": "d7a63e7b29e75ca47d8001269a5cc717195e7b0943fe06ee9c84ae917e9149e8",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneSnapshot.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+          "sha256": "8df0d974cf20f2034f5f41bafb364afea29ba674d85d1d9c67df0d5da53d3088",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
+      "validation_flag": "--phase139d",
+      "class": "A",
+      "reason": "Exercise explicit snapshot, ordinary cursor range delivery, and separation from WebSocket replay data.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_signature": "a7595ff51bff59b54e521914cf577bc825ca690377a22c432e075c780b71da3d",
+      "head_signature": "e246fab3426a3eb070d2070841537f85bbb5ea38f252756a8e28cddb914b08e3"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
+      "validation_flag": "--phase139d",
+      "class": "C",
+      "reason": "Exercise explicit snapshot, ordinary cursor range delivery, and separation from WebSocket replay data.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_signature": "a7d167c6c84b7f80b54d781e663a221c68b104cfb50f7dfedcb30f6d3aaa9a12",
+      "head_signature": "124bcb1951121020468458ef571b420017df6ea50f069f1d18c5dab3f7001122",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
+          "sha256": "d7a63e7b29e75ca47d8001269a5cc717195e7b0943fe06ee9c84ae917e9149e8",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneSnapshot.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+          "sha256": "8df0d974cf20f2034f5f41bafb364afea29ba674d85d1d9c67df0d5da53d3088",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
+      "validation_flag": "--phase163-55",
+      "class": "A",
+      "reason": "Cover the advance and seek behavior in the runtime, with the literal-brace test retained.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_signature": "81a76d010918ded30cddbbd4da8cd28c38ee682e54a1319f7803c72d454d3e78",
+      "head_signature": "caaaf4b0d65041b314445e49d260660b78546bc3cf13a44a5333ae0363270fd8"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
+      "validation_flag": "--phase163-55",
+      "class": "C",
+      "reason": "Cover the advance and seek behavior in the runtime, with the literal-brace test retained.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_signature": "a39ea178392447fa6a35cdaad34a7502e78de27bbf2478c7dfd0c3975b6b653c",
+      "head_signature": "2e66cdcf2176a11a0aebc9addefec66e6aa2eaeda25896bc74859e1649833654",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
+          "sha256": "d7a63e7b29e75ca47d8001269a5cc717195e7b0943fe06ee9c84ae917e9149e8",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneSnapshot.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+          "sha256": "8df0d974cf20f2034f5f41bafb364afea29ba674d85d1d9c67df0d5da53d3088",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase114Validation/VerifyDocs.cs",
+      "validation_flag": "--phase114",
+      "class": "HARNESS",
+      "reason": "Keep the unchanged documentation assertions and approve the shared Phase114 harness fingerprint.",
+      "replacement": "--phase114",
+      "base_signature": "4cf8188d08c6e191e5ea61986802d7c36c18aa1e1795bf746f31e279f6774baa",
+      "head_signature": "f0387f1818a6350cee22d9f4cf7e5fab812c4e2db13908a7c52521131560718e"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase139DValidation/VerifyMethodExtractorHandlesLiteralBraces.cs",
+      "validation_flag": "--phase139d",
+      "class": "HARNESS",
+      "reason": "Keep the literal-brace parser test. Removing its TickCoordinator caller removes the two inferred product-source rows.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_signature": "ee23d66357fe4306cb84d6a2d588cb5e20cd66bed2a6e46c28cc4dae658ee9d6",
+      "head_signature": "a63568540fd5b74192fadb8d280be0783e879779d0da8f3d321847c3977282d1"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase114Validation.cs",
+      "validation_flag": "--phase114",
+      "class": "HARNESS",
+      "reason": "Exercise the recorded schema mismatch and compare the caller's failure with the runtime log.",
+      "replacement": "--phase114",
+      "base_signature": "6a758836d90736a0de1115e7095877a66f20e5f4a7c9a20e122cf0afe710764e",
+      "head_signature": "6614306878a8074f5ff8fdaba91e56d44ef85b0c908c544458f0beee1a4bcf6e"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
+      "validation_flag": "--phase139d",
+      "class": "HARNESS",
+      "reason": "Exercise explicit snapshot, ordinary cursor range delivery, and separation from WebSocket replay data.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_signature": "612ebd326b440acb945c31cd448a9811c29b85358fbd8849b448f84501cb688b",
+      "head_signature": "3f0d7b4fc752dfa22d63ccab7388f73dbfb70871c3a6f416eb941535746806cd"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
+      "validation_flag": "--phase163-55",
+      "class": "HARNESS",
+      "reason": "Cover the advance and seek behavior in the runtime, with the literal-brace test retained.",
+      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "base_signature": "28936813825c5c9e0ede7afd22e5d837ad38e49d001b7496f74375e6b185fdb2",
+      "head_signature": "9a9cbb553f875780fea9fd51d3c84e61408a03183ce536736980ab465b9de28c"
     }
   ],
   "required_behavior_runs": {
