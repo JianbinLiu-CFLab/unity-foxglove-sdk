@@ -1,0 +1,79 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
+{
+    public sealed class R2fuPlayEntryEnvironmentTests
+    {
+        private const string Key = "Unity2Foxglove.Tests.R2fuPlayEntryEnvironment.";
+        private const string Host = "R2fuPlayEntryEnvironmentFixture";
+        private const string Variable = "RMW_IMPLEMENTATION";
+        private const string Inherited = "rmw_play_entry_fixture";
+
+        [UnityTest]
+        [Category("R2fuExecutorRace")]
+        public IEnumerator PlayEntryKeepsPanelMiddlewareUntilReturningToEditMode()
+        {
+            if (!SessionState.GetBool(Key + "Active", false))
+            {
+                var previous = Environment.GetEnvironmentVariable(Variable);
+                SessionState.SetString(Key + "Previous", previous ?? string.Empty);
+                SessionState.SetBool(Key + "Active", true);
+                SetPlayEntryFixtureRmw(Inherited);
+
+                var fixture = new GameObject(Host);
+                fixture.SetActive(false);
+                var managerType = Type.GetType("Unity.FoxgloveSDK.Components.FoxgloveManager, Unity.FoxgloveSDK", true);
+                var serialized = new SerializedObject(fixture.AddComponent(managerType));
+                var ids = serialized.FindProperty("_foxRunPublishTransportIds");
+                ids.arraySize = 1;
+                ids.GetArrayElementAtIndex(0).stringValue = "unity2foxglove.r2fu";
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                var selection = Type.GetType("Unity2Foxglove.Ros2ForUnity.Editor.Ros2ForUnityRuntimeSelection, Unity2Foxglove.Ros2ForUnity.Editor", true);
+                var status = selection.GetMethod("GetStatus", new[] {typeof(string)}).Invoke(null,
+                    new object[] {Path.GetDirectoryName(Application.dataPath)});
+                var runtime = status.GetType().GetProperty("SelectedRuntime").GetValue(status);
+                var mode = selection.GetMethod("GetCommunicationModeForRuntime").Invoke(null, new[] {runtime});
+                var selected = (string)selection.GetMethod("GetRmwImplementationForCommunicationMode").Invoke(null, new[] {runtime, mode});
+                Assert.That(selected, Is.Not.Empty);
+                SessionState.SetString(Key + "Selected", selected);
+            }
+
+            yield return new EnterPlayMode();
+            if (Application.isPlaying)
+                SessionState.SetString(Key + "Observed", Environment.GetEnvironmentVariable(Variable) ?? "<unset>");
+            yield return new ExitPlayMode();
+
+            Assert.That(SessionState.GetString(Key + "Observed", "<unobserved>"), Is.EqualTo(SessionState.GetString(Key + "Selected", "")));
+            Assert.That(Environment.GetEnvironmentVariable(Variable), Is.EqualTo(Inherited));
+        }
+
+        [TearDown]
+        public void ReleasePlayEntryEnvironmentFixture()
+        {
+            if (!SessionState.GetBool(Key + "Active", false))
+                return;
+            SetPlayEntryFixtureRmw(SessionState.GetString(Key + "Previous", string.Empty));
+            foreach (var fixture in Resources.FindObjectsOfTypeAll<GameObject>().Where(item => item.name == Host && item.scene.IsValid()))
+                UnityEngine.Object.DestroyImmediate(fixture);
+            SessionState.EraseBool(Key + "Active");
+            foreach (var name in new[] {"Previous", "Selected", "Observed"})
+                SessionState.EraseString(Key + name);
+        }
+
+        private static void SetPlayEntryFixtureRmw(string value)
+        {
+            var owner = typeof(ROS2.ROS2UnityCore).Assembly.GetType("ROS2.ROS2ForUnity", true);
+            owner.GetMethod("SetProcessEnvironmentVariable", BindingFlags.NonPublic | BindingFlags.Static)
+                .Invoke(null, new object[] { Variable, value });
+        }
+    }
+}
