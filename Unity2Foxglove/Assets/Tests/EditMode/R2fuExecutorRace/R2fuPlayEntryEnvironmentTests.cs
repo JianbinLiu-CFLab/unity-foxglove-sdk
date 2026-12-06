@@ -17,6 +17,8 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
         private const string Variable = "RMW_IMPLEMENTATION";
         private const string Inherited = "rmw_play_entry_fixture";
         private static readonly string DomainId = Guid.NewGuid().ToString("N");
+        private static bool ExpectDomainReload => !EditorSettings.enterPlayModeOptionsEnabled
+            || (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) == 0;
 
         [UnityTest]
         [Category("R2fuExecutorRace")]
@@ -49,11 +51,9 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
                 SessionState.SetString(Key + "Selected", selected);
             }
 
-            var expectReload = !EditorSettings.enterPlayModeOptionsEnabled
-                || (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) == 0;
-            yield return new EnterPlayMode(expectReload);
+            yield return new EnterPlayMode(ExpectDomainReload);
             if (!Application.isPlaying && SessionState.GetString(Key + "Observed", string.Empty) == string.Empty)
-                yield return new EnterPlayMode(expectReload);
+                yield return new EnterPlayMode(ExpectDomainReload);
             yield return new ExitPlayMode();
 
             var entryDomain = SessionState.GetString(Key + "EntryDomain", string.Empty);
