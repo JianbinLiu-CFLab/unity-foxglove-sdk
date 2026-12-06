@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.IO;
@@ -25,6 +26,18 @@ namespace Unity.FoxgloveSDK.Core
     /// </summary>
     public partial class ReplayController : IDisposable
     {
+        /// <summary>Settled-scrub debounce before panel history is rebuilt, set to 250 ms.</summary>
+        internal const ulong ScrubHistoryDebounceNs = 250_000_000UL;
+        /// <summary>Maximum paused-scrub panel history window, set to the 30 seconds before the seek target.</summary>
+        internal const ulong ScrubHistoryWindowNs = 30_000_000_000UL;
+        /// <summary>Maximum settled history messages sent per Unity tick to avoid main-thread stalls.</summary>
+        internal const int ScrubHistoryMaxMessagesPerTick = 256;
+        /// <summary>Maximum messages retained for one settled history rebuild before transport headroom is applied.</summary>
+        internal const int ScrubHistoryMaxMessagesPerRequest = 5000;
+        /// <summary>Minimum transport frame headroom preserved while draining settled history messages.</summary>
+        internal const int ScrubHistoryQueueReserveFrames = 32;
+        /// <summary>Minimum transport byte headroom preserved while draining settled history messages.</summary>
+        internal const int ScrubHistoryQueueReserveBytes = 512 * 1024;
         private const int MaxPendingReplayCallbacks = 8192;
         private const long MaxPendingReplayCallbackPayloadBytes = 64L * 1024L * 1024L;
         private const long ReplayCallbackOverflowWarningIntervalTicks = 5L * 1000L * 1000L * 10L;
@@ -43,6 +56,10 @@ namespace Unity.FoxgloveSDK.Core
         private Dictionary<ushort, ReplayChannelBehavior> _channelBehaviorMap;
         /// <summary>Reusable replay tick output buffer to avoid per-frame list allocations.</summary>
         private readonly List<McapMessage> _replayTickBuffer = new();
+        private readonly object _panelHistoryLock = new();
+        /// <summary>Reusable paused-seek snapshot buffer to avoid per-request list allocations.</summary>
+        private readonly List<McapMessage> _replaySnapshotBuffer = new();
+        private readonly ReplayPanelHistoryBuffer _panelHistory = new();
         private bool _lastEnableHadSchemaMismatch;
         private bool _lastEnableBlockedBySchemaMismatch;
         private string _lastEnableFailureMessage = string.Empty;
@@ -63,11 +80,11 @@ namespace Unity.FoxgloveSDK.Core
         private readonly object _replayCallbackDrainGate = new();
         private long _lastReplayCallbackOverflowWarningTicks;
         private ulong _replaySessionId;
+        private ExternalReplayCursorReceipt _externalCursorReceipt;
+        private readonly object _replayHandlersGate = new();
         private bool _isDrainingReplayCallbacks;
         // Monotonic fence that invalidates callbacks transferred to a drain when replay stops.
         private long _replayCallbackGeneration;
-
-        internal ulong ReplaySessionId => Volatile.Read(ref _replaySessionId);
 
         /// <summary>Whether replay is enabled and the engine is loaded.</summary>
         public bool IsEnabled => Volatile.Read(ref _replayEnabled);
@@ -89,6 +106,63 @@ namespace Unity.FoxgloveSDK.Core
                 lock (_replayEngineLock)
                     return _replayEngine;
             }
+        }
+
+        /// <summary>
+        /// Fires when the replay engine outputs a message.
+        /// <para>First argument is the topic, second is the raw message data.</para>
+        /// </summary>
+        private Action<string, byte[]>[] _replayMessageHandlers = Array.Empty<Action<string, byte[]>>();
+        private Action<ReplayMessageContext>[] _replayMessageContextHandlers = Array.Empty<Action<ReplayMessageContext>>();
+        private Action<ReplayBatchContext>[] _replayBatchCompletedHandlers = Array.Empty<Action<ReplayBatchContext>>();
+
+        public event Action<string, byte[]> OnReplayMessage
+        {
+            add { AddHandler(ref _replayMessageHandlers, _replayHandlersGate, value); }
+            remove { RemoveHandler(ref _replayMessageHandlers, _replayHandlersGate, value); }
+        }
+
+        public event Action<ReplayMessageContext> OnReplayMessageContext
+        {
+            add { AddHandler(ref _replayMessageContextHandlers, _replayHandlersGate, value); }
+            remove { RemoveHandler(ref _replayMessageContextHandlers, _replayHandlersGate, value); }
+        }
+
+        public event Action<ReplayBatchContext> OnReplayBatchCompleted
+        {
+            add { AddHandler(ref _replayBatchCompletedHandlers, _replayHandlersGate, value); }
+            remove { RemoveHandler(ref _replayBatchCompletedHandlers, _replayHandlersGate, value); }
+        }
+
+        private static void AddHandler<T>(ref T[] cache, object handlersGate, T handler) where T : Delegate
+        {
+            lock (handlersGate)
+            {
+                cache = ToTypedHandlerArray<T>(
+                    Delegate.Combine(Delegate.Combine((Delegate[])(object)cache), handler));
+            }
+        }
+
+        private static void RemoveHandler<T>(ref T[] cache, object handlersGate, T handler) where T : Delegate
+        {
+            lock (handlersGate)
+            {
+                cache = ToTypedHandlerArray<T>(
+                    Delegate.Remove(Delegate.Combine((Delegate[])(object)cache), handler));
+            }
+        }
+
+        // LINQ-free conversion: ReplayController must not import System.Linq (see 134-3K-2).
+        private static T[] ToTypedHandlerArray<T>(Delegate combined) where T : Delegate
+        {
+            if (combined == null)
+                return Array.Empty<T>();
+
+            var invocationList = combined.GetInvocationList();
+            var result = new T[invocationList.Length];
+            for (var i = 0; i < invocationList.Length; i++)
+                result[i] = (T)invocationList[i];
+            return result;
         }
 
         /// <summary>Test-only hook to fire a replay message without loading an MCAP file.</summary>
@@ -227,6 +301,270 @@ namespace Unity.FoxgloveSDK.Core
                 DrainReplayCallbacks();
         }
 
+        /// <summary>
+        /// Advance replay messages through <paramref name="timeNs"/> for Unity
+        /// scene listeners only. This is used when Foxglove Remote files owns
+        /// the data timeline; Foxglove already reads MCAP bytes directly, so
+        /// Unity should not publish replay MessageData back over WebSocket.
+        /// </summary>
+        public void ApplyTickToScene(ulong timeNs)
+            => ApplyTickToScene(timeNs, deferCallbacks: false);
+
+        /// <summary>
+        /// Advance replay messages for scene listeners with optional deferred
+        /// callback draining.
+        /// </summary>
+        public void ApplyTickToScene(ulong timeNs, bool deferCallbacks)
+        {
+            var receipt = TakeExternalCursorReceipt();
+            ReplayCursorDispatchIssue? issue = null;
+            try
+            {
+                lock (_replayEngineLock)
+                {
+                    if (!IsEnabled || _replayEngine == null
+                        || (receipt != null && (!_replayEngine.IsLoaded || !_replayEngine.CanSeek)))
+                    {
+                        issue = ReplayCursorDispatchIssue.ReplayUnavailable;
+                        return;
+                    }
+
+                    // External-clock following: the scene MUST reach the Foxglove cursor
+                    // time every frame, or it lags further behind on every tick. The
+                    // engine's per-tick cap protects the *live* main-thread playback path
+                    // from bursts; it must not throttle external-cursor advance, or dense
+                    // (100Hz+ multi-topic) recordings accumulate unbounded delay. Per-frame
+                    // render-rate intervals are small; large jumps use the seek path, so an
+                    // uncapped drain here stays cheap.
+                    var savedCap = _replayEngine.MaxMessagesPerTick;
+                    _replayEngine.MaxMessagesPerTick = 0;
+                    try
+                    {
+                        issue = ReplayCursorDispatchIssue.QueryFailed;
+                        var messages = _replayEngine.Tick(timeNs, _replayTickBuffer);
+                        issue = null;
+                        var count = messages?.Count ?? 0;
+                        if (receipt == null && count == 0)
+                            return;
+
+                        var batchLogTimeNs = count == 0 ? timeNs : messages[count - 1].LogTime;
+                        if (!QueueReplaySceneBatch(messages, batchLogTimeNs, "ExternalCursor", receipt, ReplayCursorDispatchPath.Range))
+                            issue = ReplayCursorDispatchIssue.QueueFull;
+                    }
+                    finally
+                    {
+                        _replayEngine.MaxMessagesPerTick = savedCap;
+                    }
+                }
+            }
+            finally
+            {
+                if (issue.HasValue)
+                    receipt?.ReportIssue(issue.Value);
+            }
+
+            if (!deferCallbacks)
+                DrainReplayCallbacks();
+        }
+
+        internal void SetExternalCursorReceipt(ExternalReplayCursorReceipt receipt)
+            => _externalCursorReceipt = receipt;
+
+        private ExternalReplayCursorReceipt TakeExternalCursorReceipt()
+        {
+            var receipt = _externalCursorReceipt;
+            _externalCursorReceipt = null;
+            return receipt;
+        }
+
+        /// <summary>
+        /// Publish historical messages through <paramref name="timeNs"/> so
+        /// Foxglove panels can rebuild time-series views after a paused seek.
+        /// The scene uses a separate latest-state snapshot path.
+        /// </summary>
+        public void PublishSnapshot(FoxgloveSession session, ulong timeNs, uint? targetClientId = null)
+        {
+            lock (_replayEngineLock)
+            {
+                if (!Volatile.Read(ref _replayEnabled) || _replayEngine == null || session == null) return;
+                var startNs = _replayEngine.StartTimeNs;
+                var clampedTo = timeNs > _replayEngine.EndTimeNs ? _replayEngine.EndTimeNs : timeNs;
+                if (clampedTo < startNs) clampedTo = startNs;
+
+                lock (_panelHistoryLock)
+                {
+                    var subscribedClients = new HashSet<uint>();
+                    if (targetClientId.HasValue)
+                        subscribedClients.Add(targetClientId.Value);
+                    else
+                        subscribedClients = session.SnapshotSubscribedClientIds();
+
+                    if (subscribedClients.Count == 0)
+                    {
+                        _panelHistory.CancelDrain();
+                    }
+                    else
+                    {
+                        var clientBuffers = new Dictionary<uint, List<McapMessage>>();
+                        var historyQueryCache = new Dictionary<HistoryQueryKey, List<McapMessage>>();
+                        foreach (var clientId in subscribedClients)
+                        {
+                            var clientChannels = session.SnapshotSubscribedChannelIds(clientId);
+                            var replayChannels = new HashSet<ushort>();
+                            foreach (var channelId in clientChannels)
+                            {
+                                if ((channelId & (uint)McapReplayEngine.ReplayChannelIdBase) != 0)
+                                    replayChannels.Add((ushort)(channelId & 0xFFFF));
+                            }
+
+                            if (replayChannels.Count == 0)
+                            {
+                                clientBuffers[clientId] = new List<McapMessage>();
+                                continue;
+                            }
+
+                            var clientFromNs = _panelHistory.GetHistoryFromTime(
+                                clientId,
+                                startNs,
+                                clampedTo,
+                                ScrubHistoryWindowNs);
+                            var queryKey = new HistoryQueryKey(
+                                clientFromNs,
+                                clampedTo,
+                                BuildHistoryChannelKey(replayChannels));
+                            if (!historyQueryCache.TryGetValue(queryKey, out var clientBuffer))
+                            {
+                                clientBuffer = new List<McapMessage>();
+                                _replayEngine.History(
+                                    clientFromNs,
+                                    clampedTo,
+                                    clientBuffer,
+                                    ScrubHistoryMaxMessagesPerRequest,
+                                    replayChannels);
+                                historyQueryCache.Add(queryKey, clientBuffer);
+                            }
+                            clientBuffers[clientId] = clientBuffer;
+                        }
+
+                        _panelHistory.BeginClientDrains(
+                            clampedTo,
+                            clientBuffers,
+                            replaceExisting: !targetClientId.HasValue);
+                    }
+                }
+            }
+
+            DrainPanelHistory(session);
+        }
+
+        /// <summary>
+        /// Sends the next batch of buffered scrub-history messages to the session,
+        /// respecting replay queue headroom and per-tick history budgets.
+        /// </summary>
+        /// <param name="session">Session that receives replay history frames.</param>
+        public void DrainPanelHistory(FoxgloveSession session)
+        {
+            lock (_panelHistoryLock)
+                DrainPanelHistoryClientsLocked(session);
+        }
+
+        /// <summary>
+        /// Cancels the current panel-history drain while leaving the last observed
+        /// panel request time intact for debounce decisions.
+        /// </summary>
+        public void CancelPanelHistory()
+        {
+            lock (_panelHistoryLock)
+                _panelHistory.CancelDrain();
+        }
+
+        /// <summary>Cancel history for one client without disturbing other clients.</summary>
+        public void CancelPanelHistory(uint clientId)
+        {
+            lock (_panelHistoryLock)
+                _panelHistory.CancelDrain(clientId);
+        }
+
+        /// <summary>
+        /// Clears panel-history progress and debounce state after replay stops or
+        /// the active replay source changes.
+        /// </summary>
+        public void ResetPanelHistoryProgress()
+        {
+            lock (_panelHistoryLock)
+                _panelHistory.ResetDebounce();
+        }
+
+        /// <summary>Reset history progress for one client.</summary>
+        public void ResetPanelHistoryProgress(uint clientId)
+        {
+            lock (_panelHistoryLock)
+                _panelHistory.ResetDebounce(clientId);
+        }
+
+        private void DrainPanelHistoryClientsLocked(FoxgloveSession session)
+        {
+            _panelHistory.DrainClientsLocked(
+                session,
+                _channelTopicMap,
+                _logger,
+                ScrubHistoryMaxMessagesPerTick,
+                ScrubHistoryQueueReserveFrames,
+                ScrubHistoryQueueReserveBytes);
+        }
+
+        /// <summary>
+        /// Apply the latest replay messages at or before <paramref name="timeNs"/>
+        /// to local scene listeners without publishing MessageData to Foxglove.
+        /// Used by paused seek/scrub so Unity can follow the timeline without
+        /// relying on the separate Foxglove panel snapshot stream.
+        /// </summary>
+        public void ApplySnapshotToScene(ulong timeNs)
+            => ApplySnapshotToScene(timeNs, deferCallbacks: false);
+
+        /// <summary>
+        /// Apply replay snapshot messages with optional deferred scene callback draining.
+        /// </summary>
+        public void ApplySnapshotToScene(ulong timeNs, bool deferCallbacks)
+        {
+            var receipt = TakeExternalCursorReceipt();
+            ReplayCursorDispatchIssue? issue = null;
+            try
+            {
+                lock (_replayEngineLock)
+                {
+                    if (!IsEnabled || _replayEngine == null || (receipt != null && !_replayEngine.IsLoaded))
+                    {
+                        issue = ReplayCursorDispatchIssue.ReplayUnavailable;
+                        return;
+                    }
+
+                    if (receipt != null && !_replayEngine.CanSeek)
+                    {
+                        issue = ReplayCursorDispatchIssue.SeekUnsupported;
+                        return;
+                    }
+
+                    issue = ReplayCursorDispatchIssue.QueryFailed;
+                    var messages = _replayEngine.Snapshot(timeNs, _replaySnapshotBuffer);
+                    issue = null;
+                    if (messages == null && receipt == null)
+                        return;
+
+                    if (!QueueReplaySceneBatch(messages, timeNs, "Snapshot", receipt, ReplayCursorDispatchPath.Snapshot))
+                        issue = ReplayCursorDispatchIssue.QueueFull;
+                }
+            }
+            finally
+            {
+                if (issue.HasValue)
+                    receipt?.ReportIssue(issue.Value);
+            }
+
+            if (!deferCallbacks)
+                DrainReplayCallbacks();
+        }
+
         private void PublishMessages(FoxgloveSession session, IReadOnlyList<McapMessage> messages, ulong? broadcastTimeNs, string source, bool forwardToScene)
         {
             if (session == null) return;
@@ -263,6 +601,74 @@ namespace Unity.FoxgloveSDK.Core
                     _logger.LogWarning(trace);
                 session.BroadcastReplayBinary(BinaryEncoding.EncodeTime(latestLogTime));
             }
+        }
+
+        private bool QueueReplaySceneBatch(
+            IReadOnlyList<McapMessage> messages,
+            ulong batchLogTimeNs,
+            string source,
+            ExternalReplayCursorReceipt receipt,
+            ReplayCursorDispatchPath path)
+        {
+            if (messages == null || messages.Count == 0)
+                return QueueReplaySceneBatch(Array.Empty<ReplayMessageContext>(), batchLogTimeNs, source, receipt, path);
+
+            var contexts = new List<ReplayMessageContext>(messages.Count);
+            foreach (var message in messages)
+            {
+                if (TryGetReplayTopic(message.ChannelId, out _))
+                    contexts.Add(CreateReplayMessageContext(message));
+            }
+
+            return QueueReplaySceneBatch(contexts, batchLogTimeNs, source, receipt, path);
+        }
+
+        private void QueueReplaySceneBatch(
+            IReadOnlyList<ReplayMessageContext> contexts,
+            ulong batchLogTimeNs,
+            string source)
+            => QueueReplaySceneBatch(contexts, batchLogTimeNs, source, null, default);
+
+        private bool QueueReplaySceneBatch(
+            IReadOnlyList<ReplayMessageContext> contexts,
+            ulong batchLogTimeNs,
+            string source,
+            ExternalReplayCursorReceipt receipt,
+            ReplayCursorDispatchPath path)
+        {
+            if (contexts == null || contexts.Count == 0)
+                return receipt == null || TryQueueReplayCallback(ReplayCallbackDispatch.ForEmptySceneDispatch(receipt, path));
+
+            var batch = new ReplayBatchContext(
+                batchLogTimeNs,
+                _replayEngine?.StartTimeNs ?? 0UL,
+                contexts.Count,
+                source,
+                replaySessionId: _replaySessionId);
+            if (TryQueueReplayCallback(ReplayCallbackDispatch.ForMessageBatch(contexts, batch, receipt, path)))
+                return true;
+
+            _logger?.LogWarning(
+                "Skipped replay scene message batch because callback admission was incomplete. expected="
+                + contexts.Count
+                + " source="
+                + source);
+            return false;
+        }
+
+        private bool TryGetReplayTopic(ushort channelId, out string topic)
+        {
+            if (_channelContextMap != null && _channelContextMap.TryGetValue(channelId, out var replayContext))
+            {
+                topic = replayContext.Topic;
+                return topic != null;
+            }
+
+            if (_channelTopicMap != null && _channelTopicMap.TryGetValue(channelId, out topic))
+                return topic != null;
+
+            topic = null;
+            return false;
         }
 
         /// <summary>
@@ -428,8 +834,115 @@ namespace Unity.FoxgloveSDK.Core
             return dispatch.MessageContext.HasValue || dispatch.IsBatch ? 1 : 0;
         }
 
+        private static string BuildHistoryChannelKey(ISet<ushort> channelIds)
+        {
+            if (channelIds == null || channelIds.Count == 0)
+                return string.Empty;
+
+            var sorted = new List<ushort>(channelIds);
+            sorted.Sort();
+            var builder = new StringBuilder(sorted.Count * 6);
+            for (var i = 0; i < sorted.Count; i++)
+            {
+                if (i > 0)
+                    builder.Append(',');
+                builder.Append(sorted[i]);
+            }
+
+            return builder.ToString();
+        }
+
+        private readonly struct HistoryQueryKey : IEquatable<HistoryQueryKey>
+        {
+            public HistoryQueryKey(ulong fromNs, ulong toNs, string channelKey)
+            {
+                FromNs = fromNs;
+                ToNs = toNs;
+                ChannelKey = channelKey ?? string.Empty;
+            }
+
+            private ulong FromNs { get; }
+            private ulong ToNs { get; }
+            private string ChannelKey { get; }
+
+            public bool Equals(HistoryQueryKey other)
+                => FromNs == other.FromNs
+                   && ToNs == other.ToNs
+                   && string.Equals(ChannelKey, other.ChannelKey, StringComparison.Ordinal);
+
+            public override bool Equals(object obj)
+                => obj is HistoryQueryKey other && Equals(other);
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    var hash = FromNs.GetHashCode();
+                    hash = (hash * 397) ^ ToNs.GetHashCode();
+                    hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(ChannelKey);
+                    return hash;
+                }
+            }
+        }
+
         internal bool IsReplayCallbackCurrent(long generation)
             => Interlocked.Read(ref _replayCallbackGeneration) == generation;
+
+        private void InvokeReplayMessage(string topic, byte[] data, long generation)
+        {
+            var handlers = _replayMessageHandlers;
+            foreach (var handler in handlers)
+            {
+                if (!IsReplayCallbackCurrent(generation))
+                    break;
+                try { handler(topic, data); }
+                catch (Exception ex) { _logger?.LogWarning($"Replay message listener failed: {ex.Message}"); }
+            }
+        }
+
+        private void InvokeReplayMessageContext(ReplayMessageContext context, long generation)
+        {
+            var handlers = _replayMessageContextHandlers;
+            foreach (var handler in handlers)
+            {
+                if (!IsReplayCallbackCurrent(generation))
+                    break;
+                try { handler(context); }
+                catch (Exception ex) { _logger?.LogWarning($"Replay message context listener failed: {ex.Message}"); }
+            }
+        }
+
+        private void InvokeReplayBatchCompleted(ReplayBatchContext context, long generation)
+        {
+            var handlers = _replayBatchCompletedHandlers;
+            foreach (var handler in handlers)
+            {
+                if (!IsReplayCallbackCurrent(generation))
+                    break;
+                try { handler(context); }
+                catch (Exception ex) { _logger?.LogWarning($"Replay batch listener failed: {ex.Message}"); }
+            }
+        }
+
+        private ReplayMessageContext CreateReplayMessageContext(McapMessage message)
+        {
+            var channelContext = default(ReplayChannelContext);
+            var hasChannelContext = _channelContextMap != null
+                && _channelContextMap.TryGetValue(message.ChannelId, out channelContext);
+            var logTimeNs = message.LogTime;
+            var replayStartTimeNs = _replayEngine?.StartTimeNs ?? 0UL;
+
+            return new ReplayMessageContext(
+                channelId: message.ChannelId,
+                topic: hasChannelContext ? channelContext.Topic : string.Empty,
+                messageEncoding: hasChannelContext ? channelContext.MessageEncoding : string.Empty,
+                schemaName: hasChannelContext ? channelContext.SchemaName : string.Empty,
+                schemaEncoding: hasChannelContext ? channelContext.SchemaEncoding : string.Empty,
+                logTimeNs: logTimeNs,
+                replayStartTimeNs: replayStartTimeNs,
+                payload: message.Data,
+                replaySessionId: _replaySessionId);
+        }
 
         private static ulong NextReplaySessionId(ulong previous)
         {

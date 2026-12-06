@@ -13,6 +13,15 @@ namespace Unity.FoxgloveSDK.Core
 {
     public partial class ReplayController
     {
+        internal ulong ReplaySessionId
+        {
+            get
+            {
+                lock (_replayEngineLock)
+                    return _replaySessionId;
+            }
+        }
+
         /// <summary>
         /// Load an MCAP file for replay with the selected schema identity mode.
         /// Strict blocks every non-Exact classification, Compatible permits only
@@ -169,7 +178,7 @@ namespace Unity.FoxgloveSDK.Core
                         return;
 
                     _clock?.EnableRange(replayStartTimeNs, replayEndTimeNs);
-                    Volatile.Write(ref _replaySessionId, NextReplaySessionId(_replaySessionId));
+                    _replaySessionId = NextReplaySessionId(_replaySessionId);
                     _replayEngine.Play();
                     Volatile.Write(ref _replayEnabled, true);
                     lock (_panelHistoryLock)
