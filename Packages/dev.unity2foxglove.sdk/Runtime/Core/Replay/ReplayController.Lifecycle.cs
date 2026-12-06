@@ -169,7 +169,7 @@ namespace Unity.FoxgloveSDK.Core
                         return;
 
                     _clock?.EnableRange(replayStartTimeNs, replayEndTimeNs);
-                    _replaySessionId = NextReplaySessionId(_replaySessionId);
+                    Volatile.Write(ref _replaySessionId, NextReplaySessionId(_replaySessionId));
                     _replayEngine.Play();
                     Volatile.Write(ref _replayEnabled, true);
                     lock (_panelHistoryLock)

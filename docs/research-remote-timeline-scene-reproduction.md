@@ -109,17 +109,47 @@ JavaScript numbers cannot safely represent arbitrary nanosecond epoch timestamps
 
 In normal playback the panel uses a configurable rate of 60 Hz by default for ordinary time changes. An explicit seek can bypass the normal interval check. The panel keeps one POST in flight and can replace an unsent update with a newer one. A two-second request timeout releases the sender when Unity does not respond.
 
-POST and GET use the same loopback endpoint, `/v1/replay-cursor`. It checks the bearer token when one is configured. HTTP 202 means that Unity accepted the cursor into its mailbox. A newer request can replace it before Unity's main thread reads it. GET currently returns replay clock state and range. Per-request dispatch feedback is proposed in Section 12.1. [Unity cursor endpoint implementation](../Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs)
+POST and GET use the same loopback endpoint, `/v1/replay-cursor`. It checks the bearer token when one is configured. HTTP 202 acknowledges mailbox admission. A newer request can replace it before Unity's main thread reads it. GET adds `sceneProgress` to the replay clock and range. [Unity cursor endpoint implementation](../Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs)
 
 ### 5.2 Experimental Follow Mode
 
-`Follow Unity replay` is optional and off by default. When the host exposes `seekPlayback`, the panel can pace its own clock from successful cursor POSTs. Each step uses the elapsed time between acknowledgements, capped at 150 ms of recording time. During the Follow loop, ordinary programmatic UI seeks are spaced at least 100 ms apart. [Foxglove panel API](https://docs.foxglove.dev/docs/extensions/extension-api/type-aliases/PanelExtensionContext#seekplayback)
+`Follow Unity replay` is optional and off by default. When the host exposes `seekPlayback`, the panel paces its own clock from successful POST responses for mailbox admission. Each step uses the elapsed time between acknowledgements, capped at 150 ms of recording time. Sustained response intervals over 150 ms slow the panel clock below real time. During the Follow loop, ordinary programmatic UI seeks are spaced at least 100 ms apart. [Foxglove panel API](https://docs.foxglove.dev/docs/extensions/extension-api/type-aliases/PanelExtensionContext#seekplayback)
 
 Use Follow with native playback paused so the two clocks do not drive the same playhead. Section 10 reports the observed playback speed and point-cloud flicker. Follow pacing under heavier scene workloads remains unmeasured.
 
+### 5.3 Checking Dispatch After a Paused Seek
+
+Use the cursor URL from the Unity Console. Load the same MCAP in Unity Play Mode and Foxglove Desktop. Keep Follow off, pause Foxglove and let Unity keep ticking. Use one `Unity Replay Sync` panel as the sole writer. Read GET before the drag, drag once, and capture the POST's sequence, split timestamp and HTTP 202 in Foxglove Desktop's network tools. Read GET again without posting another cursor. Set the environment variable used below to the configured bearer token. For a listener without a token, omit the headers argument.
+
+```powershell
+$cursorUri = 'http://127.0.0.1:8892/v1/replay-cursor'
+$cursorHeaders = @{ Authorization = "Bearer $env:UNITY_REPLAY_CURSOR_TOKEN" }
+Invoke-RestMethod -Uri $cursorUri -Headers $cursorHeaders | ConvertTo-Json -Depth 8
+```
+
+The progress portion of a response can already show a newer admission while a previous dispatch is the most recent completion.
+
+```json
+{
+  "sceneProgress": {
+    "scope": "r7-e2",
+    "latestAccepted": { "id": "18", "sequence": "43", "targetTime": { "sec": 100, "nsec": 500000000 } },
+    "lastDispatched": { "id": "17", "sequence": "42", "targetTime": { "sec": 100, "nsec": 200000000 }, "path": "range", "messageCount": 3, "dispatchLatencyMs": 763.42 },
+    "issue": null,
+    "pendingAgeMs": 650
+  }
+}
+```
+
+Use the sequence and clamped target time to find the new `latestAccepted.id`. The scope identifies the replay session and listener lifetime. Compare IDs within that scope. A match on `lastDispatched.id` confirms the scene dispatch returned through its batch handlers. The value can already match on the first GET after the drag. A valid empty selection completes with `messageCount: 0`. A failed request instead exposes its own `issue.id` and code, such as `queryFailed`, while preserving the previous dispatch.
+
+`pendingAgeMs` is the monotonic age of the latest outstanding request. A reader can label it “still waiting” after 500 ms and keep reading for a later completion. `dispatchLatencyMs` measures admission through returned dispatch, including mailbox and callback-queue time. It stays fixed across subsequent GETs. Measure HTTP round-trip time separately. During forward playback, compare the two target times to see lag in recording time. Read them individually across seeks.
+
+A live scope starts with empty receipts. Reloading replay or restarting the listener starts a fresh scope. If the playback clock is unavailable or the scope changes during the read, GET can return `sceneProgress: null`. The four-method experiment in Section 12.1 uses separate Unity frame observations to assess pose agreement.
+
 ## 6. Unity Cursor Admission and Scheduling
 
-After the HTTP endpoint validates the payload, `ExternalReplayCursorController` clamps the requested time and retains at most one pending cursor. A newer accepted request replaces the previous pending request. An explicit seek to the same clamped time is accepted. An advance matching the last accepted time from the same endpoint instance is a duplicate. After the listener restarts, the previous listener's requests are rejected. The sequence identifies a request on the client. The endpoint currently reports only admission for that request.
+After the HTTP endpoint validates the payload, `ExternalReplayCursorController` clamps the requested time and retains at most one pending cursor. A newer accepted request replaces the previous pending request. An explicit seek to the same clamped time is accepted. An advance matching the last accepted time in the same replay session and listener lifetime is a duplicate. Replay replacement or listener restart retires queued work from the expired scope. The server assigns an admission ID and echoes the client sequence in GET as a string.
 
 On the main thread, `TickCoordinator` classifies the cursor it drains.
 
@@ -244,23 +274,23 @@ For a paused seek, do all named objects have the local poses recorded at the tar
 
 Use one cursor writer and a fresh client sequence per POST. Start each trial with deliberately displaced objects and repeat the same seeks under light and heavy Unity workloads. Include a case where a script moves one child after dispatch. For each required child, a hand-authored table gives its binding and parent, the recording's SHA-256, the source channel and log time, and the expected Unity-local position and rotation for the latest sample at or before the clamped target. This reference is independent of the adapter's decoded values.
 
-Time all four methods from POST submission on the driver's monotonic clock and use the same deadline. The proposed receipt would give each accepted request a server-issued ID within the active replay session and endpoint lifetime. Capture that scope before sending. To claim a seek, match its fresh client sequence and clamped target time to a newly accepted ID in the same scope. A timestamp alone cannot distinguish two seeks to the same time.
+Time all four methods from POST submission on the driver's monotonic clock and use the same deadline. The dispatch receipt gives each accepted request a server-issued ID within the active replay session and endpoint lifetime. Capture that scope before sending. To claim a seek, match its fresh client sequence and clamped target time to a newly accepted ID in the same scope. A timestamp alone cannot distinguish two seeks to the same time.
 
 | Method | When the driver records a ready declaration |
 | --- | --- |
 | M0 · Fixed delay | 500 ms after sending the POST. This is an experimental baseline. The 500 ms threshold in Section 6 measures forward distance on the recording timeline. |
 | M1 · Admission | When the driver receives HTTP 202 for its POST. |
-| M2 · Dispatch feedback (proposed) | When a GET first shows the claimed ID as both the latest accepted and the last dispatched within that scope. Record the polling interval. |
+| M2 · Dispatch feedback | When a GET first shows the claimed ID as both the latest accepted and the last dispatched within that scope. Record the polling interval. |
 | M3 · State-verified feedback (proposed) | Require M2 and a nonempty seek snapshot. Let `F` be the Unity frame in which the test consumes the matching GET. In `F+1` and `F+2`, read every required local pose after the fixture's `LateUpdate` writers. Declare ready only if all poses pass in both frames and a closing GET still identifies that seek as current. |
 
 Use a separate observer to score all four methods. At the first fixture-controlled `LateUpdate` checkpoint after each declaration and again in the following frame, record the named children's local transforms after all fixture writers. Log the frame numbers and the delay to the first sample. Match those observations to the claimed request without moving the original declaration time, including for the fixed-delay and HTTP methods. Score the raw poses offline against the reference table. A changed scope, superseding request, missing binding or missed frame prevents a pose verdict for that seek.
 
 - **False ready rate.** A scored declaration is false if any required pose exceeds either tolerance at either checkpoint. Report false declarations divided by all independently scored declarations, with both counts and `N/A` for an empty denominator. Against all sent seeks, also report the fraction declaring ready, timeouts, superseded seeks and unscorable declarations (missing identity, reference or frame).
-- **Latency.** Report sample counts and p50, p95 and p99 for POST to declaration and, where both frames match, POST to the second independent sample. The two observations bound the claim to those frames. The proposed server metric `dispatchLatencyMs` would measure admission to completion of scene callback dispatch (or consumption of the ordered completion marker for an eligible empty query) on the server's monotonic clock.
+- **Latency.** Report sample counts and p50, p95 and p99 for POST to declaration and, where both frames match, POST to the second independent sample. The two observations bound the claim to those frames. The server reports `dispatchLatencyMs` from admission through returned scene callback dispatch, or through completion of an eligible empty query, on its monotonic clock.
 - **Pose accuracy and coverage.** Report position error in millimetres, the angular difference in degrees treating quaternions `q` and `−q` as the same rotation, and observed versus required object counts. The proposed Unity PlayMode fixture sets inclusive limits of 1 mm and 0.1° for every child at both checkpoints. The fixture controls the script order and excludes physics-driven bodies on the measured hierarchy. These checkpoints establish local pose agreement in the sampled frames only.
 - **Overhead.** Compare Unity main-thread CPU time, GC allocation per frame and frame time or FPS under the same workload and observer instrumentation.
 
-**Evidence status.** At revision `ccf779441`, callers can observe HTTP admission and read the replay clock. Per-seek dispatch receipts and the two-frame PlayMode pose check are proposed. The four-way comparison awaits measured dispatch timings and a real Unity run that both observes pose recovery and detects a deliberately induced drift. False-ready rates, end-to-end latency, overhead and any benefit to Follow pacing remain unmeasured.
+**Evidence status.** At revision `ccf779441`, the documented backend evidence covered HTTP admission and the replay clock. Phase 214 adds dispatch receipts, with authenticated loopback coverage for acceptance, a held handler and its completion. The two-frame PlayMode pose check remains proposed. The four-way comparison awaits measured dispatch timings and a real Unity run that both observes pose recovery and detects a deliberately induced drift. False-ready rates, end-to-end latency, overhead and any benefit to Follow pacing remain unmeasured.
 
 ## 13. Conclusion
 

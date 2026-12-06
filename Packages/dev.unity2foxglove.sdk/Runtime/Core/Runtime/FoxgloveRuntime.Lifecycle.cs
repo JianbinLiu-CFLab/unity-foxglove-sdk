@@ -90,6 +90,7 @@ namespace Unity.FoxgloveSDK.Core
                 session.Start(host, port);
                 ClearReplaySuppressionWarnings();
                 _replayOrchestrator.Attach(_replay, session);
+                _tickCoordinator.ExternalCursorAdmission.ResumeExternalCursorAdmission(_replay, _playbackClock, _externalReplayCursorController);
                 _stopped = false;
             }
             catch (Exception)
@@ -140,6 +141,7 @@ namespace Unity.FoxgloveSDK.Core
         /// </summary>
         public void Stop()
         {
+            _tickCoordinator.ExternalCursorAdmission.SuspendExternalCursorAdmission(_externalReplayCursorController);
             if (_stopped && _session == null)
             {
                 if (_sessionPendingCleanup == null && _stopCleanup.IsResourceCleanupComplete)
@@ -160,6 +162,7 @@ namespace Unity.FoxgloveSDK.Core
             ref ExceptionDispatchInfo firstFailure,
             FoxgloveSession startupSession = null)
         {
+            _tickCoordinator.ExternalCursorAdmission.SuspendExternalCursorAdmission(_externalReplayCursorController);
             _stopped = true;
             _stopCleanup.TryCleanup(
                 RuntimeStopCleanupStep.ReplaySuppressionWarnings,

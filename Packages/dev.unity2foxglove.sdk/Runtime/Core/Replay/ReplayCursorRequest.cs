@@ -22,6 +22,11 @@ namespace Unity.FoxgloveSDK.Core
         private readonly object _gate = new object();
         private bool _active = true;
 
+        internal ReplayCursorGenerationLease(ExternalReplayCursorProgress progress = null)
+            => Progress = progress ?? new ExternalReplayCursorProgress();
+
+        internal ExternalReplayCursorProgress Progress { get; }
+
         public bool IsActive
         {
             get
@@ -38,6 +43,7 @@ namespace Unity.FoxgloveSDK.Core
             lock (_gate)
             {
                 _active = false;
+                Progress.Revoke();
             }
         }
 
@@ -179,7 +185,9 @@ namespace Unity.FoxgloveSDK.Core
         }
 
         /// <summary>Serialize this state as the loopback endpoint JSON contract.</summary>
-        public string ToJson()
+        public string ToJson() => ToJson(null);
+
+        internal string ToJson(string sceneProgressJson)
         {
             var builder = new StringBuilder(256);
             builder.Append('{');
@@ -193,6 +201,8 @@ namespace Unity.FoxgloveSDK.Core
             AppendTime(builder, "startTime", StartNs).Append(',');
             AppendTime(builder, "endTime", EndNs).Append(',');
             builder.Append("\"message\":").Append(JsonEscape(Message));
+            if (sceneProgressJson != null)
+                builder.Append(",\"sceneProgress\":").Append(sceneProgressJson);
             builder.Append('}');
             return builder.ToString();
         }

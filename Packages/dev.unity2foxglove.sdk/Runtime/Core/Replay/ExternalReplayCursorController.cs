@@ -43,19 +43,26 @@ namespace Unity.FoxgloveSDK.Core
         private ulong _lastAcceptedNs;
         private ReplayCursorGenerationLease _lastAcceptedLease;
         private ReplayCursorRequest _pending;
+        private ExternalReplayCursorReceipt _pendingReceipt;
 
         /// <summary>Whether the optional cursor bridge should accept requests.</summary>
         public bool Enabled
         {
             get => Volatile.Read(ref _enabled) != 0;
-            set
+            set => UpdateEnabled(value);
+        }
+
+        internal ExternalReplayCursorReceipt UpdateEnabled(bool enabled)
+        {
+            lock (_gate)
             {
-                lock (_gate)
-                {
-                    Volatile.Write(ref _enabled, value ? 1 : 0);
-                    if (!value)
-                        ClearNoLock();
-                }
+                Volatile.Write(ref _enabled, enabled ? 1 : 0);
+                if (enabled)
+                    return null;
+
+                var discarded = _pendingReceipt;
+                ClearNoLock();
+                return discarded;
             }
         }
 
@@ -66,21 +73,34 @@ namespace Unity.FoxgloveSDK.Core
             ulong startNs,
             ulong endNs,
             out string message)
+            => TryEnqueue(request, replayEnabled, startNs, endNs, null, out message, out _);
+
+        internal ExternalReplayCursorEnqueueResult TryEnqueue(
+            ReplayCursorRequest request,
+            bool replayEnabled,
+            ulong startNs,
+            ulong endNs,
+            Func<ReplayCursorRequest, ExternalReplayCursorReceipt> acceptReceipt,
+            out string message,
+            out ExternalReplayCursorReceipt replacedReceipt)
         {
             var lease = request.GenerationLease;
             if (lease == null)
-                return TryEnqueueCore(request, replayEnabled, startNs, endNs, out message);
+                return TryEnqueueCore(request, replayEnabled, startNs, endNs, null, out message, out replacedReceipt);
 
             var result = ExternalReplayCursorEnqueueResult.StaleGeneration;
             string localMessage = null;
+            ExternalReplayCursorReceipt localReplaced = null;
             if (!lease.TryExecuteIfActive(() =>
-                result = TryEnqueueCore(request, replayEnabled, startNs, endNs, out localMessage)))
+                result = TryEnqueueCore(request, replayEnabled, startNs, endNs, acceptReceipt, out localMessage, out localReplaced)))
             {
                 message = "Stale replay cursor endpoint generation.";
+                replacedReceipt = null;
                 return ExternalReplayCursorEnqueueResult.StaleGeneration;
             }
 
             message = localMessage;
+            replacedReceipt = localReplaced;
             return result;
         }
 
@@ -89,10 +109,13 @@ namespace Unity.FoxgloveSDK.Core
             bool replayEnabled,
             ulong startNs,
             ulong endNs,
-            out string message)
+            Func<ReplayCursorRequest, ExternalReplayCursorReceipt> acceptReceipt,
+            out string message,
+            out ExternalReplayCursorReceipt replacedReceipt)
         {
             lock (_gate)
             {
+                replacedReceipt = null;
                 if (Volatile.Read(ref _enabled) == 0)
                 {
                     message = "External replay cursor bridge is disabled.";
@@ -118,7 +141,10 @@ namespace Unity.FoxgloveSDK.Core
                     return ExternalReplayCursorEnqueueResult.Duplicate;
                 }
 
-                _pending = request.WithTimeNs(clampedTimeNs);
+                var clampedRequest = request.WithTimeNs(clampedTimeNs);
+                replacedReceipt = _pendingReceipt;
+                _pendingReceipt = acceptReceipt?.Invoke(clampedRequest);
+                _pending = clampedRequest;
                 _hasPending = true;
                 Volatile.Write(ref _hasPendingFast, 1);
                 _hasLastAccepted = true;
@@ -148,6 +174,7 @@ namespace Unity.FoxgloveSDK.Core
 
                 request = _pending;
                 _pending = default;
+                _pendingReceipt = null;
                 _hasPending = false;
                 Volatile.Write(ref _hasPendingFast, 0);
             }
@@ -178,6 +205,11 @@ namespace Unity.FoxgloveSDK.Core
         {
             if (apply == null)
                 throw new ArgumentNullException(nameof(apply));
+            return TryDrainLatestWithReceipt((request, _) => apply(request));
+        }
+
+        internal bool TryDrainLatestWithReceipt(Action<ReplayCursorRequest, ExternalReplayCursorReceipt> apply)
+        {
             if (Volatile.Read(ref _hasPendingFast) == 0)
                 return false;
 
@@ -230,7 +262,7 @@ namespace Unity.FoxgloveSDK.Core
 
         private bool TryDrainAndApplyNoLock(
             ReplayCursorGenerationLease expectedLease,
-            Action<ReplayCursorRequest> apply)
+            Action<ReplayCursorRequest, ExternalReplayCursorReceipt> apply)
         {
             if (!_hasPending)
                 return false;
@@ -245,13 +277,15 @@ namespace Unity.FoxgloveSDK.Core
                 return false;
             }
 
+            var receipt = _pendingReceipt;
             _pending = default;
+            _pendingReceipt = null;
             _hasPending = false;
             Volatile.Write(ref _hasPendingFast, 0);
             // Apply exactly once. The callback can mutate the replay cursor in
             // several steps before throwing; retaining the request would replay
             // those side effects on the next owner tick.
-            apply(request);
+            apply(request, receipt);
             return true;
         }
 
@@ -267,6 +301,7 @@ namespace Unity.FoxgloveSDK.Core
         private void ClearNoLock()
         {
             _pending = default;
+            _pendingReceipt = null;
             _hasPending = false;
             Volatile.Write(ref _hasPendingFast, 0);
             _hasLastAccepted = false;

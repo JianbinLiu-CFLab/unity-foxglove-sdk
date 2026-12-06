@@ -32,13 +32,17 @@ namespace Unity.FoxgloveSDK.Core
                 IReadOnlyList<ReplayMessageContext> messageBatch,
                 ReplayBatchContext? batchContext,
                 bool isBatch,
-                long generation = 0)
+                long generation = 0,
+                ExternalReplayCursorReceipt receipt = null,
+                ReplayCursorDispatchPath path = default)
             {
                 MessageContext = messageContext;
                 MessageBatch = messageBatch;
                 BatchContext = batchContext;
                 IsBatch = isBatch;
                 Generation = generation;
+                Receipt = receipt;
+                Path = path;
             }
 
             public ReplayMessageContext? MessageContext { get; }
@@ -46,17 +50,27 @@ namespace Unity.FoxgloveSDK.Core
             public ReplayBatchContext? BatchContext { get; }
             public bool IsBatch { get; }
             public long Generation { get; }
+            public ExternalReplayCursorReceipt Receipt { get; }
+            public ReplayCursorDispatchPath Path { get; }
 
             public ReplayCallbackDispatch WithGeneration(long generation)
-                => new ReplayCallbackDispatch(MessageContext, MessageBatch, BatchContext, IsBatch, generation);
+                => new ReplayCallbackDispatch(MessageContext, MessageBatch, BatchContext, IsBatch, generation, Receipt, Path);
 
             public static ReplayCallbackDispatch ForMessage(ReplayMessageContext context)
                 => new ReplayCallbackDispatch(context, null, null, isBatch: false);
 
             public static ReplayCallbackDispatch ForMessageBatch(
                 IReadOnlyList<ReplayMessageContext> messages,
-                ReplayBatchContext batchContext)
-                => new ReplayCallbackDispatch(null, messages, batchContext, isBatch: false);
+                ReplayBatchContext batchContext,
+                ExternalReplayCursorReceipt receipt,
+                ReplayCursorDispatchPath path)
+                => new ReplayCallbackDispatch(null, messages, batchContext, isBatch: false, receipt: receipt, path: path);
+
+            public static ReplayCallbackDispatch ForEmptySceneDispatch(
+                ExternalReplayCursorReceipt receipt,
+                ReplayCursorDispatchPath path)
+                => new ReplayCallbackDispatch(
+                    null, Array.Empty<ReplayMessageContext>(), null, isBatch: false, receipt: receipt, path: path);
 
             public static ReplayCallbackDispatch ForBatch(ReplayBatchContext context)
                 => new ReplayCallbackDispatch(null, null, context, isBatch: true);
