@@ -988,6 +988,32 @@
       "reason": "Retire the comment and method-name check and place the private record before the existing Phase 117 statistics observation.",
       "base_signature": "0d64f345a0ad50ffff09b8ad4a3e6a779545d9f3378d9ddacf317b99069207ac",
       "head_signature": "dda6cf4875fd58ffa83f2057e400b0ad18d0e51be4afb444aa961e4d8b3815c7"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs",
+      "validation_flag": "--phase73",
+      "replacement": "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient, --phase73 73A-3 and 73A-14",
+      "class": "C",
+      "reason": "Retain the compiled public signature check and verify shared-channel demand after disconnect.",
+      "base_signature": "15892c30ccd98da28c12398a95798e1ef1e2ade68285fe9f8f711788572dcf08",
+      "head_signature": "64c12b9e2cde3f07e3327a39c2ea507c9491441fccbb5522b9449043bc7b5338",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SubscriptionRegistrySharedChannelDemandTests.cs",
+          "sha256": "d22fb3c1580a4c89dce11e3b1fe39af3ea4e9ec84b8c03ce66b3596450b57092",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs",
+      "validation_flag": "--phase73",
+      "replacement": "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient, --phase73 73A-3 and 73A-14",
+      "class": "HARNESS",
+      "reason": "Replace the duplicate signature spelling check with an actual shared-channel disconnect scenario.",
+      "base_signature": "134a518c7419f47b78546e95b5c145355d7066e14aec7c45f7b2474364c50ce1",
+      "head_signature": "9f0fd6dc09cd51bb05ac48f7cc4c155e82f11a808cd1e302b17812a950906d86"
     }
   ],
   "required_behavior_runs": {
