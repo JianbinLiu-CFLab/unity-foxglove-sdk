@@ -233,10 +233,11 @@ namespace Unity.FoxgloveSDK.Tests
                 using (var mismatchController = new ReplayController(mismatchLogger))
                 {
                     mismatchController.Enable(mismatchPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false);
+                    var diagnosticStart = mismatchLogger.LastError.IndexOf("FoxRun replay schema mismatch.", StringComparison.Ordinal);
                     Check(!mismatchController.IsEnabled
                           && mismatchController.LastEnableBlockedBySchemaMismatch
-                          && mismatchController.LastEnableFailureMessage.Contains("FoxRun replay schema mismatch.", StringComparison.Ordinal)
-                          && mismatchLogger.LastError.Contains("FoxRun replay schema mismatch.", StringComparison.Ordinal)
+                          && diagnosticStart >= 0
+                          && mismatchController.LastEnableFailureMessage == mismatchLogger.LastError.Substring(diagnosticStart)
                           && mismatchLogger.LastError.Contains("Replay blocked.", StringComparison.Ordinal),
                         "114-E2: ReplayController blocks replay when schema hashes mismatch");
                 }
