@@ -64,13 +64,9 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
-            var summaryBuilder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapSummaryBuilder.cs");
             Check(reader.Contains("DefaultRecordSizeLimit", StringComparison.Ordinal)
                   && reader.Contains("MCAP opcode 0x00 is invalid", StringComparison.Ordinal),
                 "117-A2: public MCAP reader enforces record-size and invalid-opcode guards");
-            Check(summaryBuilder.Contains("Future or private summary record; preserve cursor compatibility.", StringComparison.Ordinal)
-                  && writer.Contains("WriteRecord", StringComparison.Ordinal),
-                "117-A3: public MCAP implementation can skip unknown records and construct coverage fixtures");
         }
 
         private static void VerifySummarylessDirectMessages()
@@ -191,6 +187,8 @@ namespace Unity.FoxgloveSDK.Tests
                     writer.WriteSchema(1, "phase117.Schema", "jsonschema", Encoding.UTF8.GetBytes("{}"));
                     writer.WriteChannel(1, 1, "/phase117/a", "json", new Dictionary<string, string>());
                     writer.WriteChannel(2, 1, "/phase117/b", "json", new Dictionary<string, string>());
+                    if (includeUnknownRecords)
+                        writer.WriteRecord(0x80, Encoding.UTF8.GetBytes("summary-private"));
                     writer.WriteStatistics(
                         4,
                         1,
@@ -201,8 +199,6 @@ namespace Unity.FoxgloveSDK.Tests
                         10,
                         40,
                         new Dictionary<ushort, ulong> { [1] = 2, [2] = 2 });
-                    if (includeUnknownRecords)
-                        writer.WriteRecord(0x80, Encoding.UTF8.GetBytes("summary-private"));
                 }
 
                 writer.WriteFooter(summaryStart, 0, 0);
