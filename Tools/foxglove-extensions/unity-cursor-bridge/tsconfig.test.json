@@ -4,6 +4,11 @@
     "noEmit": true,
     "tsBuildInfoFile": "../../../build/foxglove-extensions/unity-cursor-bridge/tsconfig.test.tsbuildinfo"
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts"],
+  "files": [
+    "tests/panelTestContext.ts",
+    "tests/replayCursorPanel.test.ts",
+    "tests/replayCursorPanelLifecycle.test.ts"
+  ],
+  "include": ["src/**/*.ts"],
   "exclude": []
 }
