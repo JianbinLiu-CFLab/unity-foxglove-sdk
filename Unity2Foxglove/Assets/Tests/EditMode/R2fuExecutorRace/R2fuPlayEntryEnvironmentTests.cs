@@ -48,12 +48,22 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             }
 
             yield return new EnterPlayMode();
-            if (Application.isPlaying)
-                SessionState.SetString(Key + "Observed", Environment.GetEnvironmentVariable(Variable) ?? "<unset>");
+            if (!Application.isPlaying && SessionState.GetString(Key + "Observed", string.Empty) == string.Empty)
+                yield return new EnterPlayMode();
             yield return new ExitPlayMode();
 
             Assert.That(SessionState.GetString(Key + "Observed", "<unobserved>"), Is.EqualTo(SessionState.GetString(Key + "Selected", "")));
             Assert.That(Environment.GetEnvironmentVariable(Variable), Is.EqualTo(Inherited));
+        }
+
+        [InitializeOnLoadMethod]
+        private static void ObservePlayEntryFixtureMiddleware()
+        {
+            EditorApplication.playModeStateChanged += state =>
+            {
+                if (state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(Key + "Active", false))
+                    SessionState.SetString(Key + "Observed", Environment.GetEnvironmentVariable(Variable) ?? "<unset>");
+            };
         }
 
         [TearDown]
