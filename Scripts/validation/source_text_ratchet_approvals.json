@@ -1,6 +1,42 @@
 {
   "approvals": [
     {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139CValidation.cs",
+      "validation_flag": "--phase139c",
+      "reason": "Use live manifest and range requests and preserve the dated Desktop Remote files and Plot observation.",
+      "replacement": "--phase139b, ReadingRemoteMcapRangeLeavesTheClockPausedUntilAnExplicitSeek",
+      "class": "B",
+      "base_count": 15,
+      "head_count": 2
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
+      "validation_flag": "--phase139d",
+      "reason": "Exercise the default panel POST and the paused clock through a range read and an explicit seek.",
+      "replacement": "forwards a Foxglove seek to loopback by default without seeking the host, ReadingRemoteMcapRangeLeavesTheClockPausedUntilAnExplicitSeek",
+      "class": "B",
+      "base_count": 16,
+      "head_count": 6
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
+      "validation_flag": "--phase55",
+      "reason": "Keep the live history-limit probe and bounded per-client drain behavior after retiring note wording.",
+      "replacement": "VerifyHistoryLimitIsAppliedInsideReplayEngine, ReplayPanelHistoryBufferTests",
+      "class": "A",
+      "base_count": 2,
+      "head_count": 1
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
+      "validation_flag": "--phase55",
+      "reason": "Keep the live history-limit probe and bounded per-client drain behavior after retiring note wording.",
+      "replacement": "VerifyHistoryLimitIsAppliedInsideReplayEngine, ReplayPanelHistoryBufferTests",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0
+    },
+    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
       "validation_flag": "--phase111f",
       "class": "A",
