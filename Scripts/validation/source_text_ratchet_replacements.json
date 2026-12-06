@@ -1,6 +1,33 @@
 {
   "replacements": [
     {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
+      "validation_flag": "--phase55",
+      "reason": "Keep the live history-limit probe and bounded per-client drain behavior after retiring note wording.",
+      "replacement": "VerifyHistoryLimitIsAppliedInsideReplayEngine, ReplayPanelHistoryBufferTests",
+      "class": "A",
+      "base_signature": "6809d9e31612e37b01847d1ee03cdf5d5589d52acdc9a1b5df4c1a8f46481efd",
+      "head_signature": "dff91028799fe34291f75d64f40c57cdfc5a82aba10fb011bb7ca73ae82b957f"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139CValidation.cs",
+      "validation_flag": "--phase139c",
+      "reason": "Use live manifest and range requests and preserve the dated Desktop Remote files and Plot observation.",
+      "replacement": "--phase139b, ReadingRemoteMcapRangeLeavesTheClockPausedUntilAnExplicitSeek",
+      "class": "HARNESS",
+      "base_signature": "ce71fb51aea1ac838f126a868ce4dca9b3c97efcf980f36b9e526fa2e61cb676",
+      "head_signature": "83b63780ab73f5c0816cbb43c3a1b1227240175813a737a013bacda19814426c"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
+      "validation_flag": "--phase55",
+      "reason": "Keep the live history-limit probe and bounded per-client drain behavior after retiring note wording.",
+      "replacement": "VerifyHistoryLimitIsAppliedInsideReplayEngine, ReplayPanelHistoryBufferTests",
+      "class": "HARNESS",
+      "base_signature": "6e05bbe6019934fe58e45836ff7c6c7d7f8425cb4b52092134a4703958247464",
+      "head_signature": "68024eded79b35099d5d388592c259253ed32017847afd7847da3fb2b562d154"
+    },
+    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_19Validation.cs",
       "validation_flag": "--phase134-19",
       "class": "HARNESS",
@@ -903,11 +930,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase139DValidation/VerifyMethodExtractorHandlesLiteralBraces.cs",
       "validation_flag": "--phase139d",
+      "reason": "Record the changed shared harness of the Phase139D partial type. This section remains byte-identical.",
+      "replacement": "Phase139D validation partial type harness",
       "class": "HARNESS",
-      "reason": "Keep the literal-brace parser test. Removing its TickCoordinator caller removes the two inferred product-source rows.",
-      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
-      "base_signature": "ee23d66357fe4306cb84d6a2d588cb5e20cd66bed2a6e46c28cc4dae658ee9d6",
-      "head_signature": "a63568540fd5b74192fadb8d280be0783e879779d0da8f3d321847c3977282d1"
+      "base_signature": "a63568540fd5b74192fadb8d280be0783e879779d0da8f3d321847c3977282d1",
+      "head_signature": "2e8c3b334d0c8973974636692f82a3e9b9223cf12776179c6e37a61e5fa4a41a"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase114Validation.cs",
@@ -921,11 +948,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
       "validation_flag": "--phase139d",
+      "reason": "Exercise the default panel POST and the paused clock through a range read and an explicit seek.",
+      "replacement": "forwards a Foxglove seek to loopback by default without seeking the host, ReadingRemoteMcapRangeLeavesTheClockPausedUntilAnExplicitSeek",
       "class": "HARNESS",
-      "reason": "Exercise explicit snapshot, ordinary cursor range delivery, and separation from WebSocket replay data.",
-      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
-      "base_signature": "612ebd326b440acb945c31cd448a9811c29b85358fbd8849b448f84501cb688b",
-      "head_signature": "3f0d7b4fc752dfa22d63ccab7388f73dbfb70871c3a6f416eb941535746806cd"
+      "base_signature": "3f0d7b4fc752dfa22d63ccab7388f73dbfb70871c3a6f416eb941535746806cd",
+      "head_signature": "2f902fa444be7ccd4d77dc0b2d092d7cea6e0c78ce8a17f6a6a99552367ef77e"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
