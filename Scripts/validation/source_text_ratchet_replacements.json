@@ -962,6 +962,32 @@
       "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
       "base_signature": "28936813825c5c9e0ede7afd22e5d837ad38e49d001b7496f74375e6b185fdb2",
       "head_signature": "9a9cbb553f875780fea9fd51d3c84e61408a03183ce536736980ab465b9de28c"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase117Validation.cs",
+      "validation_flag": "--phase117",
+      "replacement": "Unity.FoxgloveSDK.UnitTests.McapSummaryReaderCompatibilityTests.ContinuesReadingKnownRecordsAfterPrivateSummaryRecord, --phase117 117-D2",
+      "class": "C",
+      "reason": "Verify that the public reader reaches later summary records and that Phase 117 retains statistics after a private record.",
+      "base_signature": "8d58fd024932e560dfe83429b3dfb5319e3a5c26168d66c570761d3788ebe4f5",
+      "head_signature": "6865b05cc9dacd1c284e25804199794a5370983faa1fa8bace86f8f044ee7f39",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.McapSummaryReaderCompatibilityTests.ContinuesReadingKnownRecordsAfterPrivateSummaryRecord",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapSummaryReaderCompatibilityTests.cs",
+          "sha256": "df1f02f07e65548e58e34a0a206c71b15716539dc11080fb8e4e33f8de0bd741",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase117Validation.cs",
+      "validation_flag": "--phase117",
+      "replacement": "Unity.FoxgloveSDK.UnitTests.McapSummaryReaderCompatibilityTests.ContinuesReadingKnownRecordsAfterPrivateSummaryRecord, --phase117 117-D2",
+      "class": "HARNESS",
+      "reason": "Retire the comment and method-name check and place the private record before the existing Phase 117 statistics observation.",
+      "base_signature": "0d64f345a0ad50ffff09b8ad4a3e6a779545d9f3378d9ddacf317b99069207ac",
+      "head_signature": "dda6cf4875fd58ffa83f2057e400b0ad18d0e51be4afb444aa961e4d8b3815c7"
     }
   ],
   "required_behavior_runs": {
@@ -973,6 +999,7 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorClampsTheFrameIntervalAndKeepsTheRequestedFrequency",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorCleanupWarnsAndRebindingUsesTheNewFrameOwner",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.EmptyAcquisitionReturnsWithoutPublishing",
+      "Unity.FoxgloveSDK.UnitTests.McapSummaryReaderCompatibilityTests.ContinuesReadingKnownRecordsAfterPrivateSummaryRecord",
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample"
     ],
