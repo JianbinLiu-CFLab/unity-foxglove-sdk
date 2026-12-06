@@ -325,7 +325,10 @@ class Phase186BridgeLiveTests(_Phase186BridgeLiveTests_support, _Phase186BridgeL
 
 
 class FoxgloveReceiveDeadlineTests(unittest.IsolatedAsyncioTestCase):
+    """Exercise channel discovery and message delivery against one actor deadline."""
+
     async def receive_fanout(self, arrivals):
+        """Run the Foxglove client with packets arriving at the specified times."""
         topic = "/fanout"
         advertise = json.dumps({"op": "advertise", "channels": [{"topic": topic, "id": 3}]})
         data = struct.pack("<BIQ", _foxglove_actor.FOXGLOVE_MESSAGE_OPCODE, 186001, 1) + b"x"
@@ -335,6 +338,7 @@ class FoxgloveReceiveDeadlineTests(unittest.IsolatedAsyncioTestCase):
         times = iter(arrivals)
 
         async def wait_for_packet(read, timeout):
+            """Advance the test clock to the packet arrival or the receive deadline."""
             nonlocal now
             arrival = next(times)
             if arrival > now + timeout:
@@ -360,10 +364,12 @@ class FoxgloveReceiveDeadlineTests(unittest.IsolatedAsyncioTestCase):
                 socket.close.assert_awaited_once()
 
     async def test_delayed_advertisement_and_samples_within_actor_deadline_count(self):
+        """Accept both samples when their arrival times fall inside the deadline."""
         result = await self.receive_fanout([8, 20, 299])
         self.assertEqual({"/fanout": 2}, result["messageCounts"])
 
     async def test_missing_second_sample_at_actor_deadline_fails(self):
+        """Reject an incomplete subscription when the second sample arrives late."""
         with self.assertRaisesRegex(_foxglove_actor.LiveActorFailure, "did not deliver every fanout topic"):
             await self.receive_fanout([1, 299, 301])
 
