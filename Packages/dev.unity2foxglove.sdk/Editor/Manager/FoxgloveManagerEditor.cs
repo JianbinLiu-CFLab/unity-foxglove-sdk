@@ -739,9 +739,10 @@ namespace Unity.FoxgloveSDK.Editor
                 if (GUI.Button(btnRect, "..."))
                 {
                     var defaultDir = FoxgloveManagerEditor.GetSmartDefault(localRootProp.stringValue, false);
-                    var selected = EditorUtility.OpenFolderPanel("Select Asset Root", defaultDir, "");
-                    if (!string.IsNullOrEmpty(selected))
-                        localRootProp.stringValue = FoxgloveManagerEditor.MakeRelative(selected);
+                    EditorApplication.delayCall += FoxgloveManagerEditor.CreatePathBrowseCallback(
+                        localRootProp,
+                        () => EditorUtility.OpenFolderPanel("Select Asset Root", defaultDir, ""),
+                        requireSelectedOwner: false);
                 }
                 y += lineH + spacing;
 

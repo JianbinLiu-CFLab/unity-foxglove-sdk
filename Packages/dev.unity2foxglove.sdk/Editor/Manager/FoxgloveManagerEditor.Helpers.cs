@@ -179,28 +179,9 @@ namespace Unity.FoxgloveSDK.Editor
                 prop.stringValue = EditorGUILayout.TextField(prop.stringValue);
                 if (GUILayout.Button("...", GUILayout.Width(30)))
                 {
-                    var capturedProp = prop.Copy();
-                    var d = defaultDir;
-                    EditorApplication.delayCall += () =>
-                    {
-                        if (capturedProp.serializedObject == null
-                            || capturedProp.serializedObject.targetObject == null
-                            || Selection.activeObject != capturedProp.serializedObject.targetObject)
-                            return;
-
-                        string selected;
-                        if (isFile)
-                            selected = EditorUtility.OpenFilePanel(title, d, extension);
-                        else
-                            selected = EditorUtility.OpenFolderPanel(title, d, "");
-
-                        if (!string.IsNullOrEmpty(selected))
-                        {
-                            capturedProp.serializedObject.Update();
-                            capturedProp.stringValue = MakeRelative(selected);
-                            capturedProp.serializedObject.ApplyModifiedProperties();
-                        }
-                    };
+                    EditorApplication.delayCall += CreatePathBrowseCallback(prop, () => isFile
+                        ? EditorUtility.OpenFilePanel(title, defaultDir, extension)
+                        : EditorUtility.OpenFolderPanel(title, defaultDir, ""));
                 }
             }
         }
@@ -216,30 +197,41 @@ namespace Unity.FoxgloveSDK.Editor
             EditorGUILayout.PropertyField(prop);
             if (GUILayout.Button("...", GUILayout.Width(30)))
             {
-                var capturedProp = prop.Copy();
-                var d = defaultDir;
-                EditorApplication.delayCall += () =>
-                {
-                    if (capturedProp.serializedObject == null
-                        || capturedProp.serializedObject.targetObject == null
-                        || Selection.activeObject != capturedProp.serializedObject.targetObject)
-                        return;
-
-                    string selected;
-                    if (isFile)
-                        selected = EditorUtility.OpenFilePanel(title, d, extension);
-                    else
-                        selected = EditorUtility.OpenFolderPanel(title, d, "");
-
-                    if (!string.IsNullOrEmpty(selected))
-                    {
-                        capturedProp.serializedObject.Update();
-                        capturedProp.stringValue = MakeRelative(selected);
-                        capturedProp.serializedObject.ApplyModifiedProperties();
-                    }
-                };
+                EditorApplication.delayCall += CreatePathBrowseCallback(prop, () => isFile
+                    ? EditorUtility.OpenFilePanel(title, defaultDir, extension)
+                    : EditorUtility.OpenFolderPanel(title, defaultDir, ""));
             }
             EditorGUILayout.EndHorizontal();
+        }
+
+        internal static EditorApplication.CallbackFunction CreatePathBrowseCallback(
+            SerializedProperty property, Func<string> pickPath, bool requireSelectedOwner = true)
+        {
+            var targets = property.serializedObject.targetObjects;
+            var propertyPath = property.propertyPath;
+            return () =>
+            {
+                if (Array.Exists(targets, target => target == null))
+                    return;
+
+                var owner = targets[0];
+                var selection = Selection.activeObject;
+                if (requireSelectedOwner && selection != owner
+                    && (owner is not Component component || selection != component.gameObject))
+                    return;
+
+                var selected = pickPath();
+                if (string.IsNullOrEmpty(selected) || Array.Exists(targets, target => target == null))
+                    return;
+
+                using var serialized = new SerializedObject(targets);
+                using var selectedProperty = serialized.FindProperty(propertyPath);
+                if (selectedProperty == null)
+                    return;
+
+                selectedProperty.stringValue = MakeRelative(selected);
+                serialized.ApplyModifiedProperties();
+            };
         }
 
         /// <summary>
