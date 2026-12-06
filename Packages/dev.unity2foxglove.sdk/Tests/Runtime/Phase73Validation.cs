@@ -44,8 +44,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySubscriptionDemand()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
-            Check(source.Contains("public bool HasSubscribersForChannel"),
-                "73A-1: SubscriptionRegistry exposes HasSubscribersForChannel");
             Check(source.Contains("_byChannel") && source.Contains("CopySubscribersForChannel"),
                 "73A-2: SubscriptionRegistry maintains a reverse channel subscriber index");
 
@@ -103,6 +101,13 @@ namespace Unity.FoxgloveSDK.Tests
             var hasDemandBody = ExtractMethodBody(source, "HasSubscribersForChannel");
             Check(!hasDemandBody.Contains("_clients.Values") && hasDemandBody.Contains("_byChannel.TryGetValue"),
                 "73A-13: HasSubscribersForChannel uses the reverse index instead of a full client scan");
+
+            registry.AddSubscription(clientId: 12, subscriptionId: 22, channelId: 44);
+            registry.AddSubscription(clientId: 13, subscriptionId: 23, channelId: 44);
+            registry.RemoveClientPreservingData(12);
+            registry.CopySubscribersForChannel(44, copied);
+            Check(InvokeHasSubscribers(method, registry, 44) && copied.Count == 1 && copied[0] == (13u, 23u),
+                "73A-14: disconnecting one client preserves demand and the remaining recipient on a shared channel");
         }
 
         private static void VerifySessionRuntimeAndManagerDemandSurface()
