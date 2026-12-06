@@ -4,6 +4,6 @@
     "noEmit": true,
     "tsBuildInfoFile": "../../../build/foxglove-extensions/unity-cursor-bridge/tsconfig.test.tsbuildinfo"
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "tests/**/*.ts"],
   "exclude": []
 }
