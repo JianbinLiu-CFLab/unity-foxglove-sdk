@@ -1027,7 +1027,8 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.EmptyAcquisitionReturnsWithoutPublishing",
       "Unity.FoxgloveSDK.UnitTests.McapSummaryReaderCompatibilityTests.ContinuesReadingKnownRecordsAfterPrivateSummaryRecord",
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
-      "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample"
+      "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
+      "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
