@@ -31,13 +31,16 @@ namespace Unity2Foxglove.Tests.PlayMode
         internal ReplayPoseCursor Cursor { get; private set; }
         internal ReplayPoseFrameWriter Writer { get; private set; }
         internal ReplayPoseFrameObserver Observer { get; private set; }
+        internal Uri RemoteMcapBaseUri { get; private set; }
+        internal string RemoteMcapBearer { get; private set; }
         internal Transform[] Targets { get; private set; }
         internal int Generation { get; private set; } = 1;
         internal string VerifiedDigest { get; private set; }
         internal string StartupProblem { get; private set; }
         internal IReadOnlyList<ReplayBatchContext> Batches => _batches;
 
-        internal IEnumerator StartReplayPoseScene(bool bindDecoy = false, bool addPhysics = false)
+        internal IEnumerator StartReplayPoseScene(
+            bool bindDecoy = false, bool addPhysics = false, bool serveRemoteMcap = false)
         {
             Assert.That(Object.FindObjectsByType<FoxgloveManager>(FindObjectsSortMode.None), Is.Empty,
                 "The replay pose experiment needs an isolated PlayMode scene.");
@@ -87,7 +90,16 @@ namespace Unity2Foxglove.Tests.PlayMode
             AssignSerialized(Manager, "_replayAutoPlay", false);
             AssignSerialized(Manager, "_enableRecording", false);
             AssignSerialized(Manager, "_enablePlaybackControl", false);
-            AssignSerialized(Manager, "_enableRemoteMcapFileServer", false);
+            AssignSerialized(Manager, "_enableRemoteMcapFileServer", serveRemoteMcap);
+            if (serveRemoteMcap)
+            {
+                var remotePort = ReserveLoopbackPort(port, cursorPort);
+                var token = Environment.GetEnvironmentVariable(FoxgloveManager.RemoteMcapFileServerTokenEnvironmentVariable);
+                RemoteMcapBaseUri = new Uri($"http://127.0.0.1:{remotePort}/");
+                RemoteMcapBearer = string.IsNullOrEmpty(token) ? bearer : token.Trim();
+                AssignSerialized(Manager, "_remoteMcapFileServerPort", remotePort);
+                AssignSerialized(Manager, "_remoteMcapFileServerToken", bearer);
+            }
             AssignSerialized(Manager, "_enableReplayCursorBridge", true);
             AssignSerialized(Manager, "_replayCursorBridgePort", cursorPort);
             AssignSerialized(Manager, "_replayCursorBridgeToken", bearer);
@@ -184,7 +196,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             return child;
         }
 
-        private static int ReserveLoopbackPort(int excludedPort = 0)
+        private static int ReserveLoopbackPort(int excludedPort = 0, int secondExcludedPort = 0)
         {
             int port;
             do
@@ -199,7 +211,7 @@ namespace Unity2Foxglove.Tests.PlayMode
                 {
                     listener.Stop();
                 }
-            } while (port == excludedPort);
+            } while (port == excludedPort || port == secondExcludedPort);
             return port;
         }
 
