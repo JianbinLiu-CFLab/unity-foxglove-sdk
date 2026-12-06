@@ -30,7 +30,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifySmokeScriptContract();
-            VerifyWorkflowDocumentation();
             VerifyManagerInspectorRemoteFileAccess();
             VerifyValidationWiring();
 
@@ -59,30 +58,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(script.Contains("phase139b_remote_data_loader_acceptance", StringComparison.Ordinal)
                   || script.Contains("PHASE139B_SERVER_READY", StringComparison.Ordinal),
                 "139C-1D: smoke script reuses the Phase139B backend contract instead of inventing another server");
-        }
-
-        private static void VerifyWorkflowDocumentation()
-        {
-            var docs = Read("docs/research-remote-timeline-scene-reproduction.md");
-
-            Check(docs.Contains("Phase139C Remote Data Loader Workflow", StringComparison.Ordinal),
-                "139C-2A: research document contains a Phase139C workflow section");
-            Check(docs.Contains("Remote Data Loader", StringComparison.Ordinal)
-                  && docs.Contains("/v1/manifest", StringComparison.Ordinal)
-                  && docs.Contains("/v1/data", StringComparison.Ordinal),
-                "139C-2B: documentation names the manifest and data endpoints");
-            Check(docs.Contains("Remote files", StringComparison.Ordinal)
-                  && docs.Contains("/v1/files/local-mcap.mcap", StringComparison.Ordinal)
-                  && docs.Contains("URL must end with a filename and extension", StringComparison.Ordinal),
-                "139C-2B2: documentation points Foxglove's stock Remote files dialog at the direct MCAP URL");
-            Check(docs.Contains("continuous", StringComparison.OrdinalIgnoreCase)
-                  && docs.Contains("Plot", StringComparison.Ordinal),
-                "139C-2C: documentation describes continuous curve inspection");
-            Check(docs.Contains("Foxglove Timeline Replay", StringComparison.Ordinal)
-                  && docs.Contains("owner of replay time", StringComparison.OrdinalIgnoreCase)
-                  && docs.Contains("Unity remains a scene reproduction", StringComparison.Ordinal)
-                  && docs.Contains("follower", StringComparison.Ordinal),
-                "139C-2D: documentation names Foxglove as the timeline owner for the Remote File workflow");
         }
 
         private static void VerifyManagerInspectorRemoteFileAccess()

@@ -72,6 +72,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         public bool replayEnabled;
         public bool playbackEnabled;
         public bool playing;
+        public ReplayPoseWireTime time;
         public ReplayPoseWireTime startTime;
         public ReplayPoseWireTime endTime;
         public ReplayPoseCursorProgress sceneProgress;
