@@ -28,6 +28,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             CompilationPipeline.compilationStarted += OnCompilationStarted;
             CompilationPipeline.compilationFinished += OnCompilationFinished;
             AssemblyReloadEvents.beforeAssemblyReload += OnBeforeAssemblyReload;
+            AssemblyReloadEvents.afterAssemblyReload += RebindPlayEntryEnvironment;
             EditorApplication.quitting += OnEditorQuitting;
             if (SessionState.GetBool(EnvironmentRestorePendingKey, false))
                 ScheduleEnvironmentRestoreRetry();
@@ -39,6 +40,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             "Unity2Foxglove.R2FU.ReloadAssembliesLockedForPlayMode";
         private const string EnvironmentRestorePendingKey =
             "Unity2Foxglove.R2FU.EnvironmentRestorePending";
+        private const string RebindPlayEntryEnvironmentKey =
+            "Unity2Foxglove.R2FU.RebindPlayEntryEnvironment";
         private const string FoxgloveManagerTypeName =
             "Unity.FoxgloveSDK.Components.FoxgloveManager";
         private const string Ros2Namespace = "ROS2";
@@ -471,6 +474,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             {
                 if (!RestoreEditorProcessEnvironment())
                     ScheduleEnvironmentRestoreRetry();
+                else if (EditorApplication.isPlayingOrWillChangePlaymode
+                         && SessionState.GetBool(ReloadAssembliesLockedForR2fuKey, false))
+                    SessionState.SetBool(RebindPlayEntryEnvironmentKey, true);
                 return;
             }
 
@@ -490,6 +496,16 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 Debug.LogError(
                     "Unity2Foxglove ROS2 For Unity assembly reload is continuing before Play Mode fully exited. Native ROS2/RMW DLLs may still be loaded; restart Unity before entering Play Mode again.");
             }
+        }
+
+        private static void RebindPlayEntryEnvironment()
+        {
+            if (!SessionState.GetBool(RebindPlayEntryEnvironmentKey, false))
+                return;
+
+            SessionState.EraseBool(RebindPlayEntryEnvironmentKey);
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                OnExitingEditMode();
         }
 
         private static bool RestoreEditorProcessEnvironment()
