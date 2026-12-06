@@ -145,11 +145,11 @@ Use the sequence and clamped target time to find the new `latestAccepted.id`. Th
 
 `pendingAgeMs` is the monotonic age of the latest outstanding request. A reader can label it “still waiting” after 500 ms and keep reading for a later completion. `dispatchLatencyMs` measures admission through returned dispatch, including mailbox and callback-queue time. It stays fixed across subsequent GETs. Measure HTTP round-trip time separately. During forward playback, compare the two target times to see lag in recording time. Read them individually across seeks.
 
-A live scope starts with empty receipts. Reloading replay or restarting the listener starts a fresh scope. If the playback clock is unavailable or the scope changes during the read, GET can return `sceneProgress: null`. The four-method experiment in Section 12.1 uses separate Unity frame observations to assess pose agreement.
+A live scope starts with empty receipts. Reloading replay changes the scope even before the listener receives its first cursor. Restarting the listener also starts a fresh scope. If the playback clock is unavailable or the scope changes during the read, GET can return `sceneProgress: null`. The four-method experiment in Section 12.1 uses separate Unity frame observations to assess pose agreement.
 
 ## 6. Unity Cursor Admission and Scheduling
 
-After the HTTP endpoint validates the payload, `ExternalReplayCursorController` clamps the requested time and retains at most one pending cursor. A newer accepted request replaces the previous pending request. An explicit seek to the same clamped time is accepted. An advance matching the last accepted time in the same replay session and listener lifetime is a duplicate. Replay replacement or listener restart retires queued work from the expired scope. The server assigns an admission ID and echoes the client sequence in GET as a string.
+After the HTTP endpoint validates the payload, `ExternalReplayCursorController` clamps the requested time and retains at most one pending cursor. A newer accepted request replaces the previous pending request. An explicit seek to the same clamped time is accepted. An advance matching the last accepted time in the same replay session and listener lifetime is a duplicate. Replay replacement or listener restart retires queued work from the expired scope. The first cursor applied by the replacement listener requests a snapshot and establishes the baseline for later range advances. The server assigns an admission ID and echoes the client sequence in GET as a string.
 
 On the main thread, `TickCoordinator` classifies the cursor it drains.
 

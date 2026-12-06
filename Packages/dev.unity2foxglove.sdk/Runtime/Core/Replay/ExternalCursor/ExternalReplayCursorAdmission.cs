@@ -12,7 +12,7 @@ namespace Unity.FoxgloveSDK.Core
         private readonly TickCoordinator _coordinator;
         private readonly object _playbackControlLock;
         private readonly Action _clearSceneCursorScope;
-        private ReplayCursorAdmissionView _cursorAdmission = new(0, false, 0, 0);
+        private ReplayCursorAdmissionView _cursorAdmission;
         private bool _cursorAdmissionSuspended;
         private ReplayCursorGenerationLease _progressLease;
 
@@ -22,6 +22,7 @@ namespace Unity.FoxgloveSDK.Core
             _coordinator = coordinator;
             _playbackControlLock = playbackControlLock;
             _clearSceneCursorScope = clearSceneCursorScope;
+            _cursorAdmission = new ReplayCursorAdmissionView(this, 0, false, 0, 0);
         }
 
         internal ReplayCursorAdmissionView CaptureExternalCursorAdmission()
@@ -74,7 +75,7 @@ namespace Unity.FoxgloveSDK.Core
                 ResetExternalCursorScope(controller);
                 var prior = _cursorAdmission;
                 Volatile.Write(ref _cursorAdmission,
-                    new ReplayCursorAdmissionView(prior.ReplaySessionId, false, prior.StartNs, prior.EndNs));
+                    new ReplayCursorAdmissionView(this, prior.ReplaySessionId, false, prior.StartNs, prior.EndNs));
             }
         }
 
@@ -109,7 +110,7 @@ namespace Unity.FoxgloveSDK.Core
 
             ResetExternalCursorScope(controller);
             Volatile.Write(ref _cursorAdmission,
-                new ReplayCursorAdmissionView(sessionId, available, clock.StartNs, clock.EndNs));
+                new ReplayCursorAdmissionView(this, sessionId, available, clock.StartNs, clock.EndNs));
         }
 
         private void ResetExternalCursorScope(ExternalReplayCursorController controller)
@@ -139,14 +140,20 @@ namespace Unity.FoxgloveSDK.Core
 
     internal sealed class ReplayCursorAdmissionView
     {
-        internal ReplayCursorAdmissionView(ulong replaySessionId, bool available, ulong startNs, ulong endNs)
+        private readonly ExternalReplayCursorAdmission _owner;
+
+        internal ReplayCursorAdmissionView(
+            ExternalReplayCursorAdmission owner, ulong replaySessionId, bool available, ulong startNs, ulong endNs)
         {
+            _owner = owner;
             ReplaySessionId = replaySessionId;
             Available = available;
             StartNs = startNs;
             EndNs = endNs;
         }
 
+        internal string Epoch { get; } = Guid.NewGuid().ToString("N");
+        internal bool IsCurrent => ReferenceEquals(this, _owner.CaptureExternalCursorAdmission());
         internal ulong ReplaySessionId { get; }
         internal bool Available { get; }
         internal ulong StartNs { get; }

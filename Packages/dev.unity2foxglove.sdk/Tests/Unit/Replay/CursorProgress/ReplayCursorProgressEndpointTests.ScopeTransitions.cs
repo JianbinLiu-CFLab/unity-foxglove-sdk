@@ -90,8 +90,46 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
             }
         }
 
-        [Fact]
-        public async Task GetReturnsNullProgressWhenReplayScopeChangesAcrossClockRead()
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        public async Task ReloadsBeforeFirstPostChangeProgressScope(int reloads)
+        {
+            var path = WriteReplayProgressEndpointRecording();
+            try
+            {
+                using var runtime = new FoxgloveRuntime();
+                StartReplayProgressEndpointRuntime(runtime, path);
+                using var endpoint = new UnityReplayCursorEndpoint();
+                using var client = new HttpClient { Timeout = ProbeTimeout };
+                var uri = StartReplayProgressEndpoint(endpoint, runtime);
+                var before = await ReadReplayProgressSceneAsync(client, uri);
+                AssertReplayProgressEmpty(before);
+                var scope = before.Value<string>("scope");
+
+                for (var i = 0; i < reloads; i++)
+                {
+                    LoadReplayProgressEndpointRecording(runtime, path);
+                    var next = await ReadReplayProgressSceneAsync(client, uri);
+                    AssertReplayProgressEmpty(next);
+                    Assert.NotEqual(scope, next.Value<string>("scope"));
+                    scope = next.Value<string>("scope");
+                }
+
+                Assert.Equal(HttpStatusCode.Accepted, (await PostReplayProgressCursorAsync(
+                    client, uri, SeekSequence, SeekNs)).Status);
+                Assert.Equal(scope, (await ReadReplayProgressSceneAsync(client, uri)).Value<string>("scope"));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task GetReturnsNullProgressWhenReplayScopeChangesAcrossClockRead(bool dispatchBeforeReload)
         {
             var path = WriteReplayProgressEndpointRecording();
             try
@@ -115,11 +153,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                     return clock;
                 });
 
-                Assert.Equal(HttpStatusCode.Accepted, (await PostReplayProgressCursorAsync(
-                    client, uri, SeekSequence, SeekNs)).Status);
-                runtime.Tick();
+                if (dispatchBeforeReload)
+                {
+                    Assert.Equal(HttpStatusCode.Accepted, (await PostReplayProgressCursorAsync(
+                        client, uri, SeekSequence, SeekNs)).Status);
+                    runtime.Tick();
+                }
                 var before = await ReadReplayProgressSceneAsync(client, uri);
-                Assert.IsType<JObject>(before["lastDispatched"]);
+                if (dispatchBeforeReload)
+                    Assert.IsType<JObject>(before["lastDispatched"]);
+                else
+                    AssertReplayProgressEmpty(before);
                 Volatile.Write(ref holdNextRead, 1);
                 var staleClockRead = ReadReplayProgressClockAsync(client, uri);
                 try
@@ -134,7 +178,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 
                 var crossed = await staleClockRead;
                 Assert.True(providerReleased);
-                AssertReplayProgressSplitTime(crossed["time"], SeekNs);
+                AssertReplayProgressSplitTime(crossed["time"], dispatchBeforeReload ? SeekNs : StartNs);
                 Assert.Equal(JTokenType.Null, crossed["sceneProgress"].Type);
                 var current = await ReadReplayProgressClockAsync(client, uri);
                 AssertReplayProgressSplitTime(current["time"], StartNs);

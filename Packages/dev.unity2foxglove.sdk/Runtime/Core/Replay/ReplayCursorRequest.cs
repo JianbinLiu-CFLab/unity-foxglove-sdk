@@ -106,7 +106,10 @@ namespace Unity.FoxgloveSDK.Core
         public float Speed { get; }
 
         /// <summary>Human-readable status for diagnostics.</summary>
-        public string Message { get; }
+        public string Message => _clockDetails?.Message;
+
+        private readonly ClockDetails _clockDetails;
+        internal ReplayCursorAdmissionView ObservedAdmission => _clockDetails?.Admission;
 
         private ReplayCursorState(
             bool available,
@@ -118,7 +121,8 @@ namespace Unity.FoxgloveSDK.Core
             ulong startNs,
             ulong endNs,
             float speed,
-            string message)
+            string message,
+            ReplayCursorAdmissionView observedAdmission = null)
         {
             Available = available;
             ReplayEnabled = replayEnabled;
@@ -129,7 +133,7 @@ namespace Unity.FoxgloveSDK.Core
             StartNs = startNs;
             EndNs = endNs;
             Speed = speed;
-            Message = message ?? string.Empty;
+            _clockDetails = new ClockDetails(message ?? string.Empty, observedAdmission);
         }
 
         /// <summary>Create a cursor state from the runtime playback clock snapshot.</summary>
@@ -139,6 +143,15 @@ namespace Unity.FoxgloveSDK.Core
             PlaybackClock.PlaybackStateSnapshot snapshot,
             ulong startNs,
             ulong endNs)
+            => FromPlayback(replayEnabled, playbackEnabled, snapshot, startNs, endNs, null);
+
+        internal static ReplayCursorState FromPlayback(
+            bool replayEnabled,
+            bool playbackEnabled,
+            PlaybackClock.PlaybackStateSnapshot snapshot,
+            ulong startNs,
+            ulong endNs,
+            ReplayCursorAdmissionView observedAdmission)
         {
             var validRange = endNs >= startNs;
             var available = replayEnabled && playbackEnabled && validRange;
@@ -152,7 +165,8 @@ namespace Unity.FoxgloveSDK.Core
                 startNs,
                 endNs,
                 snapshot.Speed,
-                CreateAvailabilityMessage(available, replayEnabled, playbackEnabled, validRange));
+                CreateAvailabilityMessage(available, replayEnabled, playbackEnabled, validRange),
+                observedAdmission);
         }
 
         private static string CreateAvailabilityMessage(
@@ -224,6 +238,18 @@ namespace Unity.FoxgloveSDK.Core
 
         private static string JsonEscape(string value)
             => JsonConvert.ToString(value ?? string.Empty);
+
+        private sealed class ClockDetails
+        {
+            internal ClockDetails(string message, ReplayCursorAdmissionView admission)
+            {
+                Message = message;
+                Admission = admission;
+            }
+
+            internal string Message { get; }
+            internal ReplayCursorAdmissionView Admission { get; }
+        }
     }
 
     /// <summary>

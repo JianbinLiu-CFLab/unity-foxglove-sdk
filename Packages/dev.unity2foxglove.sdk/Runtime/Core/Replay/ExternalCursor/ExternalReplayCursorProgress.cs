@@ -41,18 +41,21 @@ namespace Unity.FoxgloveSDK.Core
                 return _scope;
         }
 
-        internal ExternalReplayCursorProgressSnapshot ReadSnapshot(string expectedScope)
+        internal ExternalReplayCursorProgressSnapshot ReadSnapshot(
+            string expectedScope, ReplayCursorAdmissionView admission = null)
         {
             lock (_gate)
             {
-                if (_scope == null || _scope != expectedScope)
+                if (_scope == null || _scope != expectedScope || (admission != null && !admission.IsCurrent))
                     return null;
 
-                double? ageMs = IsOutstanding(_latestAccepted)
-                    ? ElapsedMilliseconds(_latestAccepted.AdmittedAt, ReadTimestamp())
+                var scope = admission == null ? _latestAccepted?.Scope ?? _scope : ScopeFor(admission);
+                var latest = _latestAccepted?.Scope == scope ? _latestAccepted : null;
+                double? ageMs = IsOutstanding(latest)
+                    ? ElapsedMilliseconds(latest.AdmittedAt, ReadTimestamp())
                     : (double?)null;
                 return new ExternalReplayCursorProgressSnapshot(
-                    _scope, _latestAccepted, _lastDispatched, _issue, ageMs);
+                    scope, latest, latest == null ? null : _lastDispatched, latest == null ? null : _issue, ageMs);
             }
         }
 
@@ -61,8 +64,10 @@ namespace Unity.FoxgloveSDK.Core
         {
             lock (_gate)
             {
+                if (_latestAccepted != null && !ReferenceEquals(_latestAccepted.Admission, admission))
+                    ClearRecords(_scope);
                 _latestAccepted = new ExternalReplayCursorReceipt(
-                    coordinator, admission, request, _scope, ++_nextId, ReadTimestamp());
+                    coordinator, admission, request, ScopeFor(admission), ++_nextId, ReadTimestamp());
                 _issue = null;
                 return _latestAccepted;
             }
@@ -73,7 +78,7 @@ namespace Unity.FoxgloveSDK.Core
         {
             lock (_gate)
             {
-                if (receipt.Scope != _scope || _latestAccepted == null
+                if (_latestAccepted == null || receipt.Scope != _latestAccepted.Scope
                     || (_lastDispatched.HasValue && receipt.Id <= _lastDispatched.Value.Receipt.Id)
                     || (ReferenceEquals(receipt, _latestAccepted) && _issue.HasValue))
                     return;
@@ -119,6 +124,8 @@ namespace Unity.FoxgloveSDK.Core
         private bool IsOutstanding(ExternalReplayCursorReceipt receipt)
             => receipt != null && ReferenceEquals(receipt, _latestAccepted) && !_issue.HasValue
                 && (!_lastDispatched.HasValue || _lastDispatched.Value.Receipt.Id != receipt.Id);
+
+        private string ScopeFor(ReplayCursorAdmissionView admission) => _scope + "-" + admission.Epoch;
 
         private double ElapsedMilliseconds(long admittedAt, long observedAt)
             => observedAt > admittedAt ? (observedAt - (double)admittedAt) * 1000d / _timestampFrequency : 0d;

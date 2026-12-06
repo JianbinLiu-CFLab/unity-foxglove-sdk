@@ -259,6 +259,50 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         }
 
         [Fact]
+        public void FirstAdvanceAfterEndpointReplacementRebuildsSceneBaseline()
+        {
+            var path = WriteReplayCursorRecording("/restart-baseline");
+            try
+            {
+                using var runtime = OpenReplayCursorRuntime(path);
+                var original = new ReplayCursorGenerationLease();
+                var replacement = new ReplayCursorGenerationLease();
+                var payloads = new List<byte>();
+                runtime.OnReplayMessageContext += context => payloads.Add(context.Payload[0]);
+                var retired = false;
+                runtime.OnReplayBatchCompleted += _ =>
+                {
+                    if (retired)
+                        return;
+
+                    AdmitReplayCursor(runtime, original, 2, CursorTargetNs, didSeek: false);
+                    runtime.Tick();
+                    original.Revoke();
+                    retired = true;
+                };
+                AdmitReplayCursor(runtime, original, 1, ReplayStartNs + 1);
+                runtime.Tick();
+                Assert.True(retired);
+                Assert.Equal(new byte[] { 1 }, payloads);
+
+                AdmitReplayCursor(runtime, replacement, 1, CursorTargetNs + 1, didSeek: false);
+                runtime.Tick();
+
+                Assert.Equal(new byte[] { 1, 2 }, payloads);
+                Assert.Equal(ReplayCursorDispatchPath.Snapshot, ReadCursorReceipts(replacement).LastDispatched.Value.Path);
+
+                AdmitReplayCursor(runtime, replacement, 2, CursorTargetNs + 2, didSeek: false);
+                runtime.Tick();
+                Assert.Equal(ReplayCursorDispatchPath.Range, ReadCursorReceipts(replacement).LastDispatched.Value.Path);
+                Assert.Equal(new byte[] { 1, 2 }, payloads);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
         public void StopBeforeFirstStartRetiresThePreStartCursor()
         {
             var path = WriteReplayCursorRecording("/pre-start-cursor");

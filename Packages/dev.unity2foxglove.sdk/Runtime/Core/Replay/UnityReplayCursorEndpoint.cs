@@ -305,7 +305,9 @@ namespace Unity.FoxgloveSDK.Core
                 var scope = progress.CaptureScope();
                 var state = generation.StateProvider?.Invoke()
                             ?? ReplayCursorState.Unavailable("Replay cursor state provider is unavailable.");
-                var snapshot = state.Available && scope != null ? progress.ReadSnapshot(scope) : null;
+                var snapshot = state.Available && scope != null
+                    ? progress.ReadSnapshot(scope, state.ObservedAdmission)
+                    : null;
                 TryWrite(context, 200, state.ToJson(snapshot?.ToJson() ?? "null"), cors);
                 return;
             }

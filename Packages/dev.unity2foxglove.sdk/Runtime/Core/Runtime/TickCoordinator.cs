@@ -22,6 +22,7 @@ namespace Unity.FoxgloveSDK.Core
         private readonly ReplaySnapshotStateMachine _replaySnapshots;
         private bool _hasExternalCursorTime;
         private ulong _lastExternalCursorTimeNs;
+        private ReplayCursorGenerationLease _lastExternalCursorLease;
         private ExternalReplayCursorReceipt _nextSceneSnapshotReceipt;
         private ExternalReplayCursorReceipt _consumedSceneSnapshotReceipt;
 
@@ -169,6 +170,7 @@ namespace Unity.FoxgloveSDK.Core
         {
             _hasExternalCursorTime = false;
             _lastExternalCursorTimeNs = 0;
+            _lastExternalCursorLease = null;
         }
 
         /// <summary>
@@ -376,7 +378,8 @@ namespace Unity.FoxgloveSDK.Core
         {
             lock (_playbackControlLock)
                 return ReplayCursorState.FromPlayback(replay.IsEnabled, clock.PlaybackEnabled,
-                    clock.ToState(false, "unity-cursor-state"), clock.StartNs, clock.EndNs);
+                    clock.ToState(false, "unity-cursor-state"), clock.StartNs, clock.EndNs,
+                    ExternalCursorAdmission.CaptureExternalCursorAdmission());
         }
 
         private void ClearRetiredCursorSceneState()
@@ -396,6 +399,9 @@ namespace Unity.FoxgloveSDK.Core
         {
             if (receipt != null && !ExternalCursorAdmission.BelongsToLiveReplay(receipt))
                 return;
+
+            if (!ReferenceEquals(cursor.GenerationLease, _lastExternalCursorLease))
+                ClearExternalCursorState();
 
             if (ShouldTreatExternalCursorAsSeek(cursor))
             {
@@ -428,6 +434,7 @@ namespace Unity.FoxgloveSDK.Core
             }
 
             RememberExternalCursor(cursor.TimeNs);
+            _lastExternalCursorLease = cursor.GenerationLease;
         }
 
         private void ApplyTaggedSceneSnapshot(
