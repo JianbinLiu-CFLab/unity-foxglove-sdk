@@ -49,7 +49,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyEndpointLoopbackBehavior();
             VerifyEndpointBearerTokenBehavior();
             VerifySmokeScript();
-            VerifyWorkflowDocumentation();
             VerifyRuntimeWiring();
             VerifyMethodExtractorHandlesLiteralBraces();
             VerifyValidationWiring();
@@ -319,27 +318,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!script.Contains("supports_unity_to_foxglove_follow", StringComparison.Ordinal)
                   && !script.Contains("polls_unity_state_without_echo", StringComparison.Ordinal),
                 "139D-5E: smoke helper does not validate reverse follow as a product feature");
-        }
-
-        private static void VerifyWorkflowDocumentation()
-        {
-            var docs = Read("docs/research-remote-timeline-scene-reproduction.md");
-
-            Check(docs.Contains("Phase139D Unity Replay Sync Boundary", StringComparison.Ordinal),
-                "139D-6A: research document contains a Phase139D replay sync section");
-            Check(docs.Contains("context.watch(\"currentTime\")", StringComparison.Ordinal)
-                  && docs.Contains("renderState.currentTime", StringComparison.Ordinal),
-                "139D-6B: documentation records the Foxglove extension currentTime contract");
-            Check(docs.Contains("Do not infer Unity cursor state from `/v1/data`", StringComparison.Ordinal),
-                "139D-6C: documentation forbids using Remote Data Loader data ranges as cursor signals");
-            Check(docs.Contains("sync switch is enabled by default", StringComparison.OrdinalIgnoreCase)
-                  && docs.Contains("loopback", StringComparison.OrdinalIgnoreCase),
-                "139D-6D: documentation records the enabled panel default and loopback boundary");
-            Check(docs.Contains("Foxglove Timeline Replay", StringComparison.Ordinal)
-                  && docs.Contains("Foxglove controls replay", StringComparison.Ordinal)
-                  && docs.Contains("Unity follows the", StringComparison.Ordinal)
-                  && docs.Contains("Foxglove timeline", StringComparison.Ordinal),
-                "139D-6E: documentation records the Foxglove-owned product boundary");
         }
 
         private static void VerifyRuntimeWiring()

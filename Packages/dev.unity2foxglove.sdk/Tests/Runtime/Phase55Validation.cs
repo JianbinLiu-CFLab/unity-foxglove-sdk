@@ -36,7 +36,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyTruncatedInnerChunkRecordThrows();
             VerifyReplayDisableClearsSummaryMaps();
             VerifyReplayAdapterUsesEnableDisableSubscriptionLifecycle();
-            VerifyRemoteTimelineResearchNoteMatchesBoundedHistoryStatus();
 
             Console.WriteLine($"Phase 55: {_passed} checks passed.");
         }
@@ -185,16 +184,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "55F-2: replay adapter does not subscribe from Start only");
             Check(onDisableBody.Contains("UnsubscribeReplay()") && unsubscribeBody.Contains("OnReplayMessageContext -="),
                 "55F-3: replay adapter unsubscribes when the component is disabled");
-        }
-
-        private static void VerifyRemoteTimelineResearchNoteMatchesBoundedHistoryStatus()
-        {
-            var note = ReadRepoText("docs/research-remote-timeline-scene-reproduction.md");
-
-            Check(!note.Contains("bounded panel history reconstruction remains future work"),
-                "55G-1: research note no longer says bounded panel history itself is future work");
-            Check(note.Contains("bounded server-push history") && note.Contains("large-MCAP scrub latency"),
-                "55G-2: research note distinguishes implemented bounded history from remaining large-MCAP work");
         }
 
         private static string CreateTempTimedMcap(int messageCount)

@@ -78,13 +78,13 @@ Do not infer Unity cursor state from `/v1/data`. Foxglove may fetch a file range
 
 The Manager exposes the selected recording at a direct URL such as `/v1/files/local-mcap.mcap`. Foxglove Desktop opens that URL with its stock `Remote files` connection. The file route accepts GET and HEAD and serves byte ranges, allowing Foxglove to read parts of an MCAP as needed. The same server exposes `/v1/manifest` for metadata and `/v1/data` for data queries. When a bearer token is configured for file access, the file server checks it separately from the cursor endpoint's token. [Foxglove HTTP remote files](https://docs.foxglove.dev/docs/visualization/connecting/cloud-data#http-remote-files)
 
-For Foxglove's Remote files connection, the URL must end with a filename and extension. Earlier revisions described this file workflow as the **Phase139C Remote Data Loader Workflow**.
+Foxglove's Remote files connection requires a URL ending in a filename with an extension.
 
 The Desktop check in Section 10 exercised the direct file URL and showed continuous transform curves across the recording. A separate check established delivery of the playhead to Unity.
 
 ## 5. Forwarding the Foxglove Cursor to Unity
 
-The panel's sync switch is enabled by default, and its default cursor endpoint uses loopback. Earlier revisions referred to this integration as the **Phase139D Unity Replay Sync Boundary**.
+The panel starts with sync enabled and sends cursor updates to the loopback endpoint by default.
 
 The extension watches Foxglove's panel render state. [Foxglove render-state API](https://docs.foxglove.dev/docs/extensions/extension-api/type-aliases/RenderState)
 
