@@ -27,6 +27,7 @@ namespace Unity.FoxgloveSDK.Core
         private long _nextTargetedPanelSnapshotSequence;
         private bool _sceneSnapshotPending;
         private ulong _sceneSnapshotTimeNs;
+        private ExternalReplayCursorReceipt _sceneSnapshotReceipt;
 
         internal ReplaySnapshotStateMachine(
             int maxPendingTargetedPanelSnapshots = DefaultMaxPendingTargetedPanelSnapshots)
@@ -121,22 +122,33 @@ namespace Unity.FoxgloveSDK.Core
         }
 
         public void RequestSceneSnapshot(ulong timeNs)
+            => RequestSceneSnapshot(timeNs, null);
+
+        internal ExternalReplayCursorReceipt RequestSceneSnapshot(ulong timeNs, ExternalReplayCursorReceipt receipt)
         {
             lock (_sceneSnapshotLock)
             {
+                var replaced = _sceneSnapshotReceipt;
                 _sceneSnapshotTimeNs = timeNs;
+                _sceneSnapshotReceipt = receipt;
                 _sceneSnapshotPending = true;
+                return replaced;
             }
         }
 
         public bool TryConsumeSceneSnapshot(out ulong timeNs)
+            => TryConsumeSceneSnapshot(out timeNs, out _);
+
+        internal bool TryConsumeSceneSnapshot(out ulong timeNs, out ExternalReplayCursorReceipt receipt)
         {
             lock (_sceneSnapshotLock)
             {
                 timeNs = _sceneSnapshotTimeNs;
+                receipt = _sceneSnapshotReceipt;
                 if (!_sceneSnapshotPending)
                     return false;
                 _sceneSnapshotPending = false;
+                _sceneSnapshotReceipt = null;
                 return true;
             }
         }
@@ -161,11 +173,19 @@ namespace Unity.FoxgloveSDK.Core
         }
 
         public void ClearSceneSnapshot()
+            => ClearSceneSnapshotAndTakeReceipt();
+
+        internal ExternalReplayCursorReceipt ClearSceneSnapshotAndTakeReceipt(bool onlyTagged = false)
         {
             lock (_sceneSnapshotLock)
             {
+                var receipt = _sceneSnapshotReceipt;
+                if (onlyTagged && receipt == null)
+                    return null;
                 _sceneSnapshotPending = false;
                 _sceneSnapshotTimeNs = 0;
+                _sceneSnapshotReceipt = null;
+                return receipt;
             }
         }
 

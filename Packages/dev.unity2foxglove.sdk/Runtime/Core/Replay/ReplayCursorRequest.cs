@@ -22,6 +22,11 @@ namespace Unity.FoxgloveSDK.Core
         private readonly object _gate = new object();
         private bool _active = true;
 
+        internal ReplayCursorGenerationLease(ExternalReplayCursorProgress progress = null)
+            => Progress = progress ?? new ExternalReplayCursorProgress();
+
+        internal ExternalReplayCursorProgress Progress { get; }
+
         public bool IsActive
         {
             get
@@ -38,6 +43,7 @@ namespace Unity.FoxgloveSDK.Core
             lock (_gate)
             {
                 _active = false;
+                Progress.Revoke();
             }
         }
 
@@ -100,7 +106,10 @@ namespace Unity.FoxgloveSDK.Core
         public float Speed { get; }
 
         /// <summary>Human-readable status for diagnostics.</summary>
-        public string Message { get; }
+        public string Message => _clockDetails?.Message;
+
+        private readonly ClockDetails _clockDetails;
+        internal ReplayCursorAdmissionView ObservedAdmission => _clockDetails?.Admission;
 
         private ReplayCursorState(
             bool available,
@@ -112,7 +121,8 @@ namespace Unity.FoxgloveSDK.Core
             ulong startNs,
             ulong endNs,
             float speed,
-            string message)
+            string message,
+            ReplayCursorAdmissionView observedAdmission = null)
         {
             Available = available;
             ReplayEnabled = replayEnabled;
@@ -123,7 +133,7 @@ namespace Unity.FoxgloveSDK.Core
             StartNs = startNs;
             EndNs = endNs;
             Speed = speed;
-            Message = message ?? string.Empty;
+            _clockDetails = new ClockDetails(message ?? string.Empty, observedAdmission);
         }
 
         /// <summary>Create a cursor state from the runtime playback clock snapshot.</summary>
@@ -133,6 +143,15 @@ namespace Unity.FoxgloveSDK.Core
             PlaybackClock.PlaybackStateSnapshot snapshot,
             ulong startNs,
             ulong endNs)
+            => FromPlayback(replayEnabled, playbackEnabled, snapshot, startNs, endNs, null);
+
+        internal static ReplayCursorState FromPlayback(
+            bool replayEnabled,
+            bool playbackEnabled,
+            PlaybackClock.PlaybackStateSnapshot snapshot,
+            ulong startNs,
+            ulong endNs,
+            ReplayCursorAdmissionView observedAdmission)
         {
             var validRange = endNs >= startNs;
             var available = replayEnabled && playbackEnabled && validRange;
@@ -146,7 +165,8 @@ namespace Unity.FoxgloveSDK.Core
                 startNs,
                 endNs,
                 snapshot.Speed,
-                CreateAvailabilityMessage(available, replayEnabled, playbackEnabled, validRange));
+                CreateAvailabilityMessage(available, replayEnabled, playbackEnabled, validRange),
+                observedAdmission);
         }
 
         private static string CreateAvailabilityMessage(
@@ -179,7 +199,9 @@ namespace Unity.FoxgloveSDK.Core
         }
 
         /// <summary>Serialize this state as the loopback endpoint JSON contract.</summary>
-        public string ToJson()
+        public string ToJson() => ToJson(null);
+
+        internal string ToJson(string sceneProgressJson)
         {
             var builder = new StringBuilder(256);
             builder.Append('{');
@@ -193,6 +215,8 @@ namespace Unity.FoxgloveSDK.Core
             AppendTime(builder, "startTime", StartNs).Append(',');
             AppendTime(builder, "endTime", EndNs).Append(',');
             builder.Append("\"message\":").Append(JsonEscape(Message));
+            if (sceneProgressJson != null)
+                builder.Append(",\"sceneProgress\":").Append(sceneProgressJson);
             builder.Append('}');
             return builder.ToString();
         }
@@ -214,6 +238,18 @@ namespace Unity.FoxgloveSDK.Core
 
         private static string JsonEscape(string value)
             => JsonConvert.ToString(value ?? string.Empty);
+
+        private sealed class ClockDetails
+        {
+            internal ClockDetails(string message, ReplayCursorAdmissionView admission)
+            {
+                Message = message;
+                Admission = admission;
+            }
+
+            internal string Message { get; }
+            internal ReplayCursorAdmissionView Admission { get; }
+        }
     }
 
     /// <summary>

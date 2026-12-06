@@ -108,10 +108,9 @@ cursors per second means Unity is forced to drain less often, which reduces the
 chance it falls behind and has to take the expensive latest-at snapshot path.
 The setting persists with the panel.
 
-The forward path now waits for Unity to acknowledge (HTTP 202) each cursor
-before sending the next one. At most one cursor POST is in flight at a time, so
-Foxglove's send cadence adapts to Unity's processing speed instead of flooding
-it. While waiting, only the latest cursor is sent next.
+The panel keeps at most one cursor POST in flight. After the response, it sends
+the latest unsent cursor. HTTP 202 acknowledges admission to Unity's mailbox.
+A newer accepted cursor can replace one Unity has yet to drain.
 
 ## Follow Unity Replay (Experimental)
 
@@ -121,18 +120,15 @@ panel shows an extra `Follow Unity replay` toggle (default off).
 **Use this toggle instead of pressing Foxglove's own play button.** The Foxglove
 panel API has no play/pause control — only `seekPlayback` — so the panel cannot
 take ownership of Foxglove's playback clock. Follow therefore runs its own
-**internal clock**: it sends a forward "advance" cursor, waits for Unity's 202
-ACK, advances the internal clock by one rate step, sends the next cursor, and so
-on. Unity's ACK latency paces the whole loop, so Foxglove can never outrun Unity.
+**internal clock**. It sends a forward `advance` cursor and uses each successful
+POST response to drive the next step. The response acknowledges mailbox
+admission. Each step advances by the elapsed time since the previous
+acknowledgement, capped at 150 ms of recording time. Sustained acknowledgement
+intervals above 150 ms slow the clock below real time. The panel uses POST
+responses throughout the Follow loop.
 
-Each step advances by the real wall-clock time elapsed since the previous step
-(so playback runs at ~1x regardless of ACK latency), clamped under Unity's 500 ms
-seek threshold so Unity stays on its cheap forward-advance path. If Unity cannot
-keep up, the loop slows gracefully instead of jumping.
-
-The cursor stream to Unity runs at the full cursor rate, but the best-effort
-`seekPlayback` that drags the Foxglove UI along is throttled (~10 Hz, the
-`SEEK_UI_INTERVAL_MS` constant). Because `seekPlayback` is a *jump* (Foxglove
+The panel limits best-effort Foxglove UI catch-up through `seekPlayback` to
+about 10 Hz (`SEEK_UI_INTERVAL_MS`). Because `seekPlayback` is a *jump* (Foxglove
 reloads the frame at the target time), calling it every cursor strobes the
 Foxglove panels — point clouds in particular flicker. Throttling reduces that,
 but some flicker is inherent to seek-driving: treat **Unity as the smooth view**
@@ -150,7 +146,7 @@ panels.
 When follow reaches the end of the replay it parks: the loop stops and the panel
 falls back to plain Foxglove-to-Unity sync, so you can scrub the timeline freely
 (each scrub syncs Unity once) without playback running away. Re-check `Follow
-Unity replay` to resume Unity-paced playback from the current position.
+Unity replay` to resume Follow from the current position.
 
 **Do not press Foxglove's play button while Follow is on.** Because there is no
 pause API, Foxglove's own free-run and the follow loop would both drive time and
@@ -185,6 +181,43 @@ only:
 ```
 
 It does not send MCAP bytes, scene data, or sensor payloads.
+
+## Check Dispatch After a Paused Seek
+
+Pause Foxglove with Follow off and keep Unity in Play Mode. With one panel
+sending cursors, read GET, drag once, and record the resulting POST's sequence,
+split timestamp and HTTP 202. Read GET again without moving the playhead.
+Use the cursor URL from the Unity Console and the configured bearer token.
+For a listener without a token, omit the headers argument.
+
+```powershell
+$cursorUri = 'http://127.0.0.1:8892/v1/replay-cursor'
+$cursorHeaders = @{ Authorization = "Bearer $env:UNITY_REPLAY_CURSOR_TOKEN" }
+Invoke-RestMethod -Uri $cursorUri -Headers $cursorHeaders | ConvertTo-Json -Depth 8
+```
+
+GET returns the replay clock and this progress information.
+
+```json
+{
+  "sceneProgress": {
+    "scope": "r7-e2",
+    "latestAccepted": { "id": "18", "sequence": "43", "targetTime": { "sec": 100, "nsec": 500000000 } },
+    "lastDispatched": { "id": "17", "sequence": "42", "targetTime": { "sec": 100, "nsec": 200000000 }, "path": "range", "messageCount": 3, "dispatchLatencyMs": 763.42 },
+    "issue": null,
+    "pendingAgeMs": 650
+  }
+}
+```
+
+Match the POST's sequence and clamped target time to `latestAccepted.id`.
+When `lastDispatched.id` matches in the same scope, the scene dispatch has
+returned through its batch handlers. `dispatchLatencyMs` measures the server
+interval from admission through dispatch and includes queue time. A successful
+empty selection reports zero messages. `issue` identifies a known failure for
+the latest receipt. If `pendingAgeMs` exceeds 500 ms, the cursor is still pending
+and a later GET can show completion. Reloading replay or restarting the endpoint
+starts a fresh scope. An unavailable clock can return `sceneProgress: null`.
 
 ## Troubleshooting
 

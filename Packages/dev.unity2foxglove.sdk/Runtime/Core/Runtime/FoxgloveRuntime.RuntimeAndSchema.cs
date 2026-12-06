@@ -61,6 +61,7 @@ namespace Unity.FoxgloveSDK.Core
             ExceptionDispatchInfo firstFailure = null;
             try
             {
+                _tickCoordinator.ExternalCursorAdmission.SuspendExternalCursorAdmission(_externalReplayCursorController);
                 if (!_stopCleanup.IsComplete || _sessionPendingCleanup != null)
                 {
                     try

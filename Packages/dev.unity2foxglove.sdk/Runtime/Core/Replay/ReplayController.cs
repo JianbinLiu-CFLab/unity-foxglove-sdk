@@ -80,6 +80,7 @@ namespace Unity.FoxgloveSDK.Core
         private readonly object _replayCallbackDrainGate = new();
         private long _lastReplayCallbackOverflowWarningTicks;
         private ulong _replaySessionId;
+        private ExternalReplayCursorReceipt _externalCursorReceipt;
         private readonly object _replayHandlersGate = new();
         private bool _isDrainingReplayCallbacks;
         // Monotonic fence that invalidates callbacks transferred to a drain when replay stops.
@@ -315,32 +316,65 @@ namespace Unity.FoxgloveSDK.Core
         /// </summary>
         public void ApplyTickToScene(ulong timeNs, bool deferCallbacks)
         {
-            lock (_replayEngineLock)
+            var receipt = TakeExternalCursorReceipt();
+            ReplayCursorDispatchIssue? issue = null;
+            try
             {
-                if (!Volatile.Read(ref _replayEnabled) || _replayEngine == null) return;
-                // External-clock following: the scene MUST reach the Foxglove cursor
-                // time every frame, or it lags further behind on every tick. The
-                // engine's per-tick cap protects the *live* main-thread playback path
-                // from bursts; it must not throttle external-cursor advance, or dense
-                // (100Hz+ multi-topic) recordings accumulate unbounded delay. Per-frame
-                // render-rate intervals are small; large jumps use the seek path, so an
-                // uncapped drain here stays cheap.
-                var savedCap = _replayEngine.MaxMessagesPerTick;
-                _replayEngine.MaxMessagesPerTick = 0;
-                try
+                lock (_replayEngineLock)
                 {
-                    var messages = _replayEngine.Tick(timeNs, _replayTickBuffer);
-                    if (messages == null || messages.Count == 0) return;
-                    QueueReplaySceneBatch(messages, messages[messages.Count - 1].LogTime, "ExternalCursor");
+                    if (!IsEnabled || _replayEngine == null
+                        || (receipt != null && (!_replayEngine.IsLoaded || !_replayEngine.CanSeek)))
+                    {
+                        issue = ReplayCursorDispatchIssue.ReplayUnavailable;
+                        return;
+                    }
+
+                    // External-clock following: the scene MUST reach the Foxglove cursor
+                    // time every frame, or it lags further behind on every tick. The
+                    // engine's per-tick cap protects the *live* main-thread playback path
+                    // from bursts; it must not throttle external-cursor advance, or dense
+                    // (100Hz+ multi-topic) recordings accumulate unbounded delay. Per-frame
+                    // render-rate intervals are small; large jumps use the seek path, so an
+                    // uncapped drain here stays cheap.
+                    var savedCap = _replayEngine.MaxMessagesPerTick;
+                    _replayEngine.MaxMessagesPerTick = 0;
+                    try
+                    {
+                        issue = ReplayCursorDispatchIssue.QueryFailed;
+                        var messages = _replayEngine.Tick(timeNs, _replayTickBuffer);
+                        issue = null;
+                        var count = messages?.Count ?? 0;
+                        if (receipt == null && count == 0)
+                            return;
+
+                        var batchLogTimeNs = count == 0 ? timeNs : messages[count - 1].LogTime;
+                        if (!QueueReplaySceneBatch(messages, batchLogTimeNs, "ExternalCursor", receipt, ReplayCursorDispatchPath.Range))
+                            issue = ReplayCursorDispatchIssue.QueueFull;
+                    }
+                    finally
+                    {
+                        _replayEngine.MaxMessagesPerTick = savedCap;
+                    }
                 }
-                finally
-                {
-                    _replayEngine.MaxMessagesPerTick = savedCap;
-                }
+            }
+            finally
+            {
+                if (issue.HasValue)
+                    receipt?.ReportIssue(issue.Value);
             }
 
             if (!deferCallbacks)
                 DrainReplayCallbacks();
+        }
+
+        internal void SetExternalCursorReceipt(ExternalReplayCursorReceipt receipt)
+            => _externalCursorReceipt = receipt;
+
+        private ExternalReplayCursorReceipt TakeExternalCursorReceipt()
+        {
+            var receipt = _externalCursorReceipt;
+            _externalCursorReceipt = null;
+            return receipt;
         }
 
         /// <summary>
@@ -493,12 +527,38 @@ namespace Unity.FoxgloveSDK.Core
         /// </summary>
         public void ApplySnapshotToScene(ulong timeNs, bool deferCallbacks)
         {
-            lock (_replayEngineLock)
+            var receipt = TakeExternalCursorReceipt();
+            ReplayCursorDispatchIssue? issue = null;
+            try
             {
-                if (!Volatile.Read(ref _replayEnabled) || _replayEngine == null) return;
-                var messages = _replayEngine.Snapshot(timeNs, _replaySnapshotBuffer);
-                if (messages == null) return;
-                QueueReplaySceneBatch(messages, timeNs, "Snapshot");
+                lock (_replayEngineLock)
+                {
+                    if (!IsEnabled || _replayEngine == null || (receipt != null && !_replayEngine.IsLoaded))
+                    {
+                        issue = ReplayCursorDispatchIssue.ReplayUnavailable;
+                        return;
+                    }
+
+                    if (receipt != null && !_replayEngine.CanSeek)
+                    {
+                        issue = ReplayCursorDispatchIssue.SeekUnsupported;
+                        return;
+                    }
+
+                    issue = ReplayCursorDispatchIssue.QueryFailed;
+                    var messages = _replayEngine.Snapshot(timeNs, _replaySnapshotBuffer);
+                    issue = null;
+                    if (messages == null && receipt == null)
+                        return;
+
+                    if (!QueueReplaySceneBatch(messages, timeNs, "Snapshot", receipt, ReplayCursorDispatchPath.Snapshot))
+                        issue = ReplayCursorDispatchIssue.QueueFull;
+                }
+            }
+            finally
+            {
+                if (issue.HasValue)
+                    receipt?.ReportIssue(issue.Value);
             }
 
             if (!deferCallbacks)
@@ -543,13 +603,15 @@ namespace Unity.FoxgloveSDK.Core
             }
         }
 
-        private void QueueReplaySceneBatch(
+        private bool QueueReplaySceneBatch(
             IReadOnlyList<McapMessage> messages,
             ulong batchLogTimeNs,
-            string source)
+            string source,
+            ExternalReplayCursorReceipt receipt,
+            ReplayCursorDispatchPath path)
         {
-            if (messages == null)
-                return;
+            if (messages == null || messages.Count == 0)
+                return QueueReplaySceneBatch(Array.Empty<ReplayMessageContext>(), batchLogTimeNs, source, receipt, path);
 
             var contexts = new List<ReplayMessageContext>(messages.Count);
             foreach (var message in messages)
@@ -558,16 +620,24 @@ namespace Unity.FoxgloveSDK.Core
                     contexts.Add(CreateReplayMessageContext(message));
             }
 
-            QueueReplaySceneBatch(contexts, batchLogTimeNs, source);
+            return QueueReplaySceneBatch(contexts, batchLogTimeNs, source, receipt, path);
         }
 
         private void QueueReplaySceneBatch(
             IReadOnlyList<ReplayMessageContext> contexts,
             ulong batchLogTimeNs,
             string source)
+            => QueueReplaySceneBatch(contexts, batchLogTimeNs, source, null, default);
+
+        private bool QueueReplaySceneBatch(
+            IReadOnlyList<ReplayMessageContext> contexts,
+            ulong batchLogTimeNs,
+            string source,
+            ExternalReplayCursorReceipt receipt,
+            ReplayCursorDispatchPath path)
         {
             if (contexts == null || contexts.Count == 0)
-                return;
+                return receipt == null || TryQueueReplayCallback(ReplayCallbackDispatch.ForEmptySceneDispatch(receipt, path));
 
             var batch = new ReplayBatchContext(
                 batchLogTimeNs,
@@ -575,14 +645,15 @@ namespace Unity.FoxgloveSDK.Core
                 contexts.Count,
                 source,
                 replaySessionId: _replaySessionId);
-            if (!TryQueueReplayCallback(ReplayCallbackDispatch.ForMessageBatch(contexts, batch)))
-            {
-                _logger?.LogWarning(
-                    "Skipped replay scene message batch because callback admission was incomplete. expected="
-                    + contexts.Count
-                    + " source="
-                    + source);
-            }
+            if (TryQueueReplayCallback(ReplayCallbackDispatch.ForMessageBatch(contexts, batch, receipt, path)))
+                return true;
+
+            _logger?.LogWarning(
+                "Skipped replay scene message batch because callback admission was incomplete. expected="
+                + contexts.Count
+                + " source="
+                + source);
+            return false;
         }
 
         private bool TryGetReplayTopic(ushort channelId, out string topic)
@@ -642,6 +713,9 @@ namespace Unity.FoxgloveSDK.Core
 
                         if (callback.MessageBatch != null)
                         {
+                            if (callback.Receipt != null && !callback.Receipt.CanDispatch())
+                                continue;
+
                             var delivered = true;
                             for (var messageIndex = 0; messageIndex < callback.MessageBatch.Count; messageIndex++)
                             {
@@ -663,7 +737,12 @@ namespace Unity.FoxgloveSDK.Core
                             }
 
                             if (delivered && IsReplayCallbackCurrent(callback.Generation))
-                                InvokeReplayBatchCompleted(callback.BatchContext.Value, callback.Generation);
+                            {
+                                if (callback.BatchContext.HasValue)
+                                    InvokeReplayBatchCompleted(callback.BatchContext.Value, callback.Generation);
+
+                                callback.Receipt?.ReportDispatch(this, callback.Generation, callback.Path, callback.MessageBatch.Count);
+                            }
                             continue;
                         }
 
@@ -806,7 +885,7 @@ namespace Unity.FoxgloveSDK.Core
             }
         }
 
-        private bool IsReplayCallbackCurrent(long generation)
+        internal bool IsReplayCallbackCurrent(long generation)
             => Interlocked.Read(ref _replayCallbackGeneration) == generation;
 
         private void InvokeReplayMessage(string topic, byte[] data, long generation)

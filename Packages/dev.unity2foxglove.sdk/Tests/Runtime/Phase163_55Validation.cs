@@ -128,10 +128,8 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(phase139d.Contains("VerifyMethodExtractorHandlesLiteralBraces", StringComparison.Ordinal)
                   && phase139d.Contains("FindMatchingBrace", StringComparison.Ordinal)
-                  && phase139d.Contains("IsEscaped", StringComparison.Ordinal)
-                  && phase139d.Contains("ReplayAdvanceToExternalCursor", StringComparison.Ordinal)
-                  && phase139d.Contains("!externalAdvance.Contains(\"QueueReplaySceneSnapshot\"", StringComparison.Ordinal),
-                "163-55E-1: Phase139D method extraction ignores literal braces and checks advance/seek scopes");
+                  && phase139d.Contains("IsEscaped", StringComparison.Ordinal),
+                "163-55E-1: Phase139D method extraction ignores literal braces");
             Check(unit.Contains("ExtractFunctionIgnoresLiteralBraces", StringComparison.Ordinal)
                   && unit.Contains("IsEscaped", StringComparison.Ordinal),
                 "163-55E-2: remote timeline unit extractor ignores literal braces");

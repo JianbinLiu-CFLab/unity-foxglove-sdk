@@ -100,7 +100,8 @@ namespace Unity.FoxgloveSDK.Core
         public void EnablePlaybackControl(ulong startNs, ulong endNs)
         {
             ThrowIfSessionCleanupPending();
-            _playbackClock.EnableRange(startNs, endNs);
+            _tickCoordinator.ExternalCursorAdmission.ChangeReplayAdmission(_replay, _playbackClock, _externalReplayCursorController,
+                () => _playbackClock.EnableRange(startNs, endNs));
         }
         /// <summary>Whether playback control is enabled.</summary>
         public bool PlaybackEnabled => _tickCoordinator.IsPlaybackEnabled(_playbackClock);
@@ -122,12 +123,7 @@ namespace Unity.FoxgloveSDK.Core
 
         /// <summary>Get the current replay cursor state for the optional loopback cursor endpoint.</summary>
         public ReplayCursorState GetExternalReplayCursorState()
-            => ReplayCursorState.FromPlayback(
-                ReplayEnabled,
-                PlaybackEnabled,
-                GetPlaybackState(false, "unity-cursor-state"),
-                GetPlaybackStartNs(),
-                GetPlaybackEndNs());
+            => _tickCoordinator.GetExternalCursorState(_replay, _playbackClock);
 
         /// <summary>Apply a decoded playback control request on the runtime owner thread.</summary>
         public PlaybackClock.PlaybackStateSnapshot ApplyPlaybackControl(
@@ -159,15 +155,13 @@ namespace Unity.FoxgloveSDK.Core
 
         /// <summary>Enable MCAP replay; fails if recording is active.</summary>
         public void EnableReplay(string filePath)
-        {
-            ThrowIfSessionCleanupPending();
-            _replay.Enable(filePath);
-        }
+            => EnableReplay(filePath, SchemaIdentityMode.Strict);
         /// <summary>Enable MCAP replay using the selected schema identity policy.</summary>
         public void EnableReplay(string filePath, SchemaIdentityMode identityMode)
         {
             ThrowIfSessionCleanupPending();
-            _replay.Enable(filePath, identityMode);
+            _tickCoordinator.ExternalCursorAdmission.ChangeReplayAdmission(_replay, _playbackClock, _externalReplayCursorController,
+                () => _replay.Enable(filePath, identityMode));
         }
 
         /// <summary>Enable MCAP replay with explicit output and input coordinate conventions.</summary>
@@ -178,11 +172,13 @@ namespace Unity.FoxgloveSDK.Core
             string inputCoordinateMode)
         {
             ThrowIfSessionCleanupPending();
-            _replay.Enable(filePath, outputCoordinateMode, inputCoordinateMode, identityMode);
+            _tickCoordinator.ExternalCursorAdmission.ChangeReplayAdmission(_replay, _playbackClock, _externalReplayCursorController,
+                () => _replay.Enable(filePath, outputCoordinateMode, inputCoordinateMode, identityMode));
         }
         /// <summary>Disable replay and dispose the engine.</summary>
         public void DisableReplay()
-            => _tickCoordinator.DisableReplay(_replay);
+            => _tickCoordinator.ExternalCursorAdmission.ChangeReplayAdmission(_replay, _playbackClock, _externalReplayCursorController,
+                () => _tickCoordinator.DisableReplay(_replay));
         /// <summary>Seek replay to the given nanosecond timestamp.</summary>
         public void ReplaySeek(ulong timeNs)
             => _tickCoordinator.ReplaySeek(timeNs, _replay, _wallClock);
@@ -197,9 +193,7 @@ namespace Unity.FoxgloveSDK.Core
         public void SetExternalReplayCursorEnabled(bool enabled)
         {
             ThrowIfSessionCleanupPending();
-            _externalReplayCursorController.Enabled = enabled;
-            if (!enabled)
-                _externalReplayCursorController.Clear();
+            _tickCoordinator.ExternalCursorAdmission.SetExternalCursorEnabled(_externalReplayCursorController, enabled);
         }
 
         /// <summary>
@@ -208,14 +202,17 @@ namespace Unity.FoxgloveSDK.Core
         public ExternalReplayCursorEnqueueResult TryEnqueueExternalReplayCursor(
             ReplayCursorRequest request,
             out string message)
+            => TryCommitObservedExternalCursor(request, CaptureExternalCursorAdmission(), out message);
+
+        internal ReplayCursorAdmissionView CaptureExternalCursorAdmission()
+            => _tickCoordinator.ExternalCursorAdmission.CaptureExternalCursorAdmission();
+
+        internal ExternalReplayCursorEnqueueResult TryCommitObservedExternalCursor(
+            ReplayCursorRequest request, ReplayCursorAdmissionView observed, out string message)
         {
             ThrowIfSessionCleanupPending();
-            return _externalReplayCursorController.TryEnqueue(
-                request,
-                ReplayEnabled,
-                GetPlaybackStartNs(),
-                GetPlaybackEndNs(),
-                out message);
+            return _tickCoordinator.ExternalCursorAdmission.TryCommitExternalCursor(
+                _externalReplayCursorController, request, observed, out message);
         }
 
         /// <summary>Request a replay panel-history backfill for newly subscribed clients.</summary>

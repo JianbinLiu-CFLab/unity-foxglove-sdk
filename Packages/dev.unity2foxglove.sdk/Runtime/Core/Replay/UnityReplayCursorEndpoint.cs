@@ -16,8 +16,7 @@ using Unity.FoxgloveSDK.Transport;
 
 namespace Unity.FoxgloveSDK.Core
 {
-    /// <summary>Runtime options for the optional Unity replay cursor endpoint.</summary>
-    public readonly struct UnityReplayCursorEndpointOptions
+    public readonly partial struct UnityReplayCursorEndpointOptions
     {
         private static readonly string[] DefaultAllowedCorsOrigins =
         {
@@ -28,115 +27,6 @@ namespace Unity.FoxgloveSDK.Core
         /// <summary>Default disabled, loopback-only endpoint settings.</summary>
         public static readonly UnityReplayCursorEndpointOptions Default =
             new UnityReplayCursorEndpointOptions(false, "127.0.0.1", 8892, "/v1/replay-cursor", string.Empty, 2048);
-
-        /// <summary>Whether the endpoint should listen.</summary>
-        public bool Enabled { get; }
-
-        /// <summary>Host to bind. Defaults to loopback.</summary>
-        public string Host { get; }
-
-        /// <summary>TCP port to bind.</summary>
-        public int Port { get; }
-
-        /// <summary>HTTP path accepted by the endpoint.</summary>
-        public string Path { get; }
-
-        /// <summary>Optional bearer token. Empty disables token checks.</summary>
-        public string BearerToken { get; }
-
-        /// <summary>Maximum accepted request body size in bytes.</summary>
-        public int MaxBodyBytes { get; }
-
-        /// <summary>Browser origins allowed to call the loopback endpoint.</summary>
-        public IReadOnlyList<string> AllowedCorsOrigins { get; }
-
-        /// <summary>Create endpoint options.</summary>
-        public UnityReplayCursorEndpointOptions(
-            bool enabled,
-            string host,
-            int port,
-            string path,
-            string bearerToken,
-            int maxBodyBytes)
-            : this(enabled, host, port, path, bearerToken, maxBodyBytes, DefaultAllowedCorsOrigins)
-        {
-        }
-
-        /// <summary>Create endpoint options with an explicit browser-origin allow-list.</summary>
-        public UnityReplayCursorEndpointOptions(
-            bool enabled,
-            string host,
-            int port,
-            string path,
-            string bearerToken,
-            int maxBodyBytes,
-            IEnumerable<string> allowedCorsOrigins)
-        {
-            Enabled = enabled;
-            Host = string.IsNullOrWhiteSpace(host) ? "127.0.0.1" : host.Trim();
-            Port = port;
-            Path = NormalizePath(path);
-            BearerToken = bearerToken ?? string.Empty;
-            MaxBodyBytes = maxBodyBytes > 0 ? maxBodyBytes : Default.MaxBodyBytes;
-            AllowedCorsOrigins = NormalizeAllowedCorsOrigins(allowedCorsOrigins);
-        }
-
-        /// <summary>Return true when this host is safe for the default loopback-only endpoint.</summary>
-        public bool IsLoopbackAllowedHost(string host)
-        {
-            if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            return IPAddress.TryParse(host, out var address) && IPAddress.IsLoopback(address);
-        }
-
-        private static string NormalizePath(string path)
-        {
-            if (string.IsNullOrWhiteSpace(path))
-            {
-                return "/v1/replay-cursor";
-            }
-
-            return path.StartsWith("/", StringComparison.Ordinal) ? path : "/" + path;
-        }
-
-        private static IReadOnlyList<string> NormalizeAllowedCorsOrigins(IEnumerable<string> origins)
-        {
-            var result = new List<string>();
-            if (origins != null)
-            {
-                foreach (var origin in origins)
-                {
-                    if (string.IsNullOrWhiteSpace(origin))
-                    {
-                        continue;
-                    }
-
-                    result.Add(origin.Trim().TrimEnd('/'));
-                }
-            }
-
-            return result.Count == 0 ? DefaultAllowedCorsOrigins : result;
-        }
-    }
-
-    /// <summary>Result returned by the runtime queue handler used by the endpoint.</summary>
-    public readonly struct UnityReplayCursorEndpointQueueResult
-    {
-        /// <summary>Whether the cursor was accepted or intentionally ignored as a duplicate.</summary>
-        public bool Success { get; }
-
-        /// <summary>Human-readable status message.</summary>
-        public string Message { get; }
-
-        /// <summary>Create a queue result.</summary>
-        public UnityReplayCursorEndpointQueueResult(bool success, string message)
-        {
-            Success = success;
-            Message = message ?? string.Empty;
-        }
     }
 
     /// <summary>
@@ -144,7 +34,7 @@ namespace Unity.FoxgloveSDK.Core
     /// never touches Unity objects directly; it only validates and forwards
     /// parsed requests to the runtime-owned queue handler.
     /// </summary>
-    public sealed class UnityReplayCursorEndpoint : IDisposable
+    public sealed partial class UnityReplayCursorEndpoint : IDisposable
     {
         private const int WorkerJoinTimeoutMilliseconds = 500;
         private const int MaxRetiringGenerations = 1;
@@ -178,13 +68,16 @@ namespace Unity.FoxgloveSDK.Core
                 HttpListener listener,
                 UnityReplayCursorEndpointOptions options,
                 Func<ReplayCursorRequest, UnityReplayCursorEndpointQueueResult> queue,
-                Func<ReplayCursorState> stateProvider)
+                Func<ReplayCursorState> stateProvider,
+                Func<long> readProgressTimestamp,
+                long progressTimestampFrequency)
             {
                 Listener = listener ?? throw new ArgumentNullException(nameof(listener));
                 Options = options;
                 Queue = queue ?? throw new ArgumentNullException(nameof(queue));
                 StateProvider = stateProvider;
-                GenerationLease = new ReplayCursorGenerationLease();
+                GenerationLease = new ReplayCursorGenerationLease(
+                    new ExternalReplayCursorProgress(readProgressTimestamp, progressTimestampFrequency));
             }
 
             public HttpListener Listener { get; }
@@ -207,12 +100,6 @@ namespace Unity.FoxgloveSDK.Core
         private volatile WorkerGeneration _generation;
         private volatile bool _running;
 
-        /// <summary>Create an endpoint with an optional logger.</summary>
-        public UnityReplayCursorEndpoint(IFoxgloveLogger logger = null)
-        {
-            _logger = logger;
-        }
-
         /// <summary>Whether the endpoint is currently listening.</summary>
         public bool IsRunning => _running;
 
@@ -225,86 +112,6 @@ namespace Unity.FoxgloveSDK.Core
                 {
                     ReapRetiredGenerationsNoLock();
                     return _retiringGenerations.Count;
-                }
-            }
-        }
-
-        /// <summary>Start listening if options are enabled.</summary>
-        public void Start(
-            UnityReplayCursorEndpointOptions options,
-            Func<ReplayCursorRequest, UnityReplayCursorEndpointQueueResult> queue,
-            Func<ReplayCursorState> stateProvider = null)
-        {
-            lock (_lifecycleGate)
-            {
-                ReapRetiredGenerationsNoLock();
-                if (!options.Enabled)
-                {
-                    StopNoLock();
-                    return;
-                }
-
-                if (!options.IsLoopbackAllowedHost(options.Host))
-                {
-                    throw new InvalidOperationException("Replay cursor endpoint only supports loopback hosts by default.");
-                }
-
-                if (queue == null)
-                {
-                    throw new ArgumentNullException(nameof(queue));
-                }
-
-                var currentGeneration = _generation;
-                if (currentGeneration?.Worker != null
-                    && currentGeneration.Worker != Thread.CurrentThread
-                    && currentGeneration.Worker.IsAlive
-                    && _retiringGenerations.Count >= MaxRetiringGenerations)
-                {
-                    throw new InvalidOperationException(
-                        RetirementCapacityExceededMessage);
-                }
-
-                StopNoLock();
-
-                var listener = new HttpListener();
-                listener.Prefixes.Add($"http://{options.Host}:{options.Port}/");
-                try
-                {
-                    listener.Start();
-                    var generation = new WorkerGeneration(listener, options, queue, stateProvider);
-                    generation.Worker = new Thread(() => ListenLoop(generation))
-                    {
-                        IsBackground = true,
-                        Name = "Unity replay cursor endpoint"
-                    };
-
-                    _generation = generation;
-                    _running = true;
-                    try
-                    {
-                        generation.Worker.Start();
-                        SpinWait.SpinUntil(() => generation.Started);
-                    }
-                    catch
-                    {
-                        _running = false;
-                        _generation = null;
-                        generation.RequestStop();
-                        generation.GenerationLease.Revoke();
-                        throw;
-                    }
-                }
-                catch
-                {
-                    try
-                    {
-                        listener.Close();
-                    }
-                    catch
-                    {
-                        // Preserve the original startup failure.
-                    }
-                    throw;
                 }
             }
         }
@@ -494,9 +301,14 @@ namespace Unity.FoxgloveSDK.Core
                     return;
                 }
 
+                var progress = generation.GenerationLease.Progress;
+                var scope = progress.CaptureScope();
                 var state = generation.StateProvider?.Invoke()
                             ?? ReplayCursorState.Unavailable("Replay cursor state provider is unavailable.");
-                TryWrite(context, 200, state.ToJson(), cors);
+                var snapshot = state.Available && scope != null
+                    ? progress.ReadSnapshot(scope, state.ObservedAdmission)
+                    : null;
+                TryWrite(context, 200, state.ToJson(snapshot?.ToJson() ?? "null"), cors);
                 return;
             }
 

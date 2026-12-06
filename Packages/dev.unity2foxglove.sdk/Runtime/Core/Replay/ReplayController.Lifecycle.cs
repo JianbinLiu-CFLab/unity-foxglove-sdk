@@ -13,6 +13,15 @@ namespace Unity.FoxgloveSDK.Core
 {
     public partial class ReplayController
     {
+        internal ulong ReplaySessionId
+        {
+            get
+            {
+                lock (_replayEngineLock)
+                    return _replaySessionId;
+            }
+        }
+
         /// <summary>
         /// Load an MCAP file for replay with the selected schema identity mode.
         /// Strict blocks every non-Exact classification, Compatible permits only

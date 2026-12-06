@@ -345,12 +345,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRuntimeWiring()
         {
             var runtime = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var coordinator = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
             var manager = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
             var server = ReadManagerServerSources();
             var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
-            var externalSeek = ExtractMethodBody(coordinator, "private void ReplaySeekExternalCursor");
-            var externalAdvance = ExtractMethodBody(coordinator, "private static void ReplayAdvanceToExternalCursor");
 
             Check(runtime.Contains("ExternalReplayCursorController", StringComparison.Ordinal)
                   && runtime.Contains("TryEnqueueExternalReplayCursor", StringComparison.Ordinal),
@@ -358,23 +355,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(runtime.Contains("GetExternalReplayCursorState", StringComparison.Ordinal)
                   && runtime.Contains("GetPlaybackState", StringComparison.Ordinal),
                 "139D-7B: runtime exposes replay cursor state for the endpoint");
-            Check(coordinator.Contains("TryDrainLatest", StringComparison.Ordinal)
-                  && coordinator.Contains("ReplayAdvanceToExternalCursor", StringComparison.Ordinal)
-                  && coordinator.Contains("ShouldTreatExternalCursorAsSeek", StringComparison.Ordinal)
-                  && coordinator.Contains("cursor.DidSeek", StringComparison.Ordinal)
-                  && coordinator.Contains("ApplyTickToScene", StringComparison.Ordinal)
-                  && !coordinator.Contains("replay.Tick(session, timeNs", StringComparison.Ordinal)
-                  && externalSeek.Contains("QueueReplaySceneSnapshot(timeNs)", StringComparison.Ordinal)
-                  && !externalAdvance.Contains("QueueReplaySceneSnapshot", StringComparison.Ordinal),
-                "139D-7C: runtime tick treats normal external cursors as scene-only smooth replay advances, not WebSocket snapshots");
-
-            var replayController = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            var sceneOnlyAdvance = ExtractMethodBody(replayController, "public void ApplyTickToScene(ulong timeNs, bool deferCallbacks)");
-            Check(sceneOnlyAdvance.Contains("_replayEngine.Tick(timeNs, _replayTickBuffer)", StringComparison.Ordinal)
-                  && sceneOnlyAdvance.Contains("QueueReplaySceneBatch", StringComparison.Ordinal)
-                  && !sceneOnlyAdvance.Contains("PublishMessages", StringComparison.Ordinal)
-                  && !sceneOnlyAdvance.Contains("PublishReplay", StringComparison.Ordinal),
-                "139D-7C2: scene-only cursor advance avoids replay MessageData publication back to Foxglove");
             Check(manager.Contains("_enableReplayCursorBridge", StringComparison.Ordinal)
                   && manager.Contains("false", StringComparison.Ordinal),
                 "139D-7D: manager exposes a disabled-by-default cursor bridge setting");
