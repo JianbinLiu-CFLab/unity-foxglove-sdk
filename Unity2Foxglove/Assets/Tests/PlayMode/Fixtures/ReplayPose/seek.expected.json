@@ -1,0 +1,115 @@
+{
+  "sha256": "b3fbf6fd4b510e89b22a17ae6d005c450ac3afba73b8c11f806361adfc99e173",
+  "startNs": 12400000000,
+  "endNs": 12600000000,
+  "rows": [
+    {
+      "name": "missing",
+      "requestedNs": 12400000000,
+      "effectiveNs": 12400000000,
+      "targets": [
+        {
+          "child": "replay_pose_a",
+          "parent": "replay_pose_parent",
+          "channelId": 1,
+          "topic": "/replay_pose/a",
+          "sourceNs": 12400000000,
+          "hasReference": true,
+          "position": {"x": 1, "y": 2, "z": 4},
+          "rotation": {"x": 0, "y": 0, "z": 0, "w": 1}
+        },
+        {
+          "child": "replay_pose_b",
+          "parent": "replay_pose_parent",
+          "channelId": 2,
+          "topic": "/replay_pose/b",
+          "sourceNs": 0,
+          "hasReference": false,
+          "position": {"x": 0, "y": 0, "z": 0},
+          "rotation": {"x": 0, "y": 0, "z": 0, "w": 1}
+        }
+      ]
+    },
+    {
+      "name": "gap",
+      "requestedNs": 12500000000,
+      "effectiveNs": 12500000000,
+      "targets": [
+        {
+          "child": "replay_pose_a",
+          "parent": "replay_pose_parent",
+          "channelId": 1,
+          "topic": "/replay_pose/a",
+          "sourceNs": 12480000000,
+          "hasReference": true,
+          "position": {"x": -2, "y": 3, "z": 1},
+          "rotation": {"x": 0, "y": -0.7071067811865476, "z": 0, "w": 0.7071067811865476}
+        },
+        {
+          "child": "replay_pose_b",
+          "parent": "replay_pose_parent",
+          "channelId": 2,
+          "topic": "/replay_pose/b",
+          "sourceNs": 12480000000,
+          "hasReference": true,
+          "position": {"x": -4, "y": -2, "z": -3},
+          "rotation": {"x": 0, "y": 0, "z": -0.7071067811865476, "w": 0.7071067811865476}
+        }
+      ]
+    },
+    {
+      "name": "exact",
+      "requestedNs": 12520000000,
+      "effectiveNs": 12520000000,
+      "targets": [
+        {
+          "child": "replay_pose_a",
+          "parent": "replay_pose_parent",
+          "channelId": 1,
+          "topic": "/replay_pose/a",
+          "sourceNs": 12520000000,
+          "hasReference": true,
+          "position": {"x": 2, "y": 5, "z": 3},
+          "rotation": {"x": 0.7071067811865476, "y": 0, "z": 0, "w": 0.7071067811865476}
+        },
+        {
+          "child": "replay_pose_b",
+          "parent": "replay_pose_parent",
+          "channelId": 2,
+          "topic": "/replay_pose/b",
+          "sourceNs": 12520000000,
+          "hasReference": true,
+          "position": {"x": 5, "y": 1, "z": -4},
+          "rotation": {"x": 0.5, "y": -0.5, "z": -0.5, "w": 0.5}
+        }
+      ]
+    },
+    {
+      "name": "clamped",
+      "requestedNs": 13000000000,
+      "effectiveNs": 12600000000,
+      "targets": [
+        {
+          "child": "replay_pose_a",
+          "parent": "replay_pose_parent",
+          "channelId": 1,
+          "topic": "/replay_pose/a",
+          "sourceNs": 12600000000,
+          "hasReference": true,
+          "position": {"x": 3, "y": 4, "z": 6},
+          "rotation": {"x": 0, "y": 0.7071067811865476, "z": 0, "w": 0.7071067811865476}
+        },
+        {
+          "child": "replay_pose_b",
+          "parent": "replay_pose_parent",
+          "channelId": 2,
+          "topic": "/replay_pose/b",
+          "sourceNs": 12600000000,
+          "hasReference": true,
+          "position": {"x": -1, "y": -4, "z": 2},
+          "rotation": {"x": -0.7071067811865476, "y": 0, "z": 0, "w": 0.7071067811865476}
+        }
+      ]
+    }
+  ]
+}
