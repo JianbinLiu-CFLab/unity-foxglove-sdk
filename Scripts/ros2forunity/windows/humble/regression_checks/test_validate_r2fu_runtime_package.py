@@ -377,7 +377,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
 
     def test_player_runtime_paths_use_streaming_assets_and_plugin_root(self) -> None:
         """Player metadata and native plugins must resolve from their build outputs."""
-        source = (self.validator.RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs").read_text(encoding="utf-8")
+        source = read_split_csharp_source(self.validator.RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs")
         self.assertIn("Application.streamingAssetsPath", source)
         self.assertIn("Application.dataPath", source)
         self.assertIn("StreamingAssets", source)
@@ -416,15 +416,24 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         failed = [result.name for result in results if not result.ok]
         self.assertIn("README documents artifact SHA-256", failed)
 
-    def test_runtime_source_declares_rmw_guard(self) -> None:
-        """ROS2ForUnity startup path declares and enforces the expected RMW."""
-        source = read_split_csharp_source(
-            self.validator.RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs"
-        )
-
-        self.assertIn("expectedRmwImplementation", source)
-        self.assertIn("ValidateRmwImplementation", source)
-        self.assertIn("rmw_fastrtps_cpp", source)
+    def test_runtime_validator_detects_missing_post_init_rmw_check(self) -> None:
+        """Remove the native middleware check and require the package validator to detect it."""
+        scripts = self.validator.RUNTIME_ROOT / "Scripts"
+        relative = Path("Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs")
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "Scripts"
+            (target / relative.parent).mkdir(parents=True)
+            (target / "ROS2ForUnity.cs").write_bytes((scripts / "ROS2ForUnity.cs").read_bytes())
+            lifecycle = (scripts / relative).read_text(encoding="utf-8")
+            for expected in (True, False):
+                with self.subTest(post_init_check=expected):
+                    candidate = lifecycle if expected else lifecycle.replace("ValidateStandaloneRmw(rmwImpl);", "")
+                    (target / relative).write_text(candidate, encoding="utf-8")
+                    self.validator.RUNTIME_ROOT = target.parent
+                    results = []
+                    self.validator.check_runtime_source_patches(results)
+                    check, = [result for result in results if result.name == "Standalone runtime checks requested and reported RMW"]
+                    self.assertEqual(expected, check.ok)
 
     def test_runtime_asmdef_is_windows_constrained(self) -> None:
         """The packaged runtime assembly must not compile in unsupported editors."""
@@ -447,7 +456,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         )
 
         self.assertEqual(1, source.count("private static extern int _wputenv_s"))
-        self.assertIn("_wputenv_s(name, value ?? String.Empty)", source)
+        self.assertIn("_wputenv_s(name, value)", source)
 
     def test_generator_alignment_reports_missing_generator_as_failed_check(self) -> None:
         """Missing generator source should produce a structured failed result."""

@@ -15,15 +15,16 @@ The separate `dev.unity2foxglove.ros2bridge` package provides the loopback sidec
 
 ## Runtime process contract
 
-The selected ROS2 For Unity runtime owns the process-wide ROS environment while
-its native context is active. This includes the packaged library path, the
-Windows native-plugin `PATH`, `AMENT_PREFIX_PATH`, `ROS_DISTRO`,
-`RMW_IMPLEMENTATION`, and runtime-specific `RCUTILS_*`/`ROS2CS_*` variables.
-The runtime snapshots prior values (including unset values), restores only
-values still equal to its own writes when the last context closes, and preserves
-caller changes made while the context is active. A failed startup attempts the
-same rollback; an incomplete restore keeps cleanup pending and blocks a new
-context until cleanup succeeds.
+The standalone runtime configures the process-wide ROS environment. Start Unity
+with `ROS_DISTRO` unset so the runtime can record the distro and its owner PID.
+It adds its Windows native plugin directory to `PATH` and its share prefix to
+`AMENT_PREFIX_PATH`. These settings can persist after the native context closes.
+
+The Manager Inspector's explicit RMW selection applies when entering Play Mode.
+If it differs from the inherited `RMW_IMPLEMENTATION`, the Editor logs the two
+values and the selected middleware. Humble and Jazzy bundle Fast DDS. Lyrical
+also bundles Zenoh.
+
 Select the runtime and communication mode outside Play Mode. After native initialization, restart the Editor before using a different distro or RMW. A fresh Editor can make its first selection and enter Play Mode directly.
 
 ## Publish result contract
@@ -99,9 +100,10 @@ Unity and its Linux peer must use the same ROS distro, RMW implementation, ROS
 domain, discovery topology, and compatible QoS. FastDDS (`rmw_fastrtps_cpp`)
 and Zenoh (`rmw_zenoh_cpp`, Lyrical only) are separate modes, not fallback or
 bridge paths. A Player has no Inspector-time runtime switch: choose the runtime
-before building, then set `ROS_DISTRO`, `RMW_IMPLEMENTATION`,
-`ROS_DOMAIN_ID`, discovery settings, and any Zenoh configuration in the Player
-process environment before its first ROS2 initialization.
+before building. Start the standalone Player with `ROS_DISTRO` unset. Set
+`ROS_DOMAIN_ID`, discovery settings and any Zenoh configuration before its first
+ROS2 initialization. Set `RMW_IMPLEMENTATION` to select a bundled middleware,
+or leave it unset for Fast DDS.
 
 The generated binding deep-copies each borrowed callback message before its
 main-thread apply. Sample Inspector fields show bounded copied scalars, strings

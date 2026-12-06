@@ -26,6 +26,14 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 
+WINDOWS_SCRIPT_DIR = Path(__file__).resolve().parent.parent
+if str(WINDOWS_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(WINDOWS_SCRIPT_DIR))
+
+from runtime_adoption_manifest import packaged_release
+from runtime_source_layout import prepare_rc_runtime_sources
+
+
 REPO_ROOT_PARENT_DEPTH = 4
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
@@ -34,9 +42,10 @@ PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
 PACKAGE_VERSION = "0.1.0-preview.1"
 RUNTIME_ID = "r2fu-humble-win64"
 ARTIFACT_NAME = "Ros2ForUnity_humble_standalone_windows_x86_64.zip"
+EXPECTED_ARTIFACT_SHA256 = "34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2"
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-DEFAULT_ARTIFACT = ROOT / "build" / "dist" / ARTIFACT_NAME
+DEFAULT_ARTIFACT = ROOT / "r2fu-runtime-artifacts" / "humble" / "windows_x86_64" / ARTIFACT_NAME
 DEFAULT_INVENTORY = (
     ROOT
     / "Packages"
@@ -50,17 +59,7 @@ UPSTREAM_LICENSE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Upst
 UNITY_PACKAGE_PATH_PATCH_MARKER = "Unity2Foxglove package path support"
 LOCAL_PATCH_MARKER = "U2F-LOCAL-PATCH"
 MODIFICATIONS_COPYRIGHT = "Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors."
-LOCAL_PATCH_OVERLAY_FILES = {
-    "Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs",
-    "Runtime/Ros2ForUnity/Scripts/ROS2Node.cs",
-    "Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs",
-    "Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs",
-    "Runtime/Ros2ForUnity/Scripts/Sensor.cs",
-    "Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs",
-    "Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.ProcessEnvironmentLease.cs",
-    "Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs",
-    "Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs",
-}
+LOCAL_PATCH_OVERLAY_FILES: set[str] = set()
 SUPPLEMENTAL_RUNTIME_RELATIVE = "Runtime/Ros2ForUnity/StreamingAssets/Ros2ForUnity/share/ament_index"
 
 LEAKY_UPSTREAM_EXAMPLES = (

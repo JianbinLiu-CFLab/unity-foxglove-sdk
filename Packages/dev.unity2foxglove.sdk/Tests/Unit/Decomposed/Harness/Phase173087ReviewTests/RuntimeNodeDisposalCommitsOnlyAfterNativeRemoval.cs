@@ -22,82 +22,46 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
 public sealed partial class Phase173087ReviewTests
     {
-        [Fact]
-        public void RuntimeNodeDisposalCommitsOnlyAfterNativeRemoval()
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void RuntimeShutdownBlocksAcquisitionUntilNativeRollbackCompletes(string distro)
         {
-            foreach (var distro in RuntimeDistros)
+            var host = CompilePackagedContext(distro);
+            var runtime = host.GetType("ROS2.ROS2ForUnity", true);
+            var native = host.GetType("ROS2.Ros2cs", true);
+            var initCalls = native.GetField("Initializations");
+            var releases = native.GetField("Releases");
+            var hold = native.GetField("HoldNativeRelease");
+            var report = native.GetField("Reported");
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var retry = runtime.GetMethod("RetryPendingNativeShutdown", flags);
+            var result = runtime.GetProperty("LastContextShutdownResult", flags);
+            report.SetValue(null, "rmw_unbundled");
+            hold.SetValue(null, true);
+            try
             {
-                var node = RuntimeSource(distro, "ROS2Node.cs");
-                Assert.Contains("public bool TryDispose()", node, StringComparison.Ordinal);
-                Assert.Contains("private bool disposing;", node, StringComparison.Ordinal);
-                Assert.Contains("disposing = true;", node, StringComparison.Ordinal);
-                var remove = node.IndexOf("Ros2cs.RemoveNode", StringComparison.Ordinal);
-                var commit = node.IndexOf("disposed = true;", remove, StringComparison.Ordinal);
-                var clear = node.IndexOf("node = null;", remove, StringComparison.Ordinal);
-                Assert.True(remove >= 0 && commit > remove && clear > remove);
-                Assert.Contains("return false;", node.Substring(remove), StringComparison.Ordinal);
-                var dispose = TestSources.ExtractMethod(node, "public void Dispose()");
-                Assert.Contains("Environment.CurrentManagedThreadId != ownerThreadId", dispose, StringComparison.Ordinal);
-                Assert.Contains("throw new InvalidOperationException", dispose, StringComparison.Ordinal);
+                var failedInit = Assert.Throws<TargetInvocationException>(() => Activator.CreateInstance(runtime, true));
+                Assert.Contains("rmw_unbundled", failedInit.InnerException.Message, StringComparison.Ordinal);
+                Assert.Equal("RetryableFailure", result.GetValue(null).ToString());
+                report.SetValue(null, null);
+                var blocked = Assert.Throws<TargetInvocationException>(() => Activator.CreateInstance(runtime, true));
+                Assert.IsType<InvalidOperationException>(blocked.InnerException);
+                Assert.Equal(1, (int)initCalls.GetValue(null));
+                Assert.Equal(0, (int)releases.GetValue(null));
             }
-        }
-
-        [Fact]
-        public void RuntimeShutdownRetryContractsRemainExplicit()
-        {
-            foreach (var distro in RuntimeDistros)
+            finally
             {
-                var source = RuntimeSource(distro, "ROS2ForUnity.cs");
-                Assert.Contains("shutdown remains pending", source, StringComparison.Ordinal);
-                Assert.Contains("ScheduleShutdownRetry();", source, StringComparison.Ordinal);
-                Assert.Contains("private static bool nativeShutdownCompleted", source, StringComparison.Ordinal);
-                var finish = TestSources.ExtractMethod(source, "private static void FinishShutdownShared()");
-                Assert.Contains("bool nativeShutdownSucceeded = nativeShutdownCompleted;", finish, StringComparison.Ordinal);
-                Assert.Contains("nativeShutdownCompleted = true;", finish, StringComparison.Ordinal);
-                Assert.Contains("if (!isInitialized)", finish, StringComparison.Ordinal);
-                Assert.Contains("retryNativeShutdown = true;", finish, StringComparison.Ordinal);
-                Assert.DoesNotContain("finally", finish, StringComparison.Ordinal);
-                var retry = TestSources.ExtractMethod(source, "internal static void RetryPendingShutdown()");
-                Assert.Contains("restoreOnly", retry, StringComparison.Ordinal);
-                Assert.Contains("FinishShutdownShared()", retry, StringComparison.Ordinal);
+                hold.SetValue(null, false);
+                retry.Invoke(null, null);
             }
-
-            foreach (var distro in RuntimeDistros)
-            {
-                var constructor = TestSources.ExtractMethod(
-                    RuntimeSource(distro, "ROS2ForUnity.cs"),
-                    "internal ROS2ForUnity()");
-                if (String.Equals(distro, "jazzy", StringComparison.Ordinal))
-                {
-                    Assert.Contains("Ros2ForUnityProcessEnvironmentLease.Abort", constructor, StringComparison.Ordinal);
-                    var destroy = constructor.LastIndexOf("DestroyROS2ForUnity();", StringComparison.Ordinal);
-                    Assert.True(destroy >= 0);
-                    Assert.True(
-                        constructor.IndexOf(
-                            "Ros2ForUnityProcessEnvironmentLease.Abort",
-                            destroy,
-                            StringComparison.Ordinal) < 0,
-                        "The constructor must not abort the environment lease after a deferred native shutdown.");
-                    Assert.Contains("bool shutdownPending;", constructor, StringComparison.Ordinal);
-                    Assert.Contains(
-                        "shutdownPending = isInitialized || shutdownInProgress;",
-                        constructor,
-                        StringComparison.Ordinal);
-                }
-                else
-                {
-                    Assert.Contains("nativeShutdownSucceeded", constructor, StringComparison.Ordinal);
-                    Assert.Contains("nativeShutdownSucceeded = false;", constructor, StringComparison.Ordinal);
-                    var pendingCondition = constructor.IndexOf(
-                        "if (nativeInitialized && !nativeShutdownSucceeded)",
-                        StringComparison.Ordinal);
-                    var abort = constructor.IndexOf(
-                        "Ros2ForUnityProcessEnvironmentLease.Abort",
-                        StringComparison.Ordinal);
-                    Assert.True(pendingCondition >= 0 && abort > pendingCondition);
-                    Assert.Contains("CompleteShutdownShared();", constructor, StringComparison.Ordinal);
-                }
-            }
+            Assert.True(System.Threading.SpinWait.SpinUntil(
+                () => result.GetValue(null).ToString() == "Succeeded", TimeSpan.FromSeconds(5)));
+            Assert.Equal(1, (int)releases.GetValue(null));
+            using (var fresh = (IDisposable)Activator.CreateInstance(runtime, true))
+                Assert.True((bool)runtime.GetMethod("Ok").Invoke(fresh, null));
+            Assert.Equal(2, (int)releases.GetValue(null));
         }
 
         [Fact]
@@ -123,9 +87,6 @@ public sealed partial class Phase173087ReviewTests
             Assert.Contains("Apply(pair.Key, current);", runtimeSelection, StringComparison.Ordinal);
             Assert.Contains("restorePending = true;", runtimeSelection, StringComparison.Ordinal);
             Assert.Contains("if (!IsNativeRuntimeShutdownReady())", guard, StringComparison.Ordinal);
-            Assert.Contains("method.ReturnType == typeof(bool)", guard, StringComparison.Ordinal);
-            Assert.Contains("IsShutdownCompleteForEditor", guard, StringComparison.Ordinal);
-
             var bootstrap = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomTypesupportNativePluginBootstrap.cs");
             Assert.Contains("_wputenv_s(\"PATH\", value ?? string.Empty)", bootstrap, StringComparison.Ordinal);
@@ -137,36 +98,6 @@ public sealed partial class Phase173087ReviewTests
             Assert.Contains("restoredPath = kept.Count == 0 ? string.Empty", bootstrap, StringComparison.Ordinal);
             Assert.Contains("if (TryRemoveOwnedPathEntries(currentPath, out targetPath))", bootstrap, StringComparison.Ordinal);
 
-            foreach (var distro in RuntimeDistros)
-            {
-                var runtime = RuntimeSource(distro, "ROS2ForUnity.cs");
-                var removePath = TestSources.ExtractMethod(
-                    runtime,
-                    "private static bool TryRemovePathEntry(");
-                Assert.Contains("var kept = new List<string>(parts.Length);", removePath, StringComparison.Ordinal);
-                Assert.Contains("kept.Add(part);", removePath, StringComparison.Ordinal);
-                Assert.Contains(
-                    "restoredPath = kept.Count == 0 ? String.Empty",
-                    removePath,
-                    StringComparison.Ordinal);
-                Assert.DoesNotContain("previousParts", removePath, StringComparison.Ordinal);
-                Assert.DoesNotContain("previousInserted", removePath, StringComparison.Ordinal);
-                Assert.DoesNotContain("kept.AddRange", removePath, StringComparison.Ordinal);
-                var normalizedRemovePath = removePath.Replace("\r\n", "\n", StringComparison.Ordinal);
-                Assert.Contains(
-                    "if (!removed\n                && String.Equals(part.Trim(), entry, StringComparison.OrdinalIgnoreCase))",
-                    normalizedRemovePath,
-                    StringComparison.Ordinal);
-
-                Assert.Contains("internal static bool IsShutdownCompleteForEditor()", runtime, StringComparison.Ordinal);
-                Assert.Contains("return !isInitialized && !shutdownInProgress;", runtime, StringComparison.Ordinal);
-
-                var externalPath = new[] { "U2", "A" };
-                var retained = externalPath.Where(
-                    part => !String.Equals(part, "A", StringComparison.OrdinalIgnoreCase));
-                Assert.Equal("U2", String.Join(";", retained));
-            }
-
             var selection = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
             Assert.Contains("private static bool restorePending;", selection, StringComparison.Ordinal);
@@ -176,83 +107,36 @@ public sealed partial class Phase173087ReviewTests
             Assert.Contains("entry.HasApplied = hadApplied;", selection, StringComparison.Ordinal);
         }
 
-        [Fact]
-        public void RuntimeOwnersRejectExecutorThreadDisposalBeforeMutation()
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void MechanicalLifecycleSplitKeepsInitializersAndTypeMetadataInTheFacade(string distro)
         {
-            foreach (var distro in RuntimeDistros)
+            var scripts = Path.Combine(TestSources.RepoRoot, "Packages",
+                "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64", "Runtime", "Ros2ForUnity", "Scripts");
+            var path = Path.Combine(scripts, "ROS2ForUnity.cs");
+            var section = Path.Combine(scripts, "Decomposed", "ROS2ForUnity", "ROS2ForUnity.Lifecycle.cs");
+            foreach (var symbols in new[] { new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN" }, new[] { "UNITY_STANDALONE_WIN" } })
             {
-                var node = RuntimeSource(distro, "ROS2Node.cs");
-                Assert.Contains("private readonly int ownerThreadId;", node, StringComparison.Ordinal);
-                Assert.Contains(
-                    "if (Environment.CurrentManagedThreadId != ownerThreadId)",
-                    node,
-                    StringComparison.Ordinal);
-
-                var core = RuntimeSource(distro, "ROS2UnityCore.cs");
-                var dispose = TestSources.ExtractMethod(core, "public void Dispose()");
-                Assert.Contains("EnsureNotExecutorThread();", dispose, StringComparison.Ordinal);
-                Assert.True(
-                    dispose.IndexOf("EnsureNotExecutorThread();", StringComparison.Ordinal)
-                    < dispose.IndexOf("disposeRequested = true;", StringComparison.Ordinal));
-                Assert.Contains("private void EnsureNotExecutorThread()", core, StringComparison.Ordinal);
-                Assert.Contains("private readonly int lifecycleOwnerThreadId;", core, StringComparison.Ordinal);
-                var coreRemove = TestSources.ExtractMethod(
-                    core,
-                    "public bool TryRemoveNode(ROS2Node node, bool dispose = true)");
-                Assert.Contains("if (dispose)", coreRemove, StringComparison.Ordinal);
-                Assert.Contains("EnsureNotExecutorThread();", coreRemove, StringComparison.Ordinal);
-                Assert.True(
-                    coreRemove.IndexOf("EnsureNotExecutorThread();", StringComparison.Ordinal)
-                    < coreRemove.IndexOf("lock (mutex)", StringComparison.Ordinal));
-
-                var component = RuntimeSource(distro, "ROS2UnityComponent.cs");
-                var shutdown = TestSources.ExtractMethod(component, "private void Shutdown()");
-                Assert.Contains("EnsureNotExecutorThread();", shutdown, StringComparison.Ordinal);
-                Assert.True(
-                    shutdown.IndexOf("EnsureNotExecutorThread();", StringComparison.Ordinal)
-                    < shutdown.IndexOf("Interlocked.CompareExchange", StringComparison.Ordinal));
-                Assert.Contains("private void EnsureNotExecutorThread()", component, StringComparison.Ordinal);
-                Assert.Contains("private int lifecycleOwnerThreadId;", component, StringComparison.Ordinal);
-                Assert.Contains("Interlocked.CompareExchange(", component, StringComparison.Ordinal);
-                Assert.Contains("int observedOwnerThreadId", component, StringComparison.Ordinal);
-                var awake = TestSources.ExtractMethod(component, "void Awake()");
-                Assert.Contains(
-                    "Interlocked.CompareExchange(",
-                    awake,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "ref lifecycleOwnerThreadId",
-                    awake,
-                    StringComparison.Ordinal);
-                var componentRemove = TestSources.ExtractMethod(
-                    component,
-                    "public bool TryRemoveNode(ROS2Node node, bool dispose = true)");
-                Assert.Contains("if (dispose)", componentRemove, StringComparison.Ordinal);
-                Assert.Contains("EnsureNotExecutorThread();", componentRemove, StringComparison.Ordinal);
-                Assert.True(
-                    componentRemove.IndexOf("EnsureNotExecutorThread();", StringComparison.Ordinal)
-                    < componentRemove.IndexOf("lock (mutex)", StringComparison.Ordinal));
-                Assert.True(
-                    TestSources.Count(componentRemove, "return node.IsDisposed;") >= 2,
-                    "TryRemoveNode must treat an already disposed, detached node as idempotently removed.");
-            }
-        }
-
-        [Fact]
-        public void RuntimeBuildersRetainNodeLifecycleOverlay()
-        {
-            foreach (var distro in RuntimeDistros)
-            {
-                var builder = TestSources.Text(
-                    "Scripts/ros2forunity/windows/" + distro + "/build_r2fu_runtime_package.py");
-                Assert.Contains(
-                    "Runtime/Ros2ForUnity/Scripts/ROS2Node.cs",
-                    builder,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "Runtime/Ros2ForUnity/Scripts/Sensor.cs",
-                    builder,
-                    StringComparison.Ordinal);
+                var options = new CSharpParseOptions(preprocessorSymbols: symbols);
+                var facade = CSharpSyntaxTree.ParseText(File.ReadAllText(path), options).GetCompilationUnitRoot();
+                var lifecycle = CSharpSyntaxTree.ParseText(File.ReadAllText(section), options).GetCompilationUnitRoot();
+                Assert.Empty(facade.GetDiagnostics());
+                Assert.Empty(lifecycle.GetDiagnostics());
+                Assert.Equal(facade.Usings.Select(u => u.ToString()), lifecycle.Usings.Select(u => u.ToString()));
+                var part = lifecycle.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
+                Assert.Equal("ROS2ForUnity", part.Identifier.Text);
+                Assert.Null(part.BaseList);
+                Assert.Empty(part.AttributeLists);
+                Assert.Equal("AcquireContextOwner", Assert.IsType<MethodDeclarationSyntax>(part.Members.First()).Identifier.Text);
+                Assert.All(part.Members, member => Assert.True(member is MethodDeclarationSyntax
+                    || member is ConstructorDeclarationSyntax ctor && !ctor.Modifiers.Any(token => token.Text == "static")
+                    || member is PropertyDeclarationSyntax property && property.Initializer == null
+                        && property.AccessorList.Accessors.All(accessor => accessor.Body != null)));
+                var main = facade.DescendantNodes().OfType<ClassDeclarationSyntax>().Single(type => type.Identifier.Text == "ROS2ForUnity");
+                Assert.Contains(main.Members.OfType<FieldDeclarationSyntax>(),
+                    field => field.Declaration.Variables.Any(variable => variable.Identifier.Text == "initMutex" && variable.Initializer != null));
             }
         }
 

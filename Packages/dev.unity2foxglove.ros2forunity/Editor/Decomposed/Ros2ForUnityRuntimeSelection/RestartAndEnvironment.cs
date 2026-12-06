@@ -21,6 +21,31 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 {
     internal static partial class Ros2ForUnityRuntimeSelection
     {
+        private const string LaunchRmwKey = "Unity2Foxglove.R2FU.LaunchRmw";
+
+        internal static string CaptureEditorLaunchRmw()
+        {
+            if (!SessionState.GetBool(LaunchRmwKey + ".Captured", false))
+            {
+                SessionState.SetString(LaunchRmwKey, Environment.GetEnvironmentVariable("RMW_IMPLEMENTATION") ?? string.Empty);
+                SessionState.SetBool(LaunchRmwKey + ".Captured", true);
+            }
+            return SessionState.GetString(LaunchRmwKey, string.Empty);
+        }
+
+        private static void WarnIfPanelOverridesLaunchRmw(string external, string panel)
+        {
+            if (string.IsNullOrEmpty(external) || string.IsNullOrEmpty(panel)
+                || string.Equals(external, panel, StringComparison.Ordinal))
+                return;
+            var key = LaunchRmwKey + ".Warning." + panel + "/" + external;
+            if (SessionState.GetBool(key, false))
+                return;
+            SessionState.SetBool(key, true);
+            UnityEngine.Debug.LogWarning("Unity started with RMW_IMPLEMENTATION='" + external
+                + "'. The runtime panel selected '" + panel + "'. The Editor will start ROS using '" + panel + "'.");
+        }
+
         private static void ApplySelectedRuntimeEnvironment(
             string projectDirectory,
             Ros2ForUnityRuntimeDescriptor runtime,
@@ -31,13 +56,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
             try
             {
-                // Bind the selected manifest identity before the optional runtime enters
-                // its native-ready path, so post-readiness diagnostics report observed
-                // process state instead of inferring a distro from the package display name.
-                Ros2ForUnityEditorEnvironmentLease.Set(
-                    "ROS_DISTRO",
-                    string.IsNullOrWhiteSpace(runtime.RosDistro) ? null : runtime.RosDistro);
-
+                var externalRmw = CaptureEditorLaunchRmw();
                 var rmwImplementation = GetRmwImplementationForCommunicationMode(runtime, communicationMode);
                 Ros2ForUnityEditorEnvironmentLease.Set(
                     "RMW_IMPLEMENTATION",
@@ -47,6 +66,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                     projectDirectory,
                     runtime,
                     rmwImplementation);
+                WarnIfPanelOverridesLaunchRmw(externalRmw, rmwImplementation);
             }
             catch
             {
@@ -184,13 +204,13 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
             replacementEnvironment.EnvironmentVariables[NativeLibraryPathVariableName()] =
                 BuildCleanRestartPath(projectDirectory, runtime, customTypesupport);
-            if (!string.IsNullOrWhiteSpace(runtime.RosDistro))
-                replacementEnvironment.EnvironmentVariables["ROS_DISTRO"] = runtime.RosDistro;
-
             var communicationMode = GetCommunicationModeForRuntime(runtime);
             var rmwImplementation = GetRmwImplementationForCommunicationMode(runtime, communicationMode);
             if (!string.IsNullOrWhiteSpace(rmwImplementation))
+            {
                 replacementEnvironment.EnvironmentVariables["RMW_IMPLEMENTATION"] = rmwImplementation;
+                WarnIfPanelOverridesLaunchRmw(CaptureEditorLaunchRmw(), rmwImplementation);
+            }
 
             Ros2ForUnityZenohRouterSettings.ApplyToRestartProcess(
                 projectDirectory,

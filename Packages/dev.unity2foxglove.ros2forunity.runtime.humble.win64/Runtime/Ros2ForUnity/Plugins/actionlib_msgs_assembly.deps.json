@@ -47,7 +47,7 @@
     "actionlib_msgs_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "72b3926fbf440d8b5fde74e92e2db31120065443f522b8f1a60bc7d0f14fff04f8ce0043b2022650c216e47dd061602fe4ddca94f67c0f709a5cb8c2a1c3ea3e"
+      "sha512": "bc7d8cb2e102e7ec82afd1ca6e66ece7b0f913c0de01e2ac4b73a608a66aa22335d87bcb34ed9453b836d2a546f14748b75011bd4de27cad251be5153b50b4b4"
     },
     "builtin_interfaces_assembly/0.0.0.0": {
       "type": "reference",
@@ -62,7 +62,7 @@
     "std_msgs_assembly/0.0.0.0": {
       "type": "reference",
       "serviceable": false,
-      "sha512": "a1aa014d604eff4912ed45ca84a7d01a71957f13896490a64e937b8704edc64b8eaae25142466bbc88c5deb60b89e434f25b7459434b6274c3a8d8164789dab3"
+      "sha512": "d8b48e27a0193ae3484d5781790cd8507a2cd88d8236b4eca634c9454f654934d2d91207309402a33aa988f763cc71d1b497f500eb2f44af7dd8851491cca447"
     }
   }
 }

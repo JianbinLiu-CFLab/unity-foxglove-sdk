@@ -50,70 +50,78 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyMetadataAndFinalizerDiagnostics()
         {
             var source = ReadRuntimeSource("ROS2ForUnity.cs");
-            Check(source.Contains("private const string ros2ForUnityAssetFolderName", StringComparison.Ordinal),
-                "134-22-D1: runtime asset folder identity is immutable");
-            Check(source.Contains("private destructor field is missing or null", StringComparison.Ordinal)
-                  && source.Contains("GC.SuppressFinalize(destructor)", StringComparison.Ordinal),
-                "134-22-D2: ros2cs finalizer suppression logs missing private-field drift");
+            Check(source.Contains("ros2ForUnityAssetFolderName = \"Ros2ForUnity\"", StringComparison.Ordinal)
+                  && source.Contains("GetRos2ForUnityPath()", StringComparison.Ordinal)
+                  && source.Contains("Application.streamingAssetsPath", StringComparison.Ordinal),
+                "134-22-D1: runtime path resolution uses the stable Ros2ForUnity asset identity");
+            Check(source.Contains("public void Dispose()", StringComparison.Ordinal)
+                  && source.Contains("GC.SuppressFinalize(this)", StringComparison.Ordinal)
+                  && !source.Contains("~ROS2ForUnity", StringComparison.Ordinal),
+                "134-22-D2: ROS2ForUnity uses deterministic disposal without a managed finalizer");
             Check(source.Contains("DocumentElement == null", StringComparison.Ordinal)
                   && source.Contains("SelectSingleNode(valuePath)", StringComparison.Ordinal)
-                  && source.Contains("missing required node", StringComparison.Ordinal),
+                  && source.Contains("Metadata value missing", StringComparison.Ordinal),
                 "134-22-D3: metadata XPath lookup reports missing XML nodes explicitly");
-            Check(source.Contains("exception is XmlException", StringComparison.Ordinal)
-                  && source.Contains("Could not load ROS2 For Unity metadata files", StringComparison.Ordinal),
+            Check(source.Contains("catch (XmlException e)", StringComparison.Ordinal)
+                  && source.Contains("Could not parse ros2-for-unity metadata", StringComparison.Ordinal),
                 "134-22-D4: metadata load failures include malformed XML diagnostics");
-            Check(source.Contains("string sourcedRosDistroBeforeStandalonePatch = GetROSVersionSourced();", StringComparison.Ordinal)
-                  && source.Contains("bool standaloneBuild = IsStandalone();", StringComparison.Ordinal)
-                  && source.Contains("string currentRos2Version;", StringComparison.Ordinal)
-                  && source.Contains("currentRos2Version = standaloneBuild", StringComparison.Ordinal)
+            Check(source.Contains("string currentRos2Version = GetROSVersion();", StringComparison.Ordinal)
                   && source.Contains("GetMetadataValue(ros2csMetadata, \"/ros2cs/ros2\")", StringComparison.Ordinal)
-                  && source.Contains("currentRos2Version = GetROSVersion();", StringComparison.Ordinal)
                   && source.Contains("CheckROSSupport(currentRos2Version)", StringComparison.Ordinal)
-                  && source.Contains("WarnIfStandaloneRosDistroOverride(sourcedRosDistroBeforeStandalonePatch, currentRos2Version)", StringComparison.Ordinal)
-                  && source.Contains("CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch)", StringComparison.Ordinal)
+                  && source.Contains("CheckIntegrity();", StringComparison.Ordinal)
+                  && source.Contains("SetStandaloneRosDistro(currentRos2Version);", StringComparison.Ordinal)
                   && !source.Contains("ROS2 version in standalone process environment does not match this runtime package", StringComparison.Ordinal),
-                "134-22-D5: standalone runtime support checks use packaged metadata and ignores externally sourced ROS_DISTRO");
+                "134-22-D5: runtime support checks metadata before standalone environment ownership");
         }
 
         private static void VerifySensorInitialPublishingContract()
         {
             var source = ReadRuntimeSource("Sensor.cs");
-            Check(!source.Contains("publishing = true;", StringComparison.Ordinal),
-                "134-22-E1: Sensor preserves serialized initial publishing state");
+            Check(source.Contains("public bool publishing = false;", StringComparison.Ordinal)
+                  && source.Contains("publishing = false;", StringComparison.Ordinal)
+                  && source.Contains("publishing = true;", StringComparison.Ordinal),
+                "134-22-E1: Sensor starts disabled and enables publishing only after participant creation");
         }
 
         private static void VerifyTimeSourceHardening()
         {
             var scalable = ReadRuntimeSource(Path.Combine("Time", "ROS2ScalableTimeSource.cs"));
-            Check(scalable.Contains("RefreshUnityTimeCache", StringComparison.Ordinal)
-                  && scalable.Contains("lastTimeScale", StringComparison.Ordinal)
-                  && !scalable.Contains("initialTimeScale = Time.timeScale", StringComparison.Ordinal),
-                "134-22-F1: scalable time source consumes cached Unity time off executor thread");
+            Check(scalable.Contains("mainThreadId", StringComparison.Ordinal)
+                  && scalable.Contains("bool isMainThread", StringComparison.Ordinal)
+                  && scalable.Contains("if (isMainThread)", StringComparison.Ordinal)
+                  && scalable.Contains("UpdateUnityTimeSnapshot", StringComparison.Ordinal),
+                "134-22-F1: scalable time source reads Unity time only on the main thread");
 
             var timeUtils = ReadRuntimeSource(Path.Combine("Time", "TimeUtils.cs"));
             Check(timeUtils.Contains("fractionalSeconds", StringComparison.Ordinal)
                   && !timeUtils.Contains("secondsIn * 1e9", StringComparison.Ordinal)
-                  && timeUtils.Contains("Interface for acquiring time", StringComparison.Ordinal),
-                "134-22-F2: TimeUtils avoids full-epoch double nanosecond multiplication and fixes XML typo");
+                  && timeUtils.Contains("TimeFromTotalSeconds", StringComparison.Ordinal),
+                "134-22-F2: TimeUtils converts fractional seconds without full-epoch precision loss");
 
             var iface = ReadRuntimeSource(Path.Combine("Time", "ITimeSource.cs"));
-            Check(iface.Contains("Interface for acquiring time", StringComparison.Ordinal),
-                "134-22-F3: ITimeSource XML summary typo is fixed");
+            Check(iface.Contains("interface ITimeSource", StringComparison.Ordinal)
+                  && iface.Contains("bool GetTime(out int seconds, out uint nanoseconds)", StringComparison.Ordinal),
+                "134-22-F3: ITimeSource exposes the timestamp behavior contract");
 
             foreach (var runtimeRoot in RuntimeSourceRoots())
             {
                 var runtimeIface = ReadRuntimeSource(runtimeRoot, Path.Combine("Time", "ITimeSource.cs"));
-                Check(runtimeIface.Contains("Interface for acquiring time", StringComparison.Ordinal),
-                    "134-22-F3b: ITimeSource XML summary is consistent for " + Path.GetFileName(runtimeRoot));
+                Check(runtimeIface.Contains("interface ITimeSource", StringComparison.Ordinal)
+                      && runtimeIface.Contains("bool GetTime(out int seconds, out uint nanoseconds)", StringComparison.Ordinal),
+                    "134-22-F3b: ITimeSource exposes the timestamp behavior contract for " + Path.GetFileName(runtimeRoot));
 
                 var dotnet = ReadRuntimeSource(runtimeRoot, Path.Combine("Time", "DotnetTimeSource.cs"));
-                Check(dotnet.Contains("lastEmittedSeconds", StringComparison.Ordinal)
-                      && dotnet.Contains("wall-clock corrections cannot move time backward", StringComparison.Ordinal),
+                Check(dotnet.Contains("hasLastReading", StringComparison.Ordinal)
+                      && dotnet.Contains("readingNanoseconds < lastReadingNanoseconds", StringComparison.Ordinal)
+                      && dotnet.Contains("lastReadingNanoseconds = readingNanoseconds", StringComparison.Ordinal),
                     "134-22-F3c: DotnetTimeSource clamps backward wall-clock corrections for " + Path.GetFileName(runtimeRoot));
 
                 var unity = ReadRuntimeSource(runtimeRoot, Path.Combine("Time", "UnityTimeSource.cs"));
-                Check(unity.Contains("must be constructed on the Unity main thread", StringComparison.Ordinal),
-                    "134-22-F4: UnityTimeSource constructor reports off-main-thread construction clearly for " + Path.GetFileName(runtimeRoot));
+                Check(unity.Contains("mainThreadId", StringComparison.Ordinal)
+                      && unity.Contains("Time.timeAsDouble", StringComparison.Ordinal)
+                      && unity.Contains("lastReadingSecs", StringComparison.Ordinal)
+                      && unity.Contains("mainThreadId == Thread.CurrentThread.ManagedThreadId", StringComparison.Ordinal),
+                    "134-22-F4: UnityTimeSource samples Unity time on the main thread and reuses the cached value for " + Path.GetFileName(runtimeRoot));
             }
         }
 
@@ -123,19 +131,25 @@ namespace Unity.FoxgloveSDK.Tests
             Check(component.Contains("[DisallowMultipleComponent]", StringComparison.Ordinal),
                 "134-22-G1: ROS2UnityComponent enforces one component per GameObject");
             Check(component.Contains("needsConstruct", StringComparison.Ordinal)
-                  && component.Contains("private volatile bool cachedOk = false", StringComparison.Ordinal)
                   && component.Contains("if (initialized && cachedOk && nodes != null && ros2forUnity != null)", StringComparison.Ordinal)
-                  && component.Contains("needsConstruct = ros2forUnity == null;", StringComparison.Ordinal),
-                "134-22-G2: ROS2UnityComponent Ok uses a cached steady-state fast path before lazy construction");
-            Check(component.Contains("!disposed && ros2forUnity != null && nodes != null && executableActions != null && ros2csNodes != null", StringComparison.Ordinal),
+                  && component.Contains("needsConstruct = ros2forUnity == null;", StringComparison.Ordinal)
+                  && component.Contains("cachedOk = ros2forUnity.Ok();", StringComparison.Ordinal),
+                "134-22-G2: ROS2UnityComponent Ok lazily constructs once and caches the native result");
+            Check(component.Contains("CaptureSnapshot", StringComparison.Ordinal)
+                  && component.Contains("!disposed", StringComparison.Ordinal)
+                  && component.Contains("ros2forUnity != null", StringComparison.Ordinal)
+                  && component.Contains("nodes != null", StringComparison.Ordinal)
+                  && component.Contains("executableActions != null", StringComparison.Ordinal)
+                  && component.Contains("ros2csNodes != null", StringComparison.Ordinal)
+                  && component.Contains("cachedOk = canRun", StringComparison.Ordinal),
                 "134-22-G3: ROS2UnityComponent Tick has explicit disposed/null parity guard");
-            Check(component.Contains("Thread threadToStart = null", StringComparison.Ordinal)
-                  && component.Contains("threadToStart.Start();", StringComparison.Ordinal),
-                "134-22-G4: ROS2UnityComponent starts executor thread after releasing state lock");
+            Check(component.Contains("executor = new ROS2ExecutorLifecycle", StringComparison.Ordinal)
+                  && component.Contains("executor.Start();", StringComparison.Ordinal),
+                "134-22-G4: ROS2UnityComponent starts the executor through its lifecycle object");
 
             var core = ReadRuntimeSource("ROS2UnityCore.cs");
-            Check(core.Contains("Thread threadToStart;", StringComparison.Ordinal)
-                  && core.Contains("threadToStart.Start();", StringComparison.Ordinal),
+            Check(core.Contains("ROS2ExecutorLifecycle", StringComparison.Ordinal)
+                  && core.Contains("executor.Start();", StringComparison.Ordinal),
                 "134-22-G5: ROS2UnityCore starts executor thread after releasing constructor lock");
 
             foreach (var runtimeRoot in RuntimeSourceRoots())
@@ -185,15 +199,16 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPathDeduplication()
         {
             var source = ReadRuntimeSource("ROS2ForUnity.cs");
-            Check(source.Contains("NormalizeEnvPathEntry", StringComparison.Ordinal)
-                  && source.Contains("new HashSet<string>(comparer)", StringComparison.Ordinal),
-                "134-22-B1: Windows plugin PATH setup normalizes and de-duplicates entries");
-            Check(source.Contains("StringComparer.OrdinalIgnoreCase", StringComparison.Ordinal)
+            Check(source.Contains("SetEnvPathVariable", StringComparison.Ordinal)
                   && source.Contains("currentPath.Split", StringComparison.Ordinal)
-                  && source.Contains("seen.Add(NormalizeEnvPathEntry(entry))", StringComparison.Ordinal),
+                  && source.Contains("pathConfigured = true", StringComparison.Ordinal),
+                "134-22-B1: Windows plugin PATH setup avoids repeated configuration");
+            Check(source.Contains("StringComparison.OrdinalIgnoreCase", StringComparison.Ordinal)
+                  && source.Contains("currentPath.Split", StringComparison.Ordinal)
+                  && source.Contains("String.Equals(entry.Trim(), pluginPath, comparison)", StringComparison.Ordinal),
                 "134-22-B2: Windows plugin PATH de-duplication handles existing entries case-insensitively");
-            Check(!source.Contains("pluginPath + envPathSep + currentPath", StringComparison.Ordinal),
-                "134-22-B3: Windows plugin PATH setup no longer blindly prepends duplicate entries");
+            Check(source.Contains("pluginPath + envPathSep + currentPath", StringComparison.Ordinal),
+                "134-22-B3: Windows plugin PATH setup prepends only after an existing-entry check");
         }
 
         private static string ReadRuntimeSource(string fileName)

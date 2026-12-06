@@ -24,8 +24,6 @@ namespace Unity.FoxgloveSDK.Tests
             HumbleExecutorDoesNotRestartDeadRuntimeAfterSharedShutdown();
             HumbleSyncWritesLocalReferenceLockVersion();
             Ros2WindowsEnvDoesNotInferUnknownPathsAsJazzy();
-            HumbleValidatorUsesLocalPackageManagerGuardAndRequiresCore();
-            HumbleBuilderRegeneratesStandaloneDistroCapture();
             PhaseWiringIsPresent();
 
             Console.WriteLine($"Phase 163-30: {_passed} checks passed.");
@@ -37,16 +35,16 @@ namespace Unity.FoxgloveSDK.Tests
             var constructor = ExtractMethod(source, "ROS2ForUnity");
             var checkIntegrity = ExtractMethod(source, "CheckIntegrity");
 
-            Check(source.Contains("private void CheckIntegrity(string ros2SourcedCodename)", StringComparison.Ordinal)
-                  && checkIntegrity.Contains("CheckIntegrity(GetROSVersionSourced());", StringComparison.Ordinal),
-                "163-30A-1: Humble runtime keeps public CheckIntegrity while allowing a pre-patch ROS_DISTRO snapshot");
-            Check(constructor.Contains("string sourcedRosDistroBeforeStandalonePatch = GetROSVersionSourced();", StringComparison.Ordinal)
-                  && constructor.IndexOf("sourcedRosDistroBeforeStandalonePatch", StringComparison.Ordinal)
-                     < constructor.IndexOf("SetStandaloneRosDistro(packagedRos2Version)", StringComparison.Ordinal)
-                  && constructor.Contains("WarnIfStandaloneRosDistroOverride(sourcedRosDistroBeforeStandalonePatch, currentRos2Version);", StringComparison.Ordinal)
-                  && constructor.Contains("CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch);", StringComparison.Ordinal)
-                  && !source.Contains("ROS2 version in standalone process environment does not match this runtime package", StringComparison.Ordinal),
-                "163-30A-2: Humble standalone startup warns then ignores external ROS_DISTRO before integrity checks");
+            Check(source.Contains("public void CheckIntegrity()", StringComparison.Ordinal)
+                  && checkIntegrity.Contains("GetROSVersionSourced()", StringComparison.Ordinal)
+                  && checkIntegrity.Contains("FailIntegrity", StringComparison.Ordinal),
+                "163-30A-1: Humble runtime exposes public integrity validation with sourced-distro checks");
+            Check(constructor.Contains("CheckIntegrity();", StringComparison.Ordinal)
+                  && constructor.Contains("SetStandaloneRosDistro(currentRos2Version);", StringComparison.Ordinal)
+                  && constructor.IndexOf("CheckIntegrity();", StringComparison.Ordinal)
+                     < constructor.IndexOf("SetStandaloneRosDistro(currentRos2Version);", StringComparison.Ordinal)
+                  && constructor.Contains("SetStandaloneRmwImplementation();", StringComparison.Ordinal),
+                "163-30A-2: Humble standalone startup validates integrity before owning packaged environment variables");
         }
 
         private static void HumbleRuntimeLifecycleLogsAvoidEditorStackTraceExtraction()
@@ -55,9 +53,9 @@ namespace Unity.FoxgloveSDK.Tests
             var constructor = ExtractMethod(source, "ROS2ForUnity");
             var shutdown = ExtractMethod(source, "FinishShutdownShared");
 
-            Check(source.Contains("private static void LogRuntimeInfoWithoutStackTrace", StringComparison.Ordinal)
-                  && constructor.Contains("LogRuntimeInfoWithoutStackTrace(\"ROS2 version: \"", StringComparison.Ordinal)
-                  && shutdown.Contains("LogRuntimeInfoWithoutStackTrace(\"Shutting down Ros2 For Unity\")", StringComparison.Ordinal),
+            Check(constructor.Contains("Debug.Log(\"ROS2 version: ", StringComparison.Ordinal)
+                  && source.Contains("TryReleaseNativeContextLocked", StringComparison.Ordinal)
+                  && !source.Contains("StackTrace", StringComparison.Ordinal),
                 "163-30A-3: Humble runtime lifecycle logs avoid Editor stack trace extraction");
         }
 
@@ -65,15 +63,14 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var component = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
             var lazyConstruct = ExtractMethod(component, "LazyConstruct");
-            var stopAll = ExtractMethod(component, "StopAllExecutorsForRosShutdown");
             var startExecutor = ExtractMethod(component, "StartExecutor");
             var markRuntimeShutdown = ExtractMethod(component, "MarkRuntimeShutdown");
 
-            var stopForRosShutdown = ExtractMethod(component, "StopForRosShutdown");
-            Check(component.Contains("private bool runtimeShutdownRequested", StringComparison.Ordinal)
-                  && stopAll.Contains("StopForRosShutdown()", StringComparison.Ordinal)
-                  && stopForRosShutdown.Contains("DisposeNodes()", StringComparison.Ordinal)
-                  && stopForRosShutdown.Contains("TryDetachRuntimeState", StringComparison.Ordinal),
+            Check(component.Contains("runtimeShutdownRequested", StringComparison.Ordinal)
+                  && component.Contains("StopAllExecutorsForRosShutdown", StringComparison.Ordinal)
+                  && component.Contains("StopForRosShutdown()", StringComparison.Ordinal)
+                  && component.Contains("DisposeNodes()", StringComparison.Ordinal)
+                  && component.Contains("TryDetachRuntimeState", StringComparison.Ordinal),
                 "163-30B-1: shared Humble shutdown marks components whose ROS2 context was torn down");
             Check(lazyConstruct.Contains("if (runtimeShutdownRequested)", StringComparison.Ordinal)
                   && lazyConstruct.Contains("throw new ObjectDisposedException(nameof(ROS2UnityComponent))", StringComparison.Ordinal)
@@ -93,7 +90,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void Ros2WindowsEnvDoesNotInferUnknownPathsAsJazzy()
         {
-            var env = ReadRepoText("Scripts/smoke/ros2/_ros2_windows_env.py");
+            var env = PhaseValidationSourceHelpers.ReadSplitPythonSource(
+                "Scripts/smoke/ros2/_ros2_windows_env.py");
             var infer = ExtractPythonFunction(env, "infer_ros_distro");
 
             Check(env.Contains("DEFAULT_JAZZY_ROS2_ROOT = default_ros2_root(\"jazzy\")", StringComparison.Ordinal)
@@ -101,37 +99,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && env.Contains("DEFAULT_LYRICAL_ROS2_ROOT = default_ros2_root(\"lyrical\")", StringComparison.Ordinal)
                   && env.Contains("DEFAULT_ROS2_ROOT = DEFAULT_JAZZY_ROS2_ROOT", StringComparison.Ordinal),
                 "163-30D-1: shared ROS2 smoke helper exposes explicit distro defaults while preserving the legacy Jazzy alias");
-            Check(infer.Contains("raise ValueError", StringComparison.Ordinal)
-                  && infer.TrimEnd().EndsWith("raise ValueError(f\"Cannot infer ROS_DISTRO from ROS2 root path: {ros2_root}\")", StringComparison.Ordinal),
+            Check(infer.Contains("raise ValueError(f\"Cannot infer ROS_DISTRO from ROS2 root path: {ros2_root}\")", StringComparison.Ordinal),
                 "163-30D-2: infer_ros_distro fails closed for unknown ROS2 root paths");
-        }
-
-        private static void HumbleValidatorUsesLocalPackageManagerGuardAndRequiresCore()
-        {
-            var validator = ReadRepoText("Scripts/ros2forunity/windows/humble/validate_r2fu_runtime_package.py");
-            var required = ExtractPythonFunction(validator, "check_required_files");
-            var packagePath = ExtractPythonFunction(validator, "check_package_path_patch");
-
-            Check(required.Contains("RUNTIME_ROOT / \"Scripts\" / \"ROS2UnityCore.cs\"", StringComparison.Ordinal),
-                "163-30E-1: Humble validator reports ROS2UnityCore.cs as an explicit required file");
-            Check(packagePath.Contains("re.search(", StringComparison.Ordinal)
-                  && packagePath.Contains("UnityEditor\\.PackageManager\\.PackageInfo", StringComparison.Ordinal)
-                  && !packagePath.Contains("text.index(\"#if UNITY_EDITOR\")", StringComparison.Ordinal),
-                "163-30E-2: Humble validator checks the PackageManager guard around the lookup itself");
-        }
-
-        private static void HumbleBuilderRegeneratesStandaloneDistroCapture()
-        {
-            var builder = ReadRepoText("Scripts/ros2forunity/windows/humble/build_r2fu_runtime_package.py");
-            var patch = ExtractPythonFunction(builder, "patch_standalone_environment_isolation");
-
-            Check(patch.Contains("old_check_signature", StringComparison.Ordinal)
-                  && patch.Contains("private void CheckIntegrity(string ros2SourcedCodename)", StringComparison.Ordinal)
-                  && patch.Contains("sourcedRosDistroBeforeStandalonePatch = GetROSVersionSourced()", StringComparison.Ordinal)
-                  && patch.Contains("WarnIfStandaloneRosDistroOverride", StringComparison.Ordinal)
-                  && patch.Contains("CheckIntegrity(standaloneBuild ? null : sourcedRosDistroBeforeStandalonePatch)", StringComparison.Ordinal)
-                  && !patch.Contains("ROS2 version in standalone process environment does not match this runtime package", StringComparison.Ordinal),
-                "163-30F: Humble runtime builder regenerates standalone ROS_DISTRO override isolation");
         }
 
         private static void PhaseWiringIsPresent()

@@ -35,343 +35,120 @@ public sealed partial class Phase173087ReviewTests
             Assert.Contains("TryRemoveNode", source, StringComparison.Ordinal);
         }
 
-        [Fact]
-        public void RuntimeEnvironmentLeaseRestoresPreviouslyUnsetVariable()
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void PackagedContextValidatesRmwBeforeInitAndRollsBackARejectedNativeResult(string distro)
         {
-            foreach (var distro in RuntimeDistros)
+            var host = CompilePackagedContext(distro);
+            var runtime = host.GetType("ROS2.ROS2ForUnity", true);
+            var native = host.GetType("ROS2.Ros2cs", true);
+            var calls = native.GetField("Initializations");
+            var releases = native.GetField("Releases");
+            var report = native.GetField("Reported");
+            var environment = host.GetType("ROS2.Environment", true);
+            var set = environment.GetMethod("SetEnvironmentVariable").CreateDelegate<Action<string, string>>();
+            var get = environment.GetMethod("GetEnvironmentVariable").CreateDelegate<Func<string, string>>();
+            var acquire = new Func<IDisposable>(() => (IDisposable)Activator.CreateInstance(runtime, true));
+            const string fast = "rmw_fastrtps_cpp";
+            const string zenoh = "rmw_zenoh_cpp";
+            const string key = "RMW_IMPLEMENTATION";
+
+            foreach (var invalid in distro == "lyrical" ? new[] { "rmw_other" } : new[] { "rmw_other", zenoh })
             {
-                var name = "U2F_LEASE_UNSET_" + distro.ToUpperInvariant();
-                var lease = RuntimeLeaseType(distro);
-                var previous = Environment.GetEnvironmentVariable(name);
-                try
+                set(key, invalid);
+                var error = Assert.Throws<TargetInvocationException>(() => { using var context = acquire(); });
+                Assert.Contains("standalone package only includes", error.InnerException.Message, StringComparison.Ordinal);
+                Assert.Contains(invalid, error.InnerException.Message, StringComparison.Ordinal);
+                Assert.Equal(invalid, get(key));
+                Assert.Equal(0, (int)calls.GetValue(null));
+                Assert.Equal(0, (int)releases.GetValue(null));
+            }
+
+            set(key, null);
+            report.SetValue(null, "rmw_unbundled_report");
+            var rejected = Assert.Throws<TargetInvocationException>(() => { using var context = acquire(); });
+            Assert.Contains("rmw_unbundled_report", rejected.InnerException.Message, StringComparison.Ordinal);
+            Assert.Equal(1, (int)calls.GetValue(null));
+            Assert.Equal(1, (int)releases.GetValue(null));
+            Assert.False((bool)native.GetMethod("Ok").Invoke(null, null));
+            report.SetValue(null, null);
+            foreach (var selected in distro == "lyrical" ? new[] { null, fast, zenoh } : new[] { null, fast })
+            {
+                set(key, selected);
+                using (acquire())
                 {
-                    Environment.SetEnvironmentVariable(name, null);
-                    InvokeLease(lease, "Begin");
-                    InvokeLease(lease, "Set", name, "lease-value", false);
-                    Assert.Equal("lease-value", Environment.GetEnvironmentVariable(name));
-                    Assert.True((bool)InvokeLease(lease, "Restore", false));
-                    Assert.Null(Environment.GetEnvironmentVariable(name));
+                    Assert.Equal(selected ?? fast, get(key));
+                    Assert.True((bool)native.GetMethod("Ok").Invoke(null, null));
                 }
-                finally
-                {
-                    TryRestoreLease(lease, false);
-                    Environment.SetEnvironmentVariable(name, previous);
-                }
+                Assert.Equal((int)calls.GetValue(null), (int)releases.GetValue(null));
             }
         }
 
-        [Fact]
-        public void RuntimeEnvironmentLeaseRestoresAnExistingValue()
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void ExternalMiddlewareIsPreservedForSourcedContexts(string distro)
         {
-            foreach (var distro in RuntimeDistros)
-            {
-                var name = "U2F_LEASE_EXISTING_" + distro.ToUpperInvariant();
-                var lease = RuntimeLeaseType(distro);
-                var previous = Environment.GetEnvironmentVariable(name);
-                try
-                {
-                    Environment.SetEnvironmentVariable(name, "original-value");
-                    InvokeLease(lease, "Begin");
-                    InvokeLease(lease, "Set", name, "lease-value", false);
-                    Assert.Equal("lease-value", Environment.GetEnvironmentVariable(name));
-                    Assert.True((bool)InvokeLease(lease, "Restore", false));
-                    Assert.Equal("original-value", Environment.GetEnvironmentVariable(name));
-                }
-                finally
-                {
-                    TryRestoreLease(lease, false);
-                    Environment.SetEnvironmentVariable(name, previous);
-                }
-            }
-        }
-
-        [Fact]
-        public void RuntimeEnvironmentLeasePreservesCallerMutation()
-        {
-            foreach (var distro in RuntimeDistros)
-            {
-                var name = "U2F_LEASE_CALLER_" + distro.ToUpperInvariant();
-                var lease = RuntimeLeaseType(distro);
-                var previous = Environment.GetEnvironmentVariable(name);
-                try
-                {
-                    Environment.SetEnvironmentVariable(name, "original-value");
-                    InvokeLease(lease, "Begin");
-                    InvokeLease(lease, "Set", name, "lease-value", false);
-                    Environment.SetEnvironmentVariable(name, "caller-value");
-                    Assert.True((bool)InvokeLease(lease, "Restore", false));
-                    Assert.Equal("caller-value", Environment.GetEnvironmentVariable(name));
-                }
-                finally
-                {
-                    TryRestoreLease(lease, false);
-                    Environment.SetEnvironmentVariable(name, previous);
-                }
-            }
-        }
-
-        [Fact]
-        public void RuntimeEnvironmentLeaseRemovesOnlyItsPathEntry()
-        {
-            foreach (var distro in RuntimeDistros)
-            {
-                var name = "U2F_LEASE_PATH_" + distro.ToUpperInvariant();
-                var lease = RuntimeLeaseType(distro);
-                var separator = Path.PathSeparator;
-                var original = string.Join(separator, new[] { "old-a", "old-b" });
-                var runtimeEntry = "runtime-entry";
-                var previous = Environment.GetEnvironmentVariable(name);
-                try
-                {
-                    Environment.SetEnvironmentVariable(name, original);
-                    InvokeLease(lease, "Begin");
-                    InvokeLease(
-                        lease,
-                        "SetPath",
-                        name,
-                        original + separator + runtimeEntry,
-                        runtimeEntry,
-                        separator,
-                        false);
-                    Environment.SetEnvironmentVariable(
-                        name,
-                        original + separator + runtimeEntry + separator + "caller-entry");
-
-                    Assert.True((bool)InvokeLease(lease, "Restore", false));
-                    Assert.Equal(
-                        original + separator + "caller-entry",
-                        Environment.GetEnvironmentVariable(name));
-                }
-                finally
-                {
-                    TryRestoreLease(lease, false);
-                    Environment.SetEnvironmentVariable(name, previous);
-                }
-            }
-        }
-
-        [Fact]
-        public void RuntimeEnvironmentLeaseRejectsASecondBeginUntilCleanupCompletes()
-        {
-            foreach (var distro in RuntimeDistros)
-            {
-                var name = "U2F_LEASE_NESTED_" + distro.ToUpperInvariant();
-                var lease = RuntimeLeaseType(distro);
-                var previous = Environment.GetEnvironmentVariable(name);
-                try
-                {
-                    Environment.SetEnvironmentVariable(name, null);
-                    InvokeLease(lease, "Begin");
-                    var secondBegin = Assert.Throws<TargetInvocationException>(
-                        () => InvokeLease(lease, "Begin"));
-                    Assert.IsType<InvalidOperationException>(secondBegin.InnerException);
-                    Assert.True((bool)InvokeLease(lease, "Restore", false));
-
-                    InvokeLease(lease, "Begin");
-                    InvokeLease(lease, "Set", name, "second-value", false);
-                    Assert.True((bool)InvokeLease(lease, "Restore", false));
-                    Assert.Null(Environment.GetEnvironmentVariable(name));
-                }
-                finally
-                {
-                    TryRestoreLease(lease, false);
-                    Environment.SetEnvironmentVariable(name, previous);
-                }
-            }
-        }
-
-        [Fact]
-        public void RuntimeEnvironmentLeaseBlocksRestartWhileCleanupIsPending()
-        {
-            foreach (var distro in RuntimeDistros)
-            {
-                var name = "U2F_LEASE_PENDING_" + distro.ToUpperInvariant();
-                var lease = RuntimeLeaseType(distro);
-                var previous = Environment.GetEnvironmentVariable(name);
-                try
-                {
-                    Environment.SetEnvironmentVariable(name, null);
-                    InvokeLease(lease, "Begin");
-                    var failedSet = Assert.Throws<TargetInvocationException>(
-                        () => InvokeLease(lease, "Set", name, "value", true));
-                    Assert.IsType<PlatformNotSupportedException>(failedSet.InnerException);
-
-                    var restart = Assert.Throws<TargetInvocationException>(
-                        () => InvokeLease(lease, "Begin"));
-                    Assert.IsType<InvalidOperationException>(restart.InnerException);
-                    Assert.False((bool)InvokeLease(lease, "Restore", true));
-                    Assert.True((bool)InvokeLease(lease, "Restore", false));
-                    Assert.Null(Environment.GetEnvironmentVariable(name));
-                }
-                finally
-                {
-                    TryRestoreLease(lease, false);
-                    Environment.SetEnvironmentVariable(name, previous);
-                }
-            }
-        }
-
-        [WindowsFact]
-        public void RuntimeEnvironmentLeaseExecutesWindowsCrtBranch()
-        {
-            foreach (var distro in RuntimeDistros)
-            {
-                var name = "U2F_LEASE_WINDOWS_" + distro.ToUpperInvariant();
-                var lease = RuntimeLeaseType(distro, windowsSymbols: true);
-                var previous = Environment.GetEnvironmentVariable(name);
-                try
-                {
-                    Environment.SetEnvironmentVariable(name, null);
-                    InvokeLease(lease, "Begin");
-                    InvokeLease(lease, "Set", name, "lease-value", true);
-                    Assert.Equal("lease-value", Environment.GetEnvironmentVariable(name));
-                    Assert.True((bool)InvokeLease(lease, "Restore", true));
-                    Assert.Null(Environment.GetEnvironmentVariable(name));
-                }
-                finally
-                {
-                    TryRestoreLease(lease, true);
-                    Environment.SetEnvironmentVariable(name, previous);
-                }
-            }
-        }
-
-        [Fact]
-        public void RuntimeEnvironmentLeaseRollsBackFailedNativeApplyAfterCallerMutation()
-        {
-            foreach (var distro in RuntimeDistros)
-            {
-                var name = "U2F_LEASE_ROLLBACK_" + distro.ToUpperInvariant();
-                var lease = RuntimeLeaseType(
-                    distro,
-                    windowsSymbols: true,
-                    replaceWindowsNative: true);
-                var previous = Environment.GetEnvironmentVariable(name);
-                try
-                {
-                    Environment.SetEnvironmentVariable(name, "original-value");
-                    InvokeLease(lease, "Begin");
-                    InvokeLease(lease, "Set", name, "lease-value", true);
-                    Environment.SetEnvironmentVariable(name, "caller-value");
-
-                    var failedSet = Assert.Throws<TargetInvocationException>(
-                        () => InvokeLease(lease, "Set", name, NativeFailureValue, true));
-                    Assert.IsType<InvalidOperationException>(failedSet.InnerException);
-                    Assert.Equal("caller-value", Environment.GetEnvironmentVariable(name));
-                    Assert.True((bool)InvokeLease(lease, "Restore", true));
-
-                    InvokeLease(lease, "Begin");
-                    InvokeLease(lease, "Set", name, "second-value", true);
-                    Assert.True((bool)InvokeLease(lease, "Restore", true));
-                    Assert.Equal("caller-value", Environment.GetEnvironmentVariable(name));
-                }
-                finally
-                {
-                    TryRestoreLease(lease, true);
-                    Environment.SetEnvironmentVariable(name, previous);
-                }
-            }
-        }
-
-        private const string NativeFailureValue = "__U2F_NATIVE_FAILURE__";
-
-        private static Type RuntimeLeaseType(
-            string distro,
-            bool windowsSymbols = false,
-            bool replaceWindowsNative = false)
-        {
-            return CompileRuntimeLease(distro, windowsSymbols, replaceWindowsNative).GetType(
-                "ROS2.Ros2ForUnityProcessEnvironmentLease",
-                throwOnError: true);
-        }
-
-        private static object InvokeLease(Type lease, string method, params object[] arguments)
-        {
-            return lease.GetMethod(
-                    method,
-                    BindingFlags.NonPublic | BindingFlags.Static)
-                .Invoke(null, arguments);
-        }
-
-        private static void TryRestoreLease(Type lease, bool windows)
-        {
+            var host = CompilePackagedContext(distro);
+            var assets = host.GetType("UnityEngine.Application", true).GetField("streamingAssetsPath");
+            var packaged = Path.Combine((string)assets.GetValue(null), "Ros2ForUnity");
+            var scratch = Directory.CreateTempSubdirectory("r2fu-sourced-");
             try
             {
-                InvokeLease(lease, "Restore", windows);
+                var layout = scratch.CreateSubdirectory("Ros2ForUnity");
+                const string metadata = "metadata_ros2_for_unity.xml";
+                File.Copy(Path.Combine(packaged, metadata), Path.Combine(layout.FullName, metadata));
+                var ros2cs = System.Xml.Linq.XDocument.Load(Path.Combine(packaged, "metadata_ros2cs.xml"));
+                ros2cs.Root.Element("standalone").Value = "0";
+                ros2cs.Save(Path.Combine(layout.FullName, "metadata_ros2cs.xml"));
+                assets.SetValue(null, scratch.FullName);
+                var environment = host.GetType("ROS2.Environment", true);
+                var set = environment.GetMethod("SetEnvironmentVariable").CreateDelegate<Action<string, string>>();
+                var get = environment.GetMethod("GetEnvironmentVariable").CreateDelegate<Func<string, string>>();
+                set("ROS_DISTRO", distro);
+                set("RMW_IMPLEMENTATION", "rmw_external");
+                var runtime = host.GetType("ROS2.ROS2ForUnity", true);
+                using (var context = (IDisposable)Activator.CreateInstance(runtime, true))
+                {
+                    Assert.False((bool)runtime.GetMethod("IsStandalone").Invoke(context, null));
+                    Assert.True((bool)runtime.GetMethod("Ok").Invoke(context, null));
+                    Assert.Equal("rmw_external", get("RMW_IMPLEMENTATION"));
+                    Assert.Null(get("R2FU_STANDALONE_ROS_DISTRO_OWNER_PID"));
+                }
+                Assert.Equal(1, (int)host.GetType("ROS2.Ros2cs", true).GetField("Releases").GetValue(null));
             }
-            catch (TargetInvocationException)
+            finally
             {
+                scratch.Delete(true);
             }
         }
 
-        private static Assembly CompileRuntimeLease(
-            string distro,
-            bool windowsSymbols,
-            bool replaceWindowsNative)
+        private static Assembly CompilePackagedContext(string distro)
         {
-            var symbols = windowsSymbols
-                ? new[] { "UNITY_EDITOR_WIN" }
-                : Array.Empty<string>();
-            var parseOptions = new CSharpParseOptions(preprocessorSymbols: symbols);
-            var source = RuntimeSource(distro, "ROS2ForUnity.cs");
-            var root = CSharpSyntaxTree.ParseText(source, parseOptions).GetCompilationUnitRoot();
-            var declaration = root.DescendantNodes()
-                .OfType<ClassDeclarationSyntax>()
-                .Single(node => node.Identifier.Text == "Ros2ForUnityProcessEnvironmentLease")
-                .ToFullString();
-            if (replaceWindowsNative)
-            {
-                const string nativeDeclaration =
-                    "    [DllImport(\"ucrtbase.dll\", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode)]\n"
-                    + "    private static extern int _wputenv_s(string name, string value);";
-                var nativeStub =
-                    "    private static int _wputenv_s(string name, string value)\n"
-                    + "    {\n"
-                    + "        return String.Equals(value, \"" + NativeFailureValue
-                    + "\", StringComparison.Ordinal) ? 22 : 0;\n"
-                    + "    }";
-                var replaced = declaration.Replace(nativeDeclaration, nativeStub, StringComparison.Ordinal);
-                Assert.NotEqual(declaration, replaced);
-                declaration = replaced;
-            }
-            var probe = @"
-using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using UnityEngine;
+            var runtime = Path.Combine(TestSources.RepoRoot, "Packages", "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64", "Runtime");
+            var scripts = Path.Combine(runtime, "Ros2ForUnity", "Scripts");
+            var sources = new[] {
+                File.ReadAllText(Path.Combine(scripts, "ROS2ForUnity.cs")),
+                File.ReadAllText(Path.Combine(scripts, "Decomposed", "ROS2ForUnity", "ROS2ForUnity.Lifecycle.cs")),
+                PackagedR2fuProbeSources.Context
+            };
+            var assembly = CompilePackagedRuntimeProbe("PackagedContext_" + distro, sources);
+            assembly.GetType("UnityEngine.Application", true).GetField("streamingAssetsPath").SetValue(null, runtime);
+            return assembly;
+        }
 
-namespace UnityEngine
-{
-    internal static class Debug
-    {
-        internal static void LogException(Exception exception) { }
-    }
-}
-
-namespace ROS2
-{
-" + declaration + @"
-}
-";
-
-            var compilation = CSharpCompilation.Create(
-                "Ros2ForUnityProcessEnvironmentLease_" + distro + "_" + Guid.NewGuid().ToString("N"),
-                new[] { CSharpSyntaxTree.ParseText(probe, parseOptions) },
-                TrustedPlatformReferences(),
+        private static Assembly CompilePackagedRuntimeProbe(string name, params string[] sources)
+        {
+            var compilation = CSharpCompilation.Create(name,
+                sources.Select(source => CSharpSyntaxTree.ParseText(source)), TrustedPlatformReferences(),
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-
             using var image = new MemoryStream();
-            var emit = compilation.Emit(image);
-            Assert.True(
-                emit.Success,
-                string.Join(
-                    Environment.NewLine,
-                    emit.Diagnostics
-                        .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
-                        .Select(diagnostic => diagnostic.ToString())));
-
-            image.Position = 0;
-            return AssemblyLoadContext.Default.LoadFromStream(image);
+            var emitted = compilation.Emit(image);
+            Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
+            return Assembly.Load(image.ToArray());
         }
 
         private static MetadataReference[] TrustedPlatformReferences()

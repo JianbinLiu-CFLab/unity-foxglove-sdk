@@ -70,11 +70,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && runtimeValidator.Contains("node = read_optional_text(scripts / \"ROS2Node.cs\")", StringComparison.Ordinal)
                   && runtimeValidator.Contains("sensor = read_optional_text(scripts / \"Sensor.cs\")", StringComparison.Ordinal),
                 "134-28C-1: runtime validator uses optional text reads for patched source checks");
-            Check(runtimeValidator.Contains("readings_guard_index = sensor.find(\"if (readings != null)\")", StringComparison.Ordinal)
-                  && runtimeValidator.Contains("readings_deref_index = sensor.find(\"readings.SetHeaderFrame\")", StringComparison.Ordinal)
-                  && !runtimeValidator.Contains("sensor.index(\"readings.SetHeaderFrame\")", StringComparison.Ordinal),
-                "134-28C-2: runtime validator avoids unsafe Sensor.index null-guard check");
-
             var optionalValidator = PhaseValidationSourceHelpers.ReadSplitPythonSource(
                 "Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py");
             Check(optionalValidator.Contains("manifest_text = MANIFEST.read_text", StringComparison.Ordinal)

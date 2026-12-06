@@ -32,22 +32,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void RosSupportAndExecutorSpinUsesReusableSnapshots()
+        public void RosSupportReusesTheDistroLookup()
         {
             var ros2 = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var checkSupport = TestSources.Slice(ros2, "private void CheckROSSupport(string ros2Codename)", "    private void RegisterCtrlCHandler()");
-            var component = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
-            var core = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs");
 
-            Assert.Contains("private static readonly string[] SupportedRosVersions", ros2, StringComparison.Ordinal);
-            Assert.Contains("private static readonly string SupportedRosVersionsString", ros2, StringComparison.Ordinal);
+            Assert.Contains("private static readonly string[] supportedVersionsOrdered", ros2, StringComparison.Ordinal);
+            Assert.Contains("private static readonly HashSet<string> supportedVersions", ros2, StringComparison.Ordinal);
+            Assert.Contains("private static readonly string supportedVersionsString", ros2, StringComparison.Ordinal);
             Assert.DoesNotContain("new List<string>()", checkSupport, StringComparison.Ordinal);
-            Assert.Contains("SupportedRosVersionsString", checkSupport, StringComparison.Ordinal);
-            Assert.Contains("Array.IndexOf(SupportedRosVersions, ros2Codename)", checkSupport, StringComparison.Ordinal);
-            Assert.Contains("nodesSnapshot.AddRange(ros2csNodes)", component, StringComparison.Ordinal);
-            Assert.Contains("Ros2cs.SpinOnce(nodesSnapshot", component, StringComparison.Ordinal);
-            Assert.Contains("nodesSnapshot.AddRange(ros2csNodes)", core, StringComparison.Ordinal);
-            Assert.Contains("Ros2cs.SpinOnce(nodesSnapshot", core, StringComparison.Ordinal);
+            Assert.Contains("supportedVersionsString", checkSupport, StringComparison.Ordinal);
+            Assert.Contains("supportedVersions.Contains(ros2Codename)", checkSupport, StringComparison.Ordinal);
         }
 
         [Fact]

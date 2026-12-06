@@ -56,7 +56,7 @@
     "diagnostic_msgs_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "4e61e98228480b1cd3bcfb5d9addc1edf0e0f099cccb78a5748718c513c5b9efd11113815fb34bd3952a37b54356d4b8638dc5a08b9eb6040b224551035f9940"
+      "sha512": "1968ee4f5147305bf00fe132a37df081912846e21e068414d97000b1e15aa9011f419085a1f0745b7e4fb875475f533f8791c64226f576b76e2334dd9b44322e"
     },
     "builtin_interfaces_assembly/0.0.0.0": {
       "type": "reference",
@@ -76,7 +76,7 @@
     "std_msgs_assembly/0.0.0.0": {
       "type": "reference",
       "serviceable": false,
-      "sha512": "a1aa014d604eff4912ed45ca84a7d01a71957f13896490a64e937b8704edc64b8eaae25142466bbc88c5deb60b89e434f25b7459434b6274c3a8d8164789dab3"
+      "sha512": "d8b48e27a0193ae3484d5781790cd8507a2cd88d8236b4eca634c9454f654934d2d91207309402a33aa988f763cc71d1b497f500eb2f44af7dd8851491cca447"
     }
   }
 }

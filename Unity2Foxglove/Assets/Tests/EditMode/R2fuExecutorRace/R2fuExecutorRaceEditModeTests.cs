@@ -5,6 +5,7 @@
 
 using System;
 using System.Diagnostics;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -15,7 +16,116 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
     /// <summary>Drives the real R2FU core executor while the test thread removes subscriptions.</summary>
     public sealed class R2fuExecutorRaceEditModeTests
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        [Category("R2fuExecutorRace")]
+        public void ExecutorSnapshotsRemainStableUntilRegistrationsChange(bool componentOwner)
+        {
+            if (componentOwner)
+            {
+                var host = new UnityEngine.GameObject("r2fu-snapshot-contract");
+                var component = host.AddComponent<ROS2UnityComponent>();
+                try
+                {
+                    Assert.That(component.Ok(), Is.True);
+                    VerifyRegisteredSnapshots(component, component.RegisterExecutable, component.UnregisterExecutable,
+                        component.CreateNode, component.RemoveNode);
+                }
+                finally
+                {
+                    try
+                    {
+                        typeof(ROS2UnityComponent).GetMethod("OnDestroy",
+                            BindingFlags.NonPublic | BindingFlags.Instance).Invoke(component, null);
+                    }
+                    finally
+                    {
+                        UnityEngine.Object.DestroyImmediate(host);
+                    }
+                }
+            }
+            else
+            {
+                using (var core = new ROS2UnityCore())
+                    VerifyRegisteredSnapshots(core, core.RegisterExecutable, core.UnregisterExecutable,
+                        core.CreateNode, core.RemoveNode);
+            }
+        }
+
+        private static void VerifyRegisteredSnapshots(object owner, Action<Action> register, Action<Action> unregister,
+            Func<string, ROS2Node> createNode, Action<ROS2Node> removeNode)
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var capture = owner.GetType().GetMethod("CaptureSnapshot", flags);
+            var initial = capture.Invoke(owner, null);
+            var actions = initial.GetType().GetField("Actions", flags);
+            Action action = () => { };
+            register(action);
+            var registered = capture.Invoke(owner, null);
+            register(action);
+            Assert.That(capture.Invoke(owner, null), Is.SameAs(registered));
+            Assert.That(actions.GetValue(initial), Is.Empty);
+            Assert.That(actions.GetValue(registered), Is.EqualTo(new[] { action }));
+            unregister(action);
+            var removed = capture.Invoke(owner, null);
+            Assert.That(actions.GetValue(removed), Is.Empty);
+            Assert.That(actions.GetValue(registered), Is.EqualTo(new[] { action }));
+            Assert.That(capture.Invoke(owner, null), Is.SameAs(removed));
+
+            var nodes = initial.GetType().GetField("Nodes", flags);
+            var node = createNode("u2f_snapshot_" + Process.GetCurrentProcess().Id);
+            var nativeNode = typeof(ROS2Node).GetProperty("NativeNode", flags).GetValue(node);
+            var withNode = capture.Invoke(owner, null);
+            Assert.That(nodes.GetValue(removed), Is.Empty);
+            Assert.That(nodes.GetValue(withNode), Is.EqualTo(new[] { nativeNode }));
+            Assert.That(capture.Invoke(owner, null), Is.SameAs(withNode));
+            removeNode(node);
+            var withoutNode = capture.Invoke(owner, null);
+            Assert.That(nodes.GetValue(withoutNode), Is.Empty);
+            Assert.That(nodes.GetValue(withNode), Is.EqualTo(new[] { nativeNode }));
+            Assert.That(capture.Invoke(owner, null), Is.SameAs(withoutNode));
+        }
+
         private const int Iterations = 2000;
+
+        [Test]
+        [Category("R2fuExecutorRace")]
+        public void ServiceSendsEachFreshResponseAndDisposesItAfterSending()
+        {
+            var id = Process.GetCurrentProcess().Id;
+            var serviceName = "/u2f_response_ownership_" + id;
+            using (var core = new ROS2UnityCore())
+            {
+                var node = core.CreateNode("u2f_service_owner_" + id);
+                example_interfaces.srv.AddTwoInts_Response latest = null;
+                node.CreateService<example_interfaces.srv.AddTwoInts_Request, example_interfaces.srv.AddTwoInts_Response>(
+                    serviceName, request =>
+                    {
+                        var response = new example_interfaces.srv.AddTwoInts_Response { Sum = request.A + request.B };
+                        Interlocked.Exchange(ref latest, response);
+                        return response;
+                    });
+                var client = node.CreateClient<example_interfaces.srv.AddTwoInts_Request, example_interfaces.srv.AddTwoInts_Response>(serviceName);
+                var timeout = TimeSpan.FromSeconds(10);
+                Assert.That(client.TryWaitForService(timeout), Is.True);
+                example_interfaces.srv.AddTwoInts_Response previous = null;
+                for (var i = 1; i <= 2; i++)
+                {
+                    using (var request = new example_interfaces.srv.AddTwoInts_Request { A = 40, B = i })
+                    {
+                        var result = client.CallAsync(request);
+                        Assert.That(result.Wait(timeout), Is.True);
+                        using (var received = result.Result)
+                            Assert.That(received.Sum, Is.EqualTo(40L + i));
+                    }
+                    var sent = Volatile.Read(ref latest);
+                    Assert.That(sent, Is.Not.Null);
+                    Assert.That(sent, Is.Not.SameAs(previous));
+                    Assert.That(SpinWait.SpinUntil(() => sent.IsDisposed, timeout), Is.True);
+                    previous = sent;
+                }
+            }
+        }
 
         [Test]
         [Category("R2fuExecutorRace")]

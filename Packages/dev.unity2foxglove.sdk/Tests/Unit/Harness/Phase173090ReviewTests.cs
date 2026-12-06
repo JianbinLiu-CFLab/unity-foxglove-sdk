@@ -19,23 +19,6 @@ namespace Unity.FoxgloveSDK.UnitTests
     public sealed class Phase173090ReviewTests
     {
         [Fact]
-        public void Ros2TimeSourcesDoNotRecreateClocksAfterDispose()
-        {
-            foreach (var path in new[]
-            {
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs",
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs",
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs"
-            })
-            {
-                var source = Text(path);
-                Assert.Contains("private int disposed", source, StringComparison.Ordinal);
-                Assert.Contains("Volatile.Read(ref disposed)", source, StringComparison.Ordinal);
-                Assert.Contains("Interlocked.Exchange(ref disposed, 1)", source, StringComparison.Ordinal);
-            }
-        }
-
-        [Fact]
         public void RemoteManifestTimestampGuardNoLongerChecksUnreachableInt64Range()
         {
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapOfficialManifestSerializer.cs");

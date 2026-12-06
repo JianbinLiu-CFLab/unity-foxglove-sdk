@@ -30,16 +30,13 @@ from sync_transaction import DurableSnapshot
 ROOT = Path(__file__).resolve().parents[4]
 PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
 RUNTIME_PACKAGE_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
-EXPECTED_ARTIFACT_SHA256 = "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d"
+EXPECTED_ARTIFACT_SHA256 = "e790298444770e66eb20a1046d1597e9cb48a1c647bde8f36154c0915fa31a10"
 DEFAULT_ARTIFACT_ROOT = Path(os.environ.get("R2FU_ARTIFACT_ROOT", str(ROOT / "r2fu-runtime-artifacts")))
 DEFAULT_ARTIFACT = (
     DEFAULT_ARTIFACT_ROOT
     / "jazzy"
     / "windows_x86_64"
     / "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip"
-)
-DEFAULT_ROS2_BIN = Path(
-    os.environ.get("R2FU_JAZZY_ROS2_BIN", str(ROOT / "ros2-windows" / "ros2_jazzy" / "bin"))
 )
 DEFAULT_EVIDENCE_DIR = Path(os.environ.get("R2FU_EVIDENCE_DIR", str(ROOT / "build" / "r2fu-sync-evidence")))
 DEFAULT_UNITY_EXE = Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe")
@@ -280,7 +277,6 @@ def build_runtime_command(
     artifact: Path,
     inventory_path: Path,
     package_path: Path,
-    ros2_bin: Path,
 ) -> list[str]:
     """Build the explicit command used to reconstruct the Jazzy runtime package."""
     return [
@@ -292,8 +288,6 @@ def build_runtime_command(
         str(inventory_path),
         "--package",
         str(package_path),
-        "--ros2-bin",
-        str(ros2_bin),
     ]
 
 
@@ -307,8 +301,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--ros2-bin",
         type=Path,
-        default=DEFAULT_ROS2_BIN,
-        help="ROS 2 Jazzy bin directory that supplies supplemental runtime DLLs.",
+        help="Legacy option. Runtime DLLs are read from the pinned archive.",
     )
     parser.add_argument("--update-project-manifest", action="store_true", help="Add the runtime package dependency if it is missing.")
     parser.add_argument(
@@ -328,7 +321,6 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     project_root = args.project_root.resolve()
     artifact = args.artifact_zip.resolve()
-    ros2_bin = args.ros2_bin.resolve()
     evidence_dir = args.evidence_dir.resolve()
     evidence_dir.mkdir(parents=True, exist_ok=True)
     timestamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -349,7 +341,6 @@ def main(argv: list[str] | None = None) -> int:
         print("[DRY-RUN] sha256:", artifact_info["sha256"])
         print("[DRY-RUN] inventory:", inventory_path)
         print("[DRY-RUN] package:", package_path)
-        print("[DRY-RUN] supplemental ROS2 bin:", ros2_bin)
         print("[DRY-RUN] direct Assets/Ros2ForUnity exists:", project_shape["directAssetsRos2ForUnityExists"])
         print("[DRY-RUN] lock has runtime package:", project_shape["lockHasRuntimePackage"])
         return 0
@@ -365,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         run([sys.executable, str(inspect_script), "--zip", str(artifact), "--out", str(inventory_path)], cwd=project_root)
         run(
-            build_runtime_command(build_script, artifact, inventory_path, package_path, ros2_bin),
+            build_runtime_command(build_script, artifact, inventory_path, package_path),
             cwd=project_root,
         )
         adapter_compliance = sync_runtime_adoption_manifest(
@@ -417,7 +408,6 @@ def main(argv: list[str] | None = None) -> int:
             "name": PACKAGE_NAME,
             "manifest": package_manifest,
             "inventoryPath": str(inventory_path),
-            "supplementalRos2Bin": str(ros2_bin),
             "adapterCompliance": adapter_compliance,
         },
         "projectShape": project_shape,

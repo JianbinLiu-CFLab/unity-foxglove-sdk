@@ -355,6 +355,38 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
         self.assertIn('private static readonly string[] s_rmws = { "rmw_zenoh_cpp" };', catalog)
         self.assertNotIn('"rmw_fastrtps_cpp"', catalog)
 
+    def test_rebuilding_plugins_preserves_installed_guids_and_imports_new_settings(self) -> None:
+        """Preserve existing plugin identities by relative path across Unity imports."""
+        with self._fixture() as fixture:
+            editor = fixture.root / "Unity.exe"
+            editor.touch()
+            (fixture.root / "Unity2Foxglove").mkdir()
+            request = replace(fixture.request, repo_root=fixture.root, unity_executable=editor)
+            candidate = candidate_package_root(request)
+            installed = fixture.root / "Packages" / addon_package_id(request.distro)
+            plugins = Path("Runtime/Ros2ForUnity/Plugins")
+            native = plugins / "Windows/x86_64"
+            generated_guid = b"e" * 32
+            generated = b"guid: " + generated_guid + b"\r\nPluginImporter:\r\n  userData: " + generated_guid + b"\r\n"
+            expected = {}
+            for relative, previous in ((plugins / "shared.dll", b"a" * 32),
+                                       (native / "shared.dll", b"b" * 32), (native / "new.dll", None)):
+                dll = candidate / relative
+                dll.parent.mkdir(parents=True, exist_ok=True)
+                dll.touch()
+                meta = dll.with_suffix(".dll.meta")
+                meta.write_bytes(generated)
+                if previous is not None:
+                    old_meta = (installed / relative).with_suffix(".dll.meta")
+                    old_meta.parent.mkdir(parents=True, exist_ok=True)
+                    old_meta.write_bytes(b"guid: " + previous + b"\nPluginImporter:\n  userData: previous\n")
+                expected[meta] = generated if previous is None else generated.replace(generated_guid, previous, 1)
+
+            with mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
+                builder._run_unity_plugin_importer(request, candidate / plugins / "shared.dll", input_is_directory=False)
+                builder._run_unity_plugin_importer(request, candidate / native, input_is_directory=True)
+            self.assertEqual(expected, {meta: meta.read_bytes() for meta in expected})
+
     def test_unity_plugin_importer_uses_one_native_directory_pass(self) -> None:
         """Keep the managed and native importer boundaries explicit and bounded."""
         managed = _unity_plugin_importer_arguments(

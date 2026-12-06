@@ -1,5 +1,5 @@
 // Copyright 2022 Robotec.ai.
-// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// Modifications Copyright (c) 2026 Jianbin Liu.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -25,7 +25,6 @@ namespace ROS2
 /// <remarks>
 /// DateTime.UtcNow provides the epoch alignment, while Stopwatch improves short-term resolution
 /// between periodic wall-clock resynchronizations.
-/// Outputs are clamped to the last emitted timestamp so wall-clock corrections cannot move time backward.
 /// </remarks>
 public class DotnetTimeSource : ITimeSource
 {
@@ -40,7 +39,8 @@ public class DotnetTimeSource : ITimeSource
     private readonly object mutex = new object();
 
     private double systemTimeIntervalStart = 0;
-    private double lastEmittedSeconds = double.NegativeInfinity;
+    private bool hasLastReading;
+    private long lastReadingNanoseconds;
 
     private double TotalSystemTimeSeconds()
     {
@@ -77,17 +77,16 @@ public class DotnetTimeSource : ITimeSource
                 timeOffset = durationInSeconds;
             }
             
-            var totalSeconds = systemTimeIntervalStart + timeOffset;
-            if (totalSeconds < lastEmittedSeconds)
+            TimeUtils.TimeFromTotalSeconds(systemTimeIntervalStart + timeOffset, out seconds, out nanoseconds);
+            long readingNanoseconds = (long)seconds * 1000000000L + nanoseconds;
+            if (hasLastReading && readingNanoseconds < lastReadingNanoseconds)
             {
-                totalSeconds = lastEmittedSeconds;
+                readingNanoseconds = lastReadingNanoseconds;
+                seconds = (int)(readingNanoseconds / 1000000000L);
+                nanoseconds = (uint)(readingNanoseconds % 1000000000L);
             }
-            else
-            {
-                lastEmittedSeconds = totalSeconds;
-            }
-
-            TimeUtils.TimeFromTotalSeconds(totalSeconds, out seconds, out nanoseconds);
+            lastReadingNanoseconds = readingNanoseconds;
+            hasLastReading = true;
         }
         return true;
     }

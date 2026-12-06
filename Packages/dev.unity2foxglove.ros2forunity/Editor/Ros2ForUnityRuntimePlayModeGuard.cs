@@ -22,6 +22,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
     {
         static Ros2ForUnityRuntimePlayModeGuard()
         {
+            Ros2ForUnityRuntimeSelection.CaptureEditorLaunchRmw();
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
             EditorApplication.hierarchyChanged += InvalidateNativeDemandCache;
             CompilationPipeline.compilationStarted += OnCompilationStarted;
@@ -532,18 +533,19 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         }
 
         private static bool IsNativeRuntimeShutdownReady()
+            => ReadShutdownReadiness(FindLoadedType(Ros2Namespace + ".ROS2" + Ros2ForUnitySuffix));
+
+        private static bool ReadShutdownReadiness(Type type)
         {
-            var type = FindLoadedType(Ros2Namespace + ".ROS2" + Ros2ForUnitySuffix);
-            var method = type?.GetMethod(
-                "IsShutdownCompleteForEditor",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            if (method == null)
+            if (type == null)
                 return true;
 
             try
             {
-                var result = method.Invoke(null, null);
-                return result is bool ready ? ready : true;
+                var method = type.GetMethod("IsShutdownCompleteForEditor",
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
+                    null, Type.EmptyTypes, null);
+                return method?.ReturnType == typeof(bool) && (bool)method.Invoke(null, null);
             }
             catch (Exception ex)
             {

@@ -6,7 +6,7 @@ def extract_runtime(paths: BuildPaths) -> None:
     with zipfile.ZipFile(paths.artifact) as archive:
         for info in archive.infolist():
             name = info.filename
-            if info.is_dir() or not name.startswith("Ros2ForUnity/"):
+            if info.is_dir() or not (name.startswith("Ros2ForUnity/") or name.startswith("StreamingAssets/")):
                 continue
             relative = safe_runtime_zip_relative_path(name)
             target = (runtime_root / relative).resolve()
@@ -17,6 +17,8 @@ def extract_runtime(paths: BuildPaths) -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             with archive.open(info) as source, target.open("wb") as destination:
                 shutil.copyfileobj(source, destination)
+            if name == "Ros2ForUnity/Scripts/Time/DotnetTimeSource.cs":
+                write_text(target, target.read_text(encoding="utf-8"))
 
 
 def normalize_ros2cs_plugin_roots(package: Path) -> None:
@@ -45,28 +47,6 @@ def normalize_ros2cs_plugin_roots(package: Path) -> None:
         write_text(path, normalized)
 
 
-def copy_supplemental_runtime_dlls(package: Path, ros2_bin: Path) -> None:
-    """Copy Jazzy FastRTPS dependencies missing from the pinned R2FU artifact."""
-    plugin_root = package / "Runtime" / "Ros2ForUnity" / "Plugins" / "Windows" / "x86_64"
-    for name in PHASE161_SUPPLEMENTAL_RUNTIME_DLLS:
-        source = ros2_bin / name
-        if not source.exists():
-            raise FileNotFoundError(
-                f"Missing supplemental Jazzy runtime DLL {source}; "
-                "install the repo-local ros2-windows/ros2_jazzy entrypoint before rebuilding this package."
-            )
-        expected_hash = PHASE161_SUPPLEMENTAL_RUNTIME_DLL_SHA256.get(name)
-        if not expected_hash:
-            raise ValueError(f"Missing pinned SHA-256 for supplemental Jazzy runtime DLL {name}.")
-        actual_hash = sha256_file(source)
-        if actual_hash != expected_hash:
-            raise ValueError(
-                f"Supplemental Jazzy runtime DLL {source} does not match its pinned SHA-256: "
-                f"{actual_hash} != {expected_hash}"
-            )
-        shutil.copy2(source, plugin_root / name)
-
-
 def safe_runtime_zip_relative_path(name: str) -> Path:
     """Return the path under Runtime/Ros2ForUnity for a trusted zip entry name."""
     zip_path = PurePosixPath(name)
@@ -74,12 +54,12 @@ def safe_runtime_zip_relative_path(name: str) -> Path:
         raise ValueError(f"Rejected absolute runtime zip entry: {name}")
 
     parts = zip_path.parts
-    if len(parts) < 2 or parts[0] != "Ros2ForUnity":
+    if len(parts) < 2 or parts[0] not in ("Ros2ForUnity", "StreamingAssets"):
         raise ValueError(f"Rejected unexpected runtime zip entry: {name}")
     if any(part in ("", ".", "..") for part in parts):
         raise ValueError(f"Rejected unsafe runtime zip entry: {name}")
 
-    return Path(*parts[1:])
+    return Path(*parts[1:]) if parts[0] == "Ros2ForUnity" else Path(*parts)
 
 
 def prune_non_contract_examples(package: Path) -> None:
@@ -94,34 +74,29 @@ def prune_non_contract_examples(package: Path) -> None:
 
 
 def patch_ros2_for_unity(package: Path) -> None:
-    """Patch ROS2ForUnity.cs so the runtime can live inside a Unity package."""
+    """Patch only Unity package paths while preserving the RC lifecycle implementation."""
     source = package / "Runtime" / "Ros2ForUnity" / "Scripts" / "ROS2ForUnity.cs"
     text = source.read_text(encoding="utf-8")
     text = patch_ros2cs_logger_callback_api(text)
     text = patch_runtime_metadata_path(text)
+    text = "\n".join(line.rstrip() for line in text.splitlines()) + "\n"
     if UNITY_PACKAGE_PATH_PATCH_MARKER in text:
-        text = patch_standalone_environment_bootstrap(text)
-        text = patch_runtime_lifecycle_safety(text)
         write_text(source, text)
         return
+    anchor = '    private static string ros2ForUnityAssetFolderName = "Ros2ForUnity";' + chr(10)
     if "unity2FoxgloveRuntimePackageName" not in text:
-        text = text.replace(
-            '    private static string ros2ForUnityAssetFolderName = "Ros2ForUnity";\n',
-            '    private static string ros2ForUnityAssetFolderName = "Ros2ForUnity";\n' + PACKAGE_CONSTANTS_BLOCK,
-        )
-    old_copyright = "// Modifications Copyright (c) 2026 Jianbin Liu.\n"
-    new_copyright = "// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.\n"
-    if old_copyright not in text:
-        raise ValueError("Could not find upstream modifications copyright line to patch.")
-    text = text.replace(old_copyright, new_copyright, 1)
-    if UPSTREAM_PATH_BLOCK in text:
-        text = text.replace(UPSTREAM_PATH_BLOCK, PACKAGE_PATH_BLOCK)
-    elif UPSTREAM_COMPUTE_PATH_BLOCK in text:
-        text = text.replace(UPSTREAM_COMPUTE_PATH_BLOCK, PACKAGE_COMPUTE_PATH_BLOCK)
-    else:
-        raise ValueError("Could not find upstream ROS2ForUnity path block to patch.")
-    text = patch_standalone_environment_bootstrap(text)
-    text = patch_runtime_lifecycle_safety(text)
+        text = text.replace(anchor, anchor + PACKAGE_CONSTANTS_BLOCK, 1)
+    old_copyright = "// Modifications Copyright (c) 2026 Jianbin Liu." + chr(10)
+    new_copyright = "// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors." + chr(10)
+    if old_copyright in text:
+        text = text.replace(old_copyright, new_copyright, 1)
+    if UNITY_PACKAGE_PATH_PATCH_MARKER not in text:
+        if UPSTREAM_PATH_BLOCK in text:
+            text = text.replace(UPSTREAM_PATH_BLOCK, PACKAGE_PATH_BLOCK, 1)
+        elif UPSTREAM_COMPUTE_PATH_BLOCK in text:
+            text = text.replace(UPSTREAM_COMPUTE_PATH_BLOCK, PACKAGE_COMPUTE_PATH_BLOCK, 1)
+        else:
+            raise ValueError("Could not find upstream ROS2ForUnity path block to patch.")
     write_text(source, text)
 
 

@@ -56,7 +56,7 @@
     "rosgraph_msgs_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "40ae2c38497377c90397528ef63002dc4e5efe4e3d8539fc6ec41ba2f721a8fa1260f5503d96c50789f263bf03a722c955aaffa14c0117f57715c956dc7d0a78"
+      "sha512": "74c02febbdc51f1c3e2d0ea793939636d4171ac12b60c8ef47a5f0b71f31c478290f6cf5ca90252f0fd07e5c7ed1f55a67d31af075593a73d2352d2b485d8687"
     },
     "builtin_interfaces_assembly/0.0.0.0": {
       "type": "reference",
@@ -66,7 +66,7 @@
     "rcl_interfaces_assembly/0.0.0.0": {
       "type": "reference",
       "serviceable": false,
-      "sha512": "ce4558eea31957d8d12485c226d405eb3d2a72f375621fc1e190673afbd252d61d13523953e005ff629e73048ebfd3b49036c8321afe8e90259dd1edb4d18cec"
+      "sha512": "14c92686bbd613a9fb5d23f2ac9347bee0b99a87c88f73f52a71771748a3bc205f654b7bac65bf6baaaad9b7a04b4b3b94957bfe5c76b2557c78ab62de163762"
     },
     "ros2cs_common/0.0.0.0": {
       "type": "reference",

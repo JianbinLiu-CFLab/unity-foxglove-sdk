@@ -82,13 +82,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("bootstrapBody.IndexOf(\"FindFirstObjectByType\"", jazzy, StringComparison.Ordinal);
             Assert.Contains("bootstrapBody.Contains(\"return;\"", jazzy, StringComparison.Ordinal);
 
-            var lyrical = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs");
+            var lyrical = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs");
             Assert.Contains(
-                "var completeShutdown = ExtractMethod(runtimeSource, \"private static void CompleteShutdownShared()\")",
+                "var completeShutdown = ExtractCSharpMethod(runtime, \"CompleteShutdownShared\")",
                 lyrical,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "finishShutdown.Contains(\"Ros2cs.Shutdown()\"",
+                "completeShutdown.Contains(\"CompleteNativeShutdownLocked();\"",
                 lyrical,
                 StringComparison.Ordinal);
         }

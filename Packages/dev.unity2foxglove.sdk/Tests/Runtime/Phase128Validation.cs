@@ -350,12 +350,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRuntimePackageIdentityStillPresent()
         {
-            var packageJson = ReadRepoText(RuntimePackage + "/package.json");
-            var manifest = ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json");
-
-            Check(packageJson.Contains("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", StringComparison.Ordinal)
-                  && manifest.Contains("4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d", StringComparison.Ordinal),
-                "128I-1: Phase127 Jazzy runtime package identity and artifact hash remain intact");
+            using var package = JsonDocument.Parse(ReadRepoText(RuntimePackage + "/package.json"));
+            using var manifest = JsonDocument.Parse(ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json"));
+            using var inventory = JsonDocument.Parse(ReadRepoText(OptionalPackage + "/Compliance/r2fu-jazzy-win64-runtime-inventory.json"));
+            var digest = inventory.RootElement.GetProperty("sha256").GetString();
+            Check(package.RootElement.GetProperty("name").GetString() == "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+                  && digest?.Length == 64 && manifest.RootElement.GetProperty("artifactSha256").GetString() == digest,
+                "128I-1: selected Jazzy runtime matches the verified artifact inventory");
         }
 
         private static IEnumerable<string> CoreProductionForbiddenTokens()

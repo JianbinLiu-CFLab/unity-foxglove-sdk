@@ -38,7 +38,7 @@
     "statistics_msgs_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "c772a23de2f1908f2d68863adeecc8b00eb9f2d6a944905f9705f72b7a7b0b7c2a042a72c60b90a44af4d2e0dc368a24ad9bdb7b8f23c2de902802cc854f0ed3"
+      "sha512": "717e4602b4679d64ae5766df9bf7d5bf9a83483b3200f26caad9402b8c41968d549ce9342d21613b8faac02588abf477ad4d67cf822c0a981fb9c01957801d81"
     },
     "builtin_interfaces_assembly/0.0.0.0": {
       "type": "reference",

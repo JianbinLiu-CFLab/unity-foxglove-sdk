@@ -47,7 +47,7 @@
     "type_description_interfaces_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "44a70d2a760d86888db9edb091085cd01183dcedf32cf54e2b4fe063c68aea5631e24e941c7fa3c7cbc7d8d8441da7984a7bf11eb76ee1b6c84c72349743fed4"
+      "sha512": "3cfec3d080c6821e7213f0e0e077ae9ae12eb884e57a215bd284984a7ccd812776f31302f33be785d75e79c43a19ab10ca4c6f5941f8bbfa9538bf0e7c67b392"
     },
     "builtin_interfaces_assembly/0.0.0.0": {
       "type": "reference",

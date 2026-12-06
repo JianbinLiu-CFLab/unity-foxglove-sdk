@@ -9,8 +9,14 @@ using System;
 
 namespace ROS2
 {
+    internal class ROS2ForUnity
+    {
+        internal sealed class ContextGeneration { }
+    }
+
     public class ROS2UnityComponent
     {
+        private readonly ROS2ForUnity.ContextGeneration generation = new ROS2ForUnity.ContextGeneration();
         internal Func<ROS2Node, bool> TryRemoveNodeResult { get; set; } = _ => true;
         internal int CreateNodeCalls { get; private set; }
 
@@ -19,7 +25,7 @@ namespace ROS2
         public ROS2Node CreateNode(string name)
         {
             CreateNodeCalls++;
-            return new ROS2Node();
+            return new ROS2Node(generation, name);
         }
 
         public void RemoveNode(ROS2Node node) { }
@@ -30,7 +36,7 @@ namespace ROS2
     {
         private const string DefaultNodeName = "unity_ros2_node";
 
-        internal ROS2Node(string unityROS2NodeName = DefaultNodeName) { }
+        internal ROS2Node(ROS2ForUnity.ContextGeneration generation, string unityROS2NodeName = DefaultNodeName) { }
 
         public Subscription<T> CreateSubscription<T>(
             string topicName,

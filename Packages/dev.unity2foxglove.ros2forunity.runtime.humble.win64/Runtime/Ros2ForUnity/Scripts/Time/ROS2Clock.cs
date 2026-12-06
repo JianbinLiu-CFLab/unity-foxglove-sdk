@@ -1,5 +1,5 @@
 // Copyright 2019-2022 Robotec.ai.
-// Modifications Copyright (c) 2026 Jianbin Liu.
+// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -25,8 +25,8 @@ namespace ROS2
 /// </summary>
 public class ROS2Clock : IDisposable
 {
-    private readonly object timeSourceGate = new object();
     private ITimeSource _timeSource;
+    private readonly object timeSourceGate = new object();
     private int disposed;
 
     /// <summary>
@@ -94,13 +94,11 @@ public class ROS2Clock : IDisposable
     {
         lock (timeSourceGate)
         {
-            var timeSource = _timeSource;
-            if (Volatile.Read(ref disposed) != 0 || timeSource == null)
+            if (Volatile.Read(ref disposed) != 0 || _timeSource == null)
             {
                 throw new ObjectDisposedException(nameof(ROS2Clock));
             }
-
-            if (!timeSource.GetTime(out seconds, out nanoseconds))
+            if (!_timeSource.GetTime(out seconds, out nanoseconds))
             {
                 throw new InvalidOperationException("Cannot acquire valid ROS2 time from the configured time source.");
             }
@@ -112,7 +110,6 @@ public class ROS2Clock : IDisposable
     /// </summary>
     public void Dispose()
     {
-        // U2F-LOCAL-PATCH: dispose native ROS2 time sources deterministically.
         if (Interlocked.Exchange(ref disposed, 1) != 0)
         {
             return;

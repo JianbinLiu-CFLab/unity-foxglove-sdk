@@ -8,7 +8,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Newtonsoft.Json.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
@@ -30,7 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string ProjectPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
         private const string ExpectedSha =
-            "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d";
+            "e790298444770e66eb20a1046d1597e9cb48a1c647bde8f36154c0915fa31a10";
 
         private static int _passed;
         private static bool _runningFullValidation;
@@ -95,7 +97,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             Check(runtimeSource.Contains("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", StringComparison.Ordinal)
-                  && runtimeSource.Contains("ValidateRmwImplementation", StringComparison.Ordinal)
+                  && runtimeSource.Contains("SetStandaloneRmwImplementation", StringComparison.Ordinal)
                   && runtimeSource.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal),
                 "161-A7: ROS2ForUnity.cs has package path support and FastRTPS RMW guard");
             Check(runtimeSource.Contains("SetProcessEnvironmentVariable", StringComparison.Ordinal)
@@ -181,8 +183,21 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(meta.Contains("PluginImporter:", StringComparison.Ordinal)
                       && meta.Contains("CPU: x86_64", StringComparison.Ordinal)
                       && meta.Contains("OS: Windows", StringComparison.Ordinal)
-                      && meta.Contains("Standalone: Windows", StringComparison.Ordinal),
+                      && meta.Contains("Standalone: Win64", StringComparison.Ordinal),
                     "161-B-plugin-meta: " + dll + ".meta imports as Windows x86_64 native plugin");
+            }
+
+            const string pluginDirectory = RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/";
+            var inventory = JObject.Parse(ReadRepoText(AdapterPackage + "/Compliance/r2fu-jazzy-win64-runtime-inventory.json"));
+            var rows = inventory["files"].ToDictionary(row => (string)row["path"], row => (string)row["sha256"], StringComparer.Ordinal);
+            foreach (var name in new[] { "libcrypto-3-x64.dll", "libssl-3-x64.dll" })
+            {
+                var relative = "Windows/x86_64/" + name;
+                using var library = File.OpenRead(RepoPath(pluginDirectory + relative));
+                var hash = Convert.ToHexString(SHA256.HashData(library));
+                Check(rows.TryGetValue("Ros2ForUnity/Plugins/" + relative, out var expected)
+                      && string.Equals(hash, expected, StringComparison.OrdinalIgnoreCase),
+                    "161-B-openssl-hash: installed " + name + " matches the artifact inventory");
             }
 
             foreach (var metadataPath in new[]
@@ -191,14 +206,19 @@ namespace Unity.FoxgloveSDK.Tests
                 RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/metadata_ros2cs.xml",
             })
             {
-                var metadata = ReadRepoText(metadataPath);
-                Check(metadata.Contains("runtime_file_count=\"991\"", StringComparison.Ordinal),
+                var plugins = XDocument.Load(RepoPath(metadataPath)).Root.Element("plugins");
+                var files = plugins.Elements("file").Select(file => file.Value).ToArray();
+                var unique = files.ToHashSet(StringComparer.Ordinal);
+                Check((int)plugins.Attribute("runtime_file_count") == files.Length
+                      && files.Length == unique.Count
+                      && files.All(file => rows.ContainsKey("Ros2ForUnity/Plugins/" + file)
+                                           && File.Exists(RepoPath(pluginDirectory + file))),
                     "161-B-manifest-count: " + metadataPath + " records the current plugin file count");
-                Check(metadata.Contains("<file>Windows/x86_64/rosidl_dynamic_typesupport_fastrtps.dll</file>", StringComparison.Ordinal),
+                Check(unique.Contains("Windows/x86_64/rosidl_dynamic_typesupport_fastrtps.dll"),
                     "161-B-manifest-dynamic-typesupport: " + metadataPath + " includes FastRTPS dynamic type support");
-                Check(metadata.Contains("sha256=\"124c5f40a6cf0e642f9d92784dd66314fd548b4fdf93c543bf478e71e1209f9d\">Windows/x86_64/libcrypto-3-x64.dll", StringComparison.Ordinal)
-                      && metadata.Contains("sha256=\"4158ad85699d9c5428b62778883b16b6c21b3b7da11fe60a0cc24ea37687a9fd\">Windows/x86_64/libssl-3-x64.dll", StringComparison.Ordinal),
-                    "161-B-manifest-openssl-hashes: " + metadataPath + " records OpenSSL DLL SHA-256 hashes");
+                Check(unique.Contains("Windows/x86_64/libcrypto-3-x64.dll")
+                      && unique.Contains("Windows/x86_64/libssl-3-x64.dll"),
+                    "161-B-manifest-openssl-files: " + metadataPath + " records the OpenSSL DLL payload");
             }
         }
 

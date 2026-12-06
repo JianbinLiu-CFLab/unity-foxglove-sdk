@@ -4,7 +4,9 @@ def write_package_files(paths: BuildPaths, inventory: dict[str, object], artifac
     write_text(paths.package / "README.md", readme_text(artifact))
     shutil.copyfile(UPSTREAM_LICENSE, paths.package / "LICENSE")
     write_text(paths.package / "THIRD_PARTY_NOTICES.md", notices_text(inventory, artifact))
-    write_json(paths.package / "RuntimeSupport" / "runtime-manifest.json", runtime_manifest(artifact))
+    manifest = runtime_manifest(artifact)
+    manifest["release"] = packaged_release(paths.package / "Runtime" / "Ros2ForUnity")
+    write_json(paths.package / "RuntimeSupport" / "runtime-manifest.json", manifest)
     shutil.copyfile(paths.inventory, paths.package / "RuntimeSupport" / "r2fu-humble-win64-runtime-inventory.json")
     write_json(
         paths.package / "Runtime" / "Ros2ForUnity" / "Scripts" / "Unity2Foxglove.Ros2ForUnity.Runtime.HumbleWin64.asmdef",
@@ -17,19 +19,15 @@ def build_package(paths: BuildPaths) -> RuntimeArtifact:
     inventory, artifact = require_inputs(paths)
     validate_package_target(paths.package)
     snapshot = snapshot_package_dir(paths.package)
-    overlays = collect_local_patch_overlays(paths.package)
     meta_overlays = collect_meta_overlays(paths.package)
-    supplemental_runtime_files = collect_supplemental_runtime_files(paths.package)
     snapshot_safe_to_remove = False
     try:
         reset_package_dir(paths.package)
         extract_runtime(paths)
-        apply_supplemental_runtime_files(paths.package, supplemental_runtime_files)
         normalize_ros2cs_plugin_roots(paths.package)
         prune_non_contract_examples(paths.package)
         patch_ros2_for_unity(paths.package)
-        apply_local_patch_overlays(paths.package, overlays)
-        patch_ros_time_source_contract(paths.package)
+        prepare_rc_runtime_sources(paths.package / "Runtime" / "Ros2ForUnity" / "Scripts", ("rmw_fastrtps_cpp",))
         write_package_files(paths, inventory, artifact)
         patch_deps_json_sha512(paths.package)
         apply_meta_overlays(paths.package, meta_overlays)

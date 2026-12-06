@@ -145,8 +145,15 @@ exec ""$editor_executable"" -projectPath ""$project_directory""
                 CreateNoWindow = true,
             };
             CopyEnvironment(replacementStartInfo, relayStartInfo);
-            relayStartInfo.EnvironmentVariables[PreviousEditorProcessIdEnvironmentVariable] =
-                previousEditorProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var previousPid = previousEditorProcessId.ToString(CultureInfo.InvariantCulture);
+            const string distroOwner = "R2FU_STANDALONE_ROS_DISTRO_OWNER_PID";
+            if (relayStartInfo.EnvironmentVariables.ContainsKey(distroOwner)
+                && relayStartInfo.EnvironmentVariables[distroOwner] == previousPid)
+            {
+                relayStartInfo.EnvironmentVariables.Remove(distroOwner);
+                relayStartInfo.EnvironmentVariables.Remove("ROS_DISTRO");
+            }
+            relayStartInfo.EnvironmentVariables[PreviousEditorProcessIdEnvironmentVariable] = previousPid;
             relayStartInfo.EnvironmentVariables[PreviousEditorStartFileTimeEnvironmentVariable] =
                 isWindows
                     ? previousEditorStartFileTime.ToString(CultureInfo.InvariantCulture)

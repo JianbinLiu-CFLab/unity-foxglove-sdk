@@ -7,8 +7,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using Newtonsoft.Json.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -35,9 +37,6 @@ namespace Unity.FoxgloveSDK.Tests
             "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
         private const string Phase162SmokeHelper =
             "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke.py";
-        private const string Phase162ArtifactSha =
-            "b31f12cccd2c702ec18c5f5ededce9239d8a2bbe244d54b5526606a96a3a5b71";
-
         private static int _passed;
         private static readonly Dictionary<string, string> FileTextCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -104,10 +103,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "146B-A6: runtime manifest records Lyrical identity and supported status");
 
             var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
+            var runtimeMetadata = JObject.Parse(manifest);
+            var middleware = runtimeMetadata["supportedRmwImplementations"].Values<string>().OrderBy(name => name, StringComparer.Ordinal);
             Check(runtimeSource.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", StringComparison.Ordinal)
-                  && runtimeSource.Contains("ValidateRmwImplementation", StringComparison.Ordinal)
-                  && runtimeSource.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal),
-                "146B-A7: ROS2ForUnity.cs has package path support and RMW guard");
+                  && (string)runtimeMetadata["defaultRmwImplementation"] == "rmw_fastrtps_cpp"
+                  && middleware.SequenceEqual(new[] { "rmw_fastrtps_cpp", "rmw_zenoh_cpp" })
+                  && middleware.All(name => File.Exists(RepoPath(RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/" + name + ".dll"))),
+                "146B-A7: Lyrical package path, default middleware and both supported native libraries are present");
 
             var asmdef = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef");
             Check(asmdef.Contains("\"Unity2Foxglove.Ros2ForUnity.Runtime\"", StringComparison.Ordinal)
@@ -157,11 +159,17 @@ namespace Unity.FoxgloveSDK.Tests
         private static void AdapterManifestRecordsLyricalRuntime()
         {
             var manifest = ReadRepoText(AdapterPackage + "/Compliance/ros2-for-unity-adoption-manifest.json");
-            Check(manifest.Contains("\"supportedRuntimePackages\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"packageName\": \"dev.unity2foxglove.ros2forunity.runtime.lyrical.win64\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"runtimeId\": \"r2fu-lyrical-win64\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"artifactSha256\": \"" + Phase162ArtifactSha + "\"", StringComparison.Ordinal),
-                "146B-C1: adapter manifest records the Lyrical supported runtime package");
+            var adapterManifest = JObject.Parse(manifest);
+            var runtime = ((JArray)adapterManifest["supportedRuntimePackages"]!)
+                .OfType<JObject>()
+                .Single(item => (string)item["packageName"] == "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64");
+            var runtimeManifest = JObject.Parse(ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json"));
+            Check((string)runtime["runtimeId"] == (string)runtimeManifest["runtimeId"]
+                  && (string)runtime["artifact"] == (string)runtimeManifest["artifactName"]
+                  && (string)runtime["artifactSha256"] == (string)runtimeManifest["artifactSha256"]
+                  && (long?)runtime["artifactSize"] == (long?)runtimeManifest["artifactSize"]
+                  && (int?)runtime["inventoryFileCount"] == (int?)runtimeManifest["inventoryFileCount"],
+                "146B-C1: adapter and runtime manifests agree on the Lyrical runtime identity");
             Check(RepoFileExists(AdapterPackage + "/Compliance/r2fu-lyrical-win64-runtime-inventory.json")
                   && RepoFileExists(AdapterPackage + "/Compliance/r2fu-lyrical-win64-runtime-notices.md"),
                 "146B-C2: adapter compliance has Lyrical inventory and notices");
@@ -245,33 +253,34 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void Phase162RuntimePackageAdvertisesSelectableRmw()
         {
-            var manifest = ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json");
-            Check(manifest.Contains("\"artifactSha256\": \"" + Phase162ArtifactSha + "\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"artifactSize\": 25179851", StringComparison.Ordinal)
-                  && manifest.Contains("\"inventoryFileCount\": 1227", StringComparison.Ordinal),
-                "162-A1: Lyrical manifest pins the refreshed artifact identity");
-            Check(manifest.Contains("\"defaultRmwImplementation\": \"rmw_fastrtps_cpp\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"supportedRmwImplementations\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"rmw_zenoh_cpp\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"FastDDS (default)\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"Zenoh\"", StringComparison.Ordinal),
+            var manifest = JObject.Parse(ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json"));
+            var inventory = JObject.Parse(ReadRepoText(RuntimePackage + "/RuntimeSupport/r2fu-lyrical-win64-runtime-inventory.json"));
+            Check((string)manifest["artifactSha256"] == (string)inventory["sha256"]
+                  && (long?)manifest["artifactSize"] == (long?)inventory["artifactSize"]
+                  && (int?)manifest["inventoryFileCount"] == (int?)inventory["fileCount"],
+                "162-A1: Lyrical manifest and inventory agree on the selected artifact");
+            var adapterManifest = JObject.Parse(ReadRepoText(AdapterPackage + "/Compliance/ros2-for-unity-adoption-manifest.json"));
+            var adapterRuntime = ((JArray)adapterManifest["supportedRuntimePackages"]!)
+                .OfType<JObject>()
+                .Single(item => (string)item["runtimeId"] == "r2fu-lyrical-win64");
+            var modes = (JArray)adapterRuntime["communicationModes"]!;
+            Check((string)manifest["defaultRmwImplementation"] == "rmw_fastrtps_cpp"
+                  && ((JArray)manifest["supportedRmwImplementations"]!).Values<string>().Contains("rmw_zenoh_cpp")
+                  && modes.Any(mode => (string)mode["displayName"] == "FastDDS (default)")
+                  && modes.Any(mode => (string)mode["displayName"] == "Zenoh"),
                 "162-A2: Lyrical manifest records FastDDS default and Zenoh selectable mode");
 
-            var inventory = ReadRepoText(RuntimePackage + "/RuntimeSupport/r2fu-lyrical-win64-runtime-inventory.json");
-            Check(inventory.Contains("\"sha256\": \"" + Phase162ArtifactSha + "\"", StringComparison.Ordinal)
-                  && inventory.Contains("\"defaultRmwImplementation\": \"rmw_fastrtps_cpp\"", StringComparison.Ordinal)
-                  && inventory.Contains("\"rmw_zenoh_cpp\"", StringComparison.Ordinal),
+            Check((string)inventory["defaultRmwImplementation"] == "rmw_fastrtps_cpp"
+                  && ((JArray)inventory["supportedRmwImplementations"]!).Values<string>().Contains("rmw_zenoh_cpp"),
                 "162-A3: Lyrical inventory records refreshed hash and supported RMW implementations");
 
             var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-            Check(runtimeSource.Contains("defaultRmwImplementation", StringComparison.Ordinal)
-                  && runtimeSource.Contains("zenohRmwImplementation", StringComparison.Ordinal)
-                  && runtimeSource.Contains("IsSupportedRmwImplementation", StringComparison.Ordinal)
-                  && runtimeSource.Contains("selectedRmwImplementation", StringComparison.Ordinal)
-                  && runtimeSource.Contains("SetProcessEnvironmentVariable(\"RMW_IMPLEMENTATION\", selectedRmwImplementation)", StringComparison.Ordinal)
-                  && runtimeSource.Contains("_wputenv_s", StringComparison.Ordinal)
-                  && runtimeSource.Contains("Failed to set Windows CRT environment variable", StringComparison.Ordinal)
-                  && !runtimeSource.Contains("expectedRmwImplementation", StringComparison.Ordinal),
+            var selected = runtimeSource.IndexOf("ValidateStandaloneRmw(requestedRmw);", StringComparison.Ordinal);
+            var init = runtimeSource.IndexOf("Ros2cs.Init();", StringComparison.Ordinal);
+            var reported = runtimeSource.IndexOf("ValidateStandaloneRmw(rmwImpl);", StringComparison.Ordinal);
+            Check(selected >= 0 && selected < init && init < reported
+                  && runtimeSource.Contains("implementation == \"rmw_fastrtps_cpp\"", StringComparison.Ordinal)
+                  && runtimeSource.Contains("implementation == \"rmw_zenoh_cpp\"", StringComparison.Ordinal),
                 "162-A4: Lyrical ROS2ForUnity.cs selects default FastDDS or explicit Zenoh before native-visible init");
         }
 
@@ -363,9 +372,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "162-D2: Inspector blocks unsafe communication-mode hot switching");
 
             var guard = ReadRepoText(AdapterPackage + "/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
-            Check(selector.Contains("Ros2ForUnityEditorEnvironmentLease.Set(\"RMW_IMPLEMENTATION\"", StringComparison.Ordinal)
-                  && selector.Contains("GetRmwImplementationForCommunicationMode", StringComparison.Ordinal)
-                  && selector.Contains("BindActiveRuntimeForPlayMode", StringComparison.Ordinal)
+            var session = ReadRepoText(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/SessionAndCommunication.cs");
+            var restart = ReadRepoText(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/RestartAndEnvironment.cs");
+            Check(restart.Contains("Ros2ForUnityEditorEnvironmentLease.Set", StringComparison.Ordinal)
+                   && restart.Contains("RMW_IMPLEMENTATION", StringComparison.Ordinal)
+                   && session.Contains("GetRmwImplementationForCommunicationMode", StringComparison.Ordinal)
+                   && session.Contains("BindActiveRuntimeForPlayMode", StringComparison.Ordinal)
+                   && restart.Contains("EnvironmentVariables", StringComparison.Ordinal)
                   && guard.Contains("GetCommunicationModeRequiringEditorRestart", StringComparison.Ordinal)
                   && guard.Contains("BindActiveRuntimeForPlayMode", StringComparison.Ordinal),
                 "162-D3: Play Mode guard applies selected RMW before R2FU initialization");

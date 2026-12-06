@@ -11,10 +11,10 @@
   "buildType": "standalone",
   "rmwImplementation": "rmw_fastrtps_cpp",
   "artifactName": "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip",
-  "artifactSha256": "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d",
-  "artifactSize": 17780813,
+  "artifactSha256": "e790298444770e66eb20a1046d1597e9cb48a1c647bde8f36154c0915fa31a10",
+  "artifactSize": 17823526,
   "inventoryFile": "RuntimeSupport/r2fu-jazzy-win64-runtime-inventory.json",
-  "inventoryFileCount": 1204,
+  "inventoryFileCount": 1226,
   "runtimeRoot": "Runtime/Ros2ForUnity",
   "pluginPath": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64",
   "sourceBasis": "Local Jazzy rebuild from RobotecAI ROS2 For Unity and ros2cs sources with Windows ROS2 Jazzy dependency closure",
@@ -94,5 +94,10 @@
     "reason": "Resolve the Editor runtime root from this Unity package and stage Player metadata/share under StreamingAssets.",
     "keepsAssetFolderFallback": true
   },
-  "freshProjectAcceptance": "deferred_to_install_acceptance"
+  "freshProjectAcceptance": "deferred_to_install_acceptance",
+  "release": {
+    "releaseTag": "v1.0.0-rc.1",
+    "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
+    "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+  }
 }

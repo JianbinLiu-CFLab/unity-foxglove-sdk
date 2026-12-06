@@ -2,9 +2,9 @@
 <ros2_for_unity>
    <ros2>lyrical</ros2>
    <version>
-      <sha>6ae8e285115e7ca72c48932df5d673f512b56dd7</sha>
-      <desc>v0.9.0</desc>
-      <date>2026-07-22 02:02:30 +0200</date>
+      <sha>b5122de4230d6fd4e55ef81f25100dbfba0b8fbe</sha>
+      <desc>v1.0.0-rc.1</desc>
+      <date>2026-12-03 15:57:02 +0100</date>
       <branch>HEAD</branch>
    </version>
 </ros2_for_unity>

@@ -47,7 +47,7 @@
     "lifecycle_msgs_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "df5b8c2f38586d77a0c7909776af36d382b37ffd362a167f1ebaa9f3e366eda0f5bdfbb0cd5b59024ad48fa8fde952ed7d30c12815b4ae317b11f543ed146557"
+      "sha512": "01fb5212d98d8dd6aef76d65fd24f856a94ea09a6959d4c203fbd1ddc94134e5224313b1ec61e8970a8f5e6a969aab12125e6a549ece24958f641ca0ee565f64"
     },
     "builtin_interfaces_assembly/0.0.0.0": {
       "type": "reference",

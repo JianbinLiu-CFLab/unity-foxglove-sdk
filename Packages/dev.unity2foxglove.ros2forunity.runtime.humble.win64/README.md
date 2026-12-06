@@ -24,26 +24,15 @@ The script assembly is intentionally named `Unity2Foxglove.Ros2ForUnity.Runtime`
 - RMW implementation: `rmw_fastrtps_cpp`
 - Runtime id: `r2fu-humble-win64`
 - Artifact source: `Ros2ForUnity_humble_standalone_windows_x86_64.zip`
-- SHA-256: `6937f348b2abdf40614379173bb81ba55090dc1541cab616d1a0f1e248ceb5b0`
+- SHA-256: `34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2`
 
 The runtime manifest is `RuntimeSupport/runtime-manifest.json`. The file inventory is `RuntimeSupport/r2fu-humble-win64-runtime-inventory.json`.
 
 ## Process Environment Contract
 
-The first active ROS2 For Unity context acquires a process-wide ROS environment lease
-for the variables it changes. It snapshots each prior value, including whether a
-value was unset, applies the packaged Humble runtime settings, and on the last
-safe shutdown conditionally restores only values still equal to the value it
-applied. If application code changes a value while the context is active, that
-caller change is preserved. A failed startup attempts the same rollback; an
-incomplete restore keeps the lease pending and blocks a new context until cleanup
-succeeds.
+The standalone runtime configures the process-wide ROS environment. Start with `ROS_DISTRO` unset. The runtime sets it and records the current process ID in `R2FU_STANDALONE_ROS_DISTRO_OWNER_PID`. It prepends the packaged share prefix to `AMENT_PREFIX_PATH`.
 
-The runtime may update `ROS_DISTRO`, `AMENT_PREFIX_PATH`,
-`RMW_IMPLEMENTATION`, runtime-specific `RCUTILS_*`/`ROS2CS_*`, and on Windows
-the native plugin `PATH`. `ROS_DOMAIN_ID`, DDS discovery/firewall settings, and
-other caller-owned values are not rewritten. Native DLLs cannot be unloaded or
-safely mixed after initialization, so restart Unity after changing the runtime package, distro, or communication mode.
+The default `RMW_IMPLEMENTATION` is `rmw_fastrtps_cpp`. The package includes only `rmw_fastrtps_cpp`. An explicit Manager Inspector selection takes precedence when entering Play Mode. In a standalone Player, an existing value must name a bundled middleware. The native libraries stay loaded for the lifetime of the process, so restart Unity after changing the runtime package, distro, or communication mode.
 
 ## Known Artifact Debt
 

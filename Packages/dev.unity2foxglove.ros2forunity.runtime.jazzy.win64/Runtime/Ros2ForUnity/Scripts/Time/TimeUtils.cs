@@ -1,6 +1,5 @@
 // Copyright 2022 Robotec.ai.
-// Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
-// U2F-LOCAL-PATCH: Normalize fractional nanoseconds defensively for generated ROS2 time values.
+// Modifications Copyright (c) 2026 Jianbin Liu.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -20,13 +19,20 @@ namespace ROS2
 {
 
 /// <summary>
-/// Interface for acquiring time
+/// Helpers for converting floating-point seconds into ROS time fields.
 /// </summary>
 internal static class TimeUtils
 {
   private const double NanosecondsPerSecondDouble = 1_000_000_000.0;
   private const long NanosecondsPerSecond = 1_000_000_000L;
 
+  /// <summary>
+  /// Converts total seconds into ROS sec/nanosec fields.
+  /// </summary>
+  /// <remarks>
+  /// ROS 2 builtin_interfaces/Time stores seconds in a signed 32-bit field. This helper deliberately
+  /// throws when the input falls outside that range, including timestamps beyond the 2038 boundary.
+  /// </remarks>
   public static void TimeFromTotalSeconds(in double secondsIn, out int seconds, out uint nanoseconds)
   {
     if (Double.IsNaN(secondsIn) || Double.IsInfinity(secondsIn))
@@ -36,16 +42,12 @@ internal static class TimeUtils
 
     double wholeSeconds = Math.Floor(secondsIn);
     double fractionalSeconds = secondsIn - wholeSeconds;
-    long normalizedNanoseconds = (long)Math.Floor(fractionalSeconds * NanosecondsPerSecondDouble);
-    if (normalizedNanoseconds >= NanosecondsPerSecond)
+    long wholeNanoseconds = (long)Math.Round(fractionalSeconds * NanosecondsPerSecondDouble);
+
+    if (wholeNanoseconds >= NanosecondsPerSecond)
     {
       wholeSeconds += 1.0;
-      normalizedNanoseconds -= NanosecondsPerSecond;
-    }
-    else if (normalizedNanoseconds < 0)
-    {
-      wholeSeconds -= 1.0;
-      normalizedNanoseconds += NanosecondsPerSecond;
+      wholeNanoseconds -= NanosecondsPerSecond;
     }
 
     if (wholeSeconds < Int32.MinValue || wholeSeconds > Int32.MaxValue)
@@ -54,7 +56,7 @@ internal static class TimeUtils
     }
 
     seconds = (int)wholeSeconds;
-    nanoseconds = (uint)normalizedNanoseconds;
+    nanoseconds = (uint)wholeNanoseconds;
   }
 }
 

@@ -20,10 +20,57 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
 
         [Test]
         [Category("R2fuExecutorRace")]
+        public void ExecutorCannotDisposeItsOwnerOrNodes()
+        {
+            using (var core = new ROS2UnityCore())
+            using (var attempted = new ManualResetEventSlim(false))
+            {
+                var node = core.CreateNode("u2f_executor_ownership_" + Process.GetCurrentProcess().Id);
+                Exception failure = null;
+                Action callback = () =>
+                {
+                    if (attempted.IsSet)
+                        return;
+                    try
+                    {
+                        Assert.Throws<InvalidOperationException>(() => core.Dispose());
+                        Assert.Throws<InvalidOperationException>(() => core.TryRemoveNode(node));
+                        Assert.Throws<InvalidOperationException>(() => node.Dispose());
+                        Assert.That(node.TryDispose(), Is.False);
+                    }
+                    catch (Exception error)
+                    {
+                        failure = error;
+                    }
+                    finally
+                    {
+                        attempted.Set();
+                    }
+                };
+                core.RegisterExecutable(callback);
+                try
+                {
+                    Assert.That(attempted.Wait(TimeSpan.FromSeconds(10)), Is.True);
+                }
+                finally
+                {
+                    core.UnregisterExecutable(callback);
+                }
+                Assert.That(failure, Is.Null);
+                Assert.That(core.Ok(), Is.True);
+                var publisher = node.CreatePublisher<std_msgs.msg.String>("/u2f_executor_ownership_probe");
+                Assert.That(node.RemovePublisher(publisher), Is.True);
+                Assert.That(core.TryRemoveNode(node), Is.True);
+            }
+        }
+
+        [Test]
+        [Category("R2fuExecutorRace")]
         public void RemovingNodesWhileCoreExecutorSpinsKeepsTheProcessAlive()
         {
             RunNodeChurn(
-                (core, node, i) => Assert.That(core.TryRemoveNode(node), Is.True, "Node removal failed at iteration " + i + "."));
+                (core, node, i) => Assert.That(SpinWait.SpinUntil(() => core.TryRemoveNode(node), TimeSpan.FromSeconds(3)),
+                    Is.True, "Node removal did not complete at iteration " + i + "."));
         }
 
         [Test]
@@ -104,8 +151,12 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             using (var core = new ROS2UnityCore())
             {
                 Assert.That(core.Ok(), Is.True, "R2FU runtime did not initialize.");
-                var spinTimeout = typeof(ROS2UnityCore).GetField("spinTimeout", BindingFlags.Instance | BindingFlags.NonPublic);
-                Assert.That(spinTimeout, Is.Not.Null, "ROS2UnityCore.spinTimeout was not found.");
+                const BindingFlags privateField = BindingFlags.Instance | BindingFlags.NonPublic;
+                var executor = typeof(ROS2UnityCore).GetField("executor", privateField)?.GetValue(core);
+                Assert.That(executor, Is.Not.Null, "The core has no active executor.");
+                var spinTimeout = executor.GetType().GetField("spinTimeout", privateField);
+                Assert.That(spinTimeout, Is.Not.Null, "The executor's spin timeout was not found.");
+                spinTimeout.SetValue(executor, WidenedSpinTimeoutSeconds);
                 var host = core.CreateNode("u2f_r2fu_node_churn_host_" + id);
                 var topic = "/u2f_test/r2fu_node_churn_" + id;
                 var publisher = host.CreatePublisher<std_msgs.msg.String>(topic);
@@ -120,8 +171,6 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
                 }
                 Assert.That(Volatile.Read(ref received), Is.GreaterThan(0), "No callback ran, so the executor did not spin.");
 
-                // Widen this executor's rcl_wait window so destruction lands inside a blocked wait on the node's silent subscription.
-                spinTimeout.SetValue(core, WidenedSpinTimeoutSeconds);
                 for (var i = 0; i < Iterations; i++)
                 {
                     var node = core.CreateNode("u2f_r2fu_node_churn_" + id + "_" + i);

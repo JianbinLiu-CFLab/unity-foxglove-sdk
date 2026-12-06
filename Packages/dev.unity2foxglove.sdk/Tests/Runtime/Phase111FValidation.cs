@@ -148,47 +148,46 @@ namespace Unity.FoxgloveSDK.Tests
                   && runtime.Contains("using UnityEditor;", StringComparison.Ordinal)
                   && runtime.Contains("PackageInfo.FindForAssetPath", StringComparison.Ordinal),
                 "111F-E1: ROS2ForUnity keeps Editor-only package lookup guarded");
-            var currentLifecycle = runtime.Contains("lifecycleGate", StringComparison.Ordinal)
-                                   && runtime.Contains("ownerCount", StringComparison.Ordinal)
-                                   && runtime.Contains("ownsLifecycle", StringComparison.Ordinal)
-                                   && runtime.Contains("isInitialized", StringComparison.Ordinal)
-                                   && runtime.Contains("DestroyROS2ForUnity()", StringComparison.Ordinal);
+            var currentLifecycle = runtime.Contains("LifecycleState", StringComparison.Ordinal)
+                                   && runtime.Contains("referenceCount", StringComparison.Ordinal)
+                                   && runtime.Contains("AcquireContextOwner", StringComparison.Ordinal)
+                                   && runtime.Contains("public void Dispose()", StringComparison.Ordinal)
+                                   && runtime.Contains("GC.SuppressFinalize(this)", StringComparison.Ordinal);
             Check(!runtime.Contains("~ROS2ForUnity", StringComparison.Ordinal)
                   && currentLifecycle,
                 "111F-E2: ROS2ForUnity uses deterministic ownership instead of finalizer shutdown");
-            Check(runtime.Contains("SuppressRos2csFinalizer", StringComparison.Ordinal)
-                  && runtime.Contains("GC.SuppressFinalize(destructor)", StringComparison.Ordinal)
-                  && runtime.IndexOf("SuppressRos2csFinalizer();", StringComparison.Ordinal)
-                     < runtime.LastIndexOf("Ros2cs.Shutdown();", StringComparison.Ordinal),
-                "111F-E2b: ROS2ForUnity suppresses ros2cs finalizer before explicit shutdown");
+            Check(runtime.Contains("StopAllExecutorsForRosShutdown", StringComparison.Ordinal)
+                  && runtime.Contains("TryReleaseNativeContextLocked", StringComparison.Ordinal)
+                  && runtime.IndexOf("StopAllExecutorsForRosShutdown", StringComparison.Ordinal)
+                     < runtime.IndexOf("TryReleaseNativeContextLocked", StringComparison.Ordinal),
+                "111F-E2b: ROS2ForUnity stops executors before native context release");
 
             var node = ReadRepoText(RuntimeScripts + "/ROS2Node.cs");
             Check(node.Contains("class ROS2Node : IDisposable", StringComparison.Ordinal)
                   && !node.Contains("~ROS2Node", StringComparison.Ordinal)
-                  && node.Contains("Ros2cs.RemoveNode", StringComparison.Ordinal),
+                  && node.Contains("Ros2cs.TryRemoveNode", StringComparison.Ordinal)
+                  && node.Contains("public void Dispose()", StringComparison.Ordinal)
+                  && node.Contains("public bool TryDispose()", StringComparison.Ordinal),
                 "111F-E3: ROS2Node has deterministic Dispose and no native finalizer cleanup");
 
             var component = ReadRepoText(RuntimeScripts + "/ROS2UnityComponent.cs");
-            Check(component.Contains("private volatile bool quitting", StringComparison.Ordinal)
-                  && (component.Contains("private Thread spinThread", StringComparison.Ordinal)
-                      || component.Contains("private Thread executorThread", StringComparison.Ordinal))
+            Check(component.Contains("ROS2ExecutorLifecycle", StringComparison.Ordinal)
                   && component.Contains("OnDestroy()", StringComparison.Ordinal)
                   && !component.Contains("OnDisable()", StringComparison.Ordinal)
-                  && (component.Contains("threadToJoin.Join(1000)", StringComparison.Ordinal)
-                      || component.Contains("threadToJoin.Join(TimeSpan.FromSeconds(2))", StringComparison.Ordinal))
-                  && (component.Contains("node.TryDispose()", StringComparison.Ordinal)
-                      || component.Contains("node.Dispose()", StringComparison.Ordinal)),
-                "111F-E4: ROS2UnityComponent stops, joins, and disposes nodes deterministically");
-            Check(component.Contains("nodesSnapshot.AddRange(ros2csNodes)", StringComparison.Ordinal)
-                  && component.Contains("Ros2cs.SpinOnce(nodesSnapshot", StringComparison.Ordinal),
-                "111F-E4b: ROS2UnityComponent spins a reusable node snapshot outside graph mutation");
+                  && component.Contains("executor.Stop()", StringComparison.Ordinal)
+                  && component.Contains("DisposeNodes()", StringComparison.Ordinal),
+                "111F-E4: ROS2UnityComponent stops the bounded executor and releases nodes deterministically");
+            Check(component.Contains("CaptureSnapshot", StringComparison.Ordinal)
+                  && component.Contains("snapshotVersion != collectionVersion", StringComparison.Ordinal)
+                  && component.Contains("new ROS2ExecutorSnapshot", StringComparison.Ordinal),
+                "111F-E4b: ROS2UnityComponent spins a cached snapshot isolated from graph mutation");
             Check(component.Contains("private HashSet<Action> executableActionSet", StringComparison.Ordinal)
                   && component.Contains("executableActionSet.Add(executable)", StringComparison.Ordinal)
                   && component.Contains("executableActionSet.Remove(executable)", StringComparison.Ordinal),
                 "111F-E4c: ROS2UnityComponent uses constant-time executable de-duplication");
             Check(component.Contains("private bool StopExecutor()", StringComparison.Ordinal)
-                  && component.Contains("ReferenceEquals(executorThread, threadToJoin)", StringComparison.Ordinal)
-                  && !component.Contains("if (!StopExecutor())", StringComparison.Ordinal)
+                  && component.Contains("executor.IsExecutorThread", StringComparison.Ordinal)
+                  && component.Contains("executor.Stop()", StringComparison.Ordinal)
                   && component.Contains("MarkRuntimeShutdownPendingExecutor()", StringComparison.Ordinal)
                   && component.Contains("QuarantineNodesAfterExecutorTimeout", StringComparison.Ordinal)
                   && component.Contains("TryDetachRuntimeState(executorStopped, out instance)", StringComparison.Ordinal),
@@ -196,23 +195,21 @@ namespace Unity.FoxgloveSDK.Tests
 
             var core = ReadRepoText(RuntimeScripts + "/ROS2UnityCore.cs");
             Check(core.Contains("IDisposable", StringComparison.Ordinal)
-                  && core.Contains("private volatile bool quitting", StringComparison.Ordinal)
-                  && (core.Contains("threadToJoin.Join(1000)", StringComparison.Ordinal)
-                      || core.Contains("threadToJoin.Join(TimeSpan.FromSeconds(2))", StringComparison.Ordinal)),
+                  && core.Contains("ROS2ExecutorLifecycle", StringComparison.Ordinal)
+                  && core.Contains("executor.DisposeLifecycle()", StringComparison.Ordinal),
                 "111F-E5: ROS2UnityCore has deterministic shutdown");
-            Check(core.Contains("private readonly List<Action> actionsSnapshot", StringComparison.Ordinal)
-                  && core.Contains("private readonly List<INode> nodesSnapshot", StringComparison.Ordinal)
+            Check(core.Contains("CaptureSnapshot", StringComparison.Ordinal)
                   && core.Contains("snapshotVersion != collectionVersion", StringComparison.Ordinal)
-                  && core.Contains("RunExecutorSnapshot()", StringComparison.Ordinal)
-                  && core.Contains("Ros2cs.SpinOnce(nodesSnapshot", StringComparison.Ordinal),
+                  && core.Contains("new ROS2ExecutorSnapshot", StringComparison.Ordinal)
+                  && core.Contains("SnapshotFinished", StringComparison.Ordinal),
                 "111F-E5b: ROS2UnityCore runs executor work from lock-refreshed snapshots");
             Check(core.Contains("private HashSet<Action> executableActionSet", StringComparison.Ordinal)
                   && core.Contains("executableActionSet.Add(executable)", StringComparison.Ordinal)
                   && core.Contains("executableActionSet.Remove(executable)", StringComparison.Ordinal),
                 "111F-E5c: ROS2UnityCore uses constant-time executable de-duplication");
             Check(core.Contains("private bool StopExecutor()", StringComparison.Ordinal)
-                  && core.Contains("ReferenceEquals(executorThread, threadToJoin)", StringComparison.Ordinal)
-                  && !core.Contains("if (!StopExecutor())", StringComparison.Ordinal)
+                  && core.Contains("lifecycle.IsExecutorThread", StringComparison.Ordinal)
+                  && core.Contains("lifecycle.Stop()", StringComparison.Ordinal)
                   && core.Contains("QuarantineNodesAfterExecutorTimeout", StringComparison.Ordinal)
                   && core.Contains("TryDetachRuntimeState(executorStopped, out instance)", StringComparison.Ordinal),
                 "111F-E5d: ROS2UnityCore quarantines timed-out executor state without skipping lifecycle cleanup");
@@ -229,13 +226,13 @@ namespace Unity.FoxgloveSDK.Tests
 
             var timeUtils = ReadRepoText(RuntimeScripts + "/Time/TimeUtils.cs");
             Check(timeUtils.Contains("Math.Floor(secondsIn)", StringComparison.Ordinal)
-                  && (timeUtils.Contains("normalizedNanoseconds < 0", StringComparison.Ordinal)
-                      || timeUtils.Contains("wholeNanoseconds >= 1000000000", StringComparison.Ordinal))
+                  && timeUtils.Contains("fractionalSeconds", StringComparison.Ordinal)
+                  && timeUtils.Contains("wholeNanoseconds >= NanosecondsPerSecond", StringComparison.Ordinal)
                   && !timeUtils.Contains("(uint)(nanosec %", StringComparison.Ordinal),
-                "111F-E7: TimeUtils normalizes negative nanoseconds before uint conversion");
+                "111F-E7: TimeUtils normalizes fractional seconds before uint conversion");
 
             var sensor = ReadRepoText(RuntimeScripts + "/Sensor.cs");
-            Check(sensor.Contains("publisherOwnership != null && publishing", StringComparison.Ordinal)
+            Check(sensor.Contains("readings == null || !publishing || publisherOwnership == null", StringComparison.Ordinal)
                   && sensor.Contains("UnregisterExecutable", StringComparison.Ordinal)
                   && (sensor.Contains("if (readings != null)", StringComparison.Ordinal)
                       || sensor.Contains("if (acquiredReading == null)", StringComparison.Ordinal))

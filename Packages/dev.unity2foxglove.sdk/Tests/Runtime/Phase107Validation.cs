@@ -23,8 +23,8 @@ namespace Unity.FoxgloveSDK.Tests
         private const string Manifest = OptionalPackage + "/Compliance/ros2-for-unity-adoption-manifest.json";
         private const string OptionalPackageValidator = "Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py";
         private const string JazzyArtifactName = "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip";
-        // Mirrors the adoption manifest and release-side hash sidecar; this check catches accidental artifact swaps.
-        private const string JazzyArtifactSha256 = "4e5cb8b0073d4a34d194b9a6ce0b3449220085f3cfd041b2fd33622e6442ff5d";
+        private const string JazzyRuntimeManifest =
+            RuntimePackage + "/RuntimeSupport/runtime-manifest.json";
 
         private static readonly string[] OptionalEditorForbiddenTokenList =
         {
@@ -159,14 +159,16 @@ namespace Unity.FoxgloveSDK.Tests
                 "107-B4: manifest records schema version 2");
 
             var currentRuntime = (JObject)manifest["currentRecommendedRuntime"]!;
+            var runtimeManifest = LoadJsonObject(JazzyRuntimeManifest);
             Check((string)currentRuntime["packageName"] == "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
                   && (string)currentRuntime["rosDistro"] == "jazzy"
                   && (string)currentRuntime["supportLevel"] == "Recommended"
                   && (string)currentRuntime["distributionLevel"] == "BundleCandidate",
                 "107-B5: manifest records Jazzy runtime package candidate");
             Check((string)currentRuntime["artifact"] == JazzyArtifactName
-                  && (string)currentRuntime["artifactSha256"] == JazzyArtifactSha256,
-                "107-B6: manifest records Jazzy runtime artifact identity");
+                  && (string)currentRuntime["artifactSha256"] == (string)runtimeManifest["artifactSha256"]
+                  && (string)currentRuntime["artifact"] == (string)runtimeManifest["artifactName"],
+                "107-B6: manifest and selected runtime agree on the Jazzy artifact identity");
 
             var legacyRuntime = (JObject)manifest["legacyRuntime"]!;
             Check((string)legacyRuntime["releaseAsset"] == "Ros2ForUnity_humble_standalone_windows11.zip"

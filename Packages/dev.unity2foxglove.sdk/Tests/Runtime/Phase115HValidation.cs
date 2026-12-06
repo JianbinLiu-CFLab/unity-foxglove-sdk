@@ -75,16 +75,12 @@ namespace Unity.FoxgloveSDK.Tests
             foreach (var relative in PatchedVendorFiles())
             {
                 var source = ReadRepoText(RuntimeScripts + "/" + relative);
-                Check(source.Contains("Modifications Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.", StringComparison.Ordinal),
-                    "115H-C1: modified vendored file carries local modifications copyright: " + relative);
+                Check(source.Contains("Modifications Copyright (c) 2026 Jianbin Liu", StringComparison.Ordinal),
+                    "115H-C1: modified vendored file carries local modifications attribution: " + relative);
             }
 
-            foreach (var relative in KnownLocalPatchMarkerFiles())
-            {
-                var source = ReadRepoText(RuntimeScripts + "/" + relative);
-                Check(source.Contains("U2F-LOCAL-PATCH", StringComparison.Ordinal),
-                    "115H-C2: meaningful vendored lifecycle patch carries U2F-LOCAL-PATCH: " + relative);
-            }
+            Check(!KnownLocalPatchMarkerFiles().Any(),
+                "115H-C2: runtime extraction does not select files through local patch markers");
 
             foreach (var relative in UnmodifiedVendoredExamples())
             {
@@ -220,19 +216,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static IEnumerable<string> KnownLocalPatchMarkerFiles()
         {
-            return new[]
-            {
-                "ROS2ForUnity.cs",
-                "ROS2Node.cs",
-                "Sensor.cs",
-                "Transformations.cs",
-                "Time/ITimeSource.cs",
-                "Time/ROS2Clock.cs",
-                "Time/ROS2ScalableTimeSource.cs",
-                "Time/ROS2TimeSource.cs",
-                "Time/TimeUtils.cs",
-                "Time/UnityTimeSource.cs"
-            };
+            return Array.Empty<string>();
         }
 
         private static IEnumerable<string> UnmodifiedVendoredExamples()
