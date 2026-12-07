@@ -1032,6 +1032,41 @@
       "reason": "Approve parsing the test project scope in the existing tooling validation.",
       "base_signature": "5fe45e4e2757b9fa4a27d44a48da10782297a59e273c2f4732853ac7dc649cdf",
       "head_signature": "958e9381b7045b2e4925bd6ce11444cf097ee170c530f2c36ee481fc8ba9babb"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
+      "validation_flag": "--phase175c",
+      "replacement": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds plus the direct --phase175c snapshot validation",
+      "class": "C",
+      "reason": "Retire seven source predicates after validating snapshot values and getter contracts.",
+      "base_signature": "a247555bf6c12644b0c5b34157cde854bac2c4833330f4d57e4f7dff37e4d2be",
+      "head_signature": "c2c90d6b7cbfad293c3a69fd344b835ab88a8a91a4212a6cf62ed8c59c864c15",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionSessionPolicyTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds",
+          "sha256": "d3f3c27f8375c043b9d98d2bab06b020a7550a236156f9030ec5d9e010480292",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
+      "validation_flag": "--phase175c",
+      "replacement": "Keep the Phase 175C-3A generation-reuse predicate",
+      "class": "A",
+      "reason": "Keep the negated generation-reuse assertion while its enclosing expression drops seven Class C snapshot predicates.",
+      "base_signature": "11d697c01c569ec7168bdac8cbf5461d70f7124cf8db22eef4234d5ae45041a5",
+      "head_signature": "9d3e31410250b3fe69ce0bb3ac8fa89baab74ff2ff60767951aaa88be50e58c0"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
+      "validation_flag": "--phase175c",
+      "replacement": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds plus the direct --phase175c snapshot validation",
+      "class": "HARNESS",
+      "reason": "Pin the existing validation file's transition to direct snapshot behavior checks.",
+      "base_signature": "53323ca16c2adb6a92986ff5aa0da057122fba7ed3c5fbf5a3e08042797ad6b0",
+      "head_signature": "872b4fa0c5db33a790b453dc5d2cadeb027fdd1cb9bfd4539016758c2644874b"
     }
   ],
   "required_behavior_runs": {
@@ -1046,7 +1081,8 @@
       "Unity.FoxgloveSDK.UnitTests.McapSummaryReaderCompatibilityTests.ContinuesReadingKnownRecordsAfterPrivateSummaryRecord",
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
-      "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient"
+      "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
