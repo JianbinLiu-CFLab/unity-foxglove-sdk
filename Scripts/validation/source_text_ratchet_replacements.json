@@ -1296,7 +1296,11 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsUnknownEnumState",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackCatalogTests.MessagePackInputCatalogIsSchemalessAndNeverSubstitutesOutputMetadata",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogIgnoresNativeOnlyBindingsWhenProjectingWebSocketContracts",
-      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.MessagePackCatalogDetailIsSchemalessAndRetainsLogicalIdentity"
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.MessagePackCatalogDetailIsSchemalessAndRetainsLogicalIdentity",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogProjectsOnlyOneEffectiveWebSocketProviderAndPreservesWireIds",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogWithoutManifestReturnsEnabledResponseAndNoContracts",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.DisabledCatalogPublishesVersionTwoAndExplicitFalseWithoutContracts",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.ProtobufCatalogDescriptorRequiresRequestedTopicAndOptIn"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
