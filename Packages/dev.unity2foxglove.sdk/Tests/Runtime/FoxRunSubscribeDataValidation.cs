@@ -52,7 +52,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySubscriptionCatalogAndLifecycle()
         {
-            var catalog = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSubscriptionCatalog.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startup = MaskCatalogLifecycleNonCode(
@@ -67,10 +66,7 @@ namespace Unity.FoxgloveSDK.Tests
             var runtimeStopIndex = shutdown.IndexOf("FoxgloveManagerTeardownState.RunStopServer(", StringComparison.Ordinal);
 
             Check(CatalogResponseHonorsEnvelopeAndDescriptorPolicy()
-                  && catalog.Contains("string defaultSubscribeTransportId", StringComparison.Ordinal)
-                  && catalog.Contains("var defaultProvider = new FoxRunTransportId(", StringComparison.Ordinal)
-                  && catalog.Contains("[\"publishTransportIds\"]", StringComparison.Ordinal)
-                  && catalog.Contains("[\"subscribeTransportId\"]", StringComparison.Ordinal),
+                  && CatalogProjectsUnambiguousWebSocketProvider(),
                 "176B-1: catalog returns a versioned disabled response, advertises neutral Provider IDs, and emits Protobuf descriptors only on demand");
             Check(manager.Contains("/foxrun/subscription-contracts", StringComparison.Ordinal)
                   && manager.Contains("IsFoxRunInboundAuthorized", StringComparison.Ordinal)
@@ -145,6 +141,71 @@ namespace Unity.FoxgloveSDK.Tests
                    && (expectedDescriptor == null
                        ? contract["protobufDescriptorBase64"] == null
                        : contract.Value<string>("protobufDescriptorBase64") == expectedDescriptor);
+        }
+
+        internal static bool CatalogProjectsUnambiguousWebSocketProvider()
+        {
+            const string archiveProviderId = "demo.archive";
+            const string declaringType = "Demo.ProviderInput";
+            const string memberName = "_value";
+            const string topic = "/phase176/provider-input";
+            const string flow = "PublishAndSubscribe";
+            var webSocketProviderId = FoxgloveWebSocketTransport.Id;
+            var publishProviderIds = new[] { archiveProviderId, webSocketProviderId };
+            var fields = new[]
+            {
+                new FoxRunSchemaFieldInfo("value", memberName, "field", "int32", false, false, false, 1)
+            };
+
+            var inherited = ProjectCliProviderCatalog(webSocketProviderId, ("json", null));
+            var explicitWebSocket = ProjectCliProviderCatalog(archiveProviderId, ("json", webSocketProviderId));
+            if (inherited is not { Count: 1 }
+                || inherited[0]["subscribeTransportId"]?.Type != JTokenType.Null
+                || explicitWebSocket is not { Count: 1 }
+                || explicitWebSocket[0].Value<string>("subscribeTransportId") != webSocketProviderId
+                || explicitWebSocket[0]["publishTransportIds"] is not JArray published
+                || !published.Values<string>().SequenceEqual(publishProviderIds)
+                || ProjectCliProviderCatalog(archiveProviderId, ("json", null)) is not { Count: 0 }
+                || ProjectCliProviderCatalog(webSocketProviderId, ("json", archiveProviderId)) is not { Count: 0 }
+                || ProjectCliProviderCatalog(webSocketProviderId, ("json", webSocketProviderId), ("protobuf", null)) is not { Count: 1 }
+                || ProjectCliProviderCatalog(webSocketProviderId, ("json", webSocketProviderId), ("protobuf", archiveProviderId)) is not { Count: 0 }
+                || ProjectCliProviderCatalog(webSocketProviderId, ("json", archiveProviderId), ("protobuf", webSocketProviderId)) is not { Count: 0 })
+            {
+                return false;
+            }
+
+            try
+            {
+                ProjectCliProviderCatalog("invalid provider", ("json", null));
+                return false;
+            }
+            catch (ArgumentException)
+            {
+                return true;
+            }
+
+            JArray ProjectCliProviderCatalog(string defaultProviderId, params (string Encoding, string ProviderId)[] variants)
+            {
+                var contracts = variants.Select(variant => new FoxRunSchemaContractInfo(
+                    declaringType, topic, "provider-input", variant.Encoding, "contract", "binding", "policy",
+                    "FixedRate", 10f, 0f, fields, flow: flow, publishTransportIds: publishProviderIds,
+                    subscribeTransportId: variant.ProviderId)).ToArray();
+                var manifest = new FoxRunSchemaManifestInfo(
+                    manifestVersion: 5, packageName: "Unity2Foxglove", generatorName: "FoxRun",
+                    generatorMajorVersion: 5, globalManifestHash: "global", foxRunManifestHash: "foxrun",
+                    types: new[] { new FoxRunSchemaTypeInfo(declaringType, contracts) },
+                    subscriptionManifestHash: "subscriptions",
+                    subscriptionBindings: new[]
+                    {
+                        new FoxRunSchemaSubscriptionBindingInfo(
+                            declaringType, memberName, topic, flow, null, webSocketProviderId,
+                            "inherit", "inherit", "inherit", 0, supportsWebSocket: true)
+                    });
+                return FoxRunSubscriptionCatalog.BuildResponse(
+                    manifest, subscriptionsEnabled: true, FoxRunEncoding.JSON, FoxRunEncoding.JSON,
+                    defaultProviderId, subscriptionRateLimitHz: 60, requestedTopic: topic,
+                    includeDescriptor: false)["contracts"] as JArray;
+            }
         }
 
         private static string MaskCatalogLifecycleNonCode(string methodSource)
