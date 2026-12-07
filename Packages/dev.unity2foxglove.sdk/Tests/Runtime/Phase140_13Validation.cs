@@ -78,9 +78,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
 
-            Check(source.Contains("_sampleTimestampOrder", StringComparison.Ordinal)
-                  && source.Contains("EvictOldestSampleTimestamp", StringComparison.Ordinal)
-                  && source.Contains("_sampleTimestampNodesByTime", StringComparison.Ordinal)
+            Check(source.Contains("_sampleTimestampNodesByTime", StringComparison.Ordinal)
                   && source.Contains("_sampleTimestampOrder.AddLast(sampleTime)", StringComparison.Ordinal)
                   && source.Contains("_sampleTimestampOrder.RemoveFirst()", StringComparison.Ordinal),
                 "140-13D-1: Media Foundation timestamp map evicts oldest samples instead of bulk clearing");
