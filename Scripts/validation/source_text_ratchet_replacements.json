@@ -1259,7 +1259,15 @@
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
       "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient",
-      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds"
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.BidirectionalInheritIsRejectedInsteadOfChoosingOneDirectionalDefault",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.InheritResolvesUsingTheDefaultForItsFlowDirection",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.LegacyJsonPolicyMigratesBothDirectionalDefaultsExactlyOnce",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsSourceOnlyInheritState",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsUnknownEnumState",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackCatalogTests.MessagePackInputCatalogIsSchemalessAndNeverSubstitutesOutputMetadata",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogIgnoresNativeOnlyBindingsWhenProjectingWebSocketContracts",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.MessagePackCatalogDetailIsSchemalessAndRetainsLogicalIdentity"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
