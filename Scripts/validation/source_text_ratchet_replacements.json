@@ -1081,7 +1081,8 @@
       "Unity.FoxgloveSDK.UnitTests.McapSummaryReaderCompatibilityTests.ContinuesReadingKnownRecordsAfterPrivateSummaryRecord",
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
-      "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient"
+      "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
