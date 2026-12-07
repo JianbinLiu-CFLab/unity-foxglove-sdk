@@ -1036,16 +1036,40 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
       "validation_flag": "--phase175c",
-      "replacement": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds plus the direct --phase175c snapshot validation",
+      "reason": "Replace catalog or encoding source predicates with direct CLI behavior checks and existing SDK tests.",
+      "replacement": "Direct --phase175c checks and registered SDK behavior tests",
       "class": "C",
-      "reason": "Retire seven source predicates after validating snapshot values and getter contracts.",
-      "base_signature": "a247555bf6c12644b0c5b34157cde854bac2c4833330f4d57e4f7dff37e4d2be",
-      "head_signature": "c2c90d6b7cbfad293c3a69fd344b835ab88a8a91a4212a6cf62ed8c59c864c15",
+      "base_signature": "c2c90d6b7cbfad293c3a69fd344b835ab88a8a91a4212a6cf62ed8c59c864c15",
+      "head_signature": "48ef13bcc5c6f44ffcf9a78a43c364819e58a38d1f929bc9780c6c4ab427cb09",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionSessionPolicyTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds",
-          "sha256": "d3f3c27f8375c043b9d98d2bab06b020a7550a236156f9030ec5d9e010480292",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.InheritResolvesUsingTheDefaultForItsFlowDirection",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.BidirectionalInheritIsRejectedInsteadOfChoosingOneDirectionalDefault",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsSourceOnlyInheritState",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsUnknownEnumState",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.LegacyJsonPolicyMigratesBothDirectionalDefaultsExactlyOnce",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
           "lane": "sdk-xunit"
         }
       ]
@@ -1053,20 +1077,173 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
       "validation_flag": "--phase175c",
-      "replacement": "Keep the Phase 175C-3A generation-reuse predicate",
+      "reason": "Preserve the existing Class A predicates while adjacent migrated expressions change.",
+      "replacement": "Preserved structural predicates in --phase175c",
       "class": "A",
-      "reason": "Keep the negated generation-reuse assertion while its enclosing expression drops seven Class C snapshot predicates.",
-      "base_signature": "11d697c01c569ec7168bdac8cbf5461d70f7124cf8db22eef4234d5ae45041a5",
-      "head_signature": "9d3e31410250b3fe69ce0bb3ac8fa89baab74ff2ff60767951aaa88be50e58c0"
+      "base_signature": "9d3e31410250b3fe69ce0bb3ac8fa89baab74ff2ff60767951aaa88be50e58c0",
+      "head_signature": "a5d7b63808439a06a6f02ac6800fa2eba280083cabcc5d41d487b9cbd2bed743"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
       "validation_flag": "--phase175c",
-      "replacement": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds plus the direct --phase175c snapshot validation",
+      "reason": "Pin the validator changes that replace source predicates and preserve structural checks.",
+      "replacement": "Exact validation harness signature for --phase175c",
       "class": "HARNESS",
-      "reason": "Pin the existing validation file's transition to direct snapshot behavior checks.",
-      "base_signature": "53323ca16c2adb6a92986ff5aa0da057122fba7ed3c5fbf5a3e08042797ad6b0",
-      "head_signature": "872b4fa0c5db33a790b453dc5d2cadeb027fdd1cb9bfd4539016758c2644874b"
+      "base_signature": "872b4fa0c5db33a790b453dc5d2cadeb027fdd1cb9bfd4539016758c2644874b",
+      "head_signature": "f1f876a8059b7be45f200602f23a5eafc3803bcc62f32034bc8fbac124562f5d"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackDuplexToolingValidation.cs",
+      "validation_flag": "--phase185d",
+      "reason": "Replace catalog or encoding source predicates with direct CLI behavior checks and existing SDK tests.",
+      "replacement": "Direct --phase185d checks and registered SDK behavior tests",
+      "class": "C",
+      "base_signature": "9780067aa76ddee5b0679bb424dbc2b67487ff170fe97be4ba80d2ab48f4a5e3",
+      "head_signature": "6e8c2d7f1b276e29229c2daaba5c6225015657b58592aa6ff2f94e1e4c8b9a90",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.MessagePackCatalogDetailIsSchemalessAndRetainsLogicalIdentity",
+          "sha256": "80d7e9c75be352371185e62f859824cb8695a04438fa9384d732cbe886813c4f",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunMessagePackCatalogTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackCatalogTests.MessagePackInputCatalogIsSchemalessAndNeverSubstitutesOutputMetadata",
+          "sha256": "883e5589336cc374359ae043127da3106f8939e6d2fd5f2ed1384a79fac29d10",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
+      "validation_flag": "--phase179",
+      "reason": "Preserve the existing Class A predicates while adjacent migrated expressions change.",
+      "replacement": "Preserved structural predicates in --phase179",
+      "class": "A",
+      "base_signature": "21ff44c07f674aef89fe3233f9e39f7bc021f687bb211650b1ed49ff1ff9a232",
+      "head_signature": "6e82d279f6d2220b5040ba4a36275463e407433c7b5db4325eeb11a2f82164f3"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
+      "validation_flag": "--phase179",
+      "reason": "Replace catalog or encoding source predicates with direct CLI behavior checks and existing SDK tests.",
+      "replacement": "Direct --phase179 checks and registered SDK behavior tests",
+      "class": "C",
+      "base_signature": "904f4a97bc3ed50837df43ea5a0efee6431158edd72753c418ea487810ce7c90",
+      "head_signature": "6e633a26b121afde84640a46a98a8980174c1370c55aefcb11feb8bbf3b3dc7d",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogIgnoresNativeOnlyBindingsWhenProjectingWebSocketContracts",
+          "sha256": "80d7e9c75be352371185e62f859824cb8695a04438fa9384d732cbe886813c4f",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
+      "validation_flag": "--phase176",
+      "reason": "Preserve the existing Class A predicates while adjacent migrated expressions change.",
+      "replacement": "Preserved structural predicates in --phase176",
+      "class": "A",
+      "base_signature": "ebdee10515b2e6b5deaa77b6102f66d385f7806ac00d944666027940b5313ca0",
+      "head_signature": "fb42874c98ca88aaf1e65b06b6f7cff6ffccf83a7cca7797ad3178944d96d189"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
+      "validation_flag": "--phase176",
+      "reason": "Replace directional encoding predicates with direct checks and restore the catalog lifecycle anchors.",
+      "replacement": "Direct --phase176 checks and registered SDK behavior tests",
+      "class": "C",
+      "base_signature": "c8ac40648967d3dc839392be0c0684c36716301443cdeed610d27cce9e309382",
+      "head_signature": "39ec5d21fd2b1edc6784327dea29b72af00c733e1b8d65bbacea684915bb9d8e",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.InheritResolvesUsingTheDefaultForItsFlowDirection",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.BidirectionalInheritIsRejectedInsteadOfChoosingOneDirectionalDefault",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsSourceOnlyInheritState",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsUnknownEnumState",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.LegacyJsonPolicyMigratesBothDirectionalDefaultsExactlyOnce",
+          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
+      "validation_flag": "--phase179",
+      "reason": "Pin the harness fingerprint shared by all partial files of the Phase 179 validator.",
+      "replacement": "Exact validation harness signature for --phase179",
+      "class": "HARNESS",
+      "base_signature": "ddd2d60f3b967d474d2ef613d4e776917121ed842c5dc18ab6b4db7c3fe70241",
+      "head_signature": "962bc7e9fea9301ffb19f6e056df30abe07a31348d030a2a904f09111ca0d1f5"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyManualOwnershipProbe.cs",
+      "validation_flag": "--phase179",
+      "reason": "Pin the harness fingerprint shared by all partial files of the Phase 179 validator.",
+      "replacement": "Exact validation harness signature for --phase179",
+      "class": "HARNESS",
+      "base_signature": "8cbf6727d16de329a7276fa6bc073d7552ba392ca3dba1a5d7c511c1356413a2",
+      "head_signature": "3cbea0d65f96388a3a2908db66792a4154ee2e21caf334285b0e1b63b5f1b272"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyPermanentOptionalCompilationCiGates.cs",
+      "validation_flag": "--phase179",
+      "reason": "Pin the harness fingerprint shared by all partial files of the Phase 179 validator.",
+      "replacement": "Exact validation harness signature for --phase179",
+      "class": "HARNESS",
+      "base_signature": "33d2c70da560bfa32a5722370a78c5b0375c8aae309e52a11663d277593ee418",
+      "head_signature": "00218925998f48f7fa7c99b071194e635882720dd4b3f7b47745cb746a675823"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackDuplexToolingValidation.cs",
+      "validation_flag": "--phase185d",
+      "reason": "Pin the validator changes that replace source predicates and preserve structural checks.",
+      "replacement": "Exact validation harness signature for --phase185d",
+      "class": "HARNESS",
+      "base_signature": "d8f9c95384377e4131e9d1e9d9b419f3a87d7cb59a660e3468f16571a6fadfb5",
+      "head_signature": "b46222c65ede3f751fb0e1c818c8e6661bb980bf8dfab19412720af1beb2e1db"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
+      "validation_flag": "--phase179",
+      "reason": "Pin the validator changes that replace source predicates and preserve structural checks.",
+      "replacement": "Exact validation harness signature for --phase179",
+      "class": "HARNESS",
+      "base_signature": "ee5eecd517414ad9ef764f11099863f3d74dd1a9911ccd40a659454e0070ba23",
+      "head_signature": "122ae354587db62b04bb2da5edc6ae3645f0c8861c61f9aead47e21562257637"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
+      "validation_flag": "--phase176",
+      "reason": "Pin the validator changes that replace source predicates and preserve structural checks.",
+      "replacement": "Exact validation harness signature for --phase176",
+      "class": "HARNESS",
+      "base_signature": "4b1edf1ea8711044c017aba140b3ddfbff6181911f1d4a3313b268f8f8f86eaa",
+      "head_signature": "dd2da5b516c6751ab7ec3a43f7e45caa85af9f8e92cb1a33bc9ab9b271762d78"
     }
   ],
   "required_behavior_runs": {
