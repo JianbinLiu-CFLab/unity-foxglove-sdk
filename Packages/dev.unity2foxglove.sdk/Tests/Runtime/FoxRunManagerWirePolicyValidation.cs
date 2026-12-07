@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using Unity.FoxgloveSDK.Components;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -20,6 +21,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyPolicyResolverAndFrozenSessionState();
+            VerifyActiveSubscriptionSnapshot();
             VerifyIndependentSubscriptionSessionLifecycleAndMigration();
             VerifyGeneratedInheritedDualCodecDispatch();
             VerifyInspectorContract();
@@ -63,6 +65,43 @@ namespace Unity.FoxgloveSDK.Tests
                 "175C-3: Manager freezes directional policies before transports and releases publish policy with the Manager lifetime");
         }
 
+        private static void VerifyActiveSubscriptionSnapshot()
+        {
+            var state = new FoxRunSubscriptionSessionState();
+            var provider = new FoxRunTransportId("unity2foxglove.phase175c");
+            var delivery = new FoxRunDeliveryPolicy(
+                FoxRunDeliveryReliability.Reliable,
+                FoxRunDeliveryDurability.Volatile,
+                FoxRunDeliveryHistory.KeepLast,
+                7);
+            var snapshot = state.BeginIfNeeded(provider, FoxRunEncoding.MessagePack, delivery, 120, 37, 8 * 1024 * 1024);
+
+            Check(snapshot.SubscriptionsEnabled, "175C subscription snapshot SubscriptionsEnabled");
+            Check(snapshot.DefaultProvider.Equals(provider), "175C subscription snapshot DefaultProvider");
+            Check(snapshot.WebSocketEncoding == FoxRunEncoding.MessagePack, "175C subscription snapshot WebSocketEncoding");
+            Check(snapshot.DefaultDeliveryPolicy.Equals(delivery), "175C subscription snapshot DefaultDeliveryPolicy");
+            Check(snapshot.TransportAdmissionRateLimitHz == 120, "175C subscription snapshot TransportAdmissionRateLimitHz");
+            Check(snapshot.DefaultSubscribeRateHz == 37, "175C subscription snapshot DefaultSubscribeRateHz");
+            Check(snapshot.MaxPayloadBytes == 8 * 1024 * 1024, "175C subscription snapshot MaxPayloadBytes");
+
+            var publicProperties = new (string Name, Type ValueType)[]
+            {
+                (nameof(snapshot.SubscriptionsEnabled), typeof(bool)),
+                (nameof(snapshot.DefaultProvider), typeof(FoxRunTransportId)),
+                (nameof(snapshot.WebSocketEncoding), typeof(FoxRunEncoding)),
+                (nameof(snapshot.DefaultDeliveryPolicy), typeof(FoxRunDeliveryPolicy)),
+                (nameof(snapshot.TransportAdmissionRateLimitHz), typeof(int)),
+                (nameof(snapshot.DefaultSubscribeRateHz), typeof(int)),
+                (nameof(snapshot.MaxPayloadBytes), typeof(int)),
+            };
+            foreach (var (name, valueType) in publicProperties)
+            {
+                var property = typeof(FoxRunSubscriptionSessionPolicy).GetProperty(name);
+                Check(property is { CanWrite: false } && property.PropertyType == valueType,
+                    $"175C subscription snapshot {name} is read-only and uses {valueType.Name}");
+            }
+        }
+
         private static void VerifyIndependentSubscriptionSessionLifecycleAndMigration()
         {
             var policy = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSubscriptionSessionPolicy.cs");
@@ -76,19 +115,12 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(policy.Contains("public sealed class FoxRunSubscriptionSessionPolicy", StringComparison.Ordinal)
                   && policy.Contains("public ulong SessionGeneration { get; }", StringComparison.Ordinal)
-                  && policy.Contains("public bool SubscriptionsEnabled { get; }", StringComparison.Ordinal)
-                  && policy.Contains("public FoxRunTransportId DefaultProvider { get; }", StringComparison.Ordinal)
-                  && policy.Contains("public FoxRunEncoding WebSocketEncoding { get; }", StringComparison.Ordinal)
-                  && policy.Contains("public FoxRunDeliveryPolicy DefaultDeliveryPolicy { get; }", StringComparison.Ordinal)
-                  && policy.Contains("public int TransportAdmissionRateLimitHz { get; }", StringComparison.Ordinal)
-                  && policy.Contains("public int DefaultSubscribeRateHz { get; }", StringComparison.Ordinal)
-                  && policy.Contains("public int MaxPayloadBytes { get; }", StringComparison.Ordinal)
                   && policy.Contains("public FoxgloveMsgPackReadLimits MessagePackReadLimits { get; }", StringComparison.Ordinal)
                   && policy.Contains("if (Current.SessionGeneration == ulong.MaxValue)", StringComparison.Ordinal)
                   && policy.Contains("throw new InvalidOperationException(", StringComparison.Ordinal)
                   && policy.Contains("Current.SessionGeneration + 1UL", StringComparison.Ordinal)
                   && !policy.Contains("ulong.MaxValue ? 1UL", StringComparison.Ordinal),
-                "175C-3A: immutable subscription snapshots expose Provider-neutral wire, delivery, and input limits and fail closed before generation reuse");
+                "175C-3A: subscription snapshots expose generation and MessagePack read limits and fail closed before generation reuse");
 
             var onEnable = Slice(manager, "private void OnEnable()", "private void Update()");
             var update = Slice(manager, "private void Update()", "private void OnDisable()");
