@@ -7,6 +7,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -50,10 +53,12 @@ namespace Unity.FoxgloveSDK.Tests
             var catalog = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSubscriptionCatalog.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var startup = PhaseValidationSourceHelpers.SourceMethod(server, "public void StartServer()");
+            var startup = MaskCatalogLifecycleNonCode(
+                PhaseValidationSourceHelpers.SourceMethod(server, "public void StartServer()"));
             var catalogRegistrationIndex = startup.IndexOf("RegisterFoxRunSubscriptionCatalogService();", StringComparison.Ordinal);
             var runtimeStartIndex = startup.IndexOf("_runtime.StartWithSessionSetup(", StringComparison.Ordinal);
-            var shutdown = PhaseValidationSourceHelpers.SourceMethod(server, "private void StopServer(bool restoreLivePublishers)");
+            var shutdown = MaskCatalogLifecycleNonCode(
+                PhaseValidationSourceHelpers.SourceMethod(server, "private void StopServer(bool restoreLivePublishers)"));
             var cleanupStartIndex = shutdown.IndexOf("var preTailFailure = RunStopPreTailCleanup(", StringComparison.Ordinal);
             var unregisterIndex = shutdown.IndexOf("UnregisterFoxRunSubscriptionCatalogService,", StringComparison.Ordinal);
             var cleanupEndIndex = shutdown.IndexOf("firstFailure ??= preTailFailure;", StringComparison.Ordinal);
@@ -79,6 +84,28 @@ namespace Unity.FoxgloveSDK.Tests
                   && cleanupEndIndex > unregisterIndex
                   && runtimeStopIndex > cleanupEndIndex,
                 "176B-2: Manager registers the catalog before opening the listener, keeps the existing authorization boundary, and clears it on shutdown without exposing tokens");
+        }
+
+        private static string MaskCatalogLifecycleNonCode(string methodSource)
+        {
+            var method = SyntaxFactory.ParseMemberDeclaration(methodSource) as MethodDeclarationSyntax;
+            if (method == null)
+                return string.Empty;
+
+            var code = methodSource.ToCharArray();
+            foreach (var trivia in method.DescendantTrivia())
+            {
+                if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                    Array.Fill(code, ' ', trivia.SpanStart, trivia.Span.Length);
+            }
+
+            foreach (var expression in method.DescendantNodes()
+                         .Where(node => node is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax))
+            {
+                Array.Fill(code, ' ', expression.SpanStart, expression.Span.Length);
+            }
+
+            return new string(code);
         }
 
         private static void VerifyInspectorWorkflow()
