@@ -6,6 +6,8 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -71,8 +73,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && mainConfig.Contains("../../../build/foxglove-extensions/unity-cursor-bridge/tsconfig.tsbuildinfo", StringComparison.Ordinal)
                   && testConfig.Contains("../../../build/foxglove-extensions/unity-cursor-bridge/tsconfig.test.tsbuildinfo", StringComparison.Ordinal),
                 "163-38C-1: extension package exposes product and test TypeScript typecheck");
-            Check(testConfig.Contains("\"include\": [\"src/**/*.ts\"]", StringComparison.Ordinal)
-                  && testConfig.Contains("\"exclude\": []", StringComparison.Ordinal),
+
+            var parsedTestConfig = JObject.Parse(testConfig);
+            var includedGlobs = (parsedTestConfig["include"] as JArray)?.Values<string>();
+            Check(includedGlobs != null
+                  && includedGlobs.Contains("src/**/*.ts", StringComparer.Ordinal)
+                  && includedGlobs.Contains("tests/**/*.ts", StringComparer.Ordinal)
+                  && parsedTestConfig["exclude"] is JArray { Count: 0 },
                 "163-38C-2: extension test tsconfig includes test sources");
             Check(readme.Contains("npm run typecheck", StringComparison.Ordinal)
                   && readme.Contains("Bearer-token authentication", StringComparison.Ordinal)
