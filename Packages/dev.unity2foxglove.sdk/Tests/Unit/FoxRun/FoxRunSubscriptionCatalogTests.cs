@@ -370,6 +370,57 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         }
 
         [Fact]
+        public void CatalogProjectsOnlyOneEffectiveWebSocketProviderAndPreservesWireIds()
+        {
+            const string archiveProviderId = "demo.archive";
+            const string declaringType = "Demo.ProviderInput";
+            const string memberName = "_value";
+            const string topic = "/phase176/provider-input";
+            const string flow = "PublishAndSubscribe";
+            var webSocketProviderId = FoxgloveWebSocketTransport.Id;
+            var publishProviderIds = new[] { archiveProviderId, webSocketProviderId };
+            var fields = new[]
+            {
+                new FoxRunSchemaFieldInfo("value", memberName, "field", "int32", false, false, false, 1)
+            };
+
+            var inherited = Assert.Single(ProjectProviderCatalog(webSocketProviderId, ("json", null)));
+            Assert.Equal(JTokenType.Null, inherited["subscribeTransportId"]?.Type);
+
+            var explicitWebSocket = Assert.Single(
+                ProjectProviderCatalog(archiveProviderId, ("json", webSocketProviderId)));
+            Assert.Equal(webSocketProviderId, explicitWebSocket.Value<string>("subscribeTransportId"));
+            Assert.Equal(
+                publishProviderIds,
+                Assert.IsType<JArray>(explicitWebSocket["publishTransportIds"]).Values<string>().ToArray());
+
+            Assert.Empty(ProjectProviderCatalog(archiveProviderId, ("json", null)));
+            Assert.Empty(ProjectProviderCatalog(webSocketProviderId, ("json", archiveProviderId)));
+            Assert.Single(ProjectProviderCatalog(webSocketProviderId, ("json", webSocketProviderId), ("protobuf", null)));
+            Assert.Empty(ProjectProviderCatalog(webSocketProviderId, ("json", webSocketProviderId), ("protobuf", archiveProviderId)));
+            Assert.Empty(ProjectProviderCatalog(webSocketProviderId, ("json", archiveProviderId), ("protobuf", webSocketProviderId)));
+            Assert.Throws<ArgumentException>(() => ProjectProviderCatalog("invalid provider", ("json", null)));
+
+            JArray ProjectProviderCatalog(string defaultProviderId, params (string Encoding, string ProviderId)[] variants)
+            {
+                var contracts = variants.Select(variant => new FoxRunSchemaContractInfo(
+                    declaringType, topic, "provider-input", variant.Encoding, "contract", "binding", "policy",
+                    "FixedRate", 10f, 0f, fields, flow: flow, publishTransportIds: publishProviderIds,
+                    subscribeTransportId: variant.ProviderId)).ToArray();
+                var manifest = new FoxRunSchemaManifestInfo(
+                    manifestVersion: 5, packageName: "Unity2Foxglove", generatorName: "FoxRun",
+                    generatorMajorVersion: 5, globalManifestHash: "global", foxRunManifestHash: "foxrun",
+                    types: new[] { new FoxRunSchemaTypeInfo(declaringType, contracts) },
+                    subscriptionManifestHash: "subscriptions",
+                    subscriptionBindings: new[] { WebSocketBinding(declaringType, memberName, topic) });
+                var response = FoxRunSubscriptionCatalog.BuildResponse(
+                    manifest, subscriptionsEnabled: true, FoxRunEncoding.JSON, FoxRunEncoding.JSON,
+                    defaultProviderId, subscriptionRateLimitHz: 60, requestedTopic: topic, includeDescriptor: false);
+                return Assert.IsType<JArray>(response["contracts"]);
+            }
+        }
+
+        [Fact]
         [Trait("Phase", "185-A")]
         public void MessagePackCatalogDetailIsSchemalessAndRetainsLogicalIdentity()
         {
