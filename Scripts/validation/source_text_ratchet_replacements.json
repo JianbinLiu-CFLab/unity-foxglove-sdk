@@ -1014,6 +1014,24 @@
       "reason": "Replace the duplicate signature spelling check with an actual shared-channel disconnect scenario.",
       "base_signature": "134a518c7419f47b78546e95b5c145355d7066e14aec7c45f7b2474364c50ce1",
       "head_signature": "9f0fd6dc09cd51bb05ac48f7cc4c155e82f11a808cd1e302b17812a950906d86"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_38Validation.cs",
+      "validation_flag": "--phase163-38",
+      "replacement": "Parsed TypeScript project scope at 163-38C-2 and compiler discovery in testTypecheckDiscovery.test.ts",
+      "class": "C",
+      "reason": "Check the actual include and exclude arrays without relying on their JSON formatting.",
+      "base_signature": "cc59430848e0134f3e541c2b45294923889c02cc5ddc833e3e3517bf09cce5a7",
+      "head_signature": "aa69d6c58aab51f121a53f72dbd1cb5f77f11c018f96278b110a836039bef85c"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_38Validation.cs",
+      "validation_flag": "--phase163-38",
+      "replacement": "Parsed TypeScript project scope at 163-38C-2 and compiler discovery in testTypecheckDiscovery.test.ts",
+      "class": "HARNESS",
+      "reason": "Approve parsing the test project scope in the existing tooling validation.",
+      "base_signature": "5fe45e4e2757b9fa4a27d44a48da10782297a59e273c2f4732853ac7dc649cdf",
+      "head_signature": "958e9381b7045b2e4925bd6ce11444cf097ee170c530f2c36ee481fc8ba9babb"
     }
   ],
   "required_behavior_runs": {
