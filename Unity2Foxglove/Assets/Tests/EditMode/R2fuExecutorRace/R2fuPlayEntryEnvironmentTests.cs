@@ -4,9 +4,13 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using NUnit.Framework.Interfaces;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestRunner;
 using UnityEngine.TestTools;
+
+[assembly: TestRunCallback(typeof(Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuPlayEntryEnvironmentTests.FixtureCleanup))]
 
 namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
 {
@@ -19,6 +23,15 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
         private static readonly string DomainId = Guid.NewGuid().ToString("N");
         private static bool ExpectDomainReload => !EditorSettings.enterPlayModeOptionsEnabled
             || (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) == 0;
+
+        [UnitySetUp]
+        public IEnumerator PrepareFoxRunSchemaBeforePlayEntry()
+        {
+            var generator = Type.GetType("Unity.FoxgloveSDK.Editor.FoxrunCodeGenerator, Unity.FoxgloveSDK.Editor", true);
+            var refresh = generator.GetMethod("GenerateManifestFilesOnlyWithResult").Invoke(null, null);
+            if ((bool)refresh.GetType().GetProperty("SchemaInfoChanged").GetValue(refresh))
+                yield return new RecompileScripts(expectScriptCompilation: false);
+        }
 
         [UnityTest]
         [Category("R2fuExecutorRace")]
@@ -52,8 +65,6 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             }
 
             yield return new EnterPlayMode(ExpectDomainReload);
-            if (!Application.isPlaying && SessionState.GetString(Key + "Observed", string.Empty) == string.Empty)
-                yield return new EnterPlayMode(ExpectDomainReload);
             yield return new ExitPlayMode();
 
             var entryDomain = SessionState.GetString(Key + "EntryDomain", string.Empty);
@@ -78,8 +89,7 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             };
         }
 
-        [TearDown]
-        public void ReleasePlayEntryEnvironmentFixture()
+        private static void ReleasePlayEntryEnvironmentFixture()
         {
             if (!SessionState.GetBool(Key + "Active", false))
                 return;
@@ -96,6 +106,21 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             var owner = typeof(ROS2.ROS2UnityCore).Assembly.GetType("ROS2.ROS2ForUnity", true);
             owner.GetMethod("SetProcessEnvironmentVariable", BindingFlags.NonPublic | BindingFlags.Static)
                 .Invoke(null, new object[] { Variable, value });
+        }
+
+        public sealed class FixtureCleanup : ITestRunCallback
+        {
+            public void RunStarted(ITest testsToRun) { }
+            public void TestStarted(ITest test) { }
+
+            public void TestFinished(ITestResult result)
+            {
+                if (result.Test.FullName == typeof(R2fuPlayEntryEnvironmentTests).FullName + "."
+                    + nameof(PlayEntryKeepsPanelMiddlewareUntilReturningToEditMode))
+                    ReleasePlayEntryEnvironmentFixture();
+            }
+
+            public void RunFinished(ITestResult result) => ReleasePlayEntryEnvironmentFixture();
         }
     }
 }
