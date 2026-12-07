@@ -305,9 +305,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && catalog.Contains(
                       "FoxgloveWebSocketTransport.Id",
                       StringComparison.Ordinal)
-                  && catalog.Contains(
-                      "bindings.Any(binding => !binding.SupportsWebSocket)",
-                      StringComparison.Ordinal)
+                  && FoxRunMessagePackDuplexToolingValidation.CatalogProjectsWebSocketWithNativeOnlyBinding()
                   && !catalog.Contains("\"cdr\"", StringComparison.OrdinalIgnoreCase),
                 "byte router and subscription catalog exclude effective native contracts and never advertise cdr");
         }

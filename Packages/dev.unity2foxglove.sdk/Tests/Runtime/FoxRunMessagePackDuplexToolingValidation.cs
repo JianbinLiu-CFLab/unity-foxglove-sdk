@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.IO;
 
 namespace Unity.FoxgloveSDK.Tests
@@ -18,6 +19,7 @@ namespace Unity.FoxgloveSDK.Tests
     public static class FoxRunMessagePackDuplexToolingValidation
     {
         private const string Topic = "/phase185/messagepack/full-duplex";
+        private const string CatalogLogicalSchema = "Demo.CatalogInput";
         private static readonly byte[] RemoteA = { 0x82, 0xa1, 0x61, 0x01, 0xa1, 0x76, 0x29 };
         private static readonly byte[] LocalB = { 0x82, 0xa1, 0x61, 0x02, 0xa1, 0x76, 0x52 };
         private static int _passed;
@@ -37,18 +39,20 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCatalogPanelAndProbeSources()
         {
-            var catalog = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSubscriptionCatalog.cs");
             var panel = Read("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
             var protocol = Read("Tools/foxglove-extensions/foxrun-publish-panel/src/protocol.ts");
             var codec = Read("Tools/foxglove-extensions/foxrun-publish-panel/src/msgpack.ts");
             var probe = ReadSplitPythonSource("Scripts/smoke/websocket/phase185_foxrun_messagepack_probe.py");
 
-            Check(
-                catalog.Contains("IsWebSocketEncoding", StringComparison.Ordinal)
-                && catalog.Contains("\"msgpack\"", StringComparison.Ordinal)
-                && catalog.Contains("wireSchemaName", StringComparison.Ordinal)
-                && catalog.Contains("logicalSchemaName", StringComparison.Ordinal),
-                "185D-1: catalog exposes typed MessagePack logical shape without inventing a wire schema");
+            var contracts = ProjectCatalog(FoxRunEncoding.MessagePack, includeNativeOnlyBinding: false);
+            Check(contracts.Count == 1 && contracts[0].Value<string>("encoding") == "msgpack",
+                "185D-1: catalog projects one MessagePack subscription contract");
+            var contract = contracts[0];
+            Check(contract.Value<string>("schemaName") == string.Empty
+                  && contract.Value<string>("wireSchemaName") == string.Empty,
+                "185D-1: MessagePack catalog detail has no wire schema name");
+            Check(contract.Value<string>("logicalSchemaName") == CatalogLogicalSchema,
+                "185D-1: MessagePack catalog detail preserves the logical schema name");
             Check(
                 panel.Contains("msgpack", StringComparison.OrdinalIgnoreCase)
                 && protocol.Contains("DirectFoxRunProtocolClient", StringComparison.Ordinal)
@@ -64,6 +68,69 @@ namespace Unity.FoxgloveSDK.Tests
                     "canonicalOutput",
                     "remoteEcho"),
                 "185D-3: independent probe locks catalog, no-mirror, and distinct later-local output evidence");
+        }
+
+        internal static bool CatalogProjectsWebSocketWithNativeOnlyBinding()
+        {
+            var contracts = ProjectCatalog(FoxRunEncoding.Protobuf, includeNativeOnlyBinding: true);
+            return contracts.Count == 1
+                   && contracts[0].Value<string>("encoding") == "protobuf"
+                   && contracts[0].Value<bool>("subscribeAvailable");
+        }
+
+        private static JArray ProjectCatalog(FoxRunEncoding encoding, bool includeNativeOnlyBinding)
+        {
+            const string declaringType = "Demo.CatalogComponent";
+            const string memberName = "_value";
+            const string topic = "/phase219/catalog-projection";
+            var messagePack = encoding == FoxRunEncoding.MessagePack;
+            var fields = new[]
+            {
+                new FoxRunSchemaFieldInfo("value", memberName, "field", "int32", nullable: false, array: false)
+            };
+            var contract = new FoxRunSchemaContractInfo(
+                declaringType,
+                topic,
+                schemaName: messagePack ? string.Empty : CatalogLogicalSchema,
+                encoding: messagePack ? "msgpack" : "protobuf",
+                contractHash: "contract",
+                bindingHash: "binding",
+                policyHash: "policy",
+                mode: "FixedRate",
+                hz: 10f,
+                tolerance: 0f,
+                fields: fields,
+                flow: "Subscribe",
+                protobufDescriptorSet: messagePack ? null : new byte[] { 1 },
+                logicalSchemaName: CatalogLogicalSchema,
+                subscribeTransportId: FoxgloveWebSocketTransport.Id);
+            var bindings = new List<FoxRunSchemaSubscriptionBindingInfo>
+            {
+                new FoxRunSchemaSubscriptionBindingInfo(
+                    declaringType, memberName, topic, "Subscribe", null, FoxgloveWebSocketTransport.Id,
+                    "inherit", "inherit", "inherit", 0, supportsWebSocket: true)
+            };
+            if (includeNativeOnlyBinding)
+            {
+                bindings.Add(new FoxRunSchemaSubscriptionBindingInfo(
+                    declaringType, "_nativeValue", topic, "Subscribe", null, "unity2foxglove.r2fu",
+                    "inherit", "inherit", "inherit", 0, supportsWebSocket: false));
+            }
+
+            var manifest = new FoxRunSchemaManifestInfo(
+                manifestVersion: 5,
+                packageName: "Unity2Foxglove",
+                generatorName: "FoxRun",
+                generatorMajorVersion: 5,
+                globalManifestHash: "global",
+                foxRunManifestHash: "foxrun",
+                types: new[] { new FoxRunSchemaTypeInfo(declaringType, new[] { contract }) },
+                subscriptionManifestHash: "subscriptions",
+                subscriptionBindings: bindings);
+            var response = FoxRunSubscriptionCatalog.BuildResponse(
+                manifest, subscriptionsEnabled: true, FoxRunEncoding.Protobuf, encoding,
+                subscriptionRateLimitHz: 60, requestedTopic: topic, includeDescriptor: true);
+            return (JArray)response["contracts"];
         }
 
         private static void VerifyInspectorSelectionFailures()

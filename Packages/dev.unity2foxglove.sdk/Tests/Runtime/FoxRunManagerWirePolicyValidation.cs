@@ -5,6 +5,7 @@
 // Purpose: Guards Phase175C Manager wire-policy migration and Inspector contracts.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Unity.FoxgloveSDK.Components;
@@ -34,15 +35,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPolicyResolverAndFrozenSessionState()
         {
-            var resolver = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunEncodingResolver.cs");
             var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
             var publishing = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs");
             var migration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
 
-            Check(resolver.Contains("ValidateProfileDefault", StringComparison.Ordinal)
-                  && resolver.Contains("Full-duplex omitted Encoding must be resolved per direction.", StringComparison.Ordinal),
-                "175C-1: resolver accepts only concrete directional defaults and rejects ambiguous bidirectional inheritance");
+            foreach (var (passed, detail) in DirectionalEncodingResolutionChecks())
+                Check(passed, "175C-1: " + detail);
             Check(inbound.Contains("_defaultFoxRunEncoding =", StringComparison.Ordinal)
                   && inbound.Contains("FoxRunEncoding.Protobuf", StringComparison.Ordinal)
                   && inbound.Contains("_defaultFoxRunSubscriptionEncoding", StringComparison.Ordinal)
@@ -63,6 +62,54 @@ namespace Unity.FoxgloveSDK.Tests
                   && publishing.Contains("_foxRunPublishSessionState.BeginIfNeeded(", StringComparison.Ordinal)
                   && manager.Contains("EndFoxRunPublishSession,", StringComparison.Ordinal),
                 "175C-3: Manager freezes directional policies before transports and releases publish policy with the Manager lifetime");
+        }
+
+        internal static IEnumerable<(bool Passed, string Detail)> DirectionalEncodingResolutionChecks()
+        {
+            const FoxRunEncoding inherit = (FoxRunEncoding)0;
+            const FoxRunEncoding publish = FoxRunEncoding.Protobuf;
+            const FoxRunEncoding subscribe = FoxRunEncoding.JSON;
+            yield return (FoxRunEncodingResolver.Resolve(inherit, FoxRunFlow.Publish, publish, subscribe) == publish,
+                "inherited publish encoding uses the publish default");
+            yield return (FoxRunEncodingResolver.Resolve(inherit, FoxRunFlow.Subscribe, publish, subscribe) == subscribe,
+                "inherited subscription encoding uses the subscription default");
+            yield return (ThrowsEncodingException<ArgumentException>(() =>
+                    FoxRunEncodingResolver.Resolve(inherit, FoxRunFlow.PublishAndSubscribe, publish, subscribe)),
+                "inherited bidirectional encoding requires separate directions");
+            yield return (ThrowsEncodingException<ArgumentOutOfRangeException>(() =>
+                    FoxRunEncodingResolver.ValidateProfileDefault(inherit)),
+                "a profile default rejects omitted encoding");
+            yield return (ThrowsEncodingException<ArgumentOutOfRangeException>(() =>
+                    FoxRunEncodingResolver.ValidateProfileDefault((FoxRunEncoding)99)),
+                "a profile default rejects unknown encoding");
+        }
+
+        internal static IEnumerable<(bool Passed, string Detail)> LegacyDirectionalDefaultsChecks()
+        {
+            var version = 0;
+            var publish = FoxRunEncoding.Protobuf;
+            var subscribe = FoxRunEncoding.Protobuf;
+            FoxRunEncodingPolicyMigration.Migrate(ref version, FoxRunEncoding.JSON, ref publish, ref subscribe);
+            yield return (version == 1, "migrated settings record the directional serialization version");
+            yield return (publish == FoxRunEncoding.JSON, "legacy encoding seeds the publish default");
+            yield return (subscribe == FoxRunEncoding.JSON, "legacy encoding seeds the subscription default");
+
+            FoxRunEncodingPolicyMigration.Migrate(ref version, FoxRunEncoding.Protobuf, ref publish, ref subscribe);
+            yield return (version == 1 && publish == FoxRunEncoding.JSON && subscribe == FoxRunEncoding.JSON,
+                "repeated migration preserves directional defaults");
+        }
+
+        private static bool ThrowsEncodingException<TException>(Action action) where TException : ArgumentException
+        {
+            try
+            {
+                action();
+                return false;
+            }
+            catch (ArgumentException exception) when (exception.GetType() == typeof(TException))
+            {
+                return true;
+            }
         }
 
         private static void VerifyActiveSubscriptionSnapshot()
@@ -110,7 +157,6 @@ namespace Unity.FoxgloveSDK.Tests
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
             var migration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
-            var helper = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunEncodingPolicyMigration.cs");
             var providers = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
 
             Check(policy.Contains("public sealed class FoxRunSubscriptionSessionPolicy", StringComparison.Ordinal)
@@ -206,7 +252,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && inbound.Contains("_foxRunInboundMaxPayloadBytes", StringComparison.Ordinal)
                   && migration.Contains("ref _defaultFoxRunPublishEncoding", StringComparison.Ordinal)
                   && migration.Contains("ref _defaultFoxRunSubscriptionEncoding", StringComparison.Ordinal)
-                  && helper.Contains("DirectionalSerializationVersion = 1", StringComparison.Ordinal)
                   && providers.Contains("_foxRunPublishTransportIds", StringComparison.Ordinal)
                   && providers.Contains("_foxRunSubscribeTransportId", StringComparison.Ordinal)
                   && providers.Contains("ConfigureFoxRunTransports(", StringComparison.Ordinal)
@@ -222,6 +267,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && !migration.Contains("BeginFoxRunSubscriptionSession", StringComparison.Ordinal)
                   && !session.Contains("SerializeField", StringComparison.Ordinal),
                 "175C-3D: deserialization keeps directional WebSocket migration while Provider selection and input limits remain ROS-free");
+            foreach (var (passed, detail) in LegacyDirectionalDefaultsChecks())
+                Check(passed, "175C-3D: " + detail);
         }
 
         private static void VerifyGeneratedInheritedDualCodecDispatch()

@@ -33,24 +33,16 @@ namespace Unity.FoxgloveSDK.Tests
             var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
             var publishing = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs");
             var migration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
-            var helper = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunEncodingPolicyMigration.cs");
-            var resolver = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunEncodingResolver.cs");
-
             Check(inbound.Contains("_defaultFoxRunEncoding", StringComparison.Ordinal)
                   && inbound.Contains("_defaultFoxRunSubscriptionEncoding", StringComparison.Ordinal)
                   && publishing.Contains("_defaultFoxRunPublishEncoding", StringComparison.Ordinal)
                   && migration.Contains("ISerializationCallbackReceiver", StringComparison.Ordinal)
-                  && migration.Contains("OnAfterDeserialize", StringComparison.Ordinal)
-                  && helper.Contains("CurrentSerializationVersion", StringComparison.Ordinal)
-                  && helper.Contains("publishDefault = concrete", StringComparison.Ordinal)
-                  && helper.Contains("subscriptionDefault = concrete", StringComparison.Ordinal),
-                "176A-1: legacy one-default serialization migrates into directional publish and subscription defaults in player-safe deserialization");
-            Check(resolver.Contains("FoxRunFlow.Publish", StringComparison.Ordinal)
-                  && resolver.Contains("FoxRunFlow.Subscribe", StringComparison.Ordinal)
-                  && resolver.Contains(
-                      "Full-duplex omitted Encoding must be resolved per direction.",
-                      StringComparison.Ordinal),
-                "176A-2: inherited contracts resolve independently for each direction");
+                  && migration.Contains("OnAfterDeserialize", StringComparison.Ordinal),
+                "176A-1: Manager keeps legacy and directional defaults wired through deserialization");
+            foreach (var (passed, detail) in Phase175CValidation.LegacyDirectionalDefaultsChecks())
+                Check(passed, "176A-1: " + detail);
+            foreach (var (passed, detail) in Phase175CValidation.DirectionalEncodingResolutionChecks())
+                Check(passed, "176A-2: " + detail);
         }
 
         private static void VerifySubscriptionCatalogAndLifecycle()
@@ -58,8 +50,14 @@ namespace Unity.FoxgloveSDK.Tests
             var catalog = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSubscriptionCatalog.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var catalogRegistrationIndex = server.IndexOf("RegisterFoxRunSubscriptionCatalogService();", StringComparison.Ordinal);
-            var runtimeStartIndex = server.IndexOf("_runtime.Start(", StringComparison.Ordinal);
+            var startup = PhaseValidationSourceHelpers.SourceMethod(server, "public void StartServer()");
+            var catalogRegistrationIndex = startup.IndexOf("RegisterFoxRunSubscriptionCatalogService();", StringComparison.Ordinal);
+            var runtimeStartIndex = startup.IndexOf("_runtime.StartWithSessionSetup(", StringComparison.Ordinal);
+            var shutdown = PhaseValidationSourceHelpers.SourceMethod(server, "private void StopServer(bool restoreLivePublishers)");
+            var cleanupStartIndex = shutdown.IndexOf("var preTailFailure = RunStopPreTailCleanup(", StringComparison.Ordinal);
+            var unregisterIndex = shutdown.IndexOf("UnregisterFoxRunSubscriptionCatalogService,", StringComparison.Ordinal);
+            var cleanupEndIndex = shutdown.IndexOf("firstFailure ??= preTailFailure;", StringComparison.Ordinal);
+            var runtimeStopIndex = shutdown.IndexOf("FoxgloveManagerTeardownState.RunStopServer(", StringComparison.Ordinal);
 
             Check(catalog.Contains("public const int Version = 2", StringComparison.Ordinal)
                   && catalog.Contains("[\"subscriptionsEnabled\"]", StringComparison.Ordinal)
@@ -76,7 +74,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && !manager.Contains("_sharedToken", StringComparison.Ordinal)
                   && catalogRegistrationIndex >= 0
                   && runtimeStartIndex > catalogRegistrationIndex
-                  && server.Contains("UnregisterFoxRunSubscriptionCatalogService();", StringComparison.Ordinal),
+                  && cleanupStartIndex >= 0
+                  && unregisterIndex > cleanupStartIndex
+                  && cleanupEndIndex > unregisterIndex
+                  && runtimeStopIndex > cleanupEndIndex,
                 "176B-2: Manager registers the catalog before opening the listener, keeps the existing authorization boundary, and clears it on shutdown without exposing tokens");
         }
 
