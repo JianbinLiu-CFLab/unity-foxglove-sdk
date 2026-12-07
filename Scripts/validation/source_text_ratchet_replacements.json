@@ -1118,25 +1118,25 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
       "validation_flag": "--phase179",
-      "reason": "Preserve the existing Class A predicates while adjacent migrated expressions change.",
-      "replacement": "Preserved structural predicates in --phase179",
+      "reason": "Validate subscription catalog responses and preserve the associated structural assertions.",
+      "replacement": "Direct --phase179 catalog validation against the response API.",
       "class": "A",
-      "base_signature": "21ff44c07f674aef89fe3233f9e39f7bc021f687bb211650b1ed49ff1ff9a232",
-      "head_signature": "6e82d279f6d2220b5040ba4a36275463e407433c7b5db4325eeb11a2f82164f3"
+      "base_signature": "6e82d279f6d2220b5040ba4a36275463e407433c7b5db4325eeb11a2f82164f3",
+      "head_signature": "40b520fe7753f2784c794856dfc6bed79da86588e09d814777960dc28bd90088"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
       "validation_flag": "--phase179",
-      "reason": "Replace catalog or encoding source predicates with direct CLI behavior checks and existing SDK tests.",
-      "replacement": "Direct --phase179 checks and registered SDK behavior tests",
+      "reason": "Validate subscription catalog responses and preserve the associated structural assertions.",
+      "replacement": "Direct --phase179 catalog validation against the response API.",
       "class": "C",
-      "base_signature": "904f4a97bc3ed50837df43ea5a0efee6431158edd72753c418ea487810ce7c90",
-      "head_signature": "6e633a26b121afde84640a46a98a8980174c1370c55aefcb11feb8bbf3b3dc7d",
+      "base_signature": "6e633a26b121afde84640a46a98a8980174c1370c55aefcb11feb8bbf3b3dc7d",
+      "head_signature": "4997f991dcd973e7610c5c915e413ad5f7781d5c24d8a082d3195b2143a209df",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogIgnoresNativeOnlyBindingsWhenProjectingWebSocketContracts",
-          "sha256": "80d7e9c75be352371185e62f859824cb8695a04438fa9384d732cbe886813c4f",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogProjectsOnlyOneEffectiveWebSocketProviderAndPreservesWireIds",
+          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
           "lane": "sdk-xunit"
         }
       ]
@@ -1153,40 +1153,34 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
       "validation_flag": "--phase176",
-      "reason": "Replace directional encoding predicates with direct checks and restore the catalog lifecycle anchors.",
-      "replacement": "Direct --phase176 checks and registered SDK behavior tests",
+      "reason": "Validate subscription catalog responses and preserve the associated structural assertions.",
+      "replacement": "Direct --phase176 catalog validation against the response API.",
       "class": "C",
-      "base_signature": "c8ac40648967d3dc839392be0c0684c36716301443cdeed610d27cce9e309382",
-      "head_signature": "39ec5d21fd2b1edc6784327dea29b72af00c733e1b8d65bbacea684915bb9d8e",
+      "base_signature": "e5d757a907ad657cc8a8db4dc77a4ab45b2ed6fd15bac5e3b509f63f653bff19",
+      "head_signature": "3787cd9061c9eab087051669a9e8e1361c63aa3de116634ea83958731cd57c77",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.InheritResolvesUsingTheDefaultForItsFlowDirection",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogProjectsOnlyOneEffectiveWebSocketProviderAndPreservesWireIds",
+          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.BidirectionalInheritIsRejectedInsteadOfChoosingOneDirectionalDefault",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogWithoutManifestReturnsEnabledResponseAndNoContracts",
+          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsSourceOnlyInheritState",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.DisabledCatalogPublishesVersionTwoAndExplicitFalseWithoutContracts",
+          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsUnknownEnumState",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.LegacyJsonPolicyMigratesBothDirectionalDefaultsExactlyOnce",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.ProtobufCatalogDescriptorRequiresRequestedTopicAndOptIn",
+          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
           "lane": "sdk-xunit"
         }
       ]
@@ -1194,29 +1188,29 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
       "validation_flag": "--phase179",
-      "reason": "Pin the harness fingerprint shared by all partial files of the Phase 179 validator.",
-      "replacement": "Exact validation harness signature for --phase179",
+      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
+      "replacement": "Exact harness signature for --phase179 in the catalog response batch.",
       "class": "HARNESS",
-      "base_signature": "ddd2d60f3b967d474d2ef613d4e776917121ed842c5dc18ab6b4db7c3fe70241",
-      "head_signature": "962bc7e9fea9301ffb19f6e056df30abe07a31348d030a2a904f09111ca0d1f5"
+      "base_signature": "962bc7e9fea9301ffb19f6e056df30abe07a31348d030a2a904f09111ca0d1f5",
+      "head_signature": "c956f1154eea3401dd8c5f168b8b95fc56a85354fcd45228f803662e8e8c55f0"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyManualOwnershipProbe.cs",
       "validation_flag": "--phase179",
-      "reason": "Pin the harness fingerprint shared by all partial files of the Phase 179 validator.",
-      "replacement": "Exact validation harness signature for --phase179",
+      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
+      "replacement": "Exact harness signature for --phase179 in the catalog response batch.",
       "class": "HARNESS",
-      "base_signature": "8cbf6727d16de329a7276fa6bc073d7552ba392ca3dba1a5d7c511c1356413a2",
-      "head_signature": "3cbea0d65f96388a3a2908db66792a4154ee2e21caf334285b0e1b63b5f1b272"
+      "base_signature": "3cbea0d65f96388a3a2908db66792a4154ee2e21caf334285b0e1b63b5f1b272",
+      "head_signature": "2f75e7278ecac8a4866bef396aa6216ff3d68dfedd8e7f610cc3c22e3e6807e4"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyPermanentOptionalCompilationCiGates.cs",
       "validation_flag": "--phase179",
-      "reason": "Pin the harness fingerprint shared by all partial files of the Phase 179 validator.",
-      "replacement": "Exact validation harness signature for --phase179",
+      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
+      "replacement": "Exact harness signature for --phase179 in the catalog response batch.",
       "class": "HARNESS",
-      "base_signature": "33d2c70da560bfa32a5722370a78c5b0375c8aae309e52a11663d277593ee418",
-      "head_signature": "00218925998f48f7fa7c99b071194e635882720dd4b3f7b47745cb746a675823"
+      "base_signature": "00218925998f48f7fa7c99b071194e635882720dd4b3f7b47745cb746a675823",
+      "head_signature": "4d2e863c1f3321d1f5557e180dbc185531169d536ede0575abeb261424297009"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackDuplexToolingValidation.cs",
@@ -1230,20 +1224,55 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
       "validation_flag": "--phase179",
-      "reason": "Pin the validator changes that replace source predicates and preserve structural checks.",
-      "replacement": "Exact validation harness signature for --phase179",
+      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
+      "replacement": "Exact harness signature for --phase179 in the catalog response batch.",
       "class": "HARNESS",
-      "base_signature": "ee5eecd517414ad9ef764f11099863f3d74dd1a9911ccd40a659454e0070ba23",
-      "head_signature": "122ae354587db62b04bb2da5edc6ae3645f0c8861c61f9aead47e21562257637"
+      "base_signature": "122ae354587db62b04bb2da5edc6ae3645f0c8861c61f9aead47e21562257637",
+      "head_signature": "2a7f60b8f10dfc50e721e6e2b21e402260d40b46b5a06cd5029043651d819294"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
       "validation_flag": "--phase176",
-      "reason": "Pin the validator changes that replace source predicates and preserve structural checks.",
-      "replacement": "Exact validation harness signature for --phase176",
+      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
+      "replacement": "Exact harness signature for --phase176 in the catalog response batch.",
       "class": "HARNESS",
-      "base_signature": "4b1edf1ea8711044c017aba140b3ddfbff6181911f1d4a3313b268f8f8f86eaa",
-      "head_signature": "dd2da5b516c6751ab7ec3a43f7e45caa85af9f8e92cb1a33bc9ab9b271762d78"
+      "base_signature": "9144e9bec88c7a5cf4ad51012f393e839157ea1a95eb743918262892813c11f4",
+      "head_signature": "77596c3046dec11f5faca58e82ba955289d0baa5a2681d3532c7dc1339cd7a7a"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
+      "validation_flag": "--phase179",
+      "class": "A",
+      "base_signature": "8c13805ab8c3794e387ab551358e7c04f3b042e4eae0543ced3a909a87704164",
+      "head_signature": "968cce7d8e36cb0436371b4d3f5461b36f377df171f388f9dc12f68aab4668d6",
+      "reason": "Validate subscription catalog responses and preserve the associated structural assertions.",
+      "replacement": "Direct --phase179 catalog validation against the response API."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
+      "validation_flag": "--phase179",
+      "class": "C",
+      "base_signature": "2b9bdf171290ac40bb65c1b630f8f631b2360b61e938a17898b53ec8efa6461c",
+      "head_signature": "86e6aa715d2061dc42b7e73fac92c618150a5d811a2e2f4b158e8083d357bf5c",
+      "reason": "Validate subscription catalog responses and preserve the associated structural assertions.",
+      "replacement": "Direct --phase179 catalog validation against the response API.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogProjectsOnlyOneEffectiveWebSocketProviderAndPreservesWireIds",
+          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunSubscriptionCatalogTests/AllowsNull.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "693fc001d164fc88039e8e72c10ede844df91bb0288e7a599bc82aa84ae79abc",
+      "head_signature": "bec2decbd52f957f14b5f7ba0d2c1c3fa50e10d3fb045f5de908de3bec9f8ded",
+      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
+      "replacement": "Exact harness signature for the catalog SDK xUnit partial type in the catalog response batch."
     }
   ],
   "required_behavior_runs": {
