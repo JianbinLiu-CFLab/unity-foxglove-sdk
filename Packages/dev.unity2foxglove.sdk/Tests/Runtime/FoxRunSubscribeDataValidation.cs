@@ -10,6 +10,8 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Newtonsoft.Json.Linq;
+using Unity.FoxgloveSDK.Components;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -64,15 +66,11 @@ namespace Unity.FoxgloveSDK.Tests
             var cleanupEndIndex = shutdown.IndexOf("firstFailure ??= preTailFailure;", StringComparison.Ordinal);
             var runtimeStopIndex = shutdown.IndexOf("FoxgloveManagerTeardownState.RunStopServer(", StringComparison.Ordinal);
 
-            Check(catalog.Contains("public const int Version = 2", StringComparison.Ordinal)
-                  && catalog.Contains("[\"subscriptionsEnabled\"]", StringComparison.Ordinal)
-                  && catalog.Contains("if (!subscriptionsEnabled || manifest == null)", StringComparison.Ordinal)
+            Check(CatalogResponseHonorsEnvelopeAndDescriptorPolicy()
                   && catalog.Contains("string defaultSubscribeTransportId", StringComparison.Ordinal)
                   && catalog.Contains("var defaultProvider = new FoxRunTransportId(", StringComparison.Ordinal)
                   && catalog.Contains("[\"publishTransportIds\"]", StringComparison.Ordinal)
-                  && catalog.Contains("[\"subscribeTransportId\"]", StringComparison.Ordinal)
-                  && catalog.Contains("includeDescriptor", StringComparison.Ordinal)
-                  && catalog.Contains("protobufDescriptorBase64", StringComparison.Ordinal),
+                  && catalog.Contains("[\"subscribeTransportId\"]", StringComparison.Ordinal),
                 "176B-1: catalog returns a versioned disabled response, advertises neutral Provider IDs, and emits Protobuf descriptors only on demand");
             Check(manager.Contains("/foxrun/subscription-contracts", StringComparison.Ordinal)
                   && manager.Contains("IsFoxRunInboundAuthorized", StringComparison.Ordinal)
@@ -84,6 +82,69 @@ namespace Unity.FoxgloveSDK.Tests
                   && cleanupEndIndex > unregisterIndex
                   && runtimeStopIndex > cleanupEndIndex,
                 "176B-2: Manager registers the catalog before opening the listener, keeps the existing authorization boundary, and clears it on shutdown without exposing tokens");
+        }
+
+        private static bool CatalogResponseHonorsEnvelopeAndDescriptorPolicy()
+        {
+            const string declaringType = "Demo.CatalogInput";
+            const string memberName = "_value";
+            const string topic = "/phase176/catalog/input";
+            var descriptor = new byte[] { 4, 5, 6 };
+            var fields = new[]
+            {
+                new FoxRunSchemaFieldInfo("value", memberName, "field", "int32", nullable: false, array: false)
+            };
+            var contract = new FoxRunSchemaContractInfo(
+                declaringType, topic, "catalog-input", "protobuf", "contract", "binding", "policy",
+                "FixedRate", 10f, 0f, fields, flow: "Subscribe", protobufDescriptorSet: descriptor,
+                subscribeTransportId: FoxgloveWebSocketTransport.Id);
+            var manifest = new FoxRunSchemaManifestInfo(
+                manifestVersion: 5,
+                packageName: "Unity2Foxglove",
+                generatorName: "FoxRun",
+                generatorMajorVersion: 5,
+                globalManifestHash: "global",
+                foxRunManifestHash: "foxrun",
+                types: new[] { new FoxRunSchemaTypeInfo(declaringType, new[] { contract }) },
+                subscriptionManifestHash: "subscriptions",
+                subscriptionBindings: new[]
+                {
+                    new FoxRunSchemaSubscriptionBindingInfo(
+                        declaringType, memberName, topic, "Subscribe", null, FoxgloveWebSocketTransport.Id,
+                        "inherit", "inherit", "inherit", 0, supportsWebSocket: true)
+                });
+
+            return CatalogEnvelopeMatches(BuildCatalog(manifest, enabled: false), enabled: false)
+                   && CatalogEnvelopeMatches(BuildCatalog(null, enabled: true), enabled: true)
+                   && CatalogDescriptorMatches(BuildCatalog(manifest, enabled: true, includeDescriptor: true), null)
+                   && CatalogDescriptorMatches(BuildCatalog(manifest, enabled: true, requestedTopic: topic), null)
+                   && CatalogDescriptorMatches(
+                       BuildCatalog(manifest, enabled: true, requestedTopic: topic, includeDescriptor: true),
+                       Convert.ToBase64String(descriptor));
+
+            static JObject BuildCatalog(
+                FoxRunSchemaManifestInfo input,
+                bool enabled,
+                string requestedTopic = null,
+                bool includeDescriptor = false)
+                => FoxRunSubscriptionCatalog.BuildResponse(
+                    input, enabled, FoxRunEncoding.Protobuf, FoxRunEncoding.Protobuf,
+                    subscriptionRateLimitHz: 12, requestedTopic, includeDescriptor);
+        }
+
+        private static bool CatalogEnvelopeMatches(JObject response, bool enabled)
+            => response.Value<int?>("version") == 2
+               && response.Value<bool?>("subscriptionsEnabled") == enabled
+               && response["contracts"] is JArray { Count: 0 };
+
+        private static bool CatalogDescriptorMatches(JObject response, string expectedDescriptor)
+        {
+            return response["contracts"] is JArray { Count: 1 } contracts
+                   && contracts[0] is JObject contract
+                   && contract.Value<string>("encoding") == "protobuf"
+                   && (expectedDescriptor == null
+                       ? contract["protobufDescriptorBase64"] == null
+                       : contract.Value<string>("protobufDescriptorBase64") == expectedDescriptor);
         }
 
         private static string MaskCatalogLifecycleNonCode(string methodSource)
