@@ -32,8 +32,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 requestedTopic: null,
                 includeDescriptor: false);
 
-            Assert.Equal(FoxRunSubscriptionCatalog.Version, response.Value<int>("version"));
-            Assert.False(response.Value<bool>("subscriptionsEnabled"));
+            Assert.Equal(2, response.Value<int?>("version"));
+            Assert.False(response.Value<bool?>("subscriptionsEnabled"));
             Assert.Equal(1, response.Value<int>("subscriptionRateLimitHz"));
             Assert.Empty((JArray)response["contracts"]);
             Assert.Null(response["token"]);
@@ -43,10 +43,28 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         }
 
         [Fact]
-        public void CatalogUsesSubscriptionDefaultAndReturnsDescriptorOnlyOnDemand()
+        public void CatalogWithoutManifestReturnsEnabledResponseAndNoContracts()
         {
             var response = FoxRunSubscriptionCatalog.BuildResponse(
-                CreateManifest(),
+                manifest: null,
+                subscriptionsEnabled: true,
+                FoxRunEncoding.Protobuf,
+                FoxRunEncoding.JSON,
+                subscriptionRateLimitHz: 12,
+                requestedTopic: null,
+                includeDescriptor: false);
+
+            Assert.Equal(2, response.Value<int?>("version"));
+            Assert.True(response.Value<bool?>("subscriptionsEnabled"));
+            Assert.Empty(Assert.IsType<JArray>(response["contracts"]));
+        }
+
+        [Fact]
+        public void CatalogUsesSubscriptionDefaultAndReturnsDescriptorOnlyOnDemand()
+        {
+            var manifest = CreateManifest();
+            var response = FoxRunSubscriptionCatalog.BuildResponse(
+                manifest,
                 subscriptionsEnabled: true,
                 FoxRunEncoding.Protobuf,
                 FoxRunEncoding.JSON,
@@ -65,19 +83,31 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             Assert.Null(contract["fields"]);
             Assert.Null(contract["protobufDescriptorBase64"]);
 
-            var descriptorResponse = FoxRunSubscriptionCatalog.BuildResponse(
-                CreateManifest(),
-                subscriptionsEnabled: true,
-                FoxRunEncoding.Protobuf,
-                FoxRunEncoding.Protobuf,
-                subscriptionRateLimitHz: 12,
-                requestedTopic: "/phase176/input",
-                includeDescriptor: true);
+            var summary = ReadProtobufCatalogContract(requestedTopic: null, includeDescriptor: true);
+            Assert.Equal("protobuf", summary.Value<string>("encoding"));
+            Assert.Null(summary["protobufDescriptorBase64"]);
 
-            var protobufContract = Assert.Single((JArray)descriptorResponse["contracts"]);
+            const string inputTopic = "/phase176/input";
+            var detailWithoutDescriptor = ReadProtobufCatalogContract(inputTopic, includeDescriptor: false);
+            Assert.Null(detailWithoutDescriptor["protobufDescriptorBase64"]);
+
+            var protobufContract = ReadProtobufCatalogContract(inputTopic, includeDescriptor: true);
             Assert.Equal("protobuf", protobufContract.Value<string>("encoding"));
             Assert.Single((JArray)protobufContract["fields"]);
             Assert.Equal(Convert.ToBase64String(new byte[] { 4, 5, 6 }), protobufContract.Value<string>("protobufDescriptorBase64"));
+
+            JToken ReadProtobufCatalogContract(string requestedTopic, bool includeDescriptor)
+            {
+                var catalog = FoxRunSubscriptionCatalog.BuildResponse(
+                    manifest,
+                    subscriptionsEnabled: true,
+                    FoxRunEncoding.Protobuf,
+                    FoxRunEncoding.Protobuf,
+                    subscriptionRateLimitHz: 12,
+                    requestedTopic,
+                    includeDescriptor);
+                return Assert.Single((JArray)catalog["contracts"]);
+            }
         }
 
         [Fact]
