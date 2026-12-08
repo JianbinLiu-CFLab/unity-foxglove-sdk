@@ -230,10 +230,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && outputPolicy.Contains("_provider.isActiveAndEnabled", StringComparison.Ordinal)
                   && !outputPolicy.Contains("_ros2NativeEnabled", StringComparison.Ordinal),
                 "138M-6B: R2FU camera bridge is automatic and gated by the optional R2FU Provider");
-            Check(bridge.Contains("DefaultCompressedImageTopic", StringComparison.Ordinal)
-                  && bridge.Contains("DefaultRawImageTopic", StringComparison.Ordinal)
-                  && bridge.Contains("DefaultCameraInfoTopic", StringComparison.Ordinal)
-                  && bridge.Contains("NormalizeTopic(publisher.SensorCameraImageTopic, DefaultCompressedImageTopic)", StringComparison.Ordinal)
+            Check(bridge.Contains("NormalizeTopic(publisher.SensorCameraImageTopic, DefaultCompressedImageTopic)", StringComparison.Ordinal)
                   && bridge.Contains("NormalizeTopic(publisher.SensorCameraRawImageTopic, DefaultRawImageTopic)", StringComparison.Ordinal)
                   && bridge.Contains("NormalizeTopic(publisher.SensorCameraInfoTopic, DefaultCameraInfoTopic)", StringComparison.Ordinal),
                 "138M-6B2: R2FU camera bridge keeps distinct default topics for compressed, raw, and camera-info outputs");

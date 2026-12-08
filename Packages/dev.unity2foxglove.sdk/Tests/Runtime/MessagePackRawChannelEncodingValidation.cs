@@ -191,9 +191,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(publisherBase.Contains("public virtual bool SupportsMsgPackEncoding => false", StringComparison.Ordinal)
                   && publisherBase.Contains("protected void PublishMsgPack(byte[] payload", StringComparison.Ordinal)
-                  && publisherBase.Contains("_manager.TryPrepareMsgPackPublish(this, out channelId, requireDemand: true)", StringComparison.Ordinal)
-                  && publisherBase.Contains("SupportsMsgPackEncoding", StringComparison.Ordinal)
-                  && publisherBase.Contains("MsgPack", StringComparison.Ordinal),
+                  && publisherBase.Contains("_manager.TryPrepareMsgPackPublish(this, out channelId, requireDemand: true)", StringComparison.Ordinal),
                 "168-13: publisher base exposes opt-in MsgPack support without enabling it by default");
 
             Check(publisherGeneric.Contains("protected virtual byte[] CreateMsgPackPayload(TMessage message) => null", StringComparison.Ordinal)

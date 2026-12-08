@@ -192,8 +192,7 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(!writer.Contains(token, StringComparison.OrdinalIgnoreCase),
                     "113-D2: schema writer avoids second hash path or out-of-scope token: " + token);
             }
-            Check(writer.Contains("SubscriptionManifestHash", StringComparison.Ordinal)
-                  && writer.Contains("SubscriptionBindings", StringComparison.Ordinal)
+            Check(writer.Contains("SubscriptionBindings", StringComparison.Ordinal)
                   && writer.Contains("SubscriptionManifestHash mismatch.", StringComparison.Ordinal),
                 "113-D2a: schema writer carries and verifies the manifest v2 subscription digest");
 

@@ -260,8 +260,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && publisherBase.Contains("ShouldPrepareOrdinaryTransportPayload")
                   && !publisherBase.Contains("_ros2BridgeOutput"),
                 "95E-4: Publisher base exposes a Provider-neutral payload policy");
-            Check(publisherBase.Contains("PublishOrdinaryTransport")
-                  && publisherBase.Contains("PublishOrdinaryTransports"),
+            Check(publisherBase.Contains("PublishOrdinaryTransports"),
                 "95E-5: Publisher base fans ordinary values through neutral Manager APIs");
 
             foreach (var file in ProductPublisherFiles())

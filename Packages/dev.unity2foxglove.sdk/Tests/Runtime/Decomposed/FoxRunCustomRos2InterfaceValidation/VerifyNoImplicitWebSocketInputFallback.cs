@@ -289,8 +289,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && runtimeSelection.Contains("SessionCustomTypesupportIdentityKey", StringComparison.Ordinal),
                 "181C-2: runtime selection treats the add-on identity and plugin path as restart-sensitive native state");
 
-            Check(defineInstaller.Contains("CustomTypesupportCompileSymbol", StringComparison.Ordinal)
-                  && defineInstaller.Contains("GetActiveCustomTypesupportSelection", StringComparison.Ordinal)
+            Check(defineInstaller.Contains("GetActiveCustomTypesupportSelection", StringComparison.Ordinal)
                   && defineInstaller.Contains("RemoveSymbol(parts, Ros2ForUnityRuntimeSelection.CustomTypesupportCompileSymbol)", StringComparison.Ordinal),
                 "181C-3: custom compile symbol is enabled only for one validated active add-on");
 

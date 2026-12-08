@@ -65,8 +65,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && CheckOrdered(installer, "OpenH264OfficialBinaryManifest.DownloadUrl", "OpenH264OfficialBinaryManifest.CompressedAssetSha256")
                   && CheckOrdered(installer, "TryDecompressBZip2(safeCompressedDownload, safeTempDll", "OpenH264OfficialBinaryManifest.DllSha256"),
                 "163-26B-2: installer verifies archive before final move and DLL after decompression");
-            Check(installer.Contains("DownloadBodyTimeoutMs", StringComparison.Ordinal)
-                  && installer.Contains("CancellationTokenSource(DownloadBodyTimeoutMs)", StringComparison.Ordinal)
+            Check(installer.Contains("CancellationTokenSource(DownloadBodyTimeoutMs)", StringComparison.Ordinal)
                   && installer.Contains("destination.WriteFromStream(", StringComparison.Ordinal),
                 "163-26B-4: installer bounds response-body copy after receiving OpenH264 headers");
             Check(installer.Contains("CombineDecompressErrors", StringComparison.Ordinal)

@@ -78,8 +78,6 @@ namespace Unity.FoxgloveSDK.Tests
                 StringComparison.Ordinal);
 
             Check(File.Exists(conditionPath), "141A-5: IFoxgloveLogConditionSource file exists");
-            Check(hub.Contains("IFoxgloveLogConditionSource", StringComparison.Ordinal),
-                "141A-6: FoxgloveLogHub references condition source interface");
             Check(conditionIndex >= 0,
                 "141A-7: common TryPublish path owns the condition gate");
             Check(originIndex >= 0

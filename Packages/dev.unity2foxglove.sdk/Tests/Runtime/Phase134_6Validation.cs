@@ -140,11 +140,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && backendSource.Contains("forcing network close", StringComparison.Ordinal)
                   && backendSource.Contains("WaitForClientHandlers(clientHandlers)", StringComparison.Ordinal),
                 "134-6C-5: managed WebSocket Stop forces network close and joins tracked handlers");
-            Check(connectionSource.Contains("_connectedAtMs", StringComparison.Ordinal)
-                  && connectionSource.Contains("nowMs - _connectedAtMs", StringComparison.Ordinal),
+            Check(connectionSource.Contains("nowMs - _connectedAtMs", StringComparison.Ordinal),
                 "134-6C-6: connection duration uses monotonic time instead of wall-clock deltas");
-            Check(connectionSource.Contains("StopwatchTicksPerMillisecond", StringComparison.Ordinal)
-                  && connectionSource.Contains("Stopwatch.GetTimestamp() / StopwatchTicksPerMillisecond", StringComparison.Ordinal),
+            Check(connectionSource.Contains("Stopwatch.GetTimestamp() / StopwatchTicksPerMillisecond", StringComparison.Ordinal),
                 "134-6C-6b: connection monotonic milliseconds avoid floating-point precision loss");
             Check(connectionSource.Contains("EnqueueResult SendTextEncoded(byte[] utf8Json, FramePriority priority)", StringComparison.Ordinal)
                   && !connectionSource.Contains("private void WriteFrame(byte opcode", StringComparison.Ordinal),

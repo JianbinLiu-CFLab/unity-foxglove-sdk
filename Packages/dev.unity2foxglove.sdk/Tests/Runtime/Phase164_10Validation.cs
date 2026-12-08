@@ -128,8 +128,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(controller.Contains("_replayTickBuffer", StringComparison.Ordinal)
                   && controller.Contains("_replayEngine.Tick(nowNs, _replayTickBuffer)", StringComparison.Ordinal),
                 "164-10E-1: ReplayController uses caller-owned tick buffers instead of per-frame Tick allocations");
-            Check(replay.Contains("_snapshotLatestByChannel", StringComparison.Ordinal)
-                  && replay.Contains("var latestByChannel = _snapshotLatestByChannel", StringComparison.Ordinal),
+            Check(replay.Contains("var latestByChannel = _snapshotLatestByChannel", StringComparison.Ordinal),
                 "164-10E-2: replay snapshots reuse the latest-by-channel dictionary");
             Check(replay.Contains("private readonly McapReplayPendingQueue _pending = new()", StringComparison.Ordinal)
                   && pendingQueue.Contains("private int _headIndex", StringComparison.Ordinal)

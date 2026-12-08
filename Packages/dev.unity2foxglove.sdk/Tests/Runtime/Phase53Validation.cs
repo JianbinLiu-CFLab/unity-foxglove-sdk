@@ -151,7 +151,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(managerPublishing.Contains("SuppressLivePublishersForReplay", StringComparison.Ordinal),
                 "53D-3: WebSocket replay suppression remains at the transport boundary");
             Check(publish.Contains("topicIndex < 0", StringComparison.Ordinal)
-                  && publish.Contains("topicIndex", StringComparison.Ordinal)
                   && publish.Contains(">= state.Topics.Length", StringComparison.Ordinal)
                   && publish.Contains("!state.Accepted[topicIndex]", StringComparison.Ordinal),
                 "53D-4: shared trigger dispatcher validates accepted topic index");

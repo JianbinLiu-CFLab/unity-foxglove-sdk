@@ -98,8 +98,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && componentSource.Contains("instances.Remove(this)", StringComparison.Ordinal)
                   && componentSource.Contains("public static bool StopAllExecutorsForRosShutdown()", StringComparison.Ordinal),
                 "162-E7: Lyrical ROS2UnityComponent tracks active components for cooperative native shutdown");
-            Check(componentSource.Contains("runtimeShutdownRequested", StringComparison.Ordinal)
-                  && componentSource.Contains("MarkRuntimeShutdownPendingExecutor()", StringComparison.Ordinal)
+            Check(componentSource.Contains("MarkRuntimeShutdownPendingExecutor()", StringComparison.Ordinal)
                   && componentSource.Contains("if (runtimeShutdownRequested)", StringComparison.Ordinal)
                   && componentSource.Contains("throw new ObjectDisposedException(nameof(ROS2UnityComponent))", StringComparison.Ordinal)
                   && componentSource.Contains("ros2forUnity == null", StringComparison.Ordinal),
@@ -156,8 +155,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(localPlaySetup.Contains("SetField(publisher, \"_publishPackedPointCloudTfAnchor\", true", StringComparison.Ordinal)
                   && localPlaySetup.Contains("SetField(publisher, \"_frameId\", \"os_lidar\"", StringComparison.Ordinal),
                 "162-F6: local Lyrical Zenoh play setup enables TF anchor for moving RViz acceptance");
-            Check(localPlaySetup.Contains("PlayRequestedKey", StringComparison.Ordinal)
-                  && localPlaySetup.Contains("SessionState.GetBool(PlayRequestedKey", StringComparison.Ordinal)
+            Check(localPlaySetup.Contains("SessionState.GetBool(PlayRequestedKey", StringComparison.Ordinal)
                   && localPlaySetup.Contains("SessionState.SetBool(PlayRequestedKey, true)", StringComparison.Ordinal)
                   && localPlaySetup.Contains("EditorApplication.isPlayingOrWillChangePlaymode", StringComparison.Ordinal),
                 "162-F7: local Lyrical Zenoh play setup is one-shot across domain reloads");

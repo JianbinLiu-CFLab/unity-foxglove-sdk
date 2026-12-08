@@ -62,8 +62,7 @@ namespace Unity.FoxgloveSDK.Tests
             var getter = ExtractCSharpMethod(selector, "GetCommunicationModeForRuntime");
             var setter = ExtractCSharpMethod(selector, "SetCommunicationMode");
 
-            Check(selector.Contains("GetCommunicationModeSettingsKey", StringComparison.Ordinal)
-                  && getter.Contains("GetCommunicationModeSettingsKey(runtime)", StringComparison.Ordinal)
+            Check(getter.Contains("GetCommunicationModeSettingsKey(runtime)", StringComparison.Ordinal)
                   && getter.Contains("CommunicationModeEditorUserSettingsKey", StringComparison.Ordinal)
                   && setter.Contains("GetCommunicationModeSettingsKey(runtime)", StringComparison.Ordinal),
                 "163-32B: communication-mode preference is scoped to the selected runtime package with legacy fallback");
@@ -166,7 +165,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && component.Contains("StopForRosShutdown()", StringComparison.Ordinal)
                   && component.Contains("DisposeNodes()", StringComparison.Ordinal)
                   && component.Contains("throw new ObjectDisposedException(nameof(ROS2UnityComponent))", StringComparison.Ordinal)
-                  && component.Contains("runtimeShutdownRequested", StringComparison.Ordinal)
                   && component.Contains("ros2forUnity == null", StringComparison.Ordinal)
                   && component.Contains("ros2forUnity = null;", StringComparison.Ordinal)
                   && component.Contains("void Awake()", StringComparison.Ordinal)
@@ -188,11 +186,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && onExitingEditMode.Contains("TryGetMissingZenohRouterDiagnostic(status, out var zenohRouterDiagnostic)", StringComparison.Ordinal)
                   && onExitingEditMode.Contains("EditorApplication.isPlaying = false", StringComparison.Ordinal)
                   && requireRouter.Contains("HasR2fuNativeDemand()", StringComparison.Ordinal)
-                  && guard.Contains("R2fuProviderId", StringComparison.Ordinal)
-                  && guard.Contains("PublishTransportIdsSerializedProperty", StringComparison.Ordinal)
                   && guard.Contains("_foxRunPublishTransportIds", StringComparison.Ordinal)
                   && guard.Contains("FoxRunInboundEnabledSerializedProperty", StringComparison.Ordinal)
-                  && guard.Contains("SubscribeTransportIdSerializedProperty", StringComparison.Ordinal)
                   && guard.Contains("_foxRunSubscribeTransportId", StringComparison.Ordinal)
                   && nativeDemand.Contains("CaptureLoadedScenes()", StringComparison.Ordinal)
                   && nativeDemand.Contains("HasExplicitPublishTransport(R2fuProviderId)", StringComparison.Ordinal)

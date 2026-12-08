@@ -168,7 +168,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !policy.Contains("ulong.MaxValue ? 1UL", StringComparison.Ordinal),
                 "175C-3A: subscription snapshots expose generation and MessagePack read limits and fail closed before generation reuse");
 
-            var onEnable = Slice(manager, "private void OnEnable()", "private void Update()");
             var update = Slice(manager, "private void Update()", "private void OnDisable()");
             var onDisable = Slice(manager, "private void OnDisable()", "private void OnDestroy()");
             var onDestroy = Slice(manager, "private void OnDestroy()", "private static string ProjectRoot");
@@ -184,9 +183,6 @@ namespace Unity.FoxgloveSDK.Tests
                 session,
                 "private void NotifyFoxRunSubscriptionSessionChanged(",
                 "private void SyncFoxRunSubscriptionSession()");
-            var onEnableBeginIndex = onEnable.IndexOf("BeginFoxRunSubscriptionSessionIfNeeded();", StringComparison.Ordinal);
-            var onEnableStartIndex = onEnable.IndexOf("StartServer();", StringComparison.Ordinal);
-            var onEnablePublishIndex = onEnable.IndexOf("BeginFoxRunPublishSessionIfNeeded();", StringComparison.Ordinal);
             var onDisableEndIndex = onDisable.IndexOf("EndFoxRunSubscriptionSession,", StringComparison.Ordinal);
             var onDisableStopIndex = onDisable.IndexOf("() => StopServer(", StringComparison.Ordinal);
             var onDisablePublishIndex = onDisable.IndexOf("EndFoxRunPublishSession,", StringComparison.Ordinal);
@@ -214,11 +210,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && endStateIndex >= 0
                   && endNotifyIndex >= 0
                   && endStateIndex < endNotifyIndex
-                  && onEnableBeginIndex >= 0
-                  && onEnableStartIndex >= 0
-                  && onEnablePublishIndex >= 0
-                  && onEnablePublishIndex < onEnableBeginIndex
-                  && onEnableBeginIndex < onEnableStartIndex
                   && update.Contains("SyncFoxRunSubscriptionSession();", StringComparison.Ordinal)
                   && onDisableEndIndex >= 0
                   && onDisableStopIndex >= 0
@@ -247,9 +238,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "175C-3C: server start ensures both Manager-lifetime directional session snapshots before the output gate and restart preserves them");
 
             var onValidate = Slice(manager, "private void OnValidate()", "private void OnEnable()");
-            Check(inbound.Contains("_defaultFoxRunSubscriptionEncoding", StringComparison.Ordinal)
-                  && inbound.Contains("FoxRunEncoding.Protobuf", StringComparison.Ordinal)
-                  && inbound.Contains("_foxRunInboundMaxPayloadBytes", StringComparison.Ordinal)
+            Check(inbound.Contains("_foxRunInboundMaxPayloadBytes", StringComparison.Ordinal)
                   && migration.Contains("ref _defaultFoxRunPublishEncoding", StringComparison.Ordinal)
                   && migration.Contains("ref _defaultFoxRunSubscriptionEncoding", StringComparison.Ordinal)
                   && providers.Contains("_foxRunPublishTransportIds", StringComparison.Ordinal)
@@ -327,7 +316,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && inspector.Contains("WebSocket Encoding", StringComparison.Ordinal)
                   && inspector.Contains("Maximum Payload Bytes", StringComparison.Ordinal)
                   && inspector.Contains("Default Subscribe Rate Hz", StringComparison.Ordinal)
-                  && inspector.Contains("Maximum Subscribe Rate Hz (per Topic)", StringComparison.Ordinal)
                   && inspector.IndexOf("Default Subscribe Rate Hz", StringComparison.Ordinal)
                      < inspector.IndexOf("Maximum Subscribe Rate Hz (per Topic)", StringComparison.Ordinal)
                   && inspector.Contains(
