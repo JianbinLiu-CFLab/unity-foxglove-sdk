@@ -806,7 +806,7 @@ def _verify_count_ratchet(
 
     approval_errors.extend(
         _apply_ratchet_replacements(
-            root, revision, failures, (base_tokens, base_semantics), (head_tokens, head_semantics)
+            root, revision, failures, (base_tokens, base_semantics), (head_tokens, head_semantics), base_rows, rows
         )
     )
 

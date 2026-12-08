@@ -219,6 +219,38 @@ def _valid_behavior_tests(tests: object) -> bool:
     return True
 
 
+def _valid_retained_assertions(assertions: object) -> bool:
+    """Require exact fingerprint pairs for retained source assertions."""
+    return isinstance(assertions, list) and bool(assertions) and all(
+        isinstance(assertion, dict)
+        and set(assertion) == {"base_signature", "head_signature"}
+        and all(
+            isinstance(signature, str) and re.fullmatch(r"[0-9a-f]{64}", signature)
+            for signature in assertion.values()
+        )
+        for assertion in assertions
+    )
+
+
+def _retained_assertion_signatures(rows: list[dict[str, object]]) -> dict[str, tuple[str, ...]]:
+    """Bind reviewed rows to their original predicate, source and execution path."""
+    signatures = {}
+    identity_fields = (
+        "target", "token", "assertion_context", "assertion_polarity", "reader_signature",
+        "dispatch", "call_path", "reachability",
+    )
+    for row in rows:
+        key = _ratchet_key(row)
+        has_consumer_signature = "|consumer:" in str(row.get("assertion_signature", ""))
+        if key[2] not in {"A", "B", "C"} or (row.get("assertion_context") != "checked" and not has_consumer_signature):
+            continue
+        identity = (*key, *(str(row.get(field, "")) for field in identity_fields))
+        evidence = {field: value for field, value in row.items() if field not in {"line", "xunit_coverage"}}
+        payload = json.dumps(evidence, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        signatures[hashlib.sha256(payload.encode("utf-8")).hexdigest()] = identity
+    return signatures
+
+
 def _matches_behavior_tests(root: Path, tests: list[dict[str, str]]) -> bool:
     """Verify the reviewed test sources with the same LF normalization as checker pins."""
     for test in tests:
@@ -254,9 +286,10 @@ def _load_ratchet_catalog(
         return [], runs, ["ratchet replacements must be a list"]
     errors: list[str] = []
     replacements: list[dict[str, object]] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, str]] = set()
+    optional_fields = {"behavior_tests", "retained_assertions"}
     for index, entry in enumerate(entries):
-        if not isinstance(entry, dict) or set(entry) - {"behavior_tests"} != RATCHET_REPLACEMENT_FIELDS:
+        if not isinstance(entry, dict) or set(entry) - optional_fields != RATCHET_REPLACEMENT_FIELDS:
             errors.append(f"replacement {index} has unexpected fields")
             continue
         key = (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), str(entry["class"]))
@@ -265,6 +298,12 @@ def _load_ratchet_catalog(
             entry["class"] != "C" or not _valid_behavior_tests(entry["behavior_tests"])
         ):
             entry_errors.append(f"replacement {index} has invalid behavior_tests")
+        if "retained_assertions" in entry and (
+            entry["class"] != "C"
+            or "behavior_tests" in entry
+            or not _valid_retained_assertions(entry["retained_assertions"])
+        ):
+            entry_errors.append(f"replacement {index} has invalid retained_assertions")
         if key in seen:
             entry_errors.append(f"replacement {index} is duplicated")
         seen.add(key)
@@ -302,6 +341,8 @@ def _apply_ratchet_replacements(
     failures: list[str],
     base: tuple[dict[tuple[str, str, str], Counter[str]], dict[tuple[str, str, str], Counter[tuple[str, ...]]]],
     head: tuple[dict[tuple[str, str, str], Counter[str]], dict[tuple[str, str, str], Counter[tuple[str, ...]]]],
+    base_rows: list[dict[str, object]],
+    head_rows: list[dict[str, object]],
 ) -> list[str]:
     """Clear Class A or C assertion changes whose exact signatures the trusted base approves."""
     replacements, trusted_runs, errors = _load_ratchet_catalog(root, revision)
@@ -312,21 +353,23 @@ def _apply_ratchet_replacements(
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             return [*errors, f"cannot read registered behavior tests: {error}"]
     missing_runs = trusted_runs - head_runs
+    retained_signatures = None
     for entry in replacements:
         if entry["class"] not in {"A", "C"}:
             continue
         key = (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), entry["class"])
         message = f"SOURCE_TEXT_RATCHET_ASSERTION_CHANGED file={key[0]} flag={key[1]} class={key[2]}"
         tests = entry.get("behavior_tests")
+        retained = entry.get("retained_assertions")
         required_failure = message
-        if tests:
+        if tests or retained:
             base_count = sum(base[0].get(key, {}).values())
             head_count = sum(head[0].get(key, {}).values())
             required_failure = (
                 f"SOURCE_TEXT_RATCHET_CLASS_C_DECREASE file={key[0]} flag={key[1]} "
                 f"base={base_count} head={head_count}"
             )
-            if required_failure in failures:
+            if tests and required_failure in failures:
                 approved_runs = {(test["lane"], test["test"]) for test in tests}
                 if not approved_runs <= head_runs:
                     missing_runs.update(approved_runs - head_runs)
@@ -336,12 +379,29 @@ def _apply_ratchet_replacements(
         base_signature = _ratchet_key_signature(base[0].get(key), base[1].get(key))
         head_signature = _ratchet_key_signature(head[0].get(key), head[1].get(key))
         verdict = "MISMATCH"
-        if (entry["base_signature"] == base_signature and entry["head_signature"] == head_signature
-                and (not tests or _matches_behavior_tests(root, tests))):
-            if tests:
+        approved = (
+            entry["base_signature"] == base_signature and entry["head_signature"] == head_signature
+            and (not tests or _matches_behavior_tests(root, tests))
+        )
+        if approved and retained:
+            if retained_signatures is None:
+                retained_signatures = _retained_assertion_signatures(base_rows), _retained_assertion_signatures(head_rows)
+            base_retained, head_retained = retained_signatures
+            added_tokens = head[0].get(key, Counter()) - base[0].get(key, Counter())
+            approved = bool(revision) and not added_tokens and all(
+                assertion["base_signature"] in base_retained
+                and base_retained[assertion["base_signature"]] == head_retained.get(assertion["head_signature"])
+                for assertion in retained
+            )
+        if approved:
+            if tests or retained:
                 failures.remove(required_failure)
+            if tests:
                 print(f"SOURCE_TEXT_RATCHET_BEHAVIOR_MIGRATION_APPROVED file={key[0]} flag={key[1]} "
                       f"base={base_count} head={head_count} tests={','.join(test['test'] for test in tests)}")
+            if retained:
+                print(f"SOURCE_TEXT_RATCHET_DEDUPLICATION_APPROVED file={key[0]} flag={key[1]} "
+                      f"base={base_count} head={head_count} retained={len(retained)}")
             if message in failures:
                 failures.remove(message)
             verdict = "APPROVED"
