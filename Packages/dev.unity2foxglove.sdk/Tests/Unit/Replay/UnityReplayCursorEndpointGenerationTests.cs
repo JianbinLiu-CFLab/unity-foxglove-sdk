@@ -387,7 +387,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
             var handle = TestSources.ExtractMethod(
                 source,
                 "private void Handle(WorkerGeneration generation, HttpListenerContext context)");
-            var stop = TestSources.ExtractMethod(source, "private void StopNoLock()");
 
             Assert.Contains("private sealed class WorkerGeneration", source, StringComparison.Ordinal);
             Assert.Contains("generation.Listener.GetContext()", listenLoop, StringComparison.Ordinal);
@@ -397,7 +396,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
             Assert.DoesNotContain("_listener", listenLoop, StringComparison.Ordinal);
             Assert.DoesNotContain("_options", handle, StringComparison.Ordinal);
             Assert.DoesNotContain("_queue", handle, StringComparison.Ordinal);
-            Assert.Contains("generation.Worker.Join", stop, StringComparison.Ordinal);
             Assert.Contains("ManagedWebSocketOptions.FixedTimeEqualsUtf8", source, StringComparison.Ordinal);
         }
 

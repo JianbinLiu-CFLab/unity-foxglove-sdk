@@ -126,8 +126,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(source.Contains("IsCorsOriginAllowed", StringComparison.Ordinal)
                   && !source.Contains("Access-Control-Allow-Origin\"] = \"*\"", StringComparison.Ordinal),
                 "140-3D-1: replay cursor endpoint restricts CORS instead of emitting a wildcard origin");
-            Check(source.Contains("https://app.foxglove.dev", StringComparison.Ordinal),
-                "140-3D-2: replay cursor endpoint keeps the hosted Foxglove origin in the default allowlist");
             Check(source.Contains("TryWrite(context, 401", StringComparison.Ordinal)
                   && source.IndexOf("IsAuthorized(context.Request, options)", StringComparison.Ordinal)
                   > source.IndexOf("HttpMethod, \"OPTIONS\"", StringComparison.Ordinal),

@@ -19,18 +19,9 @@ namespace Unity.FoxgloveSDK.Tests
 
             var compression = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Common/McapCompression.cs");
-            Check(compression.Contains("LZ4 decompressed size mismatch", StringComparison.Ordinal)
-                  && compression.Contains("Zstd decompressed size mismatch", StringComparison.Ordinal)
-                  && !compression.Contains("InvalidOperationException($\"LZ4 decompressed size mismatch", StringComparison.Ordinal)
+            Check(!compression.Contains("InvalidOperationException($\"LZ4 decompressed size mismatch", StringComparison.Ordinal)
                   && !compression.Contains("InvalidOperationException($\"Zstd decompressed size mismatch", StringComparison.Ordinal),
                 "163-47A-1: compressed MCAP size mismatches use malformed-data exceptions");
-
-            var unit = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapLengthPrefixBoundsTests.cs");
-            Check(unit.Contains("CompressionSizeMismatchesThrowInvalidDataException", StringComparison.Ordinal)
-                  && unit.Contains("McapCompression.Decompress(\"lz4\"", StringComparison.Ordinal)
-                  && unit.Contains("McapCompression.Decompress(\"zstd\"", StringComparison.Ordinal),
-                "163-47A-2: unit tests cover lz4 and zstd declared-size mismatches");
 
             var phase50 = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs");

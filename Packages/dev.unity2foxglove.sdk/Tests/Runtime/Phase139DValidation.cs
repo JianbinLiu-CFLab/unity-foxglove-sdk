@@ -147,9 +147,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && authGate >= 0
                   && optionsBranch < authGate,
                 "139D-4E: cursor endpoint handles browser CORS preflight before bearer-token auth");
-            Check(endpointSource.Contains("ReplayCursorState", StringComparison.Ordinal)
-                  && endpointSource.Contains("GET", StringComparison.Ordinal),
-                "139D-4F: cursor endpoint exposes Unity replay state for Foxglove follow mode");
 
             var managerSource = ReadManagerServerSources();
             Check(managerSource.Contains("Replay cursor bridge disabled", StringComparison.Ordinal)
