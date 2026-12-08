@@ -89,20 +89,23 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_26Validation.cs",
       "validation_flag": "--phase163-26",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase163_26Validation.cs",
       "class": "HARNESS",
-      "base_signature": "dd3cc55471ffcb0a8f72d6623a0b64cbf827ba0ef7c805cbf8e8d278f0dba643",
-      "head_signature": "e7128a27131651d78c3b473a7069cb7edb161893e58a61b19a0e7c6a04fffe24",
-      "reason": "Switch only the Phase162 TryConfigureAndPlay lookup to the existing preprocessor-symbol source helper.",
-      "replacement": "Phase163_26Validation preprocessor-guarded lookup HARNESS"
+      "base_signature": "e530cfb33e250815fc55b6458b219cfff72a0b33b915d281d995ed8cc3c8f25f",
+      "head_signature": "0c7bf95e1ddc21942b2b9370a028d4001d385a4d714a1590b5b772ee86415cc0"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_26Validation.cs",
       "validation_flag": "--phase163-26",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->OpenH264InstallerVerifiesPinnedArtifacts",
       "class": "C",
-      "base_signature": "886ce8c8c25e3841bd7c6e2aa039fce49f88e7f5ea5572201f273f3bf8736332",
-      "head_signature": "5fbcdefd045deac0b0677e6914931cb9ccc037407f8024ae73a7c06b1fbdbf60",
-      "reason": "Resolve the Phase162 setup method with its UNITY2FOXGLOVE_ROS2_FOR_UNITY and UNITY_EDITOR_WIN guard symbols so the TryConfigureAndPlay assertions read real source.",
-      "replacement": "Phase163_26Validation preprocessor-guarded lookup C"
+      "base_signature": "5fbcdefd045deac0b0677e6914931cb9ccc037407f8024ae73a7c06b1fbdbf60",
+      "head_signature": "222aadc7dafb5bad0e51097c4ecc4528ffd50ce62d0f73dab1290ddb851daa14",
+      "retained_assertions": [
+        {"base_signature": "2f10bd87ca7913e658b88921dec130c3f459f7b80783e38a9347dca0dac80dda", "head_signature": "171b726543942f63aaef106fde49a37b91b3501a9376714021a50208dfc2c25a"}
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_30Validation.cs",
@@ -152,36 +155,14 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuLyricalRuntimePackageValidation/Phase162SmokeHelperCapturesZenohRouterFlow.cs",
       "validation_flag": "",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Phase162SmokeHelperCapturesZenohRouterFlow.cs",
       "class": "C",
-      "reason": "Run the packaged executor at zero time scale, check shutdown and compare the installed release identity.",
-      "replacement": "RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries, InstalledRuntimeAgreesWithItsAdoptedRelease",
-      "base_signature": "70f4d3223a122e8bf725e4bc3b934495efe6d6a4bca7cc76f6d7fdcd3885bce8",
-      "head_signature": "283847d9c00664629ea493202716bcfea5518411a62bed084a06d87f3dbeafef",
-      "behavior_tests": [
-        {
-          "test": "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
-          "file": "Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs",
-          "sha256": "1cc955f7302c0df6db249973cacf552e8102c0e6e7a177ff8f32a0bfcf460f13",
-          "lane": "unity-playmode"
-        },
-        {
-          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
-          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
-          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
-          "lane": "unity-editmode"
-        },
-        {
-          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries",
-          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
-          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
-          "lane": "unity-editmode"
-        },
-        {
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.InstalledRuntimeAgreesWithItsAdoptedRelease",
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InstalledR2fuReleaseTests.cs",
-          "sha256": "975c2461ad4464df13b9feb484d22af2ef5778637637f6692931be4a1ad2d5e7",
-          "lane": "sdk-xunit"
-        }
+      "base_signature": "283847d9c00664629ea493202716bcfea5518411a62bed084a06d87f3dbeafef",
+      "head_signature": "c0611314554c5b39544ca179093515c6b29e75059b36d35a52225639e2079041",
+      "retained_assertions": [
+        {"base_signature": "520bdf797dd662685140395906fe22225c6df11ed1b99c78378d7b3927f28ec0", "head_signature": "ed52f7d7ddcdf096810edba577af313d152df6fd9b44ee58eb7cebe9799d5694"},
+        {"base_signature": "8734d09863c1ab44a034de0b92b7ca6e37ddf82cdf0ec2dd16c3239c6e2336e5", "head_signature": "1caebe4b5480dbc79bbb7412d3ad3f1b306356e6be9dfcd43352de39e7e09bcd"}
       ]
     },
     {
@@ -196,27 +177,28 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
       "validation_flag": "--phase111f",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyAdapterLifecycle, Validate->VerifyBuildOrchestratorCleanup",
       "class": "C",
-      "reason": "Retain executor stop, quarantine and ownership checks against the RC lifecycle, including the bounded native release path.",
-      "replacement": "--phase111f",
-      "base_signature": "521794ec632afd3fe43235a2930430ecab2d31361132408942f53ecc6cdab9d5",
-      "head_signature": "83f9e7ad4df696c9fc79d53c4b264f4bde6a278ff54ce03e8e68f807bff31016"
+      "base_signature": "83f9e7ad4df696c9fc79d53c4b264f4bde6a278ff54ce03e8e68f807bff31016",
+      "head_signature": "1aeb144e040d36441d01d35ccca6baf6afc2121cf0cdee65b789b1d0254e06fd",
+      "retained_assertions": [
+        {"base_signature": "10a8c90f1fb67b48cb29624f2ad3f05e5399c6d60fabc37bfda88527323a262e", "head_signature": "ee26043865c7c5673b22d7982f7e78e062911b9c35261f0f2c0bad77bafd2dc1"},
+        {"base_signature": "b907759d4d9d9534962ae82fe64cf7c0b4de00d6a0f05f653bcfdfbfc35df40b", "head_signature": "86e93b8c7e975e4a059bfe2e612c15420e655f4dfefdd3ec500783eb6199936a"}
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase128Validation.cs",
       "validation_flag": "--phase128",
+      "reason": "Remove 3 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyAcceptanceHelper",
       "class": "C",
-      "reason": "Compare the installed release manifest and its inventory with the adopted archive.",
-      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease",
-      "base_signature": "d841aa1c4fd7b91cdc69731228272b0f17914b0b8c813df660e9f524f350f864",
-      "head_signature": "34f987f5d61d5dd91776eac38eef4cc0b9db08dd7d48c1029d1f138525a6d9e9",
-      "behavior_tests": [
-        {
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.InstalledRuntimeAgreesWithItsAdoptedRelease",
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InstalledR2fuReleaseTests.cs",
-          "sha256": "975c2461ad4464df13b9feb484d22af2ef5778637637f6692931be4a1ad2d5e7",
-          "lane": "sdk-xunit"
-        }
+      "base_signature": "34f987f5d61d5dd91776eac38eef4cc0b9db08dd7d48c1029d1f138525a6d9e9",
+      "head_signature": "1f4023d949220d13789b3bc32fb11c921452f3d27d189b7db19a25c65d3665b0",
+      "retained_assertions": [
+        {"base_signature": "3873845a6551b5b634ecc5d6de65589c16d82a1ee7840823c14af733df1edc87", "head_signature": "dc87ac4a6c03fb8468a191cf50b1510902f4ebd41f612fc14c9059527ad23669"},
+        {"base_signature": "7dc3f699736fef48c0d8f991c581630a147bdd3939a69b4a775baf408210b2e7", "head_signature": "8f967bf3aefd3beb4f1ffb51acddc7da586fcc3bb3d2faa18d2b40b53ad1aa10"},
+        {"base_signature": "81e46bda14ff66d30ed091968aa7c77fec77f71821089142b44a67debedc5cad", "head_signature": "ee9a7a23dc3947e7cd5584fa6d3cd61b6dfa8d3b26fa423d20094a12ce977b78"}
       ]
     },
     {
@@ -231,18 +213,13 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
       "validation_flag": "--phase134-28",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyRuntimePackageBuilderZipSafety",
       "class": "C",
-      "reason": "Run acquisition with a null sample and verify the registered executor sends no message.",
-      "replacement": "EmptyAcquisitionReturnsWithoutPublishing",
-      "base_signature": "1f4d918d6b032e0bf171e5f0ef992155641a35ca2a32a34087bb890ccf49f98a",
-      "head_signature": "c7ee5bcab43cad69948ff75811bf63555dbaddb38c10698b883bb9c08d70ea3c",
-      "behavior_tests": [
-        {
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.EmptyAcquisitionReturnsWithoutPublishing",
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuSensorLifecycleTests.cs",
-          "sha256": "5d3bd9fb95c068136435a06c84591b08d10b1a8efa392fec61ec60dbd8c1d7e0",
-          "lane": "sdk-xunit"
-        }
+      "base_signature": "c7ee5bcab43cad69948ff75811bf63555dbaddb38c10698b883bb9c08d70ea3c",
+      "head_signature": "b3d49ca3ae369047115ae775a1b2bfc343fa97bb6822ca490dd63c30cccb9cd1",
+      "retained_assertions": [
+        {"base_signature": "2182a2029ff3d06e5d65916ee3732e0fb43c67c0429d06c9b5700b0af7ef7bb4", "head_signature": "1d5e83e798bb07291acc1bd6c398273128296e56ecfbb07714748533b3726805"}
       ]
     },
     {
@@ -339,36 +316,17 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs",
       "validation_flag": "--phase163-32",
+      "reason": "Remove 5 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->LyricalRuntimeDoesNotRestartAfterSharedShutdown, Validate->LyricalZenohPlayModeRequiresRunningRouter, Validate->RuntimeSelectorScopesCommunicationModePerRuntime",
       "class": "C",
-      "reason": "Exercise the supported Lyrical middleware modes, ownership and orderly shutdown with a live context.",
-      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
-      "base_signature": "275b444678075a7a1bb906ae8ec353f4376cb740236a146910bb5c8427af3c06",
-      "head_signature": "2cbab7e875e1cdfd00520e0752ced41bb93fc56d2a7fbb35827eb193d1b0336f",
-      "behavior_tests": [
-        {
-          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro",
-          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
-          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
-          "lane": "unity-editmode"
-        },
-        {
-          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections",
-          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
-          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
-          "lane": "unity-editmode"
-        },
-        {
-          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
-          "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
-          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
-          "lane": "unity-editmode"
-        },
-        {
-          "test": "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
-          "file": "Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs",
-          "sha256": "1cc955f7302c0df6db249973cacf552e8102c0e6e7a177ff8f32a0bfcf460f13",
-          "lane": "unity-playmode"
-        }
+      "base_signature": "2cbab7e875e1cdfd00520e0752ced41bb93fc56d2a7fbb35827eb193d1b0336f",
+      "head_signature": "879ed6292205fe4f57f6d90fe5cd83e9cd097a722507eab4fab4ddbe48a91de4",
+      "retained_assertions": [
+        {"base_signature": "4e2fa51044ccd7343e33262267159855e475e5fce5bc6f921ac392c4ee9f2aee", "head_signature": "6f2094f40ff7381361bcff69553cca70ce4b0aeea61017a02e09f89f7bd266f2"},
+        {"base_signature": "58b576a6652bde6a09a07fc227004619d0b02bc2e97ed6153cbc06efadaf1cc5", "head_signature": "48b09ba129358b8afaa9b24842c905c003ad8f14c10a8d67bdd42aaa5a756333"},
+        {"base_signature": "7409230befabd58f70baf2d35d67ed984e5dc6f606ce524d0ecf48793ee373a6", "head_signature": "6456f36ff9e59ce2f2a86cf948334ad7bc8718e5d969b002a12d2f28b27ef17e"},
+        {"base_signature": "84e7b5300b57964dd30623e39a42882090d7eff606e00ea8eecf58eb23d6fb3d", "head_signature": "824935e98be2be1613f7efd6e182f64e81f834ebebcdcd531e7e84a5f25eb805"},
+        {"base_signature": "907cfed4be7bd63b5bb4d327914dac7b2075e9705aa1216c2b547af37d8d5a37", "head_signature": "c9c0815d70666529efbb32005c9a41be2d546b308633c171980b6f70e0743858"}
       ]
     },
     {
@@ -555,11 +513,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuLyricalRuntimePackageValidation/Phase162SmokeHelperCapturesZenohRouterFlow.cs",
       "validation_flag": "",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase162SmokeHelperCapturesZenohRouterFlow.cs",
       "class": "HARNESS",
-      "reason": "Run the packaged executor at zero time scale, check shutdown and compare the installed release identity.",
-      "replacement": "RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, ForeignThreadShutdownRetainsBothNodesUntilTheOwnerRetries, InstalledRuntimeAgreesWithItsAdoptedRelease",
-      "base_signature": "cbcd43482d1a024624b14b10924dab60fa8175bb8ade1d7a80a68350dee3aaf6",
-      "head_signature": "8e6a0694fc85d31fb412b317b67accc7b012b983ef16d6a297765135cbb5f21a"
+      "base_signature": "8e6a0694fc85d31fb412b317b67accc7b012b983ef16d6a297765135cbb5f21a",
+      "head_signature": "a563203228c94628f13b9263dfa2d7fa1bdf9f612838dab78fd3654b0ee25a2d"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
@@ -573,11 +531,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
       "validation_flag": "--phase111f",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase111FValidation.cs",
       "class": "HARNESS",
-      "reason": "Retain executor stop, quarantine and ownership checks against the RC lifecycle, including the bounded native release path.",
-      "replacement": "--phase111f",
-      "base_signature": "488844b8e0ddc044e11a668331a51cb4e56341bbee99077858895dd0da851ead",
-      "head_signature": "3f54d251cabed2c804f881e98de54d0d630971c2693201133ba65889053fd0ff"
+      "base_signature": "3f54d251cabed2c804f881e98de54d0d630971c2693201133ba65889053fd0ff",
+      "head_signature": "2a07fdf558ebd0bebbed8d3ef8c1b76e6910feae9afa642c407dd87b2d824b53"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115HValidation.cs",
@@ -591,11 +549,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase128Validation.cs",
       "validation_flag": "--phase128",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase128Validation.cs",
       "class": "HARNESS",
-      "reason": "Compare the installed release manifest and its inventory with the adopted archive.",
-      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease",
-      "base_signature": "310dde8ed32fb63ea4bb2e32694852aa7e18e17524757648bf133bfc3b210b49",
-      "head_signature": "436bacdaaadc4dcc752e542ab854f7bcaa87665969160bb308e85c515cb89d15"
+      "base_signature": "436bacdaaadc4dcc752e542ab854f7bcaa87665969160bb308e85c515cb89d15",
+      "head_signature": "5fc2b333e1bdc75089463016169e147e7781ca45e33542fd39313fc6878b074f"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_22Validation.cs",
@@ -609,11 +567,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
       "validation_flag": "--phase134-28",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase134_28Validation.cs",
       "class": "HARNESS",
-      "reason": "Run acquisition with a null sample and verify the registered executor sends no message.",
-      "replacement": "EmptyAcquisitionReturnsWithoutPublishing",
-      "base_signature": "ec35b91b371afe43ec393e5b59d696817530679c5b698884ad660be9a073396e",
-      "head_signature": "851127d1e4f52b4ad930446c24f0f23686fb70bcb81eb31ba9812d281173303c"
+      "base_signature": "851127d1e4f52b4ad930446c24f0f23686fb70bcb81eb31ba9812d281173303c",
+      "head_signature": "1e20335a2fc4390ef3c5cac31bd7e9f1faf98e550164853d43a7ab980be4dc30"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_30Validation.cs",
@@ -636,11 +594,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs",
       "validation_flag": "--phase163-32",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase163_32Validation.cs",
       "class": "HARNESS",
-      "reason": "Exercise the supported Lyrical middleware modes, ownership and orderly shutdown with a live context.",
-      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner, RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
-      "base_signature": "d371b8ea350d6497defacef7f780cfb120c326a1133df5a1ceb04001017bf19b",
-      "head_signature": "3b70ce4f82267dcb0f36dd2292b18b7ee3a652dc282e011ee23b153e7e910d43"
+      "base_signature": "3b70ce4f82267dcb0f36dd2292b18b7ee3a652dc282e011ee23b153e7e910d43",
+      "head_signature": "5242a26e4e01d40ad0a9bc17af994601cf2ca2270dd601ff46e618fb29107318"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_28Validation.cs",
@@ -672,11 +630,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
       "validation_flag": "--phase146b",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "R2fuLyricalRuntimePackageValidation.cs",
       "class": "HARNESS",
-      "reason": "Validate release metadata and exercise default, explicit and panel-selected middleware.",
-      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, PanelSelectionWinsOverInheritedMiddleware",
-      "base_signature": "d17268650d25040c3cf0241b36df8b74a9cc867a9216baf8b5786d75eb73311e",
-      "head_signature": "73003518063d233f25ebee1154e0246a2511b5762e52a1b0525a79c52317f06d"
+      "base_signature": "73003518063d233f25ebee1154e0246a2511b5762e52a1b0525a79c52317f06d",
+      "head_signature": "0d5d75da0fce35900a5894a7ea7bb19ff30f3a6f122445d1b4b2c59c8110a539"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
@@ -1050,43 +1008,37 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
       "validation_flag": "--phase175c",
+      "reason": "Remove 6 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyInspectorContract, Validate->VerifyPolicyResolverAndFrozenSessionState",
       "class": "C",
-      "base_signature": "48ef13bcc5c6f44ffcf9a78a43c364819e58a38d1f929bc9780c6c4ab427cb09",
-      "head_signature": "e0ce8ad898225ef0b0ceb5b842396307e14411c37651554863adf6cdd0f024fc",
-      "reason": "Phase 219 retires 2 source-text predicates verified by the listed FoxRun behavior tests.",
-      "replacement": "Existing windows-ros2-native behavior coverage registered on delivery.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.InheritedPublishUsesFrozenWebSocketSelection",
-          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
-          "lane": "windows-ros2-native"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.RosOnlyInheritedPublishRegistersAdditiveSinkAsSelectedEncoding",
-          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
-          "lane": "windows-ros2-native"
-        }
+      "base_signature": "e0ce8ad898225ef0b0ceb5b842396307e14411c37651554863adf6cdd0f024fc",
+      "head_signature": "575bbf56c0287d7bc0fb146371abac09b42eb9e08abe744f5d4300dabab913a4",
+      "retained_assertions": [
+        {"base_signature": "3b18adfe852a8240dc920ee4035c95dd3b924fdc3524ac717da97551829c9039", "head_signature": "8e078aed62f16bd4e7fe01a89b60b640d6955c81abf1774256b37730193ad172"},
+        {"base_signature": "5da9365545f9262e58f7346426cd3bf4ed7ec1ba4c7d168b772410901ef5c28a", "head_signature": "c62f255ba0ba024f9c9c9c6c56fffec7d768eecaeaffab2fd01acd917daf8b6e"},
+        {"base_signature": "9d0b4fab34224c23925b044726d83846f89b7ff7b2b0a6b16d0a54b4fded72b5", "head_signature": "b38ec5feee1a76f95c2272b2db809ec9eebd1d5ede27ed8d61482df5ea1c1963"},
+        {"base_signature": "d8aa60f6989c5be62f9618f6e5e4a74ee6f9a63102c522867f4f799be9ab66d2", "head_signature": "ecac14f551e65fbe25d9934213ea918268026976b3bce451c09dcd0db9aeb2d8"},
+        {"base_signature": "da00d9faf6ddc25f769956a51d37af1b9e210d7d00449030d55544394b2a312b", "head_signature": "415ca34821ff89cf84e5b5c9866259977b41814439296a75efedb59e511126db"},
+        {"base_signature": "e9ca578ef9ca70fe497d617cb25db9cd4130050863d91c12ae6918ffd35509ec", "head_signature": "242f8a737251fab99773142c1682ef122d16450d03ecc6d81df1b946b964b1ff"}
       ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
       "validation_flag": "--phase175c",
-      "reason": "Preserve the existing Class A predicates while adjacent migrated expressions change.",
-      "replacement": "Preserved structural predicates in --phase175c",
+      "reason": "Preserve the structural assertion in its reviewed expression after removing redundant predicates.",
+      "replacement": "FoxRunManagerWirePolicyValidation.cs",
       "class": "A",
-      "base_signature": "9d3e31410250b3fe69ce0bb3ac8fa89baab74ff2ff60767951aaa88be50e58c0",
-      "head_signature": "a5d7b63808439a06a6f02ac6800fa2eba280083cabcc5d41d487b9cbd2bed743"
+      "base_signature": "a5d7b63808439a06a6f02ac6800fa2eba280083cabcc5d41d487b9cbd2bed743",
+      "head_signature": "d68d4b04f4129bd6c8e76fd5700a6ef5b253e5f13ba4efaac0e9e88018faf7d8"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
       "validation_flag": "--phase175c",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "FoxRunManagerWirePolicyValidation.cs",
       "class": "HARNESS",
-      "base_signature": "f1f876a8059b7be45f200602f23a5eafc3803bcc62f32034bc8fbac124562f5d",
-      "head_signature": "2af8720e468e209093740d4375c0eeeaf1f3782b01b05da14c939bda922d403f",
-      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
-      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
+      "base_signature": "2af8720e468e209093740d4375c0eeeaf1f3782b01b05da14c939bda922d403f",
+      "head_signature": "baf2aa53c1412dafdefe90edaa4eea5fe4a9fdd55dd2fe12f282c71668e03a38"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackDuplexToolingValidation.cs",
@@ -1140,73 +1092,50 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
       "validation_flag": "--phase176",
-      "reason": "Preserve the existing Class A predicates while adjacent migrated expressions change.",
-      "replacement": "Preserved structural predicates in --phase176",
+      "reason": "Preserve the structural assertion in its reviewed expression after removing redundant predicates.",
+      "replacement": "FoxRunSubscribeDataValidation.cs",
       "class": "A",
-      "base_signature": "ebdee10515b2e6b5deaa77b6102f66d385f7806ac00d944666027940b5313ca0",
-      "head_signature": "fb42874c98ca88aaf1e65b06b6f7cff6ffccf83a7cca7797ad3178944d96d189"
+      "base_signature": "7b5772d82248c659f763a2c669160d1635216388834f500736f76dc7cb0b2fb1",
+      "head_signature": "bd9ba21eadd55a728a6eddca65d32e5e690f39afd121bd6c507268d84e1903dc"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
       "validation_flag": "--phase176",
-      "reason": "Validate subscription catalog responses and preserve the associated structural assertions.",
-      "replacement": "Direct --phase176 catalog validation against the response API.",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyInspectorWorkflow",
       "class": "C",
-      "base_signature": "e5d757a907ad657cc8a8db4dc77a4ab45b2ed6fd15bac5e3b509f63f653bff19",
-      "head_signature": "3787cd9061c9eab087051669a9e8e1361c63aa3de116634ea83958731cd57c77",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogProjectsOnlyOneEffectiveWebSocketProviderAndPreservesWireIds",
-          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogWithoutManifestReturnsEnabledResponseAndNoContracts",
-          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.DisabledCatalogPublishesVersionTwoAndExplicitFalseWithoutContracts",
-          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.ProtobufCatalogDescriptorRequiresRequestedTopicAndOptIn",
-          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
-          "lane": "sdk-xunit"
-        }
+      "base_signature": "3787cd9061c9eab087051669a9e8e1361c63aa3de116634ea83958731cd57c77",
+      "head_signature": "599753e03478881d03e6c14ab8d611260caaf3c0f61c2534b355eeb5a61c2cc8",
+      "retained_assertions": [
+        {"base_signature": "36f6123579871cf64848de9dff1559603dbf1d238ff88e73d792dc4a07e2585d", "head_signature": "5a02f4c79a0e78e44172688e677faee7859cf6bd5bd73808797cce03aaf34a81"}
       ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
       "validation_flag": "--phase179",
-      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
-      "replacement": "Exact harness signature for --phase179 in the catalog response batch.",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifyDiagnosticIdLegacyLedger.cs",
       "class": "HARNESS",
-      "base_signature": "962bc7e9fea9301ffb19f6e056df30abe07a31348d030a2a904f09111ca0d1f5",
-      "head_signature": "c956f1154eea3401dd8c5f168b8b95fc56a85354fcd45228f803662e8e8c55f0"
+      "base_signature": "c956f1154eea3401dd8c5f168b8b95fc56a85354fcd45228f803662e8e8c55f0",
+      "head_signature": "a47b510336236f30107da00f3d612ad584880cb586eb01fd10581b9f80cf0c51"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyManualOwnershipProbe.cs",
       "validation_flag": "--phase179",
-      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
-      "replacement": "Exact harness signature for --phase179 in the catalog response batch.",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifyManualOwnershipProbe.cs",
       "class": "HARNESS",
-      "base_signature": "3cbea0d65f96388a3a2908db66792a4154ee2e21caf334285b0e1b63b5f1b272",
-      "head_signature": "2f75e7278ecac8a4866bef396aa6216ff3d68dfedd8e7f610cc3c22e3e6807e4"
+      "base_signature": "2f75e7278ecac8a4866bef396aa6216ff3d68dfedd8e7f610cc3c22e3e6807e4",
+      "head_signature": "1782930b42896259d3a63a7d637ccdb644d96c149425e811fcb80fc80aafe1df"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyPermanentOptionalCompilationCiGates.cs",
       "validation_flag": "--phase179",
-      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
-      "replacement": "Exact harness signature for --phase179 in the catalog response batch.",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifyPermanentOptionalCompilationCiGates.cs",
       "class": "HARNESS",
-      "base_signature": "00218925998f48f7fa7c99b071194e635882720dd4b3f7b47745cb746a675823",
-      "head_signature": "4d2e863c1f3321d1f5557e180dbc185531169d536ede0575abeb261424297009"
+      "base_signature": "4d2e863c1f3321d1f5557e180dbc185531169d536ede0575abeb261424297009",
+      "head_signature": "2cacaf607382ca19040bbfd10a83cd5a9b8b1568bdbe87239e84ca21ff725dae"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackDuplexToolingValidation.cs",
@@ -1220,45 +1149,40 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
       "validation_flag": "--phase179",
-      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
-      "replacement": "Exact harness signature for --phase179 in the catalog response batch.",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "FoxRunRos2NativeSubscriptionValidation.cs",
       "class": "HARNESS",
-      "base_signature": "122ae354587db62b04bb2da5edc6ae3645f0c8861c61f9aead47e21562257637",
-      "head_signature": "2a7f60b8f10dfc50e721e6e2b21e402260d40b46b5a06cd5029043651d819294"
+      "base_signature": "2a7f60b8f10dfc50e721e6e2b21e402260d40b46b5a06cd5029043651d819294",
+      "head_signature": "7ed5b8efb573acdf5c047cbe6519b966b748574d148db3f085a24e255bbbf301"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
       "validation_flag": "--phase176",
-      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
-      "replacement": "Exact harness signature for --phase176 in the catalog response batch.",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "FoxRunSubscribeDataValidation.cs",
       "class": "HARNESS",
-      "base_signature": "9144e9bec88c7a5cf4ad51012f393e839157ea1a95eb743918262892813c11f4",
-      "head_signature": "77596c3046dec11f5faca58e82ba955289d0baa5a2681d3532c7dc1339cd7a7a"
+      "base_signature": "77596c3046dec11f5faca58e82ba955289d0baa5a2681d3532c7dc1339cd7a7a",
+      "head_signature": "26b57a2eb39d3761966a31d1fa7c71149d8b1e2f5ef9388b324e10f6f03ed524"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
       "validation_flag": "--phase179",
+      "reason": "Preserve the structural assertion in its reviewed expression after removing redundant predicates.",
+      "replacement": "VerifyDiagnosticIdLegacyLedger.cs",
       "class": "A",
-      "base_signature": "8c13805ab8c3794e387ab551358e7c04f3b042e4eae0543ced3a909a87704164",
-      "head_signature": "968cce7d8e36cb0436371b4d3f5461b36f377df171f388f9dc12f68aab4668d6",
-      "reason": "Validate subscription catalog responses and preserve the associated structural assertions.",
-      "replacement": "Direct --phase179 catalog validation against the response API."
+      "base_signature": "968cce7d8e36cb0436371b4d3f5461b36f377df171f388f9dc12f68aab4668d6",
+      "head_signature": "5a8d84e87f70d37e7cdfe3ae9cbfa505eddd2aee1dd80828276df2cede599fae"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
       "validation_flag": "--phase179",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "VerifyDiagnosticIdLegacyLedger.cs",
       "class": "C",
-      "base_signature": "2b9bdf171290ac40bb65c1b630f8f631b2360b61e938a17898b53ec8efa6461c",
-      "head_signature": "86e6aa715d2061dc42b7e73fac92c618150a5d811a2e2f4b158e8083d357bf5c",
-      "reason": "Validate subscription catalog responses and preserve the associated structural assertions.",
-      "replacement": "Direct --phase179 catalog validation against the response API.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionCatalogResponseTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogProjectsOnlyOneEffectiveWebSocketProviderAndPreservesWireIds",
-          "sha256": "c5b139925e6312be10494b5618b5026ed28d75dacef76fffdbce2bdfc4c92e19",
-          "lane": "sdk-xunit"
-        }
+      "base_signature": "86e6aa715d2061dc42b7e73fac92c618150a5d811a2e2f4b158e8083d357bf5c",
+      "head_signature": "633262d55eb6b59ee31a5179dbb037a27a92eb7c6996c9552ad0ad3e2c94256f",
+      "retained_assertions": [
+        {"base_signature": "abec45263b360a47edca637e9e491748783e410f87592594a182807735ae1a30", "head_signature": "a23641e7536fcf4b94173a40f73f74d7a3abfc6e8a55b07d12cd576c22eaff99"}
       ]
     },
     {
@@ -1632,46 +1556,972 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
       "validation_flag": "--phase53",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyTriggerApiSourceContract",
       "class": "C",
-      "base_signature": "6c725c1fc8bd6810391adb248a65b67365411c1e7b2a91f6674fb4e33c7f79f2",
-      "head_signature": "3304117b8c4f873a36d3c6d94b76cdc235a67de632c156b5cacbc10b55ecd1b3",
-      "reason": "Phase 219 retires 2 source-text predicates verified by the listed FoxRun behavior tests.",
-      "replacement": "Existing windows-ros2-native behavior coverage registered on delivery.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.InheritedPublishUsesFrozenWebSocketSelection",
-          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
-          "lane": "windows-ros2-native"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.RosOnlyInheritedPublishRegistersAdditiveSinkAsSelectedEncoding",
-          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
-          "lane": "windows-ros2-native"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.HiddenRecordingCannotConsumeUnavailableSelectedProvider",
-          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
-          "lane": "windows-ros2-native"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.ProviderlessDeclarationMayReportRecordingOnlySuccess",
-          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
-          "lane": "windows-ros2-native"
-        }
+      "base_signature": "3304117b8c4f873a36d3c6d94b76cdc235a67de632c156b5cacbc10b55ecd1b3",
+      "head_signature": "ba96bda2bf114b3146a84135b6d5edce263fe7e8ac4b196449917acb7b2e73d6",
+      "retained_assertions": [
+        {"base_signature": "548bde668344960da09975f8c98fe67e6833d9971d68d02a42447079a071427a", "head_signature": "f7894292905d3244df39db683831d122e39fe15d127371adf21b819cab9b3636"}
       ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
       "validation_flag": "--phase53",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase53Validation.cs",
       "class": "HARNESS",
-      "base_signature": "74357ab33db1053505dd3331af5e10b4caa970130be913a7d785cf355af27b5c",
-      "head_signature": "34c868beb85db843b8d7a66a14157f49f3bc67b78ed3a534cc56cab0b5098ed2",
-      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
-      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
+      "base_signature": "34c868beb85db843b8d7a66a14157f49f3bc67b78ed3a534cc56cab0b5098ed2",
+      "head_signature": "2a7da47316ffc44fccccc25cce19cceeabdffcc7cb3790b8d990680bd408290d"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyNoImplicitWebSocketInputFallback.cs",
+      "validation_flag": "--phase181",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "VerifyNoImplicitWebSocketInputFallback.cs",
+      "class": "C",
+      "base_signature": "47ed89c3408a872105fe64227a995fa710d37ef367b821194ff36ba92f217303",
+      "head_signature": "46e4911d248b8995586465365948b85a2bd843224a6817f01585be89e2fe67f0",
+      "retained_assertions": [
+        {"base_signature": "3ffcfed9b5ea8e124e06aa95168a7807820bfbd15f215083c1dc70913216183d", "head_signature": "07624d824311b1aed6da52375175edc9295fb0b015892c5bdb57306f2dc5ec24"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyNoImplicitWebSocketInputFallback.cs",
+      "validation_flag": "--phase181",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifyNoImplicitWebSocketInputFallback.cs",
+      "class": "HARNESS",
+      "base_signature": "ac889d30840f0c90eff5ab3e0651f46c73b88ffa116bfa046c4560111a5ed5c7",
+      "head_signature": "678c5176e939047814534dd382fdd1a80fc70ad90b180777428010b1a6e17821"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyTypesupportPreflightPresentation.cs",
+      "validation_flag": "--phase181",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifyTypesupportPreflightPresentation.cs",
+      "class": "HARNESS",
+      "base_signature": "efd454ff5209fe2cafe6775f07d2777ba651a2fda502d029e66c5716c4c81f83",
+      "head_signature": "f5567b93a6033717c9ffb43a24a67d3c8625a97cd49ed6933aacad5f37a8e7ba"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyManualOwnershipProbe.cs",
+      "validation_flag": "--phase179",
+      "reason": "Preserve the structural assertion in its reviewed expression after removing redundant predicates.",
+      "replacement": "VerifyManualOwnershipProbe.cs",
+      "class": "A",
+      "base_signature": "d9770980c705f88bdb3eed5588a5c659d820f70f4c60a3690cd4f019857bd58e",
+      "head_signature": "69eb60a3f9413c478a0f6318223e3aed8fd1c4b9e7863829fe5135bb31de50e6"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyManualOwnershipProbe.cs",
+      "validation_flag": "--phase179",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "VerifyManualOwnershipProbe.cs",
+      "class": "C",
+      "base_signature": "96074f89c21aaffdbf09075a0a1aba44c0ac30444a5b0fb66ecb5ae4b9b5a31b",
+      "head_signature": "089da3c87b4e51ffb7e09c59cce5cd1eaddf392917a83fb0e0727f3bb814b6dc",
+      "retained_assertions": [
+        {"base_signature": "4b592ac3cf2d97d697ed80e994cb2ec49253a3d382ab1d38070fcd440d64538c", "head_signature": "40507ae94b5694b89739c8ac859291eeed4f5f8e281a9ebb6232464ddf2a2ffd"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase110Validation/VerifyStringSmokeBatchAcceptance.cs",
+      "validation_flag": "--phase110",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifyStringSmokeBatchAcceptance.cs",
+      "class": "HARNESS",
+      "base_signature": "dc10aff2494601f0bda6c0430182a47c1db95fd91f6e791daf82a5d27a8b1c29",
+      "head_signature": "6822e8b8075c2e663d69050cfc8cd87b059b2a53b19ec57d5e36149b917d764e"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase129Validation/VerifyReleaseValidatorAcceptsV1SampleSet.cs",
+      "validation_flag": "--phase129",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifyReleaseValidatorAcceptsV1SampleSet.cs",
+      "class": "HARNESS",
+      "base_signature": "863e73f7f5d2226b9e39e3d6f7d3aefa7062ad5594a816b3840eec855ba68eaf",
+      "head_signature": "86bed5126f1d401e30d9e2a17cb88b0b40660ee04e5691c0f93f8b11b4e512de"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase130Validation/VerifyReleaseValidatorAcceptsV1SampleSet.cs",
+      "validation_flag": "--phase130",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifyReleaseValidatorAcceptsV1SampleSet.cs",
+      "class": "HARNESS",
+      "base_signature": "9ce0120277cfcc260c0800b4beeec52d1298feceaef193699e3265c79a9365a0",
+      "head_signature": "6f9f1b746ad677df3adf32c81c5435b0523df1f19c7e195b028bd02098527f98"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase134_17Validation/VerifySchemaManifestHardening.cs",
+      "validation_flag": "--phase134-17",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "VerifySchemaManifestHardening.cs",
+      "class": "C",
+      "base_signature": "2e9e6e1c7969859098e9c2f4c2871d003c85ffbfa8afe43b3bfe7589cdb07b52",
+      "head_signature": "c30a01a4ce5cb358e5d1b4209c3e267461c3ab4ea9d1dfe39cd8c79ef112fb1f",
+      "retained_assertions": [
+        {"base_signature": "2f9a64ce5c6416bca9607a832d2da80f75e88cb425646a9d63c9e8d96238b549", "head_signature": "eacbb4775c67ef368a578271248b1f660db4c651e287495ffb3fbb729770e537"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase134_17Validation/VerifySchemaManifestHardening.cs",
+      "validation_flag": "--phase134-17",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifySchemaManifestHardening.cs",
+      "class": "HARNESS",
+      "base_signature": "35f591b93d1a223963ea7aa997b04ba56c5875336a3b078d59916e6341e1c196",
+      "head_signature": "fa7cfbd071bb15f3cf44e268ccf9bc42b781e94a6e0f01df43afed088a7a8aa1"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138PValidation/WorkerTimeoutPathsUseGenerations.cs",
+      "validation_flag": "--phase138p",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "WorkerTimeoutPathsUseGenerations.cs",
+      "class": "C",
+      "base_signature": "35f9bdffab76c0f59c0084bf729b4eb2965619af20098b65a190844ef7849bb7",
+      "head_signature": "857efb8441bf4cc8ea494e239ea35b599ab0c88bd1e0637a92c05fdd551dbbfc",
+      "retained_assertions": [
+        {"base_signature": "96f0a81b3c022ced2e0d4ada709697f6074398e13410ae9efe3bd7af0e9c2a7e", "head_signature": "701d9cf1ac8ebc929b73d45ed470c19ce016e7ff69731087eb8c0c2cb31d47b1"},
+        {"base_signature": "d252590b8d974356265e68a0604d74732f4c1194a34f883cc39f35969cfcd232", "head_signature": "c6561deed30b4ba225946dec2e98e6b920c05f304efd4e74c0fb278337129186"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138PValidation/WorkerTimeoutPathsUseGenerations.cs",
+      "validation_flag": "--phase138p",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "WorkerTimeoutPathsUseGenerations.cs",
+      "class": "HARNESS",
+      "base_signature": "0a049c36916ffca7ed5fcbfa2d634c64867b26c9fb60181e151e8b7a8faa7d90",
+      "head_signature": "abb2ddafd6482b2142fa70876cf035623390a066dbcc96dbb9edac6d1c6d1290"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
+      "validation_flag": "--phase51",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "VerifySessionCachesPrioritizedTransportCapability.cs",
+      "class": "HARNESS",
+      "base_signature": "a4c3e33f8fcec3c46f1d25a3ce0557038307f590fde27cbe6efefe8570b61d7b",
+      "head_signature": "1f38a0eff86c4a7c07ebd8c62ee31869597f0a432b552b55494101c028bec123"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuActiveRuntimeSelectorValidation/RuntimeSwitchRequiresEditorRestart.cs",
+      "validation_flag": "--phase146a",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "RuntimeSwitchRequiresEditorRestart.cs",
+      "class": "HARNESS",
+      "base_signature": "9f524149b8356507e8649c400b3d1d91455537c0409c915c0440e042d347e215",
+      "head_signature": "16f7b8c5be6e046f4b95b17652e8fb0d8e97fdf948bed698aadf66c30fe3bfdf"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunConditionalPublishGateValidation.cs",
+      "validation_flag": "--phase141a",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyRuntimeGateContract",
+      "class": "C",
+      "base_signature": "70ceb612a553789dc7a7b10c62f26a468678b8885a3399f719fd901e8178567e",
+      "head_signature": "00462013298271f13d21d2b5a4ad47b3f480e3ab270277443889132476cfcad8",
+      "retained_assertions": [
+        {"base_signature": "c2aaf831cc9ed07b8c48783270ac65a6da48d708bab3aaea2d2d512906e9a848", "head_signature": "d5fde2376bd4c56a9e14cd315a90e3ecfa12faae2d183b4989279324c74c72ce"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunConditionalPublishGateValidation.cs",
+      "validation_flag": "--phase141a",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "FoxRunConditionalPublishGateValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "432ef2af7ea14225a17bb9dc0144e419106a126ce0e40e6a35f19aefab490bed",
+      "head_signature": "42a8e50b48044017d10f3961ad3b19a6f3e72ce7ea6d45b4d41ca4f741e59675"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunCustomRos2InterfaceValidation.cs",
+      "validation_flag": "--phase181",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "FoxRunCustomRos2InterfaceValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "72dc6f841fc2aad203b7a2558a8ac33f7c8b121f3f02d9254a5159264c26a9aa",
+      "head_signature": "0c05addb249605e138faa0c09fd6ca74435eedf3c31453f289707c5d4308e4d1"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceEditorSchemaPolishValidation.cs",
+      "validation_flag": "--phase141e",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyManagerInspectorServiceStatusSurface",
+      "class": "C",
+      "base_signature": "6343261966045c25be5ff21407c867e03254c71f5e42afc49d4d5137c67119bb",
+      "head_signature": "af8da7be4cbf8a64ee7012f83c78aa64c8482cab3dac2162c0450980278e95f3",
+      "retained_assertions": [
+        {"base_signature": "43d58555f822d1bbcf9ac02650fbc9c54c6d18b5d2408097f7305f800c438edc", "head_signature": "60ccc816eb6201c5b81458f977611ba8b2b2766b493c297065939b1c9e71a914"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceEditorSchemaPolishValidation.cs",
+      "validation_flag": "--phase141e",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "FoxServiceEditorSchemaPolishValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "0db9d2f10eb734bd83d02eab2c8a7754d3947be4d4818f28c7b0cfb6b9e8cdcd",
+      "head_signature": "8830607309ce13595a3c0d2fa5017753911f2821b1acbddde911ecc8c80029a8"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/MessagePackRawChannelEncodingValidation.cs",
+      "validation_flag": "--phase168",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyManagerAndPublisherSourceShape",
+      "class": "C",
+      "base_signature": "3c11820813b49c7726d19f62432132c21c078e8401882fdba3b86035be55f481",
+      "head_signature": "4cb80345319acb17d8fb5aadf578c5805533cd3e5041670f76726956852bf7c2",
+      "retained_assertions": [
+        {"base_signature": "6a4a3fc17eb91ea046a16e66fcf7db6ad650e4f5209aa3bc5a80bf2c8c3c1b55", "head_signature": "9bc19b099d249ebc119832cc13b93724b4c19f84b6627bb442c7feec96be0f84"},
+        {"base_signature": "bdf31c2b41325645e0b9ca33a4fe0ad058a75b97ad9283fe1a7e5422a75f47b0", "head_signature": "156b5ae74df378ca0a7afd4ec96885f3410e7677ea1cdd8eeda5ef013b3bef3e"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/MessagePackRawChannelEncodingValidation.cs",
+      "validation_flag": "--phase168",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "MessagePackRawChannelEncodingValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "34378e215e9eef4cfa4c4743ad4321616aa03146e681e9e5e51949e3316434cf",
+      "head_signature": "78102e0e6d1ce7a64b642326bb11c2b95065fa3774978de79de57734a13a64b1"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase110Validation.cs",
+      "validation_flag": "--phase110",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifySampleAdapter",
+      "class": "C",
+      "base_signature": "ff0d86e0e284b8330178240790c1ea926b8d70ce6c14bfd8cc5663ed79bd990b",
+      "head_signature": "0767bfa496aeb6ebc924cce2c04edd0e0b70b61d4517c2fc216ce051d70ed178",
+      "retained_assertions": [
+        {"base_signature": "09fe91cb7b1aaa08992cc4c0d83f34b763e40e0b96940afb9497bbf386b06178", "head_signature": "2b0c5400c9299892fe42eac7f7c2a2bc331fcbc5f10e9ffe62cf72526c1caff1"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase110Validation.cs",
+      "validation_flag": "--phase110",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase110Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "211d508e7addb3b8b8e654f95f703d3c4c19954da390f501e90b4396acfc0ab3",
+      "head_signature": "7ba7396ae1e37a883a54e8d415b572d47102f651375ed28308d707a8766753a9"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase113Validation.cs",
+      "validation_flag": "--phase113",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifySourceBoundariesAndWiring",
+      "class": "C",
+      "base_signature": "77a50163771cea017e5f8ce0c148c31ee9a4210b32632503f6bfabaaa1d9c8a0",
+      "head_signature": "f331dd44ba4523a194bfa55ab737cdaf117b1e99cb403503ebe220f2003180d9",
+      "retained_assertions": [
+        {"base_signature": "7792038fdb4120468bcf9e8eecf52111b3337574e8677c6912303007d45aca8f", "head_signature": "4c6cdf9c0b4ec257d9de3d3de0ba11c8f16a221f64c8c311505a1d30d0d50d77"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase113Validation.cs",
+      "validation_flag": "--phase113",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase113Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "152f8296cfba1f92fddec9c5511bbc00eea9f85ff7590edfdbf8432d719def21",
+      "head_signature": "4b0f58c3fae93c79b61f39e7af545649c2603f72b6e74e4b04cd69c10c985278"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase124Validation.cs",
+      "validation_flag": "--phase124",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyBuiltInFactoryCache[try|finally:normal:51452443b9fa7d22]",
+      "class": "C",
+      "base_signature": "f4d1cc270a305150f1159beb824e755135b65d2eb2828c65c6c12baa7623c776",
+      "head_signature": "28c1fdf04e6ca129c509452363a02d1c01bf22f11cf859c85c255b97165aebdc",
+      "retained_assertions": [
+        {"base_signature": "fb0b11c9f08b17039f164603accdda382c405628e1e43a7bf33cb1382d279aa3", "head_signature": "c3912d326f837c955c8cb5dd5b29a8b27dcf46d52eaa1c52de94b7a36a8d5c9d"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase124Validation.cs",
+      "validation_flag": "--phase124",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase124Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "d5b8ba057b2e2fc19cd0aea639cc8aa4a8403dd73fa58a1ca24c604b0303847b",
+      "head_signature": "4e856b6c3e3b21dd38bd40194d31e5e8fabfcf819202848f144c2566fc9a06cf"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase129Validation.cs",
+      "validation_flag": "--phase129",
+      "reason": "Remove 3 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyAcceptanceHelper",
+      "class": "C",
+      "base_signature": "9523e8163223a2b45c8fba83a56e47d00b2ae18e5b8023f2458b8dfc89167339",
+      "head_signature": "3e23cabb366d569027aa3886a45fff9d53d544aa01f112c9a58121cdd8fa541e",
+      "retained_assertions": [
+        {"base_signature": "265b5a375989ec29c865da625c38dec12dc74314817d6549131d794449e12b6c", "head_signature": "681b9c0b97371a58f6a9bb4ea7a2ade1c856de36fd61c39713467a33e89b09f7"},
+        {"base_signature": "c0e7786bf5a48121cd6b64f31f343d47843df2862fedeeb7a90bf8aebb74894b", "head_signature": "e7dcf6ff651a4d2a8136ecb0076edbc0a5e85604da8f07209beb518c0b51142c"},
+        {"base_signature": "d4a75d13b265a00277f66e5142e0a0d331b0faa3d71bb352c951a7e3e966318b", "head_signature": "ce228c090f33454770a58d13a4a01433210720f190b6abcb5fdfd6402286b6a1"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase129Validation.cs",
+      "validation_flag": "--phase129",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase129Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "a80ba987cb89dec9b2fd561865b4bad4d9258fb51391ffa6fe968aad26abd8ad",
+      "head_signature": "b75d34bb9f03ed8ea2bf21a7c9d60de2a4f71f5ce0e0f821d582b1caf831b374"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase130Validation.cs",
+      "validation_flag": "--phase130",
+      "reason": "Remove 3 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyAcceptanceHelper",
+      "class": "C",
+      "base_signature": "870d8fa6244ef39f2868b77644c428ff5757ceab9a8aa11c9fa6229086893723",
+      "head_signature": "0ed539a82ff313e84bb411ab356e52a41fc51e3794068ce15d11d232e3289a3e",
+      "retained_assertions": [
+        {"base_signature": "03616c54d185364576865ea33c5c2af5fa2b9bdbf3b063d185d519217e7a0d98", "head_signature": "a4a6b538f5d6818b4667d145602c42b8741a8fabecc3e7f1c0b103044fec9d9a"},
+        {"base_signature": "19cdca3844deb0557b7baadfb39c887b3db5c6de3514614659c03161383b9cfc", "head_signature": "958fdc18798ae3aedaf2c3f90aa488854d1404263817caa3f55b1c4615de7ec8"},
+        {"base_signature": "c0889694d149c53f76f9b0cd783d5e69797d51de37f70d1cea3dd86d13708121", "head_signature": "1650b967a46b470fce71d52faf1c3053affa59988e0bd946da579f70a1bb1ec8"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase130Validation.cs",
+      "validation_flag": "--phase130",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase130Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "99df3d6182da046cd98195dc977c171a2c881bc88ad2c1d559703de2756f1687",
+      "head_signature": "195b1127d57765161677f56153a2844b6d1bf524c161a9f19762f32b0a7887d5"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_17Validation.cs",
+      "validation_flag": "--phase134-17",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase134_17Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "630298e13b7736244379078ed21a9ea7b3ab48c09e95f841786a9dc51570a13c",
+      "head_signature": "519ef28ff314022ef67f4d85c293df17233c50586951d4de3b815ed9a2ee3691"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_31Validation.cs",
+      "validation_flag": "--phase134-31",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyConformanceWrapper, Validate->VerifyPerformanceBaselineRunner",
+      "class": "C",
+      "base_signature": "2b9bf9a48151703f3459f278c3142305db515d788e55c237c73e7ab76a161e94",
+      "head_signature": "c8c9b7a4207db1f938c292c8b4f8b9ad1f3410773aba12fa68e2718fb9a1499b",
+      "retained_assertions": [
+        {"base_signature": "1b6be28c5650aa042073f5d1c9d7928d382bda0e1859c66e852309943aae6106", "head_signature": "45f1ff8d0369f49a61266a5cb1665d90accbfbccd0b4456e6182be8e1c7ed899"},
+        {"base_signature": "ca2b3f768c2a0ce96b0c0b42b07fe1ff5abdd0d973df8abe244177607d8bde45", "head_signature": "b9e3e58fa6d15281bbe13deb5dbd78c7887cffbe316d904ce99097201a08fd9c"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_31Validation.cs",
+      "validation_flag": "--phase134-31",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase134_31Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "f49b068b3cfb63cb855710274d934e312685fe98d074f3e7b97b44a97a4a4f08",
+      "head_signature": "693461d4f8026d08c6133731c4ee41db7b9de6db5a7d41abce3ff5295d65d1cf"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_4Validation.cs",
+      "validation_flag": "--phase134-4",
+      "reason": "Remove 3 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyPublisherInspectorHelpersAvoidHotPathAllocations, Validate->VerifyTopicPredicate",
+      "class": "C",
+      "base_signature": "ba6fd71e2dab733c16a27522eb50285c13f0d729afb0b440c87f2024830f3a32",
+      "head_signature": "7d3cdf34a9416f45b718f8a52f084c538d11c5415c86e9a76e585ef0a9bc3fa6",
+      "retained_assertions": [
+        {"base_signature": "0fd7699732010b13bc740d3533bc1cccb323e5c9c94a396644eb92debe5f0649", "head_signature": "8b65891ee452f308d3f3b040575a775d8bb3375267309d1035e165eab4dfbaa6"},
+        {"base_signature": "d948bfd3700c07097a6b65d53050173cedea5a40f8602a6d1cf3378b0bf2542a", "head_signature": "1508d42aa661510a8e4ab81033dc9700758ae220a4349d0f4a1f41d2498f2f7b"},
+        {"base_signature": "e15322f2c57792f16275c948c9fafd695472bd0d5d108b6441466729ff8d9c0e", "head_signature": "97d18703ecfab6718cc0a39f9e578d4c32b6cb22a3f3817c8e2e3ddec38d0d9d"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_4Validation.cs",
+      "validation_flag": "--phase134-4",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase134_4Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "e40a6a5e563d229433d57f01b0ffe5c8aa98ae93e05df9c5d759e525677a3696",
+      "head_signature": "fb317e4efd7159fe3f1788180bf19a2df54cfbaf152062eba29b087a932dc7b0"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
+      "validation_flag": "--phase134-5",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifySchemaRegistryAndMetadataGuards",
+      "class": "C",
+      "base_signature": "ad0834fee19139d20d50b077f4983d147c3b3ccf229b1aeff6f1639392f62a01",
+      "head_signature": "3d8ae4ce51cf56b43579a220eba684103236f3650518fa835b803868e68c0e62",
+      "retained_assertions": [
+        {"base_signature": "b762072f80e2e34f86e9d991707cef0a99a945d2df1306142fa6ba3b4e329ed2", "head_signature": "62486d7af751c27ec2e1deb779fe85a780799d6ffa0b7a84f4415fae3dedcedc"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
+      "validation_flag": "--phase134-5",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase134_5Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "6a3924b9a95d1293e6e6c3fefd529afa7bc00d5b570376ce2fc7907989bf03ba",
+      "head_signature": "c52542eb89900b717741d0a90058cbc79f5b7d073f2192dbf36580237595ed6b"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
+      "validation_flag": "--phase134-6",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyTransportReviewHardening",
+      "class": "C",
+      "base_signature": "54af5ebb1ec829dbd171d51ded93f8993da2d4bcdf34a86cf2cfb2307af10932",
+      "head_signature": "86e73f1a7374231d2b8631cc7a0721694729837c0d5e0ac04b63d08651832755",
+      "retained_assertions": [
+        {"base_signature": "04327554f1c8867dc6926959eda1780eba9169cbd050f6a6ddbaf292cfd4fb37", "head_signature": "b7d2b38cb60767dd4f580b92860fa7104fbf3d5098d102e3ad842e1ee3c1daf9"},
+        {"base_signature": "b6536589c18bbb87605a89740f7959a8339b9cc8701bf2d1b3aa57313aa87bfc", "head_signature": "2eccc2cf8b8bae90e9ca7438cd5871f89c590e2e518121414c28e89ecaffc7c3"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
+      "validation_flag": "--phase134-6",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase134_6Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "66ebec6df69b76bccd05d1422e5a1848ceabfd352b45aeb91f231c3861ff78bb",
+      "head_signature": "840c9e9d2b13c59358b97c95b02198c45a81d00d46b3e28cfc75c2728a61aa7f"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138LValidation.cs",
+      "validation_flag": "--phase138l",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->PackedPointCloudModeUsesStandardSchemaAndNativeQueue",
+      "class": "C",
+      "base_signature": "221d95db921fa21a27cea2d80072a7c892c8f9f0e12505135ae211209b5bfcd8",
+      "head_signature": "e454b1c2253969bd96b3ac1e4ffedb738e703c7d4f4765fd4aa2bd88a6914cc5",
+      "retained_assertions": [
+        {"base_signature": "8cd426c6cafa3ed74afd71bba2a16062bc241324bc7bb546c8645d93858e66bd", "head_signature": "9e7bb01536c8b232a371e3dfe57ebb5da8ef47181fde02549ccb6e5526d9a068"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138LValidation.cs",
+      "validation_flag": "--phase138l",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase138LValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "1c18729ded18af0b93fcecef03867e997ab230b231758642ce96bf8213cc9b74",
+      "head_signature": "53b64d59989cc74cdbabfbc4347066ca9d3e408e463ad5667e484a18c66abd17"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
+      "validation_flag": "--phase138m",
+      "reason": "Remove 3 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->OptionalR2fuCameraBridgeStaysInOptionalPackage",
+      "class": "C",
+      "base_signature": "9f42ad6814d52e37f1b2983b8a3ebb1efdf7bbba68a39c5f1cf5617663b762d0",
+      "head_signature": "005dd841822005adf87da7d3cb14c17e2ec2f40234ab50852e0d423362565240",
+      "retained_assertions": [
+        {"base_signature": "3a19494232df312c5980ec8b3a734dc17db9ba200618632f4966363b71dbfb70", "head_signature": "6762734300a996adec2f54e0f8d36b9fc52b2c66363dd5d10043f861d50d1999"},
+        {"base_signature": "b1033162ebcf3f42f21a28530b96aeadf7ed9299b7435c20f5ef63646963d1f8", "head_signature": "df61789ba85ba9331dda9b14a380f6d26d2071c7744276cb17fae4f3dd9020ba"},
+        {"base_signature": "b7eea8e111f33582fdb0dd7a989cf02a6d62df9e4e575b9246d199dac6b80776", "head_signature": "970170d0f32b50e1d4380f7e5900540a0e82aa9a33943c504686b9e810e4ef3f"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
+      "validation_flag": "--phase138m",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase138MValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "6904f12ae155f95f57d4f20d20ad2b9fa018b3ee8fff750b291b2ef205bed492",
+      "head_signature": "954f6bc7311521cb890f433bc4d0a79a9a0a200c038b523a50a0cb8d9a0adcb4"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138PValidation.cs",
+      "validation_flag": "--phase138p",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase138PValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "54f07df4d7c1ffc659120908d8ba5fc3bb9ac145649dc8ac288aeea1f91e8c36",
+      "head_signature": "ec88399ea52c64bf3e8e3c4fa4a197c1585ebb1ba4b76f289c9cc04b40b1e84a"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
+      "validation_flag": "--phase138s",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->ImuMessageBuilderMapping",
+      "class": "C",
+      "base_signature": "f08127e2cc77da9ff31908b5944860ba567ed06d9041123878e53c7fc3cc335f",
+      "head_signature": "ba7d1a7d846a145e1552217fc4d5db5981ab33d7f9ee121c35647c6f456baf70",
+      "retained_assertions": [
+        {"base_signature": "5c8f293d8fc3c532e26a7f7bfda620357ee03e397be8005aed9b0bdcf3fe19e4", "head_signature": "e8beadbc2c3fd41286456ac98927e0275bb30930b3303dcb9378047f0307177b"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
+      "validation_flag": "--phase138s",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase138SValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "531f8048c9b9b53b041ff8ca86eccb24edacef5b902387ed9355b8a7eee5c296",
+      "head_signature": "913402eaedc69f285afc057cd056074c89f9cbc53a932d2dcaa1b7dca8a76b2e"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_16Validation.cs",
+      "validation_flag": "--phase140-16",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->PointCloudPublishFrameDocumentsMainThreadContract",
+      "class": "C",
+      "base_signature": "5985c863fdf075ca208d232a5d115e6895095beb54214322b5eadebcd1a5af24",
+      "head_signature": "5030428b5746e642429e231d53d11a19d5d1a1242189fac0a051fe52671e8fc9",
+      "retained_assertions": [
+        {"base_signature": "dd3fe4e2977c6cc264bb39852ddb1e4f7c20a7e8ab14baa7ad9e4cab7e479271", "head_signature": "32ed0ac1eee1070e5770c60fa4e23f8547956735068875a55fe0f778f9024579"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_16Validation.cs",
+      "validation_flag": "--phase140-16",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase140_16Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "7370176373ad1be210ff195573bfc149e984c4b4aeb98025473cf451996611a3",
+      "head_signature": "63ed3f219f80c3714e20b330d7c6f7edc661c8bba6be21a74d06b160738aff75"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140JValidation.cs",
+      "validation_flag": "--phase140j",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->SetupReplaySurfacesNonSchemaFailure",
+      "class": "C",
+      "base_signature": "7a033ca1295518b89a3eb7fbaa120b070bb4ff3c984a0c8d89eaf2084c986d1f",
+      "head_signature": "0c979d110687024865cccdef38ced146431254a7b264cc597cccce0dad452e4b",
+      "retained_assertions": [
+        {"base_signature": "d1b30e77e6a569608e1af1c9732cd4a5a710d523f2c36e9a069f957df9451118", "head_signature": "f31b86e1c1fcf6f98f4447d08029819239262ec157bb5999cf72d39c35f7adfc"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140JValidation.cs",
+      "validation_flag": "--phase140j",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase140JValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "1d5d2568d25a04fdae41b096577cc6a86ad553db1f9946b29227116c9e0ae0d4",
+      "head_signature": "de760256fbcd14b692746da284f52f6cc94707985af6a6749342fe1b529fe935"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase151Validation.cs",
+      "validation_flag": "--phase151",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyManagerProfilerLifecycleShape, Validate->VerifyUnityProfilerAdapterShape",
+      "class": "C",
+      "base_signature": "b35a6513f1fc3a87e948a4f800a8ce09f5c8d46e94169ad7e138a4052340657f",
+      "head_signature": "576e2115d4bbb9b448ab4a06957316fbc93817149a0d774d03160cbb3ddad9f8",
+      "retained_assertions": [
+        {"base_signature": "25d9d52c9965911811655de1aa7a232a5c34f91157a54f1d8a05fe08a64e03c8", "head_signature": "feddeecf2558f1ced2e46992339932aa3d7e7809afb4416ade6739f1a4f5a53e"},
+        {"base_signature": "a52f8964d9813f0725408fd63d124aeaad580fb1da0285a27e3ce8dbaafa0ff6", "head_signature": "fe7c40bd34f6d64997a1989b5b75eb8489d91217c4621e3e2000a8d29aedf432"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase151Validation.cs",
+      "validation_flag": "--phase151",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase151Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "9c752ba74fd0abb0ac39933c3d370dbc86cfc655bff9881b5fd3da4cc6741ba3",
+      "head_signature": "e50f19d38deb2c9b01a49d6ec51ee176ebaee7b479a163de52475a1ee93eecb5"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_18Validation.cs",
+      "validation_flag": "--phase163-18",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VirtualImuGuardsConflictingPhysicsOverrides",
+      "class": "C",
+      "base_signature": "b714a4faaf639644e62c27b50d412555f76fe40d1bdd2536800807f5d045909b",
+      "head_signature": "0637ab293631832cba8b3a44f7ae8b3c4030ef64e00814df0f9e9a80798cb834",
+      "retained_assertions": [
+        {"base_signature": "19d85079830aa0a304b7493a35c3d28ee27a4088580340018dbed0e9d52ae3fa", "head_signature": "be3deb17679c5913620f7c75249d439b13c9346548c42cc2be5506e6e88e1d82"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_18Validation.cs",
+      "validation_flag": "--phase163-18",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase163_18Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "1ad4e43de20f590796300330716f06607e17810443f70189b0e8c65c5c4ad6f1",
+      "head_signature": "3eb37dfe5dfdb6fed0ab64de89986b73f4cb2ccd5a44879e31ddbe3ce3f2750f"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_7Validation.cs",
+      "validation_flag": "--phase163-7",
+      "reason": "Preserve the structural assertion in its reviewed expression after removing redundant predicates.",
+      "replacement": "Phase163_7Validation.cs",
+      "class": "A",
+      "base_signature": "567775fb1356eb90cd484f95cc939e2c148c5e72ddcd6d93e280b1cab412d661",
+      "head_signature": "e9b5701fc0836f12a5174a2bb85ab9f7811173b231b1a4902cdeb3454fcb3638"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_7Validation.cs",
+      "validation_flag": "--phase163-7",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->RecordingControllerUsesAtomicConfigurationSnapshot",
+      "class": "C",
+      "base_signature": "e78991e07323cb6df8a0818e4b1b48483598d4c47f8b9a3966bfde208efbad9b",
+      "head_signature": "f21f662ee9a290bf414e5fe014b366875300f0c0b8f1480b847fce578c4f877f",
+      "retained_assertions": [
+        {"base_signature": "9ea504a76b8a2e2281cc6ed15e9d9c959a526e99f55c691f3737e813580308c1", "head_signature": "62a706af93e40b9e9f76657917910028b81044cec99a1f54d5765772cc04639c"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_7Validation.cs",
+      "validation_flag": "--phase163-7",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase163_7Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "add19a480bf98b0576c0ce9c07bdd43f07b380b34e4669ed582349f19e162426",
+      "head_signature": "1bba65b9f3311bd9877cdd3982dedda7f7b3721e3d4e8deacb5498d519be9528"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_10Validation.cs",
+      "validation_flag": "--phase164-10",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyReplayOptimizationsRemainInPlace",
+      "class": "C",
+      "base_signature": "97514c304b79a90d581b13a368db23e5c947a44705768c3b5655faa6ff03d51f",
+      "head_signature": "d21e71b4aa50874b9f30fac72e14c130f5147e6e7887069ddb21d23b30457d0e",
+      "retained_assertions": [
+        {"base_signature": "430e38463948a81cb07f2c8ad30ecd66fc3547f83bfd730edd218900828df20c", "head_signature": "197e7001bca22060c1980ef7ba4d23f3d8a083a492f5341a91a005e9b5613558"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_10Validation.cs",
+      "validation_flag": "--phase164-10",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase164_10Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "9ee5282926027988902fb8daba5a982f8225894ec6e51ebd2e58bca9061c98cd",
+      "head_signature": "e98ea6befe3ef6c28f27f93c2dff8dd3114242ec9a1ad082248623e497011356"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_3Validation.cs",
+      "validation_flag": "--phase164-3",
+      "reason": "Preserve the structural assertion in its reviewed expression after removing redundant predicates.",
+      "replacement": "Phase164_3Validation.cs",
+      "class": "A",
+      "base_signature": "05521f6345588b0ce1f1e56a674d7503d9af3c71f5b75af85a545ad89f0173e0",
+      "head_signature": "aeafb91c52888ec1366f72ac7cee2a7d7ea52183f819f98e195a1ffd9b5f90d3"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_3Validation.cs",
+      "validation_flag": "--phase164-3",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifySubscriptionRegistryAvoidsSingleAndBatchCopies, Validate->VerifyWebSocketMaskLoopAvoidsModulo",
+      "class": "C",
+      "base_signature": "c5c2bc81b6513541c2bdeb674b8f650bb861e1ef49473a62f81b593b8eee4a9e",
+      "head_signature": "0c94efb6056e05176c91e389e0e3dc256c07300946cf6921ac701f774a566eba",
+      "retained_assertions": [
+        {"base_signature": "0dd0a56f9d460945468a83586059d37761d35bda6fd41e8e64b10d0efdd8a528", "head_signature": "6d7bdb5ac8a4137d92e6ed26fab059139ab8d81763275fb02e06fbe0c3d34cc4"},
+        {"base_signature": "967025d797f174457bbd45bd3828b30ac536bf6631e7cc7d9c1acad23e16e1ba", "head_signature": "44484a353a96286f0b6ba080baba0445634d13effe2b3eac7173d79e007b0cb0"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_3Validation.cs",
+      "validation_flag": "--phase164-3",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase164_3Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "5d298312b0651d020d13ca6ccbaf4552f62a7201d782588e0bb03bc5435c89ab",
+      "head_signature": "59425f97a667df6c312ce23837789c34fdc2f221e76262b415a0447d18a4dc21"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_4Validation.cs",
+      "validation_flag": "--phase164-4",
+      "reason": "Preserve the structural assertion in its reviewed expression after removing redundant predicates.",
+      "replacement": "Phase164_4Validation.cs",
+      "class": "A",
+      "base_signature": "4d8952bb4a4bc26eaa601265b67498c31f9261b1e9e6b0ba40cd2d89fad39f40",
+      "head_signature": "476256943f6582d37e98732ba2c237265e14d2e1c505bf1f8d8ef0a5c7921a3d"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_4Validation.cs",
+      "validation_flag": "--phase164-4",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyServiceDrainAvoidsEmptyListAllocations",
+      "class": "C",
+      "base_signature": "c914d6b81a15f8bbf8b51fe5417648dc63ecca4fc4d932105820abfb808508d8",
+      "head_signature": "dcf183bd0e53f078189d85c388efc071c0c2f7f430576add1715c04ebfc14154",
+      "retained_assertions": [
+        {"base_signature": "8a6edf2dd48f61fd6d7dde5ab02b652f153d6d572aa6966a4ff8d55a1bafbc6a", "head_signature": "9c73d48ee43fe861cba879f9bd5d6c3b76780adc64793d254d087559cd5738cf"},
+        {"base_signature": "ba6c7efcc976d518d3912d4503b170e4b6620ccd98e3252fa326b485c25c8e51", "head_signature": "b5c9d9ca28a5f5817f01d83f22108d166e1a787ea3eea1d4c0db70fe52e2ccc8"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_4Validation.cs",
+      "validation_flag": "--phase164-4",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase164_4Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "eadcf4f859043f4e88d86e47a493636d6dfe74e27b191f803c76a8f8f53e7b47",
+      "head_signature": "f38cf5fd5019810510b2a5524fb4366388d18603691b59bf53146fbcae1f7ec5"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase51Validation.cs",
+      "validation_flag": "--phase51",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyServiceRequestJsonParsedOnce",
+      "class": "C",
+      "base_signature": "62d458b64130e87b4f9fcdbca39fd873cc67742271d7912ed74e37fc37e06374",
+      "head_signature": "969148db5b36ab222da560f6e7fbc2c1091791bc59ac62e37688e435851dae3f",
+      "retained_assertions": [
+        {"base_signature": "667e7ca48047cddf8f7f704c3d0e1f8b015398fe6810cf32efc50538d325445b", "head_signature": "c90729ffc5d0a8abe5dd0e4e355b2dee3dea3a32d8efb1f508497f3d86159a67"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase51Validation.cs",
+      "validation_flag": "--phase51",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase51Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "8fe3ab69b94d7613a43484154fe500d40078a26e5bb9305a098a4855f586a226",
+      "head_signature": "0a3fa7cdfbd9f7ac6c447ea4b2183dc28c63cc27eb062430f72236447a6bc155"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase57Validation.cs",
+      "validation_flag": "--phase57",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyPointCloudPublisherAppliesProgrammaticPointBudget",
+      "class": "C",
+      "base_signature": "31c5a26c044e7e1c13ec75639776d44f5977126389343731d8b605e70aada049",
+      "head_signature": "dd2fa2b10a4435bc3a02b79e93bdfba98393bc4289bbd0cfb4c17cc34062aafb",
+      "retained_assertions": [
+        {"base_signature": "51db9f0d91abc659c8df8ec5aa846dc8e7d5440f79b8d128669d84397c9f67f1", "head_signature": "00c71a72a3c20df82ffd26857516f905a92551b7d28aa0b17dc2eda672cc4de9"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase57Validation.cs",
+      "validation_flag": "--phase57",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase57Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "a62dd8afdcb2925f701c4c642d8cbc1e4deb934cf115e1cfc04289a087669699",
+      "head_signature": "228f39527c4299cb82d0d5a5435a5a8c2ecbd4aa9a3e5b954ded8e8cc966f70f"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase70Validation.cs",
+      "validation_flag": "--phase70",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyPlaybackControlBoundsGuards",
+      "class": "C",
+      "base_signature": "06a013cb8cc57d21af5b0dcc2c55a81d4da579b9f887d4638deb779c3b9947f3",
+      "head_signature": "0c1f92be2f230e61800a9bd5cd2b8c42c2e54e4f1707afd4054e25611c05dfec",
+      "retained_assertions": [
+        {"base_signature": "090fe1d441fc50ffb61f792e823951be1f38da8d35ac91a941367673456c145c", "head_signature": "4323b43b313ebe5b3abd4062aa11c765a3b147cd560cb56239bfca8176759010"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase70Validation.cs",
+      "validation_flag": "--phase70",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase70Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "f3cd2f5e7d5d51faa86b67d1fa52336428c9b230390f2ba2cdf98ddfac4304d7",
+      "head_signature": "801084f0ea12632dca611028ad17fa2c9f7172d713a759fd32ef1aaec74eb241"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase89Validation.cs",
+      "validation_flag": "--phase89",
+      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyDracoNativeCheck, Validate->VerifyLegacySpikePublisher",
+      "class": "C",
+      "base_signature": "8148d75b531f3fce6b2a22c2cee247c97cdd964a8e5e2c3330131bc8d5c8a5d1",
+      "head_signature": "c6fb19de594b48a3c1db4954c577de287a159f5beb0c16876ab2b0fd70f63e80",
+      "retained_assertions": [
+        {"base_signature": "28c60902b01600e2e09fa16fdc305e0951d3c94e5ed90d75e9b3e1eac3c7c85e", "head_signature": "869af2092c501ff4fff81d6b68b1293397687405bce065e184856fbbfdca3571"},
+        {"base_signature": "c8097e2e8e2fdefc6a7ffebdc25ee5317b1b8bb6aa59181bf9f5d0bbb3fd4572", "head_signature": "391246e409c32b32473e638b34f07d02351a84aa1137482c0d1b9aeb288d1052"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase89Validation.cs",
+      "validation_flag": "--phase89",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase89Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "c7fd3f0b9541d8c61a6c3c23276e311244fc85fb9f1eb2dff984686ab4902d40",
+      "head_signature": "fd98c36a1f0a3a89eca826c52fceaeb4f208d945da92a96b058a605beb4f2cbf"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase95Validation.cs",
+      "validation_flag": "--phase95",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifySourceIntegration",
+      "class": "C",
+      "base_signature": "f6938a8b3e7cedc0c9ff7713eb25b6ee165cab13cc9a58aedd88bc16cd69b530",
+      "head_signature": "7484dfa5c8bce33578f56dab8fc773490de08a6a3f2c07b8e541776a0e28449e",
+      "retained_assertions": [
+        {"base_signature": "63573cb45dd80907a332bfa2398441eafb6cabc4be0cd782e673693e80a75785", "head_signature": "b6cee2bba9216bb6c683341747c9d192795629c826a37e41d0cfa0d1a3b52961"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase95Validation.cs",
+      "validation_flag": "--phase95",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase95Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "f2705f1889d0e0251afbebed9f724e578628c5652b46bea3ad020264898b6660",
+      "head_signature": "c4737ba1ceee27c30cd30fd5fd8b637797896874097f53b297fdca3f80353b8f"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
+      "validation_flag": "--phase96",
+      "reason": "Remove 7 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifyRuntimeSourceIntegration",
+      "class": "C",
+      "base_signature": "1881c56bb7f01eb768d6b2addb276afca0bda34d69dfd641aa354a49a127bf1f",
+      "head_signature": "e7f5782075ed9fba6023edf0be413e36079a1d0b698781ac65b8ddccb14cd995",
+      "retained_assertions": [
+        {"base_signature": "187b5b3ed4d2c850240534a504a1b455deaf6014d32fb3f0d82242a94d02cccb", "head_signature": "5858c4d79da57c4dfe617055bdf4b814e9816a13cb06fb747e1fbd52ba73cac0"},
+        {"base_signature": "50fee4366644f09f0f0c8978126b01b024b633f097b8fec5eb2ddd835c8819ba", "head_signature": "b30c18ad1b3dcbf802e426bd5c28f1cdd8126926920744628a58e85637a44284"},
+        {"base_signature": "52c96541e84a2ed79eb58dbadfdf139382d38fea6aabc2db1c049a1f4d5c5146", "head_signature": "48e0bdb9570878eb1ccaa2dac05a1baaacf558cc12e770ea6f6336b5253abf5c"},
+        {"base_signature": "6650b18c792c5eb3e5b0800a87b334907776fe7d8a01997e92f71c8c754cbb99", "head_signature": "2c55fea15b77339ae36f3369d8cd0030e5b3476a1d52b3a605d52b995ee30ff1"},
+        {"base_signature": "798b38f5b90c000f0b6fd4942c3314ad3c310eea3cd518e6d89f8e70c3c7d78f", "head_signature": "961e9b9af6b7192bbde54cb60bcac1ff473bcfac5a5a4d2116cbd3a4810d5499"},
+        {"base_signature": "d7a6c6cd7ad0bee3fb495502ecd083944cb6f7ffefd0b2cb33af6ac116d50a2d", "head_signature": "f4f8ad6cde89a756563f0c14727b9afc7683d4e95c330352a9143ab21914c343"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
+      "validation_flag": "--phase96",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Phase96Validation.cs",
+      "class": "HARNESS",
+      "base_signature": "e4ca29214db1f5fbb3d984534cc95be5a7741a54d43b65e33faa3006d79c2d19",
+      "head_signature": "e352c8ff6b207511484932faff4d6322041dfc9bf08ac98d1afcff9bddc18e6e"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuActiveRuntimeSelectorValidation.cs",
+      "validation_flag": "--phase146a",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->DefineInstallerUsesOnlyBaseRuntimeSymbol",
+      "class": "C",
+      "base_signature": "c73f148c387b4e744828f70be54158941d78ce288eb7480afd222c33087248d2",
+      "head_signature": "e7ac3ab3355abb9d1d71ac1ea4756fef3006f6d52e93621b8e82d76d26bb1445",
+      "retained_assertions": [
+        {"base_signature": "e2d73f1307be88bba4352c56f4aa9127aa98debaa981ecafcd87d6e86cd2bcb5", "head_signature": "ee4f8619491640325c61a2bbb2dc7176927c74b242abf53f67beff0b0c39cd50"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuActiveRuntimeSelectorValidation.cs",
+      "validation_flag": "--phase146a",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "R2fuActiveRuntimeSelectorValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "5e24f354477f783007d6714c1a9f94cd3e4e8ce1e108af75670c85d7638343ad",
+      "head_signature": "84dba6c6363848f573cab30c46ac72f30fe8fd9d4ea003f9d0f04993237c5c65"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuNativeBridgeHotPathLifecycleValidation.cs",
+      "validation_flag": "--phase165",
+      "reason": "Preserve the structural assertion in its reviewed expression after removing redundant predicates.",
+      "replacement": "R2fuNativeBridgeHotPathLifecycleValidation.cs",
+      "class": "A",
+      "base_signature": "4efaba690c293e3928a6a1347aa817835f430796d78d0ded9e41b6f63ad6fb6e",
+      "head_signature": "0e86740787ee90f64389aa7f420200787a9a29ac3490516e605b9043543d9f53"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuNativeBridgeHotPathLifecycleValidation.cs",
+      "validation_flag": "--phase165",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Validate->VerifySharedLifecycleGateShape",
+      "class": "C",
+      "base_signature": "2dd5020a9dce18828dba09817d2c457714005a803fcfb7849b0bc494f6406783",
+      "head_signature": "a37e4c13b70f6b8d2f18020d5b2c11e186a13529fe2cc23c6f9e736c245caa41",
+      "retained_assertions": [
+        {"base_signature": "ab38ca8013c3aade0e4f7f6052829b308b1e595e15f8de1643cca61a80ae63c8", "head_signature": "6b5edc9ecf3bc81f122b29cd6ace6f475d5782ff4179f51eb14ab0db8c3d6ba4"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuNativeBridgeHotPathLifecycleValidation.cs",
+      "validation_flag": "--phase165",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "R2fuNativeBridgeHotPathLifecycleValidation.cs",
+      "class": "HARNESS",
+      "base_signature": "6c5b6fe3a838d8786549607522c83e3fb64cbbf9b6afbab3e94b2b03eb913248",
+      "head_signature": "99c4039ad06df7528b839429d4d45c6504189a79d58dec697b902a7b74c72dc2"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs",
+      "validation_flag": "",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "Ros2ForUnityPackageContractTests.cs",
+      "class": "C",
+      "base_signature": "a09643dd5e7edf137be046f7e57a492a6ebee8d4ca53d707d25a20d5b0479437",
+      "head_signature": "375a1d2cc37f3568a80872e839ae1a88d4721849fc575b815abd847ef3150873",
+      "retained_assertions": [
+        {"base_signature": "fbf4868f11bfb7a5c96efd5d8b9ee5f790eaa822d1019576047cbde49764bdfc", "head_signature": "a7cf8d27addffccc6df4f2dd972407b8dfa7d90ef8d406488d3cee055c76319e"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs",
+      "validation_flag": "",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "Ros2ForUnityPackageContractTests.cs",
+      "class": "HARNESS",
+      "base_signature": "f06aab3456ae4fef62acd87160292b29e0c2279ea20e5f9443be5760a898ead9",
+      "head_signature": "4234ff31c3104ba11adcdcfe72ae65307311fb44b6f3116f188b358529c808d8"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
+      "validation_flag": "",
+      "reason": "Remove 14 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "RemoteTimelineOptimizationTests.cs",
+      "class": "C",
+      "base_signature": "9b3a11fc5f2bd90e2b93683ada74f7f49eb930b11432a1dca145ed889423ddf3",
+      "head_signature": "690bdf7fcfdda6f6c5e5c5277379b7c1922f1b02c3410ae534a8b4430416370c",
+      "retained_assertions": [
+        {"base_signature": "1a6e92f45c20016032fe25dc52620a545d6672a956b2ce05d829434e7158ab7e", "head_signature": "1a6e92f45c20016032fe25dc52620a545d6672a956b2ce05d829434e7158ab7e"},
+        {"base_signature": "2d50efd8ba8ec807f0f98f9258f281bb440e233b6cee774e2f1b01e63e599c1f", "head_signature": "2d50efd8ba8ec807f0f98f9258f281bb440e233b6cee774e2f1b01e63e599c1f"},
+        {"base_signature": "35241077f51d1737e78349dc97818309887e5bec25bfc1fc954b2d5c9fc1312f", "head_signature": "35241077f51d1737e78349dc97818309887e5bec25bfc1fc954b2d5c9fc1312f"},
+        {"base_signature": "36cb72a72f88715fccce4abffca533d08922c807a906a383d5b944d7b4bd10fe", "head_signature": "36cb72a72f88715fccce4abffca533d08922c807a906a383d5b944d7b4bd10fe"},
+        {"base_signature": "406b6eecd413cae65893814548a5f55fa1f74874dcfc33dbfc60f0675ed2ce75", "head_signature": "406b6eecd413cae65893814548a5f55fa1f74874dcfc33dbfc60f0675ed2ce75"},
+        {"base_signature": "57eb34ecdd809c53b3f899531633b341e29b1eb86e690008abbdf3f270524c3c", "head_signature": "57eb34ecdd809c53b3f899531633b341e29b1eb86e690008abbdf3f270524c3c"},
+        {"base_signature": "6b7601161e0beb71498e1a47e9e4d960c8285c016cd6bc0a49eb604f9d49fd7d", "head_signature": "6b7601161e0beb71498e1a47e9e4d960c8285c016cd6bc0a49eb604f9d49fd7d"},
+        {"base_signature": "772051d565b9386b172a188e74770a793ad0f0e196506a9ba894038d582b4ebc", "head_signature": "772051d565b9386b172a188e74770a793ad0f0e196506a9ba894038d582b4ebc"},
+        {"base_signature": "83f65410483025661063ed6f290c9721e0e4f4b6a6135d775aacebf5d2950643", "head_signature": "83f65410483025661063ed6f290c9721e0e4f4b6a6135d775aacebf5d2950643"},
+        {"base_signature": "95aba3a8ed4473399a56f5976f2d9c213c464fa374585897ed8d628c2bbe562f", "head_signature": "95aba3a8ed4473399a56f5976f2d9c213c464fa374585897ed8d628c2bbe562f"},
+        {"base_signature": "99a2cc8b2ee68feb27efcd39c7133ca87de2a594e766f8788cbed24f95c27799", "head_signature": "99a2cc8b2ee68feb27efcd39c7133ca87de2a594e766f8788cbed24f95c27799"},
+        {"base_signature": "a235724f07afc8f1d31d122032ff17e15b5db35225aa7ce970a1ac9c11a3ec10", "head_signature": "a235724f07afc8f1d31d122032ff17e15b5db35225aa7ce970a1ac9c11a3ec10"},
+        {"base_signature": "f391a80a8e82226348de004b9b1d67499365c22fdb74eed0212431468819e0f9", "head_signature": "f391a80a8e82226348de004b9b1d67499365c22fdb74eed0212431468819e0f9"},
+        {"base_signature": "feaa865e2fbd8e0e612e88a8a2d1596a045dfd6cd80a761545503400fdbab74d", "head_signature": "feaa865e2fbd8e0e612e88a8a2d1596a045dfd6cd80a761545503400fdbab74d"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
+      "validation_flag": "",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "SampleToolingOptimizationTests.cs",
+      "class": "HARNESS",
+      "base_signature": "31d1299b982ba84ee5db8ee429a4658b078e6b44bd25d447902491883db25037",
+      "head_signature": "20a014de4c784f0dc415a4c59736f102f627e53d74adb9c83b228489f7a91cc9"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
+      "validation_flag": "",
+      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
+      "replacement": "WorkstreamBClosureTests.cs",
+      "class": "C",
+      "base_signature": "0ce18b446c0862a731eb61bf59b270299a76686aa312bb0432ca10005dccde96",
+      "head_signature": "380909b4eb030a83342fcba4dbbea01771550367207220ece87adbea241ca05c",
+      "retained_assertions": [
+        {"base_signature": "03d7e2b86ccc3f9ae6c92ae6c45ff0fa14370ddd6f37077aacfe34f2c4530f7f", "head_signature": "30a1869f578574a380bec358a66ca6f8c880502a6b57a51cdf3ea09f9ae9c3b0"}
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
+      "validation_flag": "",
+      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
+      "replacement": "WorkstreamBClosureTests.cs",
+      "class": "HARNESS",
+      "base_signature": "46745b49a5734bdeacb2fa3955b19fe5513269a80fe27ef530bfff386a83c74b",
+      "head_signature": "a8a1eac40b82525262addd41c823ce4f30795faafdddd446bdce701a8af6a140"
     }
   ],
   "required_behavior_runs": {
