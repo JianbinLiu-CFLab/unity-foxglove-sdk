@@ -120,10 +120,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "30fb1c206d559c059134bca082679120b360b422306ddca9390d5593482e6ea1",
-      "head_signature": "97b2cc5c488b263f602a2e4149e90d8e0a19479a7d8518a91ed30e2d0c0abb77",
-      "reason": "The replay restart ordering test stops racing a thread-pool timer and checks worker exit or bounded retirement directly.",
-      "replacement": "UnityReplayCursorEndpointGenerationTests restart ordering HARNESS"
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 UnityReplayCursorEndpointGenerationTests harness",
+      "base_signature": "c69d22a8e0c77e38c0395cfd39b31048a64039ace6995b3d169d8fa5f1e02557",
+      "head_signature": "a808a767bbb786e4cc8ac4e14a1ec324019250bb20711524015b6f83be7df2c9"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
@@ -839,21 +839,15 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
       "validation_flag": "--phase139d",
       "class": "C",
-      "reason": "Exercise explicit snapshot, ordinary cursor range delivery, and separation from WebSocket replay data.",
-      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
-      "base_signature": "a7d167c6c84b7f80b54d781e663a221c68b104cfb50f7dfedcb30f6d3aaa9a12",
-      "head_signature": "124bcb1951121020468458ef571b420017df6ea50f069f1d18c5dab3f7001122",
+      "reason": "Retire 2 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
+      "replacement": "AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
+      "base_signature": "124bcb1951121020468458ef571b420017df6ea50f069f1d18c5dab3f7001122",
+      "head_signature": "5ace3a2f36362248e37e43ef15fc32e2946d88de768e374c0d8bc4f093a03d01",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
-          "sha256": "d7a63e7b29e75ca47d8001269a5cc717195e7b0943fe06ee9c84ae917e9149e8",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneSnapshot.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
-          "sha256": "8df0d974cf20f2034f5f41bafb364afea29ba674d85d1d9c67df0d5da53d3088",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ReplayCursorProgressEndpointTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorProgressEndpointTests.AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
+          "sha256": "a898a4c29b199791545a94444d91efafd4aa67aae51922e192b125d95bc21211",
           "lane": "sdk-xunit"
         }
       ]
@@ -894,37 +888,37 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase114Validation/VerifyDocs.cs",
       "validation_flag": "--phase114",
       "class": "HARNESS",
-      "reason": "Keep the unchanged documentation assertions and approve the shared Phase114 harness fingerprint.",
-      "replacement": "--phase114",
-      "base_signature": "4cf8188d08c6e191e5ea61986802d7c36c18aa1e1795bf746f31e279f6774baa",
-      "head_signature": "f0387f1818a6350cee22d9f4cf7e5fab812c4e2db13908a7c52521131560718e"
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 VerifyDocs harness",
+      "base_signature": "f0387f1818a6350cee22d9f4cf7e5fab812c4e2db13908a7c52521131560718e",
+      "head_signature": "49c5b2b105f7111c1bf0316ec4f52088e30439bcbc024cd9a38ee0bdcac4d168"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase139DValidation/VerifyMethodExtractorHandlesLiteralBraces.cs",
       "validation_flag": "--phase139d",
-      "reason": "Record the changed shared harness of the Phase139D partial type. This section remains byte-identical.",
-      "replacement": "Phase139D validation partial type harness",
       "class": "HARNESS",
-      "base_signature": "a63568540fd5b74192fadb8d280be0783e879779d0da8f3d321847c3977282d1",
-      "head_signature": "2e8c3b334d0c8973974636692f82a3e9b9223cf12776179c6e37a61e5fa4a41a"
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 VerifyMethodExtractorHandlesLiteralBraces harness",
+      "base_signature": "2e8c3b334d0c8973974636692f82a3e9b9223cf12776179c6e37a61e5fa4a41a",
+      "head_signature": "c1d39bc9f402867db2e871366a4759cc686243dda8e5bff3231922de0e57bbc7"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase114Validation.cs",
       "validation_flag": "--phase114",
       "class": "HARNESS",
-      "reason": "Exercise the recorded schema mismatch and compare the caller's failure with the runtime log.",
-      "replacement": "--phase114",
-      "base_signature": "6a758836d90736a0de1115e7095877a66f20e5f4a7c9a20e122cf0afe710764e",
-      "head_signature": "6614306878a8074f5ff8fdaba91e56d44ef85b0c908c544458f0beee1a4bcf6e"
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 Phase114Validation harness",
+      "base_signature": "6614306878a8074f5ff8fdaba91e56d44ef85b0c908c544458f0beee1a4bcf6e",
+      "head_signature": "533e0065859ddff5fd255fa58686d0904337d406fc22894ada3f1c2bf6ce1727"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
       "validation_flag": "--phase139d",
-      "reason": "Exercise the default panel POST and the paused clock through a range read and an explicit seek.",
-      "replacement": "forwards a Foxglove seek to loopback by default without seeking the host, ReadingRemoteMcapRangeLeavesTheClockPausedUntilAnExplicitSeek",
       "class": "HARNESS",
-      "base_signature": "3f0d7b4fc752dfa22d63ccab7388f73dbfb70871c3a6f416eb941535746806cd",
-      "head_signature": "2f902fa444be7ccd4d77dc0b2d092d7cea6e0c78ce8a17f6a6a99552367ef77e"
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 Phase139DValidation harness",
+      "base_signature": "2f902fa444be7ccd4d77dc0b2d092d7cea6e0c78ce8a17f6a6a99552367ef77e",
+      "head_signature": "b7ba2dca3225e13c6f4a5a61ab9a2cfb0989045091ee717cf58e864a3977544d"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
@@ -2522,6 +2516,226 @@
       "class": "HARNESS",
       "base_signature": "46745b49a5734bdeacb2fa3955b19fe5513269a80fe27ef530bfff386a83c74b",
       "head_signature": "a8a1eac40b82525262addd41c823ce4f30795faafdddd446bdce701a8af6a140"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase140_3Validation/VerifyPhase173024SessionLockBoundaries.cs",
+      "validation_flag": "--phase140-3",
+      "class": "HARNESS",
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 VerifyPhase173024SessionLockBoundaries harness",
+      "base_signature": "7a3880e855cda1601d2b1dd54a57700359b7f462a90e827cf4c382dc5c4348ce",
+      "head_signature": "fa3f00ec544d2c0e86e9b2ec24c9af0af713c94208205f6be20fb653cd72e437"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase114Validation.cs",
+      "validation_flag": "--phase114",
+      "class": "C",
+      "reason": "Retire 1 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
+      "replacement": "RecordingIdentityUsesSchemasActuallyWrittenAfterLateRegistration",
+      "base_signature": "117f8d96b378ce30b845233ef1f45703171b884fe56a95b98eea83c3bd16e5fd",
+      "head_signature": "3cc04da67e184ef1163f646343c27b4e3c9aebec0c219372833cf4b97c71dd1d",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunCompatibilityAnalyzerTests/VersionTwoRecordsUseLegacyFieldProjectionWhenMetadataGainsFields.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunCompatibilityAnalyzerTests.RecordingIdentityUsesSchemasActuallyWrittenAfterLateRegistration",
+          "sha256": "2abee67f95c45a1d2e4a04e098b1d89ddf65f0b27f04ae2e1723acb64b7ea1ec",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase119Validation.cs",
+      "validation_flag": "--phase119",
+      "class": "C",
+      "reason": "Retire 4 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
+      "replacement": "DataRequestsReuseOneSourceStampPerRequest, UnauthorizedMultiSourceRequestsDoNotExposeCapabilityChecks, StreamRoutesHonorCurrentRecordingIdentity",
+      "base_signature": "6a9d22a2a415c72ae63b093de0db99f598ff417f6a4d19c507b209ddba8f1cec",
+      "head_signature": "8e863ed00f4053fdaf12a5c89c07ddff28de9b6a35e287438a53107f283be2a4",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapHttpServerBoundaryTests.cs",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.DataRequestsReuseOneSourceStampPerRequest",
+          "sha256": "310d459fa70ccd777a8e583f542419dd75b27da07b3220c19187932f1a3e49e6",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapHttpServerBoundaryTests.cs",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.UnauthorizedMultiSourceRequestsDoNotExposeCapabilityChecks",
+          "sha256": "310d459fa70ccd777a8e583f542419dd75b27da07b3220c19187932f1a3e49e6",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/StreamRoutesHonorCurrentRecordingIdentity.cs",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.StreamRoutesHonorCurrentRecordingIdentity",
+          "sha256": "e24dede63d3adbcbb5546773f6b7d24cf1d532fee986946d8784c340fb490a2d",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase119Validation.cs",
+      "validation_flag": "--phase119",
+      "class": "HARNESS",
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 Phase119Validation harness",
+      "base_signature": "1a34cde2a671e4967212fb81bdefa8baefd276ca86d8ede174f8f355acdc465a",
+      "head_signature": "6055e2ae5c544192ee77f758f3c6c098622f92781bc40853609d95cef4de04a0"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_11Validation.cs",
+      "validation_flag": "--phase140-11",
+      "class": "C",
+      "reason": "Retire 1 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
+      "replacement": "CreateSliceRejectsCapBeforeReadingRecordsBeyondBudget",
+      "base_signature": "f11e961afca91b07a7ab17b59183765f7bb613ed5d1a182d3b38927d92a56415",
+      "head_signature": "376e0222ff2c65725c7bdfb1497ca6eb165cbd0e4bd0a59bd5ae5c2403242dc1",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapRangeWriterTests.cs",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapRangeWriterTests.CreateSliceRejectsCapBeforeReadingRecordsBeyondBudget",
+          "sha256": "bd256e17252ba9299f1817a314d0e83113ac63f0c23d2e90abc7919a03ca8387",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_11Validation.cs",
+      "validation_flag": "--phase140-11",
+      "class": "HARNESS",
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 Phase140_11Validation harness",
+      "base_signature": "9452f299e21f23fd8d1667d567e7c23539f59bacd1a16c7bc61cbc46386bbc15",
+      "head_signature": "1eb66efa828d3f87d8f036a868cd6782663f00eb5debd627d1b11f0ff3c9e73f"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_3Validation.cs",
+      "validation_flag": "--phase140-3",
+      "class": "C",
+      "reason": "Retire 1 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
+      "replacement": "AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
+      "base_signature": "83e7ea930f03cf418b95dbeccabd25453b232d2063cf2a4f2e06af5b46f48db5",
+      "head_signature": "49b7db3e2dcf3a229b41ced907d35a02b34719d1b285187231dca8d3c04a8889",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ReplayCursorProgressEndpointTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorProgressEndpointTests.AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
+          "sha256": "a898a4c29b199791545a94444d91efafd4aa67aae51922e192b125d95bc21211",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_3Validation.cs",
+      "validation_flag": "--phase140-3",
+      "class": "HARNESS",
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 Phase140_3Validation harness",
+      "base_signature": "e85b03cd8a1d828bb161b8e6ce9fd121ae214ce1ca823b4a2ae64d894ff053a1",
+      "head_signature": "2e6c6da4941c1bf53be1cb9249d42b74ea49b48ee0cd6df2518f5bc57e95af94"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase149BValidation.cs",
+      "validation_flag": "--phase149b",
+      "class": "C",
+      "reason": "Retire 2 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
+      "replacement": "AmendmentStatisticsAccumulateRecordsWhenIndexesWereOmitted",
+      "base_signature": "7b17afcc59499c4be9d87529d810ed7993dd8f3e11cec14aa1ba1c17114b655f",
+      "head_signature": "13648549c54c47cac630b6bd248b98bdd03c99457c7d558b9aa8beef1f2a7cdf",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDataLoaderReviewTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapDataLoaderReviewTests.AmendmentStatisticsAccumulateRecordsWhenIndexesWereOmitted",
+          "sha256": "09e1859a1e7642fa39881bd90e2fbe40e83c9fbb610d25ce2c03718febf2eb10",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase149BValidation.cs",
+      "validation_flag": "--phase149b",
+      "class": "HARNESS",
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 Phase149BValidation harness",
+      "base_signature": "6f4b6693f316a08c4b4ca740f1233b70cd6155fdd143c0c16fa2431f2547a960",
+      "head_signature": "0c71510726821d4e3824953edf6de3f4b2aff199339ef88039df9045a42bbff4"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
+      "validation_flag": "--phase163-47",
+      "class": "A",
+      "reason": "Keep the existing structure checks and accept the narrower mixed compression assertion.",
+      "replacement": "Retained Phase163-47 compression and fixture predicates",
+      "base_signature": "d54876f9cc46d746d267e5bad680c6816cc5ade596a231d183f1ce7bffe6a1d6",
+      "head_signature": "75e24c696b24d02ab9d13409621eeb9897448c62430bfaf367ee4a2ecc833ce1"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
+      "validation_flag": "--phase163-47",
+      "class": "C",
+      "reason": "Retire 5 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
+      "replacement": "CompressionSizeMismatchesThrowInvalidDataException",
+      "base_signature": "2edf7b5e8ac035a1c24e05999174d55102ee020b1819efad3d4946353d5dfd4b",
+      "head_signature": "ccbf7f5353b25bfd972a8c6e93d9008ccd8c1d1269d516b271257c99bb88bae6",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapLengthPrefixBoundsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapLengthPrefixBoundsTests.CompressionSizeMismatchesThrowInvalidDataException",
+          "sha256": "9e553b7774206f876aa70d67bbfeb5ff58a8b908d9439d2072d8439b22985471",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
+      "validation_flag": "--phase163-47",
+      "class": "HARNESS",
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 Phase163_47Validation harness",
+      "base_signature": "44763da49c03f86a5708707a4bb4debd364d924d506da78329970df847fb9733",
+      "head_signature": "99ea51f42f8fa8bdd94f3fa3a7fa98c4dc409225981e0d8fffa22b6cd4abd3c6"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_11Validation.cs",
+      "validation_flag": "--phase164-11",
+      "class": "C",
+      "reason": "Retire 1 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
+      "replacement": "PendingQueueSortsAgainAfterSortedQueueReceivesMoreMessages",
+      "base_signature": "b1ee97bdd2da1b2ef44bd0589f580fd3d8c4337e869669f20978feafb061231e",
+      "head_signature": "de1d3b2a825bda776845fd8d60229dc7422a87be742131a6f9a2c4725ae3711f",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/McapReplayHelperExtractionTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.McapReplayHelperExtractionTests.PendingQueueSortsAgainAfterSortedQueueReceivesMoreMessages",
+          "sha256": "d3d97e7d6358968f570bfdbbea94ad5cf7b92f6792166f8f7ef400e6a5a76b85",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_11Validation.cs",
+      "validation_flag": "--phase164-11",
+      "class": "HARNESS",
+      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
+      "replacement": "Phase 219 Phase164_11Validation harness",
+      "base_signature": "4000bde517144d9c4d868027feca2ff70efdd61a8da42f95a0bae90dc25d1769",
+      "head_signature": "fa9565709c76eb2456a5a091c611afc1203a260829193c6cb79e857e849f8b33"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "reason": "Retire 1 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
+      "replacement": "RestartDoesNotPublishTheNextListenerBeforeTheOldWorkerRetires",
+      "base_signature": "e36e656c41004eb157f58d78e44381c8d1eae6978c973a08fe94188b3290446d",
+      "head_signature": "03b37cfef0ab6083985b3ef4c04906985340acf2a477cfefb9e76700fb6b878b",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Replay.UnityReplayCursorEndpointGenerationTests.RestartDoesNotPublishTheNextListenerBeforeTheOldWorkerRetires",
+          "sha256": "a57336c6e064f3c3d7328d539175853c0eff918fa496547cf410d612f86bbf55",
+          "lane": "sdk-xunit"
+        }
+      ]
     }
   ],
   "required_behavior_runs": {
