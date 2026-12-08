@@ -51,7 +51,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.Contains("if (!_publishOnEnable || IsReplaySuppressed)", shouldPublish, StringComparison.Ordinal);
             Assert.Contains("if (!_publishOnEnable || IsReplaySuppressed)", shouldPublishFixed, StringComparison.Ordinal);
-            Assert.Contains("_supportedEncodingSummaryCache", source, StringComparison.Ordinal);
             Assert.Contains("get { return _supportedEncodingSummaryCache ??= BuildSupportedEncodingSummary(); }", source, StringComparison.Ordinal);
             Assert.Contains("InvalidateSupportedEncodingSummaryCache();", source, StringComparison.Ordinal);
             Assert.Contains("cache the value locally before", source, StringComparison.Ordinal);

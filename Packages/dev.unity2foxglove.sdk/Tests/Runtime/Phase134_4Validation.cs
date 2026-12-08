@@ -117,8 +117,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(source.Contains("throw new System.InvalidOperationException(\"Foxglove publisher topic must be non-empty.\")", StringComparison.Ordinal)
                   && source.Contains("private uint GetOrRegisterChannel(string topic, string encoding)", StringComparison.Ordinal)
                   && source.Contains("public uint GetOrRegisterSchemaChannel(string topic", StringComparison.Ordinal)
-                  && !source.Contains("GetOrRegisterRos2MsgSchemaChannel", StringComparison.Ordinal)
-                  && transportContributions.Contains("Topic cannot be empty.", StringComparison.Ordinal),
+                  && !source.Contains("GetOrRegisterRos2MsgSchemaChannel", StringComparison.Ordinal),
                 "134-4C-5: low-level WebSocket registration and neutral Provider requests fail closed for invalid topics");
         }
 

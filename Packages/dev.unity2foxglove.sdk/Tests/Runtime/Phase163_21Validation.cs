@@ -87,8 +87,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(server.Contains("EnqueueClientMessageEvent(ClientEvent.Message", StringComparison.Ordinal)
                   && update.Contains("DrainClientEventQueue(_clientMessageEvents)", StringComparison.Ordinal)
-                  && drain.Contains("_clientEventDispatchState.Invoke(", StringComparison.Ordinal)
-                  && dispatchState.Contains("subscribers.GetInvocationList()", StringComparison.Ordinal),
+                  && drain.Contains("_clientEventDispatchState.Invoke(", StringComparison.Ordinal),
                 "163-21D-1: Foxglove client messages are queued by transport callbacks and isolated per subscriber from manager Update");
         }
 

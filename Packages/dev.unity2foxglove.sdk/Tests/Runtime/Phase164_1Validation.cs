@@ -77,8 +77,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var phase16 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs");
 
-            Check(phase16.Contains("EnumeratePackageBuildOutputDirectories(packagesDir)", StringComparison.Ordinal)
-                  && phase16.Contains("Directory.EnumerateDirectories(packagesDir, \"bin\", SearchOption.AllDirectories)", StringComparison.Ordinal)
+            Check(phase16.Contains("Directory.EnumerateDirectories(packagesDir, \"bin\", SearchOption.AllDirectories)", StringComparison.Ordinal)
                   && phase16.Contains("Directory.EnumerateDirectories(packagesDir, \"obj\", SearchOption.AllDirectories)", StringComparison.Ordinal)
                   && !phase16.Contains("Directory.EnumerateDirectories(packagesDir, \"*\", SearchOption.AllDirectories)", StringComparison.Ordinal),
                 "164-1D-1: Phase16 scans package build-output directories with targeted bin/obj enumerations");

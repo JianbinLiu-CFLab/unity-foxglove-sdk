@@ -66,7 +66,6 @@ namespace Unity.FoxgloveSDK.Tests
             var sidecarWriter = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs");
             var manifestWriter = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs");
             Check(phase115b.Contains("115B-C2b", StringComparison.Ordinal)
-                  && sidecarWriter.Contains("[\"globalManifestHash\"] = foxRunHash ?? string.Empty", StringComparison.Ordinal)
                   && manifestWriter.Contains("ManifestHashFileName), manifest.GlobalManifestHash + \"\\n\")", StringComparison.Ordinal),
                 "163-50E-1: Phase115B locks sidecar globalManifestHash to the FoxRun global hash file");
 

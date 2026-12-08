@@ -25,7 +25,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var source = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
 
-            Assert.Contains("ShouldSuppressLiveOutputForReplay", source);
             Assert.Contains("SuppressLivePublishersForReplay", source);
             Assert.Contains("if (ShouldSuppressLiveOutputForReplay", source);
         }

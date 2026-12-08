@@ -76,7 +76,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(source.Contains("length <= 0 || length > MaxAccessUnitBytes", StringComparison.Ordinal),
                 "134-25B-5: experimental OpenH264 sidecar rejects negative, zero, and oversized access-unit lengths");
             Check(source.Contains("WaitForWorkerTasks", StringComparison.Ordinal)
-                  && source.Contains("stop?.Dispose();", StringComparison.Ordinal)
                   && source.IndexOf("WaitForWorkerTasks", StringComparison.Ordinal) < source.IndexOf("stop?.Dispose();", StringComparison.Ordinal),
                 "134-25B-6: experimental OpenH264 sidecar waits for worker tasks before disposing cancellation state");
             Check(source.Contains("FramesSubmitted => Volatile.Read", StringComparison.Ordinal)

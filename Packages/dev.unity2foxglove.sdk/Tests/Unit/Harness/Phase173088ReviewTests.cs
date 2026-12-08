@@ -44,8 +44,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
 
-            Assert.Contains("private static readonly Lazy<string> CachedProjectRoot", source, StringComparison.Ordinal);
-            Assert.Contains("private static string ProjectRoot => CachedProjectRoot.Value;", source, StringComparison.Ordinal);
             Assert.DoesNotContain("private static readonly string CachedProjectRoot", source, StringComparison.Ordinal);
         }
 

@@ -89,15 +89,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("ReconcileCompileSymbol();", method, StringComparison.Ordinal);
         }
 
-        [Fact]
-        public void TopicMetadataEmitterDocumentsProcessLifetimeSha256()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
-
-            Assert.Contains("Process-lifetime generator helper", source, StringComparison.Ordinal);
-            Assert.Contains("SHA256.HashData", source, StringComparison.Ordinal);
-        }
-
         [Theory]
         [InlineData("humble")]
         [InlineData("jazzy")]

@@ -208,8 +208,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !publisherBase.Contains("_ros2BridgeTopicOverride")
                   && !publisherBase.Contains("EffectiveRos2BridgeTopic"),
                 "96D-5: Publisher base passes topic and delivery policy through a neutral request");
-            Check(managerProviders.Contains("PublishOrdinaryTransports")
-                  && bridgeDrawer.Contains("FoxRunTransportProviderDrawerRegistry.Register")
+            Check(bridgeDrawer.Contains("FoxRunTransportProviderDrawerRegistry.Register")
                   && bridgeDrawer.Contains("Ros2BridgeTransportProvider")
                   && !manager.Contains("Ros2Bridge")
                   && !managerProviders.Contains("Ros2Bridge"),

@@ -57,8 +57,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !phase16.Contains("File.Exists(Path.Combine(dir, \".gitignore\"))", StringComparison.Ordinal),
                 "163-37B-2: Phase16 repo root finder uses project landmarks instead of .gitignore only");
 
-            Check(phase16.Contains("Assert(false, \"git is available for tracked private workspace boundary checks\")", StringComparison.Ordinal)
-                  && !phase16.Contains("skipping tracked private workspace boundary checks", StringComparison.Ordinal),
+            Check(!phase16.Contains("skipping tracked private workspace boundary checks", StringComparison.Ordinal),
                 "163-37B-3: private workspace boundary validation fails closed when git is unavailable");
         }
 

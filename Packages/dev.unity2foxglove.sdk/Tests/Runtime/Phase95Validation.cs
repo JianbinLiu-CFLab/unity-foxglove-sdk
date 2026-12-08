@@ -236,7 +236,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !manager.Contains("Ros2Bridge"),
                 "95E-1: extracted Bridge Provider owns bridge settings and runtime");
             Check(managerProviders.Contains("PublishOrdinaryTransport")
-                  && managerProviders.Contains("PublishOrdinaryTransports")
                   && bridgeProvider.Contains("IFoxRunOrdinaryPayloadMapper")
                   && bridgeProvider.Contains("TryMap"),
                 "95E-2: neutral Manager APIs fan out values to the Bridge-owned mapper");

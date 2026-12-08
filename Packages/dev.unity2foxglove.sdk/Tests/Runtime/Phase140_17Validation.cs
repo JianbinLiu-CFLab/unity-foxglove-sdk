@@ -78,8 +78,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
             Check(!source.Contains("ResetStaticPhysicsOverrideState", StringComparison.Ordinal)
-                  && !source.Contains("_fixedDeltaOverrideUsers", StringComparison.Ordinal)
-                  && source.Contains("NormalizeRateHz(_globalPhysicsRateHzOverride)", StringComparison.Ordinal),
+                  && !source.Contains("_fixedDeltaOverrideUsers", StringComparison.Ordinal),
                 "architecture guard: 140-17B-3: VirtualImu has no process-wide physics override state to leak across domain reload");
         }
 

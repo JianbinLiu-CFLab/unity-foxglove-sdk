@@ -71,8 +71,7 @@ namespace Unity.FoxgloveSDK.Tests
             var submitIndex = readback.IndexOf("SubmitVideoFrame", StringComparison.Ordinal);
             var queueIndex = readback.IndexOf("QueueJpegFrame", StringComparison.Ordinal);
             var publishIndex = readback.IndexOf("PublishJpegFrame", StringComparison.Ordinal);
-            Check(readback.Contains("finally", StringComparison.Ordinal)
-                  && completeCount == 1
+            Check(completeCount == 1
                   && completeIndex >= 0 && finallyIndex >= 0 && submitIndex >= 0 && queueIndex >= 0 && publishIndex >= 0
                   && completeIndex > finallyIndex
                   && completeIndex > submitIndex

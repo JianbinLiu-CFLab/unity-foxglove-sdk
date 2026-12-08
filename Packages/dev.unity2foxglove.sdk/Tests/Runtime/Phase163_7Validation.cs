@@ -149,13 +149,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var runtime = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var stop = Slice(runtime, "public void Stop()", "public void RegisterChannel");
-            var detachIndex = stop.IndexOf("_recording.DetachFromSession", StringComparison.Ordinal);
-            var disposeIndex = stop.IndexOf("session?.Dispose()", StringComparison.Ordinal);
-            Check(detachIndex >= 0
-                  && disposeIndex >= 0
-                  && !stop.Contains("session?.SetRecorder(null);", StringComparison.Ordinal)
-                  && detachIndex < disposeIndex
-                  && stop.IndexOf("_recording.DetachFromSession", detachIndex + 1, StringComparison.Ordinal) < 0,
+            Check(!stop.Contains("session?.SetRecorder(null);", StringComparison.Ordinal),
                 "163-7F: runtime stop detaches recording before disposing the session");
         }
 

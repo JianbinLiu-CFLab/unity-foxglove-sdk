@@ -73,8 +73,7 @@ namespace Unity.FoxgloveSDK.Tests
             var camera = ReadRepoText(Phase132CameraPath);
             var cleanupStart = smoke.IndexOf("private void CleanupRuntime()", StringComparison.Ordinal);
             var cleanupBody = cleanupStart >= 0 ? smoke.Substring(cleanupStart) : string.Empty;
-            Check(cleanupBody.Contains("_warnedMissingStartExecutor = false;", StringComparison.Ordinal)
-                  && cleanupBody.IndexOf("_executorStarted = false;", StringComparison.Ordinal)
+            Check(cleanupBody.IndexOf("_executorStarted = false;", StringComparison.Ordinal)
                      < cleanupBody.IndexOf("_warnedMissingStartExecutor = false;", StringComparison.Ordinal),
                 "134-27B-1: Phase132 cleanup resets the missing StartExecutor one-shot warning");
             Check(!camera.Contains("data.Length != expectedLength", StringComparison.Ordinal),

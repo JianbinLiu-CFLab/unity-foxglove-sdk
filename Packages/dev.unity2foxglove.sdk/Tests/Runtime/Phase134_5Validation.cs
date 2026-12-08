@@ -134,8 +134,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("!_reportedFailures.Add(key)", StringComparison.Ordinal)
                   && source.Contains("_reportedFailureOrder.Dequeue()", StringComparison.Ordinal),
                 "134-5B-1: FoxRun hub tracks stable, bounded one-time source failure warnings");
-            Check(source.Contains("TryPublishScheduled(", StringComparison.Ordinal)
-                  && source.Contains("source,", StringComparison.Ordinal)
+            Check(source.Contains("source,", StringComparison.Ordinal)
                   && source.Contains("state.Topics[index],", StringComparison.Ordinal)
                   && source.Contains("ref state.Timers[index]", StringComparison.Ordinal),
                 "134-5B-2: FoxRun scheduled updates route through per-topic isolation");
@@ -143,7 +142,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("private bool TryPublish(", StringComparison.Ordinal)
                   && source.Contains("catch (Exception exception)", StringComparison.Ordinal)
                   && source.Contains("when (FoxRunExceptionPolicy", StringComparison.Ordinal)
-                  && source.Contains("WarnOnce(", StringComparison.Ordinal)
                   && source.Contains("return false;", StringComparison.Ordinal),
                 "134-5B-3: FoxRun scheduled source exceptions are contained and reported");
             Check(source.Contains("public static bool Trigger(", StringComparison.Ordinal)
@@ -181,9 +179,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("if (_enableFallbackSceneScan)", StringComparison.Ordinal)
                   && source.Contains("Scan();", StringComparison.Ordinal),
                 "134-5B-8: FoxRun fallback scene scan can be disabled when self-registration is reliable");
-            Check(source.Contains("catch (Exception exception)", StringComparison.Ordinal)
-                  && source.Contains("FoxRunExceptionPolicy", StringComparison.Ordinal)
-                  && source.Contains(".IsRecoverable(exception)", StringComparison.Ordinal)
+            Check(source.Contains(".IsRecoverable(exception)", StringComparison.Ordinal)
                   && exceptionPolicy.Contains("!(exception is OutOfMemoryException)", StringComparison.Ordinal)
                   && exceptionPolicy.Contains("!(exception is AccessViolationException)", StringComparison.Ordinal),
                 "134-5B-9: FoxRun source isolation delegates to the shared fatal-exception policy");

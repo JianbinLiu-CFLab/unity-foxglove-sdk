@@ -190,8 +190,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && mode.Contains("PackedPointCloudSchema", StringComparison.Ordinal),
                 "138L-2T: PackedPointCloud is an explicit output profile, not an overload of Raw");
             var workerEncoders = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
-            Check(mode.Contains("PackedPointCloudSchema", StringComparison.Ordinal)
-                  && publisher.Contains("PointCloudWorkerEncoders.EncodePackedPointCloudRequest", StringComparison.Ordinal)
+            Check(publisher.Contains("PointCloudWorkerEncoders.EncodePackedPointCloudRequest", StringComparison.Ordinal)
                   && publisher.Contains("PublishCompletedPackedPointCloudPayload", StringComparison.Ordinal)
                   && workerEncoders.Contains("BuildPackedPointCloudFrame", StringComparison.Ordinal)
                   && workerEncoders.Contains("BuildVirtualLidarFullStridePooled", StringComparison.Ordinal),

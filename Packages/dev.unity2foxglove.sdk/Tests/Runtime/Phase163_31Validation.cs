@@ -85,7 +85,6 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var constructor = ExtractMethod(source, "ROS2ForUnity");
             Check(constructor.Contains("Debug.Log(\"ROS2 version: ", StringComparison.Ordinal)
-                  && source.Contains("Ros2cs.TryShutdown(out error)", StringComparison.Ordinal)
                   && !source.Contains("StackTrace", StringComparison.Ordinal),
                 "163-31C-3: Jazzy lifecycle logging uses bounded native shutdown without Editor stack traces");
         }

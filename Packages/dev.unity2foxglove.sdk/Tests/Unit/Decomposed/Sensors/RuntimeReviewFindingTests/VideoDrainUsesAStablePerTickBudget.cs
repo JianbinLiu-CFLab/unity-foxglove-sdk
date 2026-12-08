@@ -181,7 +181,6 @@ public sealed partial class RuntimeReviewFindingTests
             var editor = Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraInfoPublisherEditor.cs");
             var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
 
-            Assert.Contains("imagePublisher?.SensorCameraSourceCamera", info, StringComparison.Ordinal);
             Assert.Contains("WarnSourceCameraMismatch", info, StringComparison.Ordinal);
             Assert.Contains("WarnOrthographicCamera", info, StringComparison.Ordinal);
             Assert.Contains("var imageSourceCamera = imagePublisher?.SensorCameraSourceCamera;", info, StringComparison.Ordinal);
@@ -381,7 +380,6 @@ public sealed partial class RuntimeReviewFindingTests
             Assert.Equal("edited", lifecycle.Configuration.FrameId);
 
             var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            Assert.Contains("_configurationLifecycle.Activate(new LidarRuntimeConfiguration(", lidar, StringComparison.Ordinal);
             Assert.Contains("_configurationLifecycle.Configuration", lidar, StringComparison.Ordinal);
             Assert.DoesNotContain("_activeConfiguration", lidar, StringComparison.Ordinal);
             Assert.Contains("_configurationLifecycle.Deactivate()", lidar, StringComparison.Ordinal);

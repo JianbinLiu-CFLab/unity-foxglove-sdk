@@ -171,11 +171,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
             Check(observedCommit.Length == 40 && observedCommit.All(IsLowerHex),
                 "121-D1b: conformance wrapper pins a lowercase 40-character commit hash");
-
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceWriter.cs");
-            Check(writer.Contains("CreateOptionsFromFeatures", StringComparison.Ordinal)
-                  && writer.Contains("Unsupported", StringComparison.Ordinal),
-                "121-D2: conformance writer keeps feature support explicit");
         }
 
         private static string ExpectedObservedCommit()

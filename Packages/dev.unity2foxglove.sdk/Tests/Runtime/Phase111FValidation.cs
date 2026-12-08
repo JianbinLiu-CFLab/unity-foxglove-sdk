@@ -156,7 +156,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && currentLifecycle,
                 "111F-E2: ROS2ForUnity uses deterministic ownership instead of finalizer shutdown");
             Check(runtime.Contains("StopAllExecutorsForRosShutdown", StringComparison.Ordinal)
-                  && runtime.Contains("TryReleaseNativeContextLocked", StringComparison.Ordinal)
                   && runtime.IndexOf("StopAllExecutorsForRosShutdown", StringComparison.Ordinal)
                      < runtime.IndexOf("TryReleaseNativeContextLocked", StringComparison.Ordinal),
                 "111F-E2b: ROS2ForUnity stops executors before native context release");
@@ -186,7 +185,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "111F-E4c: ROS2UnityComponent uses constant-time executable de-duplication");
             Check(component.Contains("private bool StopExecutor()", StringComparison.Ordinal)
                   && component.Contains("executor.IsExecutorThread", StringComparison.Ordinal)
-                  && component.Contains("executor.Stop()", StringComparison.Ordinal)
                   && component.Contains("MarkRuntimeShutdownPendingExecutor()", StringComparison.Ordinal)
                   && component.Contains("QuarantineNodesAfterExecutorTimeout", StringComparison.Ordinal)
                   && component.Contains("TryDetachRuntimeState(executorStopped, out instance)", StringComparison.Ordinal),

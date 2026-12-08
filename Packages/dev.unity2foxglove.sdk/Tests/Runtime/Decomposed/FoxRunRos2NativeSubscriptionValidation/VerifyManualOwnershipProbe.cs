@@ -94,7 +94,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && probe.Contains("[SerializeField] private FoxRunDeliveryHistory capturedDeliveryHistory", StringComparison.Ordinal)
                   && probe.Contains("[SerializeField] private int capturedDeliveryDepth", StringComparison.Ordinal)
                   && probe.Contains("FoxRunSubscriptionSessionChanged +=", StringComparison.Ordinal)
-                  && probe.Contains("FoxRunSubscriptionSessionChanged -=", StringComparison.Ordinal)
                   && OccursBefore(
                       onEnable,
                       "AttachManagerSessionPolicyObserver();",

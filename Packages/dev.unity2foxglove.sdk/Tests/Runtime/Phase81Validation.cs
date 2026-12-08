@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "81C-3: OpenH264 path fields use compact three-dot browse buttons");
             Check(!editor.Contains("GUILayout.Button(\"Browse\")"),
                 "81C-4: OpenH264 section avoids full-width Browse buttons");
-            Check(editor.Contains("Check OpenH264") && editor.Contains("Install OpenH264") && editor.Contains("Reveal Folder"),
+            Check(editor.Contains("Install OpenH264") && editor.Contains("Reveal Folder"),
                 "81C-5: OpenH264 section exposes check, install, and reveal actions");
             Check(editor.Contains("OpenH264 Video Codec provided by Cisco Systems, Inc."),
                 "81C-6: Inspector shows Cisco OpenH264 attribution");

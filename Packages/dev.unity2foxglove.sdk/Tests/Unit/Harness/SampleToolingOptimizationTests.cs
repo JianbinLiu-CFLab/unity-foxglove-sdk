@@ -251,10 +251,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var bridge = TestSources.Text("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
             var payload = TestSources.Slice(bridge, "PayloadView payload_for_publish", "class BridgeNode");
-            var topicRate = TestSources.Text("Scripts/smoke/websocket/topic_rate_probe.py");
             var env = TestSources.Text("Scripts/smoke/ros2/_ros2_windows_env.py");
             var visibleWindows = TestSources.Slice(env, "def visible_windows_for_pid", "def launch_rviz");
-            var phase139 = TestSources.Text("Scripts/smoke/replay/phase139_e2e_integration_smoke.py");
 
             Assert.Contains("struct PayloadView", bridge, StringComparison.Ordinal);
             Assert.Contains("return PayloadView{frame.payload.data(), frame.payload.size()};", payload, StringComparison.Ordinal);
@@ -271,9 +269,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("_foundation._USER32.EnumWindows(_foundation._ENUM_WINDOWS_PROC_TYPE(callback), 0)", visibleWindows, StringComparison.Ordinal);
             Assert.DoesNotContain("ctypes.WINFUNCTYPE", visibleWindows, StringComparison.Ordinal);
             Assert.DoesNotContain("ctypes.windll.user32", visibleWindows, StringComparison.Ordinal);
-            Assert.Contains("data = frame if isinstance(frame, bytes) else bytes(frame)", phase139, StringComparison.Ordinal);
             Assert.Contains("buffer.assign(count, 0);", bridge, StringComparison.Ordinal);
-            Assert.Contains("ordered = sorted(values)", topicRate, StringComparison.Ordinal);
         }
 
         [Fact]

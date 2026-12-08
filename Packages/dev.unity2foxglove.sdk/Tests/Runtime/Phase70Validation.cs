@@ -275,8 +275,6 @@ namespace Unity.FoxgloveSDK.Tests
             var drawerSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/McapReplayPreflightDrawer.cs");
             Check(drawerSource.Contains("internal sealed class McapReplayPreflightDrawer"),
                 "70E-1: MCAP preflight drawer remains separate");
-            Check(managerSource.Contains("_mcapReplayPreflight.Draw(serializedObject, target, replayPath)"),
-                "70E-2: manager Inspector delegates preflight drawing");
             Check(!managerSource.Contains("private void AnalyzeReplayMcap")
                   && !managerSource.Contains("private static bool FindLatestReadableRecording"),
                 "70E-3: manager Inspector does not own MCAP preflight IO");

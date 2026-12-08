@@ -199,7 +199,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var sameOrChild = MethodFromSource(source, "IsSameOrChildPath").ToFullString();
             var equal = MethodFromSource(source, "PathsEqual").ToFullString();
 
-            Assert.Contains("PathComparison", source, StringComparison.Ordinal);
             Assert.Contains("PathComparison", sameOrChild, StringComparison.Ordinal);
             Assert.Contains("PathComparison", equal, StringComparison.Ordinal);
         }
