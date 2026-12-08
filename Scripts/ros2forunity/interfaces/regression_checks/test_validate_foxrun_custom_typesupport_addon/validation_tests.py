@@ -147,6 +147,15 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
             fixture.refresh_inventory()
             self._assert_invalid(fixture)
 
+    def test_addon_cannot_ship_a_runtime_owned_dll_name_in_different_case(self) -> None:
+        """Reject a packaged DLL that would prevent runtime plugin registration."""
+        with self._fixture() as fixture:
+            fixture.write("Runtime/Ros2ForUnity/Plugins/Windows/x86_64/BASE-RUNTIME.DLL", b"duplicate")
+            fixture.refresh_inventory()
+
+            with self.assertRaisesRegex(AddonValidationError, "remove-runtime-owned-native-plugins"):
+                validate_addon(fixture.request)
+
     def test_native_plugin_importer_is_required_for_every_native_library(self) -> None:
         """Reject a native typesupport closure that Unity cannot load as a plugin."""
         with self._fixture() as fixture:
