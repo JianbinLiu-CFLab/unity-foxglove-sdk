@@ -1711,6 +1711,7 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.ConversionMatchesLegacyOutputForRepresentativeFrames",
       "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.InvalidInputsReturnFalseWithError",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.ContractNormalizesEmptyAndWhitespaceEncodingToJson",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.ContractNormalizesNullInputsAndRejectsMissingTopic",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers",
