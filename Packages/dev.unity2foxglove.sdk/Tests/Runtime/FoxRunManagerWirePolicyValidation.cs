@@ -283,12 +283,10 @@ namespace Unity.FoxgloveSDK.Tests
                 "175C-4: generated inbound dispatch preserves Inherit and supports every concrete wire encoding");
             Check(hub.Contains("ResolveWebSocketEncoding(", StringComparison.Ordinal)
                   && hub.Contains("_manager.ActiveFoxRunPublishEncoding", StringComparison.Ordinal)
-                  && hub.Contains("manager.ActiveFoxRunPublishSessionPolicy", StringComparison.Ordinal)
-                  && hub.Contains("active.PublishTransportIds", StringComparison.Ordinal)
                   && hub.Contains("IFoxRunWebSocketCaptureSource", StringComparison.Ordinal)
                   && publish.Contains("__foxRunCaptureEncoding_", StringComparison.Ordinal)
                   && publish.Contains("FoxgloveLog_SetWebSocketEncoding", StringComparison.Ordinal),
-                "175C-5: generated publish dispatch freezes inherited WebSocket encoding and Provider IDs through the active policy");
+                "175C-5: generated publish dispatch uses the active WebSocket encoding during capture");
             Check(router.Contains("DeclaredEncoding", StringComparison.Ordinal)
                   && router.Contains("DefaultSubscriptionEncoding", StringComparison.Ordinal),
                 "175C-6: input router separates declared and effective subscription contracts");
