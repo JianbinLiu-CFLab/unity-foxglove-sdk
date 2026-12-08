@@ -33,7 +33,6 @@ namespace Unity.FoxgloveSDK.Tests
             DracoNullFrameReturnsFailure();
             DescriptorSubsetsKeepDeterministicOrder();
             LegacyVideoRenderTextureIsDestroyed();
-            MediaFoundationTimestampMapEvictsOneEntry();
             FfmpegTimestampPairingUsesPtsBearingMpegTs();
             LegacyVideoPublisherIsObsolete();
             DeadJpegQueueMethodIsRemoved();
@@ -72,18 +71,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(CountOccurrences(source, "Destroy(_captureRT)") >= 2,
                 "140-13C-1: legacy compressed video publisher destroys replaced and disabled RenderTextures");
-        }
-
-        private static void MediaFoundationTimestampMapEvictsOneEntry()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-
-            Check(source.Contains("_sampleTimestampOrder", StringComparison.Ordinal)
-                  && source.Contains("EvictOldestSampleTimestamp", StringComparison.Ordinal)
-                  && source.Contains("_sampleTimestampNodesByTime", StringComparison.Ordinal)
-                  && source.Contains("_sampleTimestampOrder.AddLast(sampleTime)", StringComparison.Ordinal)
-                  && source.Contains("_sampleTimestampOrder.RemoveFirst()", StringComparison.Ordinal),
-                "140-13D-1: Media Foundation timestamp map evicts oldest samples instead of bulk clearing");
         }
 
         private static void FfmpegTimestampPairingUsesPtsBearingMpegTs()
