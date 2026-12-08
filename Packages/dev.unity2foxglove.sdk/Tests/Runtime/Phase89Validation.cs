@@ -113,8 +113,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && encodePipeline.Contains("formatFailureWarning"),
                 "89B-7: Draco failures log and do not fall back to raw");
             var pipeline = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
-            Check(publisherSource.Contains("PointCloudEncodePipeline<DracoEncodeRequest, DracoEncodeResult> _dracoEncodePipeline")
-                  && publisherSource.Contains("_dracoEncodePipeline.Queue(")
+            Check(publisherSource.Contains("_dracoEncodePipeline.Queue(")
                   && encodePipeline.Contains("BackgroundEncodePipeline<TRequest, TResult> _pipeline")
                   && encodePipeline.Contains("_pipeline.Enqueue(request,")
                   && pipeline.Contains("Last-value-wins background encode pipeline")

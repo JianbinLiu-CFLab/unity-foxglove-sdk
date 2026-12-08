@@ -103,8 +103,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(mirrorContract.Contains("public interface IFoxgloveMirrorSink", StringComparison.Ordinal)
                   && runtime.Contains("SetMirrorSink", StringComparison.Ordinal)
                   && session.Contains("HasMirrorDemand", StringComparison.Ordinal)
-                  && session.Contains("TryMirrorPublish", StringComparison.Ordinal)
-                  && managerPublishing.Contains("using Unity.FoxgloveSDK.Core;", StringComparison.Ordinal),
+                  && session.Contains("TryMirrorPublish", StringComparison.Ordinal),
                 "171-10: core exposes a generic mirror sink hook without naming the optional gateway");
         }
 

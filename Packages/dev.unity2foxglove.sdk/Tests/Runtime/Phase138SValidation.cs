@@ -75,8 +75,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(
                 ContainsSignature(source, "public event Action<ImuNativeFrame> ImuNativeFrameReady"),
                 "architecture guard: 138S-2D: VirtualImu exposes ImuNativeFrameReady event");
-            Check(source.Contains("ImuNativeFrameReady", StringComparison.Ordinal),
-                "architecture guard: 138S-2E: VirtualImu source code includes IMU native frame-ready event usage");
             Check(ExtractMethod(source, "private void Start()").Contains("NormalizeSerializedConfiguration();", StringComparison.Ordinal)
                   && ExtractMethod(source, "private void OnValidate()").Contains("NormalizeSerializedConfiguration();", StringComparison.Ordinal),
                 "architecture guard: 138S-2F: VirtualImu normalizes native DDS serialized config in runtime and editor validation paths");
@@ -205,8 +203,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(builder.Contains("Angular_velocity", StringComparison.Ordinal)
                   && builder.Contains("Linear_acceleration", StringComparison.Ordinal),
                 "architecture guard: 138S-6C: IMU ROS2 builder maps angular velocity and linear acceleration");
-            Check(builder.Contains("Orientation_covariance", StringComparison.Ordinal),
-                "architecture guard: 138S-6D: IMU ROS2 builder maps orientation covariance");
             Check(builder.Contains("Orientation_covariance[0] = -1", StringComparison.Ordinal),
                 "architecture guard: 138S-6E: IMU ROS2 builder applies orientation disabled convention");
             Check(builder.Contains("CopyInto(orientationCovariance, message.Orientation_covariance)", StringComparison.Ordinal)

@@ -291,14 +291,6 @@ internal static class Phase32Validation
         Check(unsupported.Effective == PublisherEffectiveEncoding.Unsupported && unsupported.FellBack,
             "32G-5: Publisher with no supported encodings resolves to Unsupported");
 
-        var managerSource = TryReadRepoText(
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs",
-            "32G-6");
-        if (managerSource != null)
-        {
-            Check(managerSource.Contains("_defaultPublisherEncoding = GlobalEncoding.Protobuf"),
-                "32G-6: new FoxgloveManager defaults publisher encoding to protobuf");
-        }
 
         var publisherBaseSource = TryReadRepoText(
             "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs",

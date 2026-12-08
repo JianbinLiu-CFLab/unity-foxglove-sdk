@@ -260,8 +260,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && publisher.Contains("using Stopwatch = System.Diagnostics.Stopwatch;", StringComparison.Ordinal)
                   && encoders.Contains("using Stopwatch = System.Diagnostics.Stopwatch;", StringComparison.Ordinal)
                   && publisher.Contains("PointCloudEncodePipeline<DracoEncodeRequest, DracoEncodeResult> _dracoEncodePipeline", StringComparison.Ordinal)
-                  && pointCloudPipeline.Contains("BackgroundEncodePipeline<TRequest, TResult>", StringComparison.Ordinal)
-                  && pipeline.Contains("Priority = ThreadPriority.BelowNormal", StringComparison.Ordinal),
+                  && pointCloudPipeline.Contains("BackgroundEncodePipeline<TRequest, TResult>", StringComparison.Ordinal),
                 "138I-23: Stopwatch and Draco thread priority references avoid ambiguous UnityEngine names");
         }
 

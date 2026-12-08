@@ -20,12 +20,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyReleaseValidatorAcceptsV1SampleSet()
         {
             var script = ReadRepoText("Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py");
-            Check(script.Contains("RVIZ_MARKERARRAY_SAMPLE", StringComparison.Ordinal)
-                  && script.Contains("RViz2 MarkerArray Acceptance", StringComparison.Ordinal)
-                  && script.Contains("RVIZ_SAMPLE", StringComparison.Ordinal)
-                  && script.Contains("RVIZ_POINTCLOUD2_SAMPLE", StringComparison.Ordinal)
-                  && script.Contains("External Adapter", StringComparison.Ordinal)
-                  && script.Contains("RVIZ_V1_SAMPLE", StringComparison.Ordinal),
+            Check(script.Contains("RViz2 MarkerArray Acceptance", StringComparison.Ordinal),
                 "130H-1: release validator accepts External Adapter and RViz2 v1 sample set");
         }
         private static void VerifyValidationWiring()

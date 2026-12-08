@@ -255,7 +255,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyUnityAllocationFixes()
         {
             var cube = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
-            Check(cube.Contains("_renderer") && cube.Contains("_propertyBlock")
+            Check(cube.Contains("_renderer")
                   && ExtractMethodBody(cube, "ApplyColorToRenderer").Contains("_propertyBlock"),
                 "51C-4: SceneCube publisher caches renderer and MaterialPropertyBlock");
 

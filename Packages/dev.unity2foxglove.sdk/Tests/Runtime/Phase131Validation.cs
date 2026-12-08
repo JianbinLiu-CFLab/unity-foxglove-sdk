@@ -170,7 +170,6 @@ namespace Unity.FoxgloveSDK.Tests
             var launchCallIndex = helper.IndexOf("launch_rviz_before_echo(\n        args.launch_rviz", StringComparison.Ordinal);
             var nodeListIndex = helper.IndexOf("print(\"--- node list", StringComparison.Ordinal);
             Check(RepoFileExists(RvizLauncherScriptPath)
-                  && helper.Contains("launch_rviz_before_echo", StringComparison.Ordinal)
                   && launchCallIndex >= 0
                   && nodeListIndex >= 0
                   && launchCallIndex < nodeListIndex,

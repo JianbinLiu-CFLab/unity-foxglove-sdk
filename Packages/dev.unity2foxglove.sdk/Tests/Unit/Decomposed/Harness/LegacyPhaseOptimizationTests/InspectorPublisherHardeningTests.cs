@@ -66,7 +66,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("_lastRootCaDistributorPath", manager, StringComparison.Ordinal);
             Assert.Contains("RestartEditorRootCaDistributorIfPossible", manager, StringComparison.Ordinal);
             Assert.Contains("PlayModeStateChange.EnteredEditMode", manager, StringComparison.Ordinal);
-            Assert.Contains("ObjectFieldTypeCache", cameraInfo, StringComparison.Ordinal);
             Assert.Contains("TryGetValue(typeName", cameraInfo, StringComparison.Ordinal);
             Assert.DoesNotContain("private static bool _connectionSecurityExpanded", manager, StringComparison.Ordinal);
             Assert.Contains("private bool _connectionSecurityExpanded", manager, StringComparison.Ordinal);

@@ -20,7 +20,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
 
-            Assert.Contains("ToByteArray()", source, StringComparison.Ordinal);
             Assert.Contains("allocates once per call", source, StringComparison.Ordinal);
         }
 

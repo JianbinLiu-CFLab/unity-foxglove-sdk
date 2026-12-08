@@ -40,7 +40,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && checkIntegrity.Contains("FailIntegrity", StringComparison.Ordinal),
                 "163-30A-1: Humble runtime exposes public integrity validation with sourced-distro checks");
             Check(constructor.Contains("CheckIntegrity();", StringComparison.Ordinal)
-                  && constructor.Contains("SetStandaloneRosDistro(currentRos2Version);", StringComparison.Ordinal)
                   && constructor.IndexOf("CheckIntegrity();", StringComparison.Ordinal)
                      < constructor.IndexOf("SetStandaloneRosDistro(currentRos2Version);", StringComparison.Ordinal)
                   && constructor.Contains("SetStandaloneRmwImplementation();", StringComparison.Ordinal),

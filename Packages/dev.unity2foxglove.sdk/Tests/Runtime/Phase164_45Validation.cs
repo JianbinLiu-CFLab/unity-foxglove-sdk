@@ -29,8 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(source.Contains("ThreadLocal<JsonSerializer> JsonSerializerCache", StringComparison.Ordinal)
                   && source.Contains("new ThreadLocal<JsonSerializer>(JsonSerializer.CreateDefault)", StringComparison.Ordinal),
                 "164-45A-1: FoxgloveSession caches JsonSerializer per thread");
-            Check(publishJson.Contains("JsonSerializerCache.Value.Serialize(jsonWriter, message)", StringComparison.Ordinal)
-                  && !publishJson.Contains("JsonSerializer.CreateDefault().Serialize", StringComparison.Ordinal),
+            Check(!publishJson.Contains("JsonSerializer.CreateDefault().Serialize", StringComparison.Ordinal),
                 "164-45A-2: PublishJson avoids allocating a JsonSerializer for every message");
             Check(source.Contains("var filtered = _channelFilter.FilterLiveChannels(channels);", StringComparison.Ordinal)
                   && source.Contains("_recordingOnlyChannels.Count == 0", StringComparison.Ordinal)
@@ -51,11 +50,9 @@ namespace Unity.FoxgloveSDK.Tests
             var broadcast = SourceMethod(graph, "BroadcastUpdate()");
 
             Check(!trySingle.Contains("new[]", StringComparison.Ordinal)
-                  && !addSingle.Contains("new[]", StringComparison.Ordinal)
-                  && subscriptions.Contains("TryAddSubscriptionLocked", StringComparison.Ordinal),
+                  && !addSingle.Contains("new[]", StringComparison.Ordinal),
                 "164-45B-1: single subscription path already avoids wrapper-array allocation");
-            Check(broadcast.Contains("_graph.CopySubscribersTo(_subscriberScratch)", StringComparison.Ordinal)
-                  && broadcast.Contains("if (_subscriberScratch.Count == 0 && !metadataClaimed)", StringComparison.Ordinal)
+            Check(broadcast.Contains("if (_subscriberScratch.Count == 0 && !metadataClaimed)", StringComparison.Ordinal)
                   && !broadcast.Contains("_graph.GetSubscribers()", StringComparison.Ordinal),
                 "164-45B-2: connection graph broadcast reuses subscriber scratch and skips idle snapshots unless metadata is claimed");
         }

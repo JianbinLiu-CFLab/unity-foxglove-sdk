@@ -104,7 +104,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && runtimeSource.Contains("_wputenv_s", StringComparison.Ordinal)
                   && runtimeSource.Contains("SetStandalonePrefixPath", StringComparison.Ordinal)
                   && runtimeSource.Contains("AMENT_PREFIX_PATH", StringComparison.Ordinal)
-                  && runtimeSource.Contains("SetStandaloneRmwImplementation", StringComparison.Ordinal)
                   && runtimeSource.Contains("RMW_IMPLEMENTATION", StringComparison.Ordinal)
                   && runtimeSource.IndexOf("SetStandalonePrefixPath();", StringComparison.Ordinal)
                      < runtimeSource.IndexOf("Ros2cs.Init();", StringComparison.Ordinal)

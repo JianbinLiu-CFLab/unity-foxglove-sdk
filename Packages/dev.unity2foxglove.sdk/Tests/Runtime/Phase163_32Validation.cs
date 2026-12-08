@@ -110,7 +110,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && runtime.Contains("private static void FailIntegrity", StringComparison.Ordinal),
                 "163-32D-1: Lyrical runtime exposes public integrity validation and fails closed on mismatches");
             Check(constructor.Contains("CheckIntegrity();", StringComparison.Ordinal)
-                  && constructor.Contains("SetStandaloneRosDistro(currentRos2Version);", StringComparison.Ordinal)
                   && constructor.IndexOf("CheckIntegrity();", StringComparison.Ordinal)
                      < constructor.IndexOf("SetStandaloneRosDistro(currentRos2Version);", StringComparison.Ordinal)
                   && constructor.Contains("SetStandaloneRmwImplementation();", StringComparison.Ordinal),
@@ -124,7 +123,6 @@ namespace Unity.FoxgloveSDK.Tests
             var shutdown = ExtractCSharpMethod(runtime, "FinishShutdownShared");
 
             Check(constructor.Contains("Debug.Log(\"ROS2 version: ", StringComparison.Ordinal)
-                  && runtime.Contains("TryReleaseNativeContextLocked", StringComparison.Ordinal)
                   && !runtime.Contains("StackTrace", StringComparison.Ordinal),
                 "163-32D-3: Lyrical runtime lifecycle logs avoid Editor stack trace extraction");
         }

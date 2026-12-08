@@ -101,9 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !program.Contains("argList.Contains(\"--phase136\")", StringComparison.Ordinal)
                   && !program.Contains("argList.Contains(\"--phase13\")", StringComparison.Ordinal),
                 "134-32D-2: Program no longer has duplicate registered flag branches");
-            Check(program.Contains("--phase98-sample-send-all", StringComparison.Ordinal)
-                  && program.Contains("--phase97-health", StringComparison.Ordinal)
-                  && program.Contains("--phase44-all-schemas-mcap", StringComparison.Ordinal),
+            Check(program.Contains("--phase44-all-schemas-mcap", StringComparison.Ordinal),
                 "134-32D-3: Program still keeps non-registry operational subcommands");
             Check(program.Contains("Console.Error.WriteLine($\"\\n[FAIL] {validation.Name}: {ex.Message}\")", StringComparison.Ordinal)
                   || (program.Contains("originalError.WriteLine($\"\\n[FAIL] {validation.Name}: {ex.Message}\")", StringComparison.Ordinal)

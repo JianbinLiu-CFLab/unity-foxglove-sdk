@@ -47,8 +47,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(source.Contains("private const int MaxDirectReceived = 32;", StringComparison.Ordinal),
                 "134-26A-1: Phase110 direct diagnostic receive queue declares a fixed bound");
             Check(source.Contains("while (_directReceived.Count >= MaxDirectReceived)", StringComparison.Ordinal)
-                  && source.Contains("_directReceived.Dequeue();", StringComparison.Ordinal)
-                  && source.Contains("_directReceived.Enqueue(message.Data)", StringComparison.Ordinal),
+                  && source.Contains("_directReceived.Dequeue();", StringComparison.Ordinal),
                 "134-26A-2: Phase110 direct diagnostic receive queue drops oldest messages before enqueue");
             Check(source.IndexOf("while (_directReceived.Count >= MaxDirectReceived)", StringComparison.Ordinal)
                   < source.IndexOf("_directReceived.Enqueue(message.Data)", StringComparison.Ordinal),
@@ -58,8 +57,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyDirectModeRetryAndCleanup()
         {
             var source = ReadRepoText(SmokePath);
-            Check(source.Contains("_directInitializationFailed = false;", StringComparison.Ordinal)
-                  && source.IndexOf("private void OnEnable()", StringComparison.Ordinal)
+            Check(source.IndexOf("private void OnEnable()", StringComparison.Ordinal)
                      < source.IndexOf("_directInitializationFailed = false;", StringComparison.Ordinal),
                 "134-26B-1: Phase110 direct mode resets transient initialization failures on enable");
             Check(source.Contains("private bool _ownsDirectRos2Unity;", StringComparison.Ordinal)

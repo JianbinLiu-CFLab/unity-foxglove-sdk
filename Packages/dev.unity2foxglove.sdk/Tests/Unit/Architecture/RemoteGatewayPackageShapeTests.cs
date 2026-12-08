@@ -108,7 +108,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Contains("private readonly object _gate", source, StringComparison.Ordinal);
             Assert.Contains("private readonly ulong[] _logTimeScratch = new ulong[1];", source, StringComparison.Ordinal);
             Assert.Contains("lock (_gate)", publish, StringComparison.Ordinal);
-            Assert.Contains("ChannelLog", publish, StringComparison.Ordinal);
             Assert.Contains("Keep the native channel handle live until ChannelLog has returned.", publish, StringComparison.Ordinal);
             Assert.True(
                 publish.IndexOf("lock (_gate)", StringComparison.Ordinal)

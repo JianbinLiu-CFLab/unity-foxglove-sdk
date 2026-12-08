@@ -48,7 +48,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check((script.Contains(@"ros2-windows\ros2_jazzy", StringComparison.Ordinal)
                   || script.Contains(@"ros2-windows\\ros2_jazzy", StringComparison.Ordinal))
-                  && script.Contains("DEFAULT_ROS2_ROOT", StringComparison.Ordinal)
                   && script.Contains("default=str(DEFAULT_ROS2_ROOT)", StringComparison.Ordinal)
                   && script.Contains("ros2_root", StringComparison.Ordinal)
                   && script.Contains("validate_ros2_root", StringComparison.Ordinal)

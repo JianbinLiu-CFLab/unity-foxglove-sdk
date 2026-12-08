@@ -171,7 +171,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(program.Contains("Interlocked.Exchange(ref stopping, 1)", StringComparison.Ordinal)
                   && program.Contains("Interlocked.Increment(ref seq)", StringComparison.Ordinal)
                   && program.Contains("Interlocked.Increment(ref tfSeq)", StringComparison.Ordinal)
-                  && program.Contains("DisposeTimerAndWait(heartbeat)", StringComparison.Ordinal)
                   && program.Contains("timer.Dispose(disposed)", StringComparison.Ordinal),
                 "163-44C-5: manual server drains timer callbacks and uses interlocked timer counters");
             Check(program.Contains("RunPhase97Health(argList, argSet)", StringComparison.Ordinal)

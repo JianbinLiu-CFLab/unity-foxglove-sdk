@@ -393,10 +393,6 @@ namespace Demo
                 "result.Status != FoxRunInputDispatchStatus.Staged",
                 dispatch,
                 StringComparison.Ordinal);
-            Assert.Contains(
-                "!string.IsNullOrEmpty(result.Diagnostic)",
-                dispatch,
-                StringComparison.Ordinal);
             Assert.True(
                 dispatch.IndexOf("result.Status != FoxRunInputDispatchStatus.Staged", StringComparison.Ordinal)
                 < dispatch.IndexOf("!string.IsNullOrEmpty(result.Diagnostic)", StringComparison.Ordinal),

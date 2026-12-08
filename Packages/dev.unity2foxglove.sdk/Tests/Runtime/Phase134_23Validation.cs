@@ -152,7 +152,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var demoSetup = ReadRepoFile(SamplesRoot + "/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
             Check(demoSetup.Contains("manager.OnClientMessage += OnClientMessageReceived", StringComparison.Ordinal)
-                  && demoSetup.Contains("ownership.Add(() => manager.OnClientMessage -= OnClientMessageReceived);", StringComparison.Ordinal)
                   && !demoSetup.Contains("Session.OnClientMessage += OnClientMessageReceived", StringComparison.Ordinal),
                 "134-23-F1: Full demo client-message logging uses FoxgloveManager main-thread event");
             Check(demoSetup.Contains("ClientPayloadPreviewBytes", StringComparison.Ordinal)
@@ -161,7 +160,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !demoSetup.Contains("Encoding.UTF8.GetString(payload)", StringComparison.Ordinal),
                 "134-23-F2: Full demo client-message payload logging is bounded and binary-aware");
             Check(demoSetup.Contains("public partial class FoxgloveDemoSetup", StringComparison.Ordinal)
-                  && demoSetup.Contains("[FoxService(", StringComparison.Ordinal)
                   && demoSetup.Contains("private ResetPoseResponse ResetPose(ResetPoseRequest request)", StringComparison.Ordinal),
                 "134-23-F3: Full demo reset_pose uses declarative FoxService generation");
             Check(demoSetup.Contains("WarnInvalidScaleOnce", StringComparison.Ordinal)
