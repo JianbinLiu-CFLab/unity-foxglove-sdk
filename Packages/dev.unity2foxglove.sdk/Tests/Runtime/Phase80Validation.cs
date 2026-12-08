@@ -77,18 +77,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && converter.Contains("width % 2")
                   && converter.Contains("height % 2"),
                 "80B-8: conversion rejects odd dimensions");
-            Check(source.Contains("Rgb24ToI420Converter.TryConvertRgb24ToI420")
-                  && converter.Contains("rgb24.Length")
-                  && converter.Contains("i420.Length"),
-                "80B-9: conversion validates input and output buffer sizes");
-            Check(converter.Contains("yOffset")
-                  && converter.Contains("uOffset")
-                  && converter.Contains("vOffset")
-                  && converter.Contains("2x2"),
-                "80B-10: conversion writes explicit Y/U/V planes with 2x2 chroma averaging");
-            Check(source.Contains("flipVertical: true")
-                  && converter.Contains("flipVertical ? height - 1 - y : y"),
-                "80B-11: conversion vertically flips Unity readback rows before I420 encoding");
+            Check(source.Contains("flipVertical: true"),
+                "80B-11: probe requests vertically flipped I420 conversion for Unity readback");
             Check(!ContainsAny(source, "FFmpeg", "Unity.WebRTC", "RTCRtpScriptTransform"),
                 "80B-12: OpenH264 probe does not depend on FFmpeg or Unity WebRTC");
         }

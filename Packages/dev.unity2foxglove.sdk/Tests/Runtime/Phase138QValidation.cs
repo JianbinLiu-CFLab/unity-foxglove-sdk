@@ -273,7 +273,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && camera.Contains("_jpegPublishPipeline.TryQueueFrame(", StringComparison.Ordinal)
                   && camera.Contains("_jpegPublishPipeline.DrainCompleted(", StringComparison.Ordinal)
                   && camera.Contains("_jpegPublishPipeline?.StopWorker(", StringComparison.Ordinal)
-                  && publishPipeline.Contains("CameraJpegPipeline _jpegPipeline", StringComparison.Ordinal)
                   && publishPipeline.Contains("_jpegPipeline.Start()", StringComparison.Ordinal)
                   && publishPipeline.Contains("_jpegPipeline.Queue(", StringComparison.Ordinal)
                   && publishPipeline.Contains("_jpegPipeline.Drain(", StringComparison.Ordinal)

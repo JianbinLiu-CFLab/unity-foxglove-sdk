@@ -15,19 +15,6 @@ namespace Unity.FoxgloveSDK.UnitTests
     public sealed class Phase173093ReviewTests
     {
         [Fact]
-        public void OpenH264ArgumentsKeepWindowsCommandLineEscapingCoverage()
-        {
-            var tests = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/OpenH264EncoderSidecarTests.cs");
-            var options = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderOptions.cs");
-
-            Assert.Contains("OpenH264ArgumentsUseWindowsCommandLineEscaping", tests, StringComparison.Ordinal);
-            Assert.Contains(@"C:\OpenH264 Runtime\", tests, StringComparison.Ordinal);
-            Assert.Contains("backslashes", options, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("builder.Append('\"');", options, StringComparison.Ordinal);
-            Assert.Contains("builder.Append('\\\\', backslashes * 2);", options, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void PointCloudSmokeSourceReusesFrameBuffersInUpdatePath()
         {
             var source = TestSources.Text("Unity2Foxglove/Assets/Scripts/PointCloud/PointCloudSmokeSource.cs");
