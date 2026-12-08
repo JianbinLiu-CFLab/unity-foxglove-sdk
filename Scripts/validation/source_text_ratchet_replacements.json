@@ -58,19 +58,33 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_16Validation.cs",
       "validation_flag": "--phase163-16",
       "class": "HARNESS",
-      "base_signature": "56e1bbebd807b6a6c9e29011ac190f29500b71ce8049a877af21bb7e156d9307",
-      "head_signature": "5faf6ec9c0e733f024795438982306f6251ae497e629fd8c61dd031523bb306d",
-      "reason": "Plan 208 stream install edits only the reviewed OpenH264 installer assertions in this validation.",
-      "replacement": "Phase163_16Validation Plan208 safe-stream HARNESS"
+      "base_signature": "dd7b2f0d4d166ee4d8931ecd67081ef060cbb07279276de2f4dbdebef1149fd6",
+      "head_signature": "d797ef2a45b41c9d4471a728d29417e6544450b7c42d102cd90d763db16e6f47",
+      "reason": "Pin the exact harness update for the SDK video validation consolidation.",
+      "replacement": "Verified harness with the migrated predicates removed."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_16Validation.cs",
       "validation_flag": "--phase163-16",
       "class": "C",
-      "base_signature": "3b77887db9e8a7e0400ed0fd9d499623a82a1a5602fd6d8a0013e2fcf3498bb6",
-      "head_signature": "9a7fc8f62df8f7d1e4e99285ebac0f3a0d6397b8929e105f8683f6dee42edf98",
-      "reason": "Plan 208 stream install retargets the OpenH264 installer checks to the safe-handle download and decompression flow.",
-      "replacement": "Phase163_16Validation Plan208 safe-stream C"
+      "base_signature": "9a7fc8f62df8f7d1e4e99285ebac0f3a0d6397b8929e105f8683f6dee42edf98",
+      "head_signature": "0f1ac495b2ddf3931d4de5c2f26673ecd116ba0c166711abd082cccda092a54f",
+      "reason": "Migrate redundant SDK video source checks with direct behavior evidence.",
+      "replacement": "Existing SDK video behavior tests covering the removed checks.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/OpenH264EncoderSidecarTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.OpenH264EncoderSidecarTests.SkipSentinelConsumesOnlySkippedTimestamp",
+          "sha256": "b28570038daba8287bcc406c3dc31e704701d8f265016df5bef4d69620812e4b",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/OpenH264EncoderSidecarTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.OpenH264EncoderSidecarTests.FullOutputQueueConsumesDroppedTimestamp",
+          "sha256": "b28570038daba8287bcc406c3dc31e704701d8f265016df5bef4d69620812e4b",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_26Validation.cs",
@@ -1273,6 +1287,192 @@
       "head_signature": "bec2decbd52f957f14b5f7ba0d2c1c3fa50e10d3fb045f5de908de3bec9f8ded",
       "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
       "replacement": "Exact harness signature for the catalog SDK xUnit partial type in the catalog response batch."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138QValidation/CameraPublisherDelegatesReadbackTiming.cs",
+      "validation_flag": "--phase138q",
+      "class": "C",
+      "base_signature": "ff0103b6ebbfc3a295600b8ba6c42ff1874a4c3ec4e9020527c7d3b84f22a58e",
+      "head_signature": "2be784d1e6404eae83b1a6544eb02f5f8e6317a9045bf3882aa0cf78daa5c08b",
+      "reason": "Migrate redundant SDK video source checks with direct behavior evidence.",
+      "replacement": "Existing SDK video behavior tests covering the removed checks.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.CameraReadbackTimingTracksConfiguredPendingRequestCapacity",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138QValidation.cs",
+      "validation_flag": "--phase138q",
+      "class": "C",
+      "base_signature": "afd0799ed7a8cf3635f104a43406f7a246e095e57ee715ecdeb26d0fecac47b3",
+      "head_signature": "046f128becdc0b8b97c78a470c85e5c435cc32be5d024c9eb9eb24b370f474bf",
+      "reason": "Migrate redundant SDK video source checks with direct behavior evidence.",
+      "replacement": "Existing SDK video behavior tests covering the removed checks.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.JpegQueueAdmitsNewestFrameAndReportsReplacedFrame",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_13Validation.cs",
+      "validation_flag": "--phase140-13",
+      "class": "C",
+      "base_signature": "06619785f74107574bf0297625c1274fa2d01c5ce7ed19e6e89d1a273b3d91ca",
+      "head_signature": "0ab504c11dce8745fb06ffc9d18bc0c79c323169d404247bb3cc5e426017fcd1",
+      "reason": "Retire the redundant Media Foundation timestamp map check and retain direct FIFO behavior evidence.",
+      "replacement": "Existing SDK timestamp eviction test and the retained Phase 163-16 timestamp index checks.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/OpenH264EncoderSidecarTests/MediaFoundationWorkerReleaseClearsManagedStateOnWorkerThread.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.OpenH264EncoderSidecarTests.MediaFoundationTimestampTrackingEvictsOnlyTheOldestSample",
+          "sha256": "3ad9d2691007800f0057c36d35c5a8ccb8383268f14b9c8e55ad625ec382121a",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_14Validation.cs",
+      "validation_flag": "--phase140-14",
+      "class": "C",
+      "base_signature": "d43b03736072c09f484f2df2cbb86ccd9f1dca05e361f2a4ebb8c6546bc6a666",
+      "head_signature": "33cbed328cf684347742573960a03cdc159c4c8148d093c8ca313ef1741171a7",
+      "reason": "Migrate redundant SDK video source checks with direct behavior evidence.",
+      "replacement": "Existing SDK video behavior tests covering the removed checks.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.LiveOrphanedWorkerBlocksPipelineRestart",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs",
+      "validation_flag": "--phase80",
+      "class": "C",
+      "base_signature": "7aa19a360a25d5081bd5d11b4f4e433ccf3649fa848dbad6145d36c7ccaf967c",
+      "head_signature": "c122ca88c33356a957cc9d74f2d9db1ff4455e50d82ae4e8c6da1be438e6681a",
+      "reason": "Migrate redundant SDK video source checks with direct behavior evidence.",
+      "replacement": "Existing SDK video behavior tests covering the removed checks.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/Rgb24ToI420ConverterTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.ConversionMatchesLegacyOutputForRepresentativeFrames",
+          "sha256": "d860ee1be7b94fa4449d6047a495a26e2c5c2b18bd6f7fed3f4b6aec25877c56",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/Rgb24ToI420ConverterTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.InvalidInputsReturnFalseWithError",
+          "sha256": "d860ee1be7b94fa4449d6047a495a26e2c5c2b18bd6f7fed3f4b6aec25877c56",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ReviewTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "b8617cbe923c39f675bd902c60f2cdb4f1a01b91145af1af2650fc432610c800",
+      "head_signature": "1c2341730d1d3e55c6192926fbde281ba8a81a584aa739166b6e184b3de59a09",
+      "reason": "Migrate redundant SDK video source checks with direct behavior evidence.",
+      "replacement": "Existing SDK video behavior tests covering the removed checks.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/OpenH264EncoderSidecarTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.OpenH264EncoderSidecarTests.OpenH264ArgumentsUseWindowsCommandLineEscaping",
+          "sha256": "b28570038daba8287bcc406c3dc31e704701d8f265016df5bef4d69620812e4b",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138QValidation/CameraPublisherDelegatesReadbackTiming.cs",
+      "validation_flag": "--phase138q",
+      "class": "A",
+      "base_signature": "f05a9bfc4c18eff9bd11f0207ac039c9e8061e0c07754c60c804dd5bfa69ffeb",
+      "head_signature": "85dfa1f0a4a4f67d00f993e783dbed2bf60ff5bd4861064405a158f8bb1eeac2",
+      "reason": "Preserve the existing video wiring predicates in the migrated mixed checks.",
+      "replacement": "Unchanged structural predicates with the precise candidate assertion signature."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_16Validation.cs",
+      "validation_flag": "--phase163-16",
+      "class": "A",
+      "base_signature": "2cf036665d9d8e3c0be44beea9af873288ef1ca52a429b1bdfff71aa2c275d91",
+      "head_signature": "93404c5af39d47137be1c61a05496fb27033561d25e33929179ecf36d3647428",
+      "reason": "Preserve the existing video wiring predicates in the migrated mixed checks.",
+      "replacement": "Unchanged structural predicates with the precise candidate assertion signature."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138QValidation/CameraPublisherDelegatesReadbackTiming.cs",
+      "validation_flag": "--phase138q",
+      "class": "HARNESS",
+      "base_signature": "5be4f336097ed9d32837f99380bbd151d08b0f239cf7c9d9f517c646065cf3f7",
+      "head_signature": "6dc5bdecc7a1485e53f3f4e7e8a79bd3755f187abde934b2fc0fc944ddcb4327",
+      "reason": "Pin the exact harness update for the SDK video validation consolidation.",
+      "replacement": "Verified harness with the migrated predicates removed."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138QValidation.cs",
+      "validation_flag": "--phase138q",
+      "class": "HARNESS",
+      "base_signature": "5538b86391c4553aa8ff9b048b7c7c06a9471b51d6c4bd251c80f56916cb5b21",
+      "head_signature": "81a89b5d92337c9fc79844e36d7581c89050f5946065843855d7d7bef05b1bcd",
+      "reason": "Pin the exact harness update for the SDK video validation consolidation.",
+      "replacement": "Verified harness with the migrated predicates removed."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_13Validation.cs",
+      "validation_flag": "--phase140-13",
+      "class": "HARNESS",
+      "base_signature": "c853ae23d646edbd6fa371faee8364a366e19506e424df46ee2e380dd5e626a6",
+      "head_signature": "e1d7480d41df049f4cb49e20756b4b8d9ffb918a14cdfa1fe0df9c2b6b65933f",
+      "reason": "Pin the exact harness update for the SDK video validation consolidation.",
+      "replacement": "Verified harness with the migrated predicates removed."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_14Validation.cs",
+      "validation_flag": "--phase140-14",
+      "class": "HARNESS",
+      "base_signature": "f9f2242317b6cf24572abc824c4040a022f56e105ae829913a22b96189e6a31f",
+      "head_signature": "fcd0a6d8409c2dba98ad4814fbf3471f458b84f7ca8b7ae4c4f47e189aa580c0",
+      "reason": "Pin the exact harness update for the SDK video validation consolidation.",
+      "replacement": "Verified harness with the migrated predicates removed."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs",
+      "validation_flag": "--phase80",
+      "class": "HARNESS",
+      "base_signature": "18c12bcc5d9252d7f4e59cdc4fab3e0adbbbf784c2eb51a64423881b714a0ed0",
+      "head_signature": "8f38997ba23f98198e136dcf4b7b372ce685dc9340c2ecab6c4602ba4b1f645e",
+      "reason": "Pin the exact harness update for the SDK video validation consolidation.",
+      "replacement": "Verified harness with the migrated predicates removed."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "8e4da46aeb97b206ed46a10170d5f3d1c89a1b6e5d44bdd5bc3203ac84bc30f8",
+      "head_signature": "35f4dff4e56354988802c435a341e2911ea2e73799ff379cafa9ad8fc0622d86",
+      "reason": "Pin the exact harness update for the SDK video validation consolidation.",
+      "replacement": "Verified harness with the migrated predicates removed."
     }
   ],
   "required_behavior_runs": {
