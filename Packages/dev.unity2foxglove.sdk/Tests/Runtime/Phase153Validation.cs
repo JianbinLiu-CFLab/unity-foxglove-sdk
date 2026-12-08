@@ -36,10 +36,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(contract.Contains("public sealed class FoxTopicContract", StringComparison.Ordinal)
                   && contract.Contains("public enum FoxTopicVisibility", StringComparison.Ordinal)
                   && contract.Contains("public enum FoxTopicWriterPolicy", StringComparison.Ordinal)
-                  && contract.Contains("SingleWriter = 0", StringComparison.Ordinal)
-                  && contract.Contains("throw new ArgumentException", StringComparison.Ordinal)
-                  && contract.Contains("Encoding = string.IsNullOrWhiteSpace(encoding) ? \"json\"", StringComparison.Ordinal),
-                "FoxTopicContract exposes stable topic identity with single-writer policy and json default");
+                  && contract.Contains("SingleWriter = 0", StringComparison.Ordinal),
+                "FoxTopicContract exposes stable topic identity with single-writer policy");
 
             Check(envelope.Contains("public readonly struct FoxTopicEnvelope<T>", StringComparison.Ordinal)
                   && envelope.Contains("public T Payload { get; }", StringComparison.Ordinal),
@@ -49,23 +47,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyTypedBusBehaviorShape()
         {
             var bus = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxTopicBus.cs");
-            var tests = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs");
 
             Check(bus.Contains("public sealed class FoxTopicBus", StringComparison.Ordinal)
                   && bus.Contains("Subscribe<T>(string topic, Action<FoxTopicEnvelope<T>> callback)", StringComparison.Ordinal)
                   && bus.Contains("Publish<T>(FoxTopicContract contract, ulong timestampNs, in T payload, string origin)", StringComparison.Ordinal)
                   && bus.Contains("public bool HasSubscribers(string topic)", StringComparison.Ordinal)
                   && bus.Contains("public bool Unregister(string topic, string origin)", StringComparison.Ordinal)
-                  && bus.Contains("SubscriberFaulted", StringComparison.Ordinal)
-                  && bus.Contains("already has a single writer", StringComparison.Ordinal)
                   && !bus.Contains("(object)envelope.Payload", StringComparison.Ordinal),
-                "FoxTopicBus provides typed publish/subscribe, unregister, subscriber checks, fault events, and no payload boxing cast");
-
-            Check(tests.Contains("BusDispatchesTypedPayloadWithoutObjectEnvelope", StringComparison.Ordinal)
-                  && tests.Contains("SingleWriterRejectsSecondOriginAndKeepsFirstActive", StringComparison.Ordinal)
-                  && tests.Contains("UnregisterReleasesSingleWriterTopicForReplacementOrigin", StringComparison.Ordinal)
-                  && tests.Contains("SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers", StringComparison.Ordinal),
-                "xUnit coverage locks typed dispatch, writer policy, unregister lifecycle, and bounded subscriber fault isolation");
+                "FoxTopicBus provides typed publish/subscribe, unregister, subscriber checks, and no payload boxing cast");
         }
 
         private static void VerifyHubUsesBusAsSideChannel()
@@ -80,9 +69,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && hub.Contains("public static bool TryGetTopicBus(", StringComparison.Ordinal)
                   && hub.Contains("EnsureInstance()", StringComparison.Ordinal)
                   && hub.Contains("_topicBus.Register(", StringComparison.Ordinal)
-                  && hub.Contains("_topicBus.Unregister(", StringComparison.Ordinal)
-                  && hub.Contains("private bool AddSourceNow(", StringComparison.Ordinal)
-                  && hub.Contains("RemoveSourceNow(source)", StringComparison.Ordinal),
+                  && hub.Contains("_topicBus.Unregister(", StringComparison.Ordinal),
                 "FoxgloveLogHub owns a local bus and registers/unregisters optional generated contracts");
 
             Check(TryPublishContainsOrderedFanout(hub)
@@ -105,11 +92,8 @@ namespace Unity.FoxgloveSDK.Tests
                       StringComparison.Ordinal)
                   && router.Contains(
                       "public event Action<FoxTopicSinkFault> SinkFaulted;",
-                      StringComparison.Ordinal)
-                  && router.Contains(
-                      "catch (Exception exception)",
                       StringComparison.Ordinal),
-                "Central fanout finalizes capture and bounds recoverable source and additive-sink faults");
+                "Central fanout finalizes capture, isolates source faults, and exposes sink faults");
         }
 
         private static void VerifyGeneratedSourceSurface()

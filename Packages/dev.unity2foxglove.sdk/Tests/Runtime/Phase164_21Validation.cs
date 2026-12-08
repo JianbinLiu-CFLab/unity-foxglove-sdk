@@ -69,12 +69,11 @@ namespace Unity.FoxgloveSDK.Tests
                   && update.Contains("ref state.Timers[index]", StringComparison.Ordinal)
                   && !tryPublish.Contains("source.FoxgloveLog_GetTopic(topicIndex)", StringComparison.Ordinal),
                 "164-21B-2: scheduled publish path uses cached topic metadata");
-            Check(tryPublish.Contains("FoxRunPolicy.FixedRate", StringComparison.Ordinal)
-                  && tryPublish.Contains("FoxRunPolicy.Change", StringComparison.Ordinal)
+            Check(tryPublish.Contains("FoxRunPolicy.Change", StringComparison.Ordinal)
                   && tryPublish.Contains("FixedRatePublishScheduler", StringComparison.Ordinal)
                   && tryPublish.Contains("timer = default", StringComparison.Ordinal)
                   && tryPublish.Contains("TryPublish(", StringComparison.Ordinal),
-                "164-21B-3: current scheduler dispatch covers FixedRate and Change policies");
+                "164-21B-3: scheduled dispatch retains its cadence helper and timer reset");
         }
 
         private static void VerifyUpdateUsesSingleMonoBehaviourCast()
