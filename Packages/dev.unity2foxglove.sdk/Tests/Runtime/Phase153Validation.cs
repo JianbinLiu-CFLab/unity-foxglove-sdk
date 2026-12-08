@@ -69,9 +69,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && hub.Contains("public static bool TryGetTopicBus(", StringComparison.Ordinal)
                   && hub.Contains("EnsureInstance()", StringComparison.Ordinal)
                   && hub.Contains("_topicBus.Register(", StringComparison.Ordinal)
-                  && hub.Contains("_topicBus.Unregister(", StringComparison.Ordinal)
-                  && hub.Contains("private bool AddSourceNow(", StringComparison.Ordinal)
-                  && hub.Contains("RemoveSourceNow(source)", StringComparison.Ordinal),
+                  && hub.Contains("_topicBus.Unregister(", StringComparison.Ordinal),
                 "FoxgloveLogHub owns a local bus and registers/unregisters optional generated contracts");
 
             Check(TryPublishContainsOrderedFanout(hub)
@@ -94,11 +92,8 @@ namespace Unity.FoxgloveSDK.Tests
                       StringComparison.Ordinal)
                   && router.Contains(
                       "public event Action<FoxTopicSinkFault> SinkFaulted;",
-                      StringComparison.Ordinal)
-                  && router.Contains(
-                      "catch (Exception exception)",
                       StringComparison.Ordinal),
-                "Central fanout finalizes capture and bounds recoverable source and additive-sink faults");
+                "Central fanout finalizes capture, isolates source faults, and exposes sink faults");
         }
 
         private static void VerifyGeneratedSourceSurface()

@@ -1500,7 +1500,15 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogProjectsOnlyOneEffectiveWebSocketProviderAndPreservesWireIds",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogWithoutManifestReturnsEnabledResponseAndNoContracts",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.DisabledCatalogPublishesVersionTwoAndExplicitFalseWithoutContracts",
-      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.ProtobufCatalogDescriptorRequiresRequestedTopicAndOptIn"
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.ProtobufCatalogDescriptorRequiresRequestedTopicAndOptIn",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.ContractNormalizesNullInputsAndRejectsMissingTopic",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.UnregisterReleasesSingleWriterTopicForReplacementOrigin",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.LocalOnlyContractIsNeverExported"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
@@ -1514,6 +1522,15 @@
     ],
     "unity-playmode": [
       "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive"
+    ],
+    "windows-ros2-native": [
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.HiddenRecordingCannotConsumeUnavailableSelectedProvider",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.InheritedPublishUsesFrozenWebSocketSelection",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.ProviderlessDeclarationMayReportRecordingOnlySuccess",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.ReentrantTriggerDefersRegistrationUntilSourceEnumerationCompletes",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.RosOnlyInheritedPublishRegistersAdditiveSinkAsSelectedEncoding",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.UnregisterDuringEnumerationDefersRemoval"
     ]
   }
 }
