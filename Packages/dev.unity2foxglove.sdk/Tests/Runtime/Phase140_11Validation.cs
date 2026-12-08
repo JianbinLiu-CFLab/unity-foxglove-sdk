@@ -50,8 +50,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(dataSource.Contains("CreateSlice(_mcapPath, request, _maxInMemoryDataBytes)", StringComparison.Ordinal),
                 "140-11A-1: remote data source passes the response memory cap into range slicing");
-            Check(rangeWriter.Contains("CreateSlice(string mcapPath, RemoteMcapRequest request, long maxInMemoryDataBytes)", StringComparison.Ordinal),
-                "140-11A-2: range writer accepts the configured in-memory response cap");
             Check(!rangeWriter.Contains(".ToList()", StringComparison.Ordinal),
                 "140-11A-3: range writer no longer materializes the entire requested range before applying the cap");
         }

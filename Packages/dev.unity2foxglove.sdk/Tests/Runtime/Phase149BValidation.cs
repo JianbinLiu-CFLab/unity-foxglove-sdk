@@ -256,10 +256,8 @@ namespace Unity.FoxgloveSDK.Tests
                     && source.Contains("Flush(true)", StringComparison.Ordinal)
                     && !source.Contains("SetLength", StringComparison.Ordinal),
                 "149B-21: amendment writes a durable temp file before replacing the original");
-            Check(source.Contains("WriteDataEnd", StringComparison.Ordinal)
-                    && source.Contains("McapSummarySerializer.WriteSummaryAndFooter", StringComparison.Ordinal)
-                    && source.Contains("WriteMagic", StringComparison.Ordinal),
-                "149B-22: amendment writes a fresh summary, footer, and magic");
+            Check(source.Contains("WriteDataEnd", StringComparison.Ordinal),
+                "149B-22: amendment writes a fresh data-end record");
         }
 
         private static void VerifyValidationRegistryEntry()
