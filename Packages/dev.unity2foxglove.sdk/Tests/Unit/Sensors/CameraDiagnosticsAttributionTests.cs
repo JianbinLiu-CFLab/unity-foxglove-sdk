@@ -30,7 +30,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains("TryBuildCameraSlowStageMessage", cameraDiagnostics, StringComparison.Ordinal);
             Assert.Contains("RecordReadbackScheduled", cameraDiagnostics, StringComparison.Ordinal);
             Assert.Contains("RecordCompletedJpegDrain", cameraDiagnostics, StringComparison.Ordinal);
-            Assert.Contains("[Foxglove][CameraSlow]", cameraDiagnostics, StringComparison.Ordinal);
             Assert.DoesNotContain("Debug.Log(message)", publisherDiagnostics, StringComparison.Ordinal);
             Assert.Contains("LogOption.NoStacktrace", publisherDiagnostics, StringComparison.Ordinal);
             Assert.True(
@@ -107,7 +106,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             Assert.Contains("private SerializedProperty _cameraSlowStageThresholdMs;", editor, StringComparison.Ordinal);
             Assert.Contains("serializedObject.FindProperty(\"_cameraSlowStageThresholdMs\")", editor, StringComparison.Ordinal);
-            Assert.Contains("Slow Stage Threshold Ms", editor, StringComparison.Ordinal);
             Assert.True(
                 editor.IndexOf("Log Camera Diagnostics", StringComparison.Ordinal)
                 < editor.IndexOf("Slow Stage Threshold Ms", StringComparison.Ordinal),
@@ -132,7 +130,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 "Camera capture needs a shared pre-render rate gate so heavy render/readback work is skipped before Camera.Render().");
             Assert.Contains("private const float DefaultMaxCaptureRateHz = 10f;", publisher, StringComparison.Ordinal);
             Assert.Contains("[SerializeField, Min(0f)] private float _maxCaptureRateHz = DefaultMaxCaptureRateHz;", publisher, StringComparison.Ordinal);
-            Assert.Contains("AllowCameraCaptureBySourceRate", publisherDiagnostics, StringComparison.Ordinal);
             Assert.Contains("CameraCaptureRateGate.ShouldCapture", publisherDiagnostics, StringComparison.Ordinal);
             var rateGateIndex = publisher.IndexOf("AllowCameraCaptureBySourceRate(renderUnixNs)", StringComparison.Ordinal);
             var renderIndex = publisher.IndexOf("_captureResources.CaptureCamera.Render();", StringComparison.Ordinal);

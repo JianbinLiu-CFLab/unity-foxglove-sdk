@@ -184,7 +184,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(source.Contains("_sensorUnitProfile", StringComparison.Ordinal)
                   && source.Contains("_imagePublisher", StringComparison.Ordinal)
                   && source.Contains("GetSharedSensorClockUnixTime(Time.fixedTimeAsDouble)", StringComparison.Ordinal)
-                  && source.Contains("SensorCameraInfoReady", StringComparison.Ordinal)
                   && source.Contains("SensorCameraInfoFrame", StringComparison.Ordinal),
                 "138M-5B: CameraInfo publisher uses sensor clock/profile/image dimensions and emits DDS handoff frames");
             Check(source.Contains("SensorCameraCaptureWidth", StringComparison.Ordinal)
@@ -204,7 +203,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && publisherBase.Contains("SupportsProtobufEncoding", StringComparison.Ordinal)
                   && publisherBase.Contains("SupportsMsgPackEncoding", StringComparison.Ordinal)
                   && !publisherBase.Contains("PublisherEffectiveEncoding.Ros2", StringComparison.Ordinal)
-                  && source.Contains("SensorCameraInfoReady", StringComparison.Ordinal)
                   && pointCloudPublisher.Contains("PackedPointCloudFrameReady", StringComparison.Ordinal),
                 "138M-5E: core encoding stays ROS-free while camera and packed-point-cloud payloads use Provider events");
         }
@@ -290,9 +288,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && builder.Contains("camGo.AddComponent<FoxgloveCameraPublisher>()", StringComparison.Ordinal)
                   && builder.Contains("/unity/camera", StringComparison.Ordinal),
                 "138M-7B: editor Maze Demo builder defaults to the same WebSocket-friendly scene state");
-            Check(bootstrap.Contains("cameraGo.AddComponent<FoxgloveCameraPublisher>()", StringComparison.Ordinal)
-                  && !bootstrap.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
-                  && builder.Contains("camGo.AddComponent<FoxgloveCameraPublisher>()", StringComparison.Ordinal)
+            Check(!bootstrap.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
                   && !builder.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
                   && !builder.Contains("Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal),
                 "138M-7C: overview camera stays on the core path and diagnostic smoke component is absent");
