@@ -321,8 +321,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "114-F6: file-shape validation remains free of FoxRun schema metadata policy");
 
             var engine = ReadRepoText(ReplayEnginePath);
-            Check(engine.Contains("FindMetadata(string name)", StringComparison.Ordinal)
-                  && engine.Contains("ReadMetadataAt(index.Offset)", StringComparison.Ordinal),
+            Check(engine.Contains("ReadMetadataAt(index.Offset)", StringComparison.Ordinal),
                 "114-F7: replay engine can read named summary metadata records");
 
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");

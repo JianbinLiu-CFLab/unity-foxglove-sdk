@@ -2782,7 +2782,17 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.UnregisterReleasesSingleWriterTopicForReplacementOrigin",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
-      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.LocalOnlyContractIsNeverExported"
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.LocalOnlyContractIsNeverExported",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.DataRequestsReuseOneSourceStampPerRequest",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.StreamRoutesHonorCurrentRecordingIdentity",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.UnauthorizedMultiSourceRequestsDoNotExposeCapabilityChecks",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapRangeWriterTests.CreateSliceRejectsCapBeforeReadingRecordsBeyondBudget",
+      "Unity.FoxgloveSDK.Tests.Replay.McapReplayHelperExtractionTests.PendingQueueSortsAgainAfterSortedQueueReceivesMoreMessages",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunCompatibilityAnalyzerTests.RecordingIdentityUsesSchemasActuallyWrittenAfterLateRegistration",
+      "Unity.FoxgloveSDK.UnitTests.McapDataLoaderReviewTests.AmendmentStatisticsAccumulateRecordsWhenIndexesWereOmitted",
+      "Unity.FoxgloveSDK.UnitTests.McapLengthPrefixBoundsTests.CompressionSizeMismatchesThrowInvalidDataException",
+      "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorProgressEndpointTests.AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
+      "Unity.FoxgloveSDK.UnitTests.Replay.UnityReplayCursorEndpointGenerationTests.RestartDoesNotPublishTheNextListenerBeforeTheOldWorkerRetires"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",

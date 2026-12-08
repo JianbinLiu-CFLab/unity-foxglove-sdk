@@ -52,13 +52,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyBoundarySurface()
         {
             var prototype = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
-            Check(prototype.Contains("GetManifest(RemoteMcapRequest request)", StringComparison.Ordinal)
-                  && prototype.Contains("GetData(RemoteMcapRequest request)", StringComparison.Ordinal)
-                  && prototype.Contains("GetDataStream(RemoteMcapRequest request)", StringComparison.Ordinal),
-                "119-A1: remote MCAP prototype exposes manifest, data, and stream endpoints");
-            Check(prototype.Contains("Authorize(RemoteMcapRequest request)", StringComparison.Ordinal)
-                  && prototype.Contains("Bearer token rejected", StringComparison.Ordinal),
-                "119-A2: remote MCAP prototype keeps authorization in the request boundary");
+            Check(prototype.Contains("Bearer token rejected", StringComparison.Ordinal),
+                "119-A2: remote MCAP prototype reports rejected bearer tokens");
             Check(prototype.Contains("UnsupportedMultiSource", StringComparison.Ordinal)
                   && prototype.Contains("DataTooLargeForInMemoryResponse", StringComparison.Ordinal),
                 "119-A3: remote MCAP prototype reports unsupported multi-source and capped data responses explicitly");

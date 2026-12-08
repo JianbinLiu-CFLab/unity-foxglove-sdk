@@ -37,7 +37,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && addPending.Contains("=> _pending.Add(message)", StringComparison.Ordinal)
                   && sortPending.Contains("=> _pending.Sort(CompareMessages)", StringComparison.Ordinal)
                   && pendingQueue.Contains("private bool _isSorted = true", StringComparison.Ordinal)
-                  && pendingQueue.Contains("_isSorted = false", StringComparison.Ordinal)
                   && pendingQueue.Contains("if (!_isSorted && _messages.Count > 1)", StringComparison.Ordinal)
                   && pendingQueue.Contains("_isSorted = true", StringComparison.Ordinal),
                 "164-11A-2: pending replay messages use a dirty sorted flag to avoid redundant sorting");
