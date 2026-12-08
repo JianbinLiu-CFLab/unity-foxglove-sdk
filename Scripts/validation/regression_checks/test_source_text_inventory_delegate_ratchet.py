@@ -378,7 +378,7 @@ class DelegateReplacementSchemaTests(unittest.TestCase):
             failures = [f"SOURCE_TEXT_RATCHET_ASSERTION_CHANGED file={ROW_FILE.casefold()} flag=runtime|{VALIDATE} class=C"]
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
-                errors = _apply_ratchet_replacements(Path(directory), None, failures, ({}, {}), ({}, {}))
+                errors = _apply_ratchet_replacements(Path(directory), None, failures, ({}, {}), ({}, {}), [], [])
             self.assertEqual([], errors)
             self.assertEqual(1, len(failures))
             self.assertEqual("", output.getvalue())

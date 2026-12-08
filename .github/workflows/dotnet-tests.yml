@@ -375,7 +375,8 @@ jobs:
             && [ "$trusted_revision" != "d45cd5a3bba5812cacbd040bbb790133b8b11a56" ] \
             && [ "$trusted_revision" != "815cbe520ae95f744258c1848a989783c631d3a3" ] \
             && [ "$trusted_revision" != "ccf7794417f7dd139b727c27214aefaa6d7dbb4d" ] \
-            && [ "$trusted_revision" != "8f5718b475ddd55cc98b172b16b570e208ee07e1" ]; then
+            && [ "$trusted_revision" != "8f5718b475ddd55cc98b172b16b570e208ee07e1" ] \
+            && [ "$trusted_revision" != "829ed1b9842423c66b4590b044714f202e5ef1d5" ]; then
             if [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
               echo "Current checker differs from immutable base checker without a reviewed migration approval" >&2
               exit 1
@@ -749,8 +750,28 @@ jobs:
               exit 1
             fi
             migration_args=(--parser-migration-approval "$migration_approval_file")
+          elif [ "$trusted_revision" = "829ed1b9842423c66b4590b044714f202e5ef1d5" ]; then
+            migration_approval_file="$RUNNER_TEMP/source-text-parser-maintenance-approval.json"
+            cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
+          {
+            "base_revision": "829ed1b9842423c66b4590b044714f202e5ef1d5",
+            "checker_sha256": "d8f38432e0121cb90df581cdee57fb53fc421f595d89bbbc9dc016d7f031c297",
+            "trusted_checker_sha256": "6330beb85b8063293a7385418d33f155c164384522b8109f567da1dc506fbd9b",
+            "base_inventory_sha256": "3af703dd31ebedd60eb1c80d88a4c837b60247ce2f714e4bdc193129e44ad780",
+            "current_inventory_sha256": "3af703dd31ebedd60eb1c80d88a4c837b60247ce2f714e4bdc193129e44ad780",
+            "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "scope": "versioned-parser-maintenance",
+            "reason": "Approve exact Phase 219 deduplication when the trusted base verifies the retained source assertions."
+          }
+          MIGRATION_APPROVAL
+            expected_migration_checker_sha=$(python3 -I -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["checker_sha256"])' "$migration_approval_file")
+            if [ "$actual_migration_checker_sha" != "$expected_migration_checker_sha" ]; then
+              echo "Reviewed parser maintenance checker SHA-256 does not match: actual=$actual_migration_checker_sha expected=$expected_migration_checker_sha" >&2
+              exit 1
+            fi
+            migration_args=(--parser-migration-approval "$migration_approval_file")
           fi
-          if [ "$trusted_revision" = "a71a7d862299aab28cc5e89a4e01db5b0ae1039a" ] || [ "$trusted_revision" = "5bc3de2627481dfa616280942317246e99b74675" ] || [ "$trusted_revision" = "c9207199630b811c6e36daa63b2a4d9e8459e3a3" ] || [ "$trusted_revision" = "192633841f1c533a12c48dbd4fe869229a67391f" ] || [ "$trusted_revision" = "d45cd5a3bba5812cacbd040bbb790133b8b11a56" ] || [ "$trusted_revision" = "815cbe520ae95f744258c1848a989783c631d3a3" ] || [ "$trusted_revision" = "ccf7794417f7dd139b727c27214aefaa6d7dbb4d" ] || [ "$trusted_revision" = "8f5718b475ddd55cc98b172b16b570e208ee07e1" ]; then
+          if [ "$trusted_revision" = "a71a7d862299aab28cc5e89a4e01db5b0ae1039a" ] || [ "$trusted_revision" = "5bc3de2627481dfa616280942317246e99b74675" ] || [ "$trusted_revision" = "c9207199630b811c6e36daa63b2a4d9e8459e3a3" ] || [ "$trusted_revision" = "192633841f1c533a12c48dbd4fe869229a67391f" ] || [ "$trusted_revision" = "d45cd5a3bba5812cacbd040bbb790133b8b11a56" ] || [ "$trusted_revision" = "815cbe520ae95f744258c1848a989783c631d3a3" ] || [ "$trusted_revision" = "ccf7794417f7dd139b727c27214aefaa6d7dbb4d" ] || [ "$trusted_revision" = "8f5718b475ddd55cc98b172b16b570e208ee07e1" ] || [ "$trusted_revision" = "829ed1b9842423c66b4590b044714f202e5ef1d5" ]; then
             expected_trusted_checker_sha=$(python3 -I -B -c 'import json,sys; print(json.load(open(sys.argv[1])).get("trusted_checker_sha256", ""))' "$migration_approval_file")
             if [ "$trusted_checker_sha" != "$expected_trusted_checker_sha" ]; then
               echo "Trusted source-text checker SHA-256 does not match the migration approval" >&2
