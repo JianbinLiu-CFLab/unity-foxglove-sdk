@@ -1050,41 +1050,23 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
       "validation_flag": "--phase175c",
-      "reason": "Replace catalog or encoding source predicates with direct CLI behavior checks and existing SDK tests.",
-      "replacement": "Direct --phase175c checks and registered SDK behavior tests",
       "class": "C",
-      "base_signature": "c2c90d6b7cbfad293c3a69fd344b835ab88a8a91a4212a6cf62ed8c59c864c15",
-      "head_signature": "48ef13bcc5c6f44ffcf9a78a43c364819e58a38d1f929bc9780c6c4ab427cb09",
+      "base_signature": "48ef13bcc5c6f44ffcf9a78a43c364819e58a38d1f929bc9780c6c4ab427cb09",
+      "head_signature": "e0ce8ad898225ef0b0ceb5b842396307e14411c37651554863adf6cdd0f024fc",
+      "reason": "Phase 219 retires 2 source-text predicates verified by the listed FoxRun behavior tests.",
+      "replacement": "Existing windows-ros2-native behavior coverage registered on delivery.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.InheritResolvesUsingTheDefaultForItsFlowDirection",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
-          "lane": "sdk-xunit"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.InheritedPublishUsesFrozenWebSocketSelection",
+          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
+          "lane": "windows-ros2-native"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.BidirectionalInheritIsRejectedInsteadOfChoosingOneDirectionalDefault",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsSourceOnlyInheritState",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.ManagerDefaultRejectsUnknownEnumState",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunEncodingResolverTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.LegacyJsonPolicyMigratesBothDirectionalDefaultsExactlyOnce",
-          "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
-          "lane": "sdk-xunit"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.RosOnlyInheritedPublishRegistersAdditiveSinkAsSelectedEncoding",
+          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
+          "lane": "windows-ros2-native"
         }
       ]
     },
@@ -1100,11 +1082,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
       "validation_flag": "--phase175c",
-      "reason": "Pin the validator changes that replace source predicates and preserve structural checks.",
-      "replacement": "Exact validation harness signature for --phase175c",
       "class": "HARNESS",
-      "base_signature": "872b4fa0c5db33a790b453dc5d2cadeb027fdd1cb9bfd4539016758c2644874b",
-      "head_signature": "f1f876a8059b7be45f200602f23a5eafc3803bcc62f32034bc8fbac124562f5d"
+      "base_signature": "f1f876a8059b7be45f200602f23a5eafc3803bcc62f32034bc8fbac124562f5d",
+      "head_signature": "2af8720e468e209093740d4375c0eeeaf1f3782b01b05da14c939bda922d403f",
+      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
+      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackDuplexToolingValidation.cs",
@@ -1473,6 +1455,223 @@
       "head_signature": "35f4dff4e56354988802c435a341e2911ea2e73799ff379cafa9ad8fc0622d86",
       "reason": "Pin the exact harness update for the SDK video validation consolidation.",
       "replacement": "Verified harness with the migrated predicates removed."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
+      "validation_flag": "--phase153",
+      "class": "C",
+      "base_signature": "1cf0614bbd20e5170335c67fd97c471959707720e90575639df10fcaf86c820b",
+      "head_signature": "e815837eeaf544d091982383a784384c3f98509f22e6329193ef6509c4487ee0",
+      "reason": "Phase 219 retires 11 source-text predicates verified by the listed FoxRun behavior tests.",
+      "replacement": "Existing sdk-xunit and windows-ros2-native behavior coverage registered on delivery.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.ContractNormalizesNullInputsAndRejectsMissingTopic",
+          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers",
+          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
+          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
+          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.UnregisterReleasesSingleWriterTopicForReplacementOrigin",
+          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.ReentrantTriggerDefersRegistrationUntilSourceEnumerationCompletes",
+          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
+          "lane": "windows-ros2-native"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubSchedulingTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.UnregisterDuringEnumerationDefersRemoval",
+          "sha256": "d1861e9940c474ee4ff2dd1e5e04b7e0afb09a9a57e70fc6423204b394e515ff",
+          "lane": "windows-ros2-native"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
+      "validation_flag": "--phase153",
+      "class": "HARNESS",
+      "base_signature": "cf311942d7452cc7577271418c067e61119d6517ae2ceb5eeec3efab48957ea9",
+      "head_signature": "7786017c984c2aae01745313847286a381dc00781449f362b391c9686bd68229",
+      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
+      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
+      "validation_flag": "--phase153",
+      "class": "A",
+      "base_signature": "1df4a635992c6eaf1cdebf035627bc03cf59f23ca06d8c1bd855b0f2b6858764",
+      "head_signature": "70a10179fb5e0ea8ea8be19ad02174d7ad0826b8d3688c587ceaf406fe37424b",
+      "reason": "Phase 219 preserves the structural assertions while removing proven redundant predicates from their context.",
+      "replacement": "Keep the same structural predicates, source targets and polarity."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
+      "validation_flag": "--phase155",
+      "class": "C",
+      "base_signature": "85cf11b780b4a9877eb40447ef2cdfd29dfd4df4dd33e02530caa892e8d2305c",
+      "head_signature": "417bc7cdb0862c4ff2bd46aca00dc455f756eab68538644b55b720d8aa419512",
+      "reason": "Phase 219 retires 7 source-text predicates verified by the listed FoxRun behavior tests.",
+      "replacement": "Existing sdk-xunit and windows-ros2-native behavior coverage registered on delivery.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.LocalOnlyContractIsNeverExported",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.RosOnlyInheritedPublishRegistersAdditiveSinkAsSelectedEncoding",
+          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
+          "lane": "windows-ros2-native"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
+      "validation_flag": "--phase155",
+      "class": "HARNESS",
+      "base_signature": "f81ca2731bf6edb1f3d7aac581e050f08e97db7321d3c5fc9f0973049d5c6202",
+      "head_signature": "911e6f671ca94ad8764a996352c9d825e94550d3a908be22409bc37e319465cc",
+      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
+      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
+      "validation_flag": "--phase164-14",
+      "class": "C",
+      "base_signature": "354fb98b5819a02b7c8b2b9650219e4750060a2241eb1043a1227e126201f05c",
+      "head_signature": "df39f9028f1a8e04cafb9c23b16da945621c9086bef0cbe998c8d27fc1f4e577",
+      "reason": "Phase 219 retires 1 source-text predicate verified by the listed FoxRun behavior tests.",
+      "replacement": "Existing windows-ros2-native behavior coverage registered on delivery.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubSchedulingTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
+          "sha256": "d1861e9940c474ee4ff2dd1e5e04b7e0afb09a9a57e70fc6423204b394e515ff",
+          "lane": "windows-ros2-native"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
+      "validation_flag": "--phase164-14",
+      "class": "HARNESS",
+      "base_signature": "b782712e8512e7b064198a2d743f7c146d73c06e5954e16ef1342eadb8f6ae60",
+      "head_signature": "e6e7e6dd01f60758705627cd9c6f4d83447810fa23d72a9beb2901474b943f58",
+      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
+      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_21Validation.cs",
+      "validation_flag": "--phase164-21",
+      "class": "C",
+      "base_signature": "29c330e54c8c397dc926cdf39d9f1cae45a95b39fc548e4feda1d2d91b3bcf7b",
+      "head_signature": "e0f39ef402b3d54c8e0c239f959ea7db84de0457f552f6dbb419fcc637dfeafe",
+      "reason": "Phase 219 retires 1 source-text predicate verified by the listed FoxRun behavior tests.",
+      "replacement": "Existing windows-ros2-native behavior coverage registered on delivery.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubSchedulingTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
+          "sha256": "d1861e9940c474ee4ff2dd1e5e04b7e0afb09a9a57e70fc6423204b394e515ff",
+          "lane": "windows-ros2-native"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_21Validation.cs",
+      "validation_flag": "--phase164-21",
+      "class": "HARNESS",
+      "base_signature": "2253c4d39626b6923a4a3361d4c2b039381898cd4c82c1fddd7449eb61cab718",
+      "head_signature": "bfa36e6635b8c4446ecc935b9819070d517273439a96960f1421a5d219e468de",
+      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
+      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
+      "validation_flag": "--phase53",
+      "class": "C",
+      "base_signature": "6c725c1fc8bd6810391adb248a65b67365411c1e7b2a91f6674fb4e33c7f79f2",
+      "head_signature": "3304117b8c4f873a36d3c6d94b76cdc235a67de632c156b5cacbc10b55ecd1b3",
+      "reason": "Phase 219 retires 2 source-text predicates verified by the listed FoxRun behavior tests.",
+      "replacement": "Existing windows-ros2-native behavior coverage registered on delivery.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.InheritedPublishUsesFrozenWebSocketSelection",
+          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
+          "lane": "windows-ros2-native"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.RosOnlyInheritedPublishRegistersAdditiveSinkAsSelectedEncoding",
+          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
+          "lane": "windows-ros2-native"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.HiddenRecordingCannotConsumeUnavailableSelectedProvider",
+          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
+          "lane": "windows-ros2-native"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.ProviderlessDeclarationMayReportRecordingOnlySuccess",
+          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
+          "lane": "windows-ros2-native"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
+      "validation_flag": "--phase53",
+      "class": "HARNESS",
+      "base_signature": "74357ab33db1053505dd3331af5e10b4caa970130be913a7d785cf355af27b5c",
+      "head_signature": "34c868beb85db843b8d7a66a14157f49f3bc67b78ed3a534cc56cab0b5098ed2",
+      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
+      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
     }
   ],
   "required_behavior_runs": {
