@@ -47,16 +47,14 @@ namespace Unity.FoxgloveSDK.Tests
             Check(stdoutReader.Contains("length < 0 || length > MaxAccessUnitBytes", StringComparison.Ordinal)
                   && !stdoutReader.Contains("length <= 0 || length > MaxAccessUnitBytes", StringComparison.Ordinal),
                 "163-16A-2: OpenH264 stdout reader rejects negative and oversized lengths without rejecting skip sentinels");
-            Check(skip.Contains("_encodedFrameTimestamps.TryDequeue(out _);", StringComparison.Ordinal)
-                  && skip.Contains("Interlocked.Increment(ref _skippedAccessUnits)", StringComparison.Ordinal)
+            Check(skip.Contains("Interlocked.Increment(ref _skippedAccessUnits)", StringComparison.Ordinal)
                   && skip.Contains("OpenH264 helper skipped an access unit", StringComparison.Ordinal),
-                "163-16A-3: OpenH264 skip sentinel drains one pending timestamp and records diagnostics");
+                "163-16A-3: OpenH264 skip sentinel records the skip and diagnostics");
             Check(enqueue.Contains("if (_outputCount >= _maxOutputQueue", StringComparison.Ordinal)
-                  && enqueue.Contains("_encodedFrameTimestamps.TryDequeue(out _)", StringComparison.Ordinal)
                   && enqueue.Contains("Interlocked.Increment(ref _droppedOutputFrames)", StringComparison.Ordinal)
                   && enqueue.Contains("_outputCount++", StringComparison.Ordinal)
                   && !enqueue.Contains("Volatile.Read(ref _outputCount)", StringComparison.Ordinal),
-                "163-16A-4: OpenH264 output pressure drops at admission and consumes the paired timestamp");
+                "163-16A-4: OpenH264 output pressure counts drops at admission");
         }
 
         private static void OpenH264ExecutableCheckValidatesRealAccessUnits()

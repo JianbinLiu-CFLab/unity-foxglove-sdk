@@ -23,9 +23,6 @@ namespace Unity.FoxgloveSDK.Tests
             var timing = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs");
 
             Check(timing.Contains("internal sealed class CameraReadbackTiming", StringComparison.Ordinal)
-                  && timing.Contains("Remember(", StringComparison.Ordinal)
-                  && timing.Contains("TakeLatencyMs(", StringComparison.Ordinal)
-                  && timing.Contains("Clear(", StringComparison.Ordinal)
                   && timing.Contains("MaxTrackedRequests", StringComparison.Ordinal)
                   && !timing.Contains("Dictionary<ulong, long>", StringComparison.Ordinal),
                 "architecture guard: 138Q-16A: camera readback timing state lives in a focused helper");

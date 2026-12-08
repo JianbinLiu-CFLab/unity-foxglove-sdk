@@ -75,8 +75,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
 
-            Check(source.Contains("_orphanedWorker", StringComparison.Ordinal)
-                  && source.Contains("TryJoinOrphanedWorker", StringComparison.Ordinal)
+            Check(source.Contains("TryJoinOrphanedWorker", StringComparison.Ordinal)
                   && source.Contains("_orphanedWorker = worker", StringComparison.Ordinal),
                 "140-14D-1: JPEG worker stop timeout tracks orphaned workers for the next start");
         }
