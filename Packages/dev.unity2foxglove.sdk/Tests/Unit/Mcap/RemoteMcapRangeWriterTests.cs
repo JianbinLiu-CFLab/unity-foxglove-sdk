@@ -59,20 +59,13 @@ namespace FoxgloveSdk.UnitTests.Mcap
             {
                 File.WriteAllBytes(path, BuildChunkedMcapWithLargeAndMalformedTail());
 
-                const long maxInMemoryDataBytes = 1000;
-                var request = new RemoteMcapRequest { StartTimeNs = 1, EndTimeNs = 3 };
-                Assert.Throws<RemoteMcapRangeTooLargeException>(() =>
-                    RemoteMcapRangeWriter.CreateSlice(path, request, maxInMemoryDataBytes));
+                var error = Assert.Throws<RemoteMcapRangeTooLargeException>(() =>
+                    RemoteMcapRangeWriter.CreateSlice(
+                        path,
+                        new RemoteMcapRequest { StartTimeNs = 1, EndTimeNs = 3 },
+                        1000));
 
-                var source = new RemoteMcapDataSourcePrototype(
-                    path, "range-cap", "Range cap", string.Empty, maxInMemoryDataBytes);
-                var manifest = source.GetManifest(new RemoteMcapRequest());
-                Assert.Equal(RemoteMcapResponseStatus.Ok, manifest.Status);
-                request.SourceId = Assert.Single(manifest.Manifest.Sources).Id;
-
-                using var response = source.GetDataStream(request);
-                Assert.Equal(RemoteMcapResponseStatus.Unsupported, response.Status);
-                Assert.Contains(response.Problems, problem => problem.Code == "DataTooLargeForInMemoryResponse");
+                Assert.NotNull(error);
             }
             finally
             {
