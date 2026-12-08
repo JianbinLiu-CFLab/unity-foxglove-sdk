@@ -198,6 +198,11 @@ namespace FoxgloveSdk.UnitTests.Mcap
                     source.GetData(new RemoteMcapRequest { SourceId = first }).Status);
                 Assert.Equal(RemoteMcapResponseStatus.Ok,
                     source.GetData(new RemoteMcapRequest { SourceId = second }).Status);
+
+                using var staleStream = source.GetDataStream(new RemoteMcapRequest { SourceId = first });
+                Assert.Equal(RemoteMcapResponseStatus.NotFound, staleStream.Status);
+                using var currentStream = source.GetDataStream(new RemoteMcapRequest { SourceId = second });
+                Assert.Equal(RemoteMcapResponseStatus.Ok, currentStream.Status);
             }
             finally
             {
@@ -359,6 +364,12 @@ namespace FoxgloveSdk.UnitTests.Mcap
                 generationCalls = 0;
                 using (var directStream = source.GetDirectFileStream(new RemoteMcapRequest { SourceId = sourceId }))
                     Assert.Equal(RemoteMcapResponseStatus.Ok, directStream.Status);
+                Assert.Equal(1, generationCalls);
+
+                generationCalls = 0;
+                using var directStreamWithoutSourceId = source.GetDirectFileStream(new RemoteMcapRequest());
+                Assert.Equal(RemoteMcapResponseStatus.Ok, directStreamWithoutSourceId.Status);
+                Assert.Equal(sourceId, directStreamWithoutSourceId.SourceId);
                 Assert.Equal(1, generationCalls);
             }
             finally
