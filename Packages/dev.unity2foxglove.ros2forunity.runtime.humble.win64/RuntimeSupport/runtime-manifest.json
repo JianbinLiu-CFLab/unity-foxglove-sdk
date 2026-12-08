@@ -11,10 +11,10 @@
   "buildType": "standalone",
   "rmwImplementation": "rmw_fastrtps_cpp",
   "artifactName": "Ros2ForUnity_humble_standalone_windows_x86_64.zip",
-  "artifactSha256": "34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2",
-  "artifactSize": 14907361,
+  "artifactSha256": "c43282e591d503ad0526f14c4cade00d4e2123c488b640d614e74a54057a3c7b",
+  "artifactSize": 15289133,
   "inventoryFile": "RuntimeSupport/r2fu-humble-win64-runtime-inventory.json",
-  "inventoryFileCount": 1153,
+  "inventoryFileCount": 1155,
   "runtimeRoot": "Runtime/Ros2ForUnity",
   "pluginPath": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64",
   "sourceBasis": "Local Humble rebuild from RobotecAI ROS2 For Unity and ros2cs sources with Windows ROS2 Humble dependency closure",
@@ -34,8 +34,8 @@
   },
   "freshProjectAcceptance": "deferred_to_install_acceptance",
   "release": {
-    "releaseTag": "v1.0.0-rc.1",
-    "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
-    "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+    "releaseTag": "v1.0.0-rc.2",
+    "ros2ForUnitySha": "f0d388b9d03390aa9a220db5726d26fe7f83917a",
+    "ros2csSha": "e7dc45b195b9c11eb8dbeea196945eb77a9b41c0"
   }
 }

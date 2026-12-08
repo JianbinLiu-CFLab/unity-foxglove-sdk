@@ -42,7 +42,7 @@ PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
 PACKAGE_VERSION = "0.1.0-preview.1"
 RUNTIME_ID = "r2fu-humble-win64"
 ARTIFACT_NAME = "Ros2ForUnity_humble_standalone_windows_x86_64.zip"
-EXPECTED_ARTIFACT_SHA256 = "34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2"
+EXPECTED_ARTIFACT_SHA256 = "c43282e591d503ad0526f14c4cade00d4e2123c488b640d614e74a54057a3c7b"
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
 DEFAULT_ARTIFACT = ROOT / "r2fu-runtime-artifacts" / "humble" / "windows_x86_64" / ARTIFACT_NAME

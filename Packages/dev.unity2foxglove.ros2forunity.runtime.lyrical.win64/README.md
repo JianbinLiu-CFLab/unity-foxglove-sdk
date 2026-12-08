@@ -25,7 +25,7 @@ The script assembly is intentionally named `Unity2Foxglove.Ros2ForUnity.Runtime`
 - Supported RMW implementations: `rmw_fastrtps_cpp`, `rmw_zenoh_cpp`
 - Runtime id: `r2fu-lyrical-win64`
 - Artifact source: `Ros2ForUnity_lyrical_standalone_windows_x86_64.zip`
-- SHA-256: `e676e08bab914b4d8640609826282b4a10c245afbdeb70b026879d166fe28893`
+- SHA-256: `c0018992a92b2c1582762cd4a90a2b065c201c6701021823493607fe737de4a0`
 
 The runtime manifest is `RuntimeSupport/runtime-manifest.json`. The file inventory is `RuntimeSupport/r2fu-lyrical-win64-runtime-inventory.json`.
 

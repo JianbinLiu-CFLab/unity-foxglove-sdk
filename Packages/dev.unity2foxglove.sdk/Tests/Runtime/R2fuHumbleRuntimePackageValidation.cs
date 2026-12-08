@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string ProjectPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
         private const string ExpectedSha =
-            "34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2";
+            "c43282e591d503ad0526f14c4cade00d4e2123c488b640d614e74a54057a3c7b";
 
         private static readonly Dictionary<string, string> FileTextCache = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly List<string> Failures = new List<string>();

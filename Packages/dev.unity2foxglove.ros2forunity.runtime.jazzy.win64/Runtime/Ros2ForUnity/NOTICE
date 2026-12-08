@@ -1,5 +1,5 @@
 ROS2 For Unity
-Copyright 2019-2021 Robotec.ai.
+Copyright 2019-2026 Robotec.ai sp. z o.o.
 Modifications Copyright (c) 2026 Jianbin Liu.
 
 This fork is maintained by Jianbin Liu for the JianbinLiu-CFLab ROS2Unity
@@ -11,3 +11,4 @@ with TIER IV. Encouragement, support, and requirements driven by TIER IV
 significantly improved the project in terms of portability, stability, core
 structure, and user-friendliness.
 
+The standalone release packages include third-party components; see THIRD_PARTY_NOTICES.md.

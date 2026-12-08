@@ -24,7 +24,7 @@ The script assembly is intentionally named `Unity2Foxglove.Ros2ForUnity.Runtime`
 - RMW implementation: `rmw_fastrtps_cpp`
 - Runtime id: `r2fu-humble-win64`
 - Artifact source: `Ros2ForUnity_humble_standalone_windows_x86_64.zip`
-- SHA-256: `34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2`
+- SHA-256: `c43282e591d503ad0526f14c4cade00d4e2123c488b640d614e74a54057a3c7b`
 
 The runtime manifest is `RuntimeSupport/runtime-manifest.json`. The file inventory is `RuntimeSupport/r2fu-humble-win64-runtime-inventory.json`.
 

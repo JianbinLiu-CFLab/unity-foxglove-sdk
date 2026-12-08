@@ -38,7 +38,7 @@ MANIFEST = PACKAGE / "RuntimeSupport" / "runtime-manifest.json"
 INVENTORY = PACKAGE / "RuntimeSupport" / "r2fu-jazzy-win64-runtime-inventory.json"
 
 ARTIFACT_NAME = "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip"
-EXPECTED_ARTIFACT_SHA256 = "e790298444770e66eb20a1046d1597e9cb48a1c647bde8f36154c0915fa31a10"
+EXPECTED_ARTIFACT_SHA256 = "d2ad8070ee062a5ad6b81b330d27f9b4090582c6ac4480e659e142397747f503"
 EXPECTED_RMW_IMPLEMENTATION = "rmw_fastrtps_cpp"
 
 CRITICAL_DLLS = (

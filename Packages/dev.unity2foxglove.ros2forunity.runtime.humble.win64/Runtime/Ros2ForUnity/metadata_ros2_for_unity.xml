@@ -2,9 +2,9 @@
 <ros2_for_unity>
    <ros2>humble</ros2>
    <version>
-      <sha>b5122de4230d6fd4e55ef81f25100dbfba0b8fbe</sha>
-      <desc>v1.0.0-rc.1</desc>
-      <date>2026-12-03 15:57:02 +0100</date>
-      <branch>HEAD</branch>
+      <sha>f0d388b9d03390aa9a220db5726d26fe7f83917a</sha>
+      <desc>v1.0.0-rc.2</desc>
+      <date>2026-12-08 02:36:42 +0100</date>
+      <branch>main</branch>
    </version>
 </ros2_for_unity>

@@ -2,10 +2,10 @@
 <ros2cs>
    <ros2>humble</ros2>
    <version>
-      <sha>444bb52247521c6057c00bf49d050f1a5e3dc14a</sha>
-      <desc>v1.0.0-rc.1</desc>
-      <date>2026-12-03 15:39:48 +0100</date>
-      <branch>HEAD</branch>
+      <sha>e7dc45b195b9c11eb8dbeea196945eb77a9b41c0</sha>
+      <desc>v1.0.0-rc.2</desc>
+      <date>2026-12-08 02:20:19 +0100</date>
+      <branch>main</branch>
    </version>
    <standalone>1</standalone>
    <plugins root="." runtime_file_count="935">

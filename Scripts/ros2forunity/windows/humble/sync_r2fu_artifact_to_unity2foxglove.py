@@ -30,7 +30,7 @@ from sync_transaction import DurableSnapshot
 ROOT = Path(__file__).resolve().parents[4]
 PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
 RUNTIME_PACKAGE_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
-EXPECTED_ARTIFACT_SHA256 = "34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2"
+EXPECTED_ARTIFACT_SHA256 = "c43282e591d503ad0526f14c4cade00d4e2123c488b640d614e74a54057a3c7b"
 DEFAULT_ARTIFACT_ROOT = Path(os.environ.get("R2FU_ARTIFACT_ROOT", str(ROOT / "r2fu-runtime-artifacts")))
 DEFAULT_ARTIFACT = (
     DEFAULT_ARTIFACT_ROOT

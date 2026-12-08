@@ -6,6 +6,7 @@
 // - Added Unicode Windows CRT environment writes for standalone native getenv callers.
 // - Added reference-counted init/shutdown, editor shutdown hooks, and standalone runtime path probing.
 // - Sealed custom native plugin registration before ros2cs initialization.
+// - Registered the Windows runtime plugin directory with ros2cs before initialization.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
