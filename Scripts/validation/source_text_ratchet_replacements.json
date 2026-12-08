@@ -1333,9 +1333,9 @@
       "validation_flag": "--phase140-13",
       "class": "C",
       "base_signature": "06619785f74107574bf0297625c1274fa2d01c5ce7ed19e6e89d1a273b3d91ca",
-      "head_signature": "a01c23edf8d9ae73b83f77ea3d059a319b5e0ad5541bb713863314af4c2f82e7",
-      "reason": "Migrate redundant SDK video source checks with direct behavior evidence.",
-      "replacement": "Existing SDK video behavior tests covering the removed checks.",
+      "head_signature": "0ab504c11dce8745fb06ffc9d18bc0c79c323169d404247bb3cc5e426017fcd1",
+      "reason": "Retire the redundant Media Foundation timestamp map check and retain direct FIFO behavior evidence.",
+      "replacement": "Existing SDK timestamp eviction test and the retained Phase 163-16 timestamp index checks.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/OpenH264EncoderSidecarTests/MediaFoundationWorkerReleaseClearsManagedStateOnWorkerThread.cs",
@@ -1443,7 +1443,7 @@
       "validation_flag": "--phase140-13",
       "class": "HARNESS",
       "base_signature": "c853ae23d646edbd6fa371faee8364a366e19506e424df46ee2e380dd5e626a6",
-      "head_signature": "ff76229a12d3942c6bdf60acab744a3a5f528873c19548d021c1c85777ccb890",
+      "head_signature": "e1d7480d41df049f4cb49e20756b4b8d9ffb918a14cdfa1fe0df9c2b6b65933f",
       "reason": "Pin the exact harness update for the SDK video validation consolidation.",
       "replacement": "Verified harness with the migrated predicates removed."
     },
