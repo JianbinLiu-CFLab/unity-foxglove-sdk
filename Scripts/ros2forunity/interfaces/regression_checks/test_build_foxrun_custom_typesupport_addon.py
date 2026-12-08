@@ -119,6 +119,18 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
             with self.assertRaisesRegex(CandidateBuildError, "provide-ros2cs-source"):
                 build_candidate(request)
 
+    def test_full_candidate_build_rejects_isolated_build_root_before_characterization(self) -> None:
+        """Reject a build directory that Unity cannot import from before native compilation."""
+        with self._fixture() as fixture:
+            request = replace(
+                fixture.request,
+                repo_root=fixture.root,
+                build_root=fixture.request.build_root / "isolated" / "build",
+            )
+            with mock.patch.object(builder, "characterize", side_effect=AssertionError("native build started")):
+                with self.assertRaisesRegex(CandidateBuildError, "use-repository-build-root"):
+                    build_candidate(request)
+
     def test_candidate_build_requires_input_bound_toolchain_provenance(self) -> None:
         """A controlled candidate must consume the matching preflight attestation."""
         with self._fixture() as fixture:

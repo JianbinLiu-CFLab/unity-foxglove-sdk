@@ -68,7 +68,10 @@ def parse_args(argv: Sequence[str] | None = None) -> tuple[CandidateBuildRequest
     parser.add_argument("--ros2cs-source", type=Path)
     parser.add_argument("--ros2cs-install", type=Path)
     parser.add_argument("--r2fu-source", type=Path)
-    parser.add_argument("--build-root", type=Path, default=root / "build")
+    parser.add_argument(
+        "--build-root", type=Path, default=root / "build",
+        help="Build directory (full builds require the repository's build directory, which is the default).",
+    )
     parser.add_argument("--generator", default="Ninja")
     parser.add_argument("--unity", type=Path)
     parser.add_argument("--check-source", action="store_true")
