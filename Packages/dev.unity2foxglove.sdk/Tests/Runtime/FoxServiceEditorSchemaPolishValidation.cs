@@ -129,8 +129,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var editor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             var editorSources = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
-            Check(editor.Contains("FoxServices", StringComparison.Ordinal)
-                  && editor.Contains("DrawFoxServicesSection", StringComparison.Ordinal),
+            Check(editor.Contains("DrawFoxServicesSection", StringComparison.Ordinal),
                 "141E-10: FoxgloveManager Inspector includes a FoxServices section");
             var inspectorGui = PhaseValidationSourceHelpers.SourceMethod(editor, "OnInspectorGUI");
             var mcapIndex = inspectorGui.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal);

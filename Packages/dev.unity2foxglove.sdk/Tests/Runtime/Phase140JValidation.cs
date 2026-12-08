@@ -126,8 +126,7 @@ namespace Unity.FoxgloveSDK.Tests
             var statusText = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/StatusTextBuilder.cs");
             var setupReplay = ExtractMethod(setup, "private bool SetupReplay()");
 
-            Check(setup.Contains("CreateReplayFallbackWarning", StringComparison.Ordinal)
-                  && setup.Contains("ReplayStartFailureMessage", StringComparison.Ordinal)
+            Check(setup.Contains("ReplayStartFailureMessage", StringComparison.Ordinal)
                   && setup.Contains("StatusTextBuilder.CreateReplayFallbackWarning", StringComparison.Ordinal)
                   && statusText.Contains("restoring live publishers", StringComparison.Ordinal)
                   && statusText.Contains("Replay file:", StringComparison.Ordinal)

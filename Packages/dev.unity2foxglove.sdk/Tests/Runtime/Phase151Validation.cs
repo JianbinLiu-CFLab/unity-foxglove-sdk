@@ -66,7 +66,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(adapter.Contains("public sealed class UnityProfilerAdapter : IFoxgloveProfiler", StringComparison.Ordinal)
                   && adapter.Contains("Unity.Profiling", StringComparison.Ordinal)
-                  && adapter.Contains("ProfilerMarker", StringComparison.Ordinal)
                   && adapter.Contains("ConcurrentDictionary<string, ProfilerMarker>", StringComparison.Ordinal)
                   && adapter.Contains("ConcurrentBag<ProfilerScope>", StringComparison.Ordinal)
                   && adapter.Contains("public IDisposable Sample(string name)", StringComparison.Ordinal)
@@ -80,8 +79,7 @@ namespace Unity.FoxgloveSDK.Tests
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
             var diagnosticsEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
 
-            Check(manager.Contains("_profilingEnabled", StringComparison.Ordinal)
-                  && manager.Contains("public bool ProfilingEnabled => _profilingEnabled", StringComparison.Ordinal)
+            Check(manager.Contains("public bool ProfilingEnabled => _profilingEnabled", StringComparison.Ordinal)
                   && manager.Contains("ConfigureProfiler()", StringComparison.Ordinal)
                   && manager.Contains("FoxgloveProfiler.SetGlobal(this, UnityProfilerAdapter.Instance)", StringComparison.Ordinal)
                   && manager.Contains("FoxgloveProfiler.ResetGlobal(this)", StringComparison.Ordinal)

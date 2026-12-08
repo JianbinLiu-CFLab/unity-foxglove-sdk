@@ -114,8 +114,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(source.Contains("Ros2ForUnityRuntimeSelection.GetStatus()", StringComparison.Ordinal),
                 "146A-C1: define installer reads the manifest-derived runtime selection status");
-            Check(source.Contains("Ros2ForUnityRuntimeSelection.BaseCompileSymbol", StringComparison.Ordinal)
-                  && source.Contains("EnsureSymbol(parts, Ros2ForUnityRuntimeSelection.BaseCompileSymbol)", StringComparison.Ordinal),
+            Check(source.Contains("EnsureSymbol(parts, Ros2ForUnityRuntimeSelection.BaseCompileSymbol)", StringComparison.Ordinal),
                 "146A-C2: define installer enables only the base optional R2FU symbol");
             Check(source.Contains("RemoveSymbol(parts, Ros2ForUnityRuntimeSelection.BaseCompileSymbol)", StringComparison.Ordinal),
                 "146A-C3: define installer removes the base symbol when no active runtime is available");

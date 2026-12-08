@@ -68,8 +68,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var method = Slice(source, "public void PublishFrame(PointCloudFrame frame, ulong logTimeNs)", "/// <summary>\r\n        /// Queues a source VirtualLidar");
-            Check(method.Contains("Unity main thread", StringComparison.Ordinal)
-                  && method.Contains("PublishFrame must run on the Unity main thread", StringComparison.Ordinal),
+            Check(method.Contains("PublishFrame must run on the Unity main thread", StringComparison.Ordinal),
                 "140-16C-1: PointCloud PublishFrame public API states and enforces its Unity main-thread contract");
         }
 

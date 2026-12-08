@@ -213,8 +213,7 @@ namespace Unity.FoxgloveSDK.Tests
             var getOrBuild = Slice(registry, "private static string GetOrBuildGeneratedSchema", "        private static bool IsGeneratedAggregateContract");
             var buildIndex = getOrBuild.IndexOf("var built = FoxRunJsonSchemaBuilder.Build(contract);", StringComparison.Ordinal);
             var lockIndex = getOrBuild.IndexOf("lock (Sync)", StringComparison.Ordinal);
-            Check(getOrBuild.Contains("var built = FoxRunJsonSchemaBuilder.Build(contract);", StringComparison.Ordinal)
-                  && buildIndex >= 0 && lockIndex >= 0 && buildIndex > lockIndex
+            Check(buildIndex >= 0 && lockIndex >= 0 && buildIndex > lockIndex
                   && getOrBuild.Contains("GeneratedSchemaCache[key] = built", StringComparison.Ordinal),
                 "134-5C-3B: generated schema JSON is built outside the registry lock");
 

@@ -138,7 +138,6 @@ namespace Unity.FoxgloveSDK.Tests
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
             Check(source.Contains("private RecordingConfiguration _recordingConfiguration;", StringComparison.Ordinal)
                   && source.Contains("Volatile.Write(", StringComparison.Ordinal)
-                  && source.Contains("ref _recordingConfiguration", StringComparison.Ordinal)
                   && source.Contains("var configuration = Volatile.Read(ref _recordingConfiguration);", StringComparison.Ordinal)
                   && source.Contains("new McapRecorder(fileStream, _logger, configuration.WriterOptions", StringComparison.Ordinal)
                   && !source.Contains("private string _recordingPath;", StringComparison.Ordinal)

@@ -34,8 +34,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(camera.Contains("CameraJpegPublishPipeline _jpegPublishPipeline", StringComparison.Ordinal)
                   && cameraPublishPipeline.Contains("CameraJpegPipeline _jpegPipeline", StringComparison.Ordinal)
-                  && cameraPipeline.Contains("_workerGeneration", StringComparison.Ordinal)
-                  && cameraPipeline.Contains("WorkerGeneration", StringComparison.Ordinal)
                   && cameraPipeline.Contains("Interlocked.Increment(ref _workerGeneration)", StringComparison.Ordinal)
                   && cameraPipeline.Contains("request.Generation != _currentCaptureGeneration()", StringComparison.Ordinal)
                   && cameraPipeline.Contains("request.JpegWorkerGeneration != workerGeneration", StringComparison.Ordinal),

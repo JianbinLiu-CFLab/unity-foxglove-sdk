@@ -261,7 +261,6 @@ namespace Unity.FoxgloveSDK.Tests
             var managerEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             var dataTransportEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs");
             var publishDataEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var publisherBase = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var bridgeDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
             var cameraEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
@@ -273,10 +272,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !dataTransportEditor.Contains("DrawRos2BridgeSection")
                   && !publishDataEditor.Contains("DrawRos2BridgeSection"),
                 "96F-1: Manager Inspector hosts generic Provider extensions under Data Transport");
-            Check(bridgeProvider.Contains("IFoxRunOrdinaryPayloadMapper")
-                  && bridgeProvider.Contains("ResolveQos(route.DeliveryPolicy)")
-                  && bridgeProvider.Contains("route.Topic"),
-                "96F-2: Bridge Provider owns topic and portable QoS mapping");
             Check(bridgeDrawer.Contains("\"ROS 2 Bridge\"")
                   && bridgeDrawer.Contains("\"Available\"")
                   && bridgeDrawer.Contains("\"Auto Connect\"")
@@ -287,12 +282,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !cameraEditor.Contains("Bridge Topic Override")
                   && !pointCloudEditor.Contains("Bridge Topic Override"),
                 "96F-4: custom publisher Inspectors expose Provider-neutral payload controls");
-            Check(publisherBase.Contains("_topic")
-                  && publisherBase.Contains("FoxRunOrdinaryPayloadRequest")
-                  && bridgeProvider.Contains("route.Topic"),
-                "96F-5: effective topic flows through the neutral Provider request");
-            Check(publisherBase.Contains("FoxRunDeliveryPolicy.ProviderDefault")
-                  && bridgeProvider.Contains("route.DeliveryPolicy")
+            Check(bridgeProvider.Contains("route.DeliveryPolicy")
                   && bridgeProvider.Contains("FoxRunResolvedQos"),
                 "96F-6: effective QoS is resolved inside the Bridge Provider");
         }

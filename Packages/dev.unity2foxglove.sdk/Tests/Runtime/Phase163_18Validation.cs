@@ -197,8 +197,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !source.Contains("_fixedDeltaOverrideTargetHz", StringComparison.Ordinal)
                   && !source.Contains("Time.fixedDeltaTime =", StringComparison.Ordinal),
                 "163-18I-1: VirtualImu treats the configured rate as local sampling state without global conflict ownership");
-            Check(fixedUpdate.Contains("initializedEpochThisTick", StringComparison.Ordinal)
-                  && fixedUpdate.Contains("initializedEpochThisTick ? linearBody : _lastBodyAcceleration", StringComparison.Ordinal),
+            Check(fixedUpdate.Contains("initializedEpochThisTick ? linearBody : _lastBodyAcceleration", StringComparison.Ordinal),
                 "163-18I-4: VirtualImu first sub-step starts from the current tick sample instead of zero");
             Check(update.Contains("LogDroppedSamplesIfNeeded();", StringComparison.Ordinal)
                   && source.Contains("_queue.DroppedCount", StringComparison.Ordinal),

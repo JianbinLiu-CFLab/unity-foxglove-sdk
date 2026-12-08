@@ -367,7 +367,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(activeIndex >= 0 && activeIndex < cleanupIndex);
             Assert.Contains("IsAutomaticInstallSupported", installer, StringComparison.Ordinal);
             Assert.Contains("DisabledScope(!OpenH264OfficialBinaryInstaller.IsAutomaticInstallSupported)", camera, StringComparison.Ordinal);
-            Assert.Contains("ResolvePending", batch, StringComparison.Ordinal);
             Assert.Contains("Ros2ForUnityInteractiveSelectionCoordinatorCore", batch, StringComparison.Ordinal);
             Assert.Contains("Ros2ForUnitySelectionLifecycleDefaults.ResolveTimeout", batch, StringComparison.Ordinal);
             Assert.Contains("RestoreOriginalManifestBeforeFailure", batch, StringComparison.Ordinal);

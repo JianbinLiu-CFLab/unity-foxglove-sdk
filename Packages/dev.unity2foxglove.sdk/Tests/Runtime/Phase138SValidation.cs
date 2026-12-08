@@ -207,8 +207,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "architecture guard: 138S-6C: IMU ROS2 builder maps angular velocity and linear acceleration");
             Check(builder.Contains("Orientation_covariance", StringComparison.Ordinal),
                 "architecture guard: 138S-6D: IMU ROS2 builder maps orientation covariance");
-            Check(builder.Contains("Orientation_covariance", StringComparison.Ordinal)
-                  && builder.Contains("Orientation_covariance[0] = -1", StringComparison.Ordinal),
+            Check(builder.Contains("Orientation_covariance[0] = -1", StringComparison.Ordinal),
                 "architecture guard: 138S-6E: IMU ROS2 builder applies orientation disabled convention");
             Check(builder.Contains("CopyInto(orientationCovariance, message.Orientation_covariance)", StringComparison.Ordinal)
                   && builder.Contains("CopyInto(angularVelocityCovariance, message.Angular_velocity_covariance)", StringComparison.Ordinal)

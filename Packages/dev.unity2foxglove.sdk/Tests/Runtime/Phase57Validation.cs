@@ -99,8 +99,7 @@ namespace Unity.FoxgloveSDK.Tests
             var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
             var sharedBuilder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
 
-            Check(publisher.Contains("PrepareFrameForQoS")
-                  && publisher.Contains("_qosReducer.PrepareFrameForQoS")
+            Check(publisher.Contains("_qosReducer.PrepareFrameForQoS")
                   && publisher.Contains("_maxPoints")
                   && publisher.Contains("_maxPackedBytes")
                   && qosReducer.Contains("PointCloudQoS.ComputeEffectivePointBudget"),

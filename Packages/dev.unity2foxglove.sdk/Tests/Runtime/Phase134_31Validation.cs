@@ -72,8 +72,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Scripts/mcap/conformance/run_phase121_conformance.py");
 
-            Check(source.Contains("RUNNER_ARRAY_DECLARATION", StringComparison.Ordinal)
-                  && source.Contains("if _configuration.RUNNER_ARRAY_DECLARATION not in index", StringComparison.Ordinal)
+            Check(source.Contains("if _configuration.RUNNER_ARRAY_DECLARATION not in index", StringComparison.Ordinal)
                   && source.Contains("overlay output is missing C# runners", StringComparison.Ordinal),
                 "134-31B-1: MCAP conformance overlay asserts runner injection success");
             Check(source.Contains("def read_target_framework()", StringComparison.Ordinal)
@@ -99,8 +98,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("dotnet process timed out", StringComparison.Ordinal)
                   && source.Contains("EXIT_TIMEOUT = 124", StringComparison.Ordinal),
                 "134-31C-2: performance baseline timeout reports a deterministic failure");
-            Check(source.Contains("RESULT_FILE_PREFIX", StringComparison.Ordinal)
-                  && source.Contains("\"--result-prefix\", RESULT_FILE_PREFIX", StringComparison.Ordinal)
+            Check(source.Contains("\"--result-prefix\", RESULT_FILE_PREFIX", StringComparison.Ordinal)
                   && program.Contains("GitCommitTimeoutMs", StringComparison.Ordinal)
                   && program.Contains("startedAtUtc = DateTime.UtcNow.ToString(\"o\", CultureInfo.InvariantCulture)", StringComparison.Ordinal),
                 "134-31C-3: performance baseline shares result prefix and records true start time");

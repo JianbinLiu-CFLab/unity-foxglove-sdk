@@ -260,8 +260,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(setupSource.Contains("float.IsNaN(_playbackDurationSeconds)")
                   && setupSource.Contains("float.IsInfinity(_playbackDurationSeconds)"),
                 "70D-11: runtime rejects non-finite playback duration values");
-            Check(setupSource.Contains("durationNsDouble > ulong.MaxValue")
-                  && setupSource.Contains("durationNsDouble > ulong.MaxValue - startNs"),
+            Check(setupSource.Contains("durationNsDouble > ulong.MaxValue - startNs"),
                 "70D-12: runtime rejects playback duration windows that overflow nanoseconds");
             Check(setupSource.Contains("Playback control disabled because Playback Duration Seconds must be positive")
                   && setupSource.Contains("Playback control disabled because the computed playback window is too large"),

@@ -259,7 +259,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && subscribe.Contains("ActiveFoxRunSubscriptionSessionPolicy", StringComparison.Ordinal)
                   && subscribe.Contains(".SubscriptionsEnabled", StringComparison.Ordinal)
                   && subscribe.Contains("Default Subscribe Rate Hz", StringComparison.Ordinal)
-                  && subscribe.Contains("Maximum Subscribe Rate Hz (per Topic)", StringComparison.Ordinal)
                   && subscribe.IndexOf("Default Subscribe Rate Hz", StringComparison.Ordinal)
                      < subscribe.IndexOf("Maximum Subscribe Rate Hz (per Topic)", StringComparison.Ordinal)
                   && inbound.Contains("_foxRunDefaultSubscribeRateHz = 10", StringComparison.Ordinal)

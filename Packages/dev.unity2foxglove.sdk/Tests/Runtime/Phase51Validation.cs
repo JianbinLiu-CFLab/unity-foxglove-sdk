@@ -228,7 +228,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "51B-6i: service call model can carry an already parsed JSON payload");
             Check(registrySource.Contains("JToken jsonPayload") && registrySource.Contains("JsonPayload = jsonPayload"),
                 "51B-6j: service registry stores the parsed service request payload with the pending call");
-            Check(handle.Contains("parsedPayload = JToken.Parse") && handle.Contains("parsedPayload"),
+            Check(handle.Contains("parsedPayload = JToken.Parse"),
                 "51B-6k: service request handler parses JSON once at ingress");
             Check(drain.Contains("call.JsonPayload") && !drain.Contains("Encoding.UTF8.GetString(call.Payload)")
                   && !drain.Contains("JToken.Parse(payloadStr)"),

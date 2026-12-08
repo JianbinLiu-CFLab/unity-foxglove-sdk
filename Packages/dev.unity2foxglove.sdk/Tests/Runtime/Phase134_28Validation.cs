@@ -44,8 +44,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("\"..\"", StringComparison.Ordinal)
                   && source.Contains("Rejected unsafe runtime zip entry", StringComparison.Ordinal),
                 "134-28A-2: runtime package builder rejects absolute and parent-traversal zip entries");
-            Check(source.Contains("runtime_root_resolved", StringComparison.Ordinal)
-                  && source.Contains("target.relative_to(runtime_root_resolved)", StringComparison.Ordinal)
+            Check(source.Contains("target.relative_to(runtime_root_resolved)", StringComparison.Ordinal)
                   && source.Contains("outside package root", StringComparison.Ordinal),
                 "134-28A-3: runtime package builder verifies resolved extraction targets stay under runtime root");
         }

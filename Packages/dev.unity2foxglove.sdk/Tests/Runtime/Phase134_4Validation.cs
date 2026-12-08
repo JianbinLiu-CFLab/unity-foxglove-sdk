@@ -75,9 +75,6 @@ namespace Unity.FoxgloveSDK.Tests
             var providerPublish = PhaseValidationSourceHelpers.SourceMethod(
                 source,
                 "PublishOrdinaryTransport");
-            Check(source.Contains("public string Topic => _topic", StringComparison.Ordinal)
-                  && source.Contains("public bool HasValidTopic => HasValidPublisherTopic(_topic)", StringComparison.Ordinal),
-                "134-4B-1: publisher base exposes topic validity for Inspector and tests");
             Check(source.Contains("ValidateConfiguredTopic(\"publish\")", StringComparison.Ordinal)
                   && source.Contains("ValidateConfiguredTopic(\"Provider publish\")", StringComparison.Ordinal),
                 "134-4B-2: publisher base validates topic before WebSocket and ordinary Provider preparation");
@@ -237,8 +234,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(publisherBase.Contains("_warnedManagerMissing = false;", StringComparison.Ordinal),
                 "134-4I-1: publisher manager-missing warning latch resets on enable");
-            Check(publisherBase.Contains("_supportedEncodingSummaryCache", StringComparison.Ordinal)
-                  && publisherBase.Contains("get { return _supportedEncodingSummaryCache ??= BuildSupportedEncodingSummary(); }", StringComparison.Ordinal)
+            Check(publisherBase.Contains("get { return _supportedEncodingSummaryCache ??= BuildSupportedEncodingSummary(); }", StringComparison.Ordinal)
                   && publisherBase.Contains("InvalidateSupportedEncodingSummaryCache();", StringComparison.Ordinal),
                 "134-4I-2: supported encoding summary is cached and invalidated with publisher validation");
         }

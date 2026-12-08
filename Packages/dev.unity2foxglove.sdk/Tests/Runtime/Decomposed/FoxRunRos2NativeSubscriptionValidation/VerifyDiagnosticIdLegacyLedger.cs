@@ -344,7 +344,6 @@ namespace Unity.FoxgloveSDK.Tests
                       "public static class FoxRunRos2SubscriptionRuntimeDiagnostics",
                       StringComparison.Ordinal)
                   && diagnostics.Contains("GetSnapshots", StringComparison.Ordinal)
-                   && diagnostics.Contains("LastErrorMessage", StringComparison.Ordinal)
                    && diagnostics.Contains(
                        "LastErrorMessage = FoxRunRos2PublicDiagnostic.Describe(binding.Error);",
                        StringComparison.Ordinal)

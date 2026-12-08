@@ -148,8 +148,7 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
             Check(source.Contains("[AddComponentMenu(\"\")]")
                   && source.Contains("Legacy standalone Phase 87 Draco spike publisher")
-                  && source.Contains("Point Cloud Output Mode")
-                  && source.Contains("Draco"),
+                  && source.Contains("Point Cloud Output Mode"),
                 "89D-1: legacy compressed point-cloud spike publisher is hidden and points users to unified Draco mode");
             Check(source.Contains("class FoxgloveCompressedPointCloudPublisher : FoxglovePointCloudPublisher")
                   && source.Contains("DracoPointCloudNativeEncoder.TryEncode")
@@ -196,7 +195,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("Invalid"),
                 "89F-1: Draco native check defines expected status states");
             Check(source.Contains("DracoPointCloudNativeEncoder.TryGetAvailability")
-                  && source.Contains("DracoPointCloudNativeEncoder")
                   && source.Contains("TryEncode"),
                 "89F-2: Draco native check validates the bundled DLL with the runtime encoder");
             Check(source.Contains("new PointCloudPoint(0f, 0f, 0f)")

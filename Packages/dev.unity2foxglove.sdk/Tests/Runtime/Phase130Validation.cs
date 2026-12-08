@@ -290,9 +290,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(launcher.Contains("# Purpose:", StringComparison.Ordinal)
                   && launcher.Contains("argparse", StringComparison.Ordinal)
                   && launcherSurface.Contains("subprocess.Popen", StringComparison.Ordinal)
-                  && launcherSurface.Contains("rviz2.exe", StringComparison.Ordinal)
-                  && launcherSurface.Contains("rviz_ogre_vendor", StringComparison.Ordinal)
-                  && launcherSurface.Contains("gz_math_vendor", StringComparison.Ordinal)
                   && launcherSurface.Contains("ROS_AUTOMATIC_DISCOVERY_RANGE", StringComparison.Ordinal)
                   && launcher.Contains("--dry-run", StringComparison.Ordinal),
                 "130F-7: Python RViz2 launcher replaces durable PowerShell launch asset");

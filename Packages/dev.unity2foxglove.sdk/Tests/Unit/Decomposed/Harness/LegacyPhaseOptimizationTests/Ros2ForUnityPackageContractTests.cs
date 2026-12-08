@@ -32,7 +32,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("JAZZY_WIN64_PACKAGE", asmdef, StringComparison.Ordinal);
             Assert.DoesNotContain("LYRICAL_WIN64_PACKAGE", asmdef, StringComparison.Ordinal);
             Assert.Contains("\"Unity2Foxglove.Ros2ForUnity.Runtime\"", asmdef, StringComparison.Ordinal);
-            Assert.Contains("BaseCompileSymbol", installer, StringComparison.Ordinal);
             Assert.Contains("Ros2ForUnityRuntimeSelection.GetStatus()", installer, StringComparison.Ordinal);
             Assert.Contains("EnsureSymbol(parts, Ros2ForUnityRuntimeSelection.BaseCompileSymbol)", installer, StringComparison.Ordinal);
             Assert.DoesNotContain("RuntimeCompileSymbols", installer, StringComparison.Ordinal);

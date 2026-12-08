@@ -240,7 +240,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
             Check(registry.Contains("Lazy<List<IMcapMessageDecoderFactory>>", StringComparison.Ordinal)
-                  && registry.Contains("BuiltInFactories", StringComparison.Ordinal)
                   && registry.Contains("AddRange(GetBuiltInFactories()", StringComparison.Ordinal),
                 "124-F1: built-in decoder factories are cached instead of rescanning assemblies per registry");
         }

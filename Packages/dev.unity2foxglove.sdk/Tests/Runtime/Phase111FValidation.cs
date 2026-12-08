@@ -95,8 +95,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var context = ReadRepoText(SamplePath + "/Phase110Ros2ForUnityContext.cs");
             var smoke = ReadRepoText(SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs");
-            Check(context.Contains("MaxPendingCallbacks", StringComparison.Ordinal)
-                  && context.Contains("while (_pending.Count >= MaxPendingCallbacks)", StringComparison.Ordinal)
+            Check(context.Contains("while (_pending.Count >= MaxPendingCallbacks)", StringComparison.Ordinal)
                   && context.Contains("_droppedCallbacks", StringComparison.Ordinal),
                 "111F-C1: Phase110 adapter subscription queue is bounded");
             Check(context.Contains("lock (_gate)", StringComparison.Ordinal)
@@ -292,7 +291,6 @@ namespace Unity.FoxgloveSDK.Tests
             var script = ReadRepoText("Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py");
             Check(script.Contains("kill_process_tree_windows", StringComparison.Ordinal)
                   && script.Contains("taskkill", StringComparison.Ordinal)
-                  && script.Contains("timed_out", StringComparison.Ordinal)
                   && script.Contains("exit_code = 124 if timed_out", StringComparison.Ordinal),
                 "111F-G1: build orchestrator kills process trees and reports timeout as 124");
             Check(script.Contains("is_contaminating_python_path", StringComparison.Ordinal)

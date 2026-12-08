@@ -291,8 +291,7 @@ namespace Unity.FoxgloveSDK.Tests
                       "Directory.CreateDirectory(stagingSampleAbsolutePath)"),
                 "sample metadata generator recovers only its recognized stale staging root before retrying Unity generation");
 
-            Check(playerBuilder.Contains("SampleMetadataStagingAssetPath", StringComparison.Ordinal)
-                  && playerBuilder.Contains("FileUtil.CopyFileOrDirectory", StringComparison.Ordinal)
+            Check(playerBuilder.Contains("FileUtil.CopyFileOrDirectory", StringComparison.Ordinal)
                   && playerBuilder.Contains(
                       "AssetDatabase.DeleteAsset(SampleMetadataStagingAssetPath)",
                       StringComparison.Ordinal)

@@ -161,8 +161,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(combined.Contains("Queue<", StringComparison.Ordinal)
                   && combined.Contains("DrainPendingCallbacks", StringComparison.Ordinal),
                 "110-D7: sample adapter queues subscription callbacks for Unity main-thread drain");
-            Check(context.Contains("MaxPendingCallbacks", StringComparison.Ordinal)
-                  && context.Contains("_droppedCallbacks", StringComparison.Ordinal)
+            Check(context.Contains("_droppedCallbacks", StringComparison.Ordinal)
                   && context.Contains("while (_pending.Count >= MaxPendingCallbacks)", StringComparison.Ordinal),
                 "110-D7a: sample adapter bounds pending subscription callbacks and tracks drops");
             Check(context.Contains("_ownsRos2UnityComponent", StringComparison.Ordinal)
