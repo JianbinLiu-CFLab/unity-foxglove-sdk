@@ -344,14 +344,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 var retained = !TryRollbackAfterRegistrationFailure(token);
                 if (!FoxRunRos2NativeExceptionPolicy.IsRecoverable(exception))
                     throw;
-                var error = FoxRunRos2NativeExceptionPolicy.TryGetNativeRuntimeSurfaceFailure(
+                var nativeLoadFailure = FoxRunRos2PublicDiagnostic.ReportNativeLoadFailure(exception);
+                var error = nativeLoadFailure != null || FoxRunRos2NativeExceptionPolicy.TryGetNativeRuntimeSurfaceFailure(
                     exception,
                     out _)
                     ? FoxRunRos2RegistrationError.NativeRuntimeSurfaceUnavailable
                     : FoxRunRos2RegistrationError.BackendFailure;
                 return FoxRunRos2NativeBackendRegistration.Failure(
                     error,
-                    Describe(exception),
+                    nativeLoadFailure ?? Describe(exception),
                     retained ? token : null);
             }
         }
