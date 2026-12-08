@@ -755,7 +755,7 @@ jobs:
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
             "base_revision": "829ed1b9842423c66b4590b044714f202e5ef1d5",
-            "checker_sha256": "d8f38432e0121cb90df581cdee57fb53fc421f595d89bbbc9dc016d7f031c297",
+            "checker_sha256": "c4191431a5ffadba41939eecf1dea74f15a02e970286cbfd21b41ad83d85228a",
             "trusted_checker_sha256": "6330beb85b8063293a7385418d33f155c164384522b8109f567da1dc506fbd9b",
             "base_inventory_sha256": "3af703dd31ebedd60eb1c80d88a4c837b60247ce2f714e4bdc193129e44ad780",
             "current_inventory_sha256": "3af703dd31ebedd60eb1c80d88a4c837b60247ce2f714e4bdc193129e44ad780",

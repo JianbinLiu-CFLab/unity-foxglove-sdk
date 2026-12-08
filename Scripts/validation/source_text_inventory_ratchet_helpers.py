@@ -220,6 +220,7 @@ def _valid_behavior_tests(tests: object) -> bool:
 
 
 def _valid_retained_assertions(assertions: object) -> bool:
+    """Require exact fingerprint pairs for retained source assertions."""
     return isinstance(assertions, list) and bool(assertions) and all(
         isinstance(assertion, dict)
         and set(assertion) == {"base_signature", "head_signature"}
@@ -232,6 +233,7 @@ def _valid_retained_assertions(assertions: object) -> bool:
 
 
 def _retained_assertion_signatures(rows: list[dict[str, object]]) -> dict[str, tuple[str, ...]]:
+    """Bind reviewed rows to their original predicate, source and execution path."""
     signatures = {}
     identity_fields = (
         "target", "token", "assertion_context", "assertion_polarity", "reader_signature",
