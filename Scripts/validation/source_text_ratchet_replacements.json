@@ -3553,6 +3553,15 @@
         {"base_signature": "1349da98408fe9575e64377cc1339402e04e5177f33b31f0ef4aae5b71ceadc8", "head_signature": "1349da98408fe9575e64377cc1339402e04e5177f33b31f0ef4aae5b71ceadc8"},
         {"base_signature": "6a16551ea8518682551ad2e8bcc181316dbaf245391a98ed11b33d0cf5ef73e7", "head_signature": "6a16551ea8518682551ad2e8bcc181316dbaf245391a98ed11b33d0cf5ef73e7"}
       ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_10Validation.cs",
+      "validation_flag": "CreateDirectFixture",
+      "class": "READER",
+      "base_signature": "abfa273f7f0dc5b4a6eeced546ee21ab69e34e6d1fa862072a0e999208b307bd",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the console validator and its in-memory MCAP fixture after porting the query-budget checks to xUnit.",
+      "replacement": "Replay/McapDataLoaderQueryBudgetTests.cs exercises the query-budget behaviors with its own MCAP fixture."
     }
   ],
   "required_behavior_runs": {
