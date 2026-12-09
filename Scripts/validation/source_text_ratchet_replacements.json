@@ -401,21 +401,21 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/RuntimeNodeDisposalCommitsOnlyAfterNativeRemoval.cs",
       "validation_flag": "",
       "class": "C",
-      "reason": "Require the actual readiness result and an orderly successful reload before reacquisition.",
-      "replacement": "LoadedRuntimeMustExposeABooleanReadinessProbe, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
-      "base_signature": "cc3a638c97d789bc38368e71839c547a6b70cb8dfb34271ea9bba6c42c608e6d",
-      "head_signature": "3f1b8f800471e25d4f9f513b8bb4562b1aa5e1886c3ce7bee366a72964c6a209",
+      "reason": "Retire checks for the obsolete add-on PATH lease; verify shutdown gates runtime environment restoration and the reloaded domain can recreate custom endpoints.",
+      "replacement": "EnvironmentRestorationWaitsForTheLastContextOwner, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
+      "base_signature": "3f1b8f800471e25d4f9f513b8bb4562b1aa5e1886c3ce7bee366a72964c6a209",
+      "head_signature": "2fa83107443ccd2137bc9ecb4f32033cb5e2303e26729a36cf64b522be786664",
       "behavior_tests": [
         {
-          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.LoadedRuntimeMustExposeABooleanReadinessProbe",
+          "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.EnvironmentRestorationWaitsForTheLastContextOwner",
           "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
-          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "sha256": "ffd6f596a44bbbaa068c37bf038a284e51b5895dc71cd0338e289ec15645c686",
           "lane": "unity-editmode"
         },
         {
           "test": "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
           "file": "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
-          "sha256": "60ce3ca56f12908581bb836abcbb9e091490a1473b736c4378c5a925bb44859a",
+          "sha256": "ffd6f596a44bbbaa068c37bf038a284e51b5895dc71cd0338e289ec15645c686",
           "lane": "unity-editmode"
         }
       ]
@@ -609,28 +609,28 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "4e089655b5ce7ca2f1a4a9d1da64db01a39e79b5cb78c50ace83cf1c2c034f2b",
-      "head_signature": "d6db6a93e312359f4d69a7c3409e7d8662c9cfb33a3e7c5cc04d9e793664fb73",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "d6db6a93e312359f4d69a7c3409e7d8662c9cfb33a3e7c5cc04d9e793664fb73",
+      "head_signature": "3a0864f6b298adbb9b91dfac8e87e442f2d65fd568f2d793dccb664005f0cf64",
+      "reason": "Keep the existing node ownership assertions as the shared Phase173087 partial test changes.",
+      "replacement": "Preserved node release checks in the Phase173087 partial test"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "9f8541e55879f323ff439acb2d2ee0ad2c3a18bad4d131f802d9ae284713fd58",
-      "head_signature": "749c2c8155d4e3f49815fe956b439050db5913a2b0a2c3606b75f1f1d24e3cfa",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "749c2c8155d4e3f49815fe956b439050db5913a2b0a2c3606b75f1f1d24e3cfa",
+      "head_signature": "4dce63fdfeb99520f3f4ede81ea9aa7171d45201e24c76e76dd65b328ba472e5",
+      "reason": "Keep the existing URL redaction assertions as the shared Phase173087 partial test changes.",
+      "replacement": "Preserved URL redaction checks in the Phase173087 partial test"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/RuntimeNodeDisposalCommitsOnlyAfterNativeRemoval.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "ff9073f2a9d5773a7f4c6bcec0162823e99a88d012c21f20934eae87030e6ccb",
-      "head_signature": "9adf251170d457b631448833adc5a228bfe0dca833bb21ce0c57e46af978d41d",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "9adf251170d457b631448833adc5a228bfe0dca833bb21ce0c57e46af978d41d",
+      "head_signature": "d59a69deaf78230878bfa5f678356da04e119945a56fecd7cc2ec4dfa824758a",
+      "reason": "Remove source predicates for the retired add-on PATH lease while retaining runtime environment guards.",
+      "replacement": "EnvironmentRestorationWaitsForTheLastContextOwner, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",
@@ -731,19 +731,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2OptionalCompilationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "reason": "Pin the internal generation-aware constructor shared by the RC packages and compile stub.",
-      "replacement": "FoxRunRos2OptionalCompilationTests RC compatibility HARNESS",
-      "base_signature": "93141b011ca5627162adf136683789ae91ab1937ed75f9e59751c1a1250fb7b6",
-      "head_signature": "ce571de6d2a6e5a6855a66cbe072f5a67ee914c82035f8ef9f59b6dd759c0674"
+      "reason": "Retire unresolved source checks tied to the removed add-on PATH lease and retain exact package registration checks.",
+      "replacement": "SelectedFoxRunAddOnCreatesEndpointsInPlayMode",
+      "base_signature": "ce571de6d2a6e5a6855a66cbe072f5a67ee914c82035f8ef9f59b6dd759c0674",
+      "head_signature": "a6a1b9d8f7315d483b01fdc23d7c564851b336c0617fadb7224923a2497f361c"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
       "validation_flag": "",
       "class": "HARNESS_BLOB",
-      "base_signature": "84f7fec164a3d17325c162e8940dd95e5f01e5fb",
-      "head_signature": "f0385f375d5c14897365520bec29d6c0f5e0d9ff",
-      "reason": "Compile against the RC generation-aware node constructor in the native test stub.",
-      "replacement": "Plan 213 Ros2ForUnityNativeCompileStubs"
+      "base_signature": "f0385f375d5c14897365520bec29d6c0f5e0d9ff",
+      "head_signature": "36a6be920c6dea7476db4ef459f60e3c41bae82f",
+      "reason": "Compile the local native test surface against the rc.2 typed native library load error and its stage.",
+      "replacement": "Ros2ForUnity rc.2 NativeLibraryLoadError compile stub"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuOwnershipReviewTests.cs",
