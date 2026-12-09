@@ -3,18 +3,17 @@
 //
 // Module: Tests/Unit
 // Purpose: Capabilities, logger injection, service registry/call encapsulation,
-//          time-frame encoding, and parameter/service survival on a loopback server.
+//          time-frame encoding, and parameter/service survival across Stop/Start.
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Newtonsoft.Json.Linq;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Text;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Protocol;
+using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
@@ -23,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests
     /// <summary>
     /// Server capabilities, logger injection, service registry/call encapsulation,
     /// parameter subscription matching, and time-frame binary encoding.
-    /// Ported from Phase7Validation; the real-server checks bind an ephemeral loopback port.
+    /// Ported from Phase7Validation; the runtime checks inject a fake transport.
     /// </summary>
     [Trait("Phase", "7")]
     [Trait("Domain", "Protocol")]
@@ -224,29 +223,33 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public void StopStartPreservesParameters()
         {
-            var rt = new FoxgloveRuntime();
-            rt.RegisterParameter("/p1", JToken.FromObject(42), "number", true);
-            rt.RegisterService(new ServiceDescriptor
+            var rt = CreateFakeTransportRuntime();
+            try
             {
-                Name = "/svc", Type = "/svc",
-                Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
-                Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
-            });
-            rt.Start("Test", "127.0.0.1", GetEphemeralTcpPort());
-            rt.Stop();
-            var p = rt.Parameters.GetWireParameter("/p1");
-            Assert.True(p != null, "Parameter survives Stop/Start");
-            Assert.True((int)p.Value == 42, "Parameter value survives");
-            var svcs = rt.GetServicesSnapshot();
-            Assert.True(svcs.Count == 1, "Service survives Stop/Start");
-            rt.Dispose();
+                rt.RegisterParameter("/p1", JToken.FromObject(42), "number", true);
+                rt.RegisterService(new ServiceDescriptor
+                {
+                    Name = "/svc", Type = "/svc",
+                    Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                    Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+                });
+                rt.Start("Test", "127.0.0.1", 0);
+                rt.Stop();
+                rt.Start("Test", "127.0.0.1", 0);
+                var p = rt.Parameters.GetWireParameter("/p1");
+                Assert.True(p != null, "Parameter survives Stop/Start");
+                Assert.True((int)p.Value == 42, "Parameter value survives");
+                var svcs = rt.GetServicesSnapshot();
+                Assert.True(svcs.Count == 1, "Service survives Stop/Start");
+            }
+            finally { rt.Dispose(); }
         }
 
         [Fact]
         public void HandlerDelegateSuccessAndFailure()
         {
-            var rt = new FoxgloveRuntime();
-            rt.Start("Test", "127.0.0.1", GetEphemeralTcpPort());
+            var rt = CreateFakeTransportRuntime();
+            rt.Start("Test", "127.0.0.1", 0);
             try
             {
                 rt.RegisterService(new ServiceDescriptor
@@ -277,19 +280,8 @@ namespace Unity.FoxgloveSDK.UnitTests
             finally { rt.Dispose(); }
         }
 
-        private static int GetEphemeralTcpPort()
-        {
-            var listener = new TcpListener(IPAddress.Loopback, 0);
-            listener.Start();
-            try
-            {
-                return ((IPEndPoint)listener.LocalEndpoint).Port;
-            }
-            finally
-            {
-                listener.Stop();
-            }
-        }
+        private static FoxgloveRuntime CreateFakeTransportRuntime()
+            => new FoxgloveRuntime(new Phase7FakeTransport(), new SystemClock(), new DefaultSchemaRegistry());
 
         private sealed class Phase7FakeTransport : IFoxgloveTransport
         {
