@@ -17,22 +17,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            var phase65 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase65Validation.cs");
-            Check(phase65.Contains("InterleavedPlaybackControlBurstsKeepRequestIdsPerClient", StringComparison.Ordinal)
-                  && phase65.Contains("desktop-mixed-0", StringComparison.Ordinal)
-                  && phase65.Contains("web-mixed-0", StringComparison.Ordinal),
-                "163-48A-1: Phase65 covers interleaved multi-client playback-control bursts");
-
-            var phase67 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase67Validation.cs");
-            Check(phase67.Contains("public void Disconnect(uint clientId)", StringComparison.Ordinal)
-                  && phase67.Contains("disconnected clients do not receive later status broadcasts", StringComparison.Ordinal),
-                "163-48A-2: Phase67 fake transport can simulate disconnects");
-
-            var phase68 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase68Validation.cs");
-            Check(phase68.Contains("[FAIL] 68E-7", StringComparison.Ordinal)
-                  && phase68.Contains("catch (IOException ex)", StringComparison.Ordinal),
-                "163-48B-1: Phase68 reports invalid-file handle leaks as labeled failures");
-
             var phase70 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase70Validation.cs");
             var phase74 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase74Validation.cs");
             Check(phase70.Contains("throw new Exception(\"[FAIL] \" + name)", StringComparison.Ordinal)

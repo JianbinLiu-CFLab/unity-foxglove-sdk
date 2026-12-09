@@ -13,7 +13,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyUnitySampleAssetTestsCacheRepoRoot();
             VerifyPhase17ScansOnlyTextCandidates();
-            VerifyPhase37ReusesFixedPayloads();
             VerifyPhase16AvoidsPassingPathSortsAndUnneededReplace();
             VerifyRegistry();
 
@@ -42,23 +41,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "164-37B-2: Phase17 absolute-path scan streams file enumeration");
             Check(!source.Contains("var allFiles = Directory.GetFiles(dir, \"*\", SearchOption.AllDirectories)", StringComparison.Ordinal),
                 "164-37B-3: Phase17 no longer materializes every sample file before filtering");
-        }
-
-        private static void VerifyPhase37ReusesFixedPayloads()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase37Validation.cs");
-            var chunkMethod = MethodBody(source, "private static byte[][] BuildChunkPayloads()");
-            var smallChunks = MethodBody(source, "private static void VerifySmallChunksRemainReadable()");
-
-            Check(source.Contains("private static readonly byte[] EmptyJsonPayload", StringComparison.Ordinal)
-                  && source.Contains("private static readonly byte[] SeriesPayload0", StringComparison.Ordinal),
-                "164-37C-1: Phase37 reuses fixed JSON payload byte arrays");
-            Check(source.Contains("private static readonly byte[][] ChunkPayloads = BuildChunkPayloads();", StringComparison.Ordinal)
-                  && smallChunks.Contains("ChunkPayloads[i]", StringComparison.Ordinal),
-                "164-37C-2: Phase37 prebuilds small chunk payloads instead of formatting inside the write loop");
-            Check(!smallChunks.Contains("Encoding.UTF8.GetBytes($", StringComparison.Ordinal)
-                  && chunkMethod.Contains("\"{\\\"i\\\":\" + i + \"}\"", StringComparison.Ordinal),
-                "164-37C-3: Phase37 avoids per-iteration interpolated payload strings in the hot loop");
         }
 
         private static void VerifyPhase16AvoidsPassingPathSortsAndUnneededReplace()

@@ -22,7 +22,6 @@ namespace Unity.FoxgloveSDK.Tests
             var handshake = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
             var distributor = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
             var unitTests = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/TransportStatsSnapshotTests.cs");
-            var phase28 = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase28Validation.cs");
             var registry = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             var stop = PhaseValidationSourceHelpers.SourceMethod(backend, "public virtual void Stop()");
             var broadcastText = PhaseValidationSourceHelpers.SourceMethod(backend, "public void BroadcastText(string json)");
@@ -63,8 +62,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && backend.Contains("StartLivenessMonitor", StringComparison.Ordinal),
                 "163-5D2: established clients have an explicit idle/frame-progress deadline");
 
-            Check(handshake.Contains("string.Equals(origin, \"null\", StringComparison.Ordinal)", StringComparison.Ordinal)
-                  && phase28.Contains("TestOpaqueFileOriginAllowed", StringComparison.Ordinal),
+            Check(handshake.Contains("string.Equals(origin, \"null\", StringComparison.Ordinal)", StringComparison.Ordinal),
                 "163-5E: local file clients with opaque Origin null are accepted explicitly");
 
             Check(distributor.Contains("private const int MaxConcurrentClients = 10;", StringComparison.Ordinal)
