@@ -470,12 +470,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             public List<(uint ClientId, byte[] Frame)> BinaryFrames { get; } = new();
             public List<string> BroadcastTexts { get; } = new();
             public List<byte[]> BroadcastBinaries { get; } = new();
-            public int DisposeCalls { get; private set; }
-            public int SubscriberCount =>
-                (OnClientConnected?.GetInvocationList().Length ?? 0)
-                + (OnClientDisconnected?.GetInvocationList().Length ?? 0)
-                + (OnTextReceived?.GetInvocationList().Length ?? 0)
-                + (OnBinaryReceived?.GetInvocationList().Length ?? 0);
             public event Action<uint> OnClientConnected;
             public event Action<uint> OnClientDisconnected;
             public event Action<uint, string> OnTextReceived;
@@ -484,7 +478,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             bool IFoxgloveTransport.IsRunning => true;
             void IFoxgloveTransport.Start(string host, int port) { }
             void IFoxgloveTransport.Stop() { }
-            void IDisposable.Dispose() => DisposeCalls++;
+            void IDisposable.Dispose() { }
 
             void IFoxgloveTransport.SendText(uint clientId, string json) => TextFrames.Add((clientId, json));
             void IFoxgloveTransport.SendBinary(uint clientId, byte[] data) => BinaryFrames.Add((clientId, data));

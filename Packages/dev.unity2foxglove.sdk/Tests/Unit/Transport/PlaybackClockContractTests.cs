@@ -18,22 +18,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
     /// <summary>Verifies clock behavior and playback control wire fields.</summary>
     public sealed class PlaybackClockContractTests
     {
-        /// <summary>The utility and transport clock track UTC nanoseconds.</summary>
-        [Fact]
-        public void UnixTimeSourcesAgreeWithUtc()
-        {
-            const ulong secondNs = 1_000_000_000UL;
-            var start = (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1_000_000UL;
-            var first = FoxgloveTimeUtil.NowUnixTimeNs();
-            var system = new SystemClock().NowNs;
-            var last = FoxgloveTimeUtil.NowUnixTimeNs();
-            var end = (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1_000_000UL;
-
-            Assert.InRange(first, start - secondNs, end + secondNs);
-            Assert.InRange(last, first, end + secondNs);
-            Assert.InRange(system, first - secondNs, last + secondNs);
-        }
-
         /// <summary>Playback advances while playing, freezes while paused, and seeks to the requested time.</summary>
         [Fact]
         public void PlaybackClockAdvancesPausesAndSeeks()

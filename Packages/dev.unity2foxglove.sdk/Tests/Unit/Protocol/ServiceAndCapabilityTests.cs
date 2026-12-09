@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit
-// Purpose: Capability, service, parameter lifecycle, and time-frame checks.
+// Purpose: Capabilities, logger injection, service registry/call encapsulation,
+//          time-frame encoding, and parameter/service survival across Stop/Start.
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Text;
 using Newtonsoft.Json.Linq;
 using System.Linq;
+using System.Text;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Protocol;
+using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
@@ -19,77 +21,13 @@ namespace Unity.FoxgloveSDK.UnitTests
 {
     /// <summary>
     /// Server capabilities, logger injection, service registry/call encapsulation,
-    /// parameter lifecycle, handler dispatch, and time-frame binary encoding.
+    /// parameter subscription matching, and time-frame binary encoding.
+    /// Ported from Phase7Validation; the runtime checks inject a fake transport.
     /// </summary>
     [Trait("Phase", "7")]
     [Trait("Domain", "Protocol")]
     public class ServiceAndCapabilityTests
     {
-        /// <summary>Registered parameters and services survive stopping and restarting a loopback runtime.</summary>
-        [Fact]
-        public void RuntimeRestartPreservesParametersAndServices()
-        {
-            using var runtime = new FoxgloveRuntime();
-            runtime.RegisterParameter("/p1", JToken.FromObject(42), "number", true);
-            runtime.RegisterService(new ServiceDescriptor
-            {
-                Name = "/svc",
-                Type = "/svc",
-                Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
-                Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
-            });
-            runtime.Start("first", port: 0);
-            runtime.Stop();
-            runtime.Start("second", port: 0);
-
-            Assert.Equal(42, (int)runtime.Parameters.GetWireParameter("/p1").Value);
-            Assert.Equal("/svc", Assert.Single(runtime.GetServicesSnapshot()).Name);
-        }
-
-        /// <summary>Successful and throwing handlers both retire their pending calls.</summary>
-        [Fact]
-        public void RuntimeDrainsSuccessfulAndThrowingServiceHandlers()
-        {
-            using var runtime = new FoxgloveRuntime();
-            runtime.Start("wire", port: 0);
-            var successfulCalls = 0;
-            var failedCalls = 0;
-            var successId = runtime.RegisterService(new ServiceDescriptor
-            {
-                Name = "/ok",
-                Type = "/ok",
-                Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
-                Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
-            }, _ =>
-            {
-                successfulCalls++;
-                return JObject.Parse("{\"status\":\"ok\"}");
-            });
-            var failureId = runtime.RegisterService(new ServiceDescriptor
-            {
-                Name = "/boom",
-                Type = "/boom",
-                Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
-                Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
-            }, _ =>
-            {
-                failedCalls++;
-                throw new InvalidOperationException("handler error");
-            });
-
-            var session = runtime.Session;
-            var payload = Encoding.UTF8.GetBytes("{}");
-            session.Services.Enqueue(successId, 1, 1, "json", payload);
-            session.DrainServiceCalls();
-            Assert.Equal(1, successfulCalls);
-            Assert.Empty(session.Services.GetPendingCalls());
-
-            session.Services.Enqueue(failureId, 1, 2, "json", payload);
-            session.DrainServiceCalls();
-            Assert.Equal(1, failedCalls);
-            Assert.Empty(session.Services.GetPendingCalls());
-        }
-
         [Fact]
         public void ServerInfoIncludesParametersSubscribe()
         {
@@ -281,6 +219,79 @@ namespace Unity.FoxgloveSDK.UnitTests
             var decoded = BitConverter.ToUInt64(frame, 1);
             Assert.True(decoded == 12345678901234567890UL, "Time frame timestamp roundtrips");
         }
+
+        [Fact]
+        public void StopStartPreservesParameters()
+        {
+            var rt = CreateFakeTransportRuntime();
+            try
+            {
+                rt.RegisterParameter("/p1", JToken.FromObject(42), "number", true);
+                rt.RegisterService(new ServiceDescriptor
+                {
+                    Name = "/svc", Type = "/svc",
+                    Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                    Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+                });
+                rt.Start("Test", "127.0.0.1", 0);
+                rt.Stop();
+                rt.Start("Test", "127.0.0.1", 0);
+                var p = rt.Parameters.GetWireParameter("/p1");
+                Assert.True(p != null, "Parameter survives Stop/Start");
+                Assert.True((int)p.Value == 42, "Parameter value survives");
+                Assert.Equal("/svc", Assert.Single(rt.GetServicesSnapshot()).Name);
+            }
+            finally { rt.Dispose(); }
+        }
+
+        [Fact]
+        public void HandlerDelegateSuccessAndFailure()
+        {
+            var rt = CreateFakeTransportRuntime();
+            try
+            {
+                rt.Start("Test", "127.0.0.1", 0);
+                var successfulCalls = 0;
+                var failedCalls = 0;
+                var successId = rt.RegisterService(new ServiceDescriptor
+                {
+                    Name = "/ok", Type = "/ok",
+                    Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                    Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+                }, _ =>
+                {
+                    successfulCalls++;
+                    return JToken.Parse("{\"status\":\"ok\"}");
+                });
+
+                var failureId = rt.RegisterService(new ServiceDescriptor
+                {
+                    Name = "/boom", Type = "/boom",
+                    Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                    Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+                }, _ =>
+                {
+                    failedCalls++;
+                    throw new InvalidOperationException("handler error");
+                });
+
+                var session = rt.Session;
+                var payload = Encoding.UTF8.GetBytes("{}");
+                session.Services.Enqueue(successId, 1, 1, "json", payload);
+                session.DrainServiceCalls();
+                Assert.Equal(1, successfulCalls);
+                Assert.Empty(session.Services.GetPendingCalls());
+
+                session.Services.Enqueue(failureId, 1, 2, "json", payload);
+                session.DrainServiceCalls();
+                Assert.Equal(1, failedCalls);
+                Assert.Empty(session.Services.GetPendingCalls());
+            }
+            finally { rt.Dispose(); }
+        }
+
+        private static FoxgloveRuntime CreateFakeTransportRuntime()
+            => new FoxgloveRuntime(new Phase7FakeTransport(), new SystemClock(), new DefaultSchemaRegistry());
 
         private sealed class Phase7FakeTransport : IFoxgloveTransport
         {

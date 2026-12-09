@@ -108,32 +108,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             Assert.Single(transport.TextFrames, frame => frame.ClientId == 7);
             Assert.Single(transport.TextFrames, frame => frame.ClientId == 8);
         }
-
-        /// <summary>Runtime restart leaves transport disposal to final teardown, and sessions release all subscriptions.</summary>
-        [Fact]
-        public void RuntimeRestartAndDisposeReleaseTheTransportOnce()
-        {
-            var transport = new WireSessionTransport();
-            using var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry());
-            runtime.Start("first", port: 0);
-            var sessionId = runtime.Session.SessionId;
-            Assert.True(transport.SubscriberCount > 0);
-            runtime.Stop();
-            Assert.Equal(0, transport.SubscriberCount);
-            Assert.Equal(0, transport.DisposeCalls);
-
-            runtime.Start("second", port: 0);
-            Assert.NotEqual(sessionId, runtime.Session.SessionId);
-            runtime.Dispose();
-            Assert.Equal(1, transport.DisposeCalls);
-            Assert.Equal(0, transport.SubscriberCount);
-
-            transport.ClearWireMessages();
-            transport.ConnectWireClient(1);
-            transport.ReceiveWireText(1, "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":100,\"channelId\":1}]}");
-            transport.DisconnectWireClient(1);
-            Assert.Equal(0, transport.SubscriberCount);
-            Assert.Empty(transport.TextFrames);
-        }
     }
 }

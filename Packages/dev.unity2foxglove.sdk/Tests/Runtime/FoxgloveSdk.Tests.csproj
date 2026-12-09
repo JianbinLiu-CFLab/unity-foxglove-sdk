@@ -88,7 +88,6 @@
     <Compile Include="Phase11Validation.cs" />
     <Compile Include="Phase12Validation.cs" />
     <Compile Include="Phase13Validation.cs" />
-    <Compile Include="Phase14Validation.cs" />
     <Compile Include="Phase16Validation.cs" />
     <Compile Include="Phase17Validation.cs" />
     <Compile Include="Phase31Validation.cs" />
@@ -100,9 +99,7 @@
     <Compile Include="Phase36Validation.cs" />
     <Compile Include="Phase40Validation.cs" />
     <Compile Include="FoxgloveProtoSampleFactory.cs" />
-    <Compile Include="Phase44Validation.cs" />
-    <Compile Include="Phase48Validation.cs" />
-    <Compile Include="Phase49Validation.cs" />
+    <Compile Include="Schemas/AllSchemasMcapGenerator.cs" />
     <Compile Include="Phase50Validation.cs" />
     <Compile Include="Phase51Validation.cs" />
     <Compile Include="Phase52Validation.cs" />
@@ -161,11 +158,8 @@
     <Compile Include="Phase143Validation.cs" />
     <Compile Include="ProtocolEdgeHardeningValidation.cs" />
     <Compile Include="SystemInfoPublisherValidation.cs" />
-    <Compile Include="Phase147Validation.cs" />
-    <Compile Include="Phase148Validation.cs" />
     <Compile Include="Phase149AValidation.cs" />
     <Compile Include="Phase149BValidation.cs" />
-    <Compile Include="Phase149CValidation.cs" />
     <Compile Include="Phase150Validation.cs" />
     <Compile Include="Phase151Validation.cs" />
     <Compile Include="Phase153Validation.cs" />
@@ -293,7 +287,6 @@
     <Compile Include="Phase138Validation.cs" />
     <Compile Include="Phase138BValidation.cs" />
     <Compile Include="Phase138HValidation.cs" />
-    <Compile Include="Phase138DValidation.cs" />
     <Compile Include="Phase138IValidation.cs" />
     <Compile Include="Phase138JValidation.cs" />
     <!-- 138K: validate camera video encoder dimension hardening and video diagnostics. -->
@@ -378,15 +371,9 @@
     <Compile Include="Phase134_4Validation.cs" />
     <Compile Include="Phase134_5Validation.cs" />
     <Compile Include="Phase134_6Validation.cs" />
-    <Compile Include="Phase134_7Validation.cs" />
-    <Compile Include="Phase134_8Validation.cs" />
-    <Compile Include="Phase134_9Validation.cs" />
-    <Compile Include="Phase134_10Validation.cs" />
-    <Compile Include="Phase134_11Validation.cs" />
     <Compile Include="Phase134_12Validation.cs" />
     <Compile Include="Phase134_13Validation.cs" />
     <Compile Include="Phase134_14Validation.cs" />
-    <Compile Include="Phase134_15Validation.cs" />
     <Compile Include="Phase134_16Validation.cs" />
     <Compile Include="Phase134_17Validation.cs" />
     <Compile Include="Phase134_18Validation.cs" />

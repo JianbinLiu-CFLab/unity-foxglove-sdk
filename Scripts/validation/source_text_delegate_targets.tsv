@@ -133,8 +133,6 @@ runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_53Validation.cs	M
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_53Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase163_53Validation.VerifyRegistryAndProjectWiring	M:Unity.FoxgloveSDK.Tests.Phase163_53Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_57Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase164_57Validation.VerifyRegistryAndProjectWiring	M:Unity.FoxgloveSDK.Tests.Phase164_57Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs	F:Unity.FoxgloveSDK.Tests.Phase16Validation.RepoRoot	M:Unity.FoxgloveSDK.Tests.TestRepoRootLocator.FindRepoRoot~System.String	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase44Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase44Validation.Validate	L:M:Unity.FoxgloveSDK.Tests.Phase44Validation.Validate|Check	2
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase44Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase44Validation.Validate	M:Unity.FoxgloveSDK.Tests.Phase44Validation.IsOfficialFoxgloveSchemaName(System.String)~System.Boolean	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase54Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase54Validation.LastGraphUpdate(Unity.FoxgloveSDK.Tests.Phase54Validation.Phase54FakeTransport,System.UInt32)~Newtonsoft.Json.Linq.JObject	M:Unity.FoxgloveSDK.Tests.Phase54Validation.TryParseJson(System.String)~Newtonsoft.Json.Linq.JObject	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase54Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase54Validation.VerifyServicePendingCallsAreBounded	M:Unity.FoxgloveSDK.Tests.Phase54Validation.TryParseJson(System.String)~Newtonsoft.Json.Linq.JObject	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase75Validation.ReadCameraPublisherSources~System.String	M:System.IO.File.ReadAllText(System.String)~System.String	1
@@ -213,12 +211,9 @@ runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase130Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase131Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase132Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_10Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_11Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_12Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_13Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_14Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_15Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_16Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_17Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_18Validation.Validate	1
@@ -244,9 +239,6 @@ runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_4Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_5Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_6Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_7Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_8Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_9Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase137BValidation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase137CValidation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase137DValidation.Validate	1
@@ -256,7 +248,6 @@ runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase137Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138BValidation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138C2Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138DValidation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138HValidation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138IValidation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138JValidation.Validate	1
@@ -297,12 +288,8 @@ runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase140_9Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase142Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase143Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase147Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase148Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase149AValidation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase149BValidation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase149CValidation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase14Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase150Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase151Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase153Validation.Validate	1
@@ -409,9 +396,6 @@ runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase32Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase36Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase40Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase44Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase48Validation.Validate	1
-runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase49Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase50Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase51Validation.Validate	1
 runtime	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase52Validation.Validate	1
@@ -582,8 +566,6 @@ runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_53Validat
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_53Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase163_53Validation.VerifyRegistryAndProjectWiring	M:Unity.FoxgloveSDK.Tests.Phase163_53Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_57Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase164_57Validation.VerifyRegistryAndProjectWiring	M:Unity.FoxgloveSDK.Tests.Phase164_57Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs	F:Unity.FoxgloveSDK.Tests.Phase16Validation.RepoRoot	M:Unity.FoxgloveSDK.Tests.TestRepoRootLocator.FindRepoRoot~System.String	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase44Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase44Validation.Validate	L:M:Unity.FoxgloveSDK.Tests.Phase44Validation.Validate|Check	2
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase44Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase44Validation.Validate	M:Unity.FoxgloveSDK.Tests.Phase44Validation.IsOfficialFoxgloveSchemaName(System.String)~System.Boolean	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase54Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase54Validation.LastGraphUpdate(Unity.FoxgloveSDK.Tests.Phase54Validation.Phase54FakeTransport,System.UInt32)~Newtonsoft.Json.Linq.JObject	M:Unity.FoxgloveSDK.Tests.Phase54Validation.TryParseJson(System.String)~Newtonsoft.Json.Linq.JObject	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase54Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase54Validation.VerifyServicePendingCallsAreBounded	M:Unity.FoxgloveSDK.Tests.Phase54Validation.TryParseJson(System.String)~Newtonsoft.Json.Linq.JObject	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs	M:Unity.FoxgloveSDK.Tests.Phase75Validation.ReadCameraPublisherSources~System.String	M:System.IO.File.ReadAllText(System.String)~System.String	1
@@ -664,12 +646,9 @@ runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationReg
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase130Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase131Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase132Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_10Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_11Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_12Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_13Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_14Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_15Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_16Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_17Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_18Validation.Validate	1
@@ -695,9 +674,6 @@ runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationReg
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_4Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_5Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_6Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_7Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_8Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase134_9Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase137BValidation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase137CValidation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase137DValidation.Validate	1
@@ -707,7 +683,6 @@ runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationReg
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase137Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138BValidation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138C2Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138DValidation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138HValidation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138IValidation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase138JValidation.Validate	1
@@ -748,12 +723,8 @@ runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationReg
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase140_9Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase142Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase143Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase147Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase148Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase149AValidation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase149BValidation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase149CValidation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase14Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase150Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase151Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase153Validation.Validate	1
@@ -860,9 +831,6 @@ runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationReg
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase32Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase36Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase40Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase44Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase48Validation.Validate	1
-runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase49Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase50Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase51Validation.Validate	1
 runtime-adapter	Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs	P:Unity.FoxgloveSDK.Tests.PhaseValidationRegistry.All	M:Unity.FoxgloveSDK.Tests.Phase52Validation.Validate	1
