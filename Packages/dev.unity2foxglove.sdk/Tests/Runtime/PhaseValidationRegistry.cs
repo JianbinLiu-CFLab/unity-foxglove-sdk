@@ -44,6 +44,7 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase56", "Phase 56: regression coverage for FoxRun source-generation", Phase56Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase57", "Phase 57: regression coverage for schema/publisher encoding", Phase57Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase67", "Phase 67: source constraints on Manager status facade and logger routing", Phase67Validation.Validate, evidence: ValidationEvidence.Structural),
+            Ci("--phase68", "Phase 68: validation for the MCAP indexed reader surface", Phase68Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase69", "Phase 69: validation for MCAP indexed reader Inspector integration", Phase69Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase70", "Phase 70: validation for FoxgloveManager Inspector workflow UX", Phase70Validation.Validate, evidence: ValidationEvidence.Structural),
             Ci("--phase71", "Phase 71: validation for global default publisher rate policy", Phase71Validation.Validate, evidence: ValidationEvidence.Behavior),

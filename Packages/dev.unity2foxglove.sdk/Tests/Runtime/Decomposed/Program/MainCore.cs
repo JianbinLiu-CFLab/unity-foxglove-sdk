@@ -406,7 +406,7 @@ partial class Program
             var maxMessages = ReadIntOption(argList, "--phase68-max-messages", 5);
             var minMessages = ReadIntOption(argList, "--phase68-min-messages", 1);
 
-            IndexedReaderSmoke.RunWithRecordedMcapFile(
+            Phase68Validation.ValidateExternalMcapSmoke(
                 argList[optionIndex + 1],
                 topics,
                 maxMessages,

@@ -142,7 +142,6 @@ any manual tool kept in the runner.
 | `--phase48` | `Sensors/CameraCompressedImageBuilderTests` | |
 | `--phase49` | `Sensors/SensorMessageBuilderTests` | |
 | `--phase65` | `Core/Session/FoxgloveSessionWireTests` | |
-| `--phase68` | `Mcap/McapIndexedReaderQueryTests`, `Mcap/McapIndexedReaderLifecycleTests` | `--phase68-indexed-reader-smoke` tool in [`Runtime/Mcap/IndexedReaderSmoke.cs`](../Runtime/Mcap/IndexedReaderSmoke.cs) |
 | `--phase134-7` | `Protocol/PlaybackControlRequestBoundsTests`, `Core/InputValidationPolicyTests` | |
 | `--phase134-8` | `Mcap/McapLengthPrefixBoundsTests` | |
 | `--phase134-9` | `Mcap/McapReaderIndexingTests` | |
@@ -155,6 +154,8 @@ any manual tool kept in the runner.
 | `--phase147` | `FoxRun/GeneratedSourceLiteralTests` | |
 | `--phase148` | `Routing/SinkChannelFilterTests` | |
 | `--phase149c` | `Mcap/McapPrivateRecordTests` | |
+
+`--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.
 
 Checks that were not carried over:
 - 134-11D-1 and 134-15H-4 asserted comment text. `DefaultRegistryClonesRawContentOnRegister` and the 134-15H-1..3 writer checks cover the behavior.

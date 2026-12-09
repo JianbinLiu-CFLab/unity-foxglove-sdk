@@ -92,7 +92,6 @@
     <Compile Include="Phase17Validation.cs" />
     <Compile Include="Phase31Validation.cs" />
     <Compile Include="FoxRun/SourceGeneratorOutputChecks.cs" />
-    <Compile Include="Mcap/IndexedReaderSmoke.cs" />
     <Compile Include="Mcap/RecordingAndIntegrityChecks.cs" />
     <Compile Include="Replay/McapReplayLoadChecks.cs" />
     <Compile Include="Phase32Validation.cs" />
@@ -109,6 +108,7 @@
     <Compile Include="Phase56Validation.cs" />
     <Compile Include="Phase57Validation.cs" />
     <Compile Include="Phase67Validation.cs" />
+    <Compile Include="Phase68Validation.cs" />
     <Compile Include="Phase69Validation.cs" />
     <Compile Include="Phase70Validation.cs" />
     <Compile Include="Phase71Validation.cs" />
