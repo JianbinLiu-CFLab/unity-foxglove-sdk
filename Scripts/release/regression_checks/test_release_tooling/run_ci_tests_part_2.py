@@ -1,4 +1,5 @@
 from .foundation import *
+from .foundation import commit_unity_scope_paths, run_unity_gate_step
 
 class _RunCiTestsPart2:
     """Decomposed RunCiTests method group 2."""
@@ -183,7 +184,7 @@ class _RunCiTestsPart2:
 
         scope = workflow.split("  unity_scope:\n", 1)[1].split("  unity_compile:\n", 1)[0]
         self.assertIn("unity_required: ${{ steps.scope.outputs.unity_required }}", scope)
-        self.assertIn("git diff --no-renames --name-only", scope)
+        self.assertIn("git diff --no-renames --name-status", scope)
         self.assertIn(r"Packages/[^/]+/(Runtime|Editor|Plugins|Tests/(Runtime|Unit))/", scope)
         self.assertIn(r"Packages/[^/]+/package\.json$", scope)
         self.assertIn(r"Unity2Foxglove/(Assets|Packages|ProjectSettings)/", scope)
@@ -240,73 +241,140 @@ class _RunCiTestsPart2:
         self.assertGreater(discovered_jobs, 0)
 
     def test_unity_scope_matches_import_sensitive_paths(self) -> None:
-        """Unity import and project configuration changes must require the gate."""
-        workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        scope = workflow.split("  unity_scope:\n", 1)[1].split("  unity_compile:\n", 1)[0]
-        match = re.search(r"grep -E '([^']+)' >/dev/null", scope)
-        self.assertIsNotNone(match)
-        assert match is not None
-        path_pattern = match.group(1)
-        for path in (
-            "Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs",
-            "Packages/dev.unity2foxglove.sdk/Editor/Foo.cs",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Foo.cs",
-            "Packages/dev.unity2foxglove.sdk/Tests/Unit/Foo.cs",
-            "Packages/dev.unity2foxglove.sdk/Plugins/Google.Protobuf.dll",
-            "Packages/dev.unity2foxglove.sdk/package.json",
+        """Run the workflow scope against real Git changes for every path and enrollment case."""
+        sdk = "Packages/dev.unity2foxglove.sdk"
+        runtime = f"{sdk}/Tests/Runtime"
+        bridge_test = "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/BridgeTests.cs"
+        catalog = "Scripts/validation/source_text_ratchet_replacements.json"
+        edit = "Unity.Tests.EditMode.First"
+        play = "Unity.Tests.PlayMode.First"
+        sdk_test = "Unity.Tests.Sdk.First"
+
+        def registrations(editmode: list[str], playmode: list[str], sdk_xunit: list[str]) -> str:
+            """Serialize a fixture catalog with the three relevant lane arrays."""
+            return json.dumps({"replacements": [], "required_behavior_runs": {
+                "unity-editmode": editmode, "unity-playmode": playmode, "sdk-xunit": sdk_xunit,
+            }})
+
+        original_catalog = registrations([edit], [play], [sdk_test])
+        project = f"{runtime}/FoxgloveSdk.Tests.csproj"
+        batch_changes = {f"{runtime}/Retired.cs": None, f"{runtime}/Retired.cs.meta": None,
+                         f"{runtime}/Existing.cs": "updated"}
+        cases = [
+            ("batch 9", batch_changes, "false"),
+            ("SDK added Runtime test", {f"{runtime}/New.cs": "new"}, "true"),
+            ("SDK added Unit test", {f"{sdk}/Tests/Unit/New.cs": "new"}, "true"),
+            ("SDK modified meta", {f"{runtime}/Retired.cs.meta": "changed"}, "true"),
+            ("bridge modified test", {bridge_test: "updated"}, "true"),
+            ("SDK test and runtime", {**batch_changes, f"{sdk}/Runtime/Production.cs": "new"}, "true"),
+            ("SDK test rename", {f"{runtime}/Retired.cs": None, f"{runtime}/Renamed.cs": "old"}, "true"),
+            ("SDK modified project", {project: "updated"}, "false"),
+            ("SDK modified project meta", {f"{project}.meta": "updated"}, "true"),
+            ("SDK deleted project", {project: None}, "true"),
+            ("SDK modified Unit test", {f"{sdk}/Tests/Unit/Existing.cs": "updated"}, "false"),
+            ("EditMode enrollment", {catalog: registrations([edit, "Unity.Tests.EditMode.Second"], [play], [sdk_test])}, "true"),
+            ("EditMode removal", {catalog: registrations([], [play], [sdk_test])}, "true"),
+            ("PlayMode removal", {catalog: registrations([edit], [], [sdk_test])}, "true"),
+            ("SDK enrollment only", {catalog: registrations([edit], [play], [])}, "false"),
+            ("catalog formatting only", {catalog: json.dumps(json.loads(original_catalog), indent=2)}, "false"),
+            ("unreadable catalog", {catalog: "{"}, None),
+        ]
+        cases.extend((path, {path: "new"}, "true") for path in (
+            f"{sdk}/Editor/Foo.cs",
+            f"{sdk}/Plugins/Google.Protobuf.dll",
+            f"{sdk}/package.json",
             "Unity2Foxglove/Assets/Foo.cs",
             "Unity2Foxglove/Packages/manifest.json",
             "Unity2Foxglove/Packages/packages-lock.json",
             "Unity2Foxglove/ProjectSettings/ProjectVersion.txt",
-            "Packages/dev.unity2foxglove.sdk/Foo.asmdef",
-            "Packages/dev.unity2foxglove.sdk/Foo.asmref",
-            "Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs.meta",
+            f"{sdk}/Foo.asmdef",
+            f"{sdk}/Foo.asmref",
+            f"{sdk}/Runtime/Foo.cs.meta",
             "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64/Runtime/Foo.cs",
             "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Foo.cs",
-        ):
-            self.assertRegex(path, path_pattern, path)
-        for path in ("README.md", "Scripts/release/run_ci.py", ".github/workflows/test.yml"):
-            self.assertNotRegex(path, path_pattern, path)
+            ".github/workflows/unity-compile.yml",
+        ))
+        cases.extend((path, {path: "new"}, "false") for path in (
+            "README.md", "Scripts/release/run_ci.py", ".github/workflows/test.yml",
+        ))
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = commit_unity_scope_paths(repo, {
+                f"{runtime}/Retired.cs": "old", f"{runtime}/Retired.cs.meta": "meta",
+                f"{runtime}/Existing.cs": "old", f"{sdk}/Tests/Unit/Existing.cs": "old",
+                bridge_test: "old", project: "old", f"{project}.meta": "meta",
+                catalog: original_catalog,
+            })
+            output = Path(temp) / "outputs.txt"
+            for name, changes, required in cases:
+                with self.subTest(case=name):
+                    subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+                    head = commit_unity_scope_paths(repo, changes)
+                    output.write_text("", encoding="utf-8")
+                    result = run_unity_gate_step(
+                        repo, "unity_scope", EVENT_NAME="pull_request", BASE_SHA=base,
+                        HEAD_SHA=head, BEFORE_SHA="", GITHUB_OUTPUT=str(output),
+                    )
+                    if required is None:
+                        self.assertNotEqual(0, result.returncode)
+                        self.assertEqual("", output.read_text(encoding="utf-8"))
+                        continue
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    outputs = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
+                    self.assertEqual(required, outputs["unity_required"])
+                    if name == ".github/workflows/unity-compile.yml":
+                        self.assertEqual("true", outputs["distro_compile"])
+                        self.assertEqual("true", outputs["packaged_typesupport"])
+                    if name == "batch 9":
+                        aggregate = run_unity_gate_step(
+                            repo, "unity_required", EVENT_NAME="pull_request", SCOPE_RESULT="success",
+                            UNITY_REQUIRED=outputs["unity_required"], DISTRO_REQUIRED=outputs["distro_compile"],
+                            UNITY_RESULT="skipped", TEST_RESULT="skipped", DISTRO_RESULT="skipped",
+                        )
+                        self.assertEqual(0, aggregate.returncode, aggregate.stderr)
+                        self.assertEqual("UNITY_GATE_NOT_REQUIRED", aggregate.stdout.strip())
 
-        self.assertNotIn("grep -Eq", scope)
+            subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+            commit_unity_scope_paths(repo, {catalog: registrations([edit], [play, "Unity.Tests.PlayMode.Second"], [sdk_test])})
+            head = commit_unity_scope_paths(repo, {"README.md": "new"})
+            output.write_text("", encoding="utf-8")
+            result = run_unity_gate_step(repo, "unity_scope", EVENT_NAME="push", BEFORE_SHA=base,
+                                         HEAD_SHA=head, GITHUB_OUTPUT=str(output))
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("unity_required=true", output.read_text(encoding="utf-8").splitlines())
+
+            output.write_text("", encoding="utf-8")
+            result = run_unity_gate_step(repo, "unity_scope", EVENT_NAME="workflow_dispatch",
+                                         DISTRO_INPUT="humble", HEAD_SHA=head, GITHUB_OUTPUT=str(output))
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual(
+                ["unity_required=true", "distro_compile=true", "packaged_typesupport=true"],
+                output.read_text(encoding="utf-8").splitlines(),
+            )
+
+            output.write_text("", encoding="utf-8")
+            result = run_unity_gate_step(repo, "unity_scope", EVENT_NAME="push", BEFORE_SHA="0" * 40,
+                                         HEAD_SHA=head, GITHUB_OUTPUT=str(output))
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("unity_required=true", output.read_text(encoding="utf-8").splitlines())
 
     def test_unity_scope_consumes_all_changed_paths_before_matching(self) -> None:
         """A large changed-path list must not abort on a short-circuiting grep pipe."""
-        workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        scope = workflow.split("  unity_scope:\n", 1)[1].split("  unity_compile:\n", 1)[0]
-        self.assertIn("grep -E '", scope)
-        self.assertIn("' >/dev/null", scope)
-        self.assertNotIn("grep -Eq", scope)
-
-        changed = "\n".join(
-            ["Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs"]
-            + [f"docs/generated-{index}.md" for index in range(2000)]
-        )
-        script = """
-set -euo pipefail
-required=false
-changed="$(cat "$1")"
-if printf '%s\\n' "$changed" | grep -E '^(Packages/[^/]+/(Runtime|Editor|Plugins|Tests/(Runtime|Unit))/|Packages/[^/]+/package\\.json$|Unity2Foxglove/(Assets|Packages|ProjectSettings)/|.*\\.(asmdef|asmref|meta)$)' >/dev/null; then
-  required=true
-fi
-printf '%s' "$required"
-"""
         with tempfile.TemporaryDirectory() as temp:
-            changed_path = Path(temp) / "changed.txt"
-            changed_path.write_text(changed, encoding="utf-8")
-            bash_executable = shutil.which("bash") or "bash"
-            if os.name == "nt":
-                git_bash = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Git" / "bin" / "bash.exe"
-                if git_bash.exists():
-                    bash_executable = str(git_bash)
-            result = subprocess.run(
-                [bash_executable, "-c", script, "scope-test", changed_path.as_posix()],
-                check=False,
-                capture_output=True,
-                text=True,
+            repo = Path(temp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = commit_unity_scope_paths(repo, {"README.md": "base"})
+            changes = {f"docs/generated-release-notes-{index}.md": "new" for index in range(2000)}
+            changes["Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs"] = "new"
+            head = commit_unity_scope_paths(repo, changes)
+            output = Path(temp) / "outputs.txt"
+            result = run_unity_gate_step(
+                repo, "unity_scope", EVENT_NAME="pull_request", BASE_SHA=base,
+                HEAD_SHA=head, BEFORE_SHA="", GITHUB_OUTPUT=str(output),
             )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "true")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("unity_required=true", output.read_text(encoding="utf-8").splitlines())
 
     def test_unity_required_gate_fails_closed_when_scope_needs_runner(self) -> None:
         """Unity changes must not bypass the required context when scheduling is disabled."""
@@ -433,7 +501,7 @@ printf '%s' "$required"
         workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
         scope = workflow.split("  unity_scope:\n", 1)[1].split("  unity_compile:\n", 1)[0]
         diff_lines = [line.strip() for line in scope.splitlines() if "git diff" in line]
-        self.assertGreaterEqual(len(diff_lines), 3)
+        self.assertGreaterEqual(len(diff_lines), 2)
         for line in diff_lines:
             self.assertIn("--no-renames", line)
 

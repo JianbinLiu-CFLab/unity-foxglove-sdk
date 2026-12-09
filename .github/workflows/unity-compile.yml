@@ -54,34 +54,80 @@ jobs:
           required=false
           distro_compile=false
           packaged_typesupport=false
+          paths_file="$(mktemp)"
+          trap 'rm -f "$paths_file"' EXIT
+          changed=()
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            changed="$(git diff-tree --no-commit-id --no-renames --name-only -r "$HEAD_SHA")"
+            git diff-tree --no-commit-id --no-renames --name-only -r -z "$HEAD_SHA" -- > "$paths_file"
+            mapfile -d '' -t changed < "$paths_file"
             required=true
             packaged_typesupport=true
             if [ "${DISTRO_INPUT:-both}" = "humble" ] || [ "${DISTRO_INPUT:-both}" = "lyrical" ] || [ "${DISTRO_INPUT:-both}" = "both" ]; then
               distro_compile=true
             fi
-          elif [ "$EVENT_NAME" = "pull_request" ]; then
-            changed="$(git diff --no-renames --name-only "$BASE_SHA" "$HEAD_SHA")"
-          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
-            changed="$(git diff --no-renames --name-only "$BEFORE_SHA" "$HEAD_SHA")"
           else
-            changed="$(git diff-tree --no-commit-id --no-renames --name-only -r "$HEAD_SHA")"
+            diff_base="$BEFORE_SHA"
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              diff_base="$BASE_SHA"
+            elif [ -z "$diff_base" ] || [ "$diff_base" = "0000000000000000000000000000000000000000" ]; then
+              diff_base="$(git hash-object -t tree --stdin < /dev/null)"
+            fi
+            git diff --no-renames --name-status -z "$diff_base" "$HEAD_SHA" -- > "$paths_file"
+            catalog='Scripts/validation/source_text_ratchet_replacements.json'
+            catalog_status=''
+            unity_paths=()
+            while IFS= read -r -d '' status && IFS= read -r -d '' path; do
+              changed+=("$path")
+              if [ "$path" = "$catalog" ]; then
+                catalog_status="$status"
+              fi
+              case "$path" in
+                Packages/dev.unity2foxglove.sdk/Tests/Runtime/*|Packages/dev.unity2foxglove.sdk/Tests/Unit/*)
+                  case "$status:${path##*.}" in
+                    M:cs|M:csproj|D:cs|D:meta) continue ;;
+                  esac
+                  ;;
+              esac
+              unity_paths+=("$path")
+            done < "$paths_file"
+
+            if printf '%s\0' "${unity_paths[@]}" | grep -zE '^(Packages/[^/]+/(Runtime|Editor|Plugins|Tests/(Runtime|Unit))/|Packages/[^/]+/package\.json$|Unity2Foxglove/(Assets|Packages|ProjectSettings)/|.*\.(asmdef|asmref|meta)$)' >/dev/null; then
+              required=true
+            fi
+            if [ -n "$catalog_status" ]; then
+              unity_runs_changed="$(python -I -B - "$diff_base" "$HEAD_SHA" "$catalog" "$catalog_status" <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          base, head, catalog, status = sys.argv[1:]
+
+          def unity_runs(revision, exists):
+              """Read the two Unity registrations from the given Git tree."""
+              if not exists:
+                  return (None, None)
+              raw = subprocess.check_output(["git", "show", f"{revision}:{catalog}"])
+              runs = json.loads(raw).get("required_behavior_runs", {})
+              return (runs.get("unity-editmode"), runs.get("unity-playmode"))
+
+          print(unity_runs(base, status != "A") != unity_runs(head, status != "D"))
+          PY
+          )"
+              if [ "$unity_runs_changed" = "True" ]; then
+                required=true
+              fi
+            fi
           fi
 
-          if [ "$EVENT_NAME" != "workflow_dispatch" ] && printf '%s\n' "$changed" | grep -E '^(Packages/[^/]+/(Runtime|Editor|Plugins|Tests/(Runtime|Unit))/|Packages/[^/]+/package\.json$|Unity2Foxglove/(Assets|Packages|ProjectSettings)/|.*\.(asmdef|asmref|meta)$)' >/dev/null; then
-            required=true
-          fi
-
-          if printf '%s\n' "$changed" | grep -E '^Packages/dev\.unity2foxglove\.(ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.(humble|lyrical)\.win64/|^Scripts/smoke/ros2/(packaged_typesupport/|run_packaged_typesupport\.py$)' >/dev/null; then
+          if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.(ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.(humble|lyrical)\.win64/|^Scripts/smoke/ros2/(packaged_typesupport/|run_packaged_typesupport\.py$)' >/dev/null; then
             distro_compile=true
             required=true
           fi
-          if printf '%s\n' "$changed" | grep -E '^Packages/dev\.unity2foxglove\.(ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.(humble|jazzy|lyrical)\.win64/|^Scripts/smoke/ros2/(packaged_typesupport/|run_packaged_typesupport\.py$)' >/dev/null; then
+          if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.(ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.(humble|jazzy|lyrical)\.win64/|^Scripts/smoke/ros2/(packaged_typesupport/|run_packaged_typesupport\.py$)' >/dev/null; then
             packaged_typesupport=true
             required=true
           fi
-          if [ "$EVENT_NAME" != "workflow_dispatch" ] && printf '%s\n' "$changed" | grep -Fx \
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && printf '%s\0' "${changed[@]}" | grep -zFx \
             -e 'Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs' \
             -e 'Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs' \
             -e '.github/workflows/unity-compile.yml' >/dev/null; then
@@ -90,7 +136,8 @@ jobs:
             required=true
           fi
 
-          printf 'Changed paths:\n%s\n' "$changed"
+          printf 'Changed paths:\n'
+          printf '  - %q\n' "${changed[@]}"
           printf 'unity_required=%s\n' "$required" >> "$GITHUB_OUTPUT"
           printf 'distro_compile=%s\n' "$distro_compile" >> "$GITHUB_OUTPUT"
           printf 'packaged_typesupport=%s\n' "$packaged_typesupport" >> "$GITHUB_OUTPUT"
