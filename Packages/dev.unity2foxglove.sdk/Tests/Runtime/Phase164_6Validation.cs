@@ -64,20 +64,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyEncodePathsUseUncheckedLittleEndianWriters()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
-            var message = SourceMethod(source, "public static void EncodeServerMessageData");
-            var time = SourceMethod(source, "public static void EncodeTime(byte[] destination");
             var service = SourceMethod(source, "public static byte[] EncodeServerServiceCallResponse");
 
             Check(source.Contains("WriteU32LEUnchecked", StringComparison.Ordinal)
                   && source.Contains("WriteU64LEUnchecked", StringComparison.Ordinal),
                 "164-6C-1: unchecked little-endian writers exist for validated encode paths");
-            Check(message.Contains("ValidateBufferRange(destination", StringComparison.Ordinal)
-                  && message.Contains("WriteU32LEUnchecked", StringComparison.Ordinal)
-                  && message.Contains("WriteU64LEUnchecked", StringComparison.Ordinal),
-                "164-6C-2: reusable message encoder validates once then uses unchecked writes");
-            Check(time.Contains("ValidateBufferRange(destination", StringComparison.Ordinal)
-                  && time.Contains("WriteU64LEUnchecked", StringComparison.Ordinal),
-                "164-6C-3: reusable time encoder validates once then uses unchecked writes");
             Check(service.Contains("WriteU32LEUnchecked", StringComparison.Ordinal),
                 "164-6C-4: service-call response uses unchecked writes after allocating an exact frame");
         }

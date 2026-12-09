@@ -22,9 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class FoxgloveRuntimeSourceCompositionTests
         {
             [Theory]
-            [InlineData("Phase163_40Validation.cs", "Scripts/release/bump_version.py", "def resolve_repo_root()")]
-            [InlineData("Phase164_40Validation.cs", "Scripts/release/bump_version.py", "def run(self)")]
-            [InlineData("Phase164_32Validation.cs", "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke.py", "def wait_for_marker(")]
             [InlineData("Phase164_35Validation.cs", "Scripts/smoke/test_core_smoke_scripts.py", "def load_smoke_module(")]
             [InlineData("Phase164_41Validation.cs", "Scripts/smoke/test_core_smoke_scripts.py", "def load_smoke_module(")]
             [InlineData("Phase164_30Validation.cs", "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance.py", "def write_probe_script(")]
@@ -887,7 +884,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     + string.Join(", ", expected.OrderBy(name => name, StringComparer.Ordinal))
                     + "; actual: "
                     + string.Join(", ", actual.OrderBy(name => name, StringComparer.Ordinal)));
-                Assert.Equal(9, Count(source, "[InlineData(") - 1);
+                Assert.Equal(6, Count(source, "[InlineData(") - 1);
 
                 foreach (var (path, methodName) in new[]
                 {

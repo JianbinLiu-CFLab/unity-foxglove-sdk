@@ -62,7 +62,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "80B-2: probe is discoverable through Add Component menu");
             Check(source.Contains("/unity/camera/openh264_probe"),
                 "80B-3: probe uses isolated OpenH264 topic");
-            Check(source.Contains("foxglove.CompressedVideo") || source.Contains("CompressedVideo"),
+            Check(source.Contains("CompressedVideo"),
                 "80B-4: probe publishes CompressedVideo schema");
             Check(source.Contains("CameraCompressedVideoBuilder.Serialize")
                   && source.Contains("CameraCompressedVideoBuilder.H264Format"),
