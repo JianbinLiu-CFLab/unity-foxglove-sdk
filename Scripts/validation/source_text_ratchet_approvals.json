@@ -197,6 +197,15 @@
       "head_count": 5,
       "reason": "Remove source checks of the retired schema and timeout fixtures while preserving the session implementation checks.",
       "replacement": "Verify the advertised image schema and the correlated expiration of pending service calls using a controllable clock."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_34Validation.cs",
+      "validation_flag": "--phase134-34",
+      "class": "A",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Retire Phase 134-34 once the obsolete fixture checks are covered by executable contract tests.",
+      "replacement": "Verify real loopback origin denial, queue bounds, MCAP summary CRC and recording counts, and generated FoxRun tolerance in xUnit."
     }
   ]
 }

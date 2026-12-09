@@ -3900,6 +3900,47 @@
       "head_signature": "a177cd64e7f9171fa82ec9f05c223f308821baea4337cd8b05e7bd81b85ddaba",
       "reason": "Use surviving validation flags to preserve the multiple-flag conflict test after the old entry points retire.",
       "replacement": "The CLI test verifies the nonzero exit code and reports both conflicting flags."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_34Validation.cs",
+      "validation_flag": "--phase134-34",
+      "class": "C",
+      "base_signature": "275fdfe6a1a0997d383e0356e54d527f6fc5f2029b0fdb7d33b1c7c59bfaa588",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire Phase 134-34 once the obsolete fixture checks are covered by executable contract tests.",
+      "replacement": "Verify real loopback origin denial, queue bounds, MCAP summary CRC and recording counts, and generated FoxRun tolerance in xUnit.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketClientContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.OriginControlsWebSocketUpgrade",
+          "lane": "sdk-xunit",
+          "sha256": "15eec069a781284ec9154911072e64252195acdc1abe941b6b78c2e84cf046ca"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/TransportStatsSnapshotTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.OversizedDataFrameDoesNotEvictExistingBacklog",
+          "lane": "sdk-xunit",
+          "sha256": "70aa1ed8ff0fa783e8b13515b2ce75eb7fb4daf1449f0846bd9f9a344d0bea52"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapAttachmentAndSummaryCrcTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapAttachmentAndSummaryCrcTests.SummaryCrcMismatchRejected",
+          "lane": "sdk-xunit",
+          "sha256": "ff4d0a8850cb845c75d1e4c3d8a41c5ec9b392ca278098de5b278bb58e2548e4"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapMixedSchemaGuardTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapMixedSchemaGuardTests.ClientWithMatchingSchemaIsRecorded",
+          "lane": "sdk-xunit",
+          "sha256": "f11b5fda6147507ec58b62c8d9e3c6757ff4323a40317b52b2e1e2ac3ffae562"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunChangePolicyTests.cs",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.GeneratedChangePolicyUsesTheConfiguredTolerance",
+          "lane": "sdk-xunit",
+          "sha256": "e58bd3fff4ad424372c2b881ed749b19c0ee1e04f7f7dbfec53e76d8247389b8"
+        }
+      ]
     }
   ],
   "required_behavior_runs": {
