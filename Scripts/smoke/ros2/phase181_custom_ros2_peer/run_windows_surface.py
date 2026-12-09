@@ -38,7 +38,6 @@ def _run_windows_surface(
     worker_process: subprocess.Popen[str] | None = None
     player_process: subprocess.Popen[str] | None = None
     editor_process: subprocess.Popen[str] | None = None
-    editor_plugin_alias_stack = contextlib.ExitStack()
     peer_workspace_alias_stack = contextlib.ExitStack()
     worker_stream = None
     peer_build_sealed = False
@@ -73,9 +72,8 @@ def _run_windows_surface(
         selected_addon = require_selected_typesupport_addon(repository, args.distro)
         summary["selectedTypesupportAddon"] = selected_addon
         editor_runtime_plugins: pathlib.Path | None = None
-        editor_custom_plugins: pathlib.Path | None = None
         if args.unity_batch:
-            editor_runtime_plugins, editor_custom_plugins = resolve_editor_batch_native_plugin_directories(
+            editor_runtime_plugins, _ = resolve_editor_batch_native_plugin_directories(
                 repository,
                 args.distro,
                 selected_addon,
@@ -326,15 +324,11 @@ def _run_windows_surface(
                     flush=True,
                 )
         if surface == "editor" and args.unity_batch:
-            if editor_runtime_plugins is None or editor_custom_plugins is None:
-                raise PeerFailure("FAIL_EDITOR_BATCH", "The selected Unity native plugin directories were not prepared.")
-            custom_plugin_alias = editor_plugin_alias_stack.enter_context(
-                temporary_short_windows_plugin_alias(editor_custom_plugins)
-            )
+            if editor_runtime_plugins is None:
+                raise PeerFailure("FAIL_EDITOR_BATCH", "The selected Unity runtime plugin directory was not prepared.")
             editor_environment = build_editor_batch_environment(
                 editor_environment,
                 editor_runtime_plugins,
-                custom_plugin_alias,
             )
             editor_process = subprocess.Popen(
                 editor_command,
@@ -409,7 +403,6 @@ def _run_windows_surface(
             _terminate_owned_child(player_process)
         if editor_process is not None and editor_process.poll() is None:
             _terminate_owned_child(editor_process)
-        editor_plugin_alias_stack.close()
         peer_workspace_alias_stack.close()
         if worker_stream is not None:
             worker_stream.close()

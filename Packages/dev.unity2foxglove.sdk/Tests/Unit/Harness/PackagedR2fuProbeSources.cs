@@ -49,6 +49,7 @@ namespace ROS2 {
     public enum LogLevel { ERROR, WARNING, INFO, DEBUG }
     public static class Ros2csLogger { public static LogLevel LogLevel; public static void SetCallback(LogLevel level, Action<string> callback) {} }
     public static class Ros2ForUnityNativePluginBootstrap {
+        internal static void RegisterRuntimePluginDirectory() {}
         public static void SealNativeLibraryRegistration() {}
         public static void ResetNativeLibraryRegistration() {}
     }

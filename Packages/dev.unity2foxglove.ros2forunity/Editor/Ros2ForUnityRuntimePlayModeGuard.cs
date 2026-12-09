@@ -59,8 +59,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             "Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2SubscriptionHub";
         private const string FoxRunRos2CustomPublisherHubTypeName =
             "Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2CustomPublisherHub";
-        private const string FoxRunCustomTypesupportBootstrapTypeName =
-            "Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2CustomTypesupportNativePluginBootstrap";
         private const double NativeReloadUnlockDelaySeconds = 2.0;
         private const double ZenohRouterProbeCacheSeconds = 2.0;
 
@@ -516,12 +514,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 return false;
             }
 
-            if (!TryRestoreEditorProcessPath())
-            {
-                SessionState.SetBool(EnvironmentRestorePendingKey, true);
-                return false;
-            }
-
             var restored = Ros2ForUnityRuntimeSelection.RestoreProcessEnvironment();
             SessionState.SetBool(EnvironmentRestorePendingKey, !restored);
             return restored;
@@ -572,41 +564,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                     + ex.Message);
                 return false;
             }
-        }
-
-        private static bool TryRestoreEditorProcessPath()
-        {
-            var type = FindLoadedType(FoxRunCustomTypesupportBootstrapTypeName);
-            var method = type?.GetMethod(
-                "RestoreEditorProcessPath",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            if (method == null)
-                return true;
-
-            try
-            {
-                var result = method.Invoke(null, null);
-                return result is bool restored ? restored : true;
-            }
-            catch (TargetInvocationException ex)
-            {
-                var inner = ex.InnerException ?? ex;
-                Debug.LogWarning(
-                    "Unity2Foxglove ROS2 For Unity custom typesupport PATH restore failed: "
-                    + inner.GetType().Name
-                    + ": "
-                    + inner.Message);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning(
-                    "Unity2Foxglove ROS2 For Unity custom typesupport PATH restore failed: "
-                    + ex.GetType().Name
-                    + ": "
-                    + ex.Message);
-            }
-
-            return false;
         }
 
         private static bool StopPlayModeBeforeNativeReload(string reason)

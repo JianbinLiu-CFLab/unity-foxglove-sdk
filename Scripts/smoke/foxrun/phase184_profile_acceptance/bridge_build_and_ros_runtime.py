@@ -126,7 +126,7 @@ def _prepare_ros_runtime(
         repository,
         distro,
     )
-    runtime_plugins, custom_plugins = (
+    runtime_plugins, _ = (
         peer.resolve_editor_batch_native_plugin_directories(
             repository,
             distro,
@@ -429,15 +429,9 @@ def _prepare_ros_runtime(
         zenoh_session_config=zenoh_session_config,
         discovery_range=str(config["discoveryRange"]),
     )
-    custom_plugin_alias = stack.enter_context(
-        peer.temporary_short_windows_plugin_alias(custom_plugins)
-    )
-    if _paths_are_distinct(custom_plugin_alias, custom_plugins):
-        subst_roots.append(custom_plugin_alias)
     unity_environment = peer.build_editor_batch_environment(
         unity_base,
         runtime_plugins,
-        custom_plugin_alias,
     )
     return PreparedRosRuntime(
         peer=peer,

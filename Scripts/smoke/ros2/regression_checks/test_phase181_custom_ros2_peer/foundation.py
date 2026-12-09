@@ -395,20 +395,18 @@ class _Phase181CustomRos2PeerTests_support:
 
         self.assertFalse(args.unity_batch)
         self.assertEqual(900.0, args.ready_timeout_seconds)
-    def test_editor_batch_environment_prioritizes_the_short_custom_plugin_alias(self):
-        """Verify Phase181 behavior: the Windows loader sees custom and runtime native plugin directories before ROS paths."""
+    def test_editor_batch_environment_prioritizes_the_runtime_plugins(self):
+        """Check that the selected runtime plugin directory precedes the inherited ROS paths."""
         peer = load_peer_module()
-        custom_alias = pathlib.Path("Y:/")
         runtime_plugins = pathlib.Path("C:/repo/Packages/runtime/Runtime/Ros2ForUnity/Plugins/Windows/x86_64")
 
         environment = peer.build_editor_batch_environment(
             {"PATH": "C:/ros/bin", "RMW_IMPLEMENTATION": "rmw_fastrtps_cpp", "TOKEN": "not-forwarded"},
             runtime_plugins,
-            custom_alias,
         )
 
         self.assertEqual(
-            peer.os.pathsep.join((str(custom_alias), str(runtime_plugins), "C:/ros/bin")),
+            peer.os.pathsep.join((str(runtime_plugins), "C:/ros/bin")),
             environment["PATH"],
         )
         self.assertEqual("rmw_fastrtps_cpp", environment["RMW_IMPLEMENTATION"])

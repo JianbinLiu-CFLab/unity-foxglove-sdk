@@ -297,17 +297,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 + "FoxRunRos2CustomTypesupportNativePluginBootstrap.cs");
 
             Assert.Contains(
-                "AppendSelectedAddOnPluginDirectoryToProcessPath",
-                bootstrap,
-                StringComparison.Ordinal);
-            Assert.Contains("Environment.SetEnvironmentVariable", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("RestoreEditorProcessPath", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("\"PATH\"", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("Path.PathSeparator", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("TryRemoveOwnedPathEntries", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("ownedProcessPathEntries", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("var wasOwned = processPathOwned", bootstrap, StringComparison.Ordinal);
-            Assert.Contains(
                 "Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath)",
                 bootstrap,
                 StringComparison.Ordinal);
