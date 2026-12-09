@@ -12,6 +12,43 @@ Rows marked `partial` keep their remaining console coverage.
 Status: `full` = whole file's behavioral checks migrated; `partial` = only a
 subset migrated (remainder noted).
 
+## Find checks by feature
+
+To search the runtime entries by keyword, run
+`dotnet run --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --list-validations`.
+Every entry name describes what it checks. Run one entry with its flag, for example `-- --phase31`.
+Run one xUnit test with
+`dotnet test Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj --filter "FullyQualifiedName~<TestName>"`.
+
+| Feature | Where it is checked | How to run |
+|---|---|---|
+| FoxRun source generator output | [`Runtime/FoxRun/SourceGeneratorOutputChecks.cs`](../Runtime/FoxRun/SourceGeneratorOutputChecks.cs) | `--phase31` |
+| MCAP CRC32, malformed input, recorder stream ownership and close | [`Runtime/Mcap/RecordingAndIntegrityChecks.cs`](../Runtime/Mcap/RecordingAndIntegrityChecks.cs) | `--phase31` |
+| MCAP replay load of unfinalized files and stream release | [`Runtime/Replay/McapReplayLoadChecks.cs`](../Runtime/Replay/McapReplayLoadChecks.cs) | `--phase31` |
+| A retired replay cursor HTTP worker cannot overwrite a newer cursor | [`Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs`](Replay/UnityReplayCursorEndpointGenerationTests.cs) | xUnit `RetiredGenerationCannotOverwriteNewerCursor` |
+| A cursor seek takes a scene snapshot; an advance dispatches a range | [`Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs`](Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs) | xUnit `ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames` |
+| New cursor bridge extension test files are included in the TypeScript project | [`unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts`](../../../../Tools/foxglove-extensions/unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts) | `npm run typecheck` and `npm test` in `Tools/foxglove-extensions/unity-cursor-bridge` |
+| Older source-shape checks for the cursor endpoint, tick, extension and wiring | [`Runtime/Phase163_38Validation.cs`](../Runtime/Phase163_38Validation.cs) | `--phase163-38` (Structural source-shape checks) |
+
+## Runtime validation layout
+
+The runtime checks are being regrouped by product module instead of by phase number. The CLI stays the same: every flag, alias, order, category, evidence tag, default selection and failure keeps its registration in `Runtime/PhaseValidationRegistry.cs`. `--phase31` is the reference split.
+
+- **Names.** An entry keeps its `Phase N` prefix and then says what it checks. For an entry that only reads source code, the description starts with `source constraints on` and does not claim a runtime measurement. At startup the registry rejects any new name that is only a phase number (`--phase164-59`).
+- **Domain folders.** Organize checks retained in the runtime validation runner under `Runtime/<Module>/<Topic>Checks.cs`. `<Module>` is the production module name, such as `FoxRun`, `Mcap`, `Replay`, `Transport`, `Session`, `Sensors` or `Ros2`. Each file holds one `internal static class` with the same name as the file, and the name never starts with `Phase`. Use xUnit in `Tests/Unit/` for new pure behavior and unit tests.
+- **Thin forwarder.** The old `PhaseNNValidation.cs` stays at its path and keeps its `Purpose:` header, its `.meta` GUID and its public `Validate()` method. `Validate()` keeps the original log lines and calls the domain checks in the original order, so the first failure and its message do not change.
+- **Move, do not rewrite.** A method body moves unchanged; only its access modifier and its class qualifier change. Each domain class keeps its own copy of the original `Check` helper and its message. Do not add source-text assertions.
+- **Summaries.** Give each member that the move makes `internal` a one-line `/// <summary>` that says what the check guarantees. Then `--phase137g` reports no new summary gap. Moved code keeps any gap it already had.
+- **Helpers.** A helper stays private to its class unless another domain class needs it. In that case only that helper becomes `internal`, and callers call it through its class name, for example `RecordingAndIntegrityChecks.BuildMinimalSummaryOnlyMcap()`. A non-private helper needs a name that no other test source uses.
+- **Wiring.** `FoxgloveSdk.Tests.csproj` sets `EnableDefaultCompileItems` to false, so each new file needs one explicit `<Compile Include>`. Each new file and folder needs a Unity `.meta` with a new 32-hex GUID. When a `Decomposed/PhaseNN…` folder is removed, also remove its `phase_paths` entry from `Scripts/architecture/structure_guard_baseline.json`.
+- **Order of work.** Start with files that have no source-text inventory rows and no path readers. A file that has them moves only after a separate, earlier PR adds its exact approval to `Scripts/validation/source_text_ratchet_replacements.json`.
+- **Proof.** For every split, check the following:
+  - each moved body is unchanged apart from its modifier and qualifier;
+  - `Validate()` calls the same checks in the same order;
+  - a failure injected in each new file fails the old flag at the injected check;
+  - the old flag still passes;
+  - `--phase137g` reports no more failures than on the base commit.
+
 | Source (console) | Domain | xUnit class | Status | Notes |
 |---|---|---|---|---|
 | Phase140_17 | Lidar | `Sensors/LidarProfileAndPatternTests` | partial | Behavioral 140-17D/E only. Source-text checks (Slice/Contains on `.cs`) stay → Phase 3 Roslyn. |

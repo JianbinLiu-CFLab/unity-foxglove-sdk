@@ -32,10 +32,10 @@ After cloning, run `python Scripts/setup/restore_third_party.py --restore` to re
 
 ## Testing
 
-- New pure behavior/unit checks should use xUnit in `Packages/dev.unity2foxglove.sdk/Tests/Unit/`
+- New pure behavior/unit checks should use xUnit in [`Packages/dev.unity2foxglove.sdk/Tests/Unit/`](Packages/dev.unity2foxglove.sdk/Tests/Unit/)
 - Source-shape and architecture checks should use Roslyn-backed xUnit tests when practical
-- Repository hygiene, true socket/integration, Unity, ROS2, and Foxglove Desktop checks stay in the runtime validation runner
-- Keep migrated checks mapped in `Packages/dev.unity2foxglove.sdk/Tests/Unit/MIGRATION.md`
+- Repository hygiene, true socket/integration, Unity, ROS2, and Foxglove Desktop checks stay in the runtime validation runner ([`Packages/dev.unity2foxglove.sdk/Tests/Runtime/`](Packages/dev.unity2foxglove.sdk/Tests/Runtime/))
+- Keep migrated checks mapped in [`Packages/dev.unity2foxglove.sdk/Tests/Unit/MIGRATION.md`](Packages/dev.unity2foxglove.sdk/Tests/Unit/MIGRATION.md). Its "Find checks by feature" table points from a feature to its test file and run command, and "Runtime validation layout" describes how runtime checks are grouped by module
 - Manual Unity Editor smoke tests are required for Unity-specific changes (Play Mode, IL2CPP build)
 
 ### Unity compile gate

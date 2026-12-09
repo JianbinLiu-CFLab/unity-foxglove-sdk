@@ -103,6 +103,9 @@
     <Compile Include="Phase24DValidation.cs" />
     <Compile Include="Phase28Validation.cs" />
     <Compile Include="Phase31Validation.cs" />
+    <Compile Include="FoxRun/SourceGeneratorOutputChecks.cs" />
+    <Compile Include="Mcap/RecordingAndIntegrityChecks.cs" />
+    <Compile Include="Replay/McapReplayLoadChecks.cs" />
     <Compile Include="Phase32Validation.cs" />
     <Compile Include="Phase33Validation.cs" />
     <Compile Include="Phase34Validation.cs" />
