@@ -361,31 +361,13 @@ namespace Unity.FoxgloveSDK.UnitTests
                 - McapWriter.MagicLength
                 - McapWriter.RecordHeaderLength
                 - McapWriter.FooterContentLength;
-            var footer = new McapFooter
-            {
-                SummaryStart = allBytes[footerIdx + 1 + 8 + 0] | ((ulong)allBytes[footerIdx + 1 + 8 + 1] << 8)
-                    | ((ulong)allBytes[footerIdx + 1 + 8 + 2] << 16) | ((ulong)allBytes[footerIdx + 1 + 8 + 3] << 24)
-                    | ((ulong)allBytes[footerIdx + 1 + 8 + 4] << 32) | ((ulong)allBytes[footerIdx + 1 + 8 + 5] << 40)
-                    | ((ulong)allBytes[footerIdx + 1 + 8 + 6] << 48) | ((ulong)allBytes[footerIdx + 1 + 8 + 7] << 56)
-            };
-            Assert.True(footer.SummaryStart > 0, "34C-2 precondition: SummaryStart must be non-zero for a recording with messages");
-            allBytes[(int)footer.SummaryStart + 2] ^= 0xFF;
+            var crcOffset = footerIdx + McapWriter.RecordHeaderLength + 2 * sizeof(ulong);
+            allBytes[crcOffset] ^= 0x01;
 
-            ms.Position = 0;
-            ms.Write(allBytes, 0, allBytes.Length);
-            ms.SetLength(allBytes.Length);
-            ms.Position = 0;
-
-            try
-            {
-                var reader = new McapReader(ms);
-                reader.ReadSummary();
-                Assert.Fail("34C-2: corrupted summary CRC should throw");
-            }
-            catch (Exception ex) when (ex is InvalidDataException || ex is EndOfStreamException)
-            {
-                Assert.True(true, "34C-2: corrupted summary is rejected");
-            }
+            using var corrupt = new MemoryStream(allBytes, writable: false);
+            using var reader = new McapReader(corrupt);
+            var error = Assert.Throws<InvalidDataException>(() => reader.ReadSummary());
+            Assert.Contains("summary CRC mismatch", error.Message, StringComparison.OrdinalIgnoreCase);
         }
 
         private static string RepoPath(string relativePath)
