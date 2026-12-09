@@ -50,9 +50,11 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             {
                 registered = registerDirectory();
             }
-            catch (Exception)
+            catch (Exception exception)
             {
                 registered = false;
+                UnityEngine.Debug.LogWarning(
+                    "[FoxRun ROS2] Editor native plugin registration failed: " + exception.Message);
             }
 
             FoxRunRos2CustomTypesupportCatalogRegistry.SetNativePluginRegistrationResult(addOnAssembly, registered);

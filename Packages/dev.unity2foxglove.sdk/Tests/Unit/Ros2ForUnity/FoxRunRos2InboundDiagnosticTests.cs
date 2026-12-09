@@ -18,6 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         {
             ROS2.UnsatisfiedLinkException failure = new ROS2.NativeLibraryLoadError(
                 @"C:\private\custom.dll", ROS2.NativeLibraryLoadStage.Identity, 0);
+            Assert.Equal("ros2cs_common", failure.GetType().Assembly.GetName().Name);
             var driver = new FailingSubscriptionDriver(new TargetInvocationException(failure));
             var contract = new FoxRunRos2GeneratedContract(
                 "typed-load-failure", "/native/typed_failure", "Demo.Receiver", "_incoming",
