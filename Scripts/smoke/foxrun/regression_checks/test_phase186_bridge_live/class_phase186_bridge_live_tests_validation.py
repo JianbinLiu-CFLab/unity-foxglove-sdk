@@ -51,6 +51,36 @@ class _Phase186BridgeLiveTests_validation:
             else [peer_standard, bridge_standard]
         )
         self.assertTrue(live_peer._bridge_endpoints_ready(node, config))
+    def test_lyrical_fast_dds_reconnect_waits_for_a_nonlocal_match(self) -> None:
+        """Require a Bridge match before sending the first reconnect sample."""
+        rclpy = mock.Mock()
+        node = rclpy.create_node.return_value
+        duplex_publisher, release_publisher = mock.Mock(), mock.Mock()
+        node.create_publisher.side_effect = (duplex_publisher, release_publisher)
+        duplex_publisher.get_subscription_count.side_effect = (1, 2)
+        release_publisher.get_subscription_count.return_value = 1
+        node.create_subscription.return_value.get_publisher_count.return_value = 2
+        duplex_publisher.publish.side_effect = RuntimeError("first reconnect sample")
+        config = {
+            "caseId": "reconnect-degraded-recovery",
+            "runtimeRowId": "lyrical-fastrtps",
+            "topics": ("/phase186/reconnect_state", "/phase186/released_state"),
+            "requiredActors": (),
+            "tokenHash": "a" * 64,
+        }
+
+        with (
+            mock.patch.dict("sys.modules", {"rclpy": rclpy, "rclpy.qos": mock.Mock()}),
+            mock.patch.object(live_peer, "_load_ros_types", return_value=(object,) * 4),
+            mock.patch.object(live_peer, "_write_actor_document"),
+            mock.patch.object(live_peer, "_wait_for_ros_exercise_window"),
+            mock.patch.object(live_peer, "_bridge_endpoints_ready", return_value=True),
+            mock.patch.object(live_peer, "_custom_message"),
+            self.assertRaisesRegex(RuntimeError, "first reconnect sample"),
+        ):
+            live_peer.run_ros_peer(config)
+
+        rclpy.spin_once.assert_called_once_with(node, timeout_sec=0.05)
     def test_custom_peer_sets_nested_string_presence(self) -> None:
         """Verify that custom peer sets nested string presence."""
         class Envelope:

@@ -62,6 +62,23 @@ def run_ros_peer(config: Mapping[str, Any]) -> Mapping[str, Any]:
             LIVE_ACTOR_OPERATION_TIMEOUT_SECONDS,
             "Bridge ROS graph endpoints did not match the live peer",
         )
+        if (
+            config["caseId"] == "reconnect-degraded-recovery"
+            and config["runtimeRowId"] == "lyrical-fastrtps"
+        ):
+            _spin_until(
+                rclpy,
+                node,
+                lambda: all(
+                    publisher.get_subscription_count() > int(topic in subscriptions)
+                    for topic, publisher in publishers.items()
+                ) and all(
+                    subscription.get_publisher_count() > int(topic in publishers)
+                    for topic, subscription in subscriptions.items()
+                ),
+                LIVE_ACTOR_OPERATION_TIMEOUT_SECONDS,
+                "Lyrical Fast DDS Bridge endpoints did not match the live peer after reconnect",
+            )
         if "graph-observer" in set(config["requiredActors"]):
             _write_cohosted_graph_result(
                 config,
