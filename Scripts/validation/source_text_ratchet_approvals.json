@@ -152,6 +152,51 @@
       "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
       "base_count": 2,
       "head_count": 1
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_33Validation.cs",
+      "validation_flag": "--phase134-33",
+      "class": "A",
+      "base_count": 16,
+      "head_count": 3,
+      "reason": "Retire source checks for the old loopback and protocol fixtures while keeping the remaining Phase 134-33 checks.",
+      "replacement": "Exercise ephemeral WebSocket ports, real client readiness and delivery, invalid message recovery, and service and asset response codecs in xUnit."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_46Validation.cs",
+      "validation_flag": "--phase163-46",
+      "class": "A",
+      "base_count": 4,
+      "head_count": 3,
+      "reason": "Remove checks tied to the retired backpressure and change-detection fixture names while retaining the source inspector checks.",
+      "replacement": "Verify zero-cooldown capture under pressure and the float and double change policy with real input values."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_54Validation.cs",
+      "validation_flag": "--phase163-54",
+      "class": "A",
+      "base_count": 3,
+      "head_count": 2,
+      "reason": "Port the sampling-time coverage to equally spaced IMU tick plans and retain the remaining precision and YAML checks.",
+      "replacement": "Check uniform sample spacing with the measured tolerance across rates above and below 60 Hz."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_37Validation.cs",
+      "validation_flag": "--phase164-37",
+      "class": "A",
+      "base_count": 3,
+      "head_count": 2,
+      "reason": "Retire allocation-style constraints on the old Phase 37 test fixture while keeping the independent validation constraints.",
+      "replacement": "Check direct-message payloads, empty records, interleaved channels, and small-chunk reads with the maintained MCAP fixture."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_46Validation.cs",
+      "validation_flag": "--phase164-46",
+      "class": "A",
+      "base_count": 6,
+      "head_count": 5,
+      "reason": "Remove source checks of the retired schema and timeout fixtures while preserving the session implementation checks.",
+      "replacement": "Verify the advertised image schema and the correlated expiration of pending service calls using a controllable clock."
     }
   ]
 }

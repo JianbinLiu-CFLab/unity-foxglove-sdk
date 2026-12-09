@@ -3562,6 +3562,344 @@
       "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "Retire the console validator and its in-memory MCAP fixture after porting the query-budget checks to xUnit.",
       "replacement": "Replay/McapDataLoaderQueryBudgetTests.cs exercises the query-budget behaviors with its own MCAP fixture."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_33Validation.cs",
+      "validation_flag": "--phase134-33",
+      "class": "C",
+      "base_signature": "bc05b76ce5aba37bada7e0ed1cea612280cc0d9b1f2d403ac4d13214ba08f2ea",
+      "head_signature": "c75b8abebf34c4d1168c68413d785daeeddea258dc75d87842142b3319f0572c",
+      "reason": "Retire source checks for the old loopback and protocol fixtures while keeping the remaining Phase 134-33 checks.",
+      "replacement": "Exercise ephemeral WebSocket ports, real client readiness and delivery, invalid message recovery, and service and asset response codecs in xUnit.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketClientContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.AcceptedWebSocketReceivesServerInfo",
+          "lane": "sdk-xunit",
+          "sha256": "bfb62ba35d06a562298277a285e5126050f4132e08839d5824d85603576142b6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketClientContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.UnsupportedWebSocketSubprotocolIsRejected",
+          "lane": "sdk-xunit",
+          "sha256": "bfb62ba35d06a562298277a285e5126050f4132e08839d5824d85603576142b6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketClientContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.RestartReusesTransportWithFreshAdvertisedState",
+          "lane": "sdk-xunit",
+          "sha256": "bfb62ba35d06a562298277a285e5126050f4132e08839d5824d85603576142b6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketClientContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.UnsubscribedClientDoesNotReceiveAnInterveningPublication",
+          "lane": "sdk-xunit",
+          "sha256": "bfb62ba35d06a562298277a285e5126050f4132e08839d5824d85603576142b6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketClientContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.TypedWebSocketAdvertisementIncludesTheSchema",
+          "lane": "sdk-xunit",
+          "sha256": "bfb62ba35d06a562298277a285e5126050f4132e08839d5824d85603576142b6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketClientContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.SubscribedWebSocketReceivesSceneUpdate",
+          "lane": "sdk-xunit",
+          "sha256": "bfb62ba35d06a562298277a285e5126050f4132e08839d5824d85603576142b6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/FoxgloveSessionWireTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.UnrecognizedOperationLeavesTheClientUsable",
+          "lane": "sdk-xunit",
+          "sha256": "76347220640dc4935efcc8f373602c8f7938ad0ee0362a362624a56559471ffc"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/FoxgloveSessionWireTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.MalformedJsonLeavesTheClientUsable",
+          "lane": "sdk-xunit",
+          "sha256": "76347220640dc4935efcc8f373602c8f7938ad0ee0362a362624a56559471ffc"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/FoxgloveSessionWireTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.FetchAssetFailurePreservesRequestIdAndErrorPayload",
+          "lane": "sdk-xunit",
+          "sha256": "76347220640dc4935efcc8f373602c8f7938ad0ee0362a362624a56559471ffc"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ParameterAndServiceTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.BinaryServiceCodec",
+          "lane": "sdk-xunit",
+          "sha256": "6dfed54f77bd23b4016b7aab49d18bc3769c3ab9a1a315bb54bf2d0cce6426b2"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Protocol/ParameterAndServiceTests/ChannelGraphPublicationFailureLeavesRegistryRetryable.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ServiceCallEnqueueComplete",
+          "lane": "sdk-xunit",
+          "sha256": "3102aa14639bb5a6943b15e1bf9c0af737497097d7d3cd5a1ccf338d6e0714ca"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_33Validation.cs",
+      "validation_flag": "--phase134-33",
+      "class": "A",
+      "base_signature": "000ce914a81d2ace53e82df91230aa1e82ae3689dcedc35d69d51751bca1ed0e",
+      "head_signature": "d513df2efcd6812624cb35e471b55af124beb8e9b8c58b826d3be5a0c35e9d74",
+      "reason": "Retire source checks for the old loopback and protocol fixtures while keeping the remaining Phase 134-33 checks.",
+      "replacement": "Exercise ephemeral WebSocket ports, real client readiness and delivery, invalid message recovery, and service and asset response codecs in xUnit."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_46Validation.cs",
+      "validation_flag": "--phase163-46",
+      "class": "C",
+      "base_signature": "d645ed46e6a504f15190398e4daac8b815bb7df1dee0586c979786905dc82bdb",
+      "head_signature": "8449f549983a8c0899235dc347a4180a91f5312ca7912c77e69ff5961256222b",
+      "reason": "Remove checks tied to the retired backpressure and change-detection fixture names while retaining the source inspector checks.",
+      "replacement": "Verify zero-cooldown capture under pressure and the float and double change policy with real input values.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraBackpressurePolicyTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraBackpressurePolicyTests.ZeroCooldownRecordsPressureWithoutSkippingCapture",
+          "lane": "sdk-xunit",
+          "sha256": "9e1456e6e82921431dd5f7f62f7a820403044e96a865630512904908ccf5b7ed"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunChangePolicyTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunChangePolicyTests.ChangeComparisonSuppressesToleranceAndRepeatedNaN",
+          "lane": "sdk-xunit",
+          "sha256": "e58bd3fff4ad424372c2b881ed749b19c0ee1e04f7f7dbfec53e76d8247389b8"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_46Validation.cs",
+      "validation_flag": "--phase163-46",
+      "class": "A",
+      "base_signature": "1d38ed008165f79c119e96ee5f0628fc3d01eb03e5fa5e77e347a18326c7fbb0",
+      "head_signature": "36341c4a38fe8ac362a5dcd15b6ede9e31a5085a38397739553afd16a842ca55",
+      "reason": "Remove checks tied to the retired backpressure and change-detection fixture names while retaining the source inspector checks.",
+      "replacement": "Verify zero-cooldown capture under pressure and the float and double change policy with real input values."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_48Validation.cs",
+      "validation_flag": "--phase163-48",
+      "class": "C",
+      "base_signature": "d937aa44ce0d70ed753708b355b7732d684ca1b5a0c4c3d73ba15ce6dffe52a8",
+      "head_signature": "90a56ff72f82bda596f8fcaa09e99589ce7b91590459dc52b865ae3ab385d4f1",
+      "reason": "Replace checks of old playback, status, and indexed-reader test implementations with their observable outcomes.",
+      "replacement": "Check request IDs per client, connected-only status delivery, and the release of a failed indexed open.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/FoxgloveSessionWireTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.PlaybackRepliesKeepRequestIdsPerClient",
+          "lane": "sdk-xunit",
+          "sha256": "76347220640dc4935efcc8f373602c8f7938ad0ee0362a362624a56559471ffc"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/FoxgloveSessionWireTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.StatusBroadcastExcludesTheDisconnectedClient",
+          "lane": "sdk-xunit",
+          "sha256": "76347220640dc4935efcc8f373602c8f7938ad0ee0362a362624a56559471ffc"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapIndexedReaderLifecycleTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLifecycleTests.FailedIndexedOpenReleasesTheFileHandle",
+          "lane": "sdk-xunit",
+          "sha256": "9367031fda6fc2ea5f51dfd977939b93afbc7650a4c3089bd179f0f7a9d7cc60"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_54Validation.cs",
+      "validation_flag": "--phase163-54",
+      "class": "C",
+      "base_signature": "e49a11eb7f38a46986d94e746deb1e4dc52981e97d8f8dde85ffd066c69dc704",
+      "head_signature": "cb13ab34c7e2b7a632734347263109485602a7cee99228e0e768076e5a0000d9",
+      "reason": "Port the sampling-time coverage to equally spaced IMU tick plans and retain the remaining precision and YAML checks.",
+      "replacement": "Check uniform sample spacing with the measured tolerance across rates above and below 60 Hz.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/ImuSamplingGridTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.ImuSamplingGridTests.TickPlansProduceUniformSampleSpacing",
+          "lane": "sdk-xunit",
+          "sha256": "59df5d8954bc9fd82acf561dcb9f62cde417fac817bcaff3634f6947e7fb158e"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_54Validation.cs",
+      "validation_flag": "--phase163-54",
+      "class": "A",
+      "base_signature": "c90273e9d1dfeb19c4cfc4113a636fa53e4a2cba185ee798b98a49a2ea00f97f",
+      "head_signature": "78476c63b7e055bec92b322f4254afd09236cba01151d186397135cc3663ebb5",
+      "reason": "Port the sampling-time coverage to equally spaced IMU tick plans and retain the remaining precision and YAML checks.",
+      "replacement": "Check uniform sample spacing with the measured tolerance across rates above and below 60 Hz."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_5Validation.cs",
+      "validation_flag": "--phase163-5",
+      "class": "C",
+      "base_signature": "b29ccb38d9290b1f7a091683345b3a7b8412f3cffe164acb2a4004f7fd355fb4",
+      "head_signature": "55bc5dd4bbc4f47d0968966b64ff4ff405e5981c9c3eb33066c695d3f01ecfe7",
+      "reason": "Remove the reference to the retired opaque file origin fixture while keeping the shipping handshake predicate.",
+      "replacement": "Connect a real WebSocket with Origin null and an authorized token to verify support for the file origin.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketClientContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.AuthenticatedOpaqueFileOriginIsAccepted",
+          "lane": "sdk-xunit",
+          "sha256": "bfb62ba35d06a562298277a285e5126050f4132e08839d5824d85603576142b6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_37Validation.cs",
+      "validation_flag": "--phase164-37",
+      "class": "C",
+      "base_signature": "c4694652dbfcd5e5f6e6ce666b68a692e6a9c4355f695d7dc2d46eb5d5f22601",
+      "head_signature": "fb978fa0827e6626a213d51928068a2875443fc92d46a4b97bfeebc289a41691",
+      "reason": "Retire allocation-style constraints on the old Phase 37 test fixture while keeping the independent validation constraints.",
+      "replacement": "Check direct-message payloads, empty records, interleaved channels, and small-chunk reads with the maintained MCAP fixture.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDirectMessageRecordsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapDirectMessageRecordsTests.DirectMessageRoundtrip",
+          "lane": "sdk-xunit",
+          "sha256": "7e636faec2e3dd5d8b21da739493a077d74fc2c0d7164619c0a8db6be1687050"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDirectMessageRecordsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapDirectMessageRecordsTests.NullAndEmptyPayloads",
+          "lane": "sdk-xunit",
+          "sha256": "7e636faec2e3dd5d8b21da739493a077d74fc2c0d7164619c0a8db6be1687050"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDirectMessageRecordsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapDirectMessageRecordsTests.InterleavedChannelsKeepCounts",
+          "lane": "sdk-xunit",
+          "sha256": "7e636faec2e3dd5d8b21da739493a077d74fc2c0d7164619c0a8db6be1687050"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDirectMessageRecordsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapDirectMessageRecordsTests.SmallChunksRemainReadable",
+          "lane": "sdk-xunit",
+          "sha256": "7e636faec2e3dd5d8b21da739493a077d74fc2c0d7164619c0a8db6be1687050"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_37Validation.cs",
+      "validation_flag": "--phase164-37",
+      "class": "A",
+      "base_signature": "b6cdf9a9ee14f3c90ac9a3dc5b4c2f857cfa2d278004f8fd39ab61d005f5503e",
+      "head_signature": "9bf0e09291f499a6a35cae541581d86b15d147d6b60a78f7bf87ada9cb009a53",
+      "reason": "Retire allocation-style constraints on the old Phase 37 test fixture while keeping the independent validation constraints.",
+      "replacement": "Check direct-message payloads, empty records, interleaved channels, and small-chunk reads with the maintained MCAP fixture."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_46Validation.cs",
+      "validation_flag": "--phase164-46",
+      "class": "C",
+      "base_signature": "18a219b6f54b574505891535de4ecff22fd1fae7110fef06cfe160efe66e73bb",
+      "head_signature": "e46bd3e2577b85394364c48782cd8da35468c18eaac75ee5dd188252068b357a",
+      "reason": "Remove source checks of the retired schema and timeout fixtures while preserving the session implementation checks.",
+      "replacement": "Verify the advertised image schema and the correlated expiration of pending service calls using a controllable clock.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/FoxgloveSessionWireTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.ServiceTimeoutReportsOnlyExpiredCalls",
+          "lane": "sdk-xunit",
+          "sha256": "76347220640dc4935efcc8f373602c8f7938ad0ee0362a362624a56559471ffc"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/FoxgloveSessionWireTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.CompressedImageChannelUsesTheRegisteredCoreSchema",
+          "lane": "sdk-xunit",
+          "sha256": "76347220640dc4935efcc8f373602c8f7938ad0ee0362a362624a56559471ffc"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_46Validation.cs",
+      "validation_flag": "--phase164-46",
+      "class": "A",
+      "base_signature": "6cf6d95dbea3e12a45347ef84a1b42f15874a81ad1fa167dfcac28bb4f20b90d",
+      "head_signature": "eaf578b36facc8e5b11c9511735d0eee3350c7cb8f65de45bb685b42de52e09d",
+      "reason": "Remove source checks of the retired schema and timeout fixtures while preserving the session implementation checks.",
+      "replacement": "Verify the advertised image schema and the correlated expiration of pending service calls using a controllable clock."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_33Validation.cs",
+      "validation_flag": "--phase134-33",
+      "class": "HARNESS",
+      "base_signature": "c823fb9f27d0d3aa967099f1d5bf1a9ffc9ff3fc46e8eeeaf14c74e85c7f480e",
+      "head_signature": "595ea64076368c9fe006b19607c0ecb0deb00783d629fc9448ab112de2a2e0ac",
+      "reason": "Retire source checks for the old loopback and protocol fixtures while keeping the remaining Phase 134-33 checks.",
+      "replacement": "Exercise ephemeral WebSocket ports, real client readiness and delivery, invalid message recovery, and service and asset response codecs in xUnit."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_46Validation.cs",
+      "validation_flag": "--phase163-46",
+      "class": "HARNESS",
+      "base_signature": "ee607b9b585ec087fe7d3d99356f7f17aeb993e85cefcf5515d7cd80e3c67afb",
+      "head_signature": "e5362d3a06c1949790f9746c96a6d7bc802b13fee225947d92cb10203911a4d3",
+      "reason": "Remove checks tied to the retired backpressure and change-detection fixture names while retaining the source inspector checks.",
+      "replacement": "Verify zero-cooldown capture under pressure and the float and double change policy with real input values."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_48Validation.cs",
+      "validation_flag": "--phase163-48",
+      "class": "HARNESS",
+      "base_signature": "a68e67957b02ea24212eee8cebf3fea1d80d3c1b5b89d3191824b8ed465d3247",
+      "head_signature": "09889fa28f6335359043a2b1835da5feea1b44dcffc718fd3ecbab84afca2c11",
+      "reason": "Replace checks of old playback, status, and indexed-reader test implementations with their observable outcomes.",
+      "replacement": "Check request IDs per client, connected-only status delivery, and the release of a failed indexed open."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_54Validation.cs",
+      "validation_flag": "--phase163-54",
+      "class": "HARNESS",
+      "base_signature": "adb2492815ceefc182273259ebd125916cdcc5104917402365bec7532e05db77",
+      "head_signature": "d4754c215852334474915592441e8f7e01bfaa689e4e74957e57e319d7d6e786",
+      "reason": "Port the sampling-time coverage to equally spaced IMU tick plans and retain the remaining precision and YAML checks.",
+      "replacement": "Check uniform sample spacing with the measured tolerance across rates above and below 60 Hz."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_5Validation.cs",
+      "validation_flag": "--phase163-5",
+      "class": "HARNESS",
+      "base_signature": "15fed1448310c5e1ae68f66be8ec5adcad0094348e4902330152970c0dc66130",
+      "head_signature": "f744291df09731957f922752691d25c79756dfe7a86342eec62b73d8ca5fcd01",
+      "reason": "Remove the reference to the retired opaque file origin fixture while keeping the shipping handshake predicate.",
+      "replacement": "Connect a real WebSocket with Origin null and an authorized token to verify support for the file origin."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_37Validation.cs",
+      "validation_flag": "--phase164-37",
+      "class": "HARNESS",
+      "base_signature": "bc3a35ecaa3b8ef8a3a15090ef572490ad53ac309f465aadb0e1e29b0fcb7927",
+      "head_signature": "bb07c32e0bfc3203ba34055cfceda6950a7bc590e041caef933b6103610041b0",
+      "reason": "Retire allocation-style constraints on the old Phase 37 test fixture while keeping the independent validation constraints.",
+      "replacement": "Check direct-message payloads, empty records, interleaved channels, and small-chunk reads with the maintained MCAP fixture."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_46Validation.cs",
+      "validation_flag": "--phase164-46",
+      "class": "HARNESS",
+      "base_signature": "48bd37ffd6246eb90885d5896daf072f312a498ec555b7b16fb9f4109da38944",
+      "head_signature": "8be18a28c5c8f3d4b5635e3e5b00b0733d208a479f75d407555a4c7356ed241b",
+      "reason": "Remove source checks of the retired schema and timeout fixtures while preserving the session implementation checks.",
+      "replacement": "Verify the advertised image schema and the correlated expiration of pending service calls using a controllable clock."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeHarnessTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "d6155ecadef56a2a4b584dd6f9cce1d1fdd23fecb522e371850d66b9e9bf4a75",
+      "head_signature": "a177cd64e7f9171fa82ec9f05c223f308821baea4337cd8b05e7bd81b85ddaba",
+      "reason": "Use surviving validation flags to preserve the multiple-flag conflict test after the old entry points retire.",
+      "replacement": "The CLI test verifies the nonzero exit code and reports both conflicting flags."
     }
   ],
   "required_behavior_runs": {
