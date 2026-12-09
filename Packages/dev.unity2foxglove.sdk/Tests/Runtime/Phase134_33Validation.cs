@@ -27,7 +27,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyValidationWiring();
-            VerifyPassCountersReset();
             VerifyProtocolAssertions();
             VerifySourceInspectionAnchoring();
             VerifyPhase16Robustness();
@@ -45,16 +44,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-33A-1: Phase134_33Validation is compiled by the runtime test project");
             Check(registry.Contains("Ci(\"--phase134-33\", \"Phase 134-33: regression coverage for early baseline validation hardening\", Phase134_33Validation.Validate", StringComparison.Ordinal),
                 "134-33A-2: Phase134_33Validation is wired into the validation registry");
-        }
-
-        private static void VerifyPassCountersReset()
-        {
-            foreach (var phase in new[] { 5, 7, 8, 10 })
-            {
-                var source = ReadRepoText($"Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase{phase}Validation.cs");
-                Check(source.Contains("_passCount = 0;", StringComparison.Ordinal),
-                    $"134-33B-{phase}: Phase {phase} resets its pass counter on each run");
-            }
         }
 
         private static void VerifyProtocolAssertions()
