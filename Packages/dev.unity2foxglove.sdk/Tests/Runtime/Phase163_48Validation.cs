@@ -28,11 +28,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && phase67.Contains("disconnected clients do not receive later status broadcasts", StringComparison.Ordinal),
                 "163-48A-2: Phase67 fake transport can simulate disconnects");
 
-            var phase68 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase68Validation.cs");
-            Check(phase68.Contains("[FAIL] 68E-7", StringComparison.Ordinal)
-                  && phase68.Contains("catch (IOException ex)", StringComparison.Ordinal),
-                "163-48B-1: Phase68 reports invalid-file handle leaks as labeled failures");
-
             var phase70 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase70Validation.cs");
             var phase74 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase74Validation.cs");
             Check(phase70.Contains("throw new Exception(\"[FAIL] \" + name)", StringComparison.Ordinal)

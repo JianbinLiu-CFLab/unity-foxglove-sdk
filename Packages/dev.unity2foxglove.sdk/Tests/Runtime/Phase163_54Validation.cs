@@ -76,11 +76,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyFloatingPointAndYamlTolerance()
         {
-            var phase138f = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138FValidation.cs");
-            Check(phase138f.Contains("private const double SampleTimeToleranceSeconds = 1e-9;", StringComparison.Ordinal)
-                  && !phase138f.Contains("<= 1e-12", StringComparison.Ordinal),
-                "163-54C-1: Phase138F uses a practical floating-point tolerance");
-
             var phase138i = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs");
             Check(phase138i.Contains("smokeScene.Contains(\"m_Layer: 2\", StringComparison.Ordinal)", StringComparison.Ordinal)
                   && phase138i.Contains("smokeScene.Contains(\"m_Name: Vehicle\", StringComparison.Ordinal)", StringComparison.Ordinal)

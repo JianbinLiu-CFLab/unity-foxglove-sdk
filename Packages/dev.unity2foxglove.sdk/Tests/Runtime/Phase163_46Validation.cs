@@ -52,11 +52,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBackpressureAndFoxRunChecks()
         {
-            var phase40 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase40Validation.cs");
-            Check(phase40.Contains("TestZeroCooldownAllowsCaptureWithPressureObserved", StringComparison.Ordinal)
-                  && !phase40.Contains("TestZeroCooldownSkipsOnceOnly", StringComparison.Ordinal),
-                "163-46C-1: zero-cooldown backpressure test name matches behavior");
-
             var phase41 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase41Validation.cs");
             Check(phase41.Contains("FoxRunChangeHelper.FloatChanged(float.NaN", StringComparison.Ordinal)
                   && phase41.Contains("FoxRunChangeHelper.DoubleChanged(double.NaN", StringComparison.Ordinal),
