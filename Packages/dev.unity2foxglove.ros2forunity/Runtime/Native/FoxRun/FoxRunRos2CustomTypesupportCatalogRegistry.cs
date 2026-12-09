@@ -7,6 +7,7 @@
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Unity.FoxgloveSDK.Components;
 
 namespace Unity2Foxglove.Ros2ForUnity.Native
@@ -22,6 +23,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private static readonly object s_gate = new object();
         private static readonly List<IFoxRunRos2CustomTypesupportCatalog> s_catalogs =
             new List<IFoxRunRos2CustomTypesupportCatalog>();
+        private static readonly HashSet<Assembly> s_nativeRegistrationFailures = new HashSet<Assembly>();
         private static bool s_invalidRegistration;
         private static bool s_nativeSessionStopped;
 
@@ -41,6 +43,17 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 }
 
                 s_catalogs.Add(catalog);
+            }
+        }
+
+        internal static void SetNativePluginRegistrationResult(Assembly addOnAssembly, bool registered)
+        {
+            lock (s_gate)
+            {
+                if (registered)
+                    s_nativeRegistrationFailures.Remove(addOnAssembly);
+                else
+                    s_nativeRegistrationFailures.Add(addOnAssembly);
             }
         }
 
@@ -74,6 +87,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 if (!SupportsRmw(catalog.SupportedRmwImplementations, rmwImplementation))
                     return FoxRunRos2CustomTypesupportReadiness.From(
                         FoxRunRos2CustomTypesupportReadinessCode.UnsupportedRmw);
+                if (s_nativeRegistrationFailures.Contains(catalog.GetType().Assembly))
+                    return FoxRunRos2CustomTypesupportReadiness.From(
+                        FoxRunRos2CustomTypesupportReadinessCode.NativePluginRegistrationFailed);
                 return FoxRunRos2CustomTypesupportReadiness.From(
                     FoxRunRos2CustomTypesupportReadinessCode.Ready);
             }
@@ -92,6 +108,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             lock (s_gate)
             {
                 s_catalogs.Clear();
+                s_nativeRegistrationFailures.Clear();
                 s_invalidRegistration = false;
                 s_nativeSessionStopped = false;
             }

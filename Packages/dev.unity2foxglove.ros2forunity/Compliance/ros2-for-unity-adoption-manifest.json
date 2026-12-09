@@ -25,11 +25,11 @@
     "supportLevel": "Recommended",
     "distributionLevel": "BundleCandidate",
     "artifact": "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip",
-    "artifactSha256": "e790298444770e66eb20a1046d1597e9cb48a1c647bde8f36154c0915fa31a10",
-    "artifactSize": 17823526,
+    "artifactSha256": "d2ad8070ee062a5ad6b81b330d27f9b4090582c6ac4480e659e142397747f503",
+    "artifactSize": 18226741,
     "inventoryFile": "Compliance/r2fu-jazzy-win64-runtime-inventory.json",
     "runtimeNoticesFile": "Compliance/r2fu-jazzy-win64-runtime-notices.md",
-    "inventoryFileCount": 1226,
+    "inventoryFileCount": 1228,
     "criticalRuntimeFiles": [
       "rcl.dll",
       "yaml.dll",
@@ -51,9 +51,9 @@
       "ros2 topic list graph snapshots can be intermittent; bidirectional data path is the current gate."
     ],
     "release": {
-      "releaseTag": "v1.0.0-rc.1",
-      "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
-      "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+      "releaseTag": "v1.0.0-rc.2",
+      "ros2ForUnitySha": "f0d388b9d03390aa9a220db5726d26fe7f83917a",
+      "ros2csSha": "e7dc45b195b9c11eb8dbeea196945eb77a9b41c0"
     }
   },
   "legacyRuntime": {
@@ -77,11 +77,11 @@
       "supportLevel": "Recommended",
       "distributionLevel": "Prototype",
       "artifact": "Ros2ForUnity_humble_standalone_windows_x86_64.zip",
-      "artifactSha256": "34faa18434627cb304f4402fc31facc553fdc287372cc8f96931567768c429b2",
-      "artifactSize": 14907361,
+      "artifactSha256": "c43282e591d503ad0526f14c4cade00d4e2123c488b640d614e74a54057a3c7b",
+      "artifactSize": 15289133,
       "inventoryFile": "Compliance/r2fu-humble-win64-runtime-inventory.json",
       "runtimeNoticesFile": "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/THIRD_PARTY_NOTICES.md",
-      "inventoryFileCount": 1153,
+      "inventoryFileCount": 1155,
       "criticalRuntimeFiles": [
         "rcl.dll",
         "yaml.dll",
@@ -90,9 +90,9 @@
       ],
       "sourceBasis": "Local Humble handoff/rebuild artifact for the runtime package; distinct from the legacy upstream windows11 release asset.",
       "release": {
-        "releaseTag": "v1.0.0-rc.1",
-        "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
-        "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+        "releaseTag": "v1.0.0-rc.2",
+        "ros2ForUnitySha": "f0d388b9d03390aa9a220db5726d26fe7f83917a",
+        "ros2csSha": "e7dc45b195b9c11eb8dbeea196945eb77a9b41c0"
       }
     },
     {
@@ -103,11 +103,11 @@
       "supportLevel": "Recommended",
       "distributionLevel": "BundleCandidate",
       "artifact": "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip",
-      "artifactSha256": "e790298444770e66eb20a1046d1597e9cb48a1c647bde8f36154c0915fa31a10",
-      "artifactSize": 17823526,
+      "artifactSha256": "d2ad8070ee062a5ad6b81b330d27f9b4090582c6ac4480e659e142397747f503",
+      "artifactSize": 18226741,
       "inventoryFile": "Compliance/r2fu-jazzy-win64-runtime-inventory.json",
       "runtimeNoticesFile": "Compliance/r2fu-jazzy-win64-runtime-notices.md",
-      "inventoryFileCount": 1226,
+      "inventoryFileCount": 1228,
       "criticalRuntimeFiles": [
         "rcl.dll",
         "yaml.dll",
@@ -118,9 +118,9 @@
         "rosgraph_msgs__rosidl_typesupport_fastrtps_cpp.dll"
       ],
       "release": {
-        "releaseTag": "v1.0.0-rc.1",
-        "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
-        "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+        "releaseTag": "v1.0.0-rc.2",
+        "ros2ForUnitySha": "f0d388b9d03390aa9a220db5726d26fe7f83917a",
+        "ros2csSha": "e7dc45b195b9c11eb8dbeea196945eb77a9b41c0"
       }
     },
     {
@@ -131,11 +131,11 @@
       "supportLevel": "Supported",
       "distributionLevel": "Prototype",
       "artifact": "Ros2ForUnity_lyrical_standalone_windows_x86_64.zip",
-      "artifactSha256": "e676e08bab914b4d8640609826282b4a10c245afbdeb70b026879d166fe28893",
-      "artifactSize": 25260096,
+      "artifactSha256": "c0018992a92b2c1582762cd4a90a2b065c201c6701021823493607fe737de4a0",
+      "artifactSize": 25639853,
       "inventoryFile": "Compliance/r2fu-lyrical-win64-runtime-inventory.json",
       "runtimeNoticesFile": "Compliance/r2fu-lyrical-win64-runtime-notices.md",
-      "inventoryFileCount": 1251,
+      "inventoryFileCount": 1253,
       "defaultRmwImplementation": "rmw_fastrtps_cpp",
       "supportedRmwImplementations": [
         "rmw_fastrtps_cpp",
@@ -170,9 +170,9 @@
         "rosgraph_msgs__rosidl_typesupport_fastrtps_cpp.dll"
       ],
       "release": {
-        "releaseTag": "v1.0.0-rc.1",
-        "ros2ForUnitySha": "b5122de4230d6fd4e55ef81f25100dbfba0b8fbe",
-        "ros2csSha": "444bb52247521c6057c00bf49d050f1a5e3dc14a"
+        "releaseTag": "v1.0.0-rc.2",
+        "ros2ForUnitySha": "f0d388b9d03390aa9a220db5726d26fe7f83917a",
+        "ros2csSha": "e7dc45b195b9c11eb8dbeea196945eb77a9b41c0"
       }
     }
   ],

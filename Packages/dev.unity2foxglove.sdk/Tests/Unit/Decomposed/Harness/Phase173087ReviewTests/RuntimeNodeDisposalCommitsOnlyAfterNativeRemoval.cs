@@ -65,14 +65,10 @@ public sealed partial class Phase173087ReviewTests
         }
 
         [Fact]
-        public void EditorPathRestoresAddonBeforeRuntimeEnvironmentLease()
+        public void EditorRestoresRuntimeEnvironmentAfterNativeShutdown()
         {
             var guard = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
-            var addonRestore = guard.IndexOf("RestoreEditorProcessPath", StringComparison.Ordinal);
-            var runtimeRestore = guard.IndexOf("Ros2ForUnityRuntimeSelection.RestoreProcessEnvironment", StringComparison.Ordinal);
-            Assert.True(addonRestore >= 0 && runtimeRestore > addonRestore);
-            Assert.Contains("if (!TryRestoreEditorProcessPath())", guard, StringComparison.Ordinal);
             Assert.Contains("private static bool RestoreEditorProcessEnvironment()", guard, StringComparison.Ordinal);
             Assert.Contains("var restored = Ros2ForUnityRuntimeSelection.RestoreProcessEnvironment();", guard, StringComparison.Ordinal);
             Assert.Contains("SessionState.SetBool(EnvironmentRestorePendingKey, !restored);", guard, StringComparison.Ordinal);
@@ -81,23 +77,11 @@ public sealed partial class Phase173087ReviewTests
                 guard,
                 StringComparison.Ordinal);
             Assert.Contains("return restored;", guard, StringComparison.Ordinal);
-            Assert.Contains("return result is bool restored ? restored : true;", guard, StringComparison.Ordinal);
             var runtimeSelection = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
             Assert.Contains("Apply(pair.Key, current);", runtimeSelection, StringComparison.Ordinal);
             Assert.Contains("restorePending = true;", runtimeSelection, StringComparison.Ordinal);
             Assert.Contains("if (!IsNativeRuntimeShutdownReady())", guard, StringComparison.Ordinal);
-            var bootstrap = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomTypesupportNativePluginBootstrap.cs");
-            Assert.Contains("_wputenv_s(\"PATH\", value ?? string.Empty)", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("private static bool processPathRestorePending;", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("SetProcessPathNative(pendingRestorePath);", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("SetProcessPathNative(currentPath);", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("var remainingOwned = new HashSet<string>", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("if (remainingOwned.Remove(entry.Trim()))", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("restoredPath = kept.Count == 0 ? string.Empty", bootstrap, StringComparison.Ordinal);
-            Assert.Contains("if (TryRemoveOwnedPathEntries(currentPath, out targetPath))", bootstrap, StringComparison.Ordinal);
-
             var selection = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
             Assert.Contains("private static bool restorePending;", selection, StringComparison.Ordinal);

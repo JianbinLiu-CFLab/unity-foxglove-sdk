@@ -5,6 +5,7 @@
 
 using System.Collections;
 using System.Diagnostics;
+using System.Reflection;
 using System.Threading;
 using NUnit.Framework;
 using ROS2;
@@ -17,6 +18,39 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
     public sealed class R2fuExecutorRacePlayModeTests
     {
         private const int Iterations = 10000;
+
+        [Test]
+        [Category("R2fuPackagedTypesupport")]
+        public void SelectedFoxRunAddOnCreatesEndpointsInPlayMode()
+        {
+            var envelopeType = System.Type.GetType(
+                "unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope, unity2foxglove_foxrun_interfaces_v1_assembly");
+            var expectedRmw = System.Environment.GetEnvironmentVariable("U2F_R2FU_TEST_RMW");
+            if (envelopeType == null && string.IsNullOrEmpty(expectedRmw))
+                Assert.Ignore("No generated FoxRun add-on is selected.");
+            Assert.That(envelopeType, Is.Not.Null);
+
+            using (var core = new ROS2UnityCore())
+            {
+                Assert.That(core.Ok(), Is.True);
+                var node = core.CreateNode("u2f_foxrun_playmode");
+                var open = typeof(R2fuExecutorRacePlayModeTests).GetMethod(
+                    nameof(OpenSelectedFoxRunEndpoints), BindingFlags.NonPublic | BindingFlags.Static);
+                open.MakeGenericMethod(envelopeType).Invoke(null, new object[] { node });
+                var rmw = Ros2cs.GetRMWImplementation();
+                if (!string.IsNullOrEmpty(expectedRmw))
+                    Assert.That(rmw, Is.EqualTo(expectedRmw));
+                TestContext.Progress.WriteLine("Opened selected FoxRun publisher and subscription in PlayMode with " + rmw);
+            }
+        }
+
+        private static void OpenSelectedFoxRunEndpoints<T>(ROS2Node node) where T : Message, new()
+        {
+            const string topic = "/u2f_foxrun_playmode";
+            var publisher = node.CreatePublisher<T>(topic);
+            var subscription = node.CreateSubscription<T>(topic, _ => { });
+            Assert.That(publisher.IsDisposed || subscription.IsDisposed, Is.False);
+        }
 
         [UnityTest]
         [Category("R2fuExecutorRace")]

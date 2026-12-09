@@ -133,15 +133,14 @@ def build_player_environment(
 def build_editor_batch_environment(
     source: Mapping[str, str],
     runtime_plugins: pathlib.Path,
-    custom_plugin_alias: pathlib.Path,
 ) -> dict[str, str]:
-    """Put the short custom native-plugin alias before the selected runtime and ROS loader paths."""
+    """Prepend the selected runtime's native plugin directory to the Editor batch PATH."""
 
     env = ros2env.sanitized_subprocess_env(dict(source))
     existing_path = env.get("PATH", "")
     env["PATH"] = os.pathsep.join(
         entry
-        for entry in (str(pathlib.Path(custom_plugin_alias)), str(pathlib.Path(runtime_plugins)), existing_path)
+        for entry in (str(pathlib.Path(runtime_plugins)), existing_path)
         if entry
     )
     return env

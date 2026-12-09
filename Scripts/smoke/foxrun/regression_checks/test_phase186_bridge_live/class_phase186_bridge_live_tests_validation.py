@@ -51,6 +51,91 @@ class _Phase186BridgeLiveTests_validation:
             else [peer_standard, bridge_standard]
         )
         self.assertTrue(live_peer._bridge_endpoints_ready(node, config))
+    def test_reconnect_peer_reoffers_external_input_until_unity_answers(self) -> None:
+        """Re-offer fresh external input until the restarted Bridge answers."""
+        prefix = "phase186:" + "a" * 12 + ":"
+        local_b = types.SimpleNamespace(
+            payload=types.SimpleNamespace(message=prefix + "0:unity-local-b-1")
+        )
+        cases = (
+            (
+                "reconnect-degraded-recovery",
+                ("/phase186/reconnect_state", "/phase186/released_state"),
+            ),
+            ("lifecycle", ("/phase186/lifecycle_state",)),
+        )
+        for case_id, topics in cases:
+            with self.subTest(case_id):
+                clock = [0.0]
+                rclpy = mock.Mock()
+                rclpy.spin_once.side_effect = lambda *_args, **_kwargs: clock.__setitem__(
+                    0, clock[0] + 0.05
+                )
+                node = rclpy.create_node.return_value
+                peer_publishers = [mock.Mock() for _ in topics]
+                node.create_publisher.side_effect = peer_publishers
+
+                def deliver(value: object) -> None:
+                    """Echo peer samples and answer only input sent after the first burst."""
+                    capture = node.create_subscription.call_args.args[2]
+                    capture(value)
+                    if getattr(value, "foxrun_sequence", 0) > 8:
+                        capture(local_b)
+
+                peer_publishers[0].publish.side_effect = deliver
+                config = {
+                    "caseId": case_id,
+                    "topics": topics,
+                    "requiredActors": (),
+                    "tokenHash": "a" * 64,
+                }
+
+                with (
+                    mock.patch.dict(
+                        "sys.modules", {"rclpy": rclpy, "rclpy.qos": mock.Mock()}
+                    ),
+                    mock.patch.object(
+                        live_peer.time, "monotonic", side_effect=lambda: clock[0]
+                    ),
+                    mock.patch.object(
+                        live_peer, "_load_ros_types", return_value=(object,) * 4
+                    ),
+                    mock.patch.object(live_peer, "_write_actor_document"),
+                    mock.patch.object(live_peer, "_wait_for_ros_exercise_window"),
+                    mock.patch.object(
+                        live_peer, "_bridge_endpoints_ready", return_value=True
+                    ),
+                    mock.patch.object(
+                        live_peer,
+                        "_custom_message",
+                        side_effect=lambda *args: types.SimpleNamespace(
+                            payload=types.SimpleNamespace(
+                                message=f"{prefix}{args[-1]}:external-a"
+                            ),
+                            foxrun_sequence=args[-1],
+                        ),
+                    ),
+                    mock.patch.object(
+                        live_peer,
+                        "_standard_message",
+                        side_effect=lambda *args: types.SimpleNamespace(
+                            message=f"{prefix}{args[-1]}:external-a"
+                        ),
+                    ),
+                ):
+                    result = live_peer.run_ros_peer(config)
+
+                self.assertEqual(9, result["offered"])
+                self.assertEqual(
+                    [prefix + "0:unity-local-b-1"], result["outbound"][topics[0]]
+                )
+                self.assertEqual(1, result["sameOriginRepublished"])
+                for publisher in peer_publishers:
+                    reoffered = publisher.publish.call_args_list[8].args[0]
+                    self.assertEqual(
+                        prefix + "9:external-a",
+                        getattr(reoffered, "payload", reoffered).message,
+                    )
     def test_custom_peer_sets_nested_string_presence(self) -> None:
         """Verify that custom peer sets nested string presence."""
         class Envelope:

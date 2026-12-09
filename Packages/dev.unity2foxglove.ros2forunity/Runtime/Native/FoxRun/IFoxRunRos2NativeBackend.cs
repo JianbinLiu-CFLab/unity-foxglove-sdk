@@ -39,8 +39,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     internal static class FoxRunRos2PublicDiagnostic
     {
         private const int MaximumFailureKindLength = 96;
+        private const string NativeIdentityFailurePrefix = "NativeLibraryLoadError.Identity.";
 
-        internal static string Describe(FoxRunRos2RegistrationError error)
+        internal static string Describe(FoxRunRos2RegistrationError error, string failureKind = "")
         {
             switch (error)
             {
@@ -75,6 +76,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 case FoxRunRos2RegistrationError.TypesupportUnavailable:
                     return "The selected custom ROS2 typesupport add-on is not ready.";
                 case FoxRunRos2RegistrationError.NativeRuntimeSurfaceUnavailable:
+                    if (failureKind.StartsWith(NativeIdentityFailurePrefix, StringComparison.Ordinal))
+                        return "The loaded native ROS2 library has a different identity. Please restart the Editor.";
                     return "The selected native ROS2 runtime surface is unavailable for this contract.";
                 default:
                     return "The native ROS2 subscription failed.";
@@ -97,6 +100,33 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             }
             return diagnostic.Substring(0, length);
         }
+
+        internal static string ReportNativeLoadFailure(Exception exception)
+        {
+            for (var current = exception; current != null; current = current.InnerException)
+            {
+                if (!(current is ROS2.NativeLibraryLoadError failure))
+                    continue;
+
+                var kind = $"NativeLibraryLoadError.{failure.Stage}.Win32_{failure.Win32Error}";
+                var path = failure.CandidatePath ?? string.Empty;
+                var maximumLength = FoxRunRos2RegistrationResult.MaximumDiagnosticLength;
+                if (path.Length > maximumLength)
+                    path = "..." + path.Substring(path.Length - maximumLength + 3);
+                var safePath = path.ToCharArray();
+                for (var index = 0; index < safePath.Length; index++)
+                {
+                    if (char.IsControl(safePath[index]))
+                        safePath[index] = '?';
+                }
+                var guidance = failure.Stage == ROS2.NativeLibraryLoadStage.Identity
+                    ? " Please restart the Editor."
+                    : string.Empty;
+                UnityEngine.Debug.LogWarning("[FoxRun ROS2] " + kind + ": " + new string(safePath) + guidance);
+                return kind;
+            }
+            return null;
+        }
     }
 
     /// <summary>Bounded, transport-independent registration outcome.</summary>
@@ -111,8 +141,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         {
             Succeeded = succeeded;
             Error = error;
-            Diagnostic = FoxRunRos2PublicDiagnostic.Describe(error);
             FailureKind = FoxRunRos2PublicDiagnostic.ExtractFailureKind(diagnostic);
+            Diagnostic = FoxRunRos2PublicDiagnostic.Describe(error, FailureKind);
         }
 
         public bool Succeeded { get; }
@@ -204,8 +234,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             Succeeded = succeeded;
             Token = token;
             Error = error;
-            Diagnostic = FoxRunRos2PublicDiagnostic.Describe(error);
             FailureKind = FoxRunRos2PublicDiagnostic.ExtractFailureKind(diagnostic);
+            Diagnostic = FoxRunRos2PublicDiagnostic.Describe(error, FailureKind);
         }
 
         public bool Succeeded { get; }

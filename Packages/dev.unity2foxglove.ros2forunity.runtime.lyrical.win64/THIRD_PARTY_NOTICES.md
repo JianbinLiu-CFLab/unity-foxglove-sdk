@@ -15,8 +15,8 @@ Unity2Foxglove does not claim authorship of RobotecAI ROS2 For Unity, ros2cs, ge
 | Build type | standalone |
 | Default RMW | `rmw_fastrtps_cpp` |
 | Supported RMW | `rmw_fastrtps_cpp`, `rmw_zenoh_cpp` |
-| SHA-256 | `e676e08bab914b4d8640609826282b4a10c245afbdeb70b026879d166fe28893` |
-| Inventory file count | `1251` |
+| SHA-256 | `c0018992a92b2c1582762cd4a90a2b065c201c6701021823493607fe737de4a0` |
+| Inventory file count | `1253` |
 
 ## Known Upstream Components
 

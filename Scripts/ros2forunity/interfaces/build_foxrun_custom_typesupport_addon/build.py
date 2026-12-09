@@ -17,7 +17,9 @@ __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 
 import json
+import os
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 from .models import *
@@ -44,6 +46,11 @@ def build_candidate(request: CandidateBuildRequest, *, check_source_only: bool =
         return CandidateBuildResult(request.distro, candidate_package_root(request), interface_digest)
 
     ros2cs_source, ros2cs_install, r2fu_source = _require_explicit_toolchain_sources(request)
+    build_root = Path(os.path.abspath(request.build_root))
+    if build_root != Path(os.path.abspath(_repo_root(request) / "build")):
+        raise CandidateBuildError("use-repository-build-root (omit --build-root or use <repository>/build)")
+    request = replace(request, build_root=build_root)
+    candidate_root = candidate_package_root(request)
 
     try:
         result = characterize(
@@ -62,7 +69,6 @@ def build_candidate(request: CandidateBuildRequest, *, check_source_only: bool =
         )
     except CharacterizationError as exc:
         raise CandidateBuildError("repair-controlled-typesupport-build") from exc
-    candidate_root = candidate_package_root(request)
     if candidate_root.exists():
         shutil.rmtree(candidate_root)
     candidate_root.mkdir(parents=True, exist_ok=True)

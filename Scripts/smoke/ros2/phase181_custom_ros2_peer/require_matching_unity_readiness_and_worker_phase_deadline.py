@@ -329,49 +329,6 @@ def temporary_short_windows_peer_workspace(workspace: pathlib.Path) -> Iterator[
     finally:
 
         _release_subst_mapping(subst, mapped_drive, "FAIL_PEER_WORKSPACE")
-@contextlib.contextmanager
-def temporary_short_windows_plugin_alias(plugin_directory: pathlib.Path) -> Iterator[pathlib.Path]:
-    """Map one verified native plugin directory for the lifetime of an owned Unity child process."""
-
-    directory = pathlib.Path(plugin_directory).resolve()
-    if not directory.is_dir():
-        raise PeerFailure("FAIL_EDITOR_BATCH", "The selected native custom-interface plugin directory is unavailable.")
-    if os.name != "nt":
-        yield directory
-        return
-    subst = pathlib.Path(os.environ.get("SystemRoot", r"C:\\Windows")) / "System32" / "subst.exe"
-    if not subst.is_file():
-        raise PeerFailure("FAIL_EDITOR_BATCH", "The Unity Editor Batch native loader requires subst.exe for its short plugin path.")
-    mapped_drive: str | None = None
-    for letter in "ZYXWVUTSRQPONMLKJIHGFED":
-        candidate = pathlib.Path(letter + ":\\")
-        if candidate.exists():
-            continue
-        result = subprocess.run(
-            (str(subst), letter + ":", str(directory)),
-            shell=False,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            check=False,
-        )
-        if result.returncode == 0:
-            if candidate.exists():
-                mapped_drive = letter
-                break
-            # ``subst`` can report success before the drive becomes visible
-            # to this process.  Release that reservation before trying the
-            # next letter; otherwise a failed probe leaks a drive mapping.
-
-            _release_subst_mapping(subst, letter, "FAIL_EDITOR_BATCH")
-
-    if mapped_drive is None:
-        raise PeerFailure("FAIL_EDITOR_BATCH", "The Unity Editor Batch could not reserve a short native plugin path.")
-    try:
-        yield pathlib.Path(mapped_drive + ":\\")
-    finally:
-
-        _release_subst_mapping(subst, mapped_drive, "FAIL_EDITOR_BATCH")
 def build_colcon_command(
     colcon: pathlib.Path,
     ros_package_name: str,

@@ -257,7 +257,13 @@ def _validate_pe_dependency_closure(
     if not base_native_root.is_dir():
         raise AddonValidationError("repair-native-typesupport-closure")
     add_on_by_name = {path.name.lower(): path for path in add_on_libraries}
-    base_by_name = {path.name.lower(): path for path in base_native_root.glob("*.dll")}
+    base_by_name = {
+        path.name.lower(): path
+        for path in base_native_root.iterdir()
+        if path.suffix.lower() == ".dll" and path.is_file()
+    }
+    if any(path.name.lower() in base_by_name and path.is_file() for path in add_on_native_root.iterdir()):
+        raise AddonValidationError("remove-runtime-owned-native-plugins")
     windows_system = {
         "advapi32.dll", "api-ms-win-core-console-l1-1-0.dll", "api-ms-win-core-debug-l1-1-0.dll",
         "api-ms-win-core-errorhandling-l1-1-0.dll", "api-ms-win-core-file-l1-1-0.dll",

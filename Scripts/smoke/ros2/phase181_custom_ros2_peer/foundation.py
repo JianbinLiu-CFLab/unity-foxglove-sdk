@@ -275,12 +275,12 @@ def require_selected_typesupport_addon(repository: pathlib.Path, distro: str) ->
     if runtime not in dependencies or active != [expected]:
         raise PeerFailure("FAIL_TYPESUPPORT_SELECTION", "Unity has not selected exactly one matching custom typesupport add-on.")
     return expected
-def resolve_editor_batch_native_plugin_directories(
+def resolve_editor_batch_runtime_plugin_directory(
     repository: pathlib.Path,
     distro: str,
     selected_addon: str,
-) -> tuple[pathlib.Path, pathlib.Path]:
-    """Resolve only the selected runtime and custom add-on native plugin directories below this repository."""
+) -> pathlib.Path:
+    """Resolve the runtime plugin directory after checking the selected runtime and add-on pair."""
 
     runtime_package = "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64"
     expected_addon = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport." + distro + ".win64"
@@ -292,7 +292,7 @@ def resolve_editor_batch_native_plugin_directories(
     custom_plugins = root / "Packages" / selected_addon / suffix
     if not runtime_plugins.is_dir() or not custom_plugins.is_dir():
         raise PeerFailure("FAIL_EDITOR_BATCH", "The selected Unity native runtime or custom-interface plugin directory is unavailable.")
-    return runtime_plugins, custom_plugins
+    return runtime_plugins
 def run_logged_owned_command(
     command: Sequence[str],
     *,

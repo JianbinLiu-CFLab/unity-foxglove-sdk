@@ -32,6 +32,7 @@ jobs:
     outputs:
       unity_required: ${{ steps.scope.outputs.unity_required }}
       distro_compile: ${{ steps.scope.outputs.distro_compile }}
+      packaged_typesupport: ${{ steps.scope.outputs.packaged_typesupport }}
     steps:
       - name: Checkout comparison tree
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,9 +53,11 @@ jobs:
           set -euo pipefail
           required=false
           distro_compile=false
+          packaged_typesupport=false
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             changed="$(git diff-tree --no-commit-id --no-renames --name-only -r "$HEAD_SHA")"
             required=true
+            packaged_typesupport=true
             if [ "${DISTRO_INPUT:-both}" = "humble" ] || [ "${DISTRO_INPUT:-both}" = "lyrical" ] || [ "${DISTRO_INPUT:-both}" = "both" ]; then
               distro_compile=true
             fi
@@ -70,7 +73,19 @@ jobs:
             required=true
           fi
 
-          if printf '%s\n' "$changed" | grep -E '^Packages/dev\.unity2foxglove\.(ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.(humble|lyrical)\.win64/' >/dev/null; then
+          if printf '%s\n' "$changed" | grep -E '^Packages/dev\.unity2foxglove\.(ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.(humble|lyrical)\.win64/|^Scripts/smoke/ros2/(packaged_typesupport/|run_packaged_typesupport\.py$)' >/dev/null; then
+            distro_compile=true
+            required=true
+          fi
+          if printf '%s\n' "$changed" | grep -E '^Packages/dev\.unity2foxglove\.(ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.(humble|jazzy|lyrical)\.win64/|^Scripts/smoke/ros2/(packaged_typesupport/|run_packaged_typesupport\.py$)' >/dev/null; then
+            packaged_typesupport=true
+            required=true
+          fi
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && printf '%s\n' "$changed" | grep -Fx \
+            -e 'Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs' \
+            -e 'Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs' \
+            -e '.github/workflows/unity-compile.yml' >/dev/null; then
+            packaged_typesupport=true
             distro_compile=true
             required=true
           fi
@@ -78,6 +93,7 @@ jobs:
           printf 'Changed paths:\n%s\n' "$changed"
           printf 'unity_required=%s\n' "$required" >> "$GITHUB_OUTPUT"
           printf 'distro_compile=%s\n' "$distro_compile" >> "$GITHUB_OUTPUT"
+          printf 'packaged_typesupport=%s\n' "$packaged_typesupport" >> "$GITHUB_OUTPUT"
 
   unity_compile:
     name: unity-compile
@@ -164,7 +180,7 @@ jobs:
 
   unity-tests:
     name: unity-tests
-    needs: unity_compile
+    needs: [unity_scope, unity_compile]
     if: >-
       needs.unity_compile.result == 'success'
       && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
@@ -213,9 +229,21 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check --no-input psutil==7.0.0
 
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: needs.unity_scope.outputs.packaged_typesupport == 'true'
+        with:
+          dotnet-version: "10.0"
+
+      - name: Verify Jazzy packaged typesupport on the runner path
+        if: needs.unity_scope.outputs.packaged_typesupport == 'true'
+        shell: pwsh
+        run: python -B Scripts/smoke/ros2/run_packaged_typesupport.py --distro jazzy
+
       - name: Run Unity EditMode tests
         if: always()
         shell: pwsh
+        env:
+          U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
         run: >-
           python -B Scripts/release/run_unity_tests.py
           --project-path Unity2Foxglove
@@ -229,6 +257,8 @@ jobs:
       - name: Run Unity PlayMode tests
         if: always()
         shell: pwsh
+        env:
+          U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
         run: >-
           python -B Scripts/release/run_unity_tests.py
           --project-path Unity2Foxglove
@@ -272,7 +302,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unity-tests-${{ github.run_id }}-${{ github.run_attempt }}
-          path: build/unity-tests
+          path: |
+            build/unity-tests
+            build/smoke/ros2/packaged-typesupport/jazzy/*.log
           if-no-files-found: warn
 
   unity_distro_compile:
@@ -412,6 +444,16 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check --no-input psutil==7.0.0
 
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.select_distro.outputs.run_distro == 'true' && needs.unity_scope.outputs.packaged_typesupport == 'true'
+        with:
+          dotnet-version: "10.0"
+
+      - name: Verify packaged typesupport on the runner path
+        if: steps.select_distro.outputs.run_distro == 'true' && needs.unity_scope.outputs.packaged_typesupport == 'true'
+        shell: pwsh
+        run: python -B Scripts/smoke/ros2/run_packaged_typesupport.py --distro $env:DISTRO
+
       - name: Run distro Unity batch import and compile gate
         if: steps.select_distro.outputs.run_distro == 'true'
         shell: pwsh
@@ -420,6 +462,8 @@ jobs:
       - name: Run distro R2FU executor race EditMode test
         if: steps.select_distro.outputs.run_distro == 'true'
         shell: pwsh
+        env:
+          U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
         run: >-
           python -B Scripts/release/run_unity_tests.py
           --project-path Unity2Foxglove
@@ -429,6 +473,24 @@ jobs:
           --log-file build/unity-batch-compile/r2fu-executor-race/unity.log
           --timeout-seconds 1800
           --nographics
+
+      - name: Run distro FoxRun typesupport PlayMode test
+        if: steps.select_distro.outputs.run_distro == 'true' && needs.unity_scope.outputs.packaged_typesupport == 'true'
+        shell: pwsh
+        run: |
+          $implementations = @('rmw_fastrtps_cpp')
+          if ($env:DISTRO -eq 'lyrical') { $implementations += 'rmw_zenoh_cpp' }
+          foreach ($implementation in $implementations) {
+            $env:RMW_IMPLEMENTATION = $implementation
+            $env:U2F_R2FU_TEST_RMW = $implementation
+            if ($implementation -eq 'rmw_zenoh_cpp') {
+              $env:ZENOH_CONFIG_OVERRIDE = 'connect/endpoints=[];scouting/multicast/enabled=false'
+              $env:ZENOH_ROUTER_CHECK_ATTEMPTS = '-1'
+            }
+            $report = "build/unity-batch-compile/packaged-typesupport/$implementation"
+            python -B Scripts/release/run_unity_tests.py --project-path Unity2Foxglove --test-platform PlayMode --test-category R2fuPackagedTypesupport --test-results "$report/results.xml" --log-file "$report/unity.log" --timeout-seconds 900 --nographics
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
       - name: Restore distro manifest and Library
         if: always() && steps.select_distro.outputs.run_distro == 'true'
@@ -459,7 +521,7 @@ jobs:
             if (Test-Path -LiteralPath $jazzy) { Move-Item -LiteralPath $jazzy -Destination $library }
             Remove-Item -LiteralPath $marker -Force
           }
-          git clean -ffdx -e 'build/unity-batch-compile/' -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
+          git clean -ffdx -e 'build/unity-batch-compile/' -e 'build/smoke/ros2/packaged-typesupport/' -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
           $status = @(git status --porcelain)
           $unexpected = @($status | Where-Object {
             $_ -notmatch '^\?\? Unity2Foxglove/Library(?:-[A-Za-z0-9._-]+)?/$'
@@ -471,7 +533,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unity-distro-${{ matrix.distro }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: build/unity-batch-compile
+          path: |
+            build/unity-batch-compile
+            build/smoke/ros2/packaged-typesupport/${{ matrix.distro }}/*.log
           if-no-files-found: warn
 
   unity_required:

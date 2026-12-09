@@ -6,6 +6,7 @@
 // - Added Unicode Windows CRT environment writes for standalone native getenv callers.
 // - Added reference-counted init/shutdown, editor shutdown hooks, and standalone runtime path probing.
 // - Sealed custom native plugin registration before ros2cs initialization.
+// - Registered the Windows runtime plugin directory with ros2cs before initialization.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -108,6 +109,7 @@ internal partial class ROS2ForUnity
                     // persists across Play/Stop when Unity domain reload is disabled.
                     SetEnvPathVariable();
                 }
+                Ros2ForUnityNativePluginBootstrap.RegisterRuntimePluginDirectory();
             } else {
                 // For foxy, it is necessary to use modified version of librcpputils to resolve custom msgs packages.
                 ROS2.GlobalVariables.absolutePath = GetPluginPath() + "/";
