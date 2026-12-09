@@ -81,6 +81,14 @@ jobs:
             packaged_typesupport=true
             required=true
           fi
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && printf '%s\n' "$changed" | grep -Fx \
+            -e 'Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs' \
+            -e 'Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs' \
+            -e '.github/workflows/unity-compile.yml' >/dev/null; then
+            packaged_typesupport=true
+            distro_compile=true
+            required=true
+          fi
 
           printf 'Changed paths:\n%s\n' "$changed"
           printf 'unity_required=%s\n' "$required" >> "$GITHUB_OUTPUT"
@@ -513,7 +521,7 @@ jobs:
             if (Test-Path -LiteralPath $jazzy) { Move-Item -LiteralPath $jazzy -Destination $library }
             Remove-Item -LiteralPath $marker -Force
           }
-          git clean -ffdx -e 'build/unity-batch-compile/' -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
+          git clean -ffdx -e 'build/unity-batch-compile/' -e 'build/smoke/ros2/packaged-typesupport/' -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
           $status = @(git status --porcelain)
           $unexpected = @($status | Where-Object {
             $_ -notmatch '^\?\? Unity2Foxglove/Library(?:-[A-Za-z0-9._-]+)?/$'
