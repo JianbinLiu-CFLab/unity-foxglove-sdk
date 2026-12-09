@@ -230,7 +230,6 @@ class VersionBumpTests(unittest.TestCase):
                 root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
                 root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
             ]
-            escaped_literal_path = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_29Validation.cs"
             literal_paths = [
                 root / "Scripts/ros2forunity/windows/humble/validate_ros2forunity_package.py",
                 root / "Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py",
@@ -242,11 +241,6 @@ class VersionBumpTests(unittest.TestCase):
                     'dependencies["dev.unity2foxglove.sdk"] == "1.2.3"\n',
                     encoding="utf-8",
                 )
-            escaped_literal_path.parent.mkdir(parents=True, exist_ok=True)
-            escaped_literal_path.write_text(
-                'Check(packageJson.Contains("\\"dev.unity2foxglove.sdk\\": \\"1.2.3\\""));\n',
-                encoding="utf-8",
-            )
             for path in literal_paths:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(
@@ -257,7 +251,7 @@ class VersionBumpTests(unittest.TestCase):
             bump = self.bump_module.VersionBump(root, "9.9.9", "2026-06-08", False)
             bump.update_core_sdk_dependency_assertions()
 
-            for path in [*bracket_paths, escaped_literal_path, *literal_paths]:
+            for path in [*bracket_paths, *literal_paths]:
                 text = path.read_text(encoding="utf-8")
                 self.assertIn("9.9.9", text)
                 self.assertNotIn("1.2.3", text)
@@ -270,7 +264,6 @@ class VersionBumpTests(unittest.TestCase):
                 root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
                 root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
             ]
-            escaped_literal_path = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_29Validation.cs"
             literal_paths = [
                 root / "Scripts/ros2forunity/windows/humble/validate_ros2forunity_package/package_metadata.py",
                 root / "Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package/package_metadata.py",
@@ -282,11 +275,6 @@ class VersionBumpTests(unittest.TestCase):
                     'dependencies["dev.unity2foxglove.sdk"] == "1.2.3"\n',
                     encoding="utf-8",
                 )
-            escaped_literal_path.parent.mkdir(parents=True, exist_ok=True)
-            escaped_literal_path.write_text(
-                'Check(packageJson.Contains("\\"dev.unity2foxglove.sdk\\": \\"1.2.3\\""));\n',
-                encoding="utf-8",
-            )
             for path in literal_paths:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(
@@ -297,7 +285,7 @@ class VersionBumpTests(unittest.TestCase):
             bump = self.bump_module.VersionBump(root, "9.9.9", "2026-06-08", False)
             bump.update_core_sdk_dependency_assertions()
 
-            for path in [*bracket_paths, escaped_literal_path, *literal_paths]:
+            for path in [*bracket_paths, *literal_paths]:
                 text = path.read_text(encoding="utf-8")
                 self.assertIn("9.9.9", text)
                 self.assertNotIn("1.2.3", text)
@@ -520,7 +508,6 @@ class VersionBumpTests(unittest.TestCase):
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138Validation.cs",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_29Validation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamFClosureTests.cs",

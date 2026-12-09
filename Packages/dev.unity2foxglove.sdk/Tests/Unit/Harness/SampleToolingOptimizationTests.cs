@@ -322,7 +322,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(1, TestSources.Count(generate, "path.read_bytes()"));
             Assert.Equal(openh264, packageOpenh264);
             Assert.Contains("bool WriteAccessUnit(const SFrameBSInfo& info, std::vector<uint8_t>& accessUnit, uint64_t timestampNs, bool protocolV2)", openh264, StringComparison.Ordinal);
-            Assert.Contains("bool WriteAccessUnit(const SFrameBSInfo& info, std::vector<uint8_t>& accessUnit, uint64_t timestampNs, bool protocolV2)", packageOpenh264, StringComparison.Ordinal);
             AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader(openh264);
             AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader(packageOpenh264);
             Assert.Contains("accessUnit.clear();", writeAccessUnit, StringComparison.Ordinal);
