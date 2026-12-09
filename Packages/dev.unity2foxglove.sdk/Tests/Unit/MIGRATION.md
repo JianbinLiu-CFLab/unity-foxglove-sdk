@@ -1,16 +1,13 @@
 # Test Migration Tracker (Phase 140B)
 
-Maps console validation phases (`Tests/Runtime/Phase*Validation.cs`) to their
-xUnit equivalents under `Tests/Unit/`. Behavioral checks move to xUnit; real
-socket/integration and source-text/structural checks stay in the console runner
-for now (the latter migrate to Roslyn syntax-tree tests in Phase 3).
+This tracker maps runtime validations to equivalent tests under `Tests/Unit/`.
+Behavior checks can move to xUnit, including real socket checks that run
+reliably over loopback on ephemeral ports. The runtime runner retains checks
+that need its environment or provide independent structural coverage.
 
-**Console checks for rows marked `full` are deleted after Phase 4
-reconciliation**, once equivalent xUnit (or Roslyn-backed xUnit) coverage exists.
-Rows marked `partial` keep their remaining console coverage.
-
-Status: `full` = whole file's behavioral checks migrated; `partial` = only a
-subset migrated (remainder noted).
+A `full` row has xUnit coverage for all of its behavior checks. A `partial` row
+records the coverage that still lives in the runtime runner. The
+[retired flags table](#retired-runtime-flags) records CLI removals.
 
 ## Find checks by feature
 
@@ -32,11 +29,14 @@ Run one xUnit test with
 
 ## Runtime validation layout
 
-The runtime checks are being regrouped by product module instead of by phase number. The CLI stays the same: every flag, alias, order, category, evidence tag, default selection and failure keeps its registration in `Runtime/PhaseValidationRegistry.cs`. `--phase31` is the reference split.
+Phase 221 W2 layout-only moves group checks retained in the runtime runner by
+product module. Each moved entry keeps its flag, aliases, order, category,
+evidence and default selection in `Runtime/PhaseValidationRegistry.cs`, along
+with its existing failure behavior. `--phase31` is the reference split.
 
 - **Names.** An entry keeps its `Phase N` prefix and then says what it checks. For an entry that only reads source code, the description starts with `source constraints on` and does not claim a runtime measurement. At startup the registry rejects any new name that is only a phase number (`--phase164-59`).
 - **Domain folders.** Organize checks retained in the runtime validation runner under `Runtime/<Module>/<Topic>Checks.cs`. `<Module>` is the production module name, such as `FoxRun`, `Mcap`, `Replay`, `Transport`, `Session`, `Sensors` or `Ros2`. Each file holds one `internal static class` with the same name as the file, and the name never starts with `Phase`. Use xUnit in `Tests/Unit/` for new pure behavior and unit tests.
-- **Thin forwarder.** The old `PhaseNNValidation.cs` stays at its path and keeps its `Purpose:` header, its `.meta` GUID and its public `Validate()` method. `Validate()` keeps the original log lines and calls the domain checks in the original order, so the first failure and its message do not change.
+- **Thin forwarder.** For a layout-only move, the old `PhaseNNValidation.cs` stays at its path and keeps its `Purpose:` header, its `.meta` GUID and its public `Validate()` method. `Validate()` keeps the original log lines and calls the domain checks in the original order, preserving the first failure and its message.
 - **Move, do not rewrite.** A method body moves unchanged; only its access modifier and its class qualifier change. Each domain class keeps its own copy of the original `Check` helper and its message. Do not add source-text assertions.
 - **Summaries.** Give each member that the move makes `internal` a one-line `/// <summary>` that says what the check guarantees. Then `--phase137g` reports no new summary gap. Moved code keeps any gap it already had.
 - **Helpers.** A helper stays private to its class unless another domain class needs it. In that case only that helper becomes `internal`, and callers call it through its class name, for example `RecordingAndIntegrityChecks.BuildMinimalSummaryOnlyMcap()`. A non-private helper needs a name that no other test source uses.
@@ -100,6 +100,13 @@ The runtime checks are being regrouped by product module instead of by phase num
 
 ## Retired runtime flags
 
+Phase 221 W3 retires redundant checks once equivalent coverage is verified and
+any required Ratchet approval is on the trusted base. When all checks under a
+flag can retire, remove the registry entry, implementation and runner wiring.
+When a flag still serves an independent check, keep that entry and describe the
+evidence it provides. The table records each retired flag's replacement and
+any manual tool kept in the runner.
+
 | Retired flag | Replacement | Kept in runner |
 |---|---|---|
 | `--phase1` | `Core/Session/FoxgloveSessionWireTests`, `Transport/ManagedWebSocketClientContractTests` | None |
@@ -138,6 +145,5 @@ The runtime checks are being regrouped by product module instead of by phase num
   that assert their old console entries are absent.
 - Partial rows keep their remaining console coverage until their unmigrated
   socket, source-shape, or hygiene checks have an equivalent target.
-- Runtime runner ownership remains limited to repository hygiene, true
-  integration/socket checks, Unity/ROS2/Foxglove Desktop acceptance boundaries,
-  and not-yet-migrated partial coverage.
+- The runtime runner covers repository hygiene, Unity/ROS2/Foxglove Desktop
+  acceptance, and integration or other remaining checks that still need the runner.

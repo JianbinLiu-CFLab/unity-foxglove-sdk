@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 67 validation for official Foxglove WebSocket status
-// and removeStatus server messages.
+// Purpose: Validate source constraints on the Manager status facade and logger routing.
 
 using System;
 using System.IO;
@@ -11,8 +10,7 @@ using System.IO;
 namespace Unity.FoxgloveSDK.Tests
 {
     /// <summary>
-    /// Validates official Foxglove status message wire shape and the
-    /// session/runtime/manager APIs that publish status messages.
+    /// Checks the Manager status facade and guards against automatic log forwarding.
     /// </summary>
     public static class Phase67Validation
     {

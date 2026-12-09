@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 40 camera backpressure policy validation.
+// Purpose: Validate source constraints on camera inspector backpressure layout.
 
 using System;
 
 namespace Unity.FoxgloveSDK.Tests
 {
     /// <summary>
-    /// Validation type for Phase40Validation.
+    /// Checks the placement and scope of camera backpressure controls in the inspector source.
     /// </summary>
     public static class Phase40Validation
     {
