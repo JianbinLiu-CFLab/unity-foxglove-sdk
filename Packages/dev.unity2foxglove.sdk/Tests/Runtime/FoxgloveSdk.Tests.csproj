@@ -85,11 +85,6 @@
     <Compile Include="PhaseRos2ForUnityValidationHelpers.cs" />
     <Compile Include="FoxRunGenerationDescriptorJsonReader.cs" />
     <Compile Include="SkeletonValidation.cs" />
-    <Compile Include="Phase5Validation.cs" />
-    <Compile Include="Phase7Validation.cs" />
-    <Compile Include="Phase8Validation.cs" />
-    <Compile Include="Phase9Validation.cs" />
-    <Compile Include="Phase10Validation.cs" />
     <Compile Include="Phase11Validation.cs" />
     <Compile Include="Phase12Validation.cs" />
     <Compile Include="Phase13Validation.cs" />

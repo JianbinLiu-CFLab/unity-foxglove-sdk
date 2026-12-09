@@ -54,7 +54,7 @@ The runtime checks are being regrouped by product module instead of by phase num
 | Phase140_17 | Lidar | `Sensors/LidarProfileAndPatternTests` | partial | Behavioral 140-17D/E only. Source-text checks (Slice/Contains on `.cs`) stay → Phase 3 Roslyn. |
 | Phase134_8 | Mcap | `Mcap/McapLengthPrefixBoundsTests` | full | |
 | Phase134_9 | Mcap | `Mcap/McapReaderIndexingTests` | full | |
-| Phase10 | Mcap | `Mcap/McapRecordRoundtripTests` | full | Links shared `McapRecordReader` helper. |
+| Phase10 | Mcap | `Mcap/McapRecordRoundtripTests` | full | Runtime flag retired. Tests decode chunk and recorder output and verify close is idempotent. |
 | Phase24D | Mcap | `Mcap/McapMixedSchemaGuardTests` | full | Runtime flag retired. |
 | Phase34 | Mcap | `Mcap/McapAttachmentAndSummaryCrcTests` | full | Runtime flag retired. |
 | Phase37 | Mcap | `Mcap/McapDirectMessageRecordsTests` | full | Runtime flag retired. |
@@ -62,8 +62,10 @@ The runtime checks are being regrouped by product module instead of by phase num
 | Phase150 | Schemas | `Schemas/ProtoSchemaCatalogTests` | partial | Pure CLR-type protobuf catalog lookup behavior is covered in xUnit. Manager channel facade/source-shape and Unity-facing API boundaries stay in the console runner. |
 | Phase179 | FoxRun native ROS2 subscriptions | `FoxRun/FoxRunEndpointResolverTests`, `FoxRun/FoxRunRos2BindingGenerationTests`, `FoxRun/FoxRunInboundTests`, `Ros2ForUnity/FoxRunRos2NativeSubscriptionAdapterTests` | partial | Pure provider, diagnostic, router coexistence, generated-binding, latest-wins, and optional-runtime behavior run in xUnit. Repository/CI wiring, public sample/Player builder shape, and Linux/Unity Editor/Player interoperability remain in the console runner or local manual matrix. |
 | Phase36 | Transport | `Transport/TransportStatsSnapshotTests` | partial | Pure-logic 36A / 36B-1..6 migrated. Real-socket `TestDisconnectedClientDropsRetained` + `TestRuntimeAccessorLifecycle` stay in console (integration, handled later). |
-| Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | partial | Pure-logic migrated (capabilities, logger, service registry/call, param subscription, time-frame). Real-server `TestStopStartPreservesParameters` + `TestHandlerDelegateSuccessAndFailure` (bind fixed ports 18795/18796) stay in console. |
+| Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | full | Runtime flag retired. Restart and handler checks start a real server on an ephemeral loopback port. |
 | Phase6 | Protocol | `Protocol/ParameterAndServiceTests`, `Core/Session/FoxgloveSessionWireTests` | full | Runtime flag retired. Tests cover capabilities, parameter subscriptions, service routing, and timeout boundaries. |
+| Phase40 | Sensors | `Sensors/CameraBackpressurePolicyTests` | partial | Runtime retains the Unity Editor inspector layout checks. |
+| Phase67 | Protocol | `Core/Session/FoxgloveSessionWireTests` | partial | Runtime retains the Manager status facade and Unity logger routing source checks. |
 | Phase140_21 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape and pure validator checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_22 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_23 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
@@ -101,6 +103,7 @@ The runtime checks are being regrouped by product module instead of by phase num
 | Retired flag | Replacement | Kept in runner |
 |---|---|---|
 | `--phase1` | `Core/Session/FoxgloveSessionWireTests`, `Transport/ManagedWebSocketClientContractTests` | None |
+| `--phase10` | `Mcap/McapRecordRoundtripTests` | None |
 | `--phase134-34` | MCAP, WebSocket, and FoxRun behavior suites listed here for `--phase24d`, `--phase28`, `--phase33`, `--phase34`, and `--phase41` | None |
 | `--phase138f` | `Sensors/ImuSamplingGridTests`, `Sensors/ImuSampleQueueTests` | None |
 | `--phase2` | `Core/Session/FoxgloveSessionWireTests`, `Transport/ManagedWebSocketClientContractTests` | None |
@@ -112,13 +115,17 @@ The runtime checks are being regrouped by product module instead of by phase num
 | `--phase37` | `Mcap/McapDirectMessageRecordsTests` | None |
 | `--phase4` | `Core/Session/FoxgloveSessionWireTests` | None |
 | `--phase41` | `FoxRun/FoxRunChangePolicyTests` | None |
+| `--phase5` | `Transport/PlaybackClockContractTests`, `Core/Session/FoxgloveSessionWireTests`, `Architecture/UnityDemoSamplesAssetsTests` | None |
 | `--phase6` | `Protocol/ParameterAndServiceTests`, `Core/Session/FoxgloveSessionWireTests` | None |
 | `--phase65` | `Core/Session/FoxgloveSessionWireTests` | None |
 | `--phase68` | `Mcap/McapIndexedReaderQueryTests`, `Mcap/McapIndexedReaderLifecycleTests` | `--phase68-indexed-reader-smoke` |
+| `--phase7` | `Protocol/ServiceAndCapabilityTests` | None |
+| `--phase8` | `Core/Session/FoxgloveSessionWireTests` | None |
+| `--phase9` | `Core/FoxgloveAssetRegistryTests`, `Core/Session/FoxgloveSessionWireTests`, `Transport/PlaybackClockContractTests` | None |
 
 ## Deferred (not yet migrated)
 
-- **Real-socket / integration** (stay in console for now): Phase8 and the two Phase36 socket checks above.
+- **Real-socket / integration** (stay in console for now): the two Phase36 socket checks above.
 - **Source-text / structural** (→ Roslyn, Phase 3): the `source` bucket from the
   Phase 0 triage manifest.
 - **Repo hygiene / file existence** (stay in console permanently): the `hygiene`
