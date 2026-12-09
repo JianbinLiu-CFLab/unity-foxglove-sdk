@@ -73,7 +73,7 @@ def _run_windows_surface(
         summary["selectedTypesupportAddon"] = selected_addon
         editor_runtime_plugins: pathlib.Path | None = None
         if args.unity_batch:
-            editor_runtime_plugins, _ = resolve_editor_batch_native_plugin_directories(
+            editor_runtime_plugins = resolve_editor_batch_runtime_plugin_directory(
                 repository,
                 args.distro,
                 selected_addon,

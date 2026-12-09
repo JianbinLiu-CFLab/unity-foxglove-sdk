@@ -126,12 +126,10 @@ def _prepare_ros_runtime(
         repository,
         distro,
     )
-    runtime_plugins, _ = (
-        peer.resolve_editor_batch_native_plugin_directories(
-            repository,
-            distro,
-            selected_addon,
-        )
+    runtime_plugins = peer.resolve_editor_batch_runtime_plugin_directory(
+        repository,
+        distro,
+        selected_addon,
     )
 
     ros2_root = (
