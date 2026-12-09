@@ -1,4 +1,4 @@
-"""Verify exact retirement of source-only runtime validations."""
+"""Verify exact retirement of non-default Structural known failures."""
 
 from __future__ import annotations
 
@@ -16,10 +16,11 @@ except ImportError:
 
 RETIREMENT_REGISTRY = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs"
 _RUNTIME_PROJECT = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"
+_KNOWN_FAILURE_BASELINE = "Scripts/validation/ci_safe_known_failures.txt"
 _RUNTIME_VALIDATION_PATH = re.compile(r"Packages/[^/]+/Tests/Runtime/(?:[^/]+/)*[^/]+\.cs")
-_STRUCTURAL_ENTRY = re.compile(
+_NONDEFAULT_STRUCTURAL_ENTRY = re.compile(
     rb'^[ \t]*Ci\(\s*"(?P<flag>--[A-Za-z0-9-]+)"\s*,\s*"(?:[^"\\\r\n]|\\[^\r\n])*"\s*,\s*'
-    rb'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+\s*,\s*(?:includeInDefault:\s*(?:true|false)\s*,\s*)?'
+    rb'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+\s*,\s*includeInDefault:\s*false\s*,\s*'
     rb'evidence:\s*ValidationEvidence\.Structural\s*\),[ \t]*(?:\r?\n|\Z)',
     re.MULTILINE,
 )
@@ -84,15 +85,24 @@ def _matches_retired_project(root: Path, revision: str, paths: set[str]) -> bool
 def _verified_retirement_flags(
     root: Path, revision: str, base_rows: list[dict[str, object]], head_files: set[str],
 ) -> dict[str, set[str]]:
-    """Return deleted paths and their flags after proving both byte projections."""
+    """Return deleted paths after proving trusted eligibility and both byte projections."""
     candidates = _deleted_runtime_validations(root, revision)
     if not candidates:
         return {}
     blobs = _retirement_blobs(root, revision, RETIREMENT_REGISTRY)
     if blobs is None:
         return {}
+    baseline = subprocess.run(
+        ["git", "show", f"{revision}:{_KNOWN_FAILURE_BASELINE}"],
+        cwd=root, capture_output=True, check=False, encoding="utf-8-sig", errors="replace",
+    )
+    if baseline.returncode != 0:
+        return {}
     base, head = blobs
-    structural = {entry["flag"].decode("ascii") for entry in _STRUCTURAL_ENTRY.finditer(base)}
+    known_failures = {line.partition("#")[0].strip() for line in baseline.stdout.splitlines()}
+    eligible_flags = {
+        entry["flag"].decode("ascii") for entry in _NONDEFAULT_STRUCTURAL_ENTRY.finditer(base)
+    } & known_failures
     flags_by_path: dict[str, set[str]] = defaultdict(set)
     spellings: dict[str, set[str]] = defaultdict(set)
     for row in base_rows:
@@ -106,7 +116,7 @@ def _verified_retirement_flags(
         flags = flags_by_path[key]
         checkout_path = root / path
         if (
-            key not in head_files and spellings[key] == {path} and flags and flags <= structural
+            key not in head_files and spellings[key] == {path} and flags and flags <= eligible_flags
             and not checkout_path.exists() and not checkout_path.is_symlink()
         ):
             retirements[path] = flags
@@ -114,7 +124,7 @@ def _verified_retirement_flags(
         return {}
 
     flags = {flag.encode("ascii") for selected in retirements.values() for flag in selected}
-    projected = _STRUCTURAL_ENTRY.sub(lambda entry: b"" if entry["flag"] in flags else entry[0], base)
+    projected = _NONDEFAULT_STRUCTURAL_ENTRY.sub(lambda entry: b"" if entry["flag"] in flags else entry[0], base)
     head_folded = head.lower()
     if projected != head or any(b'"' + flag.lower() + b'"' in head_folded for flag in flags):
         return {}
