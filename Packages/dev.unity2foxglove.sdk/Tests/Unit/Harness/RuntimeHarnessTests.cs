@@ -70,12 +70,12 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public async Task MultipleValidationFlagsFailInsteadOfRunningFirstMatch()
         {
-            var result = await RunHarnessAsync(new[] { "--phase1", "--phase2" }, timeoutMilliseconds: 20_000);
+            var result = await RunHarnessAsync(new[] { "--phase16", "--phase163-57" }, timeoutMilliseconds: 20_000);
 
             Assert.NotEqual(0, result.ExitCode);
             Assert.Contains("Multiple validation flags", result.StandardError, StringComparison.Ordinal);
-            Assert.Contains("--phase1", result.StandardError, StringComparison.Ordinal);
-            Assert.Contains("--phase2", result.StandardError, StringComparison.Ordinal);
+            Assert.Contains("--phase16", result.StandardError, StringComparison.Ordinal);
+            Assert.Contains("--phase163-57", result.StandardError, StringComparison.Ordinal);
         }
 
         [Fact]
