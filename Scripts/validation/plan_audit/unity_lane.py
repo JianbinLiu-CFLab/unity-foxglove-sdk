@@ -90,17 +90,21 @@ def _workflow(checks: list[audit_lib.Check], output: Path, base: str) -> None:
     """Check branch job ordering, triggers, artifacts, runner, and required policy."""
     branch = audit_lib.ROOT / WORKFLOW
     text = branch.read_text(encoding="utf-8", errors="replace") if branch.is_file() else ""
-    required = ("workflow_dispatch:", "pull_request:", "unity-tests:", "needs: unity_compile", "run_unity_tests.py", "--test-results", "upload-artifact")
+    required = ("workflow_dispatch:", "pull_request:", "unity-tests:", "run_unity_tests.py", "--test-results", "upload-artifact")
     missing = [item for item in required if item not in text]
     tests_at = text.find("\n  unity-tests:")
     required_at = text.find("\n  unity_required:")
     tests_block = text[tests_at:required_at] if tests_at >= 0 and required_at > tests_at else ""
+    if "needs: [unity_scope, unity_compile]" not in tests_block:
+        missing.append("unity-tests must consume scope and compile results")
     if "runs-on: [self-hosted, Windows, X64, unity2foxglove-phase186-live]" not in tests_block:
         missing.append("same runner")
     required_block = text[required_at:] if required_at >= 0 else ""
     needs_at = required_block.find("\n    needs:")
     needs_block = required_block[needs_at:] if needs_at >= 0 else ""
     needs_block = needs_block.split("\n    if:", 1)[0] if needs_block else ""
+    if "- unity_scope" not in needs_block:
+        missing.append("unity_scope must feed the required gate")
     if required_at < 0 or needs_at < 0 or "unity-tests" not in needs_block:
         missing.append("unity-tests must be required")
     if required_at < 0 or needs_at < 0 or "unity_distro_compile" not in needs_block:

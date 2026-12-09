@@ -200,7 +200,12 @@ def _workflow_w4(checks: list[audit_lib.Check], output: Path, head_sha: str | No
     """Check explicit Humble and Lyrical workflow obligations and fresh runs."""
     workflow = audit_lib.ROOT / ".github" / "workflows" / "unity-compile.yml"
     text = workflow.read_text(encoding="utf-8", errors="replace") if workflow.is_file() else ""
-    required = {"workflow_dispatch": "workflow_dispatch", "humble": "humble", "lyrical": "lyrical", "always": "if: always()", "library": "Library"}
+    required = {
+        "workflow_dispatch": "workflow_dispatch", "humble": "humble", "lyrical": "lyrical",
+        "always": "if: always()", "library": "Library",
+        "distro_scope_output": "distro_compile: ${{ steps.scope.outputs.distro_compile }}",
+        "distro_scope_dependency": "needs.unity_scope.outputs.distro_compile == 'true'",
+    }
     evidence = output / "logs" / "w4.log"
     evidence.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"{name}={needle in text}" for name, needle in required.items()]

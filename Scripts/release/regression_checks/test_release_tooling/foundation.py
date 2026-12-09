@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 import types
@@ -101,5 +102,39 @@ def active_workflow_line_index(
         if line.strip() == exact_line:
             return index
     raise ValueError(f"active workflow line is missing: {exact_line}")
+
+
+def run_unity_gate_step(repo: Path, job: str, **environment: str) -> subprocess.CompletedProcess[str]:
+    """Execute the Bash step from the given Unity gate job."""
+    workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
+    job_body = re.split(r"\n  [\w-]+:\n", workflow.split(f"\n  {job}:\n", 1)[1], maxsplit=1)[0]
+    script = textwrap.dedent(job_body.split("\n        run: |\n", 1)[1])
+    bash = shutil.which("bash") or "bash"
+    if os.name == "nt":
+        git_bash = Path(shutil.which("git") or "git").parent.parent / "bin" / "bash.exe"
+        if git_bash.is_file():
+            bash = str(git_bash)
+    return subprocess.run(
+        [bash, "-c", script], cwd=repo, env={**os.environ, **environment},
+        capture_output=True, encoding="utf-8", errors="replace", timeout=30, check=False,
+    )
+
+
+def commit_unity_scope_paths(repo: Path, changes: dict[str, str | None]) -> str:
+    """Commit additions, modifications, and deletions in the Unity scope fixture."""
+    for name, contents in changes.items():
+        path = repo / name
+        if contents is None:
+            path.unlink()
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(contents, encoding="utf-8")
+    subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(
+        ["git", "-c", "user.name=Unity Scope", "-c", "user.email=scope@example.invalid",
+         "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/hooks", "commit", "-qm", "Scope fixture"],
+        cwd=repo, check=True,
+    )
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
 
 __all__ = ['BUMP_VERSION_PATH', 'DOCS_WORKFLOW_PATH', 'DOTNET_WORKFLOW_PATH', 'LOCAL_ENTRYPOINT_VALIDATOR_PATH', 'MCAP_CONFORMANCE_PATH', 'PACKAGE_WORKFLOW_PATH', 'PHASE16_VALIDATION_PATH', 'PHASE186_WINDOWS_LIVE_WORKFLOW_PATH', 'Path', 'REPOSITORY_BOUNDARY_WORKFLOW_PATH', 'ROOT', 'RUN_CI_PATH', 'UNITY_BATCH_COMPILE_PATH', 'UNITY_COMPILE_WORKFLOW_PATH', 'UNITY_IL2CPP_PATH', 'WORKFLOW_PATHS', 'active_workflow_line_index', 'annotations', 'ast', 'contextlib', 'ctypes', 'importlib', 'inspect', 'io', 'json', 'load_module', 'module_registry', 'mock', 'os', 're', 'read_python_validation_source', 'read_runtime_validation_source', 'read_split_source', 'shutil', 'signal', 'subprocess', 'sys', 'tempfile', 'threading', 'time', 'types', 'unittest']
