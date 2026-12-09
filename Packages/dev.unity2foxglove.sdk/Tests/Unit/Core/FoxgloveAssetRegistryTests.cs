@@ -11,6 +11,29 @@ namespace Unity.FoxgloveSDK.Tests.Core
 {
     public sealed class FoxgloveAssetRegistryTests
     {
+        /// <summary>The asset root rejects escaped paths, missing files, directories, and oversized files.</summary>
+        [Fact]
+        public void ResolveRejectsUnsupportedPathsAndFilesOverTheByteLimit()
+        {
+            var root = Directory.CreateTempSubdirectory("foxglove-asset-limits-");
+            try
+            {
+                root.CreateSubdirectory("subdir");
+                File.WriteAllBytes(Path.Combine(root.FullName, "big.bin"), new byte[100]);
+                var registry = new FoxgloveAssetRegistry();
+                registry.RegisterRoot("asset://test/", root.FullName, maxBytes: 10);
+
+                Assert.False(registry.TryResolve("asset://test/../outside", out _, out _));
+                Assert.False(registry.TryResolve("asset://test/nonexistent_file_xyz_123", out _, out _));
+                Assert.False(registry.TryResolve("asset://test/subdir", out _, out _));
+                Assert.False(registry.TryResolve("asset://test/big.bin", out _, out _));
+            }
+            finally
+            {
+                root.Delete(recursive: true);
+            }
+        }
+
         [Fact]
         public void TryReadRejectsHardLinkInsideRegisteredRoot()
         {

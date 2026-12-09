@@ -1,0 +1,146 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/Transport
+// Purpose: Playback clock transitions, playback messages, and Unix timestamp sources.
+
+using System;
+using System.Collections.Generic;
+using System.Text;
+using Unity.FoxgloveSDK.Core;
+using Unity.FoxgloveSDK.Protocol;
+using Unity.FoxgloveSDK.Schemas;
+using Unity.FoxgloveSDK.Transport;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Transport
+{
+    /// <summary>Verifies clock behavior and playback control wire fields.</summary>
+    public sealed class PlaybackClockContractTests
+    {
+        /// <summary>The utility and transport clock track UTC nanoseconds.</summary>
+        [Fact]
+        public void UnixTimeSourcesAgreeWithUtc()
+        {
+            const ulong secondNs = 1_000_000_000UL;
+            var start = (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1_000_000UL;
+            var first = FoxgloveTimeUtil.NowUnixTimeNs();
+            var system = new SystemClock().NowNs;
+            var last = FoxgloveTimeUtil.NowUnixTimeNs();
+            var end = (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1_000_000UL;
+
+            Assert.InRange(first, start - secondNs, end + secondNs);
+            Assert.InRange(last, first, end + secondNs);
+            Assert.InRange(system, first - secondNs, last + secondNs);
+        }
+
+        /// <summary>Playback advances while playing, freezes while paused, and seeks to the requested time.</summary>
+        [Fact]
+        public void PlaybackClockAdvancesPausesAndSeeks()
+        {
+            var clock = new PlaybackClock();
+            clock.EnableRange(0, 10_000_000_000);
+            Assert.Equal(0UL, clock.NowNs);
+
+            clock.Apply(0, 1f, false, 0);
+            var now = DateTime.UtcNow;
+            clock.Tick(now);
+            var initial = clock.NowNs;
+            clock.Tick(now.AddMilliseconds(20));
+            Assert.Equal(initial + 20_000_000UL, clock.NowNs);
+
+            var beforePause = clock.NowNs;
+            clock.Apply(1, 0f, false, 0);
+            clock.Tick(now.AddMilliseconds(40));
+            Assert.Equal(beforePause, clock.NowNs);
+            clock.Apply(0, 1f, true, 5_000_000_000);
+            Assert.Equal(5_000_000_000UL, clock.NowNs);
+        }
+
+        /// <summary>Zero pause speed preserves state, while an invalid speed resets to the default.</summary>
+        [Theory]
+        [InlineData(0f, 2f)]
+        [InlineData(float.NaN, 1f)]
+        public void PausingPreservesOrNormalizesPlaybackSpeed(float pauseSpeed, float expectedSpeed)
+        {
+            var clock = new PlaybackClock();
+            clock.EnableRange(0, 10_000_000_000);
+            clock.Apply(0, 2f, false, 0);
+            clock.Apply(1, pauseSpeed, false, 0);
+
+            var state = clock.ToState(false, "pause");
+            Assert.Equal(1, state.Status);
+            Assert.Equal(expectedSpeed, state.Speed);
+        }
+
+        /// <summary>The runtime coordinator accepts a zero-speed pause without an invalid-speed warning.</summary>
+        [Fact]
+        public void CoordinatorAcceptsZeroSpeedPauseWithoutWarning()
+        {
+            var wall = new PlaybackTestWallClock();
+            var clock = new PlaybackClock(wall);
+            clock.EnableRange(0, 10_000_000_000);
+            clock.Apply(0, 2f, false, 0);
+            var logger = new PlaybackTestLogger();
+            var coordinator = new TickCoordinator(new ReplaySnapshotStateMachine());
+            using var replay = new ReplayController(logger, null, clock);
+
+            var state = coordinator.ApplyPlaybackControl(1, 0f, false, 0, "pause-zero", replay, clock, wall, logger);
+            Assert.Equal(1, state.Status);
+            Assert.Equal(2f, state.Speed);
+            Assert.Equal("pause-zero", state.RequestId);
+            Assert.DoesNotContain(logger.Warnings, warning => warning.Contains("Invalid playback speed", StringComparison.Ordinal));
+        }
+
+        /// <summary>Playback control decodes a seek and rejects truncated inputs.</summary>
+        [Fact]
+        public void PlaybackControlDecodesSeekAndRequestIdentity()
+        {
+            var frame = new byte[23];
+            frame[0] = ClientOpcode.PlaybackControlRequest;
+            frame[1] = 0;
+            BinaryEncoding.WriteF32LE(frame, 2, 1.5f);
+            frame[6] = 1;
+            BinaryEncoding.WriteU64LE(frame, 7, 5_000_000_000);
+            BinaryEncoding.WriteU32LE(frame, 15, 4);
+            Encoding.UTF8.GetBytes("req1", frame.AsSpan(19));
+
+            Assert.True(BinaryEncoding.TryDecodePlaybackControlRequest(frame,
+                out var command, out var speed, out var hasSeek, out var seek, out var id));
+            Assert.Equal(0, command);
+            Assert.Equal(1.5f, speed);
+            Assert.True(hasSeek);
+            Assert.Equal(5_000_000_000UL, seek);
+            Assert.Equal("req1", id);
+            Assert.False(BinaryEncoding.TryDecodePlaybackControlRequest(null, out _, out _, out _, out _, out _));
+            Assert.False(BinaryEncoding.TryDecodePlaybackControlRequest(new byte[] { 3, 0 }, out _, out _, out _, out _, out _));
+        }
+
+        /// <summary>Playback state bytes preserve the playing status and timestamp.</summary>
+        [Fact]
+        public void PlaybackStateEncodesPlayingTimeAndCorrelation()
+        {
+            var frame = BinaryEncoding.EncodePlaybackState(0, 1234567890, 1.5f, true, "abc");
+            Assert.Equal(ServerOpcode.PlaybackState, frame[0]);
+            Assert.Equal(0, frame[1]);
+            Assert.Equal(1234567890UL, BinaryEncoding.ReadU64LE(frame, 2));
+            Assert.Equal(1.5f, BinaryEncoding.ReadF32LE(frame, 10));
+            Assert.Equal(1, frame[14]);
+            Assert.Equal(3U, BinaryEncoding.ReadU32LE(frame, 15));
+            Assert.Equal("abc", Encoding.UTF8.GetString(frame, 19, 3));
+        }
+
+        private sealed class PlaybackTestWallClock : IFoxgloveClock
+        {
+            public ulong NowNs => 123;
+        }
+
+        private sealed class PlaybackTestLogger : IFoxgloveLogger
+        {
+            public List<string> Warnings { get; } = new();
+
+            void IFoxgloveLogger.LogWarning(string message) => Warnings.Add(message);
+            void IFoxgloveLogger.LogError(string message) { }
+        }
+    }
+}

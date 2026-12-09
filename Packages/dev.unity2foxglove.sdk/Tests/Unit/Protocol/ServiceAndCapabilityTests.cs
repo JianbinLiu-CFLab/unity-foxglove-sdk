@@ -2,14 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit
-// Purpose: Capabilities, logger injection, service registry/call encapsulation,
-//          and time-frame encoding (pure-logic checks migrated from Phase7Validation).
-//          The two real-server checks (TestStopStartPreservesParameters,
-//          TestHandlerDelegateSuccessAndFailure) stay in the console runner.
+// Purpose: Capability, service, parameter lifecycle, and time-frame checks.
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Text;
 using Newtonsoft.Json.Linq;
 using System.Linq;
 using Unity.FoxgloveSDK.Core;
@@ -21,13 +19,77 @@ namespace Unity.FoxgloveSDK.UnitTests
 {
     /// <summary>
     /// Server capabilities, logger injection, service registry/call encapsulation,
-    /// parameter subscription matching, and time-frame binary encoding.
-    /// Ported from Phase7Validation (pure-logic subset).
+    /// parameter lifecycle, handler dispatch, and time-frame binary encoding.
     /// </summary>
     [Trait("Phase", "7")]
     [Trait("Domain", "Protocol")]
     public class ServiceAndCapabilityTests
     {
+        /// <summary>Registered parameters and services survive stopping and restarting a loopback runtime.</summary>
+        [Fact]
+        public void RuntimeRestartPreservesParametersAndServices()
+        {
+            using var runtime = new FoxgloveRuntime();
+            runtime.RegisterParameter("/p1", JToken.FromObject(42), "number", true);
+            runtime.RegisterService(new ServiceDescriptor
+            {
+                Name = "/svc",
+                Type = "/svc",
+                Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+            });
+            runtime.Start("first", port: 0);
+            runtime.Stop();
+            runtime.Start("second", port: 0);
+
+            Assert.Equal(42, (int)runtime.Parameters.GetWireParameter("/p1").Value);
+            Assert.Equal("/svc", Assert.Single(runtime.GetServicesSnapshot()).Name);
+        }
+
+        /// <summary>Successful and throwing handlers both retire their pending calls.</summary>
+        [Fact]
+        public void RuntimeDrainsSuccessfulAndThrowingServiceHandlers()
+        {
+            using var runtime = new FoxgloveRuntime();
+            runtime.Start("wire", port: 0);
+            var successfulCalls = 0;
+            var failedCalls = 0;
+            var successId = runtime.RegisterService(new ServiceDescriptor
+            {
+                Name = "/ok",
+                Type = "/ok",
+                Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+            }, _ =>
+            {
+                successfulCalls++;
+                return JObject.Parse("{\"status\":\"ok\"}");
+            });
+            var failureId = runtime.RegisterService(new ServiceDescriptor
+            {
+                Name = "/boom",
+                Type = "/boom",
+                Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+            }, _ =>
+            {
+                failedCalls++;
+                throw new InvalidOperationException("handler error");
+            });
+
+            var session = runtime.Session;
+            var payload = Encoding.UTF8.GetBytes("{}");
+            session.Services.Enqueue(successId, 1, 1, "json", payload);
+            session.DrainServiceCalls();
+            Assert.Equal(1, successfulCalls);
+            Assert.Empty(session.Services.GetPendingCalls());
+
+            session.Services.Enqueue(failureId, 1, 2, "json", payload);
+            session.DrainServiceCalls();
+            Assert.Equal(1, failedCalls);
+            Assert.Empty(session.Services.GetPendingCalls());
+        }
+
         [Fact]
         public void ServerInfoIncludesParametersSubscribe()
         {

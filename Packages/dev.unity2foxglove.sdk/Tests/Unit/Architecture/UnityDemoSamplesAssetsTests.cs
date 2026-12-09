@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
 using Xunit;
 using Xunit.Sdk;
 
@@ -17,6 +18,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     public sealed class UnityDemoSamplesAssetsTests
     {
         private static readonly Lazy<string> RepoRoot = new Lazy<string>(FindRepoRoot);
+
+        /// <summary>The package owns the SDK and JSON preservation rules for the Unity demo.</summary>
+        [Fact]
+        public void PackageLinkerFilePreservesSdkAndJsonAssemblies()
+        {
+            var file = XDocument.Load(Path("Packages/dev.unity2foxglove.sdk/Runtime/link.xml"));
+            var rules = file.Root.Elements("assembly");
+            Assert.Contains(rules, rule => (string)rule.Attribute("fullname") == "Newtonsoft.Json"
+                && (string)rule.Attribute("preserve") == "all");
+            Assert.Contains(rules, rule => (string)rule.Attribute("fullname") == "Unity.FoxgloveSDK"
+                && (string)rule.Attribute("preserve") == "all");
+            Assert.False(File.Exists(Path("Unity2Foxglove/Assets/link.xml")));
+        }
 
         private static readonly string[] VolumeProfilePaths =
         {
