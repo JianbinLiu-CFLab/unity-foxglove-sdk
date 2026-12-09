@@ -206,21 +206,6 @@ class VersionBump:
             )
             self.write_if_changed(path, text, f"update core SDK dependency assertion to {self.version}")
 
-        escaped_literal_path = self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_29Validation.cs"
-        text = self.read(escaped_literal_path)
-        text = self.sub_exactly_once(
-            escaped_literal_path,
-            text,
-            r'(\\\"dev\.unity2foxglove\.sdk\\\": \\\")(\d+\.\d+\.\d+)(\\\")',
-            rf"\g<1>{self.version}\g<3>",
-            "escaped core SDK dependency literal assertion",
-        )
-        self.write_if_changed(
-            escaped_literal_path,
-            text,
-            f"update escaped core SDK dependency literal to {self.version}",
-        )
-
         literal_assertion_paths = [
             (
                 self.root / "Scripts/ros2forunity/windows/humble/validate_ros2forunity_package.py",
