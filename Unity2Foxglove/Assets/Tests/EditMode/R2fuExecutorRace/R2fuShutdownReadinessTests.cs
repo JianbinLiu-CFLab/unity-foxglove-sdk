@@ -26,10 +26,13 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             const string stoppedKey = "Unity2Foxglove.Tests.R2fuReload.Stopped";
             if (string.IsNullOrEmpty(SessionState.GetString(domainKey, string.Empty)))
             {
+                var envelopeType = RegisterSelectedFoxRunAddOnForReload();
                 var core = new ROS2UnityCore();
                 try
                 {
-                    var publisher = core.CreateNode("u2f_reload_owner").CreatePublisher<std_msgs.msg.String>("/u2f_reload_owner");
+                    var node = core.CreateNode("u2f_reload_owner");
+                    var publisher = node.CreatePublisher<std_msgs.msg.String>("/u2f_reload_owner");
+                    var customEndpointsDisposed = OpenFoxRunEndpointsForReload(node, envelopeType);
                     Assert.That(core.Ok(), Is.True);
                     SessionState.SetString(domainKey, DomainId);
                     SessionState.SetBool(stoppedKey, false);
@@ -37,7 +40,7 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
                     {
                         var ready = (bool)Guard.GetMethod("IsNativeRuntimeShutdownReady",
                             BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
-                        SessionState.SetBool(stoppedKey, ready && publisher.IsDisposed);
+                        SessionState.SetBool(stoppedKey, ready && publisher.IsDisposed && customEndpointsDisposed());
                     };
                     EditorUtility.RequestScriptReload();
                 }
@@ -53,14 +56,54 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             {
                 Assert.That(SessionState.GetString(domainKey, string.Empty), Is.Not.EqualTo(DomainId));
                 Assert.That(SessionState.GetBool(stoppedKey, false), Is.True);
+                var envelopeType = RegisterSelectedFoxRunAddOnForReload();
                 using (var restarted = new ROS2UnityCore())
+                {
                     Assert.That(restarted.Ok(), Is.True);
+                    if (envelopeType != null)
+                        OpenFoxRunEndpointsForReload(restarted.CreateNode("u2f_reload_restarted"), envelopeType);
+                }
             }
             finally
             {
                 SessionState.EraseString(domainKey);
                 SessionState.EraseBool(stoppedKey);
             }
+        }
+
+        private static Type RegisterSelectedFoxRunAddOnForReload()
+        {
+            var catalog = Type.GetType(
+                "Unity2Foxglove.FoxRun.CustomRos2Typesupport.FoxRunCustomTypesupportCatalog, Unity2Foxglove.FoxRun.CustomRos2Typesupport");
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("U2F_R2FU_TEST_RMW")))
+                Assert.That(catalog, Is.Not.Null, "The runner must select a FoxRun typesupport add-on.");
+            if (catalog == null)
+                return null;
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(catalog.Assembly);
+            Assert.That(package, Is.Not.Null);
+            Assert.That(Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath), Is.True);
+            return Type.GetType(
+                "unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope, unity2foxglove_foxrun_interfaces_v1_assembly",
+                throwOnError: true);
+        }
+
+        private static Func<bool> OpenFoxRunEndpointsForReload(ROS2Node node, Type envelopeType)
+        {
+            if (envelopeType == null)
+                return () => true;
+            var method = typeof(R2fuShutdownReadinessTests).GetMethod(
+                nameof(OpenTypedFoxRunEndpointsForReload), BindingFlags.NonPublic | BindingFlags.Static);
+            return (Func<bool>)method.MakeGenericMethod(envelopeType).Invoke(null, new object[] { node });
+        }
+
+        private static Func<bool> OpenTypedFoxRunEndpointsForReload<T>(ROS2Node node) where T : Message, new()
+        {
+            const string topic = "/u2f_reload_foxrun";
+            var publisher = node.CreatePublisher<T>(topic);
+            var subscription = node.CreateSubscription<T>(topic, _ => { });
+            Assert.That(publisher.IsDisposed || subscription.IsDisposed, Is.False);
+            Debug.Log("Opened selected FoxRun publisher and subscription for domain reload.");
+            return () => publisher.IsDisposed && subscription.IsDisposed;
         }
 
         [Test]
