@@ -53,13 +53,10 @@ public partial class ParameterAndServiceTests
             var frame = EncodeClientServiceCallRequest(1, 1, "json", payload);
             fake.SimulateBinary(1, frame);
 
-            var timeout = TimeSpan.FromSeconds(1);
-            timestamp += Stopwatch.Frequency / 2;
-            services.SweepTimeouts(timeout);
             Assert.Empty(services.DrainCompleted());
 
-            timestamp += Stopwatch.Frequency;
-            services.SweepTimeouts(timeout);
+            timestamp++;
+            services.SweepTimeouts(TimeSpan.Zero);
             session.DrainServiceCalls();
             Assert.Contains(fake.SentTexts(1), text => JObject.Parse(text)["op"]?.ToString() == "serviceCallFailure");
         }

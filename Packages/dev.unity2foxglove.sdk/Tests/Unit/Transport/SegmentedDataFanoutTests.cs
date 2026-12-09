@@ -142,6 +142,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
 
             var frame = Assert.Single(transport.FullFrames);
             Assert.Equal(BinaryEncoding.EncodeServerMessageData(101, 99UL, payload), frame);
+            Assert.Equal(0, transport.ControlBinaryCount);
         }
 
         [Fact]
@@ -262,6 +263,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
         {
             public bool IsRunning => true;
             public readonly List<byte[]> FullFrames = new();
+            public int ControlBinaryCount { get; private set; }
             public event Action<uint> OnClientConnected;
             public event Action<uint> OnClientDisconnected;
             public event Action<uint, string> OnTextReceived;
@@ -272,7 +274,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             public void BroadcastText(string json) { }
             public void BroadcastBinary(byte[] data) { }
             public void SendText(uint clientId, string json) { }
-            public void SendBinary(uint clientId, byte[] data) => FullFrames.Add(data);
+            public void SendBinary(uint clientId, byte[] data)
+            {
+                ControlBinaryCount++;
+                FullFrames.Add(data);
+            }
             public void SendDataBinary(uint clientId, byte[] data) => FullFrames.Add(data);
             public void BroadcastDataBinary(byte[] data) { }
             public void Dispose() { }

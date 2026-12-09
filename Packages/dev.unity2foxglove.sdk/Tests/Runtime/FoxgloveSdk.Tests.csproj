@@ -73,6 +73,7 @@
     <Compile Include="../../Runtime/Utilities/*.cs" />
     <Compile Include="../../Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs" Link="Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="Fixtures/FakeTransport.cs" />
     <Compile Include="Fixtures/FoxRunGenerationModelFixture.cs" />
     <Compile Include="ValidationCategory.cs" />
     <Compile Include="ValidationEvidence.cs" />
@@ -84,12 +85,7 @@
     <Compile Include="PhaseRos2ForUnityValidationHelpers.cs" />
     <Compile Include="FoxRunGenerationDescriptorJsonReader.cs" />
     <Compile Include="SkeletonValidation.cs" />
-    <Compile Include="Phase1Validation.cs" />
-    <Compile Include="Phase2Validation.cs" />
-    <Compile Include="Phase3Validation.cs" />
-    <Compile Include="Phase4Validation.cs" />
     <Compile Include="Phase5Validation.cs" />
-    <Compile Include="Phase6Validation.cs" />
     <Compile Include="Phase7Validation.cs" />
     <Compile Include="Phase8Validation.cs" />
     <Compile Include="Phase9Validation.cs" />
@@ -100,19 +96,14 @@
     <Compile Include="Phase14Validation.cs" />
     <Compile Include="Phase16Validation.cs" />
     <Compile Include="Phase17Validation.cs" />
-    <Compile Include="Phase24DValidation.cs" />
-    <Compile Include="Phase28Validation.cs" />
     <Compile Include="Phase31Validation.cs" />
     <Compile Include="FoxRun/SourceGeneratorOutputChecks.cs" />
+    <Compile Include="Mcap/IndexedReaderSmoke.cs" />
     <Compile Include="Mcap/RecordingAndIntegrityChecks.cs" />
     <Compile Include="Replay/McapReplayLoadChecks.cs" />
     <Compile Include="Phase32Validation.cs" />
-    <Compile Include="Phase33Validation.cs" />
-    <Compile Include="Phase34Validation.cs" />
     <Compile Include="Phase36Validation.cs" />
-    <Compile Include="Phase37Validation.cs" />
     <Compile Include="Phase40Validation.cs" />
-    <Compile Include="Phase41Validation.cs" />
     <Compile Include="FoxgloveProtoSampleFactory.cs" />
     <Compile Include="Phase44Validation.cs" />
     <Compile Include="Phase48Validation.cs" />
@@ -125,9 +116,7 @@
     <Compile Include="Phase55Validation.cs" />
     <Compile Include="Phase56Validation.cs" />
     <Compile Include="Phase57Validation.cs" />
-    <Compile Include="Phase65Validation.cs" />
     <Compile Include="Phase67Validation.cs" />
-    <Compile Include="Phase68Validation.cs" />
     <Compile Include="Phase69Validation.cs" />
     <Compile Include="Phase70Validation.cs" />
     <Compile Include="Phase71Validation.cs" />
@@ -310,7 +299,6 @@
     <Compile Include="Phase138BValidation.cs" />
     <Compile Include="Phase138HValidation.cs" />
     <Compile Include="Phase138DValidation.cs" />
-    <Compile Include="Phase138FValidation.cs" />
     <Compile Include="Phase138IValidation.cs" />
     <Compile Include="Phase138JValidation.cs" />
     <!-- 138K: validate camera video encoder dimension hardening and video diagnostics. -->
@@ -422,7 +410,6 @@
     <Compile Include="Phase134_31Validation.cs" />
     <Compile Include="Phase134_32Validation.cs" />
     <Compile Include="Phase134_33Validation.cs" />
-    <Compile Include="Phase134_34Validation.cs" />
     <Compile Include="Phase134_35Validation.cs" />
     <Compile Include="Phase163_33Validation.cs" />
     <Compile Include="../../../dev.unity2foxglove.ros2forunity/Runtime/**/*.cs" LinkBase="Ros2ForUnityRuntime" Condition="('$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true') and Exists('../../../dev.unity2foxglove.ros2forunity/Runtime')" />
