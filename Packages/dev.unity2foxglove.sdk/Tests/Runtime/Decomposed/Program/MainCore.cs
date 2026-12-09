@@ -240,7 +240,7 @@ partial class Program
 
             try
             {
-                Phase44Validation.GenerateAllSchemasMcap(argList[phase44McapIdx + 1]);
+                AllSchemasMcapGenerator.Generate(argList[phase44McapIdx + 1]);
                 Console.WriteLine($"Phase 44 all-schema smoke MCAP written: {argList[phase44McapIdx + 1]}");
                 return 0;
             }

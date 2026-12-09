@@ -18,7 +18,6 @@ FLAGS = (
     "--phase115",
     "--phase115e",
     "--phase115f",
-    "--phase147",
     "--phase154",
     "--phase163-23",
     "--phase163-24",
@@ -102,7 +101,6 @@ def main() -> int:
         return 0 if len(results) == len(FLAGS) and not failed else 1
 
     expected_red = {
-        "--phase147",
         "--phase154",
         "--phase163-23",
         "--phase164-22",
