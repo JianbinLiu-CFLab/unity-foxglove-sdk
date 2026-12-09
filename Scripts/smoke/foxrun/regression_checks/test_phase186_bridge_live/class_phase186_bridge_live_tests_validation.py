@@ -51,16 +51,29 @@ class _Phase186BridgeLiveTests_validation:
             else [peer_standard, bridge_standard]
         )
         self.assertTrue(live_peer._bridge_endpoints_ready(node, config))
-    def test_lyrical_fast_dds_reconnect_waits_for_a_nonlocal_match(self) -> None:
-        """Require a Bridge match before sending the first reconnect sample."""
+    def test_reconnect_peer_reoffers_external_input_until_unity_answers(self) -> None:
+        """Re-offer fresh external input until the reconnected Bridge answers."""
+        prefix = "phase186:" + "a" * 12 + ":"
+        clock = [0.0]
         rclpy = mock.Mock()
+        rclpy.spin_once.side_effect = lambda *_args, **_kwargs: clock.__setitem__(
+            0, clock[0] + 0.05
+        )
         node = rclpy.create_node.return_value
         duplex_publisher, release_publisher = mock.Mock(), mock.Mock()
         node.create_publisher.side_effect = (duplex_publisher, release_publisher)
-        duplex_publisher.get_subscription_count.side_effect = (1, 2)
-        release_publisher.get_subscription_count.return_value = 1
-        node.create_subscription.return_value.get_publisher_count.return_value = 2
-        duplex_publisher.publish.side_effect = RuntimeError("first reconnect sample")
+        local_b = types.SimpleNamespace(
+            payload=types.SimpleNamespace(message=prefix + "0:unity-local-b-1")
+        )
+
+        def deliver(value: object) -> None:
+            """Echo peer samples and answer only input sent after the first burst."""
+            capture = node.create_subscription.call_args.args[2]
+            capture(value)
+            if getattr(value, "foxrun_sequence", 0) > 8:
+                capture(local_b)
+
+        duplex_publisher.publish.side_effect = deliver
         config = {
             "caseId": "reconnect-degraded-recovery",
             "runtimeRowId": "lyrical-fastrtps",
@@ -71,16 +84,41 @@ class _Phase186BridgeLiveTests_validation:
 
         with (
             mock.patch.dict("sys.modules", {"rclpy": rclpy, "rclpy.qos": mock.Mock()}),
+            mock.patch.object(live_peer.time, "monotonic", side_effect=lambda: clock[0]),
             mock.patch.object(live_peer, "_load_ros_types", return_value=(object,) * 4),
             mock.patch.object(live_peer, "_write_actor_document"),
             mock.patch.object(live_peer, "_wait_for_ros_exercise_window"),
             mock.patch.object(live_peer, "_bridge_endpoints_ready", return_value=True),
-            mock.patch.object(live_peer, "_custom_message"),
-            self.assertRaisesRegex(RuntimeError, "first reconnect sample"),
+            mock.patch.object(
+                live_peer,
+                "_custom_message",
+                side_effect=lambda *args: types.SimpleNamespace(
+                    payload=types.SimpleNamespace(
+                        message=f"{prefix}{args[-1]}:external-a"
+                    ),
+                    foxrun_sequence=args[-1],
+                ),
+            ),
+            mock.patch.object(
+                live_peer,
+                "_standard_message",
+                side_effect=lambda *args: types.SimpleNamespace(
+                    message=f"{prefix}{args[-1]}:external-a"
+                ),
+            ),
         ):
-            live_peer.run_ros_peer(config)
+            result = live_peer.run_ros_peer(config)
 
-        rclpy.spin_once.assert_called_once_with(node, timeout_sec=0.05)
+        self.assertEqual(9, result["offered"])
+        self.assertEqual(
+            [prefix + "0:unity-local-b-1"],
+            result["outbound"]["/phase186/reconnect_state"],
+        )
+        self.assertEqual(1, result["sameOriginRepublished"])
+        self.assertEqual(
+            prefix + "9:external-a",
+            release_publisher.publish.call_args.args[0].message,
+        )
     def test_custom_peer_sets_nested_string_presence(self) -> None:
         """Verify that custom peer sets nested string presence."""
         class Envelope:

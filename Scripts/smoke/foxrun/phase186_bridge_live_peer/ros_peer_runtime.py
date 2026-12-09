@@ -62,23 +62,6 @@ def run_ros_peer(config: Mapping[str, Any]) -> Mapping[str, Any]:
             LIVE_ACTOR_OPERATION_TIMEOUT_SECONDS,
             "Bridge ROS graph endpoints did not match the live peer",
         )
-        if (
-            config["caseId"] == "reconnect-degraded-recovery"
-            and config["runtimeRowId"] == "lyrical-fastrtps"
-        ):
-            _spin_until(
-                rclpy,
-                node,
-                lambda: all(
-                    publisher.get_subscription_count() > int(topic in subscriptions)
-                    for topic, publisher in publishers.items()
-                ) and all(
-                    subscription.get_publisher_count() > int(topic in publishers)
-                    for topic, subscription in subscriptions.items()
-                ),
-                LIVE_ACTOR_OPERATION_TIMEOUT_SECONDS,
-                "Lyrical Fast DDS Bridge endpoints did not match the live peer after reconnect",
-            )
         if "graph-observer" in set(config["requiredActors"]):
             _write_cohosted_graph_result(
                 config,
@@ -88,25 +71,30 @@ def run_ros_peer(config: Mapping[str, Any]) -> Mapping[str, Any]:
         slow_case = config["caseId"] == "slow-main-thread-640hz"
         offered = 1280 if slow_case else 8
         token_hash = str(config["tokenHash"])
+
+        def publish_sequence(sequence: int) -> None:
+            """Publish one peer-authored sequence on every peer publisher."""
+            for topic, publisher in publishers.items():
+                kind = kinds[topic]
+                value = (
+                    _custom_message(
+                        envelope,
+                        payload,
+                        nested,
+                        node,
+                        config,
+                        sequence,
+                    )
+                    if kind.startswith("custom_")
+                    else _standard_message(standard, node, config, sequence)
+                )
+                publisher.publish(value)
+
         sequence_windows = _sequence_windows(str(config["caseId"]), offered)
         for window_index, sequences in enumerate(sequence_windows):
             started = time.perf_counter()
             for window_offset, sequence in enumerate(sequences, start=1):
-                for topic, publisher in publishers.items():
-                    kind = kinds[topic]
-                    value = (
-                        _custom_message(
-                            envelope,
-                            payload,
-                            nested,
-                            node,
-                            config,
-                            sequence,
-                        )
-                        if kind.startswith("custom_")
-                        else _standard_message(standard, node, config, sequence)
-                    )
-                    publisher.publish(value)
+                publish_sequence(sequence)
                 if slow_case and window_index == 1:
                     deadline = started + window_offset / 640.0
                     remaining = deadline - time.perf_counter()
@@ -132,6 +120,8 @@ def run_ros_peer(config: Mapping[str, Any]) -> Mapping[str, Any]:
             )
 
         expected_outbound = set(subscriptions)
+        reoffer = config["caseId"] == "reconnect-degraded-recovery" and bool(publishers)
+        next_reoffer = time.monotonic() + RECONNECT_REOFFER_INTERVAL_SECONDS
 
         def outbound_ready() -> bool:
             """Handle outbound ready for Phase186 acceptance."""
@@ -151,11 +141,22 @@ def run_ros_peer(config: Mapping[str, Any]) -> Mapping[str, Any]:
                     return False
             return True
 
+        def outbound_ready_or_reoffer() -> bool:
+            """Re-offer fresh input until the reconnected Bridge answers."""
+            nonlocal offered, next_reoffer
+            if outbound_ready():
+                return True
+            if reoffer and time.monotonic() >= next_reoffer:
+                offered += 1
+                publish_sequence(offered)
+                next_reoffer = time.monotonic() + RECONNECT_REOFFER_INTERVAL_SECONDS
+            return False
+
         if expected_outbound:
             _spin_until(
                 rclpy,
                 node,
-                outbound_ready,
+                outbound_ready_or_reoffer,
                 LIVE_ACTOR_OPERATION_TIMEOUT_SECONDS,
                 lambda: _outbound_wait_detail(
                     str(config["caseId"]),
