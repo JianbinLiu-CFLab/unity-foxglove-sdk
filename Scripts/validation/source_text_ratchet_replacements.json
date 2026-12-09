@@ -1226,23 +1226,12 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs",
       "validation_flag": "--phase80",
       "class": "C",
-      "base_signature": "7aa19a360a25d5081bd5d11b4f4e433ccf3649fa848dbad6145d36c7ccaf967c",
-      "head_signature": "c122ca88c33356a957cc9d74f2d9db1ff4455e50d82ae4e8c6da1be438e6681a",
-      "reason": "Migrate redundant SDK video source checks with direct behavior evidence.",
-      "replacement": "Existing SDK video behavior tests covering the removed checks.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/Rgb24ToI420ConverterTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.ConversionMatchesLegacyOutputForRepresentativeFrames",
-          "sha256": "d860ee1be7b94fa4449d6047a495a26e2c5c2b18bd6f7fed3f4b6aec25877c56",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/Rgb24ToI420ConverterTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.InvalidInputsReturnFalseWithError",
-          "sha256": "d860ee1be7b94fa4449d6047a495a26e2c5c2b18bd6f7fed3f4b6aec25877c56",
-          "lane": "sdk-xunit"
-        }
+      "base_signature": "c122ca88c33356a957cc9d74f2d9db1ff4455e50d82ae4e8c6da1be438e6681a",
+      "head_signature": "cf3c9cec6a2c9445a3f848e921f306127d31086cefcca65d1095a4117e6d333d",
+      "reason": "Remove 1 duplicate source predicates with their exact retained witnesses.",
+      "replacement": "Reviewed retained checks in Phase80Validation.cs.",
+      "retained_assertions": [
+        {"base_signature": "cf5de8a49d694ddfd70d4eb6f503b556f0683f38e471a95d06036cc0575b46f3", "head_signature": "ebc69a7e95454f804583c8230da6c3ae832f80fc5e33d8ad7f9652389fcf75bb"}
       ]
     },
     {
@@ -1320,10 +1309,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs",
       "validation_flag": "--phase80",
       "class": "HARNESS",
-      "base_signature": "18c12bcc5d9252d7f4e59cdc4fab3e0adbbbf784c2eb51a64423881b714a0ed0",
-      "head_signature": "8f38997ba23f98198e136dcf4b7b372ce685dc9340c2ecab6c4602ba4b1f645e",
-      "reason": "Pin the exact harness update for the SDK video validation consolidation.",
-      "replacement": "Verified harness with the migrated predicates removed."
+      "base_signature": "8f38997ba23f98198e136dcf4b7b372ce685dc9340c2ecab6c4602ba4b1f645e",
+      "head_signature": "a44eaf4d76bfde5e8ee5f1027c6c0fad3f49d1d08c3375fb5e944db5f3f0a6d4",
+      "reason": "Pin the surviving validation harness reviewed for Phase 219 Batch 9.",
+      "replacement": "Surviving validation with the reviewed cleanup and retained checks."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ReviewTests.cs",
@@ -1459,27 +1448,23 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
       "validation_flag": "--phase164-14",
       "class": "C",
-      "base_signature": "354fb98b5819a02b7c8b2b9650219e4750060a2241eb1043a1227e126201f05c",
-      "head_signature": "df39f9028f1a8e04cafb9c23b16da945621c9086bef0cbe998c8d27fc1f4e577",
-      "reason": "Phase 219 retires 1 source-text predicate verified by the listed FoxRun behavior tests.",
-      "replacement": "Existing windows-ros2-native behavior coverage registered on delivery.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubSchedulingTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
-          "sha256": "d1861e9940c474ee4ff2dd1e5e04b7e0afb09a9a57e70fc6423204b394e515ff",
-          "lane": "windows-ros2-native"
-        }
+      "base_signature": "df39f9028f1a8e04cafb9c23b16da945621c9086bef0cbe998c8d27fc1f4e577",
+      "head_signature": "287c718a31f3aeb022690da2b06075d519a5c6a36c4505433b39599cd894cc8c",
+      "reason": "Remove 2 duplicate source predicates with their exact retained witnesses.",
+      "replacement": "Reviewed retained checks in Phase164_21Validation.cs.",
+      "retained_assertions": [
+        {"base_signature": "265c866c6b80a74329a09bd9780a9fac3e474b8207da54f3d1093615ce97888f", "head_signature": "265c866c6b80a74329a09bd9780a9fac3e474b8207da54f3d1093615ce97888f"},
+        {"base_signature": "92b8d17331f9fb6d72a435e496c9b94e5e09ca1fc8be04d73bdfc9b83b3f9dd0", "head_signature": "92b8d17331f9fb6d72a435e496c9b94e5e09ca1fc8be04d73bdfc9b83b3f9dd0"}
       ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
       "validation_flag": "--phase164-14",
       "class": "HARNESS",
-      "base_signature": "b782712e8512e7b064198a2d743f7c146d73c06e5954e16ef1342eadb8f6ae60",
-      "head_signature": "e6e7e6dd01f60758705627cd9c6f4d83447810fa23d72a9beb2901474b943f58",
-      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
-      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
+      "base_signature": "e6e7e6dd01f60758705627cd9c6f4d83447810fa23d72a9beb2901474b943f58",
+      "head_signature": "8cc1e9d3de1f2d1888acf7e23a692439154a9264ca3c04b3577c12eec2f7752c",
+      "reason": "Pin the surviving validation harness reviewed for Phase 219 Batch 9.",
+      "replacement": "Surviving validation with the reviewed cleanup and retained checks."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_21Validation.cs",
@@ -2423,23 +2408,22 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "690bdf7fcfdda6f6c5e5c5277379b7c1922f1b02c3410ae534a8b4430416370c",
-      "head_signature": "734616883922a86eb14bf62e7e8b77929f6d1b0b1780c98adec1a261a3079c81",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
+      "base_signature": "734616883922a86eb14bf62e7e8b77929f6d1b0b1780c98adec1a261a3079c81",
+      "head_signature": "6a8d789413191d149818fdc53ba202cb98554493e2bdb1c89b471de8966977a4",
+      "reason": "Remove 1 duplicate source predicates with their exact retained witnesses.",
+      "replacement": "Reviewed retained checks in SampleToolingOptimizationTests.cs.",
       "retained_assertions": [
-        {"base_signature": "5846970793e7037a91ddae37a4028578cb853e90f9ec70ba5bfc0a5d1f21aaed", "head_signature": "bd67117f0623eca89789b4f41c7bf2135764729a68918c28580e7ab3107df402"},
-        {"base_signature": "eda747d91efb61ea18e196154df43e060f56ec405214f8607f7dffa4d14b02b4", "head_signature": "014c64af166162b1e5fa3e72c804018a32b029cdd0c204539eb2edc8d3740a77"}
+        {"base_signature": "667235397eb6700a05db0d1da519e47a4c98b948044091ab349043999aed5a8a", "head_signature": "b07626703f12654fb011fcd82eef425046a319a6c02c583a2e1b1cda5b5d707d"}
       ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "20a014de4c784f0dc415a4c59736f102f627e53d74adb9c83b228489f7a91cc9",
-      "head_signature": "717470c603b6d97b8212a67da2437eba5f814c3afc724c3fb86ccb9c59baa6be",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "717470c603b6d97b8212a67da2437eba5f814c3afc724c3fb86ccb9c59baa6be",
+      "head_signature": "169e120a21f7a121dbd033d7620789b4edcfb4bd30a9c17f64f159096bbd5aec",
+      "reason": "Pin the surviving validation harness reviewed for Phase 219 Batch 9.",
+      "replacement": "Surviving validation with the reviewed cleanup and retained checks."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
@@ -3535,6 +3519,40 @@
       "head_signature": "d076329379e7825f2a8519b5d17d6af62b87b255a3810565617c687d301d8cb1",
       "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
       "replacement": "Validation harness with equivalent checks retained in required CI."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_6Validation.cs",
+      "validation_flag": "--phase164-6",
+      "class": "HARNESS",
+      "base_signature": "33e01581792a2f79b0ab97492f404d16dbf2c1340db6369af3969ffe1168121e",
+      "head_signature": "21a0b01940bcd06382cf7c956457b834a8723a78e8ebb61f457a9322a9bc8884",
+      "reason": "Pin the surviving validation harness reviewed for Phase 219 Batch 9.",
+      "replacement": "Surviving validation with the reviewed cleanup and retained checks."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "1b9650d95b0f85dbf00337b076aab0962e17d812cd9eb00a4cb4752e395b7923",
+      "head_signature": "65e83916995c760703a69ea66214fa8b88875f5caa8435c2d8b989f899d8004e",
+      "reason": "Pin the surviving validation harness reviewed for Phase 219 Batch 9.",
+      "replacement": "Surviving validation with the reviewed cleanup and retained checks."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_6Validation.cs",
+      "validation_flag": "--phase164-6",
+      "class": "C",
+      "base_signature": "232780d11f8190a532d60f6d2723432f36dd264013a792ceb480a92b1f8a4907",
+      "head_signature": "1c2106f6dee83f1ec5d10b64e19a880fc017091f6a4de94649b5c220d14035fb",
+      "reason": "Remove 5 duplicate source predicates with their exact retained witnesses.",
+      "replacement": "Reviewed retained checks in Phase164_13Validation.cs.",
+      "retained_assertions": [
+        {"base_signature": "cce0ae7842138cc54849e8fd6c047b5caf73d7037675f36829a3771621ef4b16", "head_signature": "cce0ae7842138cc54849e8fd6c047b5caf73d7037675f36829a3771621ef4b16"},
+        {"base_signature": "65536d92d891ff9b5608c1ea397b4f2bbd01dfd171dae1675421fef17af03781", "head_signature": "65536d92d891ff9b5608c1ea397b4f2bbd01dfd171dae1675421fef17af03781"},
+        {"base_signature": "5467dbbfc130a8a53a5a42760780fe26e2ef85d3a510433773c1c654623e251e", "head_signature": "5467dbbfc130a8a53a5a42760780fe26e2ef85d3a510433773c1c654623e251e"},
+        {"base_signature": "1349da98408fe9575e64377cc1339402e04e5177f33b31f0ef4aae5b71ceadc8", "head_signature": "1349da98408fe9575e64377cc1339402e04e5177f33b31f0ef4aae5b71ceadc8"},
+        {"base_signature": "6a16551ea8518682551ad2e8bcc181316dbaf245391a98ed11b33d0cf5ef73e7", "head_signature": "6a16551ea8518682551ad2e8bcc181316dbaf245391a98ed11b33d0cf5ef73e7"}
+      ]
     }
   ],
   "required_behavior_runs": {

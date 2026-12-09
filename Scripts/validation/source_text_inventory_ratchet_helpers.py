@@ -432,7 +432,7 @@ def _apply_harness_replacements(
     base_rows: list[dict[str, object]],
     head_rows: list[dict[str, object]],
     changed_helpers: set[tuple[str, str]],
-    changed_source_paths: set[str],
+    retired_harness_paths: set[str],
 ) -> list[str]:
     """Clear exact harness transitions when every changed existing test source has a harness approval."""
     replacements, errors = _load_ratchet_replacements(root, revision)
@@ -453,7 +453,7 @@ def _apply_harness_replacements(
     }
     scoped_paths = {
         path
-        for path in map(_ratchet_path, changed_paths - verified_empty_paths)
+        for path in map(_ratchet_path, changed_paths - verified_empty_paths - retired_harness_paths)
         if path.startswith("packages/") and path.split("/")[2:3] == ["tests"]
     }
     for entry in replacements:
@@ -622,3 +622,16 @@ def _file_has_source_assertion(path: Path) -> bool:
         return False
     text = path.read_text(encoding="utf-8", errors="replace")
     return re.search(r"\.(?:Contains|IndexOf|DoesNotContain)\s*\(|\bAssert\.", text) is not None
+
+
+def _first_missing_live_assertion(root: Path, base_rows: list[dict[str, object]], head_files: set[str]) -> str | None:
+    """Find a live source assertion in a base file with no current inventory row."""
+    base_file_paths: dict[str, str] = {}
+    for row in base_rows:
+        normalized = _ratchet_path(row.get("file", ""))
+        original = str(row.get("file", "")).strip().replace("\\", "/")
+        base_file_paths.setdefault(normalized, original)
+    for path in sorted(base_file_paths.keys() - head_files):
+        if _file_has_source_assertion(root / base_file_paths[path]):
+            return path
+    return None
