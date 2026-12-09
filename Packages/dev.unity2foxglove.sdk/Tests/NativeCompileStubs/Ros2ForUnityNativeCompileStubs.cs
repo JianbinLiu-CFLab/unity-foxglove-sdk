@@ -9,27 +9,6 @@ using System;
 
 namespace ROS2
 {
-    public enum NativeLibraryLoadStage
-    {
-        Probe,
-        Load,
-        Identity
-    }
-
-    public class NativeLibraryLoadError : Exception
-    {
-        public NativeLibraryLoadError(string candidatePath, NativeLibraryLoadStage stage, int win32Error)
-        {
-            CandidatePath = candidatePath;
-            Stage = stage;
-            Win32Error = win32Error;
-        }
-
-        public string CandidatePath { get; }
-        public NativeLibraryLoadStage Stage { get; }
-        public int Win32Error { get; }
-    }
-
     internal class ROS2ForUnity
     {
         internal sealed class ContextGeneration { }

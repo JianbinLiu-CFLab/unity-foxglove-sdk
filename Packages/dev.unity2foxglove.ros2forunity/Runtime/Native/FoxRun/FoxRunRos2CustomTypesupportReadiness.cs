@@ -16,7 +16,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         RuntimeMismatch = 4,
         DigestMismatch = 5,
         UnsupportedRmw = 6,
-        NativeSessionStopped = 7
+        NativeSessionStopped = 7,
+        NativePluginRegistrationFailed = 8
     }
 
     internal readonly struct FoxRunRos2CustomTypesupportReadiness

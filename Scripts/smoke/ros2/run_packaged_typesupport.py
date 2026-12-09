@@ -19,10 +19,16 @@ ROS_ENV_PREFIXES = ("ROS_", "ROS2CS_", "RMW_", "AMENT_", "COLCON_", "RCUTILS_", 
 def sized_plugin_directory(parent: Path, length: int, label: str) -> Path:
     """Create one directory whose absolute path has the requested length."""
     name_length = length - len(str(parent)) - 1
-    if not len(label) <= name_length <= 255:
+    if name_length < len(label) or len(label) > 255:
         raise ValueError(f"Cannot create a {length}-character {label} directory below {parent}.")
+    while name_length > 255:
+        segment_length = min(255, name_length - len(label) - 1)
+        if segment_length < 1:
+            raise ValueError(f"Cannot create a {length}-character {label} directory below {parent}.")
+        parent = parent / ("x" * segment_length)
+        name_length -= segment_length + 1
     path = parent / label.ljust(name_length, "x")
-    path.mkdir()
+    path.mkdir(parents=True)
     return path
 
 

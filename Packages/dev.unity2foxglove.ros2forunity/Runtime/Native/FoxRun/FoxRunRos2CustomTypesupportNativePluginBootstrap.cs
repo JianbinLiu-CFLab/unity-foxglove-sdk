@@ -29,28 +29,33 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         /// </summary>
         public static void Register(Assembly addOnAssembly)
         {
-#if UNITY_EDITOR
+#if UNITY_EDITOR && UNITY_EDITOR_WIN
             if (addOnAssembly == null)
                 return;
 
-            try
+            RegisterEditorNativeDirectory(addOnAssembly, () =>
             {
                 var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(addOnAssembly);
-                if (package == null
-                    || string.IsNullOrWhiteSpace(package.resolvedPath))
-                {
-                    return;
-                }
+                return package != null
+                       && !string.IsNullOrWhiteSpace(package.resolvedPath)
+                       && ROS2.Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath);
+            });
+#endif
+        }
 
-                ROS2.Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath);
+        internal static void RegisterEditorNativeDirectory(Assembly addOnAssembly, Func<bool> registerDirectory)
+        {
+            bool registered;
+            try
+            {
+                registered = registerDirectory();
             }
             catch (Exception)
             {
-                // A generated startup callback must remain inert when Package
-                // Manager metadata is unavailable. The normal preflight emits
-                // the user-facing readiness result before native endpoints run.
+                registered = false;
             }
-#endif
+
+            FoxRunRos2CustomTypesupportCatalogRegistry.SetNativePluginRegistrationResult(addOnAssembly, registered);
         }
 
         /// <summary>
