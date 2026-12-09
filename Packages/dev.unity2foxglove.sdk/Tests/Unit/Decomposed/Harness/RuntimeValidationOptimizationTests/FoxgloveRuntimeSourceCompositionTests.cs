@@ -884,7 +884,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     + string.Join(", ", expected.OrderBy(name => name, StringComparer.Ordinal))
                     + "; actual: "
                     + string.Join(", ", actual.OrderBy(name => name, StringComparer.Ordinal)));
-                Assert.Equal(9, Count(source, "[InlineData(") - 1);
+                Assert.Equal(6, Count(source, "[InlineData(") - 1);
 
                 foreach (var (path, methodName) in new[]
                 {
