@@ -3,15 +3,16 @@
 //
 // Module: Tests/Unit
 // Purpose: Capabilities, logger injection, service registry/call encapsulation,
-//          and time-frame encoding (pure-logic checks migrated from Phase7Validation).
-//          The two real-server checks (TestStopStartPreservesParameters,
-//          TestHandlerDelegateSuccessAndFailure) stay in the console runner.
+//          time-frame encoding, and parameter/service survival on a loopback server.
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Newtonsoft.Json.Linq;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Transport;
@@ -22,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests
     /// <summary>
     /// Server capabilities, logger injection, service registry/call encapsulation,
     /// parameter subscription matching, and time-frame binary encoding.
-    /// Ported from Phase7Validation (pure-logic subset).
+    /// Ported from Phase7Validation; the real-server checks bind an ephemeral loopback port.
     /// </summary>
     [Trait("Phase", "7")]
     [Trait("Domain", "Protocol")]
@@ -218,6 +219,76 @@ namespace Unity.FoxgloveSDK.UnitTests
             Assert.True(frame.Length == 9, "Time frame is 9 bytes (opcode + 8 byte timestamp)");
             var decoded = BitConverter.ToUInt64(frame, 1);
             Assert.True(decoded == 12345678901234567890UL, "Time frame timestamp roundtrips");
+        }
+
+        [Fact]
+        public void StopStartPreservesParameters()
+        {
+            var rt = new FoxgloveRuntime();
+            rt.RegisterParameter("/p1", JToken.FromObject(42), "number", true);
+            rt.RegisterService(new ServiceDescriptor
+            {
+                Name = "/svc", Type = "/svc",
+                Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+            });
+            rt.Start("Test", "127.0.0.1", GetEphemeralTcpPort());
+            rt.Stop();
+            var p = rt.Parameters.GetWireParameter("/p1");
+            Assert.True(p != null, "Parameter survives Stop/Start");
+            Assert.True((int)p.Value == 42, "Parameter value survives");
+            var svcs = rt.GetServicesSnapshot();
+            Assert.True(svcs.Count == 1, "Service survives Stop/Start");
+            rt.Dispose();
+        }
+
+        [Fact]
+        public void HandlerDelegateSuccessAndFailure()
+        {
+            var rt = new FoxgloveRuntime();
+            rt.Start("Test", "127.0.0.1", GetEphemeralTcpPort());
+            try
+            {
+                rt.RegisterService(new ServiceDescriptor
+                {
+                    Name = "/ok", Type = "/ok",
+                    Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                    Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+                }, req => JToken.Parse("{\"status\":\"ok\"}"));
+
+                rt.RegisterService(new ServiceDescriptor
+                {
+                    Name = "/boom", Type = "/boom",
+                    Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
+                    Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
+                }, req => throw new Exception("handler error"));
+
+                var session = rt.Session;
+                session.Services.Enqueue(1, 1, 1, "json", Encoding.UTF8.GetBytes("{}"));
+                session.DrainServiceCalls();
+                var pending = session.Services.GetPendingCalls();
+                Assert.True(pending.Count == 0, "Handler delegate processed pending call");
+
+                session.Services.Enqueue(2, 1, 2, "json", Encoding.UTF8.GetBytes("{}"));
+                session.DrainServiceCalls();
+                var pending2 = session.Services.GetPendingCalls();
+                Assert.True(pending2.Count == 0, "Failing handler delegate removes pending call");
+            }
+            finally { rt.Dispose(); }
+        }
+
+        private static int GetEphemeralTcpPort()
+        {
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            try
+            {
+                return ((IPEndPoint)listener.LocalEndpoint).Port;
+            }
+            finally
+            {
+                listener.Stop();
+            }
         }
 
         private sealed class Phase7FakeTransport : IFoxgloveTransport
