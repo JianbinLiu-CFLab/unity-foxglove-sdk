@@ -256,7 +256,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             transport.ConnectWireClient(1);
             transport.ReceiveWireText(1, "{\"op\":\"unknownOp\",\"data\":{}}");
 
-            AssertWireClientCanReceivePublication(session, transport);
+            VerifyWireClientReceivesPublication(session, transport);
         }
 
         /// <summary>A bad JSON message is diagnosed and subsequent client traffic still works.</summary>
@@ -272,7 +272,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             Assert.Contains(logger.Warnings, warning =>
                 warning.Contains("Malformed JSON from client 1", StringComparison.Ordinal)
                 && warning.Contains("JsonReaderException", StringComparison.Ordinal));
-            AssertWireClientCanReceivePublication(session, transport);
+            VerifyWireClientReceivesPublication(session, transport);
         }
 
         /// <summary>An unsupported asset URI returns one correlated binary error to the requester.</summary>
@@ -297,8 +297,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             Assert.Equal(1, response.Frame[5]);
             Assert.Equal((uint)(response.Frame.Length - 10), BinaryEncoding.ReadU32LE(response.Frame, 6));
             var message = Encoding.UTF8.GetString(response.Frame, 10, response.Frame.Length - 10);
-            Assert.Contains("No asset root", message, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains(unsupportedUri, message, StringComparison.Ordinal);
+            Assert.StartsWith("No asset root", message, StringComparison.OrdinalIgnoreCase);
+            Assert.EndsWith(unsupportedUri, message, StringComparison.Ordinal);
         }
 
         /// <summary>A fresh service call stays pending and its timeout returns a correlated failure.</summary>
@@ -412,7 +412,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             Assert.Equal("after disconnect", (string)JObject.Parse(afterDisconnect.Json)["message"]);
         }
 
-        private static void AssertWireClientCanReceivePublication(FoxgloveSession session, WireSessionTransport transport)
+        private static void VerifyWireClientReceivesPublication(FoxgloveSession session, WireSessionTransport transport)
         {
             session.RegisterChannel(new AdvertiseChannel { Id = 77, Topic = "/stability", Encoding = "json" });
             transport.ReceiveWireText(1, "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":991,\"channelId\":77}]}");

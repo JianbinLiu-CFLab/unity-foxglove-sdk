@@ -85,7 +85,14 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 new FoxgloveSourceEmitter.TopicMember("Label", "string", "/c", 10f, "", (int)FoxRunPolicy.Change, 0f)
             };
             var generated = FoxgloveSourceEmitter.EmitClass("", "ChangePolicyFixture", members);
-            var memberDeclaration = "public partial class ChangePolicyFixture { public float Value; public string Label; }";
+            var memberDeclaration = @"
+namespace UnityEngine.Scripting
+{
+    [System.AttributeUsage(System.AttributeTargets.All)]
+    public sealed class PreserveAttribute : System.Attribute { }
+}
+
+public partial class ChangePolicyFixture { public float Value; public string Label; }";
             var assembly = CompileFoxRunPolicyFixture(memberDeclaration, generated);
             var fixture = assembly.GetType("ChangePolicyFixture", throwOnError: true);
             var instance = Activator.CreateInstance(fixture);
