@@ -3941,6 +3941,24 @@
           "sha256": "e58bd3fff4ad424372c2b881ed749b19c0ee1e04f7f7dbfec53e76d8247389b8"
         }
       ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_34Validation.cs",
+      "validation_flag": "Read",
+      "class": "READER",
+      "base_signature": "50a85cf35a58266c50b87c9689ff975d47d972fbbf48c7fb399d8c32f4f6d63d",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the source-only validator after its six obsolete fixture checks were replaced by existing xUnit coverage.",
+      "replacement": "Use executable loopback, transport queue, MCAP and FoxRun coverage."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase65Validation.cs",
+      "validation_flag": "Text",
+      "class": "READER",
+      "base_signature": "c77a0b2e7a1ce708ebd528f393d30248e3fdd305eb278acf4631bfa295949475",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the legacy playback-control validator after replacing its fake transport scenario with maintained session tests.",
+      "replacement": "The wire tests verify request IDs per client through interleaved playback replies."
     }
   ],
   "required_behavior_runs": {
