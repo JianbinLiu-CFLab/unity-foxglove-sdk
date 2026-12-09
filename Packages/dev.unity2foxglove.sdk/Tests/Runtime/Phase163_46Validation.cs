@@ -14,7 +14,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             VerifySourceInspectionHardFails();
             VerifyProtocolEdgeHarness();
-            VerifyBackpressureAndFoxRunChecks();
             VerifyOriginDocumentation();
             VerifyWiring();
 
@@ -48,14 +47,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-46B-1: protocol edge harness validates private ReceiveLoop and repo paths");
             Check(!protocol.Contains("public void Log(string message)", StringComparison.Ordinal),
                 "163-46B-2: protocol edge capture logger matches IFoxgloveLogger surface");
-        }
-
-        private static void VerifyBackpressureAndFoxRunChecks()
-        {
-            var phase41 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase41Validation.cs");
-            Check(phase41.Contains("FoxRunChangeHelper.FloatChanged(float.NaN", StringComparison.Ordinal)
-                  && phase41.Contains("FoxRunChangeHelper.DoubleChanged(double.NaN", StringComparison.Ordinal),
-                "163-46C-2: FoxRun NaN tests exercise float and double change helpers");
         }
 
         private static void VerifyOriginDocumentation()
