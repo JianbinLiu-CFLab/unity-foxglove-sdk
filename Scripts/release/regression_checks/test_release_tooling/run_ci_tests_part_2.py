@@ -260,26 +260,31 @@ class _RunCiTestsPart2:
         project = f"{runtime}/FoxgloveSdk.Tests.csproj"
         batch_changes = {f"{runtime}/Retired.cs": None, f"{runtime}/Retired.cs.meta": None,
                          f"{runtime}/Existing.cs": "updated"}
+        skip = {"unity_required": "false", "distro_compile": "false", "packaged_typesupport": "false"}
+        unity = {**skip, "unity_required": "true"}
+        packaged = {**unity, "packaged_typesupport": "true"}
+        full_unity = {**packaged, "distro_compile": "true"}
         cases = [
-            ("batch 9", batch_changes, "false"),
-            ("SDK added Runtime test", {f"{runtime}/New.cs": "new"}, "true"),
-            ("SDK added Unit test", {f"{sdk}/Tests/Unit/New.cs": "new"}, "true"),
-            ("SDK modified meta", {f"{runtime}/Retired.cs.meta": "changed"}, "true"),
-            ("bridge modified test", {bridge_test: "updated"}, "true"),
-            ("SDK test and runtime", {**batch_changes, f"{sdk}/Runtime/Production.cs": "new"}, "true"),
-            ("SDK test rename", {f"{runtime}/Retired.cs": None, f"{runtime}/Renamed.cs": "old"}, "true"),
-            ("SDK modified project", {project: "updated"}, "false"),
-            ("SDK modified project meta", {f"{project}.meta": "updated"}, "true"),
-            ("SDK deleted project", {project: None}, "true"),
-            ("SDK modified Unit test", {f"{sdk}/Tests/Unit/Existing.cs": "updated"}, "false"),
-            ("EditMode enrollment", {catalog: registrations([edit, "Unity.Tests.EditMode.Second"], [play], [sdk_test])}, "true"),
-            ("EditMode removal", {catalog: registrations([], [play], [sdk_test])}, "true"),
-            ("PlayMode removal", {catalog: registrations([edit], [], [sdk_test])}, "true"),
-            ("SDK enrollment only", {catalog: registrations([edit], [play], [])}, "false"),
-            ("catalog formatting only", {catalog: json.dumps(json.loads(original_catalog), indent=2)}, "false"),
+            ("batch 9", batch_changes, skip),
+            ("SDK added Runtime test", {f"{runtime}/New.cs": "new"}, unity),
+            ("SDK added Unit test", {f"{sdk}/Tests/Unit/New.cs": "new"}, unity),
+            ("SDK modified meta", {f"{runtime}/Retired.cs.meta": "changed"}, unity),
+            ("bridge modified test", {bridge_test: "updated"}, unity),
+            ("SDK test and runtime", {**batch_changes, f"{sdk}/Runtime/Production.cs": "new"}, unity),
+            ("SDK test rename", {f"{runtime}/Retired.cs": None, f"{runtime}/Renamed.cs": "old"}, unity),
+            ("SDK modified project", {project: "updated"}, skip),
+            ("SDK modified project meta", {f"{project}.meta": "updated"}, unity),
+            ("SDK deleted project", {project: None}, unity),
+            ("SDK modified Unit test", {f"{sdk}/Tests/Unit/Existing.cs": "updated"}, skip),
+            ("EditMode enrollment", {catalog: registrations([edit, "Unity.Tests.EditMode.Second"], [play], [sdk_test])}, unity),
+            ("EditMode removal", {catalog: registrations([], [play], [sdk_test])}, unity),
+            ("PlayMode removal", {catalog: registrations([edit], [], [sdk_test])}, unity),
+            ("SDK enrollment only", {catalog: registrations([edit], [play], [])}, skip),
+            ("catalog formatting only", {catalog: json.dumps(json.loads(original_catalog), indent=2)}, skip),
             ("unreadable catalog", {catalog: "{"}, None),
+            ("Unity workflow", {".github/workflows/unity-compile.yml": "new"}, full_unity),
         ]
-        cases.extend((path, {path: "new"}, "true") for path in (
+        cases.extend((path, {path: "new"}, unity) for path in (
             f"{sdk}/Editor/Foo.cs",
             f"{sdk}/Plugins/Google.Protobuf.dll",
             f"{sdk}/package.json",
@@ -290,11 +295,11 @@ class _RunCiTestsPart2:
             f"{sdk}/Foo.asmdef",
             f"{sdk}/Foo.asmref",
             f"{sdk}/Runtime/Foo.cs.meta",
-            "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64/Runtime/Foo.cs",
-            "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Foo.cs",
-            ".github/workflows/unity-compile.yml",
         ))
-        cases.extend((path, {path: "new"}, "false") for path in (
+        for distro, expected in (("humble", full_unity), ("lyrical", full_unity), ("jazzy", packaged)):
+            path = f"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{distro}.win64/Runtime/Foo.cs"
+            cases.append((path, {path: "new"}, expected))
+        cases.extend((path, {path: "new"}, skip) for path in (
             "README.md", "Scripts/release/run_ci.py", ".github/workflows/test.yml",
         ))
         with tempfile.TemporaryDirectory() as temp:
@@ -307,7 +312,7 @@ class _RunCiTestsPart2:
                 catalog: original_catalog,
             })
             output = Path(temp) / "outputs.txt"
-            for name, changes, required in cases:
+            for name, changes, expected in cases:
                 with self.subTest(case=name):
                     subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
                     head = commit_unity_scope_paths(repo, changes)
@@ -316,16 +321,13 @@ class _RunCiTestsPart2:
                         repo, "unity_scope", EVENT_NAME="pull_request", BASE_SHA=base,
                         HEAD_SHA=head, BEFORE_SHA="", GITHUB_OUTPUT=str(output),
                     )
-                    if required is None:
+                    if expected is None:
                         self.assertNotEqual(0, result.returncode)
                         self.assertEqual("", output.read_text(encoding="utf-8"))
                         continue
                     self.assertEqual(0, result.returncode, result.stderr)
                     outputs = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
-                    self.assertEqual(required, outputs["unity_required"])
-                    if name == ".github/workflows/unity-compile.yml":
-                        self.assertEqual("true", outputs["distro_compile"])
-                        self.assertEqual("true", outputs["packaged_typesupport"])
+                    self.assertEqual(expected, outputs)
                     if name == "batch 9":
                         aggregate = run_unity_gate_step(
                             repo, "unity_required", EVENT_NAME="pull_request", SCOPE_RESULT="success",
@@ -338,26 +340,17 @@ class _RunCiTestsPart2:
             subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
             commit_unity_scope_paths(repo, {catalog: registrations([edit], [play, "Unity.Tests.PlayMode.Second"], [sdk_test])})
             head = commit_unity_scope_paths(repo, {"README.md": "new"})
-            output.write_text("", encoding="utf-8")
-            result = run_unity_gate_step(repo, "unity_scope", EVENT_NAME="push", BEFORE_SHA=base,
-                                         HEAD_SHA=head, GITHUB_OUTPUT=str(output))
-            self.assertEqual(0, result.returncode, result.stderr)
-            self.assertIn("unity_required=true", output.read_text(encoding="utf-8").splitlines())
-
-            output.write_text("", encoding="utf-8")
-            result = run_unity_gate_step(repo, "unity_scope", EVENT_NAME="workflow_dispatch",
-                                         DISTRO_INPUT="humble", HEAD_SHA=head, GITHUB_OUTPUT=str(output))
-            self.assertEqual(0, result.returncode, result.stderr)
-            self.assertEqual(
-                ["unity_required=true", "distro_compile=true", "packaged_typesupport=true"],
-                output.read_text(encoding="utf-8").splitlines(),
-            )
-
-            output.write_text("", encoding="utf-8")
-            result = run_unity_gate_step(repo, "unity_scope", EVENT_NAME="push", BEFORE_SHA="0" * 40,
-                                         HEAD_SHA=head, GITHUB_OUTPUT=str(output))
-            self.assertEqual(0, result.returncode, result.stderr)
-            self.assertIn("unity_required=true", output.read_text(encoding="utf-8").splitlines())
+            for event, before, expected in (("push", base, unity), ("workflow_dispatch", "", full_unity),
+                                            ("push", "0" * 40, unity)):
+                with self.subTest(event=event, before=before):
+                    output.write_text("", encoding="utf-8")
+                    result = run_unity_gate_step(
+                        repo, "unity_scope", EVENT_NAME=event, BEFORE_SHA=before, DISTRO_INPUT="humble",
+                        HEAD_SHA=head, GITHUB_OUTPUT=str(output),
+                    )
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    outputs = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
+                    self.assertEqual(expected, outputs)
 
     def test_unity_scope_consumes_all_changed_paths_before_matching(self) -> None:
         """A large changed-path list must not abort on a short-circuiting grep pipe."""

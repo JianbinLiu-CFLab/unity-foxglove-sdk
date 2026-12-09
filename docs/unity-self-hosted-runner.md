@@ -3,14 +3,19 @@
 The `Unity batch compile and path-aware gate` workflow (`.github/workflows/unity-compile.yml`) compiles the Unity
 project on a self-hosted Windows runner. Branch protection requires its `unity-required` check.
 
-- A pull request that changes Unity import inputs (`Packages/*/Runtime|Editor|Plugins/`, `Packages/*/package.json`,
-  `Unity2Foxglove/Assets|Packages|ProjectSettings/`, `*.asmdef`, `*.asmref`, `*.meta`) needs a successful
-  `unity-compile` run before it can merge.
-- Other pull requests skip `unity-compile`, and `unity-required` passes.
+- Unity import inputs require Unity CI. These include package Runtime, Editor, Plugins, Tests/Runtime and Tests/Unit
+  paths, package manifests, Unity project inputs, and `.asmdef`, `.asmref` and `.meta` files.
+- Under `Packages/dev.unity2foxglove.sdk/Tests/Runtime/` and `Packages/dev.unity2foxglove.sdk/Tests/Unit/`, scope exempts
+  modifications to `.cs` and `.csproj` files and deletions of `.cs` and `.meta` files. Additions, renames, `.meta`
+  modifications and other changes in those directories require Unity.
+- Changing `unity-editmode` or `unity-playmode` in `required_behavior_runs` in the
+  [source-text ratchet catalog](../Scripts/validation/source_text_ratchet_replacements.json) requires Unity. Changes
+  limited to other lanes use the regular path rules.
+- When scope succeeds with Unity unneeded, the Unity jobs skip and `unity-required` passes.
 - When no runner is online, a Unity-scoped pull request waits. Merging it requires a runner; the gate does not fall
   back to an advisory result.
-- Same-repository pull requests use the regular `pull_request` workflow. The trusted `pull_request_target` path evaluates
-  fork scope, fails `unity-required`, and does not schedule the self-hosted runner. The repository
+- The `pull_request` workflow evaluates fork scope on a hosted runner. Unity-scoped fork changes fail `unity-required`
+  and leave the self-hosted jobs skipped. The repository
   requires approval for every outside collaborator (`all_external_contributors`) before any fork workflow can run; do
   not approve untrusted `.github/workflows` changes. A maintainer must move trusted Unity-scoped changes to a branch in
   this repository.
