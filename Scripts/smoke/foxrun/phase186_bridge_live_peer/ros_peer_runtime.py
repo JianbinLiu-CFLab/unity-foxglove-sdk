@@ -120,7 +120,7 @@ def run_ros_peer(config: Mapping[str, Any]) -> Mapping[str, Any]:
             )
 
         expected_outbound = set(subscriptions)
-        reoffer = config["caseId"] == "reconnect-degraded-recovery" and bool(publishers)
+        reoffer = config["caseId"] in POST_RECONNECT_EXERCISE_CASES and bool(publishers)
         next_reoffer = time.monotonic() + RECONNECT_REOFFER_INTERVAL_SECONDS
 
         def outbound_ready() -> bool:
