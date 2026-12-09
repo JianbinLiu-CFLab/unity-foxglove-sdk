@@ -147,7 +147,7 @@ The following tracked files provide project-side evidence for claims made in thi
 - `Packages/dev.unity2foxglove.sdk/Documentation~/en/15_Secure_WSS.md` - local WSS/browser workflow and security boundary.
 - `Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs` - runtime validation entry point and phase coverage.
 - `Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115FValidation.cs` - reader-mediated Roslyn/reflection generation-model equivalence, hard type fixture coverage, and analyzer DLL freshness validation.
-- `Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase44Validation.cs` - official schema coverage validation.
+- `Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/OfficialProtobufSchemaCoverageTests.cs` - official schema coverage tests.
 - `Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase52Validation.cs` - WSS/origin/token/certificate validation.
 
 ## Claim Boundary

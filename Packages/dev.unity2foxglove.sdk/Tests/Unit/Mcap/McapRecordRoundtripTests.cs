@@ -137,7 +137,14 @@ namespace Unity.FoxgloveSDK.UnitTests
             var (st, et, size, crc, comp, _, recs) = McapRecordReader.DecodeChunk(records[0].Content);
             Assert.True(st == 100, "chunk start");
             Assert.True(et == 200, "chunk end");
-            Assert.True(recs.Length > 0, "chunk has inner records");
+            var (_, innerRecords, _) = McapRecordReader.Parse(recs);
+            var message = innerRecords.Single(record => record.Opcode == 0x05);
+            var (channelId, sequence, logTime, publishTime, payload) =
+                McapRecordReader.DecodeMessage(message.Content);
+            Assert.True(channelId == 1, "chunk message channel id");
+            Assert.True(sequence == 1, "chunk message sequence");
+            Assert.True(logTime == 100 && publishTime == 100, "chunk message timestamps");
+            Assert.True(payload.SequenceEqual(new byte[] { 1 }), "chunk message payload");
         }
 
         [Fact]
@@ -187,12 +194,20 @@ namespace Unity.FoxgloveSDK.UnitTests
             var r = new McapRecorder(ms, chunkSizeBytes: 256);
             r.AddChannel(1, "/t", "json", "", "", "");
             for (var i = 0; i < 5; i++)
-                r.WriteMessage(1, (ulong)(i * 1_000_000), new byte[] { (byte)i });
+                r.WriteMessage(1, (ulong)(i * 1_000_000), new byte[] { i == 0 ? (byte)0x05 : (byte)i });
             r.Close();
             var data = ms.ToArray();
             var (_, records, _) = McapRecordReader.Parse(data);
             var chunkRecs = records.Where(x => x.Opcode == 0x06).ToList();
             Assert.True(chunkRecs.Count >= 1, $"Has chunk records (got {chunkRecs.Count})");
+            var totalMsgs = 0;
+            foreach (var cr in chunkRecs)
+            {
+                var (st, et, size, crc, comp, _, recs) = McapRecordReader.DecodeChunk(cr.Content);
+                var (_, innerRecords, _) = McapRecordReader.Parse(recs);
+                totalMsgs += innerRecords.Count(record => record.Opcode == 0x05);
+            }
+            Assert.True(totalMsgs == 5, $"Chunk records contain exactly 5 messages (got {totalMsgs})");
         }
 
         [Fact]
@@ -246,11 +261,25 @@ namespace Unity.FoxgloveSDK.UnitTests
             r.Close();
             var data = ms.ToArray();
             var (_, records, _) = McapRecordReader.Parse(data);
-            var found = records
-                .Where(rec => rec.Opcode == 0x06)
-                .SelectMany(rec => McapRecordReader.Parse(McapRecordReader.DecodeChunk(rec.Content).records).records)
-                .Count(rec => rec.Opcode == 0x05);
-            Assert.True(found >= 1, $"Dual write: {found} messages in MCAP");
+            var found = 0;
+            var payloadMatches = 0;
+            foreach (var rec in records)
+            {
+                if (rec.Opcode == 0x06)
+                {
+                    var (st, et, sz, crc, comp, _, inner) = McapRecordReader.DecodeChunk(rec.Content);
+                    var (_, innerRecords, _) = McapRecordReader.Parse(inner);
+                    foreach (var message in innerRecords.Where(x => x.Opcode == 0x05))
+                    {
+                        found++;
+                        var decoded = McapRecordReader.DecodeMessage(message.Content);
+                        if (decoded.data.SequenceEqual(new byte[] { 42 }))
+                            payloadMatches++;
+                    }
+                }
+            }
+            Assert.True(found == 1, $"Dual write: exactly one message in MCAP (got {found})");
+            Assert.True(payloadMatches == 1, "Dual write: recorded payload matches published byte 42");
         }
 
         [Fact]
@@ -259,8 +288,15 @@ namespace Unity.FoxgloveSDK.UnitTests
             var ms = new MemoryStream();
             var r = new McapRecorder(ms);
             r.Close();
+            var firstLength = ms.Length;
             r.Close(); // must not throw
-            Assert.True(ms.Length > 0, "Close writes a valid MCAP payload");
+            var secondLength = ms.Length;
+            var data = ms.ToArray();
+            var (hasLeadingMagic, records, hasTrailingMagic) = McapRecordReader.Parse(data);
+            Assert.True(firstLength == secondLength,
+                $"Close is idempotent and does not append bytes (first={firstLength}, second={secondLength})");
+            Assert.True(hasLeadingMagic && hasTrailingMagic && records.Count >= 2,
+                "Close writes a complete MCAP container with terminal magic");
         }
 
         /// <summary>Minimal no-op transport for the dual-write test.</summary>

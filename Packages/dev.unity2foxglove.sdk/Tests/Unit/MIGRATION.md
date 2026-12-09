@@ -54,15 +54,15 @@ The runtime checks are being regrouped by product module instead of by phase num
 | Phase140_17 | Lidar | `Sensors/LidarProfileAndPatternTests` | partial | Behavioral 140-17D/E only. Source-text checks (Slice/Contains on `.cs`) stay → Phase 3 Roslyn. |
 | Phase134_8 | Mcap | `Mcap/McapLengthPrefixBoundsTests` | full | |
 | Phase134_9 | Mcap | `Mcap/McapReaderIndexingTests` | full | |
-| Phase10 | Mcap | `Mcap/McapRecordRoundtripTests` | full | Links shared `McapRecordReader` helper. |
+| Phase10 | Mcap | `Mcap/McapRecordRoundtripTests` | full | Links shared `McapRecordReader` helper. Chunk message, multi-message, dual-write and close checks carry the full console assertions. |
 | Phase24D | Mcap | `Mcap/McapMixedSchemaGuardTests` | full | |
 | Phase34 | Mcap | `Mcap/McapAttachmentAndSummaryCrcTests` | full | |
 | Phase37 | Mcap | `Mcap/McapDirectMessageRecordsTests` | full | |
-| Phase148 | Routing | `Routing/SinkChannelFilterTests` | partial | Pure per-sink channel filtering behavior is covered in xUnit with semantic test names. Filters are start-time/static routing policy: configure before `FoxgloveRuntime.Start`, stop before changing, and do not hot-swap during an active session. Console phase remains as a compatibility runner and registry check during Phase148. |
+| Phase148 | Routing | `Routing/SinkChannelFilterTests` | full | Pure per-sink channel filtering behavior is covered in xUnit with semantic test names. Filters are start-time/static routing policy: configure before `FoxgloveRuntime.Start`, stop before changing, and do not hot-swap during an active session. |
 | Phase150 | Schemas | `Schemas/ProtoSchemaCatalogTests` | partial | Pure CLR-type protobuf catalog lookup behavior is covered in xUnit. Manager channel facade/source-shape and Unity-facing API boundaries stay in the console runner. |
 | Phase179 | FoxRun native ROS2 subscriptions | `FoxRun/FoxRunEndpointResolverTests`, `FoxRun/FoxRunRos2BindingGenerationTests`, `FoxRun/FoxRunInboundTests`, `Ros2ForUnity/FoxRunRos2NativeSubscriptionAdapterTests` | partial | Pure provider, diagnostic, router coexistence, generated-binding, latest-wins, and optional-runtime behavior run in xUnit. Repository/CI wiring, public sample/Player builder shape, and Linux/Unity Editor/Player interoperability remain in the console runner or local manual matrix. |
 | Phase36 | Transport | `Transport/TransportStatsSnapshotTests` | partial | Pure-logic 36A / 36B-1..6 migrated. Real-socket `TestDisconnectedClientDropsRetained` + `TestRuntimeAccessorLifecycle` stay in console (integration, handled later). |
-| Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | partial | Pure-logic migrated (capabilities, logger, service registry/call, param subscription, time-frame). Real-server `TestStopStartPreservesParameters` + `TestHandlerDelegateSuccessAndFailure` (bind fixed ports 18795/18796) stay in console. |
+| Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | full | Capabilities, logger, service registry/call, param subscription and time-frame checks, plus the Stop/Start parameter survival and handler delegate checks on an injected fake transport. |
 | Phase6 | Protocol | `Protocol/ParameterAndServiceTests` | full | All checks are fake-transport pure logic (capabilities, parameter store/subscriptions, service advertise, binary codec, call timeout/sweep). |
 | Phase140_21 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape and pure validator checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_22 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
@@ -96,9 +96,52 @@ The runtime checks are being regrouped by product module instead of by phase num
 | Phase140_95 | Harness | `Harness/RemoteTimelineOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_96 | Harness | `Harness/ConformancePerformanceOptimizationTests` | full | Source-shape and hygiene-scope checks migrated to Roslyn/xUnit; console checks removed in Phase 4. |
 
+## Moving checks to xUnit
+
+A runtime check that observes behavior in process moves to xUnit, and its flag is retired. Plan 221 batch A is the reference.
+
+- **Place.** Put the tests in `Tests/Unit/<Domain>/<Feature>Tests.cs`. Tests of another package's code go to that package's unit project, for example ROS2 CDR builders to `dev.unity2foxglove.ros2bridge/Tests/Unit/`. Name the class after the feature, not the phase. One runtime type may split into several classes when it covers unrelated features.
+- **Shape.** Use namespace `Unity.FoxgloveSDK.UnitTests.<Domain>`. In `Protocol/` and `Schemas/` use `Unity.FoxgloveSDK.UnitTests`, as the existing files there do, because a `.Protocol` or `.Schemas` segment hides the product namespace of the same name. Declare a `public sealed class` with `[Trait("Domain", "<Domain>")]` and a one-line `/// <summary>`, and give the file a Unity `.meta`.
+- **Port.** Each old check method becomes one `[Fact]`, named without its `Test` or `Verify` prefix. `Check(condition, message)` becomes `Assert.True(condition, message)` with the same message. Drop pass counters, console output and `Validate()`. Fixtures and nested fakes keep their bodies and names, and helpers stay `private`. Write a lambda instead of a method group, so that `source_text_delegate_targets.tsv` gains no rows.
+- **Already covered.** When an existing xUnit test has the same setup, input, observation and failure, delete the runtime check. When the existing test is weaker, copy the missing assertions into it.
+- **Source-text sub-checks.** Replace them with behavior, such as a call, a thrown exception or a compile-time typed read, or drop them with a reason listed below. Never move a source-text assertion into xUnit.
+- **Retire.** Remove the registry entry, the runtime file and its `Decomposed/` partials with their `.meta`, the `Compile Include`, the delegate manifest rows, and the stale `phase_paths` in `structure_guard_baseline.json`. Update the external callers of the flag. Keep any manual tool on its flag under `Runtime/<Module>/`.
+- **Stay in the runner.** A check stays when it has a path reader whose change needs a ratchet approval, needs Unity, ROS2 or Foxglove Desktop, or only reads source.
+
+## Retired runtime flags
+
+| Retired flag | Replacement | Kept in runner |
+|---|---|---|
+| `--phase14` | `FoxRun/FoxRunAttributeTests` | |
+| `--phase44` | `Schemas/OfficialProtobufSchemaCoverageTests` | `--phase44-all-schemas-mcap` tool in [`Runtime/Schemas/AllSchemasMcapGenerator.cs`](../Runtime/Schemas/AllSchemasMcapGenerator.cs) |
+| `--phase48` | `Sensors/CameraCompressedImageBuilderTests` | |
+| `--phase49` | `Sensors/SensorMessageBuilderTests` | |
+| `--phase134-7` | `Protocol/PlaybackControlRequestBoundsTests`, `Core/InputValidationPolicyTests` | |
+| `--phase134-8` | `Mcap/McapLengthPrefixBoundsTests` | |
+| `--phase134-9` | `Mcap/McapReaderIndexingTests` | |
+| `--phase134-10` | `Replay/McapDataLoaderQueryBudgetTests` | |
+| `--phase134-11` | `Schemas/SchemaDescriptorImmutabilityTests`; the SceneUpdate CDR guard is in ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
+| `--phase134-15` | ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
+| `--phase138d` | `Sensors/ImuSchemaRegistrationTests` | |
+| `--phase147` | `FoxRun/GeneratedSourceLiteralTests` | |
+| `--phase148` | `Routing/SinkChannelFilterTests` | |
+| `--phase149c` | `Mcap/McapPrivateRecordTests` | |
+
+`--phase5`, `--phase7`, `--phase8` and `--phase10` already have full xUnit replacements: `Core/RuntimeClockAndLifecycleTests` and `Core/PackageLinkXmlTests`, `Protocol/ServiceAndCapabilityTests`, `Protocol/ConnectionGraphAndClientPublishTests` and `Mcap/McapRecordRoundtripTests`. Their runtime files stay until batch B, because `--phase134-33` reads them by path.
+
+Checks that were not carried over:
+- 134-11D-1 and 134-15H-4 asserted comment text. `DefaultRegistryClonesRawContentOnRegister` and the 134-15H-1..3 writer checks cover the behavior.
+- 134-11K-1 read the `FoxgloveTimeUtil` source for a tick-precision anchor; no deterministic test can observe it. `NowUnixTimeNsInWindow` covers the clock window.
+- 134-15A-3 read the source of the runtime test helper `Ros2CdrTestReader`, not product code.
+- 134-15D-8 read whether the schema-name source references builder constants; 134-15D-1..7 assert the values.
+- Phase5 `Assets/link.xml` absence is already asserted by `Harness/Phase173109ReviewTests.FoxRunGeneratedLinkXmlIsIgnoredAndDemoLinkCopyIsRemoved`.
+- 147-14 and the Phase148 and Phase149C registry checks asserted their own registry entries.
+
+Checks replaced by behavior: 134-11I-2 reads each primitive list through its concrete type; 134-11J-1 and 134-15G-1..3 serialize unsupported SceneUpdate primitives, an out-of-range deletion type and an unmapped point-cloud field type. 134-10L-1 now fails the test that leaves its temporary MCAP behind.
+
 ## Deferred (not yet migrated)
 
-- **Real-socket / integration** (stay in console for now): Phase1, Phase3, Phase8,
+- **Real-socket / integration** (stay in console for now): Phase1, Phase3,
   Phase28, Phase33, and the two Phase36 socket checks above.
 - **Source-text / structural** (→ Roslyn, Phase 3): the `source` bucket from the
   Phase 0 triage manifest.
