@@ -18,6 +18,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     internal static class McapReplayLoadChecks
     {
+        /// <summary>Replay rejects an unfinalized file and logs its name and reason.</summary>
         internal static void VerifyReplayLoadReportsUnfinalizedFile()
         {
             var path = Path.Combine(Path.GetTempPath(), "unity2foxglove_unfinalized_replay.mcap");
@@ -44,6 +45,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
+        /// <summary>Loading a second file disposes the stream of the first file.</summary>
         internal static void VerifyReplayLoadDisposesPreviousStream()
         {
             var first = Path.Combine(Path.GetTempPath(), "phase31-replay-first-" + Guid.NewGuid().ToString("N") + ".mcap");

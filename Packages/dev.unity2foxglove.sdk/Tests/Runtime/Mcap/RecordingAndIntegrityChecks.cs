@@ -19,6 +19,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     internal static class RecordingAndIntegrityChecks
     {
+        /// <summary>CRC32 is deterministic and non-zero for non-empty input.</summary>
         internal static void VerifyCrc32Deterministic()
         {
             var data = new byte[] { 0x01, 0x02, 0x03, 0x04 };
@@ -28,12 +29,14 @@ namespace Unity.FoxgloveSDK.Tests
             Check(c1 != 0, "CRC32 non-zero for non-empty input");
         }
 
+        /// <summary>CRC32 of empty input is zero.</summary>
         internal static void VerifyCrc32ZeroOnEmpty()
         {
             var crc = Crc32Helper.Compute(Array.Empty<byte>());
             Check(crc == 0, "CRC32 zero for empty input (0xFFFFFFFF XOR 0xFFFFFFFF = 0)");
         }
 
+        /// <summary>A written chunk is read back with a valid CRC and its uncompressed size.</summary>
         internal static void VerifyCrc32Roundtrip()
         {
             // Write a minimal MCAP with one chunk, verify CRC matches on read.
@@ -103,6 +106,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(uncompressed.Length == raw.Length, "roundtrip: uncompressed size matches");
         }
 
+        /// <summary>The reader rejects a file with a wrong leading magic.</summary>
         internal static void VerifyMalformedMagicRejected()
         {
             var ms = new MemoryStream(new byte[45]);
@@ -111,6 +115,7 @@ namespace Unity.FoxgloveSDK.Tests
             catch (InvalidDataException) { /* expected */ }
         }
 
+        /// <summary>The reader rejects a truncated stream.</summary>
         internal static void VerifyTruncatedStreamRejected()
         {
             // Stream shorter than the minimum valid MCAP (magic + footer + trailing magic = 45 bytes).
@@ -121,6 +126,7 @@ namespace Unity.FoxgloveSDK.Tests
             catch (InvalidDataException) { /* also acceptable */ }
         }
 
+        /// <summary>The reader rejects a file with a wrong trailing magic.</summary>
         internal static void VerifyTrailingMagicMismatchRejected()
         {
             var bytes = BuildMinimalSummaryOnlyMcap();
@@ -130,6 +136,7 @@ namespace Unity.FoxgloveSDK.Tests
             catch (InvalidDataException) { /* expected */ }
         }
 
+        /// <summary>Recorder close still writes the trailing magic after a recording failure.</summary>
         internal static void VerifyRecorderCloseFinalizesAfterFailureFlag()
         {
             using var ms = new MemoryStream();
@@ -145,6 +152,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(HasTrailingMagic(bytes), "recorder close writes trailing magic even after recording failure");
         }
 
+        /// <summary>A recorder that owns its file stream finalizes and closes it on dispose.</summary>
         internal static void VerifyRecorderOwnsFileStreamWhenRequested()
         {
             var path = Path.Combine(Path.GetTempPath(), "unity2foxglove_owned_recorder_stream.mcap");
@@ -181,6 +189,7 @@ namespace Unity.FoxgloveSDK.Tests
             return true;
         }
 
+        /// <summary>A chunk CRC mismatch is reported without throwing.</summary>
         internal static void VerifyCrcMismatchDetected()
         {
             var bytes = BuildChunkMcap(crcOverride: 0xDEADBEEF);
@@ -192,6 +201,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!crcValid, "CRC mismatch detected without throwing");
         }
 
+        /// <summary>A channel with an empty topic is decoded with the empty topic kept.</summary>
         internal static void VerifyZeroLengthTopicHandled()
         {
             var ms = new MemoryStream();
@@ -213,6 +223,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(summary.Channels[0].Topic == "", "zero topic: empty string preserved");
         }
 
+        /// <summary>The reader rejects an attachment record in the summary section.</summary>
         internal static void VerifyAttachmentInSummaryRejected()
         {
             // Craft a minimal MCAP with an attachment record in the summary section.
@@ -259,6 +270,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
+        /// <summary>The reader skips attachment index records and still decodes schemas.</summary>
         internal static void VerifyAttachmentIndexSafeSkip()
         {
             var ms = new MemoryStream();
@@ -295,6 +307,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(summary.Schemas.Count == 1, "attachment index skip: schema still decoded");
         }
 
+        /// <summary>Builds a finalized MCAP file with only a summary section.</summary>
         internal static byte[] BuildMinimalSummaryOnlyMcap()
         {
             var ms = new MemoryStream();

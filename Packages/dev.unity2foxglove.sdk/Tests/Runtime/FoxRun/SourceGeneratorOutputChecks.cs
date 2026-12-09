@@ -16,6 +16,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     internal static class SourceGeneratorOutputChecks
     {
+        /// <summary>One field emits one topic and its GetTopic case.</summary>
         internal static void VerifySingleTopic()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
@@ -27,6 +28,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(output.Contains("case 0: return new FoxgloveLogTopicInfo"), "GetTopic case 0");
         }
 
+        /// <summary>Fields on the same topic share one topic and one captured sample.</summary>
         internal static void VerifyTwoFieldsSameTopic()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
@@ -42,6 +44,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "grouped fields in JSON use the one-sample capture");
         }
 
+        /// <summary>Fields on different topics emit one switch case each.</summary>
         internal static void VerifyTwoTopics()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
@@ -55,6 +58,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!output.Contains("case 2:"), "no extra case");
         }
 
+        /// <summary>A Vector3 field is published as x, y and z from one captured sample.</summary>
         internal static void VerifyVector3Decomp()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
@@ -75,6 +79,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "Vector3 decomp uses the one-sample capture");
         }
 
+        /// <summary>A Quaternion field is published as x, y, z and w from one captured sample.</summary>
         internal static void VerifyQuaternionDecomp()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
@@ -95,6 +100,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "Quaternion decomp uses the one-sample capture");
         }
 
+        /// <summary>A Color field is published as r, g, b and a from one captured sample.</summary>
         internal static void VerifyColorDecomp()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
@@ -115,6 +121,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "Color decomp uses the one-sample capture");
         }
 
+        /// <summary>Leading underscores are removed from published field names.</summary>
         internal static void VerifyUnderscoreStrip()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
@@ -130,6 +137,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "underscore not raw in JSON");
         }
 
+        /// <summary>A class in the global namespace is emitted without a namespace block.</summary>
         internal static void VerifyGlobalNamespace()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
@@ -141,6 +149,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(output.Contains("partial class GlobalClass"), "class declaration");
         }
 
+        /// <summary>The declared schema name is passed to PublishJson.</summary>
         internal static void VerifySchemaName()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
@@ -152,6 +161,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(output.Contains("PublishJson(\"/t\", \"my.Schema\""), "schema name in PublishJson");
         }
 
+        /// <summary>Generated code has the auto-generated header, Preserve attribute and log source members.</summary>
         internal static void VerifyOutputStructure()
         {
             var members = new List<FoxgloveSourceEmitter.TopicMember>
