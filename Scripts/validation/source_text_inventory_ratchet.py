@@ -17,10 +17,12 @@ from typing import Callable
 try:
     from . import source_text_inventory_flow as _flow_module
     from .source_text_inventory_delegate_ratchet import _delegate_manifest_failures
+    from .source_text_inventory_retirement import _verified_retirement_flags
     from .source_text_inventory_text import _balanced_call_end, _normalize_csharp_expression, _split_first_argument
 except ImportError:
     import source_text_inventory_flow as _flow_module
     from source_text_inventory_delegate_ratchet import _delegate_manifest_failures
+    from source_text_inventory_retirement import _verified_retirement_flags
     from source_text_inventory_text import _balanced_call_end, _normalize_csharp_expression, _split_first_argument
 
 try:
@@ -29,7 +31,7 @@ try:
         RATCHET_APPROVALS_PATH,
         RATCHET_CLASSES,
         _archive_revision,
-        _file_has_source_assertion,
+        _first_missing_live_assertion,
         _helper_signatures_at_head,
         _helper_signatures_at_revision,
         _apply_ratchet_replacements,
@@ -55,7 +57,7 @@ except ImportError:
         RATCHET_APPROVALS_PATH,
         RATCHET_CLASSES,
         _archive_revision,
-        _file_has_source_assertion,
+        _first_missing_live_assertion,
         _helper_signatures_at_head,
         _helper_signatures_at_revision,
         _apply_ratchet_replacements,
@@ -686,21 +688,17 @@ def _verify_count_ratchet(
             print(f"SOURCE_TEXT_RATCHET_INVALID {error}")
         return 1
 
-    base_file_paths: dict[str, str] = {}
-    for row in base_rows:
-        normalized = _ratchet_path(row.get("file", ""))
-        original = str(row.get("file", "")).strip().replace("\\", "/")
-        base_file_paths.setdefault(normalized, original)
-    base_files = set(base_file_paths)
     head_files = {_ratchet_path(row.get("file", "")) for row in rows}
-    for missing_file in sorted(base_files - head_files):
-        live_path = root / base_file_paths[missing_file]
-        if _file_has_source_assertion(live_path):
-            print(
-                f"SOURCE_TEXT_RATCHET_INVENTORY_INCOMPLETE file={missing_file} "
-                "live_assertion_without_inventory_row"
-            )
-            return 1
+    missing_file = _first_missing_live_assertion(root, base_rows, head_files)
+    if missing_file is not None:
+        print(f"SOURCE_TEXT_RATCHET_INVENTORY_INCOMPLETE file={missing_file} live_assertion_without_inventory_row")
+        return 1
+
+    retirements = _verified_retirement_flags(root, revision, base_rows, head_files)
+    retired_paths = set(retirements)
+    retired_keys = {_ratchet_path(path) for path in retired_paths}
+    for path, flags in sorted(retirements.items()):
+        print(f"SOURCE_TEXT_RATCHET_RETIREMENT_VERIFIED file={path} flags={','.join(sorted(flags))}")
 
     base_counts = _ratchet_counts(base_rows)
     head_counts = _ratchet_counts(rows)
@@ -723,7 +721,7 @@ def _verify_count_ratchet(
                 f"SOURCE_TEXT_RATCHET_CLASS_C_INCREASE file={file_name} "
                 f"flag={validation_flag} base={base_c} head={head_c}"
             )
-        elif head_c < base_c:
+        elif head_c < base_c and file_name not in retired_keys:
             failures.append(
                 f"SOURCE_TEXT_RATCHET_CLASS_C_DECREASE file={file_name} "
                 f"flag={validation_flag} base={base_c} head={head_c}"
@@ -731,7 +729,7 @@ def _verify_count_ratchet(
         for row_class in ("A", "B"):
             base_count = base_counts[(file_name, validation_flag, row_class)]
             head_count = head_counts[(file_name, validation_flag, row_class)]
-            if head_count < base_count:
+            if head_count < base_count and file_name not in retired_keys:
                 failures.append(
                     f"SOURCE_TEXT_RATCHET_CLASS_{row_class}_DECREASE file={file_name} "
                     f"flag={validation_flag} base={base_count} head={head_count}"
@@ -831,7 +829,7 @@ def _verify_count_ratchet(
         head_helpers,
         changed_source_paths,
     )
-    failures.extend(_reader_helper_failures(root, revision, base_helpers, head_helpers, reader_names))
+    failures.extend(_reader_helper_failures(root, revision, base_helpers, head_helpers, reader_names, retired_paths))
     harness_failures, harness_errors = _harness_change_failures(
         root,
         revision,
@@ -841,7 +839,7 @@ def _verify_count_ratchet(
         head_helpers,
         approved_reader_helpers,
         reader_changes_isolated,
-        changed_source_paths,
+        retired_paths,
     )
     failures.extend(harness_failures)
     approval_errors.extend(harness_errors)

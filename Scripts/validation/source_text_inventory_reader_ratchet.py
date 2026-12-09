@@ -11,6 +11,7 @@ from pathlib import Path
 try:
     from . import source_text_inventory_flow as _flow_module
     from . import source_text_inventory_readers as _readers_module
+    from .source_text_inventory_retirement import RETIREMENT_REGISTRY
     from .source_text_inventory_ratchet_helpers import (
         _discovered_readers,
         _apply_harness_replacements,
@@ -21,6 +22,7 @@ try:
 except ImportError:
     import source_text_inventory_flow as _flow_module
     import source_text_inventory_readers as _readers_module
+    from source_text_inventory_retirement import RETIREMENT_REGISTRY
     from source_text_inventory_ratchet_helpers import (
         _discovered_readers,
         _apply_harness_replacements,
@@ -34,7 +36,8 @@ def _reader_helper_failures(
     revision: str,
     base_helpers: dict[tuple[str, str], str],
     head_helpers: dict[tuple[str, str], str],
-    reader_names: frozenset[str] = frozenset(),
+    reader_names: frozenset[str],
+    retired_paths: set[str],
 ) -> list[str]:
     """Fail seed or discovered reader changes in base files unless the trusted base approves the exact digests."""
     _, names = _discovered_readers(root)
@@ -55,6 +58,8 @@ def _reader_helper_failures(
         base_digest = base_helpers.get((relative, helper), empty)
         head_digest = head_helpers.get((relative, helper), empty)
         if base_digest == head_digest or relative not in base_files:
+            continue
+        if relative in retired_paths and (relative, helper) not in head_helpers:
             continue
         if not (_readers_module._text_module.SEED_READER_NAME.fullmatch(name) or name in names):
             continue
@@ -190,7 +195,7 @@ def _harness_change_failures(
     head_helpers: dict[tuple[str, str], str],
     approved_reader_helpers: set[tuple[str, str]],
     reader_changes_isolated: bool,
-    changed_source_paths: set[str],
+    retired_paths: set[str],
 ) -> tuple[list[str], list[str]]:
     """Fail closed when a source assertion's harness signature changes unexpectedly."""
     base_harness: dict[tuple[str, str, str], Counter[str]] = {}
@@ -200,13 +205,13 @@ def _harness_change_failures(
     for row in head_rows:
         head_harness.setdefault(_ratchet_key(row), Counter())[str(row.get("harness_signature", ""))] += 1
     changed_helpers = {
-        (_ratchet_path(path), helper)
+        (path, helper)
         for path, helper in set(base_helpers) | set(head_helpers)
         if base_helpers.get((path, helper)) != head_helpers.get((path, helper))
     }
     only_approved_reader_changes = (
         bool(changed_helpers)
-        and changed_helpers <= approved_reader_helpers
+        and {(_ratchet_path(path), helper) for path, helper in changed_helpers} <= approved_reader_helpers
         and reader_changes_isolated
     )
     failures: list[str] = []
@@ -226,8 +231,8 @@ def _harness_change_failures(
         failures,
         base_rows,
         head_rows,
-        changed_helpers,
-        changed_source_paths,
+        {key for key in changed_helpers if key[0] not in retired_paths or key in head_helpers},
+        retired_paths | {RETIREMENT_REGISTRY} if retired_paths else set(),
     )
     return failures, approval_errors
 
