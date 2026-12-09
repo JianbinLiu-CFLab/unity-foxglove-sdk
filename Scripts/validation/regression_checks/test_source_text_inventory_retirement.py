@@ -12,7 +12,7 @@ from .test_source_text_inventory_semantics import _FixtureSupport
 
 
 class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
-    """Limit retirement to a deleted Structural validation and its registration."""
+    """Limit automatic retirement to deleted, non-default Structural known failures."""
 
     def _run_retirement(self, case):
         """Compare two committed snapshots through the inventory CLI."""
@@ -37,10 +37,18 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
             validation.write_text(source, encoding="utf-8")
             registry = runtime / "PhaseValidationRegistry.cs"
             evidence = "Behavior" if case == "behavior" else "Structural"
+            default_option = {
+                "default_enabled": "includeInDefault: true, ",
+                "default_implicit": "",
+            }.get(case, "includeInDefault: false, ")
             entry = (f'    Ci("--phase-fixture", "fixture", FixtureValidation.Validate,\n'
-                     f"        includeInDefault: false, evidence: ValidationEvidence.{evidence}),\n")
+                     f"        {default_option}evidence: ValidationEvidence.{evidence}),\n")
             survivor = '    Ci("--phase-other", "other", OtherValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
             registry.write_text(entry + survivor, encoding="utf-8")
+            known_failures = root / "Scripts/validation/ci_safe_known_failures.txt"
+            known_failure = "  --phase-fixture  # Fixture failure\n"
+            base_failures = "# --phase-fixture\n" if case == "head_only_known_failure" else known_failure
+            known_failures.write_text(base_failures, encoding="utf-8")
             project = runtime / "FoxgloveSdk.Tests.csproj"
             include = "FixtureValidation.cs" if case != "outside_runtime" else "../Unit/FixtureValidation.cs"
             compile_line = f'    <Compile Include="{include}" />\n'
@@ -57,6 +65,8 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 if case == "registry_edit":
                     survivor = survivor.replace('"other"', '"altered"')
                 registry.write_text(survivor, encoding="utf-8")
+            if case in {"complete", "head_only_known_failure"}:
+                known_failures.write_text(known_failure if case == "head_only_known_failure" else "", encoding="utf-8")
             subprocess.run(["git", "add", "-A"], cwd=root, check=True)
             subprocess.run(["git", "commit", "-qm", "apply candidate retirement"], cwd=root, check=True)
             output = io.StringIO()
@@ -65,7 +75,7 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
             return code, output.getvalue()
 
     def test_retires_a_deleted_structural_validation_without_approval(self):
-        """Allow the exact Registry and project removals for a deleted Structural validation."""
+        """Allow exact deletion of a Structural known failure excluded from the default run."""
         code, output = self._run_retirement("complete")
         self.assertEqual(0, code, output)
         self.assertIn("SOURCE_TEXT_RATCHET_RETIREMENT_VERIFIED", output)
@@ -74,7 +84,11 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
 
     def test_keeps_the_count_ratchet_for_ineligible_retirements(self):
         """Keep the existing count failures for candidates outside the retirement contract."""
-        for case in ("registered", "behavior", "partial", "registry_edit", "outside_runtime"):
+        cases = (
+            "registered", "behavior", "partial", "registry_edit", "outside_runtime",
+            "head_only_known_failure", "default_enabled", "default_implicit",
+        )
+        for case in cases:
             with self.subTest(case=case):
                 code, output = self._run_retirement(case)
                 self.assertEqual(1, code, output)
