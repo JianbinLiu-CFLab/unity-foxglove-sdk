@@ -199,7 +199,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
 
                 Assert.Equal(FoxRunRos2InterfaceSourcePreflightState.RevisionRequired, result.State);
                 Assert.Equal(FoxRunRos2InterfaceSourcePreflightDiagnosticCode.LockedSchemaChanged, result.DiagnosticCode);
-                Assert.Contains("_vN", result.Action, StringComparison.Ordinal);
+                Assert.Contains("Restore the locked v1 DTO schema", result.Action, StringComparison.Ordinal);
             });
         }
 

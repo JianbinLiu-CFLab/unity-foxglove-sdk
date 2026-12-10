@@ -241,6 +241,10 @@ namespace Unity.FoxgloveSDK.Editor
             if (type == null)
                 throw new ArgumentNullException(nameof(type));
 
+            var unsupported = Ros2CustomPublishEmitter.UnsupportedPublishGroup(type);
+            if (unsupported != null)
+                throw new InvalidOperationException("FOXR2F012: " + Ros2CustomPublishEmitter.UnsupportedPublishMessage(unsupported));
+
             var members = type.Members
                 .Select(FoxRunR2fuTopicMember.Create)
                 .ToList();

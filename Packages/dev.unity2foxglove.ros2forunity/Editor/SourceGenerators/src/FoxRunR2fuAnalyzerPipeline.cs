@@ -164,6 +164,17 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                     continue;
                 }
 
+                var unsupported = Ros2CustomPublishEmitter.UnsupportedPublishGroup(type);
+                if (unsupported != null)
+                {
+                    var item = items.First(candidate => candidate != null
+                        && candidate.Ns == type.Namespace && candidate.ClassName == type.ClassName
+                        && candidate.MemberName == unsupported.MemberName);
+                    context.ReportDiagnostic(Diagnostic.Create(FoxRunR2fuDiagnostics.InvalidTargets,
+                        item.MemberLocation, Ros2CustomPublishEmitter.UnsupportedPublishMessage(unsupported)));
+                    continue;
+                }
+
                 var source = FoxRunR2fuAnalyzerEmitter.Emit(
                     type,
                     shapesByMember);

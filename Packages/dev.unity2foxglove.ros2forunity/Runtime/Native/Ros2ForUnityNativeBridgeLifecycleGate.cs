@@ -360,9 +360,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             var path = scene.path ?? string.Empty;
             var name = scene.name ?? string.Empty;
             return path.StartsWith("Temp/__Backupscenes/", StringComparison.Ordinal)
-                   || path.Contains("__Backupscenes", StringComparison.Ordinal)
-                   || name.Contains("__Backupscenes", StringComparison.Ordinal)
-                   || name.EndsWith(".backup", StringComparison.Ordinal);
+                   || (path.Length == 0 && name.EndsWith(".backup", StringComparison.Ordinal));
         }
 
         private static bool IsStableUserScene(Scene scene)

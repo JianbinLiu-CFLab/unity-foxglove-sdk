@@ -50,6 +50,9 @@ namespace Unity.FoxgloveSDK.Editor
     {
         private const string LockRelativePath = "RuntimeSupport/foxrun-ros2-interface-lock.json";
 
+        internal const string LockedSchemaAction =
+            "Restore the locked v1 DTO schema to continue using this package. A wire change requires updated R2FU consumers and typesupport for a new revision.";
+
         public static FoxRunRos2InterfacePackageWriteResult Generate(
             string repoRoot,
             string packageRoot,
@@ -87,7 +90,7 @@ namespace Unity.FoxgloveSDK.Editor
                 if (!string.Equals(currentLock.InterfaceDigest, currentRender.InterfaceDigest, StringComparison.Ordinal))
                 {
                     throw new FoxRunRos2InterfaceRevisionRequiredException(
-                        "Custom DTO schema changed under the locked ROS package identity. Generate an explicit next revision before replacing any source file.");
+                        LockedSchemaAction);
                 }
                 render = currentRender;
             }
