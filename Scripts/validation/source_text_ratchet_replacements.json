@@ -2104,14 +2104,53 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_7Validation.cs",
       "validation_flag": "--phase163-7",
       "class": "C",
-      "base_signature": "f21f662ee9a290bf414e5fe014b366875300f0c0b8f1480b847fce578c4f877f",
-      "head_signature": "a6e44ee9ed2a8569e733415158d72931113658e522518122b06564a8dd327d3b",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
-        {"base_signature": "0c5c2721c7e887845c9d10a36c8441d90045ab98fab719bf119f0928ce6a2a64", "head_signature": "0c5c2721c7e887845c9d10a36c8441d90045ab98fab719bf119f0928ce6a2a64"},
-        {"base_signature": "0d317813bfe76cf4bafba268d80f85824e6d98a26b2389682f9ef665b52e79e7", "head_signature": "0d317813bfe76cf4bafba268d80f85824e6d98a26b2389682f9ef665b52e79e7"},
-        {"base_signature": "f76da76048d1cf1a169ae3badcba6d03be410bf45f768895236fcf91091f4a60", "head_signature": "f76da76048d1cf1a169ae3badcba6d03be410bf45f768895236fcf91091f4a60"}
+      "base_signature": "a6e44ee9ed2a8569e733415158d72931113658e522518122b06564a8dd327d3b",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire Phase 163-7 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers amendment CRC policy and unique backups, terminal close after failed finalization, partial-chunk recovery, the latest recording configuration snapshot, and runtime stop finalization.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapAmendmentWriterBackupTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapAmendmentWriterBackupTests.AmendmentAttachmentsFollowTheCrcPolicy",
+          "sha256": "3caad69d4a65ec9107fb6bbaf8b82f07fa52b8ced6e1e24dc4c6fdfb9cc8c489",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapAmendmentWriterBackupTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapAmendmentWriterBackupTests.AmendmentKeepsAnExistingFixedBackupAndWritesAUniqueOne",
+          "sha256": "3caad69d4a65ec9107fb6bbaf8b82f07fa52b8ced6e1e24dc4c6fdfb9cc8c489",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapSpecComplianceTests/PartialFinalChunkWriteLeavesARecoverableFileWithoutStatistics.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapSpecComplianceTests.FailedFinalizationLeavesTheRecorderTerminallyClosed",
+          "sha256": "4d8c629c83096fb897c5f8c0aa068c86efd54dfb70df401ae4a6b9dbfd4bcf22",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapSpecComplianceTests/PartialFinalChunkWriteLeavesARecoverableFileWithoutStatistics.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapSpecComplianceTests.PartialFinalChunkWriteLeavesARecoverableFileWithoutStatistics",
+          "sha256": "4d8c629c83096fb897c5f8c0aa068c86efd54dfb70df401ae4a6b9dbfd4bcf22",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RecordingConfigurationSnapshotTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.LatestEnableSuppliesPathOptionsAndCoordinateModesTogether",
+          "sha256": "f0cab9232da7a0983132f531a450e5478ddc3c53d535853a93bbb88d370f6365",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RecordingConfigurationSnapshotTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.LatestEnableReplacesBothCoordinateModes",
+          "sha256": "f0cab9232da7a0983132f531a450e5478ddc3c53d535853a93bbb88d370f6365",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RecordingConfigurationSnapshotTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.RuntimeStopFinalizesTheActiveRecording",
+          "sha256": "f0cab9232da7a0983132f531a450e5478ddc3c53d535853a93bbb88d370f6365",
+          "lane": "sdk-xunit"
+        }
       ]
     },
     {
@@ -2476,10 +2515,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase119Validation.cs",
       "validation_flag": "--phase119",
       "class": "C",
-      "reason": "Retire 4 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
-      "replacement": "DataRequestsReuseOneSourceStampPerRequest, UnauthorizedMultiSourceRequestsDoNotExposeCapabilityChecks, StreamRoutesHonorCurrentRecordingIdentity",
-      "base_signature": "6a9d22a2a415c72ae63b093de0db99f598ff417f6a4d19c507b209ddba8f1cec",
-      "head_signature": "8e863ed00f4053fdaf12a5c89c07ddff28de9b6a35e287438a53107f283be2a4",
+      "base_signature": "8e863ed00f4053fdaf12a5c89c07ddff28de9b6a35e287438a53107f283be2a4",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire Phase 119 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers remote MCAP authorization, manifest, problem codes, byte caps and returned data read back through the local readers.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapHttpServerBoundaryTests.cs",
@@ -2497,6 +2536,54 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/StreamRoutesHonorCurrentRecordingIdentity.cs",
           "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.StreamRoutesHonorCurrentRecordingIdentity",
           "sha256": "e24dede63d3adbcbb5546773f6b7d24cf1d532fee986946d8784c340fb490a2d",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapPrototypeContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.RemoteMcapTypesResolveByTheirOriginalNames",
+          "sha256": "25ebe1bca8e4bbf083670bd7f5f691ddb1bc223af19503cedf4b3c6c9ba4b335",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapPrototypeContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.InvalidBearerDeniesManifestWithoutDataRoutes",
+          "sha256": "25ebe1bca8e4bbf083670bd7f5f691ddb1bc223af19503cedf4b3c6c9ba4b335",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapPrototypeContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.AuthorizedMultiSourceManifestReportsUnsupportedCapability",
+          "sha256": "25ebe1bca8e4bbf083670bd7f5f691ddb1bc223af19503cedf4b3c6c9ba4b335",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapPrototypeContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.InMemoryResponseEnforcesExactByteCap",
+          "sha256": "25ebe1bca8e4bbf083670bd7f5f691ddb1bc223af19503cedf4b3c6c9ba4b335",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapPrototypeContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.IndexedManifestPreservesSourceMetadataAndProblems",
+          "sha256": "25ebe1bca8e4bbf083670bd7f5f691ddb1bc223af19503cedf4b3c6c9ba4b335",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapPrototypeContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.SummarylessManifestPreservesTopicsSchemaAndTimeRange",
+          "sha256": "25ebe1bca8e4bbf083670bd7f5f691ddb1bc223af19503cedf4b3c6c9ba4b335",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapPrototypeContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.UnknownSourceReturnsNotFoundProblem",
+          "sha256": "25ebe1bca8e4bbf083670bd7f5f691ddb1bc223af19503cedf4b3c6c9ba4b335",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapPrototypeContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.AuthorizedDataBytesRoundTripThroughLocalReaders",
+          "sha256": "25ebe1bca8e4bbf083670bd7f5f691ddb1bc223af19503cedf4b3c6c9ba4b335",
           "lane": "sdk-xunit"
         }
       ]
@@ -3968,6 +4055,341 @@
       "head_signature": "6edd0ab0dfe1557737a20fcee19278edae1d3e6e3f42b15cea63fbb304e3c9a6",
       "reason": "Drop the checks that read the Phase 11 and Phase 12 runtime validation sources before those flags retire.",
       "replacement": "McapReaderAndReplayLoadTests and McapCompressionAndSessionMetadataTests run the Phase 11 and Phase 12 behavior; the Phase 13, boundary-scan and secret-scan checks remain."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_7Validation.cs",
+      "validation_flag": "--phase164-7",
+      "class": "C",
+      "base_signature": "309f3410a50ce06d67a8e8882ecfbcc429a78f6aab067d8c1078ad3ba50da43a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire Phase 164-7 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers steady-state allocation budgets for chunk flushes, string maps and amendment copies, directional and null channel metadata, ordinal map order, and the parameter-change metadata fields.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.ChunkFlushStaysWithinTheReuseBudget",
+          "sha256": "1bc62de4af7adf13db180c1b2302b3a34f41c6a2c2bdcc6b81a1e2ca95b29dfd",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.StringAndStringMapWritesAllocateNothingAfterWarmup",
+          "sha256": "1bc62de4af7adf13db180c1b2302b3a34f41c6a2c2bdcc6b81a1e2ca95b29dfd",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.AmendmentCopyReusesThePooledTransferBuffer",
+          "sha256": "1bc62de4af7adf13db180c1b2302b3a34f41c6a2c2bdcc6b81a1e2ca95b29dfd",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.DirectionalChannelMetadataRoundtripsForOutputAndInputChannels",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.StringMapsAreEncodedInOrdinalKeyOrder",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.ChannelWithNullMetadataEncodesAnEmptyMap",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RecordingConfigurationSnapshotTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.ParameterChangesAreRecordedWithTheStableMetadataFields",
+          "sha256": "f0cab9232da7a0983132f531a450e5478ddc3c53d535853a93bbb88d370f6365",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_9Validation.cs",
+      "validation_flag": "--phase164-9",
+      "class": "C",
+      "base_signature": "622b839050c52f9fa46ccc4cb7eed7d6adbc738173ccd0d2deeb7aef808a6077",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire Phase 164-9 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers per-message and per-flush allocation budgets, CRC32 against a bytewise reference, byte-array little-endian helpers, and caller-owned zstd state.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.ChunkedMessagesAllocateNothingBetweenFlushes",
+          "sha256": "1bc62de4af7adf13db180c1b2302b3a34f41c6a2c2bdcc6b81a1e2ca95b29dfd",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.FirstChunkFillsWithoutGrowingTheChunkBuffer",
+          "sha256": "1bc62de4af7adf13db180c1b2302b3a34f41c6a2c2bdcc6b81a1e2ca95b29dfd",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterAllocationTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.ChunkFlushStaysWithinTheReuseBudget",
+          "sha256": "1bc62de4af7adf13db180c1b2302b3a34f41c6a2c2bdcc6b81a1e2ca95b29dfd",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.Crc32MatchesTheBytewiseReferenceForUnalignedAndSplitInput",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.ByteArrayLittleEndianHelpersMatchTheStreamEncoding",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.CallerOwnedZstdStateReusesTheCallerBuffer",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.CallerOwnedZstdStateReplacesATooSmallBuffer",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.CompressionPreservesANonZeroOffsetSegment",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_9Validation.cs",
+      "validation_flag": "--phase163-9",
+      "class": "C",
+      "base_signature": "f6aa84cdbfaa2d6a9c27f559df19dd1985b7fed49b22b2521ba000028e0c224f",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire Phase 163-9 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers seekable partial-flush recovery, duplicate channel ids, owned LZ4 segments, reserved opcodes, and amendment backup reporting.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapSpecComplianceTests/PartialFinalChunkWriteLeavesARecoverableFileWithoutStatistics.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapSpecComplianceTests.PartialFinalChunkWriteLeavesARecoverableFileWithoutStatistics",
+          "sha256": "4d8c629c83096fb897c5f8c0aa068c86efd54dfb70df401ae4a6b9dbfd4bcf22",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapSpecComplianceTests/PartialFinalChunkWriteLeavesARecoverableFileWithoutStatistics.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapSpecComplianceTests.PersistentWriteFailureDuringChunkFlushIsSurfacedWithoutATrailingMagic",
+          "sha256": "4d8c629c83096fb897c5f8c0aa068c86efd54dfb70df401ae4a6b9dbfd4bcf22",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.DuplicateServerChannelIdKeepsTheOriginalChannel",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.Lz4CompressionReturnsAnOwnedCompactSegment",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapWriterRecordEncodingTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.RawRecordWriterRejectsReservedOpcodesAndAcceptsPrivateOnes",
+          "sha256": "164996606332f1cd4b30c4134c10ba52388ba339c671ebbd9cf8bdc01a990666",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapSpecComplianceTests/PartialFinalChunkWriteLeavesARecoverableFileWithoutStatistics.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.McapSpecComplianceTests.FailedPromotionReportsTheUniqueBackupItRestoredFrom",
+          "sha256": "4d8c629c83096fb897c5f8c0aa068c86efd54dfb70df401ae4a6b9dbfd4bcf22",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase149AValidation.cs",
+      "validation_flag": "--phase149a",
+      "class": "C",
+      "base_signature": "9ce8d3d4071a8601dc82595e76dd0fbbad0be5565335beac8c6178b0190f1e50",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire Phase 149A once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers lazy indexed and DataLoader traversal in physical order, single-use iterators, linear fallback, and unindexed latest-before without eager retention.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapIndexedReaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.IndexedEnumerationPreservesPhysicalOrder",
+          "sha256": "b28e903f9fe93ef896f13dfa9387b170d484067c970966e6f09cdceef68324b0",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapIndexedReaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.FiltersAndLimitsApplyInPhysicalOrder",
+          "sha256": "b28e903f9fe93ef896f13dfa9387b170d484067c970966e6f09cdceef68324b0",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapIndexedReaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.IndexedEnumerationRejectsSortedOrders",
+          "sha256": "b28e903f9fe93ef896f13dfa9387b170d484067c970966e6f09cdceef68324b0",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapIndexedReaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.UnindexedEnumerationHonorsLinearFallback",
+          "sha256": "b28e903f9fe93ef896f13dfa9387b170d484067c970966e6f09cdceef68324b0",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapIndexedReaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.IndexedEnumerationCanOnlyBeClaimedOnce",
+          "sha256": "b28e903f9fe93ef896f13dfa9387b170d484067c970966e6f09cdceef68324b0",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapIndexedReaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.UnindexedLatestBeforePreservesBoundsOnRepeatedReads",
+          "sha256": "b28e903f9fe93ef896f13dfa9387b170d484067c970966e6f09cdceef68324b0",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapIndexedReaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.UnindexedLatestBeforeAvoidsAllocatingTheEagerResultList",
+          "sha256": "b28e903f9fe93ef896f13dfa9387b170d484067c970966e6f09cdceef68324b0",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapIndexedReaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.IndexedTraversalYieldsBeforeReadingADamagedLaterChunk",
+          "sha256": "b28e903f9fe93ef896f13dfa9387b170d484067c970966e6f09cdceef68324b0",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDataLoaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapDataLoaderLazyTraversalTests.FilteredIteratorPreservesFileOrderAndChannelMetadata",
+          "sha256": "30e322f3d32527f9b509baf6a7bf21f5a3a188e4f77c38aab29c82b11a134f7a",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDataLoaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapDataLoaderLazyTraversalTests.EmptyAndNonemptyIteratorsCanOnlyBeClaimedOnce",
+          "sha256": "30e322f3d32527f9b509baf6a7bf21f5a3a188e4f77c38aab29c82b11a134f7a",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDataLoaderLazyTraversalTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapDataLoaderLazyTraversalTests.FirstMoveAfterLoaderDisposalThrows",
+          "sha256": "30e322f3d32527f9b509baf6a7bf21f5a3a188e4f77c38aab29c82b11a134f7a",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase119Validation.cs",
+      "validation_flag": "CreateDirectFixture",
+      "class": "READER",
+      "base_signature": "70d04df9efec111716dbb6328ecbe0fc2b264aa430c9b03642ab3f78ff3f26b8",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the remote MCAP prototype runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase119Validation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase119Validation.cs",
+      "validation_flag": "CreateIndexedFixture",
+      "class": "READER",
+      "base_signature": "097097d61cfe927a3b7f3aaf14b5f20ee9a89eff4921f2fb22b742a90c8264bb",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the remote MCAP prototype runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase119Validation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase119Validation.cs",
+      "validation_flag": "ReadRepoText",
+      "class": "READER",
+      "base_signature": "cd4aa3eb4394c5e2077a6b7e9bb3eb63a2d458f70f7f10a20f48e8bd9f404a84",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the remote MCAP prototype runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase119Validation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase149AValidation.cs",
+      "validation_flag": "CreateIndexedFixture",
+      "class": "READER",
+      "base_signature": "2f44732564671688869bdfaddd92c9651cb70ffe48f75483cd2970ca8b36c4ad",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the lazy MCAP traversal runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase149AValidation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase149AValidation.cs",
+      "validation_flag": "ReadRepoText",
+      "class": "READER",
+      "base_signature": "601ca0485f097d6cf537507a3ef8b565234ad3e9eddb80d324d3274cbd2a84a6",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the lazy MCAP traversal runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase149AValidation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_7Validation.cs",
+      "validation_flag": "CreateIndexedFixture",
+      "class": "READER",
+      "base_signature": "2b03ae1318e34cff5a7792bb1e76fd5577832b5d6a894474247b758cba289e04",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the MCAP amendment and recording runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase163_7Validation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_7Validation.cs",
+      "validation_flag": "Read",
+      "class": "READER",
+      "base_signature": "f1c538ada5c15a08a295d4d1710a12ba8d245536fcc708b4422a5cdda9aa8114",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the MCAP amendment and recording runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase163_7Validation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_9Validation.cs",
+      "validation_flag": "Read",
+      "class": "READER",
+      "base_signature": "651d807721f87a6c4e417cda0726e58aa2dad0641915c1c01d2f11a01198df6e",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the MCAP recorder recovery runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase163_9Validation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_9Validation.cs",
+      "validation_flag": "Read:cc162cb8e201",
+      "class": "READER",
+      "base_signature": "6db0de944c6ee73d0d6ec673853067ccf4f3c81e62390eafd7df73741ffe040d",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the MCAP recorder recovery runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase163_9Validation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_7Validation.cs",
+      "validation_flag": "ReadRepoText",
+      "class": "READER",
+      "base_signature": "879a5ec5eae2da1ff78cfeade4abc98715d8b3da9f26f1ea7e1be95440cca158",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the MCAP writer reuse runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase164_7Validation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_9Validation.cs",
+      "validation_flag": "ReadRepoText",
+      "class": "READER",
+      "base_signature": "879a5ec5eae2da1ff78cfeade4abc98715d8b3da9f26f1ea7e1be95440cca158",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retire the MCAP chunk reuse runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
+      "replacement": "The Phase164_9Validation C replacement entry lists the sdk-xunit behavior tests."
     }
   ],
   "required_behavior_runs": {
@@ -4054,6 +4476,51 @@
       "Unity.FoxgloveSDK.UnitTests.McapMixedSchemaGuardTests.ClientWithMatchingSchemaIsRecorded",
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.OriginControlsWebSocketUpgrade",
       "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.OversizedDataFrameDoesNotEvictExistingBacklog",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.ChunkFlushStaysWithinTheReuseBudget",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.StringAndStringMapWritesAllocateNothingAfterWarmup",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.AmendmentCopyReusesThePooledTransferBuffer",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.DirectionalChannelMetadataRoundtripsForOutputAndInputChannels",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.StringMapsAreEncodedInOrdinalKeyOrder",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.ChannelWithNullMetadataEncodesAnEmptyMap",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.ParameterChangesAreRecordedWithTheStableMetadataFields",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.ChunkedMessagesAllocateNothingBetweenFlushes",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAllocationTests.FirstChunkFillsWithoutGrowingTheChunkBuffer",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.Crc32MatchesTheBytewiseReferenceForUnalignedAndSplitInput",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.ByteArrayLittleEndianHelpersMatchTheStreamEncoding",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.CallerOwnedZstdStateReusesTheCallerBuffer",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.CallerOwnedZstdStateReplacesATooSmallBuffer",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.CompressionPreservesANonZeroOffsetSegment",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapAmendmentWriterBackupTests.AmendmentAttachmentsFollowTheCrcPolicy",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapAmendmentWriterBackupTests.AmendmentKeepsAnExistingFixedBackupAndWritesAUniqueOne",
+      "Unity.FoxgloveSDK.UnitTests.McapSpecComplianceTests.FailedFinalizationLeavesTheRecorderTerminallyClosed",
+      "Unity.FoxgloveSDK.UnitTests.McapSpecComplianceTests.PartialFinalChunkWriteLeavesARecoverableFileWithoutStatistics",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.LatestEnableSuppliesPathOptionsAndCoordinateModesTogether",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.LatestEnableReplacesBothCoordinateModes",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.RuntimeStopFinalizesTheActiveRecording",
+      "Unity.FoxgloveSDK.UnitTests.McapSpecComplianceTests.PersistentWriteFailureDuringChunkFlushIsSurfacedWithoutATrailingMagic",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.DuplicateServerChannelIdKeepsTheOriginalChannel",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.Lz4CompressionReturnsAnOwnedCompactSegment",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.RawRecordWriterRejectsReservedOpcodesAndAcceptsPrivateOnes",
+      "Unity.FoxgloveSDK.UnitTests.McapSpecComplianceTests.FailedPromotionReportsTheUniqueBackupItRestoredFrom",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.RemoteMcapTypesResolveByTheirOriginalNames",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.InvalidBearerDeniesManifestWithoutDataRoutes",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.AuthorizedMultiSourceManifestReportsUnsupportedCapability",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.InMemoryResponseEnforcesExactByteCap",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.IndexedManifestPreservesSourceMetadataAndProblems",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.SummarylessManifestPreservesTopicsSchemaAndTimeRange",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.UnknownSourceReturnsNotFoundProblem",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.AuthorizedDataBytesRoundTripThroughLocalReaders",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.IndexedEnumerationPreservesPhysicalOrder",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.FiltersAndLimitsApplyInPhysicalOrder",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.IndexedEnumerationRejectsSortedOrders",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.UnindexedEnumerationHonorsLinearFallback",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.IndexedEnumerationCanOnlyBeClaimedOnce",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.UnindexedLatestBeforePreservesBoundsOnRepeatedReads",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.UnindexedLatestBeforeAvoidsAllocatingTheEagerResultList",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderLazyTraversalTests.IndexedTraversalYieldsBeforeReadingADamagedLaterChunk",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapDataLoaderLazyTraversalTests.FilteredIteratorPreservesFileOrderAndChannelMetadata",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapDataLoaderLazyTraversalTests.EmptyAndNonemptyIteratorsCanOnlyBeClaimedOnce",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapDataLoaderLazyTraversalTests.FirstMoveAfterLoaderDisposalThrows",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.BufferedAndTimeCutRequestsHonorTheConfiguredLimit",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ConcurrentManifestReadsShareInitialNativeStampHash",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.FileHttpResponseDescribesTheOpenedRecording",
