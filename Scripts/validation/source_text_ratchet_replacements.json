@@ -473,11 +473,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuLyricalRuntimePackageValidation/Phase162SmokeHelperCapturesZenohRouterFlow.cs",
       "validation_flag": "",
-      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
-      "replacement": "Phase162SmokeHelperCapturesZenohRouterFlow.cs",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "8e6a0694fc85d31fb412b317b67accc7b012b983ef16d6a297765135cbb5f21a",
-      "head_signature": "a563203228c94628f13b9263dfa2d7fa1bdf9f612838dab78fd3654b0ee25a2d"
+      "base_signature": "a563203228c94628f13b9263dfa2d7fa1bdf9f612838dab78fd3654b0ee25a2d",
+      "head_signature": "4a62b6a6547873d0f44ef6fdcdc8c42eb33639d210dec864ae64ca8a590a0fb8"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
@@ -572,29 +572,29 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuHumbleRuntimePackageValidation.cs",
       "validation_flag": "--phase160",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "reason": "Read installed provenance and metadata, and exercise middleware validation and context shutdown.",
-      "replacement": "InstalledRuntimeAgreesWithItsAdoptedRelease, StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
-      "base_signature": "65512cbd022e68734934d9f522306772ce41b543e60ae5070aeb40138970f66e",
-      "head_signature": "d527e5d86c36a9e969df26f2980da3b9ea402b38de39be794f3b7bb3b2a1bee5"
+      "base_signature": "d527e5d86c36a9e969df26f2980da3b9ea402b38de39be794f3b7bb3b2a1bee5",
+      "head_signature": "071e4c173810b04f607e733ab5780de1fb69ea34e0febfd98846f4c05c93b51c"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuJazzyRuntimeRefreshValidation.cs",
       "validation_flag": "--phase161",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "e7174de3c44b490b31833854e1992285502d193a5aa2ea91abcd4854f99a5bb0",
-      "head_signature": "b8ce422d1ff559cdb2cc54fe65db7374d85afe4c7773bd51aad24754f02fc025",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "b8ce422d1ff559cdb2cc54fe65db7374d85afe4c7773bd51aad24754f02fc025",
+      "head_signature": "f1c28553443932308decb14d0dafcaee37db1dde813440b751c9f0060ed846ad"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
       "validation_flag": "--phase146b",
-      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
-      "replacement": "R2fuLyricalRuntimePackageValidation.cs",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "73003518063d233f25ebee1154e0246a2511b5762e52a1b0525a79c52317f06d",
-      "head_signature": "0d5d75da0fce35900a5894a7ea7bb19ff30f3a6f122445d1b4b2c59c8110a539"
+      "base_signature": "0d5d75da0fce35900a5894a7ea7bb19ff30f3a6f122445d1b4b2c59c8110a539",
+      "head_signature": "71ee565c1d97a2d7910821d2b65894f9a086dca062b6cfb58908d9490b450796"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
@@ -953,11 +953,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_38Validation.cs",
       "validation_flag": "--phase163-38",
-      "replacement": "Parsed TypeScript project scope at 163-38C-2 and compiler discovery in testTypecheckDiscovery.test.ts",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "reason": "Approve parsing the test project scope in the existing tooling validation.",
-      "base_signature": "5fe45e4e2757b9fa4a27d44a48da10782297a59e273c2f4732853ac7dc649cdf",
-      "head_signature": "958e9381b7045b2e4925bd6ce11444cf097ee170c530f2c36ee481fc8ba9babb"
+      "base_signature": "958e9381b7045b2e4925bd6ce11444cf097ee170c530f2c36ee481fc8ba9babb",
+      "head_signature": "3a78ea21dee4c0f5aed124febbe973c28971f7f9ef6f84897deff417a510365a"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunManagerWirePolicyValidation.cs",
@@ -1067,11 +1067,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
       "validation_flag": "--phase179",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "a47b510336236f30107da00f3d612ad584880cb586eb01fd10581b9f80cf0c51",
-      "head_signature": "d94fe4510f4bd85dac86b62bec0de75b5a7cd2de395e9c12ff373ce828686610",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "d94fe4510f4bd85dac86b62bec0de75b5a7cd2de395e9c12ff373ce828686610",
+      "head_signature": "70d339c5721c3b234d932a69af5fffe7b89a9af4a0429ffd8e072b7e6c5855c9"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyManualOwnershipProbe.cs",
@@ -1103,11 +1103,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
       "validation_flag": "--phase179",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "7ed5b8efb573acdf5c047cbe6519b966b748574d148db3f085a24e255bbbf301",
-      "head_signature": "8fffec8872e622931fb080321d3f3477fcc24d39a9eac372f6540b1d01995a3c",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "8fffec8872e622931fb080321d3f3477fcc24d39a9eac372f6540b1d01995a3c",
+      "head_signature": "01710b5d3fa011e7698837e820e446dd8d8dcb4aaf64351ec7935784b98c73f3"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
@@ -1507,11 +1507,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
       "validation_flag": "--phase53",
-      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
-      "replacement": "Phase53Validation.cs",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "34c868beb85db843b8d7a66a14157f49f3bc67b78ed3a534cc56cab0b5098ed2",
-      "head_signature": "2a7da47316ffc44fccccc25cce19cceeabdffcc7cb3790b8d990680bd408290d"
+      "base_signature": "2a7da47316ffc44fccccc25cce19cceeabdffcc7cb3790b8d990680bd408290d",
+      "head_signature": "5ee5a36781cba2394a71358f47218ee6c4156ba14d19c7fd23cd1d76ae7e5440"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyNoImplicitWebSocketInputFallback.cs",
@@ -1528,11 +1528,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyNoImplicitWebSocketInputFallback.cs",
       "validation_flag": "--phase181",
-      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
-      "replacement": "VerifyNoImplicitWebSocketInputFallback.cs",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "ac889d30840f0c90eff5ab3e0651f46c73b88ffa116bfa046c4560111a5ed5c7",
-      "head_signature": "678c5176e939047814534dd382fdd1a80fc70ad90b180777428010b1a6e17821"
+      "base_signature": "678c5176e939047814534dd382fdd1a80fc70ad90b180777428010b1a6e17821",
+      "head_signature": "ee22a40649f319a0630c146ea4e39974e308d47d67e6411189b408662c2256f1"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyTypesupportPreflightPresentation.cs",
@@ -1636,11 +1636,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
       "validation_flag": "--phase51",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "1f38a0eff86c4a7c07ebd8c62ee31869597f0a432b552b55494101c028bec123",
-      "head_signature": "3f2680716172b074d27c18c864ae00d31c508df1cecfbb05c425f1fa5d4f59a5",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "3f2680716172b074d27c18c864ae00d31c508df1cecfbb05c425f1fa5d4f59a5",
+      "head_signature": "1892ca169f83db58b84be4eed5767d51d63ab41491df121357e1c2adcd57bb4b"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuActiveRuntimeSelectorValidation/RuntimeSwitchRequiresEditorRestart.cs",
@@ -3347,11 +3347,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs",
       "validation_flag": "",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "987fe3ffb5839dd2a1096becb1c21d9a499de2ab0725722820370239c05531de",
-      "head_signature": "3437272b77ec5f9e14186fa0a1ec47216c037d8f6b6f0fcdaa2906407e2ea46d",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "3437272b77ec5f9e14186fa0a1ec47216c037d8f6b6f0fcdaa2906407e2ea46d",
+      "head_signature": "8ad33b730968eb994f9e7f5bb1f0e0f25c36cff2e23b67532a2920222ee503d3"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/ComponentMessagePack/ComponentPublisherSerializationBoundaryTests.cs",
@@ -4390,6 +4390,24 @@
       "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "Retire the MCAP chunk reuse runtime validator with its source-reading and fixture helpers after porting its checks to xUnit behavior tests.",
       "replacement": "The Phase164_9Validation C replacement entry lists the sdk-xunit behavior tests."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115EValidation.cs",
+      "validation_flag": "--phase115e",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
+      "class": "HARNESS",
+      "base_signature": "33b17c4842835eb3ed90a26bbc481cb45e8697ec659a4667ee9c14c06e6f6b71",
+      "head_signature": "77f141cdba78b853ad3d1dd1289c0c975a9bd0ec8060712decc4cdb577cd2ac7"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs",
+      "validation_flag": "--phase50",
+      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
+      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
+      "class": "HARNESS",
+      "base_signature": "4e2c401b82953d479d9253380278689080312d184dc7cb30ba7e07b3e5b0624b",
+      "head_signature": "903280b21a30c2f31d54aba3820d8291ba5777a694b8e6d66752c1249571e4c0"
     }
   ],
   "required_behavior_runs": {

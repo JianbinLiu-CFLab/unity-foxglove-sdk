@@ -1,7 +1,9 @@
 """Exercise structural validation retirement through the trusted inventory gate."""
 
 import contextlib
+import hashlib
 import io
+import json
 import subprocess
 import tempfile
 import unittest
@@ -94,3 +96,105 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 self.assertEqual(1, code, output)
                 self.assertIn("SOURCE_TEXT_RATCHET_CLASS_C_DECREASE", output)
                 self.assertNotIn("SOURCE_TEXT_RATCHET_RETIREMENT_VERIFIED", output)
+
+    def _run_behavior_retirement(self, case):
+        """Delete an approved Behavior validation whose helper another validation binds to."""
+        from Scripts.validation.source_text_inventory import inventory
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _ratchet_assertion_semantics, _ratchet_change_tokens, _ratchet_harness_signature,
+            _ratchet_key_signature, RATCHET_REPLACEMENTS_PATH,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._git_fixture(directory, validation_text=(
+                "public static class FixtureValidation {\n"
+                "    public static void Validate() {\n"
+                "        dynamic reader = new object();\n"
+                '        var source = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+                '        Check(source.Contains("Product") && reader.SourceMethod(source) != null);\n'
+                "    }\n}\n"
+            ))
+            retired_file = "Packages/fixture/Tests/Runtime/RetiredValidation.cs"
+            retired = root / retired_file
+            retired.write_text(
+                "public static class RetiredValidation {\n"
+                "    internal static string SourceMethod(string path) => ReadRequiredRepoText(path);\n"
+                "    public static void Validate() {\n"
+                '        Check(SourceMethod("Packages/fixture/Runtime/Product.cs").Contains("sealed"));\n'
+                "    }\n}\n",
+                encoding="utf-8",
+            )
+            registry = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs"
+            consumer_entry = 'Ci("--phase-fixture", "fixture", FixtureValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
+            retired_entry = 'Ci("--phase-retired", "retired", RetiredValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),\n'
+            registry.write_text(consumer_entry + retired_entry, encoding="utf-8")
+            test_file = "Unity2Foxglove/Assets/Tests/EditMode/ProductTests.cs"
+            test_source = "class ProductTests { [NUnit.Framework.Test] public void Sealed() { NUnit.Framework.Assert.IsTrue(typeof(Product).IsSealed); } }\n"
+            (root / test_file).parent.mkdir(parents=True)
+            (root / test_file).write_text(test_source, encoding="utf-8")
+
+            c_key = (retired_file.lower(), "--phase-retired", "C")
+            harness_key = ("packages/fixture/tests/runtime/fixturevalidation.cs", "--phase-fixture")
+            base_rows = inventory(root)
+            retired_text = retired.read_text(encoding="utf-8")
+            retired.unlink()
+            head_rows = inventory(root)
+            retired.write_text(retired_text, encoding="utf-8")
+            entries = []
+            if case != "no_c_approval":
+                entries.append({
+                    "file": retired_file, "validation_flag": c_key[1], "class": "C",
+                    "base_signature": _ratchet_key_signature(
+                        _ratchet_change_tokens(base_rows)[c_key], _ratchet_assertion_semantics(base_rows)[c_key]),
+                    "head_signature": _ratchet_key_signature(None, None),
+                    "reason": "The EditMode test queries the compiled product type.",
+                    "replacement": "ProductTests.Sealed",
+                    "behavior_tests": [{"file": test_file, "test": "ProductTests.Sealed", "lane": "unity-editmode",
+                                        "sha256": hashlib.sha256(test_source.encode()).hexdigest()}],
+                })
+            if case != "no_harness_approval":
+                entries.append({
+                    "file": "Packages/fixture/Tests/Runtime/FixtureValidation.cs",
+                    "validation_flag": harness_key[1], "class": "HARNESS",
+                    "base_signature": _ratchet_harness_signature(base_rows, harness_key),
+                    "head_signature": _ratchet_harness_signature(head_rows, harness_key),
+                    "reason": "Retiring the validation removes a helper this consumer binds to.",
+                    "replacement": "FixtureValidation.Validate",
+                })
+            (root / RATCHET_REPLACEMENTS_PATH).write_text(json.dumps({
+                "replacements": entries, "required_behavior_runs": {"unity-editmode": ["ProductTests.Sealed"]},
+            }), encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "trusted approvals"], check=True)
+
+            retired.unlink()
+            if case == "registry_edit":
+                consumer_entry = consumer_entry.replace('"fixture", ', '"altered", ')
+            registry.write_text(consumer_entry, encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "retire validation"], check=True)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = main(["--root", str(root), "--base-ref", "HEAD^", "--output", str(root / "inventory")])
+            return code, output.getvalue()
+
+    def test_approved_behavior_retirement_clears_bound_helper_changes(self):
+        """Let exact harness approvals pass when the only changed helpers belong to a retired validation."""
+        code, output = self._run_behavior_retirement("approved")
+        self.assertEqual(0, code, output)
+        self.assertIn("SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED", output)
+        self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
+
+    def test_behavior_retirement_keeps_unapproved_changes_failing(self):
+        """Keep failures when an approval is missing or the registry changes beyond the retired entry."""
+        expectations = {
+            "no_harness_approval": ("SOURCE_TEXT_RATCHET_HARNESS_CHANGED", True),
+            "no_c_approval": ("SOURCE_TEXT_RATCHET_CLASS_C_DECREASE", False),
+            "registry_edit": ("SOURCE_TEXT_RATCHET_HARNESS_CHANGED", False),
+        }
+        for case, (failure, verified) in expectations.items():
+            with self.subTest(case=case):
+                code, output = self._run_behavior_retirement(case)
+                self.assertEqual(1, code, output)
+                self.assertIn(failure, output)
+                self.assertEqual(verified, "SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED" in output, output)
