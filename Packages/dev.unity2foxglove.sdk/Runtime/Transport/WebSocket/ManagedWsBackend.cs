@@ -152,6 +152,15 @@ namespace Unity.FoxgloveSDK.Transport
         /// <summary>Whether the TCP listener is actively accepting connections.</summary>
         public bool IsRunning => Volatile.Read(ref _listener) != null;
 
+        internal int? BoundPort
+        {
+            get
+            {
+                lock (_lifecycleLock)
+                    return (_listener?.LocalEndpoint as IPEndPoint)?.Port;
+            }
+        }
+
         /// <summary>Current admission capacity, reflecting mutable options before Start.</summary>
         public int MaxClients => ManagedWebSocketOptions.NormalizeMaxClients(_options.MaxClients);
 

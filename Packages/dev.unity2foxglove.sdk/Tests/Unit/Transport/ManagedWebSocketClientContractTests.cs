@@ -10,7 +10,6 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Net.WebSockets;
-using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,6 +23,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Transport
 {
     /// <summary>Exercises the client handshake and protocol delivery through real loopback sockets.</summary>
+    [Trait("Domain", "Transport")]
     public sealed class ManagedWebSocketClientContractTests
     {
         /// <summary>The negotiated Foxglove subprotocol delivers server info first.</summary>
@@ -49,10 +49,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
         public async Task UnsupportedWebSocketSubprotocolIsRejected()
         {
             using var backend = new ManagedWsBackend();
+            Assert.Null(backend.BoundPort);
             backend.Start("127.0.0.1", 0);
 
             var status = await ProbeContractUpgradeAsync(backend, "wrong.protocol.v1", origin: null);
             Assert.Equal("HTTP/1.1 400 Bad Request", status);
+
+            backend.Stop();
+            Assert.Null(backend.BoundPort);
         }
 
         /// <summary>Legacy non-browser and allowlisted browser origins upgrade while an unlisted origin is forbidden.</summary>
@@ -236,10 +240,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
         }
 
         private static int ReadContractListenerPort(ManagedWsBackend backend)
-        {
-            var listener = typeof(ManagedWsBackend).GetField("_listener", BindingFlags.Instance | BindingFlags.NonPublic);
-            return ((IPEndPoint)Assert.IsType<TcpListener>(listener?.GetValue(backend)).LocalEndpoint).Port;
-        }
+            => Assert.IsType<int>(backend.BoundPort);
 
         private static Task ConnectContractClientAsync(ClientWebSocket client, ManagedWsBackend backend, CancellationToken token)
         {
