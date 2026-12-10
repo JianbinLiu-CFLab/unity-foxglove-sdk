@@ -68,23 +68,44 @@ namespace Unity.FoxgloveSDK.Core
                     // Seek/play/pause mutate the same snapshot scheduler, and
                     // releasing the lock here could publish a stale pre-seek
                     // snapshot after a newer playback control request.
-                    externalCursor?.TryDrainLatestWithReceipt(
-                        (cursor, receipt) => ApplyExternalCursor(cursor, receipt, replay, playbackClock));
+                    ReplayCursorRequest? snapshotCursor = null;
+                    externalCursor?.TryDrainLatestWithReceipt((cursor, receipt) =>
+                    {
+                        if (ApplyExternalCursor(cursor, receipt, replay, playbackClock))
+                            snapshotCursor = cursor;
+                    });
 
                     if (TryConsumeReplaySceneSnapshot(out var sceneSnapshotTimeNs))
                     {
                         var receipt = _consumedSceneSnapshotReceipt;
                         _consumedSceneSnapshotReceipt = null;
-                        if (receipt == null)
-                            replay.ApplySnapshotToScene(sceneSnapshotTimeNs, deferCallbacks: true);
-                        else
-                            ApplyTaggedSceneSnapshot(replay, sceneSnapshotTimeNs, receipt);
+                        if (ApplyScheduledSceneSnapshot(replay, sceneSnapshotTimeNs, receipt) && snapshotCursor.HasValue)
+                            RememberExternalCursor(snapshotCursor.Value);
                     }
-                    if (TryConsumeReplaySnapshot(out var snapshotTimeNs, out var snapshotClientId, wallClock))
-                        replay.PublishSnapshot(session, snapshotTimeNs, snapshotClientId);
-                    else
-                        replay.DrainPanelHistory(session);
-                    replay.Tick(session, playbackClock.NowNs, deferCallbacks: true);
+                    try
+                    {
+                        if (TryConsumeReplaySnapshot(out var snapshotTimeNs, out var snapshotClientId, wallClock))
+                            replay.PublishSnapshot(session, snapshotTimeNs, snapshotClientId);
+                        else
+                            replay.DrainPanelHistory(session);
+                    }
+                    catch (Exception failure) when (ReplayController.IsReplayReadFailure(failure))
+                    {
+                        replay.CancelPanelHistory();
+                        replay.ReportReplayReadFailure("panel query failed", failure);
+                    }
+
+                    replay.Tick(session, playbackClock.NowNs, out var tickFailure);
+                    if (tickFailure != null)
+                    {
+                        ExternalCursorAdmission.ChangeReplayAdmission(replay, playbackClock, externalCursor, () =>
+                        {
+                            DisableReplay(replay);
+                            playbackClock.ReturnToLiveTime();
+                        });
+                        replay.ReportReplayReadFailure("stopped after a playback read failure", tickFailure);
+                        broadcastLiveTime = true;
+                    }
                 }
                 else
                     broadcastLiveTime = true;
@@ -137,22 +158,22 @@ namespace Unity.FoxgloveSDK.Core
 
         private void ReplaySeekExternalCursor(ulong timeNs, ReplayController replay, PlaybackClock playbackClock)
         {
-            playbackClock.Apply(1, 1f, true, timeNs);
+            playbackClock.Apply(1, 0f, true, timeNs);
             replay.Seek(timeNs);
             replay.Pause();
             QueueReplaySceneSnapshot(timeNs);
         }
 
-        private static void ReplayAdvanceToExternalCursor(
+        private static bool ReplayAdvanceToExternalCursor(
             ulong timeNs,
             ReplayController replay,
             PlaybackClock playbackClock)
         {
-            playbackClock.Apply(1, 1f, true, timeNs);
+            playbackClock.Apply(1, 0f, true, timeNs);
             replay.Play();
             try
             {
-                replay.ApplyTickToScene(timeNs, deferCallbacks: true);
+                return replay.TryApplyTickToScene(timeNs, deferCallbacks: true);
             }
             finally
             {
@@ -160,9 +181,10 @@ namespace Unity.FoxgloveSDK.Core
             }
         }
 
-        private void RememberExternalCursor(ulong timeNs)
+        private void RememberExternalCursor(ReplayCursorRequest cursor)
         {
-            _lastExternalCursorTimeNs = timeNs;
+            _lastExternalCursorTimeNs = cursor.TimeNs;
+            _lastExternalCursorLease = cursor.GenerationLease;
             _hasExternalCursorTime = true;
         }
 
@@ -394,21 +416,28 @@ namespace Unity.FoxgloveSDK.Core
                 return ExternalCursorAdmission.BelongsToLiveReplay(receipt) && receipt.Lease.IsActive;
         }
 
-        private void ApplyExternalCursor(
+        private bool ApplyExternalCursor(
             ReplayCursorRequest cursor, ExternalReplayCursorReceipt receipt, ReplayController replay, PlaybackClock clock)
         {
             if (receipt != null && !ExternalCursorAdmission.BelongsToLiveReplay(receipt))
-                return;
+                return false;
 
             if (!ReferenceEquals(cursor.GenerationLease, _lastExternalCursorLease))
                 ClearExternalCursorState();
 
             if (ShouldTreatExternalCursorAsSeek(cursor))
             {
+                ClearExternalCursorState();
                 _nextSceneSnapshotReceipt = receipt;
                 try
                 {
                     ReplaySeekExternalCursor(cursor.TimeNs, replay, clock);
+                    return true;
+                }
+                catch (Exception failure) when (ReplayController.IsReplayReadFailure(failure))
+                {
+                    receipt?.ReportIssue(ReplayCursorDispatchIssue.QueryFailed);
+                    replay.ReportReplayReadFailure("external seek failed", failure);
                 }
                 catch
                 {
@@ -425,7 +454,15 @@ namespace Unity.FoxgloveSDK.Core
                 replay.SetExternalCursorReceipt(receipt);
                 try
                 {
-                    ReplayAdvanceToExternalCursor(cursor.TimeNs, replay, clock);
+                    if (ReplayAdvanceToExternalCursor(cursor.TimeNs, replay, clock))
+                        RememberExternalCursor(cursor);
+                    else
+                        ClearExternalCursorState();
+                }
+                catch (Exception failure) when (ReplayController.IsReplayReadFailure(failure))
+                {
+                    ClearExternalCursorState();
+                    replay.ReportReplayReadFailure("external range query failed", failure);
                 }
                 finally
                 {
@@ -433,28 +470,39 @@ namespace Unity.FoxgloveSDK.Core
                 }
             }
 
-            RememberExternalCursor(cursor.TimeNs);
-            _lastExternalCursorLease = cursor.GenerationLease;
+            return false;
         }
 
-        private void ApplyTaggedSceneSnapshot(
+        private bool ApplyScheduledSceneSnapshot(
             ReplayController replay, ulong timeNs, ExternalReplayCursorReceipt receipt)
         {
-            if (!ExternalCursorAdmission.BelongsToLiveReplay(receipt))
-                return;
-
-            receipt.Lease.TryExecuteIfActive(() =>
+            try
             {
-                replay.SetExternalCursorReceipt(receipt);
-                try
+                if (receipt == null)
+                    return replay.QueueSnapshotToScene(timeNs);
+                if (!ExternalCursorAdmission.BelongsToLiveReplay(receipt))
+                    return false;
+
+                var queued = false;
+                receipt.Lease.TryExecuteIfActive(() =>
                 {
-                    replay.ApplySnapshotToScene(timeNs, deferCallbacks: true);
-                }
-                finally
-                {
-                    replay.SetExternalCursorReceipt(null);
-                }
-            });
+                    replay.SetExternalCursorReceipt(receipt);
+                    try
+                    {
+                        queued = replay.QueueSnapshotToScene(timeNs);
+                    }
+                    finally
+                    {
+                        replay.SetExternalCursorReceipt(null);
+                    }
+                });
+                return queued;
+            }
+            catch (Exception failure) when (ReplayController.IsReplayReadFailure(failure))
+            {
+                replay.ReportReplayReadFailure("scene snapshot failed", failure);
+                return false;
+            }
         }
 
         internal void ReportExternalCursorIssue(ExternalReplayCursorReceipt receipt, ReplayCursorDispatchIssue issue)

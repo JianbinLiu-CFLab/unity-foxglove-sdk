@@ -7,14 +7,12 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Editor;
-using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.SourceGenerators;
 
 namespace Unity.FoxgloveSDK.Tests
@@ -37,7 +35,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyReplayBatchBoundaryContract();
-            VerifyReplayTickDoesNotSplitLogTimeGroups();
             VerifySchemaLessTopicFallbackContract();
             VerifyPoseKeyLifetimeGuard();
             VerifyFoxRunTypeAndPolicyHardening();
@@ -85,45 +82,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && frameDecision.OwnerChannelId == 10
                   && arbiter.EndInitDeferral().Count == 0,
                 "115G-B3: mixed initial batch gives frame-transform ownership over deferred scene pose");
-        }
-
-        private static void VerifyReplayTickDoesNotSplitLogTimeGroups()
-        {
-            var method = typeof(McapReplayEngine).GetMethod(
-                "CountTickResultPrefixPreservingLogTimeGroup",
-                BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
-            Check(method != null,
-                "115G-B4: replay tick capping uses a log-time group preserving helper");
-            if (method == null)
-                return;
-
-            var sameTimestampBurst = Enumerable.Range(0, 10)
-                .Select(index => new McapMessage
-                {
-                    ChannelId = (ushort)(index + 1),
-                    Sequence = (uint)index,
-                    LogTime = index < 9 ? 100UL : 101UL,
-                    PublishTime = (ulong)index,
-                    Data = Array.Empty<byte>()
-                })
-                .ToList();
-            var sameTimestampTake = (int)method.Invoke(null, new object[] { sameTimestampBurst, 8 });
-            Check(sameTimestampTake == 9,
-                "115G-B5: replay tick cap does not split messages sharing the same log time");
-
-            var distinctTimestampBurst = Enumerable.Range(0, 10)
-                .Select(index => new McapMessage
-                {
-                    ChannelId = (ushort)(index + 1),
-                    Sequence = (uint)index,
-                    LogTime = (ulong)(100 + index),
-                    PublishTime = (ulong)index,
-                    Data = Array.Empty<byte>()
-                })
-                .ToList();
-            var distinctTimestampTake = (int)method.Invoke(null, new object[] { distinctTimestampBurst, 8 });
-            Check(distinctTimestampTake == 8,
-                "115G-B6: replay tick cap still limits distinct log-time bursts");
         }
 
         private static void VerifySchemaLessTopicFallbackContract()

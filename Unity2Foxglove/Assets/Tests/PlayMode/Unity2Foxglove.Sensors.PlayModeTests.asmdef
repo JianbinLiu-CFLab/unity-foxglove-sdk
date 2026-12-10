@@ -5,6 +5,7 @@
     "Unity.FoxgloveSDK",
     "Unity.FoxgloveSDK.Sensors",
     "Unity.FoxgloveSDK.Proto",
+    "Unity.FoxgloveSDK.Proto.Generated",
     "UnityEngine.TestRunner"
   ],
   "includePlatforms": [],
@@ -12,7 +13,8 @@
   "allowUnsafeCode": false,
   "overrideReferences": true,
   "precompiledReferences": [
-    "nunit.framework.dll"
+    "nunit.framework.dll",
+    "Google.Protobuf.dll"
   ],
   "autoReferenced": false,
   "defineConstraints": [

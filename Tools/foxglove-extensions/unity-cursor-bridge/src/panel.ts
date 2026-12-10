@@ -8,7 +8,6 @@ import type { PanelExtensionContext, Time } from "@foxglove/extension";
 import { buildPanelDom } from "./panel_dom";
 import {
   DEFAULT_ENDPOINT,
-  DEFAULT_MAX_HZ,
   REQUEST_TIMEOUT_MS,
   SEEK_UI_INTERVAL_MS,
   CursorPayload,
@@ -26,6 +25,7 @@ import {
   formatReplayTimeUtc,
   isBeforeTime,
   normalizeEndpoint,
+  normalizeMaxHz,
   readPanelState,
   savePanelState,
   sendCursor,
@@ -56,8 +56,7 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
   // cursor, and calls seekPlayback best-effort to drag the Foxglove UI along. Use follow INSTEAD
   // of pressing Foxglove's play button.
   let followActive = false;
-  let followClockSec = -1;
-  let followClockNsec = -1;
+  let followClock: ReplayTime = { sec: -1, nsec: -1 };
   // Wall-clock time of the previous follow step, used to advance the internal clock by real
   // elapsed time (so playback runs at ~1x regardless of ACK latency). -1 means "not started".
   let followLastAckWallMs = -1;
@@ -101,6 +100,12 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
     panel.tokenWarning.textContent = tokenEndpointWarningMessage(state.endpoint, state.token);
   }
 
+  function updateUnityStatus(): void {
+    panel.unityStatus.textContent = status.message;
+    panel.unityStatus.classList.toggle("ok", status.ok);
+    panel.unityStatus.classList.toggle("error", !status.ok);
+  }
+
   function stopFollow(): void {
     followActive = false;
     followLastAckWallMs = -1;
@@ -128,10 +133,7 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
     }
   }
 
-  // Send one cursor and route every terminal outcome through onSettled(ok, delivered):
-  //   ok=true        -> Unity accepted the cursor (HTTP 2xx)
-  //   delivered=true -> an HTTP response came back (2xx or not); the cursor reached Unity
-  //   delivered=false -> stall-timeout or network failure; the cursor never landed (safe to retry)
+  /** Sends one cursor. A timeout or network failure leaves admission unknown. */
   function dispatchCursor(payload: CursorPayload, onSettled: (ok: boolean, delivered: boolean) => void): void {
     inFlight = true;
     lastSentAtMs = Date.now();
@@ -250,20 +252,25 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
     if (followPumpHandle != undefined) {
       return;
     }
-    const delay = Math.max(0, minIntervalMs - (Date.now() - lastSentAtMs));
+    const delay = Math.ceil(Math.max(0, minIntervalMs - (Date.now() - lastSentAtMs)));
     followPumpHandle = setTimeout(() => {
       followPumpHandle = undefined;
       pumpFollow();
     }, delay);
   }
 
+  function clampFollowTime(time: ReplayTime): ReplayTime {
+    return lastEndTime != undefined && isBeforeTime(lastEndTime, time) ? lastEndTime : time;
+  }
+
   function parkFollowAtEnd(endTime: ReplayTime): void {
-    followClockSec = endTime.sec;
-    followClockNsec = endTime.nsec;
-    seekUi(endTime.sec, endTime.nsec, true);
+    followClock = endTime;
     followReachedEnd = true;
     stopFollow();
     status = { ok: true, message: "Reached end of replay. Scrub earlier to follow from there." };
+    panel.replayTime.textContent = formatReplayTimeUtc(endTime, replayTimeCache);
+    updateUnityStatus();
+    seekUi(endTime.sec, endTime.nsec, true);
   }
 
   function resumeFollowFromScrubIfNeeded(renderState: CursorRenderState, currentTime: Time | undefined): void {
@@ -298,8 +305,7 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
       return;
     }
 
-    const sentSec = followClockSec;
-    const sentNsec = followClockNsec;
+    const { sec: sentSec, nsec: sentNsec } = clampFollowTime(followClock);
     const payload = buildFollowPayload(sequence, sentSec, sentNsec, lastStartTime, lastEndTime);
     sequence = payload.sequence;
 
@@ -311,6 +317,10 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
       if (ok) {
         lastCursorSec = sentSec;
         lastCursorNsec = sentNsec;
+        if (lastEndTime?.sec === sentSec && lastEndTime.nsec === sentNsec) {
+          parkFollowAtEnd(lastEndTime);
+          return;
+        }
 
         // Advance the internal clock by the real wall time elapsed since the previous step (1x),
         // clamped under Unity's seek threshold. Real-time mapping keeps playback at normal speed
@@ -318,16 +328,7 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
         // 1/maxHz, so a slow ACK made playback crawl and stutter.
         const followStep = advanceFollowClockAfterAck(sentSec, sentNsec, followLastAckWallMs);
         followLastAckWallMs = followStep.ackWallMs;
-        const nextTime = followStep.time;
-
-        // Stop at the end of the replay so the user can scrub the timeline again. Park the loop
-        // (no more seeks) and do one final seek to the exact end.
-        if (lastEndTime != undefined && !isBeforeTime(nextTime, lastEndTime)) {
-          parkFollowAtEnd(lastEndTime);
-          return;
-        }
-        followClockSec = nextTime.sec;
-        followClockNsec = nextTime.nsec;
+        followClock = clampFollowTime(followStep.time);
 
         // Keep the loop alive FIRST, so a throwing/slow seekPlayback cannot stall the cursor stream.
         scheduleFollowPump();
@@ -351,8 +352,7 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
       return;
     }
     followActive = true;
-    followClockSec = lastRenderSec;
-    followClockNsec = lastRenderNsec;
+    followClock = { sec: lastRenderSec, nsec: lastRenderNsec };
     followLastAckWallMs = Date.now();
     pumpFollow();
   }
@@ -381,8 +381,7 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
   }, listenerOptions);
 
   panel.maxHzInput.addEventListener("change", () => {
-    const parsed = Number.parseFloat(panel.maxHzInput.value);
-    const maxHz = Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_MAX_HZ;
+    const maxHz = normalizeMaxHz(panel.maxHzInput.valueAsNumber);
     state = { ...state, maxHz };
     minIntervalMs = 1000 / state.maxHz;
     panel.maxHzInput.value = String(state.maxHz);
@@ -421,12 +420,11 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
       // While following, the panel-owned clock is the source of truth (the Foxglove playhead may
       // stay frozen if the host ignores programmatic seeks), so show that instead — it lets the
       // user confirm the loop is actually advancing without reading the Unity console.
-      const displayTime =
-        followActive && followClockSec >= 0 ? { sec: followClockSec, nsec: followClockNsec } : currentTime;
+      const displayTime = state.enabled && state.followUnity && (followActive || followReachedEnd)
+        ? followClock
+        : currentTime;
       panel.replayTime.textContent = formatReplayTimeUtc(displayTime, replayTimeCache);
-      panel.unityStatus.textContent = status.message;
-      panel.unityStatus.classList.toggle("ok", status.ok);
-      panel.unityStatus.classList.toggle("error", !status.ok);
+      updateUnityStatus();
 
       if (currentTime != undefined) {
         lastRenderSec = currentTime.sec;
@@ -437,13 +435,10 @@ export function initPanel(context: PanelExtensionContext): void | (() => void) {
 
       resumeFollowFromScrubIfNeeded(renderState, currentTime);
 
-      if (state.enabled && state.followUnity && canFollow && !followReachedEnd) {
+      if (state.enabled && state.followUnity && canFollow) {
         // Stage 3: the self-clocked pump owns sending while following; just keep it running.
         maybeStartFollow();
       } else {
-        // Follow off, unavailable, or parked at the end: plain currentTime-driven sync. While
-        // parked this lets the user scrub freely (each scrub syncs Unity once) without the loop
-        // running away — re-check Follow to resume Unity-paced playback.
         const nowMs = Date.now();
         if (inFlight) {
           if (state.enabled && currentTime != undefined) {

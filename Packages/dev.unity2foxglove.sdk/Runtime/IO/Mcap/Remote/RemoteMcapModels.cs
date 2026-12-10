@@ -27,7 +27,10 @@ namespace Unity.FoxgloveSDK.IO
         Unsupported,
 
         /// <summary>The request failed while reading or re-emitting MCAP data.</summary>
-        Error
+        Error,
+
+        /// <summary>The recording is temporarily unavailable.</summary>
+        Unavailable
     }
 
     /// <summary>Severity assigned to a manifest or data-source problem.</summary>

@@ -231,7 +231,11 @@ def _harness_change_failures(
         failures,
         base_rows,
         head_rows,
-        {key for key in changed_helpers if key[0] not in retired_paths or key in head_helpers},
+        {
+            key for key in changed_helpers
+            if (key[0] not in retired_paths or key in head_helpers)
+            and (_ratchet_path(key[0]), key[1]) not in approved_reader_helpers
+        },
         retired_paths | {RETIREMENT_REGISTRY} if retired_paths else set(),
     )
     return failures, approval_errors

@@ -20,7 +20,8 @@ namespace Unity.FoxgloveSDK.IO
     {
         private const string CorsAllowHeaders = "Authorization,Range,Content-Type,Accept";
         private const string CorsAllowMethods = "GET,HEAD,OPTIONS";
-        private const string CorsExposeHeaders = "Accept-Ranges,Content-Length,Content-Range";
+        private const string ErrorMessageHeader = "x-foxglove-error-message";
+        private const string CorsExposeHeaders = "Accept-Ranges,Content-Length,Content-Range," + ErrorMessageHeader;
         private const string CorsMaxAgeSeconds = "86400";
         private readonly RemoteMcapDataSourcePrototype _source;
 
@@ -60,12 +61,14 @@ namespace Unity.FoxgloveSDK.IO
         private Task HandleManifestAsync(HttpListenerContext context)
         {
             if (!string.Equals(context.Request.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase))
-                return WriteTextAsync(context.Response, HttpStatusCode.MethodNotAllowed, "GET is required for /v1/manifest.");
+                return WriteErrorAsync(context.Response, HttpStatusCode.MethodNotAllowed,
+                    "GET is required for /v1/manifest.",
+                    string.Equals(context.Request.HttpMethod, "HEAD", StringComparison.OrdinalIgnoreCase));
 
             var request = BuildRequest(context);
             var bytes = _source.GetManifestBytes(request, out var error);
             if (error != null)
-                return WriteTextAsync(context.Response, ToHttpStatus(error.Status), FirstProblem(error.Problems));
+                return WriteErrorAsync(context.Response, ToHttpStatus(error.Status), FirstProblem(error.Problems));
 
             return WriteBytesAsync(context.Response, HttpStatusCode.OK, "application/json", bytes);
         }
@@ -74,14 +77,16 @@ namespace Unity.FoxgloveSDK.IO
         {
             if (!string.Equals(context.Request.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase))
             {
-                await WriteTextAsync(context.Response, HttpStatusCode.MethodNotAllowed, "GET is required for /v1/data.").ConfigureAwait(false);
+                await WriteErrorAsync(context.Response, HttpStatusCode.MethodNotAllowed,
+                    "GET is required for /v1/data.",
+                    string.Equals(context.Request.HttpMethod, "HEAD", StringComparison.OrdinalIgnoreCase)).ConfigureAwait(false);
                 return;
             }
 
             var request = BuildRequest(context);
             if (!TryApplyTimeRange(context, request, out var problem))
             {
-                await WriteTextAsync(context.Response, HttpStatusCode.BadRequest, problem).ConfigureAwait(false);
+                await WriteErrorAsync(context.Response, HttpStatusCode.BadRequest, problem).ConfigureAwait(false);
                 return;
             }
 
@@ -89,7 +94,7 @@ namespace Unity.FoxgloveSDK.IO
             {
                 if (data.Status != RemoteMcapResponseStatus.Ok)
                 {
-                    await WriteTextAsync(context.Response, ToHttpStatus(data.Status), FirstProblem(data.Problems)).ConfigureAwait(false);
+                    await WriteErrorAsync(context.Response, ToHttpStatus(data.Status), FirstProblem(data.Problems)).ConfigureAwait(false);
                     return;
                 }
 
@@ -109,7 +114,7 @@ namespace Unity.FoxgloveSDK.IO
             var isHead = string.Equals(method, "HEAD", StringComparison.OrdinalIgnoreCase);
             if (!isHead && !string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase))
             {
-                await WriteTextAsync(context.Response, HttpStatusCode.MethodNotAllowed, "GET or HEAD is required for direct MCAP files.").ConfigureAwait(false);
+                await WriteErrorAsync(context.Response, HttpStatusCode.MethodNotAllowed, "GET or HEAD is required for direct MCAP files.").ConfigureAwait(false);
                 return;
             }
 
@@ -118,7 +123,7 @@ namespace Unity.FoxgloveSDK.IO
             {
                 if (data.Status != RemoteMcapResponseStatus.Ok)
                 {
-                    await WriteTextAsync(context.Response, ToHttpStatus(data.Status), FirstProblem(data.Problems)).ConfigureAwait(false);
+                    await WriteErrorAsync(context.Response, ToHttpStatus(data.Status), FirstProblem(data.Problems), isHead).ConfigureAwait(false);
                     return;
                 }
 
@@ -129,7 +134,7 @@ namespace Unity.FoxgloveSDK.IO
                 if (!TryParseByteRange(context.Request.Headers["Range"], data.Length, out var start, out var end, out var rangeProblem))
                 {
                     response.AddHeader("Content-Range", "bytes */" + data.Length.ToString(CultureInfo.InvariantCulture));
-                    await WriteTextAsync(response, HttpStatusCode.RequestedRangeNotSatisfiable, rangeProblem).ConfigureAwait(false);
+                    await WriteErrorAsync(response, HttpStatusCode.RequestedRangeNotSatisfiable, rangeProblem, isHead).ConfigureAwait(false);
                     return;
                 }
 
@@ -232,7 +237,14 @@ namespace Unity.FoxgloveSDK.IO
             return WriteBytesAsync(response, status, "text/plain", Encoding.UTF8.GetBytes(message ?? string.Empty));
         }
 
-        private static async Task WriteBytesAsync(HttpListenerResponse response, HttpStatusCode status, string contentType, byte[] body)
+        private static Task WriteErrorAsync(HttpListenerResponse response, HttpStatusCode status, string message, bool isHead = false)
+        {
+            response.AddHeader(ErrorMessageHeader, message);
+            return WriteBytesAsync(response, status, "text/plain", Encoding.UTF8.GetBytes(message), isHead);
+        }
+
+        private static async Task WriteBytesAsync(HttpListenerResponse response, HttpStatusCode status, string contentType,
+            byte[] body, bool isHead = false)
         {
             var bytes = body ?? Array.Empty<byte>();
             response.StatusCode = (int)status;
@@ -240,7 +252,8 @@ namespace Unity.FoxgloveSDK.IO
             response.ContentLength64 = bytes.Length;
             try
             {
-                await response.OutputStream.WriteAsync(bytes, 0, bytes.Length).ConfigureAwait(false);
+                if (!isHead)
+                    await response.OutputStream.WriteAsync(bytes, 0, bytes.Length).ConfigureAwait(false);
             }
             finally
             {
@@ -278,6 +291,8 @@ namespace Unity.FoxgloveSDK.IO
                     return HttpStatusCode.BadRequest;
                 case RemoteMcapResponseStatus.Error:
                     return HttpStatusCode.InternalServerError;
+                case RemoteMcapResponseStatus.Unavailable:
+                    return HttpStatusCode.ServiceUnavailable;
                 default:
                     return HttpStatusCode.OK;
             }

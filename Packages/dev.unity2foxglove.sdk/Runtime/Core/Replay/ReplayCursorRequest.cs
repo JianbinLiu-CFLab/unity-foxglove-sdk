@@ -358,13 +358,16 @@ namespace Unity.FoxgloveSDK.Core
                     return false;
                 }
 
-                if (!TryReadInt64(time["sec"], out var sec) || sec < 0)
+                var secToken = time["sec"];
+                if (secToken?.Type != JTokenType.Integer || !TryReadInt64(secToken, out var sec) || sec < 0)
                 {
                     error = "Cursor time.sec must be a non-negative integer.";
                     return false;
                 }
 
-                if (!TryReadInt64(time["nsec"], out var nsecLong) || nsecLong < 0 || nsecLong >= (long)NanosecondsPerSecond)
+                var nsecToken = time["nsec"];
+                if (nsecToken?.Type != JTokenType.Integer || !TryReadInt64(nsecToken, out var nsecLong)
+                    || nsecLong < 0 || nsecLong >= (long)NanosecondsPerSecond)
                 {
                     error = "Cursor time.nsec must be an integer in [0, 1000000000).";
                     return false;
@@ -411,8 +414,7 @@ namespace Unity.FoxgloveSDK.Core
                || exception is FormatException
                || exception is OverflowException
                || exception is InvalidCastException
-               || exception is ArgumentException
-               || exception is NullReferenceException;
+               || exception is ArgumentException;
 
         /// <summary>Read a JSON integer token without throwing parser exceptions to callers.</summary>
         private static bool TryReadInt64(JToken token, out long value)

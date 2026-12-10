@@ -252,6 +252,19 @@ export function formatReplayTimeUtc(time: Time | undefined, cache: ReplayTimeDis
   return cache.text;
 }
 
+function isDuplicateAdvance(payload: CursorPayload, status: number, body: string): boolean {
+  if (status !== 409 || payload.mode !== "advance" || payload.didSeek !== false) {
+    return false;
+  }
+
+  try {
+    const result = JSON.parse(body) as { accepted?: unknown; message?: unknown } | null;
+    return result?.accepted === false && result.message === "Duplicate cursor ignored.";
+  } catch {
+    return false;
+  }
+}
+
 export async function sendCursor(
   endpoint: string,
   token: string,
@@ -280,16 +293,19 @@ export async function sendCursor(
     } catch {
       // The ACK is authoritative; best-effort body cleanup must not turn it into a failure.
     }
-    return {
-      ok: true,
-      message: "Unity is following Foxglove",
-    };
+  } else {
+    const responseText = await readResponseDiagnostic(response);
+    if (!isDuplicateAdvance(payload, response.status, responseText)) {
+      return {
+        ok: false,
+        message: `Unity rejected replay time (HTTP ${response.status}): ${summarizeResponseText(responseText)}`,
+      };
+    }
   }
 
-  const responseText = await readResponseDiagnostic(response);
   return {
-    ok: false,
-    message: `Unity rejected replay time (HTTP ${response.status}): ${summarizeResponseText(responseText)}`,
+    ok: true,
+    message: "Unity is following Foxglove",
   };
 }
 
@@ -310,6 +326,13 @@ export function buildPayload(renderState: CursorRenderState, sequence: number): 
   };
 }
 
+export function normalizeMaxHz(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    return DEFAULT_MAX_HZ;
+  }
+  return Math.min(120, Math.max(1, value));
+}
+
 export function readPanelState(initialState: unknown): PanelState {
   const defaults: PanelState = {
     endpoint: DEFAULT_ENDPOINT,
@@ -326,10 +349,7 @@ export function readPanelState(initialState: unknown): PanelState {
   const stored = initialState as Partial<PanelState>;
   const endpoint = normalizeEndpoint(stored.endpoint);
   const enabled = typeof stored.enabled === "boolean" ? stored.enabled : defaults.enabled;
-  const maxHz =
-    typeof stored.maxHz === "number" && isFinite(stored.maxHz) && stored.maxHz > 0
-      ? stored.maxHz
-      : defaults.maxHz;
+  const maxHz = normalizeMaxHz(stored.maxHz);
   const followUnity =
     typeof stored.followUnity === "boolean" ? stored.followUnity : defaults.followUnity;
   return { endpoint, token: "", enabled, maxHz, followUnity };

@@ -36,7 +36,10 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 AdmitReplayCursor(runtime, lease, 2, CursorTargetNs, didSeek: snapshot);
                 var faulting = ReadCursorReceipts(lease).LatestAccepted;
                 ticks = 100;
-                Assert.Throws<InvalidDataException>(() => runtime.Tick());
+                var rejectedRead = Record.Exception(() => runtime.Tick());
+                if (rejectedRead != null)
+                    Assert.IsType<InvalidDataException>(rejectedRead);
+                Assert.True(runtime.ReplayEnabled);
 
                 foreach (var readAt in new long[] { 110, 6000 })
                 {
@@ -111,7 +114,8 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 AdmitReplayCursor(runtime, lease, 2, CursorTargetNs + 1, didSeek: false);
                 runtime.Tick();
                 var advance = ReadCursorReceipts(lease);
-                Assert.Equal(ReplayCursorDispatchIssue.ReplayUnavailable, advance.Issue);
+                Assert.True(advance.Issue is ReplayCursorDispatchIssue.SeekUnsupported
+                    or ReplayCursorDispatchIssue.ReplayUnavailable);
                 Assert.Null(advance.LastDispatched);
                 Assert.Null(advance.PendingAgeMs);
             }

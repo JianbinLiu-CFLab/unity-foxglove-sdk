@@ -79,6 +79,17 @@ describe("Unity Replay Sync panel helpers", () => {
     expect(text).not.toHaveBeenCalled();
   });
 
+  test("sendCursor preserves a duplicate rejection for an explicit seek", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      Response.json({ accepted: false, message: "Duplicate cursor ignored." }, { status: 409 }),
+    ));
+    const payload = buildPayload({ currentTime: { sec: 1, nsec: 2 }, didSeek: true }, 1)!;
+    await expect(sendCursor("http://127.0.0.1/cursor", "", payload)).resolves.toMatchObject({
+      ok: false,
+      message: expect.stringContaining("HTTP 409"),
+    });
+  });
+
   test("sendCursor cancels an oversized error response after a bounded prefix", async () => {
     const encoder = new TextEncoder();
     const read = vi.fn()
@@ -406,7 +417,7 @@ describe("Unity Replay Sync panel lifecycle", () => {
       context.onRender?.({ currentTime: { sec: 7, nsec: 9 }, didSeek: false }, vi.fn());
       await vi.advanceTimersByTimeAsync(0);
 
-      vi.setSystemTime(2_001_000);
+      vi.setSystemTime(2_000_001);
       context.onRender?.({ currentTime: { sec: 7, nsec: 9 }, didSeek: true }, vi.fn());
       await vi.advanceTimersByTimeAsync(0);
 

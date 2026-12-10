@@ -80,6 +80,10 @@ The Manager exposes the selected recording at a direct URL such as `/v1/files/lo
 
 Foxglove's Remote files connection requires a URL ending in a filename with an extension.
 
+Publish a recording by replacing the configured path with a complete MCAP. Keep published recording contents immutable. A request with a source or recording ID verifies that ID against the opened file. A stale ID or missing file returns HTTP 404. A file that is temporarily unreadable returns HTTP 503. Manifest and data clients can read the `x-foxglove-error-message` response header, including across allowed origins. Static-file clients can use the HTTP status.
+
+An untagged direct-file request opens the recording currently at the configured path. Separate range requests can read different recording generations if publication occurs between them. Unity scene replay keeps the recording it opened until replay stops or the user loads another file.
+
 The Desktop check in Section 10 exercised the direct file URL and showed continuous transform curves across the recording. A separate check established delivery of the playhead to Unity.
 
 ## 5. Forwarding the Foxglove Cursor to Unity
@@ -161,7 +165,7 @@ On the main thread, `TickCoordinator` classifies the cursor it drains.
 | Forward jump greater than 500 ms | Latest-at scene snapshot. |
 | Forward movement up to and including 500 ms | Select the due messages over the forward interval for scene dispatch. |
 
-The 500 ms comparison uses the distance between cursor timestamps in the recording. A drag marked as an explicit seek takes the snapshot path when Unity next drains that cursor, even when the distance is zero. The default workflow has no fixed wait after a drag.
+The 500 ms comparison uses the distance between cursor timestamps in the recording. A drag marked as an explicit seek takes the snapshot path when Unity next drains that cursor, even when the distance is zero. A snapshot establishes the range baseline after selection and scene-queue admission, including a valid empty selection. A failed selection or rejected snapshot leaves the next cursor on the snapshot path. External cursor operations pause Unity and preserve its configured playback speed for local resume. The default workflow has no fixed wait after a drag.
 
 For a forward advance, `ReplayController.ApplyTickToScene` temporarily lifts the engine's per-tick message-count limit, selects the due messages in log-time order and restores the limit. It offers the scene batch to the bounded callback queue (Section 8). This path has no WebSocket replay-data send. For a seek, `ApplySnapshotToScene` selects the latest available message at or before the target for each relevant channel. A channel with no prior sample supplies no pose.
 
@@ -219,6 +223,8 @@ These bounds describe the implementation. Cursor-to-scene latency under heavy lo
 In explicit replay mode, the SDK applies the external cursor's selected values through scene callbacks. The built-in scene adapter writes local object state. The WebSocket history service described in Section 8 is a separate transport path.
 
 `Disable Live Publishers` suppresses the SDK's live publishers while replay is active. The option defaults to off. An application with its own publishers or scene listeners must account for their effects separately. With strict schema identity checking, an incompatible recording can be rejected before scene application.
+
+The `Warn` schema identity mode reports ordinary recording mismatches and continues replay. A conflicting generated FoxRun schema authority blocks guarded replay because the runtime has no authoritative schema identity. `Off` skips schema identity evaluation.
 
 ## 10. Observed Results and Their Scope
 
@@ -290,11 +296,40 @@ Use a separate observer to score all four methods. At the first fixture-controll
 - **Pose accuracy and coverage.** Report position error in millimetres, the angular difference in degrees treating quaternions `q` and `−q` as the same rotation, and observed versus required object counts. The proposed Unity PlayMode fixture sets inclusive limits of 1 mm and 0.1° for every child at both checkpoints. The fixture controls the script order and excludes physics-driven bodies on the measured hierarchy. These checkpoints establish local pose agreement in the sampled frames only.
 - **Overhead.** Compare Unity main-thread CPU time, GC allocation per frame and frame time or FPS under the same workload and observer instrumentation.
 
-**Evidence status.** At revision `ccf779441`, the documented backend evidence covered HTTP admission and the replay clock. Phase 214 adds dispatch receipts, with authenticated loopback coverage for acceptance, a held handler and its completion. The two-frame PlayMode pose check remains proposed. The four-way comparison awaits measured dispatch timings and a real Unity run that both observes pose recovery and detects a deliberately induced drift. False-ready rates, end-to-end latency, overhead and any benefit to Follow pacing remain unmeasured.
+The opt-in Plan 222 driver uses the Plan 215 fixture `seek.mcap.bytes` with SHA-256 `b3fbf6fd4b510e89b22a17ae6d005c450ac3afba73b8c11f806361adfc99e173` and its hand-authored `seek.expected.json` table. It repeats the sparse, exact-time and clamped seeks under four workloads. The light workload has only the fixture instrumentation. The heavy workload adds 12 ms of work in the fixture's main-thread writer each frame. The script-follow workload moves one child by 20 mm in the second verification frame after dispatch feedback. The held-POST control delays transmission for 1,250 ms in the client so the 500 ms declaration occurs while the request is pending.
+
+Each trial sends one authenticated POST and evaluates all four declaration rules against that request. The GET polling target is 20 ms, and the raw exchanges record actual intervals and timestamps. The independent observer records every ordered checkpoint from before the POST through its scoring window. The offline scorer selects each method's first two consecutive samples after its declaration and applies the pose tolerances. It reports latency distributions and coverage with their sample counts, plus timeouts, superseded requests, and unscorable declarations. Main-thread and GC profiler counters, when available, describe the prior completed frame within each method's window with common observer instrumentation.
+
+Run the modes separately from the repository root.
+
+```powershell
+python -B Scripts/smoke/replay/replay_pose_readiness.py --mode editor
+python -B Scripts/smoke/replay/replay_pose_readiness.py --mode playmode
+python -B Scripts/smoke/replay/replay_pose_readiness.py --mode il2cpp
+```
+
+The first command opens the Unity Editor and runs the experiment in its Play Mode. The second runs the same experiment in batch PlayMode. The third builds and runs a Windows x64 IL2CPP test player using Unity Test Framework and the headless Dedicated Server target. The driver accepts an explicit `--unity` executable and a `--repeats` count. Use `--prepare-only` to stage the inputs and write the exact command with status `NOT_RUN`. [Unity Dedicated Server build](https://docs.unity3d.com/6000.0/Documentation/Manual/dedicated-server-build.html)
+
+Each run writes `command.json`, NUnit results, runtime metadata, raw POST and GET exchanges, ordered frame readings, and `summary.json` under `build/plan222/readiness/`. Re-score an existing run with `python -B Scripts/smoke/replay/replay_pose_readiness.py --summarize <run-directory>`. The Phase 188 IL2CPP snapshot smoke exercises the replay engine and serves as a Player preflight.
+
+**Batch PlayMode, 2026-12-10.** The focused case passed in Unity 6000.3.14f1 on Windows with the Null graphics device. The run made 12 seeks, three per workload. Each workload reported the following false-ready counts over independently scored declarations.
+
+| Workload | M0 | M1 | M2 | M3 |
+| --- | ---: | ---: | ---: | ---: |
+| Light | 0/3 | 0/3 | 0/3 | 0/3 |
+| Heavy | 0/3 | 2/3 | 0/3 | 0/3 |
+| Script follow | 2/3 | 0/3 | 0/3 | N/A (0 scored) |
+| Held POST | 3/3 | 0/3 | 0/3 | 0/3 |
+
+M3 withheld all three declarations in the script-follow workload. All 45 declarations had a complete pose verdict, with 180 of 180 required pose readings and no timeouts, superseded requests or unscorable declarations. The median M3 declaration was 50.97 ms under light load and 319.73 ms under heavy load. Full distributions and raw evidence are in `build/plan222/readiness/playmode-f2af35513a7f/`, including the candidate worktree recorded in `command.json`. The three seeks per workload describe this run.
+
+**Interactive Unity Editor, 2026-12-10.** Unity 6000.3.14f1 on Windows used Direct3D11 and completed the same 12 seeks. M0 recorded six false-ready results out of 12, with three in script follow and three in held POST. M1 recorded one out of 12 under heavy load. M2 recorded zero out of 12. M3 recorded zero out of nine and withheld all three script-follow declarations. The run captured all 180 required pose readings. Raw exchanges, latency distributions, and the exact Git revision are in `build/plan222/readiness/editor-ef85878cb9cf/`.
+
+The IL2CPP measurement remains `NOT_RUN`. The initial Windows Player build ended during shader compilation before reporting a test result. Its command and build log are in `build/plan222/readiness/il2cpp-c6815b7112a1/`. Follow pacing in Foxglove Desktop remains unmeasured.
 
 ## 13. Conclusion
 
-Foxglove can navigate a recorded curve and send the playhead time to Unity. The Windows benchmark measured the cost of finding the corresponding recorded samples on one quick fixture. Whether each mapped object matches its recorded local pose after a timeline seek remains an open question. The proposed experiment would answer it for two specified Unity frames by tying the measurement to that seek's dispatch receipt.
+Foxglove can navigate a recorded curve and send the playhead time to Unity. The Windows benchmark measures the cost of finding the corresponding recorded samples on one quick fixture. The Editor and batch PlayMode experiments connect each scored declaration to two sampled Unity frames and their reference poses. Their results cover the fixture and workloads in Section 12.1. The IL2CPP Player and timing with a live Foxglove Desktop panel remain open.
 
 ## References
 
