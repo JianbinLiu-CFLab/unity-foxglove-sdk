@@ -2606,8 +2606,8 @@
       "class": "C",
       "base_signature": "376e0222ff2c65725c7bdfb1497ca6eb165cbd0e4bd0a59bd5ae5c2403242dc1",
       "head_signature": "b19ae3c21dd1e0c8d5aa396f84b06a8450c1f5bb4eeb130161bfa2efa1494823",
-      "reason": "Phase 222 replaces these source checks with executable behavior tests (19 -> 16 rows).",
-      "replacement": "Range responses honor the in-memory cap and a missing recording reports not-found through the public and HTTP paths.",
+      "reason": "Phase 222 bounds range reads and replaces the old manifest-open fallback with distinct outcomes for a missing recording and transient publication or sharing races (19 -> 16 rows).",
+      "replacement": "Buffered ranges honor the cap. A missing recording reports not-found. Ongoing publication reports temporary unavailability. A sharing failure allows retry at the same stamp and cannot retag the old manifest after replacement.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
@@ -2620,6 +2620,24 @@
           "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
           "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.MissingRecordingReportsNotFoundToPublicAndHttpClients",
           "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestReportsOngoingRecordingPublicationAsTemporary",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp",
+          "lane": "windows-ros2-native"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
+          "lane": "windows-ros2-native"
         }
       ]
     },
@@ -4460,12 +4478,18 @@
       "base_signature": "29f1c0af57deadfacf11ffd35f26d75b0bb9d4f3ecd6006b82d2c3e20e09c13b",
       "head_signature": "810d7ac37d0d5af31b1bbb8d34394194cf21014c8e99d90cbf403240cf078b30",
       "reason": "Phase 222 replaces these source checks with executable behavior tests (6 -> 3 rows).",
-      "replacement": "The replay transport fanout test observes that callbacks run without the engine lock held.",
+      "replacement": "During a runtime tick, a blocked scene callback permits concurrent cursor state reads under the playback control lock. The transport fanout test separately covers the engine lock.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayControllerLifecycleTests.cs",
           "sha256": "77b90c9c16d955ba313f1a75457d237e2c9f701aac8183652eb138913c32e24c",
           "test": "Unity.FoxgloveSDK.Tests.Replay.ReplayControllerLifecycleTests.ReplayTransportFanoutDoesNotHoldEngineLock",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ReplayCursorProgressEndpointTests.cs",
+          "sha256": "3d8a9e4c3df801cbba8c85653418706c044fba9e43d8d5e7f82bf948cf1cc45c",
+          "test": "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorProgressEndpointTests.AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
           "lane": "sdk-xunit"
         }
       ]

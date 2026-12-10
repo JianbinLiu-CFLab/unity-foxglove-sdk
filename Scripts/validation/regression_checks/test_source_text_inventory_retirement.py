@@ -199,22 +199,27 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 self.assertIn(failure, output)
                 self.assertEqual(verified, "SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED" in output, output)
 
-    def _run_reader_approved_helper(self, approve_reader):
-        """Change a source helper body and product code with exact trusted HARNESS and optional READER approvals."""
+    def _run_reader_approved_helper(self, approve_reader, *, stale_harness=False, change_second_helper=False):
+        """Exercise trusted HARNESS and READER approvals for a change that also edits product code."""
         from Scripts.validation.source_text_inventory import inventory
         from Scripts.validation.source_text_inventory_ratchet_helpers import (
             _helper_signature_records, _ratchet_harness_signature, RATCHET_REPLACEMENTS_PATH,
         )
 
-        def text(extra):
+        def text(extra, second_extra=""):
             """Return the validation with an optional extra statement in its source helper."""
             return (
                 "public static class FixtureValidation {\n"
-                "    public static void Validate() { SourceGuards(); }\n"
+                "    public static void Validate() { SourceGuards(); SourceTypeGuards(); }\n"
                 "    private static void SourceGuards() {\n"
                 '        var source = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
                 f"{extra}"
                 '        Check(source.Contains("Product"));\n'
+                "    }\n"
+                "    private static void SourceTypeGuards() {\n"
+                '        var source = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+                f"{second_extra}"
+                '        Check(source.Contains("class"));\n'
                 "    }\n}\n"
             )
 
@@ -223,7 +228,8 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
             fixture = "Packages/fixture/Tests/Runtime/FixtureValidation.cs"
             path = root / fixture
             key = (fixture.lower(), "--phase-fixture")
-            head_text = text('        var length = source.Length;\n')
+            length_statement = '        var length = source.Length;\n'
+            head_text = text(length_statement, length_statement if change_second_helper else "")
             base_rows, base_helper = inventory(root), _helper_signature_records(text(""))["SourceGuards"]
             path.write_text(head_text, encoding="utf-8")
             head_rows, head_helper = inventory(root), _helper_signature_records(head_text)["SourceGuards"]
@@ -235,6 +241,8 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 "reason": "The reviewed helper edit changes this validation harness.",
                 "replacement": "FixtureValidation.SourceGuards",
             }]
+            if stale_harness:
+                entries[0]["head_signature"] = hashlib.sha256(b"previous candidate").hexdigest()
             if approve_reader:
                 entries.append({
                     "file": fixture, "validation_flag": "SourceGuards", "class": "READER",
@@ -262,3 +270,17 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
         self.assertEqual(1, code, output)
         self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_CHANGED", output)
         self.assertNotIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
+
+    def test_exact_reader_requires_matching_harness_and_all_changed_helpers(self):
+        """Reject a stale harness signature and a second helper without its own reader approval."""
+        for case in ({"stale_harness": True}, {"change_second_helper": True}):
+            with self.subTest(case=case):
+                code, output = self._run_reader_approved_helper(approve_reader=True, **case)
+                self.assertEqual(1, code, output)
+                self.assertIn("SOURCE_TEXT_RATCHET_READER_APPROVED", output)
+                if "stale_harness" in case:
+                    self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_MISMATCH", output)
+                else:
+                    self.assertIn("helper=SourceTypeGuards", output)
+                self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_CHANGED", output)
+                self.assertNotIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
