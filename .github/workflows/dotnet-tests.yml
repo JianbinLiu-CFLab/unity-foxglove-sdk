@@ -378,7 +378,8 @@ jobs:
             && [ "$trusted_revision" != "8f5718b475ddd55cc98b172b16b570e208ee07e1" ] \
             && [ "$trusted_revision" != "829ed1b9842423c66b4590b044714f202e5ef1d5" ] \
             && [ "$trusted_revision" != "31e01b08a101eee653e94fc22e3c3b3b30f6f57a" ] \
-            && [ "$trusted_revision" != "c7d5ec5bc221dc84857bedb4114e76edb3ad49b9" ]; then
+            && [ "$trusted_revision" != "c7d5ec5bc221dc84857bedb4114e76edb3ad49b9" ] \
+            && [ "$trusted_revision" != "d55dd37fdaffd812c29d6b8caeb57c52b3ad1b56" ]; then
             if [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
               echo "Current checker differs from immutable base checker without a reviewed migration approval" >&2
               exit 1
@@ -812,8 +813,28 @@ jobs:
               exit 1
             fi
             migration_args=(--parser-migration-approval "$migration_approval_file")
+          elif [ "$trusted_revision" = "d55dd37fdaffd812c29d6b8caeb57c52b3ad1b56" ]; then
+            migration_approval_file="$RUNNER_TEMP/source-text-parser-maintenance-approval.json"
+            cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
+          {
+            "base_revision": "d55dd37fdaffd812c29d6b8caeb57c52b3ad1b56",
+            "checker_sha256": "0f9ccd49081e5c00b5de4420113c2200540807a6053829c7946c944d0a2ce1ae",
+            "trusted_checker_sha256": "41876ffc7e3847c42d8bcf2cd0ed42889942105a155755f173ef3540e9709d4a",
+            "base_inventory_sha256": "e65cd6f5b44649da75bdf42428dfcc020a673b939c07f12cff4076426dd62125",
+            "current_inventory_sha256": "e65cd6f5b44649da75bdf42428dfcc020a673b939c07f12cff4076426dd62125",
+            "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "scope": "versioned-parser-maintenance",
+            "reason": "User approved treating deletions of Behavior validations whose decreases all have trusted approvals as retirements in the harness check (Plan 219 MCAP batch)."
+          }
+          MIGRATION_APPROVAL
+            expected_migration_checker_sha=$(python3 -I -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["checker_sha256"])' "$migration_approval_file")
+            if [ "$actual_migration_checker_sha" != "$expected_migration_checker_sha" ]; then
+              echo "Reviewed parser maintenance checker SHA-256 does not match: actual=$actual_migration_checker_sha expected=$expected_migration_checker_sha" >&2
+              exit 1
+            fi
+            migration_args=(--parser-migration-approval "$migration_approval_file")
           fi
-          if [ "$trusted_revision" = "a71a7d862299aab28cc5e89a4e01db5b0ae1039a" ] || [ "$trusted_revision" = "5bc3de2627481dfa616280942317246e99b74675" ] || [ "$trusted_revision" = "c9207199630b811c6e36daa63b2a4d9e8459e3a3" ] || [ "$trusted_revision" = "192633841f1c533a12c48dbd4fe869229a67391f" ] || [ "$trusted_revision" = "d45cd5a3bba5812cacbd040bbb790133b8b11a56" ] || [ "$trusted_revision" = "815cbe520ae95f744258c1848a989783c631d3a3" ] || [ "$trusted_revision" = "ccf7794417f7dd139b727c27214aefaa6d7dbb4d" ] || [ "$trusted_revision" = "8f5718b475ddd55cc98b172b16b570e208ee07e1" ] || [ "$trusted_revision" = "829ed1b9842423c66b4590b044714f202e5ef1d5" ] || [ "$trusted_revision" = "31e01b08a101eee653e94fc22e3c3b3b30f6f57a" ] || [ "$trusted_revision" = "c7d5ec5bc221dc84857bedb4114e76edb3ad49b9" ]; then
+          if [ "$trusted_revision" = "a71a7d862299aab28cc5e89a4e01db5b0ae1039a" ] || [ "$trusted_revision" = "5bc3de2627481dfa616280942317246e99b74675" ] || [ "$trusted_revision" = "c9207199630b811c6e36daa63b2a4d9e8459e3a3" ] || [ "$trusted_revision" = "192633841f1c533a12c48dbd4fe869229a67391f" ] || [ "$trusted_revision" = "d45cd5a3bba5812cacbd040bbb790133b8b11a56" ] || [ "$trusted_revision" = "815cbe520ae95f744258c1848a989783c631d3a3" ] || [ "$trusted_revision" = "ccf7794417f7dd139b727c27214aefaa6d7dbb4d" ] || [ "$trusted_revision" = "8f5718b475ddd55cc98b172b16b570e208ee07e1" ] || [ "$trusted_revision" = "829ed1b9842423c66b4590b044714f202e5ef1d5" ] || [ "$trusted_revision" = "31e01b08a101eee653e94fc22e3c3b3b30f6f57a" ] || [ "$trusted_revision" = "c7d5ec5bc221dc84857bedb4114e76edb3ad49b9" ] || [ "$trusted_revision" = "d55dd37fdaffd812c29d6b8caeb57c52b3ad1b56" ]; then
             expected_trusted_checker_sha=$(python3 -I -B -c 'import json,sys; print(json.load(open(sys.argv[1])).get("trusted_checker_sha256", ""))' "$migration_approval_file")
             if [ "$trusted_checker_sha" != "$expected_trusted_checker_sha" ]; then
               echo "Trusted source-text checker SHA-256 does not match the migration approval" >&2
