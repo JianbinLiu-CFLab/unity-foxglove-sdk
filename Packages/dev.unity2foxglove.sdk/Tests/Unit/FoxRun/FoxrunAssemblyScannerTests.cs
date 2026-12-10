@@ -45,9 +45,13 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             {
                 var host = Assert.Single(model.Types, type => type.DeclaringType == "C5Probe.AbstractHost");
                 Assert.DoesNotContain(model.Types, type => type.ClassName == "FirstDerived" || type.ClassName == "SecondDerived");
-                var member = Assert.Single(host.Members);
-                Assert.Equal("/c5/abstract", member.Topic);
-                var manifest = FoxRunManifestBuilder.Build(new[] { FoxRunManifestMember.FromGenerationMember(member) });
+                var member = Assert.Single(host.Members, item => item.Topic == "/c5/abstract");
+                var sessionMember = Assert.Single(host.Members, item => item.Topic == "/c5/abstract-session");
+                var manifest = FoxRunManifestBuilder.Build(new[]
+                {
+                    FoxRunManifestMember.FromGenerationMember(member),
+                    FoxRunManifestMember.FromGenerationMember(sessionMember)
+                });
                 reflectionHash ??= manifest.GlobalManifestHash;
                 Assert.Equal(reflectionHash, manifest.GlobalManifestHash);
                 var wire = FoxRunProtobufContractBuilder.Build(new FoxRunProtobufContractInput(
@@ -70,7 +74,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 foreach (var name in new[] { "FirstDerived", "SecondDerived" })
                 {
                     Assert.True(FoxRunSchemaInfoRegistry.TryResolveSessionContract(fixture.GetType("C5Probe." + name, true),
-                        "/c5/abstract", FoxRunFlow.Publish, FoxRunEncoding.Protobuf, out var resolved, out var diagnostic),
+                        "/c5/abstract-session", FoxRunFlow.Publish, FoxRunEncoding.MessagePack, out var resolved, out var diagnostic),
                         diagnostic);
                     Assert.Equal("C5Probe.AbstractHost", resolved.DeclaringType);
                 }
@@ -462,6 +466,9 @@ namespace C5Probe
     {
         [FoxRun(""/c5/abstract"", Encoding = FoxRunEncoding.Protobuf)]
         public AliasedMode Value { get; init; }
+
+        [FoxRun(""/c5/abstract-session"", Encoding = FoxRunEncoding.MessagePack)]
+        public int SessionValue;
     }
     public class FirstDerived : AbstractHost { }
     public class SecondDerived : AbstractHost { }
@@ -524,7 +531,7 @@ namespace C5Probe
             var json = descriptor.GetRoot().DescendantNodes().OfType<LiteralExpressionSyntax>().Single().Token.ValueText;
             AbstractProbeDescriptor = FoxRunGenerationDescriptorJsonReader.Read(json);
             var manifest = FoxRunManifestBuilder.Build(AbstractProbeDescriptor.Types
-                .SelectMany(type => type.Members).Select(FoxRunManifestMember.FromGenerationMember));
+                .SelectMany(type => type.Members).Select(FoxRunManifestMember.FromGenerationMember).ToArray());
             var schemaTree = CSharpSyntaxTree.ParseText(FoxRunSchemaInfoWriter.GenerateSource(manifest));
             compilation = compilation.AddSyntaxTrees(schemaTree);
             if (compilation.GetTypeByMetadataName("UnityEngine.RuntimeInitializeOnLoadMethodAttribute") == null)
