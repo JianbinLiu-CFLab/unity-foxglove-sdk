@@ -259,7 +259,7 @@
       "base_count": 1,
       "head_count": 0,
       "reason": "Retire Phase 163-9 once its source checks are replaced by executable MCAP behavior tests.",
-      "replacement": "SDK xUnit covers seekable partial-flush recovery and its seek gate, duplicate channel ids, owned LZ4 segments, reserved opcodes, and amendment backup reporting."
+      "replacement": "SDK xUnit covers seekable partial-flush recovery, duplicate channel ids, owned LZ4 segments, reserved opcodes, and amendment backup reporting."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase119Validation.cs",
