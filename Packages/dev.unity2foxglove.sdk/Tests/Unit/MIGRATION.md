@@ -146,7 +146,7 @@ any manual tool kept in the runner.
 | `--phase134-8` | `Mcap/McapLengthPrefixBoundsTests` | |
 | `--phase134-9` | `Mcap/McapReaderIndexingTests` | |
 | `--phase134-10` | `Replay/McapDataLoaderQueryBudgetTests` | |
-| `--phase134-11` | `Schemas/SchemaDescriptorImmutabilityTests`; the SceneUpdate CDR guard is in ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
+| `--phase134-11` | `Schemas/SchemaDescriptorImmutabilityTests`; `Core/RuntimeClockAndLifecycleTests.UnixAnchorPreservesSubMillisecondTicks`; the SceneUpdate CDR guard is in ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
 | `--phase134-15` | ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
 | `--phase134-34` | MCAP, WebSocket, and FoxRun behavior suites listed here for `--phase24d`, `--phase28`, `--phase33`, `--phase34`, and `--phase41` | |
 | `--phase138d` | `Sensors/ImuSchemaRegistrationTests` | |
@@ -159,7 +159,6 @@ any manual tool kept in the runner.
 
 Checks that were not carried over:
 - 134-11D-1 and 134-15H-4 asserted comment text. `DefaultRegistryClonesRawContentOnRegister` and the 134-15H-1..3 writer checks cover the behavior.
-- 134-11K-1 read the `FoxgloveTimeUtil` source for a tick-precision anchor; no deterministic test can observe it. `NowUnixTimeNsInWindow` covers the clock window.
 - 134-15A-3 read the source of the runtime test helper `Ros2CdrTestReader`, not product code.
 - 134-15D-8 read whether the schema-name source references builder constants; 134-15D-1..7 assert the values.
 - Phase5 `Assets/link.xml` absence is already asserted by `Harness/Phase173109ReviewTests.FoxRunGeneratedLinkXmlIsIgnoredAndDemoLinkCopyIsRemoved`.
