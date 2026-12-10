@@ -22,21 +22,20 @@ namespace Unity.FoxgloveSDK.Components
         MissingRecorded,
         MissingCurrent,
         MalformedRecorded,
-        Mismatch
+        Mismatch,
+        Skipped
     }
 
     /// <summary>
     /// Comparison result for recorded and current FoxRun schema manifest hashes.
-    /// <see cref="IsBlocking"/> reports whether the result is blocking-capable
-    /// under strict identity policy; warn-mode callers should still combine it
-    /// with their own <see cref="Unity.FoxgloveSDK.Core.SchemaIdentityMode"/>.
+    /// For a mode-aware evaluation, <see cref="IsBlocking"/> is the decision
+    /// for the selected schema identity policy.
     /// </summary>
     public sealed class FoxRunReplaySchemaGuardResult
     {
         public FoxRunReplaySchemaGuardState State { get; }
         /// <summary>
-        /// True when this result should block replay under strict schema identity
-        /// policy. It is not an unconditional replay-stop signal for warn mode.
+        /// True when the evaluated contract blocks replay.
         /// </summary>
         public bool IsBlocking { get; }
         public string Message { get; }
@@ -537,6 +536,9 @@ namespace Unity.FoxgloveSDK.Components
             FoxRunReplaySchemaGuardResult malformed,
             SchemaIdentityMode identityMode)
         {
+            if (identityMode == SchemaIdentityMode.Off)
+                return CreateSkippedResult();
+
             var isBlocking = identityMode == SchemaIdentityMode.Strict;
             return new FoxRunReplaySchemaGuardResult(
                 malformed.State,
@@ -564,6 +566,9 @@ namespace Unity.FoxgloveSDK.Components
             FoxRunSchemaManifestInfo current,
             SchemaIdentityMode identityMode)
         {
+            if (identityMode == SchemaIdentityMode.Off)
+                return CreateSkippedResult();
+
             if (!TryParseJson(recordedJson, out var recorded, out var error))
                 return CreateMalformedRecordedResult(error, identityMode);
             return Evaluate(recorded, current, identityMode);
@@ -574,6 +579,9 @@ namespace Unity.FoxgloveSDK.Components
             FoxRunSchemaManifestInfo current,
             SchemaIdentityMode identityMode)
         {
+            if (identityMode == SchemaIdentityMode.Off)
+                return CreateSkippedResult();
+
             if (recorded == null)
                 return CreateMissingRecordedResult();
 
@@ -606,6 +614,14 @@ namespace Unity.FoxgloveSDK.Components
                 recorded.GlobalManifestHash,
                 current?.GlobalManifestHash ?? string.Empty);
         }
+
+        internal static FoxRunReplaySchemaGuardResult CreateSkippedResult()
+            => new FoxRunReplaySchemaGuardResult(
+                FoxRunReplaySchemaGuardState.Skipped,
+                false,
+                "Replay schema identity check is disabled.",
+                string.Empty,
+                string.Empty);
 
         public static FoxRunReplaySchemaGuardResult Evaluate(
             FoxRunSchemaMcapMetadataRecord recorded,

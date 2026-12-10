@@ -39,10 +39,30 @@ namespace Unity.FoxgloveSDK.IO
                 long payloadCopies,
                 long payloadBytesCopied,
                 long returnedMessages)
+                : this(eligibleChunks, skippedChunks, decompressedChunks, headersScanned,
+                    candidateUpdates, payloadCopies, payloadBytesCopied, returnedMessages, 0, 0, 0)
+            {
+            }
+
+            internal SnapshotMetrics(
+                long eligibleChunks,
+                long skippedChunks,
+                long scanChunkReads,
+                long headersScanned,
+                long candidateUpdates,
+                long payloadCopies,
+                long payloadBytesCopied,
+                long returnedMessages,
+                long payloadChunkReads,
+                long peakBufferedChunkBytes,
+                long peakBufferedChunkCount)
             {
                 EligibleChunks = eligibleChunks;
                 SkippedChunks = skippedChunks;
-                DecompressedChunks = decompressedChunks;
+                ScanChunkReads = scanChunkReads;
+                PayloadChunkReads = payloadChunkReads;
+                PeakBufferedChunkBytes = peakBufferedChunkBytes;
+                PeakBufferedChunkCount = peakBufferedChunkCount;
                 HeadersScanned = headersScanned;
                 CandidateUpdates = candidateUpdates;
                 PayloadCopies = payloadCopies;
@@ -52,7 +72,11 @@ namespace Unity.FoxgloveSDK.IO
 
             public long EligibleChunks { get; }
             public long SkippedChunks { get; }
-            public long DecompressedChunks { get; }
+            public long DecompressedChunks => ScanChunkReads + PayloadChunkReads;
+            public long ScanChunkReads { get; }
+            public long PayloadChunkReads { get; }
+            public long PeakBufferedChunkBytes { get; }
+            public long PeakBufferedChunkCount { get; }
             public long HeadersScanned { get; }
             public long CandidateUpdates { get; }
             public long PayloadCopies { get; }
@@ -138,7 +162,7 @@ namespace Unity.FoxgloveSDK.IO
         private readonly List<McapMessage> _scanBoundaryCandidates = new();
         private static readonly IComparer<McapMessage> MessageComparer =
             Comparer<McapMessage>.Create(CompareMessages);
-        private readonly Dictionary<ushort, SnapshotCandidate> _snapshotLatestByChannel = new();
+        private readonly Dictionary<ushort, McapReplaySnapshotCandidate> _snapshotLatestByChannel = new();
         private List<McapChunkIndex> _snapshotChunkIndexesByDescendingEndTime;
         private readonly McapHistoryChunkOrderCache _historyChunkOrder =
             new McapHistoryChunkOrderCache();

@@ -264,7 +264,11 @@ namespace Unity.FoxgloveSDK.IO
             result.Clear();
             long eligibleChunks = 0;
             long skippedChunks = 0;
-            long decompressedChunks = 0;
+            LastSnapshotMetrics = default;
+            long scanChunkReads = 0;
+            long payloadChunkReads = 0;
+            long peakBufferedChunkBytes = 0;
+            long peakBufferedChunkCount = 0;
             long headersScanned = 0;
             long candidateUpdates = 0;
             long payloadCopies = 0;
@@ -311,11 +315,13 @@ namespace Unity.FoxgloveSDK.IO
                 eligibleChunks++;
 
                 if (expectedChannelCount > 0 && latestByChannel.Count >= expectedChannelCount
-                    && CanStopSnapshotScan(latestByChannel, chunkIndex.MessageEndTime))
+                    && McapReplaySnapshotCandidate.CanStopScan(latestByChannel, chunkIndex.MessageEndTime))
                     break;
 
                 var uncompressed = _reader.ReadChunkRecords(chunkIndex.ChunkStartOffset, chunkIndex.ChunkLength, out var crcValid);
-                decompressedChunks++;
+                scanChunkReads++;
+                peakBufferedChunkBytes = Math.Max(peakBufferedChunkBytes, uncompressed.LongLength);
+                peakBufferedChunkCount = 1;
                 if (!ShouldUseChunkRecords("Snapshot chunk", crcValid))
                     continue;
 
@@ -334,7 +340,7 @@ namespace Unity.FoxgloveSDK.IO
                     if (expectedChannelCount > 0 && !declaredChannelIds.Contains(record.ChannelId))
                         continue;
 
-                    var candidate = new SnapshotCandidate(
+                    var candidate = new McapReplaySnapshotCandidate(
                         chunkIndex.ChunkStartOffset,
                         chunkIndex.ChunkLength,
                         record.DataOffset,
@@ -346,7 +352,7 @@ namespace Unity.FoxgloveSDK.IO
                         chunkIndex.ChunkStartOffset,
                         (ulong)record.RecordOffset);
                     if (latestByChannel.TryGetValue(record.ChannelId, out var current)
-                        && CompareSnapshotCandidates(candidate, current) <= 0)
+                        && McapReplaySnapshotCandidate.Compare(candidate, current) <= 0)
                         continue;
                     latestByChannel[record.ChannelId] = candidate;
                     candidateUpdates++;
@@ -354,46 +360,65 @@ namespace Unity.FoxgloveSDK.IO
             }
 
             var snapshotPayloadChunks = new Dictionary<ulong, byte[]>();
-            foreach (var candidate in latestByChannel.Values)
+            long bufferedChunkBytes = 0;
+            try
             {
-                if (!snapshotPayloadChunks.TryGetValue(candidate.ChunkStartOffset, out var payloadChunk))
+                foreach (var candidate in latestByChannel.Values)
                 {
-                    payloadChunk = _reader.ReadChunkRecords(
-                        candidate.ChunkStartOffset,
-                        candidate.ChunkLength,
-                        out var crcValid);
-                    if (!ShouldUseChunkRecords("Snapshot payload chunk", crcValid, emitWarning: false))
-                        continue;
-                    snapshotPayloadChunks[candidate.ChunkStartOffset] = payloadChunk;
+                    if (!snapshotPayloadChunks.TryGetValue(candidate.ChunkStartOffset, out var payloadChunk))
+                    {
+                        payloadChunk = _reader.ReadChunkRecords(
+                            candidate.ChunkStartOffset,
+                            candidate.ChunkLength,
+                            out var crcValid);
+                        payloadChunkReads++;
+                        bufferedChunkBytes += payloadChunk.LongLength;
+                        peakBufferedChunkBytes = Math.Max(peakBufferedChunkBytes, bufferedChunkBytes);
+                        peakBufferedChunkCount = Math.Max(peakBufferedChunkCount, snapshotPayloadChunks.Count + 1);
+                        if (!ShouldUseChunkRecords("Snapshot payload chunk", crcValid))
+                            throw new InvalidDataException("A selected snapshot chunk failed CRC validation during payload lookup.");
+                        snapshotPayloadChunks[candidate.ChunkStartOffset] = payloadChunk;
+                    }
+
+                    var data = new byte[candidate.DataLength];
+                    Buffer.BlockCopy(payloadChunk, candidate.DataOffset, data, 0, candidate.DataLength);
+                    result.Add(new McapMessage
+                    {
+                        ChannelId = candidate.ChannelId,
+                        Sequence = candidate.Sequence,
+                        LogTime = candidate.LogTime,
+                        PublishTime = candidate.PublishTime,
+                        SourceOffset = candidate.SourceOffset,
+                        SourceRecordOffset = candidate.SourceRecordOffset,
+                        Data = data
+                    });
+                    payloadCopies++;
+                    payloadBytesCopied += candidate.DataLength;
                 }
 
-                var data = new byte[candidate.DataLength];
-                Buffer.BlockCopy(payloadChunk, candidate.DataOffset, data, 0, candidate.DataLength);
-                result.Add(new McapMessage
-                {
-                    ChannelId = candidate.ChannelId,
-                    Sequence = candidate.Sequence,
-                    LogTime = candidate.LogTime,
-                    PublishTime = candidate.PublishTime,
-                    SourceOffset = candidate.SourceOffset,
-                    SourceRecordOffset = candidate.SourceRecordOffset,
-                    Data = data
-                });
-                payloadCopies++;
-                payloadBytesCopied += candidate.DataLength;
+                if (result.Count > 1)
+                    result.Sort(CompareMessages);
             }
-
-            if (result.Count > 1)
-                result.Sort(CompareMessages);
-            LastSnapshotMetrics = new SnapshotMetrics(
-                eligibleChunks,
-                skippedChunks,
-                decompressedChunks,
-                headersScanned,
-                candidateUpdates,
-                payloadCopies,
-                payloadBytesCopied,
-                result.Count);
+            catch
+            {
+                result.Clear();
+                throw;
+            }
+            finally
+            {
+                LastSnapshotMetrics = new SnapshotMetrics(
+                    eligibleChunks,
+                    skippedChunks,
+                    scanChunkReads,
+                    headersScanned,
+                    candidateUpdates,
+                    payloadCopies,
+                    payloadBytesCopied,
+                    result.Count,
+                    payloadChunkReads,
+                    peakBufferedChunkBytes,
+                    peakBufferedChunkCount);
+            }
             return result;
         }
     }

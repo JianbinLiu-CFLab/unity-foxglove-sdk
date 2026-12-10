@@ -143,10 +143,9 @@ scenes that drop frames chasing Foxglove). For light scenes, leaving Follow
 **off** and driving from Foxglove's own play button gives smoother Foxglove
 panels.
 
-When follow reaches the end of the replay it parks: the loop stops and the panel
-falls back to plain Foxglove-to-Unity sync, so you can scrub the timeline freely
-(each scrub syncs Unity once) without playback running away. Re-check `Follow
-Unity replay` to resume Follow from the current position.
+Follow sends the exact end time to Unity and parks after the cursor is accepted.
+An explicit scrub to an earlier time resumes Follow. The maximum update rate
+accepts values from 1 to 120 Hz. Explicit seeks can send immediately.
 
 **Do not press Foxglove's play button while Follow is on.** Because there is no
 pause API, Foxglove's own free-run and the follow loop would both drive time and

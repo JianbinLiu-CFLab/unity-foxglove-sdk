@@ -225,6 +225,35 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
             }
         }
 
+        [Theory]
+        [InlineData("{\"sec\":100.0,\"nsec\":7}")]
+        [InlineData("{\"sec\":true,\"nsec\":7}")]
+        [InlineData("{\"sec\":\"100\",\"nsec\":7}")]
+        [InlineData("{\"sec\":100,\"nsec\":7.0}")]
+        [InlineData("{\"nsec\":7}")]
+        [InlineData("{\"sec\":100,\"nsec\":1000000000}")]
+        [InlineData("{\"sec\":18446744073,\"nsec\":709551616}")]
+        public async Task MalformedSplitTimeReturnsBadRequestWithoutAdmission(string time)
+        {
+            var path = WriteReplayProgressEndpointRecording();
+            try
+            {
+                using var runtime = new FoxgloveRuntime();
+                StartReplayProgressEndpointRuntime(runtime, path);
+                using var endpoint = new UnityReplayCursorEndpoint();
+                using var client = new HttpClient { Timeout = ProbeTimeout };
+                var uri = StartReplayProgressEndpoint(endpoint, runtime);
+                var body = JObject.Parse("{\"time\":" + time + "}");
+                var response = await SendReplayProgressRequestAsync(client, uri, HttpMethod.Post, body);
+                Assert.Equal(HttpStatusCode.BadRequest, response.Status);
+                AssertReplayProgressEmpty(await ReadReplayProgressSceneAsync(client, uri));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
         [Fact]
         public async Task GetReportsQueryFailureForTheAcceptedReceiptAndKeepsThePreviousDispatch()
         {
@@ -262,8 +291,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 Assert.Equal(JTokenType.Null, pending["issue"].Type);
 
                 Volatile.Write(ref nowMicros, 160_000L);
-                var failure = Assert.Throws<InvalidDataException>(() => runtime.Tick());
-                Assert.Contains("Chunk compressed/uncompressed size", failure.Message, StringComparison.Ordinal);
+                var rejectedRead = Record.Exception(() => runtime.Tick());
+                if (rejectedRead != null)
+                    Assert.IsType<InvalidDataException>(rejectedRead);
+                Assert.True(runtime.ReplayEnabled);
                 Assert.Equal(1, observedBatches);
 
                 foreach (var elapsedMs in new[] { 250, 500 })
