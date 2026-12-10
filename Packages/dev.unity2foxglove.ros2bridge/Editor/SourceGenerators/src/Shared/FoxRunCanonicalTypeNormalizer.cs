@@ -86,10 +86,8 @@ namespace Unity.FoxgloveSDK.Editor
 
         public static bool IsNullableType(string typeName)
         {
-            var name = typeName ?? string.Empty;
-            return name.StartsWith("System.Nullable", StringComparison.Ordinal)
-                   || name.StartsWith("Nullable<", StringComparison.Ordinal)
-                   || name.EndsWith("?", StringComparison.Ordinal);
+            return !string.IsNullOrEmpty(typeName)
+                   && !string.Equals(UnwrapNullable(typeName), typeName, StringComparison.Ordinal);
         }
 
         public static bool IsStringType(string typeName)
@@ -158,6 +156,11 @@ namespace Unity.FoxgloveSDK.Editor
                 if (end > start)
                     return typeName.Substring(start, end - start);
             }
+
+            const string reflectionPrefix = "System.Nullable`1[";
+            if (typeName.StartsWith(reflectionPrefix, StringComparison.Ordinal)
+                && typeName.EndsWith("]", StringComparison.Ordinal))
+                return typeName.Substring(reflectionPrefix.Length, typeName.Length - reflectionPrefix.Length - 1);
 
             const string friendlyPrefix = "System.Nullable<";
             if (typeName.StartsWith(friendlyPrefix, StringComparison.Ordinal) && typeName.EndsWith(">", StringComparison.Ordinal))
