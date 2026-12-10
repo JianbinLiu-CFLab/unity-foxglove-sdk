@@ -148,6 +148,7 @@ any manual tool kept in the runner.
 | `--phase48` | `Sensors/CameraCompressedImageBuilderTests` | |
 | `--phase49` | `Sensors/SensorMessageBuilderTests` | |
 | `--phase65` | `Core/Session/FoxgloveSessionWireTests` | |
+| `--phase119` | `Mcap/RemoteMcapPrototypeContractTests` | |
 | `--phase134-7` | `Protocol/PlaybackControlRequestBoundsTests`, `Core/InputValidationPolicyTests` | |
 | `--phase134-8` | `Mcap/McapLengthPrefixBoundsTests` | |
 | `--phase134-9` | `Mcap/McapReaderIndexingTests` | |
@@ -159,6 +160,7 @@ any manual tool kept in the runner.
 | `--phase138f` | `Sensors/ImuSamplingGridTests`, `Sensors/ImuSampleQueueTests` | |
 | `--phase147` | `FoxRun/GeneratedSourceLiteralTests` | |
 | `--phase148` | `Routing/SinkChannelFilterTests` | |
+| `--phase149a` | `Mcap/McapIndexedReaderLazyTraversalTests`, `Mcap/McapDataLoaderLazyTraversalTests` | |
 | `--phase149c` | `Mcap/McapPrivateRecordTests` | |
 
 `--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.

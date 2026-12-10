@@ -156,7 +156,6 @@
     <Compile Include="Phase143Validation.cs" />
     <Compile Include="ProtocolEdgeHardeningValidation.cs" />
     <Compile Include="SystemInfoPublisherValidation.cs" />
-    <Compile Include="Phase149AValidation.cs" />
     <Compile Include="Phase149BValidation.cs" />
     <Compile Include="Phase150Validation.cs" />
     <Compile Include="Phase151Validation.cs" />
@@ -349,7 +348,6 @@
     <Compile Include="Phase116Validation.cs" />
     <Compile Include="Phase117Validation.cs" />
     <Compile Include="Phase118Validation.cs" />
-    <Compile Include="Phase119Validation.cs" />
     <Compile Include="Phase120Validation.cs" />
     <Compile Include="Phase120BValidation.cs" />
     <Compile Include="Phase121Validation.cs" />
