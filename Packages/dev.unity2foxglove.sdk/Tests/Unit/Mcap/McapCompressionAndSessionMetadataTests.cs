@@ -54,43 +54,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             var reader = new McapReader(new MemoryStream(data));
             var summary = reader.ReadSummary();
 
-            Assert.True(summary.Channels.Count == 1, "CoordMode: has 1 channel");
-            Assert.True(summary.Channels[0].Metadata.ContainsKey("coordinate_mode"), "CoordMode: metadata has coordinate_mode");
-            Assert.True(summary.Channels[0].Metadata["coordinate_mode"] == "RightHand", "CoordMode: value is RightHand");
-        }
-
-        /// <summary>Reading the summary preserves the channel coordinate mode.</summary>
-        [Fact]
-        public void SummaryPreservesChannelCoordinateMode()
-        {
-            var ms = new MemoryStream();
-            ms.Write(McapWriter.Magic, 0, 8);
-            BuildMinimalHeader(ms);
-
-            var meta = new Dictionary<string, string> { ["coordinate_mode"] = "RightHand" };
-            var (sch, ch) = BuildSchemaAndChannel(ms, 1, 1, "/tf", meta);
-
-            var de = new MemoryStream(); McapWriter.WriteU32(de, 0);
-            WriteRecord(ms, 0x0F, de);
-
-            var sumStart = (ulong)ms.Position;
-            WriteRecord(ms, 0x03, new MemoryStream(sch.ToArray()));
-            WriteRecord(ms, 0x04, new MemoryStream(ch.ToArray()));
-            var stats = new MemoryStream();
-            McapWriter.WriteU64(stats, 0); McapWriter.WriteU16(stats, 1); McapWriter.WriteU32(stats, 1);
-            McapWriter.WriteU32(stats, 0); McapWriter.WriteU32(stats, 0); McapWriter.WriteU32(stats, 0);
-            McapWriter.WriteU64(stats, 0); McapWriter.WriteU64(stats, 0); McapWriter.WriteU32(stats, 0);
-            WriteRecord(ms, 0x0B, stats);
-
-            var ftr = new MemoryStream();
-            McapWriter.WriteU64(ftr, sumStart); McapWriter.WriteU64(ftr, 0); McapWriter.WriteU32(ftr, 0);
-            WriteRecord(ms, 0x02, ftr);
-            ms.Write(McapWriter.Magic, 0, 8);
-
-            ms.Position = 0;
-            var reader = new McapReader(ms);
-            var summary = reader.ReadSummary();
-
             Assert.Equal("RightHand", Assert.Single(summary.Channels).Metadata["coordinate_mode"]);
         }
 
