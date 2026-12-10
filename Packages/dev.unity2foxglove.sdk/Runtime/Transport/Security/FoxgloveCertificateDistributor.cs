@@ -374,7 +374,7 @@ namespace Unity.FoxgloveSDK.Transport
                     ct.ThrowIfCancellationRequested();
                     stream.ReadTimeout = _clientIoTimeoutMs;
                     stream.WriteTimeout = _clientIoTimeoutMs;
-                    var requestLine = ReadLine(stream, MaxRequestLineBytes);
+                    var requestLine = HttpRequestSyntax.ReadLine(stream, MaxRequestLineBytes);
                     ct.ThrowIfCancellationRequested();
                     if (string.IsNullOrEmpty(requestLine))
                         return;
@@ -412,6 +412,7 @@ namespace Unity.FoxgloveSDK.Transport
                     WriteText(stream, "404 Not Found", "text/plain", "Not found.");
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+                catch (InvalidDataException) { }
                 catch (IOException) { }
                 catch (SocketException) { }
                 catch (ObjectDisposedException) { }
@@ -519,56 +520,17 @@ namespace Unity.FoxgloveSDK.Transport
             var headerCount = 0;
             while (true)
             {
-                var line = ReadLine(stream, MaxRequestLineBytes);
+                var line = HttpRequestSyntax.ReadLine(stream, MaxRequestLineBytes);
                 if (string.IsNullOrEmpty(line))
                     return;
+
+                if (HttpRequestSyntax.FieldSeparator(line) < 0)
+                    throw new InvalidDataException("Invalid HTTP request field.");
 
                 headerCount++;
                 if (headerCount > MaxRequestHeaders)
                     throw new InvalidDataException("HTTP request contains too many headers.");
             }
-        }
-
-        private static string ReadLine(Stream stream, int maxBytes)
-        {
-            var sb = new StringBuilder();
-            var bytesRead = 0;
-            while (true)
-            {
-                var b = stream.ReadByte();
-                if (b < 0)
-                    return sb.Length > 0 ? sb.ToString() : null;
-
-                bytesRead++;
-                if (bytesRead > maxBytes)
-                    throw new InvalidDataException("HTTP request line exceeds maximum length.");
-
-                if (b == '\r')
-                {
-                    var next = stream.ReadByte();
-                    if (next >= 0)
-                    {
-                        bytesRead++;
-                        if (bytesRead > maxBytes)
-                            throw new InvalidDataException("HTTP request line exceeds maximum length.");
-                    }
-
-                    if (next == '\n')
-                        break;
-                    if (next >= 0)
-                        sb.Append((char)next);
-                }
-                else if (b == '\n')
-                {
-                    break;
-                }
-                else
-                {
-                    sb.Append((char)b);
-                }
-            }
-
-            return sb.ToString();
         }
 
         private void WaitForShutdownTask(Task task, int timeoutMs)

@@ -22,6 +22,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
     [Trait("Domain", "Transport")]
     public sealed class CertificateDistributorLifecycleTests
     {
+        [Theory]
+        [InlineData("\r\n", true)]
+        [InlineData("\n", false)]
+        [InlineData("\r", false)]
+        public void CertificateRequestsRequireCompleteHttpLines(string terminator, bool served)
+        {
+            var path = CreateCertificateFixture("line-test");
+            try
+            {
+                using var distributor = new FoxgloveCertificateDistributor(path);
+                distributor.Start("127.0.0.1", 0);
+                var body = ReadHttpBody(GetListenerEndpoint(distributor), "/rootCA.crt", terminator);
+                Assert.Equal(served ? "line-test" : string.Empty, body);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
         [Fact]
         public void BindFailureDoesNotPublishRunningStateAndCanRetry()
         {
@@ -207,7 +227,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             return path;
         }
 
-        private static string ReadHttpBody(IPEndPoint endpoint, string path)
+        private static string ReadHttpBody(IPEndPoint endpoint, string path, string terminator = "\r\n")
         {
             using var client = new TcpClient();
             client.Connect(endpoint.Address, endpoint.Port);
@@ -215,13 +235,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             stream.ReadTimeout = 5000;
             stream.WriteTimeout = 5000;
             var request = Encoding.ASCII.GetBytes(
-                $"GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
+                $"GET {path} HTTP/1.1{terminator}Host: localhost\r\nConnection: close\r\n\r\n");
             stream.Write(request, 0, request.Length);
             using var response = new MemoryStream();
             var buffer = new byte[1024];
             int read;
-            while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
-                response.Write(buffer, 0, read);
+            try
+            {
+                while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+                    response.Write(buffer, 0, read);
+            }
+            catch (IOException exception) when (terminator != "\r\n" && response.Length == 0
+                && exception.InnerException is SocketException socket && socket.SocketErrorCode == SocketError.ConnectionReset)
+            {
+                return string.Empty;
+            }
 
             var text = Encoding.UTF8.GetString(response.ToArray());
             var separator = text.IndexOf("\r\n\r\n", StringComparison.Ordinal);
