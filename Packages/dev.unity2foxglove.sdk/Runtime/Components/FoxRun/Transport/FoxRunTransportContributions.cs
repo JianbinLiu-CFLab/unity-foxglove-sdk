@@ -168,29 +168,9 @@ namespace Unity.FoxgloveSDK.Components
             var rejected = 0;
             var unavailable = 0;
             var failed = 0;
-            var selectedCount = CountSelected(
-                sessions,
-                explicitTransportIds,
-                inheritedTransportIds,
-                in request,
-                suppressedTransportId,
-                suppressedGeneration);
-            if (selectedCount == 0)
-            {
-                return new FoxRunGeneratedTransportFanoutResult(
-                    Array.Empty<FoxRunGeneratedTransportTargetResult>(),
-                    0,
-                    0,
-                    0,
-                    0,
-                    0);
-            }
-
-            var targetResults =
-                new FoxRunGeneratedTransportTargetResult[selectedCount];
-            for (var index = 0;
-                 index < sessions.Count && matched < selectedCount;
-                 index++)
+            FoxRunGeneratedTransportTargetResult[] targetResults = null;
+            var sessionCount = sessions?.Count ?? 0;
+            for (var index = 0; index < sessionCount; index++)
             {
                 var session = sessions[index];
                 if (!(session is IFoxRunGeneratedTransportSession generated)
@@ -246,12 +226,15 @@ namespace Unity.FoxgloveSDK.Components
                         failed++;
                         break;
                 }
+                targetResults ??= new FoxRunGeneratedTransportTargetResult[sessionCount];
                 targetResults[matched - 1] =
                     new FoxRunGeneratedTransportTargetResult(
                         session.Id,
                         result);
             }
 
+            if (targetResults != null && targetResults.Length != matched)
+                Array.Resize(ref targetResults, matched);
             return new FoxRunGeneratedTransportFanoutResult(
                 targetResults,
                 matched,
@@ -259,38 +242,6 @@ namespace Unity.FoxgloveSDK.Components
                 rejected,
                 unavailable,
                 failed);
-        }
-
-        private static int CountSelected(
-            IReadOnlyList<IFoxRunTransportSession> sessions,
-            IReadOnlyList<string> explicitTransportIds,
-            IReadOnlyList<FoxRunTransportId> inheritedTransportIds,
-            in FoxRunGeneratedTransportPublishRequest request,
-            string suppressedTransportId,
-            ulong suppressedGeneration)
-        {
-            if (sessions == null)
-                return 0;
-
-            var count = 0;
-            for (var index = 0; index < sessions.Count; index++)
-            {
-                var session = sessions[index];
-                if (session is IFoxRunGeneratedTransportSession
-                    && !IsSuppressed(
-                        session,
-                        suppressedTransportId,
-                        suppressedGeneration)
-                    && Selects(
-                        session.Id,
-                        explicitTransportIds,
-                        inheritedTransportIds)
-                    && OwnsTopic(session, in request))
-                {
-                    count++;
-                }
-            }
-            return count;
         }
 
         private static bool OwnsTopic(

@@ -4,7 +4,7 @@
 // Module: Runtime/Components/FoxRun
 // Purpose: Pure security policy for FoxRun inbound control.
 
-using System;
+using System.Net;
 using Unity.FoxgloveSDK.Transport;
 
 namespace Unity.FoxgloveSDK.Components
@@ -13,13 +13,9 @@ namespace Unity.FoxgloveSDK.Components
     {
         public static bool IsLoopbackHost(string host)
         {
-            if (string.IsNullOrWhiteSpace(host))
-                return false;
-            host = host.Trim();
-            return string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
-                   || string.Equals(host, "::1", StringComparison.Ordinal)
-                   || string.Equals(host, "[::1]", StringComparison.Ordinal)
-                   || host.StartsWith("127.", StringComparison.Ordinal);
+            return !string.IsNullOrWhiteSpace(host)
+                   && TransportHostResolver.TryResolveBindAddress(host, out var address)
+                   && IPAddress.IsLoopback(address);
         }
 
         /// <summary>

@@ -69,6 +69,7 @@ namespace Unity.FoxgloveSDK.Components
             MaxMessagesPerSecondPerTopic = Math.Max(1, maxMessagesPerSecondPerTopic);
         }
 
+        internal Func<IFoxgloveInputSource, bool> SourceAvailable { get; set; }
         public int MaxPayloadBytes { get; set; }
         public int MaxMessagesPerSecondPerTopic { get; set; }
 
@@ -140,7 +141,7 @@ namespace Unity.FoxgloveSDK.Components
                         _registrationLifetimes.Add(lifetime);
                         break;
                     }
-                    if (existing.IsOpen)
+                    if (existing.IsOpen || existing.InCurrentCallback)
                         return;
                 }
 
@@ -376,16 +377,12 @@ namespace Unity.FoxgloveSDK.Components
                     }
                 }
 
-                lifetime.EndInitialization();
-                if (!registrationOpened)
+                var deferredCleanup = lifetime.Exit();
+                if (!registrationOpened || deferredCleanup)
                 {
                     try
                     {
-                        TeardownRegistrationLifetime(
-                            lifetime,
-                            source as IFoxgloveTransactionalInputSource,
-                            ownedInputSource,
-                            transactionalOwnedInputSource);
+                        TeardownRegistrationLifetime(lifetime);
                     }
                     catch (Exception exception)
                     {
@@ -417,11 +414,8 @@ namespace Unity.FoxgloveSDK.Components
                 lifetime.Close();
             }
 
-            TeardownRegistrationLifetime(
-                lifetime,
-                source as IFoxgloveTransactionalInputSource,
-                source as IFoxgloveOwnedInputSource,
-                source as IFoxgloveTransactionalOwnedInputSource);
+            if (!lifetime.InCurrentCallback)
+                TeardownRegistrationLifetime(lifetime);
         }
 
         /// <summary>
@@ -451,6 +445,8 @@ namespace Unity.FoxgloveSDK.Components
             {
                 try
                 {
+                    if (SourceAvailable != null && !SourceAvailable(source))
+                        continue;
                     applied += Math.Max(
                         0,
                         source.FoxgloveInput_Flush(nowSeconds, inheritedSubscribeRateHz));

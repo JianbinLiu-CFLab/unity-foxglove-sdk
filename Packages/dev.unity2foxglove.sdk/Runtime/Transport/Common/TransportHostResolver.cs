@@ -14,25 +14,26 @@ namespace Unity.FoxgloveSDK.Transport
     {
         public static IPAddress ResolveBindAddress(string host)
         {
-            if (string.IsNullOrWhiteSpace(host)
-                || string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(host, "127.0.0.1", StringComparison.Ordinal))
-                return IPAddress.Loopback;
-
-            if (string.Equals(host, "::1", StringComparison.Ordinal))
-                return IPAddress.IPv6Loopback;
-
-            if (string.Equals(host, "0.0.0.0", StringComparison.Ordinal)
-                || string.Equals(host, "*", StringComparison.Ordinal))
-                return IPAddress.Any;
-
-            if (string.Equals(host, "::", StringComparison.Ordinal))
-                return IPAddress.IPv6Any;
-
-            if (IPAddress.TryParse(host, out var address))
+            if (TryResolveBindAddress(host, out var address))
                 return address;
 
             throw new FormatException($"Unsupported bind host '{host}'. Use an IP address, localhost, 0.0.0.0, *, or ::.");
+        }
+
+        internal static bool TryResolveBindAddress(string host, out IPAddress address)
+        {
+            if (string.IsNullOrWhiteSpace(host)
+                || string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
+            {
+                address = IPAddress.Loopback;
+                return true;
+            }
+            if (host == "*")
+            {
+                address = IPAddress.Any;
+                return true;
+            }
+            return IPAddress.TryParse(host, out address);
         }
     }
 }

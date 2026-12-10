@@ -92,6 +92,9 @@ namespace Unity.FoxgloveSDK.Components
             private const int ClosedState = 2;
             private const int CleanupCompleteState = 3;
 
+            [ThreadStatic]
+            private static List<RegistrationLifetime> s_callbackStack;
+
             private readonly ManualResetEventSlim _initialized = new ManualResetEventSlim();
             private readonly ManualResetEventSlim _cleanupComplete = new ManualResetEventSlim();
             private readonly List<int> _ownedTopicIndices = new List<int>();
@@ -100,9 +103,17 @@ namespace Unity.FoxgloveSDK.Components
             private int _state = InitializingState;
             private int _inFlight = 1;
             private int _cleanupClaimed;
+            private bool _deferCleanup;
+
+            internal bool InCurrentCallback => s_callbackStack?.Contains(this) == true;
+            internal void BeginCallback() => (s_callbackStack ??= new List<RegistrationLifetime>()).Add(this);
+            internal void EndCallback() => s_callbackStack.RemoveAt(s_callbackStack.Count - 1);
 
             internal RegistrationLifetime(IFoxgloveInputSource source)
-                => Source = source ?? throw new ArgumentNullException(nameof(source));
+            {
+                Source = source ?? throw new ArgumentNullException(nameof(source));
+                BeginCallback();
+            }
 
             internal IFoxgloveInputSource Source { get; }
             internal IReadOnlyList<int> OwnedTopicIndices => _ownedTopicIndices;
@@ -111,27 +122,28 @@ namespace Unity.FoxgloveSDK.Components
                 _ownedTransactionIndices;
             internal bool IsInitializing => Volatile.Read(ref _state) == InitializingState;
             internal bool IsOpen => Volatile.Read(ref _state) == OpenState;
+            internal bool WasOpened { get; private set; }
 
             internal void Open()
             {
                 if (Interlocked.CompareExchange(ref _state, OpenState, InitializingState) == InitializingState)
+                {
+                    WasOpened = true;
                     _initialized.Set();
+                }
             }
 
             internal void Close()
             {
-                while (true)
+                lock (this)
                 {
-                    var state = Volatile.Read(ref _state);
-                    if (state == ClosedState || state == CleanupCompleteState)
-                        break;
-                    if (Interlocked.CompareExchange(ref _state, ClosedState, state) == state)
-                        break;
+                    if (_state != CleanupCompleteState)
+                        Volatile.Write(ref _state, ClosedState);
+                    if (InCurrentCallback)
+                        _deferCleanup = true;
                 }
                 _initialized.Set();
             }
-
-            internal void EndInitialization() => Exit();
 
             internal void RecordOwnedTopicIndex(int topicIndex)
             {
@@ -153,16 +165,29 @@ namespace Unity.FoxgloveSDK.Components
 
             internal bool TryEnter()
             {
-                if (!IsOpen)
-                    return false;
-                Interlocked.Increment(ref _inFlight);
-                if (IsOpen)
-                    return true;
-                Interlocked.Decrement(ref _inFlight);
-                return false;
+                lock (this)
+                {
+                    if (!IsOpen)
+                        return false;
+                    _inFlight++;
+                }
+                BeginCallback();
+                return true;
             }
 
-            internal void Exit() => Interlocked.Decrement(ref _inFlight);
+            internal bool Exit()
+            {
+                EndCallback();
+                lock (this)
+                {
+                    _inFlight--;
+                    if (_inFlight != 0 || _state != ClosedState)
+                        return false;
+                    Monitor.PulseAll(this);
+                    return _deferCleanup;
+                }
+            }
+
             internal bool TryClaimCleanup()
                 => Interlocked.CompareExchange(ref _cleanupClaimed, 1, 0) == 0;
             internal void WaitUntilInitialized() => _initialized.Wait();
@@ -170,9 +195,11 @@ namespace Unity.FoxgloveSDK.Components
 
             internal void WaitForIdle()
             {
-                var spinner = new SpinWait();
-                while (Volatile.Read(ref _inFlight) != 0)
-                    spinner.SpinOnce();
+                lock (this)
+                {
+                    while (_inFlight != 0)
+                        Monitor.Wait(this);
+                }
             }
 
             internal void CompleteCleanup()

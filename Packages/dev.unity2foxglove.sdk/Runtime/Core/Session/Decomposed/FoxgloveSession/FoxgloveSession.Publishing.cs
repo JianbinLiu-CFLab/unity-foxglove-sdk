@@ -260,15 +260,22 @@ namespace Unity.FoxgloveSDK.Core
         public void PublishJson(uint channelId, object message, ulong logTimeNs)
         {
             if (message == null) throw new ArgumentNullException(nameof(message));
-            var stream = s_jsonPublishStream ??= new MemoryStream(1024);
-            stream.SetLength(0);
-            stream.Position = 0;
-            using (var writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, leaveOpen: true))
-            using (var jsonWriter = new JsonTextWriter(writer))
+            var stream = s_jsonPublishStream ?? new MemoryStream(1024);
+            s_jsonPublishStream = null;
+            byte[] payload;
+            try
             {
-                JsonSerializerCache.Value.Serialize(jsonWriter, message);
+                stream.SetLength(0);
+                using (var writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, leaveOpen: true))
+                using (var jsonWriter = new JsonTextWriter(writer))
+                    JsonSerializerCache.Value.Serialize(jsonWriter, message);
+                payload = stream.ToArray();
             }
-            Publish(channelId, stream.ToArray(), logTimeNs);
+            finally
+            {
+                s_jsonPublishStream = stream;
+            }
+            Publish(channelId, payload, logTimeNs);
         }
     }
 }

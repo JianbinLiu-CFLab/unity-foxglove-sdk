@@ -295,7 +295,7 @@ namespace Unity.FoxgloveSDK.Components
             string origin)
             => PublishCompatible(
                 contract,
-                FoxRunEncoding.JSON,
+                DefaultWireEncoding(contract),
                 timestampNs,
                 payload,
                 origin);

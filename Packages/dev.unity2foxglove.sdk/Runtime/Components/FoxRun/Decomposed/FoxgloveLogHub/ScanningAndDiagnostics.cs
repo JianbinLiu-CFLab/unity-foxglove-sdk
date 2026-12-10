@@ -80,7 +80,10 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             foreach (var source in copy)
-                QueueAdd(source);
+            {
+                if (!(source is UnityEngine.Object component) || component != null)
+                    QueueAdd(source);
+            }
         }
 
         private static FoxTopicContract FallbackContract(
@@ -150,6 +153,31 @@ namespace Unity.FoxgloveSDK.Components
         {
             if (fault?.Exception != null)
                 Debug.LogException(fault.Exception);
+        }
+
+        private void OnDisable()
+        {
+            if (_instance != this)
+                return;
+            _instance = null;
+            lock (PendingGate)
+            {
+                foreach (var source in _sources.Keys)
+                {
+                    if (!_deferredRemoves.Contains(source) && PendingSet.Add(source))
+                        Pending.Add(source);
+                }
+                foreach (var source in _deferredAdds)
+                {
+                    if (PendingSet.Add(source))
+                        Pending.Add(source);
+                }
+            }
+            _deferredAdds.Clear();
+            _deferredTriggers.Clear();
+            foreach (var source in new List<IFoxgloveLogSource>(_sources.Keys))
+                QueueRemove(source);
+            _scanTimer = 0f;
         }
 
         private void OnDestroy()

@@ -143,7 +143,8 @@ namespace Unity.FoxgloveSDK.Components
 
                 try
                 {
-                    if (!registration.Lifetime.TryEnter())
+                    if ((SourceAvailable != null && !SourceAvailable(registration.Source))
+                        || !registration.Lifetime.TryEnter())
                     {
                         if (string.IsNullOrEmpty(firstError))
                             firstError = RegistrationUnavailableDiagnostic;
@@ -183,7 +184,8 @@ namespace Unity.FoxgloveSDK.Components
                     }
                     finally
                     {
-                        registration.Lifetime.Exit();
+                        if (registration.Lifetime.Exit())
+                            TeardownRegistrationLifetime(registration.Lifetime, waitForCleanup: false);
                     }
                 }
                 catch (Exception ex) when (!(ex is OutOfMemoryException)
@@ -264,20 +266,34 @@ namespace Unity.FoxgloveSDK.Components
 
         private void TeardownRegistrationLifetime(
             RegistrationLifetime lifetime,
-            IFoxgloveTransactionalInputSource transactionalInputSource,
-            IFoxgloveOwnedInputSource ownedInputSource,
-            IFoxgloveTransactionalOwnedInputSource transactionalOwnedInputSource)
+            bool waitForCleanup = true)
         {
             if (!lifetime.TryClaimCleanup())
             {
-                lifetime.WaitForCleanup();
+                if (waitForCleanup)
+                    lifetime.WaitForCleanup();
                 return;
             }
 
+            lifetime.WaitForIdle();
+            lifetime.BeginCallback();
             try
             {
-                lifetime.WaitForIdle();
+                var transactionalInputSource = lifetime.Source as IFoxgloveTransactionalInputSource;
+                var ownedInputSource = lifetime.Source as IFoxgloveOwnedInputSource;
+                var transactionalOwnedInputSource = lifetime.Source as IFoxgloveTransactionalOwnedInputSource;
                 ExceptionDispatchInfo failure = null;
+                if (lifetime.WasOpened && lifetime.Source is IFoxglovePendingInputSource pendingInput)
+                {
+                    try
+                    {
+                        pendingInput.FoxgloveInput_ClearPending();
+                    }
+                    catch (Exception exception)
+                    {
+                        failure = ExceptionDispatchInfo.Capture(exception);
+                    }
+                }
                 if (transactionalInputSource != null)
                 {
                     foreach (var transactionIndex in lifetime.TransactionIndices)
@@ -332,6 +348,7 @@ namespace Unity.FoxgloveSDK.Components
                     RemoveSourceRegistrationsUnderLock(lifetime.Source);
                     _registrationLifetimes.Remove(lifetime);
                 }
+                lifetime.EndCallback();
                 lifetime.CompleteCleanup();
             }
         }
