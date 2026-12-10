@@ -15,7 +15,7 @@ import uuid
 from pathlib import Path
 from xml.etree import ElementTree
 
-from phase222_readiness_metrics import summarize
+from replay_pose_readiness_metrics import summarize
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -80,7 +80,7 @@ def prepare(args: argparse.Namespace, output: Path) -> dict:
         "UNITY2FOXGLOVE_READINESS_FIXTURE": str(output / "fixture"),
         "UNITY2FOXGLOVE_READINESS_REPEATS": str(args.repeats),
     }
-    sources = [Path(__file__), Path(__file__).with_name("phase222_readiness_metrics.py"),
+    sources = [Path(__file__), Path(__file__).with_name("replay_pose_readiness_metrics.py"),
                *(TEST_ROOT / "ReplayPose").glob("ReplayPose*.cs")]
     return {
         "status": "NOT_RUN",

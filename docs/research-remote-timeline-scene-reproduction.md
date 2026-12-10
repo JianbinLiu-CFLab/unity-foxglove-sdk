@@ -303,14 +303,14 @@ Each trial sends one authenticated POST and evaluates all four declaration rules
 Run the modes separately from the repository root.
 
 ```powershell
-python -B Scripts/smoke/replay/phase222_readiness.py --mode editor
-python -B Scripts/smoke/replay/phase222_readiness.py --mode playmode
-python -B Scripts/smoke/replay/phase222_readiness.py --mode il2cpp
+python -B Scripts/smoke/replay/replay_pose_readiness.py --mode editor
+python -B Scripts/smoke/replay/replay_pose_readiness.py --mode playmode
+python -B Scripts/smoke/replay/replay_pose_readiness.py --mode il2cpp
 ```
 
 The first command opens the Unity Editor and runs the experiment in its Play Mode. The second runs the same experiment in batch PlayMode. The third builds and runs a Windows x64 IL2CPP test player using Unity Test Framework. The driver accepts an explicit `--unity` executable and a `--repeats` count. Use `--prepare-only` to stage the inputs and write the exact command with status `NOT_RUN`.
 
-Each run writes `command.json`, NUnit results, runtime metadata, raw POST and GET exchanges, ordered frame readings, and `summary.json` under `build/plan222/readiness/`. Re-score an existing run with `python -B Scripts/smoke/replay/phase222_readiness.py --summarize <run-directory>`. The Phase 188 IL2CPP snapshot smoke exercises the replay engine and serves as a Player preflight.
+Each run writes `command.json`, NUnit results, runtime metadata, raw POST and GET exchanges, ordered frame readings, and `summary.json` under `build/plan222/readiness/`. Re-score an existing run with `python -B Scripts/smoke/replay/replay_pose_readiness.py --summarize <run-directory>`. The Phase 188 IL2CPP snapshot smoke exercises the replay engine and serves as a Player preflight.
 
 **Batch PlayMode, 2026-12-10.** The focused case passed in Unity 6000.3.14f1 on Windows with the Null graphics device. The run made 12 seeks, three per workload. Each workload reported the following false-ready counts over independently scored declarations.
 
