@@ -378,7 +378,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("root.innerHTML", buildPanelDom, StringComparison.Ordinal);
             Assert.Contains("querySelector", buildPanelDom, StringComparison.Ordinal);
             Assert.Contains("endpointInput.value = state.endpoint", buildPanelDom, StringComparison.Ordinal);
-            Assert.Contains("panel.unityStatus.textContent", renderLoop, StringComparison.Ordinal);
+            Assert.Contains("panel.unityStatus.textContent", panelSource, StringComparison.Ordinal);
             Assert.DoesNotContain("innerHTML", renderLoop, StringComparison.Ordinal);
             Assert.DoesNotContain("querySelector", renderLoop, StringComparison.Ordinal);
             Assert.DoesNotContain("addEventListener", renderLoop, StringComparison.Ordinal);

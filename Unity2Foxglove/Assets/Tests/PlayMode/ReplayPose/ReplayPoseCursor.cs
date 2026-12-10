@@ -171,6 +171,8 @@ namespace Unity2Foxglove.Tests.PlayMode
         internal string Response { get; private set; }
         internal ReplayPoseCursorState State { get; private set; }
         internal string LastSeekPayload { get; private set; }
+        internal long RequestTimestamp { get; private set; }
+        internal long ResponseTimestamp { get; private set; }
 
         internal ReplayPoseCursor(int port, string bearer)
         {
@@ -180,7 +182,8 @@ namespace Unity2Foxglove.Tests.PlayMode
 
         internal IEnumerator ReadState(Stopwatch clock) => Exchange(HttpMethod.Get, null, clock);
 
-        internal IEnumerator Seek(ulong sequence, long timeNs, ReplayPoseReference reference, Stopwatch clock)
+        internal IEnumerator Seek(ulong sequence, long timeNs, ReplayPoseReference reference, Stopwatch clock,
+            int sendDelayMs = 0)
         {
             LastSeekPayload = JsonUtility.ToJson(new SeekPayload
             {
@@ -189,22 +192,25 @@ namespace Unity2Foxglove.Tests.PlayMode
                 startTime = new ReplayPoseWireTime(reference.startNs),
                 endTime = new ReplayPoseWireTime(reference.endNs)
             });
-            return Exchange(HttpMethod.Post, LastSeekPayload, clock);
+            return Exchange(HttpMethod.Post, LastSeekPayload, clock, sendDelayMs);
         }
 
         internal void CloseConnection() => _httpClient.Dispose();
 
-        private IEnumerator Exchange(HttpMethod method, string payload, Stopwatch clock)
+        private IEnumerator Exchange(HttpMethod method, string payload, Stopwatch clock, int sendDelayMs = 0)
         {
             Status = 0;
             Response = "Request did not finish before the observation deadline.";
             State = null;
+            RequestTimestamp = 0;
+            ResponseTimestamp = 0;
             var remaining = BudgetSeconds - clock.Elapsed.TotalSeconds;
             if (remaining <= 0)
                 yield break;
 
             using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(remaining));
-            var exchange = SendAsync(method, payload, cancellation.Token);
+            RequestTimestamp = Stopwatch.GetTimestamp();
+            var exchange = SendAsync(method, payload, cancellation.Token, sendDelayMs);
             while (!exchange.IsCompleted && clock.Elapsed.TotalSeconds < BudgetSeconds)
                 yield return null;
 
@@ -215,7 +221,7 @@ namespace Unity2Foxglove.Tests.PlayMode
                 yield break;
             }
 
-            (Status, Response) = exchange.Result;
+            (Status, Response, ResponseTimestamp) = exchange.Result;
             if (method != HttpMethod.Get || Status != 200)
                 yield break;
 
@@ -229,15 +235,19 @@ namespace Unity2Foxglove.Tests.PlayMode
             }
         }
 
-        private async Task<(int, string)> SendAsync(HttpMethod method, string payload, CancellationToken cancellation)
+        private async Task<(int, string, long)> SendAsync(HttpMethod method, string payload,
+            CancellationToken cancellation, int sendDelayMs)
         {
             using var request = new HttpRequestMessage(method, _endpoint);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _bearer);
             if (payload != null)
                 request.Content = new StringContent(payload, Encoding.UTF8, "application/json");
 
+            if (sendDelayMs > 0)
+                await Task.Delay(sendDelayMs, cancellation).ConfigureAwait(false);
             using var reply = await _httpClient.SendAsync(request, cancellation).ConfigureAwait(false);
-            return ((int)reply.StatusCode, await reply.Content.ReadAsStringAsync().ConfigureAwait(false));
+            var received = Stopwatch.GetTimestamp();
+            return ((int)reply.StatusCode, await reply.Content.ReadAsStringAsync().ConfigureAwait(false), received);
         }
     }
 }

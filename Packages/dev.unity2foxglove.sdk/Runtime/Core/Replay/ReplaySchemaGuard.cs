@@ -42,6 +42,9 @@ namespace Unity.FoxgloveSDK.Core
             SchemaIdentityMode identityMode,
             ISchemaRegistry schemaRegistry)
         {
+            if (identityMode == SchemaIdentityMode.Off)
+                return FoxRunSchemaMcapMetadata.CreateSkippedResult();
+
             var foxRunResult = EvaluateFoxRun(replayEngine, identityMode);
             var sdkResult = EvaluateSdkWireSchema(replayEngine, identityMode, schemaRegistry);
             if (sdkResult == null)

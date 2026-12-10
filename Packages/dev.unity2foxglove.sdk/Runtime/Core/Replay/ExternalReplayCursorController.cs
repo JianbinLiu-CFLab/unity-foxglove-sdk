@@ -155,45 +155,9 @@ namespace Unity.FoxgloveSDK.Core
             }
         }
 
-        /// <summary>Drain the latest pending cursor request, dropping older coalesced values.</summary>
+        /// <summary>Consume the latest valid cursor and return its snapshot at the instant of consumption.</summary>
         public bool TryDrainLatest(out ReplayCursorRequest request)
-        {
-            if (Volatile.Read(ref _hasPendingFast) == 0)
-            {
-                request = default;
-                return false;
-            }
-
-            lock (_gate)
-            {
-                if (!_hasPending)
-                {
-                    request = default;
-                    return false;
-                }
-
-                request = _pending;
-                _pending = default;
-                _pendingReceipt = null;
-                _hasPending = false;
-                Volatile.Write(ref _hasPendingFast, 0);
-            }
-
-            if (Enabled && (request.GenerationLease == null || request.GenerationLease.IsActive))
-                return true;
-
-            lock (_gate)
-            {
-                if (ReferenceEquals(_lastAcceptedLease, request.GenerationLease))
-                {
-                    _hasLastAccepted = false;
-                    _lastAcceptedNs = 0;
-                    _lastAcceptedLease = null;
-                }
-            }
-            request = default;
-            return false;
-        }
+            => TryDrainLatestCore(null, out request);
 
         /// <summary>
         /// Drains and applies the latest request while holding the controller
@@ -209,7 +173,13 @@ namespace Unity.FoxgloveSDK.Core
         }
 
         internal bool TryDrainLatestWithReceipt(Action<ReplayCursorRequest, ExternalReplayCursorReceipt> apply)
+            => TryDrainLatestCore(apply, out _);
+
+        private bool TryDrainLatestCore(
+            Action<ReplayCursorRequest, ExternalReplayCursorReceipt> apply,
+            out ReplayCursorRequest snapshot)
         {
+            snapshot = default;
             if (Volatile.Read(ref _hasPendingFast) == 0)
                 return false;
 
@@ -224,6 +194,7 @@ namespace Unity.FoxgloveSDK.Core
                 }
 
                 var applied = false;
+                ReplayCursorRequest consumed = default;
                 if (lease != null)
                 {
                     if (!lease.TryExecuteIfActive(() =>
@@ -233,21 +204,21 @@ namespace Unity.FoxgloveSDK.Core
                         // concurrent disable can clear authority while the
                         // callback is still applying the request.
                         lock (_gate)
-                            applied = TryDrainAndApplyNoLock(lease, apply);
+                            applied = TryDrainAndApplyNoLock(lease, apply, out consumed);
                     }))
-                    {
                         ClearStalePending(lease);
-                        return false;
-                    }
                 }
                 else
                 {
                     lock (_gate)
-                        applied = TryDrainAndApplyNoLock(null, apply);
+                        applied = TryDrainAndApplyNoLock(null, apply, out consumed);
                 }
 
                 if (applied)
+                {
+                    snapshot = consumed;
                     return true;
+                }
                 if (Volatile.Read(ref _hasPendingFast) == 0)
                     return false;
             }
@@ -262,8 +233,10 @@ namespace Unity.FoxgloveSDK.Core
 
         private bool TryDrainAndApplyNoLock(
             ReplayCursorGenerationLease expectedLease,
-            Action<ReplayCursorRequest, ExternalReplayCursorReceipt> apply)
+            Action<ReplayCursorRequest, ExternalReplayCursorReceipt> apply,
+            out ReplayCursorRequest snapshot)
         {
+            snapshot = default;
             if (!_hasPending)
                 return false;
 
@@ -285,7 +258,8 @@ namespace Unity.FoxgloveSDK.Core
             // Apply exactly once. The callback can mutate the replay cursor in
             // several steps before throwing; retaining the request would replay
             // those side effects on the next owner tick.
-            apply(request, receipt);
+            snapshot = request;
+            apply?.Invoke(request, receipt);
             return true;
         }
 

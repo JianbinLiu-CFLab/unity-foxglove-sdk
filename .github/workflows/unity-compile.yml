@@ -313,7 +313,7 @@ jobs:
           --test-results build/unity-tests/playmode/results.xml
           --log-file build/unity-tests/playmode/unity.log
           --timeout-seconds 3600
-          --test-category "!GraphicsAcceptance"
+          --test-category "!^(GraphicsAcceptance|ReplayReadinessExperiment)$"
           --nographics
 
       - name: Verify migrated EditMode behavior tests

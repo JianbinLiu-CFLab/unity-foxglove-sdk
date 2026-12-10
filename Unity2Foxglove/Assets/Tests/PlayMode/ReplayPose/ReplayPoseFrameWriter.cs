@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Unity2Foxglove.Tests.PlayMode
@@ -8,6 +9,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         private int _firstFrame = -1;
         private int _stamp;
         private Transform _driftTarget;
+        private Action<int> _readinessWriter;
 
         internal int WrittenFrame { get; private set; } = -1;
         internal int WriterStamp { get; private set; }
@@ -23,9 +25,18 @@ namespace Unity2Foxglove.Tests.PlayMode
 
         internal int NextReplayPoseStamp() => ++_stamp;
 
+        internal void SetReplayReadinessWriter(Action<int> writer) => _readinessWriter = writer;
+
         private void LateUpdate()
         {
             var frame = Time.frameCount;
+            if (_readinessWriter != null)
+            {
+                _readinessWriter(frame);
+                WrittenFrame = frame;
+                WriterStamp = NextReplayPoseStamp();
+                return;
+            }
             if (_firstFrame < 0 || (frame != _firstFrame && frame != _firstFrame + 1))
                 return;
 

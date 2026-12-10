@@ -275,8 +275,6 @@ namespace Unity.FoxgloveSDK.Tests
                 || !TryReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs", out var tickSource))
                 return;
 
-            var replaySource = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-
             Assert(playbackHandlerSource.Contains("_pendingPlaybackControls.Enqueue", StringComparison.Ordinal)
                 && playbackHandlerSource.Contains("public void Drain()", StringComparison.Ordinal)
                 && sessionSource.Contains("_playback.Drain()", StringComparison.Ordinal),
@@ -285,8 +283,6 @@ namespace Unity.FoxgloveSDK.Tests
             var clockTickIndex = tickSource.IndexOf("playbackClock.Tick()", StringComparison.Ordinal);
             Assert(drainIndex >= 0 && clockTickIndex > drainIndex,
                 "Runtime drains playback controls before advancing replay time");
-            Assert(replaySource.Contains("PublishMessages(session, messages, nowNs, \"Tick\", forwardToScene: true)", StringComparison.Ordinal),
-                "Replay Tick broadcasts playback time before replay message frames");
         }
 
         static void TestPlaybackSeekTargetsDidSeekStateToRequestingClient()

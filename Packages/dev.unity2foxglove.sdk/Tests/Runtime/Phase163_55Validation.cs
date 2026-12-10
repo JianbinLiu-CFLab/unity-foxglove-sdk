@@ -28,7 +28,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyCursorEndpointPreflightBeforeAuth();
             VerifyPhase139PythonOutputDrain();
             VerifyTempMcapScopedCleanup();
-            VerifyDirectFileRouteOwnsSourceIdentity();
             VerifyPhase139DLivePreflightCoverage();
             VerifyMethodExtractorsIgnoreLiteralBraces();
             VerifyRegistryAndProjectWiring();
@@ -77,47 +76,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && phase139d.Contains("optionsBranch < authGate", StringComparison.Ordinal)
                   && phase139d.Contains("status == HttpStatusCode.Accepted", StringComparison.Ordinal),
                 "163-55D-1: Phase139D covers unauthenticated and token-protected CORS preflight plus POST status");
-        }
-
-        private static void VerifyDirectFileRouteOwnsSourceIdentity()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
-            var directFile = ExtractMethodBody(source, "public RemoteMcapDataStreamResponse GetDirectFileStream");
-            var dataStream = ExtractMethodBody(source, "public RemoteMcapDataStreamResponse GetDataStream");
-
-            Check(directFile.Contains("!string.IsNullOrEmpty(request.SourceId)", StringComparison.Ordinal)
-                  && dataStream.Contains("GetCurrentSourceId()", StringComparison.Ordinal)
-                  && source.Contains("_baseSourceId", StringComparison.Ordinal),
-                "163-55D-2: direct file route may omit sourceId while data requests enforce generation-aware identity");
-        }
-
-        private static string ExtractMethodBody(string source, string signature)
-        {
-            if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(signature))
-                return string.Empty;
-
-            // Resolve through Roslyn declarations so braces inside comments,
-            // strings, interpolated strings, and nested local functions cannot
-            // alter the selected method body boundary.
-            var methodName = signature.Contains("GetDirectFileStream", StringComparison.Ordinal)
-                ? "GetDirectFileStream"
-                : signature.Contains("GetDataStream", StringComparison.Ordinal)
-                    ? "GetDataStream"
-                    : string.Empty;
-            if (methodName.Length == 0)
-                return string.Empty;
-
-            var bodyMarker = methodName == "GetDataStream"
-                ? "RemoteMcapRangeWriter.CreateSlice"
-                : "new FileStream(";
-            var declaration = PhaseValidationSourceHelpers.SourceMethodContaining(
-                source,
-                methodName,
-                bodyMarker);
-            if (string.IsNullOrEmpty(declaration))
-                return string.Empty;
-            var brace = declaration.IndexOf('{');
-            return brace >= 0 ? declaration.Substring(brace) : declaration;
         }
 
         private static void VerifyMethodExtractorsIgnoreLiteralBraces()

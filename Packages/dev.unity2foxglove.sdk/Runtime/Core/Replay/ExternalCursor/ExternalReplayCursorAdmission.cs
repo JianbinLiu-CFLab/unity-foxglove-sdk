@@ -117,7 +117,7 @@ namespace Unity.FoxgloveSDK.Core
         {
             _progressLease?.Progress.ResetScope();
             _progressLease = null;
-            controller.Clear();
+            controller?.Clear();
             _clearSceneCursorScope();
         }
 

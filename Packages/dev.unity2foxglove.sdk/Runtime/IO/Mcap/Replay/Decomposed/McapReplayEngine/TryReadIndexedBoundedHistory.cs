@@ -316,43 +316,5 @@ namespace Unity.FoxgloveSDK.IO
             Buffer.BlockCopy(source, offset, data, 0, length);
             return data;
         }
-
-        private readonly struct SnapshotCandidate
-        {
-            internal SnapshotCandidate(
-                ulong chunkStartOffset,
-                ulong chunkLength,
-                int dataOffset,
-                int dataLength,
-                ushort channelId,
-                uint sequence,
-                ulong logTime,
-                ulong publishTime,
-                ulong sourceOffset,
-                ulong sourceRecordOffset)
-            {
-                ChunkStartOffset = chunkStartOffset;
-                ChunkLength = chunkLength;
-                DataOffset = dataOffset;
-                DataLength = dataLength;
-                ChannelId = channelId;
-                Sequence = sequence;
-                LogTime = logTime;
-                PublishTime = publishTime;
-                SourceOffset = sourceOffset;
-                SourceRecordOffset = sourceRecordOffset;
-            }
-
-            internal ulong ChunkStartOffset { get; }
-            internal ulong ChunkLength { get; }
-            internal int DataOffset { get; }
-            internal int DataLength { get; }
-            internal ushort ChannelId { get; }
-            internal uint Sequence { get; }
-            internal ulong LogTime { get; }
-            internal ulong PublishTime { get; }
-            internal ulong SourceOffset { get; }
-            internal ulong SourceRecordOffset { get; }
-        }
     }
 }

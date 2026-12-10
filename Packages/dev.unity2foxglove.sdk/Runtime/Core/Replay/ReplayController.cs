@@ -281,25 +281,7 @@ namespace Unity.FoxgloveSDK.Core
         /// Runtime ticks defer callbacks until after playback control locks are released.
         /// </summary>
         public void Tick(FoxgloveSession session, ulong nowNs, bool deferCallbacks)
-        {
-            IReadOnlyList<McapMessage> messages;
-            lock (_replayEngineLock)
-            {
-                if (!Volatile.Read(ref _replayEnabled) || _replayEngine == null) return;
-                var tickMessages = _replayEngine.Tick(nowNs, _replayTickBuffer);
-                messages = tickMessages == null || tickMessages.Count == 0
-                    ? Array.Empty<McapMessage>()
-                    : new List<McapMessage>(tickMessages);
-            }
-
-            // Engine state is captured under its lock; transport/session fanout
-            // must happen after release to preserve the global lock order.
-            if (messages != null && messages.Count > 0)
-                PublishMessages(session, messages, nowNs, "Tick", forwardToScene: true);
-
-            if (!deferCallbacks)
-                DrainReplayCallbacks();
-        }
+            => TickCore(session, nowNs, deferCallbacks, captureReadFailure: false);
 
         /// <summary>
         /// Advance replay messages through <paramref name="timeNs"/> for Unity
@@ -315,9 +297,13 @@ namespace Unity.FoxgloveSDK.Core
         /// callback draining.
         /// </summary>
         public void ApplyTickToScene(ulong timeNs, bool deferCallbacks)
+            => TryApplyTickToScene(timeNs, deferCallbacks);
+
+        internal bool TryApplyTickToScene(ulong timeNs, bool deferCallbacks)
         {
             var receipt = TakeExternalCursorReceipt();
             ReplayCursorDispatchIssue? issue = null;
+            bool queued;
             try
             {
                 lock (_replayEngineLock)
@@ -326,7 +312,7 @@ namespace Unity.FoxgloveSDK.Core
                         || (receipt != null && (!_replayEngine.IsLoaded || !_replayEngine.CanSeek)))
                     {
                         issue = ReplayCursorDispatchIssue.ReplayUnavailable;
-                        return;
+                        return false;
                     }
 
                     // External-clock following: the scene MUST reach the Foxglove cursor
@@ -345,10 +331,11 @@ namespace Unity.FoxgloveSDK.Core
                         issue = null;
                         var count = messages?.Count ?? 0;
                         if (receipt == null && count == 0)
-                            return;
+                            return true;
 
                         var batchLogTimeNs = count == 0 ? timeNs : messages[count - 1].LogTime;
-                        if (!QueueReplaySceneBatch(messages, batchLogTimeNs, "ExternalCursor", receipt, ReplayCursorDispatchPath.Range))
+                        queued = QueueReplaySceneBatch(messages, batchLogTimeNs, "ExternalCursor", receipt, ReplayCursorDispatchPath.Range);
+                        if (!queued)
                             issue = ReplayCursorDispatchIssue.QueueFull;
                     }
                     finally
@@ -365,6 +352,7 @@ namespace Unity.FoxgloveSDK.Core
 
             if (!deferCallbacks)
                 DrainReplayCallbacks();
+            return queued;
         }
 
         internal void SetExternalCursorReceipt(ExternalReplayCursorReceipt receipt)
@@ -527,6 +515,13 @@ namespace Unity.FoxgloveSDK.Core
         /// </summary>
         public void ApplySnapshotToScene(ulong timeNs, bool deferCallbacks)
         {
+            QueueSnapshotToScene(timeNs);
+            if (!deferCallbacks)
+                DrainReplayCallbacks();
+        }
+
+        internal bool QueueSnapshotToScene(ulong timeNs)
+        {
             var receipt = TakeExternalCursorReceipt();
             ReplayCursorDispatchIssue? issue = null;
             try
@@ -536,70 +531,32 @@ namespace Unity.FoxgloveSDK.Core
                     if (!IsEnabled || _replayEngine == null || (receipt != null && !_replayEngine.IsLoaded))
                     {
                         issue = ReplayCursorDispatchIssue.ReplayUnavailable;
-                        return;
+                        return false;
                     }
 
                     if (receipt != null && !_replayEngine.CanSeek)
                     {
                         issue = ReplayCursorDispatchIssue.SeekUnsupported;
-                        return;
+                        return false;
                     }
 
                     issue = ReplayCursorDispatchIssue.QueryFailed;
                     var messages = _replayEngine.Snapshot(timeNs, _replaySnapshotBuffer);
                     issue = null;
                     if (messages == null && receipt == null)
-                        return;
+                        return false;
 
-                    if (!QueueReplaySceneBatch(messages, timeNs, "Snapshot", receipt, ReplayCursorDispatchPath.Snapshot))
-                        issue = ReplayCursorDispatchIssue.QueueFull;
+                    if (QueueReplaySceneBatch(messages, timeNs, "Snapshot", receipt, ReplayCursorDispatchPath.Snapshot))
+                        return true;
+
+                    issue = ReplayCursorDispatchIssue.QueueFull;
+                    return false;
                 }
             }
             finally
             {
                 if (issue.HasValue)
                     receipt?.ReportIssue(issue.Value);
-            }
-
-            if (!deferCallbacks)
-                DrainReplayCallbacks();
-        }
-
-        private void PublishMessages(FoxgloveSession session, IReadOnlyList<McapMessage> messages, ulong? broadcastTimeNs, string source, bool forwardToScene)
-        {
-            if (session == null) return;
-            if (broadcastTimeNs.HasValue && broadcastTimeNs.Value > 0)
-            {
-                var frame = BinaryEncoding.EncodeTime(broadcastTimeNs.Value);
-                if (FoxgloveReplayTrace.TryTime(source, broadcastTimeNs.Value, "data", out var trace))
-                    _logger.LogWarning(trace);
-                session.BroadcastReplayBinary(frame);
-            }
-
-            ulong latestLogTime = 0;
-            var sceneContexts = forwardToScene ? new List<ReplayMessageContext>() : null;
-            if (messages != null)
-            {
-                foreach (var msg in messages)
-                {
-                    var replayId = (uint)(McapReplayEngine.ReplayChannelIdBase | msg.ChannelId);
-                    TryGetReplayTopic(msg.ChannelId, out var topic);
-                    session.PublishReplay(replayId, msg.Data, msg.LogTime, source, topic);
-                    if (msg.LogTime > latestLogTime) latestLogTime = msg.LogTime;
-
-                    if (forwardToScene && topic != null)
-                        sceneContexts.Add(CreateReplayMessageContext(msg));
-                }
-
-                if (forwardToScene)
-                    QueueReplaySceneBatch(sceneContexts, latestLogTime, source);
-            }
-
-            if (!broadcastTimeNs.HasValue && latestLogTime > 0)
-            {
-                if (FoxgloveReplayTrace.TryTime(source, latestLogTime, "data", out var trace))
-                    _logger.LogWarning(trace);
-                session.BroadcastReplayBinary(BinaryEncoding.EncodeTime(latestLogTime));
             }
         }
 
@@ -927,21 +884,24 @@ namespace Unity.FoxgloveSDK.Core
         private ReplayMessageContext CreateReplayMessageContext(McapMessage message)
         {
             var channelContext = default(ReplayChannelContext);
-            var hasChannelContext = _channelContextMap != null
-                && _channelContextMap.TryGetValue(message.ChannelId, out channelContext);
-            var logTimeNs = message.LogTime;
-            var replayStartTimeNs = _replayEngine?.StartTimeNs ?? 0UL;
+            if (_channelContextMap != null)
+                _channelContextMap.TryGetValue(message.ChannelId, out channelContext);
+            return CreateReplayMessageContext(message, channelContext, _replayEngine?.StartTimeNs ?? 0UL, _replaySessionId);
+        }
 
+        private static ReplayMessageContext CreateReplayMessageContext(
+            McapMessage message, ReplayChannelContext channel, ulong replayStartTimeNs, ulong replaySessionId)
+        {
             return new ReplayMessageContext(
                 channelId: message.ChannelId,
-                topic: hasChannelContext ? channelContext.Topic : string.Empty,
-                messageEncoding: hasChannelContext ? channelContext.MessageEncoding : string.Empty,
-                schemaName: hasChannelContext ? channelContext.SchemaName : string.Empty,
-                schemaEncoding: hasChannelContext ? channelContext.SchemaEncoding : string.Empty,
-                logTimeNs: logTimeNs,
+                topic: channel.Topic ?? string.Empty,
+                messageEncoding: channel.MessageEncoding ?? string.Empty,
+                schemaName: channel.SchemaName ?? string.Empty,
+                schemaEncoding: channel.SchemaEncoding ?? string.Empty,
+                logTimeNs: message.LogTime,
                 replayStartTimeNs: replayStartTimeNs,
                 payload: message.Data,
-                replaySessionId: _replaySessionId);
+                replaySessionId: replaySessionId);
         }
 
         private static ulong NextReplaySessionId(ulong previous)

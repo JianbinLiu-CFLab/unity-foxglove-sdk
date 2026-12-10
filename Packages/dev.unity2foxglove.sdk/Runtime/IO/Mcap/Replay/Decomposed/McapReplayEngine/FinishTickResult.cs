@@ -122,33 +122,6 @@ namespace Unity.FoxgloveSDK.IO
             return ordered;
         }
 
-        private static bool CanStopSnapshotScan(
-            Dictionary<ushort, SnapshotCandidate> latestByChannel,
-            ulong nextOlderChunkEndTime)
-        {
-            var oldestSelected = ulong.MaxValue;
-            foreach (var candidate in latestByChannel.Values)
-            {
-                if (candidate.LogTime < oldestSelected)
-                    oldestSelected = candidate.LogTime;
-            }
-            return nextOlderChunkEndTime < oldestSelected;
-        }
-
-        private static int CompareSnapshotCandidates(SnapshotCandidate left, SnapshotCandidate right)
-        {
-            var compare = left.LogTime.CompareTo(right.LogTime);
-            if (compare != 0) return compare;
-            compare = left.ChannelId.CompareTo(right.ChannelId);
-            if (compare != 0) return compare;
-            compare = left.Sequence.CompareTo(right.Sequence);
-            if (compare != 0) return compare;
-            compare = left.PublishTime.CompareTo(right.PublishTime);
-            if (compare != 0) return compare;
-            compare = left.SourceOffset.CompareTo(right.SourceOffset);
-            return compare != 0 ? compare : left.SourceRecordOffset.CompareTo(right.SourceRecordOffset);
-        }
-
         private static int CompareChunkIndexes(McapChunkIndex a, McapChunkIndex b)
         {
             var cmp = a.MessageStartTime.CompareTo(b.MessageStartTime);

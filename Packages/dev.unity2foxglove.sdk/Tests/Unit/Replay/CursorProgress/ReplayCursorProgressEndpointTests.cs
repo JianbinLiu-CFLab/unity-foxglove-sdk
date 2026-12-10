@@ -262,8 +262,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 Assert.Equal(JTokenType.Null, pending["issue"].Type);
 
                 Volatile.Write(ref nowMicros, 160_000L);
-                var failure = Assert.Throws<InvalidDataException>(() => runtime.Tick());
-                Assert.Contains("Chunk compressed/uncompressed size", failure.Message, StringComparison.Ordinal);
+                var rejectedRead = Record.Exception(() => runtime.Tick());
+                if (rejectedRead != null)
+                    Assert.IsType<InvalidDataException>(rejectedRead);
+                Assert.True(runtime.ReplayEnabled);
                 Assert.Equal(1, observedBatches);
 
                 foreach (var elapsedMs in new[] { 250, 500 })

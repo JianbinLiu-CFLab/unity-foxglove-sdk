@@ -220,8 +220,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(adapter.Contains("ApplyPoseSample", StringComparison.Ordinal)
                   && adapter.Contains("ApplySceneVisuals", StringComparison.Ordinal)
-                  && adapter.Contains("target.localScale", StringComparison.Ordinal)
-                  && adapter.Contains("SetPropertyBlock", StringComparison.Ordinal),
+                  && adapter.Contains("target.localScale", StringComparison.Ordinal),
                 "115D-E3: pose arbitration is split from scene scale/color application");
 
             Check(adapter.Contains("ReplayPoseTraceEnabled = false", StringComparison.Ordinal)

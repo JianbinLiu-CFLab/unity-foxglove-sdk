@@ -40,11 +40,12 @@ namespace Unity2Foxglove.Tests.PlayMode
         internal IReadOnlyList<ReplayBatchContext> Batches => _batches;
 
         internal IEnumerator StartReplayPoseScene(
-            bool bindDecoy = false, bool addPhysics = false, bool serveRemoteMcap = false)
+            bool bindDecoy = false, bool addPhysics = false, bool serveRemoteMcap = false,
+            string referenceDirectory = null, string stagingDirectory = null)
         {
             Assert.That(Object.FindObjectsByType<FoxgloveManager>(FindObjectsSortMode.None), Is.Empty,
                 "The replay pose experiment needs an isolated PlayMode scene.");
-            StageReference();
+            StageReference(referenceDirectory, stagingDirectory);
 
             Root = new GameObject("Replay pose experiment");
             Root.SetActive(false);
@@ -172,11 +173,11 @@ namespace Unity2Foxglove.Tests.PlayMode
             }
         }
 
-        private void StageReference()
+        private void StageReference(string referenceDirectory, string stagingDirectory)
         {
-            var source = Path.Combine(Application.dataPath, FixtureAssetDirectory);
+            var source = referenceDirectory ?? Path.Combine(Application.dataPath, FixtureAssetDirectory);
             Reference = JsonUtility.FromJson<ReplayPoseReference>(File.ReadAllText(Path.Combine(source, "seek.expected.json")));
-            var directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/phase215"));
+            var directory = stagingDirectory ?? Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/phase215"));
             Directory.CreateDirectory(directory);
             _stagedMcap = Path.Combine(directory, $"seek-{Guid.NewGuid():N}.mcap");
             File.Copy(Path.Combine(source, "seek.mcap.bytes"), _stagedMcap);
