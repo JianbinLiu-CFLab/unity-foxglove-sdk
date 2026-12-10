@@ -23,8 +23,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             DefaultOnly("Skeleton", SkeletonValidation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase189", "Phase 189: Component MessagePack acceptance contract", ComponentMessagePackAcceptanceValidation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase11", "Phase 11: validates MCAP compression, binary reader helpers, McapReader summary, replay engine load/tick, and replay channel ID mapping", Phase11Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase12", "Phase 12: validates LZ4/Zstd compression roundtrips, parameters/services metadata, client publish message, coordinate mode in channel metadata, and MetadataIndex read/parse roundtrip", Phase12Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase13", "Phase 13: validates IRuntimeContext indirection, recording/replay controllers, McapBinaryReader bounds checks, client publish auto-increment, seek boundary behavior, coordinate roundtrip, and handler non-accumulation", Phase13Validation.Validate, evidence: ValidationEvidence.Behavior),
             // Phase 15 had no standalone validation file in the historical
             // sequence; package/repository hygiene coverage continues in Phase 16.

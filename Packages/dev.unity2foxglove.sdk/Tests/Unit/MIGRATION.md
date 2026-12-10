@@ -55,6 +55,8 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase134_8 | Mcap | `Mcap/McapLengthPrefixBoundsTests` | full | |
 | Phase134_9 | Mcap | `Mcap/McapReaderIndexingTests` | full | |
 | Phase10 | Mcap | `Mcap/McapRecordRoundtripTests` | full | Runtime flag retired. Links shared `McapRecordReader` helper. Chunk message, multi-message, dual-write and close checks carry the full console assertions. |
+| Phase11 | Mcap | `Mcap/McapReaderAndReplayLoadTests` | full | Runtime flag retired. |
+| Phase12 | Mcap | `Mcap/McapCompressionAndSessionMetadataTests` | full | Runtime flag retired. |
 | Phase24D | Mcap | `Mcap/McapMixedSchemaGuardTests` | full | Runtime flag retired. |
 | Phase34 | Mcap | `Mcap/McapAttachmentAndSummaryCrcTests` | full | Runtime flag retired. |
 | Phase37 | Mcap | `Mcap/McapDirectMessageRecordsTests` | full | Runtime flag retired. |
@@ -66,6 +68,8 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase6 | Protocol | `Protocol/ParameterAndServiceTests`, `Core/Session/FoxgloveSessionWireTests` | full | Runtime flag retired. Tests cover capabilities, parameter subscriptions, service routing, and timeout boundaries. |
 | Phase40 | Sensors | `Sensors/CameraBackpressurePolicyTests` | partial | Runtime retains the Unity Editor inspector layout checks. |
 | Phase67 | Protocol | `Core/Session/FoxgloveSessionWireTests` | partial | Runtime retains the Manager status facade and Unity logger routing source checks. |
+| Phase134_35 | Mcap | | runtime | Checks the runtime MCAP test parser's own record, channel and chunk limits and the `Scripts/mcap/McapInspector.cs` limits. |
+| Phase144 | Transport | | runtime | Optional `--phase144`. Real receive loop, in-flight Ping and app URL matrix; existing xUnit covers only parts of it. |
 | Phase140_21 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape and pure validator checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_22 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_23 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
@@ -131,6 +135,8 @@ any manual tool kept in the runner.
 | `--phase8` | `Protocol/ConnectionGraphAndClientPublishTests` | |
 | `--phase9` | `Core/FoxgloveAssetRegistryTests`, `Core/Session/FoxgloveSessionWireTests`, `Transport/PlaybackClockContractTests` | |
 | `--phase10` | `Mcap/McapRecordRoundtripTests` | |
+| `--phase11` | `Mcap/McapReaderAndReplayLoadTests` | |
+| `--phase12` | `Mcap/McapCompressionAndSessionMetadataTests` | |
 | `--phase14` | `FoxRun/FoxRunAttributeTests` | |
 | `--phase24d` | `Mcap/McapMixedSchemaGuardTests` | |
 | `--phase28` | `Transport/ManagedWebSocketClientContractTests` | |
