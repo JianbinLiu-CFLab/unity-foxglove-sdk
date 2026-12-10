@@ -198,3 +198,89 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 self.assertEqual(1, code, output)
                 self.assertIn(failure, output)
                 self.assertEqual(verified, "SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED" in output, output)
+
+    def _run_reader_approved_helper(self, approve_reader, *, stale_harness=False, change_second_helper=False):
+        """Exercise trusted HARNESS and READER approvals for a change that also edits product code."""
+        from Scripts.validation.source_text_inventory import inventory
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _helper_signature_records, _ratchet_harness_signature, RATCHET_REPLACEMENTS_PATH,
+        )
+
+        def text(extra, second_extra=""):
+            """Return the validation with an optional extra statement in its source helper."""
+            return (
+                "public static class FixtureValidation {\n"
+                "    public static void Validate() { SourceGuards(); SourceTypeGuards(); }\n"
+                "    private static void SourceGuards() {\n"
+                '        var source = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+                f"{extra}"
+                '        Check(source.Contains("Product"));\n'
+                "    }\n"
+                "    private static void SourceTypeGuards() {\n"
+                '        var source = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+                f"{second_extra}"
+                '        Check(source.Contains("class"));\n'
+                "    }\n}\n"
+            )
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._git_fixture(directory, validation_text=text(""))
+            fixture = "Packages/fixture/Tests/Runtime/FixtureValidation.cs"
+            path = root / fixture
+            key = (fixture.lower(), "--phase-fixture")
+            length_statement = '        var length = source.Length;\n'
+            head_text = text(length_statement, length_statement if change_second_helper else "")
+            base_rows, base_helper = inventory(root), _helper_signature_records(text(""))["SourceGuards"]
+            path.write_text(head_text, encoding="utf-8")
+            head_rows, head_helper = inventory(root), _helper_signature_records(head_text)["SourceGuards"]
+            path.write_text(text(""), encoding="utf-8")
+            entries = [{
+                "file": fixture, "validation_flag": key[1], "class": "HARNESS",
+                "base_signature": _ratchet_harness_signature(base_rows, key),
+                "head_signature": _ratchet_harness_signature(head_rows, key),
+                "reason": "The reviewed helper edit changes this validation harness.",
+                "replacement": "FixtureValidation.SourceGuards",
+            }]
+            if stale_harness:
+                entries[0]["head_signature"] = hashlib.sha256(b"previous candidate").hexdigest()
+            if approve_reader:
+                entries.append({
+                    "file": fixture, "validation_flag": "SourceGuards", "class": "READER",
+                    "base_signature": base_helper, "head_signature": head_helper,
+                    "reason": "The reviewed source helper body change is exact.",
+                    "replacement": "FixtureValidation.SourceGuards",
+                })
+            (root / RATCHET_REPLACEMENTS_PATH).write_text(json.dumps({"replacements": entries}), encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "trusted approvals"], check=True)
+            path.write_text(head_text, encoding="utf-8")
+            (root / "Packages/fixture/Runtime/Product.cs").write_text(
+                "public sealed class Product { public int Id; }\n", encoding="utf-8")
+            return self._run_fixture_gate(root)
+
+    def test_reader_approved_helper_change_allows_exact_harness_approvals(self):
+        """An exactly approved helper body change no longer blocks exact harness approvals."""
+        code, output = self._run_reader_approved_helper(approve_reader=True)
+        self.assertEqual(0, code, output)
+        self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
+
+    def test_unapproved_helper_change_still_blocks_harness_approvals(self):
+        """A helper body change without a trusted reader approval keeps the harness failure."""
+        code, output = self._run_reader_approved_helper(approve_reader=False)
+        self.assertEqual(1, code, output)
+        self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_CHANGED", output)
+        self.assertNotIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
+
+    def test_exact_reader_requires_matching_harness_and_all_changed_helpers(self):
+        """Reject a stale harness signature and a second helper without its own reader approval."""
+        for case in ({"stale_harness": True}, {"change_second_helper": True}):
+            with self.subTest(case=case):
+                code, output = self._run_reader_approved_helper(approve_reader=True, **case)
+                self.assertEqual(1, code, output)
+                self.assertIn("SOURCE_TEXT_RATCHET_READER_APPROVED", output)
+                if "stale_harness" in case:
+                    self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_MISMATCH", output)
+                else:
+                    self.assertIn("helper=SourceTypeGuards", output)
+                self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_CHANGED", output)
+                self.assertNotIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)

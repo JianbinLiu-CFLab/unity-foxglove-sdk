@@ -278,6 +278,24 @@
       "head_count": 0,
       "reason": "Retire Phase 149A once its source checks are replaced by executable MCAP behavior tests.",
       "replacement": "SDK xUnit covers lazy indexed and DataLoader traversal in physical order, single-use iterators, linear fallback, and unindexed latest-before without eager retention."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_11Validation.cs",
+      "validation_flag": "--phase164-11",
+      "reason": "Phase 222 removes the manifest cache shape checks after the cache rewrite.",
+      "replacement": "RemoteMcapHttpServerBoundaryTests manifest cache tests",
+      "class": "A",
+      "base_count": 4,
+      "head_count": 2
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_55Validation.cs",
+      "validation_flag": "--phase164-55",
+      "reason": "Phase 222 removes the manifest cache shape checks after the cache rewrite.",
+      "replacement": "RemoteMcapHttpServerBoundaryTests manifest cache tests",
+      "class": "A",
+      "base_count": 3,
+      "head_count": 2
     }
   ]
 }
