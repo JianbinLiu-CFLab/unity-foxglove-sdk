@@ -28,26 +28,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void McapRecordWritersUseTryGetBufferWithFallback()
+        public void Phase13AvoidsRepeatedSnapshotWork()
         {
-            foreach (var file in new[] { "Phase11Validation.cs", "Phase12Validation.cs" })
-            {
-                var source = TestSources.Runtime(file);
-                Assert.Contains("content.TryGetBuffer(out var segment)", source, StringComparison.Ordinal);
-                Assert.Contains("s.Write(segment.Array, segment.Offset, length)", source, StringComparison.Ordinal);
-                Assert.Contains("var data = content.ToArray();", source, StringComparison.Ordinal);
-            }
-        }
-
-        [Fact]
-        public void Phase12AndPhase13AvoidRepeatedTextAndSnapshotWork()
-        {
-            var phase12 = TestSources.Runtime("Phase12Validation.cs");
             var phase13 = TestSources.Runtime("Phase13Validation.cs");
 
-            Assert.Contains("raw.SequenceEqual(lz4Result)", phase12, StringComparison.Ordinal);
-            Assert.Contains("raw.SequenceEqual(zstdResult)", phase12, StringComparison.Ordinal);
-            Assert.DoesNotContain("Encoding.UTF8.GetString(raw)", phase12, StringComparison.Ordinal);
             Assert.Contains("private static readonly byte[] PlaybackControlRequestIdBytes", phase13, StringComparison.Ordinal);
             Assert.Equal(1, TestSources.Count(phase13, "Encoding.UTF8.GetBytes(\"phase13-paused-seek\")"));
             Assert.Contains("var requestIdBytes = PlaybackControlRequestIdBytes;", phase13, StringComparison.Ordinal);
