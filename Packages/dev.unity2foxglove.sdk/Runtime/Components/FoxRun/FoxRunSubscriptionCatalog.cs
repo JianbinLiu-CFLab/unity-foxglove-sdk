@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using Newtonsoft.Json.Linq;
+using Unity.FoxgloveSDK.Protocol;
 
 namespace Unity.FoxgloveSDK.Components
 {
@@ -73,6 +74,12 @@ namespace Unity.FoxgloveSDK.Components
             };
             if (!subscriptionsEnabled || manifest == null)
                 return response;
+            if (manifest.ManifestVersion < 3)
+            {
+                response["catalogUnavailableReason"] =
+                    "Regenerate the FoxRun manifest to list subscriptions. Catalog discovery requires manifest version 3 or later.";
+                return response;
+            }
 
             foreach (var entry in EnumerateContracts(
                          manifest,
@@ -296,8 +303,7 @@ namespace Unity.FoxgloveSDK.Components
             if (bindings.Length == 0)
                 return false;
 
-            if (manifest.ManifestVersion < 3
-                || !BindingIdentityMatchesContracts(contracts, bindings))
+            if (!BindingIdentityMatchesContracts(contracts, bindings))
                 return false;
 
             if (manifest.ManifestVersion >= 4)
@@ -522,6 +528,27 @@ namespace Unity.FoxgloveSDK.Components
 
         internal static readonly string Response = BuildResponse();
 
+        internal static ServiceDescriptor Describe(string serviceName)
+        {
+            return new ServiceDescriptor
+            {
+                Name = serviceName,
+                Type = "unity2foxglove.foxrun.SubscriptionContracts",
+                Request = new ServiceSchemaDescriptor
+                {
+                    Encoding = "json",
+                    SchemaName = "unity2foxglove.foxrun.SubscriptionContractsRequest",
+                    Schema = Request
+                },
+                Response = new ServiceSchemaDescriptor
+                {
+                    Encoding = "json",
+                    SchemaName = "unity2foxglove.foxrun.SubscriptionContractsResponse",
+                    Schema = Response
+                }
+            };
+        }
+
         private static string BuildResponse()
         {
             var fields = new JObject
@@ -564,6 +591,7 @@ namespace Unity.FoxgloveSDK.Components
                     ["version"] = TypeSchema("integer"),
                     ["subscriptionsEnabled"] = TypeSchema("boolean"),
                     ["subscriptionRateLimitHz"] = TypeSchema("integer"),
+                    ["catalogUnavailableReason"] = TypeSchema("string"),
                     ["contracts"] = ArraySchema(contracts)
                 }
             };
