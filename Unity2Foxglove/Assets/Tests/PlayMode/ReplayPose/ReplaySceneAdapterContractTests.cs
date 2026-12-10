@@ -163,6 +163,11 @@ namespace Unity2Foxglove.Tests.PlayMode
             Assert.That(block.GetFloat(UnrelatedProperty), Is.EqualTo(0.75f));
             Assert.That(renderer.sharedMaterial, Is.SameAs(_material));
             Assert.That(_material.GetColor(BaseColor), Is.EqualTo(Color.green));
+            Assert.That(block.HasColor(BaseColor), Is.EqualTo(baselineFromPropertyBlock));
+
+            _material.SetColor(BaseColor, Color.yellow);
+            Assert.That(ReadReplayContractColor(renderer, block), Is.EqualTo(baselineFromPropertyBlock ? original : Color.yellow),
+                "Restored color inheritance follows changes to the shared material");
         }
 
         [TestCase("json")]

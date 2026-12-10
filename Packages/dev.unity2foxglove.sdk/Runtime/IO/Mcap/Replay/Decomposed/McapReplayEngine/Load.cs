@@ -275,10 +275,7 @@ namespace Unity.FoxgloveSDK.IO
             long payloadBytesCopied = 0;
 
             if (!IsLoaded || !CanSeek)
-            {
-                LastSnapshotMetrics = new SnapshotMetrics(0, 0, 0, 0, 0, 0, 0, 0);
                 return result;
-            }
 
             var clampedTime = timeNs > EndTimeNs ? EndTimeNs : timeNs;
             if (clampedTime < StartTimeNs)
@@ -315,7 +312,7 @@ namespace Unity.FoxgloveSDK.IO
                 eligibleChunks++;
 
                 if (expectedChannelCount > 0 && latestByChannel.Count >= expectedChannelCount
-                    && McapReplaySnapshotCandidate.CanStopScan(latestByChannel, chunkIndex.MessageEndTime))
+                    && SnapshotCandidate.CanStopScan(latestByChannel, chunkIndex.MessageEndTime))
                     break;
 
                 var uncompressed = _reader.ReadChunkRecords(chunkIndex.ChunkStartOffset, chunkIndex.ChunkLength, out var crcValid);
@@ -340,7 +337,7 @@ namespace Unity.FoxgloveSDK.IO
                     if (expectedChannelCount > 0 && !declaredChannelIds.Contains(record.ChannelId))
                         continue;
 
-                    var candidate = new McapReplaySnapshotCandidate(
+                    var candidate = new SnapshotCandidate(
                         chunkIndex.ChunkStartOffset,
                         chunkIndex.ChunkLength,
                         record.DataOffset,
@@ -350,9 +347,10 @@ namespace Unity.FoxgloveSDK.IO
                         logNs,
                         record.PublishTime,
                         chunkIndex.ChunkStartOffset,
-                        (ulong)record.RecordOffset);
+                        (ulong)record.RecordOffset,
+                        crcValid);
                     if (latestByChannel.TryGetValue(record.ChannelId, out var current)
-                        && McapReplaySnapshotCandidate.Compare(candidate, current) <= 0)
+                        && SnapshotCandidate.Compare(candidate, current) <= 0)
                         continue;
                     latestByChannel[record.ChannelId] = candidate;
                     candidateUpdates++;
@@ -375,7 +373,7 @@ namespace Unity.FoxgloveSDK.IO
                         bufferedChunkBytes += payloadChunk.LongLength;
                         peakBufferedChunkBytes = Math.Max(peakBufferedChunkBytes, bufferedChunkBytes);
                         peakBufferedChunkCount = Math.Max(peakBufferedChunkCount, snapshotPayloadChunks.Count + 1);
-                        if (!ShouldUseChunkRecords("Snapshot payload chunk", crcValid))
+                        if (!ShouldUseChunkRecords("Snapshot payload chunk", crcValid, emitWarning: candidate.ScanCrcValid))
                             throw new InvalidDataException("A selected snapshot chunk failed CRC validation during payload lookup.");
                         snapshotPayloadChunks[candidate.ChunkStartOffset] = payloadChunk;
                     }

@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.IO
         private readonly List<McapMessage> _scanBoundaryCandidates = new();
         private static readonly IComparer<McapMessage> MessageComparer =
             Comparer<McapMessage>.Create(CompareMessages);
-        private readonly Dictionary<ushort, McapReplaySnapshotCandidate> _snapshotLatestByChannel = new();
+        private readonly Dictionary<ushort, SnapshotCandidate> _snapshotLatestByChannel = new();
         private List<McapChunkIndex> _snapshotChunkIndexesByDescendingEndTime;
         private readonly McapHistoryChunkOrderCache _historyChunkOrder =
             new McapHistoryChunkOrderCache();

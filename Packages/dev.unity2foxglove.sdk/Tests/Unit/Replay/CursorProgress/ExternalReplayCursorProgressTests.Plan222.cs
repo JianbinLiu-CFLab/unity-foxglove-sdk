@@ -56,8 +56,10 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             }
         }
 
-        [Fact]
-        public void RejectedInitialSnapshotDoesNotEstablishRangeBaseline()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void RejectedSceneDispatchForcesSnapshotRecovery(bool rejectRange)
         {
             var path = Path.Combine(Path.GetTempPath(), $"replay-snapshot-budget-{Guid.NewGuid():N}.mcap");
             try
@@ -82,14 +84,24 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 var lease = new ReplayCursorGenerationLease();
                 var delivered = new List<ReplayMessageContext>();
                 runtime.OnReplayMessageContext += delivered.Add;
-                AdmitReplayCursor(runtime, lease, 1, ReplayStartNs + 20UL, didSeek: false);
+                long sequence = 0;
+                if (rejectRange)
+                {
+                    AdmitReplayCursor(runtime, lease, ++sequence, ReplayStartNs);
+                    runtime.Tick();
+                    Assert.Equal(ReplayCursorDispatchPath.Snapshot, ReadCursorReceipts(lease).LastDispatched.Value.Path);
+                    Assert.Equal("/retained-pose", Assert.Single(delivered).Topic);
+                    delivered.Clear();
+                }
+
+                AdmitReplayCursor(runtime, lease, ++sequence, ReplayStartNs + 20UL, didSeek: false);
                 runtime.Tick();
                 var rejected = ReadCursorReceipts(lease);
                 Assert.Equal(ReplayCursorDispatchIssue.QueueFull, rejected.Issue);
-                Assert.Null(rejected.LastDispatched);
+                Assert.Equal(rejectRange ? 1L : (long?)null, rejected.LastDispatched?.Receipt.Sequence);
                 Assert.Empty(delivered);
 
-                AdmitReplayCursor(runtime, lease, 2, CursorTargetNs, didSeek: false);
+                AdmitReplayCursor(runtime, lease, ++sequence, CursorTargetNs, didSeek: false);
                 runtime.Tick();
                 var recovered = ReadCursorReceipts(lease);
                 Assert.Equal(ReplayCursorDispatchPath.Snapshot, recovered.LastDispatched.Value.Path);
@@ -97,7 +109,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 Assert.Contains(delivered, context => context.Topic == "/retained-pose");
                 Assert.Contains(delivered, context => context.Topic == "/next-pose" && context.Payload[0] == 2);
 
-                AdmitReplayCursor(runtime, lease, 3, ReplayEndNs, didSeek: false);
+                AdmitReplayCursor(runtime, lease, ++sequence, ReplayEndNs, didSeek: false);
                 runtime.Tick();
                 Assert.Equal(ReplayCursorDispatchPath.Range, ReadCursorReceipts(lease).LastDispatched.Value.Path);
             }

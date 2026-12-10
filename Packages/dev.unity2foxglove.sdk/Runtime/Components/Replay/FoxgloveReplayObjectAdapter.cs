@@ -79,7 +79,7 @@ namespace Unity.FoxgloveSDK.Components
         private readonly Dictionary<ushort, ReplayChannelBehavior> _channelBehaviorOverrides = new();
         /// <summary>Renderer cache for replay colour application hot paths.</summary>
         private readonly Dictionary<int, Renderer> _rendererCache = new();
-        private readonly Dictionary<Renderer, Color?> _modelColorBaselines = new();
+        private readonly Dictionary<Renderer, ReplayModelColorOverride> _modelColorOverrides = new();
         /// <summary>Pure pose ownership state for the active replay session.</summary>
         private readonly ReplayPoseOwnershipArbiter _poseArbiter = new();
         /// <summary>Suppresses duplicate warnings for missing frames.</summary>
@@ -98,7 +98,6 @@ namespace Unity.FoxgloveSDK.Components
         /// <summary>Disabled trace hook used only for manual before/after replay pose investigations.</summary>
         private const bool ReplayPoseTraceEnabled = false;
         private const int MaxReplayJsonPayloadBytes = 4 * 1024 * 1024;
-        private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
 
         /// <summary>
         /// Resolves the FoxgloveManager and loads manual FrameMapping and
@@ -337,9 +336,9 @@ namespace Unity.FoxgloveSDK.Components
             _poseArbiter.Reset();
             _transformByPoseKey.Clear();
             _channelBehaviorOverrides.Clear();
-            foreach (var baseline in _modelColorBaselines)
-                RestoreModelColor(baseline.Key, baseline.Value);
-            _modelColorBaselines.Clear();
+            foreach (var entry in _modelColorOverrides)
+                entry.Value.Restore(entry.Key, _propBlock);
+            _modelColorOverrides.Clear();
             _rendererCache.Clear();
             _missedFrames.Clear();
             _missedEntities.Clear();
@@ -832,58 +831,35 @@ namespace Unity.FoxgloveSDK.Components
 
         private void ApplySceneColor(Transform target, Color? color, bool isModel)
         {
-            if (!color.HasValue && (!isModel || _modelColorBaselines.Count == 0))
+            if (!color.HasValue && (!isModel || _modelColorOverrides.Count == 0))
                 return;
 
             var renderer = ResolveRenderer(target);
             if (renderer == null) return;
-
-            if (!color.HasValue)
+            if (!isModel || !color.HasValue)
             {
-                if (_modelColorBaselines.Remove(renderer, out var baseline))
-                    RestoreModelColor(renderer, baseline);
-                return;
+                if (_modelColorOverrides.Remove(renderer, out var previousOverride))
+                    previousOverride.Restore(renderer, _propBlock);
+                if (!color.HasValue)
+                    return;
             }
 
             _propBlock ??= new MaterialPropertyBlock();
             renderer.GetPropertyBlock(_propBlock);
             if (!isModel)
             {
-                _modelColorBaselines.Remove(renderer);
-            }
-            else if (!_modelColorBaselines.ContainsKey(renderer))
-            {
-                if (_propBlock.HasColor(BaseColorProperty))
-                {
-                    _modelColorBaselines.Add(renderer, _propBlock.GetColor(BaseColorProperty));
-                }
-                else
-                {
-                    var material = renderer.sharedMaterial;
-                    if (material == null || !material.HasProperty(BaseColorProperty))
-                        return;
-                    _modelColorBaselines.Add(renderer, null);
-                }
+                ReplayModelColorOverride.ApplyBlockColor(renderer, _propBlock, color.Value);
+                return;
             }
 
-            _propBlock.SetColor(BaseColorProperty, color.Value);
-            renderer.SetPropertyBlock(_propBlock);
-        }
-
-        private void RestoreModelColor(Renderer renderer, Color? baseline)
-        {
-            if (renderer == null) return;
-            if (!baseline.HasValue)
+            if (!_modelColorOverrides.TryGetValue(renderer, out var modelOverride))
             {
-                var material = renderer.sharedMaterial;
-                if (material == null || !material.HasProperty(BaseColorProperty))
+                modelOverride = ReplayModelColorOverride.Begin(renderer, _propBlock);
+                if (modelOverride == null)
                     return;
-                baseline = material.GetColor(BaseColorProperty);
+                _modelColorOverrides.Add(renderer, modelOverride);
             }
-
-            renderer.GetPropertyBlock(_propBlock);
-            _propBlock.SetColor(BaseColorProperty, baseline.Value);
-            renderer.SetPropertyBlock(_propBlock);
+            modelOverride.Apply(renderer, _propBlock, color.Value);
         }
 
         private Renderer ResolveRenderer(Transform target)

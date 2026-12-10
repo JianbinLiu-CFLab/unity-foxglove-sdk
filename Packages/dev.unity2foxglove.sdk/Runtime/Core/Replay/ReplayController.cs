@@ -297,9 +297,13 @@ namespace Unity.FoxgloveSDK.Core
         /// callback draining.
         /// </summary>
         public void ApplyTickToScene(ulong timeNs, bool deferCallbacks)
+            => TryApplyTickToScene(timeNs, deferCallbacks);
+
+        internal bool TryApplyTickToScene(ulong timeNs, bool deferCallbacks)
         {
             var receipt = TakeExternalCursorReceipt();
             ReplayCursorDispatchIssue? issue = null;
+            bool queued;
             try
             {
                 lock (_replayEngineLock)
@@ -308,7 +312,7 @@ namespace Unity.FoxgloveSDK.Core
                         || (receipt != null && (!_replayEngine.IsLoaded || !_replayEngine.CanSeek)))
                     {
                         issue = ReplayCursorDispatchIssue.ReplayUnavailable;
-                        return;
+                        return false;
                     }
 
                     // External-clock following: the scene MUST reach the Foxglove cursor
@@ -327,10 +331,11 @@ namespace Unity.FoxgloveSDK.Core
                         issue = null;
                         var count = messages?.Count ?? 0;
                         if (receipt == null && count == 0)
-                            return;
+                            return true;
 
                         var batchLogTimeNs = count == 0 ? timeNs : messages[count - 1].LogTime;
-                        if (!QueueReplaySceneBatch(messages, batchLogTimeNs, "ExternalCursor", receipt, ReplayCursorDispatchPath.Range))
+                        queued = QueueReplaySceneBatch(messages, batchLogTimeNs, "ExternalCursor", receipt, ReplayCursorDispatchPath.Range);
+                        if (!queued)
                             issue = ReplayCursorDispatchIssue.QueueFull;
                     }
                     finally
@@ -347,6 +352,7 @@ namespace Unity.FoxgloveSDK.Core
 
             if (!deferCallbacks)
                 DrainReplayCallbacks();
+            return queued;
         }
 
         internal void SetExternalCursorReceipt(ExternalReplayCursorReceipt receipt)

@@ -5,9 +5,9 @@ using System.Collections.Generic;
 
 namespace Unity.FoxgloveSDK.IO
 {
-    internal readonly struct McapReplaySnapshotCandidate
+    internal readonly struct SnapshotCandidate
     {
-        internal McapReplaySnapshotCandidate(
+        internal SnapshotCandidate(
             ulong chunkStartOffset,
             ulong chunkLength,
             int dataOffset,
@@ -17,7 +17,8 @@ namespace Unity.FoxgloveSDK.IO
             ulong logTime,
             ulong publishTime,
             ulong sourceOffset,
-            ulong sourceRecordOffset)
+            ulong sourceRecordOffset,
+            bool scanCrcValid)
         {
             ChunkStartOffset = chunkStartOffset;
             ChunkLength = chunkLength;
@@ -29,6 +30,7 @@ namespace Unity.FoxgloveSDK.IO
             PublishTime = publishTime;
             SourceOffset = sourceOffset;
             SourceRecordOffset = sourceRecordOffset;
+            ScanCrcValid = scanCrcValid;
         }
 
         internal ulong ChunkStartOffset { get; }
@@ -36,6 +38,7 @@ namespace Unity.FoxgloveSDK.IO
         internal int DataOffset { get; }
         internal int DataLength { get; }
         internal ushort ChannelId { get; }
+        internal bool ScanCrcValid { get; }
         internal uint Sequence { get; }
         internal ulong LogTime { get; }
         internal ulong PublishTime { get; }
@@ -43,7 +46,7 @@ namespace Unity.FoxgloveSDK.IO
         internal ulong SourceRecordOffset { get; }
 
         internal static bool CanStopScan(
-            Dictionary<ushort, McapReplaySnapshotCandidate> latestByChannel,
+            Dictionary<ushort, SnapshotCandidate> latestByChannel,
             ulong nextOlderChunkEndTime)
         {
             var oldestSelected = ulong.MaxValue;
@@ -55,7 +58,7 @@ namespace Unity.FoxgloveSDK.IO
             return nextOlderChunkEndTime < oldestSelected;
         }
 
-        internal static int Compare(McapReplaySnapshotCandidate left, McapReplaySnapshotCandidate right)
+        internal static int Compare(SnapshotCandidate left, SnapshotCandidate right)
         {
             var compare = left.LogTime.CompareTo(right.LogTime);
             if (compare != 0) return compare;

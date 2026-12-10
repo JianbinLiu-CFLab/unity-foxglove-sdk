@@ -164,7 +164,7 @@ namespace Unity.FoxgloveSDK.Core
             QueueReplaySceneSnapshot(timeNs);
         }
 
-        private static void ReplayAdvanceToExternalCursor(
+        private static bool ReplayAdvanceToExternalCursor(
             ulong timeNs,
             ReplayController replay,
             PlaybackClock playbackClock)
@@ -173,7 +173,7 @@ namespace Unity.FoxgloveSDK.Core
             replay.Play();
             try
             {
-                replay.ApplyTickToScene(timeNs, deferCallbacks: true);
+                return replay.TryApplyTickToScene(timeNs, deferCallbacks: true);
             }
             finally
             {
@@ -454,8 +454,10 @@ namespace Unity.FoxgloveSDK.Core
                 replay.SetExternalCursorReceipt(receipt);
                 try
                 {
-                    ReplayAdvanceToExternalCursor(cursor.TimeNs, replay, clock);
-                    RememberExternalCursor(cursor);
+                    if (ReplayAdvanceToExternalCursor(cursor.TimeNs, replay, clock))
+                        RememberExternalCursor(cursor);
+                    else
+                        ClearExternalCursorState();
                 }
                 catch (Exception failure) when (ReplayController.IsReplayReadFailure(failure))
                 {
