@@ -10,6 +10,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     /// <summary>Verifies whether camera pressure blocks capture and updates the cooldown.</summary>
+    [Trait("Domain", "Sensors")]
     public sealed class CameraBackpressurePolicyTests
     {
         /// <summary>Disabled pressure adaptation and unchanged drop counts allow capture.</summary>

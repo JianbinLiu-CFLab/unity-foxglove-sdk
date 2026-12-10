@@ -26,10 +26,13 @@ namespace Unity.FoxgloveSDK.Schemas
         static FoxgloveTimeUtil()
         {
             AnchorTicks = Stopwatch.GetTimestamp();
-            AnchorUnixNs = checked((DateTimeOffset.UtcNow.Ticks - UnixEpochTicks) * 100L);
+            AnchorUnixNs = ComputeUnixAnchorNanoseconds(DateTimeOffset.UtcNow);
             TicksToNs = 1_000_000_000.0 / Stopwatch.Frequency;
             LastUnixNs = AnchorUnixNs;
         }
+
+        internal static long ComputeUnixAnchorNanoseconds(DateTimeOffset wallClock)
+            => checked((wallClock.UtcTicks - UnixEpochTicks) * 100L);
 
         /// <summary>Current UTC time as Unix epoch nanoseconds (Stopwatch precision).</summary>
         public static ulong NowUnixTimeNs()
