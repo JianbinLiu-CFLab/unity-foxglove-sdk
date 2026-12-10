@@ -22,7 +22,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void MissingEndOfOutputAtDeadlineIsReported()
         {
-            var result = RunDelayedOutput(3000, CancellationToken.None, delayedMs: 6000);
+            var result = RunDelayedOutput(3000, CancellationToken.None, delaySeconds: 6);
             Assert.True(result.TimedOut);
             Assert.False(result.Succeeded);
             Assert.Contains("complete output", result.FailureMessage);
@@ -38,14 +38,14 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Contains("cancel", result.FailureMessage, StringComparison.OrdinalIgnoreCase);
         }
 
-        private static Ros2BridgeCommandResult RunDelayedOutput(int timeoutMs, CancellationToken token, int delayedMs = 800)
+        private static Ros2BridgeCommandResult RunDelayedOutput(int timeoutMs, CancellationToken token, int delaySeconds = 1)
         {
             var windows = Environment.OSVersion.Platform == PlatformID.Win32NT;
             return new ProcessRos2BridgeCommandRunner().Run(
                 windows ? "cmd.exe" : "/bin/sh",
                 windows
-                    ? $"/d /c start \"\" /b powershell -NoProfile -Command \"Start-Sleep -Milliseconds {delayedMs}; Write-Output TAIL; [Console]::Error.WriteLine('FINAL')\" & echo HEAD"
-                    : $"-c \"(sleep {(delayedMs / 1000d).ToString(System.Globalization.CultureInfo.InvariantCulture)}; echo TAIL; echo FINAL >&2) & echo HEAD\"",
+                    ? $"/d /c start \"\" /b cmd.exe /d /c \"ping.exe -n {delaySeconds + 1} 127.0.0.1 >NUL & echo TAIL & echo FINAL 1>&2\" & echo HEAD"
+                    : $"-c \"(sleep {delaySeconds}; echo TAIL; echo FINAL >&2) & echo HEAD\"",
                 timeoutMs, token);
         }
     }

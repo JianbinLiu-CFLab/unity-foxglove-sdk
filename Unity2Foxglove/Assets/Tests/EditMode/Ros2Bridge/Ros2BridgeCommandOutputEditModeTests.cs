@@ -14,10 +14,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         {
             var result = new ProcessRos2BridgeCommandRunner().Run(
                 "cmd.exe",
-                "/d /c start \"\" /b powershell -NoProfile -Command \"Start-Sleep -Milliseconds 800; Write-Output TAIL\" & echo HEAD",
+                "/d /c start \"\" /b cmd.exe /d /c \"ping.exe -n 2 127.0.0.1 >NUL & echo TAIL & echo FINAL 1>&2\" & echo HEAD",
                 10000);
-            Assert.That(result.Succeeded, Is.True, result.FailureMessage);
+            Assert.That(result.Succeeded, Is.True, $"{result.FailureMessage} ({result.DurationMs} ms): stdout={result.Stdout}, stderr={result.Stderr}");
             Assert.That(result.Stdout, Does.Contain("HEAD").And.Contain("TAIL"));
+            Assert.That(result.Stderr, Does.Contain("FINAL"));
         }
     }
 }
