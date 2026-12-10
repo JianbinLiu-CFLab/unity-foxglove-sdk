@@ -854,10 +854,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase114Validation/VerifyDocs.cs",
       "validation_flag": "--phase114",
       "class": "HARNESS",
-      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
-      "replacement": "Phase 219 VerifyDocs harness",
-      "base_signature": "f0387f1818a6350cee22d9f4cf7e5fab812c4e2db13908a7c52521131560718e",
-      "head_signature": "49c5b2b105f7111c1bf0316ec4f52088e30439bcbc024cd9a38ee0bdcac4d168"
+      "base_signature": "49c5b2b105f7111c1bf0316ec4f52088e30439bcbc024cd9a38ee0bdcac4d168",
+      "head_signature": "df3ea1e0d8b9926025abd3ac1a1f395b2f0a6a80e4c07d5d3b10a5d77130f319",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase114"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase139DValidation/VerifyMethodExtractorHandlesLiteralBraces.cs",
@@ -872,10 +872,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase114Validation.cs",
       "validation_flag": "--phase114",
       "class": "HARNESS",
-      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
-      "replacement": "Phase 219 Phase114Validation harness",
-      "base_signature": "6614306878a8074f5ff8fdaba91e56d44ef85b0c908c544458f0beee1a4bcf6e",
-      "head_signature": "533e0065859ddff5fd255fa58686d0904337d406fc22894ada3f1c2bf6ce1727"
+      "base_signature": "533e0065859ddff5fd255fa58686d0904337d406fc22894ada3f1c2bf6ce1727",
+      "head_signature": "ded6b46e010ac4ce92c17f32a58619d94ac17f2fd056b207c53c4a9244d4c5fa",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase114"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
@@ -1073,11 +1073,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
       "validation_flag": "--phase179",
-      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
-      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "d94fe4510f4bd85dac86b62bec0de75b5a7cd2de395e9c12ff373ce828686610",
-      "head_signature": "70d339c5721c3b234d932a69af5fffe7b89a9af4a0429ffd8e072b7e6c5855c9"
+      "base_signature": "70d339c5721c3b234d932a69af5fffe7b89a9af4a0429ffd8e072b7e6c5855c9",
+      "head_signature": "00567a692cc138c96a487aca3fc29e3b7b60955c283e8bf3cce9345e247124fc",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase179"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyManualOwnershipProbe.cs",
@@ -1109,11 +1109,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
       "validation_flag": "--phase179",
-      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
-      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "8fffec8872e622931fb080321d3f3477fcc24d39a9eac372f6540b1d01995a3c",
-      "head_signature": "01710b5d3fa011e7698837e820e446dd8d8dcb4aaf64351ec7935784b98c73f3"
+      "base_signature": "01710b5d3fa011e7698837e820e446dd8d8dcb4aaf64351ec7935784b98c73f3",
+      "head_signature": "eb2ac448f6e5f1556dc25300aeacf7450df3652ab99acea1d4f52877278c1373",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase179"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
@@ -1333,69 +1333,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
       "validation_flag": "--phase153",
       "class": "C",
-      "base_signature": "1cf0614bbd20e5170335c67fd97c471959707720e90575639df10fcaf86c820b",
-      "head_signature": "e815837eeaf544d091982383a784384c3f98509f22e6329193ef6509c4487ee0",
-      "reason": "Phase 219 retires 11 source-text predicates verified by the listed FoxRun behavior tests.",
-      "replacement": "Existing sdk-xunit and windows-ros2-native behavior coverage registered on delivery.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.ContractNormalizesNullInputsAndRejectsMissingTopic",
-          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers",
-          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
-          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
-          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.UnregisterReleasesSingleWriterTopicForReplacementOrigin",
-          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.ReentrantTriggerDefersRegistrationUntilSourceEnumerationCompletes",
-          "sha256": "2fd723b991e69bedfb40b295fe87775b9d8b65a33e2ebeae29bd3b6c446990c2",
-          "lane": "windows-ros2-native"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubSchedulingTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.UnregisterDuringEnumerationDefersRemoval",
-          "sha256": "d1861e9940c474ee4ff2dd1e5e04b7e0afb09a9a57e70fc6423204b394e515ff",
-          "lane": "windows-ros2-native"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
-          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
-          "lane": "sdk-xunit"
-        }
-      ]
+      "base_signature": "e815837eeaf544d091982383a784384c3f98509f22e6329193ef6509c4487ee0",
+      "head_signature": "601eb23758a0e5570b358e2f6c84521ac43f0f176b5d928978fb38621589c87a",
+      "reason": "The hub-owned topic bus persists across handoff within one play session, including contract registration and release.",
+      "replacement": "Phase153Validation.cs"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
       "validation_flag": "--phase153",
       "class": "HARNESS",
-      "base_signature": "cf311942d7452cc7577271418c067e61119d6517ae2ceb5eeec3efab48957ea9",
-      "head_signature": "7786017c984c2aae01745313847286a381dc00781449f362b391c9686bd68229",
-      "reason": "Phase 219 removes behavior-covered predicates from this FoxRun validation harness.",
-      "replacement": "Retain the remaining CLI checks and register the existing behavior coverage in CI."
+      "base_signature": "7786017c984c2aae01745313847286a381dc00781449f362b391c9686bd68229",
+      "head_signature": "4e9da041c19041250297d21f765a38600958012a09a727e011d7890034f6847a",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase153"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
@@ -1513,11 +1463,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
       "validation_flag": "--phase53",
-      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
-      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "2a7da47316ffc44fccccc25cce19cceeabdffcc7cb3790b8d990680bd408290d",
-      "head_signature": "5ee5a36781cba2394a71358f47218ee6c4156ba14d19c7fd23cd1d76ae7e5440"
+      "base_signature": "5ee5a36781cba2394a71358f47218ee6c4156ba14d19c7fd23cd1d76ae7e5440",
+      "head_signature": "fb821148e3e29530ad6bcb7383cfa74f89667515b2438162099539fb07c37cf7",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase53"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyNoImplicitWebSocketInputFallback.cs",
@@ -1642,11 +1592,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
       "validation_flag": "--phase51",
-      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
-      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "3f2680716172b074d27c18c864ae00d31c508df1cecfbb05c425f1fa5d4f59a5",
-      "head_signature": "1892ca169f83db58b84be4eed5767d51d63ab41491df121357e1c2adcd57bb4b"
+      "base_signature": "1892ca169f83db58b84be4eed5767d51d63ab41491df121357e1c2adcd57bb4b",
+      "head_signature": "c82fd6966bbd011c35b7d5c263fef8b7417e9b089f02cc6b9485b1ec6422da39",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase51"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuActiveRuntimeSelectorValidation/RuntimeSwitchRequiresEditorRestart.cs",
@@ -1895,25 +1845,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
       "validation_flag": "--phase134-5",
       "class": "C",
-      "base_signature": "3d8ae4ce51cf56b43579a220eba684103236f3650518fa835b803868e68c0e62",
-      "head_signature": "815b8b73c35e0fe82a2064ebba7cce22a1ba29b2c97498617f703aaf829046e1",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
-        {"base_signature": "2aa56f840648c79723148ad63c7062ad853a5afc0cd919398811c6e050648f33", "head_signature": "7115021a6b99387f9e683538e6edb0f2ee87f737e38484c804a7d14b708989a4"},
-        {"base_signature": "305f5ecd83bda7576cd5c38d6aee805d25c0798f0260a6c3211ab586aac671b2", "head_signature": "52c22b96dc2a5fbc8eac73890d3b25044474f859ad05a7fe3c263b984db2b660"},
-        {"base_signature": "4483c099d95366da70a2d5059760143e369da498bfaf63d1d67918f78d835299", "head_signature": "4a12f5c1f105cd15495e1625bb09dc8bcde98f712926cab987fc4c3d7def6ead"},
-        {"base_signature": "82b0ebd0ae5898d41f7e3dcb7bd28fcdf846a138bfa8d456c41c7b1f01c76feb", "head_signature": "1364709c8d91c115c9c87deea108c88c031adf49c179a1bfe379e94169fff030"}
-      ]
+      "base_signature": "815b8b73c35e0fe82a2064ebba7cce22a1ba29b2c97498617f703aaf829046e1",
+      "head_signature": "a5cd5898fd1ceadf70817b13060b8c5865afa587f0d3dc25b618ec448c820102",
+      "reason": "Schema update policy applies the same nonnegative normalization to frequency and tolerance.",
+      "replacement": "Phase134_5Validation.cs"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
       "validation_flag": "--phase134-5",
       "class": "HARNESS",
-      "base_signature": "c52542eb89900b717741d0a90058cbc79f5b7d073f2192dbf36580237595ed6b",
-      "head_signature": "e514384771d34e56513821f30ab84fa73dad7808e511b0a2b2011aa874e22d99",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "e514384771d34e56513821f30ab84fa73dad7808e511b0a2b2011aa874e22d99",
+      "head_signature": "b4c37c4e0b1206824dc8ff4fe6da3dd76c5f0500922ac3cc523f46a04145fe36",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase134-5"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
@@ -3429,19 +3373,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "07b2bc9d5a86baef59138a20846328994af882e7ca31d10b4e9a904ad73bbc1f",
-      "head_signature": "d28b6a21ded11edc0fc40dd9551b94b23274f57bfad2a2cfe24db44cda0e718c",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "d28b6a21ded11edc0fc40dd9551b94b23274f57bfad2a2cfe24db44cda0e718c",
+      "head_signature": "23f4295174b608bf70cf1e68979b8c8a8bdee62c2dbde7eaf5bcdf46c46c1388",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/RouterIsolatesAssignmentExceptionsAndContinuesInRegistrationOrder.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "d41c5817148158dbbadf21f535eb9cddd71f6918d81e248911d1639283691d93",
-      "head_signature": "c6ec12739dc7513b07912ba82a02a33e2584234e6e8ac29bd3d8e6a72acf18e3",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "c6ec12739dc7513b07912ba82a02a33e2584234e6e8ac29bd3d8e6a72acf18e3",
+      "head_signature": "0286aa26cdfba23442e9589bca0d7d168a9ab7f7b9607be896586e6939ad4327",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "RouterIsolatesAssignmentExceptionsAndContinuesInRegistrationOrder.cs"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/InspectorPublisherHardeningTests.cs",
@@ -3512,10 +3456,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunInboundTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "1aea800bb7e34fef30e5757811d4f31f776f4ae66949751bd8035692b64d9a7f",
-      "head_signature": "26536c75268e6a6c2c11f65768a49b68950ac822520055c0c67843c8b5eb080d",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "26536c75268e6a6c2c11f65768a49b68950ac822520055c0c67843c8b5eb080d",
+      "head_signature": "c332a73196bae24f9f0861c6af23fa6c355b9609fcded695a6611d314ee31ad2",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "FoxRunInboundTests.cs"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSafetyReviewTests.cs",
@@ -4433,20 +4377,20 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115EValidation.cs",
       "validation_flag": "--phase115e",
-      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
-      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "33b17c4842835eb3ed90a26bbc481cb45e8697ec659a4667ee9c14c06e6f6b71",
-      "head_signature": "77f141cdba78b853ad3d1dd1289c0c975a9bd0ec8060712decc4cdb577cd2ac7"
+      "base_signature": "77f141cdba78b853ad3d1dd1289c0c975a9bd0ec8060712decc4cdb577cd2ac7",
+      "head_signature": "a72007c1bc816645813b459a54eede0e7a42b60032d3ef3c00e3a2ca80af7ac2",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase115e"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs",
       "validation_flag": "--phase50",
-      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
-      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
       "class": "HARNESS",
-      "base_signature": "4e2c401b82953d479d9253380278689080312d184dc7cb30ba7e07b3e5b0624b",
-      "head_signature": "903280b21a30c2f31d54aba3820d8291ba5777a694b8e6d66752c1249571e4c0"
+      "base_signature": "903280b21a30c2f31d54aba3820d8291ba5777a694b8e6d66752c1249571e4c0",
+      "head_signature": "5cc935e7432bc74880ca34a557a68415e1b35c68d9cd232f54b585a67867df5f",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase50"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115DValidation.cs",
@@ -4686,6 +4630,177 @@
       "head_signature": "e9a15b1f9d1d69cc3288483105de616506a93de8388926fc514d0cb162d5b4dd",
       "reason": "Drop 163-11E-1 after the remote data source cache rewrite removed the checked stamp comparison.",
       "replacement": "RemoteMcapHttpServerBoundaryTests manifest cache tests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Decomposed/Ros2BridgeConnectionTests/ConnectionRequestOrderingTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "9b56d0852ab21cc9c00087ef3cbfd6fa015f4054",
+      "head_signature": "249066a641f76b0338736b31f960ba357c207fd2",
+      "reason": "Exercise a correlated bridge reply that arrives during timeout settlement.",
+      "replacement": "ConnectionRequestOrderingTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunCompatibilityAnalyzerTests/VersionTwoRecordsUseLegacyFieldProjectionWhenMetadataGainsFields.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "ee460be0d62b1fc52387013c023a09f3bc25343d",
+      "head_signature": "9f0e6813bfae401d052a6551f04315e4dda33c06",
+      "reason": "Continue exercising the legacy v2 projection using a current v4 recording as input.",
+      "replacement": "VersionTwoRecordsUseLegacyFieldProjectionWhenMetadataGainsFields.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunTransportProviderTests/ObservedStatusRejectsOverflowedContractCounts.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "9a4154b2e2d4a23811596d3bb6865511189f531b",
+      "head_signature": "1d11abac204f9f6741fac3172be88cd4b1c34947",
+      "reason": "Keep the transport count and floating-point identity fixture representative of the current contract.",
+      "replacement": "ObservedStatusRejectsOverflowedContractCounts.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunChangePolicyTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "739dd6eec83043b2c0dcf356e7d2902a2cf7a0d0",
+      "head_signature": "3ae33ee341b61df98e52612434b951648b219a7f",
+      "reason": "Compare invalid tolerance handling with the zero threshold used by generated schedules.",
+      "replacement": "FoxRunChangePolicyTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunCompatibilityAnalyzerTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "24dd0f58e6d0427e3a31cc2eed1c62c423b749d8",
+      "head_signature": "a205064251edb76b38419d7d3130403a2fe9d997",
+      "reason": "Verify owner-aware shared-topic comparison and the established compatibility policy for legacy recordings.",
+      "replacement": "FoxRunCompatibilityAnalyzerTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "2bdc983a2008ad8335a01ca97c8e92d55867bb45",
+      "head_signature": "2d5ef20d142616c84f0ad983eeded93677d7530a",
+      "reason": "Exercise a hub handoff while releasing only the fixture-owned sink and registrations.",
+      "replacement": "FoxgloveLogHubProviderSessionTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubSchedulingTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "f666303b0b23491f9088db3564b47d8f908c46ea",
+      "head_signature": "f885897b88db385054c74b52a7154cf5fbec8935",
+      "reason": "Run instance teardown after scheduling tests while preserving session-owned routing.",
+      "replacement": "FoxgloveLogHubSchedulingTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxrunAssemblyScannerTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "684ecd591698f7bdd7eeeba6a2c52cfee5ca8a45",
+      "head_signature": "bf7bd143fe12432036a26803ea424e88f2cc55d3",
+      "reason": "Compare both generation hosts for abstract declarations, enum aliases, and unsupported input targets.",
+      "replacement": "FoxrunAssemblyScannerTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/WebSocketProtocolBehaviorTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "33b0888e8941eede9524e39f4d09c4e193f87ffa",
+      "head_signature": "85a2cbcbaf68ecff3260b628a284c3102473e8bc",
+      "reason": "Verify the syntax of extension fields during a WebSocket handshake.",
+      "replacement": "WebSocketProtocolBehaviorTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunAnalyzerCompositionContractTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "209c9ebb64634db294299953a0dafee2a70f70c3",
+      "head_signature": "0304ef55fbfad088e8b183d1399a5a89576ae891",
+      "reason": "Require both generation hosts to diagnose explicit multi-member native publishing.",
+      "replacement": "FoxRunAnalyzerCompositionContractTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2InboundDiagnosticTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "44608af5327ce1178dbe4a8837f1c7699e74e484",
+      "head_signature": "9db682d882ae775803955bafc3687bcc7bb43eca",
+      "reason": "Require missing typesupport diagnostics for value and owned stream subscriptions.",
+      "replacement": "FoxRunRos2InboundDiagnosticTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2InterfacePackagePreflightTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "596505df4d1203481c4cd42817588e08b31825e9",
+      "head_signature": "05f13d3f9165e0eae4d88af3aeeec350ff9c9e33",
+      "reason": "Verify that preflight reports the action needed to restore the locked v1 DTO schema.",
+      "replacement": "FoxRunRos2InterfacePackagePreflightTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2InterfacePackageWriterTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "8e84f79685dfc50ceed33e266895581b3a2925a0",
+      "head_signature": "66378178fc95f97afe3c1ddc8405e5a5e525ace7",
+      "reason": "Verify the writer's typed revision error and its actionable locked-schema diagnostic.",
+      "replacement": "FoxRunRos2InterfacePackageWriterTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Routing/SinkChannelFilterTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a62b2cf8b2fca91207eb4f2693460617994ca779",
+      "head_signature": "65eaa1696cc90ece4e045e8dc016f1c728d45fc4",
+      "reason": "Exercise reentrant publishing from a property getter during runtime JSON serialization.",
+      "replacement": "SinkChannelFilterTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/CertificateDistributorLifecycleTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "2d230beff78eedf9665c0d115b589246146fde6d",
+      "head_signature": "5682f0ee9868e9655f601045d97db880b0c873a7",
+      "reason": "Check that the certificate endpoint requires complete HTTP lines before serving a request.",
+      "replacement": "CertificateDistributorLifecycleTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_16Validation.cs",
+      "validation_flag": "--phase134-16",
+      "class": "HARNESS",
+      "base_signature": "0d9fffc67fb5096069e475651bfd3bd8a70a3859bd0c4d7f6a1532839e68c598",
+      "head_signature": "3191694a1c26408f2ac3fa278f5217f4cee48cfa65d804c3dccccf7bd5391127",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase134-16"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/FoxRunGenerationHostOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "2fffc599da84690ef5ab970c97688699f850be773fde6c49d5bdffcaf9a24ceb",
+      "head_signature": "41beb6757c7c8080b6f12f67650d51c1c9668bac768d80361a86460cd38ad7ed",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "FoxRunGenerationHostOptimizationTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunTransportProviderTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "4e8f1ee7e641be59cc918252e1af82317968e78ba7ab1a34d22c3b79f3b2f681",
+      "head_signature": "833a8da16339f06ad38e4dd2750239780808aceca04f4fd85448190c60a65762",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "FoxRunTransportProviderTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/FoxRunGenerationHostOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "6dad1002063f8d70d49e7da870362de2a9ee90505ec91dce03cb885827dde74e",
+      "head_signature": "e21098134f8315b881bbaa0df819e51702199db9f00a585db0f495968d6671c7",
+      "reason": "The generation host uses the shared assembly scanner and retains the MonoBehaviour eligibility and loader-failure checks.",
+      "replacement": "FoxRunGenerationHostOptimizationTests.cs"
     }
   ],
   "required_behavior_runs": {

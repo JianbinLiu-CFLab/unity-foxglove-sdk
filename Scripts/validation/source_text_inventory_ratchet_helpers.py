@@ -36,6 +36,21 @@ EMPTY_HARNESS_SOURCES = frozenset({
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapReplayPerformanceMetricsTests/IndexedHistoryFallsBackForDuplicateLogTimesAtSelectionBoundary.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ReplayCursorProgressEndpointTests.cs",
+    "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Decomposed/Ros2BridgeConnectionTests/ConnectionRequestOrderingTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunCompatibilityAnalyzerTests/VersionTwoRecordsUseLegacyFieldProjectionWhenMetadataGainsFields.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunTransportProviderTests/ObservedStatusRejectsOverflowedContractCounts.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunChangePolicyTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunCompatibilityAnalyzerTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubSchedulingTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxrunAssemblyScannerTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/WebSocketProtocolBehaviorTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunAnalyzerCompositionContractTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2InboundDiagnosticTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2InterfacePackagePreflightTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2InterfacePackageWriterTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Routing/SinkChannelFilterTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/CertificateDistributorLifecycleTests.cs",
 })
 DELEGATE_VARIANTS = frozenset(
     {"runtime", "runtime-adapter", "unit", "unit-adapter", "unit-native", "unit-manager", "bridge-unit"}
