@@ -38,7 +38,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             _fixture = null;
         }
 
-        [UnityTest, Explicit("Run the Plan 222 readiness experiment driver."), Timeout(600000)]
+        [UnityTest, Category("ReplayReadinessExperiment"), Explicit("Run the Plan 222 readiness experiment driver."), Timeout(600000)]
         public IEnumerator MeasurePostSeekReadiness()
         {
             var output = Environment.GetEnvironmentVariable("UNITY2FOXGLOVE_READINESS_OUTPUT");
