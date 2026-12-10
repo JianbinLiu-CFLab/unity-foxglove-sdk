@@ -96,6 +96,51 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         }
 
         [Fact]
+        public void FlushDefersSelfUnregisterUntilApplyReturns()
+        {
+            var router = new FoxRunInputRouter();
+            var source = new ReentrantStreamInput();
+            var clearsDuringFlush = -1;
+            source.OnFlush = () =>
+            {
+                router.Unregister(source);
+                clearsDuringFlush = source.Clears;
+            };
+            router.Register(source);
+            Assert.Equal(1, router.Flush(0, 1));
+            Assert.Equal(0, clearsDuringFlush);
+            Assert.Equal(1, source.Clears);
+            Assert.Equal(0, router.Flush(1, 1));
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void FlushSkipsRetiredSnapshotEntry(bool registerAgain)
+        {
+            var router = new FoxRunInputRouter();
+            var first = new ReentrantStreamInput();
+            var next = new ReentrantStreamInput();
+            var calls = 0;
+            next.OnFlush = () => calls++;
+            first.OnFlush = () =>
+            {
+                first.OnFlush = null;
+                router.Unregister(next);
+                if (registerAgain)
+                    router.Register(next);
+            };
+            router.Register(first);
+            router.Register(next);
+            router.Flush(0, 1);
+            Assert.Equal(0, calls);
+            router.Flush(1, 1);
+            Assert.Equal(registerAgain ? 1 : 0, calls);
+            router.Unregister(first);
+            router.Unregister(next);
+        }
+
+        [Fact]
         public void GeneratedStreamReportsOnlyValuesActuallyStaged()
         {
             var compilation = CSharpCompilation.Create(
@@ -163,6 +208,7 @@ public partial class Receiver
         {
             public Action OnAcquire;
             public Action OnStage;
+            public Action OnFlush;
             public int Acquires;
             public int Clears;
             public int FoxgloveInput_TopicCount => 1;
@@ -181,7 +227,11 @@ public partial class Receiver
                 error = string.Empty;
                 return true;
             }
-            public int FoxgloveInput_Flush(double nowSeconds, int inheritedSubscribeRateHz) => 0;
+            public int FoxgloveInput_Flush(double nowSeconds, int inheritedSubscribeRateHz)
+            {
+                OnFlush?.Invoke();
+                return 1;
+            }
             public void FoxgloveInput_ClearOwned(int index) => Clears++;
         }
     }

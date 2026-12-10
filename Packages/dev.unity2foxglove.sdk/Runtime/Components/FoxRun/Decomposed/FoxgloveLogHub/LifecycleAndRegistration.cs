@@ -19,6 +19,12 @@ namespace Unity.FoxgloveSDK.Components
         private static void ResetStaticState()
         {
             _instance = null;
+            DisposeSessionSinks();
+            _topicBus = new FoxTopicBus();
+            _sinkRouter = new FoxTopicSinkRouter();
+            _sinkRouter.SinkFaulted += OnSinkFaulted;
+            Application.quitting -= DisposeSessionSinks;
+            Application.quitting += DisposeSessionSinks;
             lock (PendingGate)
             {
                 Pending.Clear();
@@ -94,7 +100,7 @@ namespace Unity.FoxgloveSDK.Components
             out FoxTopicBus bus)
         {
             var instance = EnsureInstance();
-            bus = instance?._topicBus;
+            bus = instance != null ? instance.TopicBus : null;
             return bus != null;
         }
 
@@ -102,7 +108,7 @@ namespace Unity.FoxgloveSDK.Components
             out FoxTopicSinkRouter router)
         {
             var instance = EnsureInstance();
-            router = instance?._sinkRouter;
+            router = instance != null ? instance.TopicSinkRouter : null;
             return router != null;
         }
 
@@ -132,9 +138,9 @@ namespace Unity.FoxgloveSDK.Components
             return _instance;
         }
 
-        private void Awake()
+        private static void DisposeSessionSinks()
         {
-            _sinkRouter.SinkFaulted += OnSinkFaulted;
+            _sinkRouter.Dispose();
         }
 
         private void OnEnable()

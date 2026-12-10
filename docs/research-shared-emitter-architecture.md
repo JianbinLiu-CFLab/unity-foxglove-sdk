@@ -319,6 +319,8 @@ Generated-code tests must cover both directions. A source file that compiles but
 | Schema and replay guard | `Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs`, `FoxRunSchemaMcapMetadata.cs` |
 | Optional ROS2 facade | `Packages/dev.unity2foxglove.ros2forunity/` |
 
+The active FoxRun log hub owns source scheduling. The topic bus and additive sink router belong to the Play session. Consumers can keep their bus subscriptions and sink registrations when a scene hub is disabled or destroyed. They can detach through their original handles. Ending Play disposes session sinks, and subsystem registration starts the next session with fresh routing state.
+
 The core SDK remains ROS-free. Native node, subscription, publisher, RMW, and ros2cs ownership stay in the optional facade and distro runtime packages. Shared emitter descriptors can describe the contract without introducing a reverse package dependency.
 
 ## 9. Portability and Interoperability Boundary

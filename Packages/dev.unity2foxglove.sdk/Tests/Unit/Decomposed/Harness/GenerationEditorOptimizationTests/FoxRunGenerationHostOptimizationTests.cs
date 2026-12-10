@@ -85,11 +85,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var emitSourceFile = TestSources.Slice(source, "public static string EmitSourceFile(MemberData[] members)", "public static string EmitSourceFile(FoxRunGenerationType type)");
 
             Assert.Contains("AppDomain.CurrentDomain.GetAssemblies()", source, StringComparison.Ordinal);
-            Assert.Contains("typeof(MonoBehaviour).IsAssignableFrom(type)", source, StringComparison.Ordinal);
+            Assert.Contains("typeof(MonoBehaviour).IsAssignableFrom(type)", scanner, StringComparison.Ordinal);
             Assert.Contains("ReflectionTypeLoadException", source, StringComparison.Ordinal);
             Assert.DoesNotContain("TypeCache.GetTypesDerivedFrom<MonoBehaviour>()", source, StringComparison.Ordinal);
             Assert.Contains("AppDomain.CurrentDomain.GetAssemblies()", collectTypes, StringComparison.Ordinal);
-            Assert.Contains("typeof(MonoBehaviour).IsAssignableFrom(type)", collectTypes, StringComparison.Ordinal);
+            Assert.Contains("LoadedFoxRunComponentTypes(asm)", collectTypes, StringComparison.Ordinal);
             Assert.Contains("ReflectionTypeLoadException", scanner, StringComparison.Ordinal);
             Assert.Contains("VisitLoadedFoxRunComponentTypes(ignoreReflectionTypeLoadExceptions", scanMembers, StringComparison.Ordinal);
             Assert.DoesNotContain("AppDomain.CurrentDomain.GetAssemblies()", scanMembers, StringComparison.Ordinal);

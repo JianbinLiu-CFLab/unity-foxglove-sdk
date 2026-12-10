@@ -156,8 +156,8 @@ namespace Unity.FoxgloveSDK.Components
             new List<IFoxgloveLogSource>();
         private readonly List<DeferredTrigger> _deferredTriggers =
             new List<DeferredTrigger>();
-        private readonly FoxTopicBus _topicBus = new FoxTopicBus();
-        private readonly FoxTopicSinkRouter _sinkRouter =
+        private static FoxTopicBus _topicBus = new FoxTopicBus();
+        private static FoxTopicSinkRouter _sinkRouter =
             new FoxTopicSinkRouter();
         private readonly HashSet<string> _reportedFailures =
             new HashSet<string>(StringComparer.Ordinal);

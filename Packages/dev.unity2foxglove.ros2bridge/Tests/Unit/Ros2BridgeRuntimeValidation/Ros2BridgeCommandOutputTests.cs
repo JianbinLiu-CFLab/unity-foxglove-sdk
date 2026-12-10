@@ -38,6 +38,27 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Contains("cancel", result.FailureMessage, StringComparison.OrdinalIgnoreCase);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void TerminationFailurePreservesTheReasonForStopping(bool cancel)
+        {
+            var windows = Environment.OSVersion.Platform == PlatformID.Win32NT;
+            using var cancellation = new CancellationTokenSource();
+            var runner = new ProcessRos2BridgeCommandRunner(process =>
+            {
+                process.Kill();
+                throw new System.ComponentModel.Win32Exception(5, "termination denied");
+            });
+            if (cancel)
+                cancellation.CancelAfter(300);
+            var result = runner.Run(windows ? "ping.exe" : "/bin/sleep",
+                windows ? "-n 10 127.0.0.1" : "10", cancel ? 10000 : 300, cancellation.Token);
+            Assert.Equal(!cancel, result.TimedOut);
+            Assert.Contains(cancel ? "cancelled" : "timed out", result.FailureMessage);
+            Assert.Contains("termination denied", result.FailureMessage);
+        }
+
         private static Ros2BridgeCommandResult RunDelayedOutput(int timeoutMs, CancellationToken token, int delaySeconds = 1)
         {
             var windows = Environment.OSVersion.Platform == PlatformID.Win32NT;

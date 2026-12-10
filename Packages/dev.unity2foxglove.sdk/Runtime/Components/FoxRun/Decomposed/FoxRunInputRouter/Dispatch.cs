@@ -202,15 +202,9 @@ namespace Unity.FoxgloveSDK.Components
                 : new FoxRunInputDispatchResult(FoxRunInputDispatchStatus.DecodeRejected, firstError, 0);
         }
 
-        private void AddSourceSnapshotEntry(IFoxgloveInputSource source)
+        private void AddSourceSnapshotEntry(RegistrationLifetime lifetime)
         {
-            for (var index = 0; index < _registeredSources.Count; index++)
-            {
-                if (ReferenceEquals(_registeredSources[index], source))
-                    return;
-            }
-
-            _registeredSources.Add(source);
+            _registeredSources.Add(lifetime);
             _sourceSnapshot = _registeredSources.ToArray();
         }
 
@@ -218,7 +212,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             for (var index = _registeredSources.Count - 1; index >= 0; index--)
             {
-                if (ReferenceEquals(_registeredSources[index], source))
+                if (ReferenceEquals(_registeredSources[index].Source, source))
                     _registeredSources.RemoveAt(index);
             }
 

@@ -118,11 +118,11 @@ namespace Unity.FoxgloveSDK.Tests
             var source = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs");
 
             Check(source.Contains("process.Kill()", StringComparison.Ordinal)
-                  && source.Contains("process.WaitForExit(Math.Max(1, timeoutMs))", StringComparison.Ordinal)
-                  && !source.Contains("process.Kill();\r\n                        process.WaitForExit(Math.Max(1, timeoutMs));\r\n                        process.WaitForExit();", StringComparison.Ordinal)
-                  && !source.Contains("process.Kill();\n                        process.WaitForExit(Math.Max(1, timeoutMs));\n                        process.WaitForExit();", StringComparison.Ordinal)
+                  && source.Contains("outputComplete.Wait(RemainingMs(stopwatch, timeoutMs), cancellationToken)", StringComparison.Ordinal)
+                  && !source.Contains("process.WaitForExit();", StringComparison.Ordinal)
+                  && !source.Contains("outputComplete.Wait();", StringComparison.Ordinal)
                   && source.Contains("ProcessLaunchSupported", StringComparison.Ordinal),
-                "134-16E-1: timed-out ROS2 CLI commands use bounded post-kill waits and fail closed on non-desktop platforms");
+                "134-16E-1: ROS2 CLI commands bound output draining by the command deadline and require desktop process support");
         }
 
         private static void HealthRunnerAvoidsHardcodedCatalogCountAndSupportsCancellation()

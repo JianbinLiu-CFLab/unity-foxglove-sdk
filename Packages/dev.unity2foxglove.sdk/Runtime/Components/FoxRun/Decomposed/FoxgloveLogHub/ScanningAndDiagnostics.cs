@@ -25,6 +25,11 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             _sources.Remove(source);
+            ReleaseSourceContracts(state);
+        }
+
+        private void ReleaseSourceContracts(SourceState state)
+        {
             for (var index = 0;
                  index < state.Contracts.Length;
                  index++)
@@ -35,6 +40,7 @@ namespace Unity.FoxgloveSDK.Components
                     continue;
                 }
 
+                state.Accepted[index] = false;
                 var contract =
                     state.Contracts[index];
                 _topicBus.Unregister(
@@ -176,13 +182,16 @@ namespace Unity.FoxgloveSDK.Components
             _deferredAdds.Clear();
             _deferredTriggers.Clear();
             foreach (var source in new List<IFoxgloveLogSource>(_sources.Keys))
+            {
+                if (_iterating && _sources.TryGetValue(source, out var state))
+                    ReleaseSourceContracts(state);
                 QueueRemove(source);
+            }
             _scanTimer = 0f;
         }
 
         private void OnDestroy()
         {
-            _sinkRouter.SinkFaulted -= OnSinkFaulted;
             foreach (var source in
                      new List<IFoxgloveLogSource>(
                          _sources.Keys))
@@ -190,7 +199,6 @@ namespace Unity.FoxgloveSDK.Components
                 RemoveSourceNow(source);
             }
 
-            _sinkRouter.Dispose();
             if (_instance == this)
                 _instance = null;
         }

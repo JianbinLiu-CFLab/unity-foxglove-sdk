@@ -58,6 +58,11 @@ namespace Unity2Foxglove.Ros2Bridge
     public sealed class ProcessRos2BridgeCommandRunner : IRos2BridgeCommandRunner
     {
         private const int MaxOutputChars = 1_000_000;
+        private readonly Action<Process> _terminate;
+
+        public ProcessRos2BridgeCommandRunner() : this(process => process.Kill()) { }
+
+        internal ProcessRos2BridgeCommandRunner(Action<Process> terminate) => _terminate = terminate;
         public Ros2BridgeCommandResult Run(string executable, string arguments, int timeoutMs)
             => Run(executable, arguments, timeoutMs, CancellationToken.None);
 
@@ -122,7 +127,9 @@ namespace Unity2Foxglove.Ros2Bridge
 
             try
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.IsCancellationRequested)
+                    return new Ros2BridgeCommandResult(-1, string.Empty, string.Empty, false,
+                        "Command was cancelled.", stopwatch.ElapsedMilliseconds);
                 process.Start();
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
@@ -142,16 +149,24 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
                 if (!drained || cancellationToken.IsCancellationRequested)
                 {
+                    bool cancelled = cancellationToken.IsCancellationRequested;
+                    var error = cancelled ? "Command was cancelled."
+                        : exited ? "Command timed out waiting for complete output." : string.Empty;
                     if (!exited)
                     {
-                        try { process.Kill(); }
-                        catch (InvalidOperationException) { }
+                        try { _terminate(process); }
+                        catch (InvalidOperationException) when (process.HasExited) { }
+                        catch (Exception ex) when (!(ex is OutOfMemoryException)
+                                                   && !(ex is StackOverflowException)
+                                                   && !(ex is AccessViolationException))
+                        {
+                            if (error.Length == 0)
+                                error = "Command timed out.";
+                            error += " Process termination failed: " + ex.Message;
+                        }
                     }
-                    bool cancelled = cancellationToken.IsCancellationRequested;
                     return new Ros2BridgeCommandResult(
-                        -1, Snapshot(stdout), Snapshot(stderr), timedOut: !cancelled,
-                        error: cancelled ? "Command was cancelled."
-                            : exited ? "Command timed out waiting for complete output." : string.Empty,
+                        -1, Snapshot(stdout), Snapshot(stderr), timedOut: !cancelled, error: error,
                         durationMs: stopwatch.ElapsedMilliseconds);
                 }
 

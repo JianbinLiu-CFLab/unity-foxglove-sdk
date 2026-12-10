@@ -34,6 +34,56 @@ namespace Unity2Foxglove.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator HubHandoffPreservesBusSubscribersAndSinks()
+        {
+            SuspendSceneHubs<FoxgloveLogHub>();
+            var first = TrackObject("FirstBusOwner").AddComponent<FoxgloveLogHub>();
+            var second = TrackObject("NextBusOwner").AddComponent<FoxgloveLogHub>();
+            var contract = new FoxTopicContract("/handoff", "Value", "json", "", "",
+                FoxTopicVisibility.Exported, FoxTopicWriterPolicy.SingleWriter);
+            Assert.IsTrue(FoxgloveLogHub.TryGetTopicBus(out var bus));
+            Assert.IsTrue(FoxgloveLogHub.TryGetTopicSinkRouter(out var router));
+            var received = 0;
+            Action<FoxTopicEnvelope<int>> observer = _ => received++;
+            var sink = new HandoffSink();
+            bus.Subscribe(contract.Topic, observer);
+            router.AddSink(sink);
+            try
+            {
+                first.enabled = false;
+                UnityEngine.Object.Destroy(first);
+                yield return null;
+                Assert.IsTrue(FoxgloveLogHub.TryGetTopicBus(out var activeBus));
+                Assert.IsTrue(FoxgloveLogHub.TryGetTopicSinkRouter(out var activeRouter));
+                Assert.AreSame(second.TopicBus, activeBus);
+                Assert.IsTrue(activeRouter.Register(contract));
+                activeBus.Publish(contract, 1, 7, "probe");
+                activeRouter.Publish(contract, 1, new byte[] { 7 }, "probe");
+                Assert.AreEqual(1, received);
+                Assert.AreEqual(1, sink.Received);
+                Assert.IsFalse(sink.Disposed);
+                activeRouter.Unregister(contract.Topic);
+            }
+            finally
+            {
+                bus.Unsubscribe(contract.Topic, observer);
+                router.RemoveSink(sink);
+            }
+        }
+
+        private sealed class HandoffSink : IFoxTopicSink
+        {
+            public string Name => "handoff";
+            public FoxTopicSinkCapabilities Capabilities => default;
+            public int Received;
+            public bool Disposed;
+            public void Register(FoxTopicContract contract) { }
+            public void Publish(FoxTopicContract contract, ulong time, byte[] payload, string origin) => Received++;
+            public void Flush() { }
+            void IDisposable.Dispose() => Disposed = true;
+        }
+
+        [UnityTest]
         public IEnumerator SingleOwnerStagesPublishesAndHandsOffAfterDisable()
         {
             SuspendSceneHubs<FoxgloveLogHub>();
