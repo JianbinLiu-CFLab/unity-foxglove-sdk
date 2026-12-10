@@ -57,6 +57,12 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase10 | Mcap | `Mcap/McapRecordRoundtripTests` | full | Runtime flag retired. Links shared `McapRecordReader` helper. Chunk message, multi-message, dual-write and close checks carry the full console assertions. |
 | Phase11 | Mcap | `Mcap/McapReaderAndReplayLoadTests` | full | Runtime flag retired. |
 | Phase12 | Mcap | `Mcap/McapCompressionAndSessionMetadataTests` | full | Runtime flag retired. |
+| Phase163_7 | Mcap | `Mcap/McapAmendmentWriterBackupTests`, `Mcap/McapSpecComplianceTests`, `Mcap/RecordingConfigurationSnapshotTests` | full | Runtime flag retired. Accepted gaps: 163-7E concurrent configuration snapshots and the attach-time input coordinate mode in MCAP bytes; 163-7F redundant `SetRecorder(null)` in Stop (no observable difference). See #902. |
+| Phase163_9 | Mcap | `Mcap/McapWriterRecordEncodingTests`, `Mcap/McapSpecComplianceTests` | full | Runtime flag retired. Accepted gaps: 163-9F recovery gate for a stream that stops seeking after construction; 163-9E restore failure after a failed promotion. See #902. |
+| Phase164_7 | Mcap | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests`, `Mcap/RecordingConfigurationSnapshotTests` | full | Runtime flag retired. |
+| Phase164_9 | Mcap | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests` | full | Runtime flag retired. Not covered: 164-9C-3 disposal of the writer-owned zstd compressor on close (not observable without reflection). |
+| Phase119 | Mcap | `Mcap/RemoteMcapPrototypeContractTests` | full | Runtime flag retired. |
+| Phase149A | Mcap | `Mcap/McapIndexedReaderLazyTraversalTests`, `Mcap/McapDataLoaderLazyTraversalTests` | full | Runtime flag retired. |
 | Phase24D | Mcap | `Mcap/McapMixedSchemaGuardTests` | full | Runtime flag retired. |
 | Phase34 | Mcap | `Mcap/McapAttachmentAndSummaryCrcTests` | full | Runtime flag retired. |
 | Phase37 | Mcap | `Mcap/McapDirectMessageRecordsTests` | full | Runtime flag retired. |
@@ -148,6 +154,7 @@ any manual tool kept in the runner.
 | `--phase48` | `Sensors/CameraCompressedImageBuilderTests` | |
 | `--phase49` | `Sensors/SensorMessageBuilderTests` | |
 | `--phase65` | `Core/Session/FoxgloveSessionWireTests` | |
+| `--phase119` | `Mcap/RemoteMcapPrototypeContractTests` | |
 | `--phase134-7` | `Protocol/PlaybackControlRequestBoundsTests`, `Core/InputValidationPolicyTests` | |
 | `--phase134-8` | `Mcap/McapLengthPrefixBoundsTests` | |
 | `--phase134-9` | `Mcap/McapReaderIndexingTests` | |
@@ -159,7 +166,12 @@ any manual tool kept in the runner.
 | `--phase138f` | `Sensors/ImuSamplingGridTests`, `Sensors/ImuSampleQueueTests` | |
 | `--phase147` | `FoxRun/GeneratedSourceLiteralTests` | |
 | `--phase148` | `Routing/SinkChannelFilterTests` | |
+| `--phase149a` | `Mcap/McapIndexedReaderLazyTraversalTests`, `Mcap/McapDataLoaderLazyTraversalTests` | |
 | `--phase149c` | `Mcap/McapPrivateRecordTests` | |
+| `--phase163-7` | `Mcap/McapAmendmentWriterBackupTests`, `Mcap/McapSpecComplianceTests`, `Mcap/RecordingConfigurationSnapshotTests` | |
+| `--phase163-9` | `Mcap/McapWriterRecordEncodingTests`, `Mcap/McapSpecComplianceTests` | |
+| `--phase164-7` | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests`, `Mcap/RecordingConfigurationSnapshotTests` | |
+| `--phase164-9` | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests` | |
 
 `--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.
 
