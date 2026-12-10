@@ -206,10 +206,15 @@ describe("Unity Replay Sync panel lifecycle", () => {
     (context as unknown as { seekPlayback: unknown }).seekPlayback = seekPlayback;
     const cleanup = initPanel(context);
     try {
+      const statusNode = context.panelElement.querySelector("#unity-status");
       context.onRender?.({ currentTime: { sec: 5, nsec: 0 } }, vi.fn());
       await vi.advanceTimersByTimeAsync(100);
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(seekPlayback).not.toHaveBeenCalled();
+
+      context.onRender?.({}, vi.fn());
+      expect(context.panelElement.querySelector("#unity-status")).toBe(statusNode);
+      expect(statusNode?.textContent).toContain(`Unity rejected replay time (HTTP ${status})`);
     } finally {
       cleanup?.();
       vi.useRealTimers();
