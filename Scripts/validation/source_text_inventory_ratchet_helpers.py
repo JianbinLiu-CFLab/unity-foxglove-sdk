@@ -33,6 +33,9 @@ EMPTY_HARNESS_SOURCES = frozenset({
     "Packages/dev.unity2foxglove.sdk/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuOwnershipReviewTests.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/ImuInboundTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapReplayPerformanceMetricsTests/IndexedHistoryFallsBackForDuplicateLogTimesAtSelectionBoundary.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ReplayCursorProgressEndpointTests.cs",
 })
 DELEGATE_VARIANTS = frozenset(
     {"runtime", "runtime-adapter", "unit", "unit-adapter", "unit-native", "unit-manager", "bridge-unit"}
