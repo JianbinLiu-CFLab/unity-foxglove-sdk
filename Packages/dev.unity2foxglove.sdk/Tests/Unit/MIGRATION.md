@@ -1,16 +1,13 @@
 # Test Migration Tracker (Phase 140B)
 
-Maps console validation phases (`Tests/Runtime/Phase*Validation.cs`) to their
-xUnit equivalents under `Tests/Unit/`. Behavioral checks move to xUnit; real
-socket/integration and source-text/structural checks stay in the console runner
-for now (the latter migrate to Roslyn syntax-tree tests in Phase 3).
+This tracker maps runtime validations to equivalent tests under `Tests/Unit/`.
+Behavior checks can move to xUnit, including real socket checks that run
+reliably over loopback on ephemeral ports. The runtime runner retains checks
+that need its environment or provide independent structural coverage.
 
-**Console checks for rows marked `full` are deleted after Phase 4
-reconciliation**, once equivalent xUnit (or Roslyn-backed xUnit) coverage exists.
-Rows marked `partial` keep their remaining console coverage.
-
-Status: `full` = whole file's behavioral checks migrated; `partial` = only a
-subset migrated (remainder noted).
+A `full` row has xUnit coverage for all of its behavior checks. A `partial` row
+records the coverage that still lives in the runtime runner. The
+[retired flags table](#retired-runtime-flags) records CLI removals.
 
 ## Find checks by feature
 
@@ -32,11 +29,14 @@ Run one xUnit test with
 
 ## Runtime validation layout
 
-The runtime checks are being regrouped by product module instead of by phase number. The CLI stays the same: every flag, alias, order, category, evidence tag, default selection and failure keeps its registration in `Runtime/PhaseValidationRegistry.cs`. `--phase31` is the reference split.
+Phase 221 W2 layout-only moves group checks retained in the runtime runner by
+product module. Each moved entry keeps its flag, aliases, order, category,
+evidence and default selection in `Runtime/PhaseValidationRegistry.cs`, along
+with its existing failure behavior. `--phase31` is the reference split.
 
 - **Names.** An entry keeps its `Phase N` prefix and then says what it checks. For an entry that only reads source code, the description starts with `source constraints on` and does not claim a runtime measurement. At startup the registry rejects any new name that is only a phase number (`--phase164-59`).
 - **Domain folders.** Organize checks retained in the runtime validation runner under `Runtime/<Module>/<Topic>Checks.cs`. `<Module>` is the production module name, such as `FoxRun`, `Mcap`, `Replay`, `Transport`, `Session`, `Sensors` or `Ros2`. Each file holds one `internal static class` with the same name as the file, and the name never starts with `Phase`. Use xUnit in `Tests/Unit/` for new pure behavior and unit tests.
-- **Thin forwarder.** The old `PhaseNNValidation.cs` stays at its path and keeps its `Purpose:` header, its `.meta` GUID and its public `Validate()` method. `Validate()` keeps the original log lines and calls the domain checks in the original order, so the first failure and its message do not change.
+- **Thin forwarder.** For a layout-only move, the old `PhaseNNValidation.cs` stays at its path and keeps its `Purpose:` header, its `.meta` GUID and its public `Validate()` method. `Validate()` keeps the original log lines and calls the domain checks in the original order, preserving the first failure and its message.
 - **Move, do not rewrite.** A method body moves unchanged; only its access modifier and its class qualifier change. Each domain class keeps its own copy of the original `Check` helper and its message. Do not add source-text assertions.
 - **Summaries.** Give each member that the move makes `internal` a one-line `/// <summary>` that says what the check guarantees. Then `--phase137g` reports no new summary gap. Moved code keeps any gap it already had.
 - **Helpers.** A helper stays private to its class unless another domain class needs it. In that case only that helper becomes `internal`, and callers call it through its class name, for example `RecordingAndIntegrityChecks.BuildMinimalSummaryOnlyMcap()`. A non-private helper needs a name that no other test source uses.
@@ -54,16 +54,18 @@ The runtime checks are being regrouped by product module instead of by phase num
 | Phase140_17 | Lidar | `Sensors/LidarProfileAndPatternTests` | partial | Behavioral 140-17D/E only. Source-text checks (Slice/Contains on `.cs`) stay → Phase 3 Roslyn. |
 | Phase134_8 | Mcap | `Mcap/McapLengthPrefixBoundsTests` | full | |
 | Phase134_9 | Mcap | `Mcap/McapReaderIndexingTests` | full | |
-| Phase10 | Mcap | `Mcap/McapRecordRoundtripTests` | full | Links shared `McapRecordReader` helper. Chunk message, multi-message, dual-write and close checks carry the full console assertions. |
-| Phase24D | Mcap | `Mcap/McapMixedSchemaGuardTests` | full | |
-| Phase34 | Mcap | `Mcap/McapAttachmentAndSummaryCrcTests` | full | |
-| Phase37 | Mcap | `Mcap/McapDirectMessageRecordsTests` | full | |
+| Phase10 | Mcap | `Mcap/McapRecordRoundtripTests` | full | Runtime flag retired. Links shared `McapRecordReader` helper. Chunk message, multi-message, dual-write and close checks carry the full console assertions. |
+| Phase24D | Mcap | `Mcap/McapMixedSchemaGuardTests` | full | Runtime flag retired. |
+| Phase34 | Mcap | `Mcap/McapAttachmentAndSummaryCrcTests` | full | Runtime flag retired. |
+| Phase37 | Mcap | `Mcap/McapDirectMessageRecordsTests` | full | Runtime flag retired. |
 | Phase148 | Routing | `Routing/SinkChannelFilterTests` | full | Pure per-sink channel filtering behavior is covered in xUnit with semantic test names. Filters are start-time/static routing policy: configure before `FoxgloveRuntime.Start`, stop before changing, and do not hot-swap during an active session. |
 | Phase150 | Schemas | `Schemas/ProtoSchemaCatalogTests` | partial | Pure CLR-type protobuf catalog lookup behavior is covered in xUnit. Manager channel facade/source-shape and Unity-facing API boundaries stay in the console runner. |
 | Phase179 | FoxRun native ROS2 subscriptions | `FoxRun/FoxRunEndpointResolverTests`, `FoxRun/FoxRunRos2BindingGenerationTests`, `FoxRun/FoxRunInboundTests`, `Ros2ForUnity/FoxRunRos2NativeSubscriptionAdapterTests` | partial | Pure provider, diagnostic, router coexistence, generated-binding, latest-wins, and optional-runtime behavior run in xUnit. Repository/CI wiring, public sample/Player builder shape, and Linux/Unity Editor/Player interoperability remain in the console runner or local manual matrix. |
 | Phase36 | Transport | `Transport/TransportStatsSnapshotTests` | partial | Pure-logic 36A / 36B-1..6 migrated. Real-socket `TestDisconnectedClientDropsRetained` + `TestRuntimeAccessorLifecycle` stay in console (integration, handled later). |
-| Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | full | Capabilities, logger, service registry/call, param subscription and time-frame checks, plus the Stop/Start parameter survival and handler delegate checks on an injected fake transport. |
-| Phase6 | Protocol | `Protocol/ParameterAndServiceTests` | full | All checks are fake-transport pure logic (capabilities, parameter store/subscriptions, service advertise, binary codec, call timeout/sweep). |
+| Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | full | Runtime flag retired. Capabilities, logger, service registry/call, param subscription and time-frame checks, plus the Stop/Start parameter survival and handler delegate checks on an injected fake transport. |
+| Phase6 | Protocol | `Protocol/ParameterAndServiceTests`, `Core/Session/FoxgloveSessionWireTests` | full | Runtime flag retired. Tests cover capabilities, parameter subscriptions, service routing, and timeout boundaries. |
+| Phase40 | Sensors | `Sensors/CameraBackpressurePolicyTests` | partial | Runtime retains the Unity Editor inspector layout checks. |
+| Phase67 | Protocol | `Core/Session/FoxgloveSessionWireTests` | partial | Runtime retains the Manager status facade and Unity logger routing source checks. |
 | Phase140_21 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape and pure validator checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_22 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_23 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
@@ -98,7 +100,7 @@ The runtime checks are being regrouped by product module instead of by phase num
 
 ## Moving checks to xUnit
 
-A runtime check that observes behavior in process moves to xUnit, and its flag is retired. Plan 221 batch A is the reference.
+Plan 221 batch A is the reference for moving runtime behavior to xUnit.
 
 - **Place.** Put the tests in `Tests/Unit/<Domain>/<Feature>Tests.cs`. Tests of another package's code go to that package's unit project, for example ROS2 CDR builders to `dev.unity2foxglove.ros2bridge/Tests/Unit/`. Name the class after the feature, not the phase. One runtime type may split into several classes when it covers unrelated features.
 - **Shape.** Use namespace `Unity.FoxgloveSDK.UnitTests.<Domain>`. In `Protocol/` and `Schemas/` use `Unity.FoxgloveSDK.UnitTests`, as the existing files there do, because a `.Protocol` or `.Schemas` segment hides the product namespace of the same name. Declare a `public sealed class` with `[Trait("Domain", "<Domain>")]` and a one-line `/// <summary>`, and give the file a Unity `.meta`.
@@ -106,28 +108,54 @@ A runtime check that observes behavior in process moves to xUnit, and its flag i
 - **Already covered.** When an existing xUnit test has the same setup, input, observation and failure, delete the runtime check. When the existing test is weaker, copy the missing assertions into it.
 - **Source-text sub-checks.** Replace them with behavior, such as a call, a thrown exception or a compile-time typed read, or drop them with a reason listed below. Never move a source-text assertion into xUnit.
 - **Retire.** Remove the registry entry, the runtime file and its `Decomposed/` partials with their `.meta`, the `Compile Include`, the delegate manifest rows, and the stale `phase_paths` in `structure_guard_baseline.json`. Update the external callers of the flag. Keep any manual tool on its flag under `Runtime/<Module>/`.
-- **Stay in the runner.** A check stays when it has a path reader whose change needs a ratchet approval, needs Unity, ROS2 or Foxglove Desktop, or only reads source.
+- **Stay in the runner.** A check stays when it has a path reader whose required Ratchet approval is pending, needs Unity, ROS2 or Foxglove Desktop, or only reads source.
 
 ## Retired runtime flags
 
+Phase 221 W3 retires redundant checks once equivalent coverage is verified and
+any required Ratchet approval is on the trusted base. When all checks under a
+flag can retire, remove the registry entry, implementation and runner wiring.
+When a flag still serves an independent check, keep that entry and describe the
+evidence it provides. The table records each retired flag's replacement and
+any manual tool kept in the runner.
+
 | Retired flag | Replacement | Kept in runner |
 |---|---|---|
+| `--phase1` | `Core/Session/FoxgloveSessionWireTests`, `Transport/ManagedWebSocketClientContractTests` | |
+| `--phase2` | `Core/Session/FoxgloveSessionWireTests`, `Transport/ManagedWebSocketClientContractTests` | |
+| `--phase3` | `Schemas/CoreSchemaWireMessageTests`, `Transport/ManagedWebSocketClientContractTests` | |
+| `--phase4` | `Core/Session/FoxgloveSessionWireTests` | |
+| `--phase5` | `Core/RuntimeClockAndLifecycleTests`, `Core/PackageLinkXmlTests` | |
+| `--phase6` | `Protocol/ParameterAndServiceTests`, `Core/Session/FoxgloveSessionWireTests` | |
+| `--phase7` | `Protocol/ServiceAndCapabilityTests` | |
+| `--phase8` | `Protocol/ConnectionGraphAndClientPublishTests` | |
+| `--phase9` | `Core/FoxgloveAssetRegistryTests`, `Core/Session/FoxgloveSessionWireTests`, `Transport/PlaybackClockContractTests` | |
+| `--phase10` | `Mcap/McapRecordRoundtripTests` | |
 | `--phase14` | `FoxRun/FoxRunAttributeTests` | |
+| `--phase24d` | `Mcap/McapMixedSchemaGuardTests` | |
+| `--phase28` | `Transport/ManagedWebSocketClientContractTests` | |
+| `--phase33` | `Transport/TransportStatsSnapshotTests`, `Transport/SegmentedDataFanoutTests` | |
+| `--phase34` | `Mcap/McapAttachmentAndSummaryCrcTests` | |
+| `--phase37` | `Mcap/McapDirectMessageRecordsTests` | |
+| `--phase41` | `FoxRun/FoxRunChangePolicyTests` | |
 | `--phase44` | `Schemas/OfficialProtobufSchemaCoverageTests` | `--phase44-all-schemas-mcap` tool in [`Runtime/Schemas/AllSchemasMcapGenerator.cs`](../Runtime/Schemas/AllSchemasMcapGenerator.cs) |
 | `--phase48` | `Sensors/CameraCompressedImageBuilderTests` | |
 | `--phase49` | `Sensors/SensorMessageBuilderTests` | |
+| `--phase65` | `Core/Session/FoxgloveSessionWireTests` | |
 | `--phase134-7` | `Protocol/PlaybackControlRequestBoundsTests`, `Core/InputValidationPolicyTests` | |
 | `--phase134-8` | `Mcap/McapLengthPrefixBoundsTests` | |
 | `--phase134-9` | `Mcap/McapReaderIndexingTests` | |
 | `--phase134-10` | `Replay/McapDataLoaderQueryBudgetTests` | |
 | `--phase134-11` | `Schemas/SchemaDescriptorImmutabilityTests`; the SceneUpdate CDR guard is in ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
 | `--phase134-15` | ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
+| `--phase134-34` | MCAP, WebSocket, and FoxRun behavior suites listed here for `--phase24d`, `--phase28`, `--phase33`, `--phase34`, and `--phase41` | |
 | `--phase138d` | `Sensors/ImuSchemaRegistrationTests` | |
+| `--phase138f` | `Sensors/ImuSamplingGridTests`, `Sensors/ImuSampleQueueTests` | |
 | `--phase147` | `FoxRun/GeneratedSourceLiteralTests` | |
 | `--phase148` | `Routing/SinkChannelFilterTests` | |
 | `--phase149c` | `Mcap/McapPrivateRecordTests` | |
 
-`--phase5`, `--phase7`, `--phase8` and `--phase10` already have full xUnit replacements: `Core/RuntimeClockAndLifecycleTests` and `Core/PackageLinkXmlTests`, `Protocol/ServiceAndCapabilityTests`, `Protocol/ConnectionGraphAndClientPublishTests` and `Mcap/McapRecordRoundtripTests`. Their runtime files stay until batch B, because `--phase134-33` reads them by path.
+`--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.
 
 Checks that were not carried over:
 - 134-11D-1 and 134-15H-4 asserted comment text. `DefaultRegistryClonesRawContentOnRegister` and the 134-15H-1..3 writer checks cover the behavior.
@@ -141,8 +169,7 @@ Checks replaced by behavior: 134-11I-2 reads each primitive list through its con
 
 ## Deferred (not yet migrated)
 
-- **Real-socket / integration** (stay in console for now): Phase1, Phase3,
-  Phase28, Phase33, and the two Phase36 socket checks above.
+- **Real-socket / integration** (stay in console for now): the two Phase36 socket checks above.
 - **Source-text / structural** (→ Roslyn, Phase 3): the `source` bucket from the
   Phase 0 triage manifest.
 - **Repo hygiene / file existence** (stay in console permanently): the `hygiene`
@@ -155,6 +182,5 @@ Checks replaced by behavior: 134-11I-2 reads each primitive list through its con
   that assert their old console entries are absent.
 - Partial rows keep their remaining console coverage until their unmigrated
   socket, source-shape, or hygiene checks have an equivalent target.
-- Runtime runner ownership remains limited to repository hygiene, true
-  integration/socket checks, Unity/ROS2/Foxglove Desktop acceptance boundaries,
-  and not-yet-migrated partial coverage.
+- The runtime runner covers repository hygiene, Unity/ROS2/Foxglove Desktop
+  acceptance, and integration or other remaining checks that still need the runner.

@@ -84,11 +84,18 @@ namespace Unity.FoxgloveSDK.UnitTests
             q.Enqueue(D(1));
             q.Enqueue(D(2));
             q.Enqueue(D(3));
-            q.Enqueue(D(4)); // overflow
+            var result = q.Enqueue(D(4));
 
             var snap = q.GetSnapshot();
-            Assert.True(snap.QueuedFrames <= 3, "36B-3: queue stays bounded after data overflow");
-            Assert.True(snap.DroppedDataFrames >= 1, "36B-3b: dropped count incremented");
+            Assert.True(result.Accepted);
+            Assert.Equal(1, result.DroppedDataFrames);
+            Assert.Equal(3, snap.QueuedFrames);
+            Assert.Equal(1, snap.DroppedDataFrames);
+            foreach (var expected in new byte[] { 2, 3, 4 })
+            {
+                Assert.True(q.TryDequeue(out var next));
+                Assert.Equal(expected, next.Payload[0]);
+            }
         }
 
         [Fact]
@@ -102,6 +109,88 @@ namespace Unity.FoxgloveSDK.UnitTests
             Assert.True(!result.Accepted, "36B-4: control overflow frame not accepted");
             Assert.True(result.ShouldDisconnect, "36B-4b: control overflow requests disconnect");
             Assert.True(result.DroppedDataFrames == 0, "36B-4c: no data frames were available to drop");
+            Assert.Equal(2, q.Count);
+        }
+
+        /// <summary>Control traffic evicts data and goes to the front of a full queue.</summary>
+        [Fact]
+        public void ControlFrameDisplacesDataAndDequeuesFirst()
+        {
+            var queue = new WsSendQueue(maxFrames: 3, maxQueuedBytes: 1024);
+            queue.Enqueue(D(1));
+            queue.Enqueue(D(2));
+            queue.Enqueue(D(3));
+
+            var result = queue.Enqueue(C(9));
+            Assert.True(result.Accepted);
+            Assert.Equal(1, result.DroppedDataFrames);
+            Assert.Equal(3, queue.Count);
+            Assert.True(queue.TryDequeue(out var first));
+            Assert.Equal(FramePriority.Control, first.Priority);
+            Assert.Equal(9, first.Payload[0]);
+        }
+
+        /// <summary>Dropping queued data for a seek preserves the control backlog.</summary>
+        [Fact]
+        public void ClearingDataPreservesQueuedControlFrames()
+        {
+            var queue = new WsSendQueue(maxFrames: 4, maxQueuedBytes: 1024);
+            queue.Enqueue(D(1));
+            queue.Enqueue(C(9));
+            queue.Enqueue(D(2));
+
+            Assert.Equal(2, queue.ClearDataFrames());
+            Assert.Equal(1, queue.Count);
+            Assert.True(queue.TryDequeue(out var remaining));
+            Assert.Equal(FramePriority.Control, remaining.Priority);
+            Assert.Equal(9, remaining.Payload[0]);
+        }
+
+        /// <summary>A frame larger than the byte limit is dropped without evicting valid queued data.</summary>
+        [Fact]
+        public void OversizedDataFrameDoesNotEvictExistingBacklog()
+        {
+            var queue = new WsSendQueue(maxFrames: 10, maxQueuedBytes: 4);
+            var accepted = new byte[] { 1, 0, 0, 0 };
+            Assert.True(queue.Enqueue(new QueuedFrame(WsOpcode.Binary, accepted, FramePriority.Data)).Accepted);
+
+            var result = queue.Enqueue(new QueuedFrame(WsOpcode.Binary, new byte[5], FramePriority.Data));
+            Assert.False(result.Accepted);
+            Assert.False(result.ShouldDisconnect);
+            Assert.Equal(1, result.DroppedDataFrames);
+            Assert.Equal(1, queue.Count);
+            Assert.Equal(1, queue.DroppedDataFramesSnapshot);
+            Assert.True(queue.TryDequeue(out var remaining));
+            Assert.Equal(accepted, remaining.Payload);
+        }
+
+        /// <summary>Frame headers encode the length at each WebSocket boundary.</summary>
+        [Theory]
+        [InlineData(125, new byte[] { 0x82, 125 })]
+        [InlineData(126, new byte[] { 0x82, 126, 0, 126 })]
+        [InlineData(65535, new byte[] { 0x82, 126, 255, 255 })]
+        [InlineData(65536, new byte[] { 0x82, 127, 0, 0, 0, 0, 0, 1, 0, 0 })]
+        public void BinaryHeaderEncodesTheExactLengthBoundary(int payloadLength, byte[] expected)
+        {
+            var bytes = new byte[10];
+            var length = WsFrameCodec.WriteFrameHeader(WsOpcode.Binary, payloadLength, bytes);
+            Assert.Equal(expected, bytes.AsSpan(0, length).ToArray());
+        }
+
+        /// <summary>A completed queue drains existing frames and rejects new frames.</summary>
+        [Fact]
+        public void CompletingTheQueueTwicePreservesFramesForDrain()
+        {
+            var queue = new WsSendQueue(maxFrames: 2, maxQueuedBytes: 1024);
+            queue.Enqueue(D(1));
+            queue.Complete();
+            queue.Complete();
+
+            Assert.True(queue.IsCompleted);
+            Assert.False(queue.Enqueue(D(2)).Accepted);
+            Assert.True(queue.TryDequeue(out var remaining));
+            Assert.Equal(1, remaining.Payload[0]);
+            Assert.False(queue.TryDequeue(out _));
         }
 
         [Fact]

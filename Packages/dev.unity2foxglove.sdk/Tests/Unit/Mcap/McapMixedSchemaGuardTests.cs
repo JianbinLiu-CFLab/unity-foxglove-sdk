@@ -194,6 +194,11 @@ namespace Unity.FoxgloveSDK.UnitTests
             var summary = reader.ReadSummary();
             Assert.True(summary.Channels.Count == 2,
                 "Client schema name only: output and input use distinct /unity/client_log channels");
+            var output = Assert.Single(summary.Channels, channel =>
+                channel.Metadata.TryGetValue(McapRecorder.DataDirectionMetadataKey, out var direction) && direction == "output");
+            var input = Assert.Single(summary.Channels, channel =>
+                channel.Metadata.TryGetValue(McapRecorder.DataDirectionMetadataKey, out var direction) && direction == "input");
+            Assert.Equal(output.SchemaId, input.SchemaId);
             Assert.True(summary.Statistics.MessageCount == 1,
                 "Client schema name only: client message recorded");
         }

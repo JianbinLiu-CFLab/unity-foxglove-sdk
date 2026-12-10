@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -37,8 +38,10 @@ public partial class ParameterAndServiceTests
         public void ServiceCallTimeout()
         {
             var fake = new Phase6FakeTransport();
-            var session = new FoxgloveSession("Test", fake);
-            session.Services.Register(new ServiceDescriptor
+            var timestamp = Stopwatch.Frequency;
+            var services = new FoxgloveServiceRegistry(() => timestamp);
+            var session = new FoxgloveSession("Test", fake, serviceRegistry: services);
+            session.RegisterService(new ServiceDescriptor
             {
                 Name = "/test", Type = "/test",
                 Request = new ServiceSchemaDescriptor { SchemaName = "/req" },
@@ -50,11 +53,12 @@ public partial class ParameterAndServiceTests
             var frame = EncodeClientServiceCallRequest(1, 1, "json", payload);
             fake.SimulateBinary(1, frame);
 
-            foreach (var call in session.Services.DrainCompleted()) { } // drain nothing
-            session.Services.SweepTimeouts(TimeSpan.Zero); // Zero timeout → all pending timed out
+            Assert.Empty(services.DrainCompleted());
+
+            timestamp++;
+            services.SweepTimeouts(TimeSpan.Zero);
             session.DrainServiceCalls();
-            var texts = fake.SentTexts(1);
-            Assert.True(texts.Any(t => t.Contains("serviceCallFailure")), "Timeout produces serviceCallFailure");
+            Assert.Contains(fake.SentTexts(1), text => JObject.Parse(text)["op"]?.ToString() == "serviceCallFailure");
         }
 
         [Fact]

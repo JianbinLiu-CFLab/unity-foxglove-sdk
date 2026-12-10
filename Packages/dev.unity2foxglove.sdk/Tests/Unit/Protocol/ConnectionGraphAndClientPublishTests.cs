@@ -39,7 +39,7 @@ namespace Unity.FoxgloveSDK.UnitTests
 
         /// <summary>
         /// Subscribing to the connection graph triggers graph updates on
-        /// channel registration; unsubscribing must not throw.
+        /// channel registration, and unsubscribing stops those updates.
         /// </summary>
         [Fact]
         public void ConnectionGraphSubscribeUnsubscribe()
@@ -57,9 +57,11 @@ namespace Unity.FoxgloveSDK.UnitTests
             var hasUpdate = fake.SentTexts[1].Any(t => t.Contains("connectionGraphUpdate"));
             Assert.True(hasUpdate, "Graph subscriber receives update after register");
 
-            // Unsubscribe
+            fake.SentTexts[1].Clear();
             fake.SimulateText(1, "{\"op\":\"unsubscribeConnectionGraph\"}");
-            Assert.True(true, "UnsubscribeConnectionGraph does not throw");
+            session.RegisterChannel(new AdvertiseChannel { Id = 2, Topic = "/t2", Encoding = "json" });
+            Assert.DoesNotContain(fake.SentTexts[1],
+                text => (string)JObject.Parse(text)["op"] == "connectionGraphUpdate");
         }
 
         /// <summary>
@@ -84,7 +86,7 @@ namespace Unity.FoxgloveSDK.UnitTests
             Assert.True(update["publishedTopics"] is JArray, "publishedTopics is array");
             var pt = update["publishedTopics"]?[0] as JObject;
             Assert.True(pt?["name"]?.ToString() == "/t1", "published topic name");
-            Assert.True(pt["publisherIds"] is JArray, "publisherIds is array");
+            Assert.NotEmpty(Assert.IsType<JArray>(pt["publisherIds"]));
         }
 
         /// <summary>

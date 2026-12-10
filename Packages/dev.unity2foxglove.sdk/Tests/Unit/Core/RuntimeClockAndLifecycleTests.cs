@@ -70,13 +70,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         public void RuntimeStopStartReusesTransport()
         {
             var transport = new LifecycleFakeTransport();
-            var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry());
+            using var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry());
             runtime.Start("R1", "127.0.0.1", 0);
+            var sessionId = runtime.Session.SessionId;
             runtime.Stop();
-            // Restart with same transport — must not throw
+            Assert.Equal(0, transport.SubscriberCount);
+            Assert.Equal(0, transport.DisposeCalled);
+
             runtime.Start("R2", "127.0.0.1", 0);
-            Assert.True(runtime.Session != null, "Restarted session exists");
-            runtime.Dispose();
+            Assert.NotNull(runtime.Session);
+            Assert.NotEqual(sessionId, runtime.Session.SessionId);
         }
 
         /// <summary>

@@ -165,7 +165,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             using var backend = new ManagedWsBackend();
             using var runtime = new FoxgloveRuntime(backend, new SystemClock(), new DefaultSchemaRegistry());
             runtime.Start("SchemaTest", port: 0);
-            runtime.RegisterSchemaChannel(1, "/tf", "foxglove.FrameTransform");
+            var unknown = Assert.Throws<InvalidOperationException>(() => runtime.RegisterSchemaChannel(1, "/t", "nonexistent.Schema"));
+            Assert.Contains("nonexistent.Schema", unknown.Message, StringComparison.Ordinal);
+            runtime.RegisterSchemaChannel(10, "/tf", "foxglove.FrameTransform");
 
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             using var client = new ClientWebSocket();
@@ -174,9 +176,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             var advertise = await ReceiveContractJsonAsync(client, deadline.Token);
             Assert.Equal("advertise", (string)advertise["op"]);
             var channel = Assert.Single(Assert.IsType<JArray>(advertise["channels"]));
+            Assert.Equal(10U, (uint)channel["id"]);
+            Assert.Equal("/tf", (string)channel["topic"]);
+            Assert.Equal("json", (string)channel["encoding"]);
             Assert.Equal("foxglove.FrameTransform", (string)channel["schemaName"]);
             Assert.Equal("jsonschema", (string)channel["schemaEncoding"]);
-            Assert.False(string.IsNullOrEmpty((string)channel["schema"]));
+            Assert.Equal("foxglove.FrameTransform", (string)JObject.Parse((string)channel["schema"])["title"]);
         }
 
         /// <summary>A subscribed WebSocket receives the typed scene entity and cube dimensions.</summary>
@@ -224,6 +229,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             var entity = Assert.Single(Assert.IsType<JArray>(scene["entities"]));
             Assert.Equal("phase3_cube", (string)entity["id"]);
             Assert.Equal(1.0, (double)entity["cubes"][0]["size"]["x"]);
+
+            runtime.PublishJson(1, new CubePrimitive { Size = new FoxgloveVector3 { X = 1, Y = 2, Z = 3 } });
+            var cube = JObject.Parse(await ReadContractPublicationAsync(client, deadline.Token));
+            Assert.Equal(1.0, (double)cube["size"]["x"]);
         }
 
         private static int ReadContractListenerPort(ManagedWsBackend backend)

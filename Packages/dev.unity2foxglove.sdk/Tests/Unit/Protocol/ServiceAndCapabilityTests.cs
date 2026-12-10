@@ -239,8 +239,7 @@ namespace Unity.FoxgloveSDK.UnitTests
                 var p = rt.Parameters.GetWireParameter("/p1");
                 Assert.True(p != null, "Parameter survives Stop/Start");
                 Assert.True((int)p.Value == 42, "Parameter value survives");
-                var svcs = rt.GetServicesSnapshot();
-                Assert.True(svcs.Count == 1, "Service survives Stop/Start");
+                Assert.Equal("/svc", Assert.Single(rt.GetServicesSnapshot()).Name);
             }
             finally { rt.Dispose(); }
         }
@@ -249,33 +248,44 @@ namespace Unity.FoxgloveSDK.UnitTests
         public void HandlerDelegateSuccessAndFailure()
         {
             var rt = CreateFakeTransportRuntime();
-            rt.Start("Test", "127.0.0.1", 0);
             try
             {
-                rt.RegisterService(new ServiceDescriptor
+                rt.Start("Test", "127.0.0.1", 0);
+                var successfulCalls = 0;
+                var failedCalls = 0;
+                var successId = rt.RegisterService(new ServiceDescriptor
                 {
                     Name = "/ok", Type = "/ok",
                     Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
                     Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
-                }, req => JToken.Parse("{\"status\":\"ok\"}"));
+                }, _ =>
+                {
+                    successfulCalls++;
+                    return JToken.Parse("{\"status\":\"ok\"}");
+                });
 
-                rt.RegisterService(new ServiceDescriptor
+                var failureId = rt.RegisterService(new ServiceDescriptor
                 {
                     Name = "/boom", Type = "/boom",
                     Request = new ServiceSchemaDescriptor { SchemaName = "/r" },
                     Response = new ServiceSchemaDescriptor { SchemaName = "/s" }
-                }, req => throw new Exception("handler error"));
+                }, _ =>
+                {
+                    failedCalls++;
+                    throw new InvalidOperationException("handler error");
+                });
 
                 var session = rt.Session;
-                session.Services.Enqueue(1, 1, 1, "json", Encoding.UTF8.GetBytes("{}"));
+                var payload = Encoding.UTF8.GetBytes("{}");
+                session.Services.Enqueue(successId, 1, 1, "json", payload);
                 session.DrainServiceCalls();
-                var pending = session.Services.GetPendingCalls();
-                Assert.True(pending.Count == 0, "Handler delegate processed pending call");
+                Assert.Equal(1, successfulCalls);
+                Assert.Empty(session.Services.GetPendingCalls());
 
-                session.Services.Enqueue(2, 1, 2, "json", Encoding.UTF8.GetBytes("{}"));
+                session.Services.Enqueue(failureId, 1, 2, "json", payload);
                 session.DrainServiceCalls();
-                var pending2 = session.Services.GetPendingCalls();
-                Assert.True(pending2.Count == 0, "Failing handler delegate removes pending call");
+                Assert.Equal(1, failedCalls);
+                Assert.Empty(session.Services.GetPendingCalls());
             }
             finally { rt.Dispose(); }
         }

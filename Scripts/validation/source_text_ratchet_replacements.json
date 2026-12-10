@@ -4039,7 +4039,12 @@
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.SubscribedWebSocketReceivesSceneUpdate",
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.TypedWebSocketAdvertisementIncludesTheSchema",
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.UnsubscribedClientDoesNotReceiveAnInterveningPublication",
-      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.UnsupportedWebSocketSubprotocolIsRejected"
+      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.UnsupportedWebSocketSubprotocolIsRejected",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.GeneratedChangePolicyUsesTheConfiguredTolerance",
+      "Unity.FoxgloveSDK.UnitTests.McapAttachmentAndSummaryCrcTests.SummaryCrcMismatchRejected",
+      "Unity.FoxgloveSDK.UnitTests.McapMixedSchemaGuardTests.ClientWithMatchingSchemaIsRecorded",
+      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.OriginControlsWebSocketUpgrade",
+      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.OversizedDataFrameDoesNotEvictExistingBacklog"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
