@@ -13,7 +13,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyCursorEndpointUsesPooledRequestBuffersAndCachedResponses();
             VerifyCursorEndpointAvoidsCorsTrimAllocationsOnAllowCheck();
-            VerifyExternalCursorDrainAvoidsIdleLock();
             VerifyExtensionAvoidsPerSendAndPerFollowAllocations();
             VerifyRegistry();
 
@@ -53,21 +52,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(bounds.Contains("while (start <= end && char.IsWhiteSpace(origin[start]))", StringComparison.Ordinal)
                   && bounds.Contains("while (end >= start && origin[end] == '/')", StringComparison.Ordinal),
                 "164-38B-2: CORS origin bounds trim whitespace and trailing slashes by index");
-        }
-
-        private static void VerifyExternalCursorDrainAvoidsIdleLock()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ExternalReplayCursorController.cs");
-            var drain = PhaseValidationSourceHelpers.SourceMethod(source, "public bool TryDrainLatest(out ReplayCursorRequest request)");
-
-            Check(source.Contains("private int _hasPendingFast;", StringComparison.Ordinal)
-                  && drain.Contains("Volatile.Read(ref _hasPendingFast) == 0", StringComparison.Ordinal)
-                  && drain.IndexOf("Volatile.Read(ref _hasPendingFast) == 0", StringComparison.Ordinal)
-                     < drain.IndexOf("lock (_gate)", StringComparison.Ordinal),
-                "164-38C-1: external cursor drain returns before locking when idle");
-            Check(source.Contains("Volatile.Write(ref _hasPendingFast, 1)", StringComparison.Ordinal)
-                  && CountOccurrences(source, "Volatile.Write(ref _hasPendingFast, 0)") >= 2,
-                "164-38C-2: external cursor pending fast flag is published on enqueue, drain, and clear");
         }
 
         private static void VerifyExtensionAvoidsPerSendAndPerFollowAllocations()
@@ -197,20 +181,6 @@ namespace Unity.FoxgloveSDK.Tests
                     return index;
             }
             return -1;
-        }
-
-        private static int CountOccurrences(string text, string value)
-        {
-            var count = 0;
-            var offset = 0;
-            while (true)
-            {
-                var index = text.IndexOf(value, offset, StringComparison.Ordinal);
-                if (index < 0)
-                    return count;
-                count++;
-                offset = index + value.Length;
-            }
         }
 
         private static string Read(string relativePath)

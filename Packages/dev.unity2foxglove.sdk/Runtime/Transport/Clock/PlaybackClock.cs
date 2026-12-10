@@ -150,6 +150,13 @@ namespace Unity.FoxgloveSDK.Transport
             _lastTickWallTime = null;
         }
 
+        internal void ReturnToLiveTime()
+        {
+            Pause();
+            _enabled = false;
+            _lastTickWallTime = null;
+        }
+
         /// <summary>
         /// Apply a playback control command (play/pause), optional speed, and optional seek.
         /// No-op when playback is disabled.

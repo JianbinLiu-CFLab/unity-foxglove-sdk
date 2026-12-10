@@ -24,9 +24,6 @@ namespace Unity.FoxgloveSDK.IO
 
         private readonly string _mcapPath;
         private readonly string _baseSourceId;
-        private string _generationSourceId;
-        private FileStamp _identityStamp;
-        private bool _hasIdentityStamp;
         private readonly string _manifestName;
         private readonly string _requiredBearerToken;
         private readonly byte[] _requiredBearerTokenBytes;
@@ -39,19 +36,40 @@ namespace Unity.FoxgloveSDK.IO
         private FileStamp _observedStamp;
         private bool _hasObservedStamp;
         private int _fullContentHashComputations;
-        private RemoteMcapManifest _cachedManifest;
-        private byte[] _cachedManifestBytes;
-        private DateTime _cachedManifestLastWriteUtc;
-        private long _cachedManifestLength = -1L;
-        private string _cachedManifestContentHash = string.Empty;
+        private ManifestCacheEntry _cachedManifest;
 
         private struct FileStamp
         {
-            public bool Exists;
             public long Length;
-            public DateTime LastWriteUtc;
             public string ContentHash;
             public string FileChangeToken;
+            public string GenerationVersion;
+        }
+
+        private sealed class ManifestCacheEntry
+        {
+            private byte[] _cachedManifestBytes;
+            public readonly FileStamp Stamp;
+            public readonly RemoteMcapManifest Manifest;
+
+            public ManifestCacheEntry(FileStamp stamp, RemoteMcapManifest manifest)
+            {
+                Stamp = stamp;
+                Manifest = manifest;
+            }
+
+            public byte[] GetBytes()
+            {
+                lock (this)
+                {
+                    return _cachedManifestBytes ??=
+                        Encoding.UTF8.GetBytes(RemoteMcapOfficialManifestSerializer.Serialize(Manifest));
+                }
+            }
+        }
+
+        private sealed class RecordingChangedException : IOException
+        {
         }
 
         /// <summary>Creates a single-file Remote Data Loader prototype around one local MCAP path.</summary>
@@ -88,49 +106,57 @@ namespace Unity.FoxgloveSDK.IO
         /// <summary>Returns manifest metadata for the configured MCAP file.</summary>
         public RemoteMcapManifestResponse GetManifest(RemoteMcapRequest request)
         {
-            request = request ?? new RemoteMcapRequest();
-            var authorization = Authorize(request);
-            if (!authorization.Allowed)
-            {
-                var denied = ManifestProblem(RemoteMcapResponseStatus.Unauthorized, "Unauthorized",
-                    "Manifest request is not authorized for this MCAP source.");
-                denied.Authorization = authorization;
-                return denied;
-            }
-
-            if (IsUnsupportedMultiSource(request))
-                return ManifestProblem(RemoteMcapResponseStatus.Unsupported, "UnsupportedMultiSource",
-                    "Phase 119 prototype supports one local MCAP source only.");
-
-            return new RemoteMcapManifestResponse
+            var entry = GetManifestEntry(request, out var authorization, out var error);
+            return error ?? new RemoteMcapManifestResponse
             {
                 Status = RemoteMcapResponseStatus.Ok,
                 Authorization = authorization,
-                Manifest = GetCachedManifest()
+                Manifest = CloneManifest(entry.Manifest)
             };
         }
 
         internal byte[] GetManifestBytes(RemoteMcapRequest request, out RemoteMcapManifestResponse error)
+            => GetManifestEntry(request, out _, out error)?.GetBytes() ?? Array.Empty<byte>();
+
+        private ManifestCacheEntry GetManifestEntry(
+            RemoteMcapRequest request,
+            out RemoteMcapAuthorizationResult authorization,
+            out RemoteMcapManifestResponse error)
         {
             request = request ?? new RemoteMcapRequest();
-            var authorization = Authorize(request);
+            authorization = Authorize(request);
             if (!authorization.Allowed)
             {
                 error = ManifestProblem(RemoteMcapResponseStatus.Unauthorized, "Unauthorized",
                     "Manifest request is not authorized for this MCAP source.");
-                error.Authorization = authorization;
-                return Array.Empty<byte>();
             }
-
-            if (IsUnsupportedMultiSource(request))
+            else if (IsUnsupportedMultiSource(request))
             {
                 error = ManifestProblem(RemoteMcapResponseStatus.Unsupported, "UnsupportedMultiSource",
                     "Phase 119 prototype supports one local MCAP source only.");
-                return Array.Empty<byte>();
+            }
+            else
+            {
+                try
+                {
+                    var entry = GetCachedManifestCore();
+                    error = null;
+                    return entry;
+                }
+                catch (Exception ex) when (IsSourceIoFailure(ex))
+                {
+                    var problem = DescribeSourceIoFailure(ex);
+                    error = ManifestProblem(problem.Status, problem.Code, problem.Message);
+                }
+                catch (InvalidDataException)
+                {
+                    error = ManifestProblem(RemoteMcapResponseStatus.Error, "ManifestReadFailed",
+                        "Requested MCAP manifest could not be read.");
+                }
             }
 
-            error = null;
-            return GetCachedManifestBytes();
+            error.Authorization = authorization;
+            return null;
         }
 
         /// <summary>Returns the complete MCAP file as bytes when it is within the configured memory cap.</summary>
@@ -150,38 +176,32 @@ namespace Unity.FoxgloveSDK.IO
                 return DataProblem(RemoteMcapResponseStatus.Unsupported, "UnsupportedMultiSource",
                     "Phase 119 prototype supports one local MCAP source only.");
 
-            var sourceId = GetCurrentSourceId();
-            if (!string.Equals(request.SourceId, sourceId, StringComparison.Ordinal))
-                return DataProblem(RemoteMcapResponseStatus.NotFound, "SourceNotFound",
-                    "Requested MCAP source id is not available in this prototype.");
-
-            var info = new FileInfo(_mcapPath);
-            if (!info.Exists)
-                return DataProblem(RemoteMcapResponseStatus.NotFound, "SourceFileNotFound",
-                    "Requested MCAP source file is not available on disk.");
-
-            if (_maxInMemoryDataBytes >= 0 && info.Length > _maxInMemoryDataBytes)
-                return DataProblem(RemoteMcapResponseStatus.Unsupported, "DataTooLargeForInMemoryResponse",
-                    "Requested MCAP data exceeds the prototype in-memory byte response cap; use GetDataStream.");
-
-            byte[] data;
             try
             {
-                data = ReadAllBytesWithinCap(_mcapPath, _maxInMemoryDataBytes);
+                using var input = OpenRecording();
+                var sourceId = GetCurrentSourceId(ReadRecordingStamp(input));
+                if (!string.Equals(request.SourceId, sourceId, StringComparison.Ordinal))
+                    return DataProblem(RemoteMcapResponseStatus.NotFound, "SourceNotFound",
+                        "Requested MCAP source id is not available in this prototype.");
+
+                return new RemoteMcapDataResponse
+                {
+                    Status = RemoteMcapResponseStatus.Ok,
+                    Authorization = authorization,
+                    SourceId = sourceId,
+                    Data = ReadAllBytesWithinCap(input, _maxInMemoryDataBytes)
+                };
             }
             catch (RemoteMcapRangeTooLargeException)
             {
                 return DataProblem(RemoteMcapResponseStatus.Unsupported, "DataTooLargeForInMemoryResponse",
                     "Requested MCAP data exceeds the prototype in-memory byte response cap; use GetDataStream.");
             }
-
-            return new RemoteMcapDataResponse
+            catch (Exception ex) when (IsSourceIoFailure(ex))
             {
-                Status = RemoteMcapResponseStatus.Ok,
-                Authorization = authorization,
-                SourceId = sourceId,
-                Data = data
-            };
+                var problem = DescribeSourceIoFailure(ex);
+                return DataProblem(problem.Status, problem.Code, problem.Message);
+            }
         }
 
         /// <summary>Returns an owned MCAP stream for the requested inclusive log-time range.</summary>
@@ -208,24 +228,27 @@ namespace Unity.FoxgloveSDK.IO
                 return DataStreamProblem(RemoteMcapResponseStatus.Unsupported, "UnsupportedMultiSource",
                     "Phase 119 prototype supports one local MCAP source only.");
 
-            var sourceId = GetCurrentSourceId();
-            if (!string.Equals(request.SourceId, sourceId, StringComparison.Ordinal))
-                return DataStreamProblem(RemoteMcapResponseStatus.NotFound, "SourceNotFound",
-                    "Requested MCAP source id is not available in this prototype.");
-
-            var info = new FileInfo(_mcapPath);
-            if (!info.Exists)
-                return DataStreamProblem(RemoteMcapResponseStatus.NotFound, "SourceFileNotFound",
-                    "Requested MCAP source file is not available on disk.");
-
-            MemoryStream slice;
             try
             {
-                slice = RemoteMcapRangeWriter.CreateSlice(
-                    _mcapPath,
+                using var input = OpenRecording();
+                var sourceId = GetCurrentSourceId(ReadRecordingStamp(input));
+                if (!string.Equals(request.SourceId, sourceId, StringComparison.Ordinal))
+                    return DataStreamProblem(RemoteMcapResponseStatus.NotFound, "SourceNotFound",
+                        "Requested MCAP source id is not available in this prototype.");
+
+                var slice = RemoteMcapRangeWriter.CreateSlice(
+                    input,
                     request,
                     _maxInMemoryDataBytes,
                     cancellationToken);
+                return new RemoteMcapDataStreamResponse
+                {
+                    Status = RemoteMcapResponseStatus.Ok,
+                    Authorization = authorization,
+                    SourceId = sourceId,
+                    Length = slice.Length,
+                    DataStream = slice
+                };
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -236,27 +259,16 @@ namespace Unity.FoxgloveSDK.IO
                 return DataStreamProblem(RemoteMcapResponseStatus.Unsupported, "DataTooLargeForInMemoryResponse",
                     ex.Message);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (IsSourceIoFailure(ex))
+            {
+                var problem = DescribeSourceIoFailure(ex);
+                return DataStreamProblem(problem.Status, problem.Code, problem.Message);
+            }
+            catch (Exception)
             {
                 return DataStreamProblem(RemoteMcapResponseStatus.Error, "RangeSliceFailed",
-                    "Requested MCAP range could not be re-emitted: " + ex.Message);
+                    "Requested MCAP range could not be re-emitted.");
             }
-
-            if (_maxInMemoryDataBytes >= 0 && slice.Length > _maxInMemoryDataBytes)
-            {
-                slice.Dispose();
-                return DataStreamProblem(RemoteMcapResponseStatus.Unsupported, "DataTooLargeForInMemoryResponse",
-                    "Requested MCAP range exceeds the configured in-memory byte response cap.");
-            }
-
-            return new RemoteMcapDataStreamResponse
-            {
-                Status = RemoteMcapResponseStatus.Ok,
-                Authorization = authorization,
-                SourceId = sourceId,
-                Length = slice.Length,
-                DataStream = slice
-            };
         }
 
         /// <summary>Opens the configured MCAP file for direct byte-range HTTP reads.</summary>
@@ -276,30 +288,36 @@ namespace Unity.FoxgloveSDK.IO
                 return DataStreamProblem(RemoteMcapResponseStatus.Unsupported, "UnsupportedMultiSource",
                     "Phase 119 prototype supports one local MCAP source only.");
 
-            var sourceId = GetCurrentSourceId();
-            if (!string.IsNullOrEmpty(request.SourceId)
-                && !string.Equals(request.SourceId, sourceId, StringComparison.Ordinal))
-                return DataStreamProblem(RemoteMcapResponseStatus.NotFound, "SourceNotFound",
-                    "Requested MCAP source id is not available in this prototype.");
-
-            var info = new FileInfo(_mcapPath);
-            if (!info.Exists)
-                return DataStreamProblem(RemoteMcapResponseStatus.NotFound, "SourceFileNotFound",
-                    "Requested MCAP source file is not available on disk.");
-
-            return new RemoteMcapDataStreamResponse
+            FileStream input = null;
+            try
             {
-                Status = RemoteMcapResponseStatus.Ok,
-                Authorization = authorization,
-                SourceId = sourceId,
-                Length = info.Length,
-                ContentType = "application/octet-stream",
-                DataStream = new FileStream(
-                    _mcapPath,
-                    FileMode.Open,
-                    FileAccess.Read,
-                    FileShare.ReadWrite | FileShare.Delete)
-            };
+                input = OpenRecording();
+                var sourceId = GetCurrentSourceId(ReadRecordingStamp(input));
+                if (!string.IsNullOrEmpty(request.SourceId)
+                    && !string.Equals(request.SourceId, sourceId, StringComparison.Ordinal))
+                    return DataStreamProblem(RemoteMcapResponseStatus.NotFound, "SourceNotFound",
+                        "Requested MCAP source id is not available in this prototype.");
+
+                var response = new RemoteMcapDataStreamResponse
+                {
+                    Status = RemoteMcapResponseStatus.Ok,
+                    Authorization = authorization,
+                    SourceId = sourceId,
+                    Length = input.Length,
+                    DataStream = input
+                };
+                input = null;
+                return response;
+            }
+            catch (Exception ex) when (IsSourceIoFailure(ex))
+            {
+                var problem = DescribeSourceIoFailure(ex);
+                return DataStreamProblem(problem.Status, problem.Code, problem.Message);
+            }
+            finally
+            {
+                input?.Dispose();
+            }
         }
 
         private RemoteMcapAuthorizationResult Authorize(RemoteMcapRequest request)
@@ -317,136 +335,49 @@ namespace Unity.FoxgloveSDK.IO
                 : RemoteMcapAuthorizationResult.Deny("Bearer token rejected.");
         }
 
-        private RemoteMcapManifest GetCachedManifest()
+        private ManifestCacheEntry GetCachedManifestCore()
         {
-            return CloneManifest(GetCachedManifestCore(ReadFileStamp(), out _));
-        }
-
-        private RemoteMcapManifest GetCachedManifestCore(FileStamp loadStamp, out FileStamp storeStamp)
-        {
-            storeStamp = loadStamp;
             for (var attempt = 0; attempt < 2; attempt++)
             {
-                if (!loadStamp.Exists)
-                    return CreateMissingManifest();
-
-                lock (_manifestCacheGate)
-                {
-                    if (_cachedManifest != null
-                        && MatchesCachedStamp(loadStamp))
-                    {
-                        return _cachedManifest;
-                    }
-                }
-
-                RemoteMcapManifest manifest;
                 try
                 {
-                    using var loader = new McapDataLoader(_mcapPath);
-                    var sourceId = GetCurrentSourceId(loadStamp);
-                    manifest = RemoteMcapManifestMapper.FromInitialization(
+                    using var input = OpenRecording();
+                    var stamp = ReadRecordingStamp(input);
+                    lock (_manifestCacheGate)
+                    {
+                        if (_cachedManifest != null && SameStamp(_cachedManifest.Stamp, stamp))
+                            return _cachedManifest;
+                    }
+
+                    using var loader = new McapDataLoader(input, leaveOpen: true);
+                    var sourceId = GetCurrentSourceId(stamp);
+                    var manifest = RemoteMcapManifestMapper.FromInitialization(
                         loader.Initialize(),
                         _manifestName,
                         sourceId,
                         BuildDataRoute(sourceId));
-                }
-                catch (IOException)
-                {
-                    return CreateMissingManifest();
-                }
+                    if (!IsCurrentRecording(stamp))
+                        continue;
 
-                storeStamp = ReadFileStamp();
-                if (!storeStamp.Exists)
-                    return CreateMissingManifest();
-                if (!SameStamp(loadStamp, storeStamp))
-                {
-                    loadStamp = storeStamp;
-                    continue;
-                }
-
-                lock (_manifestCacheGate)
-                {
-                    if (_cachedManifest != null
-                        && MatchesCachedStamp(loadStamp))
+                    lock (_manifestCacheGate)
                     {
+                        if (_cachedManifest == null || !SameStamp(_cachedManifest.Stamp, stamp))
+                            _cachedManifest = new ManifestCacheEntry(stamp, manifest);
                         return _cachedManifest;
                     }
-
-                    _cachedManifest = manifest;
-                    _cachedManifestBytes = null;
-                    _cachedManifestLength = loadStamp.Length;
-                    _cachedManifestLastWriteUtc = loadStamp.LastWriteUtc;
-                    _cachedManifestContentHash = loadStamp.ContentHash;
-                    return _cachedManifest;
                 }
-            }
-
-            return CreateMissingManifest();
-        }
-
-        private byte[] GetCachedManifestBytes()
-        {
-            var stamp = ReadFileStamp();
-            lock (_manifestCacheGate)
-            {
-                if (_cachedManifestBytes != null
-                    && MatchesCachedStamp(stamp))
+                catch (RecordingChangedException)
                 {
-                    return _cachedManifestBytes;
                 }
             }
 
-            var manifest = GetCachedManifestCore(stamp, out var storeStamp);
-            var bytes = Encoding.UTF8.GetBytes(RemoteMcapOfficialManifestSerializer.Serialize(manifest));
-
-            lock (_manifestCacheGate)
-            {
-                if (_cachedManifestBytes != null
-                    && MatchesCachedStamp(storeStamp))
-                {
-                    return _cachedManifestBytes;
-                }
-
-                if (!SameStamp(storeStamp, stamp))
-                    return bytes;
-
-                _cachedManifestBytes = bytes;
-                _cachedManifestLength = storeStamp.Length;
-                _cachedManifestLastWriteUtc = storeStamp.LastWriteUtc;
-                _cachedManifestContentHash = storeStamp.ContentHash;
-                return _cachedManifestBytes;
-            }
+            throw new RecordingChangedException();
         }
-
-        private string GetCurrentSourceId()
-            => GetCurrentSourceId(ReadFileStamp());
 
         private string GetCurrentSourceId(FileStamp stamp)
-        {
-            if (!stamp.Exists)
-                return _baseSourceId;
-
-            lock (_manifestCacheGate)
-            {
-                if (!_hasIdentityStamp)
-                {
-                    _identityStamp = stamp;
-                    _generationSourceId = _baseSourceId
-                        + "@"
-                        + stamp.ContentHash;
-                    _hasIdentityStamp = true;
-                }
-                else if (!SameStamp(_identityStamp, stamp))
-                {
-                    _identityStamp = stamp;
-                    _generationSourceId = _baseSourceId
-                        + "@"
-                        + stamp.ContentHash;
-                }
-
-                return _generationSourceId;
-            }
-        }
+            => _baseSourceId + "@" + (stamp.GenerationVersion == null
+                ? stamp.ContentHash
+                : "generation:" + stamp.GenerationVersion);
 
         private string BuildDataRoute(string sourceId)
         {
@@ -481,66 +412,51 @@ namespace Unity.FoxgloveSDK.IO
             return path + "?" + query;
         }
 
-        private FileStamp ReadFileStamp()
+        private FileStream OpenRecording()
+            => new FileStream(_mcapPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+
+        private FileStamp ReadRecordingStamp(FileStream input)
         {
-            var initialInfo = new FileInfo(_mcapPath);
-            if (!initialInfo.Exists)
-            {
-                lock (_fileStampGate)
-                    _hasObservedStamp = false;
-                return new FileStamp
-                {
-                    Exists = false,
-                    Length = 0L,
-                    LastWriteUtc = DateTime.MinValue,
-                    ContentHash = string.Empty,
-                    FileChangeToken = string.Empty
-                };
-            }
+            if (_generationVersionProvider == null)
+                return ReadFileStamp(input, requireContentHash: true);
 
-            var generationVersion = _generationVersionProvider?.Invoke();
-            if (!string.IsNullOrEmpty(generationVersion))
-            {
-                lock (_fileStampGate)
-                    _hasObservedStamp = false;
-                return new FileStamp
-                {
-                    Exists = true,
-                    Length = initialInfo.Length,
-                    LastWriteUtc = initialInfo.LastWriteTimeUtc,
-                    ContentHash = "generation:" + generationVersion,
-                    FileChangeToken = string.Empty
-                };
-            }
+            var stamp = ReadFileStamp(input, requireContentHash: false);
+            var generationVersion = _generationVersionProvider();
+            if (string.IsNullOrEmpty(generationVersion))
+                return ReadFileStamp(input, requireContentHash: true);
 
+            stamp.GenerationVersion = generationVersion;
+            if (!IsCurrentRecording(stamp))
+                throw new RecordingChangedException();
+            return stamp;
+        }
+
+        private bool IsCurrentRecording(FileStamp stamp)
+        {
+            try
+            {
+                using var input = OpenRecording();
+                return SameRecording(stamp, ReadFileStamp(input, requireContentHash: stamp.GenerationVersion == null));
+            }
+            catch (IOException ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException)
+            {
+                return false;
+            }
+        }
+
+        private FileStamp ReadFileStamp(FileStream input, bool requireContentHash)
+        {
             lock (_fileStampGate)
             {
-                var info = new FileInfo(_mcapPath);
-                if (!info.Exists)
-                {
-                    _hasObservedStamp = false;
-                    return new FileStamp
-                    {
-                        Exists = false,
-                        Length = 0L,
-                        LastWriteUtc = DateTime.MinValue,
-                        ContentHash = string.Empty,
-                        FileChangeToken = string.Empty
-                    };
-                }
+                var length = input.Length;
+                var hasFileChangeToken = TryGetFileChangeToken(
+                    input.SafeFileHandle, requireContentHash, out var fileChangeToken);
+                if (!requireContentHash && hasFileChangeToken)
+                    return new FileStamp { Length = length, FileChangeToken = fileChangeToken };
 
-                var lastWriteUtc = info.LastWriteTimeUtc;
-                using var input = new FileStream(
-                    _mcapPath,
-                    FileMode.Open,
-                    FileAccess.Read,
-                    FileShare.ReadWrite | FileShare.Delete);
-                var hasFileChangeToken = TryGetFileChangeToken(input.SafeFileHandle, out var fileChangeToken);
                 if (hasFileChangeToken
                     && _hasObservedStamp
-                    && _observedStamp.Exists
-                    && _observedStamp.Length == info.Length
-                    && _observedStamp.LastWriteUtc == lastWriteUtc
+                    && _observedStamp.Length == length
                     && string.Equals(
                         _observedStamp.FileChangeToken,
                         fileChangeToken,
@@ -549,14 +465,17 @@ namespace Unity.FoxgloveSDK.IO
                     return _observedStamp;
                 }
 
-                System.Threading.Interlocked.Increment(ref _fullContentHashComputations);
+                Interlocked.Increment(ref _fullContentHashComputations);
                 using var sha = SHA256.Create();
+                input.Position = 0;
                 var hash = sha.ComputeHash(input);
+                input.Position = 0;
+                if (length != input.Length)
+                    throw new RecordingChangedException();
+
                 var stamp = new FileStamp
                 {
-                    Exists = true,
-                    Length = info.Length,
-                    LastWriteUtc = lastWriteUtc,
+                    Length = length,
                     ContentHash = ToHex(hash),
                     FileChangeToken = hasFileChangeToken ? fileChangeToken : string.Empty
                 };
@@ -565,7 +484,8 @@ namespace Unity.FoxgloveSDK.IO
                 return stamp;
             }
         }
-        private static bool TryGetFileChangeToken(SafeFileHandle handle, out string token)
+
+        private static bool TryGetFileChangeToken(SafeFileHandle handle, bool requireJournal, out string token)
         {
             token = string.Empty;
             if (handle == null || handle.IsInvalid)
@@ -575,13 +495,14 @@ namespace Unity.FoxgloveSDK.IO
             {
                 if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 {
+                    var usn = 0L;
                     if (!GetFileInformationByHandle(handle, out var information)
                         || !GetFileInformationByHandleEx(
                             handle,
                             FileBasicInfoClass,
                             out var basicInfo,
                             (uint)Marshal.SizeOf(typeof(FileBasicInfo)))
-                        || !TryGetWindowsUsn(handle, out var usn))
+                        || (requireJournal && !TryGetWindowsUsn(handle, out usn)))
                         return false;
 
                     var fileIndex = ((ulong)information.FileIndexHigh << 32) | information.FileIndexLow;
@@ -800,15 +721,13 @@ namespace Unity.FoxgloveSDK.IO
             uint mask,
             IntPtr buffer);
 
-        private bool MatchesCachedStamp(FileStamp stamp)
-            => _cachedManifestLength == stamp.Length
-               && _cachedManifestLastWriteUtc == stamp.LastWriteUtc
-               && string.Equals(_cachedManifestContentHash, stamp.ContentHash, StringComparison.Ordinal);
-
         private static bool SameStamp(FileStamp left, FileStamp right)
-            => left.Exists == right.Exists
-               && left.Length == right.Length
-               && left.LastWriteUtc == right.LastWriteUtc
+            => string.Equals(left.GenerationVersion, right.GenerationVersion, StringComparison.Ordinal)
+               && SameRecording(left, right);
+
+        private static bool SameRecording(FileStamp left, FileStamp right)
+            => left.Length == right.Length
+               && string.Equals(left.FileChangeToken, right.FileChangeToken, StringComparison.Ordinal)
                && string.Equals(left.ContentHash, right.ContentHash, StringComparison.Ordinal);
 
         private static string ToHex(byte[] bytes)
@@ -819,49 +738,27 @@ namespace Unity.FoxgloveSDK.IO
             return builder.ToString();
         }
 
-        private static byte[] ReadAllBytesWithinCap(string path, long maxBytes)
+        private static byte[] ReadAllBytesWithinCap(FileStream input, long maxBytes)
         {
-            if (maxBytes < 0)
-                return File.ReadAllBytes(path);
+            if (maxBytes >= 0 && input.Length > maxBytes)
+                throw new RemoteMcapRangeTooLargeException("Requested MCAP file exceeds the in-memory byte response cap.");
 
-            using (var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-            using (var output = new MemoryStream())
-            {
-                var buffer = new byte[81920];
-                long total = 0;
-                while (true)
-                {
-                    var read = input.Read(buffer, 0, buffer.Length);
-                    if (read <= 0)
-                        break;
-
-                    total += read;
-                    if (total > maxBytes)
-                        throw new RemoteMcapRangeTooLargeException(
-                            "Requested MCAP data exceeds the prototype in-memory byte response cap; use GetDataStream.");
-                    output.Write(buffer, 0, read);
-                }
-
-                return output.ToArray();
-            }
+            using var output = maxBytes >= 0 ? new BoundedMemoryStream(maxBytes) : new MemoryStream();
+            input.CopyTo(output);
+            return output.ToArray();
         }
 
-        private RemoteMcapManifest CreateMissingManifest()
+        private static bool IsSourceIoFailure(Exception exception)
+            => exception is IOException || exception is UnauthorizedAccessException;
+
+        private static (RemoteMcapResponseStatus Status, string Code, string Message) DescribeSourceIoFailure(Exception exception)
         {
-            var missing = new RemoteMcapManifest { Name = _manifestName };
-            var sourceId = GetCurrentSourceId(ReadFileStamp());
-            var source = new RemoteMcapSource
-            {
-                Id = sourceId,
-                Name = _manifestName,
-                DataUrl = BuildDataRoute(sourceId)
-            };
-            source.Problems.Add(new RemoteMcapProblem(
-                RemoteMcapProblemSeverity.Error,
-                "SourceFileNotFound",
-                "Requested MCAP source file is not available on disk."));
-            missing.Sources.Add(source);
-            return missing;
+            if (exception is FileNotFoundException || exception is DirectoryNotFoundException)
+                return (RemoteMcapResponseStatus.NotFound, "SourceFileNotFound",
+                    "Requested MCAP source file is not available on disk.");
+
+            return (RemoteMcapResponseStatus.Unavailable, "SourceFileUnavailable",
+                "Requested MCAP source file is temporarily unavailable.");
         }
 
         private static bool IsUnsupportedMultiSource(RemoteMcapRequest request)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 namespace Unity2Foxglove.Tests.PlayMode
@@ -11,14 +12,17 @@ namespace Unity2Foxglove.Tests.PlayMode
         internal readonly int WriterStamp;
         internal readonly int ObserverStamp;
         internal readonly ReplayPoseReading[] Poses;
+        internal readonly long Timestamp;
 
-        internal ReplayPoseFrame(int frame, int writerFrame, int writerStamp, int observerStamp, ReplayPoseReading[] poses)
+        internal ReplayPoseFrame(int frame, int writerFrame, int writerStamp, int observerStamp,
+            ReplayPoseReading[] poses, long timestamp = 0)
         {
             Frame = frame;
             WriterFrame = writerFrame;
             WriterStamp = writerStamp;
             ObserverStamp = observerStamp;
             Poses = poses;
+            Timestamp = timestamp;
         }
 
         private bool IsOrderedAt(int frame) =>
@@ -37,6 +41,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         private ReplayPoseFrameWriter _writer;
         private Transform[] _targets;
         private Action _afterFirstRead;
+        private Action<ReplayPoseFrame> _readinessObserver;
 
         internal IReadOnlyList<ReplayPoseFrame> Frames => _frames;
 
@@ -56,19 +61,33 @@ namespace Unity2Foxglove.Tests.PlayMode
             _writer = null;
             _targets = null;
             _afterFirstRead = null;
+            _readinessObserver = null;
+        }
+
+        internal void ObserveReplayReadinessFrames(ReplayPoseFrameWriter writer, Transform[] targets,
+            Action<ReplayPoseFrame> observer)
+        {
+            _writer = writer;
+            _targets = targets;
+            _readinessObserver = observer;
         }
 
         private void LateUpdate()
         {
-            if (_firstFrame < 0)
-                return;
             var frame = Time.frameCount;
-            if (frame != _firstFrame && frame != _firstFrame + 1)
+            if (_readinessObserver == null && (_firstFrame < 0 || (frame != _firstFrame && frame != _firstFrame + 1)))
                 return;
 
+            var timestamp = Stopwatch.GetTimestamp();
             var readings = Array.ConvertAll(_targets, target => new ReplayPoseReading(target));
-            _frames.Add(new ReplayPoseFrame(frame, _writer.WrittenFrame, _writer.WriterStamp,
-                _writer.NextReplayPoseStamp(), readings));
+            var sample = new ReplayPoseFrame(frame, _writer.WrittenFrame, _writer.WriterStamp,
+                _writer.NextReplayPoseStamp(), readings, timestamp);
+            if (_readinessObserver != null)
+            {
+                _readinessObserver(sample);
+                return;
+            }
+            _frames.Add(sample);
             if (frame == _firstFrame)
                 _afterFirstRead?.Invoke();
             if (_frames.Count == 2)

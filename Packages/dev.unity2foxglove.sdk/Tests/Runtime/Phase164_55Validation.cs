@@ -21,28 +21,12 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("--- Phase 164-55 Tests ---");
             _passed = 0;
 
-            VerifyManifestBytesAvoidPublicClonePath();
             VerifyCursorEndpointUsesPooledBodyAndPreencodedResponses();
             VerifyCursorEndpointResolvesCorsOncePerHandledRequest();
             VerifyRemoteRouterParsesIsoTimesWithoutIntermediateStrings();
             VerifyRegistryAndProjectWiring();
 
             Console.WriteLine($"Phase 164-55: {_passed} checks passed.");
-        }
-
-        private static void VerifyManifestBytesAvoidPublicClonePath()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
-            var manifestBytes = ExtractMethodBody(source, "private byte[] GetCachedManifestBytes()");
-            var publicManifest = ExtractMethodBody(source, "private RemoteMcapManifest GetCachedManifest()");
-
-            Check(source.Contains("GetCachedManifestCore(FileStamp loadStamp, out FileStamp storeStamp)", StringComparison.Ordinal),
-                "164-55A-1: manifest cache has an internal core path that can return the cached object");
-            Check(publicManifest.Contains("CloneManifest(GetCachedManifestCore(ReadFileStamp(), out _))", StringComparison.Ordinal),
-                "164-55A-2: public manifest API still returns a defensive clone");
-            Check(manifestBytes.Contains("GetCachedManifestCore(stamp, out var storeStamp)", StringComparison.Ordinal)
-                  && !manifestBytes.Contains("Serialize(GetCachedManifest())", StringComparison.Ordinal),
-                "164-55A-3: manifest bytes path avoids the public clone API on cache miss");
         }
 
         private static void VerifyCursorEndpointUsesPooledBodyAndPreencodedResponses()

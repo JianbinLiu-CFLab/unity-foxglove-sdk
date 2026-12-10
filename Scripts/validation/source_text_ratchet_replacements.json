@@ -4053,7 +4053,25 @@
       "Unity.FoxgloveSDK.UnitTests.McapAttachmentAndSummaryCrcTests.SummaryCrcMismatchRejected",
       "Unity.FoxgloveSDK.UnitTests.McapMixedSchemaGuardTests.ClientWithMatchingSchemaIsRecorded",
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.OriginControlsWebSocketUpgrade",
-      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.OversizedDataFrameDoesNotEvictExistingBacklog"
+      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.OversizedDataFrameDoesNotEvictExistingBacklog",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.BufferedAndTimeCutRequestsHonorTheConfiguredLimit",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ConcurrentManifestReadsShareInitialNativeStampHash",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.FileHttpResponseDescribesTheOpenedRecording",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheKeepsSuccessfulBytesAndDefendsThePublicCopy",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestReportsOngoingRecordingPublicationAsTemporary",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.MissingRecordingReportsNotFoundToPublicAndHttpClients",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.PublicDataRequiresTheOpenedRecordingToMatchTheRequestedId",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.TaggedHttpDataRejectsPublicationDuringTheVersionLookup",
+      "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.IdleSnapshotDrainReturnsWhileAnAppliedCallbackOwnsTheGate",
+      "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.SnapshotDrainKeepsLeaseLessDuplicateDetectionUntilDisabled",
+      "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.SnapshotDrainSelectsTheCurrentPendingRequestAfterWaitingForLease",
+      "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.DeferredRetryDoesNotReplayDueRecordsAfterBlockedFuture",
+      "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.ScanBudgetBoundaryFollowsTheOldestRetainedCandidates",
+      "Unity.FoxgloveSDK.Tests.Replay.McapReplayHelperExtractionTests.TickThrottlerPreservesBoundaryLogTimeGroup",
+      "Unity.FoxgloveSDK.Tests.Replay.ReplayControllerLifecycleTests.ReplayTransportFanoutDoesNotHoldEngineLock",
+      "Unity.FoxgloveSDK.Tests.Replay.ReplayControllerSessionDispatchTests.ReplacingRecordingDuringTimeBroadcastDoesNotRelabelTheOldTick"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
@@ -4068,7 +4086,16 @@
     ],
     "unity-playmode": [
       "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
-      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.SelectedFoxRunAddOnCreatesEndpointsInPlayMode"
+      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.SelectedFoxRunAddOnCreatesEndpointsInPlayMode",
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitJsonRecoversAfterMalformedMessage",
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitProtobufFrameTransformsWithJsonLikePrefixSetLocalPose",
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitProtobufRecoversAfterMalformedMessage",
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.JsonScenePrimitivesPreserveScaleWhenDimensionsAreIncomplete",
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.MissingEncodingReadsLegacyJsonAndProtobuf",
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ModelColorOverrideRestoresBaseline",
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ModelWithoutOverrideLeavesCubeColorOnTheSameTarget",
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesApplyExplicitZeroDimensions",
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesPreserveScaleWhenDimensionsAreMissing"
     ],
     "windows-ros2-native": [
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.HiddenRecordingCannotConsumeUnavailableSelectedProvider",

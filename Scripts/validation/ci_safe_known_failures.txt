@@ -10,7 +10,6 @@
 --phase163-4   # Phase 163-4: phase163-4 review regression checks for registries, assets, parameters, and s
 --phase163-8   # Phase 163-8: phase163-8 review regression checks for replay controller, cursor, and timeli
 --phase163-10  # Phase 163-10: phase163-10 review regression checks for MCAP reader parsing
---phase163-11  # Phase 163-11: validation for MCAP DataLoader, Remote File, and Replay Engine review fixes
 --phase163-12  # Phase 163-12: validation for schema catalog and identity review fixes
 --phase163-14  # Phase 163-14: validation for publisher base, cadence, and output policy review fixes
 --phase163-15  # Phase 163-15: validation for camera publisher and editor review fixes
@@ -29,5 +28,4 @@
 --phase140-3   # Phase 140-3: validates Phase 140-3 recording/replay controller review fixes
 --phase140-6   # Phase 140-6: validates Phase 140-6 transport, clock, and backpressure review fixes
 --phase140-10  # Phase 140-10: validates Phase 140-10 MCAP replay engine review fixes
---phase140-11  # Phase 140-11: validates Phase 140-11 MCAP DataLoader and remote-file review fixes
 --phase140-12  # Phase 140-12: validates Phase 140-12 schema registry and message definition review fixes

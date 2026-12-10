@@ -79,6 +79,7 @@ namespace Unity.FoxgloveSDK.Components
         private readonly Dictionary<ushort, ReplayChannelBehavior> _channelBehaviorOverrides = new();
         /// <summary>Renderer cache for replay colour application hot paths.</summary>
         private readonly Dictionary<int, Renderer> _rendererCache = new();
+        private readonly Dictionary<Renderer, Color?> _modelColorBaselines = new();
         /// <summary>Pure pose ownership state for the active replay session.</summary>
         private readonly ReplayPoseOwnershipArbiter _poseArbiter = new();
         /// <summary>Suppresses duplicate warnings for missing frames.</summary>
@@ -97,6 +98,7 @@ namespace Unity.FoxgloveSDK.Components
         /// <summary>Disabled trace hook used only for manual before/after replay pose investigations.</summary>
         private const bool ReplayPoseTraceEnabled = false;
         private const int MaxReplayJsonPayloadBytes = 4 * 1024 * 1024;
+        private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
 
         /// <summary>
         /// Resolves the FoxgloveManager and loads manual FrameMapping and
@@ -224,8 +226,12 @@ namespace Unity.FoxgloveSDK.Components
             {
                 EnsureReplaySession(context);
 
-                if (TryParseJsonObject(context.Payload, out var json))
+                var encoding = context.MessageEncoding;
+                var legacyEncoding = string.IsNullOrEmpty(encoding);
+                if (string.Equals(encoding, "json", StringComparison.OrdinalIgnoreCase)
+                    || (legacyEncoding && LooksLikeJsonObject(context.Payload)))
                 {
+                    var json = ParseJsonObject(context.Payload);
                     var behavior = ResolveBehavior(context, json);
                     if (behavior == ReplayChannelBehavior.FrameTransformPose && _driveTf)
                         HandleFrameTransform(json, context);
@@ -233,6 +239,9 @@ namespace Unity.FoxgloveSDK.Components
                         HandleSceneUpdate(json, context);
                     return;
                 }
+
+                if (!legacyEncoding && !string.Equals(encoding, "protobuf", StringComparison.OrdinalIgnoreCase))
+                    return;
 
                 var protobufBehavior = ResolveBehavior(context, null);
                 if (protobufBehavior == ReplayChannelBehavior.FrameTransformPose && _driveTf)
@@ -244,7 +253,7 @@ namespace Unity.FoxgloveSDK.Components
             {
                 var warningKey = string.IsNullOrEmpty(context.Topic) ? context.SchemaName : context.Topic;
                 if (_warnedTopics.Add(warningKey ?? string.Empty))
-                    Debug.LogWarning($"[Foxglove Replay] Failed to parse replay channel {context.ChannelId} ({warningKey}): {FormatReplayException(ex)}");
+                    Debug.LogWarning($"[Foxglove Replay] Failed to process replay channel {context.ChannelId} ({warningKey}): {FormatReplayException(ex)}");
             }
         }
 
@@ -328,6 +337,9 @@ namespace Unity.FoxgloveSDK.Components
             _poseArbiter.Reset();
             _transformByPoseKey.Clear();
             _channelBehaviorOverrides.Clear();
+            foreach (var baseline in _modelColorBaselines)
+                RestoreModelColor(baseline.Key, baseline.Value);
+            _modelColorBaselines.Clear();
             _rendererCache.Clear();
             _missedFrames.Clear();
             _missedEntities.Clear();
@@ -385,17 +397,13 @@ namespace Unity.FoxgloveSDK.Components
                    || string.Equals(context.Topic, "/scene", StringComparison.OrdinalIgnoreCase);
         }
 
-        private static bool TryParseJsonObject(byte[] payload, out JObject obj)
+        private static JObject ParseJsonObject(byte[] payload)
         {
-            obj = null;
-            if (!LooksLikeJsonObject(payload)) return false;
             if (payload.Length > MaxReplayJsonPayloadBytes)
                 throw new InvalidOperationException(
                     $"Replay JSON payload exceeds {MaxReplayJsonPayloadBytes} bytes.");
 
-            var json = Encoding.UTF8.GetString(payload);
-            obj = JObject.Parse(json);
-            return true;
+            return JObject.Parse(Encoding.UTF8.GetString(payload));
         }
 
         private static bool LooksLikeJsonObject(byte[] payload)
@@ -642,7 +650,7 @@ namespace Unity.FoxgloveSDK.Components
 
         private void ApplyCubePrimitive(JObject cube, Transform target, ReplayMessageContext context, string entityId)
         {
-            ApplyPrimitive(cube, target, context, entityId, "size");
+            ApplyPrimitive(cube, target, context, entityId, "size", isModel: false);
         }
 
         private void ApplyCubePrimitive(object cube, Transform target, ReplayMessageContext context, string entityId)
@@ -659,7 +667,7 @@ namespace Unity.FoxgloveSDK.Components
 
         private void ApplyModelPrimitive(JObject model, Transform target, ReplayMessageContext context, string entityId)
         {
-            ApplyPrimitive(model, target, context, entityId, "scale");
+            ApplyPrimitive(model, target, context, entityId, "scale", isModel: true);
         }
 
         private void ApplyModelPrimitive(object model, Transform target, ReplayMessageContext context, string entityId)
@@ -668,10 +676,11 @@ namespace Unity.FoxgloveSDK.Components
             ApplyPrimitive(
                 GetPropertyValue(model, "Pose"),
                 GetPropertyValue(model, "Scale"),
-                GetPropertyValue(model, "Color"),
+                GetPropertyValue(model, "OverrideColor") is true ? GetPropertyValue(model, "Color") : null,
                 target,
                 context,
-                entityId);
+                entityId,
+                isModel: true);
         }
 
         private void ApplyPrimitive(
@@ -679,14 +688,15 @@ namespace Unity.FoxgloveSDK.Components
             Transform target,
             ReplayMessageContext context,
             string entityId,
-            string sizeKey)
+            string sizeKey,
+            bool isModel)
         {
             if (primitive == null) return;
 
             if (TryReadPrimitivePose(primitive["pose"] as JObject, out var pose))
                 ApplyOwnedPose(target, context, ReplayChannelBehavior.ScenePrimitivePose, pose, "scene", entityId);
 
-            ApplySceneVisuals(primitive, target, sizeKey);
+            ApplySceneVisuals(primitive, target, sizeKey, isModel);
         }
 
         private void ApplyPrimitive(
@@ -695,12 +705,13 @@ namespace Unity.FoxgloveSDK.Components
             object color,
             Transform target,
             ReplayMessageContext context,
-            string entityId)
+            string entityId,
+            bool isModel = false)
         {
             if (TryReadPrimitivePose(pose, out var poseSample))
                 ApplyOwnedPose(target, context, ReplayChannelBehavior.ScenePrimitivePose, poseSample, "scene", entityId);
 
-            ApplySceneVisuals(scale, color, target);
+            ApplySceneVisuals(scale, color, target, isModel);
         }
 
         private void ApplyOwnedPose(
@@ -744,40 +755,32 @@ namespace Unity.FoxgloveSDK.Components
             }
         }
 
-        private void ApplySceneVisuals(JObject primitive, Transform target, string sizeKey)
+        private void ApplySceneVisuals(JObject primitive, Transform target, string sizeKey, bool isModel)
         {
-            var scaleObj = primitive[sizeKey] as JObject;
-            if (scaleObj != null)
-                ApplyScaleIfNonZero(target, new Vector3(
-                    ReadJsonFloat(scaleObj, "x", 0f),
-                    ReadJsonFloat(scaleObj, "y", 0f),
-                    ReadJsonFloat(scaleObj, "z", 0f)));
+            if (primitive[sizeKey] is JObject scale
+                && scale["x"] is { Type: JTokenType.Integer or JTokenType.Float } x
+                && scale["y"] is { Type: JTokenType.Integer or JTokenType.Float } y
+                && scale["z"] is { Type: JTokenType.Integer or JTokenType.Float } z)
+                target.localScale = new Vector3((float)x, (float)y, (float)z);
 
-            var color = primitive["color"] as JObject;
-            if (color != null)
-            {
-                var renderer = ResolveRenderer(target);
-                if (renderer != null)
-                {
-                    if (_propBlock == null) _propBlock = new MaterialPropertyBlock();
-                    renderer.GetPropertyBlock(_propBlock);
-                    _propBlock.SetColor("_BaseColor", new Color(
-                        ReadJsonFloat(color, "r", 0f),
-                        ReadJsonFloat(color, "g", 0f),
-                        ReadJsonFloat(color, "b", 0f),
-                        ReadJsonFloat(color, "a", 1f)));
-                    renderer.SetPropertyBlock(_propBlock);
-                }
-            }
+            var useColor = !isModel || primitive["override_color"] is JValue { Value: true };
+            Color? tint = useColor && primitive["color"] is JObject color
+                ? new Color(ReadJsonFloat(color, "r", 0f), ReadJsonFloat(color, "g", 0f),
+                    ReadJsonFloat(color, "b", 0f), ReadJsonFloat(color, "a", 1f))
+                : null;
+            ApplySceneColor(target, tint, isModel);
         }
 
-        private void ApplySceneVisuals(object scale, object color, Transform target)
+        private void ApplySceneVisuals(object scale, object color, Transform target, bool isModel)
         {
             if (scale != null)
-                ApplyScaleIfNonZero(target, ToUnityVector(scale));
+                target.localScale = ToUnityVector(scale);
 
-            if (color != null)
-                ApplyColor(color, target);
+            Color? tint = color != null
+                ? new Color(GetFloatProperty(color, "R"), GetFloatProperty(color, "G"),
+                    GetFloatProperty(color, "B"), GetFloatProperty(color, "A"))
+                : null;
+            ApplySceneColor(target, tint, isModel);
         }
 
         private bool TryReadPrimitivePose(JObject pose, out ReplayPoseSample sample)
@@ -827,18 +830,59 @@ namespace Unity.FoxgloveSDK.Components
                 rotation != null ? GetFloatProperty(rotation, "Z") : 0,
                 rotation != null ? GetFloatProperty(rotation, "W") : 1);
 
-        private void ApplyColor(object color, Transform target)
+        private void ApplySceneColor(Transform target, Color? color, bool isModel)
         {
+            if (!color.HasValue && (!isModel || _modelColorBaselines.Count == 0))
+                return;
+
             var renderer = ResolveRenderer(target);
             if (renderer == null) return;
 
-            if (_propBlock == null) _propBlock = new MaterialPropertyBlock();
+            if (!color.HasValue)
+            {
+                if (_modelColorBaselines.Remove(renderer, out var baseline))
+                    RestoreModelColor(renderer, baseline);
+                return;
+            }
+
+            _propBlock ??= new MaterialPropertyBlock();
             renderer.GetPropertyBlock(_propBlock);
-            _propBlock.SetColor("_BaseColor", new UnityEngine.Color(
-                GetFloatProperty(color, "R"),
-                GetFloatProperty(color, "G"),
-                GetFloatProperty(color, "B"),
-                GetFloatProperty(color, "A")));
+            if (!isModel)
+            {
+                _modelColorBaselines.Remove(renderer);
+            }
+            else if (!_modelColorBaselines.ContainsKey(renderer))
+            {
+                if (_propBlock.HasColor(BaseColorProperty))
+                {
+                    _modelColorBaselines.Add(renderer, _propBlock.GetColor(BaseColorProperty));
+                }
+                else
+                {
+                    var material = renderer.sharedMaterial;
+                    if (material == null || !material.HasProperty(BaseColorProperty))
+                        return;
+                    _modelColorBaselines.Add(renderer, null);
+                }
+            }
+
+            _propBlock.SetColor(BaseColorProperty, color.Value);
+            renderer.SetPropertyBlock(_propBlock);
+        }
+
+        private void RestoreModelColor(Renderer renderer, Color? baseline)
+        {
+            if (renderer == null) return;
+            if (!baseline.HasValue)
+            {
+                var material = renderer.sharedMaterial;
+                if (material == null || !material.HasProperty(BaseColorProperty))
+                    return;
+                baseline = material.GetColor(BaseColorProperty);
+            }
+
+            renderer.GetPropertyBlock(_propBlock);
+            _propBlock.SetColor(BaseColorProperty, baseline.Value);
             renderer.SetPropertyBlock(_propBlock);
         }
 
@@ -857,13 +901,6 @@ namespace Unity.FoxgloveSDK.Components
 
             _rendererCache[key] = renderer;
             return renderer;
-        }
-
-        private static void ApplyScaleIfNonZero(Transform target, Vector3 scale)
-        {
-            if (scale == Vector3.zero)
-                return;
-            target.localScale = scale;
         }
 
         private void TracePoseWrite(string source, ReplayMessageContext context, string id, Transform target)

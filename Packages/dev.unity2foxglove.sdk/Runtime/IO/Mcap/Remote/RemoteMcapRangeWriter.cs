@@ -31,8 +31,19 @@ namespace Unity.FoxgloveSDK.IO
             if (mcapPath == null)
                 throw new ArgumentNullException(nameof(mcapPath));
 
+            using var input = File.OpenRead(mcapPath);
+            return CreateSlice(input, request, maxInMemoryDataBytes, cancellationToken);
+        }
+
+        internal static MemoryStream CreateSlice(
+            Stream input,
+            RemoteMcapRequest request,
+            long maxInMemoryDataBytes,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             request = request ?? new RemoteMcapRequest();
-            using var loader = new McapDataLoader(mcapPath);
+            using var loader = new McapDataLoader(input, leaveOpen: true);
             var initialization = loader.Initialize();
             cancellationToken.ThrowIfCancellationRequested();
             // Enumerate selected records forward-only so the response cap is

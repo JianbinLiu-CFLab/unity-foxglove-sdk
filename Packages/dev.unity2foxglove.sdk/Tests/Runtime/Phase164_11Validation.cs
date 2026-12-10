@@ -12,7 +12,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyReplayEngineHotPathCaches();
-            VerifyRemoteManifestRequestStampReuse();
             VerifyReplayControllerChannelContextCache();
             VerifyExistingCursorEndpointOptimizationsRemainInPlace();
             VerifyRegistry();
@@ -45,37 +44,9 @@ namespace Unity.FoxgloveSDK.Tests
                 "164-11A-3: pending sorted state resets with seek and loaded-state cleanup");
         }
 
-        private static void VerifyRemoteManifestRequestStampReuse()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
-            var getManifest = PhaseValidationSourceHelpers.SourceMethod(source, "private RemoteMcapManifest GetCachedManifest()");
-            var getManifestCore = PhaseValidationSourceHelpers.SourceMethod(source, "private RemoteMcapManifest GetCachedManifestCore");
-            var getBytes = PhaseValidationSourceHelpers.SourceMethod(source, "private byte[] GetCachedManifestBytes");
-
-            Check(source.Contains("private struct FileStamp", StringComparison.Ordinal)
-                  && source.Contains("private FileStamp ReadFileStamp()", StringComparison.Ordinal)
-                  && source.Contains("private bool MatchesCachedStamp(FileStamp stamp)", StringComparison.Ordinal),
-                "164-11B-1: remote manifest cache uses a request-local file stamp");
-            Check(getManifest.Contains("return CloneManifest(GetCachedManifestCore(ReadFileStamp(), out _))", StringComparison.Ordinal)
-                  && getManifestCore.Contains("if (!loadStamp.Exists)", StringComparison.Ordinal)
-                  && getManifestCore.Contains("MatchesCachedStamp(loadStamp)", StringComparison.Ordinal)
-                  && getManifestCore.Contains("storeStamp = ReadFileStamp()", StringComparison.Ordinal),
-                "164-11B-2: manifest path passes the file stamp through cache checks");
-            Check(getBytes.Contains("var stamp = ReadFileStamp()", StringComparison.Ordinal)
-                  && getBytes.Contains("var manifest = GetCachedManifestCore(stamp, out var storeStamp)", StringComparison.Ordinal)
-                  && !getBytes.Contains("new FileInfo(_mcapPath)", StringComparison.Ordinal),
-                "164-11B-3: manifest byte path avoids creating an extra FileInfo before manifest loading");
-            Check(getManifestCore.Contains("_cachedManifest = manifest", StringComparison.Ordinal)
-                  && getManifest.Contains("CloneManifest(GetCachedManifestCore", StringComparison.Ordinal)
-                  && !getManifestCore.Contains("_cachedManifest = CloneManifest(manifest)", StringComparison.Ordinal),
-                "164-11B-4: manifest miss stores the owned manifest and returns one external clone");
-        }
-
         private static void VerifyReplayControllerChannelContextCache()
         {
             var source = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            var publishMessages = PhaseValidationSourceHelpers.SourceMethod(source, "private void PublishMessages");
-            var tryGetReplayTopic = PhaseValidationSourceHelpers.SourceMethod(source, "private bool TryGetReplayTopic");
             var createContext = PhaseValidationSourceHelpers.SourceMethod(source, "private ReplayMessageContext CreateReplayMessageContext");
             var channelContext = PhaseValidationSourceHelpers.SourceType(source, "private readonly struct ReplayChannelContext");
 
@@ -83,10 +54,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("_channelContextMap = new Dictionary<ushort, ReplayChannelContext>()", StringComparison.Ordinal)
                   && source.Contains("_channelContextMap[c.Id] = new ReplayChannelContext(c, s)", StringComparison.Ordinal),
                 "164-11C-1: replay enable builds a combined channel/schema context cache");
-            Check(publishMessages.Contains("TryGetReplayTopic(msg.ChannelId, out var topic)", StringComparison.Ordinal)
-                  && tryGetReplayTopic.Contains("_channelContextMap.TryGetValue(channelId, out var replayContext)", StringComparison.Ordinal)
-                  && tryGetReplayTopic.Contains("topic = replayContext.Topic", StringComparison.Ordinal),
-                "164-11C-2: replay publish hot path reads topic from the combined context cache");
             Check(createContext.Contains("_channelContextMap.TryGetValue(message.ChannelId, out channelContext)", StringComparison.Ordinal)
                   && !createContext.Contains("_channelMap?.TryGetValue", StringComparison.Ordinal)
                   && !createContext.Contains("_summarySchemas.TryGetValue", StringComparison.Ordinal),

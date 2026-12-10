@@ -25,11 +25,10 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 140-11: MCAP DataLoader and remote-file review fixes ===");
             _passed = 0;
 
-            RangeWriterReceivesMemoryCapAndAvoidsFullMaterialization();
+            RangeWriterAvoidsFullMaterialization();
             RemoteHttpDisposeDoesNotWaitTwoSeconds();
             RemoteFileServerWarnsWhenCorsIsTokenless();
             DataLoaderStreamConstructorRejectsNullStream();
-            ManifestOpenRaceReturnsNotFoundInsteadOfServerError();
             RemoteHostDocumentsWindowsAclBoundary();
             DecodeRegistryResetsDiagnosticsForNoDomainReload();
             DecodeRegistryAvoidsDiscardedRawPayload();
@@ -43,13 +42,10 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine($"Phase 140-11: {_passed} checks passed.");
         }
 
-        private static void RangeWriterReceivesMemoryCapAndAvoidsFullMaterialization()
+        private static void RangeWriterAvoidsFullMaterialization()
         {
-            var dataSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
             var rangeWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapRangeWriter.cs");
 
-            Check(dataSource.Contains("CreateSlice(_mcapPath, request, _maxInMemoryDataBytes)", StringComparison.Ordinal),
-                "140-11A-1: remote data source passes the response memory cap into range slicing");
             Check(!rangeWriter.Contains(".ToList()", StringComparison.Ordinal),
                 "140-11A-3: range writer no longer materializes the entire requested range before applying the cap");
         }
@@ -82,15 +78,6 @@ namespace Unity.FoxgloveSDK.Tests
                 () => new McapDataLoader((Stream)null),
                 "stream",
                 "140-11D-1: DataLoader stream constructor rejects null with a clear parameter name");
-        }
-
-        private static void ManifestOpenRaceReturnsNotFoundInsteadOfServerError()
-        {
-            var dataSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
-
-            Check(dataSource.Contains("catch (IOException", StringComparison.Ordinal)
-                  && dataSource.Contains("return CreateMissingManifest()", StringComparison.Ordinal),
-                "140-11E-1: manifest file open races are converted to not-found manifest responses");
         }
 
         private static void RemoteHostDocumentsWindowsAclBoundary()

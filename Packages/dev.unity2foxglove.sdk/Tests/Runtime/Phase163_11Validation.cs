@@ -43,17 +43,17 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(response.Status == RemoteMcapResponseStatus.NotFound,
                     "163-11A-1: direct-file stream rejects mismatched source id");
                 Check(response.DataStream == null,
-                    "163-11A-2: direct-file source-id rejection does not open the file");
+                    "163-11A-2: direct-file source-id rejection returns no stream");
             }
         }
 
         private static void InMemoryDataResponseHonorsCap()
         {
-            var path = TempMcapHelper.CreatePath("phase163_11_cap");
-            File.WriteAllBytes(path, Encoding.UTF8.GetBytes("0123456789"));
+            var path = CreateDirectFixture("cap");
             var source = new RemoteMcapDataSourcePrototype(path, "phase163-11", "Phase163-11", "", maxInMemoryDataBytes: 4);
 
-            var response = source.GetData(new RemoteMcapRequest { SourceId = "phase163-11" });
+            var sourceId = source.GetManifest(new RemoteMcapRequest()).Manifest.Sources.Single().Id;
+            var response = source.GetData(new RemoteMcapRequest { SourceId = sourceId });
             Check(response.Status == RemoteMcapResponseStatus.Unsupported,
                 "163-11B-1: in-memory data response rejects files over cap");
             Check(response.Data == null || response.Data.Length == 0,
@@ -94,14 +94,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SourceShapeGuards()
         {
-            var dataSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
             var replay = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
 
-            Check(dataSource.Contains("ReadAllBytesWithinCap", StringComparison.Ordinal)
-                  && dataSource.Contains("!SameStamp(loadStamp, storeStamp)", StringComparison.Ordinal),
-                "163-11E-1: remote data source guards cap and manifest cache fingerprint");
             Check(server.Contains("ContinueWith(_ => DisposeStopSource(), TaskScheduler.Default", StringComparison.Ordinal)
                   && server.Contains("private void DisposeStopSource()", StringComparison.Ordinal),
                 "163-11E-2: remote HTTP dispose defers CTS disposal until loop completion when needed");
