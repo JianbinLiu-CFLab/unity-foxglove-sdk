@@ -17,12 +17,12 @@ from typing import Callable
 try:
     from . import source_text_inventory_flow as _flow_module
     from .source_text_inventory_delegate_ratchet import _delegate_manifest_failures
-    from .source_text_inventory_retirement import _verified_retirement_flags
+    from .source_text_inventory_retirement import _approved_behavior_retirements, _verified_retirement_flags
     from .source_text_inventory_text import _balanced_call_end, _normalize_csharp_expression, _split_first_argument
 except ImportError:
     import source_text_inventory_flow as _flow_module
     from source_text_inventory_delegate_ratchet import _delegate_manifest_failures
-    from source_text_inventory_retirement import _verified_retirement_flags
+    from source_text_inventory_retirement import _approved_behavior_retirements, _verified_retirement_flags
     from source_text_inventory_text import _balanced_call_end, _normalize_csharp_expression, _split_first_argument
 
 try:
@@ -807,6 +807,10 @@ def _verify_count_ratchet(
             root, revision, failures, (base_tokens, base_semantics), (head_tokens, head_semantics), base_rows, rows
         )
     )
+    behavior_retirements = _approved_behavior_retirements(root, revision, base_rows, head_files, failures)
+    for path, flags in sorted(behavior_retirements.items()):
+        print(f"SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED file={path} flags={','.join(sorted(flags))}")
+    retired_paths |= set(behavior_retirements)
 
     helper_files = {
         str(row.get("file", ""))

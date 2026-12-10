@@ -24,6 +24,11 @@ _NONDEFAULT_STRUCTURAL_ENTRY = re.compile(
     rb'evidence:\s*ValidationEvidence\.Structural\s*\),[ \t]*(?:\r?\n|\Z)',
     re.MULTILINE,
 )
+_BEHAVIOR_ENTRY = re.compile(
+    rb'^[ \t]*Ci\(\s*"(?P<flag>--[A-Za-z0-9-]+)"\s*,[^\r\n]*\bevidence:\s*ValidationEvidence\.Behavior\s*\),'
+    rb'[ \t]*(?:\r?\n|\Z)',
+    re.MULTILINE,
+)
 _COMPILE_LINE = re.compile(
     rb'^[ \t]*<Compile[ \t]+Include="(?P<path>[^"\r\n]+)"[ \t]*/>[ \t]*(?:\r?\n|\Z)', re.MULTILINE,
 )
@@ -129,3 +134,43 @@ def _verified_retirement_flags(
     if projected != head or any(b'"' + flag.lower() + b'"' in head_folded for flag in flags):
         return {}
     return retirements if _matches_retired_project(root, revision, set(retirements)) else {}
+
+
+def _approved_behavior_retirements(
+    root: Path, revision: str, base_rows: list[dict[str, object]], head_files: set[str], failures: list[str],
+) -> dict[str, set[str]]:
+    """Return deleted Behavior validations whose decreases all passed trusted approvals."""
+    candidates = _deleted_runtime_validations(root, revision)
+    if not candidates:
+        return {}
+    blobs = _retirement_blobs(root, revision, RETIREMENT_REGISTRY)
+    if blobs is None:
+        return {}
+    flags_by_path: dict[str, set[str]] = defaultdict(set)
+    spellings: dict[str, set[str]] = defaultdict(set)
+    for row in base_rows:
+        path, flag, _ = _ratchet_key(row)
+        spellings[path].add(str(row["file"]).replace("\\", "/"))
+        flags_by_path[path].add(flag)
+
+    retirements: dict[str, set[str]] = {}
+    for path in candidates:
+        key = _ratchet_path(path)
+        flags = flags_by_path[key]
+        checkout_path = root / path
+        if (
+            key not in head_files and spellings[key] == {path} and flags and "" not in flags
+            and not any(f" file={key} " in failure for failure in failures)
+            and not checkout_path.exists() and not checkout_path.is_symlink()
+        ):
+            retirements[path] = flags
+    if not retirements:
+        return {}
+
+    base, head = blobs
+    flags = {flag.encode("ascii") for selected in retirements.values() for flag in selected}
+    projected = _BEHAVIOR_ENTRY.sub(lambda entry: b"" if entry["flag"] in flags else entry[0], base)
+    head_folded = head.lower()
+    if projected != head or any(b'"' + flag.lower() + b'"' in head_folded for flag in flags):
+        return {}
+    return retirements
