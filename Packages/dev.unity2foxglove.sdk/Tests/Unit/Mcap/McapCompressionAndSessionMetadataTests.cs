@@ -337,7 +337,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             var ci = summary.ChunkIndexes[0];
             var uncomp = reader.ReadChunkRecords(ci.ChunkStartOffset, ci.ChunkLength);
             Assert.True(uncomp != null && uncomp.Length > 0, "Compressed MCAP: chunk decompressed");
-            Assert.True(uncomp.Length == (int)raw.Length, "Compressed MCAP: decompressed size matches original");
+            Assert.Equal(raw.ToArray(), uncomp);
         }
 
         /// <summary>
