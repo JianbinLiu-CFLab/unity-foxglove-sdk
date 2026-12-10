@@ -57,10 +57,10 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase10 | Mcap | `Mcap/McapRecordRoundtripTests` | full | Runtime flag retired. Links shared `McapRecordReader` helper. Chunk message, multi-message, dual-write and close checks carry the full console assertions. |
 | Phase11 | Mcap | `Mcap/McapReaderAndReplayLoadTests` | full | Runtime flag retired. |
 | Phase12 | Mcap | `Mcap/McapCompressionAndSessionMetadataTests` | full | Runtime flag retired. |
-| Phase163_7 | Mcap | `Mcap/McapAmendmentWriterBackupTests`, `Mcap/McapSpecComplianceTests`, `Mcap/RecordingConfigurationSnapshotTests` | full | Runtime flag retired. |
-| Phase163_9 | Mcap | `Mcap/McapWriterRecordEncodingTests`, `Mcap/McapSpecComplianceTests` | full | Runtime flag retired. |
+| Phase163_7 | Mcap | `Mcap/McapAmendmentWriterBackupTests`, `Mcap/McapSpecComplianceTests`, `Mcap/RecordingConfigurationSnapshotTests` | full | Runtime flag retired. Accepted gaps: 163-7E concurrent configuration snapshots and the attach-time input coordinate mode in MCAP bytes; 163-7F redundant `SetRecorder(null)` in Stop (no observable difference). See #902. |
+| Phase163_9 | Mcap | `Mcap/McapWriterRecordEncodingTests`, `Mcap/McapSpecComplianceTests` | full | Runtime flag retired. Accepted gaps: 163-9F recovery gate for a stream that stops seeking after construction; 163-9E restore failure after a failed promotion. See #902. |
 | Phase164_7 | Mcap | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests`, `Mcap/RecordingConfigurationSnapshotTests` | full | Runtime flag retired. |
-| Phase164_9 | Mcap | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests` | full | Runtime flag retired. |
+| Phase164_9 | Mcap | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests` | full | Runtime flag retired. Not covered: 164-9C-3 disposal of the writer-owned zstd compressor on close (not observable without reflection). |
 | Phase119 | Mcap | `Mcap/RemoteMcapPrototypeContractTests` | full | Runtime flag retired. |
 | Phase149A | Mcap | `Mcap/McapIndexedReaderLazyTraversalTests`, `Mcap/McapDataLoaderLazyTraversalTests` | full | Runtime flag retired. |
 | Phase24D | Mcap | `Mcap/McapMixedSchemaGuardTests` | full | Runtime flag retired. |
