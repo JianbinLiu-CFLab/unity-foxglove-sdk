@@ -27,11 +27,8 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 try
                 {
-                    foreach (var type in asm.GetTypes())
+                    foreach (var type in LoadedFoxRunComponentTypes(asm))
                     {
-                        if (!type.IsClass || type.IsAbstract) continue;
-                        if (!AssumePartialWasEnforcedBySourceGenerator(type)) continue;
-                        if (!typeof(MonoBehaviour).IsAssignableFrom(type)) continue;
 
                         var methods = ScanServiceType(type);
                         if (methods.Count == 0) continue;
@@ -89,6 +86,8 @@ namespace Unity.FoxgloveSDK.Editor
         private static List<FoxServiceSourceEmitter.ServiceMethod> ScanServiceType(Type type)
         {
             var result = new List<FoxServiceSourceEmitter.ServiceMethod>();
+            if (type.IsAbstract)
+                return result;
             var seenNames = new HashSet<string>(StringComparer.Ordinal);
             var flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly;
             var ns = type.Namespace ?? "";

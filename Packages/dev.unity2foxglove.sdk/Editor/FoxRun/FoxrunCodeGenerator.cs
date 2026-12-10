@@ -64,11 +64,8 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 try
                 {
-                    foreach (var type in asm.GetTypes())
+                    foreach (var type in LoadedFoxRunComponentTypes(asm))
                     {
-                        if (!type.IsClass) continue;
-                        if (!AssumePartialWasEnforcedBySourceGenerator(type)) continue;
-                        if (!typeof(MonoBehaviour).IsAssignableFrom(type)) continue;
                         var members = ScanType(type);
                         if (members.Count == 0) continue;
                         ValidatePhysicalHostIdentity(type);

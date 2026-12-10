@@ -149,14 +149,8 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 try
                 {
-                    foreach (var type in asm.GetTypes())
-                    {
-                        if (!type.IsClass) continue;
-                        if (!AssumePartialWasEnforcedBySourceGenerator(type)) continue;
-                        if (!typeof(MonoBehaviour).IsAssignableFrom(type)) continue;
-
+                    foreach (var type in LoadedFoxRunComponentTypes(asm))
                         visitor(asm, type);
-                    }
                 }
                 catch (ReflectionTypeLoadException ex)
                 {
@@ -171,6 +165,10 @@ namespace Unity.FoxgloveSDK.Editor
                 }
             }
         }
+
+        private static IEnumerable<Type> LoadedFoxRunComponentTypes(Assembly assembly)
+            => assembly.GetTypes().Where(type => typeof(MonoBehaviour).IsAssignableFrom(type)
+                                                 && AssumePartialWasEnforcedBySourceGenerator(type));
 
         private static string GetLoadedAssemblyFingerprint()
         {
