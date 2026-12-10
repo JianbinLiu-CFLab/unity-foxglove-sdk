@@ -223,6 +223,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
 
                 if (!HasNonNullStreamInitializer(
                         streamField,
+                        context.SemanticModel,
                         token))
                 {
                     return MemberData.ForDiagnostic(
@@ -242,7 +243,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                      && inboundField.IsReadOnly)
                     || (symbol
                             is IPropertySymbol inboundProperty
-                        && inboundProperty.SetMethod == null)))
+                        && (inboundProperty.SetMethod == null || inboundProperty.SetMethod.IsInitOnly))))
             {
                 return MemberData.ForDiagnostic(
                     location,
@@ -303,7 +304,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                               ?? 0;
             var declaredNames = containingType.GetMembers()
                 .Where(member =>
-                    !member.IsImplicitlyDeclared)
+                    !member.IsImplicitlyDeclared && CanConflictWithGeneratedMethod(member))
                 .Select(member => member.Name)
                 .Distinct(StringComparer.Ordinal)
                 .OrderBy(
@@ -331,6 +332,21 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 ros2MessageShape,
                 ros2CustomDtoShape,
                 ros2ContractKind);
+        }
+
+        private static bool CanConflictWithGeneratedMethod(ISymbol member)
+        {
+            if (!(member is IMethodSymbol method))
+                return true;
+            if (method.Arity != 0)
+                return false;
+            if (!method.Name.StartsWith("__FoxRunApplyInput_", StringComparison.Ordinal))
+                return method.Parameters.Length == 0;
+            return method.Parameters.Length == 2
+                   && method.Parameters[0].RefKind == RefKind.None
+                   && method.Parameters[0].Type.SpecialType == SpecialType.System_Double
+                   && method.Parameters[1].RefKind == RefKind.None
+                   && method.Parameters[1].Type.SpecialType == SpecialType.System_Single;
         }
 
         private static TopicEntry ReadTopic(
@@ -519,6 +535,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
 
         private static bool HasNonNullStreamInitializer(
             IFieldSymbol field,
+            SemanticModel semanticModel,
             System.Threading.CancellationToken token)
         {
             foreach (var reference in
@@ -531,17 +548,10 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 }
 
                 var value = variable.Initializer?.Value;
-                if (value == null
-                    || value.IsKind(
-                        SyntaxKind.NullLiteralExpression)
-                    || value.IsKind(
-                        SyntaxKind.DefaultLiteralExpression)
-                    || value is DefaultExpressionSyntax)
-                {
+                if (value == null)
                     return false;
-                }
-
-                return true;
+                var constant = semanticModel.GetConstantValue(value, token);
+                return !(constant.HasValue && constant.Value == null);
             }
 
             return false;

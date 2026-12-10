@@ -233,6 +233,10 @@ namespace Unity.FoxgloveSDK.Editor
                 members,
                 generationType: null);
 
+        internal static bool UsesLegacyWebSocketInput(TopicMember member)
+            => member.GeneratesWebSocketCodec
+               && !string.Equals(member.Encoding, FoxRunGenerationDescriptorConstants.MessagePackEncoding, StringComparison.Ordinal);
+
         internal static IReadOnlyList<string> GeneratedMethodNames(
             FoxRunGenerationType type)
         {
@@ -275,15 +279,7 @@ namespace Unity.FoxgloveSDK.Editor
             var webSocketInputMembers = inputMembers
                 .Where(member => member.GeneratesWebSocketCodec)
                 .ToList();
-            var legacyWebSocketInputMembers = webSocketInputMembers
-                .Where(
-                    member =>
-                        !string.Equals(
-                            member.Encoding,
-                            FoxRunGenerationDescriptorConstants
-                                .MessagePackEncoding,
-                            StringComparison.Ordinal))
-                .ToList();
+            var legacyWebSocketInputMembers = inputMembers.Where(UsesLegacyWebSocketInput).ToList();
 
             ValidateMembers(members, inputMembers);
             var topicMap =
@@ -341,6 +337,7 @@ namespace Unity.FoxgloveSDK.Editor
                 webSocketInputMembers.Count > 0,
                 legacyWebSocketInputMembers.Any(
                     member => member.IsStream),
+                legacyWebSocketInputMembers.Any(member => !member.IsStream),
                 hasTransactionalInput,
                 hasTransactionalOwnedInput,
                 pad);

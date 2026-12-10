@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.Editor
                     "Phase181CustomInterfaceFixture.cs"));
                 var model =
                     FoxrunCodeGenerator
-                        .CollectReflectionGenerationModelForTransportProviders();
+                        .CollectReflectionGenerationModelForTransportProviders(requireComplete: true);
 
                 if (checkOnly)
                 {

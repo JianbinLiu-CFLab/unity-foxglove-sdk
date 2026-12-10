@@ -163,7 +163,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                     context.ReportDiagnostic(
                         Diagnostic.Create(
                             Diags.NotPartial,
-                            Location.None,
+                            first.MemberLocation,
                             first.ClassName));
                     continue;
                 }

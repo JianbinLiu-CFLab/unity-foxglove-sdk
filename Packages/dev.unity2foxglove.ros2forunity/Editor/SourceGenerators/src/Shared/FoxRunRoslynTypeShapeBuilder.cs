@@ -388,6 +388,8 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             var typeName = FullTypeName(type);
             return FoxServiceDtoTypeNames.IsScalar(typeName)
                    || type.SpecialType == SpecialType.System_Object
+                   || type.SpecialType == SpecialType.System_IntPtr
+                   || type.SpecialType == SpecialType.System_UIntPtr
                    || type.TypeKind == TypeKind.Interface
                    || type.IsAbstract
                    || type.TypeKind == TypeKind.Delegate

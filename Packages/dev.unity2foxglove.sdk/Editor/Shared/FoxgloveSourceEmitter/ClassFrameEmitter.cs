@@ -29,6 +29,7 @@ namespace Unity.FoxgloveSDK.Editor
             bool hasProviderAccess,
             bool hasInput,
             bool hasOwnedInput,
+            bool hasPendingInput,
             bool hasTransactionalInput,
             bool hasTransactionalOwnedInput,
             string pad)
@@ -80,6 +81,8 @@ namespace Unity.FoxgloveSDK.Editor
                 interfaces.Add("IFoxgloveInputSource");
             if (hasOwnedInput)
                 interfaces.Add("IFoxgloveOwnedInputSource");
+            if (hasPendingInput)
+                interfaces.Add("IFoxglovePendingInputSource");
             if (hasTransactionalInput)
                 interfaces.Add("IFoxgloveTransactionalInputSource");
             if (hasTransactionalOwnedInput)

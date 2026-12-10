@@ -112,7 +112,7 @@ namespace Unity.FoxgloveSDK.Editor
                     if (property.GetIndexParameters().Length != 0 || property.GetMethod == null || !property.GetMethod.IsPublic)
                         continue;
                     AddMember(fields, property.Name, FoxServiceDtoReflectionMembers.JsonPropertyName(property), property.PropertyType,
-                        IsPublicWritableProperty(property), depth, memo, stack);
+                        property.SetMethod?.IsPublic == true && HasAssignableSetter(property), depth, memo, stack);
                 }
             }
 
@@ -365,10 +365,10 @@ namespace Unity.FoxgloveSDK.Editor
                    Type.EmptyTypes,
                    modifiers: null) != null;
 
-        private static bool IsPublicWritableProperty(PropertyInfo property)
+        internal static bool HasAssignableSetter(PropertyInfo property)
         {
             var setter = property?.SetMethod;
-            if (setter == null || !setter.IsPublic)
+            if (setter == null)
                 return false;
 
             return !setter.ReturnParameter
