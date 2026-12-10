@@ -4087,6 +4087,7 @@
     "unity-playmode": [
       "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
       "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.SelectedFoxRunAddOnCreatesEndpointsInPlayMode",
+      "Unity2Foxglove.Tests.PlayMode.ReplayPublisherRecoveryTests.ReplayExitInsideUpdateReleasesPublisherSuppression",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitJsonRecoversAfterMalformedMessage",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitProtobufFrameTransformsWithJsonLikePrefixSetLocalPose",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitProtobufRecoversAfterMalformedMessage",

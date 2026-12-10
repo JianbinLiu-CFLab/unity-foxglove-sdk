@@ -414,7 +414,11 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             var frameStallStageStart = BeginFrameStallStageTiming();
-            _runtime?.Tick();
+            var tickRuntime = _runtime;
+            var replayOwnsPublishers = _replayState.LivePublishersDisabled && tickRuntime?.ReplayEnabled == true;
+            tickRuntime?.Tick();
+            if (replayOwnsPublishers && ReferenceEquals(_runtime, tickRuntime) && !tickRuntime.ReplayEnabled)
+                RestoreLivePublishers();
             RecordFrameStallStageTiming(ref frameStallStageStart, FrameStallStage.RuntimeTick);
             DrainClientEventQueue(_clientLifecycleEvents);
             RecordFrameStallStageTiming(ref frameStallStageStart, FrameStallStage.ClientLifecycleDrain);

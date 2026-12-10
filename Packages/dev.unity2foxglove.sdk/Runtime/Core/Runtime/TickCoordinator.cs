@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.Core
                         replay.ReportReplayReadFailure("panel query failed", failure);
                     }
 
-                    var tickFailure = replay.TickForRuntime(session, playbackClock.NowNs);
+                    replay.Tick(session, playbackClock.NowNs, out var tickFailure);
                     if (tickFailure != null)
                     {
                         ExternalCursorAdmission.ChangeReplayAdmission(replay, playbackClock, externalCursor, () =>

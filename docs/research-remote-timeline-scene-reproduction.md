@@ -308,7 +308,7 @@ python -B Scripts/smoke/replay/replay_pose_readiness.py --mode playmode
 python -B Scripts/smoke/replay/replay_pose_readiness.py --mode il2cpp
 ```
 
-The first command opens the Unity Editor and runs the experiment in its Play Mode. The second runs the same experiment in batch PlayMode. The third builds and runs a Windows x64 IL2CPP test player using Unity Test Framework. The driver accepts an explicit `--unity` executable and a `--repeats` count. Use `--prepare-only` to stage the inputs and write the exact command with status `NOT_RUN`.
+The first command opens the Unity Editor and runs the experiment in its Play Mode. The second runs the same experiment in batch PlayMode. The third builds and runs a Windows x64 IL2CPP test player using Unity Test Framework and the headless Dedicated Server target. The driver accepts an explicit `--unity` executable and a `--repeats` count. Use `--prepare-only` to stage the inputs and write the exact command with status `NOT_RUN`. [Unity Dedicated Server build](https://docs.unity3d.com/6000.0/Documentation/Manual/dedicated-server-build.html)
 
 Each run writes `command.json`, NUnit results, runtime metadata, raw POST and GET exchanges, ordered frame readings, and `summary.json` under `build/plan222/readiness/`. Re-score an existing run with `python -B Scripts/smoke/replay/replay_pose_readiness.py --summarize <run-directory>`. The Phase 188 IL2CPP snapshot smoke exercises the replay engine and serves as a Player preflight.
 
@@ -323,11 +323,13 @@ Each run writes `command.json`, NUnit results, runtime metadata, raw POST and GE
 
 M3 withheld all three declarations in the script-follow workload. All 45 declarations had a complete pose verdict, with 180 of 180 required pose readings and no timeouts, superseded requests or unscorable declarations. The median M3 declaration was 50.97 ms under light load and 319.73 ms under heavy load. Full distributions and raw evidence are in `build/plan222/readiness/playmode-f2af35513a7f/`, including the candidate worktree recorded in `command.json`. The three seeks per workload describe this run.
 
-The interactive Unity Editor and IL2CPP Player measurements are `NOT_RUN`. Any benefit to Follow pacing remains unmeasured.
+**Interactive Unity Editor, 2026-12-10.** Unity 6000.3.14f1 on Windows used Direct3D11 and completed the same 12 seeks. M0 recorded six false-ready results out of 12, with three in script follow and three in held POST. M1 recorded one out of 12 under heavy load. M2 recorded zero out of 12. M3 recorded zero out of nine and withheld all three script-follow declarations. The run captured all 180 required pose readings. Raw exchanges, latency distributions, and the exact Git revision are in `build/plan222/readiness/editor-ef85878cb9cf/`.
+
+The IL2CPP measurement remains `NOT_RUN`. The initial Windows Player build ended during shader compilation before reporting a test result. Its command and build log are in `build/plan222/readiness/il2cpp-c6815b7112a1/`. Follow pacing in Foxglove Desktop remains unmeasured.
 
 ## 13. Conclusion
 
-Foxglove can navigate a recorded curve and send the playhead time to Unity. The Windows benchmark measured the cost of finding the corresponding recorded samples on one quick fixture. Whether each mapped object matches its recorded local pose after a timeline seek remains an open question. The proposed experiment would answer it for two specified Unity frames by tying the measurement to that seek's dispatch receipt.
+Foxglove can navigate a recorded curve and send the playhead time to Unity. The Windows benchmark measures the cost of finding the corresponding recorded samples on one quick fixture. The Editor and batch PlayMode experiments connect each scored declaration to two sampled Unity frames and their reference poses. Their results cover the fixture and workloads in Section 12.1. The IL2CPP Player and timing with a live Foxglove Desktop panel remain open.
 
 ## References
 

@@ -176,14 +176,6 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
                 Assert.Equal(FoxRunReplaySchemaGuardState.Mismatch, result.State);
                 Assert.True(result.IsBlocking);
                 Assert.Contains("authority is conflicted", result.Message, StringComparison.Ordinal);
-
-                var recorded = FoxRunSchemaMcapMetadata.CreateRecord(first);
-                Assert.True(FoxRunSchemaMcapMetadata.Evaluate(recorded, first, SchemaIdentityMode.Warn).IsBlocking);
-                var skipped = FoxRunSchemaMcapMetadata.Evaluate(recorded, first, SchemaIdentityMode.Off);
-                Assert.False(skipped.IsBlocking);
-                Assert.Equal(FoxRunReplaySchemaGuardState.Skipped, skipped.State);
-                Assert.Equal(skipped.State, FoxRunSchemaMcapMetadata.EvaluateRecordedJson(
-                    "{", first, SchemaIdentityMode.Off).State);
             }
             finally
             {

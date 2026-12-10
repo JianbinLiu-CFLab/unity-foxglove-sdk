@@ -391,13 +391,8 @@ namespace Unity.FoxgloveSDK.Components
                 return;
             }
 
-            foreach (var pub in _disabledPublishers)
-            {
-                if (pub is FoxglovePublisherBase publisher)
-                {
-                    publisher.RestoreAfterReplay();
-                }
-            }
+            foreach (var publisher in _disabledPublishers)
+                (publisher as FoxglovePublisherBase)?.RestoreAfterReplay();
 
             _disabledPublishers.Clear();
             _replayState.LivePublishersDisabled = false;

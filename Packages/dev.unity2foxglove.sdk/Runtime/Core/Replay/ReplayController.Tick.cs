@@ -16,8 +16,8 @@ namespace Unity.FoxgloveSDK.Core
 {
     public partial class ReplayController
     {
-        internal Exception TickForRuntime(FoxgloveSession session, ulong nowNs)
-            => TickCore(session, nowNs, deferCallbacks: true, captureReadFailure: true);
+        internal void Tick(FoxgloveSession session, ulong nowNs, out Exception readFailure)
+            => readFailure = TickCore(session, nowNs, deferCallbacks: true, captureReadFailure: true);
 
         private Exception TickCore(FoxgloveSession session, ulong nowNs, bool deferCallbacks, bool captureReadFailure)
         {

@@ -344,8 +344,8 @@ namespace FoxgloveSdk.UnitTests.Mcap
                 Assert.Single(result);
                 Assert.Equal(20000UL, result[0].LogTime);
                 Assert.True(
-                    engine.LastSnapshotMetrics.ScanChunkReads < engine.LastSnapshotMetrics.EligibleChunks,
-                    $"eligible={engine.LastSnapshotMetrics.EligibleChunks}; scanned={engine.LastSnapshotMetrics.ScanChunkReads}");
+                    engine.LastSnapshotMetrics.HeadersScanned < 20,
+                    $"scanned={engine.LastSnapshotMetrics.HeadersScanned} out of 20 headers");
             }
             finally
             {

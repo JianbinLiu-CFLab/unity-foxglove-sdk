@@ -61,7 +61,8 @@ def build_command(unity: Path, mode: str, output: Path) -> list[str]:
     if mode == "il2cpp":
         settings = output / "test-settings.json"
         write_json(settings, {"scriptingBackend": "IL2CPP"})
-        command.extend(["-testPlatform", "StandaloneWindows64", "-testSettingsFile", str(settings),
+        command.extend(["-buildTarget", "StandaloneWindows64", "-standaloneBuildSubtarget", "Server",
+                        "-testPlatform", "StandaloneWindows64", "-testSettingsFile", str(settings),
                         "-buildPlayerPath", str(output / "player")])
     else:
         command.extend(["-testPlatform", "PlayMode"])
