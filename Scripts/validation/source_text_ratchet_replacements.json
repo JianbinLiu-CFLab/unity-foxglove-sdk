@@ -3959,6 +3959,15 @@
       "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "Retire the legacy playback-control validator after replacing its fake transport scenario with maintained session tests.",
       "replacement": "The wire tests verify request IDs per client through interleaved playback replies."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/RvizStandardRos2ValidationOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "fa56e591f6be0f8e803a3fddec640bc27fdfd2803ce1db60db7d5baff5456a79",
+      "head_signature": "6edd0ab0dfe1557737a20fcee19278edae1d3e6e3f42b15cea63fbb304e3c9a6",
+      "reason": "Drop the checks that read the Phase 11 and Phase 12 runtime validation sources before those flags retire.",
+      "replacement": "McapReaderAndReplayLoadTests and McapCompressionAndSessionMetadataTests run the Phase 11 and Phase 12 behavior; the Phase 13, boundary-scan and secret-scan checks remain."
     }
   ],
   "required_behavior_runs": {

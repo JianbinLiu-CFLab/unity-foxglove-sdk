@@ -40,13 +40,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             // Chunk with 2 messages
             var chunkMs = new MemoryStream();
             WriteMcapMessage(chunkMs, 1, 0, 1000, 1000, new byte[] { 1 });
+            var secondMessageOffset = (ulong)chunkMs.Position;
             WriteMcapMessage(chunkMs, 1, 1, 2000, 2000, new byte[] { 2 });
             // MessageIndex
             var miMs = new MemoryStream();
             McapWriter.WriteU16(miMs, 1);
             McapWriter.WriteU32(miMs, 2 * 16); // 2 entries * 16 bytes
             McapWriter.WriteU64(miMs, 1000); McapWriter.WriteU64(miMs, 0);
-            McapWriter.WriteU64(miMs, 2000); McapWriter.WriteU64(miMs, 22);
+            McapWriter.WriteU64(miMs, 2000); McapWriter.WriteU64(miMs, secondMessageOffset);
             // Write chunk
             var chunkOff = (ulong)ms.Position;
             var chunkData = new MemoryStream();
@@ -219,14 +220,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             File.WriteAllBytes(path, data);
             try
             {
-                var engine = new McapReplayEngine();
+                using var engine = new McapReplayEngine();
                 engine.Load(path);
                 Assert.True(engine.IsLoaded, "Replay engine loaded");
                 Assert.True(engine.CanSeek, "CanSeek true");
                 Assert.True(engine.StartTimeNs == 1000, "StartTime correct");
                 Assert.True(engine.EndTimeNs == 2000, "EndTime correct");
                 Assert.True(engine.Channels.Count == 1, "Has 1 channel");
-                engine.Dispose();
             }
             finally { File.Delete(path); }
         }
@@ -243,7 +243,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             File.WriteAllBytes(path, data);
             try
             {
-                var engine = new McapReplayEngine();
+                using var engine = new McapReplayEngine();
                 engine.Load(path);
                 // Seek to start to set _lastEmitTime and _elapsedNs correctly
                 engine.Seek(0);
@@ -254,8 +254,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 Assert.True(msgs != null, "Tick returns list");
                 Assert.True(msgs.Count > 0, "Tick emits messages when nowNs past messages");
                 Assert.True(engine.IsLoaded, "Engine still loaded after Tick");
-
-                engine.Dispose();
             }
             finally { File.Delete(path); }
         }

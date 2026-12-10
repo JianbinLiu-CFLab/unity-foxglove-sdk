@@ -21,6 +21,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Core.Session
 {
     /// <summary>Verifies Foxglove client message handling through the transport contract.</summary>
+    [Trait("Domain", "Session")]
     public sealed partial class FoxgloveSessionWireTests
     {
         private static readonly DefaultSchemaRegistry WireCoreSchemas = BuildWireCoreSchemaRegistry();

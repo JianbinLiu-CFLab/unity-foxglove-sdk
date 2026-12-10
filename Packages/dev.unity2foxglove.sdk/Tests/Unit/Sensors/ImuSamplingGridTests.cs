@@ -11,6 +11,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     /// <summary>Verifies the timing grid and queue capacity for virtual IMU samples.</summary>
+    [Trait("Domain", "Sensors")]
     public sealed class ImuSamplingGridTests
     {
         /// <summary>Sampling stays on the requested grid above and below the physics tick rate.</summary>

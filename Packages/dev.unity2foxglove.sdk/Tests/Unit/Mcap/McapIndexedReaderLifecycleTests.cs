@@ -11,6 +11,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     /// <summary>Verifies file ownership when opening an invalid MCAP.</summary>
+    [Trait("Domain", "Mcap")]
     public sealed class McapIndexedReaderLifecycleTests
     {
         /// <summary>Opening a malformed MCAP releases the file even though initialization fails.</summary>

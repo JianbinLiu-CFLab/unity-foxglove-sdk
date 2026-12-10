@@ -18,6 +18,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.FoxRun
 {
     /// <summary>Verifies published samples through the policy and the compiled emitter output.</summary>
+    [Trait("Domain", "FoxRun")]
     public sealed class FoxRunChangePolicyTests
     {
         /// <summary>Fixed rate, first values, changes, and heartbeat expiry produce the expected decision.</summary>

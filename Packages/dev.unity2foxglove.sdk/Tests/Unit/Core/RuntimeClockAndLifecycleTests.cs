@@ -48,6 +48,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.True(diff < 1_000_000_000UL, $"NowUnixTimeNs within 1s of system time (diff={diff}ns)");
         }
 
+        [Fact]
+        public void UnixAnchorPreservesSubMillisecondTicks()
+        {
+            var wallClock = new DateTimeOffset(1970, 1, 1, 1, 0, 1, TimeSpan.FromHours(1)).AddTicks(1234);
+
+            Assert.Equal(1_000_123_400L, FoxgloveTimeUtil.ComputeUnixAnchorNanoseconds(wallClock));
+        }
+
         /// <summary>
         /// <c>SystemClock.NowNs</c> must agree with
         /// <c>FoxgloveTimeUtil.NowUnixTimeNs</c> within 1 second.
