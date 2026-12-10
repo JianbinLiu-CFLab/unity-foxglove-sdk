@@ -807,10 +807,7 @@ def _verify_count_ratchet(
             root, revision, failures, (base_tokens, base_semantics), (head_tokens, head_semantics), base_rows, rows
         )
     )
-    behavior_retirements = _approved_behavior_retirements(root, revision, base_rows, head_files, failures)
-    for path, flags in sorted(behavior_retirements.items()):
-        print(f"SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED file={path} flags={','.join(sorted(flags))}")
-    retired_paths |= set(behavior_retirements)
+    retired_paths |= set(_approved_behavior_retirements(root, revision, base_rows, head_files, failures))
 
     helper_files = {
         str(row.get("file", ""))

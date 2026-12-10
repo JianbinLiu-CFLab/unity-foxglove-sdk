@@ -173,4 +173,6 @@ def _approved_behavior_retirements(
     head_folded = head.lower()
     if projected != head or any(b'"' + flag.lower() + b'"' in head_folded for flag in flags):
         return {}
+    for path, selected in sorted(retirements.items()):
+        print(f"SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED file={path} flags={','.join(sorted(selected))}")
     return retirements
