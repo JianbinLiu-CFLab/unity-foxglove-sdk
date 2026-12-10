@@ -11,8 +11,6 @@ using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Protocol;
-using Unity.FoxgloveSDK.Schemas;
-using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
@@ -130,7 +128,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         {
             var directory = Path.Combine(Path.GetTempPath(), "u2f-recording-snapshot-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
-            var runtime = new FoxgloveRuntime(new RecordingSnapshotTransport(), new SystemClock(), new DefaultSchemaRegistry());
+            var runtime = new FoxgloveRuntime();
             try
             {
                 scenario(runtime, directory);
@@ -141,38 +139,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 Directory.Delete(directory, recursive: true);
             }
         }
-    }
-
-    /// <summary>Transport that accepts every frame and never reports clients.</summary>
-    internal sealed class RecordingSnapshotTransport : IFoxgloveTransport
-    {
-        public bool IsRunning { get; private set; }
-
-        public event Action<uint> OnClientConnected { add { } remove { } }
-        public event Action<uint> OnClientDisconnected { add { } remove { } }
-        public event Action<uint, string> OnTextReceived { add { } remove { } }
-        public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
-
-        public void Start(string host, int port) => IsRunning = true;
-
-        public void Stop() => IsRunning = false;
-
-        public void SendText(uint clientId, string json)
-        {
-        }
-
-        public void SendBinary(uint clientId, byte[] data)
-        {
-        }
-
-        public void BroadcastText(string json)
-        {
-        }
-
-        public void BroadcastBinary(byte[] data)
-        {
-        }
-
-        void IDisposable.Dispose() => IsRunning = false;
     }
 }

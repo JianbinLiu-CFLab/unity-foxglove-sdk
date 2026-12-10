@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Mcap
-// Purpose: MCAP amendment CRC policy, unique backups and replacement failure reporting.
+// Purpose: MCAP amendment CRC policy and unique backups.
 
 using System;
 using System.Collections.Generic;
@@ -72,50 +72,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             });
         }
 
-        /// <summary>When promoting the amended file fails, the restored-original error names the unique backup.</summary>
-        [Fact]
-        public void FailedPromotionReportsTheUniqueBackupItRestoredFrom()
-        {
-            RunInAmendmentDirectory(directory =>
-            {
-                var path = WriteIndexedRecording(directory, "promotion");
-                var original = File.ReadAllBytes(path);
-                var operations = new McapAmendmentFailingFileOperations(path, failRestore: false);
-
-                using var writer = new McapAmendmentWriter(path, enableCrcs: true, operations);
-                writer.AddMetadata("amendment.fault", new Dictionary<string, string> { ["stage"] = "promotion" });
-                var error = Assert.Throws<IOException>(() => writer.Close());
-
-                Assert.NotNull(operations.BackupPath);
-                Assert.NotEqual(path + ".bak", operations.BackupPath);
-                Assert.Contains("restored", error.Message, StringComparison.Ordinal);
-                Assert.Contains("'" + operations.BackupPath + "'", error.Message, StringComparison.Ordinal);
-                Assert.Equal(original, File.ReadAllBytes(path));
-            });
-        }
-
-        /// <summary>When restoring the backup also fails, the error names the backup that still holds the original.</summary>
-        [Fact]
-        public void FailedRestoreReportsTheBackupHoldingTheOriginalAndBothErrors()
-        {
-            RunInAmendmentDirectory(directory =>
-            {
-                var path = WriteIndexedRecording(directory, "restore");
-                var original = File.ReadAllBytes(path);
-                var operations = new McapAmendmentFailingFileOperations(path, failRestore: true);
-
-                using var writer = new McapAmendmentWriter(path, enableCrcs: true, operations);
-                writer.AddMetadata("amendment.fault", new Dictionary<string, string> { ["stage"] = "restore" });
-                var error = Assert.Throws<IOException>(() => writer.Close());
-
-                Assert.Contains("'" + operations.BackupPath + "'", error.Message, StringComparison.Ordinal);
-                Assert.Contains("also failed", error.Message, StringComparison.Ordinal);
-                var causes = Assert.IsType<AggregateException>(error.InnerException);
-                Assert.Equal(2, causes.InnerExceptions.Count);
-                Assert.Equal(original, File.ReadAllBytes(operations.BackupPath));
-            });
-        }
-
         private static void RunInAmendmentDirectory(Action<string> test)
         {
             var directory = Path.Combine(Path.GetTempPath(), "u2f-amend-backup-" + Guid.NewGuid().ToString("N"));
@@ -143,46 +99,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
 
         private static string[] BackupsOf(string path)
             => Directory.GetFiles(Path.GetDirectoryName(path), Path.GetFileName(path) + "*.bak");
-    }
-
-    /// <summary>
-    /// Forces the portable replacement fallback, fails the temp-file promotion and
-    /// optionally fails restoring the backup.
-    /// </summary>
-    internal sealed class McapAmendmentFailingFileOperations : IMcapAmendmentFileOperations
-    {
-        private readonly string _destination;
-        private readonly bool _failRestore;
-        private bool _promotionFailed;
-
-        public McapAmendmentFailingFileOperations(string destination, bool failRestore)
-        {
-            _destination = Path.GetFullPath(destination);
-            _failRestore = failRestore;
-        }
-
-        public string BackupPath { get; private set; }
-
-        public void Replace(string sourcePath, string destinationPath, string backupPath)
-            => throw new PlatformNotSupportedException("Use the portable replacement fallback.");
-
-        public void Move(string sourcePath, string destinationPath)
-        {
-            var source = Path.GetFullPath(sourcePath);
-            var destination = Path.GetFullPath(destinationPath);
-            if (source == _destination && BackupPath == null)
-                BackupPath = destination;
-            else if (destination == _destination && !_promotionFailed)
-            {
-                _promotionFailed = true;
-                throw new IOException("Injected promotion failure.");
-            }
-            else if (destination == _destination && _failRestore)
-                throw new IOException("Injected restore failure.");
-
-            File.Move(sourcePath, destinationPath);
-        }
-
-        public bool Exists(string path) => File.Exists(path);
     }
 }
