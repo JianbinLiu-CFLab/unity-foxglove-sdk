@@ -86,7 +86,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "164-14C-4: FoxRun Update performs at most one direct MonoBehaviour type-test per source");
             Check(scheduled.Contains("explicitTrigger: false", StringComparison.Ordinal)
                   && scheduled.Contains("FoxgloveLog_MarkPublished", StringComparison.Ordinal),
-                "164-14C-5: scheduled dispatch resets timing state and marks accepted publishes");
+                "164-14C-5: scheduled dispatch marks accepted non-explicit publishes");
 
             var state = default(FixedRatePublishState);
             var first = FixedRatePublishScheduler.ShouldPublish(0d, 10f, ref state, false);
