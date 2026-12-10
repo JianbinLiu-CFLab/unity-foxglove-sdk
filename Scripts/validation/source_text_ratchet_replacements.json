@@ -825,21 +825,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
       "validation_flag": "--phase163-55",
       "class": "C",
-      "reason": "Cover the advance and seek behavior in the runtime, with the literal-brace test retained.",
-      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
-      "base_signature": "a39ea178392447fa6a35cdaad34a7502e78de27bbf2478c7dfd0c3975b6b653c",
-      "head_signature": "2e66cdcf2176a11a0aebc9addefec66e6aa2eaeda25896bc74859e1649833654",
+      "base_signature": "2e66cdcf2176a11a0aebc9addefec66e6aa2eaeda25896bc74859e1649833654",
+      "head_signature": "7c9464c43ea3223ecac8e42a81dd9aab389471ee0a8358b9056e82b072a506de",
+      "reason": "Phase 222 replaces these source checks with executable behavior tests (22 -> 19 rows).",
+      "replacement": "Source identity for direct file and data requests is checked against the opened recording.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
-          "sha256": "d7a63e7b29e75ca47d8001269a5cc717195e7b0943fe06ee9c84ae917e9149e8",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.PublicDataRequiresTheOpenedRecordingToMatchTheRequestedId",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneSnapshot.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
-          "sha256": "8df0d974cf20f2034f5f41bafb364afea29ba674d85d1d9c67df0d5da53d3088",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.FileHttpResponseDescribesTheOpenedRecording",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.TaggedHttpDataRejectsPublicationDuringTheVersionLookup",
           "lane": "sdk-xunit"
         }
       ]
@@ -884,10 +890,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
       "validation_flag": "--phase163-55",
       "class": "HARNESS",
-      "reason": "Cover the advance and seek behavior in the runtime, with the literal-brace test retained.",
-      "replacement": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames, Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExplicitForwardCursorSeekAppliesLatestSceneSample",
-      "base_signature": "28936813825c5c9e0ede7afd22e5d837ad38e49d001b7496f74375e6b185fdb2",
-      "head_signature": "9a9cbb553f875780fea9fd51d3c84e61408a03183ce536736980ab465b9de28c"
+      "base_signature": "9a9cbb553f875780fea9fd51d3c84e61408a03183ce536736980ab465b9de28c",
+      "head_signature": "845f9e689ac856f7e620677463d52d4affd2a99f6042db039ef9103c2c5cb1a9",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase117Validation.cs",
@@ -2447,22 +2453,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "734616883922a86eb14bf62e7e8b77929f6d1b0b1780c98adec1a261a3079c81",
-      "head_signature": "6a8d789413191d149818fdc53ba202cb98554493e2bdb1c89b471de8966977a4",
-      "reason": "Remove 1 duplicate source predicates with their exact retained witnesses.",
-      "replacement": "Reviewed retained checks in SampleToolingOptimizationTests.cs.",
-      "retained_assertions": [
-        {"base_signature": "667235397eb6700a05db0d1da519e47a4c98b948044091ab349043999aed5a8a", "head_signature": "b07626703f12654fb011fcd82eef425046a319a6c02c583a2e1b1cda5b5d707d"}
-      ]
+      "base_signature": "6a8d789413191d149818fdc53ba202cb98554493e2bdb1c89b471de8966977a4",
+      "head_signature": "a8b2f3dc4829c2f5e6cf7f97a920df64c436ff2c5f7a30c99f48727ae2872fdd",
+      "reason": "Phase 222 rewrites this assertion for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed assertion transition in the same validation."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "717470c603b6d97b8212a67da2437eba5f814c3afc724c3fb86ccb9c59baa6be",
-      "head_signature": "169e120a21f7a121dbd033d7620789b4edcfb4bd30a9c17f64f159096bbd5aec",
-      "reason": "Pin the surviving validation harness reviewed for Phase 219 Batch 9.",
-      "replacement": "Surviving validation with the reviewed cleanup and retained checks."
+      "base_signature": "169e120a21f7a121dbd033d7620789b4edcfb4bd30a9c17f64f159096bbd5aec",
+      "head_signature": "01f1fd2897ebd7acbccfdc0e592a9fa058496dc6202de8c164b5e17186bf6db6",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
@@ -2601,15 +2604,21 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_11Validation.cs",
       "validation_flag": "--phase140-11",
       "class": "C",
-      "reason": "Retire 1 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
-      "replacement": "CreateSliceRejectsCapBeforeReadingRecordsBeyondBudget",
-      "base_signature": "f11e961afca91b07a7ab17b59183765f7bb613ed5d1a182d3b38927d92a56415",
-      "head_signature": "376e0222ff2c65725c7bdfb1497ca6eb165cbd0e4bd0a59bd5ae5c2403242dc1",
+      "base_signature": "376e0222ff2c65725c7bdfb1497ca6eb165cbd0e4bd0a59bd5ae5c2403242dc1",
+      "head_signature": "b19ae3c21dd1e0c8d5aa396f84b06a8450c1f5bb4eeb130161bfa2efa1494823",
+      "reason": "Phase 222 replaces these source checks with executable behavior tests (19 -> 16 rows).",
+      "replacement": "Range responses honor the in-memory cap and a missing recording reports not-found through the public and HTTP paths.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RemoteMcapRangeWriterTests.cs",
-          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapRangeWriterTests.CreateSliceRejectsCapBeforeReadingRecordsBeyondBudget",
-          "sha256": "bd256e17252ba9299f1817a314d0e83113ac63f0c23d2e90abc7919a03ca8387",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.BufferedAndTimeCutRequestsHonorTheConfiguredLimit",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.MissingRecordingReportsNotFoundToPublicAndHttpClients",
           "lane": "sdk-xunit"
         }
       ]
@@ -2618,10 +2627,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_11Validation.cs",
       "validation_flag": "--phase140-11",
       "class": "HARNESS",
-      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
-      "replacement": "Phase 219 Phase140_11Validation harness",
-      "base_signature": "9452f299e21f23fd8d1667d567e7c23539f59bacd1a16c7bc61cbc46386bbc15",
-      "head_signature": "1eb66efa828d3f87d8f036a868cd6782663f00eb5debd627d1b11f0ff3c9e73f"
+      "base_signature": "1eb66efa828d3f87d8f036a868cd6782663f00eb5debd627d1b11f0ff3c9e73f",
+      "head_signature": "b10f671d3b864003a2f3bf3d1dba6aa9ea39f64ca318e3acd0bd525caa2640f2",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_3Validation.cs",
@@ -2714,15 +2723,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_11Validation.cs",
       "validation_flag": "--phase164-11",
       "class": "C",
-      "reason": "Retire 1 source predicates for the MCAP or replay behavior exercised by the listed SDK tests.",
-      "replacement": "PendingQueueSortsAgainAfterSortedQueueReceivesMoreMessages",
-      "base_signature": "b1ee97bdd2da1b2ef44bd0589f580fd3d8c4337e869669f20978feafb061231e",
-      "head_signature": "de1d3b2a825bda776845fd8d60229dc7422a87be742131a6f9a2c4725ae3711f",
+      "base_signature": "de1d3b2a825bda776845fd8d60229dc7422a87be742131a6f9a2c4725ae3711f",
+      "head_signature": "dfb59663fd2b0ccfd7487d83353c9587c37b1745c411f8a8e90660641ebbafb7",
+      "reason": "Phase 222 replaces these source checks with executable behavior tests (27 -> 16 rows).",
+      "replacement": "The manifest stamp cache and replay publish topic labeling are exercised through public requests and session dispatch.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/McapReplayHelperExtractionTests.cs",
-          "test": "Unity.FoxgloveSDK.Tests.Replay.McapReplayHelperExtractionTests.PendingQueueSortsAgainAfterSortedQueueReceivesMoreMessages",
-          "sha256": "d3d97e7d6358968f570bfdbbea94ad5cf7b92f6792166f8f7ef400e6a5a76b85",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/ConcurrentManifestReadsShareInitialNativeStampHash.cs",
+          "sha256": "712588d2abb47e1522614cb3bdda4b187fbdd26fd3c67842446ba774650bcd41",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ConcurrentManifestReadsShareInitialNativeStampHash",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheKeepsSuccessfulBytesAndDefendsThePublicCopy",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayControllerSessionDispatchTests.cs",
+          "sha256": "7d17e1393a9541c0a8cdf0f3ccdb4a04367b77a26a06c2e1cafbf04c34519059",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.ReplayControllerSessionDispatchTests.ReplacingRecordingDuringTimeBroadcastDoesNotRelabelTheOldTick",
           "lane": "sdk-xunit"
         }
       ]
@@ -2731,10 +2752,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_11Validation.cs",
       "validation_flag": "--phase164-11",
       "class": "HARNESS",
-      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
-      "replacement": "Phase 219 Phase164_11Validation harness",
-      "base_signature": "4000bde517144d9c4d868027feca2ff70efdd61a8da42f95a0bae90dc25d1769",
-      "head_signature": "fa9565709c76eb2456a5a091c611afc1203a260829193c6cb79e857e849f8b33"
+      "base_signature": "fa9565709c76eb2456a5a091c611afc1203a260829193c6cb79e857e849f8b33",
+      "head_signature": "215bf718c3a5b771d9f36402aaac0175655b99e65045da4343f57855a9f1d2ae",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs",
@@ -4408,6 +4429,239 @@
       "class": "HARNESS",
       "base_signature": "4e2c401b82953d479d9253380278689080312d184dc7cb30ba7e07b3e5b0624b",
       "head_signature": "903280b21a30c2f31d54aba3820d8291ba5777a694b8e6d66752c1249571e4c0"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115DValidation.cs",
+      "validation_flag": "--phase115d",
+      "class": "C",
+      "base_signature": "2600fa5b46561edea9d7f92383b0d6ae1a588c0b78008e57bbf150cec071c90a",
+      "head_signature": "ab7cba1a9dcaa4008b79954b841286bec4b2f0b550a19c4e3af449d655c0ad51",
+      "reason": "Phase 222 replaces these source checks with executable behavior tests (21 -> 20 rows).",
+      "replacement": "Model color overrides now live in ReplayModelColorOverride; PlayMode applies and clears overrides on real renderers.",
+      "behavior_tests": [
+        {
+          "file": "Unity2Foxglove/Assets/Tests/PlayMode/ReplayPose/ReplaySceneAdapterContractTests.cs",
+          "sha256": "521a2372858a350255caa0eaea8afedba51d3438cc93ec99184bfd758521b903",
+          "test": "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ModelColorOverrideRestoresBaseline",
+          "lane": "unity-playmode"
+        },
+        {
+          "file": "Unity2Foxglove/Assets/Tests/PlayMode/ReplayPose/ReplaySceneAdapterContractTests.cs",
+          "sha256": "521a2372858a350255caa0eaea8afedba51d3438cc93ec99184bfd758521b903",
+          "test": "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ModelWithoutOverrideLeavesCubeColorOnTheSameTarget",
+          "lane": "unity-playmode"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_3Validation.cs",
+      "validation_flag": "--phase134-3",
+      "class": "C",
+      "base_signature": "29f1c0af57deadfacf11ffd35f26d75b0bb9d4f3ecd6006b82d2c3e20e09c13b",
+      "head_signature": "810d7ac37d0d5af31b1bbb8d34394194cf21014c8e99d90cbf403240cf078b30",
+      "reason": "Phase 222 replaces these source checks with executable behavior tests (6 -> 3 rows).",
+      "replacement": "The replay transport fanout test observes that callbacks run without the engine lock held.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayControllerLifecycleTests.cs",
+          "sha256": "77b90c9c16d955ba313f1a75457d237e2c9f701aac8183652eb138913c32e24c",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.ReplayControllerLifecycleTests.ReplayTransportFanoutDoesNotHoldEngineLock",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_11Validation.cs",
+      "validation_flag": "--phase140-11",
+      "class": "A",
+      "base_signature": "71acb1a04965f8bce020abeccfd67fe51daf20269631c85c8f2bba98371627f3",
+      "head_signature": "08fa51805a83a7407f70ec9d29ecf0796c0f247acf26b07c99140da43c5c94f5",
+      "reason": "Phase 222 rewrites this assertion for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed assertion transition in the same validation."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_11Validation.cs",
+      "validation_flag": "--phase163-11",
+      "class": "C",
+      "base_signature": "6c60a6c691a1eea2b9972e1bfdd980389ccbfcf2673dc052128a9baa9e284574",
+      "head_signature": "43ac5d04457492f68585d0a077d1297b48ac54fc81077e1c110b9d9f9ef87a77",
+      "reason": "Phase 222 replaces these source checks with executable behavior tests (9 -> 7 rows).",
+      "replacement": "The cap and manifest cache stamp checks are exercised through data and manifest requests.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.BufferedAndTimeCutRequestsHonorTheConfiguredLimit",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/ConcurrentManifestReadsShareInitialNativeStampHash.cs",
+          "sha256": "712588d2abb47e1522614cb3bdda4b187fbdd26fd3c67842446ba774650bcd41",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ConcurrentManifestReadsShareInitialNativeStampHash",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
+          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
+          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheKeepsSuccessfulBytesAndDefendsThePublicCopy",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_11Validation.cs",
+      "validation_flag": "--phase164-11",
+      "class": "A",
+      "base_signature": "007564596c449a261a15435f1346a2a4861a24fccb548759c9481a8669b32ba5",
+      "head_signature": "6c09c399b170d0507438067d5b127cfacd792085fc751ab04bbf285fe2ae9e43",
+      "reason": "Phase 222 rewrites this assertion for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed assertion transition in the same validation."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_38Validation.cs",
+      "validation_flag": "--phase164-38",
+      "class": "C",
+      "base_signature": "3a5505276affe2c648421d4658b56b5571bf2188c9989e5a175699b25f58aa86",
+      "head_signature": "0f78b7c57834355d32de01224df1ad517ff067666f0fb63c48894432e3922313",
+      "reason": "Phase 222 replaces these source checks with executable behavior tests (32 -> 26 rows).",
+      "replacement": "External cursor drain behavior is exercised through the cursor wire and drain tests.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayCursorWireAndDrainTests.cs",
+          "sha256": "7f5a10c73364d4fee7718c4d84ed1b331cd965eac07da795bd5f3b11ea62f6b4",
+          "test": "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.IdleSnapshotDrainReturnsWhileAnAppliedCallbackOwnsTheGate",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayCursorWireAndDrainTests.cs",
+          "sha256": "7f5a10c73364d4fee7718c4d84ed1b331cd965eac07da795bd5f3b11ea62f6b4",
+          "test": "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.SnapshotDrainKeepsLeaseLessDuplicateDetectionUntilDisabled",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayCursorWireAndDrainTests.cs",
+          "sha256": "7f5a10c73364d4fee7718c4d84ed1b331cd965eac07da795bd5f3b11ea62f6b4",
+          "test": "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.SnapshotDrainSelectsTheCurrentPendingRequestAfterWaitingForLease",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_55Validation.cs",
+      "validation_flag": "--phase164-55",
+      "class": "A",
+      "base_signature": "46708a6c4470cd099d4ee092a9e429d59fa7f358793b9695f4ad1c44464c1f7a",
+      "head_signature": "e7bac82fbefe091040c3ef45e6df7dd47d10d52c5dd790890c243028741b8ddc",
+      "reason": "Phase 222 rewrites this assertion for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed assertion transition in the same validation."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_55Validation.cs",
+      "validation_flag": "--phase164-55",
+      "class": "C",
+      "base_signature": "0ed01476d80212b1fb4bf2713e89bff766e503ca4ca31b7e9c7cd024c417eaf8",
+      "head_signature": "303c3fd9f60d1baa8e2ab85668b1ec1ef00192ee90418c9da7d1e141df1add54",
+      "reason": "Phase 222 rewrites this assertion for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed assertion transition in the same validation."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase13Validation/TestClientPublishMessageIndex.cs",
+      "validation_flag": "--phase13",
+      "class": "HARNESS",
+      "base_signature": "d85a5baf4919e33e057df3fc4092ed8cd6bcb5fde9b08f1c33bf060bb4ed7b9e",
+      "head_signature": "4dd83f4669f9d5ebdf4daa23ea916d2c36050009e81d16a5a5d66cf19d627493",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115DValidation.cs",
+      "validation_flag": "--phase115d",
+      "class": "HARNESS",
+      "base_signature": "77eb6a61acde0a0d5b2a2d2a84a34edbc6fab67d44be9387597dd6f2f5201b53",
+      "head_signature": "39958f0d971ac7ca521cce37468ef00941b7ad44e1ddcdf8d44e1cb08e234ce7",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115GValidation.cs",
+      "validation_flag": "--phase115g",
+      "class": "HARNESS",
+      "base_signature": "4d37e745ba5db2b7cb227bdd501426321a7d79760fff2d631eb87d74e59a5974",
+      "head_signature": "658060568cbdd3345b6271a51f520b6799141972dc649c78429d244b75b92740",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_3Validation.cs",
+      "validation_flag": "--phase134-3",
+      "class": "HARNESS",
+      "base_signature": "8e1a46cd5c02d844e6417d8939d8a350a7abcb97b1b002230bf5f621cbc07276",
+      "head_signature": "6f59df55d814580387ece2231eabe03b4d71dec311a73a3c8ee5dcb641003501",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_11Validation.cs",
+      "validation_flag": "--phase163-11",
+      "class": "HARNESS",
+      "base_signature": "958c7983dc747050a3da54c7c539315fbe016244e25ae703c6773d7b8933384c",
+      "head_signature": "daf124893f88a51da62b28d779610c1f2627ddf01cf9d8fc83d7bdd76546a604",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_38Validation.cs",
+      "validation_flag": "--phase164-38",
+      "class": "HARNESS",
+      "base_signature": "66c298db6e9cfd772ec34b7c71e8af7267edbd4e9b21845910d4b552caf147e9",
+      "head_signature": "9544e63e0df5a415949ec80c2ef3fac31be15bec69dd440e3884f09054b040fc",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_55Validation.cs",
+      "validation_flag": "--phase164-55",
+      "class": "HARNESS",
+      "base_signature": "9f907cdd75cab2235ef043016ddc694e8e341888fc6f74f1b74d3d0f28256342",
+      "head_signature": "e80661316a5d1c04d1d79f80848f16db1dc4ee6bc596c5ce923336678f597c12",
+      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
+      "replacement": "Exact reviewed harness transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapReplayPerformanceMetricsTests/IndexedHistoryFallsBackForDuplicateLogTimesAtSelectionBoundary.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "3e690db1fb038be79390950aca3b129ba137f1c3",
+      "head_signature": "ce4b23fa2617df73d32a62100921bdd6624d9473",
+      "reason": "Phase 222 updates expectations in this zero-row SDK test for the replay contract changes.",
+      "replacement": "Exact reviewed blob transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "faafd335c8bbe1a5ba32a0ff2e2cb474be095dcd",
+      "head_signature": "a5113c9272fee7c94e761ae6fbfe43dafc3ab206",
+      "reason": "Phase 222 updates expectations in this zero-row SDK test for the replay contract changes.",
+      "replacement": "Exact reviewed blob transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ReplayCursorProgressEndpointTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "9dc15f2a47f3dbaaa6233bd52ab02e44a74f074f",
+      "head_signature": "d60be0299d28aebb04ec78a7c25131e9d99aee23",
+      "reason": "Phase 222 updates expectations in this zero-row SDK test for the replay contract changes.",
+      "replacement": "Exact reviewed blob transition."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_11Validation.cs",
+      "validation_flag": "SourceShapeGuards",
+      "class": "READER",
+      "base_signature": "a3cc0cf05131365e63d37359adc6758bf9d8214f8986f91a71bfb82363e1ee3c",
+      "head_signature": "e9a15b1f9d1d69cc3288483105de616506a93de8388926fc514d0cb162d5b4dd",
+      "reason": "Drop 163-11E-1 after the remote data source cache rewrite removed the checked stamp comparison.",
+      "replacement": "RemoteMcapHttpServerBoundaryTests manifest cache tests"
     }
   ],
   "required_behavior_runs": {
