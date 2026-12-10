@@ -232,8 +232,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         }
 
         /// <summary>
-        /// Loads a file, seeks to start, plays, then ticks past the last
-        /// message time and verifies messages are emitted.
+        /// Seeking to the first message's timestamp includes that message. Ticking through the
+        /// last message preserves the order, timestamps and payloads of both messages.
         /// </summary>
         [Fact]
         public void ReplayEngineTick()
@@ -245,14 +245,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             {
                 using var engine = new McapReplayEngine();
                 engine.Load(path);
-                // Seek to start to set _lastEmitTime and _elapsedNs correctly
-                engine.Seek(0);
+                engine.Seek(engine.StartTimeNs);
                 engine.Play();
 
-                // Tick with a time past the last message: all messages should emit
-                var msgs = engine.Tick(2000);
-                Assert.True(msgs != null, "Tick returns list");
-                Assert.True(msgs.Count > 0, "Tick emits messages when nowNs past messages");
+                Assert.Collection(engine.Tick(engine.EndTimeNs),
+                    first =>
+                    {
+                        Assert.Equal(engine.StartTimeNs, first.LogTime);
+                        Assert.Equal(1000UL, first.PublishTime);
+                        Assert.Equal(new byte[] { 1 }, first.Data);
+                    },
+                    second =>
+                    {
+                        Assert.Equal(engine.EndTimeNs, second.LogTime);
+                        Assert.Equal(2000UL, second.PublishTime);
+                        Assert.Equal(new byte[] { 2 }, second.Data);
+                    });
                 Assert.True(engine.IsLoaded, "Engine still loaded after Tick");
             }
             finally { File.Delete(path); }

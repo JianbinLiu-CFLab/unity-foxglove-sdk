@@ -1461,10 +1461,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
       "validation_flag": "--phase164-14",
       "class": "HARNESS",
-      "base_signature": "e6e7e6dd01f60758705627cd9c6f4d83447810fa23d72a9beb2901474b943f58",
-      "head_signature": "8cc1e9d3de1f2d1888acf7e23a692439154a9264ca3c04b3577c12eec2f7752c",
-      "reason": "Pin the surviving validation harness reviewed for Phase 219 Batch 9.",
-      "replacement": "Surviving validation with the reviewed cleanup and retained checks."
+      "base_signature": "8cc1e9d3de1f2d1888acf7e23a692439154a9264ca3c04b3577c12eec2f7752c",
+      "head_signature": "c158edae25169a80b7786144b608809676811b6cda31e667056e21e0ee611516",
+      "reason": "Correct the scheduled dispatch diagnostic to describe the retained non-explicit publish predicates.",
+      "replacement": "The same two source predicates with a diagnostic that describes marking accepted non-explicit publishes."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_21Validation.cs",
