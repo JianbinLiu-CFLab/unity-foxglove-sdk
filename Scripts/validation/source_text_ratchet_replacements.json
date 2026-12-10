@@ -4542,9 +4542,7 @@
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.BufferedAndTimeCutRequestsHonorTheConfiguredLimit",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ConcurrentManifestReadsShareInitialNativeStampHash",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.FileHttpResponseDescribesTheOpenedRecording",
-      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheKeepsSuccessfulBytesAndDefendsThePublicCopy",
-      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestReportsOngoingRecordingPublicationAsTemporary",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.MissingRecordingReportsNotFoundToPublicAndHttpClients",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.PublicDataRequiresTheOpenedRecordingToMatchTheRequestedId",
@@ -4590,7 +4588,9 @@
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.ReentrantTriggerDefersRegistrationUntilSourceEnumerationCompletes",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.RosOnlyInheritedPublishRegistersAdditiveSinkAsSelectedEncoding",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.UnregisterDuringEnumerationDefersRemoval"
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.UnregisterDuringEnumerationDefersRemoval",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp"
     ]
   }
 }
