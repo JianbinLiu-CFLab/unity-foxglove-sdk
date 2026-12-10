@@ -59,15 +59,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             Assert.True(summary.Channels[0].Metadata["coordinate_mode"] == "RightHand", "CoordMode: value is RightHand");
         }
 
-        /// <summary>
-        /// Creates an MCAP with <c>RightHand</c> coordinate mode and
-        /// verifies the mismatch detection correctly identifies
-        /// divergence from the default <c>LeftHand</c>.
-        /// </summary>
+        /// <summary>Reading the summary preserves the channel coordinate mode.</summary>
         [Fact]
-        public void CoordinateModeMismatchDetection()
+        public void SummaryPreservesChannelCoordinateMode()
         {
-            // Build MCAP with RightHand coordinate mode, then test mismatch against LeftHand
             var ms = new MemoryStream();
             ms.Write(McapWriter.Magic, 0, 8);
             BuildMinimalHeader(ms);
@@ -96,14 +91,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             var reader = new McapReader(ms);
             var summary = reader.ReadSummary();
 
-            // Verify we CAN read the metadata and it differs from default
-            var mcapMode = summary.Channels[0].Metadata["coordinate_mode"];
-            Assert.True(mcapMode == "RightHand", "CoordMismatch: MCAP has RightHand");
-
-            // The warning is logged at runtime via FoxgloveRuntime.EnableReplay.
-            // We verify the detection logic works: mcapMode != "LeftHand"
-            bool mismatch = mcapMode != "LeftHand";
-            Assert.True(mismatch, "CoordMismatch: RightHand != LeftHand detected");
+            Assert.Equal("RightHand", Assert.Single(summary.Channels).Metadata["coordinate_mode"]);
         }
 
         /// <summary>
