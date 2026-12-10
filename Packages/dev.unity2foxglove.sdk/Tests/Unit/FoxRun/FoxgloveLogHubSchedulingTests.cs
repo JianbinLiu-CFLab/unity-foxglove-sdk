@@ -194,9 +194,8 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
 
             internal void ReleaseSchedulingHub()
             {
-                InstanceField.SetValue(null, null);
+                InvokeHubMethod("OnDestroy");
                 UnityEngine.Time.realtimeSinceStartupAsDouble = 0d;
-                _hub.TopicSinkRouter.Dispose();
             }
 
             private static FieldInfo HubField(string name)
