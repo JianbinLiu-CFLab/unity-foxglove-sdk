@@ -206,6 +206,78 @@
       "head_count": 0,
       "reason": "Retire Phase 134-34 once the obsolete fixture checks are covered by executable contract tests.",
       "replacement": "Verify real loopback origin denial, queue bounds, MCAP summary CRC and recording counts, and generated FoxRun tolerance in xUnit."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_7Validation.cs",
+      "validation_flag": "--phase164-7",
+      "class": "A",
+      "base_count": 5,
+      "head_count": 0,
+      "reason": "Retire Phase 164-7 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers steady-state allocation budgets for chunk flushes, string maps and amendment copies, directional and null channel metadata, ordinal map order, and the parameter-change metadata fields."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_7Validation.cs",
+      "validation_flag": "--phase164-7",
+      "class": "B",
+      "base_count": 1,
+      "head_count": 0,
+      "reason": "Retire Phase 164-7 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers steady-state allocation budgets for chunk flushes, string maps and amendment copies, directional and null channel metadata, ordinal map order, and the parameter-change metadata fields."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_9Validation.cs",
+      "validation_flag": "--phase164-9",
+      "class": "B",
+      "base_count": 1,
+      "head_count": 0,
+      "reason": "Retire Phase 164-9 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers per-message and per-flush allocation budgets, CRC32 against a bytewise reference, byte-array little-endian helpers, and caller-owned zstd state."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_7Validation.cs",
+      "validation_flag": "--phase163-7",
+      "class": "A",
+      "base_count": 4,
+      "head_count": 0,
+      "reason": "Retire Phase 163-7 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers amendment CRC policy and unique backups, terminal close after failed finalization, partial-chunk recovery, the latest recording configuration snapshot, and runtime stop finalization."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_7Validation.cs",
+      "validation_flag": "--phase163-7",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Retire Phase 163-7 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers amendment CRC policy and unique backups, terminal close after failed finalization, partial-chunk recovery, the latest recording configuration snapshot, and runtime stop finalization."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_9Validation.cs",
+      "validation_flag": "--phase163-9",
+      "class": "B",
+      "base_count": 1,
+      "head_count": 0,
+      "reason": "Retire Phase 163-9 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers seekable partial-flush recovery and its seek gate, duplicate channel ids, owned LZ4 segments, reserved opcodes, and amendment backup reporting."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase119Validation.cs",
+      "validation_flag": "--phase119",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Retire Phase 119 once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers remote MCAP authorization, manifest, problem codes, byte caps and returned data read back through the local readers."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase149AValidation.cs",
+      "validation_flag": "--phase149a",
+      "class": "A",
+      "base_count": 5,
+      "head_count": 0,
+      "reason": "Retire Phase 149A once its source checks are replaced by executable MCAP behavior tests.",
+      "replacement": "SDK xUnit covers lazy indexed and DataLoader traversal in physical order, single-use iterators, linear fallback, and unindexed latest-before without eager retention."
     }
   ]
 }
