@@ -232,8 +232,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         }
 
         /// <summary>
-        /// Seeking to zero includes the first message. Ticking through the last message
-        /// preserves the order, timestamps and payloads of both messages.
+        /// Seeking to the first message's timestamp includes that message. Ticking through the
+        /// last message preserves the order, timestamps and payloads of both messages.
         /// </summary>
         [Fact]
         public void ReplayEngineTick()
@@ -245,19 +245,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             {
                 using var engine = new McapReplayEngine();
                 engine.Load(path);
-                engine.Seek(0);
+                engine.Seek(engine.StartTimeNs);
                 engine.Play();
 
-                Assert.Collection(engine.Tick(2000),
+                Assert.Collection(engine.Tick(engine.EndTimeNs),
                     first =>
                     {
-                        Assert.Equal(1000UL, first.LogTime);
+                        Assert.Equal(engine.StartTimeNs, first.LogTime);
                         Assert.Equal(1000UL, first.PublishTime);
                         Assert.Equal(new byte[] { 1 }, first.Data);
                     },
                     second =>
                     {
-                        Assert.Equal(2000UL, second.LogTime);
+                        Assert.Equal(engine.EndTimeNs, second.LogTime);
                         Assert.Equal(2000UL, second.PublishTime);
                         Assert.Equal(new byte[] { 2 }, second.Data);
                     });
