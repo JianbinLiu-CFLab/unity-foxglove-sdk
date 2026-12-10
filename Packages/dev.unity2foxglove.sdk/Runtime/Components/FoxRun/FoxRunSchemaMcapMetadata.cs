@@ -85,6 +85,9 @@ namespace Unity.FoxgloveSDK.Components
 
         [JsonProperty("flow", Order = 7)]
         public string Flow { get; set; }
+
+        [JsonProperty("declaringType", Order = 8, NullValueHandling = NullValueHandling.Ignore)]
+        public string DeclaringType { get; set; }
     }
 
     /// <summary>Stable field digest data emitted by schema metadata version 3.</summary>
@@ -343,19 +346,7 @@ namespace Unity.FoxgloveSDK.Components
                     if (contract == null)
                         continue;
 
-                    contracts.Add(new FoxRunSchemaMcapContractMetadata
-                    {
-                        Topic = contract.Topic ?? string.Empty,
-                        SchemaName = contract.SchemaName ?? string.Empty,
-                        Encoding = contract.Encoding ?? string.Empty,
-                        ContractHash = contract.ContractHash ?? string.Empty,
-                        BindingHash = contract.BindingHash ?? string.Empty,
-                        PolicyHash = contract.PolicyHash ?? string.Empty,
-                        Flow = contract.Flow ?? string.Empty,
-                        Fields = contract.Fields == null
-                            ? new List<FoxRunSchemaMcapFieldMetadata>()
-                            : contract.Fields.Select((field, ordinal) => CreateFieldMetadata(field, contract.Encoding, ordinal)).ToList()
-                    });
+                    contracts.Add(CreateContractMetadata(contract, SchemaMetadataVersion));
                 }
             }
 
@@ -440,6 +431,24 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             return true;
+        }
+
+        internal static FoxRunSchemaMcapContractMetadata CreateContractMetadata(FoxRunSchemaContractInfo contract, int schemaVersion)
+        {
+            return new FoxRunSchemaMcapContractMetadata
+            {
+                DeclaringType = contract.DeclaringType,
+                Topic = contract.Topic,
+                SchemaName = contract.SchemaName,
+                Encoding = contract.Encoding,
+                Flow = contract.Flow,
+                ContractHash = contract.ContractHash,
+                BindingHash = contract.BindingHash,
+                PolicyHash = contract.PolicyHash,
+                Fields = (contract.Fields ?? Array.Empty<FoxRunSchemaFieldInfo>())
+                    .Select((field, ordinal) => CreateFieldMetadata(
+                        field, contract.Encoding, ordinal, schemaVersion)).ToList()
+            };
         }
 
         internal static FoxRunSchemaMcapFieldMetadata CreateFieldMetadata(
@@ -737,7 +746,7 @@ namespace Unity.FoxgloveSDK.Components
                 return compare;
 
             compare = string.Compare(left?.Flow, right?.Flow, StringComparison.Ordinal);
-            return compare;
+            return compare != 0 ? compare : string.Compare(left?.DeclaringType, right?.DeclaringType, StringComparison.Ordinal);
         }
 
         private static bool IsRecoverableJsonParseException(Exception ex)

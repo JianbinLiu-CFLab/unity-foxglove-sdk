@@ -335,13 +335,17 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
         [Theory]
         [InlineData(3)]
         [InlineData(4)]
-        public void MatchingManifestWithTwoDeclaringTypesReplaysUnderStrictPolicy(int recordedVersion)
+        public void OwnerlessRecordWithTwoDeclaringTypesRequiresMatchingGlobalHash(int recordedVersion)
         {
             var manifest = ManifestWithTwoFoxRunOwners();
             var record = FoxRunSchemaMcapMetadata.CreateRecord(manifest);
             record.SchemaMetadataVersion = recordedVersion;
 
-            var json = Newtonsoft.Json.JsonConvert.SerializeObject(record);
+            var legacy = JObject.FromObject(record);
+            foreach (JObject row in legacy["contracts"])
+                row.Remove("declaringType");
+            var json = legacy.ToString();
+            Assert.True(FoxRunSchemaMcapMetadata.TryParseJson(json, out record, out var error), error);
             var guard = FoxRunSchemaMcapMetadata.EvaluateRecordedJson(json, manifest, SchemaIdentityMode.Strict);
 
             Assert.False(guard.IsBlocking, guard.Message);
@@ -351,17 +355,86 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
             Assert.Equal(FoxRunCompatibilityClass.Unknown, FoxRunCompatibilityAnalyzer.Analyze(record, manifest).Classification);
         }
 
-        private static FoxRunSchemaManifestInfo ManifestWithTwoFoxRunOwners()
+        [Theory]
+        [InlineData("changed-policy", "int32", FoxRunCompatibilityClass.PolicyOnlyChange, false)]
+        [InlineData("p", "string", FoxRunCompatibilityClass.Breaking, true)]
+        public void ReplayComparesSharedTopicContractsByDeclaringType(
+            string policy, string fieldType, FoxRunCompatibilityClass expected, bool compatibleBlocks)
         {
-            FoxRunSchemaTypeInfo TypeWithSharedTopic(string owner, string bindingHash) =>
+            var recorded = ManifestWithTwoFoxRunOwners(reverse: true);
+            var current = ManifestWithTwoFoxRunOwners("changed", policy, fieldType);
+            Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(recorded, out var json));
+            Assert.True(FoxRunSchemaMcapMetadata.TryParseJson(json, out var record, out var error), error);
+            var result = FoxRunCompatibilityAnalyzer.Analyze(record, current);
+            Assert.Equal(expected, result.Classification);
+            Assert.Equal(new[] { "Demo.First", "Demo.Second" }, result.Findings.Select(finding => finding.DeclaringType));
+            Assert.False(result.Findings[0].PolicyChanged);
+            Assert.False(result.Findings[0].ContractChanged);
+            Assert.Equal(policy != "p", result.Findings[1].PolicyChanged);
+            Assert.Equal(fieldType != "int32", result.Findings[1].ContractChanged);
+            Assert.Contains("Demo.Second", result.Message);
+            Assert.True(FoxRunSchemaMcapMetadata.EvaluateRecordedJson(json, current, SchemaIdentityMode.Strict).IsBlocking);
+            Assert.Equal(compatibleBlocks, FoxRunSchemaMcapMetadata.EvaluateRecordedJson(json, current, SchemaIdentityMode.Compatible).IsBlocking);
+        }
+
+        [Fact]
+        public void EmptyRecordingCanAcceptNewContractsThatShareATopic()
+        {
+            var record = FoxRunSchemaMcapMetadata.CreateRecord(ManifestWithContracts("empty"));
+            var result = FoxRunCompatibilityAnalyzer.Analyze(record, ManifestWithTwoFoxRunOwners());
+            Assert.Equal(FoxRunCompatibilityClass.BackwardCompatible, result.Classification);
+            Assert.Equal(2, result.Findings.Count);
+            Assert.All(result.Findings, item => Assert.Equal(FoxRunCompatibilityPresence.AddedInCurrent, item.Presence));
+        }
+
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void OwnerlessRecordCanStillCompareAnUnambiguousPolicyChange(int version)
+        {
+            var before = Manifest("old", "c", "b", "p");
+            var after = Manifest("new", "c", "b", "changed");
+            Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(before, out var json));
+            var legacy = JObject.Parse(json);
+            legacy["schemaMetadataVersion"] = version;
+            ((JObject)legacy["contracts"][0]).Remove("declaringType");
+            Assert.True(FoxRunSchemaMcapMetadata.TryParseJson(legacy.ToString(), out var record, out var error), error);
+            Assert.Equal(FoxRunCompatibilityClass.PolicyOnlyChange, FoxRunCompatibilityAnalyzer.Analyze(record, after).Classification);
+        }
+
+        [Fact]
+        public void OwnerMetadataIsDeterministicAndPartialEvidenceIsUnknown()
+        {
+            Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(ManifestWithTwoFoxRunOwners(reverse: true), out var json));
+            Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(ManifestWithTwoFoxRunOwners(), out var forward));
+            Assert.Equal(forward, json);
+            var partial = JObject.Parse(json);
+            var rows = (JArray)partial["contracts"];
+            Assert.Equal(new[] { "Demo.First", "Demo.Second" }, rows.Select(row => (string)row["declaringType"]));
+            ((JObject)rows[0]).Remove("declaringType");
+            Assert.True(FoxRunSchemaMcapMetadata.TryParseJson(partial.ToString(), out var incomplete, out var error), error);
+            var current = ManifestWithTwoFoxRunOwners("changed", "changed-policy");
+            Assert.Equal(FoxRunCompatibilityClass.Unknown, FoxRunCompatibilityAnalyzer.Analyze(incomplete, current).Classification);
+        }
+
+        private static FoxRunSchemaManifestInfo ManifestWithTwoFoxRunOwners(
+            string global = "same", string secondPolicy = "p", string secondFieldType = "int32", bool reverse = false)
+        {
+            FoxRunSchemaTypeInfo TypeWithSharedTopic(string owner, string bindingHash, string policy, string fieldType) =>
                 new FoxRunSchemaTypeInfo(owner, new[]
                 {
-                    new FoxRunSchemaContractInfo(owner, "/state", "Demo.Payload", "json", "c", bindingHash,
-                        "p", "Publish", 1f, 0f, new[] { new FoxRunSchemaFieldInfo("x", "x", "field", "int32", false, false) },
+                    new FoxRunSchemaContractInfo(owner, "/state", "Demo.Payload", "json", "c-" + fieldType, bindingHash,
+                        policy, "Publish", 1f, 0f, new[] { new FoxRunSchemaFieldInfo("x", "x", "field", fieldType, false, false) },
                         flow: "Publish")
                 });
-            var contracts = new[] { TypeWithSharedTopic("Demo.First", "b1"), TypeWithSharedTopic("Demo.Second", "b2") };
-            return new FoxRunSchemaManifestInfo(4, "unit", "unit", 1, "same", "manifest", contracts);
+            var types = new[]
+            {
+                TypeWithSharedTopic("Demo.First", "b1", "p", "int32"),
+                TypeWithSharedTopic("Demo.Second", "b2", secondPolicy, secondFieldType)
+            };
+            if (reverse)
+                Array.Reverse(types);
+            return new FoxRunSchemaManifestInfo(4, "unit", "unit", 1, global, "manifest", types);
         }
 
         [Theory]
@@ -371,15 +444,17 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
         [InlineData(true, false, SchemaIdentityMode.Warn, FoxRunReplaySchemaGuardState.MalformedRecorded, false)]
         [InlineData(true, true, SchemaIdentityMode.Strict, FoxRunReplaySchemaGuardState.Match, false)]
         [InlineData(true, true, SchemaIdentityMode.Warn, FoxRunReplaySchemaGuardState.Match, false)]
+        [InlineData(true, true, SchemaIdentityMode.Strict, FoxRunReplaySchemaGuardState.Mismatch, true, true)]
+        [InlineData(true, true, SchemaIdentityMode.Compatible, FoxRunReplaySchemaGuardState.Mismatch, false, true)]
         public void LoadedMcapReportsMissingMalformedAndMatchingFoxRunMetadata(
-            bool includeMetadata, bool valid, SchemaIdentityMode mode, FoxRunReplaySchemaGuardState expected, bool blocked)
+            bool includeMetadata, bool valid, SchemaIdentityMode mode, FoxRunReplaySchemaGuardState expected, bool blocked, bool changePolicy = false)
         {
             var path = Path.GetTempFileName();
             var current = ManifestWithTwoFoxRunOwners();
             FoxRunSchemaInfoRegistry.ClearForTests();
             try
             {
-                FoxRunSchemaInfoRegistry.RegisterGenerated(current);
+                FoxRunSchemaInfoRegistry.RegisterGenerated(changePolicy ? ManifestWithTwoFoxRunOwners("new", "changed-policy") : current);
                 using (var file = File.Create(path))
                 using (var recorder = new McapRecorder(file))
                 {
