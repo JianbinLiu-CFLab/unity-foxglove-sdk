@@ -19,11 +19,9 @@ namespace Unity2Foxglove.Ros2Bridge
         IDisposable,
         IRos2BridgeContractWireController
     {
-        private sealed class PendingRequest : IDisposable
+        private sealed class PendingRequest
         {
             private readonly object _gate = new object();
-            private readonly ManualResetEventSlim _completed =
-                new ManualResetEventSlim(false);
             private byte[] _response;
             private Exception _error;
             private bool _settled;
@@ -37,7 +35,14 @@ namespace Unity2Foxglove.Ros2Bridge
             internal Ros2BridgeV2Request Request { get; }
 
             internal bool Wait(int timeoutMs)
-                => _completed.Wait(timeoutMs);
+            {
+                lock (_gate)
+                {
+                    if (!_settled && timeoutMs != 0)
+                        Monitor.Wait(_gate, timeoutMs);
+                    return _settled;
+                }
+            }
 
             internal bool TryComplete(byte[] response)
             {
@@ -49,9 +54,9 @@ namespace Unity2Foxglove.Ros2Bridge
                         ?? throw new ArgumentNullException(
                             nameof(response));
                     _settled = true;
+                    Monitor.PulseAll(_gate);
+                    return true;
                 }
-                _completed.Set();
-                return true;
             }
 
             internal bool TryFail(Exception error)
@@ -64,9 +69,9 @@ namespace Unity2Foxglove.Ros2Bridge
                         ?? throw new ArgumentNullException(
                             nameof(error));
                     _settled = true;
+                    Monitor.PulseAll(_gate);
+                    return true;
                 }
-                _completed.Set();
-                return true;
             }
 
             internal byte[] GetResponse()
@@ -87,8 +92,6 @@ namespace Unity2Foxglove.Ros2Bridge
                     ExceptionDispatchInfo.Capture(error).Throw();
                 return response;
             }
-
-            public void Dispose() => _completed.Dispose();
         }
 
         private sealed class WorkerRetirementLease :

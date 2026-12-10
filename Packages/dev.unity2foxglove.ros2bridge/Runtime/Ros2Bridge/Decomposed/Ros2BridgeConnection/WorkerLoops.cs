@@ -120,7 +120,6 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
                 catch (Exception exception)
                 {
-                    heartbeat?.Dispose();
                     Fault(exception);
                     return;
                 }
@@ -173,7 +172,6 @@ namespace Unity2Foxglove.Ros2Bridge
                                 _pending.Remove(requestId);
                             }
                         }
-                        heartbeat.Dispose();
                     }
                 }
             }

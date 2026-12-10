@@ -225,7 +225,8 @@ namespace Unity2Foxglove.Ros2Bridge
                 Ros2BridgeV2SessionSnapshot,
                 Ros2BridgeV2Request> requestFactory,
             int timeoutMs,
-            Action waitForRequestCapacity = null)
+            Action waitForRequestCapacity = null,
+            Action beforeTimeoutSettlement = null)
         {
             if (requestFactory == null)
                 throw new ArgumentNullException(nameof(requestFactory));
@@ -327,7 +328,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
             }
 
-            var response = WaitForResponse(pending, timeoutMs);
+            var response = WaitForResponse(pending, timeoutMs, beforeTimeoutSettlement);
             return U2R2ProtocolCodec.ParseV2(
                 U2R2ProtocolCodec.DecodeFrame(
                     response,
@@ -422,55 +423,47 @@ namespace Unity2Foxglove.Ros2Bridge
             Ros2BridgeV2Request request)
         {
             var pending = new PendingRequest(request);
-            try
+            lock (_gate)
             {
-                lock (_gate)
+                ThrowIfDisposedLocked();
+                if (_stopRequested
+                    || _lifecycleState
+                    == Ros2BridgeSessionLifecycleState.Faulted
+                    || _lifecycleState
+                    == Ros2BridgeSessionLifecycleState.Stopping
+                    || _lifecycleState
+                    == Ros2BridgeSessionLifecycleState.Stopped)
                 {
-                    ThrowIfDisposedLocked();
-                    if (_stopRequested
-                        || _lifecycleState
-                        == Ros2BridgeSessionLifecycleState.Faulted
-                        || _lifecycleState
-                        == Ros2BridgeSessionLifecycleState.Stopping
-                        || _lifecycleState
-                        == Ros2BridgeSessionLifecycleState.Stopped)
-                    {
-                        throw new InvalidOperationException(
-                            "The Bridge connection is not admitting work.");
-                    }
-                    if (_pending.Count >= _pendingCapacity)
-                    {
-                        throw new U2R2ProtocolException(
-                            "capacity_exceeded",
-                            "The Bridge outstanding-request table is full.",
-                            terminal: false);
-                    }
-                    if (_writerQueue.Count >= _writerCapacity)
-                    {
-                        throw new U2R2ProtocolException(
-                            "capacity_exceeded",
-                            "The Bridge writer queue is full.",
-                            terminal: false);
-                    }
-                    if (_pending.ContainsKey(
-                            request.Expectation.RequestId))
-                    {
-                        throw new U2R2ProtocolException(
-                            "request_id_conflict",
-                            "The Bridge request ID is already in flight.",
-                            terminal: true);
-                    }
-
-                    _pending.Add(
-                        request.Expectation.RequestId,
-                        pending);
-                    _writerQueue.Enqueue(pending);
+                    throw new InvalidOperationException(
+                        "The Bridge connection is not admitting work.");
                 }
-            }
-            catch
-            {
-                pending.Dispose();
-                throw;
+                if (_pending.Count >= _pendingCapacity)
+                {
+                    throw new U2R2ProtocolException(
+                        "capacity_exceeded",
+                        "The Bridge outstanding-request table is full.",
+                        terminal: false);
+                }
+                if (_writerQueue.Count >= _writerCapacity)
+                {
+                    throw new U2R2ProtocolException(
+                        "capacity_exceeded",
+                        "The Bridge writer queue is full.",
+                        terminal: false);
+                }
+                if (_pending.ContainsKey(
+                        request.Expectation.RequestId))
+                {
+                    throw new U2R2ProtocolException(
+                        "request_id_conflict",
+                        "The Bridge request ID is already in flight.",
+                        terminal: true);
+                }
+
+                _pending.Add(
+                    request.Expectation.RequestId,
+                    pending);
+                _writerQueue.Enqueue(pending);
             }
             _writerSignal.Set();
             return pending;
@@ -478,24 +471,23 @@ namespace Unity2Foxglove.Ros2Bridge
 
         private byte[] WaitForResponse(
             PendingRequest pending,
-            int timeoutMs)
+            int timeoutMs,
+            Action beforeTimeoutSettlement = null)
         {
-            using (pending)
+            if (!pending.Wait(timeoutMs))
             {
-                if (!pending.Wait(timeoutMs))
+                beforeTimeoutSettlement?.Invoke();
+                var timeout = new U2R2ProtocolException(
+                    "timeout",
+                    "The Bridge request exceeded its absolute deadline.",
+                    terminal: true);
+                if (pending.TryFail(timeout))
                 {
-                    var timeout = new U2R2ProtocolException(
-                        "timeout",
-                        "The Bridge request exceeded its absolute deadline.",
-                        terminal: true);
-                    if (pending.TryFail(timeout))
-                    {
-                        Fault(timeout);
-                        throw timeout;
-                    }
+                    Fault(timeout);
+                    throw timeout;
                 }
-                return pending.GetResponse();
             }
+            return pending.GetResponse();
         }
 
     }

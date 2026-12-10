@@ -121,6 +121,45 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.True(observed[0] < observed[1], string.Join(",", observed));
         }
 
+        [Fact]
+        public void CorrelatedReplyWinsWhenDeadlineWaitHasAlreadyReturned()
+        {
+            using var deadlineReached = new ManualResetEventSlim(false);
+            using var releasePeer = new ManualResetEventSlim(false);
+            using var peer = LoopbackPeer.Start(stream =>
+            {
+                var hello = Parse(ReadWireFrame(stream));
+                WriteFrame(stream, HelloAck(hello.RequestId, includeSubscribe: true));
+                for (var index = 0; index < 2; index++)
+                {
+                    var request = Parse(ReadWireFrame(stream));
+                    Assert.True(deadlineReached.Wait(TimeSpan.FromSeconds(5)));
+                    WriteFrame(stream, Response("publisher_ready", request.RequestId,
+                        request.SessionId, request.ConnectionGeneration));
+                }
+                Assert.True(releasePeer.Wait(TimeSpan.FromSeconds(5)));
+            });
+            using var transport = new Ros2BridgeTcpClient();
+            using var connection = StartConnection(transport, peer);
+            try
+            {
+                var first = connection.Exchange((id, active) => Prepare(active, id, "/first"),
+                    timeoutMs: 50, beforeTimeoutSettlement: () =>
+                    {
+                        deadlineReached.Set();
+                        var second = connection.Exchange((id, active) => Prepare(active, id, "/second"), 3000);
+                        Assert.Equal(U2R2Operation.PublisherReady, second.Operation);
+                    });
+                Assert.Equal(U2R2Operation.PublisherReady, first.Operation);
+                Assert.Equal(Ros2BridgeSessionLifecycleState.Ready, connection.LifecycleState);
+            }
+            finally
+            {
+                releasePeer.Set();
+            }
+            peer.AssertCompleted();
+        }
+
         private static LoopbackPeer StartPeer(List<ulong> observed)
             => LoopbackPeer.Start(stream =>
             {
