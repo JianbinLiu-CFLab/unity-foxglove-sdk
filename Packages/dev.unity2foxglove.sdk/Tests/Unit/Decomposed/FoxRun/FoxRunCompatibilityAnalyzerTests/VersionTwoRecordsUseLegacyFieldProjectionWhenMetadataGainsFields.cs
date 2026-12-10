@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
                     new FoxRunSchemaFieldInfo("field0", "field0", "field", "int32", true, true, aggregate: true),
                     new FoxRunSchemaFieldInfo("field1", "field1", "field", "string", false, false)));
             Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(recordedManifest, out var json));
-            var legacyJson = json.Replace("\"schemaMetadataVersion\":3", "\"schemaMetadataVersion\":2", StringComparison.Ordinal)
+            var legacyJson = json.Replace("\"schemaMetadataVersion\":4", "\"schemaMetadataVersion\":2", StringComparison.Ordinal)
                 .Replace(",\"nullable\":true,\"array\":true,\"aggregate\":true,\"protobufFieldNumber\":0,\"typeShapeDigest\":\"\"", string.Empty, StringComparison.Ordinal);
             Assert.True(FoxRunSchemaMcapMetadata.TryParseJson(legacyJson, out var record, out var error), error);
 
@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
                     recordedManifest,
                     out var json));
             var legacyJson = json.Replace(
-                "\"schemaMetadataVersion\":3",
+                "\"schemaMetadataVersion\":4",
                 "\"schemaMetadataVersion\":2",
                 StringComparison.Ordinal);
             Assert.True(

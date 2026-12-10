@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -305,7 +306,7 @@ namespace Unity.FoxgloveSDK.Components
     public static class FoxRunSchemaMcapMetadata
     {
         public const string MetadataName = "unity2foxglove.foxrun.schema";
-        public const int SchemaMetadataVersion = 3;
+        public const int SchemaMetadataVersion = 4;
 
         public static bool TryCreateJson(FoxRunSchemaManifestInfo manifest, out string json)
             => TryCreateJson(manifest, string.Empty, out json);
@@ -406,9 +407,7 @@ namespace Unity.FoxgloveSDK.Components
                 return false;
             }
 
-            if (record.SchemaMetadataVersion != 1
-                && record.SchemaMetadataVersion != 2
-                && record.SchemaMetadataVersion != SchemaMetadataVersion)
+            if (record.SchemaMetadataVersion < 1 || record.SchemaMetadataVersion > SchemaMetadataVersion)
             {
                 error = "unsupported schema metadata version: " + record.SchemaMetadataVersion.ToString(CultureInfo.InvariantCulture);
                 return false;
@@ -446,7 +445,8 @@ namespace Unity.FoxgloveSDK.Components
         internal static FoxRunSchemaMcapFieldMetadata CreateFieldMetadata(
             FoxRunSchemaFieldInfo field,
             string encoding,
-            int ordinal)
+            int ordinal,
+            int schemaVersion = SchemaMetadataVersion)
         {
             return new FoxRunSchemaMcapFieldMetadata
             {
@@ -458,19 +458,31 @@ namespace Unity.FoxgloveSDK.Components
                 Array = field?.Array ?? false,
                 Aggregate = field?.Aggregate ?? false,
                 ProtobufFieldNumber = field?.ProtobufFieldNumber ?? 0,
-                TypeShapeDigest = ComputeTypeShapeDigest(field?.TypeShape)
+                TypeShapeDigest = ComputeTypeShapeDigest(field?.TypeShape, schemaVersion)
             };
         }
 
-        internal static string ComputeTypeShapeDigest(FoxRunTypeShapeInfo shape)
+        internal static string ComputeTypeShapeDigest(FoxRunTypeShapeInfo shape, int schemaVersion)
         {
             if (shape == null)
                 return string.Empty;
 
-            var builder = new StringBuilder();
-            AppendTypeShape(builder, shape);
             using var sha = SHA256.Create();
-            var digest = sha.ComputeHash(Encoding.UTF8.GetBytes(builder.ToString()));
+            byte[] digest;
+            if (schemaVersion < 4)
+            {
+                var builder = new StringBuilder();
+                AppendTypeShape(builder, shape);
+                digest = sha.ComputeHash(Encoding.UTF8.GetBytes(builder.ToString()));
+            }
+            else
+            {
+                using var stream = new MemoryStream();
+                using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
+                    WriteFramedTypeShape(writer, shape);
+                stream.Position = 0;
+                digest = sha.ComputeHash(stream);
+            }
             var result = new char[digest.Length * 2];
             const string alphabet = "0123456789abcdef";
             for (var i = 0; i < digest.Length; i++)
@@ -479,6 +491,38 @@ namespace Unity.FoxgloveSDK.Components
                 result[i * 2 + 1] = alphabet[digest[i] & 0x0f];
             }
             return new string(result);
+        }
+
+        private static void WriteFramedTypeShape(BinaryWriter writer, FoxRunTypeShapeInfo shape)
+        {
+            writer.Write((int)shape.Kind);
+            writer.Write(shape.TypeName);
+            writer.Write(shape.CanonicalType);
+            writer.Write(shape.Nullable);
+            writer.Write((int)shape.CollectionKind);
+            writer.Write(shape.CanConstruct);
+            writer.Write(shape.IsValueType);
+            writer.Write(shape.ElementShape != null);
+            if (shape.ElementShape != null)
+                WriteFramedTypeShape(writer, shape.ElementShape);
+            writer.Write(shape.Fields.Count);
+            foreach (var field in shape.Fields)
+            {
+                writer.Write(field.JsonName);
+                writer.Write(field.MemberName);
+                writer.Write(field.Repeated);
+                writer.Write((int)field.RepeatedCollectionKind);
+                writer.Write(field.CanAssign);
+                writer.Write(field.Nullable);
+                WriteFramedTypeShape(writer, field.TypeShape);
+            }
+            writer.Write(shape.EnumValues.Count);
+            foreach (var value in shape.EnumValues)
+            {
+                writer.Write(value.Name);
+                writer.Write(value.Number);
+            }
+            writer.Write((byte)0xff);
         }
 
         private static void AppendTypeShape(StringBuilder builder, FoxRunTypeShapeInfo shape)

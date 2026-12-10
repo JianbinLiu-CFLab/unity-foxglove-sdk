@@ -148,9 +148,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             if (recorded == null || current == null || recorded.Contracts == null)
                 return Unknown("metadata is missing or malformed");
-            if (recorded.SchemaMetadataVersion != 1
-                && recorded.SchemaMetadataVersion != 2
-                && recorded.SchemaMetadataVersion != FoxRunSchemaMcapMetadata.SchemaMetadataVersion)
+            if (recorded.SchemaMetadataVersion < 1 || recorded.SchemaMetadataVersion > FoxRunSchemaMcapMetadata.SchemaMetadataVersion)
                 return Unknown("metadata version is unsupported");
             if (recorded.Contracts.Any(contract => contract == null || string.IsNullOrWhiteSpace(contract.Topic)))
                 return Unknown("metadata contains an invalid contract");
@@ -169,11 +167,20 @@ namespace Unity.FoxgloveSDK.Components
                     ? Result(FoxRunCompatibilityClass.Exact, Array.Empty<FoxRunCompatibilityTopicFinding>())
                     : Unknown("schema metadata field digest is missing");
 
+            if (globalHashesEqual)
+            {
+                var matches = recorded.Contracts.OrderBy(ContractKey.From, ContractKeyComparer.Instance)
+                    .Select(contract => new FoxRunCompatibilityTopicFinding(
+                        contract.Topic, contract.SchemaName, contract.Encoding, contract.Flow,
+                        FoxRunCompatibilityPresence.Both, false, false, false)).ToArray();
+                return Result(FoxRunCompatibilityClass.Exact, matches);
+            }
+
             var currentContracts = current.Types
                 .Where(type => type != null)
                 .SelectMany(type => type.Contracts ?? Array.Empty<FoxRunSchemaContractInfo>())
                 .Where(contract => contract != null)
-                .Select(ToRecordedContract)
+                .Select(contract => ToRecordedContract(contract, recorded.SchemaMetadataVersion))
                 .ToList();
             if (!TryBuildCurrentMap(currentContracts, out var currentByKey, out var currentError))
                 return Unknown(currentError);
@@ -202,9 +209,6 @@ namespace Unity.FoxgloveSDK.Components
                     oldContract == null || newContract == null || !StringEquals(oldContract.BindingHash, newContract.BindingHash),
                     oldContract == null || newContract == null || !StringEquals(oldContract.PolicyHash, newContract.PolicyHash)));
             }
-
-            if (StringEquals(recorded.GlobalManifestHash, current.GlobalManifestHash))
-                return Result(FoxRunCompatibilityClass.Exact, findings);
 
             if (KeysEqual(recordedByKey, currentByKey)
                 && recordedByKey.Keys.All(key =>
@@ -400,7 +404,7 @@ namespace Unity.FoxgloveSDK.Components
             return !IsProtobufEncoding(left.Encoding) || left.Ordinal == right.Ordinal;
         }
 
-        private static FoxRunSchemaMcapContractMetadata ToRecordedContract(FoxRunSchemaContractInfo contract)
+        private static FoxRunSchemaMcapContractMetadata ToRecordedContract(FoxRunSchemaContractInfo contract, int schemaVersion)
         {
             return new FoxRunSchemaMcapContractMetadata
             {
@@ -413,7 +417,7 @@ namespace Unity.FoxgloveSDK.Components
                 PolicyHash = contract.PolicyHash,
                 Fields = (contract.Fields ?? Array.Empty<FoxRunSchemaFieldInfo>())
                     .Select((field, ordinal) => FoxRunSchemaMcapMetadata.CreateFieldMetadata(
-                        field, contract.Encoding, ordinal)).ToList()
+                        field, contract.Encoding, ordinal, schemaVersion)).ToList()
             };
         }
 

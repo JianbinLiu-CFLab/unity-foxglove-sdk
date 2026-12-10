@@ -328,6 +328,111 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
             Assert.Equal(FoxRunCompatibilityClass.Exact, result.Classification);
         }
 
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void MatchingManifestWithTwoDeclaringTypesReplaysUnderStrictPolicy(int recordedVersion)
+        {
+            var manifest = ManifestWithTwoFoxRunOwners();
+            var record = FoxRunSchemaMcapMetadata.CreateRecord(manifest);
+            record.SchemaMetadataVersion = recordedVersion;
+
+            var json = Newtonsoft.Json.JsonConvert.SerializeObject(record);
+            var guard = FoxRunSchemaMcapMetadata.EvaluateRecordedJson(json, manifest, SchemaIdentityMode.Strict);
+
+            Assert.False(guard.IsBlocking, guard.Message);
+            Assert.Equal(FoxRunReplaySchemaGuardState.Match, guard.State);
+            Assert.Equal(FoxRunCompatibilityClass.Exact, FoxRunCompatibilityAnalyzer.Analyze(record, manifest).Classification);
+            record.GlobalManifestHash = "different";
+            Assert.Equal(FoxRunCompatibilityClass.Unknown, FoxRunCompatibilityAnalyzer.Analyze(record, manifest).Classification);
+        }
+
+        private static FoxRunSchemaManifestInfo ManifestWithTwoFoxRunOwners()
+        {
+            FoxRunSchemaTypeInfo TypeWithSharedTopic(string owner, string bindingHash) =>
+                new FoxRunSchemaTypeInfo(owner, new[]
+                {
+                    new FoxRunSchemaContractInfo(owner, "/state", "Demo.Payload", "json", "c", bindingHash,
+                        "p", "Publish", 1f, 0f, new[] { new FoxRunSchemaFieldInfo("x", "x", "field", "int32", false, false) },
+                        flow: "Publish")
+                });
+            var contracts = new[] { TypeWithSharedTopic("Demo.First", "b1"), TypeWithSharedTopic("Demo.Second", "b2") };
+            return new FoxRunSchemaManifestInfo(4, "unit", "unit", 1, "same", "manifest", contracts);
+        }
+
+        [Theory]
+        [InlineData(false, false, SchemaIdentityMode.Strict, FoxRunReplaySchemaGuardState.MissingRecorded, false)]
+        [InlineData(false, false, SchemaIdentityMode.Warn, FoxRunReplaySchemaGuardState.MissingRecorded, false)]
+        [InlineData(true, false, SchemaIdentityMode.Strict, FoxRunReplaySchemaGuardState.MalformedRecorded, true)]
+        [InlineData(true, false, SchemaIdentityMode.Warn, FoxRunReplaySchemaGuardState.MalformedRecorded, false)]
+        [InlineData(true, true, SchemaIdentityMode.Strict, FoxRunReplaySchemaGuardState.Match, false)]
+        [InlineData(true, true, SchemaIdentityMode.Warn, FoxRunReplaySchemaGuardState.Match, false)]
+        public void LoadedMcapReportsMissingMalformedAndMatchingFoxRunMetadata(
+            bool includeMetadata, bool valid, SchemaIdentityMode mode, FoxRunReplaySchemaGuardState expected, bool blocked)
+        {
+            var path = Path.GetTempFileName();
+            var current = ManifestWithTwoFoxRunOwners();
+            FoxRunSchemaInfoRegistry.ClearForTests();
+            try
+            {
+                FoxRunSchemaInfoRegistry.RegisterGenerated(current);
+                using (var file = File.Create(path))
+                using (var recorder = new McapRecorder(file))
+                {
+                    if (includeMetadata)
+                    {
+                        Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(current, out var json));
+                        recorder.WriteMetadata(FoxRunSchemaMcapMetadata.MetadataName, valid ? json : "{");
+                    }
+                    recorder.Close();
+                }
+
+                using var engine = new McapReplayEngine();
+                engine.Load(path);
+                var guard = ReplaySchemaGuard.EvaluateWithMode(engine, mode);
+                Assert.Equal(expected, guard.State);
+                Assert.Equal(blocked, guard.IsBlocking);
+            }
+            finally
+            {
+                FoxRunSchemaInfoRegistry.ClearForTests();
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void MovingAFieldIntoANestedObjectBreaksV4ButRetainsV3Comparison()
+        {
+            var leaf = new FoxRunTypeShapeInfo(FoxRunTypeShapeInfoKind.Canonical, "System.Single", "float32",
+                false, FoxRunCollectionInfoKind.None, null, null, null, true, true);
+            var b = new FoxRunTypeFieldInfo("b", "b", leaf);
+            var c = new FoxRunTypeFieldInfo("c", "c", leaf);
+            FoxRunTypeShapeInfo ObjectShape(string type, params FoxRunTypeFieldInfo[] fields) =>
+                new FoxRunTypeShapeInfo(FoxRunTypeShapeInfoKind.Object, type, "", false,
+                    FoxRunCollectionInfoKind.None, null, fields, null);
+            FoxRunSchemaFieldInfo Payload(FoxRunTypeShapeInfo shape) =>
+                new FoxRunSchemaFieldInfo("x", "x", "field", "Demo.X", false, false, aggregate: true, typeShape: shape);
+
+            var before = Payload(ObjectShape("Demo.X", new FoxRunTypeFieldInfo("a", "a", ObjectShape("Demo.A", c)), b));
+            var after = Payload(ObjectShape("Demo.X", new FoxRunTypeFieldInfo("a", "a", ObjectShape("Demo.A", c, b))));
+            var extra = new FoxRunSchemaFieldInfo("extra", "extra", "field", "int32", false, false);
+            var recorded = ManifestWithContracts("old", ContractWithFields("c1", "b1", "p1", "json", before));
+            var changed = ManifestWithContracts("new", ContractWithFields("c2", "b2", "p2", "json", after, extra));
+            var additive = ManifestWithContracts("new", ContractWithFields("c2", "b2", "p2", "json", before, extra));
+            var record = FoxRunSchemaMcapMetadata.CreateRecord(recorded);
+
+            Assert.Equal(FoxRunCompatibilityClass.Breaking, FoxRunCompatibilityAnalyzer.Analyze(record, changed).Classification);
+            Assert.True(FoxRunSchemaMcapMetadata.Evaluate(record, changed, SchemaIdentityMode.Compatible).IsBlocking);
+            Assert.Equal(FoxRunCompatibilityClass.BackwardCompatible, FoxRunCompatibilityAnalyzer.Analyze(record, additive).Classification);
+            Assert.Equal(4, record.SchemaMetadataVersion);
+
+            record.SchemaMetadataVersion = 3;
+            record.Contracts[0].Fields[0].TypeShapeDigest = "78890932879360c257fae3c1d63cb6f87fdb021c9e24d56fc8aae89f350605c2";
+            Assert.Equal(FoxRunCompatibilityClass.Exact, FoxRunCompatibilityAnalyzer.Analyze(record, recorded).Classification);
+            Assert.Equal(FoxRunCompatibilityClass.BackwardCompatible, FoxRunCompatibilityAnalyzer.Analyze(record, additive).Classification);
+            Assert.Equal(FoxRunCompatibilityClass.BackwardCompatible, FoxRunCompatibilityAnalyzer.Analyze(record, changed).Classification);
+        }
+
         [Fact]
         public void DuplicateFullContractIdentityRemainsUnknown()
         {
@@ -346,14 +451,14 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
         }
 
         [Fact]
-        public void WritersEmitVersionThreeAndReadersAcceptLegacyVersionOne()
+        public void WritersEmitVersionFourAndReadersAcceptLegacyVersionOne()
         {
             var current = Manifest("g", "c", "b", "p", "int32");
             Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(current, out var json));
-            Assert.Contains("\"schemaMetadataVersion\":3", json, StringComparison.Ordinal);
+            Assert.Contains("\"schemaMetadataVersion\":4", json, StringComparison.Ordinal);
             Assert.Contains("\"fields\":[", json, StringComparison.Ordinal);
 
-            var legacy = json.Replace("\"schemaMetadataVersion\":3", "\"schemaMetadataVersion\":1", StringComparison.Ordinal)
+            var legacy = json.Replace("\"schemaMetadataVersion\":4", "\"schemaMetadataVersion\":1", StringComparison.Ordinal)
                 .Replace(",\"fields\":[{\"name\":\"field0\",\"canonicalType\":\"int32\",\"ordinal\":0,\"encoding\":\"json\",\"nullable\":false,\"array\":false,\"aggregate\":false,\"protobufFieldNumber\":0,\"typeShapeDigest\":\"\"}]", string.Empty, StringComparison.Ordinal);
             Assert.DoesNotContain("\"fields\"", legacy, StringComparison.Ordinal);
             Assert.True(FoxRunSchemaMcapMetadata.TryParseJson(legacy, out var record, out var error), error);
