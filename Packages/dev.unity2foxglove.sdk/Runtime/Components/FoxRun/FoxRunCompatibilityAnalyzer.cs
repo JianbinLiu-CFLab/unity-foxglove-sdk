@@ -167,19 +167,19 @@ namespace Unity.FoxgloveSDK.Components
                     ? Result(FoxRunCompatibilityClass.Exact, Array.Empty<FoxRunCompatibilityTopicFinding>())
                     : Unknown("schema metadata field digest is missing");
 
+            var currentDeclarations = current.Types.Where(type => type != null)
+                .SelectMany(type => type.Contracts)
+                .Where(contract => contract != null);
             if (globalHashesEqual)
             {
-                var matches = recorded.Contracts.OrderBy(ContractKey.From, ContractKeyComparer.Instance)
+                var matches = currentDeclarations.OrderBy(ContractKey.From, ContractKeyComparer.Instance)
                     .Select(contract => new FoxRunCompatibilityTopicFinding(
                         contract.Topic, contract.SchemaName, contract.Encoding, contract.Flow,
                         FoxRunCompatibilityPresence.Both, false, false, false)).ToArray();
                 return Result(FoxRunCompatibilityClass.Exact, matches);
             }
 
-            var currentContracts = current.Types
-                .Where(type => type != null)
-                .SelectMany(type => type.Contracts ?? Array.Empty<FoxRunSchemaContractInfo>())
-                .Where(contract => contract != null)
+            var currentContracts = currentDeclarations
                 .Select(contract => ToRecordedContract(contract, recorded.SchemaMetadataVersion))
                 .ToList();
             if (!TryBuildCurrentMap(currentContracts, out var currentByKey, out var currentError))
@@ -442,6 +442,9 @@ namespace Unity.FoxgloveSDK.Components
                 Encoding = encoding ?? string.Empty;
                 Flow = flow ?? string.Empty;
             }
+
+            public static ContractKey From(FoxRunSchemaContractInfo contract)
+                => new ContractKey(contract.Topic, contract.SchemaName, contract.Encoding, contract.Flow);
 
             public static ContractKey From(FoxRunSchemaMcapContractMetadata contract)
                 => new ContractKey(contract.Topic, contract.SchemaName, contract.Encoding, contract.Flow);

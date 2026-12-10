@@ -320,12 +320,16 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
         {
             var manifest = Manifest("same", "c", "b", "p");
             Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(manifest, out var json));
-            var legacyJson = json.Replace(",\"flow\":\"Publish\"", string.Empty, StringComparison.Ordinal);
+            var legacyRecord = JObject.Parse(json);
+            legacyRecord["schemaMetadataVersion"] = 2;
+            ((JObject)legacyRecord["contracts"][0]).Remove("flow");
+            var legacyJson = legacyRecord.ToString();
             Assert.True(FoxRunSchemaMcapMetadata.TryParseJson(legacyJson, out var record, out var error), error);
 
             var result = FoxRunCompatibilityAnalyzer.Analyze(record, manifest);
 
             Assert.Equal(FoxRunCompatibilityClass.Exact, result.Classification);
+            Assert.Equal("Publish", Assert.Single(result.Findings).Flow);
         }
 
         [Theory]
