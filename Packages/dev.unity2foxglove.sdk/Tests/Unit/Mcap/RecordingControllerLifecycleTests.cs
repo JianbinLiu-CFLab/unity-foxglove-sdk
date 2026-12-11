@@ -6,9 +6,13 @@
 
 using System;
 using System.IO;
+using System.Net.WebSockets;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Core;
+using Unity.FoxgloveSDK.IO;
+using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
@@ -68,6 +72,80 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 session.Dispose();
                 if (File.Exists(path))
                     File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public async Task ClientInputUsesTheConfigurationCapturedByTheInFlightAttach()
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"u2f-recording-attach-{Guid.NewGuid():N}.mcap");
+            var nextPath = Path.ChangeExtension(path, ".next.mcap");
+            const string topic = "/snapshot/input";
+            var clock = new BlockingClock();
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            using var backend = new ManagedWsBackend();
+            using var session = new FoxgloveSession("snapshot-input", backend);
+            using var controller = new RecordingController(null, clock);
+            var parameters = new FoxgloveParameterStore();
+            var received = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
+            session.OnClientMessageWithEncoding += (_, _, inputTopic, _, payload) =>
+            {
+                if (inputTopic == topic)
+                    received.TrySetResult(payload);
+            };
+            Task attachTask = null;
+            Task enableTask = null;
+
+            try
+            {
+                controller.Enable(path, new McapWriterOptions { Compression = "lz4" }, "RightHand", "LeftHand");
+                attachTask = Task.Run(() => controller.AttachToSession(parameters, session));
+                Assert.True(clock.AttachBlocked.Wait(TimeSpan.FromSeconds(5)));
+
+                var enableStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                enableTask = Task.Run(() =>
+                {
+                    enableStarted.SetResult(true);
+                    controller.Enable(nextPath, new McapWriterOptions { Compression = "zstd" }, "LeftHand", "RightHand");
+                });
+                await enableStarted.Task.WaitAsync(deadline.Token);
+                clock.ReleaseAttach.Set();
+                await Task.WhenAll(attachTask, enableTask).WaitAsync(deadline.Token);
+                Assert.Equal("RightHand", controller.InputCoordinateMode);
+                Assert.False(File.Exists(nextPath));
+
+                session.Start("127.0.0.1", 0);
+                using var client = new ClientWebSocket();
+                client.Options.AddSubProtocol(Subprotocol.SdkV1);
+                var port = Assert.IsType<int>(backend.BoundPort);
+                await client.ConnectAsync(new Uri($"ws://127.0.0.1:{port}/"), deadline.Token);
+
+                var advertise = Encoding.UTF8.GetBytes(
+                    "{\"op\":\"advertise\",\"channels\":[{\"id\":1,\"topic\":\"/snapshot/input\",\"encoding\":\"json\"}]}");
+                await client.SendAsync(new ArraySegment<byte>(advertise), WebSocketMessageType.Text, true, deadline.Token);
+                var frame = new byte[] { ClientOpcode.MessageData, 1, 0, 0, 0, (byte)'{', (byte)'}' };
+                await client.SendAsync(new ArraySegment<byte>(frame), WebSocketMessageType.Binary, true, deadline.Token);
+                var input = await received.Task.WaitAsync(deadline.Token);
+                controller.DetachFromSession();
+
+                using var reader = McapIndexedReader.OpenRead(path, McapSequentialReadLimits.UnlimitedForTests);
+                var channel = Assert.Single(reader.Summary.Channels);
+                Assert.Equal(topic, channel.Topic);
+                Assert.Equal("input", channel.Metadata["unity2foxglove.direction"]);
+                Assert.Equal("LeftHand", channel.Metadata[McapRecorder.CoordinateModeMetadataKey]);
+                Assert.Equal("lz4", Assert.Single(reader.Summary.ChunkIndexes).Compression);
+                var message = Assert.Single(reader.ReadMessages());
+                Assert.Equal(channel.Id, message.ChannelId);
+                Assert.Equal(input, message.Data);
+            }
+            finally
+            {
+                clock.ReleaseAttach.Set();
+                await WaitBestEffortAsync(attachTask);
+                await WaitBestEffortAsync(enableTask);
+                controller.Dispose();
+                File.Delete(path);
+                File.Delete(nextPath);
             }
         }
 
