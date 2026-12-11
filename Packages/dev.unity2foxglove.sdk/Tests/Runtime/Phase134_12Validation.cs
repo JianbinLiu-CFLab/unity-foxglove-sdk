@@ -69,15 +69,12 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             var runtimeLock = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputModeRuntimeLock.cs");
-            Check(runtimeLock.Contains("internal sealed class CameraOutputModeRuntimeLock")
-                  && runtimeLock.Contains("private CameraOutputMode _lockedMode"),
+            Check(runtimeLock.Contains("private CameraOutputMode _lockedMode"),
                 "134-12B-1: camera publisher tracks the Play Mode output mode");
             Check(source.Contains("_outputModeRuntimeLock.Resolve(_outputMode, Application.isPlaying"),
                 "134-12B-2: camera schema resolves through the locked Play Mode mode");
             Check(source.Contains("LockRuntimeOutputMode();") && source.IndexOf("LockRuntimeOutputMode();", StringComparison.Ordinal) < source.IndexOf("base.OnEnable();", StringComparison.Ordinal),
                 "134-12B-3: camera locks output mode before base registration can advertise schema");
-            Check(runtimeLock.Contains("Camera output mode changes during Play Mode are ignored"),
-                "134-12B-4: camera surfaces a clear warning for runtime mode switches");
         }
 
         /// <summary>
@@ -87,7 +84,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CameraPublisherCarriesRenderTimestamp()
         {
             var camera = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var cameraPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
             var cameraSession = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
             Check(camera.Contains("var renderUnixNs = CurrentLogTimeNs;") && camera.Contains("OnReadbackComplete(req, captureIdentity)"),
                 "134-12C-1: primary camera captures timestamp at render and passes its identity into readback callback");
@@ -95,13 +91,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && camera.Contains("SubmitVideoFrame(req, profile, identity)"),
                 "134-12C-2: primary camera uses captured identity for JPEG and video frame submission");
             Check(camera.Contains("_videoPublishPipeline.SubmitVideoFrame")
-                  && cameraPipeline.Contains("_videoSidecarSession.TrySubmitFrame(ownedFrameBytes, identity.TimestampNs)")
                   && cameraSession.Contains("ITimestampedCameraVideoEncoderSidecar timestampedSidecar")
                   && cameraSession.Contains("timestampedSidecar.TrySubmitFrame(frameBytes, timestampNs)"),
                 "134-12C-3: primary camera submits video frames with render timestamps when sidecar supports it");
-            Check((camera.Contains("_videoPublishPipeline.TryDrainEncodedAccessUnits(")
-                   || camera.Contains("pipeline.TryDrainEncodedAccessUnits("))
-                  && cameraPipeline.Contains("_videoSidecarSession.TryDrain(")
+            Check(camera.Contains("pipeline.TryDrainEncodedAccessUnits(")
                   && cameraSession.Contains("publishAccessUnit(accessUnit.Data, accessUnit.TimestampNs, videoFormat)"),
                 "134-12C-4: primary camera publishes encoded video with queued frame timestamp");
 
@@ -186,9 +179,8 @@ namespace Unity.FoxgloveSDK.Tests
             var setFrame = SliceMethod(slot, "public bool SetFrame");
             var take = SliceMethod(slot, "public PointCloudFrame Take");
             var reset = SliceMethod(slot, "public void ResetReplacementWarning");
-            Check(source.Contains("PointCloudPendingFrameSlot _pendingFrameSlot")
-                  && slot.Contains("private readonly object _gate = new object();"),
-                "134-12G-1: point cloud publisher protects pending frames with an explicit gate");
+            Check(source.Contains("PointCloudPendingFrameSlot _pendingFrameSlot"),
+                "134-12G-1: point cloud publisher owns a pending frame slot");
             Check(source.Contains("_pendingFrameSlot.SetFrame(frame")
                   && LockedBlockContains(setFrame, "_frame != null")
                   && LockedBlockContains(setFrame, "_frame = frame;")

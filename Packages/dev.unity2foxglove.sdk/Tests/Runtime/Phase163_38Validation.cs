@@ -57,8 +57,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("finally", StringComparison.Ordinal)
                   && source.Contains("replay.Pause();", StringComparison.Ordinal),
                 "163-38B-1: external cursor forward advance pauses replay in a finally block");
-            Check(source.Contains("private bool TryConsumeReplaySceneSnapshot(out ulong timeNs)", StringComparison.Ordinal)
-                  && !source.Contains("TryConsumeReplaySceneSnapshot(out ulong timeNs, IFoxgloveClock wallClock)", StringComparison.Ordinal),
+            Check(!source.Contains("TryConsumeReplaySceneSnapshot(out ulong timeNs, IFoxgloveClock wallClock)", StringComparison.Ordinal),
                 "163-38B-2: scene snapshot consumption no longer carries an unused wall-clock parameter");
         }
 

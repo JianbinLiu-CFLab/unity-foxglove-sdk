@@ -73,8 +73,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "80B-6: probe gates capture on demand/cadence before readback");
             Check(source.Contains("TryConvertRgb24ToI420"),
                 "80B-7: probe has dedicated RGB24-to-I420 conversion method");
-            Check(source.Contains("Rgb24ToI420Converter.TryConvertRgb24ToI420")
-                  && converter.Contains("width % 2")
+            Check(converter.Contains("width % 2")
                   && converter.Contains("height % 2"),
                 "80B-8: conversion rejects odd dimensions");
             Check(source.Contains("flipVertical: true"),

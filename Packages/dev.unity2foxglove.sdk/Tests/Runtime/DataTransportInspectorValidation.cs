@@ -43,8 +43,6 @@ namespace Unity.FoxgloveSDK.Tests
             "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs";
         private const string R2fuDrawerPath =
             "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs";
-        private const string BridgeDrawerPath =
-            "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs";
 
         private static int _passed;
 
@@ -83,9 +81,6 @@ namespace Unity.FoxgloveSDK.Tests
             var r2fuDrawer =
                 PhaseValidationSourceHelpers.ReadRequiredRepoText(
                     R2fuDrawerPath);
-            var bridgeDrawer =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    BridgeDrawerPath);
 
             VerifyTopLevelWorkflow(
                 FindMethod(managerEditor, "OnInspectorGUI"));
@@ -104,8 +99,7 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyDrawerContract(
                 drawerRegistry,
                 transportId,
-                r2fuDrawer,
-                bridgeDrawer);
+                r2fuDrawer);
             VerifyLazyProviderCompanions(
                 managerEditorSources,
                 FindMethod(

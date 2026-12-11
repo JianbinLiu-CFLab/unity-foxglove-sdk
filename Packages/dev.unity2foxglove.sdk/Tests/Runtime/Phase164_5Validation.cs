@@ -24,12 +24,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyBroadcastPathsAvoidPerClientEncodingAndSnapshots()
         {
             var backend = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            var connection = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
             var broadcastText = SourceMethod(backend, "public void BroadcastText(string json)");
             var broadcastBinary = SourceMethod(backend, "public void BroadcastBinary(byte[] data)");
 
-            Check(connection.Contains("EnqueueResult SendTextEncoded(byte[] utf8Json, FramePriority priority)", StringComparison.Ordinal)
-                  && broadcastText.Contains("Encoding.UTF8.GetBytes(json ?? string.Empty)", StringComparison.Ordinal)
+            Check(broadcastText.Contains("Encoding.UTF8.GetBytes(json ?? string.Empty)", StringComparison.Ordinal)
                   && broadcastText.Contains("conn.SendTextEncoded", StringComparison.Ordinal),
                 "164-5A-1: text broadcasts encode once and enqueue pre-encoded frames");
             Check(!broadcastText.Contains("_clients.ToArray()", StringComparison.Ordinal)

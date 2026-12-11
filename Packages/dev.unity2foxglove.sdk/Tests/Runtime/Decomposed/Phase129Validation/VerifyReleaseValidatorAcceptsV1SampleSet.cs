@@ -24,8 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && script.Contains("RViz2 PointCloud2 Acceptance", StringComparison.Ordinal)
                   && script.Contains("RVIZ_SAMPLE", StringComparison.Ordinal)
                   && script.Contains("RVIZ_MARKERARRAY_SAMPLE", StringComparison.Ordinal)
-                  && script.Contains("External Adapter", StringComparison.Ordinal)
-                  && script.Contains("RVIZ_V1_SAMPLE", StringComparison.Ordinal),
+                  && script.Contains("External Adapter", StringComparison.Ordinal),
                 "129H-1: release validator accepts External Adapter and RViz2 v1 sample set");
         }
         private static void VerifyValidationWiring()

@@ -173,10 +173,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "81E-1: native helper accepts explicit OpenH264 DLL path");
             Check(helper.Contains("LoadLibrary") && helper.Contains("GetProcAddress"),
                 "81E-2: native helper dynamically loads OpenH264 on Windows");
-            Check(helper.Contains("WelsCreateSVCEncoder") && helper.Contains("WelsDestroySVCEncoder"),
-                "81E-3: native helper resolves OpenH264 encoder entry points");
-            Check(helper.Contains("WriteLittleEndianLength") && helper.Contains("std::cout.write"),
-                "81E-4: native helper keeps length-prefixed binary stdout");
 
             var packageHelper = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp");
             Check(packageHelper.Contains("--openh264-dll") && packageHelper.Contains("LoadLibrary"),

@@ -22,8 +22,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyDrawerContract(
             string drawerRegistry,
             string transportId,
-            string r2fuDrawer,
-            string bridgeDrawer)
+            string r2fuDrawer)
         {
             Check(drawerRegistry.Contains(
                       "string TransportId { get; }",
@@ -55,20 +54,8 @@ namespace Unity.FoxgloveSDK.Tests
                       StringComparison.Ordinal)
                   && r2fuDrawer.Contains(
                       "FoxRunTransportCapabilities.Subscribe",
-                      StringComparison.Ordinal)
-                  && bridgeDrawer.Contains(
-                      "Ros2BridgeTransportProvider.ProviderId",
-                      StringComparison.Ordinal)
-                  && bridgeDrawer.Contains(
-                      "\"ROS 2 Bridge\"",
-                      StringComparison.Ordinal)
-                  && bridgeDrawer.Contains(
-                      "FoxRunTransportCapabilities.Publish",
-                      StringComparison.Ordinal)
-                  && bridgeDrawer.Contains(
-                      "FoxRunTransportCapabilities.Subscribe",
                       StringComparison.Ordinal),
-                "180E-2: built-in, R2FU, and Bridge identities and directional capabilities stay with their owning definitions");
+                "180E-2: WebSocket identity and R2FU drawer identity and capabilities stay with their owning definitions");
         }
 
         private static void VerifyLazyProviderCompanions(

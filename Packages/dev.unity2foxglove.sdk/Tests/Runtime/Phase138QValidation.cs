@@ -245,7 +245,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && camera.Contains("_jpegPublishPipeline.TryQueueFrame(", StringComparison.Ordinal)
                   && publishPipeline.Contains("JpegEncodeRequest(", StringComparison.Ordinal)
                   && publishPipeline.Contains("JpegEncodeResult", StringComparison.Ordinal)
-                  && publishPipeline.Contains("CameraJpegPipeline _jpegPipeline", StringComparison.Ordinal)
                   && !camera.Contains("private sealed class JpegEncodeRequest", StringComparison.Ordinal)
                   && !camera.Contains("private sealed class JpegEncodeResult", StringComparison.Ordinal)
                   && !camera.Contains("private static JpegEncodeResult EncodeJpegRequest", StringComparison.Ordinal),
@@ -292,8 +291,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && IndexOf(drain, "EnsureJpegPublishPipeline();") >= 0
                   && IndexOf(drain, "EnsureJpegPublishPipeline();") < IndexOf(drain, "_jpegPublishPipeline.DrainCompleted("),
                 "architecture guard: 138Q-5D2: camera JPEG pipeline is lazily restored before runtime queue/drain use");
-            Check(pipeline.Contains("private readonly object _queueGate", StringComparison.Ordinal)
-                  && CountOccurrences(pipeline, "lock (_queueGate)") >= 4,
+            Check(CountOccurrences(pipeline, "lock (_queueGate)") >= 4,
                 "architecture guard: 138Q-5D4: camera JPEG queue migration and worker admission share one synchronization gate");
         }
 

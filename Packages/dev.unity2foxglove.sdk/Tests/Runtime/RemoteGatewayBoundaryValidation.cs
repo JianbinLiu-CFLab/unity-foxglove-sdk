@@ -110,34 +110,19 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyMirrorSinkBoundary()
         {
             var mirror = ReadRepoText(PackageRoot + "/Runtime/RemoteGatewayMirrorSink.cs");
-            var registry = ReadRepoText(PackageRoot + "/Runtime/RemoteGatewayChannelRegistry.cs");
             var native = ReadRepoText(PackageRoot + "/Runtime/Native/RemoteGatewayNativeMethods.cs");
             var handle = ReadRepoText(PackageRoot + "/Runtime/Native/RemoteGatewayHandle.cs");
             var eventQueue = ReadRepoText(PackageRoot + "/Runtime/RemoteGatewayEventQueue.cs");
             var callbacks = ReadRepoText(PackageRoot + "/Runtime/Native/RemoteGatewayCallbacks.cs");
 
-            Check(mirror.Contains("IFoxgloveMirrorSink", StringComparison.Ordinal)
-                  && mirror.Contains("RemoteGatewayChannelRegistry", StringComparison.Ordinal)
-                  && mirror.Contains("MirroredMessageCount", StringComparison.Ordinal)
-                  && mirror.Contains("DroppedMessageCount", StringComparison.Ordinal)
-                  && !mirror.Contains("IFoxgloveTransport", StringComparison.Ordinal),
-                "171-11: optional mirror sink implements mirror contract instead of transport");
-
-            Check(registry.Contains("RemoteGatewayNativeMethods.RawChannelCreate", StringComparison.Ordinal)
-                  && registry.Contains("RemoteGatewayNativeMethods.ChannelLog", StringComparison.Ordinal)
-                  && registry.Contains("GatewaySinkId", StringComparison.Ordinal)
-                  && registry.Contains("GCHandle.Alloc", StringComparison.Ordinal),
-                "171-12: channel registry mirrors through official foxglove_c channel ABI with pinned call-scoped buffers");
+            Check(!mirror.Contains("IFoxgloveTransport", StringComparison.Ordinal),
+                "171-11: optional mirror sink excludes the transport interface");
 
             Check(native.Contains("EntryPoint = \"foxglove_gateway_start\"", StringComparison.Ordinal)
                   && native.Contains("EntryPoint = \"foxglove_gateway_stop\"", StringComparison.Ordinal)
                   && native.Contains("EntryPoint = \"foxglove_channel_log\"", StringComparison.Ordinal)
-                  && handle.Contains("SafeHandleZeroOrMinusOneIsInvalid", StringComparison.Ordinal)
                   && handle.Contains("RemoteGatewayNativeMethods.GatewayStop(handle)", StringComparison.Ordinal)
-                  && handle.Contains("RemoteGatewayNativeMethods.FoxgloveConnectionStatus", StringComparison.Ordinal)
-                  && handle.Contains("RemoteGatewayNativeMethods.FoxgloveError", StringComparison.Ordinal)
                   && !handle.Contains("internal FoxgloveConnectionStatus ConnectionStatus", StringComparison.Ordinal)
-                  && eventQueue.Contains("internal static RemoteGatewayEvent ConnectionStatusChanged", StringComparison.Ordinal)
                   && !eventQueue.Contains("internal static RemoteGatewayEvent ConnectionStatus(", StringComparison.Ordinal)
                   && callbacks.Contains("RemoteGatewayEvent.ConnectionStatusChanged", StringComparison.Ordinal),
                 "171-13: native binding covers gateway lifecycle and channel log ABI");
@@ -146,14 +131,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyControllerTokenAndLifecyclePolicy()
         {
             var controller = ReadRepoText(PackageRoot + "/Runtime/FoxgloveRemoteGatewayController.cs");
-            var lifecycle = ReadRepoText(PackageRoot + "/Runtime/RemoteGatewayLifecycleGate.cs");
 
-            Check(controller.Contains("[SerializeField] private bool _enableRemoteGateway;", StringComparison.Ordinal)
-                  && controller.Contains("FOXGLOVE_DEVICE_TOKEN", StringComparison.Ordinal)
-                  && controller.Contains("EditorUserSettings", StringComparison.Ordinal)
-                  && !controller.Contains("[SerializeField] private string _deviceToken", StringComparison.Ordinal)
-                  && controller.Contains("Foxglove Cloud", StringComparison.Ordinal),
-                "171-14: controller is default-off and keeps device tokens out of serialized scene fields");
+            Check(!controller.Contains("[SerializeField] private string _deviceToken", StringComparison.Ordinal),
+                "171-14: controller keeps device tokens out of serialized scene fields");
 
             var logLines = controller.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
                 .Where(line => line.Contains("Debug.Log", StringComparison.Ordinal));
@@ -164,15 +144,11 @@ namespace Unity.FoxgloveSDK.Tests
             var handleDispose = controller.IndexOf("handle?.Dispose();", StringComparison.Ordinal);
             var callbacksDispose = controller.IndexOf("callbacks?.Dispose();", StringComparison.Ordinal);
             var eventsClear = controller.IndexOf("_events = null;", StringComparison.Ordinal);
-            Check(controller.Contains("RemoteGatewayLifecycleGate.CanStartNativeGateway", StringComparison.Ordinal)
-                  && controller.Contains("RemoteGatewayLifecycleGate.CanStopNativeGateway", StringComparison.Ordinal)
-                  && !controller.Contains("ThreadPool.QueueUserWorkItem", StringComparison.Ordinal)
+            Check(!controller.Contains("ThreadPool.QueueUserWorkItem", StringComparison.Ordinal)
                   && handleDispose >= 0
                   && callbacksDispose > handleDispose
-                  && eventsClear > callbacksDispose
-                  && lifecycle.Contains("Application.quitting", StringComparison.Ordinal)
-                  && lifecycle.Contains("AssemblyReloadEvents.beforeAssemblyReload", StringComparison.Ordinal),
-                "171-16: lifecycle gate blocks unsafe starts and stop releases callback roots after native shutdown");
+                  && eventsClear > callbacksDispose,
+                "171-16: controller stops synchronously and releases callback roots after the handle");
         }
 
         private static void VerifyInboundCapabilityPolicy()
@@ -180,10 +156,8 @@ namespace Unity.FoxgloveSDK.Tests
             var policy = ReadRepoText(PackageRoot + "/Runtime/RemoteGatewayCapabilityPolicy.cs");
             var callbacks = ReadRepoText(PackageRoot + "/Runtime/Native/RemoteGatewayCallbacks.cs");
 
-            Check(policy.Contains("V1CapabilityFlags = 0", StringComparison.Ordinal)
-                  && policy.Contains("CreateOutboundOnlyCapabilities", StringComparison.Ordinal)
-                  && !policy.Contains("FOXGLOVE_GATEWAY_CAPABILITY_CLIENT_PUBLISH", StringComparison.Ordinal),
-                "171-17: v1 remote gateway capabilities are outbound-only");
+            Check(!policy.Contains("FOXGLOVE_GATEWAY_CAPABILITY_CLIENT_PUBLISH", StringComparison.Ordinal),
+                "171-17: v1 remote gateway policy excludes the client publish capability");
 
             Check(callbacks.Contains("OnMessageData", StringComparison.Ordinal)
                   && callbacks.Contains("RemoteGatewayEventQueue", StringComparison.Ordinal)

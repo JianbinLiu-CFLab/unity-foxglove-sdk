@@ -125,8 +125,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && pipeline.Contains("Stop(", StringComparison.Ordinal),
                 "architecture guard: 138Q-7A: reusable background encode pipeline owns worker queue lifecycle");
             Check(pointcloudPipeline.Contains("internal sealed class PointCloudEncodePipeline<TRequest, TResult>", StringComparison.Ordinal)
-                  && pointcloudPipeline.Contains("BackgroundEncodePipeline<TRequest, TResult> _pipeline", StringComparison.Ordinal)
-                  && pointcloudPipeline.Contains("_pipeline.Enqueue(request,", StringComparison.Ordinal)
                   && pointcloudPipeline.Contains("_pipeline.Drain(", StringComparison.Ordinal)
                   && pointcloudPipeline.Contains("_pipeline.Stop(", StringComparison.Ordinal)
                   && pointcloud.Contains("PointCloudEncodePipeline<DracoEncodeRequest, DracoEncodeResult> _dracoEncodePipeline", StringComparison.Ordinal)

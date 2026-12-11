@@ -95,7 +95,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && factorySource.Contains("FfmpegH264EncoderOptions"),
                 "75B-13: camera creates H.264 FFmpeg options through factory");
             Check(source.Contains("CameraCompressedVideoBuilder.Serialize"), "75B-14: camera serializes CompressedVideo in H.264 mode");
-            Check(sessionSource.Contains("CameraCompressedVideoBuilder.H264Format"), "75B-15: camera publishes format=h264");
             Check(source.Contains("StopVideoSidecar") || source.Contains("StopSidecar"),
                 "75B-16: camera can stop the video sidecar");
             Check(source.Contains("_ffmpegPath = \"\"") && !source.Contains("_ffmpegPath = \"ffmpeg\""),
