@@ -99,6 +99,12 @@ public sealed partial class ManagedWebSocketStrictnessTests
         [Fact]
         public void MalformedRequiredHandshakeHeadersReturnConsistentBadRequest()
         {
+            var bareCarriageReturn = BuildHandshakeRequest().Replace("Host:", "X-Test: a\rb\r\nHost:");
+            var malformed = new DuplexBufferStream(Encoding.ASCII.GetBytes(bareCarriageReturn));
+            var syntaxHandler = new WsHandshakeHandler(new ManagedWebSocketOptions(),
+                new HashSet<string>(StringComparer.OrdinalIgnoreCase), new object(), null);
+            Assert.False(syntaxHandler.Handshake(malformed).accepted);
+
             var requests = new[]
             {
                 BuildHandshakeRequest(connection: null),

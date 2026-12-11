@@ -151,6 +151,12 @@ public sealed partial class ManagedWebSocketStrictnessTests
             backend.Stop();
 
             Assert.Equal(2u, (uint)allocate.Invoke(backend, null));
+
+            typeof(ManagedWsBackend).GetField("_nextClientId", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(backend, (long)uint.MaxValue - 1);
+            Assert.Equal(uint.MaxValue, (uint)allocate.Invoke(backend, null));
+            var exhausted = Assert.Throws<TargetInvocationException>(() => allocate.Invoke(backend, null));
+            Assert.IsType<InvalidOperationException>(exhausted.InnerException);
         }
 
         [Fact]

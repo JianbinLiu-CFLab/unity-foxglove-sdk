@@ -11,6 +11,9 @@ using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Protocol;
+using Unity.FoxgloveSDK.Schemas;
+using Unity.FoxgloveSDK.Transport;
+using Unity.FoxgloveSDK.UnitTests.Core.Session;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
@@ -51,15 +54,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         }
 
         /// <summary>The latest enable call supplies the path, writer options and coordinate modes of the next recording.</summary>
-        [Fact]
-        public void LatestEnableSuppliesPathOptionsAndCoordinateModesTogether()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void LatestEnableSuppliesPathOptionsAndCoordinateModesTogether(bool singleCoordinateMode)
         {
+            var transport = new FoxgloveSessionWireTests.WireSessionTransport();
             RunRecordingScenario((runtime, directory) =>
             {
                 var firstPath = Path.Combine(directory, "first.mcap");
                 var latestPath = Path.Combine(directory, "latest.mcap");
                 runtime.EnableRecording(firstPath, new McapWriterOptions { Compression = "" }, "first-output", "first-input");
-                runtime.EnableRecording(latestPath, new McapWriterOptions { Compression = "lz4" }, "latest-output", "latest-input");
+                var options = new McapWriterOptions { Compression = "lz4" };
+                if (singleCoordinateMode)
+                    runtime.EnableRecording(latestPath, options, "latest-output");
+                else
+                    runtime.EnableRecording(latestPath, options, "latest-output", "latest-input");
                 runtime.Start("snapshot-configuration", port: 0);
                 runtime.RegisterRecordingOnlyChannel(new AdvertiseChannel
                 {
@@ -71,6 +81,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                     Schema = ""
                 });
                 Assert.True(runtime.PublishRecordingOnly(1, new byte[] { 0x7b, 0x7d }, 10));
+                transport.ConnectWireClient(7);
+                transport.ReceiveWireText(7, "{\"op\":\"advertise\",\"channels\":[{\"id\":2,\"topic\":\"/snapshot/input\",\"encoding\":\"json\"}]}");
+                transport.ReceiveWireBinary(7, new byte[] { ClientOpcode.MessageData, 2, 0, 0, 0, 0x7b, 0x7d });
 
                 runtime.Stop();
 
@@ -78,9 +91,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 using var reader = McapIndexedReader.OpenRead(latestPath, McapSequentialReadLimits.UnlimitedForTests);
                 var channel = Assert.Single(reader.Summary.Channels, candidate => candidate.Topic == "/snapshot/output");
                 Assert.Equal("latest-output", channel.Metadata[McapRecorder.CoordinateModeMetadataKey]);
+                var input = Assert.Single(reader.Summary.Channels, candidate => candidate.Topic == "/snapshot/input");
+                Assert.Equal("input", input.Metadata[McapRecorder.DataDirectionMetadataKey]);
+                Assert.Equal(singleCoordinateMode ? "latest-output" : "latest-input", input.Metadata[McapRecorder.CoordinateModeMetadataKey]);
                 Assert.NotEmpty(reader.Summary.ChunkIndexes);
                 Assert.All(reader.Summary.ChunkIndexes, chunk => Assert.Equal("lz4", chunk.Compression));
-            });
+            }, transport);
         }
 
         /// <summary>The latest enable call replaces both coordinate modes of the recording controller.</summary>
@@ -124,11 +140,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             });
         }
 
-        private static void RunRecordingScenario(Action<FoxgloveRuntime, string> scenario)
+        private static void RunRecordingScenario(Action<FoxgloveRuntime, string> scenario, IFoxgloveTransport transport = null)
         {
             var directory = Path.Combine(Path.GetTempPath(), "u2f-recording-snapshot-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
-            var runtime = new FoxgloveRuntime();
+            var runtime = transport == null ? new FoxgloveRuntime() : new FoxgloveRuntime(transport, null, new DefaultSchemaRegistry());
             try
             {
                 scenario(runtime, directory);

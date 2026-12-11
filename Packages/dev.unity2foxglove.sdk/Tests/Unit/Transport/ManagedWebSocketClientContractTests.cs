@@ -64,6 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
         [InlineData(null, null, "HTTP/1.1 101 Switching Protocols")]
         [InlineData("http://localhost:3000", "http://localhost:3000", "HTTP/1.1 101 Switching Protocols")]
         [InlineData(null, "file://", "HTTP/1.1 101 Switching Protocols")]
+        [InlineData(null, "file://remote", "HTTP/1.1 403 Forbidden")]
         [InlineData(null, "https://unlisted.example", "HTTP/1.1 403 Forbidden")]
         public async Task OriginControlsWebSocketUpgrade(string allowedOrigin, string requestOrigin, string expectedStatus)
         {

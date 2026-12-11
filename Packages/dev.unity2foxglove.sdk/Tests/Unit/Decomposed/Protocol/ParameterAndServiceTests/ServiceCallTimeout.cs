@@ -91,6 +91,17 @@ public partial class ParameterAndServiceTests
             Assert.Contains("Service handler failed", failure, StringComparison.Ordinal);
             Assert.DoesNotContain("phase187-sensitive-detail", failure, StringComparison.Ordinal);
             Assert.Contains(logger.Errors, entry => entry.Contains("phase187-sensitive-detail", StringComparison.Ordinal));
+
+            var nullService = services.Register(
+                new ServiceDescriptor { Name = "/null", Type = "/null" }, _ => null);
+            var sentBeforeNullCall = fake.SentTexts(187).Count();
+            fake.SimulateBinary(187, EncodeClientServiceCallRequest(nullService, 2, "json", Encoding.UTF8.GetBytes("{}")));
+            session.DrainServiceCalls();
+            var nullFailure = JObject.Parse(Assert.Single(fake.SentTexts(187).Skip(sentBeforeNullCall)));
+            Assert.Equal("serviceCallFailure", (string)nullFailure["op"]);
+            Assert.Equal(2u, (uint)nullFailure["callId"]);
+            Assert.Equal(nullService, (uint)nullFailure["serviceId"]);
+            Assert.Equal("Service handler returned null", (string)nullFailure["message"]);
         }
 
         [Fact]
@@ -126,6 +137,15 @@ public partial class ParameterAndServiceTests
 
             Assert.True(handled);
             Assert.NotEmpty(fake.SentBinaries(1));
+
+            handled = false;
+            session.Services.Enqueue(serviceId, 2, 1, "json", Encoding.UTF8.GetBytes("{"));
+            session.DrainServiceCalls();
+            Assert.False(handled);
+            var invalid = JObject.Parse(Assert.Single(fake.SentTexts(1)));
+            Assert.Equal("serviceCallFailure", (string)invalid["op"]);
+            Assert.Equal(2u, (uint)invalid["callId"]);
+            Assert.Equal("Malformed JSON payload", (string)invalid["message"]);
         }
 
         [Fact]

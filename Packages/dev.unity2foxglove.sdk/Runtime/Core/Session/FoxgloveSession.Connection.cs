@@ -46,19 +46,19 @@ namespace Unity.FoxgloveSDK.Core
 
                         foreach (var change in changes)
                         {
-                            if (change.HadPrevious && change.PreviousChannelId != change.ChannelId)
+                            if (change.HadPrevious)
                             {
+                                if (change.PreviousChannelId == change.ChannelId)
+                                    continue;
                                 var previous = _channels.Get(change.PreviousChannelId);
                                 if (previous != null)
                                     _graph.RemoveSubscribedTopic(clientId, change.SubscriptionId, previous.Topic);
                             }
-
                             var ch = _channels.Get(change.ChannelId);
-                            if (ch != null)
-                            {
-                                _graph.AddSubscribedTopic(clientId, change.SubscriptionId, ch.Topic);
-                                graphChanged = true;
-                            }
+                            if (ch == null)
+                                continue;
+                            _graph.AddSubscribedTopic(clientId, change.SubscriptionId, ch.Topic);
+                            graphChanged = true;
                         }
 
                         if (changes.Count > 0)

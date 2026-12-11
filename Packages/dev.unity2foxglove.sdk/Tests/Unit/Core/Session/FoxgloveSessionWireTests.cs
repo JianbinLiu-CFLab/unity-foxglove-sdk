@@ -170,6 +170,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             Assert.Equal(22U, BinaryEncoding.ReadU32LE(Assert.Single(transport.BinaryFrames, frame => frame.ClientId == 2).Frame, 1));
         }
 
+        [Fact]
+        public void RepeatingAnAcceptedSubscriptionRequestsReplayBackfillAgain()
+        {
+            var transport = new WireSessionTransport();
+            using var session = new FoxgloveSession("wire", transport);
+            var context = new WirePlaybackContext();
+            session.SetRuntimeContext(context);
+            session.RegisterChannel(new AdvertiseChannel { Id = 1, Topic = "/replay", Encoding = "json" });
+            transport.ConnectWireClient(1);
+            const string subscribe = "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":11,\"channelId\":1}]}";
+            transport.ReceiveWireText(1, subscribe);
+            Assert.Equal(1, context.BackfillRequests);
+            transport.ReceiveWireText(1, subscribe);
+            Assert.Equal(2, context.BackfillRequests);
+        }
+
         /// <summary>Unknown channels and removed subscriptions cannot cause phantom delivery.</summary>
         [Fact]
         public void UnknownAndUnsubscribedChannelsDeliverNoPublication()
@@ -349,6 +365,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
         [InlineData(1, 1)]
         [InlineData(5, 0)]
         [InlineData(3, 3)]
+        [InlineData(FoxgloveSession.MaxPendingPlaybackControls / 2 + 1, FoxgloveSession.MaxPendingPlaybackControls / 2 + 1)]
         public void PlaybackRepliesKeepRequestIdsPerClient(int desktopCount, int webCount)
         {
             const uint desktopClientId = 7;
@@ -368,6 +385,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
                     transport.ReceiveWireBinary(desktopClientId, EncodeWirePlaybackRequest(desktopIds[index]));
                 if (index < webIds.Length)
                     transport.ReceiveWireBinary(webClientId, EncodeWirePlaybackRequest(webIds[index]));
+            }
+            if (desktopCount + webCount > FoxgloveSession.MaxPendingPlaybackControls)
+            {
+                Assert.Collection(transport.BinaryFrames,
+                    first => Assert.Equal((desktopClientId, desktopIds[0]), (first.ClientId, DecodeWirePlaybackReply(first.Frame))),
+                    second => Assert.Equal((webClientId, webIds[0]), (second.ClientId, DecodeWirePlaybackReply(second.Frame))));
+                Assert.All(transport.BinaryFrames, reply => Assert.Equal(0, reply.Frame[14]));
             }
             session.DrainPlaybackControls();
 
@@ -464,7 +488,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             void IFoxgloveLogger.LogError(string message) { }
         }
 
-        private sealed class WireSessionTransport : IFoxgloveTransport
+        internal static IFoxgloveTransport CaptureSessionBroadcasts(out List<byte[]> frames)
+        {
+            var transport = new WireSessionTransport();
+            frames = transport.BroadcastBinaries;
+            return transport;
+        }
+
+        internal static IFoxgloveLogger CaptureSessionWarnings(out List<string> warnings)
+        {
+            var logger = new WireSessionLogger();
+            warnings = logger.Warnings;
+            return logger;
+        }
+
+        internal sealed class WireSessionTransport : IFoxgloveTransport
         {
             private readonly HashSet<uint> _clients = new();
             public List<(uint ClientId, string Json)> TextFrames { get; } = new();
@@ -532,7 +570,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             void IRuntimeContext.ReplaySeek(ulong timeNs) { }
             void IRuntimeContext.ReplayPlay() { }
             void IRuntimeContext.ReplayPause() { }
-            void IRuntimeContext.RequestReplaySubscriberBackfill() { }
+            internal int BackfillRequests { get; private set; }
+            void IRuntimeContext.RequestReplaySubscriberBackfill() => BackfillRequests++;
 
             PlaybackClock.PlaybackStateSnapshot IRuntimeContext.GetPlaybackState(bool didSeek, string requestId)
                 => WirePlaybackState(didSeek, requestId);
