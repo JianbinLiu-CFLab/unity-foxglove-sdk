@@ -916,14 +916,14 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs",
       "validation_flag": "--phase73",
       "class": "C",
-      "base_signature": "64c12b9e2cde3f07e3327a39c2ea507c9491441fccbb5522b9449043bc7b5338",
-      "head_signature": "e1be977fceab560a1654b9155ce928bf1ecb2337d1deccf581014b5e60f683a7",
-      "reason": "Retire 1 covered source predicates (26 to 25 Class C records).",
+      "base_signature": "e1be977fceab560a1654b9155ce928bf1ecb2337d1deccf581014b5e60f683a7",
+      "head_signature": "1d96ff5ca6763f50b2555c9515c81d2ccf01ff775f8f69a0f10dc29a33565526",
+      "reason": "Retire 5 covered source predicates (25 to 20 Class C records).",
       "replacement": "Existing SDK behavior tests verify HasChannelDemandCountsOnlySinksThatAllowTheChannel.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Routing/SinkChannelFilterTests.cs",
-          "sha256": "f41890d011ed5889ddcc4f7a7cecb56c021f7b63a415c1f2e9ebf392788596e5",
+          "sha256": "c2fa63d9b5361e53bcfe50cc3f1076136fe19933512b526de8ee8776090a6c7c",
           "test": "Unity.FoxgloveSDK.UnitTests.SinkChannelFilterTests.HasChannelDemandCountsOnlySinksThatAllowTheChannel",
           "lane": "sdk-xunit"
         }
@@ -933,8 +933,8 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs",
       "validation_flag": "--phase73",
       "class": "HARNESS",
-      "base_signature": "9f0fd6dc09cd51bb05ac48f7cc4c155e82f11a808cd1e302b17812a950906d86",
-      "head_signature": "9616ad7cb08f83ad1c430e98ac596697a3dc520addcf2232003308145da19d21",
+      "base_signature": "9616ad7cb08f83ad1c430e98ac596697a3dc520addcf2232003308145da19d21",
+      "head_signature": "a3dbc1e0cda36433a42c6af005b23015893bb5c2a0641d4cc596371088603cce",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
@@ -1651,8 +1651,8 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
       "validation_flag": "--phase51",
       "class": "HARNESS",
-      "base_signature": "c82fd6966bbd011c35b7d5c263fef8b7417e9b089f02cc6b9485b1ec6422da39",
-      "head_signature": "7f3fee9292d87995c3601a965f9b389ccd8ad0295e8a05619e8666bd736865a9",
+      "base_signature": "7f3fee9292d87995c3601a965f9b389ccd8ad0295e8a05619e8666bd736865a9",
+      "head_signature": "a863175c6e4292fd0abeecd92072fc8d0f50d8e8c08f1b508e06c574c521700f",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
@@ -1925,24 +1925,40 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
       "validation_flag": "--phase134-6",
-      "reason": "Remove 2 redundant source predicates covered by the exact retained assertions.",
-      "replacement": "Validate->VerifyTransportReviewHardening",
       "class": "C",
-      "base_signature": "54af5ebb1ec829dbd171d51ded93f8993da2d4bcdf34a86cf2cfb2307af10932",
-      "head_signature": "86e73f1a7374231d2b8631cc7a0721694729837c0d5e0ac04b63d08651832755",
-      "retained_assertions": [
-        {"base_signature": "04327554f1c8867dc6926959eda1780eba9169cbd050f6a6ddbaf292cfd4fb37", "head_signature": "b7d2b38cb60767dd4f580b92860fa7104fbf3d5098d102e3ad842e1ee3c1daf9"},
-        {"base_signature": "b6536589c18bbb87605a89740f7959a8339b9cc8701bf2d1b3aa57313aa87bfc", "head_signature": "2eccc2cf8b8bae90e9ca7438cd5871f89c590e2e518121414c28e89ecaffc7c3"}
+      "base_signature": "86e73f1a7374231d2b8631cc7a0721694729837c0d5e0ac04b63d08651832755",
+      "head_signature": "2bec07ca18a6eb23957c2ccf68ae46a738bf1606a468cbc06aaa7dcc8cc3381e",
+      "reason": "Retire 4 covered source predicates (17 to 13 Class C records).",
+      "replacement": "Existing SDK behavior tests verify EstablishedClientsConsumeOneCapacitySlot, MalformedRequiredHandshakeHeadersReturnConsistentBadRequest, OriginControlsWebSocketUpgrade.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketClientContractTests.cs",
+          "sha256": "698810ee9133aae2d64d1c25231f13061f0bc53fb87735f4e5dfd158614fe4a3",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketClientContractTests.OriginControlsWebSocketUpgrade",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/ManagedWebSocketStrictnessTests.cs",
+          "sha256": "36ae89fb435616d5cfc9d7de8dc0b82bef9047fb749038194e2ca093deb53463",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.EstablishedClientsConsumeOneCapacitySlot",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Transport/ManagedWebSocketStrictnessTests/StopSendsGoingAwayCloseBeforeDisposingEstablishedClient.cs",
+          "sha256": "f2ad476f52aafd832ac3674e9984b83356cc910c5da323cebf6b97f6c5c8b0f9",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.MalformedRequiredHandshakeHeadersReturnConsistentBadRequest",
+          "lane": "sdk-xunit"
+        }
       ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
       "validation_flag": "--phase134-6",
-      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
-      "replacement": "Phase134_6Validation.cs",
       "class": "HARNESS",
-      "base_signature": "66ebec6df69b76bccd05d1422e5a1848ceabfd352b45aeb91f231c3861ff78bb",
-      "head_signature": "840c9e9d2b13c59358b97c95b02198c45a81d00d46b3e28cfc75c2728a61aa7f"
+      "base_signature": "840c9e9d2b13c59358b97c95b02198c45a81d00d46b3e28cfc75c2728a61aa7f",
+      "head_signature": "46d29f8c9344162c3c243060bba521a60b969577f6b8f129a26fd1b6472c5a54",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138LValidation.cs",
@@ -2296,21 +2312,26 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase51Validation.cs",
       "validation_flag": "--phase51",
-      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
-      "replacement": "Validate->VerifyServiceRequestJsonParsedOnce",
       "class": "C",
-      "base_signature": "62d458b64130e87b4f9fcdbca39fd873cc67742271d7912ed74e37fc37e06374",
-      "head_signature": "969148db5b36ab222da560f6e7fbc2c1091791bc59ac62e37688e435851dae3f",
-      "retained_assertions": [
-        {"base_signature": "667e7ca48047cddf8f7f704c3d0e1f8b015398fe6810cf32efc50538d325445b", "head_signature": "c90729ffc5d0a8abe5dd0e4e355b2dee3dea3a32d8efb1f508497f3d86159a67"}
+      "base_signature": "969148db5b36ab222da560f6e7fbc2c1091791bc59ac62e37688e435851dae3f",
+      "head_signature": "f9d901bb81b794822f3ca9bf682206e8f3c2514b5ee54aee13d3dd631e18cad4",
+      "reason": "Retire 3 covered source predicates (18 to 15 Class C records).",
+      "replacement": "Existing SDK behavior tests verify RuntimeStartFailureDisposesPartiallyStartedSessionBeforeRethrowing.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeStateReviewTests.cs",
+          "sha256": "952d7fb89fb5160bd06444d1db13f3f30732a6bb5a39ee7c8c22fc6ddcfd85a6",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.RuntimeStartFailureDisposesPartiallyStartedSessionBeforeRethrowing",
+          "lane": "sdk-xunit"
+        }
       ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase51Validation.cs",
       "validation_flag": "--phase51",
       "class": "HARNESS",
-      "base_signature": "d9b8613c55aaca738880bcbe8024683ec42afcaaff1621453557e221f37420ee",
-      "head_signature": "0092b4c15b04876af93ae3f85cfe3a8416b91f10965294b09c0a7320a648bf9c",
+      "base_signature": "0092b4c15b04876af93ae3f85cfe3a8416b91f10965294b09c0a7320a648bf9c",
+      "head_signature": "fa40e6d642ec7c16001625ef6135c5867f4dd6e882eca831b7b0da5352180283",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
@@ -2891,15 +2912,21 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
       "validation_flag": "--phase51",
       "class": "C",
-      "base_signature": "2803f800f1c107d0db51fd8b6090177aa9d025cb4e2e6ee87b334fa260301894",
-      "head_signature": "ae343b9ff528278a85a53bf4f8d252c9cb6064c938a77c7f88fe400214f8ea04",
-      "reason": "Retire 2 covered source predicates (43 to 41 Class C records).",
-      "replacement": "Existing SDK behavior tests verify ReplayChunkCrcPolicyEmitsWarningsAndThrows.",
+      "base_signature": "ae343b9ff528278a85a53bf4f8d252c9cb6064c938a77c7f88fe400214f8ea04",
+      "head_signature": "c141bc81cb4cf6315aedba3c28eca702f95d7ab5e232889c91c63a83654ba596",
+      "reason": "Retire 4 covered source predicates (41 to 37 Class C records).",
+      "replacement": "Existing SDK behavior tests verify ClientIdsRemainMonotonicAcrossStop, GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/McapDataLoaderQueryBudgetTests.cs",
-          "sha256": "927322e7875832afaac87cea01c1c4669efd9d553721395666a4013dcec4faa7",
-          "test": "Unity.FoxgloveSDK.UnitTests.Replay.McapDataLoaderQueryBudgetTests.ReplayChunkCrcPolicyEmitsWarningsAndThrows",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeStateReviewTests.cs",
+          "sha256": "952d7fb89fb5160bd06444d1db13f3f30732a6bb5a39ee7c8c22fc6ddcfd85a6",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Transport/ManagedWebSocketStrictnessTests/MalformedCloseSendsProtocolErrorCloseBeforeDisconnect.cs",
+          "sha256": "7e1b5994406e91da1df5a658f03e5a0e0ab1b50d2ef235256936dc7a67139ea3",
+          "test": "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.ClientIdsRemainMonotonicAcrossStop",
           "lane": "sdk-xunit"
         }
       ]
@@ -4055,15 +4082,15 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_5Validation.cs",
       "validation_flag": "--phase163-5",
       "class": "C",
-      "base_signature": "55bc5dd4bbc4f47d0968966b64ff4ff405e5981c9c3eb33066c695d3f01ecfe7",
-      "head_signature": "138319a4b63aa56139f63996220558eee52e0098862be03cded3d47aefe0b545",
-      "reason": "Retire 2 covered source predicates (7 to 5 Class C records).",
-      "replacement": "The send queue rejects a frame that would overflow the byte count.",
+      "base_signature": "138319a4b63aa56139f63996220558eee52e0098862be03cded3d47aefe0b545",
+      "head_signature": "18b44137dda7c33bbb37a1ece5cf0304413876e84c86742961bd92fc7dc42784",
+      "reason": "Retire 1 covered source predicates (5 to 4 Class C records).",
+      "replacement": "Existing SDK behavior tests verify NullOriginRequiresExplicitOptInAndValidToken.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/TransportStatsSnapshotTests.cs",
-          "sha256": "70aa1ed8ff0fa783e8b13515b2ce75eb7fb4daf1449f0846bd9f9a344d0bea52",
-          "test": "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.QueueByteCapacityCheckDoesNotOverflowNearIntMax",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/WebSocketProtocolBehaviorTests.cs",
+          "sha256": "e44f17cf352b73c8dba974c5f45334635431e74b3a7cb4553fce6a89839b902f",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.WebSocketProtocolBehaviorTests.NullOriginRequiresExplicitOptInAndValidToken",
           "lane": "sdk-xunit"
         }
       ]
@@ -4184,8 +4211,8 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_5Validation.cs",
       "validation_flag": "--phase163-5",
       "class": "HARNESS",
-      "base_signature": "f744291df09731957f922752691d25c79756dfe7a86342eec62b73d8ca5fcd01",
-      "head_signature": "c8fd894d84616d40f37515d6f6cc068895ea58f376ddc412bc8e0b16df3f8b16",
+      "base_signature": "c8fd894d84616d40f37515d6f6cc068895ea58f376ddc412bc8e0b16df3f8b16",
+      "head_signature": "fc690f5267bddac8c454096538a54a4f70f980b41533bd33a21f3d67a568ac7b",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
@@ -4946,10 +4973,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/WebSocketProtocolBehaviorTests.cs",
       "validation_flag": "",
       "class": "HARNESS_BLOB",
-      "base_signature": "33b0888e8941eede9524e39f4d09c4e193f87ffa",
-      "head_signature": "85a2cbcbaf68ecff3260b628a284c3102473e8bc",
-      "reason": "Verify the syntax of extension fields during a WebSocket handshake.",
-      "replacement": "WebSocketProtocolBehaviorTests.cs"
+      "base_signature": "85a2cbcbaf68ecff3260b628a284c3102473e8bc",
+      "head_signature": "d146eb6b1c135cca780d9222839a9e708e33eece",
+      "reason": "Strengthen the existing SDK behavior test used by this Runtime and Session migration.",
+      "replacement": "Bind the reviewed change to its exact Git blob pair."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunAnalyzerCompositionContractTests.cs",
@@ -4991,10 +5018,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Routing/SinkChannelFilterTests.cs",
       "validation_flag": "",
       "class": "HARNESS_BLOB",
-      "base_signature": "a62b2cf8b2fca91207eb4f2693460617994ca779",
-      "head_signature": "65eaa1696cc90ece4e045e8dc016f1c728d45fc4",
-      "reason": "Exercise reentrant publishing from a property getter during runtime JSON serialization.",
-      "replacement": "SinkChannelFilterTests.cs"
+      "base_signature": "65eaa1696cc90ece4e045e8dc016f1c728d45fc4",
+      "head_signature": "4c7d75384ad49e11f7106f95b49077f661f6be7b",
+      "reason": "Strengthen the existing SDK behavior test used by this Runtime and Session migration.",
+      "replacement": "Bind the reviewed change to its exact Git blob pair."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/CertificateDistributorLifecycleTests.cs",
@@ -5171,15 +5198,45 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_3Validation.cs",
       "validation_flag": "--phase163-3",
       "class": "C",
-      "base_signature": "53df0885dfbfef63e9727a789ff0bc4dd0379d0dcbe8ff3eb32665101148e72f",
-      "head_signature": "a732d98feb13373d2ef10b09f2dd6fb94911e42509ef9861ace14412dcdb1866",
-      "reason": "Retire 1 covered source predicates (33 to 32 Class C records).",
-      "replacement": "Existing SDK behavior tests verify TimeBroadcasterResetLetsNextBroadcastThroughImmediately.",
+      "base_signature": "a732d98feb13373d2ef10b09f2dd6fb94911e42509ef9861ace14412dcdb1866",
+      "head_signature": "44ce57063829287b54e40164d181ca5602900a2498ef012c683f696852ea08ea",
+      "reason": "Retire 10 covered source predicates (32 to 22 Class C records).",
+      "replacement": "Existing SDK behavior tests verify AdvertiseAndUnadvertiseShareTheDisconnectLifecycleGate, DirectlyEnqueuedJsonServiceCallIsParsedDuringDrain, DisconnectCleansGraphSubscribedTopics, GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot, PlaybackRepliesKeepRequestIdsPerClient, TimeBroadcasterResetLetsNextBroadcastThroughImmediately.",
       "behavior_tests": [
         {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ConnectionGraphAndClientPublishTests.cs",
+          "sha256": "ff49b67190d09199f959ba8770209325e0d3bd617a71c9d3c34ab9f30b265b44",
+          "test": "Unity.FoxgloveSDK.UnitTests.ConnectionGraphAndClientPublishTests.DisconnectCleansGraphSubscribedTopics",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/FoxgloveSessionWireTests.cs",
+          "sha256": "9159cbf0dab079af0dbd08a369c44f76a67bcdbd703b80d776ded09347102136",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.PlaybackRepliesKeepRequestIdsPerClient",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
+          "sha256": "cdb5b63eefedb4224b37b3b7a78392b9fb881c823bbbc50aa7e2d40c3bf2d8bd",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.AdvertiseAndUnadvertiseShareTheDisconnectLifecycleGate",
+          "lane": "sdk-xunit"
+        },
+        {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionHelperExtractionTests.cs",
-          "sha256": "825e3266f246f166b9422ed063b8a0b0d2ea058f69f11dedc7cfe289cdd0e80a",
+          "sha256": "457b32bdb20b70257c93cdc1f4f1d379890fccbb24b340499199c29b68fa801c",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHelperExtractionTests.TimeBroadcasterResetLetsNextBroadcastThroughImmediately",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeStateReviewTests.cs",
+          "sha256": "952d7fb89fb5160bd06444d1db13f3f30732a6bb5a39ee7c8c22fc6ddcfd85a6",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Protocol/ParameterAndServiceTests/ServiceCallTimeout.cs",
+          "sha256": "5c2466f36069ae937863270315e4f3f0777cf309d221b7f7812094f588bae6e2",
+          "test": "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.DirectlyEnqueuedJsonServiceCallIsParsedDuringDrain",
           "lane": "sdk-xunit"
         }
       ]
@@ -5188,8 +5245,8 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_3Validation.cs",
       "validation_flag": "--phase163-3",
       "class": "HARNESS",
-      "base_signature": "0b6112aab00376d27b4be2c3bdd4dbda33648faccdc83e8d3611c64a981c86c5",
-      "head_signature": "550eb824558d51eb7310d0aaeaef22e47471284c5c9917898fb32d88235b1ab9",
+      "base_signature": "550eb824558d51eb7310d0aaeaef22e47471284c5c9917898fb32d88235b1ab9",
+      "head_signature": "deab2edcceb466df0edd413f1b129f22cd99711331ab66aba08d35235dabcff4",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
@@ -5381,39 +5438,15 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunProtobufContractValidation.cs",
       "validation_flag": "--phase175a",
       "class": "C",
-      "base_signature": "eec847c259e2f9d7f2ef06c66db841962fb294e42b773d4e0e76101c15b14b75",
-      "head_signature": "2a44349c2ba34470895830102055813e47b1bc58d65603eb505268bfe0388e11",
-      "reason": "Retire 6 covered source predicates (13 to 7 Class C records).",
-      "replacement": "Existing SDK behavior tests verify AddingFieldDoesNotChangeExistingAutomaticTag, ContractBuilderEmitsDeterministicDescriptorWithVectorAndRepeatedFields, DeclarationResetJsonAndProtobufContractsKeepCanonicalGoldenIdentity, SchemaInfoRegistryRegistersGeneratedProtobufDescriptorBySchemaName, SchemaInfoWriterEmbedsNestedDtoDescriptorFromManifestShape.",
+      "base_signature": "2a44349c2ba34470895830102055813e47b1bc58d65603eb505268bfe0388e11",
+      "head_signature": "e464ac43934fa0f06ee7ea1540f3fa0c660df3ea696583590fa1b6917aed02fe",
+      "reason": "Retire 1 covered source predicates (7 to 6 Class C records).",
+      "replacement": "Existing SDK behavior tests verify AdvertisedEncodingsReachInboundCallbackAndUnknownChannelsAreRejected.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunProtobufContractTests.cs",
-          "sha256": "a02d8c40da4cc999d48bad1423ba2b19fc81d40af7ca451ac2b963e55b78d851",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.AddingFieldDoesNotChangeExistingAutomaticTag",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunProtobufContractTests.cs",
-          "sha256": "a02d8c40da4cc999d48bad1423ba2b19fc81d40af7ca451ac2b963e55b78d851",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.ContractBuilderEmitsDeterministicDescriptorWithVectorAndRepeatedFields",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunProtobufContractTests.cs",
-          "sha256": "a02d8c40da4cc999d48bad1423ba2b19fc81d40af7ca451ac2b963e55b78d851",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.DeclarationResetJsonAndProtobufContractsKeepCanonicalGoldenIdentity",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunProtobufContractTests/SchemaInfoWriterRejectsCorruptedSubscriptionBindingCount.cs",
-          "sha256": "bae40f74b5e3481958a22bfd871fe2c953551a4350e7764f873b72bf312fdf3f",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.SchemaInfoRegistryRegistersGeneratedProtobufDescriptorBySchemaName",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunProtobufContractTests/SchemaInfoWriterRejectsCorruptedSubscriptionBindingCount.cs",
-          "sha256": "bae40f74b5e3481958a22bfd871fe2c953551a4350e7764f873b72bf312fdf3f",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.SchemaInfoWriterEmbedsNestedDtoDescriptorFromManifestShape",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
+          "sha256": "cdb5b63eefedb4224b37b3b7a78392b9fb881c823bbbc50aa7e2d40c3bf2d8bd",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.AdvertisedEncodingsReachInboundCallbackAndUnknownChannelsAreRejected",
           "lane": "sdk-xunit"
         }
       ]
@@ -5422,8 +5455,8 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunProtobufContractValidation.cs",
       "validation_flag": "--phase175a",
       "class": "HARNESS",
-      "base_signature": "ea5e823bc7ecb52a3749be28d5d970016c3653cd9447407516cd400d32d48cbd",
-      "head_signature": "ce065dceda2e30e1eea98567b6f5a58ca45f0c8bed0e2bebf829bd2423ff8bd7",
+      "base_signature": "ce065dceda2e30e1eea98567b6f5a58ca45f0c8bed0e2bebf829bd2423ff8bd7",
+      "head_signature": "5e9989d7b8a7370165d5ed202616cdd924b2d747ba5eba828840f35d959b6a87",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
@@ -5918,6 +5951,234 @@
       "head_signature": "618a17b86af7216078320a852694c8be6b2abe1673c54c2c0ca38872a20fa247",
       "reason": "Retained predicates share a compound check with the reviewed removals.",
       "replacement": "Preserve the remaining predicates and their exact assertion semantics."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
+      "validation_flag": "--phase51",
+      "class": "A",
+      "base_signature": "09cb4a2264cb38b0009f36f13a90140b84cc62f401e85998078bf5871bf51407",
+      "head_signature": "d9f4e0256c0830200c93d721c863317eb124b8fe7239a54b32d03e4c82cb9d4e",
+      "reason": "Retained source predicates share an edited compound check or helper.",
+      "replacement": "Keep the remaining reviewed predicates and bind their exact semantics."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase92Validation/VerifyDocsAndBoundaries.cs",
+      "validation_flag": "--phase92",
+      "class": "HARNESS",
+      "base_signature": "8d10f833434e7087c8f22a7b10eb9aa3c2ecda54aefd8c5f647622c5300a4831",
+      "head_signature": "8208ae784b15f21c9d5806dcaac1d1639930d89509ea66c24fabb647b2ae5649",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase122Validation.cs",
+      "validation_flag": "--phase122",
+      "class": "A",
+      "base_signature": "82fb949568238a1f80b080be2b1f4ee2c573e01b8e80d041b26e2c27ae89e79a",
+      "head_signature": "a8013bd4640e24a4d038c395a5f18d5ad1e6cddeac2d1abf73e8be7fec2a2d0e",
+      "reason": "Retained source predicates share an edited compound check or helper.",
+      "replacement": "Keep the remaining reviewed predicates and bind their exact semantics."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase122Validation.cs",
+      "validation_flag": "--phase122",
+      "class": "C",
+      "base_signature": "34bb3db0987de3c33ba868526509566d35b64612b3a25032fa3c8932e52892d8",
+      "head_signature": "c3888a9f68fa3b084a16ce0ac6b9f1556a70e63a71d4ad72f98081b1556e3997",
+      "reason": "Retire 1 covered source predicates (13 to 12 Class C records).",
+      "replacement": "Existing SDK behavior tests verify LatestEnableSuppliesPathOptionsAndCoordinateModesTogether.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RecordingConfigurationSnapshotTests.cs",
+          "sha256": "aefc0bff7950e50e0ca35ecbb9575805bd009070952ba723aef68af19e9dd4e7",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.LatestEnableSuppliesPathOptionsAndCoordinateModesTogether",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase122Validation.cs",
+      "validation_flag": "--phase122",
+      "class": "HARNESS",
+      "base_signature": "5da2ae38c438b3947a3370549bf00df40c2e8fd6677e39fbe7490c9023ce0813",
+      "head_signature": "a971ff9cb0979875488d849504cadc959ead6413a32500027512d166018e654b",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_2Validation.cs",
+      "validation_flag": "--phase134-2",
+      "class": "C",
+      "base_signature": "b79ef7243ba47bee4ff18274b36240e78ec465cab4471df4c423373abf75224e",
+      "head_signature": "a6461c7e3a7ab448b7ba052a868c1aad17eb6e749596760964ea4c321e01eab6",
+      "reason": "Retire 2 covered source predicates (17 to 15 Class C records).",
+      "replacement": "Existing SDK behavior tests verify GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeStateReviewTests.cs",
+          "sha256": "952d7fb89fb5160bd06444d1db13f3f30732a6bb5a39ee7c8c22fc6ddcfd85a6",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_2Validation.cs",
+      "validation_flag": "--phase134-2",
+      "class": "HARNESS",
+      "base_signature": "cabe65fdf82b6cfc9610030c76b95dad08636bf73b49f69bbe24a3877351b9db",
+      "head_signature": "bcee6602efdcec3890971fc5cf01b648500624f10732d1dcadd77bff7114578c",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
+      "validation_flag": "--phase134-6",
+      "class": "A",
+      "base_signature": "f27e6b025e4b435f563e550f14a390c240e975279a31548e4c415100d7288a94",
+      "head_signature": "c6590c15a25d6568c6866fb810eb1b518293213a4c3ed8d13de775ea6f538fb1",
+      "reason": "Retained source predicates share an edited compound check or helper.",
+      "replacement": "Keep the remaining reviewed predicates and bind their exact semantics."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_2Validation.cs",
+      "validation_flag": "--phase163-2",
+      "class": "C",
+      "base_signature": "cb2aa0209acbdfd4eaafda9135b80123acdc72fcc6b30241e00077970bb453c8",
+      "head_signature": "591ab67f58869bb79c19a3791082bfc4d601f27a8b1110fdb6d1aa1d28b96d5a",
+      "reason": "Retire 3 covered source predicates (23 to 20 Class C records).",
+      "replacement": "Existing SDK behavior tests verify RuntimeStopDoesNotRetryBestEffortReplayHistoryAfterRequiredCleanup.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
+          "sha256": "f9d43a0c273d1e6f05fa658447221e4abdb77c98aa5fa0d66084584ad64ec0da",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.RuntimeStopDoesNotRetryBestEffortReplayHistoryAfterRequiredCleanup",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_2Validation.cs",
+      "validation_flag": "--phase163-2",
+      "class": "HARNESS",
+      "base_signature": "46444fbe735b6c9ec9b9d0e5797bb214472bc58cfd386f82dae94746f08dcbb8",
+      "head_signature": "5adc3050d4396704ec0c60388efd73cfff64dcf4f37c3ee1226ad45a8220bba6",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_3Validation.cs",
+      "validation_flag": "--phase163-3",
+      "class": "A",
+      "base_signature": "b94f523638592554ea55e5fd1a3b7ec8c51556e7df686efb2826fd47bf186621",
+      "head_signature": "dd419f324193a461d6a864cbb25a7020597e4b137ccec3965d73bcc2acefff04",
+      "reason": "Retained source predicates share an edited compound check or helper.",
+      "replacement": "Keep the remaining reviewed predicates and bind their exact semantics."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_4Validation.cs",
+      "validation_flag": "--phase163-4",
+      "class": "C",
+      "base_signature": "155dab6528e57e06f33feb1f3851d859ae2f70fe2ccd90ef4af882577a5fe023",
+      "head_signature": "daeb041e3e4a7f8d6668c56fa39d8394ae1b4514d23d07644602cbe0a2792a15",
+      "reason": "Retire 1 covered source predicates (5 to 4 Class C records).",
+      "replacement": "Existing SDK behavior tests verify ServiceHandlerExceptionIsDetailedLocallyAndRedactedRemotely.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Protocol/ParameterAndServiceTests/ServiceCallTimeout.cs",
+          "sha256": "5c2466f36069ae937863270315e4f3f0777cf309d221b7f7812094f588bae6e2",
+          "test": "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ServiceHandlerExceptionIsDetailedLocallyAndRedactedRemotely",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_4Validation.cs",
+      "validation_flag": "--phase163-4",
+      "class": "HARNESS",
+      "base_signature": "16a343f00e5f6f3ad3fb060ea34495908dd5b48fff1568a4febfb28c7340d9af",
+      "head_signature": "76bde0d13f6594b3e84bfc3786ba952c943acc09613085b9ab951979546c8048",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase51Validation.cs",
+      "validation_flag": "--phase51",
+      "class": "A",
+      "base_signature": "aec15f5013fc2666e00a804c23a9fdf95919f3ab15fe7355f325e325e1ae2e11",
+      "head_signature": "2e4fd304b06a2232d76f42b3c65e934e15f80c8ef1f9f7e630af7c3333b3d19b",
+      "reason": "Retained source predicates share an edited compound check or helper.",
+      "replacement": "Keep the remaining reviewed predicates and bind their exact semantics."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase92Validation.cs",
+      "validation_flag": "--phase92",
+      "class": "C",
+      "base_signature": "d30af995f0037bd14767a3475ee6f38e1e03ce0646ea3d9d812a774bc93ce10d",
+      "head_signature": "3469641b0714d7abe87599a0c6d638f0881de9e0f6e7a4cdbb2d7a7924e851a9",
+      "reason": "Retire 4 covered source predicates (39 to 35 Class C records).",
+      "replacement": "Existing SDK behavior tests verify MessagePackClientAdvertiseIsAcceptedWhenEncodingIsEnabled.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
+          "sha256": "cdb5b63eefedb4224b37b3b7a78392b9fb881c823bbbc50aa7e2d40c3bf2d8bd",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.MessagePackClientAdvertiseIsAcceptedWhenEncodingIsEnabled",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase92Validation.cs",
+      "validation_flag": "--phase92",
+      "class": "HARNESS",
+      "base_signature": "ed354fdf4edf34a11cd396eb8bffd451b9ef036a38dda169dafd1b52922e0618",
+      "head_signature": "b49ae0e69287bc8b85fef75c0f5563e0ee938bed387208392c846122d3ab78a9",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "4fa90c6e6593a911710b1ced5dd50379600d0868fda20c09346947e404686b10",
+      "head_signature": "903dab307aa8b694c9e66fb916fbe1056b6784cec984c6f373039722da5f2f8f",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "4b1b3a1f90df61ab9a3d6b964930a7e323d7a853ce01d55e5387c356ae704f8e",
+      "head_signature": "0d7998d9a6e7009c5622dc8c9f71347f96110356dea05138ba8afa89092d3cb5",
+      "reason": "Retire 1 covered source predicates (5 to 4 Class C records).",
+      "replacement": "Existing SDK behavior tests verify RuntimeStopDoesNotRetryBestEffortReplayHistoryAfterRequiredCleanup.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
+          "sha256": "f9d43a0c273d1e6f05fa658447221e4abdb77c98aa5fa0d66084584ad64ec0da",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.RuntimeStopDoesNotRetryBestEffortReplayHistoryAfterRequiredCleanup",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "0ecf7fcbecc9d95fd9c823111be30b5a61def79079389d754fc9893b8b86cf5e",
+      "head_signature": "e2946a22939a24cb01ddb858218f3c9614922cf9010cea2574acafee5e5c61f9",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeStateReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "d88129025bb494ebc3c6f732875fc3c81bc318d44243807c68b7eb04026d5e88",
+      "head_signature": "3f4d383614be8f1c5f82b015a690cc3b7c5eede78b755da978a286eb91c8aefb",
+      "reason": "Bind the exact validation harness after the covered predicates are removed.",
+      "replacement": "Only the reviewed candidate harness and retained checks are approved."
     }
   ],
   "required_behavior_runs": {
