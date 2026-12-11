@@ -114,6 +114,7 @@ namespace Unity.FoxgloveSDK.Tests
             string sourceGeneratorProject,
             string staticPackageJson,
             string staticLock,
+            string staticCmake,
             string manifestBuilder,
             string manifestModel,
             string manifestJsonWriter,
@@ -152,9 +153,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && interfaceCommand.Contains("EditorApplication.Exit", StringComparison.Ordinal),
                 "181B-5: explicit R2FU Editor and batch command never lets Play Mode or source generation mutate the package");
 
-            ReadRequiredJsonString(staticLock, "rosPackageName");
-            Check(staticPackageJson.Contains("\"name\": \"dev.unity2foxglove.foxrun.ros2.interfaces\"", StringComparison.Ordinal),
-                "181B-6: static interface package keeps its UPM name and declares a ROS package name in its lock");
+            var staticRosPackageName = ReadRequiredJsonString(staticLock, "rosPackageName");
+            Check(staticPackageJson.Contains("\"name\": \"dev.unity2foxglove.foxrun.ros2.interfaces\"", StringComparison.Ordinal)
+                  && staticLock.Contains("\"lockSchemaVersion\":1", StringComparison.Ordinal)
+                  && staticLock.Contains("\"interfaceDigest\":\"", StringComparison.Ordinal)
+                  && staticCmake.Contains("project(" + staticRosPackageName + ")", StringComparison.Ordinal)
+                  && staticCmake.Contains("rosidl_generate_interfaces", StringComparison.Ordinal),
+                "181B-6: tracked static UPM package CMake identity follows the lock-selected portable ROS package revision");
 
             Check(interfaceRenderer.Contains(
                       "FoxRunRos2InterfaceIdentity.BuildEnvelopeMessageName",

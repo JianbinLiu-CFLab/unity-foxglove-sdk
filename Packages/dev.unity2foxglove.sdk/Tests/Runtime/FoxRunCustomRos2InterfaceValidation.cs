@@ -57,6 +57,8 @@ namespace Unity.FoxgloveSDK.Tests
             "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/package.json";
         private const string StaticInterfaceLockPath =
             "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/RuntimeSupport/foxrun-ros2-interface-lock.json";
+        private const string StaticInterfaceCmakePath =
+            "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Ros2Package~/CMakeLists.txt";
         private const string DiagnosticsPath =
             "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs";
         private const string UnshippedLedgerPath =
@@ -164,6 +166,7 @@ namespace Unity.FoxgloveSDK.Tests
             var sourceGeneratorProject = PhaseValidationSourceHelpers.ReadRequiredRepoText(SourceGeneratorProjectPath);
             var staticPackageJson = PhaseValidationSourceHelpers.ReadRequiredRepoText(StaticInterfacePackageJsonPath);
             var staticLock = PhaseValidationSourceHelpers.ReadRequiredRepoText(StaticInterfaceLockPath);
+            var staticCmake = PhaseValidationSourceHelpers.ReadRequiredRepoText(StaticInterfaceCmakePath);
             var diagnostics = PhaseValidationSourceHelpers.ReadRequiredRepoText(DiagnosticsPath);
             var unshippedLedger = PhaseValidationSourceHelpers.ReadRequiredRepoText(UnshippedLedgerPath);
             var shippedLedger = PhaseValidationSourceHelpers.ReadRequiredRepoText(ShippedLedgerPath);
@@ -228,6 +231,7 @@ namespace Unity.FoxgloveSDK.Tests
                 sourceGeneratorProject,
                 staticPackageJson,
                 staticLock,
+                staticCmake,
                 manifestBuilder,
                 manifestModel,
                 manifestJsonWriter,
