@@ -9,7 +9,9 @@ class H07CommandRunnerTests(unittest.TestCase):
     def test_success_drain_is_bounded(self):
         """R4.1 regression contract."""
         t = SRC.read_text(encoding='utf-8')
-        self.assertIn('process.WaitForExit(Math.Max(1, timeoutMs));', t)
+        self.assertIn('Task.WhenAll(stdoutEof.Task, stderrEof.Task)', t)
+        self.assertIn('outputComplete.Wait(RemainingMs(stopwatch, timeoutMs), cancellationToken)', t)
+        self.assertNotIn('process.WaitForExit();', t)
 
     def test_output_is_capped_and_synchronized(self):
         """R4.1 regression contract."""

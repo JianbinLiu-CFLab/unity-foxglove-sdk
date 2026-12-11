@@ -12,6 +12,9 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using System.Reflection;
+using Google.Protobuf.Reflection;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.SourceGenerators;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Unity.FoxgloveSDK.Components;
@@ -30,6 +33,77 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 
             Assert.Contains("/c5/valid", topics);
             Assert.DoesNotContain("/c5/nested", topics);
+        }
+
+        [Fact]
+        public void AbstractDeclarationAndEnumAliasesMatchAcrossBothGenerationHosts()
+        {
+            var fixture = ProbeAssembly.Value;
+            var reflection = FoxrunCodeGenerator.CollectReflectionGenerationModelForTransportProviders();
+            string reflectionHash = null;
+            foreach (var model in new[] { reflection, AbstractProbeDescriptor })
+            {
+                var host = Assert.Single(model.Types, type => type.DeclaringType == "C5Probe.AbstractHost");
+                Assert.DoesNotContain(model.Types, type => type.ClassName == "FirstDerived" || type.ClassName == "SecondDerived");
+                var member = Assert.Single(host.Members, item => item.Topic == "/c5/abstract");
+                var sessionMember = Assert.Single(host.Members, item => item.Topic == "/c5/abstract-session");
+                var manifest = FoxRunManifestBuilder.Build(new[]
+                {
+                    FoxRunManifestMember.FromGenerationMember(member),
+                    FoxRunManifestMember.FromGenerationMember(sessionMember)
+                });
+                reflectionHash ??= manifest.GlobalManifestHash;
+                Assert.Equal(reflectionHash, manifest.GlobalManifestHash);
+                var wire = FoxRunProtobufContractBuilder.Build(new FoxRunProtobufContractInput(
+                    host.DeclaringType, member.Topic, member.SchemaName, new[]
+                    {
+                        new FoxRunProtobufFieldInput("value", member.MemberName, member.EmissionTypeName, false,
+                            typeShape: member.TypeShape)
+                    }));
+                var descriptor = Assert.Single(Assert.Single(FileDescriptorSet.Parser.ParseFrom(wire.FileDescriptorSet).File).EnumType);
+                Assert.True(descriptor.Options?.AllowAlias);
+                Assert.Equal(new[] { "Alpha", "Beta", "Gamma" }, descriptor.Value.Select(value => value.Name));
+                Assert.Equal(new[] { 0, 0, 1 }, descriptor.Value.Select(value => value.Number));
+            }
+
+            FoxRunSchemaInfoRegistry.ClearForTests();
+            try
+            {
+                fixture.GetType("Unity.FoxgloveSDK.Generated.FoxRunSchemaInfo", true)
+                    .GetMethod("Register", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+                foreach (var name in new[] { "FirstDerived", "SecondDerived" })
+                {
+                    Assert.True(FoxRunSchemaInfoRegistry.TryResolveSessionContract(fixture.GetType("C5Probe." + name, true),
+                        "/c5/abstract-session", FoxRunFlow.Publish, FoxRunEncoding.MessagePack, out var resolved, out var diagnostic),
+                        diagnostic);
+                    Assert.Equal("C5Probe.AbstractHost", resolved.DeclaringType);
+                }
+            }
+            finally
+            {
+                FoxRunSchemaInfoRegistry.ClearForTests();
+            }
+        }
+
+        [Fact]
+        public void AuthoritativeProviderScanRejectsUnrepresentableHostAfterEditorPreview()
+        {
+            _ = ProbeAssembly.Value;
+            Assert.NotNull(FoxrunCodeGenerator.CollectReflectionGenerationModelForTransportProviders());
+            var error = Assert.Throws<InvalidOperationException>(() =>
+                FoxrunCodeGenerator.CollectReflectionGenerationModelForTransportProviders(requireComplete: true));
+            Assert.Contains("FOXRUN623", error.Message, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("InboundInit")]
+        [InlineData("DuplexInit")]
+        public void ReflectionRejectsInitOnlyInputTargets(string className)
+        {
+            var type = ProbeAssembly.Value.GetType("C5Probe." + className, throwOnError: true);
+            var scan = typeof(FoxrunCodeGenerator).GetMethod("ScanType", BindingFlags.NonPublic | BindingFlags.Static);
+            var failure = Assert.Throws<TargetInvocationException>(() => scan.Invoke(null, new object[] { type }));
+            Assert.Contains("FOXRUN203", Assert.IsType<InvalidOperationException>(failure.InnerException).Message);
         }
 
         [Fact]
@@ -302,14 +376,16 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var linkXml = FoxrunCodeGenerator.EmitLinkXml(
                 new List<(string AsmName, string Ns, string ClassName)>
                 {
-                    ("Assembly-CSharp", "Demo", "FoxRunPublisher"),
+                    ("FoxRun & \"Sensors\"\tGroup", "Demo", "FoxRunPublisher"),
                     ("Unity.FoxgloveSDK", "Demo", "DuplicateCanonicalEntry")
                 });
 
             var document = XDocument.Parse(linkXml, LoadOptions.PreserveWhitespace);
 
             Assert.Equal("linker", document.Root?.Name.LocalName);
-            Assert.Single(document.Descendants("type"));
+            var preserved = Assert.Single(document.Descendants("type"));
+            Assert.Equal("FoxRun & \"Sensors\"\tGroup", (string)preserved.Parent.Attribute("fullname"));
+            Assert.Equal("Demo.FoxRunPublisher", (string)preserved.Attribute("fullname"));
             var assemblies = document.Descendants("assembly")
                 .Select(element => (string)element.Attribute("fullname"))
                 .ToHashSet(StringComparer.Ordinal);
@@ -375,6 +451,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         private static readonly Lazy<Assembly> ProbeAssembly =
             new Lazy<Assembly>(CompileProbeAssembly);
 
+        private static FoxRunGenerationModel AbstractProbeDescriptor;
+
         private static Assembly CompileProbeAssembly()
         {
             const string source = @"
@@ -383,6 +461,26 @@ using UnityEngine;
 
 namespace C5Probe
 {
+    public enum AliasedMode { Alpha = 0, Beta = 0, Gamma = 1 }
+    public abstract partial class AbstractHost : MonoBehaviour
+    {
+        [FoxRun(""/c5/abstract"", Encoding = FoxRunEncoding.Protobuf)]
+        public AliasedMode Value { get; init; }
+
+        [FoxRun(""/c5/abstract-session"", Encoding = FoxRunEncoding.MessagePack)]
+        public int SessionValue;
+    }
+    public class FirstDerived : AbstractHost { }
+    public class SecondDerived : AbstractHost { }
+    public class InboundInit
+    {
+        [FoxRun(""/c5/init"", Mode = FoxRunFlow.Subscribe)] public int Value { get; init; }
+    }
+    public class DuplexInit
+    {
+        [FoxRun(""/c5/duplex"", Mode = FoxRunFlow.PublishAndSubscribe)] public int Value { get; init; }
+    }
+
     public class ValidHost : MonoBehaviour
     {
         [FoxRun(""/c5/valid"")]
@@ -426,6 +524,28 @@ namespace C5Probe
                 new[] { CSharpSyntaxTree.ParseText(source) },
                 references,
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+            GeneratorDriver driver = CSharpGeneratorDriver.Create(new FoxgloveLogSourceGenerator());
+            var descriptor = driver.RunGenerators(compilation).GetRunResult().GeneratedTrees.Single(
+                tree => tree.FilePath.EndsWith("FoxRunGeneratedDescriptorInfo.g.cs", StringComparison.Ordinal));
+            var json = descriptor.GetRoot().DescendantNodes().OfType<LiteralExpressionSyntax>().Single().Token.ValueText;
+            AbstractProbeDescriptor = FoxRunGenerationDescriptorJsonReader.Read(json);
+            var manifest = FoxRunManifestBuilder.Build(AbstractProbeDescriptor.Types
+                .SelectMany(type => type.Members).Select(FoxRunManifestMember.FromGenerationMember).ToArray());
+            var schemaTree = CSharpSyntaxTree.ParseText(FoxRunSchemaInfoWriter.GenerateSource(manifest));
+            compilation = compilation.AddSyntaxTrees(schemaTree);
+            if (compilation.GetTypeByMetadataName("UnityEngine.RuntimeInitializeOnLoadMethodAttribute") == null)
+            {
+                compilation = compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText(@"
+namespace UnityEngine
+{
+    public enum RuntimeInitializeLoadType { BeforeSceneLoad }
+    public sealed class RuntimeInitializeOnLoadMethodAttribute : System.Attribute
+    {
+        public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType type) { }
+    }
+}"));
+            }
 
             using var image = new MemoryStream();
             var emit = compilation.Emit(image);

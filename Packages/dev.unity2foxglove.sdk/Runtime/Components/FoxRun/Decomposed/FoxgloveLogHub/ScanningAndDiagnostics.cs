@@ -25,6 +25,11 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             _sources.Remove(source);
+            ReleaseSourceContracts(state);
+        }
+
+        private void ReleaseSourceContracts(SourceState state)
+        {
             for (var index = 0;
                  index < state.Contracts.Length;
                  index++)
@@ -35,6 +40,7 @@ namespace Unity.FoxgloveSDK.Components
                     continue;
                 }
 
+                state.Accepted[index] = false;
                 var contract =
                     state.Contracts[index];
                 _topicBus.Unregister(
@@ -80,7 +86,10 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             foreach (var source in copy)
-                QueueAdd(source);
+            {
+                if (!(source is UnityEngine.Object component) || component != null)
+                    QueueAdd(source);
+            }
         }
 
         private static FoxTopicContract FallbackContract(
@@ -152,9 +161,37 @@ namespace Unity.FoxgloveSDK.Components
                 Debug.LogException(fault.Exception);
         }
 
+        private void OnDisable()
+        {
+            if (_instance != this)
+                return;
+            _instance = null;
+            lock (PendingGate)
+            {
+                foreach (var source in _sources.Keys)
+                {
+                    if (!_deferredRemoves.Contains(source) && PendingSet.Add(source))
+                        Pending.Add(source);
+                }
+                foreach (var source in _deferredAdds)
+                {
+                    if (PendingSet.Add(source))
+                        Pending.Add(source);
+                }
+            }
+            _deferredAdds.Clear();
+            _deferredTriggers.Clear();
+            foreach (var source in new List<IFoxgloveLogSource>(_sources.Keys))
+            {
+                if (_iterating && _sources.TryGetValue(source, out var state))
+                    ReleaseSourceContracts(state);
+                QueueRemove(source);
+            }
+            _scanTimer = 0f;
+        }
+
         private void OnDestroy()
         {
-            _sinkRouter.SinkFaulted -= OnSinkFaulted;
             foreach (var source in
                      new List<IFoxgloveLogSource>(
                          _sources.Keys))
@@ -162,7 +199,6 @@ namespace Unity.FoxgloveSDK.Components
                 RemoveSourceNow(source);
             }
 
-            _sinkRouter.Dispose();
             if (_instance == this)
                 _instance = null;
         }

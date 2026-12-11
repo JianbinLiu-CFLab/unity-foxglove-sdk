@@ -35,6 +35,20 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
             Assert.Equal(expected, FoxRunUpdatePolicy.ShouldPublish(policy, now, hasSample, changed, lastPublish, heartbeat));
         }
 
+        [Theory]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
+        public void InvalidToleranceUsesTheSameZeroThresholdAsGeneratedSchedules(double invalid)
+        {
+            var contract = new FoxRunSchemaContractInfo("Demo", "/value", "Demo.Value", "json",
+                "c", "b", "p", "Change", 10f, (float)invalid, Array.Empty<FoxRunSchemaFieldInfo>());
+            Assert.Equal(0f, contract.Tolerance);
+            Assert.True(FoxRunChangeHelper.FloatChanged(2f, 1f, (float)invalid));
+            Assert.True(FoxRunChangeHelper.DoubleChanged(2d, 1d, invalid));
+            Assert.False(FoxRunChangeHelper.DoubleChanged(2d, 2d, invalid));
+        }
+
         /// <summary>Changes inside the tolerance and repeated NaN values do not trigger a publication.</summary>
         [Fact]
         public void ChangeComparisonSuppressesToleranceAndRepeatedNaN()

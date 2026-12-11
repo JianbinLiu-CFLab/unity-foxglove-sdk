@@ -41,6 +41,7 @@ namespace Unity.FoxgloveSDK.Components
 
     public sealed class FoxRunCompatibilityTopicFinding
     {
+        public string DeclaringType { get; }
         public string Topic { get; }
         public string SchemaName { get; }
         public string Encoding { get; }
@@ -69,7 +70,15 @@ namespace Unity.FoxgloveSDK.Components
             bool contractChanged,
             bool bindingChanged,
             bool policyChanged)
+            : this(topic, schemaName, encoding, flow, presence, contractChanged, bindingChanged, policyChanged, string.Empty)
         {
+        }
+
+        internal FoxRunCompatibilityTopicFinding(
+            string topic, string schemaName, string encoding, string flow, FoxRunCompatibilityPresence presence,
+            bool contractChanged, bool bindingChanged, bool policyChanged, string declaringType)
+        {
+            DeclaringType = declaringType;
             Topic = topic ?? string.Empty;
             SchemaName = schemaName ?? string.Empty;
             Encoding = encoding ?? string.Empty;
@@ -148,9 +157,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             if (recorded == null || current == null || recorded.Contracts == null)
                 return Unknown("metadata is missing or malformed");
-            if (recorded.SchemaMetadataVersion != 1
-                && recorded.SchemaMetadataVersion != 2
-                && recorded.SchemaMetadataVersion != FoxRunSchemaMcapMetadata.SchemaMetadataVersion)
+            if (recorded.SchemaMetadataVersion < 1 || recorded.SchemaMetadataVersion > FoxRunSchemaMcapMetadata.SchemaMetadataVersion)
                 return Unknown("metadata version is unsupported");
             if (recorded.Contracts.Any(contract => contract == null || string.IsNullOrWhiteSpace(contract.Topic)))
                 return Unknown("metadata contains an invalid contract");
@@ -169,15 +176,34 @@ namespace Unity.FoxgloveSDK.Components
                     ? Result(FoxRunCompatibilityClass.Exact, Array.Empty<FoxRunCompatibilityTopicFinding>())
                     : Unknown("schema metadata field digest is missing");
 
-            var currentContracts = current.Types
-                .Where(type => type != null)
-                .SelectMany(type => type.Contracts ?? Array.Empty<FoxRunSchemaContractInfo>())
-                .Where(contract => contract != null)
-                .Select(ToRecordedContract)
+            var currentDeclarations = current.Types.Where(type => type != null)
+                .SelectMany(type => type.Contracts)
+                .Where(contract => contract != null);
+            if (globalHashesEqual)
+            {
+                var matches = currentDeclarations.OrderBy(ContractKey.From, ContractKeyComparer.Instance)
+                    .Select(contract => new FoxRunCompatibilityTopicFinding(
+                        contract.Topic, contract.SchemaName, contract.Encoding, contract.Flow,
+                        FoxRunCompatibilityPresence.Both, false, false, false, contract.DeclaringType)).ToArray();
+                return Result(FoxRunCompatibilityClass.Exact, matches);
+            }
+
+            bool useDeclaringType = false;
+            if (recorded.SchemaMetadataVersion >= 4)
+            {
+                useDeclaringType = recorded.Contracts.All(contract => !string.IsNullOrWhiteSpace(contract.DeclaringType));
+                if (!useDeclaringType && recorded.Contracts.Any(contract => !string.IsNullOrWhiteSpace(contract.DeclaringType)))
+                    return Unknown("recorded metadata contains incomplete declaring types");
+                if (useDeclaringType && currentDeclarations.Any(contract => string.IsNullOrWhiteSpace(contract.DeclaringType)))
+                    return Unknown("current metadata contains incomplete declaring types");
+            }
+
+            var currentContracts = currentDeclarations
+                .Select(contract => FoxRunSchemaMcapMetadata.CreateContractMetadata(contract, recorded.SchemaMetadataVersion))
                 .ToList();
-            if (!TryBuildCurrentMap(currentContracts, out var currentByKey, out var currentError))
+            if (!TryBuildCurrentMap(currentContracts, useDeclaringType, out var currentByKey, out var currentError))
                 return Unknown(currentError);
-            if (!TryBuildRecordedMap(recorded.Contracts, currentByKey, out var recordedByKey, out var recordedError))
+            if (!TryBuildRecordedMap(recorded.Contracts, currentByKey, useDeclaringType, out var recordedByKey, out var recordedError))
                 return Unknown(recordedError);
 
             var keys = recordedByKey.Keys.Concat(currentByKey.Keys)
@@ -200,11 +226,9 @@ namespace Unity.FoxgloveSDK.Components
                     presence,
                     oldContract == null || newContract == null || !StringEquals(oldContract.ContractHash, newContract.ContractHash),
                     oldContract == null || newContract == null || !StringEquals(oldContract.BindingHash, newContract.BindingHash),
-                    oldContract == null || newContract == null || !StringEquals(oldContract.PolicyHash, newContract.PolicyHash)));
+                    oldContract == null || newContract == null || !StringEquals(oldContract.PolicyHash, newContract.PolicyHash),
+                    key.DeclaringType));
             }
-
-            if (StringEquals(recorded.GlobalManifestHash, current.GlobalManifestHash))
-                return Result(FoxRunCompatibilityClass.Exact, findings);
 
             if (KeysEqual(recordedByKey, currentByKey)
                 && recordedByKey.Keys.All(key =>
@@ -257,13 +281,14 @@ namespace Unity.FoxgloveSDK.Components
 
         private static bool TryBuildCurrentMap(
             IReadOnlyList<FoxRunSchemaMcapContractMetadata> contracts,
+            bool useDeclaringType,
             out Dictionary<ContractKey, FoxRunSchemaMcapContractMetadata> map,
             out string error)
         {
             map = new Dictionary<ContractKey, FoxRunSchemaMcapContractMetadata>();
             foreach (var contract in contracts)
             {
-                var key = ContractKey.From(contract);
+                var key = ContractKey.From(contract, useDeclaringType);
                 if (!map.TryAdd(key, contract))
                 {
                     error = "current metadata contains duplicate contract identities";
@@ -278,13 +303,14 @@ namespace Unity.FoxgloveSDK.Components
         private static bool TryBuildRecordedMap(
             IReadOnlyList<FoxRunSchemaMcapContractMetadata> contracts,
             IReadOnlyDictionary<ContractKey, FoxRunSchemaMcapContractMetadata> currentByKey,
+            bool useDeclaringType,
             out Dictionary<ContractKey, FoxRunSchemaMcapContractMetadata> map,
             out string error)
         {
             map = new Dictionary<ContractKey, FoxRunSchemaMcapContractMetadata>();
             foreach (var contract in contracts)
             {
-                var key = ContractKey.From(contract);
+                var key = ContractKey.From(contract, useDeclaringType);
                 if (string.IsNullOrEmpty(key.Flow))
                 {
                     var candidates = currentByKey.Keys
@@ -336,7 +362,10 @@ namespace Unity.FoxgloveSDK.Components
                          .ThenBy(item => item.Encoding, StringComparer.Ordinal)
                          .ThenBy(item => item.Flow, StringComparer.Ordinal))
             {
-                builder.Append('\n').Append(finding.Describe(ambiguousTopics.Contains(finding.Topic, StringComparer.Ordinal)));
+                var qualify = ambiguousTopics.Contains(finding.Topic, StringComparer.Ordinal);
+                builder.Append('\n').Append(finding.Describe(qualify));
+                if (qualify && !string.IsNullOrEmpty(finding.DeclaringType))
+                    builder.Append(" (").Append(finding.DeclaringType).Append(')');
             }
             return new FoxRunCompatibilityResult(classification, findings, builder.ToString());
         }
@@ -400,23 +429,6 @@ namespace Unity.FoxgloveSDK.Components
             return !IsProtobufEncoding(left.Encoding) || left.Ordinal == right.Ordinal;
         }
 
-        private static FoxRunSchemaMcapContractMetadata ToRecordedContract(FoxRunSchemaContractInfo contract)
-        {
-            return new FoxRunSchemaMcapContractMetadata
-            {
-                Topic = contract.Topic,
-                SchemaName = contract.SchemaName,
-                Encoding = contract.Encoding,
-                Flow = contract.Flow,
-                ContractHash = contract.ContractHash,
-                BindingHash = contract.BindingHash,
-                PolicyHash = contract.PolicyHash,
-                Fields = (contract.Fields ?? Array.Empty<FoxRunSchemaFieldInfo>())
-                    .Select((field, ordinal) => FoxRunSchemaMcapMetadata.CreateFieldMetadata(
-                        field, contract.Encoding, ordinal)).ToList()
-            };
-        }
-
         private static bool StringEquals(string left, string right)
             => string.Equals(left ?? string.Empty, right ?? string.Empty, StringComparison.Ordinal);
 
@@ -430,22 +442,29 @@ namespace Unity.FoxgloveSDK.Components
             public readonly string SchemaName;
             public readonly string Encoding;
             public readonly string Flow;
+            public readonly string DeclaringType;
 
-            private ContractKey(string topic, string schemaName, string encoding, string flow)
+            private ContractKey(string topic, string schemaName, string encoding, string flow, string declaringType)
             {
                 Topic = topic ?? string.Empty;
                 SchemaName = schemaName ?? string.Empty;
                 Encoding = encoding ?? string.Empty;
                 Flow = flow ?? string.Empty;
+                DeclaringType = declaringType ?? string.Empty;
             }
 
-            public static ContractKey From(FoxRunSchemaMcapContractMetadata contract)
-                => new ContractKey(contract.Topic, contract.SchemaName, contract.Encoding, contract.Flow);
+            public static ContractKey From(FoxRunSchemaContractInfo contract)
+                => new ContractKey(contract.Topic, contract.SchemaName, contract.Encoding, contract.Flow, contract.DeclaringType);
+
+            public static ContractKey From(FoxRunSchemaMcapContractMetadata contract, bool useDeclaringType)
+                => new ContractKey(contract.Topic, contract.SchemaName, contract.Encoding, contract.Flow,
+                    useDeclaringType ? contract.DeclaringType : string.Empty);
 
             public bool SameBase(ContractKey other)
                 => StringEquals(Topic, other.Topic)
                    && StringEquals(SchemaName, other.SchemaName)
-                   && StringEquals(Encoding, other.Encoding);
+                   && StringEquals(Encoding, other.Encoding)
+                   && StringEquals(DeclaringType, other.DeclaringType);
 
             public bool Equals(ContractKey other)
                 => SameBase(other) && StringEquals(Flow, other.Flow);
@@ -460,7 +479,8 @@ namespace Unity.FoxgloveSDK.Components
                     var hash = StringComparer.Ordinal.GetHashCode(Topic);
                     hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(SchemaName);
                     hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(Encoding);
-                    return (hash * 397) ^ StringComparer.Ordinal.GetHashCode(Flow);
+                    hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(Flow);
+                    return (hash * 397) ^ StringComparer.Ordinal.GetHashCode(DeclaringType);
                 }
             }
         }
@@ -478,9 +498,10 @@ namespace Unity.FoxgloveSDK.Components
                 if (compare != 0)
                     return compare;
                 compare = string.Compare(left.Encoding, right.Encoding, StringComparison.Ordinal);
-                return compare != 0
-                    ? compare
-                    : string.Compare(left.Flow, right.Flow, StringComparison.Ordinal);
+                if (compare != 0)
+                    return compare;
+                compare = string.Compare(left.Flow, right.Flow, StringComparison.Ordinal);
+                return compare != 0 ? compare : string.Compare(left.DeclaringType, right.DeclaringType, StringComparison.Ordinal);
             }
         }
     }

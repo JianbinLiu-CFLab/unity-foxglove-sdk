@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace Unity.FoxgloveSDK.Editor
@@ -18,6 +19,17 @@ namespace Unity.FoxgloveSDK.Editor
     /// </summary>
     internal static class Ros2CustomPublishEmitter
     {
+        internal static FoxRunGenerationMember UnsupportedPublishGroup(FoxRunGenerationType type)
+            => type.Members.Where(member => member.Mode == 1 || member.Mode == 3)
+                .GroupBy(member => member.Topic, StringComparer.Ordinal)
+                .Where(group => group.Skip(1).Any())
+                .SelectMany(group => group)
+                .FirstOrDefault(member => member.PublishTransportIds?.Contains(
+                    "unity2foxglove.r2fu", StringComparer.Ordinal) == true);
+
+        internal static string UnsupportedPublishMessage(FoxRunGenerationMember member)
+            => $"The R2FU publish topic '{member.Topic}' requires a single DTO member.";
+
         internal static void EmitConditionalPartial(
             StringBuilder sb,
             string ns,

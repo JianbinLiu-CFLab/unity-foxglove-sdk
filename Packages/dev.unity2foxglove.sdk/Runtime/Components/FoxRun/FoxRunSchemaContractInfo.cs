@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.Components
             PolicyHash = policyHash ?? string.Empty;
             Mode = mode ?? string.Empty;
             Flow = string.IsNullOrWhiteSpace(flow) ? "Publish" : flow;
-            Hz = NormalizeHz(hz);
+            Hz = NormalizeNonNegative(hz);
             Tolerance = NormalizeNonNegative(tolerance);
             Fields = new List<FoxRunSchemaFieldInfo>(fields ?? Array.Empty<FoxRunSchemaFieldInfo>()).AsReadOnly();
             ProtobufDescriptorSet = protobufDescriptorSet == null ? Array.Empty<byte>() : (byte[])protobufDescriptorSet.Clone();
@@ -118,11 +118,8 @@ namespace Unity.FoxgloveSDK.Components
             return new List<string>(canonical).AsReadOnly();
         }
 
-        private static float NormalizeHz(float value)
-            => float.IsNaN(value) || float.IsInfinity(value) || value < 0f ? 0f : value;
-
         private static float NormalizeNonNegative(float value)
-            => float.IsNaN(value) || value < 0f ? 0f : value;
+            => float.IsNaN(value) || float.IsInfinity(value) || value <= 0f ? 0f : value;
 
         private static string SharedUnavailableValue(
             bool publishAvailable,

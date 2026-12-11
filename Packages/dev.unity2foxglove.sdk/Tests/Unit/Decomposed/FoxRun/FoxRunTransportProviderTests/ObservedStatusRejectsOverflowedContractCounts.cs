@@ -392,7 +392,7 @@ namespace Unity.FoxgloveSDK.Tests
                     schemaName: "Demo.Value",
                     hz: 10f,
                     policy: (int)FoxRunPolicy.FixedRate,
-                    tolerance: 0f,
+                    tolerance: BitConverter.Int32BitsToSingle(int.MinValue),
                     rawMemberOrder: 1,
                     conditionalSymbols: "",
                     mode: (int)FoxRunFlow.PublishAndSubscribe,

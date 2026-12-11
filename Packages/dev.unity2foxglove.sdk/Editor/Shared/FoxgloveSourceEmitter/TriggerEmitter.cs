@@ -144,6 +144,12 @@ namespace Unity.FoxgloveSDK.Editor
             result.AddRange(applyMethods.Select(method => method.MethodName));
             if (applyMethods.Count > 0)
                 result.Add("FoxRun_ApplyAll");
+            var legacyInputs = inputMembers.Where(FoxgloveSourceEmitter.UsesLegacyWebSocketInput).ToList();
+            for (var index = 0; index < legacyInputs.Count; index++)
+            {
+                if (!legacyInputs[index].IsStream)
+                    result.Add("__FoxRunApplyInput_" + index);
+            }
             return result;
         }
 

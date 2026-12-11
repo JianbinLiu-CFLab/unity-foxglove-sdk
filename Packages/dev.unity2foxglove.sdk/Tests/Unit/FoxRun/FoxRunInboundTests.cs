@@ -28,6 +28,32 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 {
     public sealed partial class FoxRunInboundTests
     {
+        [Fact]
+        public void LegacyInputRemainsRoutableWhenItsManifestCannotDescribeTheCatalog()
+        {
+            const string topic = "/legacy-input";
+            var input = new StagedRecordingInput(topic);
+            var router = new FoxRunInputRouter();
+            router.Register(input);
+            try
+            {
+                var contract = new FoxRunSchemaContractInfo("Demo.Input", topic, "Demo.Input", "json",
+                    "c", "b", "p", "FixedRate", 10f, 0f, Array.Empty<FoxRunSchemaFieldInfo>(), flow: "Subscribe");
+                var manifest = new FoxRunSchemaManifestInfo(1, "unit", "unit", 1, "g", "h",
+                    new[] { new FoxRunSchemaTypeInfo("Demo.Input", new[] { contract }) });
+                var response = FoxRunSubscriptionCatalog.BuildResponse(manifest, true, FoxRunEncoding.JSON,
+                    FoxRunEncoding.JSON, 60, topic, false);
+                Assert.True((bool)response["subscriptionsEnabled"]);
+                Assert.Empty(response["contracts"]);
+                Assert.Equal(1, router.Dispatch(topic, new byte[] { 49 }, "json", 0).StagedCount);
+                Assert.Contains("manifest", (string)response["catalogUnavailableReason"] ?? "", StringComparison.OrdinalIgnoreCase);
+            }
+            finally
+            {
+                router.Unregister(input);
+            }
+        }
+
 
 
 

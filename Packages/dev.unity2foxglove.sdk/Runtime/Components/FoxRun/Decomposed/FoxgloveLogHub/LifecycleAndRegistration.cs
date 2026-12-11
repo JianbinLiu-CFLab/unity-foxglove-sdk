@@ -19,6 +19,12 @@ namespace Unity.FoxgloveSDK.Components
         private static void ResetStaticState()
         {
             _instance = null;
+            DisposeSessionSinks();
+            _topicBus = new FoxTopicBus();
+            _sinkRouter = new FoxTopicSinkRouter();
+            _sinkRouter.SinkFaulted += OnSinkFaulted;
+            Application.quitting -= DisposeSessionSinks;
+            Application.quitting += DisposeSessionSinks;
             lock (PendingGate)
             {
                 Pending.Clear();
@@ -94,7 +100,7 @@ namespace Unity.FoxgloveSDK.Components
             out FoxTopicBus bus)
         {
             var instance = EnsureInstance();
-            bus = instance?._topicBus;
+            bus = instance != null ? instance.TopicBus : null;
             return bus != null;
         }
 
@@ -102,7 +108,7 @@ namespace Unity.FoxgloveSDK.Components
             out FoxTopicSinkRouter router)
         {
             var instance = EnsureInstance();
-            router = instance?._sinkRouter;
+            router = instance != null ? instance.TopicSinkRouter : null;
             return router != null;
         }
 
@@ -110,13 +116,15 @@ namespace Unity.FoxgloveSDK.Components
         {
             if (_instance != null)
                 return _instance;
-            var existing =
-                FindFirstObjectByType<FoxgloveLogHub>();
-            if (existing != null)
+            foreach (var existing in FindObjectsByType<FoxgloveLogHub>(
+                         FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
-                _instance = existing;
-                _instance.DrainPending();
-                return _instance;
+                if (existing.isActiveAndEnabled)
+                {
+                    _instance = existing;
+                    _instance.DrainPending();
+                    return _instance;
+                }
             }
 
             var gameObject =
@@ -130,16 +138,26 @@ namespace Unity.FoxgloveSDK.Components
             return _instance;
         }
 
-        private void Awake()
+        private static void DisposeSessionSinks()
+        {
+            _sinkRouter.Dispose();
+        }
+
+        private void OnEnable()
         {
             if (_instance == null)
+            {
                 _instance = this;
-            _sinkRouter.SinkFaulted += OnSinkFaulted;
-            DrainPending();
+                DrainPending();
+            }
         }
 
         private void Update()
         {
+            if (_instance == null)
+                _instance = this;
+            if (_instance != this)
+                return;
             ResolveManager();
             DrainPending();
             ApplyDeferred();
@@ -182,6 +200,8 @@ namespace Unity.FoxgloveSDK.Components
                          index < state.Topics.Length;
                          index++)
                     {
+                        if (_instance != this)
+                            break;
                         TryPublishScheduled(
                             source,
                             index,

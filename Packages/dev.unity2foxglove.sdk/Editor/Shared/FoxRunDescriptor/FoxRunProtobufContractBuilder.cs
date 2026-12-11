@@ -434,6 +434,8 @@ namespace Unity.FoxgloveSDK.Editor
                 .OrderBy(candidate => candidate.Number)
                 .ThenBy(candidate => candidate.Name, StringComparer.Ordinal)
                 .ToList();
+            if (ordered.GroupBy(value => value.Number).Any(group => group.Count() > 1))
+                descriptor.Options = new EnumOptions { AllowAlias = true };
             var zero = ordered.FirstOrDefault(candidate => candidate.Number == 0);
             if (zero == null)
             {

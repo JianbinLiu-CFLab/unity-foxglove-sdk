@@ -58,7 +58,7 @@ namespace Unity.FoxgloveSDK.Editor
                 ? hz
                 : 0f;
             Tolerance =
-                tolerance >= 0f
+                tolerance > 0f
                 && !float.IsNaN(tolerance)
                 && !float.IsInfinity(tolerance)
                     ? tolerance

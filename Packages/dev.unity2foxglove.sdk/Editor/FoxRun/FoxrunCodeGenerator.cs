@@ -64,11 +64,8 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 try
                 {
-                    foreach (var type in asm.GetTypes())
+                    foreach (var type in LoadedFoxRunComponentTypes(asm))
                     {
-                        if (!type.IsClass || type.IsAbstract) continue;
-                        if (!AssumePartialWasEnforcedBySourceGenerator(type)) continue;
-                        if (!typeof(MonoBehaviour).IsAssignableFrom(type)) continue;
                         var members = ScanType(type);
                         if (members.Count == 0) continue;
                         ValidatePhysicalHostIdentity(type);
@@ -114,13 +111,13 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 if (CanonicalLinkerAssemblies.Contains(group.Key))
                     continue;
-                sb.AppendLine($"  <assembly fullname=\"{group.Key}\">");
+                sb.AppendLine($"  <assembly {new System.Xml.Linq.XAttribute("fullname", group.Key)}>");
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var type in group.OrderBy(t => string.IsNullOrEmpty(t.Ns) ? t.ClassName : $"{t.Ns}.{t.ClassName}", StringComparer.Ordinal))
                 {
                     var full = string.IsNullOrEmpty(type.Ns) ? type.ClassName : $"{type.Ns}.{type.ClassName}";
                     if (!seen.Add(full)) continue;
-                    sb.AppendLine($"    <type fullname=\"{full}\" preserve=\"all\" />");
+                    sb.AppendLine($"    <type {new System.Xml.Linq.XAttribute("fullname", full)} preserve=\"all\" />");
                 }
                 sb.AppendLine($"  </assembly>");
             }
@@ -336,16 +333,20 @@ namespace Unity.FoxgloveSDK.Editor
         /// </summary>
         public static FoxRunGenerationModel
             CollectReflectionGenerationModelForTransportProviders()
+            => CollectReflectionGenerationModelForTransportProviders(requireComplete: false);
+
+        public static FoxRunGenerationModel CollectReflectionGenerationModelForTransportProviders(bool requireComplete)
         {
             var fingerprint = GetLoadedAssemblyFingerprint();
-            if (_cachedReflectionGenerationModel != null
+            if (!requireComplete && _cachedReflectionGenerationModel != null
                 && string.Equals(_reflectionModelFingerprint, fingerprint, StringComparison.Ordinal))
             {
                 return _cachedReflectionGenerationModel;
             }
 
-            var scan = ScanFoxRunMembers(
-                ignoreReflectionTypeLoadExceptions: true);
+            var scan = requireComplete
+                ? ScanFoxRunMembers(ignoreReflectionTypeLoadExceptions: false)
+                : ScanFoxRunMembers(ignoreReflectionTypeLoadExceptions: true);
             var model = LowerReflectionMembers(
                 scan.ReflectionMembers);
             ValidateGenerationModel(

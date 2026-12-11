@@ -530,7 +530,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static float NormalizeNonNegative(float value)
         {
-            if (float.IsNaN(value) || float.IsInfinity(value) || value < 0f)
+            if (float.IsNaN(value) || float.IsInfinity(value) || value <= 0f)
                 return 0f;
             return value;
         }

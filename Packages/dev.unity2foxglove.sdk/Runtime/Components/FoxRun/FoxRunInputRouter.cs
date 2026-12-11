@@ -50,9 +50,9 @@ namespace Unity.FoxgloveSDK.Components
             new(StringComparer.Ordinal);
         private readonly Dictionary<string, Registration[]> _registrationSnapshots =
             new(StringComparer.Ordinal);
-        private readonly List<IFoxgloveInputSource> _registeredSources = new();
+        private readonly List<RegistrationLifetime> _registeredSources = new();
         private readonly List<RegistrationLifetime> _registrationLifetimes = new();
-        private IFoxgloveInputSource[] _sourceSnapshot = Array.Empty<IFoxgloveInputSource>();
+        private RegistrationLifetime[] _sourceSnapshot = Array.Empty<RegistrationLifetime>();
         private static long NextRateLimitScope;
         private readonly long _rateLimitScope;
         private FoxRunEncoding _defaultSubscriptionEncoding = FoxRunEncoding.Protobuf;
@@ -69,6 +69,7 @@ namespace Unity.FoxgloveSDK.Components
             MaxMessagesPerSecondPerTopic = Math.Max(1, maxMessagesPerSecondPerTopic);
         }
 
+        internal Func<IFoxgloveInputSource, bool> SourceAvailable { get; set; }
         public int MaxPayloadBytes { get; set; }
         public int MaxMessagesPerSecondPerTopic { get; set; }
 
@@ -140,7 +141,7 @@ namespace Unity.FoxgloveSDK.Components
                         _registrationLifetimes.Add(lifetime);
                         break;
                     }
-                    if (existing.IsOpen)
+                    if (existing.IsOpen || existing.InCurrentCallback)
                         return;
                 }
 
@@ -353,7 +354,7 @@ namespace Unity.FoxgloveSDK.Components
 
                             if (pending.Count > 0)
                             {
-                                AddSourceSnapshotEntry(source);
+                                AddSourceSnapshotEntry(lifetime);
                                 lifetime.Open();
                                 registrationOpened = true;
                             }
@@ -376,16 +377,12 @@ namespace Unity.FoxgloveSDK.Components
                     }
                 }
 
-                lifetime.EndInitialization();
-                if (!registrationOpened)
+                var deferredCleanup = lifetime.Exit();
+                if (!registrationOpened || deferredCleanup)
                 {
                     try
                     {
-                        TeardownRegistrationLifetime(
-                            lifetime,
-                            source as IFoxgloveTransactionalInputSource,
-                            ownedInputSource,
-                            transactionalOwnedInputSource);
+                        TeardownRegistrationLifetime(lifetime);
                     }
                     catch (Exception exception)
                     {
@@ -417,11 +414,8 @@ namespace Unity.FoxgloveSDK.Components
                 lifetime.Close();
             }
 
-            TeardownRegistrationLifetime(
-                lifetime,
-                source as IFoxgloveTransactionalInputSource,
-                source as IFoxgloveOwnedInputSource,
-                source as IFoxgloveTransactionalOwnedInputSource);
+            if (!lifetime.InCurrentCallback)
+                TeardownRegistrationLifetime(lifetime);
         }
 
         /// <summary>
@@ -442,18 +436,28 @@ namespace Unity.FoxgloveSDK.Components
             int inheritedSubscribeRateHz,
             Action<string> reportApplyFailure)
         {
-            IFoxgloveInputSource[] sources;
+            RegistrationLifetime[] sources;
             lock (_gate)
                 sources = _sourceSnapshot;
 
             var applied = 0;
-            foreach (var source in sources)
+            foreach (var lifetime in sources)
             {
+                var source = lifetime.Source;
                 try
                 {
-                    applied += Math.Max(
-                        0,
-                        source.FoxgloveInput_Flush(nowSeconds, inheritedSubscribeRateHz));
+                    if (!lifetime.IsOpen || (SourceAvailable != null && !SourceAvailable(source))
+                        || !lifetime.TryEnter())
+                        continue;
+                    try
+                    {
+                        applied += Math.Max(0, source.FoxgloveInput_Flush(nowSeconds, inheritedSubscribeRateHz));
+                    }
+                    finally
+                    {
+                        if (lifetime.Exit())
+                            TeardownRegistrationLifetime(lifetime, waitForCleanup: false);
+                    }
                 }
                 catch (Exception ex) when (!(ex is OutOfMemoryException)
                                            && !(ex is StackOverflowException)

@@ -232,6 +232,44 @@ namespace Unity.FoxgloveSDK.UnitTests
             Assert.Contains(transport.AllText, text => text.Contains("/filter/restart-allowed"));
         }
 
+        [Fact]
+        public void RuntimeJsonSerializationCanPublishFromAPropertyGetter()
+        {
+            var transport = new FilterTransport();
+            using var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry());
+            runtime.Start("reentrant-json");
+            runtime.RegisterChannel(new AdvertiseChannel
+            {
+                Id = 1, Topic = "/reentrant", Encoding = "json", SchemaName = "Payload",
+                SchemaEncoding = "jsonschema", Schema = "{}"
+            });
+            transport.SimulateConnected(7);
+            transport.SimulateText(7, SubscribeJson(100, 1));
+            runtime.PublishJson(1, new GetterPublication(
+                () => runtime.PublishJson(1, new { Value = "inner" }, 22)), 11);
+
+            var frames = transport.BinaryByClient[7];
+            Assert.Equal(2, frames.Count);
+            Assert.Equal(22UL, BitConverter.ToUInt64(frames[0], 5));
+            Assert.Equal(11UL, BitConverter.ToUInt64(frames[1], 5));
+            Assert.Equal("{\"Value\":\"inner\"}", System.Text.Encoding.UTF8.GetString(frames[0], 13, frames[0].Length - 13));
+            Assert.Equal("{\"Value\":\"outer\"}", System.Text.Encoding.UTF8.GetString(frames[1], 13, frames[1].Length - 13));
+        }
+
+        private sealed class GetterPublication
+        {
+            private readonly Action _publish;
+            internal GetterPublication(Action publish) => _publish = publish;
+            public string Value
+            {
+                get
+                {
+                    _publish();
+                    return "outer";
+                }
+            }
+        }
+
         private static FoxgloveSession NewSession(FilterTransport transport)
             => new FoxgloveSession("sink-filter-tests", transport, schemaRegistry: new DefaultSchemaRegistry());
 

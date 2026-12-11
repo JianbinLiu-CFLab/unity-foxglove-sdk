@@ -4,8 +4,9 @@
 // Module: Runtime/Components/Manager
 // Purpose: Manager-owned FoxRun subscription-contract directory service.
 
+using System.Threading;
 using Newtonsoft.Json.Linq;
-using Unity.FoxgloveSDK.Protocol;
+using UnityEngine;
 
 namespace Unity.FoxgloveSDK.Components
 {
@@ -13,6 +14,7 @@ namespace Unity.FoxgloveSDK.Components
     {
         private const string FoxRunSubscriptionCatalogServiceName = "/foxrun/subscription-contracts";
         private uint _foxRunSubscriptionCatalogServiceId;
+        private int _warnedAboutLegacyFoxRunCatalog;
 
         private void RegisterFoxRunSubscriptionCatalogService()
         {
@@ -20,23 +22,7 @@ namespace Unity.FoxgloveSDK.Components
                 return;
 
             _foxRunSubscriptionCatalogServiceId = RegisterService(
-                new ServiceDescriptor
-                {
-                    Name = FoxRunSubscriptionCatalogServiceName,
-                    Type = "unity2foxglove.foxrun.SubscriptionContracts",
-                    Request = new ServiceSchemaDescriptor
-                    {
-                        Encoding = "json",
-                        SchemaName = "unity2foxglove.foxrun.SubscriptionContractsRequest",
-                        Schema = FoxRunSubscriptionCatalogServiceSchemas.Request
-                    },
-                    Response = new ServiceSchemaDescriptor
-                    {
-                        Encoding = "json",
-                        SchemaName = "unity2foxglove.foxrun.SubscriptionContractsResponse",
-                        Schema = FoxRunSubscriptionCatalogServiceSchemas.Response
-                    }
-                },
+                FoxRunSubscriptionCatalogServiceSchemas.Describe(FoxRunSubscriptionCatalogServiceName),
                 HandleFoxRunSubscriptionCatalogRequest);
         }
 
@@ -62,7 +48,7 @@ namespace Unity.FoxgloveSDK.Components
             var requestedTopic = objectRequest?.Value<string>("topic");
             var includeDescriptor = objectRequest?.Value<bool?>("includeDescriptor") == true;
             var subscriptionPolicy = ActiveFoxRunSubscriptionSessionPolicy;
-            return FoxRunSubscriptionCatalog.BuildResponse(
+            var response = FoxRunSubscriptionCatalog.BuildResponse(
                 FoxRunSchemaInfoRegistry.Current,
                 subscriptionPolicy.SubscriptionsEnabled && IsFoxRunInboundAuthorized,
                 ActiveFoxRunPublishEncoding,
@@ -71,6 +57,10 @@ namespace Unity.FoxgloveSDK.Components
                 subscriptionPolicy.TransportAdmissionRateLimitHz,
                 requestedTopic,
                 includeDescriptor);
+            var reason = response.Value<string>("catalogUnavailableReason");
+            if (reason != null && Interlocked.Exchange(ref _warnedAboutLegacyFoxRunCatalog, 1) == 0)
+                Debug.LogWarning("[FoxRun] " + reason);
+            return response;
         }
     }
 

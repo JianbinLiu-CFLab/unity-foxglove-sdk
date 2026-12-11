@@ -125,6 +125,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Theory]
+        [InlineData("X-Mode: preview\r\n", true)]
+        [InlineData("X Mode: preview\r\n", false)]
+        [InlineData("X-Mode : preview\r\n", false)]
+        [InlineData("X-Mode\r\n", false)]
+        public void HandshakeValidatesExtensionFieldSyntax(string extension, bool accepted)
+            => AssertHandshake(HandshakeRequest(extraHeaders: extension), new ManagedWebSocketOptions(),
+                accepted, accepted ? "HTTP/1.1 101" : "");
+
+        [Theory]
         [InlineData(false, "", "", false, "HTTP/1.1 403")]
         [InlineData(true, "", "", false, "HTTP/1.1 403")]
         [InlineData(false, "secret", "secret", false, "HTTP/1.1 403")]

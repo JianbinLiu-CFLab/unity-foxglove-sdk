@@ -64,13 +64,13 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(hub.Contains("public interface IFoxgloveTopicContractSource", StringComparison.Ordinal)
                   && hub.Contains("public interface IFoxgloveTopicBusSource", StringComparison.Ordinal)
-                  && hub.Contains("private readonly FoxTopicBus _topicBus = new FoxTopicBus();", StringComparison.Ordinal)
+                  && hub.Contains("private static FoxTopicBus _topicBus = new FoxTopicBus();", StringComparison.Ordinal)
                   && hub.Contains("public FoxTopicBus TopicBus => _topicBus;", StringComparison.Ordinal)
                   && hub.Contains("public static bool TryGetTopicBus(", StringComparison.Ordinal)
                   && hub.Contains("EnsureInstance()", StringComparison.Ordinal)
                   && hub.Contains("_topicBus.Register(", StringComparison.Ordinal)
                   && hub.Contains("_topicBus.Unregister(", StringComparison.Ordinal),
-                "FoxgloveLogHub owns a local bus and registers/unregisters optional generated contracts");
+                "FoxgloveLogHub owns a play-session bus and registers/unregisters optional generated contracts");
 
             Check(TryPublishContainsOrderedFanout(hub)
                   && hub.Contains(

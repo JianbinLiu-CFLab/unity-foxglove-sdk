@@ -114,6 +114,11 @@ namespace Unity.FoxgloveSDK.Components
             int inheritedSubscribeRateHz);
     }
 
+    public interface IFoxglovePendingInputSource
+    {
+        void FoxgloveInput_ClearPending();
+    }
+
     public interface IFoxgloveTransactionalInputSource
     {
         int FoxgloveInput_TransactionCount { get; }

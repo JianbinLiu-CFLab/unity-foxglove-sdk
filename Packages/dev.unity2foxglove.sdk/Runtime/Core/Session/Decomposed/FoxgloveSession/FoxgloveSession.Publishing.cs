@@ -89,10 +89,8 @@ namespace Unity.FoxgloveSDK.Core
 
             try
             {
-                SendSubscribers(
-                    _transport,
-                    _prioritizedTransport,
-                    _logger,
+                var sender = new FoxgloveSessionDataFrameSender(_transport, _prioritizedTransport, _logger);
+                sender.SendToSubscribers(
                     subscribers,
                     channelId,
                     topic,
@@ -102,9 +100,11 @@ namespace Unity.FoxgloveSDK.Core
             }
             finally
             {
+                subscribers.Clear();
                 Monitor.Exit(_publishQueueLock);
             }
         }
+
         private void WriteMessageSafely(McapRecorder recorder, AdvertiseChannel channel, ulong logTimeNs, byte[] payload)
         {
             try
@@ -227,48 +227,28 @@ namespace Unity.FoxgloveSDK.Core
             }
         }
 
-        private static void SendSubscribers(
-            IFoxgloveTransport transport,
-            IPrioritizedFoxgloveTransport prioritizedTransport,
-            IFoxgloveLogger logger,
-            List<(uint clientId, uint subscriptionId)> subscribers,
-            uint channelId,
-            string topic,
-            string source,
-            byte[] payload,
-            ulong logTimeNs)
-        {
-            try
-            {
-                var sender = new FoxgloveSessionDataFrameSender(transport, prioritizedTransport, logger);
-                var sharedBody = sender.SupportsSegments && subscribers.Count > 0
-                    ? payload.Length == 0 ? Array.Empty<byte>() : (byte[])payload.Clone()
-                    : null;
-                foreach (var (clientId, subscriptionId) in subscribers)
-                    sender.Send(clientId, subscriptionId, channelId, topic, source, logTimeNs, payload, sharedBody);
-            }
-            finally
-            {
-                subscribers.Clear();
-            }
-        }
-
-
         /// <summary>Serialize an object to JSON and publish to the channel at the current clock time.</summary>
         public void PublishJson(uint channelId, object message) => PublishJson(channelId, message, _clock.NowNs);
         /// <summary>Serialize an object to JSON and publish to the channel with an explicit log timestamp.</summary>
         public void PublishJson(uint channelId, object message, ulong logTimeNs)
         {
             if (message == null) throw new ArgumentNullException(nameof(message));
-            var stream = s_jsonPublishStream ??= new MemoryStream(1024);
-            stream.SetLength(0);
-            stream.Position = 0;
-            using (var writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, leaveOpen: true))
-            using (var jsonWriter = new JsonTextWriter(writer))
+            var stream = s_jsonPublishStream ?? new MemoryStream(1024);
+            s_jsonPublishStream = null;
+            byte[] payload;
+            try
             {
-                JsonSerializerCache.Value.Serialize(jsonWriter, message);
+                stream.SetLength(0);
+                using (var writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, leaveOpen: true))
+                using (var jsonWriter = new JsonTextWriter(writer))
+                    JsonSerializerCache.Value.Serialize(jsonWriter, message);
+                payload = stream.ToArray();
             }
-            Publish(channelId, stream.ToArray(), logTimeNs);
+            finally
+            {
+                s_jsonPublishStream = stream;
+            }
+            Publish(channelId, payload, logTimeNs);
         }
     }
 }

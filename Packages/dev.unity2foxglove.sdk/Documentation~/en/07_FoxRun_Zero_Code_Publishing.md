@@ -341,6 +341,9 @@ The panel discovers contracts through `/foxrun/subscription-contracts`; it
 does not guess topics or encodings. Protobuf and MessagePack input use binary
 MessageData and do not fall back to JSON. MessagePack rows retain a logical
 type shape for the custom panel while their wire schema fields remain empty.
+When a legacy manifest predates version 3, the service returns an empty catalog
+and a `catalogUnavailableReason`. Regenerate the FoxRun manifest to enable
+discovery. Previously generated input routes can still receive messages.
 
 ## 13. Generated Evidence and Player Builds
 

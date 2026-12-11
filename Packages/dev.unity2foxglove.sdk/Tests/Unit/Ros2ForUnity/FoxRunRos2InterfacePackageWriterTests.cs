@@ -169,8 +169,9 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 FoxRunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(Phase181State)));
                 var before = Snapshot(packageRoot);
 
-                Assert.Throws<FoxRunRos2InterfaceRevisionRequiredException>(() =>
+                var error = Assert.Throws<FoxRunRos2InterfaceRevisionRequiredException>(() =>
                     FoxRunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(Phase181StateV2))));
+                Assert.Contains("Restore the locked v1 DTO schema", error.Message, StringComparison.Ordinal);
                 Assert.Equal(before, Snapshot(packageRoot));
 
                 Assert.Throws<FoxRunRos2InterfaceRenderException>(() =>

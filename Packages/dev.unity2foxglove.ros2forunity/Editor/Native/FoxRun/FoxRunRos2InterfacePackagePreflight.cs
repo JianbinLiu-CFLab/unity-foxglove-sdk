@@ -206,7 +206,7 @@ namespace Unity.FoxgloveSDK.Editor
                     FoxRunRos2InterfaceSourcePreflightDiagnosticCode.LockedSchemaChanged,
                     currentLock.RosPackageName,
                     current.InterfaceDigest,
-                    "Generate the exact next _vN ROS package revision; do not overwrite the locked wire schema.",
+                    FoxRunRos2InterfacePackageWriter.LockedSchemaAction,
                     Contracts(current.Lock));
             }
 

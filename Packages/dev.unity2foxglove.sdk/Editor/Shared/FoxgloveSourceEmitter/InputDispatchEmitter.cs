@@ -5,6 +5,7 @@
 // Purpose: Emits generated, statically typed FoxRun inbound staging and main-thread application.
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Unity.FoxgloveSDK.Editor
@@ -78,6 +79,8 @@ namespace Unity.FoxgloveSDK.Editor
                 publishTopics,
                 pad,
                 hasTransactionalInput);
+            if (members.Any(member => !member.IsStream))
+                EmitPendingInputClear(sb, members, pad);
             EmitOwnedInputClear(sb, members, pad);
             ProtobufInputDispatchEmitter.EmitReaders(sb, declaringType, members, pad);
         }
@@ -151,8 +154,8 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine($"{pad}                    }}");
                 sb.AppendLine($"{pad}                    if (!__stream.TryAdmitInput())");
                 sb.AppendLine($"{pad}                    {{");
-                sb.AppendLine($"{pad}                        error = string.Empty;");
-                sb.AppendLine($"{pad}                        return true;");
+                sb.AppendLine($"{pad}                        error = \"FoxRunStream input admission denied.\";");
+                sb.AppendLine($"{pad}                        return false;");
                 sb.AppendLine($"{pad}                    }}");
             }
             if (inherited)
@@ -226,7 +229,11 @@ namespace Unity.FoxgloveSDK.Editor
         {
             if (member.IsStream)
             {
-                sb.AppendLine($"{pad}__stream.TryEnqueueOwnedAfterAdmission(__value, static _ => {{ }});");
+                sb.AppendLine($"{pad}if (!__stream.TryEnqueueOwnedAfterAdmission(__value, static _ => {{ }}))");
+                sb.AppendLine($"{pad}{{");
+                sb.AppendLine($"{pad}    error = \"FoxRunStream queue rejected the sample.\";");
+                sb.AppendLine($"{pad}    return false;");
+                sb.AppendLine($"{pad}}}");
                 return;
             }
             sb.AppendLine($"{pad}__foxRunInputPending_{index} = __value;");
@@ -262,6 +269,28 @@ namespace Unity.FoxgloveSDK.Editor
                 if (!members[i].IsStream)
                     EmitInputApplyHelper(sb, members[i], publishTopics, i, pad);
             }
+        }
+
+        private static void EmitPendingInputClear(
+            StringBuilder sb,
+            IReadOnlyList<FoxgloveSourceEmitter.TopicMember> members,
+            string pad)
+        {
+            sb.AppendLine();
+            sb.AppendLine($"{pad}    void IFoxglovePendingInputSource.FoxgloveInput_ClearPending()");
+            sb.AppendLine($"{pad}    {{");
+            for (var i = 0; i < members.Count; i++)
+            {
+                if (members[i].IsStream)
+                    continue;
+                sb.AppendLine($"{pad}        __foxRunInputHasPending_{i} = false;");
+                sb.AppendLine($"{pad}        __foxRunInputPending_{i} = default;");
+                sb.AppendLine($"{pad}        __foxRunInputHasApplied_{i} = false;");
+                sb.AppendLine($"{pad}        __foxRunInputApplied_{i} = default;");
+                sb.AppendLine($"{pad}        __foxRunInputLastApplySec_{i} = 0d;");
+                sb.AppendLine($"{pad}        __foxRunInputNextApplySec_{i} = 0d;");
+            }
+            sb.AppendLine($"{pad}    }}");
         }
 
         private static void EmitOwnedInputClear(

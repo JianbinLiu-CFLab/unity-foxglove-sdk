@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.Transport
         public (bool accepted, string subprotocol) Handshake(Stream stream, Func<bool> canAcceptClient = null)
         {
             string requestLine;
-            try { requestLine = ReadLineRaw(stream, MaxHandshakeLineBytes); }
+            try { requestLine = HttpRequestSyntax.ReadLine(stream, MaxHandshakeLineBytes); }
             catch (InvalidDataException) { return (false, null); }
             if (string.IsNullOrEmpty(requestLine))
                 return (false, null);
@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.Transport
             var headerCount = 0;
             while (true)
             {
-                try { line = ReadLineRaw(stream, MaxHandshakeLineBytes); }
+                try { line = HttpRequestSyntax.ReadLine(stream, MaxHandshakeLineBytes); }
                 catch (InvalidDataException) { return (false, null); }
                 if (string.IsNullOrEmpty(line))
                     break;
@@ -77,14 +77,13 @@ namespace Unity.FoxgloveSDK.Transport
                 if (headerCount > MaxHandshakeHeaders)
                     return (false, null);
 
-                var colon = line.IndexOf(':');
-                if (colon > 0)
-                {
-                    var headerName = line.Substring(0, colon).Trim();
-                    if (headers.ContainsKey(headerName))
-                        return (false, null);
-                    headers.Add(headerName, line.Substring(colon + 1).Trim());
-                }
+                var colon = HttpRequestSyntax.FieldSeparator(line);
+                if (colon < 0)
+                    return (false, null);
+                var headerName = line.Substring(0, colon);
+                if (headers.ContainsKey(headerName))
+                    return (false, null);
+                headers.Add(headerName, line.Substring(colon + 1).Trim(' ', '\t'));
             }
 
             if (!headers.ContainsKey("Host"))
@@ -303,42 +302,42 @@ namespace Unity.FoxgloveSDK.Transport
         {
             WriteResponse(stream, ServiceUnavailableResponse);
         }
+    }
 
-        /// <summary>Read one line byte-by-byte, avoiding StreamReader buffering that could steal frame data.</summary>
-        private static string ReadLineRaw(Stream stream, int maxBytes)
+    internal static class HttpRequestSyntax
+    {
+        internal static int FieldSeparator(string line)
         {
-            var sb = new StringBuilder();
-            var bytesRead = 0;
-            while (true)
+            var colon = line.IndexOf(':');
+            if (colon <= 0)
+                return -1;
+            for (var i = 0; i < colon; i++)
             {
-                var b = stream.ReadByte();
-                if (b < 0) return sb.Length > 0 ? sb.ToString() : null;
-                bytesRead++;
-                if (bytesRead > maxBytes)
-                    throw new InvalidDataException("WebSocket handshake line exceeds maximum length.");
-                if (b == '\r')
-                {
-                    var next = stream.ReadByte();
-                    if (next >= 0)
-                    {
-                        bytesRead++;
-                        if (bytesRead > maxBytes)
-                            throw new InvalidDataException("WebSocket handshake line exceeds maximum length.");
-                    }
-                    if (next == '\n') break;
-                    throw new InvalidDataException("WebSocket handshake line contains a bare carriage return.");
-                }
-                else if (b == '\n')
-                {
-                    break;
-                }
-                else
-                {
-                    sb.Append((char)b);
-                }
+                char c = line[i];
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+                      || "!#$%&'*+-.^_`|~".IndexOf(c) >= 0))
+                    return -1;
             }
+            return colon;
+        }
 
-            return sb.ToString();
+        internal static string ReadLine(Stream stream, int maxBytes)
+        {
+            var line = new StringBuilder();
+            for (var count = 0; count < maxBytes; count++)
+            {
+                var value = stream.ReadByte();
+                if (value == '\r')
+                {
+                    if (count + 1 < maxBytes && stream.ReadByte() == '\n')
+                        return line.ToString();
+                    throw new InvalidDataException("HTTP request contains a bare carriage return or an overlong line.");
+                }
+                if ((value < 32 && value != '\t') || value == 127)
+                    throw new InvalidDataException("HTTP request contains an incomplete or invalid line.");
+                line.Append((char)value);
+            }
+            throw new InvalidDataException("HTTP request line exceeds maximum length.");
         }
     }
 }

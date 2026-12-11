@@ -178,7 +178,9 @@ namespace Unity.FoxgloveSDK.Editor
                 case "protobuf": return 1;
                 case "json": return 2;
                 case "msgpack": return 3;
-                default: return 0;
+                case "":
+                case "inherit": return 0;
+                default: throw new InvalidOperationException("Unsupported FoxRun wire encoding: " + encoding);
             }
         }
 

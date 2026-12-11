@@ -239,7 +239,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyContractPolicyNormalization()
         {
             var source = ReadRepoText(SchemaContractInfoPath);
-            Check(source.Contains("NormalizeHz(hz)", StringComparison.Ordinal)
+            Check(source.Contains("NormalizeNonNegative(hz)", StringComparison.Ordinal)
                   && source.Contains("NormalizeNonNegative(tolerance)", StringComparison.Ordinal),
                 "134-5D-1: FoxRun contract policy metadata normalizes non-negative values");
 

@@ -311,8 +311,12 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
 
             public void Dispose()
             {
-                InstanceField.SetValue(null, null);
-                _hub.TopicSinkRouter.Dispose();
+                if (Sink != null)
+                    _hub.TopicSinkRouter.RemoveSink(Sink);
+                var destroy = typeof(FoxgloveLogHub).GetMethod(
+                    "OnDestroy", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(destroy);
+                destroy.Invoke(_hub, null);
             }
         }
 

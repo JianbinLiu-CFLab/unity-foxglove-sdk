@@ -5,6 +5,7 @@
 // Purpose: Route one live data message through the selected transport capability.
 
 using System;
+using System.Collections.Generic;
 using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Transport;
 
@@ -30,6 +31,21 @@ namespace Unity.FoxgloveSDK.Core
         }
 
         public bool SupportsSegments => _segmentedTransport != null;
+
+        internal void SendToSubscribers(
+            List<(uint clientId, uint subscriptionId)> subscribers,
+            uint channelId,
+            string topic,
+            string source,
+            byte[] payload,
+            ulong logTimeNs)
+        {
+            var sharedBody = SupportsSegments && subscribers.Count > 0
+                ? payload.Length == 0 ? Array.Empty<byte>() : (byte[])payload.Clone()
+                : null;
+            foreach (var (clientId, subscriptionId) in subscribers)
+                Send(clientId, subscriptionId, channelId, topic, source, logTimeNs, payload, sharedBody);
+        }
 
         public void Send(
             uint clientId,

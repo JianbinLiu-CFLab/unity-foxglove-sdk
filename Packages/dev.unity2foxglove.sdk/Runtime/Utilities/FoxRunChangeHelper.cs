@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             if (float.IsNaN(current) || float.IsNaN(last))
                 return !(float.IsNaN(current) && float.IsNaN(last));
-            if (epsilon < 0f)
+            if (float.IsNaN(epsilon) || float.IsInfinity(epsilon) || epsilon < 0f)
                 epsilon = 0f;
             return Math.Abs(current - last) > epsilon;
         }
@@ -39,7 +39,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             if (double.IsNaN(current) || double.IsNaN(last))
                 return !(double.IsNaN(current) && double.IsNaN(last));
-            if (epsilon < 0d)
+            if (double.IsNaN(epsilon) || double.IsInfinity(epsilon) || epsilon < 0d)
                 epsilon = 0d;
             return Math.Abs(current - last) > epsilon;
         }

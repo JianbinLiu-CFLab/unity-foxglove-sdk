@@ -211,10 +211,36 @@ namespace AnalyzerCompositionFixtures
                 StringComparison.Ordinal);
         }
 
+        [Fact]
+        public void BothHostsDiagnoseExplicitMultiMemberNativePublish()
+        {
+            const string topic = "/phase223/group";
+            const string provider = "unity2foxglove.r2fu";
+            var dto = typeof(Unity.FoxgloveSDK.Tests.FoxRun.Fixtures.Phase181State);
+            var members = new[] { "Left", "Right" }.Select(name => new FoxRunGenerationMember(
+                Namespace, ClassName, name, "field", dto.FullName, false, false, string.Empty,
+                topic, -1f, string.Empty, 1, 0f, "field", 0, string.Empty,
+                mode: 1, typeShape: FoxRunReflectionTypeShapeBuilder.Build(dto),
+                namedArgumentPresence: FoxRunNamedArgumentPresence.PublishTransportIds,
+                publishTransportIds: new[] { provider })).ToArray();
+            var type = Assert.Single(FoxRunGenerationModel.FromMembers(members).Types);
+            string declarations = string.Join(Environment.NewLine, members.Select(member =>
+                $"[FoxRun(\"{topic}\", PublishTransportIds = new[] {{ \"{provider}\" }})] public global::{dto.FullName} {member.MemberName};"));
+            var source = $"using Unity.FoxgloveSDK.Components; namespace {Namespace} {{ public partial class {ClassName} {{ {declarations} }} }}";
+            var execution = Run(FoxRunAnalyzerTestComposition.R2fuOnly(), true, false, source);
+            var diagnostic = Assert.Single(execution.GeneratorDiagnostics, value => value.Id == "FOXR2F012");
+            Assert.True(diagnostic.Location.IsInSource);
+            Assert.Contains(topic, diagnostic.GetMessage());
+            var error = Assert.Throws<InvalidOperationException>(() => FoxRunR2fuSourceEmitter.Emit(type));
+            Assert.Contains("FOXR2F012", error.Message);
+            Assert.Contains(diagnostic.GetMessage(), error.Message);
+        }
+
         private static AnalyzerExecution Run(
             ISourceGenerator[] generators,
             bool includeR2fu,
-            bool includeBridge)
+            bool includeBridge,
+            string source = FixtureSource)
         {
             var preprocessorSymbols =
                 includeR2fu
@@ -233,7 +259,7 @@ namespace AnalyzerCompositionFixtures
                 new[]
                 {
                     CSharpSyntaxTree.ParseText(
-                        FixtureSource,
+                        source,
                         parseOptions),
                 },
                 PlatformReferences(

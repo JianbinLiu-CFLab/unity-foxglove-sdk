@@ -40,11 +40,14 @@ namespace Unity.FoxgloveSDK.Components
         {
             if (_instance != null)
                 return;
-            var existing = FindFirstObjectByType<FoxgloveInputHub>();
-            if (existing != null)
+            foreach (var existing in FindObjectsByType<FoxgloveInputHub>(
+                         FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
-                _instance = existing;
-                return;
+                if (existing.isActiveAndEnabled)
+                {
+                    _instance = existing;
+                    return;
+                }
             }
 
             var go = new GameObject("[FoxRunInputHub]");
@@ -53,14 +56,28 @@ namespace Unity.FoxgloveSDK.Components
             _instance = go.AddComponent<FoxgloveInputHub>();
         }
 
-        private void Awake()
+        private void OnEnable()
         {
+            _router.SourceAvailable = source => AcceptActiveSource(source);
             if (_instance == null)
                 _instance = this;
         }
 
+        private bool AcceptActiveSource(IFoxgloveInputSource source)
+        {
+            if (!(source is MonoBehaviour behaviour) || (behaviour != null && behaviour.isActiveAndEnabled))
+                return true;
+            _router.Unregister(source);
+            _sources.Remove(source);
+            return false;
+        }
+
         private void Update()
         {
+            if (_instance == null)
+                _instance = this;
+            if (_instance != this)
+                return;
             ResolveManager();
             if (_manager == null)
                 return;
@@ -175,7 +192,7 @@ namespace Unity.FoxgloveSDK.Components
             _scanSources.Clear();
             foreach (var behaviour in behaviours)
             {
-                if (behaviour is IFoxgloveInputSource source)
+                if (behaviour.isActiveAndEnabled && behaviour is IFoxgloveInputSource source)
                     _scanSources.Add(source);
             }
 
@@ -254,7 +271,14 @@ namespace Unity.FoxgloveSDK.Components
 
         private void OnDisable()
         {
+            if (_instance == this)
+                _instance = null;
             SetManager(null);
+            foreach (var source in _sources)
+                _router.Unregister(source);
+            _sources.Clear();
+            _scanTimer = 0f;
+            _managerSearchCooldown = 0f;
         }
 
         private void OnDestroy()

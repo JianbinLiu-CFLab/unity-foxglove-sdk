@@ -8,6 +8,7 @@ using System;
 using System.Diagnostics;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Unity2Foxglove.Ros2Bridge
 {
@@ -44,7 +45,7 @@ namespace Unity2Foxglove.Ros2Bridge
         public string Error { get; }
         public long DurationMs { get; }
         public bool Succeeded => !TimedOut && ExitCode == 0 && string.IsNullOrEmpty(Error);
-        public string FailureMessage => TimedOut
+        public string FailureMessage => TimedOut && string.IsNullOrEmpty(Error)
             ? "Command timed out."
             : !string.IsNullOrEmpty(Error)
                 ? Error
@@ -57,6 +58,11 @@ namespace Unity2Foxglove.Ros2Bridge
     public sealed class ProcessRos2BridgeCommandRunner : IRos2BridgeCommandRunner
     {
         private const int MaxOutputChars = 1_000_000;
+        private readonly Action<Process> _terminate;
+
+        public ProcessRos2BridgeCommandRunner() : this(process => process.Kill()) { }
+
+        internal ProcessRos2BridgeCommandRunner(Action<Process> terminate) => _terminate = terminate;
         public Ros2BridgeCommandResult Run(string executable, string arguments, int timeoutMs)
             => Run(executable, arguments, timeoutMs, CancellationToken.None);
 
@@ -101,55 +107,74 @@ namespace Unity2Foxglove.Ros2Bridge
                 RedirectStandardError = true,
                 CreateNoWindow = true
             };
+            var stdoutEof = new TaskCompletionSource<bool>();
+            var stderrEof = new TaskCompletionSource<bool>();
+            var outputComplete = Task.WhenAll(stdoutEof.Task, stderrEof.Task);
             process.OutputDataReceived += (_, e) =>
             {
-                if (e.Data != null)
+                if (e.Data == null)
+                    stdoutEof.TrySetResult(true);
+                else
                     AppendBounded(stdout, e.Data);
             };
             process.ErrorDataReceived += (_, e) =>
             {
-                if (e.Data != null)
+                if (e.Data == null)
+                    stderrEof.TrySetResult(true);
+                else
                     AppendBounded(stderr, e.Data);
             };
 
             try
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.IsCancellationRequested)
+                    return new Ros2BridgeCommandResult(-1, string.Empty, string.Empty, false,
+                        "Command was cancelled.", stopwatch.ElapsedMilliseconds);
                 process.Start();
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
 
-                var timedOut = !WaitForExitOrCancellation(process, Math.Max(1, timeoutMs), cancellationToken);
-                if (timedOut || cancellationToken.IsCancellationRequested)
+                timeoutMs = Math.Max(1, timeoutMs);
+                bool exited = WaitForExitOrCancellation(process, stopwatch, timeoutMs, cancellationToken);
+                bool drained = false;
+                if (exited && !cancellationToken.IsCancellationRequested)
                 {
                     try
                     {
-                        process.Kill();
-                        process.WaitForExit(Math.Max(1, timeoutMs));
+                        drained = outputComplete.Wait(RemainingMs(stopwatch, timeoutMs), cancellationToken);
                     }
-                    catch
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {
-                        // The process may have exited between WaitForExit and Kill, or rejected termination.
                     }
-
-                    stopwatch.Stop();
+                }
+                if (!drained || cancellationToken.IsCancellationRequested)
+                {
+                    bool cancelled = cancellationToken.IsCancellationRequested;
+                    var error = cancelled ? "Command was cancelled."
+                        : exited ? "Command timed out waiting for complete output." : string.Empty;
+                    if (!exited)
+                    {
+                        try { _terminate(process); }
+                        catch (InvalidOperationException) when (process.HasExited) { }
+                        catch (Exception ex) when (!(ex is OutOfMemoryException)
+                                                   && !(ex is StackOverflowException)
+                                                   && !(ex is AccessViolationException))
+                        {
+                            if (error.Length == 0)
+                                error = "Command timed out.";
+                            error += " Process termination failed: " + ex.Message;
+                        }
+                    }
                     return new Ros2BridgeCommandResult(
-                        -1,
-                        stdout.ToString(),
-                        stderr.ToString(),
-                        timedOut: timedOut,
-                        error: cancellationToken.IsCancellationRequested ? "Command was cancelled." : string.Empty,
+                        -1, Snapshot(stdout), Snapshot(stderr), timedOut: !cancelled, error: error,
                         durationMs: stopwatch.ElapsedMilliseconds);
                 }
 
-                // A descendant may retain redirected pipe handles after the
-                // root exits; keep output draining within the command budget.
-                process.WaitForExit(Math.Max(1, timeoutMs));
                 stopwatch.Stop();
                 return new Ros2BridgeCommandResult(
                     process.ExitCode,
-                    stdout.ToString(),
-                    stderr.ToString(),
+                    Snapshot(stdout),
+                    Snapshot(stderr),
                     timedOut: false,
                     error: string.Empty,
                     durationMs: stopwatch.ElapsedMilliseconds);
@@ -159,8 +184,8 @@ namespace Unity2Foxglove.Ros2Bridge
                 stopwatch.Stop();
                 return new Ros2BridgeCommandResult(
                     -1,
-                    stdout.ToString(),
-                    stderr.ToString(),
+                    Snapshot(stdout),
+                    Snapshot(stderr),
                     timedOut: false,
                     error: ex.Message,
                     durationMs: stopwatch.ElapsedMilliseconds);
@@ -179,24 +204,34 @@ namespace Unity2Foxglove.Ros2Bridge
                     builder.AppendLine(line);
                     return;
                 }
-                builder.Append(line, 0, Math.Max(0, remaining - Environment.NewLine.Length));
-                builder.AppendLine();
+                var newlineChars = Math.Min(Environment.NewLine.Length, remaining);
+                builder.Append(line, 0, remaining - newlineChars);
+                builder.Append(Environment.NewLine, 0, newlineChars);
             }
         }
 
+        private static string Snapshot(StringBuilder output)
+        {
+            lock (output)
+                return output.ToString();
+        }
+
+        private static int RemainingMs(Stopwatch elapsed, int timeoutMs)
+            => (int)Math.Max(0, timeoutMs - elapsed.ElapsedMilliseconds);
+
         private static bool WaitForExitOrCancellation(
             Process process,
+            Stopwatch elapsed,
             int timeoutMs,
             CancellationToken cancellationToken)
         {
-            var deadline = Stopwatch.StartNew();
-            while (deadline.ElapsedMilliseconds < timeoutMs)
+            int remaining;
+            while ((remaining = RemainingMs(elapsed, timeoutMs)) > 0)
             {
                 if (cancellationToken.IsCancellationRequested)
-                    return true;
+                    return process.HasExited;
                 // Bound the poll interval by the remaining budget so sub-50ms
                 // timeoutMs values are not silently rounded up to 50ms.
-                var remaining = (int)Math.Max(1, timeoutMs - deadline.ElapsedMilliseconds);
                 if (process.WaitForExit(Math.Min(50, remaining)))
                     return true;
             }

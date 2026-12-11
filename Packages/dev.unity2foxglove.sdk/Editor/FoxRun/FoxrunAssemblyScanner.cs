@@ -149,14 +149,8 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 try
                 {
-                    foreach (var type in asm.GetTypes())
-                    {
-                        if (!type.IsClass || type.IsAbstract) continue;
-                        if (!AssumePartialWasEnforcedBySourceGenerator(type)) continue;
-                        if (!typeof(MonoBehaviour).IsAssignableFrom(type)) continue;
-
+                    foreach (var type in LoadedFoxRunComponentTypes(asm))
                         visitor(asm, type);
-                    }
                 }
                 catch (ReflectionTypeLoadException ex)
                 {
@@ -171,6 +165,10 @@ namespace Unity.FoxgloveSDK.Editor
                 }
             }
         }
+
+        private static IEnumerable<Type> LoadedFoxRunComponentTypes(Assembly assembly)
+            => assembly.GetTypes().Where(type => typeof(MonoBehaviour).IsAssignableFrom(type)
+                                                 && AssumePartialWasEnforcedBySourceGenerator(type));
 
         private static string GetLoadedAssemblyFingerprint()
         {
@@ -406,8 +404,8 @@ namespace Unity.FoxgloveSDK.Editor
                 var attrs = ReadFoxRunAttributeSnapshots(pi);
                 foreach (var a in attrs)
                 {
-                    if (a.Mode != (int)FoxRunFlow.Publish && !pi.CanWrite)
-                        throw CreateInboundTargetNotWritableException(type, pi.Name, "property", "properties without setters");
+                    if (a.Mode != (int)FoxRunFlow.Publish && !FoxRunReflectionTypeShapeBuilder.HasAssignableSetter(pi))
+                        throw CreateInboundTargetNotWritableException(type, pi.Name, "property", "properties without assignable setters");
                     result.Add(new MemberData(
                         pi.Name, pi.PropertyType, "property", ns, cn, a.Topic, a.Hz, a.SchemaName,
                         a.Policy, a.Tolerance, pi.MetadataToken, "",
