@@ -403,7 +403,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 groups["FoxRun & \"Sensors\"\tGroup"].Elements("type").Select(type => (string)type.Attribute("fullname")));
             Assert.Equal("External.FoxRunPublisher",
                 (string)Assert.Single(groups["Other"].Elements("type")).Attribute("fullname"));
-            Assert.Empty(groups["Unity.FoxgloveSDK"].Elements("type"));
+            Assert.Equal(3, document.Descendants("type").Count());
             var assemblies = document.Descendants("assembly")
                 .Select(element => (string)element.Attribute("fullname"))
                 .ToHashSet(StringComparer.Ordinal);
