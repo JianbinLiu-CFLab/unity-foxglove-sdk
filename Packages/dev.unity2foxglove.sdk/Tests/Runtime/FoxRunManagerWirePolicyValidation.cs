@@ -260,18 +260,14 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var input = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/InputDispatchEmitter.cs");
             var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-            var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
             var router = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInputRouter.cs");
 
             Check(input.Contains("(FoxRunEncoding)0", StringComparison.Ordinal)
                   && input.Contains("Unsupported FoxRun inbound wire encoding", StringComparison.Ordinal),
                 "175C-4: generated inbound dispatch preserves Inherit and supports every concrete wire encoding");
-            Check(hub.Contains("ResolveWebSocketEncoding(", StringComparison.Ordinal)
-                  && hub.Contains("_manager.ActiveFoxRunPublishEncoding", StringComparison.Ordinal)
-                  && hub.Contains("IFoxRunWebSocketCaptureSource", StringComparison.Ordinal)
-                  && publish.Contains("__foxRunCaptureEncoding_", StringComparison.Ordinal)
+            Check(publish.Contains("__foxRunCaptureEncoding_", StringComparison.Ordinal)
                   && publish.Contains("FoxgloveLog_SetWebSocketEncoding", StringComparison.Ordinal),
-                "175C-5: generated publish dispatch uses the active WebSocket encoding during capture");
+                "175C-5: generated publish dispatch stores the capture encoding and emits its setter");
             Check(router.Contains("DeclaredEncoding", StringComparison.Ordinal)
                   && router.Contains("DefaultSubscriptionEncoding", StringComparison.Ordinal),
                 "175C-6: input router separates declared and effective subscription contracts");

@@ -25,7 +25,6 @@ namespace Unity.FoxgloveSDK.Tests
             ConditionDiagnosticsUseStableIds();
             DescriptorCarrierChunksLargeJson();
             UnknownGeneratorDiagnosticsFailClosed();
-            ReflectionBuildErrorsAreActionable();
             AnalyzerReleaseTrackingPreservesHistory();
             PhaseWiringIsPresent();
 
@@ -105,18 +104,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-23D-1: source generator has fallback descriptors for unmapped diagnostics");
             Check(!generator.Contains("throw new ArgumentOutOfRangeException(nameof(id)", StringComparison.Ordinal),
                 "163-23D-2: unmapped generator diagnostics no longer crash source generation");
-        }
-
-        private static void ReflectionBuildErrorsAreActionable()
-        {
-            var scanner = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
-
-            Check(scanner.Contains("CreateInboundTargetNotWritableException", StringComparison.Ordinal)
-                  && scanner.Contains("FOXRUN203 Error: ", StringComparison.Ordinal),
-                "163-23E-1: reflection build path formats readonly inbound failures as FOXRUN203 errors");
-            Check(scanner.Contains("FoxRun inbound \" + memberKind", StringComparison.Ordinal)
-                  && scanner.Contains("cannot receive Subscribe or PublishAndSubscribe messages", StringComparison.Ordinal),
-                "163-23E-2: FOXRUN203 reflection failure message includes member kind and unsupported shape");
         }
 
         private static void AnalyzerReleaseTrackingPreservesHistory()

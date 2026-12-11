@@ -110,8 +110,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 true,
                 "",
                 out var noToken));
-            Assert.Contains("explicitly enabled", noOptIn, StringComparison.Ordinal);
-            Assert.Contains("shared token", noToken, StringComparison.Ordinal);
+            Assert.Contains("remote inbound is not explicitly enabled", noOptIn, StringComparison.Ordinal);
+            Assert.Contains("remote inbound requires a configured shared token", noToken, StringComparison.Ordinal);
         }
 
         [Fact]

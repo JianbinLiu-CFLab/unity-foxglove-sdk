@@ -6458,7 +6458,12 @@
       "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.DirectlyEnqueuedJsonServiceCallIsParsedDuringDrain",
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.ClientIdsRemainMonotonicAcrossStop",
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.EstablishedClientsConsumeOneCapacitySlot",
-      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.MalformedRequiredHandshakeHeadersReturnConsistentBadRequest"
+      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.MalformedRequiredHandshakeHeadersReturnConsistentBadRequest",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunInboundTests.InboundAuthorizationFailsClosedForRemoteWithoutExplicitTokenPolicy",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunInboundTests.JsonDecoderRejectsPolymorphicTypeHints",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.CanonicalManifestExposesSeparateSubscriptionBindingSection",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.GeneratedLinkXmlIsWellFormedAndOwnsOneMarker",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionRejectsInitOnlyInputTargets"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
@@ -6507,7 +6512,8 @@
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.SameSimpleNameAcrossNamespacesGetsDistinctCaseInsensitivePayloadIdentities",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsUnsupportedDtoShapes",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsReservedAndLossyDtoMembers",
-      "Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity.FoxRunR2fuTransportProviderTests.ProviderExposesTheLockedIdAndDuplexCapabilities"
+      "Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity.FoxRunR2fuTransportProviderTests.ProviderExposesTheLockedIdAndDuplexCapabilities",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.TriggerPublishesOnlyTriggerTopicsAndBypassesCadence"
     ]
   }
 }

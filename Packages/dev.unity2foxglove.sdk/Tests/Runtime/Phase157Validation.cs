@@ -44,7 +44,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && emitter.Contains("FoxgloveInput_TryStage", StringComparison.Ordinal),
                 "generated inbound members use a dedicated typed input interface");
             Check(decoder.Contains("ContainsForbiddenTypeHint", StringComparison.Ordinal)
-                  && decoder.Contains("forbidden $type hint", StringComparison.Ordinal)
                   && !decoder.Contains("TypeNameHandling.Auto", StringComparison.Ordinal),
                 "inbound JSON rejects polymorphic type hints and never enables runtime-selected types");
         }
@@ -55,15 +54,12 @@ namespace Unity.FoxgloveSDK.Tests
             var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
             var subscriptionSession = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionSession.cs");
-            var authorization = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInboundAuthorization.cs");
 
             Check(clientEvents.Contains("BoundedEventQueue<ClientEvent>", StringComparison.Ordinal)
                   && clientEvents.Contains("queue.DrainTo(_clientEventDrainScratch)", StringComparison.Ordinal)
                   && clientEvents.Contains("_clientEventDispatchState.Invoke(", StringComparison.Ordinal)
                   && hub.Contains("_manager.OnClientMessageWithEncoding += OnClientMessage", StringComparison.Ordinal),
                 "transport messages cross the bounded manager queue and isolated subscriber dispatcher before input assignment");
-            Check(authorization.Contains("remote inbound requires a configured shared token", StringComparison.Ordinal),
-                "non-loopback inbound fails closed without explicit token-backed authorization");
             Check(hub.Contains(
                       "_router.MaxPayloadBytes = policy.MaxPayloadBytes;",
                       StringComparison.Ordinal)

@@ -158,7 +158,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 out var error);
 
             Assert.False(ok);
-            Assert.Contains("$type", error, StringComparison.Ordinal);
+            Assert.Contains("forbidden $type hint", error, StringComparison.Ordinal);
         }
 
         [Fact]
