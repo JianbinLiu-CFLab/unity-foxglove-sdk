@@ -51,8 +51,11 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 "ApplyDeferred",
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
-        [Fact]
-        public void InheritedPublishUsesFrozenWebSocketSelection()
+        [Theory]
+        [InlineData(FoxRunEncoding.JSON, "msgpack")]
+        [InlineData(FoxRunEncoding.MessagePack, "json")]
+        public void InheritedPublishUsesFrozenWebSocketSelection(
+            FoxRunEncoding frozenEncoding, string sourceEncoding)
         {
             using var fixture = new Fixture(
                 activeProviderIds: new[]
@@ -62,14 +65,16 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 nextSessionProviderIds: new[]
                 {
                     new FoxRunTransportId("unity2foxglove.r2fu")
-                });
+                },
+                frozenEncoding: frozenEncoding,
+                sourceEncoding: sourceEncoding);
 
             Assert.True(fixture.Publish());
             Assert.Equal(1, fixture.Source.WebSocketPublishes);
             Assert.Equal(0, fixture.Source.RecordingReadinessChecks);
             Assert.Equal(0, fixture.Source.RecordingPublishes);
             Assert.Equal(1, fixture.Source.WebSocketEncodingSets);
-            Assert.Equal((0, FoxRunEncoding.MessagePack), fixture.Source.EncodingAtCapture);
+            Assert.Equal((0, frozenEncoding), fixture.Source.EncodingAtCapture);
         }
 
         [Fact]
@@ -235,7 +240,9 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 IReadOnlyList<FoxRunTransportId> nextSessionProviderIds,
                 bool addSink = false,
                 bool hasFrozenTransportSession = true,
-                FoxRunPolicy policy = FoxRunPolicy.Trigger)
+                FoxRunPolicy policy = FoxRunPolicy.Trigger,
+                FoxRunEncoding frozenEncoding = FoxRunEncoding.MessagePack,
+                string sourceEncoding = "msgpack")
             {
                 if (InstanceField == null
                     || ManagerField == null
@@ -250,19 +257,18 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                     addSink
                         ? FoxTopicVisibility.Exported
                         : FoxTopicVisibility.LocalOnly,
-                    policy: policy);
+                    policy: policy,
+                    sourceEncoding: sourceEncoding);
                 var manager = new FoxgloveManager
                 {
-                    ActiveFoxRunPublishEncoding =
-                        FoxRunEncoding.MessagePack,
+                    ActiveFoxRunPublishEncoding = frozenEncoding,
                     ActiveFoxRunPublishSessionPolicy =
                         new FoxRunPublishSessionPolicy(
                             sessionGeneration: 7,
                             sessionActive: true,
                             publishTransportIds:
                                 activeProviderIds,
-                            webSocketEncoding:
-                                FoxRunEncoding.MessagePack,
+                            webSocketEncoding: frozenEncoding,
                             defaultPublishRateHz: 10f,
                             defaultDeliveryPolicy:
                                 FoxRunDeliveryPolicy
@@ -338,14 +344,15 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 FoxTopicVisibility visibility,
                 string topic = "/phase186/frozen-provider",
                 string origin = "phase186-frozen-provider-source",
-                FoxRunPolicy policy = FoxRunPolicy.Trigger)
+                FoxRunPolicy policy = FoxRunPolicy.Trigger,
+                string sourceEncoding = "msgpack")
             {
                 Origin = origin;
                 _policy = policy;
                 _contract = new FoxTopicContract(
                     topic,
                     string.Empty,
-                    "msgpack",
+                    sourceEncoding,
                     "phase186.frozen-provider",
                     origin,
                     visibility,
