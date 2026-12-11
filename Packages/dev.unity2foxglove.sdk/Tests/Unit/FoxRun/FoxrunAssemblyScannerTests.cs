@@ -120,16 +120,25 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         public void ReflectionGenerationModelIsCachedUntilDiscoveryIsInvalidated()
         {
             _ = ProbeAssembly.Value;
-            FoxrunCodeGenerator.InvalidateReflectionDiscoveryCache();
+            var domain = AppDomain.CurrentDomain;
+            const int maxObservations = 5;
+            for (var observation = 0; observation < maxObservations; observation++)
+            {
+                var loadedAssemblies = new HashSet<Assembly>(domain.GetAssemblies());
+                FoxrunCodeGenerator.InvalidateReflectionDiscoveryCache();
+                var first = FoxrunCodeGenerator.CollectReflectionGenerationModelForTransportProviders();
+                var second = FoxrunCodeGenerator.CollectReflectionGenerationModelForTransportProviders();
+                FoxrunCodeGenerator.InvalidateReflectionDiscoveryCache();
+                var afterInvalidation = FoxrunCodeGenerator.CollectReflectionGenerationModelForTransportProviders();
+                if (!loadedAssemblies.SetEquals(domain.GetAssemblies()))
+                    continue;
 
-            var first = FoxrunCodeGenerator.CollectReflectionGenerationModelForTransportProviders();
-            var second = FoxrunCodeGenerator.CollectReflectionGenerationModelForTransportProviders();
+                Assert.Same(first, second);
+                Assert.NotSame(first, afterInvalidation);
+                return;
+            }
 
-            Assert.Same(first, second);
-
-            FoxrunCodeGenerator.InvalidateReflectionDiscoveryCache();
-            var afterInvalidation = FoxrunCodeGenerator.CollectReflectionGenerationModelForTransportProviders();
-            Assert.NotSame(first, afterInvalidation);
+            Assert.Fail($"The loaded assembly set changed during all {maxObservations} cache observations.");
         }
 
         [Fact]
