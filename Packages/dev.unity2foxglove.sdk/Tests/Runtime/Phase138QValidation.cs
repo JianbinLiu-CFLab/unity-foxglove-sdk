@@ -291,7 +291,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && IndexOf(drain, "EnsureJpegPublishPipeline();") >= 0
                   && IndexOf(drain, "EnsureJpegPublishPipeline();") < IndexOf(drain, "_jpegPublishPipeline.DrainCompleted("),
                 "architecture guard: 138Q-5D2: camera JPEG pipeline is lazily restored before runtime queue/drain use");
-            Check(CountOccurrences(pipeline, "lock (_queueGate)") >= 4,
+            var queueLockCount = CountOccurrences(pipeline, "lock (_queueGate)");
+            Check(queueLockCount >= 4,
                 "architecture guard: 138Q-5D4: camera JPEG queue migration and worker admission share one synchronization gate");
         }
 
