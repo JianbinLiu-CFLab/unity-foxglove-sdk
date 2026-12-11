@@ -89,7 +89,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && hub.Contains(
                       "capture?.FoxgloveLog_EndCapture(",
                       StringComparison.Ordinal),
-                "Central fanout finalizes capture, isolates source faults, and exposes sink faults");
+                "FoxgloveLogHub source contains an exception catch, the FoxRun exception policy, and the end-capture call");
         }
 
         private static void VerifyGeneratedSourceSurface()

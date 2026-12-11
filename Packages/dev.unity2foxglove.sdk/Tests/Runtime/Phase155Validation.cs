@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && router.Contains("_contracts.Remove(topic);", StringComparison.Ordinal)
                   && router.Contains("_wireContracts.Remove(topic);", StringComparison.Ordinal)
                   && router.Contains("_ownerCounts.Remove(topic);", StringComparison.Ordinal),
-                "155-4: router removes logical, wire, and ownership state before notifying lifecycle sinks");
+                "155-4: router declares Unregister and removes logical contracts, wire contracts, and owner counts by topic");
         }
 
         private static void VerifyHubOwnsRouterAndFansOutAfterLivePublish()

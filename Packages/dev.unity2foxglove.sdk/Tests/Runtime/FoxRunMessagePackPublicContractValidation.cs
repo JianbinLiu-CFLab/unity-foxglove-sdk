@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
             var typeShape = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunTypeShape.cs");
             Check(
                 typeShape.Contains("class FoxRunTypeShape", StringComparison.Ordinal),
-                "185A-4: Roslyn and reflection use the encoding-neutral recursive type shape");
+                "185A-4: the descriptor source declares the FoxRunTypeShape class");
 
 
             VerifyPublicDocumentation();
