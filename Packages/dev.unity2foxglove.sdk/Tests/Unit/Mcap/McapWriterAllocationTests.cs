@@ -18,6 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
     /// bytes the current thread allocates while recording.
     /// </summary>
     [Trait("Domain", "Mcap")]
+    [Collection(nameof(McapWriterAllocationTestCollection))]
     public sealed class McapWriterAllocationTests
     {
         private const int ChunkSizeBytes = 16 * 1024;
@@ -135,19 +136,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 leaveOpen: true);
             recorder.AddChannel(1, "/allocation/steady", "json", "Allocation", "jsonschema", "{}");
             ulong logTime = 1;
-            for (var index = 0; index < 2000; index++)
-                recorder.WriteMessage(1, logTime++, payload);
-
             var messageWrites = new List<long>(MeasuredMessages);
             var chunkFlushes = new List<long>();
-            for (var index = 0; index < MeasuredMessages; index++)
+            Assert.True(GC.TryStartNoGCRegion(8 << 20), "Steady-state allocation sampling requires a GC-free window.");
+            try
             {
-                var beforePosition = output.Position;
-                var before = GC.GetAllocatedBytesForCurrentThread();
-                recorder.WriteMessage(1, logTime++, payload);
-                var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-                var samples = output.Position == beforePosition ? messageWrites : chunkFlushes;
-                samples.Add(bytes);
+                for (var index = 0; index < 2000; index++)
+                    recorder.WriteMessage(1, logTime++, payload);
+
+                for (var index = 0; index < MeasuredMessages; index++)
+                {
+                    var beforePosition = output.Position;
+                    var before = GC.GetAllocatedBytesForCurrentThread();
+                    recorder.WriteMessage(1, logTime++, payload);
+                    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+                    var samples = output.Position == beforePosition ? messageWrites : chunkFlushes;
+                    samples.Add(bytes);
+                }
+            }
+            finally
+            {
+                GC.EndNoGCRegion();
             }
 
             return (messageWrites, chunkFlushes);
@@ -178,5 +187,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 recorder.WriteMessage(1, (ulong)index + 1, payload);
             recorder.Close();
         }
+    }
+
+    [CollectionDefinition(nameof(McapWriterAllocationTestCollection), DisableParallelization = true)]
+    public sealed class McapWriterAllocationTestCollection
+    {
     }
 }
