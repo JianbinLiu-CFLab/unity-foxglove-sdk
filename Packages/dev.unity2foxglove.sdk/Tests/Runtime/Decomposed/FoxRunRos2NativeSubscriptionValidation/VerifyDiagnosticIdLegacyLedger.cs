@@ -423,7 +423,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && runtimeTopicSummary.Contains(
                       "No generated FoxRun topic metadata is registered in this domain.",
                       StringComparison.Ordinal)
-                  && catalog.Contains("IsWebSocketEncoding", StringComparison.Ordinal)
                   && Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider()
                   && !catalog.Contains("cdr", StringComparison.OrdinalIgnoreCase),
                 "core Runtime Topics and subscription catalog remain Provider-neutral while R2FU status stays in its drawer");

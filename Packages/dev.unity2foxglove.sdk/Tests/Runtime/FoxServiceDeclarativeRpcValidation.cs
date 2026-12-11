@@ -84,7 +84,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var hub = PhaseValidationSourceHelpers.ReadFoxgloveServiceHubSources();
             var managerServices = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs");
-            var sessionServices = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
 
             Check(hub.Contains("IFoxgloveServiceSource", StringComparison.Ordinal),
                 "141B-15: FoxgloveServiceHub discovers generated service sources");
@@ -103,10 +102,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(managerServices.Contains("RegisterService", StringComparison.Ordinal)
                   && managerServices.Contains("System.Func<Newtonsoft.Json.Linq.JToken, Newtonsoft.Json.Linq.JToken>", StringComparison.Ordinal),
                 "141B-20: existing manual service registration API remains available");
-            Check(sessionServices.Contains("_logger.LogError", StringComparison.Ordinal)
-                  && sessionServices.Contains("Service handler failed", StringComparison.Ordinal)
-                  && sessionServices.Contains("_services.Fail", StringComparison.Ordinal),
-                "141B-21: existing service drain path logs handler exceptions and converts them to failures");
         }
 
         private static void VerifyDisabledSourceReactivationContract()

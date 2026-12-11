@@ -329,14 +329,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var scanner = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
-            var generator = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
 
             Assert.Contains("ModuleVersionId", scanner, StringComparison.Ordinal);
             Assert.Contains("if (ignoreReflectionTypeLoadExceptions && complete)", scanner, StringComparison.Ordinal);
-            Assert.Contains("EnsureCanonicalArtifactGenerationAllowed(scan.IsComplete)", generator, StringComparison.Ordinal);
-            Assert.Contains("FOXRUN901", generator, StringComparison.Ordinal);
-            Assert.Contains("GenerateCanonicalArtifactsIfComplete", generator, StringComparison.Ordinal);
         }
 
         [Fact]

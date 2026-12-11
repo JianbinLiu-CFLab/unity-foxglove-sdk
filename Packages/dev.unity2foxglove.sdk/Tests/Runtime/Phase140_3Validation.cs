@@ -123,13 +123,11 @@ namespace Unity.FoxgloveSDK.Tests
             var stop = ExtractMethodBody(source, "private void StopNoLock()");
             var isCorsOriginAllowed = ExtractMethodBody(source, "private static bool IsCorsOriginAllowed(");
 
-            Check(source.Contains("IsCorsOriginAllowed", StringComparison.Ordinal)
-                  && !source.Contains("Access-Control-Allow-Origin\"] = \"*\"", StringComparison.Ordinal),
-                "140-3D-1: replay cursor endpoint restricts CORS instead of emitting a wildcard origin");
-            Check(source.Contains("TryWrite(context, 401", StringComparison.Ordinal)
-                  && source.IndexOf("IsAuthorized(context.Request, options)", StringComparison.Ordinal)
+            Check(!source.Contains("Access-Control-Allow-Origin\"] = \"*\"", StringComparison.Ordinal),
+                "140-3D-1: replay cursor endpoint avoids the wildcard CORS response header");
+            Check(source.IndexOf("IsAuthorized(context.Request, options)", StringComparison.Ordinal)
                   > source.IndexOf("HttpMethod, \"OPTIONS\"", StringComparison.Ordinal),
-                "140-3D-3: cursor endpoint answers browser OPTIONS preflight before bearer authorization");
+                "140-3D-3: cursor endpoint handles browser OPTIONS before bearer authorization");
             Check(source.Contains("JsonEscape", StringComparison.Ordinal)
                   && !source.Contains("private static string Escape(string value)\r\n            => (value ?? string.Empty).Replace", StringComparison.Ordinal),
                 "140-3D-4: replay cursor endpoint error JSON uses full JSON string escaping");

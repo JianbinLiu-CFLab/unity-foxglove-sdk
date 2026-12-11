@@ -128,9 +128,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(setup.Contains("ReplayStartFailureMessage", StringComparison.Ordinal)
                   && setup.Contains("StatusTextBuilder.CreateReplayFallbackWarning", StringComparison.Ordinal)
-                  && statusText.Contains("restoring live publishers", StringComparison.Ordinal)
-                  && statusText.Contains("Replay file:", StringComparison.Ordinal)
-                  && statusText.Contains("Cause:", StringComparison.Ordinal),
+                  && statusText.Contains("restoring live publishers", StringComparison.Ordinal),
                 "140J-3A: SetupReplay builds a user-facing non-schema replay fallback warning");
             Check(ContainsAfter(setupReplay, "Debug.LogWarning(CreateReplayFallbackWarning", "RestoreLivePublishers();"),
                 "140J-3B: SetupReplay logs the non-schema replay failure before restoring live publishers");

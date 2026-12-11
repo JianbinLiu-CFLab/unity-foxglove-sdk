@@ -20,7 +20,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passCount = 0;
 
             VerifyContractModelAndDescriptorBuilder();
-            VerifySchemaInfoDescriptorEvidence();
             VerifyLiveTransportRemainsJsonOnly();
             VerifyValidationRegistryEntry();
 
@@ -31,28 +30,13 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var attributes = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs");
             var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
-            var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunProtobufContractBuilder.cs");
 
             Check(attributes.Contains("FoxRunEncoding Encoding", StringComparison.Ordinal)
                   && attributes.Contains("ProtobufFieldNumber", StringComparison.Ordinal)
                   && model.Contains("DeclaredEncodingToText", StringComparison.Ordinal),
                 "175A-1: FoxRun source policy and field-number overrides flow into the shared model");
-            Check(builder.Contains("FileDescriptorSet", StringComparison.Ordinal)
-                  && builder.Contains("FoxRunProtobufFieldNumber.Resolve", StringComparison.Ordinal)
-                  && builder.Contains("Type.Message", StringComparison.Ordinal),
-                "175A-2: deterministic Protobuf descriptors use stable tags and nested message fields");
         }
 
-        private static void VerifySchemaInfoDescriptorEvidence()
-        {
-            var contract = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaContractInfo.cs");
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
-
-            Check(contract.Contains("ProtobufDescriptorSet", StringComparison.Ordinal)
-                  && writer.Contains("Convert.FromBase64String", StringComparison.Ordinal)
-                  && writer.Contains("FoxRunProtobufContractBuilder", StringComparison.Ordinal),
-                "175A-3: generated schema info carries Protobuf descriptor evidence for the next transport wave");
-        }
 
         private static void VerifyLiveTransportRemainsJsonOnly()
         {

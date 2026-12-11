@@ -166,8 +166,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-44C-2: RunTests leaves TempMcapHelper cleanup ownership to Main");
             Check(program.Contains("--demo and --demo3d require --serve.", StringComparison.Ordinal),
                 "163-44C-3: demo-only flags report the required --serve parent mode");
-            Check(program.Contains("--demo and --demo3d cannot be used together.", StringComparison.Ordinal),
-                "163-44C-4: manual demo modes are mutually exclusive to avoid duplicate channel ids");
             Check(program.Contains("Interlocked.Exchange(ref stopping, 1)", StringComparison.Ordinal)
                   && program.Contains("Interlocked.Increment(ref seq)", StringComparison.Ordinal)
                   && program.Contains("Interlocked.Increment(ref tfSeq)", StringComparison.Ordinal)

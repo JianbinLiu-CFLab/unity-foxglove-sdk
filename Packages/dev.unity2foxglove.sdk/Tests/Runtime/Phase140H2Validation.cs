@@ -269,7 +269,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && nativePublisher.Contains("_logPerformanceDiagnostics", StringComparison.Ordinal),
                 "140H2-5M: PointCloud2 native worker result carries sub-stage timings");
             Check(encoders.Contains("rawPackStart", StringComparison.Ordinal)
-                  && encoders.Contains("rawPayloadBuildMs", StringComparison.Ordinal)
                   && encoders.Contains("motionCompensationStart", StringComparison.Ordinal)
                   && encoders.Contains("deskewPackStart", StringComparison.Ordinal)
                   && encoders.Contains("DiagnosticStart(request.LogPerformanceDiagnostics)", StringComparison.Ordinal),

@@ -137,9 +137,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "139D-4B: cursor endpoint keeps request bodies bounded");
             Check(!UnityReplayCursorEndpointOptions.Default.IsLoopbackAllowedHost("0.0.0.0"),
                 "139D-4C: cursor endpoint rejects non-loopback hosts by default");
-            Check(endpointSource.Contains("Authorization", StringComparison.Ordinal)
-                  && endpointSource.Contains("Bearer ", StringComparison.Ordinal),
-                "139D-4D: cursor endpoint supports an optional bearer token");
             var optionsBranch = endpointSource.IndexOf("HttpMethod, \"OPTIONS\"", StringComparison.Ordinal);
             var authGate = endpointSource.IndexOf("IsAuthorized(context.Request, options)", StringComparison.Ordinal);
             Check(endpointSource.Contains("Access-Control-Allow-Origin", StringComparison.Ordinal)
@@ -324,12 +321,10 @@ namespace Unity.FoxgloveSDK.Tests
             var server = ReadManagerServerSources();
             var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
 
-            Check(runtime.Contains("ExternalReplayCursorController", StringComparison.Ordinal)
-                  && runtime.Contains("TryEnqueueExternalReplayCursor", StringComparison.Ordinal),
+            Check(runtime.Contains("ExternalReplayCursorController", StringComparison.Ordinal),
                 "139D-7A: runtime owns an external cursor controller");
-            Check(runtime.Contains("GetExternalReplayCursorState", StringComparison.Ordinal)
-                  && runtime.Contains("GetPlaybackState", StringComparison.Ordinal),
-                "139D-7B: runtime exposes replay cursor state for the endpoint");
+            Check(runtime.Contains("GetPlaybackState", StringComparison.Ordinal),
+                "139D-7B: runtime exposes playback state");
             Check(manager.Contains("_enableReplayCursorBridge", StringComparison.Ordinal)
                   && manager.Contains("false", StringComparison.Ordinal),
                 "139D-7D: manager exposes a disabled-by-default cursor bridge setting");

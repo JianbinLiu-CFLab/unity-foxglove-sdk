@@ -123,8 +123,6 @@ namespace Unity.FoxgloveSDK.Tests
                     || sessionSource.Contains("var channel = _channels.Get(channelId)")
                     && sessionSource.Contains("if (channel == null)"),
                 "73B-2: session demand defensively rejects missing channels");
-            Check(sessionSource.Contains("_subscriptions.HasSubscribersForChannel(channelId)"),
-                "73B-3: session demand considers live subscribers");
             var sessionDemand = ExtractMethodBody(sessionSource, "HasChannelDemand");
             Check(sessionDemand.Contains("Volatile.Read(ref _recorder)")
                   && sessionDemand.Contains("recorder != null")

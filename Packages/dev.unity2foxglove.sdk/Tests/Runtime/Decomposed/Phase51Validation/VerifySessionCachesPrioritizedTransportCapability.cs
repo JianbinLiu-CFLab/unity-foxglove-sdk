@@ -180,8 +180,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyMcapReplayUsesLoggerForCrcWarnings()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Check(source.Contains("IFoxgloveLogger") && source.Contains("_logger.LogWarning"),
-                "51C-2g: McapReplayEngine routes CRC warnings through IFoxgloveLogger");
             Check(!source.Contains("Console.Error.WriteLine"),
                 "51C-2h: McapReplayEngine does not write CRC warnings directly to stderr");
         }

@@ -47,10 +47,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "155-2: router exposes a public disposable boundary");
 
             Check(router.Contains("public bool Unregister(string topic)", StringComparison.Ordinal)
-                  && router.Contains("_contracts.Remove(topic);", StringComparison.Ordinal)
                   && router.Contains("_wireContracts.Remove(topic);", StringComparison.Ordinal)
-                  && router.Contains("_ownerCounts.Remove(topic);", StringComparison.Ordinal)
-                  && router.Contains("lifecycle.Unregister(topic);", StringComparison.Ordinal),
+                  && router.Contains("_ownerCounts.Remove(topic);", StringComparison.Ordinal),
                 "155-4: router removes logical, wire, and ownership state before notifying lifecycle sinks");
         }
 

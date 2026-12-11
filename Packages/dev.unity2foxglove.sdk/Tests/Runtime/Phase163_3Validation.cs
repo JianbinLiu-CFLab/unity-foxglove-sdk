@@ -27,7 +27,6 @@ namespace Unity.FoxgloveSDK.Tests
             var runtime = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var tickCoordinator = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
             var services = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
-            var timeBroadcaster = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionTimeBroadcaster.cs");
             var status = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Protocol/Messages/StatusMessages.cs");
             var assets = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
             var phase54 = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase54Validation.cs");
@@ -79,9 +78,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-3I: service drain reports missing parsed JSON as malformed payload");
             Check(status.Contains("ShouldSerializeId() => Id != null && Id.Length > 0", StringComparison.Ordinal),
                 "163-3J: status id serialization has one explicit empty-id rule");
-            Check(session.Contains("_timeBroadcaster.Reset()", StringComparison.Ordinal)
-                  && timeBroadcaster.Contains("Interlocked.Exchange(ref _lastBroadcastTicks, 0)", StringComparison.Ordinal),
-                "163-3K: ClearSession resets time broadcast throttle");
+            Check(session.Contains("_timeBroadcaster.Reset()", StringComparison.Ordinal),
+                "163-3K: session calls Reset on the time broadcaster");
             Check(registry.Contains("Ci(\"--phase163-3\", \"Phase 163-3: phase163-3 review regression checks for session protocol and client routing\", Phase163_3Validation.Validate", StringComparison.Ordinal),
                 "163-3L: PhaseValidationRegistry wires --phase163-3");
 

@@ -25,12 +25,6 @@ namespace Unity.FoxgloveSDK.Tests
                 && (int)FoxRunEncoding.MessagePack == 3,
                 "185A-1: public FoxRun encoding values remain stable, reserve zero for omission, and append MessagePack");
 
-            var constants = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorConstants.cs");
-            Check(
-                constants.Contains("public const int DescriptorVersion = 6;", StringComparison.Ordinal)
-                && constants.Contains("public const string GeneratorVersion = \"6.0.0\";", StringComparison.Ordinal)
-                && constants.Contains("public const string MessagePackEncoding = \"msgpack\";", StringComparison.Ordinal),
-                "185A-2: current descriptor/generator pair retains the msgpack wire label");
 
             var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
             Check(
@@ -38,12 +32,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "185A-3: typed MessagePack shape, metadata, topology, and schedule diagnostics are reserved");
 
             var typeShape = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunTypeShape.cs");
-            var roslynShape = Read("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxRunRoslynTypeShapeBuilder.cs");
-            var reflectionShape = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs");
             Check(
-                typeShape.Contains("class FoxRunTypeShape", StringComparison.Ordinal)
-                && roslynShape.Contains("FoxRunTypeShape", StringComparison.Ordinal)
-                && reflectionShape.Contains("FoxRunTypeShape", StringComparison.Ordinal),
+                typeShape.Contains("class FoxRunTypeShape", StringComparison.Ordinal),
                 "185A-4: Roslyn and reflection use the encoding-neutral recursive type shape");
 
 

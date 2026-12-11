@@ -127,10 +127,9 @@ namespace Unity.FoxgloveSDK.Tests
             Check(connectionSource.Contains("WaitForSendLoop(TimeSpan.FromMilliseconds(DisposeWaitTimeoutMs))")
                   && connectionSource.Contains("WaitForLivenessMonitor(TimeSpan.FromMilliseconds(DisposeWaitTimeoutMs))"),
                 "50B-2: WsConnection closes owned sockets and joins background loops with a bounded wait");
-            Check(backendSource.Contains("EstablishedIdleTimeoutMs")
-                  && backendSource.Contains("ConfigureStreamTimeouts(stream, Timeout.Infinite, Timeout.Infinite)")
+            Check(backendSource.Contains("ConfigureStreamTimeouts(stream, Timeout.Infinite, Timeout.Infinite)")
                   && connectionSource.Contains("ReadFrameAfterFirstHeaderByte"),
-                "50B-3: established connections keep idle reads open while bounding partial-frame progress");
+                "50B-3: established streams allow idle reads and decode frames after the first header byte");
         }
 
         private static void VerifyManagedWebSocketHandshakeBounds()

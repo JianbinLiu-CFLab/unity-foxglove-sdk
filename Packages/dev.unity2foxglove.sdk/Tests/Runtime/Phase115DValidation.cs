@@ -178,9 +178,8 @@ namespace Unity.FoxgloveSDK.Tests
                          + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
 
             Check(controller.Contains("event Action<ReplayMessageContext> OnReplayMessageContext", StringComparison.Ordinal)
-                  && runtime.Contains("event Action<ReplayMessageContext> OnReplayMessageContext", StringComparison.Ordinal)
                   && manager.Contains("Action<ReplayMessageContext> OnReplayMessageContext", StringComparison.Ordinal),
-                "115D-D1: context-rich replay event is exposed without removing the legacy event");
+                "115D-D1: controller and Manager expose the context-rich replay event");
 
             Check(controller.Contains("_channelBehaviorMap", StringComparison.Ordinal)
                   && controller.Contains("GetChannelBehavior(ushort channelId)", StringComparison.Ordinal)

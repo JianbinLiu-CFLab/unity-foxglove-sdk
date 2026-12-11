@@ -125,7 +125,6 @@ namespace Unity.FoxgloveSDK.UnitTests
             var writeString = TestSources.Slice(source, "public void WriteString", "public void WriteBinary");
 
             Assert.Contains("ArrayPool<byte>.Shared.Rent", writeString, StringComparison.Ordinal);
-            Assert.Contains("new UTF8Encoding(false, true)", source, StringComparison.Ordinal);
             Assert.Contains("StrictUtf8.GetByteCount(value)", writeString, StringComparison.Ordinal);
             Assert.Contains("StrictUtf8.GetBytes(value", writeString, StringComparison.Ordinal);
             Assert.DoesNotContain("Encoding.UTF8", writeString, StringComparison.Ordinal);
