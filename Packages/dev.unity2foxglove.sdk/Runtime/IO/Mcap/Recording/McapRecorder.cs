@@ -54,6 +54,7 @@ namespace Unity.FoxgloveSDK.IO
         private readonly MemoryStream _compressionBuf = new();
         private readonly byte[] _messageRecordHeader = new byte[McapWriter.RecordHeaderLength + 2 + 4 + 8 + 8];
         private readonly object _lock = new object();
+        private readonly Func<Compressor> _createZstdCompressor;
         private Compressor _zstdCompressor;
         private byte[] _zstdCompressionBuffer;
         private ushort _nextSchemaId = 1;
@@ -86,6 +87,16 @@ namespace Unity.FoxgloveSDK.IO
         /// Creates a new MCAP recorder with advanced writer options.
         /// </summary>
         public McapRecorder(Stream stream, IFoxgloveLogger logger, McapWriterOptions options, bool leaveOpen = true)
+            : this(stream, logger, options, () => new Compressor(), leaveOpen)
+        {
+        }
+
+        internal McapRecorder(
+            Stream stream,
+            IFoxgloveLogger logger,
+            McapWriterOptions options,
+            Func<Compressor> createZstdCompressor,
+            bool leaveOpen)
         {
             if (stream == null)
                 throw new ArgumentNullException(nameof(stream));
@@ -98,6 +109,7 @@ namespace Unity.FoxgloveSDK.IO
             _chunkSz = _options.ChunkSizeBytes;
             _chunkBuf = new MemoryStream(_chunkSz);
             _compression = _options.Compression;
+            _createZstdCompressor = createZstdCompressor;
             try
             {
                 _writer.WriteMagic();

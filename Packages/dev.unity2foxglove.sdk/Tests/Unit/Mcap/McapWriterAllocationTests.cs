@@ -31,13 +31,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         [InlineData("zstd")]
         public void ChunkedMessagesAllocateNothingBetweenFlushes(string compression)
         {
-            var allocations = MeasureSteadyStateMessageAllocations(compression);
-            var messagesPerChunk = ChunkSizeBytes / PayloadBytes;
-            var allocatingWrites = allocations.Count(bytes => bytes != 0);
-
-            Assert.True(
-                allocatingWrites <= MeasuredMessages / (messagesPerChunk - 4),
-                $"{allocatingWrites} of {MeasuredMessages} message writes allocated; only chunk flushes, about one in {messagesPerChunk}, may.");
+            var writes = MeasureSteadyStateMessageAllocations(compression).MessageWrites;
+            Assert.NotEmpty(writes);
+            Assert.Equal(0L, writes.Max());
         }
 
         /// <summary>
@@ -50,14 +46,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         [InlineData("zstd", 496)]
         public void ChunkFlushStaysWithinTheReuseBudget(string compression, long budgetBytes)
         {
-            var flushes = MeasureSteadyStateMessageAllocations(compression)
-                .Where(bytes => bytes != 0)
-                .OrderBy(bytes => bytes)
-                .ToArray();
-
+            var flushes = MeasureSteadyStateMessageAllocations(compression).ChunkFlushes;
             Assert.NotEmpty(flushes);
-            var median = flushes[flushes.Length / 2];
-            Assert.True(median <= budgetBytes, $"Median chunk flush allocated {median} bytes; budget is {budgetBytes}.");
+            var largest = flushes.Max();
+            Assert.True(largest <= budgetBytes, $"Largest chunk flush allocated {largest} bytes; budget is {budgetBytes}.");
         }
 
         /// <summary>The first chunk fills without growing the chunk buffer.</summary>
@@ -131,7 +123,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             }
         }
 
-        private static List<long> MeasureSteadyStateMessageAllocations(string compression)
+        private static (List<long> MessageWrites, List<long> ChunkFlushes) MeasureSteadyStateMessageAllocations(string compression)
         {
             var output = new MemoryStream(8 << 20);
             var payload = new byte[PayloadBytes];
@@ -146,15 +138,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             for (var index = 0; index < 2000; index++)
                 recorder.WriteMessage(1, logTime++, payload);
 
-            var allocations = new List<long>(MeasuredMessages);
+            var messageWrites = new List<long>(MeasuredMessages);
+            var chunkFlushes = new List<long>();
             for (var index = 0; index < MeasuredMessages; index++)
             {
+                var beforePosition = output.Position;
                 var before = GC.GetAllocatedBytesForCurrentThread();
                 recorder.WriteMessage(1, logTime++, payload);
-                allocations.Add(GC.GetAllocatedBytesForCurrentThread() - before);
+                var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+                var samples = output.Position == beforePosition ? messageWrites : chunkFlushes;
+                samples.Add(bytes);
             }
 
-            return allocations;
+            return (messageWrites, chunkFlushes);
         }
 
         private static void WriteStringSamples(

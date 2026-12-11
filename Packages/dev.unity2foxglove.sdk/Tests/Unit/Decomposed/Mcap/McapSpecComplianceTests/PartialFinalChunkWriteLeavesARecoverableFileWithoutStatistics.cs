@@ -12,6 +12,7 @@ using System.Linq;
 using System.Text;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
+using ZstdSharp;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
@@ -22,10 +23,14 @@ namespace Unity.FoxgloveSDK.UnitTests
         public void PartialFinalChunkWriteLeavesARecoverableFileWithoutStatistics()
         {
             using var stream = new FailOnceWriteStream();
+            var durablePayload = Enumerable.Repeat((byte)10, 3072).ToArray();
             using (var recorder = new McapRecorder(stream, null, new McapWriterOptions { ChunkSizeBytes = 4096 }, leaveOpen: true))
             {
                 recorder.AddChannel(1, "/fault/final-chunk", "json", "Fault.FinalChunk", "jsonschema", "{\"type\":\"object\"}");
-                recorder.WriteMessage(1, 10, Encoding.UTF8.GetBytes("{\"value\":10}"));
+                recorder.WriteMessage(1, 10, durablePayload);
+                var beforeSecondWrite = stream.Position;
+                recorder.WriteMessage(1, 20, new byte[2048]);
+                Assert.True(stream.Position > beforeSecondWrite);
                 stream.ThrowOnceAfterWrittenBytes(3);
                 recorder.Close();
             }
@@ -38,8 +43,12 @@ namespace Unity.FoxgloveSDK.UnitTests
             var channel = Assert.Single(summary.Channels);
             Assert.Equal("/fault/final-chunk", channel.Topic);
             Assert.Null(summary.Statistics);
+            Assert.Single(summary.ChunkIndexes);
             recovered.Position = 0;
             McapStrictValidator.Validate(recovered);
+            var message = Assert.Single(ReadMessages(recovered));
+            Assert.Equal(10UL, message.LogTime);
+            Assert.Equal(durablePayload, message.Data);
         }
 
         [Fact]
@@ -55,10 +64,10 @@ namespace Unity.FoxgloveSDK.UnitTests
             }
 
             using var stream = new MemoryStream(new byte[chunkStart + 1]);
-            var recorder = StartPersistentFailureRecording(stream);
+            using var recorder = StartPersistentFailureRecording(stream);
             Assert.Equal(chunkStart, stream.Position);
 
-            Assert.ThrowsAny<Exception>(() => recorder.Close());
+            Assert.Throws<NotSupportedException>(() => recorder.Close());
             Assert.False(RecoveredBytesEndWithMagic(stream.ToArray()), "An unrecoverable partial chunk must not look like a finished file.");
         }
 
@@ -80,6 +89,41 @@ namespace Unity.FoxgloveSDK.UnitTests
             recorder.Close();
             recorder.Dispose();
             Assert.Equal(lengthAfterFailedClose, stream.Length);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void DisposeReleasesTheOwnedZstdCompressor(bool failFinalChunkWrite)
+        {
+            using var stream = new FailOnceWriteStream();
+            using var compressor = new Compressor();
+            var compressorRequests = 0;
+            using var recorder = new McapRecorder(
+                stream,
+                null,
+                new McapWriterOptions { Compression = "zstd" },
+                () =>
+                {
+                    compressorRequests++;
+                    return compressor;
+                },
+                leaveOpen: true);
+            recorder.AddChannel(1, "/disposal/zstd", "json", "", "", "");
+            var payload = Encoding.UTF8.GetBytes("{}");
+            recorder.WriteMessage(1, 10UL, payload);
+            Assert.Equal(0, compressorRequests);
+            if (failFinalChunkWrite)
+                stream.ThrowOnceAfterWrittenBytes(3);
+
+            recorder.Dispose();
+
+            Assert.Equal(1, compressorRequests);
+            var output = new byte[Compressor.GetCompressBound(payload.Length)];
+            Assert.Throws<ObjectDisposedException>(() => compressor.Wrap(payload, output, 0));
+            using var recorded = new MemoryStream(SnapshotBytes(stream));
+            var summary = new McapReader(recorded).ReadSummary();
+            Assert.Equal(failFinalChunkWrite ? 0 : 1, summary.ChunkIndexes.Count);
         }
 
         [Fact]

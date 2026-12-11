@@ -16,7 +16,6 @@ using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Util;
-using ZstdSharp;
 
 namespace Unity.FoxgloveSDK.IO
 {
@@ -39,7 +38,7 @@ namespace Unity.FoxgloveSDK.IO
                     ? Util.Crc32Helper.Compute(new ReadOnlySpan<byte>(raw.Array, raw.Offset, raw.Count))
                     : 0;
                 var zstdCompressor = _compression == "zstd"
-                    ? _zstdCompressor ??= new Compressor()
+                    ? _zstdCompressor ??= _createZstdCompressor()
                     : null;
                 var compressed = McapCompression.Compress(
                     _compression,
