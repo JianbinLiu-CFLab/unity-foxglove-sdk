@@ -60,9 +60,14 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
         public void TriggerPublishesOnlyTriggerTopicsAndBypassesCadence()
             => WithSchedulingHub(4f, hub =>
             {
-                var triggered = hub.AddCountingSource(FoxRunPolicy.Trigger, hz: 1f, hasExplicitHz: true);
+                var triggered = hub.AddCountingSource(FoxRunPolicy.Trigger, hz: 1f, hasExplicitHz: true, includeRejectedTopic: true);
                 var scheduled = hub.AddCountingSource(FoxRunPolicy.FixedRate, hz: 1f, hasExplicitHz: true);
 
+                Assert.False(FoxgloveLogHub.Trigger(null, 0));
+                Assert.False(FoxgloveLogHub.Trigger(triggered, -1));
+                Assert.False(FoxgloveLogHub.Trigger(triggered, triggered.FoxgloveLog_TopicCount));
+                Assert.False(FoxgloveLogHub.Trigger(triggered, 1));
+                Assert.Equal(0, triggered.Publishes);
                 Assert.False(FoxgloveLogHub.Trigger(scheduled, 0));
                 Assert.Equal(0, scheduled.Publishes);
 
@@ -167,9 +172,10 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             internal CountingSource CreateCountingSource(FoxRunPolicy policy, float hz, bool hasExplicitHz)
                 => new CountingSource(_nextSource++, policy, hz, hasExplicitHz);
 
-            internal CountingSource AddCountingSource(FoxRunPolicy policy, float hz, bool hasExplicitHz)
+            internal CountingSource AddCountingSource(FoxRunPolicy policy, float hz, bool hasExplicitHz, bool includeRejectedTopic = false)
             {
                 var source = CreateCountingSource(policy, hz, hasExplicitHz);
+                source.IncludeRejectedTopic = includeRejectedTopic;
                 Assert.True((bool)InvokeHubMethod("AddSourceNow", source));
                 return source;
             }
@@ -247,12 +253,20 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
 
             internal Action BeforeShouldPublish { get; set; }
 
-            public int FoxgloveLog_TopicCount => 1;
+            internal bool IncludeRejectedTopic { get; set; }
+            public int FoxgloveLog_TopicCount => IncludeRejectedTopic ? 2 : 1;
 
             public string FoxgloveLog_Origin { get; }
 
             public FoxgloveLogTopicInfo FoxgloveLog_GetTopic(int index)
-                => index == 0 ? _info : throw new ArgumentOutOfRangeException(nameof(index));
+                => index switch
+                {
+                    0 => _info,
+                    1 when IncludeRejectedTopic => new FoxgloveLogTopicInfo(
+                        string.Empty, 1f, FoxRunPolicy.Trigger, 0f, FoxRunFlow.Publish,
+                        null, null, 0, false, FoxRunDeliveryPolicy.ProviderDefault, false),
+                    _ => throw new ArgumentOutOfRangeException(nameof(index))
+                };
 
             public FoxTopicContract FoxgloveLog_GetContract(int index)
                 => index == 0 ? _contract : throw new ArgumentOutOfRangeException(nameof(index));

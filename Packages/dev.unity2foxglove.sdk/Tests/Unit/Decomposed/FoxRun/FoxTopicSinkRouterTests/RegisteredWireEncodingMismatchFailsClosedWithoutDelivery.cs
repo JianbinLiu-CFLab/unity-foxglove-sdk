@@ -169,10 +169,17 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             router.AddSink(bad);
             router.AddSink(good);
             var contract = Exported("/telemetry");
-            router.Register(contract);
-
+            Assert.True(router.Register(contract));
+            Assert.True(router.Register(contract));
             Assert.True(router.Unregister(contract.Topic));
+            Assert.Equal(0, good.UnregisterCalls);
+            Assert.True(router.Unregister(contract.Topic));
+            Assert.False(router.Unregister(contract.Topic));
 
+            Assert.True(router.Register(contract, FoxRunEncoding.MessagePack));
+            var late = new RecordingSink("late", new List<string>());
+            router.AddSink(late);
+            Assert.Equal("msgpack", Assert.Single(late.Registered).Encoding);
             Assert.Equal(1, bad.UnregisterCalls);
             Assert.Equal(1, good.UnregisterCalls);
             Assert.Single(faults);

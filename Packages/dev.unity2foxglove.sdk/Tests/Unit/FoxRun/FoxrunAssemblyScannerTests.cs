@@ -96,14 +96,17 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         }
 
         [Theory]
-        [InlineData("InboundInit")]
-        [InlineData("DuplexInit")]
-        public void ReflectionRejectsInitOnlyInputTargets(string className)
+        [InlineData("InboundInit", "property", "properties without assignable setters")]
+        [InlineData("DuplexInit", "property", "properties without assignable setters")]
+        [InlineData("InboundReadonly", "field", "readonly fields")]
+        public void ReflectionRejectsInitOnlyInputTargets(string className, string kind, string shape)
         {
             var type = ProbeAssembly.Value.GetType("C5Probe." + className, throwOnError: true);
             var scan = typeof(FoxrunCodeGenerator).GetMethod("ScanType", BindingFlags.NonPublic | BindingFlags.Static);
             var failure = Assert.Throws<TargetInvocationException>(() => scan.Invoke(null, new object[] { type }));
-            Assert.Contains("FOXRUN203", Assert.IsType<InvalidOperationException>(failure.InnerException).Message);
+            Assert.Equal($"FOXRUN203 Error: {type.FullName}.Value: FoxRun inbound {kind} target must be writable; "
+                + $"{shape} cannot receive Subscribe or PublishAndSubscribe messages.",
+                Assert.IsType<InvalidOperationException>(failure.InnerException).Message);
         }
 
         [Fact]
@@ -386,15 +389,21 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 new List<(string AsmName, string Ns, string ClassName)>
                 {
                     ("FoxRun & \"Sensors\"\tGroup", "Demo", "FoxRunPublisher"),
+                    ("FoxRun & \"Sensors\"\tGroup", "Demo", "FoxRunSubscriber"),
+                    ("Other", "External", "FoxRunPublisher"),
                     ("Unity.FoxgloveSDK", "Demo", "DuplicateCanonicalEntry")
                 });
 
             var document = XDocument.Parse(linkXml, LoadOptions.PreserveWhitespace);
 
             Assert.Equal("linker", document.Root?.Name.LocalName);
-            var preserved = Assert.Single(document.Descendants("type"));
-            Assert.Equal("FoxRun & \"Sensors\"\tGroup", (string)preserved.Parent.Attribute("fullname"));
-            Assert.Equal("Demo.FoxRunPublisher", (string)preserved.Attribute("fullname"));
+            var groups = document.Root.Elements("assembly").ToDictionary(
+                element => (string)element.Attribute("fullname"), StringComparer.Ordinal);
+            Assert.Equal(new[] { "Demo.FoxRunPublisher", "Demo.FoxRunSubscriber" },
+                groups["FoxRun & \"Sensors\"\tGroup"].Elements("type").Select(type => (string)type.Attribute("fullname")));
+            Assert.Equal("External.FoxRunPublisher",
+                (string)Assert.Single(groups["Other"].Elements("type")).Attribute("fullname"));
+            Assert.Empty(groups["Unity.FoxgloveSDK"].Elements("type"));
             var assemblies = document.Descendants("assembly")
                 .Select(element => (string)element.Attribute("fullname"))
                 .ToHashSet(StringComparer.Ordinal);
@@ -481,6 +490,10 @@ namespace C5Probe
     }
     public class FirstDerived : AbstractHost { }
     public class SecondDerived : AbstractHost { }
+    public class InboundReadonly
+    {
+        [FoxRun(""/c5/readonly"", Mode = FoxRunFlow.Subscribe)] public readonly int Value;
+    }
     public class InboundInit
     {
         [FoxRun(""/c5/init"", Mode = FoxRunFlow.Subscribe)] public int Value { get; init; }

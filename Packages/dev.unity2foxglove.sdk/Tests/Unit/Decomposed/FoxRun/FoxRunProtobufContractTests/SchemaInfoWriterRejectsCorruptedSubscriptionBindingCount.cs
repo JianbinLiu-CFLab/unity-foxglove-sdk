@@ -61,6 +61,11 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 
             Assert.False(verification.IsValid);
             Assert.Contains("SubscriptionBindingCount mismatch.", verification.Errors);
+            Assert.True(FoxRunSchemaInfoWriter.VerifyGeneratedInfo(manifest, generated).IsValid);
+            var corruptedDigest = generated.Replace(manifest.Sections.Subscriptions.ManifestHash, "invalid", StringComparison.Ordinal);
+            var digestVerification = FoxRunSchemaInfoWriter.VerifyGeneratedInfo(manifest, corruptedDigest);
+            Assert.False(digestVerification.IsValid);
+            Assert.Equal("SubscriptionManifestHash mismatch.", Assert.Single(digestVerification.Errors));
         }
 
         [Fact]
