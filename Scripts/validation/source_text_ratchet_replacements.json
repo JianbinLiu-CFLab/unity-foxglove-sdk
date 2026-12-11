@@ -5205,13 +5205,13 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ConnectionGraphAndClientPublishTests.cs",
-          "sha256": "ff49b67190d09199f959ba8770209325e0d3bd617a71c9d3c34ab9f30b265b44",
+          "sha256": "866a30a32c115bbc5f105dd2d88ee3fd665611230643e39ac451b49a7edf5632",
           "test": "Unity.FoxgloveSDK.UnitTests.ConnectionGraphAndClientPublishTests.DisconnectCleansGraphSubscribedTopics",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/FoxgloveSessionWireTests.cs",
-          "sha256": "9159cbf0dab079af0dbd08a369c44f76a67bcdbd703b80d776ded09347102136",
+          "sha256": "4e84e22bee1b081a9da31ad44d50c8c46317f9d10ce067fac3b61b9a80c2efed",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.PlaybackRepliesKeepRequestIdsPerClient",
           "lane": "sdk-xunit"
         },
@@ -5990,7 +5990,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RecordingConfigurationSnapshotTests.cs",
-          "sha256": "aefc0bff7950e50e0ca35ecbb9575805bd009070952ba723aef68af19e9dd4e7",
+          "sha256": "7d7d7bed08fc0996822ebe74f3977801d2c2914f18cf486c01582e2174bf2dcd",
           "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.LatestEnableSuppliesPathOptionsAndCoordinateModesTogether",
           "lane": "sdk-xunit"
         }

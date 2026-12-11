@@ -245,15 +245,22 @@ namespace Unity.FoxgloveSDK.UnitTests
             session.RegisterChannel(new AdvertiseChannel { Id = 10, Topic = "/server/t1", Encoding = "json" });
 
             // Client subscribes to the server channel
-            fake.SimulateText(1, "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":100,\"channelId\":10}]}");
+            const string subscribe = "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":100,\"channelId\":10}]}";
+            var sentTo1 = fake.SentTexts[1];
+            var beforeSubscribe = sentTo1.Count(t => t.Contains("connectionGraphUpdate"));
+            fake.SimulateText(1, subscribe);
+            Assert.Equal(beforeSubscribe + 1, sentTo1.Count(t => t.Contains("connectionGraphUpdate")));
 
             // Client also advertises a client-published channel
             fake.SimulateText(1, "{\"op\":\"advertise\",\"channels\":[{\"id\":5,\"topic\":\"/client/t1\",\"encoding\":\"json\"}]}");
 
             // Capture the latest graph update sent to client 1 (via SendText, not BroadcastText)
-            var sentTo1 = fake.SentTexts[1];
             var snapshots = sentTo1.Where(t => t.Contains("connectionGraphUpdate")).ToList();
+            fake.SimulateText(1, "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":101,\"channelId\":999}]}");
+            Assert.Equal(snapshots.Count, sentTo1.Count(t => t.Contains("connectionGraphUpdate")));
             fake.SimulateText(1, "{\"op\":\"unsubscribe\",\"subscriptionIds\":[999]}");
+            Assert.Equal(snapshots.Count, sentTo1.Count(t => t.Contains("connectionGraphUpdate")));
+            fake.SimulateText(1, subscribe);
             Assert.Equal(snapshots.Count, sentTo1.Count(t => t.Contains("connectionGraphUpdate")));
             var beforeDisconnect = JObject.Parse(snapshots.Last());
             var subsBefore = (JArray)beforeDisconnect["subscribedTopics"];
