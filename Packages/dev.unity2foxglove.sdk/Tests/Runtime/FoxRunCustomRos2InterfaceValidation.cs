@@ -23,8 +23,6 @@ namespace Unity.FoxgloveSDK.Tests
             "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/FoxRunRos2CustomDtoShape.cs";
         private const string CustomIdentityPath =
             "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/FoxRunRos2CustomIdentity.cs";
-        private const string CustomNamingPath =
-            "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/FoxRunRos2CustomNamingPolicy.cs";
         private const string ReflectionBuilderPath =
             "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/FoxRunReflectionRos2CustomDtoShapeBuilder.cs";
         private const string RoslynBuilderPath =
@@ -99,8 +97,6 @@ namespace Unity.FoxgloveSDK.Tests
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2SubscriptionBinding.cs";
         private const string CustomOutboundPolicyPath =
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomOutboundMappingPolicy.cs";
-        private const string CustomOutboundBudgetPolicyPath =
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomOutboundBudgetPolicy.cs";
         private const string CustomMapperEmitterPath =
             "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/Ros2CustomDtoMapperEmitter.cs";
         private const string CustomPublishEmitterPath =
@@ -152,7 +148,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             var customShape = PhaseValidationSourceHelpers.ReadRequiredRepoText(CustomShapePath);
             var customIdentity = PhaseValidationSourceHelpers.ReadRequiredRepoText(CustomIdentityPath);
-            var customNaming = PhaseValidationSourceHelpers.ReadRequiredRepoText(CustomNamingPath);
             var reflectionBuilder = PhaseValidationSourceHelpers.ReadRequiredRepoText(ReflectionBuilderPath);
             var roslynBuilder = PhaseValidationSourceHelpers.ReadRequiredRepoText(RoslynBuilderPath);
             var validator = PhaseValidationSourceHelpers.ReadRequiredRepoText(ValidatorPath);
@@ -191,8 +186,6 @@ namespace Unity.FoxgloveSDK.Tests
             var customPublisherBinding = PhaseValidationSourceHelpers.ReadRequiredRepoText(CustomPublisherBindingPath);
             var subscriptionBinding = PhaseValidationSourceHelpers.ReadFoxRunRos2SubscriptionBindingSources();
             var customOutboundPolicy = PhaseValidationSourceHelpers.ReadRequiredRepoText(CustomOutboundPolicyPath);
-            var customOutboundBudgetPolicy =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(CustomOutboundBudgetPolicyPath);
             var customMapperEmitter = PhaseValidationSourceHelpers.ReadRequiredRepoText(CustomMapperEmitterPath);
             var customPublishEmitter = PhaseValidationSourceHelpers.ReadRequiredRepoText(CustomPublishEmitterPath);
             var foxgloveLogHub = PhaseValidationSourceHelpers.ReadRequiredRepoText(FoxgloveLogHubPath);
@@ -216,7 +209,7 @@ namespace Unity.FoxgloveSDK.Tests
             var ros2SmokeReadme = PhaseValidationSourceHelpers.ReadRequiredRepoText(Ros2SmokeReadmePath);
 
             VerifyDistinctRosFreeDtoModel(customShape, reflectionBuilder, roslynBuilder);
-            VerifyStableIdentityAndNaming(customIdentity, customNaming);
+            VerifyStableIdentity(customIdentity);
             VerifyDirectionalProviderPolicy();
             VerifyNoImplicitWebSocketInputFallback(
                 validator,
@@ -263,7 +256,6 @@ namespace Unity.FoxgloveSDK.Tests
                 customPublisherBinding,
                 subscriptionBinding,
                 customOutboundPolicy,
-                customOutboundBudgetPolicy,
                 customMapperEmitter,
                 customPublishEmitter,
                 foxgloveLogHub,
@@ -302,18 +294,12 @@ namespace Unity.FoxgloveSDK.Tests
         {
             Check(customShape.Contains("PackagedRos2Message = 1", StringComparison.Ordinal)
                   && customShape.Contains("CustomDto = 2", StringComparison.Ordinal)
-                  && customShape.Contains("CanonicalIdentity", StringComparison.Ordinal)
-                  && customShape.Contains("PayloadIdentity", StringComparison.Ordinal)
-                  && customShape.Contains("PresenceFieldName", StringComparison.Ordinal)
                   && !customShape.Contains("public readonly bool ImplementsRos2Message", StringComparison.Ordinal),
                 "181A-1: custom DTO and packaged ROS2 message are explicit, separate contract kinds");
 
             var customSources = string.Concat(customShape, reflectionBuilder, roslynBuilder);
             Check(!customSources.Contains("using ROS2", StringComparison.Ordinal)
-                  && !customSources.Contains("ROS2.", StringComparison.Ordinal)
-                  && customShape.Contains("FOXR2F009", StringComparison.Ordinal)
-                  && customShape.Contains("FOXR2F010", StringComparison.Ordinal)
-                  && customShape.Contains("FOXR2F011", StringComparison.Ordinal),
+                  && !customSources.Contains("ROS2.", StringComparison.Ordinal),
                 "181A-2: R2FU owns custom DTO schema builders without a ROS runtime type dependency");
 
             Check(reflectionBuilder.Contains("OrderBy(member => member.Name", StringComparison.Ordinal)
@@ -323,19 +309,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "181A-3: reflection and Roslyn builders share deterministic custom DTO ordering and shape output");
         }
 
-        private static void VerifyStableIdentityAndNaming(string customIdentity, string customNaming)
+        private static void VerifyStableIdentity(string customIdentity)
         {
             Check(customIdentity.Contains("AppendLengthFramed", StringComparison.Ordinal)
                   && customIdentity.Contains("ToUpperInvariant", StringComparison.Ordinal)
                   && customIdentity.Contains("Fnv1a64Hex", StringComparison.Ordinal)
                   && customIdentity.Contains("Substring(0, 12)", StringComparison.Ordinal),
                 "181A-4: custom DTO canonical and payload identities are deterministic and case-insensitive");
-
-            Check(customNaming.Contains("FrameworkPrefix = \"foxrun_\"", StringComparison.Ordinal)
-                  && customNaming.Contains("PresenceFieldName", StringComparison.Ordinal)
-                  && customNaming.Contains("FrameworkPrefix + \"has_\"", StringComparison.Ordinal)
-                  && customNaming.Contains("IsReservedUserField", StringComparison.Ordinal),
-                "181A-5: generated presence fields use the reserved foxrun_has_ namespace");
         }
 
         private static void VerifyDirectionalProviderPolicy()

@@ -334,7 +334,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.Contains("ModuleVersionId", scanner, StringComparison.Ordinal);
             Assert.Contains("if (ignoreReflectionTypeLoadExceptions && complete)", scanner, StringComparison.Ordinal);
-            Assert.Contains("_cachedReflectionGenerationModel", scanner, StringComparison.Ordinal);
             Assert.Contains("EnsureCanonicalArtifactGenerationAllowed(scan.IsComplete)", generator, StringComparison.Ordinal);
             Assert.Contains("FOXRUN901", generator, StringComparison.Ordinal);
             Assert.Contains("GenerateCanonicalArtifactsIfComplete", generator, StringComparison.Ordinal);

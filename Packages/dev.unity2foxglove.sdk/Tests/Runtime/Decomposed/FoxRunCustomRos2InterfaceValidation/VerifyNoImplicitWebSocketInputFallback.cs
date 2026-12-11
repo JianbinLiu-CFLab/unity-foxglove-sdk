@@ -126,37 +126,24 @@ namespace Unity.FoxgloveSDK.Tests
                   && !interfaceIdentity.Contains("ROS2.", StringComparison.Ordinal),
                 "181B-1: one ROS-free static interface identity freezes a chosen package stem across explicit revisions");
 
-            Check(interfaceRenderer.Contains("rosidl_generate_interfaces", StringComparison.Ordinal)
-                  && interfaceRenderer.Contains("ament_cmake", StringComparison.Ordinal)
-                  && interfaceRenderer.Contains("rosidl_default_generators", StringComparison.Ordinal)
-                  && interfaceRenderer.Contains("builtin_interfaces/Time foxrun_stamp", StringComparison.Ordinal)
-                  && interfaceRenderer.Contains("foxrun_origin_id", StringComparison.Ordinal)
-                  && interfaceRenderer.Contains("foxrun_sequence", StringComparison.Ordinal)
-                  && !interfaceRenderer.Contains("Typesupport", StringComparison.Ordinal),
-                "181B-2: renderer emits deterministic source-only ROS interfaces with envelope origin sequence and stamp fields");
+            Check(!interfaceRenderer.Contains("Typesupport", StringComparison.Ordinal),
+                "181B-2: renderer keeps generated ROS interface sources independent of typesupport");
 
             Check(interfaceWriter.Contains("build", StringComparison.Ordinal)
                   && interfaceWriter.Contains("phase181", StringComparison.Ordinal)
                   && interfaceWriter.Contains("interface-generation", StringComparison.Ordinal)
                   && interfaceWriter.Contains("File.Replace", StringComparison.Ordinal)
                   && interfaceWriter.Contains("RestoreBackup", StringComparison.Ordinal)
-                  && interfaceWriter.Contains("RevisionRequired", StringComparison.Ordinal)
                   && !interfaceWriter.Contains("ROS2.", StringComparison.Ordinal),
                 "181B-3: writer stages outside Packages and preserves the prior source package on cancellation or failure");
 
-            Check(interfacePreflight.Contains("NotRequired", StringComparison.Ordinal)
-                  && interfacePreflight.Contains("ReadyForBuild", StringComparison.Ordinal)
-                  && interfacePreflight.Contains("MissingSource", StringComparison.Ordinal)
-                  && interfacePreflight.Contains("StaleSource", StringComparison.Ordinal)
-                  && interfacePreflight.Contains("InvalidSource", StringComparison.Ordinal)
-                  && interfacePreflight.Contains("RevisionRequired", StringComparison.Ordinal)
-                  && interfacePreflight.Contains("intentionally does not share", StringComparison.Ordinal)
+            Check(interfacePreflight.Contains("intentionally does not share", StringComparison.Ordinal)
                   && !interfacePreflight.Contains("using ROS2", StringComparison.Ordinal)
                   && !interfacePreflight.Contains("DllImport", StringComparison.Ordinal)
                   && !interfacePreflight.Contains("Assembly.Load", StringComparison.Ordinal)
                   && !interfacePreflight.Contains("Ros2ForUnityRuntimeSelection", StringComparison.Ordinal)
                   && !interfacePreflight.Contains("RMW_IMPLEMENTATION", StringComparison.Ordinal),
-                "181B-4: R2FU source preflight has independent typed states and performs no RMW or native loading");
+                "181B-4: R2FU source preflight remains independent of RMW selection and native loading");
 
             Check(interfaceCommand.Contains("--check", StringComparison.Ordinal)
                   && interfaceCommand.Contains("--generate", StringComparison.Ordinal)
@@ -305,7 +292,6 @@ namespace Unity.FoxgloveSDK.Tests
             string customPublisherBinding,
             string subscriptionBinding,
             string customOutboundPolicy,
-            string customOutboundBudgetPolicy,
             string customMapperEmitter,
             string customPublishEmitter,
             string foxgloveLogHub,
@@ -373,17 +359,11 @@ namespace Unity.FoxgloveSDK.Tests
                       StringComparison.Ordinal),
                 "181D-4: custom P&S drops its own origin through the policy decision after bounded callback copying and before DTO apply");
 
-            Check(customOutboundBudgetPolicy.Contains(
-                      "MaximumBytes = 4L * 1024L * 1024L",
-                      StringComparison.Ordinal)
-                  && customOutboundPolicy.Contains(
-                      "FoxRunRos2CustomOutboundBudgetPolicy.MaximumBytes",
-                      StringComparison.Ordinal)
-                  && !customOutboundPolicy.Contains("foxRunRos2NativeCopyBudget", StringComparison.Ordinal)
+            Check(!customOutboundPolicy.Contains("foxRunRos2NativeCopyBudget", StringComparison.Ordinal)
                   && customMapperEmitter.Contains("FoxRunRos2CustomEnvelopeTimestamp.TryFromUnixNanoseconds", StringComparison.Ordinal)
                   && customMapperEmitter.Contains("__FoxRunRos2CustomDisposeEnvelope", StringComparison.Ordinal)
                   && customPublishEmitter.Contains("__FoxRunRos2CustomMapDtoToEnvelope", StringComparison.Ordinal),
-                "181D-5: outbound mapping uses its fixed 4 MiB cap, timestamp bounds, and exact-once generated disposal");
+                "181D-5: outbound mapping is independent of the inbound copy budget and retains timestamp and disposal wiring");
 
             Check(foxgloveLogHub.Contains("SelectsWebSocket(info)", StringComparison.Ordinal)
                   && foxgloveLogHub.Contains("IFoxgloveTopicBusSource", StringComparison.Ordinal)

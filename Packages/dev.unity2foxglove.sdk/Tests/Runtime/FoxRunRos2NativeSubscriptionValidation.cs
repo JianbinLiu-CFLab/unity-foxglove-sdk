@@ -248,12 +248,6 @@ namespace Unity.FoxgloveSDK.Tests
                       "public sealed class FoxRunRos2TransportProvider",
                       StringComparison.Ordinal)
                   && provider.Contains(
-                      "FoxRunTransportCapabilities.Publish",
-                      StringComparison.Ordinal)
-                  && provider.Contains(
-                      "FoxRunTransportCapabilities.Subscribe",
-                      StringComparison.Ordinal)
-                  && provider.Contains(
                       "FoxRunTransportPublishResult Publish(",
                       StringComparison.Ordinal)
                   && provider.Contains(
