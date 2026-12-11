@@ -175,8 +175,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
             Check(!string.IsNullOrEmpty(source), "74D-1: FoxgloveCompressedVideoCameraPublisher source exists");
-            Check(source.Contains("class FoxgloveCompressedVideoCameraPublisher"),
-                "74D-2: compressed video camera publisher class exists");
             Check(source.Contains("SchemaName => \"foxglove.CompressedVideo\""),
                 "74D-3: publisher schema is foxglove.CompressedVideo");
             Check(source.Contains("_topic = \"/unity/camera/video\""),

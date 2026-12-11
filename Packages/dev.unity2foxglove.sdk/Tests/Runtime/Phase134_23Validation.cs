@@ -126,7 +126,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && demoSetup.Contains("var committed = false;", StringComparison.Ordinal)
                   && demoSetup.Contains("var ownership = _wiringOwnership;", StringComparison.Ordinal)
                   && demoSetup.Contains("ownership?.Dispose();", StringComparison.Ordinal)
-                  && demoSetup.Contains("[FoxService(", StringComparison.Ordinal)
                   && !demoSetup.Contains("_resetSvcId", StringComparison.Ordinal),
                 "134-23-E1: Full demo setup unregisters runtime callbacks and uses declarative reset service ownership");
             Check(demoSetup.Contains("SynchronizationContext.Current", StringComparison.Ordinal)

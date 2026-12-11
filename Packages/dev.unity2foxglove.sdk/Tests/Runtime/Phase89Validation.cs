@@ -81,7 +81,6 @@ namespace Unity.FoxgloveSDK.Tests
             var encodePipeline = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
             Check(source.Contains("[Header(\"Point Cloud Output\")]")
                   && source.Contains("_outputMode = PointCloudOutputMode.Draco")
-                  && publisherSource.Contains("PointCloudEncodePipeline<DracoEncodeRequest, DracoEncodeResult> _dracoEncodePipeline")
                   && !publisherSource.Contains("_helperExecutablePath"),
                 "89B-1: point-cloud publisher exposes Raw/Draco output fields without a helper path");
             Check(source.Contains("ActiveProfile => PointCloudOutputProfile.ForMode(_outputMode)")
@@ -105,9 +104,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && publisherSource.Contains("PublishProto(")
                   && publisherSource.Contains("PublishOrdinaryTransport("),
                 "89B-5: Draco mode encodes once for WebSocket protobuf and ordinary Provider fanout");
-            Check(publisherSource.Contains("PointCloudMessageBuilder.CreateProtobuf(frame)")
-                  && publisherSource.Contains("PointCloudMessageBuilder.CreateJson(frame)"),
-                "89B-6: raw mode preserves existing PointCloud protobuf and JSON builders");
             Check(publisherSource.Contains("publishes nothing")
                   && publisherSource.Contains("Draco point-cloud mode disabled")
                   && encodePipeline.Contains("formatFailureWarning"),

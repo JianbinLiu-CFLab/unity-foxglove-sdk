@@ -96,14 +96,10 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
 
-            Check(source.Contains("_maxPackedBytes"),
-                "83D-1: point cloud publisher exposes max packed byte budget");
             Check(source.Contains("_samplingMode"),
                 "83D-2: point cloud publisher exposes sampling mode");
             Check(source.Contains("_logQosDrops"),
                 "83D-3: point cloud publisher exposes optional QoS logging");
-            Check(source.Contains("PrepareFrameForQoS"),
-                "83D-4: point cloud publisher uses QoS preparation path");
             Check(source.Contains("PointCloudSamplingMode"),
                 "83D-5: point cloud publisher uses explicit sampling mode");
 

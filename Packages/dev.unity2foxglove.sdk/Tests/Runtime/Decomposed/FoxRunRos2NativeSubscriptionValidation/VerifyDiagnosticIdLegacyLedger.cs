@@ -294,10 +294,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && backendRegister.Contains("callback,", StringComparison.Ordinal),
                 "executor callbacks retain only binding-owned managed state and never reacquire Unity or R2FU runtime services");
 
-            var dispatchesLegacySource = scan.Contains(
-                "source.Native.FoxRunRos2RegisterSubscriptions(registrar);",
-                StringComparison.Ordinal)
-                || scan.Contains(
+            var dispatchesLegacySource =
+                scan.Contains(
                     "source.Native?.FoxRunRos2RegisterSubscriptions(registrar);",
                     StringComparison.Ordinal);
             Check(applySessionPolicy.Contains("_activeSession.Activate", StringComparison.Ordinal)

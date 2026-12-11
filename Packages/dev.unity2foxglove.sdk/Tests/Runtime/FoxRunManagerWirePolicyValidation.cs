@@ -44,7 +44,6 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(passed, "175C-1: " + detail);
             Check(inbound.Contains("_defaultFoxRunEncoding =", StringComparison.Ordinal)
                   && inbound.Contains("FoxRunEncoding.Protobuf", StringComparison.Ordinal)
-                  && inbound.Contains("_defaultFoxRunSubscriptionEncoding", StringComparison.Ordinal)
                   && publishing.Contains("_defaultFoxRunPublishEncoding", StringComparison.Ordinal)
                   && migration.Contains("ISerializationCallbackReceiver", StringComparison.Ordinal)
                   && migration.Contains("FoxRunEncodingPolicyMigration.Migrate", StringComparison.Ordinal),

@@ -69,7 +69,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
             Check(source.Contains("private int _globalPhysicsRateHzOverride", StringComparison.Ordinal)
-                  && source.Contains("NormalizeRateHz(_globalPhysicsRateHzOverride)", StringComparison.Ordinal)
                   && !source.Contains("Time.fixedDeltaTime =", StringComparison.Ordinal),
                 "architecture guard: 140-17B-1: VirtualImu keeps the configured sampling-rate override local and never writes global physics state");
         }

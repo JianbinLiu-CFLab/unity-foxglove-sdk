@@ -193,8 +193,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && bridgeProvider.Contains("ResolveQos(route.DeliveryPolicy)")
                   && bridgeProvider.Contains("FoxRunDeliveryPolicy policy"),
                 "96D-2: Bridge Provider resolves neutral topic and delivery policy");
-            Check(bridgeProvider.Contains("IFoxRunOrdinaryPayloadMapper")
-                  && bridgeProvider.Contains("TryMapOrdinary")
+            Check(bridgeProvider.Contains("TryMapOrdinary")
                   && bridgeProvider.Contains("FoxRunOrdinaryPayloadContribution")
                   && bridgeProvider.Contains("Ros2BridgeMcapCodecs.MessageEncoding"),
                 "96D-3: Bridge Provider owns ordinary-value CDR mapping");

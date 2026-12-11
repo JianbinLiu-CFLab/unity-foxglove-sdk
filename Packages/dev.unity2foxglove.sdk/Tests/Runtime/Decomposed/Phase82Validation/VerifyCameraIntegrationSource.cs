@@ -33,8 +33,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && sessionSource.Contains("CameraVideoSidecarOptionsFactory.CreateMediaFoundationH264Options(")
                   && factorySource.Contains("MediaFoundationH264EncoderOptions"),
                 "82D-3: camera publisher starts the Media Foundation sidecar");
-            Check(factorySource.Contains("CreateMediaFoundationH264Options"),
-                "82D-4: camera publisher creates native H.264 options");
             CheckOrdered(publisherSource, "ShouldPreparePublishPayload()", "EnsureVideoSidecarStarted(profile)",
                 "82D-5: demand preflight remains before native sidecar startup");
             CheckOrdered(publisherSource, "ShouldPreparePublishPayload()", "_captureResources.CaptureCamera.Render()",

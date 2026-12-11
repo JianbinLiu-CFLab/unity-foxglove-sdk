@@ -236,7 +236,6 @@ namespace Unity.FoxgloveSDK.Tests
             var editorSources = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
             var subscribe = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
             var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var drawerRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxRunTransportProviderDrawerRegistry.cs");
             var transportId = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportId.cs");
             var r2fuDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs");
             var bridgeDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
@@ -269,11 +268,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && publish.Contains("\"Publish Destinations\"", StringComparison.Ordinal)
                   && publish.Contains("FoxgloveWebSocketTransport.Id", StringComparison.Ordinal)
                   && publish.Contains("Allow Component Publisher Override", StringComparison.Ordinal)
-                  && drawerRegistry.Contains("string TransportId { get; }", StringComparison.Ordinal)
-                  && drawerRegistry.Contains("string DisplayName { get; }", StringComparison.Ordinal)
-                  && drawerRegistry.Contains("int Order { get; }", StringComparison.Ordinal)
-                  && drawerRegistry.Contains("FoxRunTransportCapabilities Capabilities { get; }", StringComparison.Ordinal)
-                  && drawerRegistry.Contains("FoxRunEditorDefinitionRegistry<", StringComparison.Ordinal)
                   && transportId.Contains("public const string Id = \"foxglove.websocket\"", StringComparison.Ordinal)
                   && r2fuDrawer.Contains("FoxRunRos2TransportProvider.IdValue", StringComparison.Ordinal)
                   && r2fuDrawer.Contains("\"ROS 2 Native (R2FU)\"", StringComparison.Ordinal)

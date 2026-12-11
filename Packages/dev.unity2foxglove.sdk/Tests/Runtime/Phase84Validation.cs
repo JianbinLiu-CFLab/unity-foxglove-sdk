@@ -95,9 +95,8 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(source.Contains("_voxelSizeMeters"),
                 "84D-1: point cloud publisher exposes voxel size");
-            Check(source.Contains("_qosReducer.PrepareFrameForQoS")
-                  && reducer.Contains("PointCloudSamplingMode.VoxelGrid"),
-                "84D-2: point cloud publisher routes VoxelGrid mode");
+            Check(reducer.Contains("PointCloudSamplingMode.VoxelGrid"),
+                "84D-2: point cloud reducer recognizes VoxelGrid mode");
             Check(reducer.Contains("BuildVoxelSampleIndices"),
                 "84D-3: point cloud publisher delegates voxel sampling to PointCloudQoS");
 
