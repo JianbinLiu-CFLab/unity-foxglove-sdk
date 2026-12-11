@@ -973,7 +973,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubProviderSessionTests.cs",
-          "sha256": "e4b940c1932b398b813b8b20b2b476b8896bf957bde06b118d48cabc9eafc2d2",
+          "sha256": "0b4f933435d8d9484fe488fb486eac70cd221bcfe48e322aa4d541bdfee57db5",
           "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.InheritedPublishUsesFrozenWebSocketSelection",
           "lane": "windows-ros2-native"
         }
