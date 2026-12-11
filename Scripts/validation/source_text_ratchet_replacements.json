@@ -5321,7 +5321,6 @@
       "Unity.FoxgloveSDK.Tests.Manager.ClientEventDispatchStateTests.BothMessageEventShapesIsolateSubscriberFailures",
       "Unity.FoxgloveSDK.Tests.Manager.ClientEventDispatchStateTests.ThrowingSubscriberDoesNotDiscardLaterSubscribersOrEvents",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunInboundTests.InboundAuthorizationAllowsEnabledLoopback",
-      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunInboundTests.InboundAuthorizationFailsClosedForRemoteWithoutExplicitTokenPolicy",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunInboundTests.InboundLoopbackPolicyMatchesListenerAddress",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackShapeTests.RoslynAndReflectionDiscoverTheSameNestedMessagePackShape",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.AddingFieldDoesNotChangeExistingAutomaticTag",
@@ -5333,8 +5332,6 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.BeginningAfterMaxGenerationFailsClosed",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.RepeatedBeginFreezesThenEndRecapturesAndNormalizesBounds",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure",
-      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.UnregisteredContractCannotPublishWithStaleReference",
-      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.UnregisteredContractIsNotReplayedToLaterSinks",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.IncompleteCanonicalArtifactGateNeverInvokesWriter",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.IncompleteDiscoveryThroughPublicGenerationLeavesCanonicalArtifactsUnchanged",
       "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBindingShapeTests.CallbackDisposeReleasesSelfHandleRoot",
@@ -5342,7 +5339,6 @@
       "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.RecorderPersistsOriginalInboundPayloadBeforeSubscriberMutation",
       "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHelperExtractionTests.TimeBroadcasterResetLetsNextBroadcastThroughImmediately",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunGenerationDescriptorCompatibilityTests.CurrentWriterUsesTheLockedV6PairAndSharedMessagePackSpelling",
-      "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunTypeShapeTests.ReflectionBuilderAcceptsTheLockedMessagePackTypeMatrix",
       "Unity.FoxgloveSDK.UnitTests.Harness.FoxgloveManagerPureHelperTests.StatusTextBuilderFormatsReplayFallbackWithDefaults",
       "Unity.FoxgloveSDK.UnitTests.Harness.FoxgloveManagerPureHelperTests.StatusTextBuilderFormatsReplayFallbackWithPathAndCause",
       "Unity.FoxgloveSDK.UnitTests.Harness.FoxgloveManagerPureHelperTests.TopicNameNormalizerPreservesManagerPublishTopicValidity",
@@ -5354,9 +5350,7 @@
       "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ServiceHandlerExceptionIsDetailedLocallyAndRedactedRemotely",
       "Unity.FoxgloveSDK.UnitTests.Replay.McapDataLoaderQueryBudgetTests.ReplayChunkCrcPolicyEmitsWarningsAndThrows",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled",
-      "Unity.FoxgloveSDK.UnitTests.SinkChannelFilterTests.HasChannelDemandCountsOnlySinksThatAllowTheChannel",
-      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.EstablishedConnectionClosesWhenFrameProgressStalls",
-      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.EstablishedIdleConnectionReceivesServerDataAndPongStaysAlive"
+      "Unity.FoxgloveSDK.UnitTests.SinkChannelFilterTests.HasChannelDemandCountsOnlySinksThatAllowTheChannel"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
