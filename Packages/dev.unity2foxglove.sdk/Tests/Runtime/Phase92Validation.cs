@@ -165,8 +165,6 @@ namespace Unity.FoxgloveSDK.Tests
             var managerServer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var publisherBase = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            var runtimeSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var factorySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/SessionFactory.cs");
             Check(publisherBase.Contains("ShouldPrepareOrdinaryTransportPayload")
                   && managerProviders.Contains("HasOrdinaryTransportDemand"),
                 "92C-1: core publisher preflight uses frozen ordinary Provider demand");
@@ -186,11 +184,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(bridgeProvider.Contains("Ros2CdrPayloadValidator.Validate(payload);")
                   && !bridgeProvider.Contains("payload ??="),
                 "92C-5: Bridge Provider preserves strict CDR payload validation");
-            Check(runtimeSource.Contains("_additionalMessageEncodings")
-                  && runtimeSource.Contains("EnableMessageEncoding")
-                  && factorySource.Contains("additionalMessageEncodings")
-                  && factorySource.Contains("session.EnableMessageEncoding(encoding)"),
-                "92C-6: optional packages explicitly add non-core message encodings");
             Check(!managerServer.Contains("\"cdr\"")
                   && !managerServer.Contains("Ros2Bridge")
                   && !managerProviders.Contains("Ros2Bridge"),

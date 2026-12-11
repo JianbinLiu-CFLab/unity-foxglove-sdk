@@ -21,7 +21,6 @@ namespace Unity.FoxgloveSDK.Tests
             var connection = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs");
             var parameters = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Parameters.cs");
             var clientPublish = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs");
-            var graph = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
             var playback = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionPlaybackHandler.cs");
             var runtimeContext = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/IRuntimeContext.cs");
             var runtime = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
@@ -34,24 +33,15 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(connection.Contains("if (msg?.SubscriptionIds != null)", StringComparison.Ordinal),
                 "163-3A: unsubscribe null bodies do not dereference deserialized messages");
-            Check(connection.Contains("if (graphChanged)", StringComparison.Ordinal)
-                  && !connection.Contains("_graph.BroadcastUpdate();\r\n            }\r\n            catch", StringComparison.Ordinal),
-                "163-3B: subscribe/unsubscribe graph broadcasts require real topology changes");
-            Check(clientPublish.Contains("foreach (var chId in msg?.ChannelIds ?? new List<uint>())", StringComparison.Ordinal)
-                  && clientPublish.Contains("if (graphChanged)", StringComparison.Ordinal),
-                "163-3C: client unadvertise null bodies are safe and avoid empty graph broadcasts");
+            Check(!connection.Contains("_graph.BroadcastUpdate();\r\n            }\r\n            catch", StringComparison.Ordinal),
+                "163-3B: the connection handler excludes the old unconditional update before its catch");
             Check(session.Contains("private readonly object _paramSubScratchLock = new();", StringComparison.Ordinal)
                   && parameters.Contains("lock (_paramSubScratchLock)", StringComparison.Ordinal)
                   && parameters.Contains("_paramSubScratch.Clear();", StringComparison.Ordinal)
                   && parameters.Contains("return matchingClients;", StringComparison.Ordinal),
                 "163-3D: parameter subscriber scratch buffer is locked and returned as a snapshot");
-            Check(graph.IndexOf("var recorder = _recorderProvider();", StringComparison.Ordinal)
-                  < graph.IndexOf("Interlocked.CompareExchange(ref _dirty, 0, 1)", StringComparison.Ordinal),
-                "163-3E: graph metadata dirty flag is not cleared when no recorder is attached");
-            Check(playback.Contains("overflowedRequests", StringComparison.Ordinal)
-                  && playback.Contains("SendPlaybackState(request.ClientId, request.DisabledFallbackState)", StringComparison.Ordinal)
-                  && phase54.Contains("FoxgloveSession.MaxPendingPlaybackControls + 5", StringComparison.Ordinal),
-                "163-3F: playback queue overflow reconciles dropped requests with targeted state responses");
+            Check(phase54.Contains("FoxgloveSession.MaxPendingPlaybackControls + 5", StringComparison.Ordinal),
+                "163-3F: the playback validation exercises more requests than the pending control limit");
             Check(playback.Contains("if (FoxgloveReplayTrace.Enabled)", StringComparison.Ordinal)
                   && playback.IndexOf("if (FoxgloveReplayTrace.Enabled)", StringComparison.Ordinal)
                   < playback.IndexOf("$\"client={request.ClientId}", StringComparison.Ordinal),
@@ -72,18 +62,14 @@ namespace Unity.FoxgloveSDK.Tests
                   && assets.Contains("Path traversal denied", StringComparison.Ordinal)
                   && assets.Contains("!resolved.StartsWith(rootPrefix", StringComparison.Ordinal),
                 "163-3H: asset fetch root-containment is enforced by the registry");
-            Check(services.Contains("call.JsonPayload == null", StringComparison.Ordinal)
-                  && services.Contains("\"Malformed JSON payload\"", StringComparison.Ordinal)
-                  && !services.Contains("ParseJsonPayloadBytes", StringComparison.Ordinal),
-                "163-3I: service drain reports missing parsed JSON as malformed payload");
+            Check(!services.Contains("ParseJsonPayloadBytes", StringComparison.Ordinal),
+                "163-3I: the service drain excludes a second byte-level JSON parse");
             Check(status.Contains("ShouldSerializeId() => Id != null && Id.Length > 0", StringComparison.Ordinal),
                 "163-3J: status id serialization has one explicit empty-id rule");
-            Check(session.Contains("_timeBroadcaster.Reset()", StringComparison.Ordinal),
-                "163-3K: session calls Reset on the time broadcaster");
             Check(registry.Contains("Ci(\"--phase163-3\", \"Phase 163-3: phase163-3 review regression checks for session protocol and client routing\", Phase163_3Validation.Validate", StringComparison.Ordinal),
                 "163-3L: PhaseValidationRegistry wires --phase163-3");
 
-            Console.WriteLine("Phase 163-3: 14 checks passed.");
+            Console.WriteLine("Phase 163-3: 11 checks passed.");
             Console.WriteLine();
         }
 

@@ -27,10 +27,9 @@ namespace Unity.FoxgloveSDK.Tests
             ConnectionGraphRegistryRejectsInvalidTopologyValues();
             AssetRegistryChoosesLongestNormalizedPrefix();
             ServiceRegistryOwnsDescriptorCopies();
-            ServiceDrainReportsNullHandlerResult();
             SourceContractsRemainExplicit();
 
-            Console.WriteLine("Phase 163-4: 11 checks passed.");
+            Console.WriteLine("Phase 163-4: 10 checks passed.");
             Console.WriteLine();
         }
 
@@ -160,14 +159,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && second.Id == secondId
                   && registry.GetById(firstId).Name == "/svc",
                 "163-4H: service registry stores and returns descriptor copies");
-        }
-
-        private static void ServiceDrainReportsNullHandlerResult()
-        {
-            var root = Phase16Validation.FindRepoRoot();
-            var services = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
-            Check(services.Contains("\"Service handler returned null\"", StringComparison.Ordinal),
-                "163-4I: service drain reports null handler results without a NullReferenceException");
         }
 
         private static void SourceContractsRemainExplicit()

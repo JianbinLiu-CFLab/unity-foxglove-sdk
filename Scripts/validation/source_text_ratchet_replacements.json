@@ -6377,7 +6377,18 @@
       "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ServiceHandlerExceptionIsDetailedLocallyAndRedactedRemotely",
       "Unity.FoxgloveSDK.UnitTests.Replay.McapDataLoaderQueryBudgetTests.ReplayChunkCrcPolicyEmitsWarningsAndThrows",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled",
-      "Unity.FoxgloveSDK.UnitTests.SinkChannelFilterTests.HasChannelDemandCountsOnlySinksThatAllowTheChannel"
+      "Unity.FoxgloveSDK.UnitTests.SinkChannelFilterTests.HasChannelDemandCountsOnlySinksThatAllowTheChannel",
+      "Unity.FoxgloveSDK.UnitTests.ConnectionGraphAndClientPublishTests.DisconnectCleansGraphSubscribedTopics",
+      "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.AdvertiseAndUnadvertiseShareTheDisconnectLifecycleGate",
+      "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.MessagePackClientAdvertiseIsAcceptedWhenEncodingIsEnabled",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.RuntimeStartFailureDisposesPartiallyStartedSessionBeforeRethrowing",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.RuntimeStopDoesNotRetryBestEffortReplayHistoryAfterRequiredCleanup",
+      "Unity.FoxgloveSDK.UnitTests.Harness.WebSocketProtocolBehaviorTests.NullOriginRequiresExplicitOptInAndValidToken",
+      "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.DirectlyEnqueuedJsonServiceCallIsParsedDuringDrain",
+      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.ClientIdsRemainMonotonicAcrossStop",
+      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.EstablishedClientsConsumeOneCapacitySlot",
+      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.MalformedRequiredHandshakeHeadersReturnConsistentBadRequest"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",

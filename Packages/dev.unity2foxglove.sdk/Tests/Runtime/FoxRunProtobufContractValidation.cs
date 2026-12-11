@@ -37,19 +37,16 @@ namespace Unity.FoxgloveSDK.Tests
                 "175A-1: FoxRun source policy and field-number overrides flow into the shared model");
         }
 
-
         private static void VerifyLiveTransportRemainsJsonOnly()
         {
-            var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs");
             var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
             var publishEmitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var inputEmitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/InputDispatchEmitter.cs");
 
-            Check(session.Contains("Action<uint, uint, string, string, byte[]> _messageCallback", StringComparison.Ordinal)
-                  && hub.Contains("_router.Dispatch", StringComparison.Ordinal)
+            Check(hub.Contains("_router.Dispatch", StringComparison.Ordinal)
                   && publishEmitter.Contains("PublishFoxRunJsonBytes", StringComparison.Ordinal)
                   && inputEmitter.Contains("FoxRunInboundJson.TryRead", StringComparison.Ordinal),
-                "175A-4: session callback, input routing, and generated publish/apply paths remain on the existing JSON transport");
+                "175A-4: input routing and generated publish/apply paths use the JSON transport");
         }
 
         private static void VerifyValidationRegistryEntry()

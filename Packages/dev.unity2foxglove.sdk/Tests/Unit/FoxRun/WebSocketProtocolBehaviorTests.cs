@@ -140,9 +140,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData(true, "secret", "", false, "HTTP/1.1 401")]
         [InlineData(true, "secret", "wrong", false, "HTTP/1.1 401")]
         [InlineData(true, "secret", "secret", true, "HTTP/1.1 101")]
-        public void NullOriginRequiresExplicitOptInAndValidToken(bool allow, string configuredToken, string suppliedToken, bool accepted, string response)
+        [InlineData(true, "secret", "secret", false, "HTTP/1.1 403", "NuLl")]
+        public void NullOriginRequiresExplicitOptInAndValidToken(bool allow, string configuredToken, string suppliedToken, bool accepted, string response, string origin = "null")
         {
-            var request = HandshakeRequest("/?token=" + suppliedToken, "Origin: null\r\n");
+            var request = HandshakeRequest("/?token=" + suppliedToken, $"Origin: {origin}\r\n");
             AssertHandshake(request, new ManagedWebSocketOptions { AllowOpaqueOrigin = allow, SharedToken = configuredToken }, accepted, response);
         }
 

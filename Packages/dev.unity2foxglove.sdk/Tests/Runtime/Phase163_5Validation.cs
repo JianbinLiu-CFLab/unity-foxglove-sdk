@@ -18,7 +18,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             var root = Phase16Validation.FindRepoRoot();
             var backend = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            var handshake = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
             var distributor = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
             var registry = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             var stop = PhaseValidationSourceHelpers.SourceMethod(backend, "public virtual void Stop()");
@@ -56,9 +55,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && backend.Contains("StartLivenessMonitor", StringComparison.Ordinal),
                 "163-5D2: established clients have an explicit idle/frame-progress deadline");
 
-            Check(handshake.Contains("string.Equals(origin, \"null\", StringComparison.Ordinal)", StringComparison.Ordinal),
-                "163-5E: local file clients with opaque Origin null are accepted explicitly");
-
             Check(distributor.Contains("private const int MaxConcurrentClients = 10;", StringComparison.Ordinal)
                   && distributor.Contains("Interlocked.Increment(ref _activeClientHandlers)", StringComparison.Ordinal)
                   && distributor.Contains("Rejected certificate distributor client because active client limit", StringComparison.Ordinal)
@@ -69,7 +65,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && registry.Contains("Phase163_5Validation.Validate, includeInDefault: false", StringComparison.Ordinal),
                 "163-5G: PhaseValidationRegistry wires --phase163-5");
 
-            Console.WriteLine("Phase 163-5: 7 checks passed.");
+            Console.WriteLine("Phase 163-5: 6 checks passed.");
             Console.WriteLine();
         }
 
