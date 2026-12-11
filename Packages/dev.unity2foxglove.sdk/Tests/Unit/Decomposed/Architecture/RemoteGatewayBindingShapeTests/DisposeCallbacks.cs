@@ -23,6 +23,7 @@ public sealed partial class RemoteGatewayBindingShapeTests
     {
         private const string BehaviorProbeSource = @"
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -167,15 +168,16 @@ namespace Unity.FoxgloveSDK.RemoteGateway
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static QueueProbeResult StatusSurvivesQueueSaturation()
         {
-            var queue = new RemoteGatewayEventQueue(2);
-            queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(RemoteGatewayEventKind.ClientSubscribed, 1U));
-            queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(RemoteGatewayEventKind.ClientUnsubscribed, 2U));
-            var initialStatusAccepted = queue.TryEnqueue(RemoteGatewayEvent.ConnectionStatusChanged(
-                RemoteGatewayNativeMethods.FoxgloveConnectionStatus.Connected));
-            var replacementStatusAccepted = queue.TryEnqueue(RemoteGatewayEvent.ConnectionStatusChanged(
-                RemoteGatewayNativeMethods.FoxgloveConnectionStatus.Connected));
-            var workReplacementAccepted = queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(
-                RemoteGatewayEventKind.ClientSubscribed, 3U));
+            var retainedEvents = new List<RemoteGatewayEvent>();
+            SaturateQueue().Queue.DrainTo(retainedEvents, int.MaxValue);
+            if (retainedEvents.Count != 2 || retainedEvents[0].Kind != RemoteGatewayEventKind.ConnectionStatusChanged)
+                throw new InvalidOperationException(""Expected one connection status and one work event after FIFO eviction."");
+
+            var retainedWork = retainedEvents[1];
+            if (retainedWork.Kind != RemoteGatewayEventKind.ClientSubscribed || retainedWork.ClientId != 3U)
+                throw new InvalidOperationException($""Expected ClientSubscribed for client 3 after FIFO eviction, but retained {retainedWork.Kind} for client {retainedWork.ClientId}."");
+
+            var (queue, initialStatusAccepted, replacementStatusAccepted, workReplacementAccepted) = SaturateQueue();
             var peakCount = queue.Count;
 
             var controller = new FoxgloveRemoteGatewayController();
@@ -198,6 +200,26 @@ namespace Unity.FoxgloveSDK.RemoteGateway
                 PeakCount = peakCount,
                 RemainingCount = queue.Count
             };
+        }
+
+        private static (RemoteGatewayEventQueue Queue, bool InitialStatusAccepted, bool ReplacementStatusAccepted,
+            bool WorkReplacementAccepted) SaturateQueue()
+        {
+            var queue = new RemoteGatewayEventQueue(2);
+            queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(RemoteGatewayEventKind.ClientSubscribed, 1U));
+            queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(RemoteGatewayEventKind.ClientUnsubscribed, 2U));
+            var initialStatusAccepted = queue.TryEnqueue(RemoteGatewayEvent.ConnectionStatusChanged(
+                RemoteGatewayNativeMethods.FoxgloveConnectionStatus.Connected));
+            var replacementStatusAccepted = queue.TryEnqueue(RemoteGatewayEvent.ConnectionStatusChanged(
+                RemoteGatewayNativeMethods.FoxgloveConnectionStatus.Connected));
+            var dropsBeforeWorkReplacement = queue.DroppedCount;
+            var workReplacementAccepted = queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(
+                RemoteGatewayEventKind.ClientSubscribed, 3U));
+            var workReplacementDropCount = queue.DroppedCount - dropsBeforeWorkReplacement;
+            if (workReplacementDropCount != 1)
+                throw new InvalidOperationException($""Expected one FIFO eviction when adding work to the full queue, but the drop counter increased by {workReplacementDropCount}."");
+
+            return (queue, initialStatusAccepted, replacementStatusAccepted, workReplacementAccepted);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
