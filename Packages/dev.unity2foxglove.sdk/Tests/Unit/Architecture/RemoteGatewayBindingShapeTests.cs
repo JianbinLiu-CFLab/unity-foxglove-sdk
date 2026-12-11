@@ -329,16 +329,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         [Fact]
         public void EventQueueReportsOverflowWhenItDropsOldestWork()
         {
-            var result = InvokeBehaviorProbe("StatusSurvivesQueueSaturation");
-            Assert.True(ReadProperty<bool>(result, "InitialStatusAccepted")
-                || ReadProperty<bool>(result, "ReplacementStatusAccepted"));
-            Assert.True(ReadProperty<long>(result, "DroppedCount") > 0);
+            var result = InvokeBehaviorProbe("SingleWorkFifoOverflow");
+            Assert.True(ReadProperty<bool>(result, "WorkAccepted"));
             Assert.False(ReadProperty<bool>(result, "WorkReplacementAccepted"));
-
-            var capacityOne = InvokeBehaviorProbe("CapacityOneStatusReservation");
-            Assert.True(ReadProperty<bool>(capacityOne, "StatusAccepted"));
-            Assert.False(ReadProperty<bool>(capacityOne, "WorkAccepted"));
-            Assert.Equal("Connected", ReadProperty<string>(capacityOne, "Status"));
+            var before = ReadProperty<long>(result, "DroppedBeforeOverflow");
+            Assert.Equal(0L, before);
+            Assert.Equal(1L, ReadProperty<long>(result, "DroppedCount") - before);
+            Assert.Equal(new[] { 2U, 3U }, ReadProperty<uint[]>(result, "RetainedClientIds"));
         }
 
         [Fact]
