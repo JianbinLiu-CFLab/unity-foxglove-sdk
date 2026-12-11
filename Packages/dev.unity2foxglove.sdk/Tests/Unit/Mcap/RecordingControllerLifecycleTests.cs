@@ -22,6 +22,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
     [Trait("Domain", "Mcap")]
     public sealed class RecordingControllerLifecycleTests
     {
+        private const string RecordingInputTopic = "/snapshot/input";
+
         [Fact]
         public async Task DisableRetiresAnAttachThatWasAlreadyInFlight()
         {
@@ -80,19 +82,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         {
             var path = Path.Combine(Path.GetTempPath(), $"u2f-recording-attach-{Guid.NewGuid():N}.mcap");
             var nextPath = Path.ChangeExtension(path, ".next.mcap");
-            const string topic = "/snapshot/input";
             var clock = new BlockingClock();
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             using var backend = new ManagedWsBackend();
             using var session = new FoxgloveSession("snapshot-input", backend);
             using var controller = new RecordingController(null, clock);
             var parameters = new FoxgloveParameterStore();
-            var received = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
-            session.OnClientMessageWithEncoding += (_, _, inputTopic, _, payload) =>
-            {
-                if (inputTopic == topic)
-                    received.TrySetResult(payload);
-            };
             Task attachTask = null;
             Task enableTask = null;
 
@@ -114,23 +109,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 Assert.Equal("RightHand", controller.InputCoordinateMode);
                 Assert.False(File.Exists(nextPath));
 
-                session.Start("127.0.0.1", 0);
                 using var client = new ClientWebSocket();
-                client.Options.AddSubProtocol(Subprotocol.SdkV1);
-                var port = Assert.IsType<int>(backend.BoundPort);
-                await client.ConnectAsync(new Uri($"ws://127.0.0.1:{port}/"), deadline.Token);
-
-                var advertise = Encoding.UTF8.GetBytes(
-                    "{\"op\":\"advertise\",\"channels\":[{\"id\":1,\"topic\":\"/snapshot/input\",\"encoding\":\"json\"}]}");
-                await client.SendAsync(new ArraySegment<byte>(advertise), WebSocketMessageType.Text, true, deadline.Token);
-                var frame = new byte[] { ClientOpcode.MessageData, 1, 0, 0, 0, (byte)'{', (byte)'}' };
-                await client.SendAsync(new ArraySegment<byte>(frame), WebSocketMessageType.Binary, true, deadline.Token);
-                var input = await received.Task.WaitAsync(deadline.Token);
+                var input = await RecordSnapshotInputAsync(session, backend, client, deadline.Token);
                 controller.DetachFromSession();
 
                 using var reader = McapIndexedReader.OpenRead(path, McapSequentialReadLimits.UnlimitedForTests);
                 var channel = Assert.Single(reader.Summary.Channels);
-                Assert.Equal(topic, channel.Topic);
+                Assert.Equal(RecordingInputTopic, channel.Topic);
                 Assert.Equal("input", channel.Metadata["unity2foxglove.direction"]);
                 Assert.Equal("LeftHand", channel.Metadata[McapRecorder.CoordinateModeMetadataKey]);
                 Assert.Equal("lz4", Assert.Single(reader.Summary.ChunkIndexes).Compression);
@@ -147,6 +132,89 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 File.Delete(path);
                 File.Delete(nextPath);
             }
+        }
+
+        [Fact]
+        public async Task FileOpenKeepsTheInitialRecordingSnapshotWhenConfigurationChanges()
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"u2f-recording-open-{Guid.NewGuid():N}.mcap");
+            var nextPath = Path.ChangeExtension(path, ".next.mcap");
+            const string outputTopic = "/snapshot/output";
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            using var backend = new ManagedWsBackend();
+            using var session = new FoxgloveSession("snapshot-open", backend);
+            using var client = new ClientWebSocket();
+            Action publishNextConfiguration = null;
+            using var controller = new RecordingController(null, new SystemClock(), null, openedPath =>
+            {
+                publishNextConfiguration();
+                return new FileStream(openedPath, FileMode.Create, FileAccess.Write);
+            });
+            publishNextConfiguration = () => controller.Enable(
+                nextPath, new McapWriterOptions { Compression = "zstd" }, "LeftHand", "RightHand");
+
+            try
+            {
+                controller.Enable(path, new McapWriterOptions { Compression = "lz4" }, "RightHand", "LeftHand");
+                controller.AttachToSession(new FoxgloveParameterStore(), session);
+                Assert.Equal("LeftHand", controller.OutputCoordinateMode);
+                Assert.Equal("RightHand", controller.InputCoordinateMode);
+                Assert.False(File.Exists(nextPath));
+
+                session.RegisterRecordingOnlyChannel(new AdvertiseChannel
+                {
+                    Id = 2,
+                    Topic = outputTopic,
+                    Encoding = "json",
+                    SchemaName = "",
+                    SchemaEncoding = "",
+                    Schema = ""
+                });
+                Assert.True(session.HasRecordingDemand(2));
+                var output = Encoding.UTF8.GetBytes("{}");
+                session.Publish(2, output, 10UL);
+                var input = await RecordSnapshotInputAsync(session, backend, client, deadline.Token);
+                controller.DetachFromSession();
+
+                using var reader = McapIndexedReader.OpenRead(path, McapSequentialReadLimits.UnlimitedForTests);
+                Assert.Equal("lz4", Assert.Single(reader.Summary.ChunkIndexes).Compression);
+                var outputChannel = Assert.Single(reader.Summary.Channels, channel => channel.Topic == outputTopic);
+                var inputChannel = Assert.Single(reader.Summary.Channels, channel => channel.Topic == RecordingInputTopic);
+                Assert.Equal("RightHand", outputChannel.Metadata[McapRecorder.CoordinateModeMetadataKey]);
+                Assert.Equal("LeftHand", inputChannel.Metadata[McapRecorder.CoordinateModeMetadataKey]);
+                var messages = reader.ReadMessages();
+                Assert.Equal(output, Assert.Single(messages, message => message.ChannelId == outputChannel.Id).Data);
+                Assert.Equal(input, Assert.Single(messages, message => message.ChannelId == inputChannel.Id).Data);
+            }
+            finally
+            {
+                controller.Dispose();
+                File.Delete(path);
+                File.Delete(nextPath);
+            }
+        }
+
+        private static async Task<byte[]> RecordSnapshotInputAsync(
+            FoxgloveSession session, ManagedWsBackend backend, ClientWebSocket client, CancellationToken cancellationToken)
+        {
+            var received = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
+            session.OnClientMessageWithEncoding += (_, _, inputTopic, _, payload) =>
+            {
+                if (inputTopic == RecordingInputTopic)
+                    received.TrySetResult(payload);
+            };
+
+            session.Start("127.0.0.1", 0);
+            client.Options.AddSubProtocol(Subprotocol.SdkV1);
+            var port = Assert.IsType<int>(backend.BoundPort);
+            await client.ConnectAsync(new Uri($"ws://127.0.0.1:{port}/"), cancellationToken);
+
+            var advertise = Encoding.UTF8.GetBytes(
+                "{\"op\":\"advertise\",\"channels\":[{\"id\":1,\"topic\":\"" + RecordingInputTopic + "\",\"encoding\":\"json\"}]}");
+            await client.SendAsync(new ArraySegment<byte>(advertise), WebSocketMessageType.Text, true, cancellationToken);
+            var frame = new byte[] { ClientOpcode.MessageData, 1, 0, 0, 0, (byte)'{', (byte)'}' };
+            await client.SendAsync(new ArraySegment<byte>(frame), WebSocketMessageType.Binary, true, cancellationToken);
+            return await received.Task.WaitAsync(cancellationToken);
         }
 
         private static async Task WaitBestEffortAsync(Task task)

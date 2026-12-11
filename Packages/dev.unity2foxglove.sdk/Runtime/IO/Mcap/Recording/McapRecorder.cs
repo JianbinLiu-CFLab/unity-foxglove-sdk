@@ -148,5 +148,14 @@ namespace Unity.FoxgloveSDK.IO
         /// <summary>Coordinate convention of new external-to-Unity input channels.</summary>
         public string InputCoordinateMode { get; set; }
 
+        internal int RetainedZstdBufferBytes
+        {
+            get
+            {
+                lock (_lock)
+                    return _zstdCompressionBuffer?.Length ?? 0;
+            }
+        }
+
     }
 }
