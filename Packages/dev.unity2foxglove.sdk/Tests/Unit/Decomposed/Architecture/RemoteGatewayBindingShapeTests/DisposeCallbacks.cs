@@ -23,7 +23,6 @@ public sealed partial class RemoteGatewayBindingShapeTests
     {
         private const string BehaviorProbeSource = @"
 using System;
-using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -69,9 +68,7 @@ namespace Unity.FoxgloveSDK.RemoteGateway
         public bool WorkReplacementAccepted { get; set; }
         public bool StatusAccepted { get; set; }
         public bool WorkAccepted { get; set; }
-        public long DroppedBeforeOverflow { get; set; }
         public long DroppedCount { get; set; }
-        public uint[] RetainedClientIds { get; set; }
         public int PeakCount { get; set; }
         public int RemainingCount { get; set; }
     }
@@ -177,8 +174,13 @@ namespace Unity.FoxgloveSDK.RemoteGateway
                 RemoteGatewayNativeMethods.FoxgloveConnectionStatus.Connected));
             var replacementStatusAccepted = queue.TryEnqueue(RemoteGatewayEvent.ConnectionStatusChanged(
                 RemoteGatewayNativeMethods.FoxgloveConnectionStatus.Connected));
+            var dropsBeforeWorkReplacement = queue.DroppedCount;
             var workReplacementAccepted = queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(
                 RemoteGatewayEventKind.ClientSubscribed, 3U));
+            var workReplacementDropCount = queue.DroppedCount - dropsBeforeWorkReplacement;
+            if (workReplacementDropCount != 1)
+                throw new InvalidOperationException($""Expected one FIFO eviction when adding work to the full queue, but the drop counter increased by {workReplacementDropCount}."");
+
             var peakCount = queue.Count;
 
             var controller = new FoxgloveRemoteGatewayController();
@@ -200,27 +202,6 @@ namespace Unity.FoxgloveSDK.RemoteGateway
                 DroppedCount = queue.DroppedCount,
                 PeakCount = peakCount,
                 RemainingCount = queue.Count
-            };
-        }
-
-        public static QueueProbeResult SingleWorkFifoOverflow()
-        {
-            var queue = new RemoteGatewayEventQueue(2);
-            var firstAccepted = queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(RemoteGatewayEventKind.ClientSubscribed, 1U));
-            var secondAccepted = queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(RemoteGatewayEventKind.ClientSubscribed, 2U));
-            var droppedBeforeOverflow = queue.DroppedCount;
-            var replacementAccepted = queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(RemoteGatewayEventKind.ClientSubscribed, 3U));
-            var droppedAfterOverflow = queue.DroppedCount;
-            var retained = new List<RemoteGatewayEvent>();
-            queue.DrainTo(retained, int.MaxValue);
-
-            return new QueueProbeResult
-            {
-                WorkAccepted = firstAccepted && secondAccepted,
-                WorkReplacementAccepted = replacementAccepted,
-                DroppedBeforeOverflow = droppedBeforeOverflow,
-                DroppedCount = droppedAfterOverflow,
-                RetainedClientIds = retained.ConvertAll(item => item.ClientId).ToArray()
             };
         }
 
