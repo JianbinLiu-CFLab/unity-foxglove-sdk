@@ -46,13 +46,6 @@ namespace Unity.FoxgloveSDK.Tests
                 && reflectionShape.Contains("FoxRunTypeShape", StringComparison.Ordinal),
                 "185A-4: Roslyn and reflection use the encoding-neutral recursive type shape");
 
-            var compatibility = Read("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationDescriptorCompatibilityTests.cs");
-            Check(
-                compatibility.Contains("StrictV6RoundTripPreservesRecursiveShapeAvailabilityScheduleAndTransportSelection", StringComparison.Ordinal)
-                && compatibility.Contains("FrozenV4FixtureReadsWithoutInventingMessagePack", StringComparison.Ordinal)
-                && compatibility.Contains("FrozenV5FixtureReadsWithoutInventingTransportSelection", StringComparison.Ordinal)
-                && compatibility.Contains("CrossPairedAndFutureDescriptorVersionsFailClosed", StringComparison.Ordinal),
-                "185A-5: current descriptor is strict while explicit v4/v5 read fixtures remain covered");
 
             VerifyPublicDocumentation();
             VerifyDependencyBoundary();

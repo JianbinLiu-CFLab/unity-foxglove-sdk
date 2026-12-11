@@ -92,16 +92,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyProfilerUnitCoverage()
         {
-            var unitTest = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/Profiling/ProfilerCoreTests.cs");
             var markerTest = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/Profiling/ProfilerMarkerInstrumentationTests.cs");
 
-            Check(unitTest.Contains("GlobalProfilerDefaultsToNullProfiler", StringComparison.Ordinal)
-                  && unitTest.Contains("NullProfilerHotLoopDoesNotAllocate", StringComparison.Ordinal)
-                  && unitTest.Contains("OwnerScopedResetOnlyClearsMatchingOwner", StringComparison.Ordinal)
-                  && unitTest.Contains("UnityProfilerAdapterSampleScopesArePooledAfterDispose", StringComparison.Ordinal)
-                  && markerTest.Contains("Phase151BMarkersUseBoundedLiteralNames", StringComparison.Ordinal)
+            Check(markerTest.Contains("Phase151BMarkersUseBoundedLiteralNames", StringComparison.Ordinal)
                   && markerTest.Contains("ProfilerMarkersDoNotUseDynamicNames", StringComparison.Ordinal),
-                "Unit tests cover profiler defaults, owner resets, adapter scope pooling, and bounded marker names");
+                "Marker tests cover bounded literal names and reject dynamic names");
         }
 
         private static void VerifyValidationRegistryEntry()

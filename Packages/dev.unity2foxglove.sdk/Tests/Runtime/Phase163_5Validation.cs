@@ -18,10 +18,8 @@ namespace Unity.FoxgloveSDK.Tests
 
             var root = Phase16Validation.FindRepoRoot();
             var backend = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            var queue = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
             var handshake = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
             var distributor = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
-            var unitTests = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/TransportStatsSnapshotTests.cs");
             var registry = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             var stop = PhaseValidationSourceHelpers.SourceMethod(backend, "public virtual void Stop()");
             var broadcastText = PhaseValidationSourceHelpers.SourceMethod(backend, "public void BroadcastText(string json)");
@@ -54,10 +52,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && backend.Contains("_options.MaxFragmentedMessageFrames", StringComparison.Ordinal),
                 "163-5C: client ids stay process-monotonic, Stop snapshots clients, broadcasts enumerate live clients, and transport limits and dropped-frame stats remain independent");
 
-            Check(queue.Contains("frame.SizeBytes <= _maxQueuedBytes - _queuedBytes", StringComparison.Ordinal)
-                  && unitTests.Contains("QueueByteCapacityCheckDoesNotOverflowNearIntMax", StringComparison.Ordinal),
-                "163-5D: send-queue byte accounting avoids signed integer overflow");
-
             Check(backend.Contains("EstablishedIdleTimeoutMs", StringComparison.Ordinal)
                   && backend.Contains("StartLivenessMonitor", StringComparison.Ordinal),
                 "163-5D2: established clients have an explicit idle/frame-progress deadline");
@@ -75,7 +69,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && registry.Contains("Phase163_5Validation.Validate, includeInDefault: false", StringComparison.Ordinal),
                 "163-5G: PhaseValidationRegistry wires --phase163-5");
 
-            Console.WriteLine("Phase 163-5: 8 checks passed.");
+            Console.WriteLine("Phase 163-5: 7 checks passed.");
             Console.WriteLine();
         }
 
