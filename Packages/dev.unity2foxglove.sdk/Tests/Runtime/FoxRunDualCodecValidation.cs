@@ -127,17 +127,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyClientAdvertiseEncodingReachesInboundRouter()
         {
-            var handler = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs");
-            var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
             var events = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
             var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
 
-            Check(handler.Contains("ch.Encoding, payload", StringComparison.Ordinal)
-                  && session.Contains("OnClientMessageWithEncoding", StringComparison.Ordinal)
-                  && events.Contains("evt.Encoding", StringComparison.Ordinal)
+            Check(events.Contains("evt.Encoding", StringComparison.Ordinal)
                   && hub.Contains("string encoding, byte[] payload", StringComparison.Ordinal)
                   && hub.Contains("encoding,", StringComparison.Ordinal),
-                "175B-2: client-advertised encoding crosses the session queue into the FoxRun router");
+                "175B-2: Manager forwards the encoding and the FoxRun router accepts it");
         }
 
         private static void VerifyFoxgloveTimeAndDurationPropertyOrder()

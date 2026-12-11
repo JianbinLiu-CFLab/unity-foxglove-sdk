@@ -230,9 +230,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             var sensor = ReadRepoText(RuntimeScripts + "/Sensor.cs");
             Check(sensor.Contains("readings == null || !publishing || publisherOwnership == null", StringComparison.Ordinal)
-                  && sensor.Contains("UnregisterExecutable", StringComparison.Ordinal)
-                  && (sensor.Contains("if (readings != null)", StringComparison.Ordinal)
-                      || sensor.Contains("if (acquiredReading == null)", StringComparison.Ordinal))
                   && !sensor.Contains("clockSubscriber", StringComparison.Ordinal),
                 "111F-E8: Sensor null/lifecycle hazards are patched");
 

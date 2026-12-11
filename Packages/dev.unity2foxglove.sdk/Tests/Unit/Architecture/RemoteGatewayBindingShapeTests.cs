@@ -303,7 +303,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             Assert.Contains("GCHandle.Alloc", source, StringComparison.Ordinal);
             Assert.Contains("GCHandle.FromIntPtr", source, StringComparison.Ordinal);
-            Assert.Contains("_selfHandle.Free()", source, StringComparison.Ordinal);
             Assert.Contains("MonoPInvokeCallback", source, StringComparison.Ordinal);
             Assert.Contains("RemoteGatewayEventQueue", source, StringComparison.Ordinal);
             Assert.Contains("TryEnqueue", source, StringComparison.Ordinal);

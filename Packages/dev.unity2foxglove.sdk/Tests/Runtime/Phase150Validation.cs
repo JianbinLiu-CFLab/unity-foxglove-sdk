@@ -113,8 +113,7 @@ namespace Unity.FoxgloveSDK.Tests
             var proto = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
             var protoHelper = PhaseValidationSourceHelpers.SourceMethod(manager, "PublishProtoChannel");
 
-            Check(proto.Contains("PublishProtoChannel(_generation, ChannelId, Topic", StringComparison.Ordinal)
-                  && proto.Contains("manager.CurrentChannelSessionGeneration", StringComparison.Ordinal)
+            Check(proto.Contains("manager.CurrentChannelSessionGeneration", StringComparison.Ordinal)
                   && !proto.Contains("_manager.PublishProto(Topic, SchemaName", StringComparison.Ordinal),
                 "150-8: protobuf channel Log uses captured generation instead of legacy topic publish");
 

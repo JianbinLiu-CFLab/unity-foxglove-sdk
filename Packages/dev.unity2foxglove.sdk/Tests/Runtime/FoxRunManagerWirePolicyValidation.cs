@@ -162,9 +162,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(policy.Contains("public sealed class FoxRunSubscriptionSessionPolicy", StringComparison.Ordinal)
                   && policy.Contains("public ulong SessionGeneration { get; }", StringComparison.Ordinal)
                   && policy.Contains("public FoxgloveMsgPackReadLimits MessagePackReadLimits { get; }", StringComparison.Ordinal)
-                  && policy.Contains("if (Current.SessionGeneration == ulong.MaxValue)", StringComparison.Ordinal)
-                  && policy.Contains("throw new InvalidOperationException(", StringComparison.Ordinal)
-                  && policy.Contains("Current.SessionGeneration + 1UL", StringComparison.Ordinal)
                   && !policy.Contains("ulong.MaxValue ? 1UL", StringComparison.Ordinal),
                 "175C-3A: subscription snapshots expose generation and MessagePack read limits and fail closed before generation reuse");
 

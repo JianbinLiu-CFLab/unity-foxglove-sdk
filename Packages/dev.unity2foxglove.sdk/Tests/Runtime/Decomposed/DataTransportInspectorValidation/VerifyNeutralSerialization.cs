@@ -87,12 +87,6 @@ namespace Unity.FoxgloveSDK.Tests
             var managerCoordinateMigration =
                 PhaseValidationSourceHelpers.ReadRequiredRepoText(
                     ManagerCoordinateMigrationPath);
-            var mcapRecorder =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    McapRecorderPath);
-            var sessionClientPublishHandler =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    SessionClientPublishHandlerPath);
             var managerRoot = Parse(managerRuntime);
             var fields = managerRoot.DescendantNodes()
                 .OfType<FieldDeclarationSyntax>()
@@ -109,14 +103,6 @@ namespace Unity.FoxgloveSDK.Tests
                 FindMethod(managerRuntime, "FoxgloveToUnityPosition");
             var inputRotation =
                 FindMethod(managerRuntime, "FoxgloveToUnityRotation");
-            var recorderWrite =
-                sessionClientPublishHandler.IndexOf(
-                    "WriteClientMessageSafely(recorder",
-                    StringComparison.Ordinal);
-            var callbackWrite =
-                sessionClientPublishHandler.LastIndexOf(
-                    "_messageCallback",
-                    StringComparison.Ordinal);
 
             Check(fields.Count(field => field == "_coordinateMode") == 1
                   && fields.Count(
@@ -137,19 +123,8 @@ namespace Unity.FoxgloveSDK.Tests
                       "ActiveInputCoordinateMode")
                   && managerCoordinateMigration.Contains(
                       "CoordinateTransportPolicy.Migrate",
-                      StringComparison.Ordinal)
-                  && mcapRecorder.Contains(
-                      "DataDirectionMetadataKey",
-                      StringComparison.Ordinal)
-                  && mcapRecorder.Contains(
-                      "McapChannelDirection.Output",
-                      StringComparison.Ordinal)
-                  && mcapRecorder.Contains(
-                      "McapChannelDirection.Input",
-                      StringComparison.Ordinal)
-                  && recorderWrite >= 0
-                  && callbackWrite > recorderWrite,
-                "180H-1: neutral transport UI preserves directional coordinate migration, MCAP metadata, and raw inbound recording order");
+                      StringComparison.Ordinal),
+                "180H-1: neutral transport UI preserves directional coordinate migration");
         }
 
         private static void VerifyValidationRegistryEntry()

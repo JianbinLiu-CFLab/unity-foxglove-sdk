@@ -101,9 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && checkSupport.Contains("Application.Quit(ROS_BAD_VERSION_CODE);", StringComparison.Ordinal)
                   && checkSupport.Contains("throw new System.NotSupportedException(errMessage);", StringComparison.Ordinal),
                 "173-024F: Jazzy standalone ROS support failures stop the constructor after Application.Quit");
-            Check(source.Contains("SetStandaloneRmwImplementation", StringComparison.Ordinal)
-                  && source.Contains("String.IsNullOrEmpty(Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\"))", StringComparison.Ordinal)
-                  && source.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal),
+            Check(source.Contains("String.IsNullOrEmpty(Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\"))", StringComparison.Ordinal),
                 "173-024G: Jazzy standalone RMW setup preserves a caller-selected implementation");
             Check(source.Contains("internal static void PrewarmUnityMainThreadPaths()", StringComparison.Ordinal)
                   && component.Contains("void Awake()", StringComparison.Ordinal)

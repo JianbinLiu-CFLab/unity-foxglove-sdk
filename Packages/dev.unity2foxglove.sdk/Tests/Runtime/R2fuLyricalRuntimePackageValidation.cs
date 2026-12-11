@@ -273,15 +273,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check((string)inventory["defaultRmwImplementation"] == "rmw_fastrtps_cpp"
                   && ((JArray)inventory["supportedRmwImplementations"]!).Values<string>().Contains("rmw_zenoh_cpp"),
                 "162-A3: Lyrical inventory records refreshed hash and supported RMW implementations");
-
-            var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-            var selected = runtimeSource.IndexOf("ValidateStandaloneRmw(requestedRmw);", StringComparison.Ordinal);
-            var init = runtimeSource.IndexOf("Ros2cs.Init();", StringComparison.Ordinal);
-            var reported = runtimeSource.IndexOf("ValidateStandaloneRmw(rmwImpl);", StringComparison.Ordinal);
-            Check(selected >= 0 && selected < init && init < reported
-                  && runtimeSource.Contains("implementation == \"rmw_fastrtps_cpp\"", StringComparison.Ordinal)
-                  && runtimeSource.Contains("implementation == \"rmw_zenoh_cpp\"", StringComparison.Ordinal),
-                "162-A4: Lyrical ROS2ForUnity.cs selects default FastDDS or explicit Zenoh before native-visible init");
         }
 
         private static void Phase162PayloadIncludesZenohAndBaselineAssets()

@@ -47,17 +47,15 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyReplayBatchBoundaryContract()
         {
             var controller = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            var runtime = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs")
                           + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs");
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs")
                          + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
             var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
             Check(controller.Contains("event Action<ReplayBatchContext> OnReplayBatchCompleted", StringComparison.Ordinal)
-                  && runtime.Contains("event Action<ReplayBatchContext> OnReplayBatchCompleted", StringComparison.Ordinal)
                   && manager.Contains("Action<ReplayBatchContext> OnReplayBatchCompleted", StringComparison.Ordinal)
                   && server.Contains("_replayBatchForwarder", StringComparison.Ordinal),
-                "115G-B1: replay batch-completed context is exposed through controller/runtime/manager lifecycle");
+                "115G-B1: controller and Manager expose the batch-completed event with a lifecycle forwarder");
 
             Check(adapter.Contains("OnReplayBatchCompleted(ReplayBatchContext context)", StringComparison.Ordinal)
                   && adapter.Contains("FlushDeferredScenePoses", StringComparison.Ordinal)

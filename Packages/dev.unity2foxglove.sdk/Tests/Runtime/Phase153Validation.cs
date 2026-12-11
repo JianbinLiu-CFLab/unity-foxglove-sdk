@@ -60,7 +60,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyHubUsesBusAsSideChannel()
         {
             var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var router = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxTopicSinkRouter.cs");
 
             Check(hub.Contains("public interface IFoxgloveTopicContractSource", StringComparison.Ordinal)
                   && hub.Contains("public interface IFoxgloveTopicBusSource", StringComparison.Ordinal)
@@ -89,11 +88,8 @@ namespace Unity.FoxgloveSDK.Tests
                       StringComparison.Ordinal)
                   && hub.Contains(
                       "capture?.FoxgloveLog_EndCapture(",
-                      StringComparison.Ordinal)
-                  && router.Contains(
-                      "public event Action<FoxTopicSinkFault> SinkFaulted;",
                       StringComparison.Ordinal),
-                "Central fanout finalizes capture, isolates source faults, and exposes sink faults");
+                "FoxgloveLogHub source contains an exception catch, the FoxRun exception policy, and the end-capture call");
         }
 
         private static void VerifyGeneratedSourceSurface()

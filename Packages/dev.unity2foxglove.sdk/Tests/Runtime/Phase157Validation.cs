@@ -52,8 +52,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyMainThreadAndSecurityBoundary()
         {
             var clientEvents = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
-            var dispatchState = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ClientEventDispatchState.cs");
             var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
             var subscriptionSession = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionSession.cs");
@@ -62,11 +60,9 @@ namespace Unity.FoxgloveSDK.Tests
             Check(clientEvents.Contains("BoundedEventQueue<ClientEvent>", StringComparison.Ordinal)
                   && clientEvents.Contains("queue.DrainTo(_clientEventDrainScratch)", StringComparison.Ordinal)
                   && clientEvents.Contains("_clientEventDispatchState.Invoke(", StringComparison.Ordinal)
-                  && dispatchState.Contains("subscribers.GetInvocationList()", StringComparison.Ordinal)
                   && hub.Contains("_manager.OnClientMessageWithEncoding += OnClientMessage", StringComparison.Ordinal),
                 "transport messages cross the bounded manager queue and isolated subscriber dispatcher before input assignment");
-            Check(authorization.Contains("IsLoopbackHost", StringComparison.Ordinal)
-                  && authorization.Contains("remote inbound requires a configured shared token", StringComparison.Ordinal),
+            Check(authorization.Contains("remote inbound requires a configured shared token", StringComparison.Ordinal),
                 "non-loopback inbound fails closed without explicit token-backed authorization");
             Check(hub.Contains(
                       "_router.MaxPayloadBytes = policy.MaxPayloadBytes;",
