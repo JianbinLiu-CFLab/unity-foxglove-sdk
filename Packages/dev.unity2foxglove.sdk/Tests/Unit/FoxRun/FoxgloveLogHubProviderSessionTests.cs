@@ -69,6 +69,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             Assert.Equal(0, fixture.Source.RecordingReadinessChecks);
             Assert.Equal(0, fixture.Source.RecordingPublishes);
             Assert.Equal(1, fixture.Source.WebSocketEncodingSets);
+            Assert.Equal((0, FoxRunEncoding.MessagePack), fixture.Source.EncodingAtCapture);
         }
 
         [Fact]
@@ -357,6 +358,8 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             public int RecordingPolicyMarks { get; private set; }
             public int CaptureEnds { get; private set; }
             public int WebSocketEncodingSets { get; private set; }
+            private (int Topic, FoxRunEncoding Encoding) _requestedEncoding;
+            internal (int Topic, FoxRunEncoding Encoding) EncodingAtCapture { get; private set; }
             public int Revision { get; set; }
 
             public int FoxgloveLog_TopicCount => 1;
@@ -403,7 +406,10 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
 
             public bool FoxgloveLog_BeginCapture(
                 int topicIndex)
-                => true;
+            {
+                EncodingAtCapture = _requestedEncoding;
+                return true;
+            }
 
             public void FoxgloveLog_EndCapture(
                 int topicIndex)
@@ -443,6 +449,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 int topicIndex,
                 FoxRunEncoding encoding)
             {
+                _requestedEncoding = (topicIndex, encoding);
                 WebSocketEncodingSets++;
             }
 
