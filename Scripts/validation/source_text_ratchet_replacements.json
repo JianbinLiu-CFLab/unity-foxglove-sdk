@@ -5217,7 +5217,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
-          "sha256": "cdb5b63eefedb4224b37b3b7a78392b9fb881c823bbbc50aa7e2d40c3bf2d8bd",
+          "sha256": "cc83275ddec9112e146cda1eab56429240218e077405795be153bafca272f83e",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.AdvertiseAndUnadvertiseShareTheDisconnectLifecycleGate",
           "lane": "sdk-xunit"
         },
@@ -5445,7 +5445,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
-          "sha256": "cdb5b63eefedb4224b37b3b7a78392b9fb881c823bbbc50aa7e2d40c3bf2d8bd",
+          "sha256": "cc83275ddec9112e146cda1eab56429240218e077405795be153bafca272f83e",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.AdvertisedEncodingsReachInboundCallbackAndUnknownChannelsAreRejected",
           "lane": "sdk-xunit"
         }
@@ -6121,7 +6121,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
-          "sha256": "cdb5b63eefedb4224b37b3b7a78392b9fb881c823bbbc50aa7e2d40c3bf2d8bd",
+          "sha256": "cc83275ddec9112e146cda1eab56429240218e077405795be153bafca272f83e",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.MessagePackClientAdvertiseIsAcceptedWhenEncodingIsEnabled",
           "lane": "sdk-xunit"
         }
@@ -6141,7 +6141,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "4fa90c6e6593a911710b1ced5dd50379600d0868fda20c09346947e404686b10",
-      "head_signature": "903dab307aa8b694c9e66fb916fbe1056b6784cec984c6f373039722da5f2f8f",
+      "head_signature": "1364cc4842261c63b461fae7176c48e7bd5d240ca04c7c57cbc1213ba2d65908",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
