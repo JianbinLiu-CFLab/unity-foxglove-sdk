@@ -77,9 +77,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && services.Contains("\"Malformed JSON payload\"", StringComparison.Ordinal)
                   && !services.Contains("ParseJsonPayloadBytes", StringComparison.Ordinal),
                 "163-3I: service drain reports missing parsed JSON as malformed payload");
-            Check(status.Contains("[JsonProperty(\"id\")]", StringComparison.Ordinal)
-                  && status.Contains("empty IDs are intentionally omitted", StringComparison.Ordinal)
-                  && status.Contains("ShouldSerializeId() => Id != null && Id.Length > 0", StringComparison.Ordinal),
+            Check(status.Contains("ShouldSerializeId() => Id != null && Id.Length > 0", StringComparison.Ordinal),
                 "163-3J: status id serialization has one explicit empty-id rule");
             Check(session.Contains("_timeBroadcaster.Reset()", StringComparison.Ordinal)
                   && timeBroadcaster.Contains("Interlocked.Exchange(ref _lastBroadcastTicks, 0)", StringComparison.Ordinal),

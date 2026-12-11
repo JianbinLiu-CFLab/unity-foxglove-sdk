@@ -151,9 +151,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && testSurface.Contains("Runtime/Schemas/Proto/**/Channels/**/*.cs", StringComparison.Ordinal)
                   && !unitProject.Contains("Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs", StringComparison.Ordinal)
                   && unitTest.Contains("CSharpCompilation.Create", StringComparison.Ordinal)
-                  && unitTest.Contains("FakeManagerSource", StringComparison.Ordinal)
-                  && unitTest.Contains("ProtoChannelRejectsLogAfterSessionGenerationChanges", StringComparison.Ordinal),
-                "150-11: unit tests compile the proto wrapper in an isolated harness and cover stale generation behavior");
+                  && unitTest.Contains("FakeManagerSource", StringComparison.Ordinal),
+                "150-11: unit tests compile the proto wrapper in an isolated harness");
         }
 
         private static string ReadRepoText(string relativePath)

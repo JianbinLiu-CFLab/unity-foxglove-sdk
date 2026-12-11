@@ -5298,7 +5298,25 @@
       "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.ScanBudgetBoundaryFollowsTheOldestRetainedCandidates",
       "Unity.FoxgloveSDK.Tests.Replay.McapReplayHelperExtractionTests.TickThrottlerPreservesBoundaryLogTimeGroup",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayControllerLifecycleTests.ReplayTransportFanoutDoesNotHoldEngineLock",
-      "Unity.FoxgloveSDK.Tests.Replay.ReplayControllerSessionDispatchTests.ReplacingRecordingDuringTimeBroadcastDoesNotRelabelTheOldTick"
+      "Unity.FoxgloveSDK.Tests.Replay.ReplayControllerSessionDispatchTests.ReplacingRecordingDuringTimeBroadcastDoesNotRelabelTheOldTick",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunGenerationDescriptorCompatibilityTests.StrictV6RoundTripPreservesRecursiveShapeAvailabilityScheduleAndTransportSelection",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunGenerationDescriptorCompatibilityTests.FrozenV4FixtureReadsWithoutInventingMessagePack",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunGenerationDescriptorCompatibilityTests.FrozenV5FixtureReadsWithoutInventingTransportSelection",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunGenerationDescriptorCompatibilityTests.CrossPairedAndFutureDescriptorVersionsFailClosed",
+      "FoxgloveSdk.UnitTests.Schemas.ProtoChannelSessionGuardTests.ProtoChannelRejectsLogAfterSessionGenerationChanges",
+      "FoxgloveSdk.UnitTests.Profiling.ProfilerCoreTests.GlobalProfilerDefaultsToNullProfiler",
+      "FoxgloveSdk.UnitTests.Profiling.ProfilerCoreTests.NullProfilerHotLoopDoesNotAllocate",
+      "FoxgloveSdk.UnitTests.Profiling.ProfilerCoreTests.OwnerScopedResetOnlyClearsMatchingOwner",
+      "FoxgloveSdk.UnitTests.Profiling.ProfilerCoreTests.UnityProfilerAdapterSampleScopesArePooledAfterDispose",
+      "Unity.FoxgloveSDK.UnitTests.RuntimeHarnessTests.DemoFlagsRequireServe",
+      "Unity.FoxgloveSDK.UnitTests.RuntimeHarnessTests.DemoAndDemo3dCannotRunTogether",
+      "Unity.FoxgloveSDK.UnitTests.RuntimeHarnessTests.ListValidationsIncludesLegacyManualToolFlags",
+      "Unity.FoxgloveSDK.UnitTests.RuntimeHarnessTests.ServeIsDisabledInCiEnvironment",
+      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.QueueByteCapacityCheckDoesNotOverflowNearIntMax",
+      "Unity.FoxgloveSDK.UnitTests.SchemaDescriptorImmutabilityTests.ProtobufRegisterAllReusesCachedBase64Content",
+      "Unity.FoxgloveSDK.UnitTests.SchemaDescriptorImmutabilityTests.ProtobufDescriptorLookupReturnsCopies",
+      "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBindingShapeTests.EventQueueReportsOverflowWhenItDropsOldestWork",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionGenerationModelIsCachedUntilDiscoveryIsInvalidated"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
@@ -5334,7 +5352,20 @@
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.UnregisterDuringEnumerationDefersRemoval",
       "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
-      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp"
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackageWriterTests.RendererAndCheckedInStaticPackageMatchTheExactGoldenUtf8LfFiles",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackageWriterTests.SchemaChangeRequiresExplicitMonotonicRevisionBeforeAnyReplacement",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.NoCustomContractIsExplicitlyNotRequired",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.LockedCurrentSourceIsReadyForSeparateTypesupportBuild",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.MissingSourceAndMissingLockFailWithTypedActions",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.MissingMessageAndTamperedDigestAreDistinguished",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.SchemaChangeRequiresAnExplicitRevisionRatherThanStaleOverwrite",
+      "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.FoxRunRos2CustomContractTests.FixedOutboundBudgetDoesNotExposeTheInboundCopyBudget",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderProducesDeterministicSupportedDtoShape",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.SameSimpleNameAcrossNamespacesGetsDistinctCaseInsensitivePayloadIdentities",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsUnsupportedDtoShapes",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsReservedAndLossyDtoMembers",
+      "Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity.FoxRunR2fuTransportProviderTests.ProviderExposesTheLockedIdAndDuplexCapabilities"
     ]
   }
 }

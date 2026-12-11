@@ -37,8 +37,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && program.Contains("\"GITHUB_ACTIONS\"", StringComparison.Ordinal)
                   && program.Contains("\"TF_BUILD\"", StringComparison.Ordinal),
                 "163-57A-1: --serve is blocked in CI-like environments before starting the manual server");
-            Check(harnessTests.Contains("ServeIsDisabledInCiEnvironment", StringComparison.Ordinal)
-                  && harnessTests.Contains("[\"CI\"] = \"true\"", StringComparison.Ordinal),
+            Check(harnessTests.Contains("[\"CI\"] = \"true\"", StringComparison.Ordinal),
                 "163-57A-2: xUnit harness covers the CI --serve guard");
         }
 

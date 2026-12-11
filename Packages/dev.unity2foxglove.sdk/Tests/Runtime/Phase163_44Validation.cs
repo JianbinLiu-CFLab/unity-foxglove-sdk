@@ -211,10 +211,7 @@ namespace Unity.FoxgloveSDK.Tests
             var tests = Read(repoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeHarnessTests.cs");
             Check(tests.Contains("MainCleansTempMcapHelperInFinallyForAllEntrypoints", StringComparison.Ordinal)
                   && tests.Contains("RunTestsDoesNotOwnTempMcapHelperCleanup", StringComparison.Ordinal)
-                  && tests.Contains("RuntimeGitLsFilesDrainsPipesBeforeTimedWait", StringComparison.Ordinal)
-                  && tests.Contains("DemoFlagsRequireServe", StringComparison.Ordinal)
-                  && tests.Contains("DemoAndDemo3dCannotRunTogether", StringComparison.Ordinal)
-                  && tests.Contains("ListValidationsIncludesLegacyManualToolFlags", StringComparison.Ordinal),
+                  && tests.Contains("RuntimeGitLsFilesDrainsPipesBeforeTimedWait", StringComparison.Ordinal),
                 "163-44E-1: xUnit runtime harness tests cover the Phase163-44 lifecycle contracts");
         }
 
