@@ -70,6 +70,23 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             Assert.NotNull(typeof(FoxRunSchemaManifestInfo).GetProperty("SubscriptionBindings"));
             Assert.NotNull(typeof(FoxRunSchemaManifestInfo).Assembly.GetType(
                 "Unity.FoxgloveSDK.Components.FoxRunSchemaSubscriptionBindingInfo"));
+
+            var input = new FoxRunManifestMember(
+                "Demo", "InputPort", "_value", "field", "System.Int32", true, false,
+                string.Empty, "/input", 10f, string.Empty, (int)FoxRunPolicy.FixedRate, 0f,
+                flow: (int)FoxRunFlow.Subscribe, generatesWebSocketCodec: false,
+                subscribeTransportId: "unity2foxglove.r2fu");
+            var manifest = FoxRunManifestBuilder.Build(new[] { input },
+                manifestVersion: FoxrunManifestWriter.CurrentManifestVersion);
+            var section = manifest.Sections.Subscriptions;
+            Assert.Single(section.Bindings);
+            var generated = FoxRunSchemaInfoWriter.GenerateSource(manifest);
+            Assert.True(FoxRunSchemaInfoWriter.VerifyGeneratedInfo(manifest, generated).IsValid);
+
+            var corrupted = generated.Replace(section.ManifestHash, "invalid", StringComparison.Ordinal);
+            var verification = FoxRunSchemaInfoWriter.VerifyGeneratedInfo(manifest, corrupted);
+            Assert.False(verification.IsValid);
+            Assert.Equal("SubscriptionManifestHash mismatch.", Assert.Single(verification.Errors));
         }
 
 

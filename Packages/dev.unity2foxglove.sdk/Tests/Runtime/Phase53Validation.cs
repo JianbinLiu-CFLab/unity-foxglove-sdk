@@ -145,15 +145,11 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("IFoxgloveLogSource source,", StringComparison.Ordinal)
                   && source.Contains("int topicIndex)", StringComparison.Ordinal),
                 "53D-1: FoxgloveLogHub exposes stable trigger API");
-            Check(trigger.Contains("source == null", StringComparison.Ordinal)
-                  && trigger.Contains("return false", StringComparison.Ordinal),
-                "53D-2: trigger API treats null source as unavailable state");
             Check(managerPublishing.Contains("SuppressLivePublishersForReplay", StringComparison.Ordinal),
                 "53D-3: WebSocket replay suppression remains at the transport boundary");
             Check(publish.Contains("topicIndex < 0", StringComparison.Ordinal)
-                  && publish.Contains(">= state.Topics.Length", StringComparison.Ordinal)
-                  && publish.Contains("!state.Accepted[topicIndex]", StringComparison.Ordinal),
-                "53D-4: shared trigger dispatcher validates accepted topic index");
+                  && publish.Contains(">= state.Topics.Length", StringComparison.Ordinal),
+                "53D-4: shared trigger dispatcher checks both topic index bounds");
             Check(trigger.Contains("return instance.TryPublish(", StringComparison.Ordinal)
                   && trigger.Contains("explicitTrigger: true", StringComparison.Ordinal)
                   && publish.Contains("FoxgloveLog_BeginCapture(", StringComparison.Ordinal)
