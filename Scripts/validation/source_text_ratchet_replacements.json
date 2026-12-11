@@ -1365,7 +1365,7 @@
       "validation_flag": "--phase153",
       "class": "HARNESS",
       "base_signature": "4e9da041c19041250297d21f765a38600958012a09a727e011d7890034f6847a",
-      "head_signature": "2df11d56d447836977c74dbe6684a9ff84da24ad0b2c82657b97c2a815b36a2c",
+      "head_signature": "8a5a95639ee3315a2aa315d502825bdcf1a516a900feace4004130fc73cb8e20",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
@@ -1400,7 +1400,7 @@
       "validation_flag": "--phase155",
       "class": "HARNESS",
       "base_signature": "911e6f671ca94ad8764a996352c9d825e94550d3a908be22409bc37e319465cc",
-      "head_signature": "1d43990dac49bde4aaead7fd72eb7acc9594f92fcdef5799854b35ad9717b7c5",
+      "head_signature": "82097856345b5b97c0127acf63439e22f1758bd363df726d6f43ad9c3d89d7ec",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
