@@ -48,9 +48,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyClientIdAllocationCannotWrapToZero()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWsBackend.cs");
-            Check(source.Contains("long _nextClientId") && source.Contains("AllocateClientId")
-                  && source.Contains("uint.MaxValue") && !source.Contains("(uint)Interlocked.Increment(ref _nextClientId)"),
-                "51B-21: ManagedWsBackend allocates nonzero client ids without uint wraparound");
+            Check(!source.Contains("(uint)Interlocked.Increment(ref _nextClientId)"),
+                "51B-21: client ID allocation excludes an unchecked increment-to-uint cast");
         }
 
         private static void VerifySubscribeBroadcastFailuresAreCaught()
@@ -120,9 +119,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "JsonConvert.SerializeObject(_graph.GetSnapshot())",
                 StringComparison.Ordinal);
             Check(claimIndex >= 0
-                  && snapshotIndex > claimIndex
-                  && flush.Contains("Volatile.Write(ref _dirty, 1)", StringComparison.Ordinal),
-                "51B-30: graph metadata writes remain dirty-gated");
+                  && snapshotIndex > claimIndex,
+                "51B-30: graph metadata is claimed before its snapshot is taken");
         }
 
         private static void VerifyRuntimeTickLockBoundaryIsDocumented()

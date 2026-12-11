@@ -87,13 +87,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public async Task GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot()
         {
-            using var stream = new MemoryStream();
+            using var stream = new GraphMetadataStream();
             using var recorder = new McapRecorder(stream, leaveOpen: true);
             using var transport = new BlockingTransport();
-            var handler = new SessionGraphHandler(transport, new ConsoleLogger(), () => recorder);
+            McapRecorder attached = null;
+            var log = Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.CaptureSessionWarnings(out var warnings);
+            var handler = new SessionGraphHandler(transport, log, () => attached);
 
             handler.Subscribe(187);
             handler.SetUnityPublishedTopic("/phase187/before");
+            handler.BroadcastUpdate();
+            attached = recorder;
             transport.Arm();
 
             var broadcast = Task.Run(handler.BroadcastUpdate);
@@ -106,6 +110,37 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             await broadcast;
 
             Assert.Equal(1, ReadPrivateField<int>(handler, "_dirty"));
+            stream.FailNextPositionRead = true;
+            handler.BroadcastUpdate();
+            Assert.Contains(warnings, warning => warning.Contains("will retry after the next graph broadcast"));
+            handler.BroadcastUpdate();
+            recorder.Dispose();
+            stream.Position = 0;
+            using var reader = new McapReader(stream);
+            var snapshots = reader.ReadSummary().MetadataIndexes.FindAll(index => index.Name == "foxglove.connection_graph");
+            Assert.Equal(2, snapshots.Count);
+            var first = reader.ReadMetadataAt(snapshots[0].Offset).Metadata["value"];
+            var last = reader.ReadMetadataAt(snapshots[1].Offset).Metadata["value"];
+            Assert.Contains("/phase187/before", first);
+            Assert.DoesNotContain("/phase187/during", first);
+            Assert.Contains("/phase187/during", last);
+        }
+
+        private sealed class GraphMetadataStream : MemoryStream
+        {
+            internal bool FailNextPositionRead { get; set; }
+
+            public override long Position
+            {
+                get
+                {
+                    if (!FailNextPositionRead)
+                        return base.Position;
+                    FailNextPositionRead = false;
+                    throw new IOException("Graph metadata write unavailable.");
+                }
+                set => base.Position = value;
+            }
         }
 
         [Fact]
@@ -348,12 +383,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RuntimeStartFailureDisposesPartiallyStartedSessionBeforeRethrowing()
         {
-            var transport = new ThrowingStopTransport { ThrowOnNextStart = true };
-            var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry());
+            var transport = new ThrowingStopTransport { ThrowOnNextStart = true, ThrowOnNextStop = true };
+            var log = Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.CaptureSessionWarnings(out var warnings);
+            var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry(), log);
 
             try
             {
-                Assert.Throws<InvalidOperationException>(() => runtime.Start("phase187-start-failure"));
+                var failure = Assert.Throws<InvalidOperationException>(() => runtime.Start("phase187-start-failure"));
+                Assert.Same(transport.StartFailure, failure);
+                Assert.Contains(warnings, warning => warning.Contains("preserving the original Start exception")
+                    && warning.Contains("stop failure"));
                 Assert.Equal(0, transport.HandlerCount);
                 Assert.False(transport.IsRunning);
 

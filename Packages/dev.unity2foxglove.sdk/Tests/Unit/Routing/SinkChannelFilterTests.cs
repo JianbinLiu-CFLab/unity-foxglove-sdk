@@ -150,6 +150,14 @@ namespace Unity.FoxgloveSDK.UnitTests
 
             RegisterJsonChannel(session, 1, "/filter/no-demand");
             Assert.False(session.HasChannelDemand(1));
+            Assert.False(session.HasChannelDemand(99));
+
+            session.SetSinkChannelFilter(FoxgloveSinkKind.McapRecording, new PredicateFilter(_ => true));
+            Assert.False(session.HasChannelDemand(1));
+            RegisterJsonChannel(session, 2, "/filter/recorder-demand");
+            Assert.True(session.HasChannelDemand(2));
+            session.SetRecorder(null);
+            Assert.False(session.HasChannelDemand(2));
 
             session.SetSinkChannelFilter(FoxgloveSinkKind.LiveWebSocket, new PredicateFilter(_ => true));
             transport.SimulateConnected(7);

@@ -27,32 +27,37 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
         public void AdvertisedEncodingsReachInboundCallbackAndUnknownChannelsAreRejected()
         {
             var transport = new ClientPublishTransport();
-            var received = new List<(string topic, string encoding, string payload)>();
+            var received = new List<(uint client, uint channel, string topic, string encoding, string payload)>();
             using var session = new FoxgloveSession("session-client-encoding", transport);
             session.EnableProtobuf();
-            session.OnClientMessageWithEncoding += (_, _, topic, encoding, payload) =>
-                received.Add((topic, encoding, Encoding.UTF8.GetString(payload)));
+            session.OnClientMessageWithEncoding += (client, channel, topic, encoding, payload) =>
+                received.Add((client, channel, topic, encoding, Encoding.UTF8.GetString(payload)));
 
             transport.ReceiveText(11,
                 "{\"op\":\"advertise\",\"channels\":[{\"id\":1,\"topic\":\"/phase175/json\",\"encoding\":\"json\"},{\"id\":2,\"topic\":\"/phase175/protobuf\",\"encoding\":\"protobuf\"}]}");
             transport.ReceiveBinary(11, ClientMessageFrame(1, "json-payload"));
             transport.ReceiveBinary(11, ClientMessageFrame(2, "protobuf-payload"));
             transport.ReceiveBinary(11, ClientMessageFrame(3, "must-not-dispatch"));
+            transport.ReceiveText(12, "{\"op\":\"advertise\",\"channels\":[{\"id\":1,\"topic\":\"/other\",\"encoding\":\"json\"}]}");
+            transport.ReceiveBinary(12, ClientMessageFrame(1, "other-payload"));
 
             Assert.Collection(
                 received,
                 message =>
                 {
                     Assert.Equal("/phase175/json", message.topic);
+                    Assert.Equal((11u, 1u), (message.client, message.channel));
                     Assert.Equal("json", message.encoding);
                     Assert.Equal("json-payload", message.payload);
                 },
                 message =>
                 {
                     Assert.Equal("/phase175/protobuf", message.topic);
+                    Assert.Equal((11u, 2u), (message.client, message.channel));
                     Assert.Equal("protobuf", message.encoding);
                     Assert.Equal("protobuf-payload", message.payload);
-                });
+                },
+                message => Assert.Equal((12u, 1u, "/other", "json", "other-payload"), message));
         }
 
         [Fact]
@@ -75,23 +80,37 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             Assert.Empty(received);
         }
 
-        [Fact]
-        public void MessagePackClientAdvertiseIsAcceptedWhenEncodingIsEnabled()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void MessagePackClientAdvertiseIsAcceptedWhenEncodingIsEnabled(bool useRuntime)
         {
             var transport = new ClientPublishTransport();
-            var received = new List<string>();
-            using var session = new FoxgloveSession("session-client-msgpack", transport);
-            session.EnableMessageEncoding("msgpack");
-            session.OnClientMessageWithEncoding += (_, _, _, encoding, _) => received.Add(encoding);
-            transport.Connect(11);
-            var serverInfo = JObject.Parse(transport.SentTexts[0]);
-            Assert.Contains("msgpack", serverInfo["supportedEncodings"]!.Values<string>());
+            using var direct = useRuntime ? null : new FoxgloveSession("session-client-msgpack", transport);
+            using var runtime = useRuntime
+                ? new FoxgloveRuntime(transport, new SystemClock(), new Unity.FoxgloveSDK.Schemas.DefaultSchemaRegistry())
+                : null;
+            direct?.EnableMessageEncoding("msgpack");
+            runtime?.EnableMessageEncoding("msgpack");
 
-            transport.ReceiveText(11,
-                "{\"op\":\"advertise\",\"channels\":[{\"id\":1,\"topic\":\"/phase185/messagepack/full-duplex\",\"encoding\":\"msgpack\"}]}");
-            transport.ReceiveBinary(11, ClientMessageFrame(1, "msgpack-payload"));
+            for (var generation = 0; generation < (useRuntime ? 2 : 1); generation++)
+            {
+                runtime?.Start("runtime-client-msgpack", port: 0);
+                var session = direct ?? runtime.Session;
+                var received = new List<string>();
+                transport.SentTexts.Clear();
+                session.OnClientMessageWithEncoding += (_, _, _, encoding, _) => received.Add(encoding);
+                transport.Connect(11);
+                var serverInfo = JObject.Parse(transport.SentTexts[0]);
+                Assert.Contains("msgpack", serverInfo["supportedEncodings"]!.Values<string>());
 
-            Assert.Equal(new[] { "msgpack" }, received);
+                transport.ReceiveText(11,
+                    "{\"op\":\"advertise\",\"channels\":[{\"id\":1,\"topic\":\"/phase185/messagepack/full-duplex\",\"encoding\":\"msgpack\"}]}");
+                transport.ReceiveBinary(11, ClientMessageFrame(1, "msgpack-payload"));
+
+                Assert.Equal(new[] { "msgpack" }, received);
+                runtime?.Stop();
+            }
         }
 
         [Fact]
@@ -199,7 +218,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
         public void AdvertiseAndUnadvertiseShareTheDisconnectLifecycleGate()
         {
             var transport = new ClientPublishTransport();
-            using var session = new FoxgloveSession("session-client-lifecycle", transport);
+            var log = FoxgloveSessionWireTests.CaptureSessionWarnings(out var warnings);
+            using var session = new FoxgloveSession("session-client-lifecycle", transport, logger: log);
             var lifecycleGate = typeof(FoxgloveSession)
                 .GetField("_channelLifecycleLock", BindingFlags.Instance | BindingFlags.NonPublic)
                 ?.GetValue(session);
@@ -214,6 +234,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
                 lifecycleGate,
                 () => transport.ReceiveText(11,
                     "{\"op\":\"unadvertise\",\"channelIds\":[1]}"));
+
+            transport.ReceiveText(11, "{\"op\":\"subscribeConnectionGraph\"}");
+            var graphUpdates = transport.SentTexts.FindAll(text => text.Contains("connectionGraphUpdate")).Count;
+            Assert.True(graphUpdates > 0);
+            transport.ReceiveText(11, "{\"op\":\"unadvertise\",\"channelIds\":null}");
+            Assert.Equal(graphUpdates, transport.SentTexts.FindAll(text => text.Contains("connectionGraphUpdate")).Count);
+            Assert.Empty(warnings);
         }
 
         private static void AssertWaitsForLifecycleGate(object lifecycleGate, Action operation)

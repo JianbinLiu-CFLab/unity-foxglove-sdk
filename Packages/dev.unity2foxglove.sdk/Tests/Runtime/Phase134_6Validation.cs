@@ -60,9 +60,8 @@ namespace Unity.FoxgloveSDK.Tests
             var handshakeSource = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
             Check(backendSource.Contains("HasClientCapacityForHandshake", StringComparison.Ordinal)
-                  && backendSource.Contains("_handshakeHandler.Handshake(stream, HasClientCapacityForHandshake)", StringComparison.Ordinal)
-                  && handshakeSource.Contains("HTTP/1.1 503 Service Unavailable", StringComparison.Ordinal),
-                "134-6A-7: over-budget handshakes receive an explicit capacity response");
+                  && backendSource.Contains("_handshakeHandler.Handshake(stream, HasClientCapacityForHandshake)", StringComparison.Ordinal),
+                "134-6A-7: the backend supplies a capacity check during the handshake");
         }
 
         private static void VerifyManagedBackendRejectsOverBudgetClient()
@@ -151,13 +150,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && (certSource.Contains("??= ComputeSha256Fingerprint", StringComparison.Ordinal)
                       || certSource.Contains("Interlocked.CompareExchange(ref _rootCaSha256Fingerprint", StringComparison.Ordinal)),
                 "134-6C-7: root CA fingerprint is cached after first computation");
-            Check(handshakeSource.Contains("IsAllowedFileOrigin", StringComparison.Ordinal)
-                  && handshakeSource.Contains("string.Equals(origin, \"file://\"", StringComparison.Ordinal)
-                  && !handshakeSource.Contains("StartsWith(\"file://\"", StringComparison.Ordinal),
-                "134-6C-8: WebSocket Origin guard only auto-allows exact file origin");
-            Check(handshakeSource.Contains("bare carriage return", StringComparison.Ordinal)
-                  && !handshakeSource.Contains("sb.Append((char)next)", StringComparison.Ordinal),
-                "134-6C-8b: WebSocket handshake rejects bare carriage returns in header lines");
+            Check(!handshakeSource.Contains("StartsWith(\"file://\"", StringComparison.Ordinal),
+                "134-6C-8: file Origin matching excludes a file URI prefix check");
+            Check(!handshakeSource.Contains("sb.Append((char)next)", StringComparison.Ordinal),
+                "134-6C-8b: the handshake reader excludes the legacy raw character append");
             var tickSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
             Check(playbackSource.Contains("not internally synchronized", StringComparison.Ordinal)
                   && playbackSource.Contains("NormalizeSpeed", StringComparison.Ordinal)

@@ -119,15 +119,9 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(sessionSource.Contains("public bool HasChannelDemand"),
                 "73B-1: FoxgloveSession exposes HasChannelDemand");
-            Check(sessionSource.Contains("_channels.Get(channelId) == null")
-                    || sessionSource.Contains("var channel = _channels.Get(channelId)")
-                    && sessionSource.Contains("if (channel == null)"),
-                "73B-2: session demand defensively rejects missing channels");
             var sessionDemand = ExtractMethodBody(sessionSource, "HasChannelDemand");
-            Check(sessionDemand.Contains("Volatile.Read(ref _recorder)")
-                  && sessionDemand.Contains("recorder != null")
-                  && sessionDemand.Contains("recorder.HasServerChannel(channelId)"),
-                "73B-4: session demand considers admitted MCAP recorder channels");
+            Check(sessionDemand.Contains("Volatile.Read(ref _recorder)"),
+                "73B-4: session demand reads the recorder through Volatile.Read");
             Check(runtimeSource.Contains("public bool HasChannelDemand"),
                 "73B-5: FoxgloveRuntime exposes HasChannelDemand passthrough");
             Check(managerSource.Contains("public bool TryPrepareSchemaPublish"),

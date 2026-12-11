@@ -52,17 +52,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && publisher.Contains("Multiple FoxgloveManager instances found; assign Manager explicitly.", StringComparison.Ordinal)
                   && publisher.Contains("sameSceneCount == 1", StringComparison.Ordinal),
                 "163-2G: publisher auto-resolution avoids arbitrary multi-manager binding");
-            Check(runtime.Contains("private bool _stopped = true;", StringComparison.Ordinal)
-                  && runtime.Contains("if (_stopped && _session == null)", StringComparison.Ordinal)
-                  && runtime.Contains("_stopped = false;", StringComparison.Ordinal),
-                "163-2H: FoxgloveRuntime.Stop is explicitly idempotent across lifecycle callbacks");
             Check(diagnostics.Contains("for this log call only", StringComparison.Ordinal)
                   && diagnostics.Contains("LogOption.NoStacktrace", StringComparison.Ordinal),
                 "163-2I: stack-trace suppression stays scoped to the individual diagnostic log call");
             Check(registry.Contains("Ci(\"--phase163-2\", \"Phase 163-2: phase163-2 review regression checks for FoxgloveManager lifecycle contracts\", Phase163_2Validation.Validate", StringComparison.Ordinal),
                 "163-2J: PhaseValidationRegistry wires --phase163-2");
 
-            Console.WriteLine("Phase 163-2: 10 checks passed.");
+            Console.WriteLine("Phase 163-2: 9 checks passed.");
             Console.WriteLine();
         }
 

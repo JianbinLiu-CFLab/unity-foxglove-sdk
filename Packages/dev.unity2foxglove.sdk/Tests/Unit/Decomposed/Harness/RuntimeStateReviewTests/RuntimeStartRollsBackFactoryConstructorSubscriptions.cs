@@ -21,7 +21,6 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
 
-
 public sealed partial class RuntimeStateReviewTests
     {
         [Fact]
@@ -211,9 +210,7 @@ public sealed partial class RuntimeStateReviewTests
         {
             var source = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var method = SourceMethod(source, "public void Stop()");
 
-            Assert.Contains("RunStopCleanup(ref firstFailure);", method, StringComparison.Ordinal);
             Assert.DoesNotContain("_stopCleanupComplete = firstFailure == null;", source, StringComparison.Ordinal);
             Assert.Contains("_stopCleanupComplete = _stopCleanup.IsResourceCleanupComplete;", source, StringComparison.Ordinal);
             Assert.DoesNotContain("_stopCleanupComplete = _session == null;", source, StringComparison.Ordinal);
@@ -230,6 +227,16 @@ public sealed partial class RuntimeStateReviewTests
 
             try
             {
+                runtime.Stop();
+                Assert.Equal(0, transport.StopCalls);
+                runtime.Start("required-cleanup");
+                transport.ThrowOnNextStop = true;
+                Assert.Throws<InvalidOperationException>(() => runtime.Stop());
+                Assert.Equal(1, transport.StopCalls);
+                runtime.Stop();
+                Assert.Equal(2, transport.StopCalls);
+                runtime.Stop();
+                Assert.Equal(2, transport.StopCalls);
                 // Nulling the private per-client drain map makes only the optional
                 // history housekeeping step fail; all resource-owning stop steps
                 // still complete. This models a permanently broken replay-history
@@ -242,7 +249,12 @@ public sealed partial class RuntimeStateReviewTests
 
                 // A second Stop must not retry the best-effort step forever once
                 // the required ownership boundaries have been released.
+                var stopCalls = transport.StopCalls;
                 runtime.Stop();
+                Assert.Equal(stopCalls, transport.StopCalls);
+                WritePrivateField(panelHistory, "_clientDrains", originalDrains);
+                runtime.Dispose();
+                Assert.Equal(1, transport.DisposeCalls);
             }
             finally
             {
@@ -320,6 +332,7 @@ public sealed partial class RuntimeStateReviewTests
 
             internal bool ThrowOnNextStop { get; set; }
             internal bool ThrowOnNextStart { get; set; }
+            internal InvalidOperationException StartFailure { get; } = new InvalidOperationException("start failure");
             internal bool ThrowOnNextHandlerRemoval { get; set; }
             internal bool ThrowOnEveryHandlerRemoval { get; set; }
             internal bool ThrowOnEveryBinaryHandlerRemoval { get; set; }
@@ -404,7 +417,7 @@ public sealed partial class RuntimeStateReviewTests
                 if (ThrowOnNextStart)
                 {
                     ThrowOnNextStart = false;
-                    throw new InvalidOperationException("start failure");
+                    throw StartFailure;
                 }
 
             }
