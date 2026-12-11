@@ -97,6 +97,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                 }
 
                 Assert.All(responses, response => Assert.StartsWith("HTTP/1.1 101", response));
+                var excess = new DuplexBufferStream(Encoding.ASCII.GetBytes(BuildHandshakeRequest()));
+                var handshake = new WsHandshakeHandler(options,
+                    new HashSet<string>(StringComparer.OrdinalIgnoreCase), new object(), null);
+                Assert.False(handshake.Handshake(excess, () => false).accepted);
+                Assert.StartsWith("HTTP/1.1 503 Service Unavailable\r\n", Encoding.ASCII.GetString(excess.WrittenBytes));
                 Assert.True(
                     SpinWait.SpinUntil(
                         () => backend.GetStatsSnapshot().ActiveClientCount == options.MaxClients,

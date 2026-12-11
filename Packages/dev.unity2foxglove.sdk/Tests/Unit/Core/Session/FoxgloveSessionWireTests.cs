@@ -349,6 +349,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
         [InlineData(1, 1)]
         [InlineData(5, 0)]
         [InlineData(3, 3)]
+        [InlineData(FoxgloveSession.MaxPendingPlaybackControls / 2 + 1, FoxgloveSession.MaxPendingPlaybackControls / 2 + 1)]
         public void PlaybackRepliesKeepRequestIdsPerClient(int desktopCount, int webCount)
         {
             const uint desktopClientId = 7;
@@ -368,6 +369,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
                     transport.ReceiveWireBinary(desktopClientId, EncodeWirePlaybackRequest(desktopIds[index]));
                 if (index < webIds.Length)
                     transport.ReceiveWireBinary(webClientId, EncodeWirePlaybackRequest(webIds[index]));
+            }
+            if (desktopCount + webCount > FoxgloveSession.MaxPendingPlaybackControls)
+            {
+                Assert.Collection(transport.BinaryFrames,
+                    first => Assert.Equal((desktopClientId, desktopIds[0]), (first.ClientId, DecodeWirePlaybackReply(first.Frame))),
+                    second => Assert.Equal((webClientId, webIds[0]), (second.ClientId, DecodeWirePlaybackReply(second.Frame))));
+                Assert.All(transport.BinaryFrames, reply => Assert.Equal(0, reply.Frame[14]));
             }
             session.DrainPlaybackControls();
 
@@ -462,6 +470,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
 
             void IFoxgloveLogger.LogWarning(string message) => Warnings.Add(message);
             void IFoxgloveLogger.LogError(string message) { }
+        }
+
+        internal static IFoxgloveTransport CaptureSessionBroadcasts(out List<byte[]> frames)
+        {
+            var transport = new WireSessionTransport();
+            frames = transport.BroadcastBinaries;
+            return transport;
+        }
+
+        internal static IFoxgloveLogger CaptureSessionWarnings(out List<string> warnings)
+        {
+            var logger = new WireSessionLogger();
+            warnings = logger.Warnings;
+            return logger;
         }
 
         private sealed class WireSessionTransport : IFoxgloveTransport

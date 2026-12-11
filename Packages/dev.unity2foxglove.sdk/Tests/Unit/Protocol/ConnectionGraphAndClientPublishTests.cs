@@ -253,6 +253,8 @@ namespace Unity.FoxgloveSDK.UnitTests
             // Capture the latest graph update sent to client 1 (via SendText, not BroadcastText)
             var sentTo1 = fake.SentTexts[1];
             var snapshots = sentTo1.Where(t => t.Contains("connectionGraphUpdate")).ToList();
+            fake.SimulateText(1, "{\"op\":\"unsubscribe\",\"subscriptionIds\":[999]}");
+            Assert.Equal(snapshots.Count, sentTo1.Count(t => t.Contains("connectionGraphUpdate")));
             var beforeDisconnect = JObject.Parse(snapshots.Last());
             var subsBefore = (JArray)beforeDisconnect["subscribedTopics"];
             var pubsBefore = (JArray)beforeDisconnect["publishedTopics"];

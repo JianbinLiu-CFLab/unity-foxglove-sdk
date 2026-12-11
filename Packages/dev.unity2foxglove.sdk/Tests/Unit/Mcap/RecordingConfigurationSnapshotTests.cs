@@ -51,15 +51,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         }
 
         /// <summary>The latest enable call supplies the path, writer options and coordinate modes of the next recording.</summary>
-        [Fact]
-        public void LatestEnableSuppliesPathOptionsAndCoordinateModesTogether()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void LatestEnableSuppliesPathOptionsAndCoordinateModesTogether(bool singleCoordinateMode)
         {
             RunRecordingScenario((runtime, directory) =>
             {
                 var firstPath = Path.Combine(directory, "first.mcap");
                 var latestPath = Path.Combine(directory, "latest.mcap");
                 runtime.EnableRecording(firstPath, new McapWriterOptions { Compression = "" }, "first-output", "first-input");
-                runtime.EnableRecording(latestPath, new McapWriterOptions { Compression = "lz4" }, "latest-output", "latest-input");
+                var options = new McapWriterOptions { Compression = "lz4" };
+                if (singleCoordinateMode)
+                    runtime.EnableRecording(latestPath, options, "latest-output");
+                else
+                    runtime.EnableRecording(latestPath, options, "latest-output", "latest-input");
                 runtime.Start("snapshot-configuration", port: 0);
                 runtime.RegisterRecordingOnlyChannel(new AdvertiseChannel
                 {

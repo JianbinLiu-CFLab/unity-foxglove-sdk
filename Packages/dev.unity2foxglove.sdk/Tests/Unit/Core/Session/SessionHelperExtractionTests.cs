@@ -68,6 +68,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             broadcaster.Reset();
 
             Assert.True(broadcaster.TryReserveBroadcast(startTicks + 1, 10f));
+
+            var wire = FoxgloveSessionWireTests.CaptureSessionBroadcasts(out var frames);
+            using var session = new FoxgloveSession("time-reset", wire);
+            session.BroadcastTime(0.001f);
+            session.BroadcastTime(0.001f);
+            Assert.Single(frames);
+            session.ClearSession();
+            session.BroadcastTime(0.001f);
+            Assert.Equal(2, frames.Count);
         }
 
         [Fact]
