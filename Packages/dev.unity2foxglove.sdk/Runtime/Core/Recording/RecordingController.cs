@@ -33,6 +33,7 @@ namespace Unity.FoxgloveSDK.Core
         private readonly IFoxgloveLogger _logger;
         private readonly IFoxgloveClock _clock;
         private readonly ISchemaRegistry _schemaRegistry;
+        private readonly Func<string, Stream> _openRecordingStream;
         private readonly object _lifecycleGate = new object();
         private FoxgloveParameterStore _parameters;
         private FoxgloveSession _session;
@@ -72,10 +73,20 @@ namespace Unity.FoxgloveSDK.Core
             IFoxgloveLogger logger,
             IFoxgloveClock clock,
             ISchemaRegistry schemaRegistry = null)
+            : this(logger, clock, schemaRegistry, static path => new FileStream(path, FileMode.Create, FileAccess.Write))
+        {
+        }
+
+        internal RecordingController(
+            IFoxgloveLogger logger,
+            IFoxgloveClock clock,
+            ISchemaRegistry schemaRegistry,
+            Func<string, Stream> openRecordingStream)
         {
             _logger = logger;
             _clock = clock;
             _schemaRegistry = schemaRegistry;
+            _openRecordingStream = openRecordingStream;
         }
 
         /// <summary>
@@ -205,11 +216,11 @@ namespace Unity.FoxgloveSDK.Core
             if (configuration == null || configuration.FilePath == null) return;
             Volatile.Write(ref _parameters, parameters);
 
-            FileStream fileStream = null;
+            Stream fileStream = null;
             McapRecorder recorder = null;
             try
             {
-                fileStream = new FileStream(configuration.FilePath, FileMode.Create, FileAccess.Write);
+                fileStream = _openRecordingStream(configuration.FilePath);
                 recorder = new McapRecorder(fileStream, _logger, configuration.WriterOptions, leaveOpen: false);
                 recorder.OutputCoordinateMode = configuration.OutputCoordinateMode;
                 recorder.InputCoordinateMode = configuration.InputCoordinateMode;

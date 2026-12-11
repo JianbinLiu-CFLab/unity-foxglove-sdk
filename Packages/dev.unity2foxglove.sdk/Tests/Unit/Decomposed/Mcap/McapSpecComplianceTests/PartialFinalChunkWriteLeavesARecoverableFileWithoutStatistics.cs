@@ -126,6 +126,29 @@ namespace Unity.FoxgloveSDK.UnitTests
             Assert.Equal(failFinalChunkWrite ? 0 : 1, summary.ChunkIndexes.Count);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void DisposeReleasesTheManagedZstdOutputBuffer(bool failFinalChunkWrite)
+        {
+            using var stream = new FailOnceWriteStream();
+            using var recorder = new McapRecorder(
+                stream, null, new McapWriterOptions { Compression = "zstd", ChunkSizeBytes = 4096 }, leaveOpen: true);
+            recorder.AddChannel(1, "/disposal/zstd-output", "raw", "", "", "");
+            recorder.WriteMessage(1, 10UL, new byte[3072]);
+            recorder.WriteMessage(1, 20UL, new byte[2048]);
+            Assert.True(recorder.RetainedZstdBufferBytes > 0);
+            if (failFinalChunkWrite)
+                stream.ThrowOnceAfterWrittenBytes(3);
+
+            recorder.Dispose();
+
+            Assert.Equal(0, recorder.RetainedZstdBufferBytes);
+            using var recorded = new MemoryStream(SnapshotBytes(stream));
+            var logTimes = ReadMessages(recorded).Select(message => message.LogTime).ToArray();
+            Assert.Equal(failFinalChunkWrite ? new[] { 10UL } : new[] { 10UL, 20UL }, logTimes);
+        }
+
         [Fact]
         [Trait("Evidence", "FaultInjection")]
         public void FailedPromotionReportsTheUniqueBackupItRestoredFrom()
