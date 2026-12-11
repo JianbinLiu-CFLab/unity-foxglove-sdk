@@ -968,7 +968,7 @@
       "class": "C",
       "base_signature": "8136eba675107bd7052adc0d06ada08ab75290665f122ab81ecbbc2cb9d99fbd",
       "head_signature": "fadc533a618e0110cf000afc58561d22337dbb98861489c06e05b9c30d9fa075",
-      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 1606.",
+      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 1606. Prior behavior migration evidence for 2 registered sdk-xunit tests is recorded at https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/blob/9244247b929e327c6d13dd5512f75653aa449dcf/Scripts/validation/source_text_ratchet_replacements.json#L967-L980.",
       "replacement": "Continue enforcing the retained predicates at base inventory records 1803.",
       "retained_assertions": [
         {
@@ -1153,7 +1153,7 @@
       "class": "C",
       "base_signature": "93c39cb4df605e08160c68bd618ca488ac054746ab0e710ee232f4e808564c39",
       "head_signature": "f04f45cf4b156c7197e9056f2c6cc4739f9124c329de88c2c9e23fd6412df083",
-      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 557.",
+      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 557. Prior behavior migration evidence for 3 registered sdk-xunit tests is recorded at https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/blob/9244247b929e327c6d13dd5512f75653aa449dcf/Scripts/validation/source_text_ratchet_replacements.json#L1141-L1160.",
       "replacement": "Continue enforcing the retained predicates at base inventory records 558.",
       "retained_assertions": [
         {
@@ -1177,7 +1177,7 @@
       "class": "C",
       "base_signature": "2be784d1e6404eae83b1a6544eb02f5f8e6317a9045bf3882aa0cf78daa5c08b",
       "head_signature": "7913c0d6b92a67782038ce134c4a114e8c777dd4147fd4bbda3e80472402e87a",
-      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 1013, 1014.",
+      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 1013, 1014. Prior behavior migration evidence for 2 registered sdk-xunit tests is recorded at https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/blob/9244247b929e327c6d13dd5512f75653aa449dcf/Scripts/validation/source_text_ratchet_replacements.json#L1179-L1192.",
       "replacement": "Continue enforcing the retained predicates at base inventory records 9695, 9696.",
       "retained_assertions": [
         {
@@ -1196,7 +1196,7 @@
       "class": "C",
       "base_signature": "046f128becdc0b8b97c78a470c85e5c435cc32be5d024c9eb9eb24b370f474bf",
       "head_signature": "6a2a67dfbb7ea3654fcb8e6aa86035745e5d04093a8920ea2ed188ea80640dc7",
-      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 5169, 5196.",
+      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 5169, 5196. Prior behavior migration evidence for 1 registered sdk-xunit test is recorded at https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/blob/9244247b929e327c6d13dd5512f75653aa449dcf/Scripts/validation/source_text_ratchet_replacements.json#L1202-L1209.",
       "replacement": "Continue enforcing the retained predicates at base inventory records 909, 5787.",
       "retained_assertions": [
         {
