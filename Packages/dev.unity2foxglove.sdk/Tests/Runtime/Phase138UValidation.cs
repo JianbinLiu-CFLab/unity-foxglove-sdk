@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using System.Numerics;
+using System.Text;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
 
@@ -30,6 +31,7 @@ namespace Unity.FoxgloveSDK.Tests
             NegativeFinitePointTimeOffsetsFailClosed();
             DeskewFlattensMovingWallUnderMotion();
             NativeFrameAndBridgeTopicRouting();
+            CoreContainsNoRos2References();
             RegistryIncludesPhase138u();
 
             Console.WriteLine($"Phase 138U: {_passed} checks passed.");
@@ -366,6 +368,20 @@ namespace Unity.FoxgloveSDK.Tests
                 "138U-4E: R2FU PointCloud2 bridge uses sensor-data QoS for high-bandwidth clouds");
         }
 
+        private static void CoreContainsNoRos2References()
+        {
+            var runtimeSource = ReadDirectory("Packages/dev.unity2foxglove.sdk/Runtime");
+            Check(!runtimeSource.Contains("using ROS2;", StringComparison.Ordinal),
+                "138U-5A: runtime source contains no direct ROS2 using directives");
+            Check(!runtimeSource.Contains("namespace ROS2", StringComparison.Ordinal),
+                "138U-5B: runtime source contains no ROS2 namespace declaration");
+            Check(!runtimeSource.Contains("sensor_msgs.msg.", StringComparison.Ordinal)
+                  && !runtimeSource.Contains("std_msgs.msg.", StringComparison.Ordinal)
+                  && !runtimeSource.Contains("builtin_interfaces.msg.", StringComparison.Ordinal)
+                  && !runtimeSource.Contains("tf2_msgs.msg.", StringComparison.Ordinal),
+                "138U-5C: runtime source contains no generated ROS2 namespaces");
+        }
+
         private static void RegistryIncludesPhase138u()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
@@ -373,6 +389,22 @@ namespace Unity.FoxgloveSDK.Tests
                 "138U-6A: phase 138u is registered");
             Check(registry.Contains("Phase138UValidation.Validate", StringComparison.Ordinal),
                 "138U-6B: phase 138u points at the right validation entrypoint");
+        }
+
+        private static string ReadDirectory(string path)
+        {
+            path = RepoPath(path);
+            var bytes = 0;
+            var output = new StringBuilder();
+            foreach (var file in Directory.GetFiles(path, "*.cs", SearchOption.AllDirectories))
+            {
+                var content = File.ReadAllText(file);
+                output.AppendLine(content);
+                bytes += content.Length;
+                if (bytes > 8_000_000)
+                    throw new InvalidOperationException("Phase138U validation reading too much source in single pass.");
+            }
+            return output.ToString();
         }
 
         private static string Read(string relativePath) => File.ReadAllText(RepoPath(relativePath));
