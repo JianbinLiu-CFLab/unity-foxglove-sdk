@@ -115,6 +115,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.True(json.Ranges.Count == 3 && json.Intensities.Count == 3, "49A-20: LaserScan JSON keeps ranges and intensities");
             Assert.True(proto.Ranges.Count == 3 && proto.Intensities.Count == 3, "49A-21: LaserScan protobuf keeps ranges and intensities");
             Assert.True(proto.StartAngle == -0.5 && proto.EndAngle == 0.5, "49A-22: LaserScan angles are radians");
+
+            Assert.Throws<ArgumentOutOfRangeException>("startAngle",
+                () => LaserScanMessageBuilder.CreateJson(1, "laser", double.NaN, 0.5, ranges));
+            Assert.Throws<ArgumentOutOfRangeException>("endAngle",
+                () => LaserScanMessageBuilder.CreateJson(1, "laser", 0, double.PositiveInfinity, ranges));
+            Assert.Throws<ArgumentOutOfRangeException>("startAngle",
+                () => LaserScanMessageBuilder.CreateProtobuf(1, "laser", double.NaN, 0.5, ranges));
+            Assert.Throws<ArgumentOutOfRangeException>("endAngle",
+                () => LaserScanMessageBuilder.CreateProtobuf(1, "laser", 0, double.PositiveInfinity, ranges));
         }
 
         [Fact]

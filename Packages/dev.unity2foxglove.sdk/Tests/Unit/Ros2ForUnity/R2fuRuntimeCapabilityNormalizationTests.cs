@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var capabilities = Ros2ForUnityRuntimeCapabilityParser.Parse(@"{
   'rmwImplementation': 'rmw_fastrtps_cpp',
   'defaultRmwImplementation': 'rmw_zenoh_cpp',
-  'supportedRmwImplementations': ['rmw_fastrtps_cpp', 'rmw_zenoh_cpp'],
+  'supportedRmwImplementations': ['rmw_fastrtps_cpp'],
   'communicationModes': [
     {
       'id': 'dds-custom',
@@ -37,6 +37,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 }".Replace('\'', '\"'));
 
             Assert.Equal(2, capabilities.CommunicationModes.Count);
+            Assert.Contains(capabilities.CommunicationModes, mode => mode.Id == "dds-custom");
             Assert.Equal("edge-router", capabilities.DefaultCommunicationMode.Id);
             Assert.Equal("Edge router transport", capabilities.DefaultCommunicationMode.DisplayName);
             Assert.Equal("rmw_zenoh_cpp", capabilities.DefaultRmwImplementation);
@@ -54,6 +55,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.Equal(2, capabilities.CommunicationModes.Count);
             Assert.Equal("fastdds", capabilities.DefaultCommunicationMode.Id);
             Assert.Equal("FastDDS (default)", capabilities.DefaultCommunicationMode.DisplayName);
+            var fastDdsOnly = Ros2ForUnityRuntimeCapabilityParser.Parse(@"{
+  'defaultRmwImplementation': 'rmw_fastrtps_cpp',
+  'supportedRmwImplementations': ['rmw_fastrtps_cpp']
+}".Replace('\'', '"'));
+            Assert.Equal("fastdds", Assert.Single(fastDdsOnly.CommunicationModes).Id);
+            Assert.False(fastDdsOnly.SupportsZenoh);
             Assert.Contains(capabilities.CommunicationModes, mode => mode.Id == "zenoh" && mode.RmwImplementation == "rmw_zenoh_cpp");
             Assert.True(capabilities.SupportsZenoh);
         }

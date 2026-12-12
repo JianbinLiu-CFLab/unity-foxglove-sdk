@@ -60,7 +60,7 @@ namespace FoxgloveSdk.UnitTests.Schemas
             var ex = Assert.Throws<TargetInvocationException>(
                 () => InvokeLog(channel, null, 42UL));
 
-            Assert.IsType<ArgumentNullException>(ex.InnerException);
+            Assert.Equal("message", Assert.IsType<ArgumentNullException>(ex.InnerException).ParamName);
             Assert.Null(Get<byte[]>(manager, "LastPublishedPayload"));
         }
 
