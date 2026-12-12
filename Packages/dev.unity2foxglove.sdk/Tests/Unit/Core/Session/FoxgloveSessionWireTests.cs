@@ -301,6 +301,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
                 Assert.Contains(nameof(FoxgloveSession) + ".Handle", warning, StringComparison.Ordinal);
                 Assert.True(session.HasChannelDemand(77));
             }
+
+            logger.Warnings.Clear();
+            transport.ClearWireMessages();
+            foreach (var request in new[] {
+                "{\"op\":\"unsubscribe\",\"subscriptionIds\":null}",
+                "{\"op\":\"unsubscribe\"}",
+                "{\"op\":\"unsubscribe\",\"subscriptionIds\":[]}" })
+            {
+                transport.ReceiveWireText(1, request);
+                Assert.True(session.HasChannelDemand(77));
+            }
+            var unsubscribe = typeof(FoxgloveSession).GetMethod("HandleUnsubscribe",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(unsubscribe);
+            unsubscribe.Invoke(session, new object[] { 1U, "null" });
+            Assert.Empty(logger.Warnings);
+            session.Publish(77, new byte[] { 1 });
+            Assert.Equal(991U, BinaryEncoding.ReadU32LE(Assert.Single(transport.BinaryFrames).Frame, 1));
+            transport.ReceiveWireText(1, "{\"op\":\"unsubscribe\",\"subscriptionIds\":[991]}");
+            Assert.False(session.HasChannelDemand(77));
         }
 
         /// <summary>An unsupported asset URI returns one correlated binary error to the requester.</summary>

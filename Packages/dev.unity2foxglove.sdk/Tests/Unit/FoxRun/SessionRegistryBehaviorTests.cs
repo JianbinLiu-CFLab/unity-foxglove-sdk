@@ -11,6 +11,7 @@ using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Transport;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Protocol;
+using Unity.FoxgloveSDK.Schemas;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -52,6 +53,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             registry.RemoveClient(8);
             Assert.True(registry.TrySubscribe(9, names, out _));
             Assert.True(registry.IsSubscribed(9, "p1023"));
+        }
+
+        [Fact]
+        public void LateRuntimeMirrorAloneDrivesDemandAndReceivesLiveFrames()
+        {
+            using var runtime = new FoxgloveRuntime(new ProbeTransport(), new SystemClock(), new DefaultSchemaRegistry());
+            runtime.Start("late-mirror");
+            var session = runtime.Session;
+            session.RegisterChannel(new AdvertiseChannel { Id = 7, Topic = "/mirror", Encoding = "json" });
+            var sink = new ProbeSink();
+            Assert.False(runtime.HasChannelDemand(7));
+            runtime.SetMirrorSink(sink);
+            Assert.Contains(7U, sink.Registered);
+            Assert.True(runtime.HasChannelDemand(7));
+            var payload = new byte[] { 1, 2 };
+            session.Publish(7, payload, 123);
+            Assert.Equal(1, sink.PublishCount);
+            Assert.Equal(7U, sink.LastChannel);
+            Assert.Equal(123UL, sink.LastTime);
+            Assert.Equal(payload, sink.LastPayload);
+
+            runtime.SetMirrorSink(null);
+            Assert.DoesNotContain(7U, sink.Registered);
+            Assert.False(runtime.HasChannelDemand(7));
+            session.Publish(7, payload, 124);
+            Assert.Equal(1, sink.PublishCount);
         }
 
         [Fact]
@@ -174,6 +201,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
+        public void ConnectionAdvertisesAndSeedsOneSnapshotDespiteReentrantRegistryChanges()
+        {
+            using var transport = new ProbeTransport();
+            using var session = new FoxgloveSession("snapshot", transport);
+            session.Channels.Register(new AdvertiseChannel { Id = 7, Topic = "/before", Encoding = "json" });
+            session.Services.Register(new ServiceDescriptor { Name = "/first" });
+            var frames = new List<JObject>();
+            transport.TextSend = (_, json) =>
+            {
+                var frame = JObject.Parse(json);
+                frames.Add(frame);
+                if ((string)frame["op"] == "serverInfo")
+                {
+                    session.Channels.Register(new AdvertiseChannel { Id = 8, Topic = "/after", Encoding = "json" });
+                    session.Services.Register(new ServiceDescriptor { Name = "/second" });
+                }
+            };
+
+            transport.Connect(1);
+            transport.Text(1, "{\"op\":\"subscribeConnectionGraph\"}");
+
+            Assert.Equal(new[] { "serverInfo", "advertiseServices", "advertise", "connectionGraphUpdate" },
+                frames.Select(frame => (string)frame["op"]));
+            Assert.Equal("/first", (string)Assert.Single(frames[1]["services"])["name"]);
+            Assert.Equal("/before", (string)Assert.Single(frames[2]["channels"])["topic"]);
+            Assert.Equal("/first", (string)Assert.Single(frames[3]["advertisedServices"])["name"]);
+            Assert.Equal("/before", (string)Assert.Single(frames[3]["publishedTopics"])["name"]);
+        }
+
+        [Fact]
         public void ConnectionGraphSnapshotsSortTopologyAndIdentifiers()
         {
             var graph = new ConnectionGraphRegistry();
@@ -259,11 +316,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             public Action OnPublish;
             public int PublishCount;
-            public bool HasChannelDemand(AdvertiseChannel channel) => true;
-            public void RegisterChannel(AdvertiseChannel channel) { }
-            public void UnregisterChannel(uint channelId) { }
+            public readonly HashSet<uint> Registered = new();
+            public uint LastChannel;
+            public ulong LastTime;
+            public byte[] LastPayload;
+            public bool HasChannelDemand(AdvertiseChannel channel) => Registered.Contains(channel.Id);
+            public void RegisterChannel(AdvertiseChannel channel) => Registered.Add(channel.Id);
+            public void UnregisterChannel(uint channelId) => Registered.Remove(channelId);
             public void Publish(AdvertiseChannel channel, ulong time, byte[] payload)
-            { PublishCount++; OnPublish?.Invoke(); }
+            {
+                PublishCount++;
+                LastChannel = channel.Id;
+                LastTime = time;
+                LastPayload = payload;
+                OnPublish?.Invoke();
+            }
         }
 
         private sealed class ProbeTransport : IFoxgloveTransport
