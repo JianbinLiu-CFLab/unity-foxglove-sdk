@@ -182,7 +182,6 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         {
             protected override void OnEnable() { }
             protected override void OnDisable() { }
-            protected override void Update() { }
         }
     }
 }
