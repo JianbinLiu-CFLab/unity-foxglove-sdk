@@ -13,6 +13,7 @@ using Object = UnityEngine.Object;
 
 namespace Unity2Foxglove.Tests.EditMode.ManagerInspector
 {
+    [Category("DirectoryValidationMigration")]
     public sealed class ManagerInspectorRegistrationTests
     {
         private GameObject _owner;
