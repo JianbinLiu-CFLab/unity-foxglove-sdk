@@ -13,6 +13,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static readonly IDeserializer RvizConfigDeserializer = new DeserializerBuilder()
             .WithAttemptingUnquotedStringTypeDeserialization()
+            .WithDuplicateKeyChecking()
             .Build();
 
         private static int _passed;
