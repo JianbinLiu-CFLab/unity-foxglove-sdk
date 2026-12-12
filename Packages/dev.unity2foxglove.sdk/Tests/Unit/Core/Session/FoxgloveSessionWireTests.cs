@@ -290,6 +290,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
                 warning.Contains("Malformed JSON from client 1", StringComparison.Ordinal)
                 && warning.Contains("JsonReaderException", StringComparison.Ordinal));
             VerifyWireClientReceivesPublication(session, transport);
+
+            foreach (var op in new[] { "subscribe", "unsubscribe" })
+            {
+                logger.Warnings.Clear();
+                var field = op == "subscribe" ? "subscriptions" : "subscriptionIds";
+                transport.ReceiveWireText(1, $"{{\"op\":\"{op}\",\"{field}\":{{}}}}");
+                var warning = Assert.Single(logger.Warnings);
+                Assert.StartsWith(op + " error: Newtonsoft.Json.JsonSerializationException", warning);
+                Assert.Contains(nameof(FoxgloveSession) + ".Handle", warning, StringComparison.Ordinal);
+                Assert.True(session.HasChannelDemand(77));
+            }
         }
 
         /// <summary>An unsupported asset URI returns one correlated binary error to the requester.</summary>

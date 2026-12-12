@@ -43,6 +43,9 @@ namespace Unity.FoxgloveSDK.Tests.Replay
 
                 var lease = new ReplayCursorGenerationLease();
                 var scenePayloads = new List<byte>();
+                var legacy = new List<(string Topic, byte[] Data)>();
+                void RecordLegacySceneMessage(string topic, byte[] data) => legacy.Add((topic, data));
+                runtime.OnReplayMessage += RecordLegacySceneMessage;
                 runtime.OnReplayMessageContext += context => scenePayloads.Add(context.Payload[0]);
 
                 AdmitReplayCursor(runtime, lease, 1, CursorTargetNs, didSeek: true);
@@ -56,6 +59,14 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 AdmitReplayCursor(runtime, lease, 3, CursorTargetNs, didSeek: false);
                 runtime.Tick();
                 Assert.Equal(new byte[] { 3, 1, 2, 3 }, scenePayloads);
+                Assert.Equal(scenePayloads.Count, legacy.Count);
+                for (var i = 0; i < legacy.Count; i++)
+                {
+                    Assert.Equal("/scene-dispatch", legacy[i].Topic);
+                    Assert.Equal(new[] { scenePayloads[i] }, legacy[i].Data);
+                }
+
+                runtime.OnReplayMessage -= RecordLegacySceneMessage;
 
                 runtime.SetExternalReplayCursorEnabled(false);
                 runtime.ReplayPlay();
@@ -64,6 +75,8 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 var message = await ReadFirstSceneDispatchWebSocketData(client, deadline.Token);
                 Assert.Equal(100U, message.SubscriptionId);
                 Assert.Equal(new byte[] { 4 }, message.Payload);
+                Assert.Equal(4, scenePayloads[^1]);
+                Assert.Equal(4, legacy.Count);
             }
             finally
             {
