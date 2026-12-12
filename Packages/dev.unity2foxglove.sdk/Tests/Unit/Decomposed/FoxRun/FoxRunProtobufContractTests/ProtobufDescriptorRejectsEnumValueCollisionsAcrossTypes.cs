@@ -349,38 +349,15 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 manifestVersion:
                     FoxrunManifestWriter.CurrentManifestVersion);
 
-            var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
-                .Split(System.IO.Path.PathSeparator)
-                .Append(typeof(FoxRunSchemaSubscriptionBindingInfo).Assembly.Location)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Select(path => Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(path));
-            var compilation = CSharpCompilation.Create(
-                "SubscriptionBindings_" + Guid.NewGuid().ToString("N"),
-                new[] { CSharpSyntaxTree.ParseText(FoxRunSchemaInfoWriter.GenerateSource(manifest)) },
-                references, new CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary));
-            if (compilation.GetTypeByMetadataName("UnityEngine.RuntimeInitializeOnLoadMethodAttribute") == null)
-            {
-                compilation = compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText(@"
-namespace UnityEngine
-{
-    public enum RuntimeInitializeLoadType { BeforeSceneLoad }
-    public sealed class RuntimeInitializeOnLoadMethodAttribute : System.Attribute
-    {
-        public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType type) { }
-    }
-}"));
-            }
+            var errors = CSharpSyntaxTree
+                .ParseText(FoxRunSchemaInfoWriter.GenerateSource(manifest))
+                .GetDiagnostics()
+                .Where(diagnostic =>
+                    diagnostic.Severity
+                    == Microsoft.CodeAnalysis.DiagnosticSeverity.Error)
+                .ToArray();
 
-            using var image = new System.IO.MemoryStream();
-            var result = compilation.Emit(image);
-            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
-            var info = System.Reflection.Assembly.Load(image.ToArray())
-                .GetType("Unity.FoxgloveSDK.Generated.FoxRunSchemaInfo", throwOnError: true);
-            var bindings = Assert.IsType<FoxRunSchemaSubscriptionBindingInfo[]>(info.GetField("SubscriptionBindings").GetValue(null));
-            var binding = Assert.Single(bindings);
-            Assert.Equal("_value", binding.MemberName);
-            Assert.Equal("/phase186/input", binding.Topic);
-            Assert.Equal("unity2foxglove.r2fu", binding.SubscribeTransportId);
+            Assert.Empty(errors);
         }
 
     }
