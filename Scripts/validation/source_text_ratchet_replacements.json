@@ -834,27 +834,15 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
       "validation_flag": "--phase163-55",
       "class": "C",
-      "base_signature": "2e66cdcf2176a11a0aebc9addefec66e6aa2eaeda25896bc74859e1649833654",
-      "head_signature": "7c9464c43ea3223ecac8e42a81dd9aab389471ee0a8358b9056e82b072a506de",
-      "reason": "Phase 222 replaces these source checks with executable behavior tests (22 -> 19 rows).",
-      "replacement": "Source identity for direct file and data requests is checked against the opened recording.",
+      "base_signature": "7c9464c43ea3223ecac8e42a81dd9aab389471ee0a8358b9056e82b072a506de",
+      "head_signature": "f5616cc108163262e6dda402baffe694f6a015d800feb826d97684a8ebe63612",
+      "reason": "Retire the 163-55D-1 dependency on the removed 139D-4E preflight source expression (19 to 18 Class C records).",
+      "replacement": "The cursor endpoint test exercises unauthenticated OPTIONS with a configured token. 163-55A-1 still checks ordering directly.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
-          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
-          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.PublicDataRequiresTheOpenedRecordingToMatchTheRequestedId",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
-          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
-          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.FileHttpResponseDescribesTheOpenedRecording",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/RemoteMcapHttpServerBoundaryTests/RemoteMcapRecordingPublication.cs",
-          "sha256": "ba62bebf587e630608bd1bd9bb2b17c771533bd4846d79bbcbdbe643adb0e5db",
-          "test": "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.TaggedHttpDataRejectsPublicationDuringTheVersionLookup",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ReplayCursorProgressEndpointTests.cs",
+          "sha256": "1ecf99e5685867ea09fadb477cbd824fade39aa78c7123cbd52f79fd98d82f41",
+          "test": "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorProgressEndpointTests.AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
           "lane": "sdk-xunit"
         }
       ]
@@ -899,10 +887,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
       "validation_flag": "--phase163-55",
       "class": "HARNESS",
-      "base_signature": "9a9cbb553f875780fea9fd51d3c84e61408a03183ce536736980ab465b9de28c",
-      "head_signature": "845f9e689ac856f7e620677463d52d4affd2a99f6042db039ef9103c2c5cb1a9",
-      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
-      "replacement": "Exact reviewed harness transition."
+      "base_signature": "845f9e689ac856f7e620677463d52d4affd2a99f6042db039ef9103c2c5cb1a9",
+      "head_signature": "6a9e4b920b2065949e697f2bbe40161f6d735f7658e3cde35ef82401235f0395",
+      "reason": "Remove only the obsolete 139D-4E expression from the 163-55D-1 compound check.",
+      "replacement": "Keep the four checks for live preflight and POST coverage and the direct ordering check in 163-55A-1."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase117Validation.cs",
