@@ -31,6 +31,9 @@ except ImportError:
         _ratchet_path,
     )
 
+_MISSING_READER_SIGNATURE = hashlib.sha256(b"").hexdigest()
+
+
 def _reader_helper_failures(
     root: Path,
     revision: str,
@@ -46,7 +49,6 @@ def _reader_helper_failures(
         ["git", "ls-tree", "-r", "--name-only", revision], cwd=root, check=False, capture_output=True, text=True
     )
     base_files = set(listed.stdout.splitlines())
-    empty = hashlib.sha256(b"").hexdigest()
     approved = {
         (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), entry["base_signature"], entry["head_signature"])
         for entry in _load_ratchet_replacements(root, revision)[0]
@@ -55,8 +57,8 @@ def _reader_helper_failures(
     failures: list[str] = []
     for relative, helper in sorted(set(base_helpers) | set(head_helpers)):
         name = helper.split(":", 1)[0]
-        base_digest = base_helpers.get((relative, helper), empty)
-        head_digest = head_helpers.get((relative, helper), empty)
+        base_digest = base_helpers.get((relative, helper), _MISSING_READER_SIGNATURE)
+        head_digest = head_helpers.get((relative, helper), _MISSING_READER_SIGNATURE)
         if base_digest == head_digest or relative not in base_files:
             continue
         if relative in retired_paths and (relative, helper) not in head_helpers:
@@ -93,7 +95,7 @@ def _approved_reader_replacement_helpers(
         head_digest = next(
             (digest for (candidate_path, candidate_helper), digest in head_helpers.items()
              if _ratchet_path(candidate_path) == path and candidate_helper == helper),
-            None,
+            _MISSING_READER_SIGNATURE,
         )
         if base_digest == entry["base_signature"] and head_digest == entry["head_signature"]:
             approved.add((path, helper))
