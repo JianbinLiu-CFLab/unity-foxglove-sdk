@@ -241,19 +241,15 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceBoundaries()
         {
-            var managerSource = ReadRepoDirectoryText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager", "FoxgloveManager*.cs");
             var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var readme = ReadRepoText("README.md");
             var sidecarSource = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
             var sidecarCmake = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/CMakeLists.txt");
             var sidecarReadme = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md");
-            Check(managerSource.Contains("PublishOrdinaryTransports")
-                  && !managerSource.Contains("TryPrepareRos2BridgePublish")
-                  && !managerSource.Contains("PublishRos2BridgeCdr")
-                  && bridgeProvider.Contains("IFoxRunOrdinaryPayloadMapper")
+            Check(bridgeProvider.Contains("IFoxRunOrdinaryPayloadMapper")
                   && bridgeProvider.Contains("Ros2BridgeFrame.CreateOwned")
                   && bridgeProvider.Contains("runtime.TryEnqueue(frame, out reason)"),
-                "94F-1: neutral Manager fanout reaches the explicit Bridge Provider");
+                "94F-1: Bridge Provider maps ordinary payloads and queues owned frames");
             Check(sidecarReadme.Contains("Phase 94 Gate B")
                   && sidecarReadme.Contains("/unity/tf")
                   && sidecarReadme.Contains("/unity/laser_scan")

@@ -102,25 +102,6 @@ namespace Unity.FoxgloveSDK.Tests
             return PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
         }
 
-        private static string ReadRepoDirectoryText(string relativePath, string searchPattern)
-        {
-            var root = Phase16Validation.FindRepoRoot();
-            if (root == null)
-                throw new InvalidOperationException("Could not find repository root.");
-
-            var path = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
-            if (!Directory.Exists(path))
-                throw new DirectoryNotFoundException(path);
-
-            var files = Directory.GetFiles(path, searchPattern, SearchOption.TopDirectoryOnly)
-                .OrderBy(file => file, StringComparer.Ordinal)
-                .ToArray();
-            if (files.Length == 0)
-                throw new FileNotFoundException("Required validation source files were not found.", Path.Combine(path, searchPattern));
-
-            return string.Join("\n", files.Select(File.ReadAllText));
-        }
-
         private sealed class FakeBridgeSink : IRos2BridgeSink
         {
             public readonly List<Ros2BridgeFrame> SentFrames = new List<Ros2BridgeFrame>();
