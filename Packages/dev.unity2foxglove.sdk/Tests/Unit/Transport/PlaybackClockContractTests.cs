@@ -55,6 +55,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             var state = clock.ToState(false, "pause");
             Assert.Equal(1, state.Status);
             Assert.Equal(expectedSpeed, state.Speed);
+            Assert.Equal(1f, PlaybackClock.NormalizeSpeed(pauseSpeed));
+            Assert.Equal(2f, PlaybackClock.NormalizeSpeed(2f));
         }
 
         /// <summary>The runtime coordinator accepts a zero-speed pause without an invalid-speed warning.</summary>
@@ -74,6 +76,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             Assert.Equal(2f, state.Speed);
             Assert.Equal("pause-zero", state.RequestId);
             Assert.DoesNotContain(logger.Warnings, warning => warning.Contains("Invalid playback speed", StringComparison.Ordinal));
+
+            foreach (var speed in new[] { -1f, float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+            {
+                clock.Apply(0, 2f, false, 0);
+                logger.Warnings.Clear();
+                var invalid = coordinator.ApplyPlaybackControl(1, speed, false, 0, "invalid", replay, clock, wall, logger);
+                Assert.Equal(1f, invalid.Speed);
+                Assert.StartsWith("Invalid playback speed", Assert.Single(logger.Warnings));
+
+                clock.Apply(0, 2f, false, 0);
+                logger.Warnings.Clear();
+                coordinator.ApplyPlaybackCommand(0, 0f, false, 0, clock, logger);
+                Assert.Equal(2f, clock.ToState(false, null).Speed);
+                Assert.Empty(logger.Warnings);
+                coordinator.ApplyPlaybackCommand(0, speed, false, 0, clock, logger);
+                Assert.Equal(1f, clock.ToState(false, null).Speed);
+                Assert.StartsWith("Invalid playback speed", Assert.Single(logger.Warnings));
+            }
         }
 
         /// <summary>Playback control decodes a seek and rejects truncated inputs.</summary>

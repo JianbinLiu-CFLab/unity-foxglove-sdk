@@ -269,6 +269,25 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
                     registry);
                 Assert.Equal(FoxRunReplaySchemaGuardState.Mismatch, compatible.State);
                 Assert.False(compatible.IsBlocking);
+
+                using var runtime = new FoxgloveRuntime(new ManagedWsBackend(), new SystemClock(), registry);
+                runtime.EnableReplay(path, SchemaIdentityMode.Warn);
+                Assert.True(runtime.ReplayEnabled, runtime.ReplayStartFailureMessage);
+                Assert.True(runtime.ReplayStartHadSchemaMismatch);
+                Assert.False(runtime.ReplayStartBlockedBySchemaMismatch);
+                runtime.DisableReplay();
+
+                runtime.EnableReplay(path, SchemaIdentityMode.Strict);
+                Assert.False(runtime.ReplayEnabled);
+                Assert.True(runtime.ReplayStartHadSchemaMismatch);
+                Assert.True(runtime.ReplayStartBlockedBySchemaMismatch);
+                Assert.Contains("SDK-wide wire-schema identity mismatch", runtime.ReplayStartFailureMessage, StringComparison.Ordinal);
+
+                runtime.EnableReplay(path, SchemaIdentityMode.Off);
+                Assert.True(runtime.ReplayEnabled, runtime.ReplayStartFailureMessage);
+                Assert.False(runtime.ReplayStartHadSchemaMismatch);
+                Assert.False(runtime.ReplayStartBlockedBySchemaMismatch);
+                Assert.Empty(runtime.ReplayStartFailureMessage);
             }
             finally
             {
