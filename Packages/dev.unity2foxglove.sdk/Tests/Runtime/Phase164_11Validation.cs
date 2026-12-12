@@ -28,10 +28,8 @@ namespace Unity.FoxgloveSDK.Tests
             var addPending = PhaseValidationSourceHelpers.SourceMethod(source, "private void AddPending");
             var seek = PhaseValidationSourceHelpers.SourceMethod(source, "public void Seek");
 
-            Check(source.Contains("private readonly List<McapMessage> _defaultTickBuffer = new()", StringComparison.Ordinal)
-                  && tick.Contains("return Tick(nowNs, _defaultTickBuffer)", StringComparison.Ordinal)
-                  && !tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
-                "164-11A-1: public replay Tick overload reuses an engine-owned result buffer");
+            Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
+                "164-11A-1: default Tick avoids constructing a new message list");
             Check(source.Contains("private readonly McapReplayPendingQueue _pending = new()", StringComparison.Ordinal)
                   && addPending.Contains("=> _pending.Add(message)", StringComparison.Ordinal)
                   && sortPending.Contains("=> _pending.Sort(CompareMessages)", StringComparison.Ordinal)

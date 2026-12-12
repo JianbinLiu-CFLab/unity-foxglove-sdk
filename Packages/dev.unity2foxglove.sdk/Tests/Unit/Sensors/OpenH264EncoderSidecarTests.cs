@@ -68,11 +68,41 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             sidecar.AcceptHelperAccessUnit(new byte[] { 4, 5, 6 });
 
             Assert.Equal(1, sidecar.SkippedAccessUnits);
-            Assert.Contains("skipped", sidecar.LastDiagnosticLine);
+            Assert.Contains("OpenH264 helper skipped an access unit", sidecar.LastDiagnosticLine);
             Assert.True(sidecar.TryDequeueEncodedAccessUnit(out var accessUnit));
             Assert.Equal(200UL, accessUnit.TimestampNs);
             Assert.Equal(new byte[] { 4, 5, 6 }, accessUnit.Data);
             Assert.False(sidecar.TryDequeueEncodedAccessUnit(out _));
+        }
+
+        [Fact]
+        public void MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys()
+        {
+            using var sidecar = new MediaFoundationH264EncoderSidecar();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var register = typeof(MediaFoundationH264EncoderSidecar).GetMethod("RegisterSampleTimestamp", flags);
+            var clear = typeof(MediaFoundationH264EncoderSidecar).GetMethod("ClearSampleTimestampMap", flags);
+            Assert.NotNull(register);
+            Assert.NotNull(clear);
+            var map = (IDictionary)GetField(sidecar, "_sampleTimestampNsByTime");
+
+            register.Invoke(sidecar, new object[] { 0L, 1_000UL });
+            register.Invoke(sidecar, new object[] { 1L, 1_001UL });
+            register.Invoke(sidecar, new object[] { 0L, 2_000UL });
+            const long capacity = 256;
+            for (var sampleTime = 2L; sampleTime <= capacity; sampleTime++)
+                register.Invoke(sidecar, new object[] { sampleTime, 2_000UL + (ulong)sampleTime });
+
+            Assert.Equal((int)capacity, map.Count);
+            Assert.Equal(2_000UL, map[0L]);
+            Assert.False(map.Contains(1L));
+
+            register.Invoke(sidecar, new object[] { 1L, 3_001UL });
+            Assert.Equal(3_001UL, map[1L]);
+            clear.Invoke(sidecar, null);
+            Assert.Empty(map);
+            register.Invoke(sidecar, new object[] { 1L, 4_001UL });
+            Assert.Equal(4_001UL, map[1L]);
         }
 
         [Fact]

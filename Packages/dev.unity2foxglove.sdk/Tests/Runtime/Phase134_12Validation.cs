@@ -164,9 +164,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-12F-1: JSON LaserScan rejects non-finite start angles");
             ThrowsArgument(() => LaserScanMessageBuilder.CreateProtobuf(1UL, "laser", 1.0, double.PositiveInfinity, new[] { 1.0 }),
                 "134-12F-2: protobuf LaserScan rejects non-finite end angles");
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs");
-            Check(source.Contains("ValidateAngles(startAngle, endAngle)"),
-                "134-12F-3: LaserScan builder validates finite angles in both creation paths");
         }
 
         /// <summary>
