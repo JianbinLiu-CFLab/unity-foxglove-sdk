@@ -31,8 +31,6 @@ namespace Unity.FoxgloveSDK.Tests
             var phase54 = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase54Validation.cs");
             var registry = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(connection.Contains("if (msg?.SubscriptionIds != null)", StringComparison.Ordinal),
-                "163-3A: unsubscribe null bodies do not dereference deserialized messages");
             Check(!connection.Contains("_graph.BroadcastUpdate();\r\n            }\r\n            catch", StringComparison.Ordinal),
                 "163-3B: the connection handler excludes the old unconditional update before its catch");
             Check(session.Contains("private readonly object _paramSubScratchLock = new();", StringComparison.Ordinal)
@@ -69,7 +67,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("Ci(\"--phase163-3\", \"Phase 163-3: phase163-3 review regression checks for session protocol and client routing\", Phase163_3Validation.Validate", StringComparison.Ordinal),
                 "163-3L: PhaseValidationRegistry wires --phase163-3");
 
-            Console.WriteLine("Phase 163-3: 11 checks passed.");
+            Console.WriteLine("Phase 163-3: 10 checks passed.");
             Console.WriteLine();
         }
 

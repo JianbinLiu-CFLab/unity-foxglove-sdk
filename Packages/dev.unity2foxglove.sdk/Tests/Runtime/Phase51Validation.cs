@@ -300,14 +300,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var start = ExtractMethodBody(source, "public void Start");
-            var cleanup = ExtractMethodBody(source, "private void RunStopCleanup");
-            var detachIndex = cleanup.IndexOf("_recording.DetachFromSession", StringComparison.Ordinal);
-            var disposeIndex = cleanup.IndexOf("session?.Dispose()", StringComparison.Ordinal);
-            Check(start.Contains("RunStopCleanup(ref cleanupFailure, session)", StringComparison.Ordinal)
-                  && cleanup.Contains("RuntimeStopCleanupStep.Recording", StringComparison.Ordinal)
-                  && cleanup.Contains("RuntimeStopCleanupStep.Session", StringComparison.Ordinal)
-                  && detachIndex >= 0 && disposeIndex > detachIndex,
-                "51B-15b: runtime Start rollback runs recording detach before session disposal through retryable cleanup steps");
             Check(!start.Contains("ExceptionDispatchInfo.Capture(startException).Throw()", StringComparison.Ordinal),
                 "51B-15c: startup rollback excludes capturing and rethrowing the original exception with ExceptionDispatchInfo");
         }

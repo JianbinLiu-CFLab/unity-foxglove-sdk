@@ -381,6 +381,45 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
+        public void SetupFailureDetachesRecordingBeforeRetryableSessionCleanup()
+        {
+            var transport = new ThrowingStopTransport { ThrowOnNextHandlerRemoval = true };
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry());
+                runtime.EnableRecording(path);
+                var recording = ReadPrivateField<RecordingController>(runtime, "_recording");
+                var cleanup = ReadPrivateField<RuntimeStopCleanupState>(runtime, "_stopCleanup");
+                var detached = new List<bool>();
+                transport.OnConnectedRemoval = () => detached.Add(
+                    cleanup.IsCompleted(RuntimeStopCleanupStep.Recording)
+                    && ReadPrivateField<FoxgloveSession>(recording, "_session") == null);
+                var failure = new InvalidOperationException("setup failed");
+                var thrown = Assert.Throws<InvalidOperationException>(() =>
+                    runtime.StartWithSessionSetup("rollback", "127.0.0.1", 0, session =>
+                    {
+                        Assert.Same(session, ReadPrivateField<FoxgloveSession>(recording, "_session"));
+                        throw failure;
+                    }));
+
+                Assert.Same(failure, thrown);
+                Assert.True(Assert.Single(detached));
+                Assert.False(cleanup.IsCompleted(RuntimeStopCleanupStep.Session));
+                Assert.Equal(1, transport.HandlerCount);
+                runtime.Dispose();
+                Assert.True(cleanup.IsResourceCleanupComplete);
+                Assert.Equal(new[] { true, true }, detached);
+                Assert.Equal(0, transport.HandlerCount);
+                Assert.Equal(1, transport.DisconnectedRemovalCalls);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
         public void RuntimeStartFailureDisposesPartiallyStartedSessionBeforeRethrowing()
         {
             var transport = new ThrowingStopTransport { ThrowOnNextStart = true, ThrowOnNextStop = true };
