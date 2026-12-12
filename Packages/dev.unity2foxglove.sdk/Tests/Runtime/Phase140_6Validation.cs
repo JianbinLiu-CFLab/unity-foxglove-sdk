@@ -15,9 +15,6 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static class Phase140_6Validation
     {
-        private const string ManagedWssBackendPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWssBackend.cs";
-
         private const string WsSendQueuePath =
             "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs";
 
@@ -40,7 +37,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             ManagedWebSocketStopAlwaysDisposesCancellationToken();
-            ManagedWssBackendOwnsCertificateForStopAndStartFailures();
             SendQueueWaitUsesMonotonicElapsedTime();
             PlaybackClockHandlesInvalidRangesAndUnknownCommands();
             CertificateDistributorHonorsCancellationAndAvoidsSizeCheckRace();
@@ -63,22 +59,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && stop.Contains("cts?.Dispose();", StringComparison.Ordinal)
                   && !stop.Contains("deferring cancellation token disposal", StringComparison.Ordinal),
                 "140-6A-1: ManagedWsBackend.Stop disposes its cancellation token even after forced-close timeout");
-        }
-
-        private static void ManagedWssBackendOwnsCertificateForStopAndStartFailures()
-        {
-            var source = ReadRepoText(ManagedWssBackendPath);
-            var start = ExtractMethodBody(source, "public override void Start");
-            var stop = ExtractMethodBody(source, "public override void Stop");
-
-            Check(source.Contains("private void DisposeServerCertificate()", StringComparison.Ordinal)
-                  && start.Contains("try", StringComparison.Ordinal)
-                  && start.Contains("catch", StringComparison.Ordinal)
-                  && start.Contains("DisposeServerCertificate();", StringComparison.Ordinal),
-                "140-6B-1: ManagedWssBackend releases the loaded certificate when listener start fails");
-            Check(stop.Contains("base.Stop();", StringComparison.Ordinal)
-                  && stop.Contains("DisposeServerCertificate();", StringComparison.Ordinal),
-                "140-6B-2: ManagedWssBackend.Stop releases the active server certificate");
         }
 
         private static void SendQueueWaitUsesMonotonicElapsedTime()

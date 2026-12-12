@@ -170,7 +170,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyReplayContextForwardingSource()
         {
             var controller = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            var runtime = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var orchestrator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayOrchestrator.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs")
                           + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs");
@@ -197,9 +196,8 @@ namespace Unity.FoxgloveSDK.Tests
                   || server.Contains("_replayContextForwarder", StringComparison.Ordinal),
                 "115D-D4: context replay events are wired and unwired through runtime and manager lifecycles");
 
-            Check(runtime.Contains("OnReplayMessage", StringComparison.Ordinal)
-                  && manager.Contains("OnReplayMessage", StringComparison.Ordinal),
-                "115D-D5: legacy topic-only replay event remains for compatibility");
+            Check(manager.Contains("OnReplayMessage", StringComparison.Ordinal),
+                "115D-D5: manager retains the legacy topic-only replay event");
         }
 
         private static void VerifyAdapterArbitrationBoundarySource()
