@@ -100,7 +100,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !managerPublishing.Contains("RemoteGateway", StringComparison.Ordinal),
                 "171-9: core SDK has no compile-time dependency on the remote gateway package");
 
-            Check(mirrorContract.Contains("public interface IFoxgloveMirrorSink", StringComparison.Ordinal)),
+            Check(mirrorContract.Contains("public interface IFoxgloveMirrorSink", StringComparison.Ordinal),
                 "171-10: the core mirror sink interface is public");
         }
 
