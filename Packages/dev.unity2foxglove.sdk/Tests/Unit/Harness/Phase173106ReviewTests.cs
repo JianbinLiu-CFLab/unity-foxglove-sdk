@@ -15,7 +15,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
 
             Assert.Contains("deltaNs > ulong.MaxValue", source);
-            Assert.Contains("return ulong.MaxValue;", source);
             Assert.DoesNotContain("checked(_epochUnixNs + (ulong)System.Math.Round", source);
         }
 

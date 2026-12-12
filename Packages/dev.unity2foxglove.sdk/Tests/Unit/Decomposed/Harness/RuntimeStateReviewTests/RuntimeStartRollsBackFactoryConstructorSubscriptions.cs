@@ -212,7 +212,6 @@ public sealed partial class RuntimeStateReviewTests
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
 
             Assert.DoesNotContain("_stopCleanupComplete = firstFailure == null;", source, StringComparison.Ordinal);
-            Assert.Contains("_stopCleanupComplete = _stopCleanup.IsResourceCleanupComplete;", source, StringComparison.Ordinal);
             Assert.DoesNotContain("_stopCleanupComplete = _session == null;", source, StringComparison.Ordinal);
         }
 

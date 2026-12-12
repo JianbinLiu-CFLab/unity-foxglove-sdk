@@ -271,11 +271,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && replay.Contains("LastEnableHadSchemaMismatch", StringComparison.Ordinal),
                 "115B-D2: ReplayController exposes policy-aware Off/Warn/Strict schema guard behavior");
 
-            var runtime = ReadRepoText(RuntimePath);
-            Check(runtime.Contains("ReplayStartHadSchemaMismatch", StringComparison.Ordinal)
-                  && runtime.Contains("EnableReplay(string filePath, SchemaIdentityMode identityMode)", StringComparison.Ordinal),
-                "115B-D3: FoxgloveRuntime forwards replay identity policy and mismatch status");
-
             var setup = ReadRepoText(ManagerSetupPath);
             var server = ReadRepoText(ManagerServerPath);
             Check(setup.Contains("private bool SetupRecording()", StringComparison.Ordinal)

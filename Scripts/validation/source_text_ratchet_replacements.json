@@ -1,6 +1,15 @@
 {
   "replacements": [
     {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138UValidation.cs",
+      "validation_flag": "--phase138u",
+      "class": "HARNESS",
+      "base_signature": "0e4d779d5f1225813bdafe9e60e65185138a235dca08d5701d6cd5cf5c72ff51",
+      "head_signature": "05ba23a8244301aec1b5844747d935918e8abe0357de572cfd689dc915e35add",
+      "reason": "Remove duplicate import and generated-message namespace predicates while preserving LiDAR validation and its namespace declaration guard.",
+      "replacement": "--phase138s still rejects all five SDK isolation mutations. --phase138u retains the directory reader and rejects the namespace declaration mutation."
+    },
+    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
       "validation_flag": "--phase108",
       "class": "HARNESS",
@@ -6668,7 +6677,17 @@
       "FoxgloveSdk.UnitTests.Schemas.ProtoChannelSessionGuardTests.ProtoChannelRejectsNullMessage",
       "Unity.FoxgloveSDK.UnitTests.Mcap.McapReaderAndReplayLoadTests.ReplayEngineTick",
       "Unity.FoxgloveSDK.UnitTests.Sensors.OpenH264EncoderSidecarTests.MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys",
-      "Unity.FoxgloveSDK.UnitTests.Sensors.SensorMessageBuilderTests.LaserScanJsonAndProtobuf"
+      "Unity.FoxgloveSDK.UnitTests.Sensors.SensorMessageBuilderTests.LaserScanJsonAndProtobuf",
+      "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.RecoverableSceneReadFailureReturnsToTheHostAndKeepsCursorScope",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunCompatibilityAnalyzerTests.ReplayGuardBlocksSdkWideWireSchemaMismatchWithoutFoxRunMetadata",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.RuntimeDisposeAbandonsPermanentCallbackFailureOnlyAfterTransportClosure",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.RuntimeDisposeRetriesTransportFailureWithoutAllowingAnotherEpoch",
+      "Unity.FoxgloveSDK.UnitTests.Phase173095ReviewTests.FoxServiceSchemaRejectsEmptyJsonTypes",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.SharedSensorClockResetReanchorsAndAdvancesGeneration",
+      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.SecureBackendDuplicateStartLeavesTheActiveCertificateUsable",
+      "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.SecureBackendStopHookReleasesDeferredCertificate",
+      "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.CoordinatorAcceptsZeroSpeedPauseWithoutWarning",
+      "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.PausingPreservesOrNormalizesPlaybackSpeed"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
