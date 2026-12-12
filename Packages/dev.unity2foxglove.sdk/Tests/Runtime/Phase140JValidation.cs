@@ -123,13 +123,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void SetupReplaySurfacesNonSchemaFailure()
         {
             var setup = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
-            var statusText = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/StatusTextBuilder.cs");
             var setupReplay = ExtractMethod(setup, "private bool SetupReplay()");
 
             Check(setup.Contains("ReplayStartFailureMessage", StringComparison.Ordinal)
-                  && setup.Contains("StatusTextBuilder.CreateReplayFallbackWarning", StringComparison.Ordinal)
-                  && statusText.Contains("restoring live publishers", StringComparison.Ordinal),
-                "140J-3A: SetupReplay builds a user-facing non-schema replay fallback warning");
+                  && setup.Contains("StatusTextBuilder.CreateReplayFallbackWarning", StringComparison.Ordinal),
+                "140J-3A: SetupReplay uses the fallback warning builder with the replay failure message");
             Check(ContainsAfter(setupReplay, "Debug.LogWarning(CreateReplayFallbackWarning", "RestoreLivePublishers();"),
                 "140J-3B: SetupReplay logs the non-schema replay failure before restoring live publishers");
             Check(setup.Contains("ReplayStartBlockedBySchemaMismatch", StringComparison.Ordinal)

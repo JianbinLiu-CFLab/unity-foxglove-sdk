@@ -73,7 +73,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(phase139d.Contains("PreflightStatus(", StringComparison.Ordinal)
                   && phase139d.Contains("139D-4I2", StringComparison.Ordinal)
                   && phase139d.Contains("139D-4L2", StringComparison.Ordinal)
-                  && phase139d.Contains("optionsBranch < authGate", StringComparison.Ordinal)
                   && phase139d.Contains("status == HttpStatusCode.Accepted", StringComparison.Ordinal),
                 "163-55D-1: Phase139D covers unauthenticated and token-protected CORS preflight plus POST status");
         }

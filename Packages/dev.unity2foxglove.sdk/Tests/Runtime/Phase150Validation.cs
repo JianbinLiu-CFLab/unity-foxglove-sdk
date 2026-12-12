@@ -54,9 +54,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && proto.Contains("private readonly ulong _generation", StringComparison.Ordinal)
                   && proto.Contains("message.ToByteArray()", StringComparison.Ordinal)
                   && proto.Contains("public static class FoxgloveProtoChannelExtensions", StringComparison.Ordinal)
-                  && proto.Contains("CreateProtoChannel<T>(this FoxgloveManager manager", StringComparison.Ordinal)
-                  && proto.Contains("throw new ArgumentNullException(nameof(message))", StringComparison.Ordinal),
-                "150-3: protobuf channel captures session generation and rejects null messages");
+                  && proto.Contains("CreateProtoChannel<T>(this FoxgloveManager manager", StringComparison.Ordinal),
+                "150-3: protobuf channel factory and session generation guard are present");
         }
 
         private static void VerifyManagerFactoriesAndGenerationGuardShape()

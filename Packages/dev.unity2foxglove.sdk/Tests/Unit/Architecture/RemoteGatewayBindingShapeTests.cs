@@ -318,7 +318,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             Assert.Contains("readonly int _capacity", source, StringComparison.Ordinal);
             Assert.Contains("TryEnqueue", source, StringComparison.Ordinal);
-            Assert.Contains("DropOldest", source, StringComparison.Ordinal);
             Assert.Contains("internal static RemoteGatewayEvent ConnectionStatusChanged", source, StringComparison.Ordinal);
             Assert.DoesNotContain("internal static RemoteGatewayEvent ConnectionStatus(", source, StringComparison.Ordinal);
             Assert.DoesNotContain(".Wait(", source, StringComparison.Ordinal);
@@ -328,6 +327,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         [Fact]
         public void EventQueueReportsOverflowWhenItDropsOldestWork()
         {
+            Assert.Equal(new uint[] { 2, 3 }, (uint[])InvokeBehaviorProbe("OverflowWorkQueue"));
+
             var result = InvokeBehaviorProbe("StatusSurvivesQueueSaturation");
             Assert.True(ReadProperty<bool>(result, "InitialStatusAccepted")
                 || ReadProperty<bool>(result, "ReplacementStatusAccepted"));

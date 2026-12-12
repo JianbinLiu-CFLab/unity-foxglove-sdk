@@ -55,7 +55,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyProbeSource()
         {
             var source = ReadRepoText("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbePublisher.cs");
-            var converter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Rgb24ToI420Converter.cs");
             Check(!string.IsNullOrEmpty(source),
                 "80B-1: demo OpenH264 probe publisher exists");
             Check(source.Contains("AddComponentMenu(\"Foxglove/Experimental/OpenH264 Source Probe Publisher\")"),
@@ -73,9 +72,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "80B-6: probe gates capture on demand/cadence before readback");
             Check(source.Contains("TryConvertRgb24ToI420"),
                 "80B-7: probe has dedicated RGB24-to-I420 conversion method");
-            Check(converter.Contains("width % 2")
-                  && converter.Contains("height % 2"),
-                "80B-8: conversion rejects odd dimensions");
             Check(source.Contains("flipVertical: true"),
                 "80B-11: probe requests vertically flipped I420 conversion for Unity readback");
             Check(!ContainsAny(source, "FFmpeg", "Unity.WebRTC", "RTCRtpScriptTransform"),

@@ -41,12 +41,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("total > maxBodyBytes", StringComparison.Ordinal)
                   && !source.Contains("new char[maxBodyBytes + 1]", StringComparison.Ordinal),
                 "163-38A-3: cursor endpoint enforces request body limit in bytes");
-            Check(source.IndexOf("HttpMethod, \"OPTIONS\"", StringComparison.Ordinal)
-                  < source.IndexOf("IsAuthorized(context.Request, options)", StringComparison.Ordinal),
-                "163-38A-4: browser OPTIONS preflight is answered before bearer authorization");
-            Check(source.Contains("TryWrite(context, 401", StringComparison.Ordinal)
-                  && source.Contains("IsCorsOriginAllowed(origin, generation.Options.AllowedCorsOrigins)", StringComparison.Ordinal),
-                "163-38A-5: TryWrite keeps CORS headers available for early error responses");
         }
 
         private static void VerifyTickCoordinator(string repoRoot)

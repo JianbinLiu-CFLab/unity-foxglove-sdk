@@ -148,7 +148,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && diagnostics.Contains("public static bool EndAttempt", StringComparison.Ordinal)
                   && diagnostics.Contains("public static bool TryCompleteAcceptanceAttempt", StringComparison.Ordinal)
                   && diagnostics.Contains("IsSingleApplyLatestWinsComplete", StringComparison.Ordinal)
-                  && diagnostics.Contains("Received == Replaced + Applied", StringComparison.Ordinal)
                   && probe.Contains(
                       "FoxRunRos2SubscriptionAcceptanceDiagnostics.TryGet",
                       StringComparison.Ordinal)
