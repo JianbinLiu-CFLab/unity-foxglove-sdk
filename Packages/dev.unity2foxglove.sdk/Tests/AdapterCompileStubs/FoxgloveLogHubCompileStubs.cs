@@ -18,7 +18,7 @@ namespace UnityEngine
 
     public enum FindObjectsInactive { Exclude, Include }
     public enum FindObjectsSortMode { None }
-    public enum RuntimeInitializeLoadType { SubsystemRegistration, AfterSceneLoad }
+    public enum RuntimeInitializeLoadType { SubsystemRegistration, AfterSceneLoad, BeforeSceneLoad }
 
     [AttributeUsage(AttributeTargets.Class)]
     public sealed class AddComponentMenuAttribute : Attribute
