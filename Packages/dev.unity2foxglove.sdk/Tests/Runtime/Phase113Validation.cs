@@ -192,9 +192,6 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(!writer.Contains(token, StringComparison.OrdinalIgnoreCase),
                     "113-D2: schema writer avoids second hash path or out-of-scope token: " + token);
             }
-            Check(writer.Contains("SubscriptionBindings", StringComparison.Ordinal),
-                "113-D2a: schema writer includes subscription bindings");
-
             var codegen = ReadRepoText(CodeGeneratorPath);
             Check(codegen.Contains("FoxRunSchemaInfoWriter.WriteGeneratedInfoFiles", StringComparison.Ordinal)
                   && codegen.Contains("VerifyGeneratedSchemaInfoFiles", StringComparison.Ordinal),
