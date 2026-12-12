@@ -1377,7 +1377,7 @@
       "class": "C",
       "base_signature": "601eb23758a0e5570b358e2f6c84521ac43f0f176b5d928978fb38621589c87a",
       "head_signature": "0f24c1877ef6f8b8a65ea49570fa22b4955e24dcc189d35f49131bd85c59d51e",
-      "reason": "Retire 1 covered source predicate (42 to 41 Class C records).",
+      "reason": "Retire 1 covered source predicates (42 to 41 Class C records).",
       "replacement": "Existing SDK behavior tests verify FailingSinkIsIsolatedAndReportedOnce.",
       "behavior_tests": [
         {
@@ -1805,7 +1805,7 @@
       "class": "C",
       "base_signature": "f331dd44ba4523a194bfa55ab737cdaf117b1e99cb403503ebe220f2003180d9",
       "head_signature": "e411e56b4b23c110e0e424901d98bb11db3b2843f8bf621b38c2e3752d150486",
-      "reason": "Retire 1 covered source predicate (21 to 20 Class C records).",
+      "reason": "Retire 1 covered source predicates (21 to 20 Class C records).",
       "replacement": "The registered FoxRun behavior tests verify CanonicalManifestExposesSeparateSubscriptionBindingSection.",
       "behavior_tests": [
         {
@@ -1929,7 +1929,7 @@
       "class": "C",
       "base_signature": "975d19456ceff937c7d39467a60f14c4984c0312de2bd52ca0a31de4c49e37f9",
       "head_signature": "93aed6ae94790bff61d3f3ad721160d6302c96f5a4a30136bcacc3cd6b732bf4",
-      "reason": "Retire 1 covered source predicate (57 to 56 Class C records).",
+      "reason": "Retire 1 covered source predicates (57 to 56 Class C records).",
       "replacement": "Existing SDK behavior tests verify TopicNameNormalizerPreservesManagerPublishTopicValidity.",
       "behavior_tests": [
         {
@@ -3236,7 +3236,7 @@
       "class": "C",
       "base_signature": "3c2be1d6e135f2e1340631ad4dfdf96c3c901d333d4ac96db5cc473e41c4d687",
       "head_signature": "4a36a028eeae52eb4f4f8521f3687a0597657128aa811d3401f40df08f1ae34f",
-      "reason": "Retire 1 covered source predicate (74 to 73 Class C records).",
+      "reason": "Retire 1 covered source predicates (74 to 73 Class C records).",
       "replacement": "Existing SDK behavior tests verify PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled.",
       "behavior_tests": [
         {
@@ -4105,7 +4105,7 @@
       "class": "C",
       "base_signature": "138319a4b63aa56139f63996220558eee52e0098862be03cded3d47aefe0b545",
       "head_signature": "18b44137dda7c33bbb37a1ece5cf0304413876e84c86742961bd92fc7dc42784",
-      "reason": "Retire 1 covered source predicate (5 to 4 Class C records).",
+      "reason": "Retire 1 covered source predicates (5 to 4 Class C records).",
       "replacement": "Existing SDK behavior tests verify NullOriginRequiresExplicitOptInAndValidToken.",
       "behavior_tests": [
         {
@@ -4691,7 +4691,7 @@
       "class": "C",
       "base_signature": "ab7cba1a9dcaa4008b79954b841286bec4b2f0b550a19c4e3af449d655c0ad51",
       "head_signature": "c0635cb165581b7b5f62acd3f86c01d47ac82978235aa42409e726bc796fd034",
-      "reason": "Retire 1 covered source predicate (20 to 19 Class C records).",
+      "reason": "Retire 1 covered source predicates (20 to 19 Class C records).",
       "replacement": "Existing SDK behavior tests verify ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames.",
       "behavior_tests": [
         {
@@ -5271,7 +5271,7 @@
       "class": "C",
       "base_signature": "82f57b7e87da135c62feb071112873f4c0ae947a9d507d15c4f6f764102592ee",
       "head_signature": "79d21d12bb86380889e7d2ef5aa57fed862887cf88604c96e66599e9581ffe12",
-      "reason": "Retire 1 covered source predicate (17 to 16 Class C records).",
+      "reason": "Retire 1 covered source predicates (17 to 16 Class C records).",
       "replacement": "A CI environment rejects the manual server command.",
       "behavior_tests": [
         {
@@ -5455,7 +5455,7 @@
       "class": "C",
       "base_signature": "2a44349c2ba34470895830102055813e47b1bc58d65603eb505268bfe0388e11",
       "head_signature": "e464ac43934fa0f06ee7ea1540f3fa0c660df3ea696583590fa1b6917aed02fe",
-      "reason": "Retire 1 covered source predicate (7 to 6 Class C records).",
+      "reason": "Retire 1 covered source predicates (7 to 6 Class C records).",
       "replacement": "Existing SDK behavior tests verify AdvertisedEncodingsReachInboundCallbackAndUnknownChannelsAreRejected.",
       "behavior_tests": [
         {
@@ -5507,7 +5507,7 @@
       "class": "C",
       "base_signature": "5950d06a3b4178bd59605b29d15b8716b3a2745134ea7b50e2dd51580be5ed9a",
       "head_signature": "e7bedc93a0b2ed4086de64fb22325710c621f020c1a6e2e9143cbd1480452be6",
-      "reason": "Retire 1 covered source predicate (18 to 17 Class C records).",
+      "reason": "Retire 1 covered source predicates (18 to 17 Class C records).",
       "replacement": "Existing SDK behavior tests verify AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch.",
       "behavior_tests": [
         {
@@ -5565,7 +5565,7 @@
       "class": "C",
       "base_signature": "80b580c660090cb071e0650334ff57ffa56ed32e4978d5b94d4fcbdb4d0208fa",
       "head_signature": "5b023d83fafbed90345f6f96fdbcfd9f5b1c1b6ddce3bf28fc2e52d5ce618a46",
-      "reason": "Retire 1 covered source predicate (4 to 3 Class C records).",
+      "reason": "Retire 1 covered source predicates (4 to 3 Class C records).",
       "replacement": "Existing SDK behavior tests verify WriterAndRuntimeLimitsMatchSharedCrossLanguageContract, WriterRejectsLoneHighSurrogateBeforeRetainingHeaderOrPayload, WriterRejectsLoneLowSurrogateBeforeRetainingHeaderOrPayload.",
       "behavior_tests": [
         {
@@ -5970,7 +5970,7 @@
       "class": "C",
       "base_signature": "34bb3db0987de3c33ba868526509566d35b64612b3a25032fa3c8932e52892d8",
       "head_signature": "c3888a9f68fa3b084a16ce0ac6b9f1556a70e63a71d4ad72f98081b1556e3997",
-      "reason": "Retire 1 covered source predicate (13 to 12 Class C records).",
+      "reason": "Retire 1 covered source predicates (13 to 12 Class C records).",
       "replacement": "Existing SDK behavior tests verify LatestEnableSuppliesPathOptionsAndCoordinateModesTogether.",
       "behavior_tests": [
         {
@@ -6066,7 +6066,7 @@
       "class": "C",
       "base_signature": "155dab6528e57e06f33feb1f3851d859ae2f70fe2ccd90ef4af882577a5fe023",
       "head_signature": "daeb041e3e4a7f8d6668c56fa39d8394ae1b4514d23d07644602cbe0a2792a15",
-      "reason": "Retire 1 covered source predicate (5 to 4 Class C records).",
+      "reason": "Retire 1 covered source predicates (5 to 4 Class C records).",
       "replacement": "Existing SDK behavior tests verify ServiceHandlerExceptionIsDetailedLocallyAndRedactedRemotely.",
       "behavior_tests": [
         {
@@ -6136,7 +6136,7 @@
       "class": "C",
       "base_signature": "4b1b3a1f90df61ab9a3d6b964930a7e323d7a853ce01d55e5387c356ae704f8e",
       "head_signature": "0d7998d9a6e7009c5622dc8c9f71347f96110356dea05138ba8afa89092d3cb5",
-      "reason": "Retire 1 covered source predicate (5 to 4 Class C records).",
+      "reason": "Retire 1 covered source predicates (5 to 4 Class C records).",
       "replacement": "Existing SDK behavior tests verify RuntimeStopDoesNotRetryBestEffortReplayHistoryAfterRequiredCleanup.",
       "behavior_tests": [
         {
