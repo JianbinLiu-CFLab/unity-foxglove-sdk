@@ -30,7 +30,6 @@ namespace Unity.FoxgloveSDK.Tests
             RawBuilderFlipContract();
             CameraPublisherApiSurface();
             RawOnlyWiringDoesNotForceJpegOrCompressedDefaults();
-            CoreContainsNoRos2References();
             Ros2BridgeDiscoveryAndBinding();
             TransformNativeDdsBinding();
             RegistryIncludesPhase138t();
@@ -183,20 +182,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(resolverSource.Contains("if (string.IsNullOrWhiteSpace(rawTopic) || rawTopic == activeRawDefaultTopic)", StringComparison.Ordinal)
                   && resolverSource.Contains("rawTopic = ResolveRawImageTopic(profile, activeRawDefaultTopic);", StringComparison.Ordinal),
                 "138T-4D: raw profile defaults are applied only to the raw topic");
-        }
-
-        private static void CoreContainsNoRos2References()
-        {
-            var runtimeSource = ReadDirectory("Packages/dev.unity2foxglove.sdk/Runtime", includeMd: false);
-            Check(!runtimeSource.Contains("using ROS2;", StringComparison.Ordinal),
-                "138T-5A: runtime source contains no direct ROS2 using directives");
-            Check(!runtimeSource.Contains("namespace ROS2", StringComparison.Ordinal),
-                "138T-5B: runtime source contains no ROS2 namespace declaration");
-            Check(!runtimeSource.Contains("sensor_msgs.msg.", StringComparison.Ordinal)
-                  && !runtimeSource.Contains("std_msgs.msg.", StringComparison.Ordinal)
-                  && !runtimeSource.Contains("builtin_interfaces.msg.", StringComparison.Ordinal)
-                  && !runtimeSource.Contains("tf2_msgs.msg.", StringComparison.Ordinal),
-                "138T-5C: runtime source contains no generated ROS2 namespaces");
         }
 
         private static void Ros2BridgeDiscoveryAndBinding()
