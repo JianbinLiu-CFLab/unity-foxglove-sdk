@@ -16,9 +16,7 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-
-
-public sealed partial class FoxRunRos2NativeSubscriptionAdapterTests
+    public sealed partial class FoxRunRos2NativeSubscriptionAdapterTests
     {
         [Fact]
         public void HistoricalReplacementCannotSatisfyANewAcceptanceAttempt()
@@ -85,9 +83,7 @@ public sealed partial class FoxRunRos2NativeSubscriptionAdapterTests
             var backend = new FakeBackend();
             var binding = CreateBinding(backend, 76, () => 76, _ => { }, _ => false);
             Assert.True(binding.TryRegister().Succeeded);
-            Assert.Equal(
-                FoxRunRos2AcceptanceArmStatus.Armed,
-                binding.ArmAcceptanceAttempt(out var armed));
+            Assert.Equal(FoxRunRos2AcceptanceArmStatus.Armed, binding.ArmAcceptanceAttempt(out var armed));
             using var first = Message("seq-0");
             using var final = Message("seq-1");
             backend.Invoke(first);
