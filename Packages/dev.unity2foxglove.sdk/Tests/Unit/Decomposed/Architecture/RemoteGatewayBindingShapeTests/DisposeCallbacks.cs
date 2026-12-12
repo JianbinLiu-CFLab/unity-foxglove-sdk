@@ -166,6 +166,18 @@ namespace Unity.FoxgloveSDK.RemoteGateway
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
+        public static uint[] OverflowWorkQueue()
+        {
+            var queue = new RemoteGatewayEventQueue(2);
+            for (uint id = 1; id <= 3; id++)
+                queue.TryEnqueue(RemoteGatewayEvent.ClientEvent(RemoteGatewayEventKind.ClientSubscribed, id));
+
+            var retained = new List<RemoteGatewayEvent>();
+            queue.DrainTo(retained, int.MaxValue);
+            return retained.ConvertAll(item => item.ClientId).ToArray();
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static QueueProbeResult StatusSurvivesQueueSaturation()
         {
             var retainedEvents = new List<RemoteGatewayEvent>();

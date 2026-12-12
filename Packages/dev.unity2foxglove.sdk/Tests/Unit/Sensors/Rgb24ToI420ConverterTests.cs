@@ -70,6 +70,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         {
             Assert.False(Rgb24ToI420Converter.TryConvertRgb24ToI420(new byte[3 * 3 * 3], 3, 3, new byte[14], false, out var error));
             Assert.Equal("RGB24-to-I420 conversion requires positive even dimensions.", error);
+            Assert.False(Rgb24ToI420Converter.TryConvertRgb24ToI420(new byte[18], 3, 2, new byte[9], false, out error));
+            Assert.Equal("RGB24-to-I420 conversion requires positive even dimensions.", error);
+            Assert.False(Rgb24ToI420Converter.TryConvertRgb24ToI420(new byte[18], 2, 3, new byte[9], false, out error));
+            Assert.Equal("RGB24-to-I420 conversion requires positive even dimensions.", error);
 
             Assert.False(Rgb24ToI420Converter.TryConvertRgb24ToI420(new byte[3], 2, 2, new byte[6], false, out error));
             Assert.Equal("RGB24 input buffer length does not match width * height * 3.", error);
