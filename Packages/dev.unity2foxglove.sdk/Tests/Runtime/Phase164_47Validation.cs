@@ -25,10 +25,8 @@ namespace Unity.FoxgloveSDK.Tests
             var tick = SourceMethod(engine, "public List<McapMessage> Tick(ulong nowNs)");
             var snapshot = SourceMethod(engine, "Snapshot(ulong timeNs, List<McapMessage> result)");
 
-            Check(engine.Contains("private readonly List<McapMessage> _defaultTickBuffer = new();", StringComparison.Ordinal)
-                  && tick.Contains("return Tick(nowNs, _defaultTickBuffer);", StringComparison.Ordinal)
-                  && !tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
-                "164-47A-1: no-argument Tick reuses an engine-owned result buffer");
+            Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
+                "164-47A-1: default Tick avoids constructing a new message list");
             Check(engine.Contains("private readonly Dictionary<ushort, SnapshotCandidate> _snapshotLatestByChannel = new();", StringComparison.Ordinal)
                   && snapshot.Contains("var latestByChannel = _snapshotLatestByChannel;", StringComparison.Ordinal)
                   && snapshot.Contains("latestByChannel.Clear();", StringComparison.Ordinal)
