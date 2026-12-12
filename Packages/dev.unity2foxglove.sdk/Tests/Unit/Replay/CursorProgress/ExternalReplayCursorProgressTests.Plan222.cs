@@ -176,6 +176,17 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 Assert.Equal(scope, lease.Progress.CaptureScope());
                 Assert.Equal(ReplayCursorDispatchPath.Snapshot, recovered.LastDispatched.Value.Path);
                 Assert.Equal(2L, recovered.LastDispatched.Value.Receipt.Sequence);
+
+                AdmitReplayCursor(runtime, lease, 3, CursorTargetNs, didSeek: false);
+                runtime.Tick();
+                var failedAdvance = ReadCursorReceipts(lease);
+                Assert.Equal(ReplayCursorDispatchIssue.QueryFailed, failedAdvance.Issue);
+                Assert.Equal(2L, failedAdvance.LastDispatched.Value.Receipt.Sequence);
+                AssertExternalCursorEnginePaused(runtime);
+
+                AdmitReplayCursor(runtime, lease, 4, ReplayStartNs, didSeek: true);
+                runtime.Tick();
+                Assert.Equal(4L, ReadCursorReceipts(lease).LastDispatched.Value.Receipt.Sequence);
             }
             finally
             {

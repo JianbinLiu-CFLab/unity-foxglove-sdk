@@ -219,6 +219,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             Assert.Null(field.GetValue(backend));
         }
 
+        private sealed class WssStopCompletionProbe : ManagedWssBackend
+        {
+            internal WssStopCompletionProbe(string path) : base(new FoxgloveTlsOptions { CertificatePfxPath = path }) { }
+
+            internal X509Certificate2 ActiveCertificate { get; set; }
+            internal bool LiveAtCompletion { get; private set; }
+
+            protected override void OnStopCompletedUnderLifecycleLock()
+            {
+                LiveAtCompletion = ActiveCertificate != null && ActiveCertificate.Handle != IntPtr.Zero;
+                base.OnStopCompletedUnderLifecycleLock();
+            }
+        }
+
         [Fact]
         public void SecureBackendDuplicateStartLeavesTheActiveCertificateUsable()
         {
@@ -241,13 +255,48 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                     File.WriteAllBytes(pfxPath, certificate.Export(X509ContentType.Pfx));
                 }
 
-                using var backend = new ManagedWssBackend(new FoxgloveTlsOptions
+                using var backend = new WssStopCompletionProbe(pfxPath);
+                var field = typeof(ManagedWssBackend).GetField("_serverCertificate", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(field);
+                using var occupied = new TcpListener(System.Net.IPAddress.Loopback, 0);
+                occupied.ExclusiveAddressUse = true;
+                occupied.Start();
+                var port = ((System.Net.IPEndPoint)occupied.LocalEndpoint).Port;
+                var owner = Environment.CurrentManagedThreadId;
+                X509Certificate2 failedCertificate = null;
+                void CaptureWssBindFailure(object sender, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs args)
                 {
-                    CertificatePfxPath = pfxPath
-                });
-                var port = GetFreeTcpPort();
-                backend.Start("127.0.0.1", port);
-                Assert.Throws<InvalidOperationException>(() => backend.Start("127.0.0.1", port));
+                    if (Environment.CurrentManagedThreadId == owner && args.Exception is SocketException)
+                        failedCertificate ??= field.GetValue(backend) as X509Certificate2;
+                }
+
+                AppDomain.CurrentDomain.FirstChanceException += CaptureWssBindFailure;
+                try
+                {
+                    Assert.ThrowsAny<SocketException>(() => backend.Start("127.0.0.1", port));
+                }
+                finally
+                {
+                    AppDomain.CurrentDomain.FirstChanceException -= CaptureWssBindFailure;
+                }
+
+                Assert.NotNull(failedCertificate);
+                Assert.Equal(IntPtr.Zero, failedCertificate.Handle);
+                Assert.Null(field.GetValue(backend));
+                Assert.False(backend.IsRunning);
+                backend.Start("127.0.0.1", 0);
+                var active = Assert.IsType<X509Certificate2>(field.GetValue(backend));
+                Assert.Throws<InvalidOperationException>(() => backend.Start("127.0.0.1", 0));
+                Assert.True(backend.IsRunning);
+                Assert.Same(active, field.GetValue(backend));
+                backend.ActiveCertificate = active;
+                Assert.NotEqual(IntPtr.Zero, active.Handle);
+                backend.Stop();
+                Assert.False(backend.IsRunning);
+                Assert.True(backend.LiveAtCompletion);
+                Assert.Equal(IntPtr.Zero, active.Handle);
+                Assert.Null(field.GetValue(backend));
+                backend.Start("127.0.0.1", 0);
                 Assert.True(backend.IsRunning);
                 backend.Stop();
             }
