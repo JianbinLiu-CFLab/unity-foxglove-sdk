@@ -5562,7 +5562,7 @@
       "class": "C",
       "base_signature": "80b580c660090cb071e0650334ff57ffa56ed32e4978d5b94d4fcbdb4d0208fa",
       "head_signature": "5b023d83fafbed90345f6f96fdbcfd9f5b1c1b6ddce3bf28fc2e52d5ce618a46",
-      "reason": "Retire 1 covered source predicate (4 to 3 Class C records).",
+      "reason": "Retire 1 covered source predicates (4 to 3 Class C records).",
       "replacement": "Existing SDK behavior tests verify WriterAndRuntimeLimitsMatchSharedCrossLanguageContract, WriterRejectsLoneHighSurrogateBeforeRetainingHeaderOrPayload, WriterRejectsLoneLowSurrogateBeforeRetainingHeaderOrPayload.",
       "behavior_tests": [
         {
