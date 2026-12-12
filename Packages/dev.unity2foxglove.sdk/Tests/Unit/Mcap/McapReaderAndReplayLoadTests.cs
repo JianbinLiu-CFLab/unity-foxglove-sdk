@@ -249,6 +249,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 engine.Play();
 
                 var batch = engine.Tick(engine.EndTimeNs);
+
+                using var other = new McapReplayEngine();
+                other.Load(path);
+                other.Seek(other.StartTimeNs);
+                other.Play();
+                var otherBatch = other.Tick(other.StartTimeNs);
+                Assert.NotSame(batch, otherBatch);
+                Assert.Equal(other.StartTimeNs, Assert.Single(otherBatch).LogTime);
                 Assert.Collection(batch,
                     first =>
                     {

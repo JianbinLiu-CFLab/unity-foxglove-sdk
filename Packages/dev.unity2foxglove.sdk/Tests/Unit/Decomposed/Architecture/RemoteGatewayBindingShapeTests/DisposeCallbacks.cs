@@ -177,6 +177,7 @@ namespace Unity.FoxgloveSDK.RemoteGateway
             return retained.ConvertAll(item => item.ClientId).ToArray();
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static QueueProbeResult StatusSurvivesQueueSaturation()
         {
             var retainedEvents = new List<RemoteGatewayEvent>();
