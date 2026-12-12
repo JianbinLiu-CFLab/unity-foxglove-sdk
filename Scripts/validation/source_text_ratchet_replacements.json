@@ -1,6 +1,15 @@
 {
   "replacements": [
     {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_33Validation.cs",
+      "validation_flag": "--phase164-33",
+      "class": "HARNESS",
+      "base_signature": "206704e1bcdce3a0058478b6d8cab1d3afc5e7452dfef20295afad36c4b42021",
+      "head_signature": "72d159505c769fae38111209895ea295d798b8b458176e22dafda0f3dc3e0d3b",
+      "reason": "Replace four RViz frame-rate text predicates with a structured YAML check while preserving all other assertions.",
+      "replacement": "--phase164-33 parses Visualization Manager / Global Options / Frame Rate in the ten RViz configurations."
+    },
+    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
       "validation_flag": "--phase55",
       "reason": "Keep the live history-limit probe and bounded per-client drain behavior after retiring note wording.",
