@@ -235,10 +235,12 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public async Task DemoFlagsRequireServe()
         {
-            var result = await RunHarnessAsync(new[] { "--demo" }, timeoutMilliseconds: 20_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.Contains("--serve", result.StandardError, StringComparison.Ordinal);
+            foreach (var flag in new[] { "--demo", "--demo3d" })
+            {
+                var result = await RunHarnessAsync(new[] { flag }, timeoutMilliseconds: 20_000);
+                Assert.NotEqual(0, result.ExitCode);
+                Assert.Contains("--demo and --demo3d require --serve.", result.StandardError, StringComparison.Ordinal);
+            }
         }
 
         [Fact]

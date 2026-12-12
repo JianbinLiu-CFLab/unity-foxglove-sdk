@@ -6489,7 +6489,11 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunInboundTests.JsonDecoderRejectsPolymorphicTypeHints",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.CanonicalManifestExposesSeparateSubscriptionBindingSection",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.GeneratedLinkXmlIsWellFormedAndOwnsOneMarker",
-      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionRejectsInitOnlyInputTargets"
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionRejectsInitOnlyInputTargets",
+      "FoxgloveSdk.UnitTests.Schemas.ProtoChannelSessionGuardTests.ProtoChannelRejectsNullMessage",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.McapReaderAndReplayLoadTests.ReplayEngineTick",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.OpenH264EncoderSidecarTests.MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.SensorMessageBuilderTests.LaserScanJsonAndProtobuf"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",
@@ -6539,7 +6543,12 @@
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsUnsupportedDtoShapes",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsReservedAndLossyDtoMembers",
       "Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity.FoxRunR2fuTransportProviderTests.ProviderExposesTheLockedIdAndDuplexCapabilities",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.TriggerPublishesOnlyTriggerTopicsAndBypassesCadence"
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.TriggerPublishesOnlyTriggerTopicsAndBypassesCadence",
+      "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.FoxRunRos2NativeSubscriptionAdapterTests.OneApplyAfterRealReplacementBurstPassesAttemptAccounting",
+      "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.FoxRunRos2NativeSubscriptionAdapterTests.TwoMainThreadAppliesFailTheSingleApplyAttemptGate",
+      "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.ExplicitCommunicationModesTakePrecedenceAndKeepManifestLabels",
+      "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.LegacySingleRmwManifestProducesOneDeterministicDefaultMode",
+      "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent"
     ]
   }
 }

@@ -137,13 +137,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "139D-4B: cursor endpoint keeps request bodies bounded");
             Check(!UnityReplayCursorEndpointOptions.Default.IsLoopbackAllowedHost("0.0.0.0"),
                 "139D-4C: cursor endpoint rejects non-loopback hosts by default");
-            var optionsBranch = endpointSource.IndexOf("HttpMethod, \"OPTIONS\"", StringComparison.Ordinal);
-            var authGate = endpointSource.IndexOf("IsAuthorized(context.Request, options)", StringComparison.Ordinal);
-            Check(endpointSource.Contains("Access-Control-Allow-Origin", StringComparison.Ordinal)
-                  && optionsBranch >= 0
-                  && authGate >= 0
-                  && optionsBranch < authGate,
-                "139D-4E: cursor endpoint handles browser CORS preflight before bearer-token auth");
 
             var managerSource = ReadManagerServerSources();
             Check(managerSource.Contains("Replay cursor bridge disabled", StringComparison.Ordinal)

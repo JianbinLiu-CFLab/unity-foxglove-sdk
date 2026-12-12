@@ -42,11 +42,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("capabilities.SupportsZenoh", StringComparison.Ordinal)
                   && !source.Contains("IsZenohCapableDistro", StringComparison.Ordinal),
                 "163-31A-1: runtime selection derives Zenoh availability from manifest capability data, not distro identity");
-            Check(capabilities.Contains("supportedRmwImplementations", StringComparison.Ordinal)
-                  && capabilities.Contains("communicationModes", StringComparison.Ordinal)
-                  && capabilities.Contains("rmw_zenoh_cpp", StringComparison.Ordinal)
-                  && !capabilities.Contains("\"lyrical\"", StringComparison.Ordinal),
-                "163-31A-2: runtime capability normalization keeps Jazzy FastDDS-only unless its own manifest declares another RMW");
+            Check(!capabilities.Contains("\"lyrical\"", StringComparison.Ordinal),
+                "163-31A-2: runtime capability normalization avoids a hard-coded Lyrical branch");
         }
 
         private static void RuntimeSelectionUsesPlatformSensitiveEmbeddedPackageComparison()

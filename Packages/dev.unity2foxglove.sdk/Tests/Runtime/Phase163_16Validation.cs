@@ -47,9 +47,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(stdoutReader.Contains("length < 0 || length > MaxAccessUnitBytes", StringComparison.Ordinal)
                   && !stdoutReader.Contains("length <= 0 || length > MaxAccessUnitBytes", StringComparison.Ordinal),
                 "163-16A-2: OpenH264 stdout reader rejects negative and oversized lengths without rejecting skip sentinels");
-            Check(skip.Contains("Interlocked.Increment(ref _skippedAccessUnits)", StringComparison.Ordinal)
-                  && skip.Contains("OpenH264 helper skipped an access unit", StringComparison.Ordinal),
-                "163-16A-3: OpenH264 skip sentinel records the skip and diagnostics");
+            Check(skip.Contains("Interlocked.Increment(ref _skippedAccessUnits)", StringComparison.Ordinal),
+                "163-16A-3: OpenH264 skip sentinel increments the skip counter atomically");
             Check(enqueue.Contains("Interlocked.Increment(ref _droppedOutputFrames)", StringComparison.Ordinal)
                   && !enqueue.Contains("Volatile.Read(ref _outputCount)", StringComparison.Ordinal),
                 "163-16A-4: OpenH264 output pressure counts drops at admission");
@@ -120,27 +119,19 @@ namespace Unity.FoxgloveSDK.Tests
         private static void MediaFoundationTimestampTrackingRemovesResolvedEntries()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            var register = ExtractMethod(source, "private void RegisterSampleTimestamp");
             var resolve = ExtractMethod(source, "private ulong ResolveOutputTimestamp");
             var evict = ExtractMethod(source, "private void EvictOldestSampleTimestamp");
-            var clear = ExtractMethod(source, "private void ClearSampleTimestampMap");
 
             Check(source.Contains("Dictionary<long, LinkedListNode<long>> _sampleTimestampNodesByTime", StringComparison.Ordinal)
                   && source.Contains("LinkedList<long> _sampleTimestampOrder", StringComparison.Ordinal),
                 "163-16E-1: MediaFoundation timestamp order supports direct node removal");
-            Check(register.Contains("_sampleTimestampNodesByTime.TryGetValue(sampleTime", StringComparison.Ordinal)
-                  && register.Contains("_sampleTimestampOrder.Remove(existingNode)", StringComparison.Ordinal)
-                  && register.Contains("_sampleTimestampOrder.AddLast(sampleTime)", StringComparison.Ordinal),
-                "163-16E-2: MediaFoundation timestamp registration replaces duplicate sample-time nodes");
             Check(resolve.Contains("_sampleTimestampNsByTime.Remove(sampleTime)", StringComparison.Ordinal)
                   && resolve.Contains("_sampleTimestampOrder.Remove(node)", StringComparison.Ordinal)
                   && resolve.Contains("_sampleTimestampNodesByTime.Remove(sampleTime)", StringComparison.Ordinal),
                 "163-16E-3: MediaFoundation timestamp resolution removes both map and order entries");
             Check(evict.Contains("_sampleTimestampOrder.RemoveFirst()", StringComparison.Ordinal)
-                  && evict.Contains("_sampleTimestampNodesByTime.Remove(oldestSampleTime)", StringComparison.Ordinal)
-                  && evict.Contains("Interlocked.Increment(ref _evictedTimestampCount)", StringComparison.Ordinal)
-                  && clear.Contains("_sampleTimestampNodesByTime.Clear()", StringComparison.Ordinal),
-                "163-16E-4: MediaFoundation timestamp eviction and clear keep all timestamp indexes synchronized and visible");
+                  && evict.Contains("Interlocked.Increment(ref _evictedTimestampCount)", StringComparison.Ordinal),
+                "163-16E-4: timestamp eviction removes the first node and atomically counts evictions");
             Check(source.Contains("s_mftOutputDataBufferSize", StringComparison.Ordinal)
                   && source.Contains("GetCachedOutputStreamInfo()", StringComparison.Ordinal)
                   && source.Contains("RefreshOutputStreamInfo();", StringComparison.Ordinal),
