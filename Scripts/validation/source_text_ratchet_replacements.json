@@ -1,6 +1,15 @@
 {
   "replacements": [
     {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138UValidation.cs",
+      "validation_flag": "--phase138u",
+      "class": "HARNESS",
+      "base_signature": "0e4d779d5f1225813bdafe9e60e65185138a235dca08d5701d6cd5cf5c72ff51",
+      "head_signature": "05ba23a8244301aec1b5844747d935918e8abe0357de572cfd689dc915e35add",
+      "reason": "Remove duplicate import and generated-message namespace predicates while preserving LiDAR validation and its namespace declaration guard.",
+      "replacement": "--phase138s still rejects all five SDK isolation mutations. --phase138u retains the directory reader and rejects the namespace declaration mutation."
+    },
+    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
       "validation_flag": "--phase108",
       "class": "HARNESS",
