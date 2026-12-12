@@ -248,7 +248,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 engine.Seek(engine.StartTimeNs);
                 engine.Play();
 
-                Assert.Collection(engine.Tick(engine.EndTimeNs),
+                var batch = engine.Tick(engine.EndTimeNs);
+                Assert.Collection(batch,
                     first =>
                     {
                         Assert.Equal(engine.StartTimeNs, first.LogTime);
@@ -262,6 +263,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                         Assert.Equal(new byte[] { 2 }, second.Data);
                     });
                 Assert.True(engine.IsLoaded, "Engine still loaded after Tick");
+
+                var callerBuffer = new List<McapMessage>(batch);
+                engine.Seek(engine.StartTimeNs);
+                engine.Play();
+                Assert.Same(callerBuffer, engine.Tick(engine.StartTimeNs, callerBuffer));
+                Assert.Equal(engine.StartTimeNs, Assert.Single(callerBuffer).LogTime);
+                Assert.Same(batch, engine.Tick(engine.EndTimeNs));
+                Assert.Equal(engine.EndTimeNs, Assert.Single(batch).LogTime);
+                Assert.Equal(engine.StartTimeNs, Assert.Single(callerBuffer).LogTime);
+                Assert.Same(batch, engine.Tick(engine.EndTimeNs));
+                Assert.Empty(batch);
+                Assert.Same(callerBuffer, engine.Tick(engine.EndTimeNs, callerBuffer));
+                Assert.Empty(callerBuffer);
             }
             finally { File.Delete(path); }
         }

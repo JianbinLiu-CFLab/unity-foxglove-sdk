@@ -54,6 +54,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var message = StatusTextBuilder.CreateReplayFallbackWarning("C:/recordings/run.mcap", "bad schema");
 
             Assert.Contains("Replay file: C:/recordings/run.mcap.", message);
+            Assert.Contains("restoring live publishers", message);
             Assert.EndsWith("Cause: bad schema", message);
         }
 

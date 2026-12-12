@@ -3,6 +3,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -54,6 +55,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 };
 
                 var uri = StartReplayProgressEndpoint(endpoint, runtime);
+                using (var preflight = new HttpRequestMessage(HttpMethod.Options, uri))
+                {
+                    preflight.Headers.Add("Origin", AllowedOrigin);
+                    preflight.Headers.Add("Access-Control-Request-Method", "POST");
+                    preflight.Headers.Add("Access-Control-Request-Headers", "Authorization");
+                    using var response = await client.SendAsync(preflight);
+                    Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+                    Assert.Equal(AllowedOrigin, Assert.Single(response.Headers.GetValues("Access-Control-Allow-Origin")));
+                    Assert.Contains("POST", response.Headers.GetValues("Access-Control-Allow-Methods")
+                        .SelectMany(value => value.Split(',')).Select(value => value.Trim()));
+                    Assert.Contains("Authorization", response.Headers.GetValues("Access-Control-Allow-Headers")
+                        .SelectMany(value => value.Split(',')).Select(value => value.Trim()));
+                }
+
                 var deniedToken = await SendReplayProgressRequestAsync(
                     client, uri, HttpMethod.Get, null, token: "wrong-token");
                 var deniedOrigin = await SendReplayProgressRequestAsync(
@@ -409,6 +424,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 request.Content = new StringContent(body.ToString(Newtonsoft.Json.Formatting.None), Encoding.UTF8, "application/json");
 
             using var response = await client.SendAsync(request);
+            if (origin == AllowedOrigin)
+                Assert.Equal(origin, Assert.Single(response.Headers.GetValues("Access-Control-Allow-Origin")));
+            else
+                Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
             return (response.StatusCode, await response.Content.ReadAsStringAsync());
         }
 

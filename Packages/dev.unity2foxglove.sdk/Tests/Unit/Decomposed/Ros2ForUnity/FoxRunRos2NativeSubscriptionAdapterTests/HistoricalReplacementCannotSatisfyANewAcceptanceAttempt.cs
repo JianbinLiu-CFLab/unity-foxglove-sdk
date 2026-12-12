@@ -101,6 +101,10 @@ public sealed partial class FoxRunRos2NativeSubscriptionAdapterTests
             Assert.Equal(0, attempt.Pending);
             Assert.Equal(0, attempt.CallbacksInFlight);
             Assert.True(attempt.IsSingleApplyLatestWinsComplete);
+            var unaccounted = new FoxRunRos2AcceptanceAttemptSnapshot(
+                attempt.Epoch, attempt.Active, attempt.Received + 1, attempt.Replaced,
+                attempt.Applied, attempt.Pending, attempt.CallbacksInFlight);
+            Assert.False(unaccounted.IsSingleApplyLatestWinsComplete);
             Assert.True(binding.EndAcceptanceAttempt(armed.Epoch));
             binding.Stop();
         }

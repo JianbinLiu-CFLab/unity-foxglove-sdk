@@ -60,6 +60,24 @@ public sealed partial class OpenH264EncoderSidecarTests
                 Assert.False(map.Contains(0L));
                 Assert.Equal(1_001UL, map[1L]);
                 Assert.Equal(1_000UL + (ulong)capacity, map[capacity]);
+
+                register.Invoke(sidecar, new object[] { 0L, 2_000UL });
+                Assert.Equal(2_000UL, map[0L]);
+                var clear = typeof(MediaFoundationH264EncoderSidecar).GetMethod(
+                    "ClearSampleTimestampMap", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(clear);
+                clear.Invoke(sidecar, null);
+                Assert.Empty(map);
+
+                register.Invoke(sidecar, new object[] { 0L, 3_000UL });
+                register.Invoke(sidecar, new object[] { 1L, 3_001UL });
+                register.Invoke(sidecar, new object[] { 0L, 4_000UL });
+                for (var sampleTime = 2L; sampleTime <= capacity; sampleTime++)
+                    register.Invoke(sidecar, new object[] { sampleTime, 3_000UL + (ulong)sampleTime });
+
+                Assert.Equal((int)capacity, map.Count);
+                Assert.Equal(4_000UL, map[0L]);
+                Assert.False(map.Contains(1L));
             }
             finally
             {
