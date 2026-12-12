@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using YamlDotNet.Serialization;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -8,6 +10,10 @@ namespace Unity.FoxgloveSDK.Tests
             "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1";
         private const string PackageSampleRoot =
             "Packages/dev.unity2foxglove.ros2forunity/Samples~";
+
+        private static readonly IDeserializer RvizConfigDeserializer = new DeserializerBuilder()
+            .WithAttemptingUnquotedStringTypeDeserialization()
+            .Build();
 
         private static int _passed;
 
@@ -35,18 +41,32 @@ namespace Unity.FoxgloveSDK.Tests
                 "ROS2 Standard Message Expansion/rviz2_phase132_standard_messages.rviz",
             })
             {
-                Check(Read(PackageSampleRoot + "/" + relative).Contains("Frame Rate: 10", StringComparison.Ordinal),
+                Check(RvizFrameRateMatches(Read(PackageSampleRoot + "/" + relative), 10),
                     "164-33A-package: " + relative + " uses 10 Hz acceptance rendering");
-                Check(Read(SampleRoot + "/" + relative).Contains("Frame Rate: 10", StringComparison.Ordinal),
+                Check(RvizFrameRateMatches(Read(SampleRoot + "/" + relative), 10),
                     "164-33A-imported: " + relative + " uses 10 Hz acceptance rendering");
             }
 
-            Check(Read(SampleRoot + "/RViz2 Standard Visualization v1/rviz2_phase131_standard_visualization.rviz")
-                    .Contains("Frame Rate: 30", StringComparison.Ordinal),
+            Check(RvizFrameRateMatches(
+                    Read(SampleRoot + "/RViz2 Standard Visualization v1/rviz2_phase131_standard_visualization.rviz"), 30),
                 "164-33A-demo: Phase131 demo config keeps 30 Hz rendering");
-            Check(Read(SampleRoot + "/Virtual LiDAR PointCloud2 Digital Twin/rviz2_phase138c_pointcloud2.rviz")
-                    .Contains("Frame Rate: 30", StringComparison.Ordinal),
+            Check(RvizFrameRateMatches(
+                    Read(SampleRoot + "/Virtual LiDAR PointCloud2 Digital Twin/rviz2_phase138c_pointcloud2.rviz"), 30),
                 "164-33A-lidar: Phase138c LiDAR demo config keeps 30 Hz rendering");
+        }
+
+        private static bool RvizFrameRateMatches(string yaml, int expected)
+        {
+            if (RvizConfigDeserializer.Deserialize<object>(yaml) is not IDictionary<object, object> root
+                || !root.TryGetValue("Visualization Manager", out var manager)
+                || manager is not IDictionary<object, object> visualizationManager
+                || !visualizationManager.TryGetValue("Global Options", out var options)
+                || options is not IDictionary<object, object> globalOptions
+                || !globalOptions.TryGetValue("Frame Rate", out var frameRate))
+                return false;
+
+            return frameRate is sbyte or byte or short or ushort or int or uint or long or ulong
+                && Convert.ToDecimal(frameRate) == expected;
         }
 
         private static void VerifyAcceptancePointDisplaysUseSmallQueues()
