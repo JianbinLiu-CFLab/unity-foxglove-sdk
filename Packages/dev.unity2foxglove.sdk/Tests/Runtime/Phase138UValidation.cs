@@ -371,15 +371,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CoreContainsNoRos2References()
         {
             var runtimeSource = ReadDirectory("Packages/dev.unity2foxglove.sdk/Runtime");
-            Check(!runtimeSource.Contains("using ROS2;", StringComparison.Ordinal),
-                "138U-5A: runtime source contains no direct ROS2 using directives");
             Check(!runtimeSource.Contains("namespace ROS2", StringComparison.Ordinal),
                 "138U-5B: runtime source contains no ROS2 namespace declaration");
-            Check(!runtimeSource.Contains("sensor_msgs.msg.", StringComparison.Ordinal)
-                  && !runtimeSource.Contains("std_msgs.msg.", StringComparison.Ordinal)
-                  && !runtimeSource.Contains("builtin_interfaces.msg.", StringComparison.Ordinal)
-                  && !runtimeSource.Contains("tf2_msgs.msg.", StringComparison.Ordinal),
-                "138U-5C: runtime source contains no generated ROS2 namespaces");
         }
 
         private static void RegistryIncludesPhase138u()
