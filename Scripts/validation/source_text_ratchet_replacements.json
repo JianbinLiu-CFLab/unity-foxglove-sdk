@@ -1,6 +1,24 @@
 {
   "replacements": [
     {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
+      "validation_flag": "--phase108",
+      "class": "HARNESS",
+      "base_signature": "9ed6b14ceef45b00f004a9b8129a2532528f987a0b30ebb62ebe0fc111cde8bd",
+      "head_signature": "975b6b9f2a73c1a2bd09eb5874760c8f47a10343fdeb850fc1db3c2bf0e7ec92",
+      "reason": "Use the relative parent directory to classify Editor files and retain the existing 108-C4 layout contract.",
+      "replacement": "--phase108 verifies the same top-level and nested Editor boundaries."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
+      "validation_flag": "--phase138t",
+      "class": "HARNESS",
+      "base_signature": "d60d0a8cfd8e2d88c527b9a379d4f70d3a8385f53d54d36582b821b5393e191f",
+      "head_signature": "baf0e976648b261bf4bd86becf42ecbbb49ba46b8930281038900c9dd4a60fb2",
+      "reason": "Retire six duplicate package-wide ROS2 isolation predicates while retaining all camera and native transport checks.",
+      "replacement": "--phase138s retains all six predicates and rejects their corresponding fixture inputs."
+    },
+    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_33Validation.cs",
       "validation_flag": "--phase164-33",
       "class": "HARNESS",
