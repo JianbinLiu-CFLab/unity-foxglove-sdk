@@ -211,11 +211,12 @@ namespace Unity.FoxgloveSDK.Tests
                 OptionalPackage + "/Editor/Ros2ForUnityZenohRouterSettings.cs",
                 OptionalPackage + "/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef"
             };
+            var editorDirectory = OptionalPackage + "/Editor";
             var topLevelEditorFiles = editorFiles
-                .Where(path =>
-                    !path.Substring(
-                            (OptionalPackage + "/Editor/").Length)
-                        .Contains("/", StringComparison.Ordinal))
+                .Where(path => string.Equals(
+                    Path.GetDirectoryName(path)?.Replace('\\', '/'),
+                    editorDirectory,
+                    StringComparison.Ordinal))
                 .ToList();
             var expectedRuntimeSelectionSections = new[]
             {
