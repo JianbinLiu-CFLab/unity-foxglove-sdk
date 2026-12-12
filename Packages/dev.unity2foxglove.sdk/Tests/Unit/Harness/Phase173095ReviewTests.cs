@@ -122,13 +122,18 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public void FoxServiceSchemaRejectsEmptyJsonTypes()
         {
-            Assert.Throws<ArgumentException>(() => FoxServiceSchemaModel.Scalar(string.Empty));
+            foreach (var jsonType in new[] { string.Empty, " " })
+            {
+                var error = Assert.Throws<ArgumentException>("jsonType", () => FoxServiceSchemaModel.Scalar(jsonType));
+                Assert.StartsWith("FoxServiceSchemaModel.JsonType must be non-empty.", error.Message);
+            }
+            Assert.Equal("string", FoxServiceSchemaModel.Scalar("string").JsonType);
 
-            var model = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceSchema/FoxServiceSchemaModel.cs");
-            var emitter = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceSchema/FoxServiceSchemaEmitter.cs");
-
-            Assert.Contains("FoxServiceSchemaModel.JsonType must be non-empty.", model, StringComparison.Ordinal);
-            Assert.Contains("FoxServiceSchemaModel.JsonType must be non-empty.", emitter, StringComparison.Ordinal);
+            var invalid = (FoxServiceSchemaModel)Activator.CreateInstance(
+                typeof(FoxServiceSchemaModel), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance,
+                null, new object[] { string.Empty, null, null, null }, null);
+            var emission = Assert.Throws<ArgumentException>("schema", () => FoxServiceSchemaEmitter.Emit(invalid));
+            Assert.StartsWith("FoxServiceSchemaModel.JsonType must be non-empty.", emission.Message);
         }
     }
 }

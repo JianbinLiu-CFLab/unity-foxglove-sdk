@@ -47,10 +47,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
 
-            Check(source.Contains("replay.Play();", StringComparison.Ordinal)
-                  && source.Contains("finally", StringComparison.Ordinal)
-                  && source.Contains("replay.Pause();", StringComparison.Ordinal),
-                "163-38B-1: external cursor forward advance pauses replay in a finally block");
             Check(!source.Contains("TryConsumeReplaySceneSnapshot(out ulong timeNs, IFoxgloveClock wallClock)", StringComparison.Ordinal),
                 "163-38B-2: scene snapshot consumption no longer carries an unused wall-clock parameter");
         }

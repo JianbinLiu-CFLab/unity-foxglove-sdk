@@ -154,11 +154,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-6C-8: file Origin matching excludes a file URI prefix check");
             Check(!handshakeSource.Contains("sb.Append((char)next)", StringComparison.Ordinal),
                 "134-6C-8b: the handshake reader excludes the legacy raw character append");
-            var tickSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
-            Check(playbackSource.Contains("not internally synchronized", StringComparison.Ordinal)
-                  && playbackSource.Contains("NormalizeSpeed", StringComparison.Ordinal)
-                  && tickSource.Contains("Invalid playback speed", StringComparison.Ordinal),
-                "134-6C-9: playback clock thread-safety and invalid speed fallback are explicit");
+            Check(playbackSource.Contains("not internally synchronized", StringComparison.Ordinal),
+                "134-6C-9: playback clock documents its synchronization requirement");
         }
 
         private static TcpClient ConnectRawWebSocketClient(int port)

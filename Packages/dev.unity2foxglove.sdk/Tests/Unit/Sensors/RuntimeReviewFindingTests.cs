@@ -243,6 +243,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(1, clock.Generation);
             Assert.Equal(2_000_000_000UL, clock.GetUnixTime(20.0d, 2_000_000_000UL));
             Assert.Equal(2_250_000_000UL, clock.GetUnixTime(20.25d, 9_000_000_000UL));
+
+            Assert.Equal(ulong.MaxValue, clock.GetUnixTime(double.NaN, 0));
+            Assert.Equal(ulong.MaxValue, clock.GetUnixTime(double.PositiveInfinity, 0));
+            Assert.Equal(ulong.MaxValue, clock.GetUnixTime(1e12, 0));
+
+            clock.Reset();
+            clock.GetUnixTime(0, ulong.MaxValue - 10);
+            Assert.Equal(ulong.MaxValue - 1, clock.GetUnixTime(9e-9, 0));
+            Assert.Equal(ulong.MaxValue, clock.GetUnixTime(11e-9, 0));
         }
 
         [Fact]
