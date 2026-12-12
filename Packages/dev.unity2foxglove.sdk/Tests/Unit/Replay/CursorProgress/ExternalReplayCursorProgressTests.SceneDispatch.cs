@@ -58,6 +58,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
 
                 AdmitReplayCursor(runtime, lease, 3, CursorTargetNs, didSeek: false);
                 runtime.Tick();
+                AssertExternalCursorEnginePaused(runtime);
                 Assert.Equal(new byte[] { 3, 1, 2, 3 }, scenePayloads);
                 Assert.Equal(scenePayloads.Count, legacy.Count);
                 for (var i = 0; i < legacy.Count; i++)
@@ -82,6 +83,13 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             {
                 File.Delete(path);
             }
+        }
+
+        private static void AssertExternalCursorEnginePaused(FoxgloveRuntime runtime)
+        {
+            var controller = (ReplayController)typeof(FoxgloveRuntime)
+                .GetField("_replay", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(runtime);
+            Assert.Equal(McapReplayEngine.Status.Paused, controller.Engine.CurrentStatus);
         }
 
         private static string WriteSceneDispatchRecording()

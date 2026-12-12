@@ -964,13 +964,13 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs",
-          "sha256": "2dfb32c60986d5281cf193c5980914dc2b1c479684fc06af949c777b84c6f813",
+          "sha256": "ceb70210954d968cd0d1f5c1e34ed576c7f670c243ad24da1c16f6b0e7077bd7",
           "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.Plan222.cs",
-          "sha256": "188951c43002d0abbd21ca7c52129ae62d3da442182f50154ef675ab28339875",
+          "sha256": "5463fe9c7b8d70925ad6461def0cfd0ee0050d82b92b646f0daef22ce3652262",
           "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.RecoverableSceneReadFailureReturnsToTheHostAndKeepsCursorScope",
           "lane": "sdk-xunit"
         }
@@ -4693,7 +4693,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs",
-          "sha256": "2dfb32c60986d5281cf193c5980914dc2b1c479684fc06af949c777b84c6f813",
+          "sha256": "ceb70210954d968cd0d1f5c1e34ed576c7f670c243ad24da1c16f6b0e7077bd7",
           "test": "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames",
           "lane": "sdk-xunit"
         }
