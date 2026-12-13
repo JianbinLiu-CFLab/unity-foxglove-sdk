@@ -37,6 +37,7 @@ SDK_DEPENDENT_PACKAGE_MANIFESTS = (
     "Packages/dev.unity2foxglove.ros2forunity/package.json",
     "Packages/dev.unity2foxglove.ros2bridge/package.json",
     "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
+    "Packages/dev.unity2foxglove.rerun/package.json",
 )
 
 # Process exit code for a successful synchronization or dry run.

@@ -500,6 +500,7 @@ class VersionBumpTests(unittest.TestCase):
             "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
             "Packages/dev.unity2foxglove.ros2bridge/package.json",
             "Packages/dev.unity2foxglove.ros2forunity/package.json",
+            "Packages/dev.unity2foxglove.rerun/package.json",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackArtifactAcceptanceValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
