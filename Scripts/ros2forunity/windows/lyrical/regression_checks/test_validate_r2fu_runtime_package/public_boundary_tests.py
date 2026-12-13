@@ -70,8 +70,8 @@ class RuntimePublicBoundaryTests:
         self.assertEqual(1, len(one_runtime))
         self.assertTrue(one_runtime[0].ok)
 
-    def test_public_docs_accept_license_zip_code(self) -> None:
-        """A license ZIP code must not be treated as an internal phase name."""
+    def test_public_docs_distinguish_phase_names_from_numbers(self) -> None:
+        """Accept public identifiers and reject internal phase names."""
         with tempfile.TemporaryDirectory() as temp:
             package = Path(temp)
             readme = package / "README.md"
@@ -87,19 +87,25 @@ class RuntimePublicBoundaryTests:
                 + artifact_sha,
                 encoding="utf-8",
             )
-            notices.write_text("51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA\n" + artifact_sha, encoding="utf-8")
             package_json.write_text("{}", encoding="utf-8")
-            manifest.write_text(f'{{"artifactSha256":"{artifact_sha}"}}', encoding="utf-8")
             self.validator.PACKAGE = package
             self.validator.PUBLIC_DOCS = (readme, notices, package_json, manifest)
             self.validator.MANIFEST = manifest
-            results = []
-
-            self.validator.check_public_docs(results)
-
-        docs_check = [result for result in results if result.name == "runtime public docs avoid internal planning names"]
-        self.assertEqual(1, len(docs_check))
-        self.assertTrue(docs_check[0].ok)
+            for name, notice, revision, allowed in (
+                ("license postal code", "Boston, MA 02110-1301 USA", "a" * 40, True),
+                ("ros2cs revision", "", "bd2df2067df79c259111040d599d5c84f19cb7e6", True),
+                ("internal phase name", "Phase110", "a" * 40, False),
+            ):
+                with self.subTest(name=name):
+                    notices.write_text(f"{artifact_sha}\n{notice}", encoding="utf-8")
+                    manifest.write_text(
+                        json.dumps({"artifactSha256": artifact_sha, "release": {"ros2csSha": revision}}),
+                        encoding="utf-8",
+                    )
+                    results = []
+                    self.validator.check_public_docs(results)
+                    by_name = {result.name: result for result in results}
+                    self.assertEqual(allowed, by_name["runtime public docs avoid internal planning names"].ok)
 
 
 __all__ = ["RuntimePublicBoundaryTests"]
