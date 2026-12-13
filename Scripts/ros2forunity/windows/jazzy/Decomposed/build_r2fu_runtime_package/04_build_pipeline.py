@@ -10,7 +10,9 @@ def write_package_files(paths: BuildPaths, inventory: dict[str, object], artifac
     if source_backports:
         manifest["sourceBackports"] = source_backports
     write_json(paths.package / "RuntimeSupport" / "runtime-manifest.json", manifest)
-    shutil.copyfile(paths.inventory, paths.package / "RuntimeSupport" / "r2fu-jazzy-win64-runtime-inventory.json")
+    installed_inventory = json.loads(paths.inventory.read_text(encoding="utf-8"))
+    installed_inventory["inventoryScope"] = "archive_with_post_extract_metadata_patches"
+    write_json(paths.package / "RuntimeSupport" / "r2fu-jazzy-win64-runtime-inventory.json", installed_inventory)
     write_json(
         paths.package / "Runtime" / "Ros2ForUnity" / "Scripts" / "Unity2Foxglove.Ros2ForUnity.Runtime.JazzyWin64.asmdef",
         runtime_asmdef(),
