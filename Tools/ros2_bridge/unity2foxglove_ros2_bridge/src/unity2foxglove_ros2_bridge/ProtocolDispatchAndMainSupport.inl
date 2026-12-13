@@ -452,7 +452,7 @@ void verify_session_auth_token(
     return;
   }
   const auto decoded = u2r2::decode_frame(wire_bytes, limits);
-  const auto header = nlohmann::json::parse(decoded.header_json);
+  const auto & header = decoded.header;
   if (!header.is_object() ||
     !header.contains("auth_token") ||
     !header.at("auth_token").is_string() ||

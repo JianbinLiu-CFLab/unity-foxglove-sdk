@@ -425,14 +425,16 @@ public:
     uint64_t maximum_publishers =
     u2r2::ProtocolLimits::defaults().max_contracts(),
     BridgeAdmissionDiagnosticSink admission_diagnostic_sink = {},
-    BridgePublisherLifecycleObserver publisher_lifecycle_observer = {})
+    BridgePublisherLifecycleObserver publisher_lifecycle_observer = {},
+    std::vector<std::string> allowed_topics = {})
   : node_(std::move(node)),
     payload_format_(payload_format),
     origin_registry_(
       std::make_shared<bridge_runtime::BridgeOriginRegistry>(
         maximum_publishers)),
     admission_diagnostic_sink_(std::move(admission_diagnostic_sink)),
-    maximum_publishers_(maximum_publishers)
+    maximum_publishers_(maximum_publishers),
+    allowed_topics_(std::move(allowed_topics))
   {
     if (!node_) {
       throw std::invalid_argument("bridge node is required");

@@ -95,14 +95,13 @@ int main(int argc, char ** argv)
       payload_format = options.payload_format,
       maximum_publishers = limits.max_contracts(),
       allowed_topics = options.allowed_topics]() {
-        auto bridge = std::make_unique<BridgeNode>(
+        return std::make_unique<BridgeNode>(
           ros_owner.require_node(),
           payload_format,
-          maximum_publishers);
-        if (!allowed_topics.empty()) {
-          bridge->set_allowed_topics(allowed_topics);
-        }
-        return bridge;
+          maximum_publishers,
+          BridgeAdmissionDiagnosticSink {},
+          BridgePublisherLifecycleObserver {},
+          allowed_topics);
       };
     ScopedFd listen_fd(create_listen_socket(options.host, options.port, logger));
 

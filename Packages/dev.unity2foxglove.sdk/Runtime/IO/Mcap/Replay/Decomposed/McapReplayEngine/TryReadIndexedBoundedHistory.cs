@@ -136,6 +136,11 @@ namespace Unity.FoxgloveSDK.IO
                     if (record.ChannelId != candidate.ChannelId || record.LogTime != candidate.LogTime)
                         return false;
 
+                    McapSnapshotPayloadReader.ReservePayloadBytes(
+                        ref payloadBytesCopied,
+                        record.DataLength,
+                        MaxHistoryPayloadBytes,
+                        "History");
                     var data = CopyPayload(uncompressed, record.DataOffset, record.DataLength);
                     indexedResult.Add(new McapMessage
                     {
@@ -147,7 +152,6 @@ namespace Unity.FoxgloveSDK.IO
                         SourceRecordOffset = candidate.SourceRecordOffset,
                         Data = data
                     });
-                    payloadBytesCopied += record.DataLength;
                     matched++;
                 }
 

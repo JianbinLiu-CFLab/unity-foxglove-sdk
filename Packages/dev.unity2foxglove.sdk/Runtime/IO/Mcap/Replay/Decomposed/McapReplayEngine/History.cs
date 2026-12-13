@@ -23,6 +23,9 @@ namespace Unity.FoxgloveSDK.IO
     /// </summary>
     public partial class McapReplayEngine : IDisposable
     {
+        /// <summary>Maximum cumulative payload bytes retained by <see cref="History"/>. Zero disables the limit.</summary>
+        public long MaxHistoryPayloadBytes { get; set; } = McapSequentialReadLimits.DefaultMaxPayloadBytes;
+
         /// <summary>
         /// Reads every message in the inclusive range [<paramref name="fromTimeNs"/>,
         /// <paramref name="toTimeNs"/>] in chronological order without changing the
@@ -88,6 +91,8 @@ namespace Unity.FoxgloveSDK.IO
             var boundedChunkNumbers = boundedCandidates != null
                 ? GetHistoryChunkNumbersByDescendingEndTime()
                 : null;
+            try
+            {
             var chunkIterations = boundedChunkNumbers != null
                 ? boundedChunkNumbers.Count
                 : _summary.ChunkIndexes.Count;
@@ -161,8 +166,7 @@ namespace Unity.FoxgloveSDK.IO
                         continue;
                     }
 
-                    if (checked(payloadBytesCopied + dataLen) > McapSequentialReadLimits.DefaultMaxPayloadBytes)
-                        throw new InvalidOperationException("History read exceeded MaxPayloadBytes=" + McapSequentialReadLimits.DefaultMaxPayloadBytes + ".");
+                    McapSnapshotPayloadReader.ReservePayloadBytes(ref payloadBytesCopied, dataLen, MaxHistoryPayloadBytes, "History");
                     var data = new byte[dataLen];
                     Buffer.BlockCopy(uncompressed, record.DataOffset, data, 0, dataLen);
                     result.Add(new McapMessage
@@ -176,7 +180,6 @@ namespace Unity.FoxgloveSDK.IO
                         Data = data
                     });
                     payloadCopies++;
-                    payloadBytesCopied = checked(payloadBytesCopied + dataLen);
                 }
 
                 if (boundedCandidates != null)
@@ -195,20 +198,9 @@ namespace Unity.FoxgloveSDK.IO
                             || (!noRelevantChunksRemain && candidate.LogTime <= nextMaxEndTime))
                             continue;
 
-                        candidate.Data = CopyPayload(uncompressed, candidate.DataOffset, candidate.DataLength);
-                        candidatePayloadCopies++;
-                        payloadCopies++;
-                        payloadBytesCopied += candidate.DataLength;
-                        result.Add(new McapMessage
-                        {
-                            ChannelId = candidate.ChannelId,
-                            Sequence = candidate.Sequence,
-                            LogTime = candidate.LogTime,
-                            PublishTime = candidate.PublishTime,
-                            SourceOffset = candidate.SourceOffset,
-                            SourceRecordOffset = candidate.SourceRecordOffset,
-                            Data = candidate.Data
-                        });
+                        AppendHistoryCandidate(
+                            result, candidate, CopyPayload(uncompressed, candidate.DataOffset, candidate.DataLength),
+                            MaxHistoryPayloadBytes, ref candidatePayloadCopies, ref payloadCopies, ref payloadBytesCopied);
                         boundedCandidates.RemoveAt(candidateIndex);
                         finalizedCandidateCount++;
                     }
@@ -252,20 +244,9 @@ namespace Unity.FoxgloveSDK.IO
                         if (!ShouldUseChunkRecords("History payload chunk", directCrcValid))
                             continue;
 
-                        firstCandidate.Data = firstPayload;
-                        candidatePayloadCopies++;
-                        payloadCopies++;
-                        payloadBytesCopied += firstCandidate.DataLength;
-                        result.Add(new McapMessage
-                        {
-                            ChannelId = firstCandidate.ChannelId,
-                            Sequence = firstCandidate.Sequence,
-                            LogTime = firstCandidate.LogTime,
-                            PublishTime = firstCandidate.PublishTime,
-                            SourceOffset = firstCandidate.SourceOffset,
-                            SourceRecordOffset = firstCandidate.SourceRecordOffset,
-                            Data = firstCandidate.Data
-                        });
+                        AppendHistoryCandidate(
+                            result, firstCandidate, firstPayload, MaxHistoryPayloadBytes,
+                            ref candidatePayloadCopies, ref payloadCopies, ref payloadBytesCopied);
 
                         for (var candidateIndex = 1; candidateIndex < candidates.Count; candidateIndex++)
                         {
@@ -283,20 +264,9 @@ namespace Unity.FoxgloveSDK.IO
 
                             if (!ShouldUseChunkRecords("History payload chunk", crcValid, emitWarning: false))
                                 continue;
-                            candidate.Data = payload;
-                            candidatePayloadCopies++;
-                            payloadCopies++;
-                            payloadBytesCopied += candidate.DataLength;
-                            result.Add(new McapMessage
-                            {
-                                ChannelId = candidate.ChannelId,
-                                Sequence = candidate.Sequence,
-                                LogTime = candidate.LogTime,
-                                PublishTime = candidate.PublishTime,
-                                SourceOffset = candidate.SourceOffset,
-                                SourceRecordOffset = candidate.SourceRecordOffset,
-                                Data = candidate.Data
-                            });
+                            AppendHistoryCandidate(
+                                result, candidate, payload, MaxHistoryPayloadBytes,
+                                ref candidatePayloadCopies, ref payloadCopies, ref payloadBytesCopied);
                         }
 
                         continue;
@@ -313,22 +283,9 @@ namespace Unity.FoxgloveSDK.IO
                             continue;
 
                         foreach (var candidate in candidates)
-                        {
-                            candidate.Data = CopyPayload(uncompressed, candidate.DataOffset, candidate.DataLength);
-                            candidatePayloadCopies++;
-                            payloadCopies++;
-                            payloadBytesCopied += candidate.DataLength;
-                            result.Add(new McapMessage
-                            {
-                                ChannelId = candidate.ChannelId,
-                                Sequence = candidate.Sequence,
-                                LogTime = candidate.LogTime,
-                                PublishTime = candidate.PublishTime,
-                                SourceOffset = candidate.SourceOffset,
-                                SourceRecordOffset = candidate.SourceRecordOffset,
-                                Data = candidate.Data
-                            });
-                        }
+                            AppendHistoryCandidate(
+                                result, candidate, CopyPayload(uncompressed, candidate.DataOffset, candidate.DataLength),
+                                MaxHistoryPayloadBytes, ref candidatePayloadCopies, ref payloadCopies, ref payloadBytesCopied);
 
                         continue;
                     }
@@ -355,23 +312,9 @@ namespace Unity.FoxgloveSDK.IO
                     if (useSpool)
                     {
                         for (var candidateIndex = 0; candidateIndex < candidates.Count; candidateIndex++)
-                        {
-                            var candidate = candidates[candidateIndex];
-                            candidate.Data = spooledPayloads[candidateIndex];
-                            candidatePayloadCopies++;
-                            payloadCopies++;
-                            payloadBytesCopied += candidate.DataLength;
-                            result.Add(new McapMessage
-                            {
-                                ChannelId = candidate.ChannelId,
-                                Sequence = candidate.Sequence,
-                                LogTime = candidate.LogTime,
-                                PublishTime = candidate.PublishTime,
-                                SourceOffset = candidate.SourceOffset,
-                                SourceRecordOffset = candidate.SourceRecordOffset,
-                                Data = candidate.Data
-                            });
-                        }
+                            AppendHistoryCandidate(
+                                result, candidates[candidateIndex], spooledPayloads[candidateIndex],
+                                MaxHistoryPayloadBytes, ref candidatePayloadCopies, ref payloadCopies, ref payloadBytesCopied);
 
                         continue;
                     }
@@ -391,25 +334,9 @@ namespace Unity.FoxgloveSDK.IO
                         peakRetainedDecompressedBytes,
                         fallbackUncompressed.LongLength);
                     foreach (var candidate in candidates)
-                    {
-                        candidate.Data = CopyPayload(
-                            fallbackUncompressed,
-                            candidate.DataOffset,
-                            candidate.DataLength);
-                        candidatePayloadCopies++;
-                        payloadCopies++;
-                        payloadBytesCopied += candidate.DataLength;
-                        result.Add(new McapMessage
-                        {
-                            ChannelId = candidate.ChannelId,
-                            Sequence = candidate.Sequence,
-                            LogTime = candidate.LogTime,
-                            PublishTime = candidate.PublishTime,
-                            SourceOffset = candidate.SourceOffset,
-                            SourceRecordOffset = candidate.SourceRecordOffset,
-                            Data = candidate.Data
-                        });
-                    }
+                        AppendHistoryCandidate(
+                            result, candidate, CopyPayload(fallbackUncompressed, candidate.DataOffset, candidate.DataLength),
+                            MaxHistoryPayloadBytes, ref candidatePayloadCopies, ref payloadCopies, ref payloadBytesCopied);
                 }
             }
 
@@ -420,6 +347,12 @@ namespace Unity.FoxgloveSDK.IO
                 result.Sort(CompareMessages);
 
             TrimHistoryToLatestMessages(result, maxMessages);
+            }
+            catch
+            {
+                result.Clear();
+                throw;
+            }
             LastHistoryMetrics = new HistoryMetrics(
                 candidateCount,
                 payloadCopies,
@@ -431,6 +364,32 @@ namespace Unity.FoxgloveSDK.IO
                 candidatePayloadCopies,
                 decompressedChunkReads);
             return result;
+        }
+
+        private static void AppendHistoryCandidate(
+            List<McapMessage> result,
+            HistoryCandidate candidate,
+            byte[] data,
+            long maxPayloadBytes,
+            ref long candidatePayloadCopies,
+            ref long payloadCopies,
+            ref long payloadBytesCopied)
+        {
+            McapSnapshotPayloadReader.ReservePayloadBytes(
+                ref payloadBytesCopied, candidate.DataLength, maxPayloadBytes, "History");
+            candidate.Data = data;
+            candidatePayloadCopies++;
+            payloadCopies++;
+            result.Add(new McapMessage
+            {
+                ChannelId = candidate.ChannelId,
+                Sequence = candidate.Sequence,
+                LogTime = candidate.LogTime,
+                PublishTime = candidate.PublishTime,
+                SourceOffset = candidate.SourceOffset,
+                SourceRecordOffset = candidate.SourceRecordOffset,
+                Data = data
+            });
         }
     }
 }

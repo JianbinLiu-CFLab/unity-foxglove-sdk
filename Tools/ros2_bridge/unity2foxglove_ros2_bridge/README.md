@@ -105,6 +105,13 @@ ros2 run unity2foxglove_ros2_bridge unity2foxglove_ros2_bridge --host 127.0.0.1 
 
 Do not use `cdr-body-only` for normal Unity2Foxglove payloads that already include `00 01 00 00`; the sidecar rejects those frames so malformed CDR is not published.
 
+## Security Controls
+
+The sidecar is restricted to IPv4 loopback (`127.0.0.1`) by default. On shared local machines where untrusted local processes may connect to loopback TCP, you can harden the sidecar with optional session authentication and a topic allowlist:
+
+- `--auth-token <token>` or environment variable `UNITY2FOXGLOVE_U2R2_AUTH_TOKEN`: requires the first frame of every client connection to include a matching string `auth_token` field in its JSON header (compared in constant time); connections without a matching token are closed before creating any ROS 2 publisher. When unset, existing local v1/v2 clients remain compatible without changes.
+- `--allowed-topic <topic[,topic...]>` (repeatable) or environment variable `UNITY2FOXGLOVE_U2R2_ALLOWED_TOPICS` (comma-separated): restricts `prepare_publisher` and `publish` to exact topic matches in the allowlist and rejects all other topics before publisher creation.
+
 ## Health Check
 
 Unity2Foxglove can send a zero-payload `U2R2` `health_ping` to confirm that the process listening on the bridge port is this sidecar and speaks the expected protocol. The sidecar replies with `health_pong` and does not create or mutate ROS 2 publishers for health frames. Normal publish frames still require a non-empty CDR payload.

@@ -37,8 +37,16 @@ namespace Unity.FoxgloveSDK.IO
 
         /// <summary>
         /// Bearer token required for every non-loopback bind and optional for trusted
-        /// local workflows. When it is empty on loopback, wildcard CORS lets browser
-        /// origins read the served loopback MCAP while the endpoint is enabled.
+        /// local workflows. Precedence with CORS options:
+        /// 1. When <see cref="AllowedBrowserOrigins"/> is non-empty, browser requests carrying an
+        ///    Origin header outside the allowlist are rejected with 403 Forbidden (even if a bearer
+        ///    token is configured); matching origins receive reflected CORS headers.
+        /// 2. When <see cref="RequiredBearerToken"/> is non-empty, every non-OPTIONS request must
+        ///    present a matching Authorization Bearer token (otherwise 401 Unauthorized).
+        /// 3. When <see cref="RequiredBearerToken"/> is empty and <see cref="AllowedBrowserOrigins"/>
+        ///    is null/empty, <see cref="RequireTrustedOriginWhenTokenless"/>=true rejects any request
+        ///    carrying an Origin header with 403 Forbidden, while <c>false</c> preserves legacy
+        ///    loopback wildcard CORS. Non-browser local clients that omit Origin are unaffected by CORS.
         /// </summary>
         public string RequiredBearerToken = string.Empty;
 
