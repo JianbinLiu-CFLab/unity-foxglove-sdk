@@ -129,11 +129,10 @@ namespace Unity.FoxgloveSDK.IO
             if (_hardCapProbe.IsActive)
             {
                 var probeCap = MaxMessagesPerTick > 0 ? McapReplayTickThrottler.HardMessageCap(MaxMessagesPerTick) : 4096;
-                if (!_hardCapProbe.Step(probeCap, probeCap, _reader, _summary?.ChunkIndexes, _currentChunkIdx, _currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, (ctx, crc) => ShouldUseChunkRecords(ctx, crc), AddPending))
-                {
-                    UpdatePostTickStatus(result);
-                    return result;
-                }
+                var scanned = LastTickScannedRecordCount;
+                var done = _hardCapProbe.Step(probeCap, probeCap, MaxHistoryPayloadBytes, _reader, _summary?.ChunkIndexes, _currentChunkIdx, _currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, (ctx, crc) => ShouldUseChunkRecords(ctx, crc), AddPending, ref scanned);
+                LastTickScannedRecordCount = scanned;
+                if (!done) { UpdatePostTickStatus(result); return result; }
             }
 
             // Flush previously buffered messages that are now due.
@@ -194,7 +193,7 @@ namespace Unity.FoxgloveSDK.IO
                     var recordStart = _readOffset;
                     var record = McapReplayChunkRecordReader.ReadNext(_currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, ref _readOffset);
                     LastTickScannedRecordCount++;
-                    if (!record.IsMessage || _hardCapProbe.IsPreEmitted(_currentChunkIdx, recordStart))
+                    if (!record.IsMessage || _hardCapProbe.ConsumePreEmitted(_currentChunkIdx, recordStart))
                         continue;
 
                     var logNs = record.LogTime;
@@ -263,13 +262,13 @@ namespace Unity.FoxgloveSDK.IO
                 if (result.Count > 1) result.Sort(CompareMessages);
                 var hardCap = McapReplayTickThrottler.HardMessageCap(MaxMessagesPerTick);
                 var emitLimitTime = result[CountTickResultPrefixPreservingLogTimeGroup(result, MaxMessagesPerTick) - 1].LogTime;
-                if (!_hardCapProbe.TryStartAndStep(emitAfter, emitLimitTime, hardCap, _reader, _summary?.ChunkIndexes, _currentChunkIdx, _readOffset, _currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, (ctx, crc) => ShouldUseChunkRecords(ctx, crc), msg => AddTickResult(result, msg)))
+                var scanned = LastTickScannedRecordCount;
+                var done = _hardCapProbe.TryStartAndStep(emitAfter, emitLimitTime, hardCap, MaxHistoryPayloadBytes, _reader, _summary?.ChunkIndexes, _currentChunkIdx, _readOffset, _currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, (ctx, crc) => ShouldUseChunkRecords(ctx, crc), result, AddPending, msg => AddTickResult(result, msg), ref scanned);
+                LastTickScannedRecordCount = scanned;
+                if (!done)
                 {
                     for (var i = 0; i < result.Count; i++) AddPending(result[i]);
-                    result.Clear();
-                    SortPending();
-                    UpdatePostTickStatus(result);
-                    return result;
+                    result.Clear(); SortPending(); UpdatePostTickStatus(result); return result;
                 }
             }
 

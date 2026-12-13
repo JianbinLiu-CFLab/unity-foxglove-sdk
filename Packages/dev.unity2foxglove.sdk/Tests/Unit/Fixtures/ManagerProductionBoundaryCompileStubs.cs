@@ -348,6 +348,12 @@ namespace Unity.FoxgloveSDK.Components
             _remoteMcapFileServerPort = port;
         }
 
+        internal void ConfigureRemoteOriginsForTest(bool allowHostedFoxgloveWeb, params string[] origins)
+        {
+            _allowHostedFoxgloveWeb = allowHostedFoxgloveWeb;
+            _allowedBrowserOrigins = origins != null ? new List<string>(origins) : new List<string>();
+        }
+
         internal void ConfigureCursorForTest(int port)
         {
             _enableReplay = true;

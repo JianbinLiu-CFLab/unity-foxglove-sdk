@@ -10,9 +10,10 @@ using System.Collections.Generic;
 namespace Unity.FoxgloveSDK.IO
 {
     /// <summary>
-    /// Scans unread chunk record headers across ticks (bounded per tick and in memory)
-    /// when replay stops at <see cref="McapReplayTickThrottler.HardMessageCap"/> so
-    /// unordered earlier records behind a same-timestamp burst are never skipped.
+    /// Scans unread chunk record headers across ticks (bounded per tick in header scans,
+    /// message count, and cumulative payload bytes) when replay stops at
+    /// <see cref="McapReplayTickThrottler.HardMessageCap"/> so unordered earlier records
+    /// behind a same-timestamp burst are never skipped.
     /// </summary>
     internal sealed class McapReplayHardCapProbe
     {
@@ -26,11 +27,14 @@ namespace Unity.FoxgloveSDK.IO
         private int _probeChunkLength;
         private int _probeChunkBufferIndex = -1;
         private ulong _collectedMaxTime;
+        private long _collectedPayloadBytes;
         private readonly List<McapMessage> _collected = new List<McapMessage>();
         private readonly List<ulong> _collectedKeys = new List<ulong>();
         private readonly HashSet<ulong> _preEmittedKeys = new HashSet<ulong>();
 
         internal bool IsActive => _active;
+        internal int PreEmittedKeyCount => _preEmittedKeys.Count;
+        internal long CollectedPayloadBytes => _collectedPayloadBytes;
 
         internal void Reset()
         {
@@ -44,13 +48,21 @@ namespace Unity.FoxgloveSDK.IO
             _probeChunkLength = 0;
             _probeChunkBufferIndex = -1;
             _collectedMaxTime = 0;
+            _collectedPayloadBytes = 0;
             _collected.Clear();
             _collectedKeys.Clear();
             _preEmittedKeys.Clear();
         }
 
-        internal bool IsPreEmitted(int chunkIdx, int recordOffset)
-            => _preEmittedKeys.Count > 0 && _preEmittedKeys.Contains(MakeKey(chunkIdx, recordOffset));
+        internal bool ConsumePreEmitted(int chunkIdx, int recordOffset)
+            => _preEmittedKeys.Count > 0 && _preEmittedKeys.Remove(MakeKey(chunkIdx, recordOffset));
+
+        internal void PruneBeforeChunk(int currentChunkIdx)
+        {
+            if (_preEmittedKeys.Count == 0 || currentChunkIdx <= 0)
+                return;
+            _preEmittedKeys.RemoveWhere(key => (int)(key >> 32) < currentChunkIdx);
+        }
 
         internal bool NeedsProbe(
             ulong emitAfter,
@@ -75,6 +87,7 @@ namespace Unity.FoxgloveSDK.IO
             ulong emitAfter,
             ulong emitLimitTime,
             int hardCap,
+            long maxPayloadBytes,
             McapReader reader,
             IReadOnlyList<McapChunkIndex> chunks,
             int currentChunkIdx,
@@ -82,21 +95,40 @@ namespace Unity.FoxgloveSDK.IO
             byte[] currentUncompressed,
             int currentChunkLen,
             Func<string, bool, bool> shouldUseChunkRecords,
-            Action<McapMessage> onCompletedEarlierMessage)
+            List<McapMessage> result,
+            Action<McapMessage> addPending,
+            Action<McapMessage> onCompletedEarlierMessage,
+            ref int scannedRecordCount)
         {
             if (!NeedsProbe(emitAfter, emitLimitTime, currentChunkIdx, readOffset, currentChunkLen, chunks))
                 return true;
             Start(emitAfter, emitLimitTime, currentChunkIdx, readOffset, currentChunkLen);
-            return Step(
+            var completed = Step(
                 hardCap,
                 hardCap,
+                maxPayloadBytes,
                 reader,
                 chunks,
                 currentChunkIdx,
                 currentUncompressed,
                 currentChunkLen,
                 shouldUseChunkRecords,
-                onCompletedEarlierMessage);
+                onCompletedEarlierMessage,
+                ref scannedRecordCount);
+            if (completed && _cutoffTime < emitLimitTime)
+            {
+                var write = 0;
+                for (var i = 0; i < result.Count; i++)
+                {
+                    if (result[i].LogTime <= _cutoffTime)
+                        result[write++] = result[i];
+                    else
+                        addPending(result[i]);
+                }
+                if (write < result.Count)
+                    result.RemoveRange(write, result.Count - write);
+            }
+            return completed;
         }
 
         internal void Start(
@@ -110,6 +142,7 @@ namespace Unity.FoxgloveSDK.IO
             _emitAfter = emitAfter;
             _cutoffTime = emitLimitTime;
             _collectedMaxTime = 0;
+            _collectedPayloadBytes = 0;
             _collected.Clear();
             _collectedKeys.Clear();
             _probeChunkBuffer = null;
@@ -130,124 +163,164 @@ namespace Unity.FoxgloveSDK.IO
         internal bool Step(
             int maxHeadersPerStep,
             int maxCollected,
+            long maxPayloadBytes,
             McapReader reader,
             IReadOnlyList<McapChunkIndex> chunks,
             int currentChunkIdx,
             byte[] currentUncompressed,
             int currentChunkLen,
             Func<string, bool, bool> shouldUseChunkRecords,
-            Action<McapMessage> onEarlierMessage)
+            Action<McapMessage> onEarlierMessage,
+            ref int scannedRecordCount)
         {
             if (!_active)
                 return true;
 
             var headersScanned = 0;
-            while (headersScanned < maxHeadersPerStep)
+            try
             {
-                if (chunks == null || _probeChunkIdx >= chunks.Count)
+                while (headersScanned < maxHeadersPerStep)
                 {
-                    Complete(onEarlierMessage);
-                    return true;
-                }
-
-                byte[] chunkData;
-                int chunkLen;
-                var ci = chunks[_probeChunkIdx];
-                if (_probeChunkIdx == currentChunkIdx)
-                {
-                    chunkData = currentUncompressed;
-                    chunkLen = currentChunkLen;
-                }
-                else
-                {
-                    if (ci.MessageStartTime >= _cutoffTime)
+                    if (chunks == null || _probeChunkIdx >= chunks.Count)
                     {
                         Complete(onEarlierMessage);
                         return true;
                     }
 
-                    if (_probeChunkBufferIndex != _probeChunkIdx)
+                    byte[] chunkData;
+                    int chunkLen;
+                    var ci = chunks[_probeChunkIdx];
+                    if (_probeChunkIdx == currentChunkIdx)
                     {
-                        var data = reader.ReadChunkRecords(
-                            ci.ChunkStartOffset,
-                            ci.ChunkLength,
-                            out var crcValid,
-                            _probeChunkBuffer,
-                            out var length);
-                        if (!shouldUseChunkRecords($"Chunk {_probeChunkIdx}", crcValid))
+                        chunkData = currentUncompressed;
+                        chunkLen = currentChunkLen;
+                    }
+                    else
+                    {
+                        if (ci.MessageStartTime >= _cutoffTime)
                         {
-                            _probeChunkIdx++;
-                            _probeOffset = 0;
-                            _probeChunkBufferIndex = -1;
-                            continue;
+                            Complete(onEarlierMessage);
+                            return true;
                         }
-                        _probeChunkBuffer = data;
-                        _probeChunkLength = length;
-                        _probeChunkBufferIndex = _probeChunkIdx;
+
+                        if (_probeChunkBufferIndex != _probeChunkIdx)
+                        {
+                            var data = reader.ReadChunkRecords(
+                                ci.ChunkStartOffset,
+                                ci.ChunkLength,
+                                out var crcValid,
+                                _probeChunkBuffer,
+                                out var length);
+                            if (!shouldUseChunkRecords($"Chunk {_probeChunkIdx}", crcValid))
+                            {
+                                _probeChunkIdx++;
+                                _probeOffset = 0;
+                                _probeChunkBufferIndex = -1;
+                                continue;
+                            }
+                            _probeChunkBuffer = data;
+                            _probeChunkLength = length;
+                            _probeChunkBufferIndex = _probeChunkIdx;
+                        }
+
+                        chunkData = _probeChunkBuffer;
+                        chunkLen = _probeChunkLength;
                     }
 
-                    chunkData = _probeChunkBuffer;
-                    chunkLen = _probeChunkLength;
-                }
-
-                while (_probeOffset + 9 <= chunkLen && headersScanned < maxHeadersPerStep)
-                {
-                    var recordStart = _probeOffset;
-                    var record = McapReplayChunkRecordReader.ReadNext(chunkData, chunkLen, ref _probeOffset);
-                    headersScanned++;
-                    if (!record.IsMessage)
-                        continue;
-
-                    var logNs = record.LogTime;
-                    if (logNs < _emitAfter || logNs >= _cutoffTime)
-                        continue;
-
-                    var key = MakeKey(_probeChunkIdx, recordStart);
-                    if (_preEmittedKeys.Contains(key))
-                        continue;
-
-                    var payload = new byte[record.DataLength];
-                    Buffer.BlockCopy(chunkData, record.DataOffset, payload, 0, record.DataLength);
-                    var msg = new McapMessage
+                    while (_probeOffset + 9 <= chunkLen && headersScanned < maxHeadersPerStep)
                     {
-                        ChannelId = record.ChannelId,
-                        Sequence = record.Sequence,
-                        LogTime = logNs,
-                        PublishTime = record.PublishTime,
-                        SourceOffset = ci.ChunkStartOffset,
-                        SourceRecordOffset = (ulong)record.RecordOffset,
-                        Data = payload
-                    };
+                        var recordStart = _probeOffset;
+                        var record = McapReplayChunkRecordReader.ReadNext(chunkData, chunkLen, ref _probeOffset);
+                        headersScanned++;
+                        if (!record.IsMessage)
+                            continue;
 
-                    AddCollected(msg, key, maxCollected);
+                        var logNs = record.LogTime;
+                        if (logNs < _emitAfter || logNs >= _cutoffTime)
+                            continue;
+
+                        var key = MakeKey(_probeChunkIdx, recordStart);
+                        if (_preEmittedKeys.Contains(key))
+                            continue;
+
+                        if (!TryReserveOrEvictForIncoming(logNs, record.DataLength, maxCollected, maxPayloadBytes))
+                            continue;
+
+                        var payload = new byte[record.DataLength];
+                        Buffer.BlockCopy(chunkData, record.DataOffset, payload, 0, record.DataLength);
+                        var msg = new McapMessage
+                        {
+                            ChannelId = record.ChannelId,
+                            Sequence = record.Sequence,
+                            LogTime = logNs,
+                            PublishTime = record.PublishTime,
+                            SourceOffset = ci.ChunkStartOffset,
+                            SourceRecordOffset = (ulong)record.RecordOffset,
+                            Data = payload
+                        };
+
+                        AddCollected(msg, key, maxCollected, maxPayloadBytes);
+                    }
+
+                    if (_probeOffset + 9 > chunkLen)
+                    {
+                        _probeChunkIdx++;
+                        _probeOffset = 0;
+                        _probeChunkBufferIndex = -1;
+                    }
                 }
 
-                if (_probeOffset + 9 > chunkLen)
-                {
-                    _probeChunkIdx++;
-                    _probeOffset = 0;
-                    _probeChunkBufferIndex = -1;
-                }
+                return false;
             }
-
-            return false;
+            finally
+            {
+                scannedRecordCount += headersScanned;
+            }
         }
 
-        private void AddCollected(McapMessage msg, ulong key, int maxCollected)
+        private bool TryReserveOrEvictForIncoming(ulong logNs, int dataLength, int maxCollected, long maxPayloadBytes)
         {
-            if (_collected.Count < maxCollected)
+            if (maxPayloadBytes > 0 && dataLength > maxPayloadBytes)
             {
-                _collected.Add(msg);
-                _collectedKeys.Add(key);
-                _preEmittedKeys.Add(key);
-                if (msg.LogTime > _collectedMaxTime)
-                    _collectedMaxTime = msg.LogTime;
-                if (_collected.Count >= maxCollected && _collectedMaxTime < _cutoffTime)
-                    _cutoffTime = _collectedMaxTime;
-                return;
+                long zero = 0;
+                McapPayloadBudget.Reserve(ref zero, dataLength, maxPayloadBytes, "Replay hard-cap probe");
             }
 
-            // Replace one entry at _collectedMaxTime so memory stays strictly <= maxCollected.
+            while (_collected.Count > 0
+                   && (_collected.Count >= maxCollected
+                       || (maxPayloadBytes > 0 && _collectedPayloadBytes + dataLength > maxPayloadBytes)))
+            {
+                if (logNs >= _collectedMaxTime)
+                {
+                    if (_collectedMaxTime < _cutoffTime)
+                        _cutoffTime = _collectedMaxTime;
+                    return false;
+                }
+
+                if (!EvictOneAtCollectedMaxTime())
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void AddCollected(McapMessage msg, ulong key, int maxCollected, long maxPayloadBytes)
+        {
+            _collected.Add(msg);
+            _collectedKeys.Add(key);
+            _preEmittedKeys.Add(key);
+            _collectedPayloadBytes += msg.Data.Length;
+            if (msg.LogTime > _collectedMaxTime)
+                _collectedMaxTime = msg.LogTime;
+            if ((_collected.Count >= maxCollected || (maxPayloadBytes > 0 && _collectedPayloadBytes >= maxPayloadBytes))
+                && _collectedMaxTime < _cutoffTime)
+            {
+                _cutoffTime = _collectedMaxTime;
+            }
+        }
+
+        private bool EvictOneAtCollectedMaxTime()
+        {
             var replaceIndex = -1;
             for (var i = 0; i < _collected.Count; i++)
             {
@@ -257,14 +330,16 @@ namespace Unity.FoxgloveSDK.IO
                     break;
                 }
             }
-
             if (replaceIndex < 0)
-                return;
+                return false;
 
+            _collectedPayloadBytes -= _collected[replaceIndex].Data.Length;
             _preEmittedKeys.Remove(_collectedKeys[replaceIndex]);
-            _collected[replaceIndex] = msg;
-            _collectedKeys[replaceIndex] = key;
-            _preEmittedKeys.Add(key);
+            var last = _collected.Count - 1;
+            _collected[replaceIndex] = _collected[last];
+            _collectedKeys[replaceIndex] = _collectedKeys[last];
+            _collected.RemoveAt(last);
+            _collectedKeys.RemoveAt(last);
 
             ulong newMax = 0;
             for (var i = 0; i < _collected.Count; i++)
@@ -273,8 +348,9 @@ namespace Unity.FoxgloveSDK.IO
                     newMax = _collected[i].LogTime;
             }
             _collectedMaxTime = newMax;
-            if (_collectedMaxTime < _cutoffTime)
+            if (_collected.Count > 0 && _collectedMaxTime < _cutoffTime)
                 _cutoffTime = _collectedMaxTime;
+            return true;
         }
 
         private void Complete(Action<McapMessage> onEarlierMessage)
@@ -284,6 +360,7 @@ namespace Unity.FoxgloveSDK.IO
 
             _collected.Clear();
             _collectedKeys.Clear();
+            _collectedPayloadBytes = 0;
             _probeChunkBuffer = null;
             _probeChunkLength = 0;
             _probeChunkBufferIndex = -1;

@@ -251,6 +251,7 @@ namespace Unity.FoxgloveSDK.IO
         private bool LoadNextChunk()
         {
             _currentChunkIdx++;
+            _hardCapProbe.PruneBeforeChunk(_currentChunkIdx);
             if (_currentChunkIdx >= _summary.ChunkIndexes.Count) return false;
 
             var ci = _summary.ChunkIndexes[_currentChunkIdx];
