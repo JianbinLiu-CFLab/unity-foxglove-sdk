@@ -144,6 +144,7 @@ class VersionBumpTests(unittest.TestCase):
                     "Packages/dev.unity2foxglove.ros2forunity/package.json",
                     "Packages/dev.unity2foxglove.ros2bridge/package.json",
                     "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
+                    "Packages/dev.unity2foxglove.rerun/package.json",
                 )
             ]
             for path in paths:
