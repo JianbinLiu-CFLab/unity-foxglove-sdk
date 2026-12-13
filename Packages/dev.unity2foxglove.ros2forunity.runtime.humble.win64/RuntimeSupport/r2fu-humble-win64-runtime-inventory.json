@@ -17,7 +17,7 @@
   ],
   "platform": "win64",
   "buildType": "standalone",
-  "inventoryScope": "installed_package",
+  "inventoryScope": "archive_with_post_extract_metadata_patches",
   "redistributionStatus": "candidate_not_published",
   "fileCount": 1155,
   "categoryCounts": {
