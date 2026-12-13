@@ -213,6 +213,7 @@ def inspect_zip(paths: ArtifactPaths) -> dict[str, object]:
         "supportedRmwImplementations": ["rmw_fastrtps_cpp", "rmw_zenoh_cpp"],
         "platform": "win64",
         "buildType": "standalone",
+        "inventoryScope": "upstream_archive",
         "redistributionStatus": "candidate_not_published",
         "fileCount": len(files),
         "categoryCounts": dict(sorted(category_counts.items())),
