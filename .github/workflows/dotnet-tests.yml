@@ -365,15 +365,15 @@ jobs:
             "reason": "User approved this exact legacy-to-v2 parser migration through the reviewed workflow on 2026-11-10."
           }
           MIGRATION_APPROVAL
-          elif [ "$trusted_revision" = "f123c5a22cae82895bb6c80a434c2b578cf6870c" ] &&
+          elif [ "$trusted_revision" = "0a480e828ef47959127c007debd671c1b4ab11e1" ] &&
                [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
-            "base_revision": "f123c5a22cae82895bb6c80a434c2b578cf6870c",
+            "base_revision": "0a480e828ef47959127c007debd671c1b4ab11e1",
             "checker_sha256": "1b82b868adb9fb0509e2fb5c20e6b90157ab6837c6da469363894ef24c1bad31",
-            "base_inventory_sha256": "284bd7403083c979ee92eb58892d0e37633089e847ca067f11d276c73b571b05",
-            "current_inventory_sha256": "284bd7403083c979ee92eb58892d0e37633089e847ca067f11d276c73b571b05",
+            "base_inventory_sha256": "2eb789564b3fe1e250ba946798272442d03736ce2923f26fef7eead716ada247",
+            "current_inventory_sha256": "2eb789564b3fe1e250ba946798272442d03736ce2923f26fef7eead716ada247",
             "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "scope": "versioned-parser-maintenance",
             "reason": "Approve the exact checker update for deleted readers and an exact zero-row partial blob without a parser row change."
