@@ -32,7 +32,7 @@ if str(WINDOWS_SCRIPT_DIR) not in sys.path:
 
 from runtime_adoption_manifest import packaged_release
 from runtime_source_layout import prepare_rc_runtime_sources
-from upstream_source_backports import upstream_source_backport_provenance
+from upstream_source_backports import apply_upstream_source_backports, upstream_source_backport_provenance
 
 
 REPO_ROOT_PARENT_DEPTH = 4

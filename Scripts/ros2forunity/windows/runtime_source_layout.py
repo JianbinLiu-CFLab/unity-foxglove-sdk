@@ -3,11 +3,6 @@
 
 from pathlib import Path
 
-try:
-    from .upstream_source_backports import apply_upstream_source_backports
-except ImportError:
-    from upstream_source_backports import apply_upstream_source_backports
-
 
 def _replace_rc_anchor(source: str, before: str, after: str) -> str:
     """Require a unique RC source anchor before replacing it."""
@@ -176,7 +171,6 @@ def _standalone_rmw_guard(source: str, supported: tuple[str, ...]) -> str:
 
 def prepare_rc_runtime_sources(scripts: Path, supported_rmw: tuple[str, ...]) -> None:
     """Adapt RC sources for SDK shutdown, clock ownership and the Unity compiler."""
-    apply_upstream_source_backports(scripts)
     main = scripts / "ROS2ForUnity.cs"
     text = _standalone_rmw_guard(main.read_text(encoding="utf-8"), supported_rmw)
     plugin_root = "        string ros2ForUnityPath = GetRos2ForUnityPath();\n        string path = ros2ForUnityPath;"
