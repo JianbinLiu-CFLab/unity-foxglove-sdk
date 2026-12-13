@@ -27,6 +27,10 @@ also bundles Zenoh.
 
 Select the runtime and communication mode outside Play Mode. After native initialization, restart the Editor before using a different distro or RMW. A fresh Editor can make its first selection and enter Play Mode directly.
 
+### Known upstream node-creation limitation
+
+In `ros2cs` v1.1.0, `Ros2cs.CreateNode` can return an `INode` that was already disposed before return by a concurrent `Shutdown` or a creation-time log callback. The public ROS2 For Unity `ROS2Node` facade does not expose the backing `INode.IsDisposed` state, so the SDK does not claim a create-time liveness guarantee for a newly returned R2FU node. The minimal upstream reproduction is `ShutdownFromCreationLogCallbackDisposesTheNewNode` in `ros2cs/ros2cs_tests/src/CreateNodeTest.cs`. This is an accepted upstream limitation; do not modify vendored R2FU or `ros2cs` sources in the SDK to work around it.
+
 ## Publish result contract
 
 `IUnity2FoxgloveRos2Publisher<T>.TryPublish` returns `true` when the configured

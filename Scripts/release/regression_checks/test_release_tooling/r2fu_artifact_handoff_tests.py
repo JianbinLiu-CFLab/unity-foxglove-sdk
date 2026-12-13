@@ -3,7 +3,7 @@ from .foundation import *
 class R2fuArtifactHandoffTests(unittest.TestCase):
     """Keep source gates aligned with the current verified R2FU artifact handoff."""
 
-    def test_rc_artifact_and_source_pins_reach_the_installed_packages(self) -> None:
+    def test_release_artifact_and_source_pins_reach_the_installed_packages(self) -> None:
         """The compliance record and shipped runtime identify the same verified release."""
         from xml.etree import ElementTree
         compliance = ROOT / "Packages/dev.unity2foxglove.ros2forunity/Compliance"
