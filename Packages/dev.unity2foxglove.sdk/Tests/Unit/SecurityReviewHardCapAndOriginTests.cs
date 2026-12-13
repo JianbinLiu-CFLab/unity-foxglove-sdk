@@ -15,6 +15,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
+using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit
@@ -318,6 +319,154 @@ namespace Unity.FoxgloveSDK.Tests.Unit
             using var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
             return ((IPEndPoint)listener.LocalEndpoint).Port;
+        }
+
+        [Fact]
+        public void ReplayController_HardCapSplitAcrossTicks_PreservesBatchCompletedAndTfPoseOwnershipConvergence()
+        {
+            // 1. Normal group (<= 4096): Scene + 200 fillers + TF at T=1_000_000 stay in one tick so TF wins before BatchCompleted.
+            var normalPose = RunControllerPoseScenario(fillerCount: 200, out var normalTicks, out var normalDeferredFlushed, out var normalLaterSceneSkipped);
+            Assert.Equal(1, normalTicks);
+            Assert.Equal(0, normalDeferredFlushed);
+            Assert.True(normalLaterSceneSkipped);
+            Assert.Equal(5f, normalPose.PositionX);
+
+            // 2. Hard-cap split group (> 4096): Scene lands in Tick 1 and TF lands in Tick 2, then TF takes permanent ownership.
+            var splitPose = RunControllerPoseScenario(fillerCount: 4096, out var splitTicks, out var splitDeferredFlushed, out var splitLaterSceneSkipped);
+            Assert.True(splitTicks >= 2, $"Expected hard cap to split >4096 equal-timestamp messages across ticks, got {splitTicks}.");
+            Assert.Equal(1, splitDeferredFlushed);
+            Assert.True(splitLaterSceneSkipped);
+            Assert.Equal(5f, splitPose.PositionX);
+        }
+
+        private static ReplayPoseSample RunControllerPoseScenario(
+            int fillerCount,
+            out int ticksAtBurstTimestamp,
+            out int deferredSceneFlushes,
+            out bool laterSceneSkipped)
+        {
+            var path = Path.Combine(Path.GetTempPath(), "u2f-sec-batch-pose-" + Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using (var fs = File.Create(path))
+                using (var recorder = new McapRecorder(fs, new ConsoleLogger(), chunkSizeBytes: 512 * 1024))
+                {
+                    recorder.AddChannel(1, "/scene", "json", "foxglove.SceneUpdate", "jsonschema", "{}");
+                    recorder.AddChannel(2, "/filler", "json", "test.Filler", "jsonschema", "{}");
+                    recorder.AddChannel(3, "/tf", "json", "foxglove.FrameTransform", "jsonschema", "{}");
+
+                    // At T=1_000_000: Scene first, then fillers, then TF last.
+                    recorder.WriteMessage(1, 1_000_000UL, BitConverter.GetBytes(1f));
+                    for (var i = 0; i < fillerCount; i++)
+                        recorder.WriteMessage(2, 1_000_000UL, new byte[] { 1 });
+                    recorder.WriteMessage(3, 1_000_000UL, BitConverter.GetBytes(5f));
+
+                    // At T=2_000_000: subsequent Scene pose that must be skipped once TF owns the transform.
+                    recorder.WriteMessage(1, 2_000_000UL, BitConverter.GetBytes(9f));
+                    recorder.Close();
+                }
+
+                const int transformKey = 42;
+                var arbiter = new ReplayPoseOwnershipArbiter();
+                var currentPose = default(ReplayPoseSample);
+                var flushed = 0;
+                var skippedLaterScene = false;
+                var batchEvents = 0;
+
+                using var transport = new NullReplayTransport();
+                using var session = new FoxgloveSession("replay-hardcap-batch-test", transport);
+                using var controller = new ReplayController(new ConsoleLogger(), null, null);
+                controller.OnReplayMessageContext += ctx =>
+                {
+                    if (ctx.Topic == "/scene")
+                    {
+                        var x = BitConverter.ToSingle(ctx.Payload, 0);
+                        var decision = arbiter.OfferPose(
+                            transformKey,
+                            ctx.ChannelId,
+                            ReplayChannelBehavior.ScenePrimitivePose,
+                            ctx.LogTimeNs,
+                            ReplayPoseSample.CreatePosition(x, 0f, 0f));
+                        if (decision.Kind == ReplayPoseOwnershipDecisionKind.Apply)
+                            currentPose = decision.Pose;
+                        else if (ctx.LogTimeNs == 2_000_000UL && decision.Kind == ReplayPoseOwnershipDecisionKind.Skip)
+                            skippedLaterScene = true;
+                    }
+                    else if (ctx.Topic == "/tf")
+                    {
+                        var x = BitConverter.ToSingle(ctx.Payload, 0);
+                        var decision = arbiter.OfferPose(
+                            transformKey,
+                            ctx.ChannelId,
+                            ReplayChannelBehavior.FrameTransformPose,
+                            ctx.LogTimeNs,
+                            ReplayPoseSample.CreatePosition(x, 0f, 0f));
+                        if (decision.Kind == ReplayPoseOwnershipDecisionKind.Apply)
+                            currentPose = decision.Pose;
+                    }
+                };
+                controller.OnReplayBatchCompleted += _ =>
+                {
+                    batchEvents++;
+                    if (!arbiter.IsDeferralActive)
+                        return;
+                    foreach (var decision in arbiter.EndInitDeferral())
+                    {
+                        flushed++;
+                        currentPose = decision.Pose;
+                    }
+                };
+
+                controller.Enable(path, SchemaIdentityMode.Off);
+                Assert.True(controller.IsEnabled, controller.LastEnableFailureMessage);
+                controller.RegisterChannels(session);
+                controller.Play();
+
+                // Pump T=1_000_000 until all burst messages are delivered.
+                ticksAtBurstTimestamp = 0;
+                for (var step = 0; step < 10; step++)
+                {
+                    var before = batchEvents;
+                    controller.Tick(session, 1_000_000UL);
+                    controller.DrainReplayCallbacks();
+                    if (batchEvents > before)
+                        ticksAtBurstTimestamp++;
+                    else
+                        break;
+                }
+
+                // Pump T=2_000_000 to verify TF retains permanent pose ownership against later Scene poses.
+                controller.Tick(session, 2_000_000UL);
+                controller.DrainReplayCallbacks();
+
+                deferredSceneFlushes = flushed;
+                laterSceneSkipped = skippedLaterScene;
+                return currentPose;
+            }
+            finally
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+        }
+
+        private sealed class NullReplayTransport : IFoxgloveTransport
+        {
+            public bool IsRunning => true;
+            public int ClientCount => 0;
+            public event Action<uint> OnClientConnected { add { } remove { } }
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
+            public event Action<uint, string> OnTextReceived { add { } remove { } }
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
+            public void Start(string host, int port) { }
+            public void Stop() { }
+            public void SendText(uint clientId, string text) { }
+            public void SendBinary(uint clientId, byte[] data) { }
+            public void SendBinary(uint clientId, byte[] data, int offset, int count) { }
+            public void BroadcastText(string text) { }
+            public void BroadcastBinary(byte[] data) { }
+            public void BroadcastBinary(byte[] data, int offset, int count) { }
+            public void Dispose() { }
         }
     }
 }

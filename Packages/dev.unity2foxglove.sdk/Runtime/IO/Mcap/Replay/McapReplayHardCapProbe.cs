@@ -11,9 +11,11 @@ namespace Unity.FoxgloveSDK.IO
 {
     /// <summary>
     /// Scans unread chunk record headers across ticks (bounded per tick in header scans,
-    /// message count, and cumulative payload bytes) when replay stops at
+    /// message count, and cumulative probe-collected payload bytes) when replay stops at
     /// <see cref="McapReplayTickThrottler.HardMessageCap"/> so unordered earlier records
-    /// behind a same-timestamp burst are never skipped.
+    /// behind a same-timestamp burst are never skipped. Note: the payload byte budget
+    /// bounds buffers retained by this lookahead probe rather than acting as a global
+    /// memory ceiling across the entire <see cref="McapReplayEngine"/>.
     /// </summary>
     internal sealed class McapReplayHardCapProbe
     {
