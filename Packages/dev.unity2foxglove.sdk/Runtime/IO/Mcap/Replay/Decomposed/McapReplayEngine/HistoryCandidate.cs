@@ -168,6 +168,7 @@ namespace Unity.FoxgloveSDK.IO
             var clampedTimeNs = ClampReplayTime(timeNs);
             _pending.Clear();
             ClearDeferredPending();
+            _hardCapProbe.Reset();
             _lastEmitTime = clampedTimeNs;
             _currentTimeNs = clampedTimeNs;
 
@@ -228,6 +229,7 @@ namespace Unity.FoxgloveSDK.IO
             _historyChunkOrder.Clear();
             _pending.Clear();
             ClearDeferredPending();
+            _hardCapProbe.Reset();
             _currentChunkIdx = -1;
             _currentChunkStartOffset = 0;
             (_currentUncompressed, _currentUncompressedTail) = (null, 0);
@@ -259,28 +261,12 @@ namespace Unity.FoxgloveSDK.IO
             return true;
         }
 
-        private bool ShouldStopBeforeNextChunk(
-            McapChunkIndex nextChunk,
-            ulong clampedNow,
-            List<McapMessage> result)
-        {
-            if (nextChunk.MessageStartTime > clampedNow)
-                return true;
-            if (!HasReachedScanBudget(result))
-                return false;
-            if (HasReachedHardTickCap(result))
-                return true;
-            return nextChunk.MessageStartTime > ScanBudgetBoundaryTime(result);
-        }
+        private bool ShouldStopBeforeNextChunk(McapChunkIndex nextChunk, ulong clampedNow, List<McapMessage> result)
+            => nextChunk.MessageStartTime > clampedNow
+               || (HasReachedScanBudget(result) && (HasReachedHardTickCap(result) || nextChunk.MessageStartTime > ScanBudgetBoundaryTime(result)));
 
         private bool ShouldStopBeforeDueRecord(ulong logTime, List<McapMessage> result)
-        {
-            if (!HasReachedScanBudget(result))
-                return false;
-            if (HasReachedHardTickCap(result))
-                return true;
-            return logTime > ScanBudgetBoundaryTime(result);
-        }
+            => HasReachedScanBudget(result) && (HasReachedHardTickCap(result) || logTime > ScanBudgetBoundaryTime(result));
 
         private bool HasReachedScanBudget(List<McapMessage> result)
             => MaxMessagesPerTick > 0 && result.Count >= MaxMessagesPerTick;

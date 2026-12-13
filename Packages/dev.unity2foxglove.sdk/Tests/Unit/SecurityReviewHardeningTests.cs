@@ -528,6 +528,153 @@ namespace Unity.FoxgloveSDK.Tests.Unit
             }
         }
 
+        [Theory]
+        [InlineData(4096)]
+        [InlineData(8193)]
+        public void ReplayHardCapPreservesEarlierRecordsBehindTheBurst(int burst)
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using (var stream = File.Create(path))
+                using (var writer = new McapRecorder(stream, new ConsoleLogger(), chunkSizeBytes: 1024 * 1024))
+                {
+                    writer.AddChannel(1, "/burst", "json", "b.Msg", "jsonschema", "{}");
+                    for (var i = 1; i <= burst; i++)
+                        writer.WriteMessage(1, 20UL, BitConverter.GetBytes(i));
+                    writer.WriteMessage(1, 10UL, BitConverter.GetBytes(0));
+                    writer.Close();
+                }
+
+                using var engine = new McapReplayEngine { MaxMessagesPerTick = 100 };
+                engine.Load(path);
+                foreach (var start in new[] { 0UL, 10UL, 20UL })
+                {
+                    engine.Seek(start);
+                    engine.Play();
+                    var ids = new List<int>();
+                    for (var step = 0; step < 20 && engine.CurrentStatus != McapReplayEngine.Status.Ended; step++)
+                    {
+                        var batch = engine.Tick(20UL);
+                        Assert.InRange(batch.Count, 0, 4096);
+                        ids.AddRange(batch.Select(message => BitConverter.ToInt32(message.Data, 0)));
+                    }
+                    Assert.Equal(McapReplayEngine.Status.Ended, engine.CurrentStatus);
+                    Assert.Equal(Enumerable.Range(0, burst + 1).Skip(start == 20UL ? 1 : 0), ids);
+                }
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void ReplayHardCapPreservesOverflowingEarlierBurstsAndCrossChunkOverlap()
+        {
+            // 1. Multiple large unordered bursts ([t=20 x5000, t=10 x5000, t=5 x1]) in one chunk.
+            var path = Path.Combine(Path.GetTempPath(), "u2f-sec-multi-unordered-" + Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using (var stream = File.Create(path))
+                using (var writer = new McapRecorder(stream, new ConsoleLogger(), chunkSizeBytes: 1024 * 1024))
+                {
+                    writer.AddChannel(1, "/burst", "json", "b.Msg", "jsonschema", "{}");
+                    for (var i = 0; i < 5000; i++)
+                        writer.WriteMessage(1, 20UL, BitConverter.GetBytes(20000 + i));
+                    for (var i = 0; i < 5000; i++)
+                        writer.WriteMessage(1, 10UL, BitConverter.GetBytes(10000 + i));
+                    writer.WriteMessage(1, 5UL, BitConverter.GetBytes(5000));
+                    writer.Close();
+                }
+
+                using var engine = new McapReplayEngine { MaxMessagesPerTick = 100 };
+                engine.Load(path);
+                engine.Play();
+                var times = new List<ulong>(10001);
+                var ids = new HashSet<int>();
+                for (var step = 0; step < 30 && engine.CurrentStatus != McapReplayEngine.Status.Ended; step++)
+                {
+                    var batch = engine.Tick(30UL);
+                    Assert.InRange(batch.Count, 0, 4096);
+                    foreach (var m in batch)
+                    {
+                        if (times.Count > 0)
+                            Assert.True(m.LogTime >= times[times.Count - 1], "Monotonic log time violated.");
+                        times.Add(m.LogTime);
+                        Assert.True(ids.Add(BitConverter.ToInt32(m.Data, 0)), "Duplicate message emitted.");
+                    }
+                }
+                Assert.Equal(McapReplayEngine.Status.Ended, engine.CurrentStatus);
+                Assert.Equal(10001, ids.Count);
+                Assert.Equal(5UL, times[0]);
+                Assert.Equal(10UL, times[1]);
+                Assert.Equal(10UL, times[5000]);
+                Assert.Equal(20UL, times[5001]);
+                Assert.Equal(20UL, times[10000]);
+            }
+            finally
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+
+            // 2. Overlapping chunks: Chunk 0 has [t=10, t=20 x4096], Chunk 1 has [t=15, t=25].
+            var overlapPath = Path.Combine(Path.GetTempPath(), "u2f-sec-overlap-" + Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using (var stream = File.Create(overlapPath))
+                using (var writer = new McapRecorder(stream, new ConsoleLogger(), chunkSizeBytes: 140 * 1024))
+                {
+                    writer.AddChannel(1, "/overlap", "json", "o.Msg", "jsonschema", "{}");
+                    writer.WriteMessage(1, 10UL, BitConverter.GetBytes(0));
+                    for (var i = 1; i <= 4096; i++)
+                        writer.WriteMessage(1, 20UL, BitConverter.GetBytes(i));
+                    writer.WriteMessage(1, 15UL, BitConverter.GetBytes(9000));
+                    writer.WriteMessage(1, 25UL, BitConverter.GetBytes(9001));
+                    writer.Close();
+                }
+
+                using var engine = new McapReplayEngine { MaxMessagesPerTick = 100 };
+                engine.Load(overlapPath);
+                engine.Play();
+                var emitted = new List<McapMessage>(4099);
+                for (var step = 0; step < 20 && engine.CurrentStatus != McapReplayEngine.Status.Ended; step++)
+                {
+                    var batch = engine.Tick(30UL);
+                    Assert.InRange(batch.Count, 0, 4096);
+                    emitted.AddRange(batch);
+                }
+                Assert.Equal(McapReplayEngine.Status.Ended, engine.CurrentStatus);
+                Assert.Equal(4099, emitted.Count);
+                Assert.Equal(10UL, emitted[0].LogTime);
+                Assert.Equal(15UL, emitted[1].LogTime);
+                Assert.Equal(9000, BitConverter.ToInt32(emitted[1].Data, 0));
+                Assert.Equal(20UL, emitted[2].LogTime);
+                Assert.Equal(25UL, emitted[4098].LogTime);
+            }
+            finally
+            {
+                if (File.Exists(overlapPath))
+                    File.Delete(overlapPath);
+            }
+        }
+
+        [Fact]
+        public void RemoteMcapHttpOptions_BuildAllowedOriginsPolicyKey_DetectsOriginPolicyChanges()
+        {
+            var hostedOnly = RemoteMcapHttpOptions.BuildAllowedOriginsPolicyKey(true, null);
+            var none = RemoteMcapHttpOptions.BuildAllowedOriginsPolicyKey(false, null);
+            var withCustom = RemoteMcapHttpOptions.BuildAllowedOriginsPolicyKey(true, new[] { "https://a.example", "https://b.example" });
+            var reordered = RemoteMcapHttpOptions.BuildAllowedOriginsPolicyKey(true, new[] { " https://B.example ", "https://a.example" });
+            var removed = RemoteMcapHttpOptions.BuildAllowedOriginsPolicyKey(true, new[] { "https://a.example" });
+
+            Assert.NotEqual(hostedOnly, none);
+            Assert.NotEqual(hostedOnly, withCustom);
+            Assert.Equal(withCustom, reordered, StringComparer.OrdinalIgnoreCase);
+            Assert.NotEqual(withCustom, removed);
+        }
+
         [Fact]
         public void McapReplayEngine_MultiTickEqualTimestampHardCap_PreservesAllMessagesOrderAndSeek()
         {

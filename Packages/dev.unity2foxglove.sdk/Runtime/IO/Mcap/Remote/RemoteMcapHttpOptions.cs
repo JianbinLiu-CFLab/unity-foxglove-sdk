@@ -112,6 +112,16 @@ namespace Unity.FoxgloveSDK.IO
             return origins;
         }
 
+        /// <summary>Builds a stable comparison key for the active browser origin allowlist policy.</summary>
+        internal static string BuildAllowedOriginsPolicyKey(bool allowHostedFoxgloveWeb, IReadOnlyList<string> configured)
+        {
+            var origins = BuildAllowedOrigins(allowHostedFoxgloveWeb, configured);
+            if (origins.Count == 0)
+                return string.Empty;
+            origins.Sort(StringComparer.OrdinalIgnoreCase);
+            return string.Join("\n", origins);
+        }
+
         /// <summary>Returns whether a configured listener host is strictly loopback.</summary>
         internal static bool IsLoopbackHost(string host)
         {

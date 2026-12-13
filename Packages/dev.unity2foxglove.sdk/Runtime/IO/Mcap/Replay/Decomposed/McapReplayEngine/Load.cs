@@ -126,6 +126,16 @@ namespace Unity.FoxgloveSDK.IO
             var emitAfter = _lastEmitTime;
             var stopScanning = false;
 
+            if (_hardCapProbe.IsActive)
+            {
+                var probeCap = MaxMessagesPerTick > 0 ? McapReplayTickThrottler.HardMessageCap(MaxMessagesPerTick) : 4096;
+                if (!_hardCapProbe.Step(probeCap, probeCap, _reader, _summary?.ChunkIndexes, _currentChunkIdx, _currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, (ctx, crc) => ShouldUseChunkRecords(ctx, crc), AddPending))
+                {
+                    UpdatePostTickStatus(result);
+                    return result;
+                }
+            }
+
             // Flush previously buffered messages that are now due.
             // Filter against emitAfter to drop stale overflow messages
             // whose logTime fell below _lastEmitTime after sort-based capping.
@@ -184,7 +194,7 @@ namespace Unity.FoxgloveSDK.IO
                     var recordStart = _readOffset;
                     var record = McapReplayChunkRecordReader.ReadNext(_currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, ref _readOffset);
                     LastTickScannedRecordCount++;
-                    if (!record.IsMessage)
+                    if (!record.IsMessage || _hardCapProbe.IsPreEmitted(_currentChunkIdx, recordStart))
                         continue;
 
                     var logNs = record.LogTime;
@@ -246,6 +256,21 @@ namespace Unity.FoxgloveSDK.IO
 
                 if (stopScanning)
                     break;
+            }
+
+            if (CanSeek && result.Count > 0 && HasReachedHardTickCap(result))
+            {
+                if (result.Count > 1) result.Sort(CompareMessages);
+                var hardCap = McapReplayTickThrottler.HardMessageCap(MaxMessagesPerTick);
+                var emitLimitTime = result[CountTickResultPrefixPreservingLogTimeGroup(result, MaxMessagesPerTick) - 1].LogTime;
+                if (!_hardCapProbe.TryStartAndStep(emitAfter, emitLimitTime, hardCap, _reader, _summary?.ChunkIndexes, _currentChunkIdx, _readOffset, _currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, (ctx, crc) => ShouldUseChunkRecords(ctx, crc), msg => AddTickResult(result, msg)))
+                {
+                    for (var i = 0; i < result.Count; i++) AddPending(result[i]);
+                    result.Clear();
+                    SortPending();
+                    UpdatePostTickStatus(result);
+                    return result;
+                }
             }
 
             SortPending();

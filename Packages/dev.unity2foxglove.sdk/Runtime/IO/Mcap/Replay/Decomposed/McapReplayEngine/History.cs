@@ -354,41 +354,25 @@ namespace Unity.FoxgloveSDK.IO
                 throw;
             }
             LastHistoryMetrics = new HistoryMetrics(
-                candidateCount,
-                payloadCopies,
-                payloadBytesCopied,
-                filteredRecords,
-                peakDecompressedChunkBytes,
-                peakDecompressedChunkCount,
-                peakRetainedDecompressedBytes,
-                candidatePayloadCopies,
-                decompressedChunkReads);
+                candidateCount, payloadCopies, payloadBytesCopied, filteredRecords,
+                peakDecompressedChunkBytes, peakDecompressedChunkCount, peakRetainedDecompressedBytes,
+                candidatePayloadCopies, decompressedChunkReads);
             return result;
         }
 
         private static void AppendHistoryCandidate(
-            List<McapMessage> result,
-            HistoryCandidate candidate,
-            byte[] data,
-            long maxPayloadBytes,
-            ref long candidatePayloadCopies,
-            ref long payloadCopies,
-            ref long payloadBytesCopied)
+            List<McapMessage> result, HistoryCandidate candidate, byte[] data, long maxPayloadBytes,
+            ref long candidatePayloadCopies, ref long payloadCopies, ref long payloadBytesCopied)
         {
-            McapPayloadBudget.Reserve(
-                ref payloadBytesCopied, candidate.DataLength, maxPayloadBytes, "History");
+            McapPayloadBudget.Reserve(ref payloadBytesCopied, candidate.DataLength, maxPayloadBytes, "History");
             candidate.Data = data;
             candidatePayloadCopies++;
             payloadCopies++;
             result.Add(new McapMessage
             {
-                ChannelId = candidate.ChannelId,
-                Sequence = candidate.Sequence,
-                LogTime = candidate.LogTime,
-                PublishTime = candidate.PublishTime,
-                SourceOffset = candidate.SourceOffset,
-                SourceRecordOffset = candidate.SourceRecordOffset,
-                Data = data
+                ChannelId = candidate.ChannelId, Sequence = candidate.Sequence, LogTime = candidate.LogTime,
+                PublishTime = candidate.PublishTime, SourceOffset = candidate.SourceOffset,
+                SourceRecordOffset = candidate.SourceRecordOffset, Data = data
             });
         }
     }
