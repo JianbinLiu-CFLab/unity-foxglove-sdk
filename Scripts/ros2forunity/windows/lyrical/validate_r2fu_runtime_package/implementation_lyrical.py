@@ -169,7 +169,7 @@ INTERNAL_TOKENS = (
     "phase",
     "137B",
     "106B",
-    "110",
+    "Phase110",
 )
 
 
