@@ -1,0 +1,12 @@
+{
+  "name": "Unity.FoxgloveSDK.Rerun.Tests",
+  "rootNamespace": "Unity.FoxgloveSDK.Rerun.Tests",
+  "references": ["Unity.FoxgloveSDK.Rerun"],
+  "includePlatforms": [],
+  "excludePlatforms": ["WebGL"],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

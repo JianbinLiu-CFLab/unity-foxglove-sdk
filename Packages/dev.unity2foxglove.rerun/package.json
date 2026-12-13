@@ -1,0 +1,16 @@
+{
+  "name": "dev.unity2foxglove.rerun",
+  "version": "0.1.0",
+  "displayName": "Unity2Foxglove Rerun Adapter",
+  "license": "Apache-2.0",
+  "description": "Optional FileOnly Rerun telemetry endpoint for Unity2Foxglove.",
+  "unity": "6000.0",
+  "dependencies": {
+    "dev.unity2foxglove.sdk": "1.9.7",
+    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git#663756adf16fad0b16078ca1fc5fd6d0394832de"
+  },
+  "keywords": ["foxglove", "rerun", "telemetry"],
+  "author": {
+    "name": "Unity2Foxglove"
+  }
+}

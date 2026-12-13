@@ -1,0 +1,14 @@
+{
+  "name": "Unity.FoxgloveSDK.Rerun",
+  "rootNamespace": "Unity.FoxgloveSDK.Rerun",
+  "references": [
+    "Unity.FoxgloveSDK",
+    "Unity.RerunSDK"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": ["WebGL"],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": false,
+  "defineConstraints": []
+}
