@@ -6,6 +6,9 @@ def write_package_files(paths: BuildPaths, inventory: dict[str, object], artifac
     write_text(paths.package / "THIRD_PARTY_NOTICES.md", notices_text(inventory, artifact))
     manifest = runtime_manifest(artifact)
     manifest["release"] = packaged_release(paths.package / "Runtime" / "Ros2ForUnity")
+    source_backports = upstream_source_backport_provenance()
+    if source_backports:
+        manifest["sourceBackports"] = source_backports
     write_json(paths.package / "RuntimeSupport" / "runtime-manifest.json", manifest)
     shutil.copyfile(paths.inventory, paths.package / "RuntimeSupport" / "r2fu-jazzy-win64-runtime-inventory.json")
     write_json(
@@ -27,6 +30,7 @@ def build_package(paths: BuildPaths) -> RuntimeArtifact:
         normalize_ros2cs_plugin_roots(paths.package)
         prune_non_contract_examples(paths.package)
         patch_ros2_for_unity(paths.package)
+        apply_upstream_source_backports(paths.package / "Runtime" / "Ros2ForUnity" / "Scripts")
         prepare_rc_runtime_sources(paths.package / "Runtime" / "Ros2ForUnity" / "Scripts", ("rmw_fastrtps_cpp",))
         write_package_files(paths, inventory, artifact)
         patch_deps_json_sha512(paths.package)

@@ -24,7 +24,7 @@ The script assembly is intentionally named `Unity2Foxglove.Ros2ForUnity.Runtime`
 - RMW implementation: `rmw_fastrtps_cpp`
 - Runtime id: `r2fu-jazzy-win64`
 - Artifact source: `Ros2ForUnity_jazzy_standalone_windows_x86_64.zip`
-- SHA-256: `d2ad8070ee062a5ad6b81b330d27f9b4090582c6ac4480e659e142397747f503`
+- SHA-256: `25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d`
 
 The runtime manifest is `RuntimeSupport/runtime-manifest.json`. The file inventory is `RuntimeSupport/r2fu-jazzy-win64-runtime-inventory.json`.
 
