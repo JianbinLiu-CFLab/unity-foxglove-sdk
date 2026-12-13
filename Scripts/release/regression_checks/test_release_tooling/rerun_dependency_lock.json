@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "rerun_repository": {
+    "url": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git",
+    "commit": "3f0d2829aba5dc79450ba03e7a1e3ce08bfa338d"
+  },
+  "shared_assemblies": [
+    {
+      "assembly_name": "Google.Protobuf",
+      "assembly_version": "3.29.3.0",
+      "public_key_token": "a7d26565bac4d604",
+      "nuget_version": "3.29.3",
+      "sha256": "ECAF748CFADF8663D6EDC0377E905A844813DF1FC9C4A451B9A00C307227DE55",
+      "paths": {
+        "foxglove": "Plugins/Google.Protobuf/Google.Protobuf.dll",
+        "rerun": "Runtime/Plugins/Google.Protobuf.dll"
+      }
+    },
+    {
+      "assembly_name": "K4os.Compression.LZ4",
+      "assembly_version": "1.3.8.0",
+      "public_key_token": "2186fa9121ef231d",
+      "nuget_version": "1.3.8",
+      "sha256": "864B0A485DF3231D3CB6DB994E927D553AAAECA7838E1194A680EB614D2246EB",
+      "paths": {
+        "foxglove": "Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
+        "rerun": "Runtime/Plugins/compression/K4os.Compression.LZ4.dll"
+      }
+    },
+    {
+      "assembly_name": "K4os.Hash.xxHash",
+      "assembly_version": "1.0.8.0",
+      "public_key_token": "32cd54395057cec3",
+      "nuget_version": "1.0.8",
+      "sha256": "B213904CC22C78A94677C478C9C6B64590B30853B6F53154C48138F398C9D330",
+      "paths": {
+        "foxglove": "Runtime/Plugins/compression/K4os.Hash.xxHash.dll",
+        "rerun": "Runtime/Plugins/compression/K4os.Hash.xxHash.dll"
+      }
+    }
+  ]
+}
