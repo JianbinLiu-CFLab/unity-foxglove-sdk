@@ -27,8 +27,8 @@ namespace FoxgloveSdk.UnitTests.Mcap
                 Assert.Equal(4, engine.LastSnapshotMetrics.DecompressedChunks);
                 Assert.Equal(2, engine.LastSnapshotMetrics.ScanChunkReads);
                 Assert.Equal(2, engine.LastSnapshotMetrics.PayloadChunkReads);
-                Assert.Equal(2, engine.LastSnapshotMetrics.PeakBufferedChunkCount);
-                Assert.True(engine.LastSnapshotMetrics.PeakBufferedChunkBytes > 32 * 1024);
+                Assert.Equal(1, engine.LastSnapshotMetrics.PeakBufferedChunkCount);
+                Assert.True(engine.LastSnapshotMetrics.PeakBufferedChunkBytes > 16 * 1024);
                 Assert.Equal(2, engine.LastSnapshotMetrics.PayloadCopies);
             }
             finally

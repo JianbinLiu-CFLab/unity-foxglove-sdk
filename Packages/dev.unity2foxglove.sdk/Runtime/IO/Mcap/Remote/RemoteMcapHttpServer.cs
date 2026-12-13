@@ -62,7 +62,10 @@ namespace Unity.FoxgloveSDK.IO
                 options.DataRoute,
                 options.DirectFileRoute,
                 options.GenerationVersionProvider);
-            var router = new RemoteMcapHttpRouter(source);
+            var router = new RemoteMcapHttpRouter(
+                source,
+                options.AllowedBrowserOrigins,
+                options.RequireTrustedOriginWhenTokenless);
 
             var stop = new CancellationTokenSource();
             HttpListener listener = null;

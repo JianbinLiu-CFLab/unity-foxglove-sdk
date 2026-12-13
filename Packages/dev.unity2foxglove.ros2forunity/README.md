@@ -27,6 +27,16 @@ also bundles Zenoh.
 
 Select the runtime and communication mode outside Play Mode. After native initialization, restart the Editor before using a different distro or RMW. A fresh Editor can make its first selection and enter Play Mode directly.
 
+### Node-creation lifecycle boundary
+
+In `ros2cs` v1.1.0, `Ros2cs.CreateNode` can return an `INode` that was already disposed before return by a concurrent `Shutdown` or a creation-time log callback (minimal upstream reproduction: `ShutdownFromCreationLogCallbackDisposesTheNewNode` in `ros2cs/ros2cs_tests/src/CreateNodeTest.cs`).
+
+The Windows `v1.1.0` runtime packages include a reproducible, hash-verified managed-source backport of `JianbinLiu-CFLab/ros2-for-unity` PR #59 (merge commit `b3848c559b98e6630a72bb536d85a09e966f24b0`) on top of the unmodified `v1.1.0` ZIP artifacts:
+
+- **Creation-time checks:** `ROS2Node` rejects a native node that is already disposed when `Ros2cs.CreateNode` returns, and `ROS2UnityCore.CreateNode` and `ROS2UnityComponent.CreateNode` recheck the native node under their registration lock as the last step before publishing it to the executor. When either check observes disposal, `CreateNode` throws `ObjectDisposedException`, releases the unshared facade, and keeps the node name available.
+- **Shutdown after the final check / registration:** `ros2cs` offers no atomic way to hold a node alive across shutdown, so a concurrent `Ros2cs.Shutdown` after the final check or after registration can still dispose the native node. That case is handled as a normal context shutdown of a registered node rather than a creation failure: subsequent facade entity calls fail, and removing the node through its owner (`TryRemoveNode` / `RemoveNode`) releases the facade.
+- **Provenance and retirement:** Original `v1.1.0` ZIP release metadata and native binaries remain unchanged; backport provenance is recorded under `sourceBackports` in each runtime package's `RuntimeSupport/runtime-manifest.json` and mirrored in `Compliance/ros2-for-unity-adoption-manifest.json`. See `Scripts/ros2forunity/upstream_backports/README.md` for retirement steps once a future official R2FU ZIP includes PR #59.
+
 ## Publish result contract
 
 `IUnity2FoxgloveRos2Publisher<T>.TryPublish` returns `true` when the configured

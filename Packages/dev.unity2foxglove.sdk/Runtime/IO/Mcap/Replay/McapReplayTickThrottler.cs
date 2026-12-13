@@ -12,6 +12,15 @@ namespace Unity.FoxgloveSDK.IO
     /// </summary>
     internal static class McapReplayTickThrottler
     {
+        internal static int HardMessageCap(int maxMessagesPerTick)
+        {
+            if (maxMessagesPerTick <= 0)
+                return 0;
+            long scaled = (long)maxMessagesPerTick * 4L;
+            long bounded = scaled > 4096L ? scaled : 4096L;
+            return bounded > int.MaxValue ? int.MaxValue : (int)bounded;
+        }
+
         internal static int CountPrefixPreservingLogTimeGroup(
             IReadOnlyList<McapMessage> result,
             int maxMessagesPerTick)
@@ -25,9 +34,12 @@ namespace Unity.FoxgloveSDK.IO
             if (result.Count <= maxMessagesPerTick)
                 return result.Count;
 
+            var hardCap = HardMessageCap(maxMessagesPerTick);
             var takeCount = maxMessagesPerTick;
             var cutoffLogTime = result[takeCount - 1].LogTime;
-            while (takeCount < result.Count && result[takeCount].LogTime == cutoffLogTime)
+            while (takeCount < result.Count
+                   && takeCount < hardCap
+                   && result[takeCount].LogTime == cutoffLogTime)
                 takeCount++;
             return takeCount;
         }

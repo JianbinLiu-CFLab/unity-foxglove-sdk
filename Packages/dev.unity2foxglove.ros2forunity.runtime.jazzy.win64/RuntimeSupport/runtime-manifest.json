@@ -11,8 +11,8 @@
   "buildType": "standalone",
   "rmwImplementation": "rmw_fastrtps_cpp",
   "artifactName": "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip",
-  "artifactSha256": "d2ad8070ee062a5ad6b81b330d27f9b4090582c6ac4480e659e142397747f503",
-  "artifactSize": 18226741,
+  "artifactSha256": "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d",
+  "artifactSize": 18228534,
   "inventoryFile": "RuntimeSupport/r2fu-jazzy-win64-runtime-inventory.json",
   "inventoryFileCount": 1228,
   "runtimeRoot": "Runtime/Ros2ForUnity",
@@ -96,8 +96,38 @@
   },
   "freshProjectAcceptance": "deferred_to_install_acceptance",
   "release": {
-    "releaseTag": "v1.0.0-rc.2",
-    "ros2ForUnitySha": "f0d388b9d03390aa9a220db5726d26fe7f83917a",
-    "ros2csSha": "e7dc45b195b9c11eb8dbeea196945eb77a9b41c0"
-  }
+    "releaseTag": "v1.1.0",
+    "ros2ForUnitySha": "8ca6fc21ca035c1f70e62a20b124bb60cc666a24",
+    "ros2csSha": "bd2df2067df79c259111040d599d5c84f19cb7e6"
+  },
+  "sourceBackports": [
+    {
+      "id": "r2fu-pr59",
+      "upstreamRepo": "JianbinLiu-CFLab/ros2-for-unity",
+      "upstreamPR": 59,
+      "upstreamMergeCommit": "b3848c559b98e6630a72bb536d85a09e966f24b0",
+      "baseRelease": "v1.1.0",
+      "baseR2fuCommit": "8ca6fc21ca035c1f70e62a20b124bb60cc666a24",
+      "scope": "managed-source-only",
+      "nativeArtifactsChanged": false,
+      "patchSha256": "c416e80cc40f059324a242b8702c28f2e0856ebe0d16411b4f010def5ac5408d",
+      "files": [
+        {
+          "path": "Runtime/Ros2ForUnity/Scripts/ROS2Node.cs",
+          "baseSha256": "71aa8ba1d3997b93de2e15174f96ba6296bf0352d20c81d96f9310666ab175f6",
+          "patchedSha256": "41e02b910c466ce6c260bea2a9942df22717cef1f79e5f95878c7ea0b01aa787"
+        },
+        {
+          "path": "Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs",
+          "baseSha256": "7a8fba0c245c8f0bba4c7aa70983c50fa30135c10abccb17770a026df6789c3a",
+          "patchedSha256": "8c0ffaf08f9df00fb879e98aea9e0ed1caa33dee484ce0dbbcfed278a0a4e6d8"
+        },
+        {
+          "path": "Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs",
+          "baseSha256": "27a9dd0795b02e7da011e9cec1e4b5dd2fdadfa1ec1bdc49a00b25e1e47f46ef",
+          "patchedSha256": "8cac094e85a1b45985a5199f6bc04cf155382e1b867e5886dbae1c5ad312ccf2"
+        }
+      ]
+    }
+  ]
 }

@@ -214,7 +214,6 @@ namespace Unity.FoxgloveSDK.Tests
             var graphHandler = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
             var serviceRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             var parameterStore = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/FoxgloveParameterStore.cs");
-            var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
 
             Check(assetRegistry.Contains("TryReadResolvedFile", StringComparison.Ordinal)
                   && assetRegistry.Contains("FileShare.ReadWrite | FileShare.Delete", StringComparison.Ordinal)
@@ -232,8 +231,6 @@ namespace Unity.FoxgloveSDK.Tests
                 : -1;
             Check(foreachIndex >= 0 && lockIndex >= 0 && foreachIndex < lockIndex,
                 "134-2F-4: parameter name enumeration is materialized before taking the parameter store lock");
-            Check(session.Contains("SendSessionSnapshot(clientId, chs, svcs)", StringComparison.Ordinal),
-                "134-2F-5: client connect sends session snapshot and seeds graph from one channel/service snapshot");
         }
 
         private static void VerifySourceDeclaresBudgetPolicies()

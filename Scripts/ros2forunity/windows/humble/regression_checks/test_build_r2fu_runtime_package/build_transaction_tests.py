@@ -114,12 +114,14 @@ class RuntimeBuildTransactionTests:
                         with mock.patch.object(self.builder, "normalize_ros2cs_plugin_roots", return_value=None):
                             with mock.patch.object(self.builder, "prune_non_contract_examples", return_value=None):
                                 with mock.patch.object(self.builder, "patch_ros2_for_unity", return_value=None):
-                                    with mock.patch.object(self.builder, "prepare_rc_runtime_sources") as prepare:
-                                        with mock.patch.object(self.builder, "write_package_files", return_value=None):
-                                            with mock.patch.object(self.builder, "apply_meta_overlays", return_value=None):
-                                                with mock.patch.object(self.builder, "write_generated_metas", return_value=None):
-                                                    returned = self.builder.build_package(paths)
+                                    with mock.patch.object(self.builder, "apply_upstream_source_backports") as backports:
+                                        with mock.patch.object(self.builder, "prepare_rc_runtime_sources") as prepare:
+                                            with mock.patch.object(self.builder, "write_package_files", return_value=None):
+                                                with mock.patch.object(self.builder, "apply_meta_overlays", return_value=None):
+                                                    with mock.patch.object(self.builder, "write_generated_metas", return_value=None):
+                                                        returned = self.builder.build_package(paths)
 
+            backports.assert_called_once_with(package / "Runtime" / "Ros2ForUnity" / "Scripts")
             prepare.assert_called_once_with(package / "Runtime" / "Ros2ForUnity" / "Scripts", ("rmw_fastrtps_cpp",))
             self.assertIs(artifact, returned)
 

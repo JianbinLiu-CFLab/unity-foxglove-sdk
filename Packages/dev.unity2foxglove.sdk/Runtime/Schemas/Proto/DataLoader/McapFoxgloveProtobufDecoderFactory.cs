@@ -75,11 +75,24 @@ namespace Unity.FoxgloveSDK.IO
             {
                 return false;
             }
+            catch (InvalidDataException)
+            {
+                return false;
+            }
         }
 
         private static byte[] CanonicalizeDescriptorSet(byte[] bytes)
         {
+            Unity.FoxgloveSDK.Core.ProtobufPayloadGuard.ValidatePayload(
+                bytes,
+                Unity.FoxgloveSDK.Core.ProtobufPayloadGuard.DefaultMaxDescriptorBytes,
+                Unity.FoxgloveSDK.Core.ProtobufPayloadGuard.DefaultMaxElements);
             var descriptorSet = FileDescriptorSet.Parser.ParseFrom(bytes);
+            if (descriptorSet.File.Count > Unity.FoxgloveSDK.Core.ProtobufPayloadGuard.DefaultMaxDescriptorFiles)
+            {
+                throw new InvalidDataException(
+                    $"Protobuf descriptor set file count {descriptorSet.File.Count} exceeds limit {Unity.FoxgloveSDK.Core.ProtobufPayloadGuard.DefaultMaxDescriptorFiles}.");
+            }
             var files = descriptorSet.File
                 .Select(file => CanonicalizeFile(file))
                 .OrderBy(file => file.Name, StringComparer.Ordinal)
@@ -126,12 +139,19 @@ namespace Unity.FoxgloveSDK.IO
             public McapDecodedPayload Decode(McapDataLoaderMessage message)
             {
                 var raw = message?.Data ?? Array.Empty<byte>();
+                Unity.FoxgloveSDK.Core.ProtobufPayloadGuard.ValidatePayload(raw);
                 var parsed = _parser.ParseFrom(raw);
+                var formatted = JsonFormatter.Default.Format(parsed);
+                if (formatted != null && formatted.Length > Unity.FoxgloveSDK.Core.ProtobufPayloadGuard.DefaultMaxJsonChars)
+                {
+                    throw new InvalidDataException(
+                        $"Formatted protobuf JSON length {formatted.Length} exceeds limit {Unity.FoxgloveSDK.Core.ProtobufPayloadGuard.DefaultMaxJsonChars}.");
+                }
                 return new McapDecodedPayload
                 {
                     Kind = McapDecodedPayloadKind.Protobuf,
                     Value = parsed,
-                    Text = JsonFormatter.Default.Format(parsed),
+                    Text = formatted,
                     RawData = raw
                 };
             }

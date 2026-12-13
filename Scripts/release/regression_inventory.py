@@ -84,6 +84,8 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
         "Scripts.ros2forunity.windows.lyrical.regression_checks.test_phase146b_build_defaults",
         "Scripts.ros2forunity.windows.lyrical.regression_checks.test_sync_r2fu_artifact_to_unity2foxglove",
         "Scripts.ros2forunity.windows.lyrical.regression_checks.test_validate_r2fu_runtime_package",
+        "Scripts.ros2forunity.windows.regression_checks.test_runtime_inventory_scope",
+        "Scripts.ros2forunity.windows.regression_checks.test_upstream_source_backports",
     ),
     "portable-regression-tooling": (
         "Scripts.mcap.regression_checks.test_mcap_time_sync",

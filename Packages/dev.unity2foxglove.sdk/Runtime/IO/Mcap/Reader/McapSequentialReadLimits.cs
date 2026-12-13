@@ -33,6 +33,10 @@ namespace Unity.FoxgloveSDK.IO
         public const int DefaultMaxAttachmentRecords = 10000;
         /// <summary>Default retained attachment byte limit for streaming scans.</summary>
         public const long DefaultMaxAttachmentBytes = 256L * 1024L * 1024L;
+        /// <summary>Default retained summary index record limit for streaming scans.</summary>
+        public const int DefaultMaxSummaryIndexRecords = 100000;
+        /// <summary>Default retained summary index byte limit for streaming scans.</summary>
+        public const long DefaultMaxSummaryIndexBytes = 64L * 1024L * 1024L;
 
         /// <summary>Maximum retained messages for eager fallback. A value of 0 disables the count limit.</summary>
         public int MaxMessages = DefaultMaxMessages;
@@ -47,6 +51,10 @@ namespace Unity.FoxgloveSDK.IO
         public int MaxAttachmentRecords = DefaultMaxAttachmentRecords;
         /// <summary>Maximum retained attachment bytes. A value of 0 disables the byte limit.</summary>
         public long MaxAttachmentBytes = DefaultMaxAttachmentBytes;
+        /// <summary>Maximum retained summary index records (chunk, attachment, and metadata indexes). A value of 0 disables the count limit.</summary>
+        public int MaxSummaryIndexRecords = DefaultMaxSummaryIndexRecords;
+        /// <summary>Maximum retained summary index bytes. A value of 0 disables the byte limit.</summary>
+        public long MaxSummaryIndexBytes = DefaultMaxSummaryIndexBytes;
 
         /// <summary>Default production limits. The returned instance may be customized by the caller.</summary>
         public static McapSequentialReadLimits Default => new McapSequentialReadLimits();
@@ -59,7 +67,9 @@ namespace Unity.FoxgloveSDK.IO
             MaxMetadataRecords = 0,
             MaxMetadataBytes = 0,
             MaxAttachmentRecords = 0,
-            MaxAttachmentBytes = 0
+            MaxAttachmentBytes = 0,
+            MaxSummaryIndexRecords = 0,
+            MaxSummaryIndexBytes = 0
         };
 
         /// <summary>Validate limit values before a sequential scan starts.</summary>
@@ -77,6 +87,10 @@ namespace Unity.FoxgloveSDK.IO
                 throw new ArgumentOutOfRangeException(nameof(MaxAttachmentRecords), "MaxAttachmentRecords cannot be negative.");
             if (MaxAttachmentBytes < 0)
                 throw new ArgumentOutOfRangeException(nameof(MaxAttachmentBytes), "MaxAttachmentBytes cannot be negative.");
+            if (MaxSummaryIndexRecords < 0)
+                throw new ArgumentOutOfRangeException(nameof(MaxSummaryIndexRecords), "MaxSummaryIndexRecords cannot be negative.");
+            if (MaxSummaryIndexBytes < 0)
+                throw new ArgumentOutOfRangeException(nameof(MaxSummaryIndexBytes), "MaxSummaryIndexBytes cannot be negative.");
         }
     }
 }

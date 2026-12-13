@@ -14,13 +14,9 @@ namespace Unity.FoxgloveSDK.Components
     public partial class FoxgloveManager
     {
         private RemoteMcapHttpServer _remoteMcapFileServer;
-        private bool _remoteMcapFileServerConfigKnown;
-        private bool _remoteMcapFileServerKnownEnabled;
-        private string _remoteMcapFileServerKnownHost;
+        private bool _remoteMcapFileServerConfigKnown, _remoteMcapFileServerKnownEnabled;
         private int _remoteMcapFileServerKnownPort;
-        private string _remoteMcapFileServerKnownPath;
-        private string _remoteMcapFileServerKnownSourceId;
-        private string _remoteMcapFileServerKnownToken;
+        private string _remoteMcapFileServerKnownHost, _remoteMcapFileServerKnownPath, _remoteMcapFileServerKnownSourceId, _remoteMcapFileServerKnownToken, _remoteMcapFileServerKnownOriginPolicy;
         private readonly RetryBackoffState _remoteMcapFileServerRetry = new RetryBackoffState();
         private Func<RemoteMcapHttpOptions, RemoteMcapHttpServer> _remoteMcapFileServerStart =
             RemoteMcapHttpServer.Start;
@@ -94,13 +90,15 @@ namespace Unity.FoxgloveSDK.Components
                 ? ResolveReplayFilePathCached()
                 : null;
             var token = ResolveRemoteMcapFileServerToken();
+            var originPolicy = RemoteMcapHttpOptions.BuildAllowedOriginsPolicyKey(_allowHostedFoxgloveWeb, _allowedBrowserOrigins);
             if (_remoteMcapFileServerConfigKnown
                 && _remoteMcapFileServerKnownEnabled == _enableRemoteMcapFileServer
                 && string.Equals(_remoteMcapFileServerKnownHost, _remoteMcapFileServerHost, System.StringComparison.Ordinal)
                 && _remoteMcapFileServerKnownPort == _remoteMcapFileServerPort
                 && string.Equals(_remoteMcapFileServerKnownPath, path, System.StringComparison.Ordinal)
                 && string.Equals(_remoteMcapFileServerKnownSourceId, _remoteMcapFileServerSourceId, System.StringComparison.Ordinal)
-                && string.Equals(_remoteMcapFileServerKnownToken, token, System.StringComparison.Ordinal))
+                && string.Equals(_remoteMcapFileServerKnownToken, token, System.StringComparison.Ordinal)
+                && string.Equals(_remoteMcapFileServerKnownOriginPolicy, originPolicy, System.StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
@@ -122,17 +120,17 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         private RemoteMcapHttpOptions BuildRemoteMcapFileServerOptions(string resolvedPath)
-        {
-            return new RemoteMcapHttpOptions
+            => new RemoteMcapHttpOptions
             {
                 Host = string.IsNullOrWhiteSpace(_remoteMcapFileServerHost) ? "127.0.0.1" : _remoteMcapFileServerHost.Trim(),
                 Port = _remoteMcapFileServerPort,
                 McapPath = resolvedPath,
                 SourceId = string.IsNullOrWhiteSpace(_remoteMcapFileServerSourceId) ? "local-mcap" : _remoteMcapFileServerSourceId.Trim(),
                 RequiredBearerToken = ResolveRemoteMcapFileServerToken(),
+                AllowedBrowserOrigins = RemoteMcapHttpOptions.BuildAllowedOrigins(_allowHostedFoxgloveWeb, _allowedBrowserOrigins),
+                RequireTrustedOriginWhenTokenless = true,
                 ManifestName = Path.GetFileName(resolvedPath)
             };
-        }
 
         private static string BuildRemoteMcapFileUrl(RemoteMcapHttpOptions options)
             => options.BaseUrl + options.DirectFileRoute;
@@ -163,6 +161,7 @@ namespace Unity.FoxgloveSDK.Components
             _remoteMcapFileServerKnownPath = resolvedPath;
             _remoteMcapFileServerKnownSourceId = _remoteMcapFileServerSourceId;
             _remoteMcapFileServerKnownToken = ResolveRemoteMcapFileServerToken();
+            _remoteMcapFileServerKnownOriginPolicy = RemoteMcapHttpOptions.BuildAllowedOriginsPolicyKey(_allowHostedFoxgloveWeb, _allowedBrowserOrigins);
         }
 
         private void ClearRemoteMcapFileServerConfig()
@@ -174,6 +173,7 @@ namespace Unity.FoxgloveSDK.Components
             _remoteMcapFileServerKnownPath = null;
             _remoteMcapFileServerKnownSourceId = null;
             _remoteMcapFileServerKnownToken = null;
+            _remoteMcapFileServerKnownOriginPolicy = null;
         }
 
         private void StopRemoteMcapFileServer()
