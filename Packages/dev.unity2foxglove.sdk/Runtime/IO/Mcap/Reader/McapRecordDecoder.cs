@@ -258,6 +258,25 @@ namespace Unity.FoxgloveSDK.IO
             schemas.Add(schema);
         }
 
+        internal static void AddSchema(
+            List<McapSchema> schemas,
+            Dictionary<ushort, McapSchema> schemasById,
+            McapSchema schema)
+        {
+            if (schema == null || schema.Id == 0)
+                return;
+
+            if (schemasById.TryGetValue(schema.Id, out var existing))
+            {
+                if (!SchemasAreIdentical(existing, schema))
+                    throw new InvalidDataException($"MCAP Schema id {schema.Id} has conflicting definitions.");
+                return;
+            }
+
+            schemasById[schema.Id] = schema;
+            schemas.Add(schema);
+        }
+
         internal static void AddChannel(List<McapChannel> channels, McapChannel channel)
         {
             for (var i = 0; i < channels.Count; i++)
@@ -270,6 +289,22 @@ namespace Unity.FoxgloveSDK.IO
                 }
             }
 
+            channels.Add(channel);
+        }
+
+        internal static void AddChannel(
+            List<McapChannel> channels,
+            Dictionary<ushort, McapChannel> channelsById,
+            McapChannel channel)
+        {
+            if (channelsById.TryGetValue(channel.Id, out var existing))
+            {
+                if (!ChannelsAreIdentical(existing, channel))
+                    throw new InvalidDataException($"MCAP Channel id {channel.Id} has conflicting definitions.");
+                return;
+            }
+
+            channelsById[channel.Id] = channel;
             channels.Add(channel);
         }
 

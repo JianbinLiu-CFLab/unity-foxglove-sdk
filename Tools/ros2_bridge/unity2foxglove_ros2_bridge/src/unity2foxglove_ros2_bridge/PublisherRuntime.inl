@@ -425,14 +425,16 @@ public:
     uint64_t maximum_publishers =
     u2r2::ProtocolLimits::defaults().max_contracts(),
     BridgeAdmissionDiagnosticSink admission_diagnostic_sink = {},
-    BridgePublisherLifecycleObserver publisher_lifecycle_observer = {})
+    BridgePublisherLifecycleObserver publisher_lifecycle_observer = {},
+    std::vector<std::string> allowed_topics = {})
   : node_(std::move(node)),
     payload_format_(payload_format),
     origin_registry_(
       std::make_shared<bridge_runtime::BridgeOriginRegistry>(
         maximum_publishers)),
     admission_diagnostic_sink_(std::move(admission_diagnostic_sink)),
-    maximum_publishers_(maximum_publishers)
+    maximum_publishers_(maximum_publishers),
+    allowed_topics_(std::move(allowed_topics))
   {
     if (!node_) {
       throw std::invalid_argument("bridge node is required");
@@ -521,8 +523,20 @@ public:
   }
 #endif
 
+  void set_allowed_topics(std::vector<std::string> topics)
+  {
+    allowed_topics_ = std::move(topics);
+  }
+
   PublisherContractDisposition prepare(const BridgeFrame & frame)
   {
+    if (!allowed_topics_.empty() &&
+      std::find(allowed_topics_.begin(), allowed_topics_.end(), frame.topic) ==
+      allowed_topics_.end())
+    {
+      throw std::runtime_error(
+              "topic '" + frame.topic + "' is not in the sidecar allowed-topics list");
+    }
     const auto disposition = publisher_contracts_.register_or_validate(frame);
     auto publisher_it = publishers_.find(frame.topic);
     if (disposition == PublisherContractDisposition::CreatePublisher) {
@@ -718,4 +732,5 @@ private:
   std::unordered_map<std::string, SerializedPublishCallback> publishers_;
   std::unordered_map<std::string, size_t> counts_;
   std::vector<uint8_t> payload_scratch_;
+  std::vector<std::string> allowed_topics_;
 };

@@ -62,6 +62,12 @@ namespace Unity.FoxgloveSDK.IO
         public int MaxMessages = 0;
 
         /// <summary>
+        /// Maximum cumulative payload bytes retained by eager indexed queries.
+        /// Values less than or equal to zero disable the byte budget.
+        /// </summary>
+        public long MaxPayloadBytes = McapSequentialReadLimits.DefaultMaxPayloadBytes;
+
+        /// <summary>
         /// Output ordering. The default preserves historical log-time ascending
         /// query results.
         /// </summary>

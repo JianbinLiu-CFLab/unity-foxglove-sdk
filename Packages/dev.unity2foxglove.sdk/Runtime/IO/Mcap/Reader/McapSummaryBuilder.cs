@@ -76,6 +76,8 @@ namespace Unity.FoxgloveSDK.IO
             var groups = new Dictionary<byte, SummaryGroupRange>();
             var completedGroups = new HashSet<byte>();
             var summaryOffsets = new Dictionary<byte, SummaryGroupRange>();
+            var schemasById = new Dictionary<ushort, McapSchema>();
+            var channelsById = new Dictionary<ushort, McapChannel>();
             byte currentGroupOpcode = 0;
             var currentGroupStart = 0;
             var sawSummaryOffset = false;
@@ -154,11 +156,13 @@ namespace Unity.FoxgloveSDK.IO
                     case McapWriter.OpcodeSchema:
                         McapRecordDecoder.AddSchema(
                             summary.Schemas,
+                            schemasById,
                             McapRecordDecoder.DecodeSchema(summaryBytes, summaryOffset, recordLength));
                         break;
                     case McapWriter.OpcodeChannel:
                         McapRecordDecoder.AddChannel(
                             summary.Channels,
+                            channelsById,
                             McapRecordDecoder.DecodeChannel(summaryBytes, summaryOffset, recordLength));
                         break;
                     case McapWriter.OpcodeChunkIndex:

@@ -198,6 +198,7 @@ namespace Unity.FoxgloveSDK.IO
         /// </summary>
         private ulong _currentTimeNs;
         private bool _disposed;
+        private readonly McapReplayHardCapProbe _hardCapProbe = new McapReplayHardCapProbe();
 
         /// <summary>
         /// Base value for replay-generated channel IDs to avoid collisions with original IDs.
