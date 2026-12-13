@@ -5,6 +5,7 @@
 // - Added disposal-safe node facade helpers and timestamp update support for sensor utilities.
 // - Centralized node liveness checks through WithLiveNode() before delegating to ros2cs.
 // - Preserved compatibility overloads for existing generic remove-call sites.
+// - Rejected native nodes disposed during creation before the owning executor publishes them.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -87,8 +88,36 @@ public class ROS2Node : IDisposable
         contextGeneration = generation;
         name = unityROS2NodeName;
         node = Ros2cs.CreateNode(name);
+        if (node.IsDisposed)
+        {
+            throw new ObjectDisposedException(nameof(ROS2Node), $"ROS2 node '{name}' was disposed during creation.");
+        }
         NativeNode = node;
         clock = new ROS2Clock();
+    }
+
+    /// <summary>
+    /// Throws when the native node was disposed after the constructor check, for example by a
+    /// Ros2cs.Shutdown on another thread while the clock was created.
+    /// </summary>
+    /// <remarks>
+    /// The owning executor calls this as the last step before it publishes the node, while its
+    /// registration lock is held. ros2cs offers no way to hold a node alive, so a Shutdown can still
+    /// dispose the native node after this check. That case is a normal context shutdown of a
+    /// published node: facade calls fail, and removing the node through its owner releases the
+    /// facade and reports the native outcome recorded by the shutdown.
+    /// </remarks>
+    internal void ThrowIfNativeNodeDisposed()
+    {
+        lock (mutex)
+        {
+            if (disposed || disposing || node == null || node.IsDisposed)
+            {
+                throw new ObjectDisposedException(
+                    nameof(ROS2Node),
+                    $"ROS2 node '{name}' was disposed during creation.");
+            }
+        }
     }
 
     private void ThrowIfUninitializedLocked(string callContext)

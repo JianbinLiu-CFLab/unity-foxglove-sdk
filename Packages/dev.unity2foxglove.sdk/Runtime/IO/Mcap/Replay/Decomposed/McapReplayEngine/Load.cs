@@ -126,6 +126,15 @@ namespace Unity.FoxgloveSDK.IO
             var emitAfter = _lastEmitTime;
             var stopScanning = false;
 
+            if (_hardCapProbe.IsActive)
+            {
+                var probeCap = MaxMessagesPerTick > 0 ? McapReplayTickThrottler.HardMessageCap(MaxMessagesPerTick) : 4096;
+                var scanned = LastTickScannedRecordCount;
+                var done = _hardCapProbe.Step(probeCap, probeCap, MaxHistoryPayloadBytes, _reader, _summary?.ChunkIndexes, _currentChunkIdx, _currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, (ctx, crc) => ShouldUseChunkRecords(ctx, crc), AddPending, ref scanned);
+                LastTickScannedRecordCount = scanned;
+                if (!done) { UpdatePostTickStatus(result); return result; }
+            }
+
             // Flush previously buffered messages that are now due.
             // Filter against emitAfter to drop stale overflow messages
             // whose logTime fell below _lastEmitTime after sort-based capping.
@@ -184,7 +193,7 @@ namespace Unity.FoxgloveSDK.IO
                     var recordStart = _readOffset;
                     var record = McapReplayChunkRecordReader.ReadNext(_currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, ref _readOffset);
                     LastTickScannedRecordCount++;
-                    if (!record.IsMessage)
+                    if (!record.IsMessage || _hardCapProbe.ConsumePreEmitted(_currentChunkIdx, recordStart))
                         continue;
 
                     var logNs = record.LogTime;
@@ -246,6 +255,21 @@ namespace Unity.FoxgloveSDK.IO
 
                 if (stopScanning)
                     break;
+            }
+
+            if (CanSeek && result.Count > 0 && HasReachedHardTickCap(result))
+            {
+                if (result.Count > 1) result.Sort(CompareMessages);
+                var hardCap = McapReplayTickThrottler.HardMessageCap(MaxMessagesPerTick);
+                var emitLimitTime = result[CountTickResultPrefixPreservingLogTimeGroup(result, MaxMessagesPerTick) - 1].LogTime;
+                var scanned = LastTickScannedRecordCount;
+                var done = _hardCapProbe.TryStartAndStep(emitAfter, emitLimitTime, hardCap, MaxHistoryPayloadBytes, _reader, _summary?.ChunkIndexes, _currentChunkIdx, _readOffset, _currentUncompressed, (_currentUncompressed?.Length ?? 0) - _currentUncompressedTail, (ctx, crc) => ShouldUseChunkRecords(ctx, crc), result, AddPending, msg => AddTickResult(result, msg), ref scanned);
+                LastTickScannedRecordCount = scanned;
+                if (!done)
+                {
+                    for (var i = 0; i < result.Count; i++) AddPending(result[i]);
+                    result.Clear(); SortPending(); UpdatePostTickStatus(result); return result;
+                }
             }
 
             SortPending();
@@ -357,43 +381,21 @@ namespace Unity.FoxgloveSDK.IO
                 }
             }
 
-            var snapshotPayloadChunks = new Dictionary<ulong, byte[]>();
-            long bufferedChunkBytes = 0;
+            var candidatesByChunk = McapSnapshotPayloadReader.GroupCandidatesByChunk(latestByChannel.Values);
             try
             {
-                foreach (var candidate in latestByChannel.Values)
+                foreach (var group in candidatesByChunk.Values)
                 {
-                    if (!snapshotPayloadChunks.TryGetValue(candidate.ChunkStartOffset, out var payloadChunk))
-                    {
-                        payloadChunk = _reader.ReadChunkRecords(
-                            candidate.ChunkStartOffset,
-                            candidate.ChunkLength,
-                            out var crcValid);
-                        payloadChunkReads++;
-                        bufferedChunkBytes += payloadChunk.LongLength;
-                        peakBufferedChunkBytes = Math.Max(peakBufferedChunkBytes, bufferedChunkBytes);
-                        peakBufferedChunkCount = Math.Max(peakBufferedChunkCount, snapshotPayloadChunks.Count + 1);
-                        if (!ShouldUseChunkRecords("Snapshot payload chunk", crcValid, emitWarning: candidate.ScanCrcValid))
-                            throw new InvalidDataException("A selected snapshot chunk failed CRC validation during payload lookup.");
-                        snapshotPayloadChunks[candidate.ChunkStartOffset] = payloadChunk;
-                    }
-
-                    var data = new byte[candidate.DataLength];
-                    Buffer.BlockCopy(payloadChunk, candidate.DataOffset, data, 0, candidate.DataLength);
-                    result.Add(new McapMessage
-                    {
-                        ChannelId = candidate.ChannelId,
-                        Sequence = candidate.Sequence,
-                        LogTime = candidate.LogTime,
-                        PublishTime = candidate.PublishTime,
-                        SourceOffset = candidate.SourceOffset,
-                        SourceRecordOffset = candidate.SourceRecordOffset,
-                        Data = data
-                    });
-                    payloadCopies++;
-                    payloadBytesCopied += candidate.DataLength;
+                    var first = group[0];
+                    var payloadChunk = _reader.ReadChunkRecords(first.ChunkStartOffset, first.ChunkLength, out var crcValid);
+                    payloadChunkReads++;
+                    peakBufferedChunkBytes = Math.Max(peakBufferedChunkBytes, payloadChunk.LongLength);
+                    peakBufferedChunkCount = Math.Max(peakBufferedChunkCount, 1);
+                    if (!ShouldUseChunkRecords("Snapshot payload chunk", crcValid, emitWarning: first.ScanCrcValid))
+                        throw new InvalidDataException("A selected snapshot chunk failed CRC validation during payload lookup.");
+                    McapSnapshotPayloadReader.CopyChunkPayloads(
+                        payloadChunk, group, result, McapSequentialReadLimits.DefaultMaxPayloadBytes, ref payloadCopies, ref payloadBytesCopied);
                 }
-
                 if (result.Count > 1)
                     result.Sort(CompareMessages);
             }

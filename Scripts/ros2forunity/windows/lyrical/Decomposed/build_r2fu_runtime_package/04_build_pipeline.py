@@ -6,8 +6,13 @@ def write_package_files(paths: BuildPaths, inventory: dict[str, object], artifac
     write_text(paths.package / "THIRD_PARTY_NOTICES.md", notices_text(inventory, artifact))
     manifest = runtime_manifest(artifact)
     manifest["release"] = packaged_release(paths.package / "Runtime" / "Ros2ForUnity")
+    source_backports = upstream_source_backport_provenance()
+    if source_backports:
+        manifest["sourceBackports"] = source_backports
     write_json(paths.package / "RuntimeSupport" / "runtime-manifest.json", manifest)
-    shutil.copyfile(paths.inventory, paths.package / "RuntimeSupport" / "r2fu-lyrical-win64-runtime-inventory.json")
+    installed_inventory = json.loads(paths.inventory.read_text(encoding="utf-8"))
+    installed_inventory["inventoryScope"] = "archive_with_post_extract_metadata_patches"
+    write_json(paths.package / "RuntimeSupport" / "r2fu-lyrical-win64-runtime-inventory.json", installed_inventory)
     update_zenoh_config_inventory_hashes(paths.package)
     write_json(
         paths.package / "Runtime" / "Ros2ForUnity" / "Scripts" / "Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef",
@@ -46,6 +51,7 @@ def build_package(paths: BuildPaths) -> None:
         normalize_ros2cs_plugin_roots(paths.package)
         prune_non_contract_examples(paths.package)
         patch_ros2_for_unity(paths.package)
+        apply_upstream_source_backports(paths.package / "Runtime" / "Ros2ForUnity" / "Scripts")
         prepare_rc_runtime_sources(paths.package / "Runtime" / "Ros2ForUnity" / "Scripts", SUPPORTED_RMW_IMPLEMENTATIONS)
         patch_zenoh_session_config_safety(paths.package)
         patch_zenoh_router_config_notes(paths.package)

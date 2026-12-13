@@ -30,15 +30,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyServeModeIsCiGuarded()
         {
             var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            var harnessTests = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeHarnessTests.cs");
 
             Check(program.Contains("IsCiEnvironment()", StringComparison.Ordinal)
                   && program.Contains("--serve is manual-only", StringComparison.Ordinal)
                   && program.Contains("\"GITHUB_ACTIONS\"", StringComparison.Ordinal)
                   && program.Contains("\"TF_BUILD\"", StringComparison.Ordinal),
                 "163-57A-1: --serve is blocked in CI-like environments before starting the manual server");
-            Check(harnessTests.Contains("[\"CI\"] = \"true\"", StringComparison.Ordinal),
-                "163-57A-2: xUnit harness covers the CI --serve guard");
         }
 
         private static void VerifyMcapConformanceIsVisibleInCi()

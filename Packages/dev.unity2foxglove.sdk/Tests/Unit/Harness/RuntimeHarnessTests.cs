@@ -60,11 +60,17 @@ namespace Unity.FoxgloveSDK.UnitTests
             var result = await RunHarnessAsync(
                 new[] { "--serve" },
                 timeoutMilliseconds: 10_000,
-                environment: new Dictionary<string, string> { ["CI"] = "true" });
+                environment: new Dictionary<string, string>
+                {
+                    ["CI"] = "true",
+                    ["GITHUB_ACTIONS"] = "false",
+                    ["TF_BUILD"] = "false",
+                    ["BUILD_BUILDID"] = ""
+                });
 
             Assert.NotEqual(0, result.ExitCode);
             Assert.Contains("--serve", result.StandardError, StringComparison.Ordinal);
-            Assert.Contains("CI", result.StandardError, StringComparison.Ordinal);
+            Assert.Contains("--serve is manual-only", result.StandardError, StringComparison.Ordinal);
         }
 
         [Fact]

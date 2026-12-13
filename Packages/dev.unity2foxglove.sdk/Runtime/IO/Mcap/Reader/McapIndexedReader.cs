@@ -212,10 +212,31 @@ namespace Unity.FoxgloveSDK.IO
                 return ReadSequentialMessages(options, result);
             }
 
+            long retainedPayloadBytes = 0;
             foreach (var message in EnumerateIndexedMessagesInFileOrder(options))
             {
-                if (!McapLatestAtQuery.TryAddBoundedMessage(result, message, options, out _))
-                    break;
+                var payloadBytes = message.Data?.LongLength ?? 0L;
+                if (options.MaxPayloadBytes > 0
+                    && (options.Order == McapReadOrder.FileOrder || options.MaxMessages <= 0)
+                    && checked(retainedPayloadBytes + payloadBytes) > options.MaxPayloadBytes)
+                {
+                    result.Clear();
+                    throw new InvalidOperationException("Indexed MCAP read exceeded MaxPayloadBytes=" + options.MaxPayloadBytes + ".");
+                }
+                if (!McapLatestAtQuery.TryAddBoundedMessage(result, message, options, out var evicted))
+                {
+                    if (options.Order == McapReadOrder.FileOrder)
+                        break;
+                    continue;
+                }
+                if (evicted != null)
+                    retainedPayloadBytes = Math.Max(0L, retainedPayloadBytes - (evicted.Data?.LongLength ?? 0L));
+                retainedPayloadBytes = checked(retainedPayloadBytes + payloadBytes);
+                if (options.MaxPayloadBytes > 0 && retainedPayloadBytes > options.MaxPayloadBytes)
+                {
+                    result.Clear();
+                    throw new InvalidOperationException("Indexed MCAP read exceeded MaxPayloadBytes=" + options.MaxPayloadBytes + ".");
+                }
                 if (options.Order == McapReadOrder.FileOrder &&
                     options.MaxMessages > 0 &&
                     result.Count >= options.MaxMessages)

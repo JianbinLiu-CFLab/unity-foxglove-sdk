@@ -30,6 +30,7 @@ namespace Unity.FoxgloveSDK.Core
 
         public static object Parse(string typeName, byte[] payload)
         {
+            ProtobufPayloadGuard.ValidatePayload(payload);
             var binding = ResolveParser(typeName);
 
             try

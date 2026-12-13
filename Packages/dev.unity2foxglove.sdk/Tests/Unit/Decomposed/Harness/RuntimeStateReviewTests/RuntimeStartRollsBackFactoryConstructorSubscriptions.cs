@@ -338,6 +338,7 @@ public sealed partial class RuntimeStateReviewTests
             internal bool ThrowOnNextBinaryAdd { get; set; }
             internal bool ThrowOnNextDispose { get; set; }
             internal Action DisposeCallback { get; set; }
+            internal Action OnConnectedRemoval { get; set; }
             internal int DisposeCalls { get; private set; }
             internal int StopCalls { get; private set; }
             internal int ConnectedRemovalCalls { get; private set; }
@@ -358,6 +359,7 @@ public sealed partial class RuntimeStateReviewTests
                 remove
                 {
                     ConnectedRemovalCalls++;
+                    OnConnectedRemoval?.Invoke();
                     if (ThrowOnEveryHandlerRemoval || ThrowOnNextHandlerRemoval)
                     {
                         ThrowOnNextHandlerRemoval = false;

@@ -70,5 +70,42 @@ class RuntimePublicBoundaryTests:
         self.assertEqual(1, len(one_runtime))
         self.assertTrue(one_runtime[0].ok)
 
+    def test_public_docs_distinguish_phase_names_from_numbers(self) -> None:
+        """Accept public identifiers and reject internal phase names."""
+        with tempfile.TemporaryDirectory() as temp:
+            package = Path(temp)
+            readme = package / "README.md"
+            notices = package / "THIRD_PARTY_NOTICES.md"
+            package_json = package / "package.json"
+            manifest = package / "runtime-manifest.json"
+            artifact_sha = "b" * 64
+
+            readme.write_text(
+                "runtime.lyrical.win64 adapter combined Unity2Foxglove workflow\n"
+                "Install only one dev.unity2foxglove.ros2forunity.runtime.lyrical.win64 package\n"
+                "WSL2 NAT diagnostic-only Windows Defender Firewall\n"
+                + artifact_sha,
+                encoding="utf-8",
+            )
+            package_json.write_text("{}", encoding="utf-8")
+            self.validator.PACKAGE = package
+            self.validator.PUBLIC_DOCS = (readme, notices, package_json, manifest)
+            self.validator.MANIFEST = manifest
+            for name, notice, revision, allowed in (
+                ("license postal code", "Boston, MA 02110-1301 USA", "a" * 40, True),
+                ("ros2cs revision", "", "bd2df2067df79c259111040d599d5c84f19cb7e6", True),
+                ("internal phase name", "Phase110", "a" * 40, False),
+            ):
+                with self.subTest(name=name):
+                    notices.write_text(f"{artifact_sha}\n{notice}", encoding="utf-8")
+                    manifest.write_text(
+                        json.dumps({"artifactSha256": artifact_sha, "release": {"ros2csSha": revision}}),
+                        encoding="utf-8",
+                    )
+                    results = []
+                    self.validator.check_public_docs(results)
+                    by_name = {result.name: result for result in results}
+                    self.assertEqual(allowed, by_name["runtime public docs avoid internal planning names"].ok)
+
 
 __all__ = ["RuntimePublicBoundaryTests"]

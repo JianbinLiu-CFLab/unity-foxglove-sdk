@@ -32,6 +32,7 @@ if str(WINDOWS_SCRIPT_DIR) not in sys.path:
 
 from runtime_adoption_manifest import packaged_release
 from runtime_source_layout import prepare_rc_runtime_sources
+from upstream_source_backports import apply_upstream_source_backports, upstream_source_backport_provenance
 
 
 REPO_ROOT_PARENT_DEPTH = 4
@@ -42,7 +43,7 @@ PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
 PACKAGE_VERSION = "0.1.0-preview.1"
 RUNTIME_ID = "r2fu-humble-win64"
 ARTIFACT_NAME = "Ros2ForUnity_humble_standalone_windows_x86_64.zip"
-EXPECTED_ARTIFACT_SHA256 = "c43282e591d503ad0526f14c4cade00d4e2123c488b640d614e74a54057a3c7b"
+EXPECTED_ARTIFACT_SHA256 = "fa6310404c6f3f418b33c19987c2187ce4ebdf3976113c591df5ae887990f5f1"
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
 DEFAULT_ARTIFACT = ROOT / "r2fu-runtime-artifacts" / "humble" / "windows_x86_64" / ARTIFACT_NAME

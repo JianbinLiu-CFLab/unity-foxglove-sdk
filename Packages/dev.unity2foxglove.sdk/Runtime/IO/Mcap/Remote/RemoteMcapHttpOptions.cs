@@ -5,6 +5,7 @@
 // Purpose: Configuration for the embedded Remote Data Loader HTTP backend.
 
 using System;
+using System.Collections.Generic;
 using System.Net;
 
 namespace Unity.FoxgloveSDK.IO
@@ -36,10 +37,37 @@ namespace Unity.FoxgloveSDK.IO
 
         /// <summary>
         /// Bearer token required for every non-loopback bind and optional for trusted
-        /// local workflows. When it is empty on loopback, wildcard CORS lets browser
-        /// origins read the served loopback MCAP while the endpoint is enabled.
+        /// local workflows. Precedence with CORS options:
+        /// 1. When <see cref="AllowedBrowserOrigins"/> is non-null (including an empty collection),
+        ///    it takes precedence: requests carrying an Origin header outside the allowlist are
+        ///    rejected with 403 Forbidden (even if a bearer token is configured), while matching
+        ///    origins receive reflected CORS headers.
+        /// 2. When <see cref="RequiredBearerToken"/> is non-empty, every non-OPTIONS request must
+        ///    present a matching Authorization Bearer token (otherwise 401 Unauthorized).
+        /// 3. When <see cref="AllowedBrowserOrigins"/> is null and <see cref="RequiredBearerToken"/>
+        ///    is empty, <see cref="RequireTrustedOriginWhenTokenless"/>=true rejects browser-origin
+        ///    requests with 403 Forbidden, while <c>false</c> preserves legacy wildcard CORS so
+        ///    browser origins can read the served loopback MCAP. Non-browser local clients that omit
+        ///    Origin are unaffected by CORS.
         /// </summary>
         public string RequiredBearerToken = string.Empty;
+
+        /// <summary>
+        /// Explicit browser Origin allowlist.
+        /// Null: no explicit allowlist is configured; the tokenless-origin policy applies.
+        /// Empty collection: deny all browser origins.
+        /// Non-empty collection: permit only listed origins.
+        /// Requests without an Origin header remain subject to the normal authentication policy.
+        /// </summary>
+        public IReadOnlyCollection<string> AllowedBrowserOrigins;
+
+        /// <summary>
+        /// Applies when <see cref="AllowedBrowserOrigins"/> is null and no bearer token is required.
+        /// When true, browser-origin requests are rejected with 403 Forbidden.
+        /// When false, legacy wildcard CORS is preserved.
+        /// An explicitly configured allowlist, including an empty collection, takes precedence.
+        /// </summary>
+        public bool RequireTrustedOriginWhenTokenless;
 
         /// <summary>Maximum MCAP response size buffered in memory before the request is rejected.</summary>
         public long MaxInMemoryDataBytes = RemoteMcapDataSourcePrototype.DefaultMaxInMemoryDataBytes;
@@ -65,6 +93,33 @@ namespace Unity.FoxgloveSDK.IO
 
                 return "http://" + host + ":" + Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
+        }
+
+        /// <summary>Builds a normalized browser origin allowlist for Remote MCAP CORS policy.</summary>
+        internal static List<string> BuildAllowedOrigins(bool allowHostedFoxgloveWeb, IReadOnlyList<string> configured)
+        {
+            var origins = new List<string>();
+            if (allowHostedFoxgloveWeb)
+                origins.Add("https://app.foxglove.dev");
+            if (configured != null)
+            {
+                for (var i = 0; i < configured.Count; i++)
+                {
+                    if (!string.IsNullOrWhiteSpace(configured[i]))
+                        origins.Add(configured[i].Trim());
+                }
+            }
+            return origins;
+        }
+
+        /// <summary>Builds a stable comparison key for the active browser origin allowlist policy.</summary>
+        internal static string BuildAllowedOriginsPolicyKey(bool allowHostedFoxgloveWeb, IReadOnlyList<string> configured)
+        {
+            var origins = BuildAllowedOrigins(allowHostedFoxgloveWeb, configured);
+            if (origins.Count == 0)
+                return string.Empty;
+            origins.Sort(StringComparer.OrdinalIgnoreCase);
+            return string.Join("\n", origins);
         }
 
         /// <summary>Returns whether a configured listener host is strictly loopback.</summary>

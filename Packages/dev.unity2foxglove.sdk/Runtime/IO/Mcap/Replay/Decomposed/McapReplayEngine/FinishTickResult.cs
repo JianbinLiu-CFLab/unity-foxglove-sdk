@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.IO
 
         private void UpdatePostTickStatus(List<McapMessage> result)
         {
-            if (PendingCount > 0 || DeferredRetryCount > 0)
+            if (PendingCount > 0 || DeferredRetryCount > 0 || _hardCapProbe.IsActive)
             {
                 CurrentStatus = Status.Buffering;
                 return;

@@ -38,7 +38,7 @@
     "service_msgs_assembly/1.0.0": {
       "type": "project",
       "serviceable": false,
-      "sha512": "6180d608330194b278f025156a2b7bb69f5651fa98028e24de010491047483d7f1a7b6d592fa52c527f66368dddbad4b544374fc6926ce63ee75962d28ee6bd0"
+      "sha512": "b06832eab181e11db3f0fc53c29f6d9c24457869316eada6055b57be870dc970afe1f59c6ed471c7e9c939083496833cb32f80b6348adec66739936c2564a00c"
     },
     "builtin_interfaces_assembly/0.0.0.0": {
       "type": "reference",
@@ -48,7 +48,7 @@
     "ros2cs_common/0.0.0.0": {
       "type": "reference",
       "serviceable": false,
-      "sha512": "00817fc6a8a0e9709e89beb84bf2c14648de76641ae9c1bbe9bc89e4bd8e8979cf45b655f360fb08dbe97d2b54b5d5f88448f50df3733ac8bf8e18a2c2a33112"
+      "sha512": "9fb133301b3f047c4d9a81b041c3e35753b3ee06fb4d7d971bd2435b031176f085ef222c04b58d48ef8bf55f5eb85be0af249a6a909a27d852e5bbbc0b09ee3b"
     }
   }
 }

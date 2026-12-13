@@ -182,6 +182,8 @@ namespace Unity.FoxgloveSDK.Components
         private string _remoteMcapFileServerHost = "127.0.0.1";
         private int _remoteMcapFileServerPort;
         private string _remoteMcapFileServerSourceId = "manager-boundary";
+        private bool _allowHostedFoxgloveWeb = true;
+        private List<string> _allowedBrowserOrigins = new List<string>();
         private bool _enableReplayCursorBridge;
         private string _replayCursorBridgeHost = "127.0.0.1";
         private int _replayCursorBridgePort;
@@ -344,6 +346,12 @@ namespace Unity.FoxgloveSDK.Components
             _enableRemoteMcapFileServer = true;
             _replayFilePath = path;
             _remoteMcapFileServerPort = port;
+        }
+
+        internal void ConfigureRemoteOriginsForTest(bool allowHostedFoxgloveWeb, params string[] origins)
+        {
+            _allowHostedFoxgloveWeb = allowHostedFoxgloveWeb;
+            _allowedBrowserOrigins = origins != null ? new List<string>(origins) : new List<string>();
         }
 
         internal void ConfigureCursorForTest(int port)

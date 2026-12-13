@@ -6575,7 +6575,10 @@
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.SecureBackendDuplicateStartLeavesTheActiveCertificateUsable",
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketStrictnessTests.SecureBackendStopHookReleasesDeferredCertificate",
       "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.CoordinatorAcceptsZeroSpeedPauseWithoutWarning",
-      "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.PausingPreservesOrNormalizesPlaybackSpeed"
+      "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.PausingPreservesOrNormalizesPlaybackSpeed",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.SetupFailureDetachesRecordingBeforeRetryableSessionCleanup",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.ConnectionAdvertisesAndSeedsOneSnapshotDespiteReentrantRegistryChanges",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.LateRuntimeMirrorAloneDrivesDemandAndReceivesLiveFrames"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",

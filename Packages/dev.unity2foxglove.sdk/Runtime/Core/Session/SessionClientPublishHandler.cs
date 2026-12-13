@@ -24,6 +24,12 @@ namespace Unity.FoxgloveSDK.Core
         internal const int MaxClientPublishedChannelsPerClient = 256;
         internal const int MaxTotalClientPublishedChannels = 4096;
         internal const int MaxClientPublishedSchemaBytes = 1024 * 1024;
+        internal const int MaxClientPublishedTopicBytes = 4096;
+        internal const int MaxClientPublishedEncodingBytes = 256;
+        internal const int MaxClientPublishedSchemaNameBytes = 1024;
+        internal const int MaxClientPublishedSchemaEncodingBytes = 256;
+        internal const long MaxClientPublishedDescriptorBytesPerClient = 4L * 1024L * 1024L;
+        internal const long MaxTotalClientPublishedDescriptorBytes = 16L * 1024L * 1024L;
 
         private readonly Func<McapRecorder> _recorderProvider;
         private readonly IFoxgloveClock _clock;
@@ -32,9 +38,12 @@ namespace Unity.FoxgloveSDK.Core
         private readonly Action<uint, uint, string, string, byte[]> _messageCallback;
         private readonly Func<string, bool> _encodingSupported;
         private readonly Dictionary<(uint clientId, uint chId), AdvertiseChannel> _clientChannels = new();
+        private readonly Dictionary<(uint clientId, uint chId), long> _channelDescriptorBytes = new();
+        private readonly Dictionary<uint, long> _clientDescriptorBytes = new();
         private readonly HashSet<uint> _budgetWarnedClients = new();
         private readonly List<(uint clientId, uint chId)> _clientChannelRemovalScratch = new();
         private readonly object _clientChannelsLock = new();
+        private long _totalDescriptorBytes;
 
         public SessionClientPublishHandler(
             Func<McapRecorder> recorderProvider,
@@ -58,6 +67,9 @@ namespace Unity.FoxgloveSDK.Core
             lock (_clientChannelsLock)
             {
                 _clientChannels.Clear();
+                _channelDescriptorBytes.Clear();
+                _clientDescriptorBytes.Clear();
+                _totalDescriptorBytes = 0;
                 _budgetWarnedClients.Clear();
             }
         }
@@ -77,10 +89,14 @@ namespace Unity.FoxgloveSDK.Core
                 foreach (var k in _clientChannelRemovalScratch)
                 {
                     if (_clientChannels.Remove(k, out var ch))
+                    {
+                        ReleaseDescriptorBytesUnderLock(k);
                         removedGraphTopics.Add((k.chId, ch.Topic));
+                    }
                 }
 
                 _clientChannelRemovalScratch.Clear();
+                _clientDescriptorBytes.Remove(clientId);
                 _budgetWarnedClients.Remove(clientId);
             }
 
@@ -113,9 +129,13 @@ namespace Unity.FoxgloveSDK.Core
                         return;
                     }
 
-                    if (SchemaByteCount(ch) > MaxClientPublishedSchemaBytes)
+                    if (Utf8ByteCount(ch.Topic) > MaxClientPublishedTopicBytes
+                        || Utf8ByteCount(ch.Encoding) > MaxClientPublishedEncodingBytes
+                        || Utf8ByteCount(ch.SchemaName) > MaxClientPublishedSchemaNameBytes
+                        || Utf8ByteCount(ch.SchemaEncoding) > MaxClientPublishedSchemaEncodingBytes
+                        || SchemaByteCount(ch) > MaxClientPublishedSchemaBytes)
                     {
-                        WarnBudgetRejected(clientId, "client-published channel schema exceeds the byte budget");
+                        WarnBudgetRejected(clientId, "client-published channel descriptor field exceeds the byte budget");
                         return;
                     }
 
@@ -137,10 +157,14 @@ namespace Unity.FoxgloveSDK.Core
                 lock (_clientChannelsLock)
                 {
                     var newChannelCount = 0;
+                    long newDescriptorBytes = 0;
                     foreach (var ch in deduped.Values)
                     {
                         if (!_clientChannels.ContainsKey((clientId, ch.Id)))
+                        {
                             newChannelCount++;
+                            newDescriptorBytes = checked(newDescriptorBytes + DescriptorByteCount(ch));
+                        }
                     }
 
                     var clientChannelCount = 0;
@@ -150,6 +174,8 @@ namespace Unity.FoxgloveSDK.Core
                             clientChannelCount++;
                     }
 
+                    _clientDescriptorBytes.TryGetValue(clientId, out var existingClientBytes);
+
                     if (clientChannelCount + newChannelCount > MaxClientPublishedChannelsPerClient)
                     {
                         budgetRejectionReason = "client-published channel count exceeds the per-client budget";
@@ -158,6 +184,16 @@ namespace Unity.FoxgloveSDK.Core
                     else if (_clientChannels.Count + newChannelCount > MaxTotalClientPublishedChannels)
                     {
                         budgetRejectionReason = "client-published channel count exceeds the total budget";
+                        shouldLogBudgetRejection = TryMarkBudgetRejectedUnderLock(clientId);
+                    }
+                    else if (checked(existingClientBytes + newDescriptorBytes) > MaxClientPublishedDescriptorBytesPerClient)
+                    {
+                        budgetRejectionReason = "client-published descriptor bytes exceed the per-client budget";
+                        shouldLogBudgetRejection = TryMarkBudgetRejectedUnderLock(clientId);
+                    }
+                    else if (checked(_totalDescriptorBytes + newDescriptorBytes) > MaxTotalClientPublishedDescriptorBytes)
+                    {
+                        budgetRejectionReason = "client-published descriptor bytes exceed the total budget";
                         shouldLogBudgetRejection = TryMarkBudgetRejectedUnderLock(clientId);
                     }
                     else
@@ -184,7 +220,12 @@ namespace Unity.FoxgloveSDK.Core
                                 if (_clientChannels.ContainsKey(key))
                                     continue;
 
+                                var bytes = DescriptorByteCount(ch);
                                 _clientChannels[key] = ch;
+                                _channelDescriptorBytes[key] = bytes;
+                                _clientDescriptorBytes[clientId] = checked(
+                                    (_clientDescriptorBytes.TryGetValue(clientId, out var currentClientBytes) ? currentClientBytes : 0L) + bytes);
+                                _totalDescriptorBytes = checked(_totalDescriptorBytes + bytes);
                             }
                         }
                     }
@@ -237,7 +278,40 @@ namespace Unity.FoxgloveSDK.Core
 
         private static int SchemaByteCount(AdvertiseChannel channel)
         {
-            return string.IsNullOrEmpty(channel.Schema) ? 0 : Encoding.UTF8.GetByteCount(channel.Schema);
+            return Utf8ByteCount(channel?.Schema);
+        }
+
+        private static int Utf8ByteCount(string value)
+        {
+            return string.IsNullOrEmpty(value) ? 0 : Encoding.UTF8.GetByteCount(value);
+        }
+
+        private static long DescriptorByteCount(AdvertiseChannel channel)
+        {
+            if (channel == null)
+                return 0L;
+
+            return (long)Utf8ByteCount(channel.Topic)
+                + Utf8ByteCount(channel.Encoding)
+                + Utf8ByteCount(channel.SchemaName)
+                + Utf8ByteCount(channel.SchemaEncoding)
+                + Utf8ByteCount(channel.Schema);
+        }
+
+        private void ReleaseDescriptorBytesUnderLock((uint clientId, uint chId) key)
+        {
+            if (!_channelDescriptorBytes.Remove(key, out var bytes))
+                return;
+
+            _totalDescriptorBytes = Math.Max(0L, _totalDescriptorBytes - bytes);
+            if (_clientDescriptorBytes.TryGetValue(key.clientId, out var current))
+            {
+                var remaining = current - bytes;
+                if (remaining <= 0)
+                    _clientDescriptorBytes.Remove(key.clientId);
+                else
+                    _clientDescriptorBytes[key.clientId] = remaining;
+            }
         }
 
         public void Unadvertise(uint clientId, string json)
@@ -251,9 +325,11 @@ namespace Unity.FoxgloveSDK.Core
                     AdvertiseChannel ch;
                     lock (_clientChannelsLock)
                     {
-                        if (!_clientChannels.TryGetValue((clientId, chId), out ch))
+                        var key = (clientId, chId);
+                        if (!_clientChannels.TryGetValue(key, out ch))
                             continue;
-                        _clientChannels.Remove((clientId, chId));
+                        _clientChannels.Remove(key);
+                        ReleaseDescriptorBytesUnderLock(key);
                     }
 
                     _graph.RemoveClientPublishedTopic(clientId, chId, ch.Topic);

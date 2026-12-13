@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string ProjectPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
         private const string ExpectedSha =
-            "d2ad8070ee062a5ad6b81b330d27f9b4090582c6ac4480e659e142397747f503";
+            "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d";
 
         private static int _passed;
         private static bool _runningFullValidation;

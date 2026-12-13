@@ -202,6 +202,12 @@ public class ROS2UnityComponent : MonoBehaviour
         LazyConstruct();
     }
 
+    /// <summary>
+    /// Creates a node and registers it with this component's executor.
+    /// </summary>
+    /// <exception cref="ObjectDisposedException">A ros2cs shutdown disposed the native node before
+    /// registration. The name stays available. A shutdown after registration is handled like any
+    /// context shutdown of a registered node.</exception>
     public ROS2Node CreateNode(string name)
     {
         EnsureNotExecutorThread();
@@ -218,6 +224,16 @@ public class ROS2UnityComponent : MonoBehaviour
                 }
             }
             ROS2Node node = new ROS2Node(ros2forUnity.Generation, name);
+            try
+            {
+                node.ThrowIfNativeNodeDisposed();
+            }
+            catch
+            {
+                // The executor has not seen the node, so release it without its spin gate.
+                node.TryDispose();
+                throw;
+            }
             node.spinGate = executor.SpinGate;
             nodes.Add(node);
             ros2csNodes.Add(node.NativeNode);

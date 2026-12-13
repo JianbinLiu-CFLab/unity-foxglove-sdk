@@ -97,6 +97,12 @@ namespace Unity.FoxgloveSDK.IO
             var retainedPayloadBytes = 0L;
             var retainedMetadataBytes = 0L;
             var retainedAttachmentBytes = 0L;
+            var retainedSummaryIndexCount = 0;
+            var retainedSummaryIndexBytes = 0L;
+            var schemasById = new Dictionary<ushort, McapSchema>();
+            var channelsById = new Dictionary<ushort, McapChannel>();
+            var seenAttachmentOffsets = new HashSet<ulong>();
+            var seenMetadataOffsets = new HashSet<ulong>();
             while (TryReadRecordHeader(out var opcode, out var headerBytes, out var contentLength, out var recordStart))
             {
                 if (contentLength > McapReader.DefaultRecordSizeLimit)
@@ -141,11 +147,17 @@ namespace Unity.FoxgloveSDK.IO
                     contentLengthInt,
                     (ulong)recordStart,
                     (ulong)(headerBytes.Length + contentLengthInt),
+                    schemasById,
+                    channelsById,
+                    seenAttachmentOffsets,
+                    seenMetadataOffsets,
                     ref section,
                     ref dataCrc,
                     ref retainedPayloadBytes,
                     ref retainedMetadataBytes,
-                    ref retainedAttachmentBytes);
+                    ref retainedAttachmentBytes,
+                    ref retainedSummaryIndexCount,
+                    ref retainedSummaryIndexBytes);
             }
 
             if (section == StreamingSection.Data)
@@ -168,11 +180,17 @@ namespace Unity.FoxgloveSDK.IO
             int contentLength,
             ulong recordStart,
             ulong recordLength,
+            Dictionary<ushort, McapSchema> schemasById,
+            Dictionary<ushort, McapChannel> channelsById,
+            HashSet<ulong> seenAttachmentOffsets,
+            HashSet<ulong> seenMetadataOffsets,
             ref StreamingSection section,
             ref uint dataCrc,
             ref long retainedPayloadBytes,
             ref long retainedMetadataBytes,
-            ref long retainedAttachmentBytes)
+            ref long retainedAttachmentBytes,
+            ref int retainedSummaryIndexCount,
+            ref long retainedSummaryIndexBytes)
         {
             switch (opcode)
             {
@@ -180,12 +198,12 @@ namespace Unity.FoxgloveSDK.IO
                     McapRecordDecoder.DecodeHeader(content, 0, contentLength);
                     break;
                 case McapWriter.OpcodeSchema:
-                    AddSchema(result.Summary.Schemas, McapRecordDecoder.DecodeSchema(content, 0, contentLength));
+                    McapRecordDecoder.AddSchema(result.Summary.Schemas, schemasById, McapRecordDecoder.DecodeSchema(content, 0, contentLength));
                     break;
                 case McapWriter.OpcodeChannel:
                 {
                     var channel = McapRecordDecoder.DecodeChannel(content, 0, contentLength);
-                    AddChannel(result.Summary.Channels, channel);
+                    McapRecordDecoder.AddChannel(result.Summary.Channels, channelsById, channel);
                     filter.AddChannel(channel);
                     break;
                 }
@@ -213,6 +231,8 @@ namespace Unity.FoxgloveSDK.IO
                         filter,
                         records,
                         recordStart,
+                        schemasById,
+                        channelsById,
                         ref retainedPayloadBytes,
                         ref retainedMetadataBytes,
                         ref retainedAttachmentBytes);
@@ -222,38 +242,62 @@ namespace Unity.FoxgloveSDK.IO
                     if (options.ValidateCrcs && !attachment.CrcValid)
                         throw new InvalidDataException("MCAP attachment CRC mismatch.");
                     AddAttachment(result, attachment, ref retainedAttachmentBytes);
-                    AddAttachmentIndex(result.Summary, new McapAttachmentIndex
-                    {
-                        Offset = recordStart,
-                        Length = recordLength,
-                        LogTime = attachment.LogTime,
-                        CreateTime = attachment.CreateTime,
-                        DataSize = (ulong)(attachment.Data?.Length ?? 0),
-                        Name = attachment.Name,
-                        MediaType = attachment.MediaType
-                    });
+                    AddAttachmentIndex(
+                        result.Summary,
+                        seenAttachmentOffsets,
+                        new McapAttachmentIndex
+                        {
+                            Offset = recordStart,
+                            Length = recordLength,
+                            LogTime = attachment.LogTime,
+                            CreateTime = attachment.CreateTime,
+                            DataSize = (ulong)(attachment.Data?.Length ?? 0),
+                            Name = attachment.Name,
+                            MediaType = attachment.MediaType
+                        },
+                        ref retainedSummaryIndexCount,
+                        ref retainedSummaryIndexBytes);
                     break;
                 case McapWriter.OpcodeMetadata:
                     var metadata = McapRecordDecoder.DecodeMetadata(content, 0, contentLength);
                     AddMetadata(result, metadata, ref retainedMetadataBytes);
-                    AddMetadataIndex(result.Summary, new McapMetadataIndex
-                    {
-                        Offset = recordStart,
-                        Length = recordLength,
-                        Name = metadata.Name
-                    });
+                    AddMetadataIndex(
+                        result.Summary,
+                        seenMetadataOffsets,
+                        new McapMetadataIndex
+                        {
+                            Offset = recordStart,
+                            Length = recordLength,
+                            Name = metadata.Name
+                        },
+                        ref retainedSummaryIndexCount,
+                        ref retainedSummaryIndexBytes);
                     break;
                 case McapWriter.OpcodeStatistics:
                     result.Summary.Statistics = McapRecordDecoder.DecodeStatistics(content, 0, contentLength);
                     break;
                 case McapWriter.OpcodeChunkIndex:
+                    ReserveSummaryIndexBudget(
+                        checked(contentLength + 64L),
+                        ref retainedSummaryIndexCount,
+                        ref retainedSummaryIndexBytes);
                     result.Summary.ChunkIndexes.Add(McapRecordDecoder.DecodeChunkIndex(content, 0, contentLength));
                     break;
                 case McapWriter.OpcodeAttachmentIndex:
-                    AddAttachmentIndex(result.Summary, McapRecordDecoder.DecodeAttachmentIndex(content, 0, contentLength));
+                    AddAttachmentIndex(
+                        result.Summary,
+                        seenAttachmentOffsets,
+                        McapRecordDecoder.DecodeAttachmentIndex(content, 0, contentLength),
+                        ref retainedSummaryIndexCount,
+                        ref retainedSummaryIndexBytes);
                     break;
                 case McapWriter.OpcodeMetadataIndex:
-                    AddMetadataIndex(result.Summary, McapRecordDecoder.DecodeMetadataIndex(content, 0, contentLength));
+                    AddMetadataIndex(
+                        result.Summary,
+                        seenMetadataOffsets,
+                        McapRecordDecoder.DecodeMetadataIndex(content, 0, contentLength),
+                        ref retainedSummaryIndexCount,
+                        ref retainedSummaryIndexBytes);
                     break;
                 case McapWriter.OpcodeSummaryOffset:
                     break;
@@ -330,6 +374,8 @@ namespace Unity.FoxgloveSDK.IO
             StreamingReadFilter filter,
             byte[] uncompressedRecords,
             ulong chunkStartOffset,
+            Dictionary<ushort, McapSchema> schemasById,
+            Dictionary<ushort, McapChannel> channelsById,
             ref long retainedPayloadBytes,
             ref long retainedMetadataBytes,
             ref long retainedAttachmentBytes)
@@ -352,12 +398,12 @@ namespace Unity.FoxgloveSDK.IO
                 switch (opcode)
                 {
                     case McapWriter.OpcodeSchema:
-                        AddSchema(result.Summary.Schemas, McapRecordDecoder.DecodeSchema(uncompressedRecords, off, recordLength));
+                        McapRecordDecoder.AddSchema(result.Summary.Schemas, schemasById, McapRecordDecoder.DecodeSchema(uncompressedRecords, off, recordLength));
                         break;
                     case McapWriter.OpcodeChannel:
                     {
                         var channel = McapRecordDecoder.DecodeChannel(uncompressedRecords, off, recordLength);
-                        AddChannel(result.Summary.Channels, channel);
+                        McapRecordDecoder.AddChannel(result.Summary.Channels, channelsById, channel);
                         filter.AddChannel(channel);
                         break;
                     }
@@ -437,21 +483,49 @@ namespace Unity.FoxgloveSDK.IO
             retainedAttachmentBytes += attachmentBytes;
         }
 
-        private static void AddAttachmentIndex(McapFileSummary summary, McapAttachmentIndex index)
+        private void ReserveSummaryIndexBudget(
+            long indexBytes,
+            ref int retainedSummaryIndexCount,
+            ref long retainedSummaryIndexBytes)
         {
-            for (var i = 0; i < summary.AttachmentIndexes.Count; i++)
-                if (summary.AttachmentIndexes[i].Offset == index.Offset)
-                    return;
+            if (_limits.MaxSummaryIndexRecords > 0 && retainedSummaryIndexCount >= _limits.MaxSummaryIndexRecords)
+                throw new InvalidOperationException("Streaming MCAP read exceeded MaxSummaryIndexRecords=" + _limits.MaxSummaryIndexRecords + ".");
+            if (_limits.MaxSummaryIndexBytes > 0 && checked(retainedSummaryIndexBytes + indexBytes) > _limits.MaxSummaryIndexBytes)
+                throw new InvalidOperationException("Streaming MCAP read exceeded MaxSummaryIndexBytes=" + _limits.MaxSummaryIndexBytes + ".");
 
+            retainedSummaryIndexCount++;
+            retainedSummaryIndexBytes = checked(retainedSummaryIndexBytes + indexBytes);
+        }
+
+        private void AddAttachmentIndex(
+            McapFileSummary summary,
+            HashSet<ulong> seenAttachmentOffsets,
+            McapAttachmentIndex index,
+            ref int retainedSummaryIndexCount,
+            ref long retainedSummaryIndexBytes)
+        {
+            if (index == null || !seenAttachmentOffsets.Add(index.Offset))
+                return;
+
+            var estimatedBytes = 64L
+                + Encoding.UTF8.GetByteCount(index.Name ?? string.Empty)
+                + Encoding.UTF8.GetByteCount(index.MediaType ?? string.Empty);
+            ReserveSummaryIndexBudget(estimatedBytes, ref retainedSummaryIndexCount, ref retainedSummaryIndexBytes);
             summary.AttachmentIndexes.Add(index);
         }
 
-        private static void AddMetadataIndex(McapFileSummary summary, McapMetadataIndex index)
+        private void AddMetadataIndex(
+            McapFileSummary summary,
+            HashSet<ulong> seenMetadataOffsets,
+            McapMetadataIndex index,
+            ref int retainedSummaryIndexCount,
+            ref long retainedSummaryIndexBytes)
         {
-            for (var i = 0; i < summary.MetadataIndexes.Count; i++)
-                if (summary.MetadataIndexes[i].Offset == index.Offset)
-                    return;
+            if (index == null || !seenMetadataOffsets.Add(index.Offset))
+                return;
 
+            var estimatedBytes = 48L + Encoding.UTF8.GetByteCount(index.Name ?? string.Empty);
+            ReserveSummaryIndexBudget(estimatedBytes, ref retainedSummaryIndexCount, ref retainedSummaryIndexBytes);
             summary.MetadataIndexes.Add(index);
         }
 

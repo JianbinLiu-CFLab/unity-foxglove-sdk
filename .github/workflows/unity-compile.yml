@@ -149,7 +149,8 @@ jobs:
       needs.unity_scope.outputs.unity_required == 'true'
       && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
       && (github.event_name != 'pull_request'
-          || github.event.pull_request.head.repo.full_name == github.repository)
+          || (github.event.pull_request.head.repo.full_name == github.repository
+              && github.actor == github.repository_owner))
     runs-on: [self-hosted, Windows, X64, unity2foxglove-phase186-live]
     steps:
       - &require_node24_runner
@@ -232,7 +233,8 @@ jobs:
       needs.unity_compile.result == 'success'
       && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
       && (github.event_name != 'pull_request'
-          || github.event.pull_request.head.repo.full_name == github.repository)
+          || (github.event.pull_request.head.repo.full_name == github.repository
+              && github.actor == github.repository_owner))
     runs-on: [self-hosted, Windows, X64, unity2foxglove-phase186-live]
     steps:
       - *require_node24_runner
@@ -365,7 +367,8 @@ jobs:
       needs.unity_scope.outputs.distro_compile == 'true'
       && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
       && (github.event_name != 'pull_request'
-          || github.event.pull_request.head.repo.full_name == github.repository)
+          || (github.event.pull_request.head.repo.full_name == github.repository
+              && github.actor == github.repository_owner))
     runs-on: [self-hosted, Windows, X64, unity2foxglove-phase186-live]
     env:
       DISTRO: ${{ matrix.distro }}
@@ -608,6 +611,8 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPOSITORY: ${{ github.repository }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
           if [ "$SCOPE_RESULT" != "success" ]; then
@@ -625,6 +630,10 @@ jobs:
           if [ "$EVENT_NAME" = "pull_request" ]; then
             if [ "$HEAD_REPOSITORY" != "$BASE_REPOSITORY" ]; then
               echo "::error::Unity changes from fork PRs require a trusted maintainer branch; self-hosted execution is blocked."
+              exit 1
+            fi
+            if [ "$GITHUB_ACTOR" != "$REPOSITORY_OWNER" ]; then
+              echo "::error::Unity changes on self-hosted runners require repository owner authorization."
               exit 1
             fi
           fi

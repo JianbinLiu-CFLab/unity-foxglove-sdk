@@ -1,0 +1,119 @@
+diff --git a/src/Ros2ForUnity/Scripts/ROS2Node.cs b/src/Ros2ForUnity/Scripts/ROS2Node.cs
+index a25130c6..09416f31 100644
+--- a/src/Ros2ForUnity/Scripts/ROS2Node.cs
++++ b/src/Ros2ForUnity/Scripts/ROS2Node.cs
+@@ -5,6 +5,7 @@
+ // - Added disposal-safe node facade helpers and timestamp update support for sensor utilities.
+ // - Centralized node liveness checks through WithLiveNode() before delegating to ros2cs.
+ // - Preserved compatibility overloads for existing generic remove-call sites.
++// - Rejected native nodes disposed during creation before the owning executor publishes them.
+ //
+ // Licensed under the Apache License, Version 2.0 (the "License");
+ // you may not use this file except in compliance with the License.
+@@ -87,10 +88,38 @@ internal ROS2Node(ROS2ForUnity.ContextGeneration generation, string unityROS2Nod
+         contextGeneration = generation;
+         name = unityROS2NodeName;
+         node = Ros2cs.CreateNode(name);
++        if (node.IsDisposed)
++        {
++            throw new ObjectDisposedException(nameof(ROS2Node), $"ROS2 node '{name}' was disposed during creation.");
++        }
+         NativeNode = node;
+         clock = new ROS2Clock();
+     }
+ 
++    /// <summary>
++    /// Throws when the native node was disposed after the constructor check, for example by a
++    /// Ros2cs.Shutdown on another thread while the clock was created.
++    /// </summary>
++    /// <remarks>
++    /// The owning executor calls this as the last step before it publishes the node, while its
++    /// registration lock is held. ros2cs offers no way to hold a node alive, so a Shutdown can still
++    /// dispose the native node after this check. That case is a normal context shutdown of a
++    /// published node: facade calls fail, and removing the node through its owner releases the
++    /// facade and reports the native outcome recorded by the shutdown.
++    /// </remarks>
++    internal void ThrowIfNativeNodeDisposed()
++    {
++        lock (mutex)
++        {
++            if (disposed || disposing || node == null || node.IsDisposed)
++            {
++                throw new ObjectDisposedException(
++                    nameof(ROS2Node),
++                    $"ROS2 node '{name}' was disposed during creation.");
++            }
++        }
++    }
++
+     private void ThrowIfUninitializedLocked(string callContext)
+     {
+         if (disposed || disposing || node == null || !Ros2cs.Ok())
+diff --git a/src/Ros2ForUnity/Scripts/ROS2UnityComponent.cs b/src/Ros2ForUnity/Scripts/ROS2UnityComponent.cs
+index 78d1648e..1e26d95f 100644
+--- a/src/Ros2ForUnity/Scripts/ROS2UnityComponent.cs
++++ b/src/Ros2ForUnity/Scripts/ROS2UnityComponent.cs
+@@ -202,6 +202,12 @@ void Start()
+         LazyConstruct();
+     }
+ 
++    /// <summary>
++    /// Creates a node and registers it with this component's executor.
++    /// </summary>
++    /// <exception cref="ObjectDisposedException">A ros2cs shutdown disposed the native node before
++    /// registration. The name stays available. A shutdown after registration is handled like any
++    /// context shutdown of a registered node.</exception>
+     public ROS2Node CreateNode(string name)
+     {
+         EnsureNotExecutorThread();
+@@ -218,6 +224,16 @@ public ROS2Node CreateNode(string name)
+                 }
+             }
+             ROS2Node node = new ROS2Node(ros2forUnity.Generation, name);
++            try
++            {
++                node.ThrowIfNativeNodeDisposed();
++            }
++            catch
++            {
++                // The executor has not seen the node, so release it without its spin gate.
++                node.TryDispose();
++                throw;
++            }
+             node.spinGate = executor.SpinGate;
+             nodes.Add(node);
+             ros2csNodes.Add(node.NativeNode);
+diff --git a/src/Ros2ForUnity/Scripts/ROS2UnityCore.cs b/src/Ros2ForUnity/Scripts/ROS2UnityCore.cs
+index 65e050d2..d348e9fd 100644
+--- a/src/Ros2ForUnity/Scripts/ROS2UnityCore.cs
++++ b/src/Ros2ForUnity/Scripts/ROS2UnityCore.cs
+@@ -182,6 +182,12 @@ internal static bool RetryPendingShutdownsOnCurrentThread()
+             return allCompleted;
+         }
+ 
++        /// <summary>
++        /// Creates a node and registers it with this core's executor.
++        /// </summary>
++        /// <exception cref="ObjectDisposedException">A ros2cs shutdown disposed the native node before
++        /// registration. The name stays available. A shutdown after registration is handled like any
++        /// context shutdown of a registered node.</exception>
+         public ROS2Node CreateNode(string name)
+         {
+             EnsureNotExecutorThread();
+@@ -196,6 +202,16 @@ public ROS2Node CreateNode(string name)
+                     }
+                 }
+                 ROS2Node node = new ROS2Node(ros2forUnity.Generation, name);
++                try
++                {
++                    node.ThrowIfNativeNodeDisposed();
++                }
++                catch
++                {
++                    // The executor has not seen the node, so release it without its spin gate.
++                    node.TryDispose();
++                    throw;
++                }
+                 node.spinGate = executor.SpinGate;
+                 nodes.Add(node);
+                 ros2csNodes.Add(node.NativeNode);

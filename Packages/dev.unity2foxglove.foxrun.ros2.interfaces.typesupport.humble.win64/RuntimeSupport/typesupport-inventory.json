@@ -40,7 +40,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/unity2foxglove_foxrun_interfaces_v1_assembly.dll",
       "role": "managed",
-      "sha256": "2c1083797bc0329e63b825833fb3ad8d424623cfbc6878081ced71e1c3aa45d4"
+      "sha256": "f73bdc44d34441006050b8ce0898d8d177044ea40d501030067543c3676ee640"
     },
     {
       "byteLength": 699,
@@ -54,7 +54,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_generator_c.dll",
       "role": "native",
-      "sha256": "594db56173a2535652f4e93060f0519e2ceaa16dcdd34e226a1b6ea599a2dc96"
+      "sha256": "80a9352bfc5d1af24524ac7f4f75805401db9fe29a91a0f330d411c94c6b0b38"
     },
     {
       "byteLength": 773,
@@ -68,7 +68,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_c.dll",
       "role": "native",
-      "sha256": "e2cb0b61d613431ae92856a50fc3d0c4b0d733f0e679e5b17eb4d586de73b94d"
+      "sha256": "e1bb543ab104a18edd6d3853eb3e4212ad4f635707cb3b5d282f97105fd6aa10"
     },
     {
       "byteLength": 773,
@@ -82,7 +82,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_cpp.dll",
       "role": "native",
-      "sha256": "aa643e8eec24e5a2a4511252802887d4cb6330f0a4ad2def04751f215135dafd"
+      "sha256": "905b645b4018a95b5876ddab2922821936f6ea5501260d8ad784164825ade17c"
     },
     {
       "byteLength": 773,
@@ -96,7 +96,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
       "role": "native",
-      "sha256": "3cfc18e42b1fb8cc6f256d3277d37657b6c34f5e9d3c5bfcf97873692905cf6b"
+      "sha256": "ec8738bb96e0ffbbb791c1a87c4bb75b9c5bb938e2e38bb5423af7473bf754a7"
     },
     {
       "byteLength": 773,
@@ -110,7 +110,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
       "role": "native",
-      "sha256": "2a1886abe3a47da3d8ab6054c3738623deb9c483b4536488a7ad0101d2f294a4"
+      "sha256": "07e92fc69cc6a383b1914e1b8bfe410614392bd14204ef8e1595177d79456641"
     },
     {
       "byteLength": 773,
@@ -124,7 +124,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_introspection_c.dll",
       "role": "native",
-      "sha256": "1b0e407dc25e0b5cc17d26367e1193b221643a7cb161a0a2e2fd6263536f1ae7"
+      "sha256": "ee5c565ceba9daf60ad69b0cd7a0172aa20747dfd1ebe8b8a6220f6f690c582a"
     },
     {
       "byteLength": 773,
@@ -138,7 +138,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_introspection_cpp.dll",
       "role": "native",
-      "sha256": "9f1953cd76efb97bbc1f728146716129ddb193e7f6c0c8202fb6273b366a01fc"
+      "sha256": "dad3ef371698e1a8f06692bea3980a81aead4897f3e5d16341f6ec8a003e724d"
     },
     {
       "byteLength": 773,
@@ -152,7 +152,7 @@
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_nested_state3281_d0_e21244__rosidl_typesupport_c_native.dll",
       "role": "native",
-      "sha256": "0be76f6254776545f3783fb08c758b4b3e138266fc47c4acc37e95cfa0669969"
+      "sha256": "a43efe18f9e58b3d8dd8fcff579d0cb24c43e616027f3ec3522b3e099d57e590"
     },
     {
       "byteLength": 773,
@@ -166,7 +166,7 @@
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_nested_state3281_d0_e21244__rosidl_typesupport_fastrtps_c_native.dll",
       "role": "native",
-      "sha256": "b41a21ef11f4860680725c8d42571756d7b32a6d8b4426d3b5a19ec8839e774f"
+      "sha256": "2bf7ca70e012f4fc1e77c85a308c73a554b82908ccd066ffaec5658e11de852a"
     },
     {
       "byteLength": 773,
@@ -180,7 +180,7 @@
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_nested_state3281_d0_e21244__rosidl_typesupport_introspection_c_native.dll",
       "role": "native",
-      "sha256": "8ec6c0639ab648a61f2a9f6de4944bdf415ce49dfa48eae0aa5f34adc1a1b87b"
+      "sha256": "3bd9763ad98df2424ab1cc9fcdda788db7c52bd6e20382a4e50678915f561b91"
     },
     {
       "byteLength": 773,
@@ -194,7 +194,7 @@
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1__rosidl_typesupport_c_native.dll",
       "role": "native",
-      "sha256": "77f68543a7cc4de789b6fb0d91a1eed0e1bc4cefad67142c21d14a31b1428e4a"
+      "sha256": "e71393a6af3a71a7f96f07f7fe7a7ddd70bce15d91146a491e535f7368b677c4"
     },
     {
       "byteLength": 773,
@@ -208,7 +208,7 @@
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1__rosidl_typesupport_fastrtps_c_native.dll",
       "role": "native",
-      "sha256": "3e876036cb049c51e03a9ec947f6a5b28c85b2ff661bbbe25c9cf740b75c8c74"
+      "sha256": "88ac8bd39c2afa16e1f5ba26311d77c617a0f924234da462ec4aa2c9a24ddd8a"
     },
     {
       "byteLength": 773,
@@ -222,7 +222,7 @@
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1__rosidl_typesupport_introspection_c_native.dll",
       "role": "native",
-      "sha256": "5c1828e56f06fe11087daaa16d6c27175d7dffbc5ff67df8cbdec35b6b68cfd4"
+      "sha256": "3693da30d9bfb74789627765936079319116ca571a6064415e845f62d54316ae"
     },
     {
       "byteLength": 773,
@@ -236,7 +236,7 @@
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1_envelope__rosidl_typesupport_c_native.dll",
       "role": "native",
-      "sha256": "d0b966de74f82d7c1e4c64cf0a294a1734296dceba0bb907f5a651417f0e0ca8"
+      "sha256": "f55e0515bb07113e3c8e92bc4ca92dcdf041c9a5b3ea8eddd7f5be1a69eb1e55"
     },
     {
       "byteLength": 773,
@@ -250,7 +250,7 @@
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1_envelope__rosidl_typesupport_fastrtps_c_native.dll",
       "role": "native",
-      "sha256": "240f32f12cafb86535560991d9e98abf2686c10e40d7a34d080029be0b6297af"
+      "sha256": "9f09ef0adf7be7c7d9d8af05378fa8d2ad04921111e262fec2a0a4d659f166fc"
     },
     {
       "byteLength": 773,
@@ -264,7 +264,7 @@
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1_envelope__rosidl_typesupport_introspection_c_native.dll",
       "role": "native",
-      "sha256": "b418bc859b65286ee1b499d4c6f0791b7fab92c116a26901b4afce41b1685fae"
+      "sha256": "7034302c680f30fb625336a7bff20f71079cb8e80f249220c871e5190fbccbb2"
     },
     {
       "byteLength": 773,
@@ -278,7 +278,7 @@
       "classification": "metadata",
       "path": "RuntimeSupport/typesupport-manifest.json",
       "role": "metadata",
-      "sha256": "320c59fcc6de4baf01c7bdb466324d58c8b135c2c3d4854d10263a5e73080b5f"
+      "sha256": "226097bac5ceb2443d3e45a3c2ec0e553d223c0088beb68dcd2367e78dc5567c"
     },
     {
       "byteLength": 18642,

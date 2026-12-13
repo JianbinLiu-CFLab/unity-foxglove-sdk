@@ -2,7 +2,7 @@
   "architecture": "x86_64",
   "baseRuntime": {
     "packageId": "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
-    "runtimeManifestSha256": "83d53d1a02f2bb4010dafda6495810b0b44067fb61f58ef071ad7256b0383a1a",
+    "runtimeManifestSha256": "6afe05ccbbad3818639d95382a0c53672c4e1e5cbc64f4928416c9780ab8991e",
     "runtimeManifestVersion": 1
   },
   "distro": "lyrical",
@@ -10,7 +10,7 @@
     "assembly": {
       "name": "unity2foxglove_foxrun_interfaces_v1_assembly",
       "path": "Runtime/Ros2ForUnity/Plugins/unity2foxglove_foxrun_interfaces_v1_assembly.dll",
-      "sha256": "2c1083797bc0329e63b825833fb3ad8d424623cfbc6878081ced71e1c3aa45d4"
+      "sha256": "f73bdc44d34441006050b8ce0898d8d177044ea40d501030067543c3676ee640"
     },
     "pluginImporter": {
       "includePlatforms": [
@@ -21,9 +21,9 @@
     },
     "ros2Message": {
       "assemblyName": "ros2cs_common",
-      "mvid": "ccfa0989-435f-4743-8f12-633ef50383d4",
+      "mvid": "ed7d6565-c0b3-49b1-a2af-b9448421dc9c",
       "publicKeyToken": "",
-      "sha256": "33e15ea66ffc27de575c5083218040e54d5f9594fe4f9127d3621a1455492d28",
+      "sha256": "0dc0ace65ba4306eabd75d042f9f12b1dd7b9a8ebe5582470fe3bc1766770bd3",
       "version": "0.0.0.0"
     },
     "typeMap": [
@@ -45,87 +45,87 @@
     {
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_generator_c.dll",
-      "sha256": "6ceda6cf80080ad458505b60fbb7669c538cf4f226e91e8bc18455753bd906b5"
+      "sha256": "589797de19d3a4635d0799b5a1b4bcc227c739ab0b2c3b850f8bf8512b9e043c"
     },
     {
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_c.dll",
-      "sha256": "2a01c0dc957313ca4d14968e32275657579ad592a94eb0d3e8107b91103e90fa"
+      "sha256": "b354dba7a151dbf2b5b86760094e822c07910e6b777ee03df05f44f12fedfe13"
     },
     {
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_cpp.dll",
-      "sha256": "e37be22d6723d2e82a1b9dc1cb46c82df2d481f5393a72e78cd543f0208ebacc"
+      "sha256": "5e22a078b40cad066ff85bc03a26356966eb7174956216f2428cb2469a22057d"
     },
     {
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
-      "sha256": "dfe7e56a6e622c98bbf576dcd26c60c2e2c9788ac17ed531be9251d5fc39fb95"
+      "sha256": "546fb8cc2bd2fff1f37d1eac596613042ee16176a86d81a337c733b6a0d06e65"
     },
     {
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
-      "sha256": "351f88bbfaf5413f4ff595313343e614a1626ea1517437ab6cc32696235f479e"
+      "sha256": "e708e8e4babf406ef20ce3459ea3c4bd0d357fe1663c8c898809073211bf12e6"
     },
     {
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_introspection_c.dll",
-      "sha256": "1dda135d83d4d2b3a5ad65bee8724fe064434768c63e20c7749f1bcfd02576aa"
+      "sha256": "ad9e4a61e2c3387fdaf5d650a5f1fbc0654fb2f4e04526ecfd873e4d51e6d087"
     },
     {
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1__rosidl_typesupport_introspection_cpp.dll",
-      "sha256": "20ed6b5437ec1e39458c4c63ae7ce56a4774eda73c3a2a699be0c9fa089dc813"
+      "sha256": "9d62708c3d0354fff41d844833e781c716c8959da08078ff12f4c409c50e2544"
     },
     {
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_nested_state3281_d0_e21244__rosidl_typesupport_c_native.dll",
-      "sha256": "4032973c6ff7fddb810babf9c98d9b455dc5ed6ed07b06827a670df99c9e90c1"
+      "sha256": "a4f5c9d163619add583b36969f51a625b003c88c955afa74a821bfdc4527c07e"
     },
     {
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_nested_state3281_d0_e21244__rosidl_typesupport_fastrtps_c_native.dll",
-      "sha256": "070a87be82cfea22a1b3ba2b712ad74ec79b9f881d13191805100d4e49009edd"
+      "sha256": "d05f93769cb375ed4b8ce4aab030074a74fe4fadc99dc8d5d7443ea47f3e49f3"
     },
     {
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_nested_state3281_d0_e21244__rosidl_typesupport_introspection_c_native.dll",
-      "sha256": "90237cbaaea7b2ea2cb28982242b808022d21b7ecf7d77b26fead6d8f8605e1b"
+      "sha256": "85d712a920d1c182ac11ad7725e105e3dafe7a6a9b8a784ca4c266375ea70363"
     },
     {
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1__rosidl_typesupport_c_native.dll",
-      "sha256": "3c33c546847d75fac3b2adb11595193a4f6b493a43f23d3431670fb900923b2e"
+      "sha256": "17d31f80abdd218b14913dc6cf046bb5b688ba950d849a412ddc9e12397f38d1"
     },
     {
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1__rosidl_typesupport_fastrtps_c_native.dll",
-      "sha256": "4c9e6849ce2e040825a2a498c9b4a241492c1b918afdeece7161d1462ccbb51c"
+      "sha256": "86a282bd77ebf9b99d775a069a27bf9811aad48cc4df2b80af68177884f24785"
     },
     {
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1__rosidl_typesupport_introspection_c_native.dll",
-      "sha256": "189d6f1dd3900ff258d17b7bba90942d23d486da411733c0bfc7d06d0c0a94dd"
+      "sha256": "ede37579e3c5b5ebe863826fc8accdb5aa49adb987091174f93f6775bfafbcfa"
     },
     {
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1_envelope__rosidl_typesupport_c_native.dll",
-      "sha256": "21061f5540c700db9f48e6bef1a91e37117ee96207bea9aec76856b2eef30999"
+      "sha256": "2756255022f85032051f51a1dc0afc069d22e512457f8606e17fff563ad7aa67"
     },
     {
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1_envelope__rosidl_typesupport_fastrtps_c_native.dll",
-      "sha256": "8ea0c960eaaf1d53ef1fafdc9057116dabc5f40d05228a72a9a1ae068d17a2a2"
+      "sha256": "058e95ae1c45707027bd980e39c7e72a683576fc7f8ecabdc409f9fad6583a9d"
     },
     {
       "classification": "direct",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1_envelope__rosidl_typesupport_introspection_c_native.dll",
-      "sha256": "d6162ee306441824d35c540123b4c7b26cf881966319976f381630a509064fda"
+      "sha256": "52fc7e2d2080a4a8535d1d97e14e5e72688037b3b119e21b87807c52126507c9"
     }
   ],
   "platform": "win64",
   "provenance": {
-    "managedEvidenceSha256": "cc6f5ddb51f26cf46cf223c78e89236ff6555dc238de9d1bf685bff1e5531e62",
+    "managedEvidenceSha256": "56d2259fd8155d9787d27e3b32491ca73793c1bca2dff5d7e45732061a3fb91c",
     "source": "controlled-out-of-tree-build",
     "toolchainInputIdentity": {
       "executables": {
@@ -139,13 +139,13 @@
         "vswhere": "c54f3b7c9164ea9a0db8641e81ecdda80c2664ef5a47c4191406f848cc07c662"
       },
       "roots": {
-        "r2fuSource": "f811f1e861a3fa24636d127ef66a45e45318ab0f5a4c42d93bef318db479197a",
+        "r2fuSource": "b2649f911cc53057a7ad9bf53d357146e21c575f101985d4ac385bceebd0dcb9",
         "ros2Root": "4789b56e0cd8423b26f666b517b76b031b647bf629a454df86dd312afdbbfe13",
-        "ros2csInstall": "50005844ecc4e9458f67590a6cd579e7e3e3159df82003ae4ebf4c7fcb26a786",
-        "ros2csSource": "a44755a179523655073e8da8229e5e72984083882b93d178875e6d37fbdd3d1b"
+        "ros2csInstall": "72a359acaa1ab1c2819328abfd9376119e8b1f6297d069ee3ec57fba11924c5f",
+        "ros2csSource": "4f2d3d8a326a7af82b21b49ae03ed531e281febd0a150d60ef9a0002c310e0c9"
       }
     },
-    "toolchainProvenanceSha256": "fdeb2d28ef367167c4a10339d63108476a8a819590af9b12da262fdbbbf9bb35"
+    "toolchainProvenanceSha256": "cefd72804841107988b7c60a812316e640f016b3e5db3b55778d9aefbb1c8e1a"
   },
   "rmwClosures": {
     "rmw_fastrtps_cpp": {

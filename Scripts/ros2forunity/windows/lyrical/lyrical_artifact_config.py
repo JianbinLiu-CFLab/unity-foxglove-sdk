@@ -7,4 +7,4 @@
 """Shared Lyrical Win64 R2FU artifact metadata."""
 
 ARTIFACT_NAME = "Ros2ForUnity_lyrical_standalone_windows_x86_64.zip"
-EXPECTED_ARTIFACT_SHA256 = "c0018992a92b2c1582762cd4a90a2b065c201c6701021823493607fe737de4a0"
+EXPECTED_ARTIFACT_SHA256 = "6d443837365b49e9d3ed8294148de7e68a7c2e013f91af9cb1fd14a9bf50fad3"
