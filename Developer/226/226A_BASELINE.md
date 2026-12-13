@@ -40,6 +40,7 @@ check and rejects duplicate active runtime paths even when bytes are identical.
 | Foxglove unit build with `IncludeManagerProductionBoundary=true` | BUILD PASS, TEST NOT_RUN | `build/226/baseline/foxglove-unit.log`; local testhost package `microsoft.testplatform.testhost/17.12.0` is missing |
 | Rerun Core build | BUILD PASS, TEST NOT_RUN | `build/226/baseline/rerun-core.log`; local testhost package `microsoft.testplatform.testhost/17.11.1` is missing |
 | Rerun CLI version | PASS | `build/226/baseline/rerun-version.log` |
+| Existing RRD footer verification | PASS | `rerun rrd verify` on `Unity2Rerun/build/RRD/phase10_scene.rrd` |
 | Runtime DLL uniqueness tests | PASS | `python -m pytest Scripts/release/regression_checks/test_release_tooling/rerun_dependency_uniqueness_tests.py` |
 | Windows Editor compile | NOT_RUN | Unity batch compile requires project import and is deferred to the phase CI lane |
 | Windows Standalone IL2CPP | NOT_RUN | Requires Unity batch build and a clean combined UPM project |
