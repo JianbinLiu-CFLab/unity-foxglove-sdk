@@ -5,6 +5,7 @@
 // Purpose: Configuration for the embedded Remote Data Loader HTTP backend.
 
 using System;
+using System.Collections.Generic;
 using System.Net;
 
 namespace Unity.FoxgloveSDK.IO
@@ -41,6 +42,19 @@ namespace Unity.FoxgloveSDK.IO
         /// </summary>
         public string RequiredBearerToken = string.Empty;
 
+        /// <summary>
+        /// Explicit browser Origin allowlist for CORS/Private-Network responses.
+        /// When populated, only matching origins receive CORS headers.
+        /// </summary>
+        public IReadOnlyCollection<string> AllowedBrowserOrigins;
+
+        /// <summary>
+        /// When true and <see cref="RequiredBearerToken"/> is empty, browser requests
+        /// carrying an Origin header outside <see cref="AllowedBrowserOrigins"/> are
+        /// rejected with 403 Forbidden instead of receiving wildcard CORS headers.
+        /// </summary>
+        public bool RequireTrustedOriginWhenTokenless;
+
         /// <summary>Maximum MCAP response size buffered in memory before the request is rejected.</summary>
         public long MaxInMemoryDataBytes = RemoteMcapDataSourcePrototype.DefaultMaxInMemoryDataBytes;
 
@@ -65,6 +79,23 @@ namespace Unity.FoxgloveSDK.IO
 
                 return "http://" + host + ":" + Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
+        }
+
+        /// <summary>Builds a normalized browser origin allowlist for Remote MCAP CORS policy.</summary>
+        internal static List<string> BuildAllowedOrigins(bool allowHostedFoxgloveWeb, IReadOnlyList<string> configured)
+        {
+            var origins = new List<string>();
+            if (allowHostedFoxgloveWeb)
+                origins.Add("https://app.foxglove.dev");
+            if (configured != null)
+            {
+                for (var i = 0; i < configured.Count; i++)
+                {
+                    if (!string.IsNullOrWhiteSpace(configured[i]))
+                        origins.Add(configured[i].Trim());
+                }
+            }
+            return origins;
         }
 
         /// <summary>Returns whether a configured listener host is strictly loopback.</summary>

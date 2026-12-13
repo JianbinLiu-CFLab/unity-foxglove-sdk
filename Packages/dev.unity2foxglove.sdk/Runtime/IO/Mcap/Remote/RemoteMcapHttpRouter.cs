@@ -6,6 +6,7 @@
 
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -24,11 +25,27 @@ namespace Unity.FoxgloveSDK.IO
         private const string CorsExposeHeaders = "Accept-Ranges,Content-Length,Content-Range," + ErrorMessageHeader;
         private const string CorsMaxAgeSeconds = "86400";
         private readonly RemoteMcapDataSourcePrototype _source;
+        private readonly HashSet<string> _allowedBrowserOrigins;
+        private readonly bool _requireTrustedOriginWhenTokenless;
 
         /// <summary>Creates a router backed by one local MCAP data source.</summary>
-        public RemoteMcapHttpRouter(RemoteMcapDataSourcePrototype source)
+        public RemoteMcapHttpRouter(
+            RemoteMcapDataSourcePrototype source,
+            IReadOnlyCollection<string> allowedBrowserOrigins = null,
+            bool requireTrustedOriginWhenTokenless = false)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
+            _requireTrustedOriginWhenTokenless = requireTrustedOriginWhenTokenless;
+            if (allowedBrowserOrigins != null)
+            {
+                _allowedBrowserOrigins = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var origin in allowedBrowserOrigins)
+                {
+                    var normalized = NormalizeOrigin(origin);
+                    if (!string.IsNullOrEmpty(normalized))
+                        _allowedBrowserOrigins.Add(normalized);
+                }
+            }
         }
 
         /// <summary>Handles one HTTP request and closes its response stream.</summary>
@@ -43,16 +60,24 @@ namespace Unity.FoxgloveSDK.IO
             if (context == null)
                 throw new ArgumentNullException(nameof(context));
 
-            ApplyCorsHeaders(context.Response);
+            var path = context.Request.Url?.AbsolutePath ?? string.Empty;
+            var isDirectFileRoute = string.Equals(path, _source.DirectFileRoute, StringComparison.Ordinal);
+            if (!TryApplyCorsHeaders(context.Request, context.Response, isDirectFileRoute))
+            {
+                return WriteErrorAsync(
+                    context.Response,
+                    HttpStatusCode.Forbidden,
+                    "Cross-origin browser access requires a configured bearer token or an allowlisted Origin.",
+                    string.Equals(context.Request.HttpMethod, "HEAD", StringComparison.OrdinalIgnoreCase));
+            }
             if (string.Equals(context.Request.HttpMethod, "OPTIONS", StringComparison.OrdinalIgnoreCase))
                 return WritePreflightAsync(context.Response);
 
-            var path = context.Request.Url?.AbsolutePath ?? string.Empty;
             if (string.Equals(path, "/v1/manifest", StringComparison.Ordinal))
                 return HandleManifestAsync(context);
             if (string.Equals(path, "/v1/data", StringComparison.Ordinal))
                 return HandleDataAsync(context, cancellationToken);
-            if (string.Equals(path, _source.DirectFileRoute, StringComparison.Ordinal))
+            if (isDirectFileRoute)
                 return HandleDirectFileAsync(context, cancellationToken);
 
             return WriteTextAsync(context.Response, HttpStatusCode.NotFound, "Unsupported Remote Data Loader route.");
@@ -261,14 +286,60 @@ namespace Unity.FoxgloveSDK.IO
             }
         }
 
-        private static void ApplyCorsHeaders(HttpListenerResponse response)
+        private bool TryApplyCorsHeaders(
+            HttpListenerRequest request,
+            HttpListenerResponse response,
+            bool isDirectFileRoute)
         {
+            var rawOrigin = request.Headers["Origin"];
+            var hasOrigin = !string.IsNullOrWhiteSpace(rawOrigin);
+            var normalizedOrigin = hasOrigin ? NormalizeOrigin(rawOrigin) : string.Empty;
+
+            if (_allowedBrowserOrigins != null)
+            {
+                if (!hasOrigin)
+                    return true;
+                if (string.IsNullOrEmpty(normalizedOrigin) || !_allowedBrowserOrigins.Contains(normalizedOrigin))
+                    return false;
+
+                response.AddHeader("Access-Control-Allow-Origin", normalizedOrigin);
+                response.AddHeader("Vary", "Origin");
+                response.AddHeader("Access-Control-Allow-Methods", CorsAllowMethods);
+                response.AddHeader("Access-Control-Allow-Headers", CorsAllowHeaders);
+                response.AddHeader("Access-Control-Expose-Headers", CorsExposeHeaders);
+                response.AddHeader("Access-Control-Allow-Private-Network", "true");
+                response.AddHeader("Access-Control-Max-Age", CorsMaxAgeSeconds);
+                return true;
+            }
+
+            if (!_source.HasRequiredBearerToken && _requireTrustedOriginWhenTokenless)
+            {
+                if (hasOrigin)
+                    return false;
+                return true;
+            }
+
             response.AddHeader("Access-Control-Allow-Origin", "*");
             response.AddHeader("Access-Control-Allow-Methods", CorsAllowMethods);
             response.AddHeader("Access-Control-Allow-Headers", CorsAllowHeaders);
             response.AddHeader("Access-Control-Expose-Headers", CorsExposeHeaders);
             response.AddHeader("Access-Control-Allow-Private-Network", "true");
             response.AddHeader("Access-Control-Max-Age", CorsMaxAgeSeconds);
+            return true;
+        }
+
+        private static string NormalizeOrigin(string origin)
+        {
+            if (string.IsNullOrWhiteSpace(origin))
+                return string.Empty;
+            if (!Uri.TryCreate(origin.Trim(), UriKind.Absolute, out var uri))
+                return string.Empty;
+            if (!string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+            return uri.IsDefaultPort
+                ? $"{uri.Scheme.ToLowerInvariant()}://{uri.Host.ToLowerInvariant()}"
+                : $"{uri.Scheme.ToLowerInvariant()}://{uri.Host.ToLowerInvariant()}:{uri.Port}";
         }
 
         private static Task WritePreflightAsync(HttpListenerResponse response)

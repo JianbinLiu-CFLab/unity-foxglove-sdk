@@ -521,8 +521,20 @@ public:
   }
 #endif
 
+  void set_allowed_topics(std::vector<std::string> topics)
+  {
+    allowed_topics_ = std::move(topics);
+  }
+
   PublisherContractDisposition prepare(const BridgeFrame & frame)
   {
+    if (!allowed_topics_.empty() &&
+      std::find(allowed_topics_.begin(), allowed_topics_.end(), frame.topic) ==
+      allowed_topics_.end())
+    {
+      throw std::runtime_error(
+              "topic '" + frame.topic + "' is not in the sidecar allowed-topics list");
+    }
     const auto disposition = publisher_contracts_.register_or_validate(frame);
     auto publisher_it = publishers_.find(frame.topic);
     if (disposition == PublisherContractDisposition::CreatePublisher) {
@@ -718,4 +730,5 @@ private:
   std::unordered_map<std::string, SerializedPublishCallback> publishers_;
   std::unordered_map<std::string, size_t> counts_;
   std::vector<uint8_t> payload_scratch_;
+  std::vector<std::string> allowed_topics_;
 };

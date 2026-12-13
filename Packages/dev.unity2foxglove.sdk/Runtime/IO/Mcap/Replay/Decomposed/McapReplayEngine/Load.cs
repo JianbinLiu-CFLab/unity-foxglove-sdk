@@ -357,43 +357,21 @@ namespace Unity.FoxgloveSDK.IO
                 }
             }
 
-            var snapshotPayloadChunks = new Dictionary<ulong, byte[]>();
-            long bufferedChunkBytes = 0;
+            var candidatesByChunk = McapReplayTickThrottler.GroupSnapshotCandidatesByChunk(latestByChannel.Values, 4096);
             try
             {
-                foreach (var candidate in latestByChannel.Values)
+                foreach (var group in candidatesByChunk.Values)
                 {
-                    if (!snapshotPayloadChunks.TryGetValue(candidate.ChunkStartOffset, out var payloadChunk))
-                    {
-                        payloadChunk = _reader.ReadChunkRecords(
-                            candidate.ChunkStartOffset,
-                            candidate.ChunkLength,
-                            out var crcValid);
-                        payloadChunkReads++;
-                        bufferedChunkBytes += payloadChunk.LongLength;
-                        peakBufferedChunkBytes = Math.Max(peakBufferedChunkBytes, bufferedChunkBytes);
-                        peakBufferedChunkCount = Math.Max(peakBufferedChunkCount, snapshotPayloadChunks.Count + 1);
-                        if (!ShouldUseChunkRecords("Snapshot payload chunk", crcValid, emitWarning: candidate.ScanCrcValid))
-                            throw new InvalidDataException("A selected snapshot chunk failed CRC validation during payload lookup.");
-                        snapshotPayloadChunks[candidate.ChunkStartOffset] = payloadChunk;
-                    }
-
-                    var data = new byte[candidate.DataLength];
-                    Buffer.BlockCopy(payloadChunk, candidate.DataOffset, data, 0, candidate.DataLength);
-                    result.Add(new McapMessage
-                    {
-                        ChannelId = candidate.ChannelId,
-                        Sequence = candidate.Sequence,
-                        LogTime = candidate.LogTime,
-                        PublishTime = candidate.PublishTime,
-                        SourceOffset = candidate.SourceOffset,
-                        SourceRecordOffset = candidate.SourceRecordOffset,
-                        Data = data
-                    });
-                    payloadCopies++;
-                    payloadBytesCopied += candidate.DataLength;
+                    var first = group[0];
+                    var payloadChunk = _reader.ReadChunkRecords(first.ChunkStartOffset, first.ChunkLength, out var crcValid);
+                    payloadChunkReads++;
+                    peakBufferedChunkBytes = Math.Max(peakBufferedChunkBytes, payloadChunk.LongLength);
+                    peakBufferedChunkCount = Math.Max(peakBufferedChunkCount, 1);
+                    if (!ShouldUseChunkRecords("Snapshot payload chunk", crcValid, emitWarning: first.ScanCrcValid))
+                        throw new InvalidDataException("A selected snapshot chunk failed CRC validation during payload lookup.");
+                    McapReplayTickThrottler.CopySnapshotChunkPayloads(
+                        payloadChunk, group, result, McapSequentialReadLimits.DefaultMaxPayloadBytes, ref payloadCopies, ref payloadBytesCopied);
                 }
-
                 if (result.Count > 1)
                     result.Sort(CompareMessages);
             }

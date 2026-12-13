@@ -268,6 +268,8 @@ namespace Unity.FoxgloveSDK.IO
                 return true;
             if (!HasReachedScanBudget(result))
                 return false;
+            if (HasReachedHardTickCap(result))
+                return true;
             return nextChunk.MessageStartTime > ScanBudgetBoundaryTime(result);
         }
 
@@ -275,11 +277,16 @@ namespace Unity.FoxgloveSDK.IO
         {
             if (!HasReachedScanBudget(result))
                 return false;
+            if (HasReachedHardTickCap(result))
+                return true;
             return logTime > ScanBudgetBoundaryTime(result);
         }
 
         private bool HasReachedScanBudget(List<McapMessage> result)
             => MaxMessagesPerTick > 0 && result.Count >= MaxMessagesPerTick;
+
+        private bool HasReachedHardTickCap(List<McapMessage> result)
+            => MaxMessagesPerTick > 0 && result.Count >= McapReplayTickThrottler.HardMessageCap(MaxMessagesPerTick);
 
         private ulong ScanBudgetBoundaryTime(List<McapMessage> result)
         {

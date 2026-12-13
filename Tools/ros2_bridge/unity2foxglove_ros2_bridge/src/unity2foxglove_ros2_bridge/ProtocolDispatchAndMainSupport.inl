@@ -443,12 +443,34 @@ void run_owned_v2_data_session(
   writer.rethrow_failure();
 }
 
+void verify_session_auth_token(
+  const std::vector<uint8_t> & wire_bytes,
+  const std::string & required_auth_token,
+  const u2r2::ProtocolLimits & limits)
+{
+  if (required_auth_token.empty()) {
+    return;
+  }
+  const auto decoded = u2r2::decode_frame(wire_bytes, limits);
+  const auto header = nlohmann::json::parse(decoded.header_json);
+  if (!header.is_object() ||
+    !header.contains("auth_token") ||
+    !header.at("auth_token").is_string() ||
+    !constant_time_token_equals(
+      required_auth_token,
+      header.at("auth_token").get<std::string>()))
+  {
+    throw std::runtime_error("reject frame: unauthorized client session token");
+  }
+}
+
 void process_owned_client(
   SocketHandle client_fd,
   bridge_runtime::ProcessConnectionAuthority & authority,
   const BridgeGenerationFactory & generation_factory,
   const rclcpp::Logger & logger,
-  const RosContextOk & context_ok)
+  const RosContextOk & context_ok,
+  const std::string & required_auth_token = {})
 {
   if (!generation_factory) {
     throw std::invalid_argument("bridge generation factory is required");
@@ -464,6 +486,10 @@ void process_owned_client(
       protocol,
       context_ok,
       u2r2::TimeoutKind::handshake));
+  verify_session_auth_token(
+    first_wire->bytes,
+    required_auth_token,
+    authority.limits());
   const auto first =
     protocol.accept_first_frame(first_wire->bytes);
 

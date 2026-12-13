@@ -3,7 +3,21 @@ struct Options
   std::string host = "127.0.0.1";
   int port = 8767;
   PayloadFormat payload_format = PayloadFormat::CdrWithEncapsulation;
+  std::string auth_token;
+  std::vector<std::string> allowed_topics;
 };
+
+bool constant_time_token_equals(const std::string & expected, const std::string & actual)
+{
+  if (expected.size() != actual.size()) {
+    return false;
+  }
+  uint8_t diff = 0;
+  for (size_t i = 0; i < expected.size(); ++i) {
+    diff |= static_cast<uint8_t>(expected[i]) ^ static_cast<uint8_t>(actual[i]);
+  }
+  return diff == 0;
+}
 
 struct BridgeFrame
 {
@@ -537,6 +551,24 @@ PayloadFormat parse_payload_format(const std::string & value)
 Options parse_args(const std::vector<std::string> & args)
 {
   Options options;
+  if (const char * env_token = std::getenv("UNITY2FOXGLOVE_U2R2_AUTH_TOKEN")) {
+    options.auth_token = env_token;
+  }
+  if (const char * env_topics = std::getenv("UNITY2FOXGLOVE_U2R2_ALLOWED_TOPICS")) {
+    std::string raw(env_topics);
+    size_t start = 0;
+    while (start <= raw.size()) {
+      const auto comma = raw.find(',', start);
+      const auto token = raw.substr(start, comma == std::string::npos ? raw.size() - start : comma - start);
+      if (!token.empty()) {
+        options.allowed_topics.push_back(token);
+      }
+      if (comma == std::string::npos) {
+        break;
+      }
+      start = comma + 1;
+    }
+  }
   for (size_t i = 1; i < args.size(); ++i) {
     const std::string & arg = args[i];
     if (arg == "--host" && i + 1 < args.size()) {
@@ -549,12 +581,20 @@ Options parse_args(const std::vector<std::string> & args)
       }
     } else if (arg == "--payload-format" && i + 1 < args.size()) {
       options.payload_format = parse_payload_format(args[++i]);
-    } else if (arg == "--host" || arg == "--port" || arg == "--payload-format") {
+    } else if (arg == "--auth-token" && i + 1 < args.size()) {
+      options.auth_token = args[++i];
+    } else if (arg == "--allowed-topic" && i + 1 < args.size()) {
+      options.allowed_topics.push_back(args[++i]);
+    } else if (
+      arg == "--host" || arg == "--port" || arg == "--payload-format" ||
+      arg == "--auth-token" || arg == "--allowed-topic")
+    {
       throw std::runtime_error("missing value for " + arg);
     } else {
       throw std::runtime_error(
               "usage: unity2foxglove_ros2_bridge --host 127.0.0.1 --port 8767 "
-              "--payload-format cdr-with-encapsulation|cdr-body-only");
+              "--payload-format cdr-with-encapsulation|cdr-body-only "
+              "[--auth-token <token>] [--allowed-topic <topic>]");
     }
   }
 

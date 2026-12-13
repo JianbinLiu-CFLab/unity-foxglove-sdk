@@ -122,17 +122,17 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         private RemoteMcapHttpOptions BuildRemoteMcapFileServerOptions(string resolvedPath)
-        {
-            return new RemoteMcapHttpOptions
+            => new RemoteMcapHttpOptions
             {
                 Host = string.IsNullOrWhiteSpace(_remoteMcapFileServerHost) ? "127.0.0.1" : _remoteMcapFileServerHost.Trim(),
                 Port = _remoteMcapFileServerPort,
                 McapPath = resolvedPath,
                 SourceId = string.IsNullOrWhiteSpace(_remoteMcapFileServerSourceId) ? "local-mcap" : _remoteMcapFileServerSourceId.Trim(),
                 RequiredBearerToken = ResolveRemoteMcapFileServerToken(),
+                AllowedBrowserOrigins = RemoteMcapHttpOptions.BuildAllowedOrigins(_allowHostedFoxgloveWeb, _allowedBrowserOrigins),
+                RequireTrustedOriginWhenTokenless = true,
                 ManifestName = Path.GetFileName(resolvedPath)
             };
-        }
 
         private static string BuildRemoteMcapFileUrl(RemoteMcapHttpOptions options)
             => options.BaseUrl + options.DirectFileRoute;

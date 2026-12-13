@@ -320,6 +320,8 @@ namespace Unity.FoxgloveSDK.IO
             }
         }
 
+        internal bool HasRequiredBearerToken => !string.IsNullOrEmpty(_requiredBearerToken);
+
         private RemoteMcapAuthorizationResult Authorize(RemoteMcapRequest request)
         {
             if (string.IsNullOrEmpty(_requiredBearerToken))

@@ -27,6 +27,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <functional>
 #include <limits>
@@ -92,11 +93,16 @@ int main(int argc, char ** argv)
     const BridgeGenerationFactory generation_factory =
       [&ros_owner,
       payload_format = options.payload_format,
-      maximum_publishers = limits.max_contracts()]() {
-        return std::make_unique<BridgeNode>(
+      maximum_publishers = limits.max_contracts(),
+      allowed_topics = options.allowed_topics]() {
+        auto bridge = std::make_unique<BridgeNode>(
           ros_owner.require_node(),
           payload_format,
           maximum_publishers);
+        if (!allowed_topics.empty()) {
+          bridge->set_allowed_topics(allowed_topics);
+        }
+        return bridge;
       };
     ScopedFd listen_fd(create_listen_socket(options.host, options.port, logger));
 
@@ -145,14 +151,16 @@ int main(int argc, char ** argv)
         &authority,
         generation_factory,
         logger,
-        context]() mutable {
+        context,
+        required_auth_token = options.auth_token]() mutable {
           try {
             process_owned_client(
               client->get(),
               authority,
               generation_factory,
               logger,
-              [context]() {return rclcpp::ok(context);});
+              [context]() {return rclcpp::ok(context);},
+              required_auth_token);
           } catch (const ClientReadTimeoutException & ex) {
             RCLCPP_WARN(
               logger,

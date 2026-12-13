@@ -161,6 +161,8 @@ namespace Unity.FoxgloveSDK.IO
                         continue;
                     }
 
+                    if (checked(payloadBytesCopied + dataLen) > McapSequentialReadLimits.DefaultMaxPayloadBytes)
+                        throw new InvalidOperationException("History read exceeded MaxPayloadBytes=" + McapSequentialReadLimits.DefaultMaxPayloadBytes + ".");
                     var data = new byte[dataLen];
                     Buffer.BlockCopy(uncompressed, record.DataOffset, data, 0, dataLen);
                     result.Add(new McapMessage
@@ -174,7 +176,7 @@ namespace Unity.FoxgloveSDK.IO
                         Data = data
                     });
                     payloadCopies++;
-                    payloadBytesCopied += dataLen;
+                    payloadBytesCopied = checked(payloadBytesCopied + dataLen);
                 }
 
                 if (boundedCandidates != null)
