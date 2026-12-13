@@ -9,14 +9,14 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
         compliance = ROOT / "Packages/dev.unity2foxglove.ros2forunity/Compliance"
         adoption = json.loads((compliance / "ros2-for-unity-adoption-manifest.json").read_bytes())
         source = {
-            "releaseTag": "v1.0.0-rc.2",
-            "ros2ForUnitySha": "f0d388b9d03390aa9a220db5726d26fe7f83917a",
-            "ros2csSha": "e7dc45b195b9c11eb8dbeea196945eb77a9b41c0",
+            "releaseTag": "v1.1.0",
+            "ros2ForUnitySha": "8ca6fc21ca035c1f70e62a20b124bb60cc666a24",
+            "ros2csSha": "bd2df2067df79c259111040d599d5c84f19cb7e6",
         }
         expected_archives = {
-            "humble": "c43282e591d503ad0526f14c4cade00d4e2123c488b640d614e74a54057a3c7b",
-            "jazzy": "d2ad8070ee062a5ad6b81b330d27f9b4090582c6ac4480e659e142397747f503",
-            "lyrical": "c0018992a92b2c1582762cd4a90a2b065c201c6701021823493607fe737de4a0",
+            "humble": "fa6310404c6f3f418b33c19987c2187ce4ebdf3976113c591df5ae887990f5f1",
+            "jazzy": "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d",
+            "lyrical": "6d443837365b49e9d3ed8294148de7e68a7c2e013f91af9cb1fd14a9bf50fad3",
         }
         for distro, digest in expected_archives.items():
             with self.subTest(distro=distro):

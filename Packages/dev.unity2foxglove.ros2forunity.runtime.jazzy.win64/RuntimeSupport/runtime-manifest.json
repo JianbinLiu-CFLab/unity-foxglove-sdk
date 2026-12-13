@@ -11,8 +11,8 @@
   "buildType": "standalone",
   "rmwImplementation": "rmw_fastrtps_cpp",
   "artifactName": "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip",
-  "artifactSha256": "d2ad8070ee062a5ad6b81b330d27f9b4090582c6ac4480e659e142397747f503",
-  "artifactSize": 18226741,
+  "artifactSha256": "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d",
+  "artifactSize": 18228534,
   "inventoryFile": "RuntimeSupport/r2fu-jazzy-win64-runtime-inventory.json",
   "inventoryFileCount": 1228,
   "runtimeRoot": "Runtime/Ros2ForUnity",
@@ -96,8 +96,8 @@
   },
   "freshProjectAcceptance": "deferred_to_install_acceptance",
   "release": {
-    "releaseTag": "v1.0.0-rc.2",
-    "ros2ForUnitySha": "f0d388b9d03390aa9a220db5726d26fe7f83917a",
-    "ros2csSha": "e7dc45b195b9c11eb8dbeea196945eb77a9b41c0"
+    "releaseTag": "v1.1.0",
+    "ros2ForUnitySha": "8ca6fc21ca035c1f70e62a20b124bb60cc666a24",
+    "ros2csSha": "bd2df2067df79c259111040d599d5c84f19cb7e6"
   }
 }
