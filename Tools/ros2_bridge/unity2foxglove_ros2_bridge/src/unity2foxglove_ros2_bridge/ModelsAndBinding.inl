@@ -548,6 +548,30 @@ PayloadFormat parse_payload_format(const std::string & value)
   throw std::runtime_error("unsupported --payload-format: " + value);
 }
 
+void append_allowed_topics(const std::string & raw, std::vector<std::string> & out)
+{
+  size_t start = 0;
+  while (start <= raw.size()) {
+    const auto comma = raw.find(',', start);
+    const auto token = raw.substr(
+      start,
+      comma == std::string::npos ? raw.size() - start : comma - start);
+    const auto first = token.find_first_not_of(" \t\r\n");
+    const auto last = token.find_last_not_of(" \t\r\n");
+    if (first == std::string::npos) {
+      throw std::runtime_error("allowed-topic contains an empty entry");
+    }
+    const auto topic = token.substr(first, last - first + 1);
+    if (std::find(out.begin(), out.end(), topic) == out.end()) {
+      out.push_back(topic);
+    }
+    if (comma == std::string::npos) {
+      break;
+    }
+    start = comma + 1;
+  }
+}
+
 Options parse_args(const std::vector<std::string> & args)
 {
   Options options;
@@ -555,19 +579,7 @@ Options parse_args(const std::vector<std::string> & args)
     options.auth_token = env_token;
   }
   if (const char * env_topics = std::getenv("UNITY2FOXGLOVE_U2R2_ALLOWED_TOPICS")) {
-    std::string raw(env_topics);
-    size_t start = 0;
-    while (start <= raw.size()) {
-      const auto comma = raw.find(',', start);
-      const auto token = raw.substr(start, comma == std::string::npos ? raw.size() - start : comma - start);
-      if (!token.empty()) {
-        options.allowed_topics.push_back(token);
-      }
-      if (comma == std::string::npos) {
-        break;
-      }
-      start = comma + 1;
-    }
+    append_allowed_topics(env_topics, options.allowed_topics);
   }
   for (size_t i = 1; i < args.size(); ++i) {
     const std::string & arg = args[i];
@@ -584,7 +596,7 @@ Options parse_args(const std::vector<std::string> & args)
     } else if (arg == "--auth-token" && i + 1 < args.size()) {
       options.auth_token = args[++i];
     } else if (arg == "--allowed-topic" && i + 1 < args.size()) {
-      options.allowed_topics.push_back(args[++i]);
+      append_allowed_topics(args[++i], options.allowed_topics);
     } else if (
       arg == "--host" || arg == "--port" || arg == "--payload-format" ||
       arg == "--auth-token" || arg == "--allowed-topic")
@@ -594,7 +606,7 @@ Options parse_args(const std::vector<std::string> & args)
       throw std::runtime_error(
               "usage: unity2foxglove_ros2_bridge --host 127.0.0.1 --port 8767 "
               "--payload-format cdr-with-encapsulation|cdr-body-only "
-              "[--auth-token <token>] [--allowed-topic <topic>]");
+              "[--auth-token <token>] [--allowed-topic <topic[,topic...]>]");
     }
   }
 

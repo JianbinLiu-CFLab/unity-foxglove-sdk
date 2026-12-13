@@ -534,13 +534,15 @@ TEST(
     "--host", "127.0.0.1",
     "--port", "8767",
     "--auth-token", "u2r2-secret-token",
-    "--allowed-topic", "/unity/tf,/unity/scan"
+    "--allowed-topic", "/unity/tf,/unity/scan",
+    "--allowed-topic", "/unity/point_cloud"
   };
   const auto options = parse_args(args);
   EXPECT_EQ("u2r2-secret-token", options.auth_token);
-  ASSERT_EQ(2U, options.allowed_topics.size());
+  ASSERT_EQ(3U, options.allowed_topics.size());
   EXPECT_EQ("/unity/tf", options.allowed_topics[0]);
   EXPECT_EQ("/unity/scan", options.allowed_topics[1]);
+  EXPECT_EQ("/unity/point_cloud", options.allowed_topics[2]);
 
   const auto limits = u2r2::ProtocolLimits::defaults();
   const auto unauth_wire = u2r2::encode_frame(
@@ -603,4 +605,25 @@ TEST(
   EXPECT_EQ(
     PublisherContractDisposition::CreatePublisher,
     bridge.prepare(allowed));
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  AllowedTopicsNormalizeAndDeduplicate)
+{
+  std::vector<std::string> topics;
+  append_allowed_topics("/unity/tf, /unity/scan", topics);
+  append_allowed_topics("/unity/scan", topics);
+  ASSERT_EQ(2U, topics.size());
+  EXPECT_EQ("/unity/tf", topics[0]);
+  EXPECT_EQ("/unity/scan", topics[1]);
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  AllowedTopicsRejectInvalidConfiguration)
+{
+  std::vector<std::string> topics;
+  EXPECT_THROW(append_allowed_topics("", topics), std::runtime_error);
+  EXPECT_THROW(append_allowed_topics("/unity/tf,", topics), std::runtime_error);
 }

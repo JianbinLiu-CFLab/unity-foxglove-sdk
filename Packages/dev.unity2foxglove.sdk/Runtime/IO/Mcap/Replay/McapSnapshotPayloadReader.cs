@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.IO
             for (var i = 0; i < group.Count; i++)
             {
                 var c = group[i];
-                ReservePayloadBytes(ref payloadBytesCopied, c.DataLength, maxPayloadBytes, "Snapshot");
+                McapPayloadBudget.Reserve(ref payloadBytesCopied, c.DataLength, maxPayloadBytes, "Snapshot");
                 var data = new byte[c.DataLength];
                 Buffer.BlockCopy(payloadChunk, c.DataOffset, data, 0, c.DataLength);
                 result.Add(new McapMessage
@@ -62,21 +62,6 @@ namespace Unity.FoxgloveSDK.IO
                 });
                 payloadCopies++;
             }
-        }
-
-        internal static void ReservePayloadBytes(
-            ref long payloadBytesCopied,
-            long additionalBytes,
-            long maxPayloadBytes,
-            string operationName)
-        {
-            var next = checked(payloadBytesCopied + additionalBytes);
-            if (maxPayloadBytes > 0 && next > maxPayloadBytes)
-            {
-                throw new InvalidOperationException(
-                    $"{operationName} read exceeded MaxPayloadBytes={maxPayloadBytes}.");
-            }
-            payloadBytesCopied = next;
         }
     }
 }

@@ -38,28 +38,34 @@ namespace Unity.FoxgloveSDK.IO
         /// <summary>
         /// Bearer token required for every non-loopback bind and optional for trusted
         /// local workflows. Precedence with CORS options:
-        /// 1. When <see cref="AllowedBrowserOrigins"/> is non-empty, browser requests carrying an
-        ///    Origin header outside the allowlist are rejected with 403 Forbidden (even if a bearer
-        ///    token is configured); matching origins receive reflected CORS headers.
+        /// 1. When <see cref="AllowedBrowserOrigins"/> is non-null (including an empty collection),
+        ///    it takes precedence: requests carrying an Origin header outside the allowlist are
+        ///    rejected with 403 Forbidden (even if a bearer token is configured), while matching
+        ///    origins receive reflected CORS headers.
         /// 2. When <see cref="RequiredBearerToken"/> is non-empty, every non-OPTIONS request must
         ///    present a matching Authorization Bearer token (otherwise 401 Unauthorized).
-        /// 3. When <see cref="RequiredBearerToken"/> is empty and <see cref="AllowedBrowserOrigins"/>
-        ///    is null/empty, <see cref="RequireTrustedOriginWhenTokenless"/>=true rejects any request
-        ///    carrying an Origin header with 403 Forbidden, while <c>false</c> preserves legacy
-        ///    loopback wildcard CORS. Non-browser local clients that omit Origin are unaffected by CORS.
+        /// 3. When <see cref="AllowedBrowserOrigins"/> is null and <see cref="RequiredBearerToken"/>
+        ///    is empty, <see cref="RequireTrustedOriginWhenTokenless"/>=true rejects browser-origin
+        ///    requests with 403 Forbidden, while <c>false</c> preserves legacy wildcard CORS so
+        ///    browser origins can read the served loopback MCAP. Non-browser local clients that omit
+        ///    Origin are unaffected by CORS.
         /// </summary>
         public string RequiredBearerToken = string.Empty;
 
         /// <summary>
-        /// Explicit browser Origin allowlist for CORS/Private-Network responses.
-        /// When populated, only matching origins receive CORS headers.
+        /// Explicit browser Origin allowlist.
+        /// Null: no explicit allowlist is configured; the tokenless-origin policy applies.
+        /// Empty collection: deny all browser origins.
+        /// Non-empty collection: permit only listed origins.
+        /// Requests without an Origin header remain subject to the normal authentication policy.
         /// </summary>
         public IReadOnlyCollection<string> AllowedBrowserOrigins;
 
         /// <summary>
-        /// When true and <see cref="RequiredBearerToken"/> is empty, browser requests
-        /// carrying an Origin header outside <see cref="AllowedBrowserOrigins"/> are
-        /// rejected with 403 Forbidden instead of receiving wildcard CORS headers.
+        /// Applies when <see cref="AllowedBrowserOrigins"/> is null and no bearer token is required.
+        /// When true, browser-origin requests are rejected with 403 Forbidden.
+        /// When false, legacy wildcard CORS is preserved.
+        /// An explicitly configured allowlist, including an empty collection, takes precedence.
         /// </summary>
         public bool RequireTrustedOriginWhenTokenless;
 

@@ -166,7 +166,7 @@ namespace Unity.FoxgloveSDK.IO
                         continue;
                     }
 
-                    McapSnapshotPayloadReader.ReservePayloadBytes(ref payloadBytesCopied, dataLen, MaxHistoryPayloadBytes, "History");
+                    McapPayloadBudget.Reserve(ref payloadBytesCopied, dataLen, MaxHistoryPayloadBytes, "History");
                     var data = new byte[dataLen];
                     Buffer.BlockCopy(uncompressed, record.DataOffset, data, 0, dataLen);
                     result.Add(new McapMessage
@@ -375,7 +375,7 @@ namespace Unity.FoxgloveSDK.IO
             ref long payloadCopies,
             ref long payloadBytesCopied)
         {
-            McapSnapshotPayloadReader.ReservePayloadBytes(
+            McapPayloadBudget.Reserve(
                 ref payloadBytesCopied, candidate.DataLength, maxPayloadBytes, "History");
             candidate.Data = data;
             candidatePayloadCopies++;

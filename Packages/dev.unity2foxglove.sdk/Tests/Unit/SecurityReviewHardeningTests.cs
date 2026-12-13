@@ -19,6 +19,7 @@ using Newtonsoft.Json;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Protocol;
+using Unity.FoxgloveSDK.Tests;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
@@ -406,11 +407,17 @@ namespace Unity.FoxgloveSDK.Tests.Unit
         }
 
         [Fact]
-        public void ProtobufPayloadGuard_AcceptsRealisticSensorPayloads()
+        public void ProtobufPayloadGuard_AcceptsRealisticSensorPayloadsAndNestedMcapMessages()
         {
+            // Realistic JPEG-framed CompressedImage (SOI/APP0/JFIF/.../EOI).
             var imageBytes = new byte[256 * 1024];
-            for (var i = 0; i < imageBytes.Length; i++)
+            imageBytes[0] = 0xFF; imageBytes[1] = 0xD8; imageBytes[2] = 0xFF; imageBytes[3] = 0xE0;
+            imageBytes[4] = 0x00; imageBytes[5] = 0x10;
+            Encoding.ASCII.GetBytes("JFIF\0").CopyTo(imageBytes, 6);
+            for (var i = 16; i < imageBytes.Length - 2; i++)
                 imageBytes[i] = (byte)((i * 31 + 17) & 0xFF);
+            imageBytes[imageBytes.Length - 2] = 0xFF; imageBytes[imageBytes.Length - 1] = 0xD9;
+
             var compressedImage = new CompressedImage
             {
                 FrameId = "camera_rgb",
@@ -423,9 +430,34 @@ namespace Unity.FoxgloveSDK.Tests.Unit
                 ReplayProtobufParser.Parse("Foxglove.CompressedImage", rawImage));
             Assert.Equal(imageBytes.Length, parsedImage.Data.Length);
 
-            var cloudBytes = new byte[128 * 1024];
-            for (var i = 0; i < cloudBytes.Length; i++)
-                cloudBytes[i] = (byte)((i * 13 + 7) & 0xFF);
+            // Opaque binary bytes starting with valid protobuf tags followed by non-protobuf bytes
+            // must not false-positive even under a tight element budget.
+            var deceptiveBlob = new byte[1002];
+            for (var i = 0; i < 1000; i += 2)
+            {
+                deceptiveBlob[i] = 0x08;
+                deceptiveBlob[i + 1] = 0x01;
+            }
+            deceptiveBlob[1000] = 0xFF;
+            deceptiveBlob[1001] = 0xFF;
+            var deceptiveImage = new CompressedImage
+            {
+                FrameId = "camera_blob",
+                Format = "jpeg",
+                Data = ByteString.CopyFrom(deceptiveBlob)
+            }.ToByteArray();
+            ProtobufPayloadGuard.ValidatePayload(deceptiveImage, maxBytes: 4096, maxElements: 100);
+
+            // Real IEEE-754 float32 XYZI PointCloud (8,192 points * 16 bytes = 128 KiB).
+            var cloudBytes = new byte[8192 * 16];
+            for (var pt = 0; pt < 8192; pt++)
+            {
+                var off = pt * 16;
+                BitConverter.GetBytes(pt * 0.01f).CopyTo(cloudBytes, off);
+                BitConverter.GetBytes((pt % 64) * 0.05f).CopyTo(cloudBytes, off + 4);
+                BitConverter.GetBytes(1.5f).CopyTo(cloudBytes, off + 8);
+                BitConverter.GetBytes(0.75f).CopyTo(cloudBytes, off + 12);
+            }
             var pointCloud = new PointCloud
             {
                 FrameId = "lidar_top",
@@ -448,6 +480,52 @@ namespace Unity.FoxgloveSDK.Tests.Unit
                 ReplayProtobufParser.Parse("Foxglove.PointCloud", rawCloud));
             Assert.Equal(cloudBytes.Length, parsedCloud.Data.Length);
             Assert.Equal(4, parsedCloud.Fields.Count);
+
+            // Complex nested SceneUpdate round-tripped through a real MCAP file.
+            var scene = new SceneUpdate();
+            var entity = new SceneEntity { Id = "robot-1", FrameId = "map" };
+            entity.Metadata.Add(new Foxglove.KeyValuePair { Key = "source", Value = "replay" });
+            entity.Cubes.Add(new CubePrimitive
+            {
+                Pose = new Pose
+                {
+                    Position = new Vector3 { X = 1, Y = 2, Z = 3 },
+                    Orientation = new Quaternion { W = 1 }
+                },
+                Size = new Vector3 { X = 0.5, Y = 0.5, Z = 0.5 },
+                Color = new Color { R = 0.2, G = 0.6, B = 0.9, A = 1.0 }
+            });
+            scene.Entities.Add(entity);
+
+            using var ms = new MemoryStream();
+            using (var recorder = new McapRecorder(ms, new ConsoleLogger(), leaveOpen: true))
+            {
+                recorder.AddChannel(1, "/scene", "protobuf", "foxglove.SceneUpdate", "protobuf", string.Empty);
+                recorder.WriteMessage(1, 1000UL, scene.ToByteArray());
+                recorder.Close();
+            }
+            ms.Position = 0;
+            using var reader = new McapIndexedReader(ms, leaveOpen: true);
+            var msg = Assert.Single(reader.ReadMessages());
+            var parsedScene = Assert.IsType<SceneUpdate>(
+                ReplayProtobufParser.Parse("Foxglove.SceneUpdate", msg.Data));
+            Assert.Equal("robot-1", Assert.Single(parsedScene.Entities).Id);
+        }
+
+        [Fact]
+        public void ProtobufPayloadGuard_AcceptsAllBundledSchemas()
+        {
+            var samples = FoxgloveProtoSampleFactory.CreateAll();
+            Assert.NotEmpty(samples);
+
+            foreach (var sample in samples)
+            {
+                var raw = sample.Message.ToByteArray();
+                ProtobufPayloadGuard.ValidatePayload(raw);
+                var parsed = Assert.IsAssignableFrom<IMessage>(
+                    ReplayProtobufParser.Parse(sample.CatalogEntry.ClrType.FullName, raw));
+                Assert.Equal(sample.Message, parsed);
+            }
         }
 
         [Fact]
@@ -590,6 +668,51 @@ namespace Unity.FoxgloveSDK.Tests.Unit
                     using var otherOriginResp = await client.SendAsync(otherOriginReq);
                     Assert.Equal(HttpStatusCode.Forbidden, otherOriginResp.StatusCode);
                     Assert.False(otherOriginResp.Headers.Contains("Access-Control-Allow-Origin"));
+                }
+
+                // 3. Explicit empty AllowedBrowserOrigins denies all browser origins even when RequireTrustedOriginWhenTokenless=false.
+                var port3 = GetFreeLoopbackPort();
+                using (var server = RemoteMcapHttpServer.Start(new RemoteMcapHttpOptions
+                {
+                    Host = "127.0.0.1",
+                    Port = port3,
+                    McapPath = path,
+                    SourceId = "sec-cors",
+                    RequiredBearerToken = string.Empty,
+                    AllowedBrowserOrigins = Array.Empty<string>(),
+                    RequireTrustedOriginWhenTokenless = false
+                }))
+                using (var client = new HttpClient(new HttpClientHandler { UseProxy = false }) { BaseAddress = new Uri(server.BaseUrl) })
+                {
+                    using var req = new HttpRequestMessage(HttpMethod.Get, "/v1/files/sec-cors.mcap");
+                    req.Headers.Add("Origin", "https://app.foxglove.dev");
+                    using var resp = await client.SendAsync(req);
+                    Assert.Equal(HttpStatusCode.Forbidden, resp.StatusCode);
+                    Assert.False(resp.Headers.Contains("Access-Control-Allow-Origin"));
+
+                    using var localResp = await client.GetAsync("/v1/files/sec-cors.mcap");
+                    Assert.Equal(HttpStatusCode.OK, localResp.StatusCode);
+                }
+
+                // 4. Null AllowedBrowserOrigins with RequireTrustedOriginWhenTokenless=false preserves legacy loopback wildcard CORS.
+                var port4 = GetFreeLoopbackPort();
+                using (var server = RemoteMcapHttpServer.Start(new RemoteMcapHttpOptions
+                {
+                    Host = "127.0.0.1",
+                    Port = port4,
+                    McapPath = path,
+                    SourceId = "sec-cors",
+                    RequiredBearerToken = string.Empty,
+                    AllowedBrowserOrigins = null,
+                    RequireTrustedOriginWhenTokenless = false
+                }))
+                using (var client = new HttpClient(new HttpClientHandler { UseProxy = false }) { BaseAddress = new Uri(server.BaseUrl) })
+                {
+                    using var req = new HttpRequestMessage(HttpMethod.Get, "/v1/files/sec-cors.mcap");
+                    req.Headers.Add("Origin", "https://any.example");
+                    using var resp = await client.SendAsync(req);
+                    Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+                    Assert.Equal("*", resp.Headers.GetValues("Access-Control-Allow-Origin").Single());
                 }
             }
             finally

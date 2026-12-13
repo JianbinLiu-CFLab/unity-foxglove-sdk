@@ -136,7 +136,7 @@ namespace Unity.FoxgloveSDK.IO
                     if (record.ChannelId != candidate.ChannelId || record.LogTime != candidate.LogTime)
                         return false;
 
-                    McapSnapshotPayloadReader.ReservePayloadBytes(
+                    McapPayloadBudget.Reserve(
                         ref payloadBytesCopied,
                         record.DataLength,
                         MaxHistoryPayloadBytes,

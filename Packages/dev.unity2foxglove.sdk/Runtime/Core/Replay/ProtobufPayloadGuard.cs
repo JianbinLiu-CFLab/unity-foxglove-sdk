@@ -122,6 +122,7 @@ namespace Unity.FoxgloveSDK.Core
                 return;
 
             var savedRemaining = remainingElements;
+            var exceeded = false;
             var pos = start;
             while (pos < end)
             {
@@ -140,7 +141,7 @@ namespace Unity.FoxgloveSDK.Core
                 }
 
                 if (--remainingElements < 0)
-                    throw new InvalidDataException("Protobuf payload exceeds structural element limit.");
+                    exceeded = true;
 
                 switch (wireType)
                 {
@@ -180,6 +181,9 @@ namespace Unity.FoxgloveSDK.Core
                         return;
                 }
             }
+
+            if (exceeded)
+                throw new InvalidDataException("Protobuf payload exceeds structural element limit.");
         }
 
         private static bool TryReadVarint(byte[] data, ref int pos, int end, out ulong value)
