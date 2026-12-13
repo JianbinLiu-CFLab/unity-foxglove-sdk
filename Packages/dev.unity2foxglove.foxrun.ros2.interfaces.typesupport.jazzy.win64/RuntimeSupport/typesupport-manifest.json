@@ -2,7 +2,7 @@
   "architecture": "x86_64",
   "baseRuntime": {
     "packageId": "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-    "runtimeManifestSha256": "db6b9ec19406070d10ab7fba8d455df2f147fe2f48db5c8c9db47bdf6d1564b2",
+    "runtimeManifestSha256": "b8683237dcfc9c1e2ed3b4ce5d9de08a717902cfe7536ce4bc601ab7029bf16f",
     "runtimeManifestVersion": 1
   },
   "distro": "jazzy",

@@ -75,7 +75,7 @@ class UpstreamSourceBackportsTests(unittest.TestCase):
                 self.assertEqual(provenance, manifest["sourceBackports"])
                 for file_entry in record["files"]:
                     target = pkg / file_entry["path"]
-                    actual_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+                    actual_sha = usb._normalized_text_sha256(target.read_bytes())
                     self.assertEqual(file_entry["patchedSha256"], actual_sha)
 
     def test_applier_reproduces_exact_patched_bytes_without_local_zip(self) -> None:
@@ -99,7 +99,7 @@ class UpstreamSourceBackportsTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     str(entry["expectedBaseSha256"]),
-                    hashlib.sha256(reconstructed_base).hexdigest(),
+                    usb._normalized_text_sha256(reconstructed_base),
                 )
                 (scripts / name).write_bytes(reconstructed_base)
 
@@ -109,7 +109,7 @@ class UpstreamSourceBackportsTests(unittest.TestCase):
                 name = str(entry["scriptPath"])
                 self.assertEqual(
                     str(entry["expectedPatchedSha256"]),
-                    hashlib.sha256((scripts / name).read_bytes()).hexdigest(),
+                    usb._normalized_text_sha256((scripts / name).read_bytes()),
                 )
 
     def test_applier_rejects_unexpected_base_revision_and_already_patched_input(self) -> None:
@@ -156,7 +156,7 @@ class UpstreamSourceBackportsTests(unittest.TestCase):
                     name = Path(file_entry["path"]).name
                     self.assertEqual(
                         file_entry["patchedSha256"],
-                        hashlib.sha256((scripts / name).read_bytes()).hexdigest(),
+                        usb._normalized_text_sha256((scripts / name).read_bytes()),
                     )
         if checked == 0:
             self.skipTest("Local v1.1.0 archives are not present in this environment")

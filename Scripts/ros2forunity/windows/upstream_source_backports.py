@@ -25,6 +25,11 @@ def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _normalized_text_sha256(data: bytes) -> str:
+    """Return the lowercase hex SHA-256 digest with CRLF normalized to LF."""
+    return _sha256_bytes(data.replace(b"\r\n", b"\n"))
+
+
 def _parse_unified_diff(patch_text: str) -> dict[str, list[tuple[int, int, list[str]]]]:
     """Parse a unified diff into exact per-file hunks keyed by target script path."""
     file_hunks: dict[str, list[tuple[int, int, list[str]]]] = {}
@@ -124,7 +129,7 @@ def _load_backport_manifest(backport_id: str) -> tuple[Path, dict[str, object]]:
     manifest_path = directory / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     patch_file = directory / str(manifest["patchFile"])
-    actual_patch_sha = _sha256_bytes(patch_file.read_bytes())
+    actual_patch_sha = _normalized_text_sha256(patch_file.read_bytes())
     expected_patch_sha = str(manifest["patchSha256"])
     if actual_patch_sha != expected_patch_sha:
         raise ValueError(
@@ -158,14 +163,14 @@ def apply_upstream_source_backports(scripts: Path) -> list[dict[str, object]]:
             if not target.is_file():
                 raise ValueError(f"Missing target script for backport {backport_id}: {target}")
             original_bytes = target.read_bytes()
-            actual_base = _sha256_bytes(original_bytes)
+            actual_base = _normalized_text_sha256(original_bytes)
             if actual_base != expected_base:
                 raise ValueError(
                     f"Unexpected base revision for {relative_script} in backport {backport_id}: "
                     f"expected {expected_base}, got {actual_base}"
                 )
             patched_bytes = _apply_hunks(original_bytes, hunks_by_upstream_path[upstream_path], relative_script)
-            actual_patched = _sha256_bytes(patched_bytes)
+            actual_patched = _normalized_text_sha256(patched_bytes)
             if actual_patched != expected_patched:
                 raise ValueError(
                     f"Patched digest mismatch for {relative_script} in backport {backport_id}: "

@@ -114,18 +114,18 @@
       "files": [
         {
           "path": "Runtime/Ros2ForUnity/Scripts/ROS2Node.cs",
-          "baseSha256": "1261d216d6d1a52a34d8c6769ec9dfc8b2777be6ed4f9572092f2f3ac92632f1",
-          "patchedSha256": "66ba738c25c386dc8026cabb09699a7bf27fa30c82633a4b7947e3f4976208e4"
+          "baseSha256": "71aa8ba1d3997b93de2e15174f96ba6296bf0352d20c81d96f9310666ab175f6",
+          "patchedSha256": "41e02b910c466ce6c260bea2a9942df22717cef1f79e5f95878c7ea0b01aa787"
         },
         {
           "path": "Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs",
-          "baseSha256": "8980f89597a52330a71bc3db5388bdfd25f4210994bd9383d19b0610fc7a48fd",
-          "patchedSha256": "3873990fcb309fb4859fe8d2482037aa5b3d87343b6afee7a29201340717fc03"
+          "baseSha256": "7a8fba0c245c8f0bba4c7aa70983c50fa30135c10abccb17770a026df6789c3a",
+          "patchedSha256": "8c0ffaf08f9df00fb879e98aea9e0ed1caa33dee484ce0dbbcfed278a0a4e6d8"
         },
         {
           "path": "Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs",
-          "baseSha256": "e986021dea789b00834de1cb6c4cb3f8ce42646b7354535430a997ada5adac41",
-          "patchedSha256": "f17749e9373b8ece18bdf26258d575248dbdd2c4f4788527f1178bd13ec074a1"
+          "baseSha256": "27a9dd0795b02e7da011e9cec1e4b5dd2fdadfa1ec1bdc49a00b25e1e47f46ef",
+          "patchedSha256": "8cac094e85a1b45985a5199f6bc04cf155382e1b867e5886dbae1c5ad312ccf2"
         }
       ]
     }
