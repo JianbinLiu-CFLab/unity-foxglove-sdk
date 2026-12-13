@@ -99,5 +99,35 @@
     "releaseTag": "v1.1.0",
     "ros2ForUnitySha": "8ca6fc21ca035c1f70e62a20b124bb60cc666a24",
     "ros2csSha": "bd2df2067df79c259111040d599d5c84f19cb7e6"
-  }
+  },
+  "sourceBackports": [
+    {
+      "id": "r2fu-pr59",
+      "upstreamRepo": "JianbinLiu-CFLab/ros2-for-unity",
+      "upstreamPR": 59,
+      "upstreamMergeCommit": "b3848c559b98e6630a72bb536d85a09e966f24b0",
+      "baseRelease": "v1.1.0",
+      "baseR2fuCommit": "8ca6fc21ca035c1f70e62a20b124bb60cc666a24",
+      "scope": "managed-source-only",
+      "nativeArtifactsChanged": false,
+      "patchSha256": "c416e80cc40f059324a242b8702c28f2e0856ebe0d16411b4f010def5ac5408d",
+      "files": [
+        {
+          "path": "Runtime/Ros2ForUnity/Scripts/ROS2Node.cs",
+          "baseSha256": "1261d216d6d1a52a34d8c6769ec9dfc8b2777be6ed4f9572092f2f3ac92632f1",
+          "patchedSha256": "66ba738c25c386dc8026cabb09699a7bf27fa30c82633a4b7947e3f4976208e4"
+        },
+        {
+          "path": "Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs",
+          "baseSha256": "8980f89597a52330a71bc3db5388bdfd25f4210994bd9383d19b0610fc7a48fd",
+          "patchedSha256": "3873990fcb309fb4859fe8d2482037aa5b3d87343b6afee7a29201340717fc03"
+        },
+        {
+          "path": "Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs",
+          "baseSha256": "e986021dea789b00834de1cb6c4cb3f8ce42646b7354535430a997ada5adac41",
+          "patchedSha256": "f17749e9373b8ece18bdf26258d575248dbdd2c4f4788527f1178bd13ec074a1"
+        }
+      ]
+    }
+  ]
 }

@@ -2,7 +2,7 @@
   "architecture": "x86_64",
   "baseRuntime": {
     "packageId": "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
-    "runtimeManifestSha256": "95d8d6a18a65856f3c5f238e1f6b2708dcdaed3c686a1bdd4a345cdc8e76dcfb",
+    "runtimeManifestSha256": "670857b809e78aa7c4153e65f9f841cbad15a0d22cf600a8825b366101dfa20e",
     "runtimeManifestVersion": 1
   },
   "distro": "humble",

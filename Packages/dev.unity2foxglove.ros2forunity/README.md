@@ -27,9 +27,15 @@ also bundles Zenoh.
 
 Select the runtime and communication mode outside Play Mode. After native initialization, restart the Editor before using a different distro or RMW. A fresh Editor can make its first selection and enter Play Mode directly.
 
-### Known upstream node-creation limitation
+### Node-creation lifecycle boundary
 
-In `ros2cs` v1.1.0, `Ros2cs.CreateNode` can return an `INode` that was already disposed before return by a concurrent `Shutdown` or a creation-time log callback. The public ROS2 For Unity `ROS2Node` facade does not expose the backing `INode.IsDisposed` state, so the SDK does not claim a create-time liveness guarantee for a newly returned R2FU node. The minimal upstream reproduction is `ShutdownFromCreationLogCallbackDisposesTheNewNode` in `ros2cs/ros2cs_tests/src/CreateNodeTest.cs`. This is an accepted upstream limitation; do not modify vendored R2FU or `ros2cs` sources in the SDK to work around it.
+In `ros2cs` v1.1.0, `Ros2cs.CreateNode` can return an `INode` that was already disposed before return by a concurrent `Shutdown` or a creation-time log callback (minimal upstream reproduction: `ShutdownFromCreationLogCallbackDisposesTheNewNode` in `ros2cs/ros2cs_tests/src/CreateNodeTest.cs`).
+
+The Windows `v1.1.0` runtime packages include a reproducible, hash-verified managed-source backport of `JianbinLiu-CFLab/ros2-for-unity` PR #59 (merge commit `b3848c559b98e6630a72bb536d85a09e966f24b0`) on top of the unmodified `v1.1.0` ZIP artifacts:
+
+- **Creation-time rejection:** If `Ros2cs.Shutdown` disposes the native node before executor registration, `ROS2UnityCore.CreateNode` and `ROS2UnityComponent.CreateNode` throw `ObjectDisposedException`, release the unshared facade, and keep the node name available.
+- **Shutdown after registration:** A `Ros2cs.Shutdown` occurring after registration is not a creation failure; it is a normal context shutdown of a registered node. Subsequent facade entity calls fail, and removing the node through its owner (`TryRemoveNode` / `RemoveNode`) releases the facade.
+- **Provenance and retirement:** Original `v1.1.0` ZIP release metadata and native binaries remain unchanged; backport provenance is recorded under `sourceBackports` in each runtime package's `RuntimeSupport/runtime-manifest.json` and mirrored in `Compliance/ros2-for-unity-adoption-manifest.json`. See `Scripts/ros2forunity/upstream_backports/README.md` for retirement steps once a future official R2FU ZIP includes PR #59.
 
 ## Publish result contract
 

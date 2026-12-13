@@ -1,0 +1,25 @@
+# Upstream R2FU Source Backports
+
+This directory stores narrowly scoped, hash-verified upstream C# source backports applied during Windows R2FU runtime package generation (`Scripts/ros2forunity/windows/upstream_source_backports.py`).
+
+## Contract
+
+- Original release ZIP archives, ZIP SHA-256 pins, native/managed DLLs, `metadata_*.xml`, original ZIP inventories, and Unity GUIDs remain untouched.
+- Each backport directory contains a `manifest.json` and an exact unified diff taken from a merged upstream commit.
+- Before applying a patch, the applier verifies the SHA-256 digest of the patch file and every target input file. Unexpected input revisions fail closed.
+- After applying a patch, the applier verifies the SHA-256 digest of every patched file.
+- Applied backports are recorded separately under `sourceBackports` in each runtime package's `RuntimeSupport/runtime-manifest.json` and mirrored into `Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json`.
+- Legacy whole-file overlays (`LOCAL_PATCH_OVERLAY_FILES`) remain empty and disabled.
+
+## Active Backports
+
+- `r2fu_pr59`: Backport of `JianbinLiu-CFLab/ros2-for-unity` PR #59 (merge commit `b3848c559b98e6630a72bb536d85a09e966f24b0`) on top of `v1.1.0` (`8ca6fc21ca035c1f70e62a20b124bb60cc666a24`). Rejects native nodes disposed during `Ros2cs.CreateNode` before executor publication in `ROS2Node.cs`, `ROS2UnityComponent.cs`, and `ROS2UnityCore.cs`.
+
+## Retiring a Backport
+
+When a future official R2FU ZIP release already includes the upstream merge commit (for example `b3848c559b98e6630a72bb536d85a09e966f24b0` for `r2fu_pr59`):
+
+1. Remove the backport ID from `ACTIVE_BACKPORT_IDS` in `Scripts/ros2forunity/windows/upstream_source_backports.py` and delete its directory under `Scripts/ros2forunity/upstream_backports/`.
+2. Re-run the Humble, Jazzy, and Lyrical runtime package sync scripts against the new official ZIPs. The applier will no longer emit a `sourceBackports` entry for the retired fix.
+3. Re-sync the FoxRun custom typesupport add-ons so `baseRuntime.runtimeManifestSha256` matches the refreshed `runtime-manifest.json`.
+4. Keep the behavioral regression tests in `Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/` so the upstream fix stays covered across future upgrades.

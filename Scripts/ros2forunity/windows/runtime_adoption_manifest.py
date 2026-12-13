@@ -90,6 +90,10 @@ def _copy_manifest_fields(
         target["release"] = runtime_manifest["release"]
     else:
         target.pop("release", None)
+    if "sourceBackports" in runtime_manifest:
+        target["sourceBackports"] = runtime_manifest["sourceBackports"]
+    else:
+        target.pop("sourceBackports", None)
 
 
 def _require_manifest_fields(
