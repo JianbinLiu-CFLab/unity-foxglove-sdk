@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import subprocess
+import urllib.parse
 from pathlib import Path
 
 
@@ -32,20 +33,33 @@ def _github_api(path: str) -> dict:
     ).stdout)
 
 
+def _merged_head_for(commit: str, expected_first_parent: str | None = None) -> str | None:
+    """Return the merged PR head when commit is an up-to-date merge with an identical tree."""
+    parents = _git("rev-list", "--parents", "-n", "1", commit).split()[1:]
+    if len(parents) != 2:
+        return None
+    if expected_first_parent is not None and parents[0] != expected_first_parent:
+        return None
+    if _git("merge-base", *parents) != parents[0]:
+        return None
+    if _git("rev-parse", f"{commit}^{{tree}}") != _git("rev-parse", f"{parents[1]}^{{tree}}"):
+        return None
+    return parents[1]
+
+
 def _merged_head(before: str) -> str | None:
     """Return the merged head when its pull request run must have tested the pushed tree.
 
     A pull request run checks out the head merged into main as it was at that time. When the
     head already contains the previous main revision, that merge is the head tree itself.
     """
-    parents = _git("rev-list", "--parents", "-n", "1", "HEAD").split()[1:]
-    if len(parents) != 2 or parents[0] != before:
-        return None
-    if _git("merge-base", *parents) != before:
-        return None
-    if _git("rev-parse", "HEAD^{tree}") != _git("rev-parse", "HEAD^2^{tree}"):
-        return None
-    return parents[1]
+    return _merged_head_for("HEAD", expected_first_parent=before)
+
+
+def _run_job_passed(repository: str, run_id: int, job: str) -> bool:
+    """Return whether job completed with conclusion=success inside workflow run run_id."""
+    jobs = _github_api(f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+    return any(item["name"] == job and item["conclusion"] == "success" for item in jobs)
 
 
 def _job_passed(repository: str, workflow: str, job: str, head: str) -> bool:
@@ -56,18 +70,83 @@ def _job_passed(repository: str, workflow: str, job: str, head: str) -> bool:
     )["workflow_runs"]
     if not runs:
         return False
-    jobs = _github_api(f"repos/{repository}/actions/runs/{runs[0]['id']}/jobs?per_page=100")["jobs"]
-    return any(item["name"] == job and item["conclusion"] == "success" for item in jobs)
+    return _run_job_passed(repository, runs[0]["id"], job)
+
+
+def _is_strict_ancestor(candidate: str, current_head: str) -> bool:
+    """Return True when candidate is a strict Git ancestor of current_head."""
+    if not candidate or candidate == current_head:
+        return False
+    completed = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", candidate, current_head],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    return completed.returncode == 0
+
+
+def _verified_push_base(
+    repository: str,
+    workflow: str,
+    job: str,
+    branch: str,
+    current_head: str,
+    *,
+    max_inspected_runs: int = 20,
+) -> str:
+    """Return the newest ancestor on branch with valid passing evidence for job.
+
+    A push run advances verified_base only when job itself succeeded in that push run
+    or when the push merged an up-to-date PR head whose pull_request run passed job on
+    the exact same tree. Successful workflow runs where job was skipped (for example
+    because the self-hosted runner was disabled or the commit only changed docs) never
+    advance verified_base, preserving any prior unvalidated obligation.
+    """
+    encoded_branch = urllib.parse.quote(branch, safe="")
+    runs = _github_api(
+        f"repos/{repository}/actions/workflows/{workflow}/runs"
+        f"?event=push&branch={encoded_branch}&status=completed&per_page=100"
+    )["workflow_runs"]
+    inspected = 0
+    seen_shas: set[str] = set()
+    for run in runs:
+        if not isinstance(run, dict):
+            continue
+        if run.get("event") != "push" or run.get("head_branch") != branch:
+            continue
+        if run.get("conclusion") != "success":
+            continue
+        run_sha = str(run.get("head_sha") or "").strip()
+        run_id = run.get("id")
+        if not isinstance(run_id, int) or run_sha in seen_shas:
+            continue
+        if not _is_strict_ancestor(run_sha, current_head):
+            continue
+        seen_shas.add(run_sha)
+        inspected += 1
+        if _run_job_passed(repository, run_id, job):
+            return run_sha
+        merged_head = _merged_head_for(run_sha)
+        if merged_head is not None and _job_passed(repository, workflow, job, merged_head):
+            return run_sha
+        if inspected >= max_inspected_runs:
+            break
+    return ""
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Write the covered output for one workflow job."""
+    """Write the covered output (and optional verified push base) for one workflow job."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workflow", required=True)
     parser.add_argument("--job", required=True)
     parser.add_argument("--before", required=True)
+    parser.add_argument("--emit-verified-base", action="store_true")
+    parser.add_argument("--branch", default="main")
     args = parser.parse_args(argv)
     covered = False
+    verified_base = ""
     try:
         head = _merged_head(args.before)
         if head is None:
@@ -77,10 +156,30 @@ def main(argv: list[str] | None = None) -> int:
             reason = f"pull request head {head} {'passed' if covered else 'has no successful'} {args.job}"
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
         reason = f"evidence lookup failed: {error}"
+    if args.emit_verified_base:
+        try:
+            current_head = _git("rev-parse", "HEAD")
+            if covered:
+                verified_base = current_head
+            else:
+                verified_base = _verified_push_base(
+                    os.environ["GITHUB_REPOSITORY"],
+                    args.workflow,
+                    args.job,
+                    args.branch,
+                    current_head,
+                )
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
+            verified_base = ""
+            reason = f"{reason}; verified_base lookup failed: {error}"
     value = str(covered).lower()
     print(f"covered={value}: {reason}")
+    if args.emit_verified_base:
+        print(f"verified_base={verified_base}")
     with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
         output.write(f"covered={value}\n")
+        if args.emit_verified_base:
+            output.write(f"verified_base={verified_base}\n")
     return 0
 
 
