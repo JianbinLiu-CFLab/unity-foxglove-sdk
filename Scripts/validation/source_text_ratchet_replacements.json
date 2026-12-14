@@ -6419,6 +6419,15 @@
       "head_signature": "ba165f9502bb2f63de50cf290fe9b4c2d03e54082f2a234d5c242aae34e714af",
       "reason": "The Bridge Provider predicates stay after the Manager directory predicates leave the same check.",
       "replacement": "ManagerOrdinaryBridgePublishTests covers the Manager route; the remaining Class C count is unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/VirtualSensorThroughputOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "3f0fbe137267fe4e2c0aeb1ff30e6ec32dfea9b12b2d3ea03f657f364c0c40b2",
+      "head_signature": "2657eab782f4a188fe884954f7a0a7ea99e41ac1bb5506e3e676f40338cea346",
+      "reason": "Drop the assertions on Phase138S ReadDirectory, which was deleted with the directory predicates.",
+      "replacement": "SdkOptionalRosIsolationTests compiles the SDK without ROS; every other assertion in this test class stays."
     }
   ],
   "required_behavior_runs": {
