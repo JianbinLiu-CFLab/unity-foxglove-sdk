@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -312,19 +313,30 @@ public partial class WireHost
             Assert.True(router.Register(GetContract(host, proto), FoxRunEncoding.Protobuf));
             const string text = "a\n\"b\\";
             type.GetField("Text").SetValue(host, text);
-            foreach (var value in new int?[] { null, int.MinValue, int.MaxValue })
+            var previousCulture = CultureInfo.CurrentCulture;
+            var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+            culture.NumberFormat.NegativeSign = "~";
+            try
             {
-                type.GetField("Count").SetValue(host, value);
-                Assert.True(BeginCapture(host, json));
-                PublishToSinks(host, json, router, 11UL);
-                EndCapture(host, json);
-                using var document = System.Text.Json.JsonDocument.Parse(sink.LastPayload);
-                Assert.Equal(text, document.RootElement.GetProperty("Text").GetString());
-                var number = document.RootElement.GetProperty("Count");
-                if (value.HasValue)
-                    Assert.Equal(value.Value, number.GetInt32());
-                else
-                    Assert.Equal(System.Text.Json.JsonValueKind.Null, number.ValueKind);
+                CultureInfo.CurrentCulture = culture;
+                foreach (var value in new int?[] { null, int.MinValue, int.MaxValue })
+                {
+                    type.GetField("Count").SetValue(host, value);
+                    Assert.True(BeginCapture(host, json));
+                    PublishToSinks(host, json, router, 11UL);
+                    EndCapture(host, json);
+                    using var document = System.Text.Json.JsonDocument.Parse(sink.LastPayload);
+                    Assert.Equal(text, document.RootElement.GetProperty("Text").GetString());
+                    var number = document.RootElement.GetProperty("Count");
+                    if (value.HasValue)
+                        Assert.Equal(value.Value, number.GetInt32());
+                    else
+                        Assert.Equal(System.Text.Json.JsonValueKind.Null, number.ValueKind);
+                }
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
             }
 
             type.GetField("Value").SetValue(host, 42);

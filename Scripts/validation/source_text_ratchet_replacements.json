@@ -5337,7 +5337,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunMessagePackEmitterTests.cs",
-          "sha256": "534650967f7dba770c517fe9912504e98513a76af7ecd5c7f5e1b5ee22da045e",
+          "sha256": "1fa2a2a779c436abb08ce2e984a3ab70123864dfa851453027a747a7b10f039e",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.CompiledPublishersDeliverTypedWirePayloads",
           "lane": "sdk-xunit"
         }
@@ -6100,7 +6100,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunMessagePackEmitterTests.cs",
-          "sha256": "534650967f7dba770c517fe9912504e98513a76af7ecd5c7f5e1b5ee22da045e",
+          "sha256": "1fa2a2a779c436abb08ce2e984a3ab70123864dfa851453027a747a7b10f039e",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.CompiledPublishersDeliverTypedWirePayloads",
           "lane": "sdk-xunit"
         }
@@ -6579,7 +6579,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunMessagePackEmitterTests.cs",
-          "sha256": "534650967f7dba770c517fe9912504e98513a76af7ecd5c7f5e1b5ee22da045e",
+          "sha256": "1fa2a2a779c436abb08ce2e984a3ab70123864dfa851453027a747a7b10f039e",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.CompiledPublishersDeliverTypedWirePayloads",
           "lane": "sdk-xunit"
         },
@@ -6617,7 +6617,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunMessagePackEmitterTests.cs",
-          "sha256": "534650967f7dba770c517fe9912504e98513a76af7ecd5c7f5e1b5ee22da045e",
+          "sha256": "1fa2a2a779c436abb08ce2e984a3ab70123864dfa851453027a747a7b10f039e",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.CompiledPublisherResolvesRatesAndRejectsUnknownPolicyIndices",
           "lane": "sdk-xunit"
         }
@@ -6822,7 +6822,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunMessagePackEmitterTests.cs",
-          "sha256": "534650967f7dba770c517fe9912504e98513a76af7ecd5c7f5e1b5ee22da045e",
+          "sha256": "1fa2a2a779c436abb08ce2e984a3ab70123864dfa851453027a747a7b10f039e",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.CompiledPublisherResolvesRatesAndRejectsUnknownPolicyIndices",
           "lane": "sdk-xunit"
         }
