@@ -18,8 +18,7 @@ jobs:
       PHASE186_ROS2_JAZZY_ROOT: ${{ vars.PHASE186_ROS2_JAZZY_ROOT || 'C:\ros2_jazzy\ros2-windows' }}
       PHASE186_ROS2_LYRICAL_ROOT: ${{ vars.PHASE186_ROS2_LYRICAL_ROOT || 'C:\ros2_lyrical\ros2-windows' }}
     steps:
-      - &require_node24_runner
-        name: Require Node 24-capable Actions runner
+      - name: Require Node 24-capable Actions runner
         shell: powershell
         run: |
           $requiredVersion = [version]'2.327.1'
@@ -66,9 +65,13 @@ jobs:
           persist-credentials: false
           clean: false
 
+      - name: Recover interrupted Unity distro workspace swap
+        shell: pwsh
+        run: pwsh -NoLogo -NoProfile -File Scripts/release/restore_unity_distro_workspace.ps1 -Workspace $env:GITHUB_WORKSPACE
+
       - name: Clean runner workspace while preserving Unity Library
         shell: pwsh
-        run: git clean -ffdx -e Unity2Foxglove/Library/
+        run: git clean -ffdx -e Unity2Foxglove/Library/ -e Unity2Foxglove/.u2f-distro-swap/
 
       - name: Checkout pinned official Foxglove schema reference
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

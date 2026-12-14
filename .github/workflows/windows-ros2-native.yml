@@ -74,9 +74,13 @@ jobs:
           persist-credentials: false
           clean: false
 
+      - name: Recover interrupted Unity distro workspace swap
+        shell: pwsh
+        run: pwsh -NoLogo -NoProfile -File Scripts/release/restore_unity_distro_workspace.ps1 -Workspace $env:GITHUB_WORKSPACE
+
       - name: Clean runner workspace while preserving Unity Library
         shell: pwsh
-        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
+        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
 
       - name: Configure build temporary directories
         shell: pwsh

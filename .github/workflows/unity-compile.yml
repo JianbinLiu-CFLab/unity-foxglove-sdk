@@ -153,10 +153,14 @@ jobs:
           persist-credentials: false
           clean: false
 
+      - &recover_unity_distro_workspace
+        name: Recover interrupted Unity distro workspace swap
+        shell: pwsh
+        run: pwsh -NoLogo -NoProfile -File Scripts/release/restore_unity_distro_workspace.ps1 -Workspace $env:GITHUB_WORKSPACE
 
       - name: Clean runner workspace before Unity compile
         shell: pwsh
-        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
+        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -219,9 +223,11 @@ jobs:
           persist-credentials: false
           clean: false
 
+      - *recover_unity_distro_workspace
+
       - name: Clean runner workspace before Unity compile
         shell: pwsh
-        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
+        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -382,30 +388,11 @@ jobs:
             throw "Unexpected Unity distro matrix entry: $env:DISTRO"
           }
 
-      - name: Recover interrupted distro workspace swap
-        shell: pwsh
-        run: |
-          $workspace = [IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
-          $project = Join-Path $workspace 'Unity2Foxglove'
-          $marker = Join-Path $workspace ("build/phase195-distro-swap-{0}.json" -f $env:DISTRO)
-          $markers = @()
-          if (Test-Path -LiteralPath $marker -PathType Leaf) { $markers = @([IO.FileInfo]$marker) }
-          foreach ($markerFile in $markers) {
-            $state = Get-Content -LiteralPath $markerFile.FullName -Raw | ConvertFrom-Json
-            if ($state.distro -ne $env:DISTRO) { Remove-Item -LiteralPath $markerFile.FullName -Force; continue }
-            $library = Join-Path $project 'Library'
-            $jazzy = Join-Path $project 'Library-jazzy'
-            $target = Join-Path $project ("Library-{0}" -f $env:DISTRO)
-            if (-not (Test-Path -LiteralPath $library)) {
-              if (Test-Path -LiteralPath $jazzy) { Move-Item -LiteralPath $jazzy -Destination $library }
-              elseif (Test-Path -LiteralPath $target) { Move-Item -LiteralPath $target -Destination $library }
-            }
-            Remove-Item -LiteralPath $markerFile.FullName -Force
-          }
+      - *recover_unity_distro_workspace
 
       - name: Clean runner workspace before activating distro inputs
         shell: pwsh
-        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
+        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
 
       - name: Prepare distro manifest and isolated Library
         shell: pwsh
@@ -413,13 +400,19 @@ jobs:
           $project = Join-Path $env:GITHUB_WORKSPACE 'Unity2Foxglove'
           $manifest = Join-Path $project 'Packages/manifest.json'
           $lock = Join-Path $project 'Packages/packages-lock.json'
-          $manifestBackup = Join-Path $env:GITHUB_WORKSPACE ("build/phase195-manifest-{0}.json" -f $env:DISTRO)
-          $lockBackup = Join-Path $env:GITHUB_WORKSPACE ("build/phase195-lock-{0}.json" -f $env:DISTRO)
-          New-Item -ItemType Directory -Force -Path (Split-Path $manifestBackup) | Out-Null
+          $stateRoot = Join-Path $project '.u2f-distro-swap'
+          $stateFile = Join-Path $stateRoot ("{0}.state.json" -f $env:DISTRO)
+          $manifestBackup = Join-Path $stateRoot ("{0}-manifest.json" -f $env:DISTRO)
+          $lockBackup = Join-Path $stateRoot ("{0}-lock.json" -f $env:DISTRO)
+          New-Item -ItemType Directory -Force -Path $stateRoot | Out-Null
           Copy-Item -LiteralPath $manifest -Destination $manifestBackup -Force
           if (Test-Path -LiteralPath $lock) { Copy-Item -LiteralPath $lock -Destination $lockBackup -Force } else { Remove-Item -LiteralPath $lockBackup -Force -ErrorAction SilentlyContinue }
-          $marker = Join-Path $env:GITHUB_WORKSPACE ("build/phase195-distro-swap-{0}.json" -f $env:DISTRO)
-          @{ distro = $env:DISTRO } | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding utf8
+          $state = @{ version = 2; distro = $env:DISTRO; phase = 'prepared' }
+          $state | ConvertTo-Json | Set-Content -LiteralPath $stateFile -Encoding utf8
+          function Set-SwapPhase([string]$phase) {
+            $state.phase = $phase
+            $state | ConvertTo-Json | Set-Content -LiteralPath $stateFile -Encoding utf8
+          }
 
           $library = Join-Path $project 'Library'
           $jazzy = Join-Path $project 'Library-jazzy'
@@ -428,12 +421,15 @@ jobs:
             if (Test-Path -LiteralPath $jazzy) {
               $prior = Join-Path $project ("Library-jazzy-prior-{0}" -f $env:GITHUB_RUN_ID)
               Move-Item -LiteralPath $jazzy -Destination $prior
+              Set-SwapPhase 'jazzy_saved'
             }
             Move-Item -LiteralPath $library -Destination $jazzy
+            Set-SwapPhase 'library_saved'
           }
           if (Test-Path -LiteralPath $target) {
             Move-Item -LiteralPath $target -Destination $library
           }
+          Set-SwapPhase 'distro_active'
 
           $manifestObject = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
           foreach ($name in @(
@@ -523,35 +519,12 @@ jobs:
           }
 
       - name: Restore distro manifest and Library
-        if: always() && steps.validate_distro.outcome == 'success'
+        if: always()
         shell: pwsh
         run: |
-          $workspace = [IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
-          $project = Join-Path $workspace 'Unity2Foxglove'
-          $marker = Join-Path $workspace ("build/phase195-distro-swap-{0}.json" -f $env:DISTRO)
-          if (Test-Path -LiteralPath $marker) {
-            $state = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json
-            if ($state.distro -ne $env:DISTRO) { Remove-Item -LiteralPath $marker -Force; Write-Error 'Distro swap marker does not match the selected distro'; exit 1 }
-            $manifest = Join-Path $project 'Packages/manifest.json'
-            $lock = Join-Path $project 'Packages/packages-lock.json'
-            $manifestBackup = Join-Path $workspace ("build/phase195-manifest-{0}.json" -f $env:DISTRO)
-            $lockBackup = Join-Path $workspace ("build/phase195-lock-{0}.json" -f $env:DISTRO)
-            if (Test-Path -LiteralPath $manifestBackup) { Copy-Item -LiteralPath $manifestBackup -Destination $manifest -Force }
-            if (Test-Path -LiteralPath $lockBackup) { Copy-Item -LiteralPath $lockBackup -Destination $lock -Force } else { Remove-Item -LiteralPath $lock -Force -ErrorAction SilentlyContinue }
-            $library = Join-Path $project 'Library'
-            $jazzy = Join-Path $project 'Library-jazzy'
-            $target = Join-Path $project ("Library-{0}" -f $env:DISTRO)
-            if (Test-Path -LiteralPath $library) {
-              if (Test-Path -LiteralPath $target) {
-                $prior = Join-Path $project ("Library-{0}-prior-{1}" -f $env:DISTRO, $env:GITHUB_RUN_ID)
-                Move-Item -LiteralPath $target -Destination $prior
-              }
-              Move-Item -LiteralPath $library -Destination $target
-            }
-            if (Test-Path -LiteralPath $jazzy) { Move-Item -LiteralPath $jazzy -Destination $library }
-            Remove-Item -LiteralPath $marker -Force
-          }
-          git clean -ffdx -e 'build/unity-batch-compile/' -e 'build/smoke/ros2/packaged-typesupport/' -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
+          pwsh -NoLogo -NoProfile -File Scripts/release/restore_unity_distro_workspace.ps1 -Workspace $env:GITHUB_WORKSPACE
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git clean -ffdx -e 'build/unity-batch-compile/' -e 'build/smoke/ros2/packaged-typesupport/' -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
           $status = @(git status --porcelain)
           $unexpected = @($status | Where-Object {
             $_ -notmatch '^\?\? Unity2Foxglove/Library(?:-[A-Za-z0-9._-]+)?/$'
@@ -610,9 +583,11 @@ jobs:
           persist-credentials: false
           clean: false
 
+      - *recover_unity_distro_workspace
+
       - name: Clean runner workspace before Rerun integration
         shell: pwsh
-        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
+        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
 
       - name: Checkout pinned Unity2Rerun dependency reference
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
