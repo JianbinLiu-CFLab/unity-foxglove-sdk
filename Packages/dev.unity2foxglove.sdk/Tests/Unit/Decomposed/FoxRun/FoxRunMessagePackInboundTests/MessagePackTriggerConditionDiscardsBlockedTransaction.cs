@@ -171,6 +171,16 @@ namespace Demo
                     out var ownershipError),
                 ownershipError);
 
+            var stream = Assert.IsType<FoxRunStream<int>>(
+                receiverType.GetField("Samples")!.GetValue(receiver));
+            var ingress = (IFoxRunStreamInputIngress<int>)stream;
+            Assert.True(ingress.TryReserveInput(out var reservation));
+            Assert.True(transactional.FoxgloveInput_TryStageTransaction(
+                0, SingleIntPayload("Samples", 7), FoxgloveMsgPackReadLimits.ForPayloadBytes(1024), out var skipped));
+            Assert.Empty(skipped);
+            Assert.Equal(0, stream.Count);
+            ingress.CancelInput(reservation);
+
             using (var malformed = new FoxgloveMsgPackWriter())
             {
                 malformed.WriteMapHeader(1);
@@ -199,8 +209,6 @@ namespace Demo
                     validError);
             }
 
-            var stream = Assert.IsType<FoxRunStream<int>>(
-                receiverType.GetField("Samples")!.GetValue(receiver));
             Assert.True(stream.TryTake(out var sample));
             Assert.Equal(9, sample.Value);
             sample.Dispose();

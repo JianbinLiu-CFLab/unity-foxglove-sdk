@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -76,8 +77,71 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         }
 
         [Fact]
+        public void ReflectionConversionPreservesWirePolicyAndFieldNumber()
+        {
+            foreach (var encoding in new[] { (FoxRunEncoding)0, FoxRunEncoding.JSON, FoxRunEncoding.Protobuf })
+            {
+                var data = new FoxrunCodeGenerator.MemberData("Count", typeof(int), "field", "Demo",
+                    "WireState", "/count", -1f, "", encoding: (int)encoding,
+                    protobufFieldNumber: encoding == FoxRunEncoding.Protobuf ? 17 : 0);
+                var manifest = data.ToManifestMember();
+                var lowered = FoxRunReflectionGenerationModelLowerer.Lower(new[] { data.ToReflectionMember() });
+                var descriptor = Assert.Single(Assert.Single(lowered.Types).Members);
+                Assert.Equal(-1f, descriptor.DeclaredHz);
+                Assert.Equal(10f, descriptor.Hz);
+                Assert.Equal((int)encoding, manifest.Encoding);
+                Assert.Equal(encoding == 0 ? "inherit" : encoding == FoxRunEncoding.JSON ? "json" : "protobuf",
+                    descriptor.Encoding);
+                if (encoding == FoxRunEncoding.Protobuf)
+                {
+                    Assert.Equal(17, manifest.ProtobufMetadata.FieldNumber);
+                    Assert.Equal(17, descriptor.ProtobufMetadata.FieldNumber);
+                }
+            }
+        }
+
+        [Fact]
+        public void CollectionMemberRequiresTypeIdentity()
+        {
+            foreach (var name in new[] { "int[]", "System.Collections.Generic.IList<int>" })
+            {
+                var error = Assert.Throws<ArgumentException>(() =>
+                    new FoxrunCodeGenerator.MemberData("Values", name, "/values", 1f, ""));
+                Assert.Equal("rawType", error.ParamName);
+                Assert.Contains("Type-based constructor", error.Message, StringComparison.Ordinal);
+            }
+            var member = new FoxrunCodeGenerator.MemberData("Values", typeof(IList<int>), "field",
+                "Demo", "Collection", "/values", 1f, "");
+            Assert.True(member.IsArray);
+            Assert.Equal("System.Int32", member.ElementTypeName);
+        }
+
+        [Fact]
+        public void SchemaWriterRejectsNonFiniteRates()
+        {
+            foreach (var rate in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+            {
+                var contract = new FoxRunManifestContract("Demo.InputPort", "/bad", "Demo.InputPort",
+                    "json", "contract", "binding", "policy",
+                    new[] { new FoxRunManifestField("value", "value", "field", "System.Single", true, false) },
+                    new FoxRunManifestPolicy("", rate, 0f));
+                var type = new FoxRunManifestType("Demo.InputPort", new[] { contract });
+                var invalid = new FoxRunCanonicalManifest(1, "package", new FoxRunManifestGenerator("generator", 1),
+                    new FoxRunManifestSections(new FoxRunManifestFoxRunSection("foxhash", new[] { type })), "globalhash");
+                var error = Assert.Throws<ArgumentOutOfRangeException>(() => FoxRunSchemaInfoWriter.GenerateSource(invalid));
+                Assert.Contains("FoxRun policy float values must be finite.", error.Message, StringComparison.Ordinal);
+            }
+        }
+
+        [Fact]
         public void SignedZeroToleranceProducesIdenticalManifestAndHash()
         {
+            var literal = TypeExprEmitter.FloatLiteral(0.12345679f);
+            Assert.Equal("0.123456791f", literal);
+            var constants = CompileBoundaryHost("public const float Limit = " + literal + ";");
+            Assert.Equal(0.12345679f, constants.GetType().GetField("Limit").GetValue(null));
+            var precise = FoxRunManifestJsonWriter.WriteCanonical(BuildBoundaryManifest(0.12345679f));
+            Assert.Contains("\"tolerance\":0.123456791", precise, StringComparison.Ordinal);
             var positive = BuildBoundaryManifest(0f);
             var negative = BuildBoundaryManifest(BitConverter.Int32BitsToSingle(int.MinValue));
             Assert.Equal(positive.GlobalManifestHash, negative.GlobalManifestHash);
@@ -168,6 +232,42 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
             }
             return driver.GetRunResult();
+        }
+
+        [Fact]
+        public void GeneratedInputOnlyDispatchesWebSocketMembers()
+        {
+            const string external = @"[FoxRun(""/external"", Mode = FoxRunFlow.Subscribe,
+                SubscribeTransportId = ""unity2foxglove.r2fu"")] public int External;";
+            Assert.False(CompileBoundaryHost(external) is IFoxgloveInputSource);
+            var host = CompileBoundaryHost(external + @"[FoxRun(""/web"", Mode = FoxRunFlow.Subscribe)] public int Web;");
+            var input = Assert.IsAssignableFrom<IFoxgloveInputSource>(host);
+            Assert.Equal(1, input.FoxgloveInput_TopicCount);
+            var topic = input.FoxgloveInput_GetTopic(0);
+            Assert.Equal("/web", topic.Topic);
+            Assert.Equal("inherit", topic.Encoding);
+            Assert.False(topic.HasExplicitEncoding);
+            var bytes = System.Text.Encoding.UTF8.GetBytes("{\"Web\":17}");
+            Assert.False(input.FoxgloveInput_TryStage(0, bytes, "unknown", out var error));
+            Assert.Equal("Unsupported FoxRun inbound wire encoding.", error);
+            Assert.Equal(0, input.FoxgloveInput_Flush(1d, 60));
+            Assert.True(input.FoxgloveInput_TryStage(0, bytes, "json", out error), error);
+            Assert.Equal(0, host.GetType().GetField("Web").GetValue(host));
+            Assert.Equal(1, input.FoxgloveInput_Flush(2d, 60));
+            Assert.Equal(17, host.GetType().GetField("Web").GetValue(host));
+            Assert.Equal(0, host.GetType().GetField("External").GetValue(host));
+        }
+
+        private static object CompileBoundaryHost(string declaration)
+        {
+            var compilation = BoundaryCompilation(declaration, "partial");
+            GeneratorDriver driver = CSharpGeneratorDriver.Create(new FoxgloveLogSourceGenerator());
+            driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics);
+            Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+            using var image = new MemoryStream();
+            var emit = output.Emit(image);
+            Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
+            return Activator.CreateInstance(Assembly.Load(image.ToArray()).GetType("ContractHost", throwOnError: true));
         }
 
         private static CSharpCompilation BoundaryCompilation(string declaration, string modifiers)

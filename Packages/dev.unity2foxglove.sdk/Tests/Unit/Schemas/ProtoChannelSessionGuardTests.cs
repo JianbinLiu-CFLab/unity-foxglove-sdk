@@ -85,6 +85,8 @@ namespace FoxgloveSdk.UnitTests.Schemas
             var channel = CreateProtoChannel(assembly, manager, "/phase150/proto");
 
             Invoke(manager, "AdvanceSessionGeneration");
+            var replacement = CreateProtoChannel(assembly, manager, "/phase150/proto");
+            Assert.Equal(Get<uint>(channel, "ChannelId"), Get<uint>(replacement, "ChannelId"));
 
             var ex = Assert.Throws<TargetInvocationException>(
                 () => InvokeLog(channel, new Foxglove.KeyValuePair { Key = "phase", Value = "stale" }, 42UL));
@@ -92,6 +94,9 @@ namespace FoxgloveSdk.UnitTests.Schemas
             var inner = Assert.IsType<InvalidOperationException>(ex.InnerException);
             Assert.Contains("old session", inner.Message, StringComparison.Ordinal);
             Assert.Null(Get<byte[]>(manager, "LastPublishedPayload"));
+            InvokeLog(replacement, new Foxglove.KeyValuePair { Key = "phase", Value = "current" }, 43UL);
+            Assert.Equal(43UL, Get<ulong>(manager, "LastPublishedTimestampNs"));
+            Assert.Equal(Get<uint>(replacement, "ChannelId"), Get<uint>(manager, "LastPublishedChannelId"));
         }
 
         private static Assembly CompileProtoChannelHarness()
@@ -249,6 +254,7 @@ namespace Unity.FoxgloveSDK.Components
         public void AdvanceSessionGeneration()
         {
             CurrentChannelSessionGeneration++;
+            _nextChannelId = 1;
         }
     }
 }";
