@@ -224,7 +224,7 @@ class _RunCiTestsPart1:
         """Superseded dotnet and package runs should release hosted CI capacity."""
 
         for path, key in (
-            (DOTNET_WORKFLOW_PATH, "github.event.pull_request.number || github.sha"),
+            (DOTNET_WORKFLOW_PATH, "github.event.pull_request.number || github.ref"),
             (PACKAGE_WORKFLOW_PATH, "github.ref"),
         ):
             workflow = path.read_text(encoding="utf-8")
