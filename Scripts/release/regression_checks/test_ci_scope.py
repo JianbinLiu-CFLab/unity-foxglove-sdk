@@ -127,6 +127,7 @@ class CiScopeTests(unittest.TestCase):
                 "Tools/source_text_delegate_targets/FoxDelegateTargets.props",
                 "Scripts/validation/source_text_delegate_targets.tsv",
                 "NuGet.config",
+                "Scripts/release/windows_ros2_native_filter.py",
                 "Scripts/validation/source_text_inventory_behavior.py",
                 "Scripts/release/ci_scope.py",
                 "Scripts/release/push_evidence.py",

@@ -215,6 +215,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.release.regression_checks.test_rerun_dependency_gates",
     "Scripts.release.regression_checks.test_push_evidence",
     "Scripts.release.regression_checks.test_ci_scope",
+    "Scripts.release.regression_checks.test_windows_ros2_native",
     "Scripts.native.regression_checks.test_native_sources",
     "Scripts.package.regression_checks.test_validate_local_entrypoints",
     "Scripts.package.regression_checks.test_validate_phase186_package_matrix",

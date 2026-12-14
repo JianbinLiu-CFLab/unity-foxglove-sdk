@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -633,10 +634,11 @@ jobs:
 
   windows-ros2-native:
     name: "Windows: ROS2 Native xUnit with Jazzy runtime"
-    needs: push-evidence
+    needs: [push-evidence, linux-xunit, linux-python-regressions, optional-ros2-native]
     # Pull request code reaches the persistent runner only when the repository owner triggered the event.
     if: >-
       needs['push-evidence'].outputs.windows_ros2_native == 'true'
+      && (github.event_name != 'pull_request' || github.event.pull_request.draft != true)
       && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
       && (github.event_name != 'pull_request'
           || (github.event.pull_request.head.repo.full_name == github.repository
@@ -747,7 +749,12 @@ jobs:
 
       - name: Run Windows ROS2 Native xUnit gate
         shell: pwsh
-        run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityNative=true --logger "trx;LogFileName=unit-tests-windows-native.trx" --results-directory build/TestResults/WindowsRos2Native
+        run: |
+          $filter = python -I -B Scripts/release/windows_ros2_native_filter.py
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($filter)) {
+            throw 'Unable to generate the Windows ROS2 Native test filter.'
+          }
+          dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityNative=true --filter "$filter" --logger "trx;LogFileName=unit-tests-windows-native.trx" --results-directory build/TestResults/WindowsRos2Native -- RunConfiguration.TreatNoTestsAsError=true
 
       - name: Verify migrated Windows native behavior tests
         shell: pwsh
@@ -968,6 +975,7 @@ jobs:
           ADAPTER_RESULT: ${{ needs['optional-ros2-adapter'].result }}
           NATIVE_RESULT: ${{ needs['optional-ros2-native'].result }}
           PUSH_EVIDENCE_RESULT: ${{ needs['push-evidence'].result }}
+          PULL_REQUEST_DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == true }}
           WINDOWS_ROS2_NATIVE_REQUIRED: ${{ needs['push-evidence'].outputs.windows_ros2_native }}
           WINDOWS_ROS2_NATIVE_RESULT: ${{ needs['windows-ros2-native'].result }}
           WINDOWS_ROS2_NATIVE_EXPECTED: ${{ needs['push-evidence'].outputs.windows_ros2_native == 'true' && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner)) }}
@@ -981,6 +989,10 @@ jobs:
           echo "windows-ros2-native self-hosted gate required=$WINDOWS_ROS2_NATIVE_REQUIRED expected=$WINDOWS_ROS2_NATIVE_EXPECTED"
           if [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "true" ] && [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "false" ]; then
             echo "windows-ros2-native scope output is missing or invalid: $WINDOWS_ROS2_NATIVE_REQUIRED" >&2
+            failed=1
+          fi
+          if [ "$PULL_REQUEST_DRAFT" = "true" ] && [ "$WINDOWS_ROS2_NATIVE_EXPECTED" = "true" ]; then
+            echo "Draft pull request: self-hosted windows-ros2-native deferred until ready_for_review" >&2
             failed=1
           fi
           if [ "$WINDOWS_ROS2_NATIVE_EXPECTED" != "true" ] && [ "$WINDOWS_ROS2_NATIVE_RESULT" = "skipped" ]; then
