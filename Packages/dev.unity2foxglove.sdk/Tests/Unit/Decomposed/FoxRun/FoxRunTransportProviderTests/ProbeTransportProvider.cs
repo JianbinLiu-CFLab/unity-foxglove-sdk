@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.Tests
 {
     public sealed partial class FoxRunTransportProviderTests
     {
-        private sealed class ProbeTransportProvider : IFoxRunTransportProvider
+        internal sealed class ProbeTransportProvider : IFoxRunTransportProvider
         {
             public ProbeTransportProvider(string id, FoxRunTransportCapabilities capabilities)
             {
