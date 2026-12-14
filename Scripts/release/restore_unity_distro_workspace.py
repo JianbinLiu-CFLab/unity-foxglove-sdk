@@ -114,7 +114,11 @@ def _relative(project: Path, path: Path) -> str:
 
 
 def _absolute(project: Path, relative_path: str) -> Path:
-    return project / Path(relative_path)
+    root = project.resolve()
+    candidate = (root / Path(relative_path)).resolve()
+    if candidate == root or root not in candidate.parents:
+        raise RuntimeError(f"Journal path escapes the Unity project: {relative_path}")
+    return candidate
 
 
 def _write_phase(state_path: Path, state: dict[str, object], phase: str, completed: int) -> None:
@@ -137,8 +141,8 @@ def _prepare(workspace: Path, distro: str, run_id: str) -> None:
     if not manifest.is_file():
         raise RuntimeError(f"Unity manifest is missing: {manifest}")
 
-    if any(character in run_id for character in "/\\"):
-        raise RuntimeError("run id must not contain a path separator")
+    if run_id and any(character not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for character in run_id):
+        raise RuntimeError("run id contains an unsupported character")
     token = run_id or uuid.uuid4().hex
     manifest_backup = state_root / f"{distro}-{token}.manifest.json"
     lock_backup = state_root / f"{distro}-{token}.lock.json"
@@ -261,7 +265,7 @@ def _restore_new_state(workspace: Path, state_path: Path) -> None:
             if value:
                 _absolute(project, str(value)).unlink(missing_ok=True)
         state_path.unlink(missing_ok=True)
-    except (json.JSONDecodeError, OSError, TypeError, ValueError, RuntimeError):
+    except (json.JSONDecodeError, KeyError, OSError, TypeError, ValueError, RuntimeError):
         corrupt = state_path.with_name(f"{state_path.name}.corrupt-{uuid.uuid4().hex}")
         state_path.replace(corrupt)
         distro = state_path.name.split(".", 1)[0]
