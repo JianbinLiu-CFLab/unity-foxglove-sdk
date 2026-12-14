@@ -267,11 +267,12 @@ class _RunCiTestsPart2:
             "distro_compile": "false",
             "packaged_typesupport": "false",
             "rerun_integration": "false",
-            "rerun_il2cpp": "false",
+            "rerun_il2cpp": "none",
         }
         unity = {**skip, "unity_required": "true"}
         rerun = {**unity, "rerun_integration": "true"}
-        rerun_players = {**rerun, "rerun_il2cpp": "true"}
+        rerun_adapter = {**rerun, "rerun_il2cpp": "combined-positive"}
+        rerun_players = {**rerun, "rerun_il2cpp": "all"}
         packaged = {**unity, "packaged_typesupport": "true"}
         full_unity = {**packaged, "distro_compile": "true"}
         cases = [
@@ -301,7 +302,6 @@ class _RunCiTestsPart2:
             "Unity2Foxglove/Assets/Foo.cs",
             "Unity2Foxglove/Packages/manifest.json",
             "Unity2Foxglove/Packages/packages-lock.json",
-            "Unity2Foxglove/ProjectSettings/ProjectVersion.txt",
             f"{sdk}/Foo.asmdef",
             f"{sdk}/Foo.asmref",
             f"{sdk}/Runtime/Foo.cs.meta",
@@ -310,20 +310,32 @@ class _RunCiTestsPart2:
             path = f"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{distro}.win64/Runtime/Foo.cs"
             cases.append((path, {path: "new"}, expected))
         for path in (
-            "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
-            f"{sdk}/Runtime/Components/FoxRun/Transport/FoxRunTransportContracts.cs",
-            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs",
+            "Packages/dev.unity2foxglove.rerun/Tests/Runtime/RerunAdapterContractTests.cs",
             "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_uniqueness_tests.py",
             "Scripts/release/regression_checks/test_rerun_dependency_gates.py",
         ):
             cases.append((path, {path: "new"}, rerun))
         for path in (
+            "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
+            "Packages/dev.unity2foxglove.rerun/Runtime/Unity.FoxgloveSDK.Rerun.asmdef",
+            "Packages/dev.unity2foxglove.rerun/package.json",
+            f"{sdk}/Runtime/Components/FoxRun/Transport/FoxRunTransportContracts.cs",
+            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs",
+        ):
+            cases.append((path, {path: "new"}, rerun_adapter))
+        for path in (
             f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll",
             f"{sdk}/Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
             "Scripts/release/run_rerun_integration_validation.py",
             "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json",
+            "Unity2Foxglove/ProjectSettings/ProjectSettings.asset",
+            "Unity2Foxglove/ProjectSettings/ProjectVersion.txt",
         ):
             cases.append((path, {path: "new"}, rerun_players))
+        cases.append(("adapter and shared plugin", {
+            "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs": "new",
+            f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll": "new",
+        }, rerun_players))
         cases.extend((path, {path: "new"}, skip) for path in (
             "README.md", "Scripts/release/run_ci.py", ".github/workflows/test.yml",
         ))
@@ -366,20 +378,25 @@ class _RunCiTestsPart2:
 
             subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
             commit_unity_scope_paths(repo, {catalog: registrations([edit], [play, "Unity.Tests.PlayMode.Second"], [sdk_test])})
-            head = commit_unity_scope_paths(repo, {"README.md": "new"})
+            readme = commit_unity_scope_paths(repo, {"README.md": "new"})
+            plugin = commit_unity_scope_paths(repo, {f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll": "new"})
             editor_on_request = {**full_unity, "rerun_integration": "true"}
-            players_on_request = {**editor_on_request, "rerun_il2cpp": "true"}
-            for event, before, extra, expected in (
-                ("push", base, {}, unity),
-                ("push", base, {"PUSH_COVERED": "false"}, unity),
-                ("push", base, {"PUSH_COVERED": "true"}, skip),
-                ("push", "0" * 40, {}, unity),
-                ("workflow_dispatch", "", {}, full_unity),
-                ("workflow_dispatch", "", {"RERUN_INPUT": "skip"}, full_unity),
-                ("workflow_dispatch", "", {"RERUN_INPUT": "editor"}, editor_on_request),
-                ("workflow_dispatch", "", {"RERUN_INPUT": "il2cpp"}, players_on_request),
-            ):
-                with self.subTest(event=event, before=before, extra=extra):
+            players_on_request = {**editor_on_request, "rerun_il2cpp": "all"}
+            events = [
+                ("push", readme, base, {}, unity),
+                ("push", readme, base, {"PUSH_COVERED": "false"}, unity),
+                ("push", readme, base, {"PUSH_COVERED": "true"}, skip),
+                ("push", readme, "0" * 40, {}, unity),
+            ]
+            for head in (readme, plugin):
+                events.extend((
+                    ("workflow_dispatch", head, "", {}, full_unity),
+                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "skip"}, full_unity),
+                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "editor"}, editor_on_request),
+                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "il2cpp"}, players_on_request),
+                ))
+            for event, head, before, extra, expected in events:
+                with self.subTest(event=event, plugin=head == plugin, before=before, extra=extra):
                     output.write_text("", encoding="utf-8")
                     result = run_unity_gate_step(
                         repo, "unity_scope", EVENT_NAME=event, BEFORE_SHA=before, DISTRO_INPUT="humble",

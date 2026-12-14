@@ -390,6 +390,38 @@ class RerunDependencyGateTests(unittest.TestCase):
         expected_commit = gate.load_dependency_lock()["rerun_repository"]["commit"]
         self.assertEqual(expected_commit, runner.RERUN_COMMIT)
 
+    def test_integration_validation_builds_only_the_requested_players(self) -> None:
+        """Every mode runs in the Editor while IL2CPP follows the requested selection."""
+        from Scripts.release import run_rerun_integration_validation as runner
+
+        modes = ("foxglove-only", "rerun-only", "combined-negative", "combined-positive")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            unity = root / "Unity.exe"
+            unity.touch()
+            manifest = root / "rerun/Packages/dev.unity2rerun.sdk/package.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text("{}", encoding="utf-8")
+            for arguments, expected in (
+                ([], modes),
+                (["--il2cpp", "all"], modes),
+                (["--il2cpp", "combined-positive"], ("combined-positive",)),
+                (["--il2cpp", "none"], ()),
+                (["--skip-il2cpp"], ()),
+            ):
+                with self.subTest(arguments), \
+                        mock.patch.object(runner, "_validate_three_package_dependency_gates", return_value="c"), \
+                        mock.patch.object(runner, "_create_project"), \
+                        mock.patch.object(runner, "_run_mode", return_value={}) as run_mode, \
+                        mock.patch("builtins.print"):
+                    self.assertEqual(0, runner.main([
+                        "--unity", str(unity), "--rerun-sdk-path", str(root / "rerun"),
+                        "--output", str(root / "out"), *arguments,
+                    ]))
+                    self.assertEqual(modes, tuple(call.args[2] for call in run_mode.call_args_list))
+                    self.assertEqual(
+                        expected, tuple(call.args[2] for call in run_mode.call_args_list if call.args[3]))
+
     def test_integration_validation_ownership_assertions_fail_closed(self) -> None:
         """Negative and positive PluginImporter ownership checks must fail closed on incomplete evidence."""
         from Scripts.release import run_rerun_integration_validation as runner

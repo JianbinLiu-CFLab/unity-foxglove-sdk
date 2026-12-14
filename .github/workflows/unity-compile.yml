@@ -74,14 +74,15 @@ jobs:
           set -euo pipefail
           if [ "$EVENT_NAME" = "push" ] && [ "${PUSH_COVERED:-}" = "true" ]; then
             echo "The merged pull request already passed unity-required for this tree."
-            printf '%s=false\n' unity_required distro_compile packaged_typesupport rerun_integration rerun_il2cpp >> "$GITHUB_OUTPUT"
+            printf '%s=false\n' unity_required distro_compile packaged_typesupport rerun_integration >> "$GITHUB_OUTPUT"
+            echo "rerun_il2cpp=none" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           required=false
           distro_compile=false
           packaged_typesupport=false
           rerun_integration=false
-          rerun_il2cpp=false
+          rerun_il2cpp=none
           paths_file="$(mktemp)"
           trap 'rm -f "$paths_file"' EXIT
           changed=()
@@ -95,7 +96,7 @@ jobs:
             fi
             case "${RERUN_INPUT:-skip}" in
               editor) rerun_integration=true ;;
-              il2cpp) rerun_integration=true; rerun_il2cpp=true ;;
+              il2cpp) rerun_integration=true; rerun_il2cpp=all ;;
             esac
           else
             diff_base="$BEFORE_SHA"
@@ -168,12 +169,21 @@ jobs:
             required=true
           fi
 
-          if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/|^Packages/dev\.unity2foxglove\.sdk/(Plugins/Google\.Protobuf|Runtime/Plugins/compression|Runtime/Components/FoxRun/Transport)/|^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/Manager/FoxgloveManager\.FoxRunTransportProviders\.cs$|^Scripts/release/run_rerun_integration_validation\.py$|^Scripts/release/regression_checks/test_release_tooling/rerun_dependency_(lock\.json|uniqueness_tests\.py)$|^Scripts/release/regression_checks/test_rerun_dependency_gates\.py$' >/dev/null; then
-            rerun_integration=true
-            required=true
-          fi
-          if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.sdk/(Plugins/Google\.Protobuf|Runtime/Plugins/compression)/|^Scripts/release/run_rerun_integration_validation\.py$|^Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock\.json$' >/dev/null; then
-            rerun_il2cpp=true
+          if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
+            if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/|^Scripts/release/regression_checks/(test_rerun_dependency_gates|test_release_tooling/rerun_dependency_uniqueness_tests)\.py$' >/dev/null; then
+              rerun_integration=true
+            fi
+            if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/(Runtime/|package\.json$)|^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/(FoxRun/Transport/|Manager/FoxgloveManager\.FoxRunTransportProviders\.cs$)' >/dev/null; then
+              rerun_integration=true
+              rerun_il2cpp=combined-positive
+            fi
+            if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.sdk/(Plugins/Google\.Protobuf|Runtime/Plugins/compression)/|^Unity2Foxglove/ProjectSettings/Project(Settings\.asset|Version\.txt)$|^Scripts/release/(run_rerun_integration_validation\.py|regression_checks/test_release_tooling/rerun_dependency_lock\.json)$' >/dev/null; then
+              rerun_integration=true
+              rerun_il2cpp=all
+            fi
+            if [ "$rerun_integration" = "true" ]; then
+              required=true
+            fi
           fi
 
           printf 'Changed paths:\n'
@@ -698,7 +708,7 @@ jobs:
           --rerun-sdk-path build/external/unity-rerun-sdk
           --output build/226b/rerun-integration
           --timeout-seconds 3600
-          ${{ needs.unity_scope.outputs.rerun_il2cpp != 'true' && '--skip-il2cpp' || '' }}
+          --il2cpp ${{ needs.unity_scope.outputs.rerun_il2cpp }}
 
       - name: Upload Unity Rerun integration diagnostics
         if: always()

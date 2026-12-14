@@ -33,9 +33,15 @@ def _github_api(path: str) -> dict:
 
 
 def _merged_head(before: str) -> str | None:
-    """Return the merged head when the push is one merge that left its tree unchanged."""
+    """Return the merged head when its pull request run must have tested the pushed tree.
+
+    A pull request run checks out the head merged into main as it was at that time. When the
+    head already contains the previous main revision, that merge is the head tree itself.
+    """
     parents = _git("rev-list", "--parents", "-n", "1", "HEAD").split()[1:]
     if len(parents) != 2 or parents[0] != before:
+        return None
+    if _git("merge-base", *parents) != before:
         return None
     if _git("rev-parse", "HEAD^{tree}") != _git("rev-parse", "HEAD^2^{tree}"):
         return None
@@ -65,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         head = _merged_head(args.before)
         if head is None:
-            reason = "the push is not a single merge of an unchanged pull request tree"
+            reason = "the push is not a single merge of an up-to-date pull request head"
         else:
             covered = _job_passed(os.environ["GITHUB_REPOSITORY"], args.workflow, args.job, head)
             reason = f"pull request head {head} {'passed' if covered else 'has no successful'} {args.job}"

@@ -115,6 +115,15 @@ class PushEvidenceTests(unittest.TestCase):
         self._merge_feature()
         self.assertEqual(("covered=false\n", []), self._covered(before, []))
 
+    def test_merge_of_an_outdated_head_is_not_covered(self) -> None:
+        """Main may have held other content when the outdated head was tested."""
+        self._commit_file("reverted.txt")
+        self._run_git("revert", "--no-edit", "HEAD")
+        before = self._run_git("rev-parse", "HEAD")
+        self._merge_feature()
+        self.assertEqual(self._run_git("rev-parse", "HEAD^{tree}"), self._run_git("rev-parse", "HEAD^2^{tree}"))
+        self.assertEqual(("covered=false\n", []), self._covered(before, []))
+
     def test_direct_commit_is_not_covered(self) -> None:
         """A commit without a merged pull request head has no reusable evidence."""
         self._commit_file("direct.txt")

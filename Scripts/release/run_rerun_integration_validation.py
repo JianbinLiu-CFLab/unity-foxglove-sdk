@@ -676,7 +676,7 @@ def run(
     rerun_sdk: Path,
     output: Path,
     timeout: int,
-    run_il2cpp: bool,
+    il2cpp: str,
     allow_unlocked_rerun_checkout: bool = False,
     selected_modes: tuple[str, ...] | None = None,
 ) -> int:
@@ -718,7 +718,7 @@ def run(
         for mode, include_sdk, include_rerun, include_adapter, defines in modes:
             project = workspace_root / short_codes[mode]
             _create_project(project, rerun_sdk, mode, include_sdk, include_rerun, include_adapter, defines)
-            results[mode] = _run_mode(unity, project, mode, run_il2cpp, timeout, output / mode)
+            results[mode] = _run_mode(unity, project, mode, il2cpp in ("all", mode), timeout, output / mode)
             shutil.rmtree(project, ignore_errors=True)
     finally:
         shutil.rmtree(workspace_root, ignore_errors=True)
@@ -741,7 +741,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rerun-sdk-path", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=REPO_ROOT / "build" / "226b" / "rerun-integration")
     parser.add_argument("--timeout-seconds", type=int, default=3600)
-    parser.add_argument("--skip-il2cpp", action="store_true")
+    parser.add_argument("--il2cpp", choices=("none", "combined-positive", "all"), default="all")
+    parser.add_argument("--skip-il2cpp", dest="il2cpp", action="store_const", const="none")
     parser.add_argument("--allow-unlocked-rerun-checkout", action="store_true")
     parser.add_argument("--modes", default="")
     args = parser.parse_args(argv)
@@ -752,7 +753,7 @@ def main(argv: list[str] | None = None) -> int:
             args.rerun_sdk_path,
             args.output,
             args.timeout_seconds,
-            not args.skip_il2cpp,
+            args.il2cpp,
             allow_unlocked_rerun_checkout=args.allow_unlocked_rerun_checkout,
             selected_modes=selected_modes,
         )
