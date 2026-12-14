@@ -78,6 +78,12 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         [Fact]
         public void SignedZeroToleranceProducesIdenticalManifestAndHash()
         {
+            var literal = TypeExprEmitter.FloatLiteral(0.12345679f);
+            Assert.Equal("0.123456791f", literal);
+            var constants = CompileBoundaryHost("public const float Limit = " + literal + ";");
+            Assert.Equal(0.12345679f, constants.GetType().GetField("Limit").GetValue(null));
+            var precise = FoxRunManifestJsonWriter.WriteCanonical(BuildBoundaryManifest(0.12345679f));
+            Assert.Contains("\"tolerance\":0.123456791", precise, StringComparison.Ordinal);
             var positive = BuildBoundaryManifest(0f);
             var negative = BuildBoundaryManifest(BitConverter.Int32BitsToSingle(int.MinValue));
             Assert.Equal(positive.GlobalManifestHash, negative.GlobalManifestHash);
@@ -168,6 +174,42 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
             }
             return driver.GetRunResult();
+        }
+
+        [Fact]
+        public void GeneratedInputOnlyDispatchesWebSocketMembers()
+        {
+            const string external = @"[FoxRun(""/external"", Mode = FoxRunFlow.Subscribe,
+                SubscribeTransportId = ""unity2foxglove.r2fu"")] public int External;";
+            Assert.False(CompileBoundaryHost(external) is IFoxgloveInputSource);
+            var host = CompileBoundaryHost(external + @"[FoxRun(""/web"", Mode = FoxRunFlow.Subscribe)] public int Web;");
+            var input = Assert.IsAssignableFrom<IFoxgloveInputSource>(host);
+            Assert.Equal(1, input.FoxgloveInput_TopicCount);
+            var topic = input.FoxgloveInput_GetTopic(0);
+            Assert.Equal("/web", topic.Topic);
+            Assert.Equal("inherit", topic.Encoding);
+            Assert.False(topic.HasExplicitEncoding);
+            var bytes = System.Text.Encoding.UTF8.GetBytes("{\"Web\":17}");
+            Assert.False(input.FoxgloveInput_TryStage(0, bytes, "unknown", out var error));
+            Assert.Equal("Unsupported FoxRun inbound wire encoding.", error);
+            Assert.Equal(0, input.FoxgloveInput_Flush(1d, 60));
+            Assert.True(input.FoxgloveInput_TryStage(0, bytes, "json", out error), error);
+            Assert.Equal(0, host.GetType().GetField("Web").GetValue(host));
+            Assert.Equal(1, input.FoxgloveInput_Flush(2d, 60));
+            Assert.Equal(17, host.GetType().GetField("Web").GetValue(host));
+            Assert.Equal(0, host.GetType().GetField("External").GetValue(host));
+        }
+
+        private static object CompileBoundaryHost(string declaration)
+        {
+            var compilation = BoundaryCompilation(declaration, "partial");
+            GeneratorDriver driver = CSharpGeneratorDriver.Create(new FoxgloveLogSourceGenerator());
+            driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics);
+            Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+            using var image = new MemoryStream();
+            var emit = output.Emit(image);
+            Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
+            return Activator.CreateInstance(Assembly.Load(image.ToArray()).GetType("ContractHost", throwOnError: true));
         }
 
         private static CSharpCompilation BoundaryCompilation(string declaration, string modifiers)

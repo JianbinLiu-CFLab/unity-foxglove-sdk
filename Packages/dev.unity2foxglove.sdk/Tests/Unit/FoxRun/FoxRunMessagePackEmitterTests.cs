@@ -253,6 +253,93 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         }
 
         [Fact]
+        public void CompiledPublisherResolvesRatesAndRejectsUnknownPolicyIndices()
+        {
+            var assembly = CompileGenerated(@"
+using Unity.FoxgloveSDK.Components;
+namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System.Attribute { } }
+public partial class Rates
+{
+    [FoxRun(""/inherited"")] public int Inherited;
+    [FoxRun(""/zero"", Hz = 0f)] public int Zero;
+    [FoxRun(""/mixed"", Hz = 3f)] public int Slow;
+    [FoxRun(""/mixed"", Hz = 7f)] public int Fast;
+    [FoxRun(""/change"", Policy = FoxRunPolicy.Change)] public int Value;
+}");
+            var host = Activator.CreateInstance(assembly.GetType("Rates", throwOnError: true));
+            var getTopic = FindGeneratedInterface(host, "IFoxgloveLogSource").GetMethod("FoxgloveLog_GetTopic");
+            var inherited = Assert.IsType<FoxgloveLogTopicInfo>(getTopic.Invoke(host, new object[] { FindTopicIndex(host, "/inherited") }));
+            var zero = Assert.IsType<FoxgloveLogTopicInfo>(getTopic.Invoke(host, new object[] { FindTopicIndex(host, "/zero") }));
+            var mixed = Assert.IsType<FoxgloveLogTopicInfo>(getTopic.Invoke(host, new object[] { FindTopicIndex(host, "/mixed") }));
+            Assert.False(inherited.HasExplicitHz);
+            Assert.Equal(10f, inherited.Hz);
+            Assert.True(zero.HasExplicitHz);
+            Assert.Equal(10f, zero.Hz);
+            Assert.Equal(7f, mixed.Hz);
+
+            var policy = FindGeneratedInterface(host, "IFoxgloveLogPolicySource");
+            var should = policy.GetMethod("FoxgloveLog_ShouldPublish");
+            var mark = policy.GetMethod("FoxgloveLog_MarkPublished");
+            var index = FindTopicIndex(host, "/change");
+            Assert.False(Assert.IsType<bool>(should.Invoke(host, new object[] { -1, 1d })));
+            mark.Invoke(host, new object[] { -1, 1d });
+            Assert.True(Assert.IsType<bool>(should.Invoke(host, new object[] { index, 1d })));
+            mark.Invoke(host, new object[] { index, 1d });
+            Assert.False(Assert.IsType<bool>(should.Invoke(host, new object[] { index, 1.001d })));
+        }
+
+        [Fact]
+        public void CompiledPublishersDeliverTypedWirePayloads()
+        {
+            var assembly = CompileGenerated(@"
+using Unity.FoxgloveSDK.Components;
+namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System.Attribute { } }
+public partial class WireHost
+{
+    [FoxRun(""/json"", Encoding = FoxRunEncoding.JSON)] public int? Count;
+    [FoxRun(""/json"", Encoding = FoxRunEncoding.JSON)] public string Text;
+    [FoxRun(""/proto"", Mode = FoxRunFlow.PublishAndSubscribe, Encoding = FoxRunEncoding.Protobuf,
+        ProtobufFieldNumber = 17)] public int Value;
+}");
+            var type = assembly.GetType("WireHost", throwOnError: true);
+            var host = Activator.CreateInstance(type);
+            var json = FindTopicIndex(host, "/json");
+            var proto = FindTopicIndex(host, "/proto");
+            var sink = new GeneratedRecordingSink();
+            using var router = new FoxTopicSinkRouter();
+            router.AddSink(sink);
+            Assert.True(router.Register(GetContract(host, json)));
+            Assert.True(router.Register(GetContract(host, proto), FoxRunEncoding.Protobuf));
+            const string text = "a\n\"b\\";
+            type.GetField("Text").SetValue(host, text);
+            foreach (var value in new int?[] { null, int.MinValue, int.MaxValue })
+            {
+                type.GetField("Count").SetValue(host, value);
+                Assert.True(BeginCapture(host, json));
+                PublishToSinks(host, json, router, 11UL);
+                EndCapture(host, json);
+                using var document = System.Text.Json.JsonDocument.Parse(sink.LastPayload);
+                Assert.Equal(text, document.RootElement.GetProperty("Text").GetString());
+                var number = document.RootElement.GetProperty("Count");
+                if (value.HasValue)
+                    Assert.Equal(value.Value, number.GetInt32());
+                else
+                    Assert.Equal(System.Text.Json.JsonValueKind.Null, number.ValueKind);
+            }
+
+            type.GetField("Value").SetValue(host, 42);
+            Assert.True(BeginCapture(host, proto));
+            PublishToSinks(host, proto, router, 12UL);
+            EndCapture(host, proto);
+            Assert.Equal(new byte[] { 0x88, 0x01, 42 }, sink.LastPayload);
+            var input = Assert.IsAssignableFrom<IFoxgloveInputSource>(host);
+            Assert.False(input.FoxgloveInput_TryStage(0, new byte[] { 0x88 }, "protobuf", out _));
+            Assert.True(input.FoxgloveInput_TryStage(0, new byte[] { 0x88, 0x01, 7 }, "protobuf", out var error), error);
+            Assert.Equal(1, input.FoxgloveInput_Flush(1d, 60));
+            Assert.Equal(7, type.GetField("Value").GetValue(host));
+        }
+
+        [Fact]
         [Trait("Phase", "185-F")]
         public void NullableUnityValuePublisherCompilesAndEmitsNil()
         {

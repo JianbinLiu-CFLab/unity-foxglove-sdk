@@ -21,6 +21,11 @@ namespace Unity.FoxgloveSDK.UnitTests
         {
             Assert.True(FoxgloveProtoSchemaCatalog.TryGetByClrType(typeof(Foxglove.SceneUpdate), out var entry));
             Assert.Equal(FoxgloveSchemaDefinitions.SceneUpdateSchemaName, entry.SchemaName);
+            foreach (var expected in FoxgloveProtoSchemaCatalog.Entries)
+            {
+                Assert.True(FoxgloveProtoSchemaCatalog.TryGetByClrType(expected.ClrType, out var actual));
+                Assert.Same(expected, actual);
+            }
         }
 
         [Fact]

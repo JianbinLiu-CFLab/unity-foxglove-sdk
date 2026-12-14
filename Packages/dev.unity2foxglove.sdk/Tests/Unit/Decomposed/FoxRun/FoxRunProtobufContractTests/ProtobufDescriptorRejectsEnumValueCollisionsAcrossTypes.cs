@@ -325,6 +325,19 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         [Trait("Phase", "186-A")]
         public void SchemaInfoWriterEmitsValidSyntaxAfterNeutralSubscriptionBindings()
         {
+            foreach (var rate in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+            {
+                var contract = new FoxRunManifestContract("Demo.InputPort", "/bad", "Demo.InputPort",
+                    "json", "contract", "binding", "policy",
+                    new[] { new FoxRunManifestField("value", "value", "field", "System.Single", true, false) },
+                    new FoxRunManifestPolicy("", rate, 0f));
+                var type = new FoxRunManifestType("Demo.InputPort", new[] { contract });
+                var invalid = new FoxRunCanonicalManifest(1, "package", new FoxRunManifestGenerator("generator", 1),
+                    new FoxRunManifestSections(new FoxRunManifestFoxRunSection("foxhash", new[] { type })), "globalhash");
+                var error = Assert.Throws<ArgumentOutOfRangeException>(() => FoxRunSchemaInfoWriter.GenerateSource(invalid));
+                Assert.Contains("FoxRun policy float values must be finite.", error.Message, StringComparison.Ordinal);
+            }
+
             var manifest = FoxRunManifestBuilder.Build(
                 new[]
                 {
