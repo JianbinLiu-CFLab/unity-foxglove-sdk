@@ -264,6 +264,23 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             Assert.False(invoked);
         }
 
+        [FoxRunMessage("/aggregate")]
+        private sealed class GenerationAggregateProbe
+        {
+            [FoxRunField("value")]
+            public int Value = 1;
+        }
+
+        [Fact]
+        public void ReflectionScannerIdentifiesAggregateFields()
+        {
+            var scan = typeof(FoxrunCodeGenerator).GetMethod("ScanType", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(scan);
+            var scanned = Assert.IsType<List<FoxrunCodeGenerator.MemberData>>(
+                scan.Invoke(null, new object[] { typeof(GenerationAggregateProbe) }));
+            Assert.True(Assert.Single(scanned).IsAggregateMember);
+        }
+
         [Fact]
         public void PlayerServiceScanRejectsInvalidSignaturesAndDtos()
         {
