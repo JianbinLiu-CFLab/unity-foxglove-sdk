@@ -72,6 +72,151 @@ def _write_project_settings(source: Path, destination: Path, defines: tuple[str,
     destination.write_text(text, encoding="utf-8")
 
 
+def _generate_foxrun_sources(project: Path, probe_root: Path) -> None:
+    """Generate the temporary project's FoxRun partials with the packaged analyzer."""
+    unity_project = REPO_ROOT / "Unity2Foxglove"
+    artifacts = unity_project / "Library" / "Bee" / "artifacts" / "1900b0aE.dag"
+    rsp_path = artifacts / "Unity.FoxgloveSDK.rsp"
+    if not rsp_path.is_file():
+        raise RuntimeError(f"Unity SDK compiler references not found: {rsp_path}")
+
+    def compiler_arguments() -> list[str]:
+        lines = rsp_path.read_text(encoding="utf-8-sig").splitlines()
+        arguments = []
+        for line in lines:
+            if line.startswith(("-out:", "-refout:", "-r:", "-analyzer:", "/additionalfile:")):
+                continue
+            if line.startswith('"'):
+                continue
+            arguments.append(line)
+        for line in lines:
+            if not line.startswith("-r:"):
+                continue
+            value = line[3:].strip().strip('"')
+            reference = Path(value)
+            if not reference.is_absolute():
+                reference = unity_project / reference
+            arguments.append(f'-r:"{reference.resolve()}"')
+        for name in ("Unity.FoxgloveSDK.ref.dll", "Unity.RerunSDK.ref.dll", "Unity.FoxgloveSDK.Rerun.ref.dll"):
+            reference = artifacts / name
+            if reference.is_file():
+                arguments.append(f'-r:"{reference.resolve()}"')
+        return arguments
+
+    csc = DEFAULT_UNITY.parent / "Data" / "DotNetSdkRoslyn" / "csc.dll"
+    dotnet = DEFAULT_UNITY.parent / "Data" / "NetCoreRuntime" / "dotnet.exe"
+    analyzer = REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "SourceGenerators" / "analyzers" / "dotnet" / "cs" / "FoxgloveLogSourceGenerator.dll"
+    if not csc.is_file() or not dotnet.is_file() or not analyzer.is_file():
+        raise RuntimeError("Unity Roslyn compiler or FoxRun analyzer is unavailable")
+
+    def generate(name: str, output: Path, sources: list[Path]) -> None:
+        output.mkdir(parents=True, exist_ok=True)
+        intermediate = project / "GeneratorBuild" / name
+        intermediate.mkdir(parents=True, exist_ok=True)
+        response = intermediate / "generator.rsp"
+        dll = intermediate / "generator.dll"
+        arguments = compiler_arguments()
+        arguments.extend([
+            f'-out:"{dll.resolve()}"',
+            f'-generatedfilesout:"{output.resolve()}"',
+            f'-analyzer:"{analyzer.resolve()}"',
+            *[f'"{source.resolve()}"' for source in sources],
+        ])
+        response.write_text("\n".join(arguments), encoding="utf-8")
+        result = subprocess.run(
+            [str(dotnet), str(csc), f'@{response.resolve()}'],
+            cwd=unity_project,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(
+                "FoxRun source generation failed\n" + result.stdout + result.stderr)
+
+    generated_capture = project / "Assets" / "Capture"
+    generate("capture", generated_capture, [generated_capture / "CapturePlayer.cs"])
+    generated_tests = probe_root / "Generated"
+    generate(
+        "tests",
+        generated_tests,
+        [
+            probe_root / "RerunCaptureProbe.cs",
+            probe_root / "RerunExplicitProbe.cs",
+        ],
+    )
+
+
+def _write_capture_probes(project: Path, adapter_package: Path) -> Path:
+    probe_root = project / "Assets" / "CaptureProbes"
+    probe_root.mkdir(parents=True, exist_ok=True)
+    for name in ("RerunCaptureProbe.cs", "RerunExplicitProbe.cs"):
+        shutil.copy2(
+            adapter_package / "Tests" / "Runtime" / name,
+            probe_root / name,
+        )
+    _write_json(
+        probe_root / "RerunCaptureProbes.asmdef",
+        {
+            "name": "RerunCaptureProbes",
+            "references": ["Unity.FoxgloveSDK", "Unity.FoxgloveSDK.Rerun", "Unity.RerunSDK"],
+            "autoReferenced": False,
+        },
+    )
+    tests_asmdef = adapter_package / "Tests" / "Runtime" / "Unity.FoxgloveSDK.Rerun.Tests.asmdef"
+    tests = json.loads(tests_asmdef.read_text(encoding="utf-8"))
+    tests["references"] = [*tests.get("references", []), "RerunCaptureProbes"]
+    _write_json(tests_asmdef, tests)
+    for name in ("RerunCaptureProbe.cs", "RerunExplicitProbe.cs"):
+        (adapter_package / "Tests" / "Runtime" / name).unlink()
+    return probe_root
+
+
+def _write_capture_player(project: Path, references: list[str]) -> None:
+    runtime = project / "Assets" / "Capture"
+    _write_json(runtime / "CapturePlayer.asmdef", {
+        "name": "CapturePlayer",
+        "references": references,
+        "autoReferenced": True,
+    })
+    (runtime / "CapturePlayer.cs").write_text(
+        """using System.Collections;
+using UnityEngine;
+using Unity.FoxgloveSDK.Components;
+
+public sealed partial class CapturePlayer : MonoBehaviour
+{
+    private int _reads;
+
+    [FoxRun("/player/value", Policy = FoxRunPolicy.Trigger)]
+    private int CaptureValue => ++_reads;
+
+    private IEnumerator Start()
+    {
+        yield return null;
+        var manager = GetComponent<FoxgloveManager>();
+        var capture = (IFoxglovePublishCaptureSource)this;
+        if (manager.IsRunning || !capture.FoxgloveLog_BeginCapture(0))
+        {
+            Application.Quit(1);
+            yield break;
+        }
+        var published = manager.PublishGeneratedTransports(
+            this, 0, "/player/value", null, 1700000000000000123UL);
+        capture.FoxgloveLog_EndCapture(0);
+        manager.enabled = false;
+        if (_reads != 1 || !published.AllAccepted || published.Accepted != 1)
+        {
+            Application.Quit(2);
+            yield break;
+        }
+        Debug.Log("RERUN_PLAYER_CAPTURE_OK");
+        Application.Quit(0);
+    }
+}
+""", encoding="utf-8")
+
+
 def _write_il2cpp_builder(project: Path, mode: str) -> None:
     """Write the Editor asmdef and build entry point for Windows Standalone IL2CPP verification."""
     editor_dir = project / "Assets" / "Editor"
@@ -95,6 +240,20 @@ def _write_il2cpp_builder(project: Path, mode: str) -> None:
             "        host.AddComponent<Unity.FoxgloveSDK.Components.FoxgloveManager>();",
             "        host.AddComponent<Unity.FoxgloveSDK.Rerun.RerunTransportProvider>();",
         ]
+    if mode == "combined-positive":
+        _write_capture_player(project, references)
+        references = [*references, "CapturePlayer"]
+        scene_setup_lines.extend([
+            "        var manager = host.GetComponent<Unity.FoxgloveSDK.Components.FoxgloveManager>();",
+            "        var serialized = new SerializedObject(manager);",
+            '        serialized.FindProperty("_foxgloveOutputEnabled").boolValue = false;',
+            "        serialized.ApplyModifiedPropertiesWithoutUndo();",
+            "        var outputProvider = host.GetComponent<Unity.FoxgloveSDK.Rerun.RerunTransportProvider>();",
+            '        var capturePath = Environment.GetEnvironmentVariable("RERUN_CAPTURE_PATH");',
+            '        outputProvider.ConfigureFileOnly("capture-player", capturePath, 32, 4, 5000);',
+            "        manager.ConfigureFoxRunTransports(new[] { outputProvider.Id.Value }, false, null);",
+            "        host.AddComponent<CapturePlayer>();",
+        ])
     _write_json(
         editor_dir / "RerunIl2CppValidation.asmdef",
         {
@@ -267,7 +426,7 @@ def _write_integration_tests(project: Path, mode: str) -> None:
             "name": "RerunIntegration.Tests",
             "references": references,
             "includePlatforms": ["Editor"],
-            "autoReferenced": False,
+            "autoReferenced": True,
             "defineConstraints": ["UNITY_INCLUDE_TESTS"],
             "optionalUnityReferences": ["TestAssemblies"],
         },
@@ -443,8 +602,14 @@ def _create_project(
         packages["dev.unity2foxglove.sdk"] = "file:" + (REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk").resolve().as_posix()
     if include_rerun:
         packages["dev.unity2rerun.sdk"] = "file:" + (rerun_sdk / "Packages" / "dev.unity2rerun.sdk").resolve().as_posix()
+    adapter_package = None
     if include_adapter:
-        packages["dev.unity2foxglove.rerun"] = "file:" + (REPO_ROOT / "Packages" / "dev.unity2foxglove.rerun").resolve().as_posix()
+        adapter_package = project / "PackageSources" / "dev.unity2foxglove.rerun"
+        shutil.copytree(REPO_ROOT / "Packages" / "dev.unity2foxglove.rerun", adapter_package)
+        packages["dev.unity2foxglove.rerun"] = "file:" + adapter_package.resolve().as_posix()
+        if mode == "combined-positive":
+            probe_root = _write_capture_probes(project, adapter_package)
+            _generate_foxrun_sources(project, probe_root)
     manifest: dict[str, object] = {"dependencies": packages}
     if mode == "rerun-only":
         manifest["testables"] = ["dev.unity2rerun.sdk"]
@@ -592,6 +757,8 @@ def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: 
         raise RuntimeError(f"{mode} Unity compile or PluginImporter verification failed, see {log}")
     _assert_positive_ownership(compile_log, expected_prefix)
 
+    if mode == "combined-positive":
+        environment["RERUN_VALIDATION_OUTPUT"] = str(Path(tempfile.mkdtemp(prefix="samples-", dir=output)))
     tests = output / "editmode-results.xml"
     test_log = output / "editmode.log"
     test_command = [
@@ -620,7 +787,10 @@ def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: 
             "RerunInspectorDiagnosticsTests",
         )
     elif mode == "combined-positive":
-        required_markers = ("RerunAdapterContractTests",)
+        required_markers = (
+            "ManagerRerunOnlyScalarPublishWritesVerifiableRrdAndReleasesHandle",
+            "GeneratedEndpointsShareOneCapture",
+        )
     test_summary = _parse_nunit_results(tests, required_markers=required_markers)
 
     result: dict[str, object] = {
@@ -631,10 +801,21 @@ def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: 
         "log": str(log),
         "test_results": str(tests),
     }
+    if mode == "combined-positive":
+        evidence = Path(environment["RERUN_VALIDATION_OUTPUT"])
+        samples = list(evidence.glob("manager-scalars.*.rrd"))
+        pairs = [p for p in evidence.glob("capture-*") if list(p.glob("*.rrd")) and list(p.glob("*.mcap"))]
+        if len(samples) != 1 or len(pairs) != 2:
+            raise RuntimeError(f"Missing scalar or paired capture evidence in {evidence}")
+        result["scalar_rrd"] = str(samples[0])
+        result["paired_captures"] = [str(p) for p in pairs]
     if run_il2cpp:
         il2cpp_log = output / "il2cpp.log"
         il2cpp_output = output / "Player" / "RerunValidation.exe"
         environment["RERUN_IL2CPP_OUTPUT"] = str(il2cpp_output)
+        if mode == "combined-positive":
+            capture_dir = Path(tempfile.mkdtemp(prefix="capture-", dir=output))
+            environment["RERUN_CAPTURE_PATH"] = str(capture_dir / "player.rrd")
         il2cpp_code, _ = _run(
             _unity_command(unity, project, il2cpp_log, "-executeMethod", "RerunIl2CppValidation.Build"),
             il2cpp_log,
@@ -645,6 +826,18 @@ def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: 
             raise RuntimeError(f"{mode} Windows IL2CPP build failed, see {il2cpp_log}")
         result["il2cpp"] = "PASS"
         result["il2cpp_log"] = str(il2cpp_log)
+        if mode == "combined-positive":
+            player_log = output / "player.log"
+            player_code, log_text = _run(
+                [str(il2cpp_output), "-batchmode", "-nographics", "-logFile", str(player_log)],
+                player_log, environment, min(timeout, 120),
+            )
+            files = list(capture_dir.glob("*.rrd"))
+            if (player_code != 0 or "RERUN_PLAYER_CAPTURE_OK" not in log_text
+                    or len(files) != 1 or files[0].stat().st_size == 0):
+                raise RuntimeError(f"Generated Player capture failed, see {player_log}")
+            result["player_capture"] = "PASS"
+            result["player_rrd"] = str(files[0])
     return result
 
 

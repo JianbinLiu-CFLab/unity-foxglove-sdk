@@ -21,6 +21,16 @@ namespace Unity.FoxgloveSDK.Components
             int topicIndex,
             string topic,
             ulong logTimeNs)
+            : this(source, topicIndex, topic, logTimeNs, 0)
+        {
+        }
+
+        internal FoxRunGeneratedTransportPublishRequest(
+            IFoxRunGeneratedTransportSource source,
+            int topicIndex,
+            string topic,
+            ulong logTimeNs,
+            ulong channelSequence)
         {
             Source = source
                      ?? throw new ArgumentNullException(nameof(source));
@@ -34,6 +44,44 @@ namespace Unity.FoxgloveSDK.Components
             TopicIndex = topicIndex;
             Topic = topic;
             LogTimeNs = logTimeNs;
+            _captureSequence = new CaptureSequenceState(source, topicIndex, channelSequence);
+        }
+
+        public ulong CaptureSequence => _captureSequence.Value;
+
+        private readonly CaptureSequenceState _captureSequence;
+
+        private sealed class CaptureSequenceState
+        {
+            private readonly IFoxRunGeneratedTransportSource _source;
+            private readonly int _topicIndex;
+            private readonly ulong _fallback;
+            private bool _resolved;
+            private ulong _value;
+
+            internal CaptureSequenceState(
+                IFoxRunGeneratedTransportSource source,
+                int topicIndex,
+                ulong fallback)
+            {
+                _source = source;
+                _topicIndex = topicIndex;
+                _fallback = fallback;
+            }
+
+            internal ulong Value
+            {
+                get
+                {
+                    if (!_resolved)
+                    {
+                        var captured = _source.FoxRunTransport_GetCaptureSequence(_topicIndex);
+                        _value = captured == 0 ? _fallback : captured;
+                        _resolved = true;
+                    }
+                    return _value;
+                }
+            }
         }
 
         public IFoxRunGeneratedTransportSource Source { get; }

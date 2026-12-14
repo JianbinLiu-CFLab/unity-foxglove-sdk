@@ -244,9 +244,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         selected.LogicalSchemaName,
                         value,
                         request.LogTimeNs,
-                        request.Source
-                            .FoxRunTransport_GetCaptureSequence(
-                                request.TopicIndex),
+                        request.CaptureSequence,
                         selected.DeliveryPolicy);
                 if (!TryMap(
                         in ordinary,

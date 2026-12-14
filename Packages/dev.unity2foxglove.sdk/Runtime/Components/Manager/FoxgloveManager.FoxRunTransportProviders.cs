@@ -179,7 +179,7 @@ namespace Unity.FoxgloveSDK.Components
             _lastFoxRunTransportSessionCaptureError = null;
             FoxRunProviderDiagnostics.BeginGeneration(
                 _activeFoxRunTransportSession.Generation);
-            _foxRunTransportCoordinator.SetSession(_activeFoxRunTransportSession);
+            _foxRunTransportCoordinator.SetSession(_activeFoxRunTransportSession, ConfiguredFoxRunPublishTransportIds);
             return true;
         }
 

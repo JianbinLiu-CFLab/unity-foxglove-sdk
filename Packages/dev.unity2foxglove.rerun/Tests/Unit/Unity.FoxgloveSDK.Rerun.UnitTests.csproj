@@ -24,6 +24,11 @@
   <ItemGroup>
     <Compile Include="RerunAdapterUnityCompileStubs.cs" />
     <Compile Include="RerunAdapterUnitTests.cs" />
+    <Compile Include="RerunMapping*.cs" />
+    <Compile Include="../../../dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrReader.cs" Link="Bridge/Ros2CdrReader.cs" />
+    <Compile Include="../../../dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs" Link="Bridge/Ros2CdrWriter.cs" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Core/Abstractions/IFoxgloveProfiler.cs" Link="Core/IFoxgloveProfiler.cs" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Core/Profiling/*.cs" LinkBase="Core" />
 
     <!-- Real Rerun Adapter production sources -->
     <Compile Include="../../Runtime/**/*.cs" Exclude="../../Runtime/AssemblyInfo.cs" LinkBase="RerunAdapterRuntime" />
@@ -32,6 +37,7 @@
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Components/Attributes/*.cs" LinkBase="FoxRunAttributes" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunEncodingResolver.cs" Link="FoxRunTransport/FoxRunEncodingResolver.cs" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/*.cs" LinkBase="FoxRunTransport" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxRunTransportCoordinator.cs" Link="FoxRunTransport/FoxRunTransportCoordinator.cs" />
 
     <!-- Real Unity2Rerun headless FileOnly output facade, encoder, and RRD writer -->
     <Compile Include="$(_RerunRuntimeDir)/Core/IRerunBackend.cs" Link="UnityRerunSdk/Core/IRerunBackend.cs" Condition="Exists('$(_RerunRuntimeDir)/Core/RerunOutputSession.cs')" />
