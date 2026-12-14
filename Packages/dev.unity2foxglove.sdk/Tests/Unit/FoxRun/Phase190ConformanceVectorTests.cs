@@ -62,7 +62,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             aggregate.AggregateSchedulingUsesTheSameShortVocabulary();
             var providers = new Unity.FoxgloveSDK.Tests.FoxRunTransportProviderTests();
             providers.OrdinaryFanoutContinuesAcrossThreeProvidersWhenMiddleProviderFails();
-            providers.GeneratedFanoutUsesExplicitRoutesAndClassifiesEverySelectedProvider();
+            new Unity.FoxgloveSDK.Tests.FoxRunTransportFanoutTests()
+                .GeneratedFanoutUsesExplicitRoutesAndClassifiesEverySelectedProvider();
         }
 
         [Fact]

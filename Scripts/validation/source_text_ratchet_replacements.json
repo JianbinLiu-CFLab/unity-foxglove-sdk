@@ -7120,7 +7120,7 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.SetupFailureDetachesRecordingBeforeRetryableSessionCleanup",
       "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.ConnectionAdvertisesAndSeedsOneSnapshotDespiteReentrantRegistryChanges",
       "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.LateRuntimeMirrorAloneDrivesDemandAndReceivesLiveFrames",
-      "Unity.FoxgloveSDK.Tests.FoxRunTransportProviderTests.GenerationHostsPreserveCanonicalDirectionSpecificTransportIds",
+      "Unity.FoxgloveSDK.Tests.FoxRunTransportDeclarationTests.GenerationHostsPreserveCanonicalDirectionSpecificTransportIds",
       "Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack.PublisherCatalogParityTests.PublisherSectionPreservesMessagePackCapabilities",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.CollectionMemberRequiresTypeIdentity",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.GeneratedInputOnlyDispatchesWebSocketMembers",

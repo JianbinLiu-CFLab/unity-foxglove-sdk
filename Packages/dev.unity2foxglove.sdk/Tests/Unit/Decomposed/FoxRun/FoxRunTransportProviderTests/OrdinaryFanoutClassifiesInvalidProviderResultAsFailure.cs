@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/FoxRun
-// Purpose: Locks the neutral, Manager-local FoxRun transport provider contract.
+// Purpose: Locks ordinary and generated fanout across selected providers.
 
 using System;
 using System.Linq;
@@ -12,10 +12,11 @@ using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
+using static Unity.FoxgloveSDK.Tests.FoxRunTransportProviderTests;
 
 namespace Unity.FoxgloveSDK.Tests
 {
-    public sealed partial class FoxRunTransportProviderTests
+    public sealed class FoxRunTransportFanoutTests
     {
         [Fact]
         public void OrdinaryFanoutClassifiesInvalidProviderResultAsFailure()
