@@ -7,9 +7,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
-import tempfile
-import unittest
 from pathlib import Path
 from typing import Iterable, Mapping
 
@@ -40,6 +37,7 @@ _RUNTIME_PLATFORM_NAMES = {
 def _normalise_package_roots(
     package_roots: Mapping[str, Path] | Iterable[Path],
 ) -> dict[str, Path]:
+    """Validate and normalize one or more Unity package root paths."""
     if isinstance(package_roots, Mapping):
         roots = {str(label): Path(root) for label, root in package_roots.items()}
     else:
@@ -54,7 +52,8 @@ def _normalise_package_roots(
     return roots
 
 
-def _load_lock(lock_path: Path = _LOCK_PATH) -> dict:
+def load_dependency_lock(lock_path: Path = _LOCK_PATH) -> dict:
+    """Load and validate the shared Rerun/Foxglove dependency lock manifest."""
     try:
         lock = json.loads(lock_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
@@ -68,23 +67,31 @@ def _load_lock(lock_path: Path = _LOCK_PATH) -> dict:
 
 
 def _assembly_identity(path: Path) -> tuple[str, str, str]:
+    """Read managed Assembly name, version, and public key token via PE metadata."""
     if dnfile is None:
         raise AssertionError("dnfile is required for assembly identity validation")
+    pe = None
     try:
         pe = dnfile.dnPE(str(path))
         rows = list(pe.net.mdtables.Assembly.rows)
+        if len(rows) != 1:
+            raise AssertionError(f"Expected one Assembly metadata row in {path}")
+        row = rows[0]
+        public_key = bytes(row.PublicKey.value) if row.PublicKey else b""
+        token = hashlib.sha1(public_key).digest()[-8:][::-1].hex() if public_key else ""
+        version = f"{row.MajorVersion}.{row.MinorVersion}.{row.BuildNumber}.{row.RevisionNumber}"
+        return str(row.Name), version, token
+    except AssertionError:
+        raise
     except Exception as error:  # pragma: no cover - parser-specific diagnostics.
         raise AssertionError(f"Unable to parse managed assembly {path}: {error}") from error
-    if len(rows) != 1:
-        raise AssertionError(f"Expected one Assembly metadata row in {path}")
-    row = rows[0]
-    public_key = bytes(row.PublicKey.value) if row.PublicKey else b""
-    token = hashlib.sha1(public_key).digest()[-8:][::-1].hex() if public_key else ""
-    version = f"{row.MajorVersion}.{row.MinorVersion}.{row.BuildNumber}.{row.RevisionNumber}"
-    return str(row.Name), version, token
+    finally:
+        if pe is not None:
+            pe.close()
 
 
 def file_sha256(path: Path) -> str:
+    """Return the uppercase SHA-256 hex digest of a file."""
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -93,9 +100,13 @@ def file_sha256(path: Path) -> str:
 
 
 def _declared_nuget_versions(package_root: Path, assembly_name: str) -> set[str]:
+    """Collect declared PackageReference versions for an assembly inside a package."""
     versions: set[str] = set()
     pattern = re.compile(
-        rf'<PackageReference\s+Include=["\']{re.escape(assembly_name)}["\']\s+Version=["\']([^"\']+)["\']'
+        rf'<PackageReference\s+[^>]*Include=["\']{re.escape(assembly_name)}["\'][^>]*Version=["\']([^"\']+)["\']'
+    )
+    reverse_pattern = re.compile(
+        rf'<PackageReference\s+[^>]*Version=["\']([^"\']+)["\'][^>]*Include=["\']{re.escape(assembly_name)}["\']'
     )
     for path in package_root.rglob("*"):
         if path.suffix not in {".csproj", ".props", ".targets"}:
@@ -105,6 +116,7 @@ def _declared_nuget_versions(package_root: Path, assembly_name: str) -> set[str]
         except OSError:
             continue
         versions.update(pattern.findall(text))
+        versions.update(reverse_pattern.findall(text))
     return versions
 
 
@@ -114,7 +126,7 @@ def validate_dependency_consistency(
 ) -> None:
     """Validate locked identity, bytes, and declared NuGet versions across packages."""
     roots = _normalise_package_roots(package_roots)
-    lock = _load_lock(lock_path)
+    lock = load_dependency_lock(lock_path)
     errors: list[str] = []
     for record in lock["shared_assemblies"]:
         name = record["assembly_name"]
@@ -139,13 +151,15 @@ def validate_dependency_consistency(
                     f"{path}: assembly version {observed_version} != {record['assembly_version']}"
                 )
             if observed_token != record["public_key_token"]:
-                errors.append(f"{path}: public key token {observed_token} != {record['public_key_token']}")
+                errors.append(
+                    f"{path}: public key token {observed_token} != {record['public_key_token']}"
+                )
             if observed_hash != record["sha256"]:
                 errors.append(f"{path}: sha256 {observed_hash} != {record['sha256']}")
             declared = _declared_nuget_versions(root, name)
-            if declared and record["nuget_version"] not in declared:
+            if declared and declared != {record["nuget_version"]}:
                 errors.append(
-                    f"{root}: {name} declares {sorted(declared)}, expected {record['nuget_version']}"
+                    f"{root}: {name} declares {sorted(declared)}, expected only {record['nuget_version']}"
                 )
         if len(observed_hashes) > 1:
             errors.append(f"{name}: package DLL bytes differ across owners")
@@ -154,6 +168,7 @@ def validate_dependency_consistency(
 
 
 def _define_constraints(meta_text: str) -> list[str]:
+    """Extract PluginImporter defineConstraints entries from Unity .meta YAML."""
     constraints: list[str] = []
     in_constraints = False
     for line in meta_text.splitlines():
@@ -167,12 +182,13 @@ def _define_constraints(meta_text: str) -> list[str]:
                 if value:
                     constraints.append(value)
                 continue
-            if stripped and not line.startswith(" "):
+            if stripped:
                 break
     return constraints
 
 
 def _runtime_platform_enabled(meta_text: str) -> bool:
+    """Return whether a Unity PluginImporter .meta enables at least one runtime platform."""
     if "platformData:" not in meta_text:
         return True
     entries = re.findall(
@@ -186,6 +202,7 @@ def _runtime_platform_enabled(meta_text: str) -> bool:
 
 
 def _plugin_is_active(path: Path, defines: set[str]) -> bool:
+    """Evaluate whether a plugin DLL is active under the supplied scripting defines."""
     meta = Path(str(path) + ".meta")
     if not meta.is_file():
         return True
@@ -256,15 +273,17 @@ def validate_unique_runtime_dlls(
     validate_active_assembly_uniqueness(package_roots)
 
 
-def _default_rerun_root() -> Path:
-    candidates = []
+def default_rerun_root() -> Path:
+    """Resolve the Unity2Rerun checkout directory for CI or local validation."""
+    candidates: list[Path] = []
     configured = os.environ.get("UNITY2RERUN_ROOT")
     if configured:
         candidates.append(Path(configured))
     candidates.extend(
         (
             _REPO_ROOT / "build/external/unity-rerun-sdk",
-            _REPO_ROOT.parent.parent / "Unity2Rerun/00 Inbox",
+            _REPO_ROOT.parent / "unity-rerun-sdk",
+            _REPO_ROOT.parent.parent / "Unity2Rerun" / _REPO_ROOT.name,
         )
     )
     for candidate in candidates:
@@ -273,104 +292,8 @@ def _default_rerun_root() -> Path:
     return candidates[0]
 
 
-class RerunDependencyGateTests(unittest.TestCase):
-    """Behavioral tests for the shared dependency and activation contracts."""
-
-    def test_dependency_lock_matches_both_package_owners(self) -> None:
-        rerun_root = _default_rerun_root()
-        self.assertTrue(
-            rerun_root.is_dir(),
-            f"Unity2Rerun checkout is required for the dependency gate: {rerun_root}",
-        )
-        validate_dependency_consistency(
-            {
-                "foxglove": _REPO_ROOT / "Packages/dev.unity2foxglove.sdk",
-                "rerun": rerun_root / "Packages/dev.unity2rerun.sdk",
-            }
-        )
-
-    def test_invalid_package_root_is_rejected(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            with self.assertRaises(ValueError):
-                validate_active_assembly_uniqueness([Path(directory) / "missing"])
-            invalid_file = Path(directory) / "file"
-            invalid_file.write_bytes(b"not a package")
-            with self.assertRaises(ValueError):
-                validate_active_assembly_uniqueness([invalid_file])
-
-    def test_combined_without_define_rejects_duplicate_owners(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            roots = self._make_shared_package_pair(Path(directory), rerun_constrained=True)
-            with self.assertRaisesRegex(AssertionError, "Google\\.Protobuf\\.dll"):
-                validate_active_assembly_uniqueness(roots, defines=())
-
-    def test_combined_with_define_has_one_active_owner_per_shared_dll(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            roots = self._make_shared_package_pair(Path(directory), rerun_constrained=True)
-            validate_active_assembly_uniqueness(
-                roots,
-                defines=("UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS",),
-            )
-
-    def test_foxglove_only_and_rerun_only_pass_without_define(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            roots = self._make_shared_package_pair(Path(directory), rerun_constrained=True)
-            validate_active_assembly_uniqueness({"foxglove": roots["foxglove"]})
-            validate_active_assembly_uniqueness({"rerun": roots["rerun"]})
-
-    def test_single_package_duplicate_is_rejected(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory) / "package"
-            root.mkdir(parents=True)
-            (root / "package.json").write_text("{}", encoding="utf-8")
-            first = root / "Runtime/Plugins"
-            second = root / "Plugins"
-            first.mkdir(parents=True)
-            second.mkdir(parents=True)
-            source = _REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Plugins/Google.Protobuf/Google.Protobuf.dll"
-            shutil.copyfile(source, first / "Google.Protobuf.dll")
-            shutil.copyfile(source, second / "Google.Protobuf.dll")
-            with self.assertRaisesRegex(AssertionError, "Google\\.Protobuf\\.dll"):
-                validate_active_assembly_uniqueness({"package": root})
-
-    def _make_shared_package_pair(self, directory: Path, rerun_constrained: bool) -> dict[str, Path]:
-        source_root = _REPO_ROOT / "Packages/dev.unity2foxglove.sdk"
-        foxglove = directory / "foxglove"
-        rerun = directory / "rerun"
-        for root in (foxglove, rerun):
-            root.mkdir(parents=True)
-            (root / "package.json").write_text("{}", encoding="utf-8")
-        pairs = (
-            ("Plugins/Google.Protobuf/Google.Protobuf.dll", "Runtime/Plugins/Google.Protobuf.dll"),
-            (
-                "Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
-                "Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
-            ),
-            (
-                "Runtime/Plugins/compression/K4os.Hash.xxHash.dll",
-                "Runtime/Plugins/compression/K4os.Hash.xxHash.dll",
-            ),
-        )
-        for fox_relative, rerun_relative in pairs:
-            fox_path = foxglove / fox_relative
-            rerun_path = rerun / rerun_relative
-            fox_path.parent.mkdir(parents=True, exist_ok=True)
-            rerun_path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source_root / fox_relative, fox_path)
-            shutil.copyfile(source_root / fox_relative, rerun_path)
-            if rerun_constrained:
-                (Path(str(rerun_path) + ".meta")).write_text(
-                    """fileFormatVersion: 2\nPluginImporter:\n  defineConstraints:\n  - '!UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS'\n  platformData:\n    Any:\n      enabled: 1\n      settings: {}\n""",
-                    encoding="utf-8",
-                )
-        return {"foxglove": foxglove, "rerun": rerun}
-
-
-RerunDependencyGateTests.__module__ = "Scripts.release.regression_checks.test_release_tooling"
-__all__ = ["RerunDependencyGateTests"]
-
-
 def main() -> int:
+    """CLI entrypoint validating active runtime assembly uniqueness."""
     parser = argparse.ArgumentParser()
     parser.add_argument("package_roots", nargs="*", type=Path)
     parser.add_argument("--define", action="append", default=[])
@@ -381,7 +304,7 @@ def main() -> int:
     else:
         roots = {
             "foxglove": _REPO_ROOT / "Packages/dev.unity2foxglove.sdk",
-            "rerun": _default_rerun_root() / "Packages/dev.unity2rerun.sdk",
+            "rerun": default_rerun_root() / "Packages/dev.unity2rerun.sdk",
         }
     validate_active_assembly_uniqueness(roots, args.define)
     print("RERUN_ACTIVE_ASSEMBLY_UNIQUENESS_OK")
