@@ -124,7 +124,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var catalog = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/FoxgloveProtoSchemaCatalog.cs");
 
-            Check(catalog.Contains("EntriesByClrType", StringComparison.Ordinal)
+            Check(catalog.Contains("EntriesByClrType", StringComparison.Ordinal),
                 "150-10: protobuf catalog maintains a CLR type index");
         }
 
