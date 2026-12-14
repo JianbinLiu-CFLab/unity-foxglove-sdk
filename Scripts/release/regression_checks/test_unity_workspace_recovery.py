@@ -25,6 +25,7 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
     """Verify cancellation-safe Unity distro workspace recovery."""
 
     def _run(self, workspace: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
+        """Run the recovery CLI against a filesystem fixture."""
         return subprocess.run(
             [sys.executable, "-B", str(SCRIPT), "--workspace", str(workspace), *arguments],
             capture_output=True,
@@ -34,6 +35,7 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         )
 
     def _workspace(self, with_caches: bool = True) -> tuple[tempfile.TemporaryDirectory[str], Path]:
+        """Create a disposable Unity project with distinct cache markers."""
         temporary = tempfile.TemporaryDirectory()
         workspace = Path(temporary.name)
         project = workspace / "Unity2Foxglove"
@@ -53,6 +55,7 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         return temporary, workspace
 
     def _marker(self, workspace: Path, name: str) -> str:
+        """Read one fixture cache marker."""
         return (workspace / "Unity2Foxglove" / name / "marker.txt").read_text(encoding="utf-8")
 
     def test_prepare_and_restore_cold_workspace(self) -> None:
