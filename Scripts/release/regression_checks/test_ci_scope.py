@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import posixpath
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -87,6 +88,45 @@ def _catalog_json(
 
 class CiScopeTests(unittest.TestCase):
     """Verify fail-closed module routing for dotnet and Unity self-hosted lanes."""
+
+    def test_rerun_routes_ci_orchestration_to_editor_and_keeps_player_builds(self) -> None:
+        """Run the four Editor modes for orchestration and all Player builds for shared build inputs."""
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = _commit_changes(repo, {"README.md": "base"})
+            orchestration = _commit_changes(repo, {
+                ".github/workflows/unity-compile.yml": "new workflow",
+                "Scripts/release/ci_scope.py": "new scope",
+                "Scripts/release/push_evidence.py": "new evidence",
+            })
+            player_build = _commit_changes(repo, {
+                "Scripts/release/run_rerun_integration_validation.py": "new build entry point",
+            })
+            for head, expected in ((orchestration, "none"), (player_build, "all")):
+                with self.subTest(expected=expected):
+                    decision, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head, lane="unity")
+                    self.assertTrue(decision.rerun_integration)
+                    self.assertEqual(expected, decision.rerun_il2cpp)
+
+    def test_shared_distro_workflow_scripts_schedule_both_legs(self) -> None:
+        """Classify the shared Python entry points that the distro matrix actually invokes."""
+        workflow = (ROOT / ".github/workflows/unity-compile.yml").read_text(encoding="utf-8")
+        steps = parse_workflow_jobs(workflow)["unity_distro_compile"]["steps"]
+        scripts = {
+            path
+            for step in steps
+            for path in re.findall(r"\bScripts/[A-Za-z0-9_./-]+\.py\b", str(step.get("run", "")))
+        }
+        self.assertTrue(scripts)
+        for path in sorted(scripts):
+            with self.subTest(script=path):
+                self.assertTrue((ROOT / path).is_file())
+                with mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", path)]):
+                    decision, _ = ci_scope.evaluate_scope(ROOT, event="pull_request", base="base", head="head", lane="unity")
+                self.assertTrue(decision.unity_required)
+                self.assertTrue(decision.packaged_typesupport)
+                self.assertEqual(["humble", "lyrical"], json.loads(decision.to_output_map()["distro_matrix"]))
 
     def test_unity_distro_matrix_contains_only_requested_legs(self) -> None:
         """The matrix is valid and nonempty even when the job-level distro gate is off."""

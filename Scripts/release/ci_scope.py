@@ -89,6 +89,8 @@ _UNITY_GATE_INPUTS = frozenset({
 })
 _SHARED_DISTRO_EXACT_PATHS = _UNITY_GATE_INPUTS | frozenset(
     {
+        "Scripts/release/run_unity_batch_compile.py",
+        "Scripts/release/run_unity_tests.py",
         "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
         "Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs",
     }
@@ -352,13 +354,13 @@ def evaluate_scope(
             packaged_typesupport = True
             unity_required = True
 
-        if _RERUN_EDITOR_PATTERN.search(path):
+        if path in _UNITY_GATE_INPUTS or _RERUN_EDITOR_PATTERN.search(path):
             rerun_integration = True
         if _RERUN_COMBINED_IL2CPP_PATTERN.search(path):
             rerun_integration = True
             if rerun_il2cpp != "all":
                 rerun_il2cpp = "combined-positive"
-        if path in _UNITY_GATE_INPUTS or _RERUN_ALL_IL2CPP_PATTERN.search(path):
+        if _RERUN_ALL_IL2CPP_PATTERN.search(path):
             rerun_integration = True
             rerun_il2cpp = "all"
 

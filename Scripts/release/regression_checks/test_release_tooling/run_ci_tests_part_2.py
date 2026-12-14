@@ -480,7 +480,8 @@ class _RunCiTestsPart2:
         rerun_players = {**rerun, "rerun_il2cpp": "all"}
         packaged = {**unity, "packaged_typesupport": "true"}
         full_unity = {**packaged, "distro_compile": "true"}
-        full_matrix = {**full_unity, "rerun_integration": "true", "rerun_il2cpp": "all"}
+        full_editor = {**full_unity, "rerun_integration": "true"}
+        full_matrix = {**full_editor, "rerun_il2cpp": "all"}
         cases = [
             ("batch 9", batch_changes, skip),
             ("SDK added Runtime test", {f"{runtime}/New.cs": "new"}, unity),
@@ -499,9 +500,9 @@ class _RunCiTestsPart2:
             ("SDK enrollment only", {catalog: registrations([edit], [play], [])}, skip),
             ("catalog formatting only", {catalog: json.dumps(json.loads(original_catalog), indent=2)}, skip),
             ("unreadable catalog", {catalog: "{"}, None),
-            ("Unity workflow", {".github/workflows/unity-compile.yml": "new"}, full_matrix),
-            ("Unity scope script", {"Scripts/release/ci_scope.py": scripts["Scripts/release/ci_scope.py"] + "\n"}, full_matrix),
-            ("Push evidence script", {"Scripts/release/push_evidence.py": "new"}, full_matrix),
+            ("Unity workflow", {".github/workflows/unity-compile.yml": "new"}, full_editor),
+            ("Unity scope script", {"Scripts/release/ci_scope.py": scripts["Scripts/release/ci_scope.py"] + "\n"}, full_editor),
+            ("Push evidence script", {"Scripts/release/push_evidence.py": "new"}, full_editor),
         ]
         cases.extend((path, {path: "new"}, unity) for path in (
             f"{sdk}/Editor/Foo.cs",
@@ -592,13 +593,11 @@ class _RunCiTestsPart2:
             commit_unity_scope_paths(repo, {catalog: registrations([edit], [play, "Unity.Tests.PlayMode.Second"], [sdk_test])})
             readme = commit_unity_scope_paths(repo, {"README.md": "new"})
             plugin = commit_unity_scope_paths(repo, {f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll": "new"})
-            editor_on_request = {**full_unity, "rerun_integration": "true"}
-            players_on_request = {**editor_on_request, "rerun_il2cpp": "all"}
             events = [
                 ("push", readme, base, {}, unity),
                 ("push", readme, base, {"PUSH_COVERED": "false"}, unity),
                 ("push", readme, base, {"PUSH_COVERED": "true"}, skip),
-                ("push", readme, "", {}, full_matrix),
+                ("push", readme, "", {}, full_editor),
                 ("schedule", readme, "", {}, full_matrix),
                 ("workflow_dispatch", readme, "", {"DISTRO_INPUT": "both", "RERUN_INPUT": "il2cpp"}, full_matrix),
             ]
@@ -606,8 +605,8 @@ class _RunCiTestsPart2:
                 events.extend((
                     ("workflow_dispatch", head, "", {}, full_unity),
                     ("workflow_dispatch", head, "", {"RERUN_INPUT": "skip"}, full_unity),
-                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "editor"}, editor_on_request),
-                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "il2cpp"}, players_on_request),
+                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "editor"}, full_editor),
+                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "il2cpp"}, full_matrix),
                 ))
             for event, head, before, extra, expected in events:
                 with self.subTest(event=event, plugin=head == plugin, before=before, extra=extra):
