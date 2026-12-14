@@ -306,28 +306,39 @@ class CiScopeTests(unittest.TestCase):
             self.assertTrue(decision_rename.unity_required)
             self.assertTrue(all(not status.startswith("R") for status, _ in entries))
 
-            # 5. Malformed catalog JSON must fail closed (nonzero CLI exit).
-            subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
-            head_bad = _commit_changes(repo, {ci_scope.CATALOG_PATH: "{not valid json"})
-            bad = subprocess.run(
-                [
-                    sys.executable,
-                    "-B",
-                    str(CI_SCOPE_SCRIPT),
-                    "--repo",
-                    str(repo),
-                    "--event",
-                    "pull_request",
-                    "--base",
-                    base,
-                    "--head",
-                    head_bad,
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
+            # 5. Malformed JSON and valid JSON with invalid catalog structure must fail closed under -I -B.
+            invalid_catalogs = (
+                ("malformed json", "{not valid json"),
+                ("unknown lane", json.dumps({"replacements": [], "required_behavior_runs": {"bogus-lane": ["A.B"]}})),
+                ("invalid test name", json.dumps({"replacements": [], "required_behavior_runs": {"sdk-xunit": ["Unqualified"]}})),
+                ("missing replacements key", json.dumps({"required_behavior_runs": {"sdk-xunit": ["A.B"]}})),
+                ("unexpected top-level key", json.dumps({"replacements": [], "required_behavior_runs": {}, "extra": 1})),
+                ("non-list lane value", json.dumps({"replacements": [], "required_behavior_runs": {"sdk-xunit": "A.B"}})),
             )
-            self.assertNotEqual(0, bad.returncode)
+            for label, payload in invalid_catalogs:
+                with self.subTest(invalid_catalog=label):
+                    subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+                    head_bad = _commit_changes(repo, {ci_scope.CATALOG_PATH: payload})
+                    bad = subprocess.run(
+                        [
+                            sys.executable,
+                            "-I",
+                            "-B",
+                            str(CI_SCOPE_SCRIPT),
+                            "--repo",
+                            str(repo),
+                            "--event",
+                            "pull_request",
+                            "--base",
+                            base,
+                            "--head",
+                            head_bad,
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(0, bad.returncode, label)
 
     def test_push_covered_root_push_workflow_dispatch_and_schedule_modes(self) -> None:
         """Push evidence skips self-hosted, root pushes inspect full tree, and schedule runs full matrix."""
@@ -379,6 +390,7 @@ class CiScopeTests(unittest.TestCase):
             cli = subprocess.run(
                 [
                     sys.executable,
+                    "-I",
                     "-B",
                     str(CI_SCOPE_SCRIPT),
                     "--repo",
@@ -406,14 +418,17 @@ class CiScopeTests(unittest.TestCase):
             self.assertEqual("true", written["unity_required"])
 
     def test_cancel_closed_pr_runs_targets_only_matching_pull_request_runs(self) -> None:
-        """Closed-PR cleanup cancels only active pull_request runs for that PR and ignores 409s."""
+        """Closed-PR cleanup respects explicit PR ownership, pagination, reopened PRs, and 409s."""
         calls: list[tuple[str, str]] = []
 
         def fake_api(path: str, *, method: str = "GET") -> tuple[int, str, str]:
-            """Simulate GitHub Actions list/cancel API responses."""
+            """Simulate GitHub Actions PR state, paginated list, and cancel API responses."""
             calls.append((method, path))
-            if method == "GET" and "dotnet-tests.yml" in path:
+            if method == "GET" and path == "repos/owner/repo/pulls/952":
+                return 0, json.dumps({"number": 952, "state": "closed"}), ""
+            if method == "GET" and "dotnet-tests.yml" in path and "page=1" in path:
                 payload = {
+                    "total_count": 7,
                     "workflow_runs": [
                         {
                             "id": 1001,
@@ -440,7 +455,7 @@ class CiScopeTests(unittest.TestCase):
                             "id": 1004,
                             "event": "pull_request",
                             "status": "queued",
-                            "head_sha": "other999",
+                            "head_sha": "deadbeef",
                             "pull_requests": [{"number": 999}],
                         },
                         {
@@ -457,11 +472,26 @@ class CiScopeTests(unittest.TestCase):
                             "head_sha": "deadbeef",
                             "pull_requests": [{"number": 952}],
                         },
-                    ]
+                    ],
+                }
+                return 0, json.dumps(payload), ""
+            if method == "GET" and "dotnet-tests.yml" in path and "page=2" in path:
+                payload = {
+                    "total_count": 7,
+                    "workflow_runs": [
+                        {
+                            "id": 1007,
+                            "event": "pull_request",
+                            "status": "queued",
+                            "head_sha": "older000",
+                            "pull_requests": [{"number": 952}],
+                        }
+                    ],
                 }
                 return 0, json.dumps(payload), ""
             if method == "GET" and "unity-compile.yml" in path:
                 payload = {
+                    "total_count": 1,
                     "workflow_runs": [
                         {
                             "id": 2001,
@@ -470,7 +500,7 @@ class CiScopeTests(unittest.TestCase):
                             "head_sha": "deadbeef",
                             "pull_requests": [{"number": 952}],
                         }
-                    ]
+                    ],
                 }
                 return 0, json.dumps(payload), ""
             if method == "POST" and path.endswith("/1002/cancel"):
@@ -485,14 +515,25 @@ class CiScopeTests(unittest.TestCase):
             head_sha="deadbeef",
             head_branch="feature/plan227a/test",
             current_run_id=1006,
+            per_page=6,
             api_call=fake_api,
         )
-        self.assertEqual([1001, 2001], cancelled)
+        # Run 1004 shares head_sha='deadbeef' but explicitly belongs to PR #999 -> must NOT be cancelled.
+        # Run 1007 is on page 2 -> must be discovered and cancelled via pagination.
+        self.assertEqual([1001, 1007, 2001], cancelled)
         self.assertIn(
             (
                 "GET",
                 "repos/owner/repo/actions/workflows/dotnet-tests.yml/runs"
-                "?event=pull_request&branch=feature%2Fplan227a%2Ftest&per_page=30",
+                "?event=pull_request&branch=feature%2Fplan227a%2Ftest&per_page=6&page=1",
+            ),
+            calls,
+        )
+        self.assertIn(
+            (
+                "GET",
+                "repos/owner/repo/actions/workflows/dotnet-tests.yml/runs"
+                "?event=pull_request&branch=feature%2Fplan227a%2Ftest&per_page=6&page=2",
             ),
             calls,
         )
@@ -501,16 +542,40 @@ class CiScopeTests(unittest.TestCase):
             [
                 "repos/owner/repo/actions/runs/1001/cancel",
                 "repos/owner/repo/actions/runs/1002/cancel",
+                "repos/owner/repo/actions/runs/1007/cancel",
                 "repos/owner/repo/actions/runs/2001/cancel",
             ],
             posted,
         )
+
+        # Reopened PR must abort immediately before listing or cancelling any runs.
+        reopen_calls: list[tuple[str, str]] = []
+
+        def reopened_api(path: str, *, method: str = "GET") -> tuple[int, str, str]:
+            """Simulate a pull request that was quickly reopened after closing."""
+            reopen_calls.append((method, path))
+            if method == "GET" and path == "repos/owner/repo/pulls/952":
+                return 0, json.dumps({"number": 952, "state": "open"}), ""
+            raise AssertionError(f"Must not query or cancel runs for reopened PR: {method} {path}")
+
+        self.assertEqual(
+            [],
+            cancel_closed_pr_runs.cancel_orphaned_runs(
+                repository="owner/repo",
+                pr_number=952,
+                head_sha="deadbeef",
+                head_branch="feature/plan227a/test",
+                api_call=reopened_api,
+            ),
+        )
+        self.assertEqual([("GET", "repos/owner/repo/pulls/952")], reopen_calls)
 
     def test_closed_pr_and_dotnet_scope_workflows_remain_fail_closed(self) -> None:
         """Workflow wiring must avoid pull_request_target and enforce fail-closed dotnet scope."""
         cancel_text = CANCEL_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertNotIn("pull_request_target", cancel_text)
         self.assertIn("types: [closed]", cancel_text)
+        self.assertIn("pull-requests: read", cancel_text)
         self.assertIn("ref: ${{ github.event.repository.default_branch }}", cancel_text)
         self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", cancel_text)
         cancel_jobs = parse_workflow_jobs(cancel_text)

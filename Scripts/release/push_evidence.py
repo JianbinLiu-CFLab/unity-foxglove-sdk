@@ -80,7 +80,7 @@ def _verified_push_base(repository: str, workflow: str, branch: str, current_hea
     encoded_branch = urllib.parse.quote(branch, safe="")
     runs = _github_api(
         f"repos/{repository}/actions/workflows/{workflow}/runs"
-        f"?event=push&branch={encoded_branch}&status=completed&per_page=30"
+        f"?event=push&branch={encoded_branch}&status=completed&per_page=100"
     )["workflow_runs"]
     for run in runs:
         if not isinstance(run, dict):

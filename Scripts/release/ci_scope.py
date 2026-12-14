@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -183,18 +184,28 @@ def _read_changed_entries(repo: Path, diff_base: str, head: str) -> list[tuple[s
     return entries
 
 
-def _read_catalog_lanes(repo: Path, revision: str, exists: bool) -> dict[str, object]:
-    """Read required_behavior_runs from source_text_ratchet_replacements.json at revision."""
+def _load_behavior_catalog_validator():
+    """Load source_text_inventory_behavior read-only without relying on sys.path."""
+    validator_path = Path(__file__).resolve().parents[1] / "validation" / "source_text_inventory_behavior.py"
+    spec = importlib.util.spec_from_file_location("_u2f_source_text_inventory_behavior", validator_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load behavior catalog validator from {validator_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _read_catalog_lanes(repo: Path, revision: str, exists: bool) -> dict[str, set[str]]:
+    """Read and validate required_behavior_runs via source_text_inventory_behavior."""
     if not exists or revision == EMPTY_TREE_SHA:
         return {}
-    raw = _run_git(repo, ["show", f"{revision}:{CATALOG_PATH}"])
-    payload = json.loads(raw.decode("utf-8"))
-    if not isinstance(payload, dict):
-        raise ValueError(f"{CATALOG_PATH} at {revision} must be a JSON object.")
-    runs = payload.get("required_behavior_runs", {})
-    if not isinstance(runs, dict):
-        raise ValueError(f"required_behavior_runs at {revision} must be a JSON object.")
-    return runs
+    validator = _load_behavior_catalog_validator()
+    document = validator.approval_document(repo, revision)
+    runs = validator.registered_runs(document)
+    grouped: dict[str, set[str]] = {lane: set() for lane in validator.LANES}
+    for lane, method_name in runs:
+        grouped[lane].add(method_name)
+    return grouped
 
 
 def matches_windows_ros2_native(path: str) -> bool:
@@ -345,11 +356,11 @@ def evaluate_scope(
         base_runs = _read_catalog_lanes(repo, diff_base, catalog_status != "A")
         head_runs = _read_catalog_lanes(repo, head.strip(), catalog_status != "D")
         if (
-            base_runs.get("unity-editmode") != head_runs.get("unity-editmode")
-            or base_runs.get("unity-playmode") != head_runs.get("unity-playmode")
+            base_runs.get("unity-editmode", set()) != head_runs.get("unity-editmode", set())
+            or base_runs.get("unity-playmode", set()) != head_runs.get("unity-playmode", set())
         ):
             unity_required = True
-        if base_runs.get("windows-ros2-native") != head_runs.get("windows-ros2-native"):
+        if base_runs.get("windows-ros2-native", set()) != head_runs.get("windows-ros2-native", set()):
             windows_ros2_native = True
 
     if rerun_integration:
