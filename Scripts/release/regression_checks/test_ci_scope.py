@@ -9,11 +9,13 @@
 from __future__ import annotations
 
 import json
+import posixpath
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from Scripts.release import cancel_closed_pr_runs, ci_scope
 from Scripts.release.regression_checks.test_release_tooling.foundation import parse_workflow_jobs
@@ -105,6 +107,13 @@ class CiScopeTests(unittest.TestCase):
                 f"{sdk}/Editor/Certificates/FoxgloveCertificatePairTransaction.cs",
                 f"{sdk}/Editor/Shared/FoxgloveSourceEmitter/Emitter.cs",
                 f"{sdk}/Editor/Shared/TypedMessagePack/Writer.cs",
+                f"{sdk}/Editor/Shared/FoxRunManifest/Manifest.cs",
+                f"{sdk}/Editor/Shared/FoxRunDescriptor/Descriptor.cs",
+                f"{sdk}/Editor/Shared/FoxServiceSourceEmitter/Emitter.cs",
+                f"{sdk}/Editor/Shared/OpenH264/Helper.cs",
+                f"{sdk}/Editor/SourceGenerators/src/Generator.cs",
+                f"{sdk}/Editor/FoxRun/FoxrunManifestWriter.cs",
+                f"{sdk}/Editor/Publishers/OpenH264OfficialBinaryManifest.cs",
                 f"{sdk}/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
                 f"{sdk}/Tests/FoxgloveSdk.TestSurface.props",
                 f"{sdk}/Tests/AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs",
@@ -118,6 +127,7 @@ class CiScopeTests(unittest.TestCase):
                 "Tools/source_text_delegate_targets/FoxDelegateTargets.props",
                 "Scripts/validation/source_text_inventory_behavior.py",
                 "Scripts/release/ci_scope.py",
+                "Scripts/release/push_evidence.py",
                 ".github/workflows/dotnet-tests.yml",
             )
             for path in must_trigger:
@@ -514,7 +524,49 @@ class CiScopeTests(unittest.TestCase):
             any("Scripts/release/ci_scope.py" in str(step.get("run", "")) for step in evidence_steps)
         )
         self.assertIn("needs['push-evidence'].outputs.windows_ros2_native == 'true'", dotnet_text)
+        self.assertIn("--emit-verified-base", dotnet_text)
+        self.assertIn("BEFORE_SHA: ${{ steps.evidence.outputs.verified_base }}", dotnet_text)
         self.assertIn('if [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "true" ] && [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "false" ]', dotnet_text)
+
+    def test_windows_ros2_native_patterns_cover_every_native_csproj_and_props_input(self) -> None:
+        """Every Compile, Import, and HintPath enabled under IncludeRos2ForUnityNative=true must trigger."""
+        excluded_conditions = (
+            "IncludeRos2Bridge",
+            "IncludeManagerProductionBoundary",
+            "IncludeOpenH264EditorSurface",
+            "IncludeFoxRunEditorDiscoverySurface",
+            "IncludeClientEventManagerSurface",
+        )
+        project_files = (
+            ROOT / "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props",
+            ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
+        )
+        checked_inputs = 0
+        for project_file in project_files:
+            base_dir = project_file.parent.relative_to(ROOT).as_posix()
+            xml_root = ET.fromstring(project_file.read_text(encoding="utf-8"))
+            for elem in xml_root.iter():
+                tag = elem.tag.split("}")[-1]
+                condition = elem.attrib.get("Condition", "")
+                if any(marker in condition for marker in excluded_conditions):
+                    continue
+                raw_paths: list[str] = []
+                if tag == "Compile" and elem.attrib.get("Include"):
+                    raw_paths.extend(p.strip() for p in elem.attrib["Include"].split(";") if p.strip())
+                elif tag == "Import" and elem.attrib.get("Project"):
+                    raw_paths.append(elem.attrib["Project"].strip())
+                elif tag == "HintPath" and elem.text and elem.text.strip():
+                    raw_paths.append(elem.text.strip())
+                for raw in raw_paths:
+                    normalized = raw.replace("$(MSBuildThisFileDirectory)", "").replace("\\", "/")
+                    resolved = posixpath.normpath(posixpath.join(base_dir, normalized))
+                    sample = resolved.replace("**/*", "Sub/Sample").replace("*", "Sample")
+                    checked_inputs += 1
+                    self.assertTrue(
+                        ci_scope.matches_windows_ros2_native(sample),
+                        f"{project_file.name}: {raw} -> {sample} is not covered by ci_scope windows_ros2_native",
+                    )
+        self.assertGreater(checked_inputs, 50)
 
 
 if __name__ == "__main__":

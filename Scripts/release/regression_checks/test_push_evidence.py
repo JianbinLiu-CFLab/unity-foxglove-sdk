@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from Scripts.release import push_evidence
+from Scripts.release import ci_scope, push_evidence
 
 
 JOB = "unity-required"
@@ -50,7 +50,13 @@ class PushEvidenceTests(unittest.TestCase):
         self._run_git("commit", "-qm", name)
         return self._run_git("rev-parse", "HEAD")
 
-    def _covered(self, before: str, responses: object) -> tuple[str, list[str]]:
+    def _covered(
+        self,
+        before: str,
+        responses: object,
+        *,
+        extra_args: list[str] | None = None,
+    ) -> tuple[str, list[str]]:
         """Run the command against stubbed API responses and return its output and API paths."""
         paths: list[str] = []
 
@@ -70,8 +76,10 @@ class PushEvidenceTests(unittest.TestCase):
             with mock.patch.object(push_evidence, "_github_api", side_effect=respond), \
                     mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "GITHUB_OUTPUT": str(output)}), \
                     contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(0, push_evidence.main(
-                    ["--workflow", "unity-compile.yml", "--job", JOB, "--before", before]))
+                argv = ["--workflow", "unity-compile.yml", "--job", JOB, "--before", before]
+                if extra_args:
+                    argv.extend(extra_args)
+                self.assertEqual(0, push_evidence.main(argv))
         finally:
             os.chdir(previous)
         return output.read_text(encoding="utf-8"), paths
@@ -137,6 +145,81 @@ class PushEvidenceTests(unittest.TestCase):
         self._run_git("switch", "-q", "main")
         self._merge_feature()
         self.assertEqual(("covered=false\n", []), self._covered(self.base, []))
+
+    def test_verified_base_preserves_obligations_across_cancelled_main_pushes(self) -> None:
+        """A docs-only push after a cancelled native push must still classify from the last green push."""
+        m0 = self.base
+        native_file = self.repo / "Packages/dev.unity2foxglove.sdk/Runtime/NativeChange.cs"
+        native_file.parent.mkdir(parents=True, exist_ok=True)
+        native_file.write_text("class NativeChange {}\n", encoding="utf-8")
+        self._run_git("add", "-A")
+        self._run_git("commit", "-qm", "force-merged native change")
+        m1 = self._run_git("rev-parse", "HEAD")
+
+        docs_file = self.repo / "docs/notes.md"
+        docs_file.parent.mkdir(parents=True, exist_ok=True)
+        docs_file.write_text("docs update\n", encoding="utf-8")
+        self._run_git("add", "-A")
+        self._run_git("commit", "-qm", "docs-only follow-up")
+        m2 = self._run_git("rev-parse", "HEAD")
+
+        output, paths = self._covered(
+            m1,
+            [
+                {
+                    "workflow_runs": [
+                        {"event": "push", "head_branch": "main", "conclusion": "cancelled", "head_sha": m1},
+                        {"event": "push", "head_branch": "main", "conclusion": "failure", "head_sha": m1},
+                        {"event": "push", "head_branch": "main", "conclusion": "success", "head_sha": m0},
+                    ]
+                }
+            ],
+            extra_args=["--emit-verified-base", "--branch", "main"],
+        )
+        self.assertEqual(f"covered=false\nverified_base={m0}\n", output)
+        self.assertEqual(1, len(paths))
+        self.assertIn("event=push&branch=main&status=completed", paths[0])
+
+        decision, _entries = ci_scope.evaluate_scope(
+            self.repo,
+            event="push",
+            before=m0,
+            head=m2,
+            push_covered=False,
+            lane="dotnet",
+        )
+        self.assertTrue(decision.windows_ros2_native)
+
+    def test_verified_base_fails_closed_when_api_fails_or_no_green_ancestor(self) -> None:
+        """Missing or failed verified_base lookups emit empty base so ci_scope fails closed."""
+        native_file = self.repo / "Packages/dev.unity2foxglove.sdk/Runtime/NativeChange.cs"
+        native_file.parent.mkdir(parents=True, exist_ok=True)
+        native_file.write_text("class NativeChange {}\n", encoding="utf-8")
+        self._run_git("add", "-A")
+        self._run_git("commit", "-qm", "native change")
+        m1 = self._run_git("rev-parse", "HEAD")
+
+        for label, responses in (
+            ("api error", [subprocess.CalledProcessError(1, "gh")]),
+            ("only cancelled", [{"workflow_runs": [{"event": "push", "head_branch": "main", "conclusion": "cancelled", "head_sha": self.base}]}]),
+            ("unrelated branch", [{"workflow_runs": [{"event": "push", "head_branch": "other", "conclusion": "success", "head_sha": self.base}]}]),
+        ):
+            with self.subTest(label):
+                output, _paths = self._covered(
+                    self.base,
+                    responses,
+                    extra_args=["--emit-verified-base", "--branch", "main"],
+                )
+                self.assertEqual("covered=false\nverified_base=\n", output)
+                decision, _entries = ci_scope.evaluate_scope(
+                    self.repo,
+                    event="push",
+                    before="",
+                    head=m1,
+                    push_covered=False,
+                    lane="dotnet",
+                )
+                self.assertTrue(decision.windows_ros2_native)
 
 
 if __name__ == "__main__":

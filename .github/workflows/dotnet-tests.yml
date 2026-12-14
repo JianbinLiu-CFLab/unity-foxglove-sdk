@@ -591,6 +591,7 @@ jobs:
       contents: read
     outputs:
       covered: ${{ steps.evidence.outputs.covered }}
+      verified_base: ${{ steps.evidence.outputs.verified_base }}
       windows_ros2_native: ${{ steps.scope.outputs.windows_ros2_native }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -604,18 +605,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE_SHA: ${{ github.event.before }}
+          BRANCH_NAME: ${{ github.ref_name }}
         run: >-
           python3 -I -B Scripts/release/push_evidence.py
           --workflow dotnet-tests.yml
           --job "Windows: ROS2 Native xUnit with Jazzy runtime"
           --before "$BEFORE_SHA"
+          --emit-verified-base
+          --branch "$BRANCH_NAME"
 
       - name: Determine whether Windows ROS2 Native xUnit is required
         id: scope
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BEFORE_SHA: ${{ github.event.before }}
+          BEFORE_SHA: ${{ steps.evidence.outputs.verified_base }}
           HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           PUSH_COVERED: ${{ steps.evidence.outputs.covered }}
         run: >-

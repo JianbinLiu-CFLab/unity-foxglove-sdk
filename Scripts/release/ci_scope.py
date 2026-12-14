@@ -30,7 +30,7 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/"),
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Editor/"
-        r"(?:Certificates|Shared/(?:FoxgloveSourceEmitter|TypedMessagePack))/"
+        r"(?:Certificates/|Shared/|SourceGenerators/src/|FoxRun/|Publishers/OpenH264OfficialBinaryManifest\.cs$)"
     ),
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Tests/"
@@ -50,7 +50,7 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces\.typesupport\.jazzy\.win64/"),
     re.compile(r"^Tools/source_text_delegate_targets/"),
     re.compile(r"^Scripts/validation/source_text_inventory_behavior\.py$"),
-    re.compile(r"^Scripts/release/ci_scope\.py$"),
+    re.compile(r"^Scripts/release/(?:ci_scope|push_evidence)\.py$"),
     re.compile(r"^\.github/workflows/dotnet-tests\.yml$"),
 )
 
@@ -197,6 +197,11 @@ def _read_catalog_lanes(repo: Path, revision: str, exists: bool) -> dict[str, ob
     return runs
 
 
+def matches_windows_ros2_native(path: str) -> bool:
+    """Return True when path is an input to Windows: ROS2 Native xUnit."""
+    return any(pattern.search(path) for pattern in _WINDOWS_ROS2_NATIVE_PATTERNS)
+
+
 def _is_sdk_non_import_test_change(status: str, path: str) -> bool:
     """Return whether a change stays within the exempted SDK unit/runtime test subset."""
     if not path.startswith(_SDK_NON_IMPORT_TEST_PREFIXES):
@@ -300,7 +305,7 @@ def evaluate_scope(
         if path == CATALOG_PATH:
             catalog_status = status
 
-        if any(pattern.search(path) for pattern in _WINDOWS_ROS2_NATIVE_PATTERNS):
+        if matches_windows_ros2_native(path):
             windows_ros2_native = True
 
         if not _is_sdk_non_import_test_change(status, path) and _UNITY_IMPORT_SENSITIVE_PATTERN.search(path):
