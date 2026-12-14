@@ -17,6 +17,19 @@ on:
       - '.github/workflows/performance.yml'
   push:
     branches: [main]
+    paths:
+      - 'Packages/dev.unity2foxglove.sdk/Runtime/Transport/**'
+      - 'Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/**'
+      - 'Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/**'
+      - 'Packages/dev.unity2foxglove.sdk/Runtime/Core/**'
+      - 'Packages/dev.unity2foxglove.sdk/Runtime/Protocol/**'
+      - 'Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/**'
+      - 'Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/**'
+      - 'Packages/dev.unity2foxglove.sdk/Runtime/Schemas/**'
+      - 'Packages/dev.unity2foxglove.sdk/Runtime/IO/**'
+      - 'Packages/dev.unity2foxglove.sdk/Tests/Performance/**'
+      - 'Scripts/performance/**'
+      - '.github/workflows/performance.yml'
   workflow_dispatch:
 
 jobs:
