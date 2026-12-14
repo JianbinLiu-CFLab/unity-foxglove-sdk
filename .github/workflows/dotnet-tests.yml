@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -591,9 +591,9 @@ jobs:
       contents: read
     outputs:
       covered: ${{ steps.evidence.outputs.covered }}
+      windows_ros2_native: ${{ steps.scope.outputs.windows_ros2_native }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'push'
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -610,12 +610,29 @@ jobs:
           --job "Windows: ROS2 Native xUnit with Jazzy runtime"
           --before "$BEFORE_SHA"
 
+      - name: Determine whether Windows ROS2 Native xUnit is required
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          PUSH_COVERED: ${{ steps.evidence.outputs.covered }}
+        run: >-
+          python3 -I -B Scripts/release/ci_scope.py
+          --lane dotnet
+          --event "$EVENT_NAME"
+          --base "$BASE_SHA"
+          --before "$BEFORE_SHA"
+          --head "$HEAD_SHA"
+          --push-covered "${PUSH_COVERED:-false}"
+
   windows-ros2-native:
     name: "Windows: ROS2 Native xUnit with Jazzy runtime"
     needs: push-evidence
     # Pull request code reaches the persistent runner only when the repository owner triggered the event.
     if: >-
-      needs['push-evidence'].outputs.covered != 'true'
+      needs['push-evidence'].outputs.windows_ros2_native == 'true'
       && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
       && (github.event_name != 'pull_request'
           || (github.event.pull_request.head.repo.full_name == github.repository
@@ -947,8 +964,9 @@ jobs:
           ADAPTER_RESULT: ${{ needs['optional-ros2-adapter'].result }}
           NATIVE_RESULT: ${{ needs['optional-ros2-native'].result }}
           PUSH_EVIDENCE_RESULT: ${{ needs['push-evidence'].result }}
+          WINDOWS_ROS2_NATIVE_REQUIRED: ${{ needs['push-evidence'].outputs.windows_ros2_native }}
           WINDOWS_ROS2_NATIVE_RESULT: ${{ needs['windows-ros2-native'].result }}
-          WINDOWS_ROS2_NATIVE_EXPECTED: ${{ needs['push-evidence'].outputs.covered != 'true' && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner)) }}
+          WINDOWS_ROS2_NATIVE_EXPECTED: ${{ needs['push-evidence'].outputs.windows_ros2_native == 'true' && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner)) }}
           RUNTIME_VALIDATION_RESULT: ${{ needs['optional-ros2-runtime-validation'].result }}
           U2R2_RESULT: ${{ needs['u2r2-native'].result }}
           WINDOWS_RESULT: ${{ needs['windows-parity'].result }}
@@ -956,7 +974,11 @@ jobs:
         run: |
           set -eu
           failed=0
-          echo "windows-ros2-native self-hosted gate expected=$WINDOWS_ROS2_NATIVE_EXPECTED"
+          echo "windows-ros2-native self-hosted gate required=$WINDOWS_ROS2_NATIVE_REQUIRED expected=$WINDOWS_ROS2_NATIVE_EXPECTED"
+          if [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "true" ] && [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "false" ]; then
+            echo "windows-ros2-native scope output is missing or invalid: $WINDOWS_ROS2_NATIVE_REQUIRED" >&2
+            failed=1
+          fi
           if [ "$WINDOWS_ROS2_NATIVE_EXPECTED" != "true" ] && [ "$WINDOWS_ROS2_NATIVE_RESULT" = "skipped" ]; then
             WINDOWS_ROS2_NATIVE_RESULT=success
           fi

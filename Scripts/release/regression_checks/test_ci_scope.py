@@ -1,0 +1,521 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Purpose: Behavioral Git-fixture tests for module-aware self-hosted CI scope.
+
+"""Behavioral tests for Scripts/release/ci_scope.py using real Git repositories."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from Scripts.release import cancel_closed_pr_runs, ci_scope
+from Scripts.release.regression_checks.test_release_tooling.foundation import parse_workflow_jobs
+
+
+ROOT = Path(__file__).resolve().parents[3]
+CI_SCOPE_SCRIPT = ROOT / "Scripts" / "release" / "ci_scope.py"
+CANCEL_WORKFLOW_PATH = ROOT / ".github" / "workflows" / "cancel-closed-pr-runs.yml"
+DOTNET_WORKFLOW_PATH = ROOT / ".github" / "workflows" / "dotnet-tests.yml"
+
+
+def _git(repo: Path, *args: str) -> str:
+    """Run one git command inside the isolated fixture repository."""
+    return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+
+
+def _commit_changes(repo: Path, changes: dict[str, str | None], message: str = "fixture") -> str:
+    """Apply file additions, edits, and deletions and commit them to repo."""
+    for relative, content in changes.items():
+        target = repo / relative
+        if content is None:
+            target.unlink()
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding="utf-8")
+    subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=CI Scope Fixture",
+            "-c",
+            "user.email=ci-scope@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=.git/hooks",
+            "commit",
+            "-qm",
+            message,
+        ],
+        cwd=repo,
+        check=True,
+    )
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def _catalog_json(
+    *,
+    editmode: list[str] | None = None,
+    playmode: list[str] | None = None,
+    windows_native: list[str] | None = None,
+    sdk_xunit: list[str] | None = None,
+) -> str:
+    """Build a minimal source_text_ratchet_replacements.json payload."""
+    return json.dumps(
+        {
+            "replacements": [],
+            "required_behavior_runs": {
+                "unity-editmode": editmode if editmode is not None else ["Edit.One"],
+                "unity-playmode": playmode if playmode is not None else ["Play.One"],
+                "windows-ros2-native": windows_native if windows_native is not None else ["WinNative.One"],
+                "sdk-xunit": sdk_xunit if sdk_xunit is not None else ["Sdk.One"],
+            },
+        }
+    )
+
+
+class CiScopeTests(unittest.TestCase):
+    """Verify fail-closed module routing for dotnet and Unity self-hosted lanes."""
+
+    def test_windows_ros2_native_routing_matches_real_compile_and_runtime_boundaries(self) -> None:
+        """Non-ROS2 modules skip windows-ros2-native while every real input triggers it."""
+        sdk = "Packages/dev.unity2foxglove.sdk"
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = _commit_changes(
+                repo,
+                {
+                    "README.md": "base\n",
+                    ci_scope.CATALOG_PATH: _catalog_json(),
+                },
+                "base",
+            )
+
+            must_trigger = (
+                f"{sdk}/Runtime/IO/Mcap/Writer/McapWriter.cs",
+                f"{sdk}/Editor/Certificates/FoxgloveCertificatePairTransaction.cs",
+                f"{sdk}/Editor/Shared/FoxgloveSourceEmitter/Emitter.cs",
+                f"{sdk}/Editor/Shared/TypedMessagePack/Writer.cs",
+                f"{sdk}/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
+                f"{sdk}/Tests/FoxgloveSdk.TestSurface.props",
+                f"{sdk}/Tests/AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs",
+                f"{sdk}/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
+                f"{sdk}/Tests/Runtime/McapRecordReader.cs",
+                f"{sdk}/Tests/Runtime/Decomposed/FoxRunGenerationDescriptorJsonReader/Part.cs",
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
+                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Node.cs",
+                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Runtime/Msg.cs",
+                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Foo.dll",
+                "Tools/source_text_delegate_targets/FoxDelegateTargets.props",
+                "Scripts/validation/source_text_inventory_behavior.py",
+                "Scripts/release/ci_scope.py",
+                ".github/workflows/dotnet-tests.yml",
+            )
+            for path in must_trigger:
+                with self.subTest(trigger=path):
+                    subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+                    head = _commit_changes(repo, {path: "changed\n"})
+                    decision, _entries = ci_scope.evaluate_scope(
+                        repo, event="pull_request", base=base, head=head, lane="dotnet",
+                    )
+                    self.assertTrue(decision.windows_ros2_native, path)
+
+            must_skip = (
+                "docs/guide.md",
+                "Scripts/release/run_ci.py",
+                "Scripts/validation/trusted_inventory_artifact_cache.py",
+                "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
+                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Bridge.cs",
+                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md",
+                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Gateway.cs",
+                "Tools/foxglove-extensions/foxrun-publish-panel/package.json",
+                "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Foo.cs",
+                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Foo.cs",
+                f"{sdk}/Tests/Runtime/Phase190Validation.cs",
+                ".github/workflows/docs-check.yml",
+            )
+            for path in must_skip:
+                with self.subTest(skip=path):
+                    subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+                    head = _commit_changes(repo, {path: "changed\n"})
+                    decision, _entries = ci_scope.evaluate_scope(
+                        repo, event="pull_request", base=base, head=head, lane="dotnet",
+                    )
+                    self.assertFalse(decision.windows_ros2_native, path)
+
+    def test_unity_per_distro_graphics_and_rerun_routing(self) -> None:
+        """Distro, graphics, and Rerun outputs trigger only for their real dependencies."""
+        sdk = "Packages/dev.unity2foxglove.sdk"
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = _commit_changes(repo, {"README.md": "base\n"}, "base")
+
+            cases = (
+                (
+                    "humble only",
+                    {"Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/A.cs": "x"},
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="humble", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+                (
+                    "lyrical only",
+                    {"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64/Runtime/A.cs": "x"},
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="lyrical", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+                (
+                    "both distros",
+                    {
+                        "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/A.cs": "x",
+                        "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/B.cs": "x",
+                    },
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="both", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+                (
+                    "jazzy typesupport only",
+                    {"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/A.cs": "x"},
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+                (
+                    "shared r2fu race test triggers both distros",
+                    {"Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs": "x"},
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="both", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+                (
+                    "non-camera sdk runtime skips graphics",
+                    {f"{sdk}/Runtime/IO/Mcap/Writer/McapWriter.cs": "x"},
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+                (
+                    "camera runtime triggers graphics",
+                    {f"{sdk}/Runtime/Schemas/Camera/CameraModel.cs": "x"},
+                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+                (
+                    "video runtime triggers graphics",
+                    {f"{sdk}/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs": "x"},
+                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+                (
+                    "camera acceptance test triggers graphics",
+                    {"Unity2Foxglove/Assets/Tests/PlayMode/CameraGraphicsAcceptanceTests.cs": "x"},
+                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+                (
+                    "rerun adapter skips graphics and distros",
+                    {"Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs": "x"},
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=True, rerun_il2cpp="combined-positive"),
+                ),
+                (
+                    "core foxrun coordinator triggers rerun combined il2cpp",
+                    {f"{sdk}/Runtime/Components/Manager/FoxRunTransportCoordinator.cs": "x"},
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=True, rerun_il2cpp="combined-positive"),
+                ),
+                (
+                    "shared protobuf plugin triggers rerun all il2cpp",
+                    {f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll": "x"},
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=True, rerun_il2cpp="all"),
+                ),
+                (
+                    "docs only skips everything",
+                    {"docs/notes.md": "x"},
+                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                ),
+            )
+            for label, changes, expected in cases:
+                with self.subTest(case=label):
+                    subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+                    head = _commit_changes(repo, changes)
+                    decision, _entries = ci_scope.evaluate_scope(
+                        repo, event="pull_request", base=base, head=head, lane="unity",
+                    )
+                    for field, expected_value in expected.items():
+                        self.assertEqual(expected_value, getattr(decision, field), f"{label}:{field}")
+
+    def test_catalog_lane_diffing_rename_protection_and_fail_closed_errors(self) -> None:
+        """Catalog edits target only changed lanes, renames stay visible, and bad JSON fails closed."""
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = _commit_changes(
+                repo,
+                {
+                    ci_scope.CATALOG_PATH: _catalog_json(),
+                    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/OldHelper.cs": "same content\n" * 20,
+                },
+                "base",
+            )
+
+            # 1. Formatting-only catalog edit skips both lanes.
+            head_fmt = _commit_changes(
+                repo,
+                {ci_scope.CATALOG_PATH: json.dumps(json.loads(_catalog_json()), indent=4)},
+            )
+            decision_fmt, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_fmt)
+            self.assertFalse(decision_fmt.windows_ros2_native)
+            self.assertFalse(decision_fmt.unity_required)
+
+            # 2. windows-ros2-native lane edit triggers only windows_ros2_native.
+            subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+            head_native = _commit_changes(
+                repo,
+                {ci_scope.CATALOG_PATH: _catalog_json(windows_native=["WinNative.One", "WinNative.Two"])},
+            )
+            decision_native, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_native)
+            self.assertTrue(decision_native.windows_ros2_native)
+            self.assertFalse(decision_native.unity_required)
+
+            # 3. unity-editmode lane edit triggers only unity_required.
+            subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+            head_unity = _commit_changes(
+                repo,
+                {ci_scope.CATALOG_PATH: _catalog_json(editmode=["Edit.One", "Edit.Two"])},
+            )
+            decision_unity, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_unity)
+            self.assertFalse(decision_unity.windows_ros2_native)
+            self.assertTrue(decision_unity.unity_required)
+
+            # 4. Exact-content rename emits D + A (--no-renames), so SDK test rename still triggers Unity.
+            subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+            head_rename = _commit_changes(
+                repo,
+                {
+                    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/OldHelper.cs": None,
+                    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/RenamedHelper.cs": "same content\n" * 20,
+                },
+            )
+            decision_rename, entries = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_rename)
+            self.assertTrue(decision_rename.unity_required)
+            self.assertTrue(all(not status.startswith("R") for status, _ in entries))
+
+            # 5. Malformed catalog JSON must fail closed (nonzero CLI exit).
+            subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+            head_bad = _commit_changes(repo, {ci_scope.CATALOG_PATH: "{not valid json"})
+            bad = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(CI_SCOPE_SCRIPT),
+                    "--repo",
+                    str(repo),
+                    "--event",
+                    "pull_request",
+                    "--base",
+                    base,
+                    "--head",
+                    head_bad,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(0, bad.returncode)
+
+    def test_push_covered_root_push_workflow_dispatch_and_schedule_modes(self) -> None:
+        """Push evidence skips self-hosted, root pushes inspect full tree, and schedule runs full matrix."""
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = _commit_changes(
+                repo,
+                {"Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs": "v1\n"},
+                "root",
+            )
+            head = _commit_changes(
+                repo,
+                {"Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs": "v2\n"},
+                "update",
+            )
+
+            covered, _ = ci_scope.evaluate_scope(
+                repo, event="push", before=base, head=head, push_covered=True, lane="dotnet",
+            )
+            self.assertFalse(covered.windows_ros2_native)
+
+            uncovered, _ = ci_scope.evaluate_scope(
+                repo, event="push", before=base, head=head, push_covered=False, lane="dotnet",
+            )
+            self.assertTrue(uncovered.windows_ros2_native)
+
+            root_push, _ = ci_scope.evaluate_scope(
+                repo, event="push", before=ci_scope.ZERO_SHA, head=base, push_covered=False, lane="all",
+            )
+            self.assertTrue(root_push.windows_ros2_native)
+            self.assertTrue(root_push.unity_required)
+
+            dispatch_humble, _ = ci_scope.evaluate_scope(
+                repo, event="workflow_dispatch", head=head, distro_input="humble", rerun_input="editor",
+            )
+            self.assertEqual("humble", dispatch_humble.distro_targets)
+            self.assertTrue(dispatch_humble.rerun_integration)
+            self.assertEqual("none", dispatch_humble.rerun_il2cpp)
+
+            nightly, _ = ci_scope.evaluate_scope(repo, event="schedule", head=head)
+            self.assertTrue(nightly.windows_ros2_native)
+            self.assertTrue(nightly.unity_required)
+            self.assertTrue(nightly.graphics_required)
+            self.assertEqual("both", nightly.distro_targets)
+            self.assertEqual("all", nightly.rerun_il2cpp)
+
+            output_file = Path(temp) / "github_output.txt"
+            cli = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(CI_SCOPE_SCRIPT),
+                    "--repo",
+                    str(repo),
+                    "--lane",
+                    "dotnet",
+                    "--event",
+                    "pull_request",
+                    "--base",
+                    base,
+                    "--head",
+                    head,
+                    "--github-output",
+                    str(output_file),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, cli.returncode, cli.stderr)
+            written = dict(
+                line.split("=", 1) for line in output_file.read_text(encoding="utf-8").splitlines()
+            )
+            self.assertEqual("true", written["windows_ros2_native"])
+            self.assertEqual("true", written["unity_required"])
+
+    def test_cancel_closed_pr_runs_targets_only_matching_pull_request_runs(self) -> None:
+        """Closed-PR cleanup cancels only active pull_request runs for that PR and ignores 409s."""
+        calls: list[tuple[str, str]] = []
+
+        def fake_api(path: str, *, method: str = "GET") -> tuple[int, str, str]:
+            """Simulate GitHub Actions list/cancel API responses."""
+            calls.append((method, path))
+            if method == "GET" and "dotnet-tests.yml" in path:
+                payload = {
+                    "workflow_runs": [
+                        {
+                            "id": 1001,
+                            "event": "pull_request",
+                            "status": "queued",
+                            "head_sha": "aaa111",
+                            "pull_requests": [{"number": 952}],
+                        },
+                        {
+                            "id": 1002,
+                            "event": "pull_request",
+                            "status": "in_progress",
+                            "head_sha": "deadbeef",
+                            "pull_requests": [],
+                        },
+                        {
+                            "id": 1003,
+                            "event": "push",
+                            "status": "queued",
+                            "head_sha": "deadbeef",
+                            "pull_requests": [],
+                        },
+                        {
+                            "id": 1004,
+                            "event": "pull_request",
+                            "status": "queued",
+                            "head_sha": "other999",
+                            "pull_requests": [{"number": 999}],
+                        },
+                        {
+                            "id": 1005,
+                            "event": "pull_request",
+                            "status": "completed",
+                            "head_sha": "deadbeef",
+                            "pull_requests": [{"number": 952}],
+                        },
+                        {
+                            "id": 1006,
+                            "event": "pull_request",
+                            "status": "in_progress",
+                            "head_sha": "deadbeef",
+                            "pull_requests": [{"number": 952}],
+                        },
+                    ]
+                }
+                return 0, json.dumps(payload), ""
+            if method == "GET" and "unity-compile.yml" in path:
+                payload = {
+                    "workflow_runs": [
+                        {
+                            "id": 2001,
+                            "event": "pull_request",
+                            "status": "queued",
+                            "head_sha": "deadbeef",
+                            "pull_requests": [{"number": 952}],
+                        }
+                    ]
+                }
+                return 0, json.dumps(payload), ""
+            if method == "POST" and path.endswith("/1002/cancel"):
+                return 1, "", "gh: HTTP 409: Cannot cancel a workflow run that is completed."
+            if method == "POST":
+                return 0, "", ""
+            raise AssertionError(f"Unexpected call: {method} {path}")
+
+        cancelled = cancel_closed_pr_runs.cancel_orphaned_runs(
+            repository="owner/repo",
+            pr_number=952,
+            head_sha="deadbeef",
+            head_branch="feature/plan227a/test",
+            current_run_id=1006,
+            api_call=fake_api,
+        )
+        self.assertEqual([1001, 2001], cancelled)
+        self.assertIn(
+            (
+                "GET",
+                "repos/owner/repo/actions/workflows/dotnet-tests.yml/runs"
+                "?event=pull_request&branch=feature%2Fplan227a%2Ftest&per_page=30",
+            ),
+            calls,
+        )
+        posted = [path for method, path in calls if method == "POST"]
+        self.assertEqual(
+            [
+                "repos/owner/repo/actions/runs/1001/cancel",
+                "repos/owner/repo/actions/runs/1002/cancel",
+                "repos/owner/repo/actions/runs/2001/cancel",
+            ],
+            posted,
+        )
+
+    def test_closed_pr_and_dotnet_scope_workflows_remain_fail_closed(self) -> None:
+        """Workflow wiring must avoid pull_request_target and enforce fail-closed dotnet scope."""
+        cancel_text = CANCEL_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertNotIn("pull_request_target", cancel_text)
+        self.assertIn("types: [closed]", cancel_text)
+        self.assertIn("ref: ${{ github.event.repository.default_branch }}", cancel_text)
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", cancel_text)
+        cancel_jobs = parse_workflow_jobs(cancel_text)
+        self.assertIn("cancel-orphaned-pr-runs", cancel_jobs)
+        self.assertEqual(["ubuntu-latest"], cancel_jobs["cancel-orphaned-pr-runs"]["runs_on"])
+
+        dotnet_text = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
+        dotnet_jobs = parse_workflow_jobs(dotnet_text)
+        evidence_steps = dotnet_jobs["push-evidence"]["steps"]
+        self.assertTrue(
+            any("Scripts/release/ci_scope.py" in str(step.get("run", "")) for step in evidence_steps)
+        )
+        self.assertIn("needs['push-evidence'].outputs.windows_ros2_native == 'true'", dotnet_text)
+        self.assertIn('if [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "true" ] && [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "false" ]', dotnet_text)
+
+
+if __name__ == "__main__":
+    unittest.main()
