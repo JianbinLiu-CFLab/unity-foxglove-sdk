@@ -1023,7 +1023,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.GeneratedInputOnlyDispatchesWebSocketMembers",
           "lane": "sdk-xunit"
         }
@@ -1557,7 +1557,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.GeneratedInputOnlyDispatchesWebSocketMembers",
           "lane": "sdk-xunit"
         }
@@ -4913,7 +4913,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "1fbfc9cc167663709f75d0c06ee53d97270fa03c",
-      "head_signature": "d4a985324dadf910def23751fa93efb74c492779",
+      "head_signature": "f35089917d8e94568f189a29e4c4eb2c665f445b",
       "reason": "Strengthen the existing SDK behavior test used by this FoxRun and Proto migration.",
       "replacement": "Bind the reviewed change to its exact Git blob pair."
     },
@@ -5363,13 +5363,13 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.GeneratedInputOnlyDispatchesWebSocketMembers",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.ReflectionConversionPreservesWirePolicyAndFieldNumber",
           "lane": "sdk-xunit"
         }
@@ -5395,7 +5395,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxrunAssemblyScannerTests.cs",
-          "sha256": "17fa723673ff186830bb59cea0ecd9a03bb7d63890a016e517925dc19af1d1d7",
+          "sha256": "166ba7b9abf26dcc36cb492fe31429265b9f560d5173a596505ac4c264b5ae62",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.PlayerServiceScanRejectsInvalidSignaturesAndDtos",
           "lane": "sdk-xunit"
         }
@@ -5447,7 +5447,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.GeneratedInputOnlyDispatchesWebSocketMembers",
           "lane": "sdk-xunit"
         }
@@ -6431,7 +6431,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxrunAssemblyScannerTests.cs",
-          "sha256": "17fa723673ff186830bb59cea0ecd9a03bb7d63890a016e517925dc19af1d1d7",
+          "sha256": "166ba7b9abf26dcc36cb492fe31429265b9f560d5173a596505ac4c264b5ae62",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.PlayerServiceScanRejectsInvalidSignaturesAndDtos",
           "lane": "sdk-xunit"
         }
@@ -6457,7 +6457,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.ReflectionConversionPreservesWirePolicyAndFieldNumber",
           "lane": "sdk-xunit"
         }
@@ -6492,7 +6492,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.SignedZeroToleranceProducesIdenticalManifestAndHash",
           "lane": "sdk-xunit"
         }
@@ -6527,7 +6527,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.SchemaWriterRejectsNonFiniteRates",
           "lane": "sdk-xunit"
         }
@@ -6578,15 +6578,15 @@
       "replacement": "Behavior coverage is provided by CompiledPublishersDeliverTypedWirePayloads, ReflectionScannerIdentifiesAggregateFields.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.ReflectionScannerIdentifiesAggregateFields",
-          "lane": "sdk-xunit"
-        },
-        {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunMessagePackEmitterTests.cs",
           "sha256": "534650967f7dba770c517fe9912504e98513a76af7ecd5c7f5e1b5ee22da045e",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.CompiledPublishersDeliverTypedWirePayloads",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxrunAssemblyScannerTests.cs",
+          "sha256": "166ba7b9abf26dcc36cb492fe31429265b9f560d5173a596505ac4c264b5ae62",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionScannerIdentifiesAggregateFields",
           "lane": "sdk-xunit"
         }
       ]
@@ -6611,7 +6611,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.ReflectionConversionPreservesWirePolicyAndFieldNumber",
           "lane": "sdk-xunit"
         },
@@ -6643,7 +6643,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.CollectionMemberRequiresTypeIdentity",
           "lane": "sdk-xunit"
         }
@@ -6738,13 +6738,13 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.ReflectionConversionPreservesWirePolicyAndFieldNumber",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxrunAssemblyScannerTests.cs",
-          "sha256": "17fa723673ff186830bb59cea0ecd9a03bb7d63890a016e517925dc19af1d1d7",
+          "sha256": "166ba7b9abf26dcc36cb492fe31429265b9f560d5173a596505ac4c264b5ae62",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.PlayerServiceScanRejectsInvalidSignaturesAndDtos",
           "lane": "sdk-xunit"
         }
@@ -6770,7 +6770,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "c50528d1a8ebc3effd631fc2f84b9b9a92f0f99de2b5cb659600a73872fe6fe0",
+          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.CollectionMemberRequiresTypeIdentity",
           "lane": "sdk-xunit"
         }
