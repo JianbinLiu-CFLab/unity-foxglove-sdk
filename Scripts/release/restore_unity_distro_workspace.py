@@ -1,0 +1,373 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+# SPDX-License-Identifier: Apache-2.0
+
+"""Prepare and recover the persistent Unity distro workspace journal."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import uuid
+
+
+DISTROS = {"humble", "lyrical"}
+STATE_VERSION = 3
+STATE_DIRECTORY = ".u2f-distro-swap"
+
+
+def _project(workspace: Path) -> Path:
+    return workspace / "Unity2Foxglove"
+
+
+def _state_root(workspace: Path) -> Path:
+    return _project(workspace) / STATE_DIRECTORY
+
+
+def _atomic_write_json(path: Path, value: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        with temporary.open("w", encoding="utf-8", newline="\n") as handle:
+            json.dump(value, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _atomic_copy(source: Path, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_name(f".{destination.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        shutil.copy2(source, temporary)
+        with temporary.open("r+b") as handle:
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _move_once(source: Path, destination: Path) -> bool:
+    source_exists = source.exists()
+    destination_exists = destination.exists()
+    if not source_exists and destination_exists:
+        return False
+    if not source_exists and not destination_exists:
+        raise RuntimeError(f"Missing journal source and destination: {source} -> {destination}")
+    if source_exists and destination_exists:
+        raise RuntimeError(f"Journal move has two owners: {source} and {destination}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(source), str(destination))
+    return True
+
+
+def _git_bytes(project: Path, relative_path: str) -> bytes | None:
+    completed = subprocess.run(
+        ["git", "-C", str(project.parent), "show", f"HEAD:{relative_path}"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    if completed.returncode != 0:
+        return None
+    return completed.stdout
+
+
+def _git_head(project: Path) -> str | None:
+    completed = subprocess.run(
+        ["git", "-C", str(project.parent), "rev-parse", "HEAD"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        return None
+    return completed.stdout.strip() or None
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _tracked_backup_matches(project: Path, backup: Path, relative_path: str) -> bool:
+    head_bytes = _git_bytes(project, relative_path)
+    return head_bytes is not None and _sha256(backup) == hashlib.sha256(head_bytes).hexdigest()
+
+
+def _relative(project: Path, path: Path) -> str:
+    return path.relative_to(project).as_posix()
+
+
+def _absolute(project: Path, relative_path: str) -> Path:
+    return project / Path(relative_path)
+
+
+def _write_phase(state_path: Path, state: dict[str, object], phase: str, completed: int) -> None:
+    state["phase"] = phase
+    state["completed_operations"] = completed
+    _atomic_write_json(state_path, state)
+
+
+def _prepare(workspace: Path, distro: str, run_id: str) -> None:
+    if distro not in DISTROS:
+        raise RuntimeError(f"Unsupported distro: {distro}")
+    project = _project(workspace)
+    packages = project / "Packages"
+    manifest = packages / "manifest.json"
+    lock = packages / "packages-lock.json"
+    state_root = _state_root(workspace)
+    state_path = state_root / f"{distro}.state.json"
+    if state_path.exists():
+        raise RuntimeError(f"Distro recovery journal already exists: {state_path}")
+    if not manifest.is_file():
+        raise RuntimeError(f"Unity manifest is missing: {manifest}")
+
+    if any(character in run_id for character in "/\\"):
+        raise RuntimeError("run id must not contain a path separator")
+    token = run_id or uuid.uuid4().hex
+    manifest_backup = state_root / f"{distro}-{token}.manifest.json"
+    lock_backup = state_root / f"{distro}-{token}.lock.json"
+    _atomic_copy(manifest, manifest_backup)
+    if lock.is_file():
+        _atomic_copy(lock, lock_backup)
+        lock_backup_relative: str | None = _relative(project, lock_backup)
+    else:
+        lock_backup_relative = None
+
+    library = project / "Library"
+    jazzy = project / "Library-jazzy"
+    target = project / f"Library-{distro}"
+    prior_jazzy = project / f"Library-jazzy-prior-{token}"
+    operations: list[dict[str, str]] = []
+    if library.is_dir() and jazzy.is_dir():
+        operations.append({"source": _relative(project, jazzy), "target": _relative(project, prior_jazzy)})
+    if library.is_dir():
+        operations.append({"source": _relative(project, library), "target": _relative(project, jazzy)})
+    if target.is_dir():
+        operations.append({"source": _relative(project, target), "target": _relative(project, library)})
+
+    state: dict[str, object] = {
+        "version": STATE_VERSION,
+        "distro": distro,
+        "checkout_sha": _git_head(project),
+        "run_id": token,
+        "manifest_backup": _relative(project, manifest_backup),
+        "lock_backup": lock_backup_relative,
+        "operations": operations,
+        "phase": "prepared",
+        "completed_operations": 0,
+    }
+    _atomic_write_json(state_path, state)
+    phases = ("jazzy_saved", "library_saved", "distro_active")
+    for index, operation in enumerate(operations):
+        _move_once(_absolute(project, operation["source"]), _absolute(project, operation["target"]))
+        _write_phase(state_path, state, phases[min(index, len(phases) - 1)], index + 1)
+    if not operations:
+        _write_phase(state_path, state, "distro_active", 0)
+
+
+def _quarantine(workspace: Path, paths: list[Path]) -> None:
+    existing = [path for path in paths if path.exists()]
+    if not existing:
+        return
+    root = workspace / "build" / f"unity-workspace-recovery-{uuid.uuid4().hex}"
+    root.mkdir(parents=True, exist_ok=True)
+    for path in existing:
+        destination = root / path.name
+        if destination.exists():
+            destination = root / f"{path.name}-{uuid.uuid4().hex}"
+        shutil.move(str(path), str(destination))
+
+
+def _restore_tracked_files(project: Path, state: dict[str, object]) -> None:
+    checkout_sha = state.get("checkout_sha")
+    current_sha = _git_head(project)
+    if not isinstance(checkout_sha, str) or not checkout_sha or not current_sha or checkout_sha != current_sha:
+        return
+    manifest_backup = _absolute(project, str(state["manifest_backup"]))
+    manifest_relative = "Unity2Foxglove/Packages/manifest.json"
+    manifest = project / "Packages/manifest.json"
+    if not manifest_backup.is_file() or not _tracked_backup_matches(project, manifest_backup, manifest_relative):
+        return
+    _atomic_copy(manifest_backup, manifest)
+
+    lock_backup_value = state.get("lock_backup")
+    lock = project / "Packages/packages-lock.json"
+    lock_relative = "Unity2Foxglove/Packages/packages-lock.json"
+    head_lock = _git_bytes(project, lock_relative)
+    if lock_backup_value:
+        lock_backup = _absolute(project, str(lock_backup_value))
+        if lock_backup.is_file() and _tracked_backup_matches(project, lock_backup, lock_relative):
+            _atomic_copy(lock_backup, lock)
+    elif head_lock is None:
+        lock.unlink(missing_ok=True)
+
+
+def _reverse_operations(project: Path, state: dict[str, object]) -> None:
+    operations = state.get("operations")
+    if not isinstance(operations, list):
+        raise RuntimeError("Distro recovery journal has no operation list")
+    completed = int(state.get("completed_operations", 0))
+    for index in range(len(operations) - 1, -1, -1):
+        operation = operations[index]
+        if not isinstance(operation, dict) or not isinstance(operation.get("source"), str) or not isinstance(operation.get("target"), str):
+            raise RuntimeError("Distro recovery journal contains an invalid operation")
+        source = _absolute(project, operation["target"])
+        destination = _absolute(project, operation["source"])
+        source_exists = source.exists()
+        destination_exists = destination.exists()
+        if not source_exists and destination_exists:
+            continue
+        if source_exists and not destination_exists:
+            if index >= completed:
+                continue
+            _move_once(source, destination)
+            continue
+        if not source_exists and not destination_exists:
+            if index >= completed:
+                continue
+            raise RuntimeError(f"Completed journal move lost both paths: {source} and {destination}")
+        if index >= completed:
+            continue
+        raise RuntimeError(f"Recovery cannot determine directory ownership: {source} and {destination}")
+
+
+def _restore_new_state(workspace: Path, state_path: Path) -> None:
+    project = _project(workspace)
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        if not isinstance(state, dict) or state.get("version") != STATE_VERSION or state.get("distro") not in DISTROS:
+            raise ValueError("unsupported journal schema")
+        _atomic_write_json(state_path, {**state, "phase": "restoring"})
+        _reverse_operations(project, state)
+        _restore_tracked_files(project, state)
+        for key in ("manifest_backup", "lock_backup"):
+            value = state.get(key)
+            if value:
+                _absolute(project, str(value)).unlink(missing_ok=True)
+        state_path.unlink(missing_ok=True)
+    except (json.JSONDecodeError, OSError, TypeError, ValueError, RuntimeError):
+        corrupt = state_path.with_name(f"{state_path.name}.corrupt-{uuid.uuid4().hex}")
+        state_path.replace(corrupt)
+        distro = state_path.name.split(".", 1)[0]
+        for backup in state_path.parent.glob(f"{distro}-*.manifest.json"):
+            backup.unlink(missing_ok=True)
+        for backup in state_path.parent.glob(f"{distro}-*.lock.json"):
+            backup.unlink(missing_ok=True)
+        _quarantine(
+            workspace,
+            [
+                project / "Library",
+                project / "Library-jazzy",
+                project / "Library-humble",
+                project / "Library-lyrical",
+                *project.glob("Library-jazzy-prior-*")
+            ],
+        )
+        corrupt.unlink(missing_ok=True)
+
+
+def _restore_legacy(workspace: Path, marker: Path) -> None:
+    project = _project(workspace)
+    try:
+        state = json.loads(marker.read_text(encoding="utf-8"))
+        distro = state.get("distro") if isinstance(state, dict) else None
+        if distro not in DISTROS:
+            raise ValueError("invalid legacy distro marker")
+        library = project / "Library"
+        jazzy = project / "Library-jazzy"
+        target = project / f"Library-{distro}"
+        prior = sorted(project.glob("Library-jazzy-prior-*"))
+        if not library.exists() and jazzy.exists() and not target.exists():
+            _move_once(jazzy, library)
+            if prior and not jazzy.exists():
+                _move_once(prior[0], jazzy)
+        elif not library.exists() and jazzy.exists() and target.exists():
+            _quarantine(workspace, [jazzy, target, *prior])
+        elif not library.exists() and not jazzy.exists() and target.exists():
+            _quarantine(workspace, [target, *prior])
+        elif library.exists() and not jazzy.exists() and target.exists():
+            _quarantine(workspace, [library, target, *prior])
+        elif library.exists() and jazzy.exists() and target.exists():
+            _quarantine(workspace, [library, jazzy, target, *prior])
+
+        manifest_backup = workspace / "build" / f"phase195-manifest-{distro}.json"
+        manifest = project / "Packages/manifest.json"
+        if manifest_backup.is_file() and _tracked_backup_matches(project, manifest_backup, "Unity2Foxglove/Packages/manifest.json"):
+            _atomic_copy(manifest_backup, manifest)
+        lock_backup = workspace / "build" / f"phase195-lock-{distro}.json"
+        lock = project / "Packages/packages-lock.json"
+        if lock_backup.is_file() and _tracked_backup_matches(project, lock_backup, "Unity2Foxglove/Packages/packages-lock.json"):
+            _atomic_copy(lock_backup, lock)
+        marker.unlink(missing_ok=True)
+        manifest_backup.unlink(missing_ok=True)
+        lock_backup.unlink(missing_ok=True)
+    except (json.JSONDecodeError, OSError, TypeError, ValueError, RuntimeError):
+        corrupt = marker.with_name(f"{marker.name}.corrupt-{uuid.uuid4().hex}")
+        marker.replace(corrupt)
+        _quarantine(
+            workspace,
+            [
+                project / "Library",
+                project / "Library-jazzy",
+                project / "Library-humble",
+                project / "Library-lyrical",
+                *project.glob("Library-jazzy-prior-*")
+            ],
+        )
+        corrupt.unlink(missing_ok=True)
+
+
+def _restore(workspace: Path) -> None:
+    state_root = _state_root(workspace)
+    if state_root.is_dir():
+        for temporary in state_root.glob("*.tmp"):
+            temporary.unlink(missing_ok=True)
+        for state_path in sorted(state_root.glob("*.state.json")):
+            _restore_new_state(workspace, state_path)
+    legacy_root = workspace / "build"
+    if legacy_root.is_dir():
+        for marker in sorted(legacy_root.glob("phase195-distro-swap-*.json")):
+            _restore_legacy(workspace, marker)
+    if state_root.is_dir() and not any(state_root.iterdir()):
+        state_root.rmdir()
+
+
+def _parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--workspace", required=True, type=Path)
+    parser.add_argument("--prepare", action="store_true")
+    parser.add_argument("--distro", choices=sorted(DISTROS))
+    parser.add_argument("--run-id", default="")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(argv or sys.argv[1:])
+    workspace = args.workspace.resolve()
+    if args.prepare:
+        if not args.distro:
+            raise SystemExit("--distro is required with --prepare")
+        _prepare(workspace, args.distro, args.run_id)
+    else:
+        _restore(workspace)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

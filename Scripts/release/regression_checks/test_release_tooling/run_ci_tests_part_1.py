@@ -254,7 +254,7 @@ class _RunCiTestsPart1:
         self.assertIn("distro: ${{ fromJSON(needs.unity_scope.outputs.distro_matrix) }}", job)
         self.assertIn("max-parallel: 1", job)
         self.assertIn("if: always()", job)
-        self.assertIn("restore_unity_distro_workspace.ps1", job)
+        self.assertIn("restore_unity_distro_workspace.py", job)
         self.assertIn("workflow_dispatch", workflow)
         self.assertIn("inputs:", workflow)
         self.assertIn("clean: false", job)

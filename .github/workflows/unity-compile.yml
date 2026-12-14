@@ -153,18 +153,18 @@ jobs:
           persist-credentials: false
           clean: false
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - &recover_unity_distro_workspace
         name: Recover interrupted Unity distro workspace swap
         shell: pwsh
-        run: pwsh -NoLogo -NoProfile -File Scripts/release/restore_unity_distro_workspace.ps1 -Workspace $env:GITHUB_WORKSPACE
+        run: python -B Scripts/release/restore_unity_distro_workspace.py --workspace $env:GITHUB_WORKSPACE
 
       - name: Clean runner workspace before Unity compile
         shell: pwsh
         run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
 
       - name: Install Unity gate process ownership dependency
         shell: pwsh
@@ -223,15 +223,15 @@ jobs:
           persist-credentials: false
           clean: false
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - *recover_unity_distro_workspace
 
       - name: Clean runner workspace before Unity compile
         shell: pwsh
         run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
 
       - name: Install Unity test process ownership dependency
         shell: pwsh
@@ -388,6 +388,10 @@ jobs:
             throw "Unexpected Unity distro matrix entry: $env:DISTRO"
           }
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - *recover_unity_distro_workspace
 
       - name: Clean runner workspace before activating distro inputs
@@ -397,40 +401,10 @@ jobs:
       - name: Prepare distro manifest and isolated Library
         shell: pwsh
         run: |
+          python -B Scripts/release/restore_unity_distro_workspace.py --workspace $env:GITHUB_WORKSPACE --prepare --distro $env:DISTRO --run-id $env:GITHUB_RUN_ID
           $project = Join-Path $env:GITHUB_WORKSPACE 'Unity2Foxglove'
           $manifest = Join-Path $project 'Packages/manifest.json'
           $lock = Join-Path $project 'Packages/packages-lock.json'
-          $stateRoot = Join-Path $project '.u2f-distro-swap'
-          $stateFile = Join-Path $stateRoot ("{0}.state.json" -f $env:DISTRO)
-          $manifestBackup = Join-Path $stateRoot ("{0}-manifest.json" -f $env:DISTRO)
-          $lockBackup = Join-Path $stateRoot ("{0}-lock.json" -f $env:DISTRO)
-          New-Item -ItemType Directory -Force -Path $stateRoot | Out-Null
-          Copy-Item -LiteralPath $manifest -Destination $manifestBackup -Force
-          if (Test-Path -LiteralPath $lock) { Copy-Item -LiteralPath $lock -Destination $lockBackup -Force } else { Remove-Item -LiteralPath $lockBackup -Force -ErrorAction SilentlyContinue }
-          $state = @{ version = 2; distro = $env:DISTRO; phase = 'prepared' }
-          $state | ConvertTo-Json | Set-Content -LiteralPath $stateFile -Encoding utf8
-          function Set-SwapPhase([string]$phase) {
-            $state.phase = $phase
-            $state | ConvertTo-Json | Set-Content -LiteralPath $stateFile -Encoding utf8
-          }
-
-          $library = Join-Path $project 'Library'
-          $jazzy = Join-Path $project 'Library-jazzy'
-          $target = Join-Path $project ("Library-{0}" -f $env:DISTRO)
-          if (Test-Path -LiteralPath $library) {
-            if (Test-Path -LiteralPath $jazzy) {
-              $prior = Join-Path $project ("Library-jazzy-prior-{0}" -f $env:GITHUB_RUN_ID)
-              Move-Item -LiteralPath $jazzy -Destination $prior
-              Set-SwapPhase 'jazzy_saved'
-            }
-            Move-Item -LiteralPath $library -Destination $jazzy
-            Set-SwapPhase 'library_saved'
-          }
-          if (Test-Path -LiteralPath $target) {
-            Move-Item -LiteralPath $target -Destination $library
-          }
-          Set-SwapPhase 'distro_active'
-
           $manifestObject = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
           foreach ($name in @(
             'dev.unity2foxglove.ros2forunity.runtime.humble.win64',
@@ -448,10 +422,6 @@ jobs:
           }
           $manifestObject | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $manifest -Encoding utf8
           Remove-Item -LiteralPath $lock -Force -ErrorAction SilentlyContinue
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
 
       - name: Install Unity gate process ownership dependency
         shell: pwsh
@@ -522,7 +492,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          pwsh -NoLogo -NoProfile -File Scripts/release/restore_unity_distro_workspace.ps1 -Workspace $env:GITHUB_WORKSPACE
+          python -B Scripts/release/restore_unity_distro_workspace.py --workspace $env:GITHUB_WORKSPACE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git clean -ffdx -e 'build/unity-batch-compile/' -e 'build/smoke/ros2/packaged-typesupport/' -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
           $status = @(git status --porcelain)
@@ -583,6 +553,10 @@ jobs:
           persist-credentials: false
           clean: false
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - *recover_unity_distro_workspace
 
       - name: Clean runner workspace before Rerun integration
@@ -596,10 +570,6 @@ jobs:
           ref: 15b45af02d4a437dd620584dfa583db2fc5c0d17
           path: build/external/unity-rerun-sdk
           persist-credentials: false
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
 
       - name: Install pinned Rerun gate Python dependencies
         shell: pwsh

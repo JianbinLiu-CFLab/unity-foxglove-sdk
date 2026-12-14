@@ -78,9 +78,13 @@ jobs:
           persist-credentials: false
           clean: false
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - name: Recover interrupted Unity distro workspace swap
         shell: pwsh
-        run: pwsh -NoLogo -NoProfile -File Scripts/release/restore_unity_distro_workspace.ps1 -Workspace $env:GITHUB_WORKSPACE
+        run: python -B Scripts/release/restore_unity_distro_workspace.py --workspace $env:GITHUB_WORKSPACE
 
       - name: Clean runner workspace while preserving Unity Library
         shell: pwsh
@@ -93,10 +97,6 @@ jobs:
           New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
           "TEMP=$tempRoot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "TMP=$tempRoot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
 
       - name: Install Unity gate process ownership dependency
         shell: pwsh
