@@ -140,7 +140,10 @@
       "base_signature": "5fbcdefd045deac0b0677e6914931cb9ccc037407f8024ae73a7c06b1fbdbf60",
       "head_signature": "222aadc7dafb5bad0e51097c4ecc4528ffd50ce62d0f73dab1290ddb851daa14",
       "retained_assertions": [
-        {"base_signature": "2f10bd87ca7913e658b88921dec130c3f459f7b80783e38a9347dca0dac80dda", "head_signature": "171b726543942f63aaef106fde49a37b91b3501a9376714021a50208dfc2c25a"}
+        {
+          "base_signature": "2f10bd87ca7913e658b88921dec130c3f459f7b80783e38a9347dca0dac80dda",
+          "head_signature": "171b726543942f63aaef106fde49a37b91b3501a9376714021a50208dfc2c25a"
+        }
       ]
     },
     {
@@ -197,8 +200,14 @@
       "base_signature": "283847d9c00664629ea493202716bcfea5518411a62bed084a06d87f3dbeafef",
       "head_signature": "c0611314554c5b39544ca179093515c6b29e75059b36d35a52225639e2079041",
       "retained_assertions": [
-        {"base_signature": "520bdf797dd662685140395906fe22225c6df11ed1b99c78378d7b3927f28ec0", "head_signature": "ed52f7d7ddcdf096810edba577af313d152df6fd9b44ee58eb7cebe9799d5694"},
-        {"base_signature": "8734d09863c1ab44a034de0b92b7ca6e37ddf82cdf0ec2dd16c3239c6e2336e5", "head_signature": "1caebe4b5480dbc79bbb7412d3ad3f1b306356e6be9dfcd43352de39e7e09bcd"}
+        {
+          "base_signature": "520bdf797dd662685140395906fe22225c6df11ed1b99c78378d7b3927f28ec0",
+          "head_signature": "ed52f7d7ddcdf096810edba577af313d152df6fd9b44ee58eb7cebe9799d5694"
+        },
+        {
+          "base_signature": "8734d09863c1ab44a034de0b92b7ca6e37ddf82cdf0ec2dd16c3239c6e2336e5",
+          "head_signature": "1caebe4b5480dbc79bbb7412d3ad3f1b306356e6be9dfcd43352de39e7e09bcd"
+        }
       ]
     },
     {
@@ -242,9 +251,18 @@
       "base_signature": "34f987f5d61d5dd91776eac38eef4cc0b9db08dd7d48c1029d1f138525a6d9e9",
       "head_signature": "1f4023d949220d13789b3bc32fb11c921452f3d27d189b7db19a25c65d3665b0",
       "retained_assertions": [
-        {"base_signature": "3873845a6551b5b634ecc5d6de65589c16d82a1ee7840823c14af733df1edc87", "head_signature": "dc87ac4a6c03fb8468a191cf50b1510902f4ebd41f612fc14c9059527ad23669"},
-        {"base_signature": "7dc3f699736fef48c0d8f991c581630a147bdd3939a69b4a775baf408210b2e7", "head_signature": "8f967bf3aefd3beb4f1ffb51acddc7da586fcc3bb3d2faa18d2b40b53ad1aa10"},
-        {"base_signature": "81e46bda14ff66d30ed091968aa7c77fec77f71821089142b44a67debedc5cad", "head_signature": "ee9a7a23dc3947e7cd5584fa6d3cd61b6dfa8d3b26fa423d20094a12ce977b78"}
+        {
+          "base_signature": "3873845a6551b5b634ecc5d6de65589c16d82a1ee7840823c14af733df1edc87",
+          "head_signature": "dc87ac4a6c03fb8468a191cf50b1510902f4ebd41f612fc14c9059527ad23669"
+        },
+        {
+          "base_signature": "7dc3f699736fef48c0d8f991c581630a147bdd3939a69b4a775baf408210b2e7",
+          "head_signature": "8f967bf3aefd3beb4f1ffb51acddc7da586fcc3bb3d2faa18d2b40b53ad1aa10"
+        },
+        {
+          "base_signature": "81e46bda14ff66d30ed091968aa7c77fec77f71821089142b44a67debedc5cad",
+          "head_signature": "ee9a7a23dc3947e7cd5584fa6d3cd61b6dfa8d3b26fa423d20094a12ce977b78"
+        }
       ]
     },
     {
@@ -265,7 +283,10 @@
       "base_signature": "c7ee5bcab43cad69948ff75811bf63555dbaddb38c10698b883bb9c08d70ea3c",
       "head_signature": "b3d49ca3ae369047115ae775a1b2bfc343fa97bb6822ca490dd63c30cccb9cd1",
       "retained_assertions": [
-        {"base_signature": "2182a2029ff3d06e5d65916ee3732e0fb43c67c0429d06c9b5700b0af7ef7bb4", "head_signature": "1d5e83e798bb07291acc1bd6c398273128296e56ecfbb07714748533b3726805"}
+        {
+          "base_signature": "2182a2029ff3d06e5d65916ee3732e0fb43c67c0429d06c9b5700b0af7ef7bb4",
+          "head_signature": "1d5e83e798bb07291acc1bd6c398273128296e56ecfbb07714748533b3726805"
+        }
       ]
     },
     {
@@ -286,7 +307,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "bf42cd59d0be8c0c09e307977cefa93fbb2ecb5cd6988885d9518d13ae531266", "head_signature": "5d5e7b9f26e0374afffcd4e2399ebcebde942864ff2714259bbdb3f386013e3a"}
+        {
+          "base_signature": "bf42cd59d0be8c0c09e307977cefa93fbb2ecb5cd6988885d9518d13ae531266",
+          "head_signature": "5d5e7b9f26e0374afffcd4e2399ebcebde942864ff2714259bbdb3f386013e3a"
+        }
       ]
     },
     {
@@ -345,8 +369,14 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "1e93c3f07105b1e2788c53fffaa7d47b2aae5dfda0081d5488b881e76be3c99a", "head_signature": "efbff88acc1bce7f05fc017c390b527849153fbfc869b17068cb57480a982cec"},
-        {"base_signature": "bac9d2645d29f65d4ae3d537b8160c75872939b667dccaff6e3470af29a2473a", "head_signature": "104ce424b81b0ae427e3d5ecaaf2a7c855af44526d375bfb04b8d4508830607d"}
+        {
+          "base_signature": "1e93c3f07105b1e2788c53fffaa7d47b2aae5dfda0081d5488b881e76be3c99a",
+          "head_signature": "efbff88acc1bce7f05fc017c390b527849153fbfc869b17068cb57480a982cec"
+        },
+        {
+          "base_signature": "bac9d2645d29f65d4ae3d537b8160c75872939b667dccaff6e3470af29a2473a",
+          "head_signature": "104ce424b81b0ae427e3d5ecaaf2a7c855af44526d375bfb04b8d4508830607d"
+        }
       ]
     },
     {
@@ -396,7 +426,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "edeb6debd12e00da52642b7cc88b1ebfdc028670c990adb12e71819485b888c0", "head_signature": "9c7849a8f7aff54ab5548c47b75a8697596989917df7f3c4320ac27effae0eb8"}
+        {
+          "base_signature": "edeb6debd12e00da52642b7cc88b1ebfdc028670c990adb12e71819485b888c0",
+          "head_signature": "9c7849a8f7aff54ab5548c47b75a8697596989917df7f3c4320ac27effae0eb8"
+        }
       ]
     },
     {
@@ -1471,8 +1504,14 @@
       "reason": "Remove 2 duplicate source predicates with their exact retained witnesses.",
       "replacement": "Reviewed retained checks in Phase164_21Validation.cs.",
       "retained_assertions": [
-        {"base_signature": "265c866c6b80a74329a09bd9780a9fac3e474b8207da54f3d1093615ce97888f", "head_signature": "265c866c6b80a74329a09bd9780a9fac3e474b8207da54f3d1093615ce97888f"},
-        {"base_signature": "92b8d17331f9fb6d72a435e496c9b94e5e09ca1fc8be04d73bdfc9b83b3f9dd0", "head_signature": "92b8d17331f9fb6d72a435e496c9b94e5e09ca1fc8be04d73bdfc9b83b3f9dd0"}
+        {
+          "base_signature": "265c866c6b80a74329a09bd9780a9fac3e474b8207da54f3d1093615ce97888f",
+          "head_signature": "265c866c6b80a74329a09bd9780a9fac3e474b8207da54f3d1093615ce97888f"
+        },
+        {
+          "base_signature": "92b8d17331f9fb6d72a435e496c9b94e5e09ca1fc8be04d73bdfc9b83b3f9dd0",
+          "head_signature": "92b8d17331f9fb6d72a435e496c9b94e5e09ca1fc8be04d73bdfc9b83b3f9dd0"
+        }
       ]
     },
     {
@@ -1681,7 +1720,10 @@
       "base_signature": "2e9e6e1c7969859098e9c2f4c2871d003c85ffbfa8afe43b3bfe7589cdb07b52",
       "head_signature": "c30a01a4ce5cb358e5d1b4209c3e267461c3ab4ea9d1dfe39cd8c79ef112fb1f",
       "retained_assertions": [
-        {"base_signature": "2f9a64ce5c6416bca9607a832d2da80f75e88cb425646a9d63c9e8d96238b549", "head_signature": "eacbb4775c67ef368a578271248b1f660db4c651e287495ffb3fbb729770e537"}
+        {
+          "base_signature": "2f9a64ce5c6416bca9607a832d2da80f75e88cb425646a9d63c9e8d96238b549",
+          "head_signature": "eacbb4775c67ef368a578271248b1f660db4c651e287495ffb3fbb729770e537"
+        }
       ]
     },
     {
@@ -1744,7 +1786,10 @@
       "base_signature": "70ceb612a553789dc7a7b10c62f26a468678b8885a3399f719fd901e8178567e",
       "head_signature": "00462013298271f13d21d2b5a4ad47b3f480e3ab270277443889132476cfcad8",
       "retained_assertions": [
-        {"base_signature": "c2aaf831cc9ed07b8c48783270ac65a6da48d708bab3aaea2d2d512906e9a848", "head_signature": "d5fde2376bd4c56a9e14cd315a90e3ecfa12faae2d183b4989279324c74c72ce"}
+        {
+          "base_signature": "c2aaf831cc9ed07b8c48783270ac65a6da48d708bab3aaea2d2d512906e9a848",
+          "head_signature": "d5fde2376bd4c56a9e14cd315a90e3ecfa12faae2d183b4989279324c74c72ce"
+        }
       ]
     },
     {
@@ -1774,7 +1819,10 @@
       "base_signature": "6343261966045c25be5ff21407c867e03254c71f5e42afc49d4d5137c67119bb",
       "head_signature": "af8da7be4cbf8a64ee7012f83c78aa64c8482cab3dac2162c0450980278e95f3",
       "retained_assertions": [
-        {"base_signature": "43d58555f822d1bbcf9ac02650fbc9c54c6d18b5d2408097f7305f800c438edc", "head_signature": "60ccc816eb6201c5b81458f977611ba8b2b2766b493c297065939b1c9e71a914"}
+        {
+          "base_signature": "43d58555f822d1bbcf9ac02650fbc9c54c6d18b5d2408097f7305f800c438edc",
+          "head_signature": "60ccc816eb6201c5b81458f977611ba8b2b2766b493c297065939b1c9e71a914"
+        }
       ]
     },
     {
@@ -1795,8 +1843,14 @@
       "base_signature": "3c11820813b49c7726d19f62432132c21c078e8401882fdba3b86035be55f481",
       "head_signature": "4cb80345319acb17d8fb5aadf578c5805533cd3e5041670f76726956852bf7c2",
       "retained_assertions": [
-        {"base_signature": "6a4a3fc17eb91ea046a16e66fcf7db6ad650e4f5209aa3bc5a80bf2c8c3c1b55", "head_signature": "9bc19b099d249ebc119832cc13b93724b4c19f84b6627bb442c7feec96be0f84"},
-        {"base_signature": "bdf31c2b41325645e0b9ca33a4fe0ad058a75b97ad9283fe1a7e5422a75f47b0", "head_signature": "156b5ae74df378ca0a7afd4ec96885f3410e7677ea1cdd8eeda5ef013b3bef3e"}
+        {
+          "base_signature": "6a4a3fc17eb91ea046a16e66fcf7db6ad650e4f5209aa3bc5a80bf2c8c3c1b55",
+          "head_signature": "9bc19b099d249ebc119832cc13b93724b4c19f84b6627bb442c7feec96be0f84"
+        },
+        {
+          "base_signature": "bdf31c2b41325645e0b9ca33a4fe0ad058a75b97ad9283fe1a7e5422a75f47b0",
+          "head_signature": "156b5ae74df378ca0a7afd4ec96885f3410e7677ea1cdd8eeda5ef013b3bef3e"
+        }
       ]
     },
     {
@@ -1817,7 +1871,10 @@
       "base_signature": "ff0d86e0e284b8330178240790c1ea926b8d70ce6c14bfd8cc5663ed79bd990b",
       "head_signature": "0767bfa496aeb6ebc924cce2c04edd0e0b70b61d4517c2fc216ce051d70ed178",
       "retained_assertions": [
-        {"base_signature": "09fe91cb7b1aaa08992cc4c0d83f34b763e40e0b96940afb9497bbf386b06178", "head_signature": "2b0c5400c9299892fe42eac7f7c2a2bc331fcbc5f10e9ffe62cf72526c1caff1"}
+        {
+          "base_signature": "09fe91cb7b1aaa08992cc4c0d83f34b763e40e0b96940afb9497bbf386b06178",
+          "head_signature": "2b0c5400c9299892fe42eac7f7c2a2bc331fcbc5f10e9ffe62cf72526c1caff1"
+        }
       ]
     },
     {
@@ -1864,7 +1921,10 @@
       "base_signature": "f4d1cc270a305150f1159beb824e755135b65d2eb2828c65c6c12baa7623c776",
       "head_signature": "28c1fdf04e6ca129c509452363a02d1c01bf22f11cf859c85c255b97165aebdc",
       "retained_assertions": [
-        {"base_signature": "fb0b11c9f08b17039f164603accdda382c405628e1e43a7bf33cb1382d279aa3", "head_signature": "c3912d326f837c955c8cb5dd5b29a8b27dcf46d52eaa1c52de94b7a36a8d5c9d"}
+        {
+          "base_signature": "fb0b11c9f08b17039f164603accdda382c405628e1e43a7bf33cb1382d279aa3",
+          "head_signature": "c3912d326f837c955c8cb5dd5b29a8b27dcf46d52eaa1c52de94b7a36a8d5c9d"
+        }
       ]
     },
     {
@@ -1885,9 +1945,18 @@
       "base_signature": "9523e8163223a2b45c8fba83a56e47d00b2ae18e5b8023f2458b8dfc89167339",
       "head_signature": "3e23cabb366d569027aa3886a45fff9d53d544aa01f112c9a58121cdd8fa541e",
       "retained_assertions": [
-        {"base_signature": "265b5a375989ec29c865da625c38dec12dc74314817d6549131d794449e12b6c", "head_signature": "681b9c0b97371a58f6a9bb4ea7a2ade1c856de36fd61c39713467a33e89b09f7"},
-        {"base_signature": "c0e7786bf5a48121cd6b64f31f343d47843df2862fedeeb7a90bf8aebb74894b", "head_signature": "e7dcf6ff651a4d2a8136ecb0076edbc0a5e85604da8f07209beb518c0b51142c"},
-        {"base_signature": "d4a75d13b265a00277f66e5142e0a0d331b0faa3d71bb352c951a7e3e966318b", "head_signature": "ce228c090f33454770a58d13a4a01433210720f190b6abcb5fdfd6402286b6a1"}
+        {
+          "base_signature": "265b5a375989ec29c865da625c38dec12dc74314817d6549131d794449e12b6c",
+          "head_signature": "681b9c0b97371a58f6a9bb4ea7a2ade1c856de36fd61c39713467a33e89b09f7"
+        },
+        {
+          "base_signature": "c0e7786bf5a48121cd6b64f31f343d47843df2862fedeeb7a90bf8aebb74894b",
+          "head_signature": "e7dcf6ff651a4d2a8136ecb0076edbc0a5e85604da8f07209beb518c0b51142c"
+        },
+        {
+          "base_signature": "d4a75d13b265a00277f66e5142e0a0d331b0faa3d71bb352c951a7e3e966318b",
+          "head_signature": "ce228c090f33454770a58d13a4a01433210720f190b6abcb5fdfd6402286b6a1"
+        }
       ]
     },
     {
@@ -1908,9 +1977,18 @@
       "base_signature": "870d8fa6244ef39f2868b77644c428ff5757ceab9a8aa11c9fa6229086893723",
       "head_signature": "0ed539a82ff313e84bb411ab356e52a41fc51e3794068ce15d11d232e3289a3e",
       "retained_assertions": [
-        {"base_signature": "03616c54d185364576865ea33c5c2af5fa2b9bdbf3b063d185d519217e7a0d98", "head_signature": "a4a6b538f5d6818b4667d145602c42b8741a8fabecc3e7f1c0b103044fec9d9a"},
-        {"base_signature": "19cdca3844deb0557b7baadfb39c887b3db5c6de3514614659c03161383b9cfc", "head_signature": "958fdc18798ae3aedaf2c3f90aa488854d1404263817caa3f55b1c4615de7ec8"},
-        {"base_signature": "c0889694d149c53f76f9b0cd783d5e69797d51de37f70d1cea3dd86d13708121", "head_signature": "1650b967a46b470fce71d52faf1c3053affa59988e0bd946da579f70a1bb1ec8"}
+        {
+          "base_signature": "03616c54d185364576865ea33c5c2af5fa2b9bdbf3b063d185d519217e7a0d98",
+          "head_signature": "a4a6b538f5d6818b4667d145602c42b8741a8fabecc3e7f1c0b103044fec9d9a"
+        },
+        {
+          "base_signature": "19cdca3844deb0557b7baadfb39c887b3db5c6de3514614659c03161383b9cfc",
+          "head_signature": "958fdc18798ae3aedaf2c3f90aa488854d1404263817caa3f55b1c4615de7ec8"
+        },
+        {
+          "base_signature": "c0889694d149c53f76f9b0cd783d5e69797d51de37f70d1cea3dd86d13708121",
+          "head_signature": "1650b967a46b470fce71d52faf1c3053affa59988e0bd946da579f70a1bb1ec8"
+        }
       ]
     },
     {
@@ -1940,8 +2018,14 @@
       "base_signature": "2b9bf9a48151703f3459f278c3142305db515d788e55c237c73e7ab76a161e94",
       "head_signature": "c8c9b7a4207db1f938c292c8b4f8b9ad1f3410773aba12fa68e2718fb9a1499b",
       "retained_assertions": [
-        {"base_signature": "1b6be28c5650aa042073f5d1c9d7928d382bda0e1859c66e852309943aae6106", "head_signature": "45f1ff8d0369f49a61266a5cb1665d90accbfbccd0b4456e6182be8e1c7ed899"},
-        {"base_signature": "ca2b3f768c2a0ce96b0c0b42b07fe1ff5abdd0d973df8abe244177607d8bde45", "head_signature": "b9e3e58fa6d15281bbe13deb5dbd78c7887cffbe316d904ce99097201a08fd9c"}
+        {
+          "base_signature": "1b6be28c5650aa042073f5d1c9d7928d382bda0e1859c66e852309943aae6106",
+          "head_signature": "45f1ff8d0369f49a61266a5cb1665d90accbfbccd0b4456e6182be8e1c7ed899"
+        },
+        {
+          "base_signature": "ca2b3f768c2a0ce96b0c0b42b07fe1ff5abdd0d973df8abe244177607d8bde45",
+          "head_signature": "b9e3e58fa6d15281bbe13deb5dbd78c7887cffbe316d904ce99097201a08fd9c"
+        }
       ]
     },
     {
@@ -2038,7 +2122,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "9e7bb01536c8b232a371e3dfe57ebb5da8ef47181fde02549ccb6e5526d9a068", "head_signature": "3e02f1dc5e5a4690030a8b5c33634abed82ed09c54cdc9c4d9159ac9a2369838"}
+        {
+          "base_signature": "9e7bb01536c8b232a371e3dfe57ebb5da8ef47181fde02549ccb6e5526d9a068",
+          "head_signature": "3e02f1dc5e5a4690030a8b5c33634abed82ed09c54cdc9c4d9159ac9a2369838"
+        }
       ]
     },
     {
@@ -2059,9 +2146,18 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "0b57561dd3951967b5e180b5f5baae457f2334874ddc753f9c2968d43a62f038", "head_signature": "60b11a188a160d0844ec08b723f5d3884da43af1abc4a6e23860c1b0c0627633"},
-        {"base_signature": "5ae5a0525fa3eb10eee451332e408889e0ad08ccad14f8becb5ccfa91ad3d659", "head_signature": "7d9e4b667530aa6f8451ded424b5bc9fa06b6b0f4e06940ff28d91edb87344dd"},
-        {"base_signature": "79f7b3f2bef34b96cef567243a6c32c3c77d68ae730b7ffe8c115e5a5065e92a", "head_signature": "2ef553c9fe664113efd3d57ef7cf62462538bae4aac6962c4d49b472b5d02ed7"}
+        {
+          "base_signature": "0b57561dd3951967b5e180b5f5baae457f2334874ddc753f9c2968d43a62f038",
+          "head_signature": "60b11a188a160d0844ec08b723f5d3884da43af1abc4a6e23860c1b0c0627633"
+        },
+        {
+          "base_signature": "5ae5a0525fa3eb10eee451332e408889e0ad08ccad14f8becb5ccfa91ad3d659",
+          "head_signature": "7d9e4b667530aa6f8451ded424b5bc9fa06b6b0f4e06940ff28d91edb87344dd"
+        },
+        {
+          "base_signature": "79f7b3f2bef34b96cef567243a6c32c3c77d68ae730b7ffe8c115e5a5065e92a",
+          "head_signature": "2ef553c9fe664113efd3d57ef7cf62462538bae4aac6962c4d49b472b5d02ed7"
+        }
       ]
     },
     {
@@ -2115,7 +2211,10 @@
       "base_signature": "5985c863fdf075ca208d232a5d115e6895095beb54214322b5eadebcd1a5af24",
       "head_signature": "5030428b5746e642429e231d53d11a19d5d1a1242189fac0a051fe52671e8fc9",
       "retained_assertions": [
-        {"base_signature": "dd3fe4e2977c6cc264bb39852ddb1e4f7c20a7e8ab14baa7ad9e4cab7e479271", "head_signature": "32ed0ac1eee1070e5770c60fa4e23f8547956735068875a55fe0f778f9024579"}
+        {
+          "base_signature": "dd3fe4e2977c6cc264bb39852ddb1e4f7c20a7e8ab14baa7ad9e4cab7e479271",
+          "head_signature": "32ed0ac1eee1070e5770c60fa4e23f8547956735068875a55fe0f778f9024579"
+        }
       ]
     },
     {
@@ -2206,7 +2305,10 @@
       "base_signature": "b714a4faaf639644e62c27b50d412555f76fe40d1bdd2536800807f5d045909b",
       "head_signature": "0637ab293631832cba8b3a44f7ae8b3c4030ef64e00814df0f9e9a80798cb834",
       "retained_assertions": [
-        {"base_signature": "19d85079830aa0a304b7493a35c3d28ee27a4088580340018dbed0e9d52ae3fa", "head_signature": "be3deb17679c5913620f7c75249d439b13c9346548c42cc2be5506e6e88e1d82"}
+        {
+          "base_signature": "19d85079830aa0a304b7493a35c3d28ee27a4088580340018dbed0e9d52ae3fa",
+          "head_signature": "be3deb17679c5913620f7c75249d439b13c9346548c42cc2be5506e6e88e1d82"
+        }
       ]
     },
     {
@@ -2298,7 +2400,10 @@
       "base_signature": "97514c304b79a90d581b13a368db23e5c947a44705768c3b5655faa6ff03d51f",
       "head_signature": "d21e71b4aa50874b9f30fac72e14c130f5147e6e7887069ddb21d23b30457d0e",
       "retained_assertions": [
-        {"base_signature": "430e38463948a81cb07f2c8ad30ecd66fc3547f83bfd730edd218900828df20c", "head_signature": "197e7001bca22060c1980ef7ba4d23f3d8a083a492f5341a91a005e9b5613558"}
+        {
+          "base_signature": "430e38463948a81cb07f2c8ad30ecd66fc3547f83bfd730edd218900828df20c",
+          "head_signature": "197e7001bca22060c1980ef7ba4d23f3d8a083a492f5341a91a005e9b5613558"
+        }
       ]
     },
     {
@@ -2328,8 +2433,14 @@
       "base_signature": "c5c2bc81b6513541c2bdeb674b8f650bb861e1ef49473a62f81b593b8eee4a9e",
       "head_signature": "0c94efb6056e05176c91e389e0e3dc256c07300946cf6921ac701f774a566eba",
       "retained_assertions": [
-        {"base_signature": "0dd0a56f9d460945468a83586059d37761d35bda6fd41e8e64b10d0efdd8a528", "head_signature": "6d7bdb5ac8a4137d92e6ed26fab059139ab8d81763275fb02e06fbe0c3d34cc4"},
-        {"base_signature": "967025d797f174457bbd45bd3828b30ac536bf6631e7cc7d9c1acad23e16e1ba", "head_signature": "44484a353a96286f0b6ba080baba0445634d13effe2b3eac7173d79e007b0cb0"}
+        {
+          "base_signature": "0dd0a56f9d460945468a83586059d37761d35bda6fd41e8e64b10d0efdd8a528",
+          "head_signature": "6d7bdb5ac8a4137d92e6ed26fab059139ab8d81763275fb02e06fbe0c3d34cc4"
+        },
+        {
+          "base_signature": "967025d797f174457bbd45bd3828b30ac536bf6631e7cc7d9c1acad23e16e1ba",
+          "head_signature": "44484a353a96286f0b6ba080baba0445634d13effe2b3eac7173d79e007b0cb0"
+        }
       ]
     },
     {
@@ -2359,8 +2470,14 @@
       "base_signature": "c914d6b81a15f8bbf8b51fe5417648dc63ecca4fc4d932105820abfb808508d8",
       "head_signature": "dcf183bd0e53f078189d85c388efc071c0c2f7f430576add1715c04ebfc14154",
       "retained_assertions": [
-        {"base_signature": "8a6edf2dd48f61fd6d7dde5ab02b652f153d6d572aa6966a4ff8d55a1bafbc6a", "head_signature": "9c73d48ee43fe861cba879f9bd5d6c3b76780adc64793d254d087559cd5738cf"},
-        {"base_signature": "ba6c7efcc976d518d3912d4503b170e4b6620ccd98e3252fa326b485c25c8e51", "head_signature": "b5c9d9ca28a5f5817f01d83f22108d166e1a787ea3eea1d4c0db70fe52e2ccc8"}
+        {
+          "base_signature": "8a6edf2dd48f61fd6d7dde5ab02b652f153d6d572aa6966a4ff8d55a1bafbc6a",
+          "head_signature": "9c73d48ee43fe861cba879f9bd5d6c3b76780adc64793d254d087559cd5738cf"
+        },
+        {
+          "base_signature": "ba6c7efcc976d518d3912d4503b170e4b6620ccd98e3252fa326b485c25c8e51",
+          "head_signature": "b5c9d9ca28a5f5817f01d83f22108d166e1a787ea3eea1d4c0db70fe52e2ccc8"
+        }
       ]
     },
     {
@@ -2407,7 +2524,10 @@
       "base_signature": "31c5a26c044e7e1c13ec75639776d44f5977126389343731d8b605e70aada049",
       "head_signature": "dd2fa2b10a4435bc3a02b79e93bdfba98393bc4289bbd0cfb4c17cc34062aafb",
       "retained_assertions": [
-        {"base_signature": "51db9f0d91abc659c8df8ec5aa846dc8e7d5440f79b8d128669d84397c9f67f1", "head_signature": "00c71a72a3c20df82ffd26857516f905a92551b7d28aa0b17dc2eda672cc4de9"}
+        {
+          "base_signature": "51db9f0d91abc659c8df8ec5aa846dc8e7d5440f79b8d128669d84397c9f67f1",
+          "head_signature": "00c71a72a3c20df82ffd26857516f905a92551b7d28aa0b17dc2eda672cc4de9"
+        }
       ]
     },
     {
@@ -2428,7 +2548,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "e29b4f117b225f48d150d2101998ffae05bb10313c85adc5ecfe9e6b827c7da2", "head_signature": "8d97925eb97c5083ebe35432a114a072213282607a3a70fabebb8d204800b7ca"}
+        {
+          "base_signature": "e29b4f117b225f48d150d2101998ffae05bb10313c85adc5ecfe9e6b827c7da2",
+          "head_signature": "8d97925eb97c5083ebe35432a114a072213282607a3a70fabebb8d204800b7ca"
+        }
       ]
     },
     {
@@ -2481,7 +2604,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "0e4fc0328a76bcc94e7bb99540015294f3a393bf4698623168fb604c46cb83ad", "head_signature": "0e4fc0328a76bcc94e7bb99540015294f3a393bf4698623168fb604c46cb83ad"}
+        {
+          "base_signature": "0e4fc0328a76bcc94e7bb99540015294f3a393bf4698623168fb604c46cb83ad",
+          "head_signature": "0e4fc0328a76bcc94e7bb99540015294f3a393bf4698623168fb604c46cb83ad"
+        }
       ]
     },
     {
@@ -2526,7 +2652,10 @@
       "base_signature": "c73f148c387b4e744828f70be54158941d78ce288eb7480afd222c33087248d2",
       "head_signature": "e7ac3ab3355abb9d1d71ac1ea4756fef3006f6d52e93621b8e82d76d26bb1445",
       "retained_assertions": [
-        {"base_signature": "e2d73f1307be88bba4352c56f4aa9127aa98debaa981ecafcd87d6e86cd2bcb5", "head_signature": "ee4f8619491640325c61a2bbb2dc7176927c74b242abf53f67beff0b0c39cd50"}
+        {
+          "base_signature": "e2d73f1307be88bba4352c56f4aa9127aa98debaa981ecafcd87d6e86cd2bcb5",
+          "head_signature": "ee4f8619491640325c61a2bbb2dc7176927c74b242abf53f67beff0b0c39cd50"
+        }
       ]
     },
     {
@@ -2556,7 +2685,10 @@
       "base_signature": "2dd5020a9dce18828dba09817d2c457714005a803fcfb7849b0bc494f6406783",
       "head_signature": "a37e4c13b70f6b8d2f18020d5b2c11e186a13529fe2cc23c6f9e736c245caa41",
       "retained_assertions": [
-        {"base_signature": "ab38ca8013c3aade0e4f7f6052829b308b1e595e15f8de1643cca61a80ae63c8", "head_signature": "6b5edc9ecf3bc81f122b29cd6ace6f475d5782ff4179f51eb14ab0db8c3d6ba4"}
+        {
+          "base_signature": "ab38ca8013c3aade0e4f7f6052829b308b1e595e15f8de1643cca61a80ae63c8",
+          "head_signature": "6b5edc9ecf3bc81f122b29cd6ace6f475d5782ff4179f51eb14ab0db8c3d6ba4"
+        }
       ]
     },
     {
@@ -2577,7 +2709,10 @@
       "base_signature": "a09643dd5e7edf137be046f7e57a492a6ebee8d4ca53d707d25a20d5b0479437",
       "head_signature": "375a1d2cc37f3568a80872e839ae1a88d4721849fc575b815abd847ef3150873",
       "retained_assertions": [
-        {"base_signature": "fbf4868f11bfb7a5c96efd5d8b9ee5f790eaa822d1019576047cbde49764bdfc", "head_signature": "a7cf8d27addffccc6df4f2dd972407b8dfa7d90ef8d406488d3cee055c76319e"}
+        {
+          "base_signature": "fbf4868f11bfb7a5c96efd5d8b9ee5f790eaa822d1019576047cbde49764bdfc",
+          "head_signature": "a7cf8d27addffccc6df4f2dd972407b8dfa7d90ef8d406488d3cee055c76319e"
+        }
       ]
     },
     {
@@ -2940,7 +3075,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "1fa5f1c1f238ab162be566bcef90d5b8fb0f0638b021bfa9fcd69ae4910f1063", "head_signature": "7a6e96fb13a6c9fdd515f9e6a382df6eb5834709bc19400926c6ca4375f30973"}
+        {
+          "base_signature": "1fa5f1c1f238ab162be566bcef90d5b8fb0f0638b021bfa9fcd69ae4910f1063",
+          "head_signature": "7a6e96fb13a6c9fdd515f9e6a382df6eb5834709bc19400926c6ca4375f30973"
+        }
       ]
     },
     {
@@ -2952,11 +3090,26 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "09be8c4f33eb645f22e7e6fed9e10e203d566f7bc1e19497c1735fe85c207604", "head_signature": "09be8c4f33eb645f22e7e6fed9e10e203d566f7bc1e19497c1735fe85c207604"},
-        {"base_signature": "24f961fad740aee196b56f60f658ca5a2d1df9848ee57dac40074092812fb9ab", "head_signature": "24f961fad740aee196b56f60f658ca5a2d1df9848ee57dac40074092812fb9ab"},
-        {"base_signature": "3ce2678abb2cfb1095ab69fc9cdce5833d2a01fe2d8a1365fb6f983725d8c74b", "head_signature": "3ce2678abb2cfb1095ab69fc9cdce5833d2a01fe2d8a1365fb6f983725d8c74b"},
-        {"base_signature": "4bda8d8133b1bfe84445113b77bb0b9072a27a2c23e6a17fcf6023e2671f675f", "head_signature": "4bda8d8133b1bfe84445113b77bb0b9072a27a2c23e6a17fcf6023e2671f675f"},
-        {"base_signature": "e6aaab02013d9e4b52ab63d8756087d71e578840d0bfbec4847ffd6004729cce", "head_signature": "e6aaab02013d9e4b52ab63d8756087d71e578840d0bfbec4847ffd6004729cce"}
+        {
+          "base_signature": "09be8c4f33eb645f22e7e6fed9e10e203d566f7bc1e19497c1735fe85c207604",
+          "head_signature": "09be8c4f33eb645f22e7e6fed9e10e203d566f7bc1e19497c1735fe85c207604"
+        },
+        {
+          "base_signature": "24f961fad740aee196b56f60f658ca5a2d1df9848ee57dac40074092812fb9ab",
+          "head_signature": "24f961fad740aee196b56f60f658ca5a2d1df9848ee57dac40074092812fb9ab"
+        },
+        {
+          "base_signature": "3ce2678abb2cfb1095ab69fc9cdce5833d2a01fe2d8a1365fb6f983725d8c74b",
+          "head_signature": "3ce2678abb2cfb1095ab69fc9cdce5833d2a01fe2d8a1365fb6f983725d8c74b"
+        },
+        {
+          "base_signature": "4bda8d8133b1bfe84445113b77bb0b9072a27a2c23e6a17fcf6023e2671f675f",
+          "head_signature": "4bda8d8133b1bfe84445113b77bb0b9072a27a2c23e6a17fcf6023e2671f675f"
+        },
+        {
+          "base_signature": "e6aaab02013d9e4b52ab63d8756087d71e578840d0bfbec4847ffd6004729cce",
+          "head_signature": "e6aaab02013d9e4b52ab63d8756087d71e578840d0bfbec4847ffd6004729cce"
+        }
       ]
     },
     {
@@ -2985,10 +3138,22 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "246a3fc5b284f9b356e7b7e45924598313c720134fae0a43e7c2b42506901f29", "head_signature": "246a3fc5b284f9b356e7b7e45924598313c720134fae0a43e7c2b42506901f29"},
-        {"base_signature": "7ce3f36189bd446c9810db07a57302816ae777f5bc8986d92f50eb5be37ad60b", "head_signature": "7ce3f36189bd446c9810db07a57302816ae777f5bc8986d92f50eb5be37ad60b"},
-        {"base_signature": "84277971771c0ce9488facf0918c5f19dedd4c7d4ceeee9a993aad608c677db1", "head_signature": "84277971771c0ce9488facf0918c5f19dedd4c7d4ceeee9a993aad608c677db1"},
-        {"base_signature": "89ac9f8cac6ffc8a7441163c91e7e5fdca9108443fdb5eb266001ebada146a4d", "head_signature": "89ac9f8cac6ffc8a7441163c91e7e5fdca9108443fdb5eb266001ebada146a4d"}
+        {
+          "base_signature": "246a3fc5b284f9b356e7b7e45924598313c720134fae0a43e7c2b42506901f29",
+          "head_signature": "246a3fc5b284f9b356e7b7e45924598313c720134fae0a43e7c2b42506901f29"
+        },
+        {
+          "base_signature": "7ce3f36189bd446c9810db07a57302816ae777f5bc8986d92f50eb5be37ad60b",
+          "head_signature": "7ce3f36189bd446c9810db07a57302816ae777f5bc8986d92f50eb5be37ad60b"
+        },
+        {
+          "base_signature": "84277971771c0ce9488facf0918c5f19dedd4c7d4ceeee9a993aad608c677db1",
+          "head_signature": "84277971771c0ce9488facf0918c5f19dedd4c7d4ceeee9a993aad608c677db1"
+        },
+        {
+          "base_signature": "89ac9f8cac6ffc8a7441163c91e7e5fdca9108443fdb5eb266001ebada146a4d",
+          "head_signature": "89ac9f8cac6ffc8a7441163c91e7e5fdca9108443fdb5eb266001ebada146a4d"
+        }
       ]
     },
     {
@@ -3033,7 +3198,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "3473083fff3f499b591ac4b6db18b3af739f1de2f1c5ff419e6dfebfee5d0f3b", "head_signature": "628dffb894ac98f539287d59fd811a6d15a4c717ad1684a7323e57b6f0ccaea6"}
+        {
+          "base_signature": "3473083fff3f499b591ac4b6db18b3af739f1de2f1c5ff419e6dfebfee5d0f3b",
+          "head_signature": "628dffb894ac98f539287d59fd811a6d15a4c717ad1684a7323e57b6f0ccaea6"
+        }
       ]
     },
     {
@@ -3087,7 +3255,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "f2ef090fd08751bdd448b564ff6ba2ca6378d41773923a4c83fd71c6f9276431", "head_signature": "82bde96e98da13c9a4196f84f7b35c7214d618004cf4c2a38cc133fd4e19bf99"}
+        {
+          "base_signature": "f2ef090fd08751bdd448b564ff6ba2ca6378d41773923a4c83fd71c6f9276431",
+          "head_signature": "82bde96e98da13c9a4196f84f7b35c7214d618004cf4c2a38cc133fd4e19bf99"
+        }
       ]
     },
     {
@@ -3108,8 +3279,14 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "113f2a0b1892dd5c06be97c3685b4427603e903f07d6c8008acd405a6662f535", "head_signature": "4088c33f8bd0ef8d81c9e2af50e085511ae99685632efe633267df8d2647a4ef"},
-        {"base_signature": "78c88ed097bfa3f1553659c29b8fcac552a9414b226c88ba02d764b348ffffae", "head_signature": "fc55bb2c5cbcbf67a8d69d113b861eadd64a5702acf2c9c3d073a879e9c5420d"}
+        {
+          "base_signature": "113f2a0b1892dd5c06be97c3685b4427603e903f07d6c8008acd405a6662f535",
+          "head_signature": "4088c33f8bd0ef8d81c9e2af50e085511ae99685632efe633267df8d2647a4ef"
+        },
+        {
+          "base_signature": "78c88ed097bfa3f1553659c29b8fcac552a9414b226c88ba02d764b348ffffae",
+          "head_signature": "fc55bb2c5cbcbf67a8d69d113b861eadd64a5702acf2c9c3d073a879e9c5420d"
+        }
       ]
     },
     {
@@ -3130,7 +3307,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "74a1661942a227b9c1538e2d67320a465c79a6a5f3abe4f9d19adf47bc537a33", "head_signature": "19d8c80abc4ec45b279c218543e04a05f3e731646cd06a1717eb48eef1fff767"}
+        {
+          "base_signature": "74a1661942a227b9c1538e2d67320a465c79a6a5f3abe4f9d19adf47bc537a33",
+          "head_signature": "19d8c80abc4ec45b279c218543e04a05f3e731646cd06a1717eb48eef1fff767"
+        }
       ]
     },
     {
@@ -3151,8 +3331,14 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "197abed8768cf23dd3f3fda6ebf1b9e8c345a608d52e5dde2c2eee657feba0a7", "head_signature": "3d094d3d011f676254fd0c0b17d16f680d615053dd195739ae79cfc2bb585b18"},
-        {"base_signature": "6d95ba9bf34c4fe54a7af5854e4a33dbcef8118fbab13ece04c8211f58b39a2c", "head_signature": "6d95ba9bf34c4fe54a7af5854e4a33dbcef8118fbab13ece04c8211f58b39a2c"}
+        {
+          "base_signature": "197abed8768cf23dd3f3fda6ebf1b9e8c345a608d52e5dde2c2eee657feba0a7",
+          "head_signature": "3d094d3d011f676254fd0c0b17d16f680d615053dd195739ae79cfc2bb585b18"
+        },
+        {
+          "base_signature": "6d95ba9bf34c4fe54a7af5854e4a33dbcef8118fbab13ece04c8211f58b39a2c",
+          "head_signature": "6d95ba9bf34c4fe54a7af5854e4a33dbcef8118fbab13ece04c8211f58b39a2c"
+        }
       ]
     },
     {
@@ -3191,7 +3377,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "73e93801e7d5ad576c52ba9f02fd64d5367d26502f1f2e78f9d67f27f392da4a", "head_signature": "99b947d3515f961cbb52fe459161f5ae1a6c32a76247419a409ba9f7056118c4"}
+        {
+          "base_signature": "73e93801e7d5ad576c52ba9f02fd64d5367d26502f1f2e78f9d67f27f392da4a",
+          "head_signature": "99b947d3515f961cbb52fe459161f5ae1a6c32a76247419a409ba9f7056118c4"
+        }
       ]
     },
     {
@@ -3289,7 +3478,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "83f745cce75013783036d5644fafc2c4d08827b7c3868a769cc7993cfcbab0ca", "head_signature": "83f745cce75013783036d5644fafc2c4d08827b7c3868a769cc7993cfcbab0ca"}
+        {
+          "base_signature": "83f745cce75013783036d5644fafc2c4d08827b7c3868a769cc7993cfcbab0ca",
+          "head_signature": "83f745cce75013783036d5644fafc2c4d08827b7c3868a769cc7993cfcbab0ca"
+        }
       ]
     },
     {
@@ -3319,7 +3511,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "f9bfea0abe49ae45ea137f702db5e5aea3966d59f4266b61cbd2d44229fd4a04", "head_signature": "f9bfea0abe49ae45ea137f702db5e5aea3966d59f4266b61cbd2d44229fd4a04"}
+        {
+          "base_signature": "f9bfea0abe49ae45ea137f702db5e5aea3966d59f4266b61cbd2d44229fd4a04",
+          "head_signature": "f9bfea0abe49ae45ea137f702db5e5aea3966d59f4266b61cbd2d44229fd4a04"
+        }
       ]
     },
     {
@@ -3366,7 +3561,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "5f346ca6fae6fe676597193c0cfcfd63fbaed3bd3c6f8dbfc15f3883bd135fcd", "head_signature": "5f346ca6fae6fe676597193c0cfcfd63fbaed3bd3c6f8dbfc15f3883bd135fcd"}
+        {
+          "base_signature": "5f346ca6fae6fe676597193c0cfcfd63fbaed3bd3c6f8dbfc15f3883bd135fcd",
+          "head_signature": "5f346ca6fae6fe676597193c0cfcfd63fbaed3bd3c6f8dbfc15f3883bd135fcd"
+        }
       ]
     },
     {
@@ -3396,7 +3594,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "edcab08c602a42f8f45a0af3daecdd0f02303813192794e3ac3c5645e88c7885", "head_signature": "edcab08c602a42f8f45a0af3daecdd0f02303813192794e3ac3c5645e88c7885"}
+        {
+          "base_signature": "edcab08c602a42f8f45a0af3daecdd0f02303813192794e3ac3c5645e88c7885",
+          "head_signature": "edcab08c602a42f8f45a0af3daecdd0f02303813192794e3ac3c5645e88c7885"
+        }
       ]
     },
     {
@@ -3426,9 +3627,18 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "0e3bf6c2b4bc2d9aeed9afd73feb19360a26f753b41efcab4f32c9ad0a3a8d9e", "head_signature": "0e3bf6c2b4bc2d9aeed9afd73feb19360a26f753b41efcab4f32c9ad0a3a8d9e"},
-        {"base_signature": "34251543547e21b625a769ca41ec6d388c3c6a7ba9b87653d5ea56f5128a5a92", "head_signature": "34251543547e21b625a769ca41ec6d388c3c6a7ba9b87653d5ea56f5128a5a92"},
-        {"base_signature": "a4215cce97847e92bcf6ebda44e170efc1c6c9943ba3cf7a191dd50dcea8c122", "head_signature": "a4215cce97847e92bcf6ebda44e170efc1c6c9943ba3cf7a191dd50dcea8c122"}
+        {
+          "base_signature": "0e3bf6c2b4bc2d9aeed9afd73feb19360a26f753b41efcab4f32c9ad0a3a8d9e",
+          "head_signature": "0e3bf6c2b4bc2d9aeed9afd73feb19360a26f753b41efcab4f32c9ad0a3a8d9e"
+        },
+        {
+          "base_signature": "34251543547e21b625a769ca41ec6d388c3c6a7ba9b87653d5ea56f5128a5a92",
+          "head_signature": "34251543547e21b625a769ca41ec6d388c3c6a7ba9b87653d5ea56f5128a5a92"
+        },
+        {
+          "base_signature": "a4215cce97847e92bcf6ebda44e170efc1c6c9943ba3cf7a191dd50dcea8c122",
+          "head_signature": "a4215cce97847e92bcf6ebda44e170efc1c6c9943ba3cf7a191dd50dcea8c122"
+        }
       ]
     },
     {
@@ -3449,7 +3659,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "c4c0b025f3d7d5a60ca3844e2c19964aa64ebdbe9f073aaf5119e3ba54593ef5", "head_signature": "c4c0b025f3d7d5a60ca3844e2c19964aa64ebdbe9f073aaf5119e3ba54593ef5"}
+        {
+          "base_signature": "c4c0b025f3d7d5a60ca3844e2c19964aa64ebdbe9f073aaf5119e3ba54593ef5",
+          "head_signature": "c4c0b025f3d7d5a60ca3844e2c19964aa64ebdbe9f073aaf5119e3ba54593ef5"
+        }
       ]
     },
     {
@@ -3559,7 +3772,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "8d01ad61426dafe3d3ed4ca48d3eb316c6d4983302745362eb22a952551bd0ac", "head_signature": "8cee87dc1014b8a5ed9b804c9182b3de3d9f4709bf6aa7b6a53daafd48e17603"}
+        {
+          "base_signature": "8d01ad61426dafe3d3ed4ca48d3eb316c6d4983302745362eb22a952551bd0ac",
+          "head_signature": "8cee87dc1014b8a5ed9b804c9182b3de3d9f4709bf6aa7b6a53daafd48e17603"
+        }
       ]
     },
     {
@@ -3580,7 +3796,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "13a27ffcc48c47e46e898ddc6a2501994bc065002f59b0547309ce8fcfcd5a9f", "head_signature": "d4f3725a65f71a8ffbf75e607b71221b43c8b9f3f5546ae7ec6114d57f76edd9"}
+        {
+          "base_signature": "13a27ffcc48c47e46e898ddc6a2501994bc065002f59b0547309ce8fcfcd5a9f",
+          "head_signature": "d4f3725a65f71a8ffbf75e607b71221b43c8b9f3f5546ae7ec6114d57f76edd9"
+        }
       ]
     },
     {
@@ -3601,7 +3820,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "b668813471f6dd569a396c3911fe48a59116387582326848ae7334594f18aaa1", "head_signature": "60abdc5ed992c4f963351843f23daf222ca55b5ed15e40ee9a0ec1779ac4925d"}
+        {
+          "base_signature": "b668813471f6dd569a396c3911fe48a59116387582326848ae7334594f18aaa1",
+          "head_signature": "60abdc5ed992c4f963351843f23daf222ca55b5ed15e40ee9a0ec1779ac4925d"
+        }
       ]
     },
     {
@@ -3631,7 +3853,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "11c338185a60725917535f791b69b030c2702e3b85ce20d7b887960a112cbdd4", "head_signature": "11c338185a60725917535f791b69b030c2702e3b85ce20d7b887960a112cbdd4"}
+        {
+          "base_signature": "11c338185a60725917535f791b69b030c2702e3b85ce20d7b887960a112cbdd4",
+          "head_signature": "11c338185a60725917535f791b69b030c2702e3b85ce20d7b887960a112cbdd4"
+        }
       ]
     },
     {
@@ -3652,8 +3877,14 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "6b8097aff337aef8afa334196a9c43133673f3a09aab61bb48179d74498c1440", "head_signature": "6b8097aff337aef8afa334196a9c43133673f3a09aab61bb48179d74498c1440"},
-        {"base_signature": "7554893d0aeff215bac5ea19ac9557f6928c27276dc3fedbb92998718403cc5f", "head_signature": "7554893d0aeff215bac5ea19ac9557f6928c27276dc3fedbb92998718403cc5f"}
+        {
+          "base_signature": "6b8097aff337aef8afa334196a9c43133673f3a09aab61bb48179d74498c1440",
+          "head_signature": "6b8097aff337aef8afa334196a9c43133673f3a09aab61bb48179d74498c1440"
+        },
+        {
+          "base_signature": "7554893d0aeff215bac5ea19ac9557f6928c27276dc3fedbb92998718403cc5f",
+          "head_signature": "7554893d0aeff215bac5ea19ac9557f6928c27276dc3fedbb92998718403cc5f"
+        }
       ]
     },
     {
@@ -3674,8 +3905,14 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "587dc20af72ce2c6e02dff1947b2e887525d7505c225c0eba7c640e9a19b9ba7", "head_signature": "499a523ef2d902d4a84cac63f1d897a9a875f27577a5c15af21bf5274ac0560e"},
-        {"base_signature": "c74d75dcb55c1521800a94aa2bb201ca9ba79e188250a218ffc7f76aecce028e", "head_signature": "33fa5a3e5c1515b71761bb41c3fcbc32a124f51ccdb5b1e52657f24ed0883d76"}
+        {
+          "base_signature": "587dc20af72ce2c6e02dff1947b2e887525d7505c225c0eba7c640e9a19b9ba7",
+          "head_signature": "499a523ef2d902d4a84cac63f1d897a9a875f27577a5c15af21bf5274ac0560e"
+        },
+        {
+          "base_signature": "c74d75dcb55c1521800a94aa2bb201ca9ba79e188250a218ffc7f76aecce028e",
+          "head_signature": "33fa5a3e5c1515b71761bb41c3fcbc32a124f51ccdb5b1e52657f24ed0883d76"
+        }
       ]
     },
     {
@@ -3705,7 +3942,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "9dbe3e958f88fc580489ab72536dda6ac7f1272b3cacb9914ac6369ec1d592a7", "head_signature": "817e3efe73d4d48305bcd3301126601646be18f51bec7799d83619d8dcef1523"}
+        {
+          "base_signature": "9dbe3e958f88fc580489ab72536dda6ac7f1272b3cacb9914ac6369ec1d592a7",
+          "head_signature": "817e3efe73d4d48305bcd3301126601646be18f51bec7799d83619d8dcef1523"
+        }
       ]
     },
     {
@@ -3726,8 +3966,14 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "1ed50868418a29bfab987943086d5459ea4ed9b8acd10ccf41f9a821fe0b3d89", "head_signature": "1ed50868418a29bfab987943086d5459ea4ed9b8acd10ccf41f9a821fe0b3d89"},
-        {"base_signature": "2977d589245797386c5a6f74eefa471cb21d2c67e4a1c232da495a53b892988e", "head_signature": "2977d589245797386c5a6f74eefa471cb21d2c67e4a1c232da495a53b892988e"}
+        {
+          "base_signature": "1ed50868418a29bfab987943086d5459ea4ed9b8acd10ccf41f9a821fe0b3d89",
+          "head_signature": "1ed50868418a29bfab987943086d5459ea4ed9b8acd10ccf41f9a821fe0b3d89"
+        },
+        {
+          "base_signature": "2977d589245797386c5a6f74eefa471cb21d2c67e4a1c232da495a53b892988e",
+          "head_signature": "2977d589245797386c5a6f74eefa471cb21d2c67e4a1c232da495a53b892988e"
+        }
       ]
     },
     {
@@ -3748,7 +3994,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "b9bd7149b3e635c7c07301650272f3177e7089ae3b5637abdbc158659226d2af", "head_signature": "b9bd7149b3e635c7c07301650272f3177e7089ae3b5637abdbc158659226d2af"}
+        {
+          "base_signature": "b9bd7149b3e635c7c07301650272f3177e7089ae3b5637abdbc158659226d2af",
+          "head_signature": "b9bd7149b3e635c7c07301650272f3177e7089ae3b5637abdbc158659226d2af"
+        }
       ]
     },
     {
@@ -3760,7 +4009,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "3e113221ba329d73c6291ba30346b14b28d278369746a8966dad322972b674a6", "head_signature": "2814e99745beeb9a88ae05a148549f90b29dd1c14d9f18baf4d27d8495de5095"}
+        {
+          "base_signature": "3e113221ba329d73c6291ba30346b14b28d278369746a8966dad322972b674a6",
+          "head_signature": "2814e99745beeb9a88ae05a148549f90b29dd1c14d9f18baf4d27d8495de5095"
+        }
       ]
     },
     {
@@ -3781,9 +4033,18 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "788f0447e79072b46fcd7d5492eac828ecd8bfdbb78b3d7a30ece204735da80b", "head_signature": "60984be98fcdcc7bade82edca2f95f8b57448227d063843727ffacf450a4dc49"},
-        {"base_signature": "c2aff651453d6d36512c3cf76fb71c82895452a8cb808e43e6d069b81519fee0", "head_signature": "9749171ffeb76f6bb4a53915102e619fab6eec0f52ddcbf4d2cf737773b37f45"},
-        {"base_signature": "ef315056c305f579f29c2253c610153e7d11e6d996f0ce9f105c118d176b2707", "head_signature": "ef315056c305f579f29c2253c610153e7d11e6d996f0ce9f105c118d176b2707"}
+        {
+          "base_signature": "788f0447e79072b46fcd7d5492eac828ecd8bfdbb78b3d7a30ece204735da80b",
+          "head_signature": "60984be98fcdcc7bade82edca2f95f8b57448227d063843727ffacf450a4dc49"
+        },
+        {
+          "base_signature": "c2aff651453d6d36512c3cf76fb71c82895452a8cb808e43e6d069b81519fee0",
+          "head_signature": "9749171ffeb76f6bb4a53915102e619fab6eec0f52ddcbf4d2cf737773b37f45"
+        },
+        {
+          "base_signature": "ef315056c305f579f29c2253c610153e7d11e6d996f0ce9f105c118d176b2707",
+          "head_signature": "ef315056c305f579f29c2253c610153e7d11e6d996f0ce9f105c118d176b2707"
+        }
       ]
     },
     {
@@ -3804,7 +4065,10 @@
       "reason": "Remove only checks implied by the retained mandatory validation assertions.",
       "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
       "retained_assertions": [
-        {"base_signature": "cc819d9316713d003f46adf8b27806e5e8eb412611ea11cc886fdcde7492434f", "head_signature": "a22ea0e30058c8285af1fb480f7db5ea508f90f405220c7970c63c877be79fa0"}
+        {
+          "base_signature": "cc819d9316713d003f46adf8b27806e5e8eb412611ea11cc886fdcde7492434f",
+          "head_signature": "a22ea0e30058c8285af1fb480f7db5ea508f90f405220c7970c63c877be79fa0"
+        }
       ]
     },
     {
@@ -3852,11 +4116,26 @@
       "reason": "Remove 5 duplicate source predicates with their exact retained witnesses.",
       "replacement": "Reviewed retained checks in Phase164_13Validation.cs.",
       "retained_assertions": [
-        {"base_signature": "cce0ae7842138cc54849e8fd6c047b5caf73d7037675f36829a3771621ef4b16", "head_signature": "cce0ae7842138cc54849e8fd6c047b5caf73d7037675f36829a3771621ef4b16"},
-        {"base_signature": "65536d92d891ff9b5608c1ea397b4f2bbd01dfd171dae1675421fef17af03781", "head_signature": "65536d92d891ff9b5608c1ea397b4f2bbd01dfd171dae1675421fef17af03781"},
-        {"base_signature": "5467dbbfc130a8a53a5a42760780fe26e2ef85d3a510433773c1c654623e251e", "head_signature": "5467dbbfc130a8a53a5a42760780fe26e2ef85d3a510433773c1c654623e251e"},
-        {"base_signature": "1349da98408fe9575e64377cc1339402e04e5177f33b31f0ef4aae5b71ceadc8", "head_signature": "1349da98408fe9575e64377cc1339402e04e5177f33b31f0ef4aae5b71ceadc8"},
-        {"base_signature": "6a16551ea8518682551ad2e8bcc181316dbaf245391a98ed11b33d0cf5ef73e7", "head_signature": "6a16551ea8518682551ad2e8bcc181316dbaf245391a98ed11b33d0cf5ef73e7"}
+        {
+          "base_signature": "cce0ae7842138cc54849e8fd6c047b5caf73d7037675f36829a3771621ef4b16",
+          "head_signature": "cce0ae7842138cc54849e8fd6c047b5caf73d7037675f36829a3771621ef4b16"
+        },
+        {
+          "base_signature": "65536d92d891ff9b5608c1ea397b4f2bbd01dfd171dae1675421fef17af03781",
+          "head_signature": "65536d92d891ff9b5608c1ea397b4f2bbd01dfd171dae1675421fef17af03781"
+        },
+        {
+          "base_signature": "5467dbbfc130a8a53a5a42760780fe26e2ef85d3a510433773c1c654623e251e",
+          "head_signature": "5467dbbfc130a8a53a5a42760780fe26e2ef85d3a510433773c1c654623e251e"
+        },
+        {
+          "base_signature": "1349da98408fe9575e64377cc1339402e04e5177f33b31f0ef4aae5b71ceadc8",
+          "head_signature": "1349da98408fe9575e64377cc1339402e04e5177f33b31f0ef4aae5b71ceadc8"
+        },
+        {
+          "base_signature": "6a16551ea8518682551ad2e8bcc181316dbaf245391a98ed11b33d0cf5ef73e7",
+          "head_signature": "6a16551ea8518682551ad2e8bcc181316dbaf245391a98ed11b33d0cf5ef73e7"
+        }
       ]
     },
     {
@@ -6347,6 +6626,60 @@
       "head_signature": "063715b6942c428077add4c0603f32a0248dafbb63591ffcd70d56be00645dab",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase94Validation/ReadExact.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "7df0689450cab5cdf9203a94981001c179baaac4",
+      "head_signature": "05bf04daffbb0f7736470236ee3e92c09cdb6056",
+      "reason": "Approve only this zero-row partial blob after removing the unused Manager directory reader.",
+      "replacement": "ManagerOrdinaryBridgePublishTests and both runtime delegate manifest variants."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase94Validation/ReadExact.cs",
+      "validation_flag": "ReadRepoDirectoryText",
+      "class": "READER",
+      "base_signature": "1a268fd47b8b8188f4214e486470d41aaaa853553edf3b90a006528a4b572d76",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
+      "validation_flag": "ReadDirectory",
+      "class": "READER",
+      "base_signature": "a33ca30abd835c67550f4356b7dabcd74b01a107d876abfd0322afcdd1d594bd",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
+      "validation_flag": "ReadDirectory",
+      "class": "READER",
+      "base_signature": "432fc0a4da523baee572637e66f634f4a7a76fed5e6f66f9f37e4dd475a31223",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
+      "validation_flag": "ReadDirectory",
+      "class": "READER",
+      "base_signature": "67d3b1c1980bdb1233ca882b9aa6ff2dd763747300c28459ee040e33d865d08a",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138UValidation.cs",
+      "validation_flag": "ReadDirectory",
+      "class": "READER",
+      "base_signature": "e45cd789499282396c81d7845e1f636ff7d4ab8542cd6f220f2c5a8fdf711388",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
     }
   ],
   "required_behavior_runs": {
@@ -6589,7 +6922,12 @@
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro",
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext",
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections",
-      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.EnvironmentRestorationWaitsForTheLastContextOwner"
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.EnvironmentRestorationWaitsForTheLastContextOwner",
+      "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.UnitySelectsTheSdkEditorForFoxgloveManager",
+      "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.InspectorInstancesRestoreTheirOwnFoldoutState",
+      "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
+      "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkRuntimeCompilesWithoutOptionalRosAssemblies",
+      "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.IsolationCompilerRejectsRosImportsTypesAndNamespaceOwnership"
     ],
     "unity-playmode": [
       "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
@@ -6603,7 +6941,9 @@
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ModelColorOverrideRestoresBaseline",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ModelWithoutOverrideLeavesCubeColorOnTheSameTarget",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesApplyExplicitZeroDimensions",
-      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesPreserveScaleWhenDimensionsAreMissing"
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesPreserveScaleWhenDimensionsAreMissing",
+      "Unity2Foxglove.Tests.PlayMode.ManagerOrdinaryBridgePublishTests.ManagerSendsNeutralCameraFrameToTheSelectedBridge",
+      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.NativePublisherDeliveryTests.OptionalProviderDeliversCameraAndTransformFrames"
     ],
     "windows-ros2-native": [
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.HiddenRecordingCannotConsumeUnavailableSelectedProvider",
