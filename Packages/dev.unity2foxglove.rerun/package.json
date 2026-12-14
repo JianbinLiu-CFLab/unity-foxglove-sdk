@@ -7,7 +7,7 @@
   "unity": "6000.0",
   "dependencies": {
     "dev.unity2foxglove.sdk": "1.9.7",
-    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git#663756adf16fad0b16078ca1fc5fd6d0394832de"
+    "dev.unity2rerun.sdk": "0.4.0"
   },
   "keywords": ["foxglove", "rerun", "telemetry"],
   "author": {

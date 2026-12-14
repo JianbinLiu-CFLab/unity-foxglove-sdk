@@ -5,6 +5,7 @@
 // Purpose: Owns one frozen FileOnly Rerun Provider generation.
 
 using System;
+using System.Globalization;
 using System.IO;
 using Unity.FoxgloveSDK.Components;
 using Unity.RerunSDK.Core;
@@ -18,6 +19,13 @@ namespace Unity.FoxgloveSDK.Rerun
     {
         private RerunOutputSession _output;
 
+        internal string RecordingPath { get; }
+
+        internal bool IsRunning => _output?.IsRunning == true;
+
+        internal RerunOutputDiagnostics Diagnostics =>
+            _output?.Diagnostics ?? default(RerunOutputDiagnostics);
+
         internal RerunTransportSession(
             ulong generation,
             string applicationId,
@@ -27,17 +35,18 @@ namespace Unity.FoxgloveSDK.Rerun
             int shutdownTimeoutMilliseconds)
         {
             Generation = generation;
-            var resolvedPath = Path.IsPathRooted(rrdPath)
+            var configuredPath = Path.IsPathRooted(rrdPath)
                 ? rrdPath
                 : Path.GetFullPath(Path.Combine(
                     UnityEngine.Application.dataPath,
                     "..",
                     rrdPath));
+            RecordingPath = CreateUniqueRecordingPath(configuredPath, generation);
             _output = new RerunOutputSession(
                 new RerunOutputSessionOptions
                 {
                     ApplicationId = applicationId,
-                    RrdPath = resolvedPath,
+                    RrdPath = RecordingPath,
                     MaximumQueueMessages = maximumQueueMessages,
                     MaximumQueueBytes = (long)maximumQueueMegabytes * 1024 * 1024,
                     ShutdownTimeoutMilliseconds = shutdownTimeoutMilliseconds
@@ -69,17 +78,24 @@ namespace Unity.FoxgloveSDK.Rerun
                 : new FoxRunTransportDiagnostic(
                     "RERUN_OUTPUT",
                     diagnostics.LastError);
+            var publishSelected =
+                (selectedDirections & FoxRunTransportCapabilities.Publish) != 0;
             return new FoxRunTransportStatusSnapshot(
                 Id,
                 Generation,
-                new FoxRunTransportDirectionStatus(
-                    FoxRunTransportDirection.Publish,
-                    selected: true,
-                    state,
-                    0,
-                    state == FoxRunTransportObservedState.Ready ? 1 : 0,
-                    state == FoxRunTransportObservedState.Failed ? 1 : 0,
-                    diagnostic),
+                publishSelected
+                    ? new FoxRunTransportDirectionStatus(
+                        FoxRunTransportDirection.Publish,
+                        selected: true,
+                        state,
+                        observedContractCount: 1,
+                        readyContractCount:
+                            state == FoxRunTransportObservedState.Ready ? 1 : 0,
+                        failedContractCount:
+                            state == FoxRunTransportObservedState.Failed ? 1 : 0,
+                        diagnostic)
+                    : FoxRunTransportDirectionStatus.Unselected(
+                        FoxRunTransportDirection.Publish),
                 FoxRunTransportDirectionStatus.Unselected(
                     FoxRunTransportDirection.Subscribe));
         }
@@ -159,6 +175,33 @@ namespace Unity.FoxgloveSDK.Rerun
             var output = _output;
             _output = null;
             output?.Dispose();
+        }
+
+        private static string CreateUniqueRecordingPath(
+            string configuredPath,
+            ulong generation)
+        {
+            var fullPath = Path.GetFullPath(configuredPath);
+            var directory = Path.GetDirectoryName(fullPath);
+            if (string.IsNullOrEmpty(directory))
+                directory = Directory.GetCurrentDirectory();
+            var stem = Path.GetFileNameWithoutExtension(fullPath);
+            var extension = Path.GetExtension(fullPath);
+            if (string.IsNullOrEmpty(extension))
+                extension = ".rrd";
+            var timestamp = DateTime.UtcNow.ToString(
+                "yyyyMMdd-HHmmssfff",
+                CultureInfo.InvariantCulture);
+            return Path.Combine(
+                directory,
+                string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{0}.{1}-g{2}-{3}{4}",
+                    stem,
+                    timestamp,
+                    generation,
+                    Guid.NewGuid().ToString("N"),
+                    extension));
         }
     }
 }

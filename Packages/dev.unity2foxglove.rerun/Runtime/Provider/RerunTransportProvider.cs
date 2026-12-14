@@ -4,6 +4,7 @@
 // Module: Packages/dev.unity2foxglove.rerun/Runtime/Provider
 // Purpose: Registers the optional Rerun FoxRun transport Provider.
 
+using System;
 using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
@@ -41,22 +42,42 @@ namespace Unity.FoxgloveSDK.Rerun
             out IFoxRunTransportSession session,
             out string reason)
         {
+            session = null;
             if (string.IsNullOrWhiteSpace(_rrdPath))
             {
-                session = null;
                 reason = "Rerun RRD path cannot be empty.";
                 return false;
             }
 
-            session = new RerunTransportSession(
-                generation,
-                _applicationId,
-                _rrdPath,
-                _maximumQueueMessages,
-                _maximumQueueMegabytes,
-                _shutdownTimeoutMilliseconds);
-            reason = string.Empty;
-            return true;
+            RerunTransportSession candidate = null;
+            try
+            {
+                candidate = new RerunTransportSession(
+                    generation,
+                    _applicationId,
+                    _rrdPath,
+                    _maximumQueueMessages,
+                    _maximumQueueMegabytes,
+                    _shutdownTimeoutMilliseconds);
+                if (!candidate.IsRunning || candidate.Diagnostics.IsFaulted)
+                {
+                    reason = string.IsNullOrWhiteSpace(candidate.Diagnostics.LastError)
+                        ? "Rerun output session failed during initialization."
+                        : candidate.Diagnostics.LastError;
+                    candidate.Dispose();
+                    return false;
+                }
+
+                session = candidate;
+                reason = string.Empty;
+                return true;
+            }
+            catch (Exception exception)
+            {
+                candidate?.Dispose();
+                reason = exception.Message;
+                return false;
+            }
         }
     }
 }
