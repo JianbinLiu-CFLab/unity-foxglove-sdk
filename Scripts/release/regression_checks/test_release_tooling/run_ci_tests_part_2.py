@@ -464,6 +464,9 @@ class _RunCiTestsPart2:
 
         original_catalog = registrations([edit], [play], [sdk_test])
         scripts = unity_scope_fixture_files()
+        unity_workflow = ".github/workflows/unity-compile.yml"
+        workflow = (ROOT / unity_workflow).read_text(encoding="utf-8")
+        scripts[unity_workflow] = workflow
         project = f"{runtime}/FoxgloveSdk.Tests.csproj"
         batch_changes = {f"{runtime}/Retired.cs": None, f"{runtime}/Retired.cs.meta": None,
                          f"{runtime}/Existing.cs": "updated"}
@@ -500,7 +503,7 @@ class _RunCiTestsPart2:
             ("SDK enrollment only", {catalog: registrations([edit], [play], [])}, skip),
             ("catalog formatting only", {catalog: json.dumps(json.loads(original_catalog), indent=2)}, skip),
             ("unreadable catalog", {catalog: "{"}, None),
-            ("Unity workflow", {".github/workflows/unity-compile.yml": "new"}, full_editor),
+            ("Unity workflow", {unity_workflow: workflow.replace("name: Unity batch compile and path-aware gate", "name: Unity CI", 1)}, full_editor),
             ("Unity scope script", {"Scripts/release/ci_scope.py": scripts["Scripts/release/ci_scope.py"] + "\n"}, full_editor),
             ("Push evidence script", {"Scripts/release/push_evidence.py": "new"}, full_editor),
         ]
@@ -597,7 +600,7 @@ class _RunCiTestsPart2:
                 ("push", readme, base, {}, unity),
                 ("push", readme, base, {"PUSH_COVERED": "false"}, unity),
                 ("push", readme, base, {"PUSH_COVERED": "true"}, skip),
-                ("push", readme, "", {}, full_editor),
+                ("push", readme, "", {}, full_matrix),
                 ("schedule", readme, "", {}, full_matrix),
                 ("workflow_dispatch", readme, "", {"DISTRO_INPUT": "both", "RERUN_INPUT": "il2cpp"}, full_matrix),
             ]

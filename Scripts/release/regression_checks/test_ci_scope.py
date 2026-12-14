@@ -91,12 +91,14 @@ class CiScopeTests(unittest.TestCase):
 
     def test_rerun_routes_ci_orchestration_to_editor_and_keeps_player_builds(self) -> None:
         """Run the four Editor modes for orchestration and all Player builds for shared build inputs."""
+        path = ".github/workflows/unity-compile.yml"
+        workflow = (ROOT / path).read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp)
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
-            base = _commit_changes(repo, {"README.md": "base"})
+            base = _commit_changes(repo, {path: workflow})
             orchestration = _commit_changes(repo, {
-                ".github/workflows/unity-compile.yml": "new workflow",
+                path: workflow.replace("name: Unity batch compile and path-aware gate", "name: Unity CI", 1),
                 "Scripts/release/ci_scope.py": "new scope",
                 "Scripts/release/push_evidence.py": "new evidence",
             })
@@ -105,6 +107,34 @@ class CiScopeTests(unittest.TestCase):
             })
             for head, expected in ((orchestration, "none"), (player_build, "all")):
                 with self.subTest(expected=expected):
+                    decision, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head, lane="unity")
+                    self.assertTrue(decision.rerun_integration)
+                    self.assertEqual(expected, decision.rerun_il2cpp)
+
+    def test_rerun_workflow_routes_player_configuration_changes_to_full_il2cpp(self) -> None:
+        """Compare actual workflow revisions for scheduling, reports, and Player build inputs."""
+        path = ".github/workflows/unity-compile.yml"
+        workflow = (ROOT / path).read_text(encoding="utf-8")
+        cases = (
+            ("workflow display name", "name: Unity batch compile and path-aware gate", "name: Unity CI", "none"),
+            ("job scheduling", "    needs: unity_scope\n", "    needs: [unity_scope]\n", "none"),
+            ("artifact name", "name: unity-rerun-integration-${{", "name: rerun-diagnostics-${{", "none"),
+            ("Python dependencies", "dnfile==0.18.0 psutil==7.0.0", "dnfile==0.18.0 psutil==7.1.0", "all"),
+            ("Player args", "--timeout-seconds 3600\n          --il2cpp", "--timeout-seconds 3000\n          --il2cpp", "all"),
+            ("IL2CPP input", "--il2cpp ${{ needs.unity_scope.outputs.rerun_il2cpp }}", "--il2cpp combined-positive", "all"),
+            ("shared Node runner", "$requiredVersion = [version]'2.327.1'", "$requiredVersion = [version]'2.328.0'", "all"),
+            ("workflow environment", "\npermissions:\n", "\nenv:\n  UNITY_PATH: alternate\n\npermissions:\n", "all"),
+            ("unrecognized job", "  unity_rerun_integration:", "  rerun_replacement:", "all"),
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = _commit_changes(repo, {path: workflow})
+            for label, before, after, expected in cases:
+                with self.subTest(change=label):
+                    source = workflow.replace(before, after)
+                    self.assertNotEqual(workflow, source)
+                    head = _commit_changes(repo, {path: source}, label)
                     decision, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head, lane="unity")
                     self.assertTrue(decision.rerun_integration)
                     self.assertEqual(expected, decision.rerun_il2cpp)
