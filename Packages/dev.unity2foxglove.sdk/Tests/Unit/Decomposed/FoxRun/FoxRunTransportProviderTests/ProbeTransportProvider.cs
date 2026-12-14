@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class FakeProvider : IFoxRunTransportProvider
+        internal sealed class FakeProvider : IFoxRunTransportProvider
         {
             internal FakeProvider(
                 string id,
@@ -267,7 +267,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class FakeSession :
+        internal sealed class FakeSession :
             IFoxRunTransportSession,
             IFoxRunTransportStatusSource
         {
