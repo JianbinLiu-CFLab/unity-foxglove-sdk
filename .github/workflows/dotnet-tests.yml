@@ -674,7 +674,17 @@ jobs:
       - name: Require preinstalled .NET 10 SDK
         shell: pwsh
         run: |
+          $dotnetPath = (Get-Command dotnet -ErrorAction Stop).Source
+          Write-Host "Using dotnet: $dotnetPath"
+          $version = dotnet --version
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --version (exit $LASTEXITCODE)."
+          }
+          Write-Host "Default dotnet SDK version: $version"
           $sdks = dotnet --list-sdks
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --list-sdks (exit $LASTEXITCODE)."
+          }
           $sdks
           if (-not ($sdks | Where-Object { $_ -match '^10\.' })) {
             throw '.NET 10 SDK is required on the self-hosted runner.'
