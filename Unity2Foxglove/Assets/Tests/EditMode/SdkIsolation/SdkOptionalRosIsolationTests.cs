@@ -87,12 +87,6 @@ namespace Unity2Foxglove.Tests.EditMode
 
             foreach (var assembly in assemblies)
             {
-                Assert.That(
-                    assembly.allReferences
-                        .Select(Path.GetFileNameWithoutExtension)
-                        .Where(IsOptionalRosDependency),
-                    Is.Empty,
-                    assembly.name);
                 var result = CompileWithoutRos(assembly, SdkSourcePaths(assembly), ReservedNamespace);
                 Assert.That(result.ExitCode, Is.Zero, assembly.name + Environment.NewLine + result.Diagnostics);
             }

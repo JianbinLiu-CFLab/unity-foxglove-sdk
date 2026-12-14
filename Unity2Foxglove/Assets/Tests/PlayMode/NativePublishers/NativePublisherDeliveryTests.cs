@@ -231,7 +231,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 }
                 foreach (var suppressed in suppressedManagers)
                 {
-                    if (suppressed.Manager == null)
+                    if (suppressed.Manager == null || suppressed.Manager.gameObject.scene == fixtureScene)
                         continue;
                     suppressed.Manager.gameObject.SetActive(suppressed.GameObjectActive);
                     suppressed.Manager.enabled = suppressed.ComponentEnabled;
