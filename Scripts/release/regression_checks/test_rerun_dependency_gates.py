@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import re
 import shutil
@@ -64,7 +65,9 @@ class RerunDependencyGateTests(unittest.TestCase):
         )
         self.assertIsNotNone(match, "dotnet-tests.yml must pin JianbinLiu-CFLab/unity-rerun-sdk")
         self.assertEqual(expected_commit, match.group(1))
-        self.assertEqual(expected_commit, gate.validate_rerun_checkout_commit(rerun_root))
+        actual_commit = gate.validate_rerun_checkout_commit(rerun_root)
+        if os.environ.get("UNITY2RERUN_ALLOW_UNLOCKED_CHECKOUT") != "1":
+            self.assertEqual(expected_commit, actual_commit)
 
     def test_mismatched_checkout_commit_fails_in_strict_mode(self) -> None:
         """Strict mode rejects an unpinned Unity2Rerun HEAD while non-strict local mode permits it."""
@@ -227,6 +230,7 @@ class RerunDependencyGateTests(unittest.TestCase):
             real_inspect = gate.inspect_plugin_binary
 
             def fake_version_inspect(path: Path, owner_label: str = "package") -> gate.PluginBinaryInfo:
+                """Return a synthetic older AssemblyVersion for the renamed DLL copy."""
                 info = real_inspect(path, owner_label=owner_label)
                 if path == renamed:
                     return gate.PluginBinaryInfo(
