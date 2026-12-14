@@ -11,6 +11,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest import mock
 import urllib.request
 import zipfile
 
@@ -453,7 +454,7 @@ class TrustedInventoryArtifactCacheTests(_FixtureSupport, unittest.TestCase):
             job,
         )
         self.assertIn(
-            'GITHUB_TOKEN="$cache_token" python3 -I -B "$trusted_root/Scripts/validation/trusted_inventory_artifact_cache.py" restore',
+            'GITHUB_TOKEN="$cache_token" timeout --kill-after=10s 90s python3 -I -B "$trusted_root/Scripts/validation/trusted_inventory_artifact_cache.py" restore',
             job,
         )
         self.assertIn("unset GITHUB_TOKEN", job)
@@ -472,7 +473,7 @@ class TrustedInventoryArtifactCacheTests(_FixtureSupport, unittest.TestCase):
         self.assertIn("overwrite: true", job)
 
     def test_restore_enforces_total_budget_and_fails_closed(self) -> None:
-        """An exhausted total restore budget must abort immediately without touching output."""
+        """Exhausting budget upfront, mid-restore, or during stream reads aborts without touching output."""
         client = _FakeGitHubClient(responses={_runs_route(): {"workflow_runs": [_make_run()]}}, zips={})
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "trusted"
@@ -490,6 +491,53 @@ class TrustedInventoryArtifactCacheTests(_FixtureSupport, unittest.TestCase):
                 )
             self.assertEqual("restore_budget_exceeded", str(ctx.exception))
             self.assertFalse(output.exists())
+
+            now = [100.0]
+
+            class _SlowMidflightClient(_FakeGitHubClient):
+                """Client that advances the simulated monotonic clock past the deadline after runs query."""
+
+                def get_json(self, path_and_query: str) -> dict[str, object]:
+                    """Advance clock past deadline once workflow_runs completes."""
+                    result = super().get_json(path_and_query)
+                    if "/runs?" in path_and_query:
+                        now[0] = 200.0
+                    return result
+
+            midflight_client = _SlowMidflightClient(
+                responses={_runs_route(): {"workflow_runs": [_make_run()]}},
+                zips={},
+            )
+            with mock.patch.object(cache.time, "monotonic", side_effect=lambda: now[0]):
+                with self.assertRaises(cache.CacheMissError) as mid_ctx:
+                    cache.restore_trusted_base_inventory(
+                        repository=REPO_NAME,
+                        workflow_path=WORKFLOW_PATH,
+                        branch="main",
+                        job_name=JOB_NAME,
+                        revision=REVISION,
+                        checker_sha256=CHECKER_SHA,
+                        output=output,
+                        client=midflight_client,
+                        budget_seconds=10.0,
+                    )
+            self.assertEqual("restore_budget_exceeded", str(mid_ctx.exception))
+            self.assertFalse(output.exists())
+
+            stream_now = [10.0]
+
+            class _TrickleStream:
+                """Stream that yields one chunk while advancing clock past the read deadline."""
+
+                def read(self, _size: int) -> bytes:
+                    """Advance simulated clock past deadline on the first chunk read."""
+                    stream_now[0] = 25.0
+                    return b"chunk"
+
+            with mock.patch.object(cache.time, "monotonic", side_effect=lambda: stream_now[0]):
+                with self.assertRaises(cache.CacheMissError) as stream_ctx:
+                    cache._read_bounded_stream(_TrickleStream(), 1024, "too_large", deadline=20.0)
+            self.assertEqual("restore_budget_exceeded", str(stream_ctx.exception))
 
     def test_restored_cache_matches_full_archive_scan_and_ratchet_verdict(self) -> None:
         """Checkout-cached base inventory must be byte-identical to git-archive scan and yield identical ratchet verdicts."""

@@ -408,7 +408,7 @@ jobs:
             && [ -n "${SOURCE_TEXT_INVENTORY_REPOSITORY:-}" ] \
             && git cat-file -e "$trusted_revision:Scripts/validation/trusted_inventory_artifact_cache.py" 2>/dev/null; then
             git archive "$trusted_revision" -- Scripts/validation/trusted_inventory_artifact_cache.py | tar -x -C "$trusted_root"
-            if GITHUB_TOKEN="$cache_token" python3 -I -B "$trusted_root/Scripts/validation/trusted_inventory_artifact_cache.py" restore \
+            if GITHUB_TOKEN="$cache_token" timeout --kill-after=10s 90s python3 -I -B "$trusted_root/Scripts/validation/trusted_inventory_artifact_cache.py" restore \
               --repository "$SOURCE_TEXT_INVENTORY_REPOSITORY" \
               --workflow-path ".github/workflows/dotnet-tests.yml" \
               --branch "main" \

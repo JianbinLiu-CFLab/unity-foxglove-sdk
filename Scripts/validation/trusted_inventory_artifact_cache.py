@@ -215,14 +215,23 @@ class _SafeHttpsRedirectHandler(urllib.request.HTTPRedirectHandler):
         return redirected
 
 
-def _read_bounded_stream(stream: Any, max_bytes: int, error_code: str) -> bytes:
-    """Read up to max_bytes from a stream, raising CacheMissError if exceeded."""
+def _read_bounded_stream(
+    stream: Any,
+    max_bytes: int,
+    error_code: str,
+    deadline: float | None = None,
+) -> bytes:
+    """Read up to max_bytes from a stream within deadline, raising CacheMissError if exceeded."""
     chunks: list[bytes] = []
     total = 0
     while True:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise CacheMissError("restore_budget_exceeded")
         chunk = stream.read(65536)
         if not chunk:
             break
+        if deadline is not None and time.monotonic() >= deadline:
+            raise CacheMissError("restore_budget_exceeded")
         total += len(chunk)
         if total > max_bytes:
             raise CacheMissError(error_code)
@@ -303,7 +312,12 @@ class GitHubArtifactApiClient:
         )
         try:
             with self._opener.open(request, timeout=self._effective_timeout()) as response:
-                return _read_bounded_stream(response, max_bytes=max_bytes, error_code="response_too_large")
+                return _read_bounded_stream(
+                    response,
+                    max_bytes=max_bytes,
+                    error_code="response_too_large",
+                    deadline=self._deadline,
+                )
         except CacheMissError:
             raise
         except urllib.error.HTTPError as exc:
@@ -316,6 +330,7 @@ def _extract_verified_artifact_members(
     zip_bytes: bytes,
     expected_revision: str,
     expected_checker_sha256: str,
+    deadline: float | None = None,
 ) -> tuple[bytes, bytes, dict[str, Any]]:
     """Extract and cryptographically verify inventory files from an artifact ZIP."""
     try:
@@ -351,16 +366,19 @@ def _extract_verified_artifact_members(
             archive,
             target_infos[ARTIFACT_PREFIX + MANIFEST_FILENAME],
             MAX_TEXT_MEMBER_BYTES,
+            deadline=deadline,
         )
         summary_bytes = _read_zip_member(
             archive,
             target_infos[ARTIFACT_PREFIX + SUMMARY_FILENAME],
             MAX_TEXT_MEMBER_BYTES,
+            deadline=deadline,
         )
         csv_bytes = _read_zip_member(
             archive,
             target_infos[ARTIFACT_PREFIX + CSV_FILENAME],
             MAX_CSV_BYTES,
+            deadline=deadline,
         )
 
     try:
@@ -390,12 +408,22 @@ def _extract_verified_artifact_members(
     return csv_bytes, summary_bytes, manifest
 
 
-def _read_zip_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo, max_bytes: int) -> bytes:
-    """Read one ZIP member with a strict decompressed byte bound."""
+def _read_zip_member(
+    archive: zipfile.ZipFile,
+    info: zipfile.ZipInfo,
+    max_bytes: int,
+    deadline: float | None = None,
+) -> bytes:
+    """Read one ZIP member with strict decompressed byte and wall-clock bounds."""
     if info.file_size <= 0 or info.file_size > max_bytes:
         raise CacheMissError("zip_member_size_out_of_bounds")
     with archive.open(info, mode="r") as handle:
-        return _read_bounded_stream(handle, max_bytes=max_bytes, error_code="zip_member_decompressed_limit")
+        return _read_bounded_stream(
+            handle,
+            max_bytes=max_bytes,
+            error_code="zip_member_decompressed_limit",
+            deadline=deadline,
+        )
 
 
 def _list_paginated(
@@ -604,12 +632,15 @@ def restore_trusted_base_inventory(
                     zip_bytes,
                     expected_revision=revision,
                     expected_checker_sha256=checker_sha256,
+                    deadline=deadline,
                 )
             except CacheMissError as exc:
                 if str(exc) == "restore_budget_exceeded":
                     raise
                 last_reason = str(exc)
                 continue
+            if time.monotonic() >= deadline:
+                raise CacheMissError("restore_budget_exceeded")
             _atomic_write_inventory_dir(output, csv_bytes, summary_bytes)
             return {
                 "run_id": run_id,
