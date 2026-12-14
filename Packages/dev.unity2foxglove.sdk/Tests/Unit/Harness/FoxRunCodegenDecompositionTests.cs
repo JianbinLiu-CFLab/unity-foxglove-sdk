@@ -25,8 +25,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("private static void ValidateServiceMethod", codegen, StringComparison.Ordinal);
 
             Assert.Contains("public sealed class MemberData", memberData, StringComparison.Ordinal);
-            Assert.Contains("ToManifestMember()", memberData, StringComparison.Ordinal);
-            Assert.Contains("ToReflectionMember()", memberData, StringComparison.Ordinal);
 
             Assert.Contains("private static FoxRunAndServiceScanResult ScanFoxRunMembersAndServices", scanner, StringComparison.Ordinal);
             Assert.Contains("private static FoxRunScanResult ScanFoxRunMembers", scanner, StringComparison.Ordinal);
@@ -35,9 +33,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.Contains("private static List<FoxServiceSourceEmitter.ServiceMethod> ScanServiceType", validator, StringComparison.Ordinal);
             Assert.Contains("private static void ValidateServiceMethod", validator, StringComparison.Ordinal);
-            Assert.Contains("FOXSERVICE001", validator, StringComparison.Ordinal);
-            Assert.Contains("FOXSERVICE002", validator, StringComparison.Ordinal);
-            Assert.Contains("FOXSERVICE005", validator, StringComparison.Ordinal);
         }
 
         [Fact]

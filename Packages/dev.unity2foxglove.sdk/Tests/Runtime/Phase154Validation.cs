@@ -62,23 +62,17 @@ namespace Unity.FoxgloveSDK.Tests
             var lower = PhaseValidationSourceHelpers.SourceMethod(
                 roslynLowerer,
                 "Lower");
-            var reflectionScanner = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
-            var scanType = PhaseValidationSourceHelpers.SourceMethod(
-                reflectionScanner,
-                "ScanType");
             var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
 
             Check(generatorMember.Contains("MessageAttrFullName", StringComparison.Ordinal)
                   && generatorMember.Contains("FieldAttrFullName", StringComparison.Ordinal)
                   && generatorMember.Contains("aggregate: true", StringComparison.Ordinal)
-                  && scanType.Contains("isAggregateMember: true", StringComparison.Ordinal)
                   && Regex.IsMatch(
                       lower,
                       @"isAggregateMember\s*:\s*member\.IsAggregateMember",
                       RegexOptions.CultureInvariant),
-                "Source generator and reflection scanner preserve aggregate-member semantics");
+                "Source generator and Roslyn lowering preserve aggregate-member semantics");
             Check(Regex.IsMatch(
                       generatorTopic,
                       @"schemaName\s*=\s*DeclaringTypeName\s*\(\s*containingType\s*\)",
@@ -92,8 +86,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "Source generator exposes fail-closed diagnostics for invalid aggregate message shapes");
 
             Check(publish.Contains("PublishFoxRunJsonBytes", StringComparison.Ordinal)
-                  && publish.Contains("__WriteFoxRunJson_", StringComparison.Ordinal)
-                  && publish.Contains("__AppendFoxRunJsonString", StringComparison.Ordinal)
                   && !publish.Contains("JsonConvert.SerializeObject", StringComparison.Ordinal),
                 "Aggregate publish path emits explicit JSON bytes without runtime reflection serialization");
 

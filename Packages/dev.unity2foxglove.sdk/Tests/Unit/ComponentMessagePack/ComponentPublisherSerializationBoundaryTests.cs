@@ -1,5 +1,7 @@
 using System;
 using System.Text.RegularExpressions;
+using System.Text.Json;
+using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.Components.Publishing.Session;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
@@ -25,6 +27,30 @@ namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
 
     public sealed class PublisherCatalogParityTests
     {
+        [Fact]
+        public void PublisherSectionPreservesMessagePackCapabilities()
+        {
+            var entries = FoxgloveSdkPublisherCatalog.Entries;
+            var section = new Unity2FoxgloveSdkTypedPublishersSection(entries.Count, entries);
+            using var document = JsonDocument.Parse(
+                Unity2FoxgloveSchemaManifestJsonWriter.WriteSdkTypedPublishersSectionHashInput(section));
+            var serialized = document.RootElement.GetProperty("entries");
+            Assert.Equal(entries.Count, serialized.GetArrayLength());
+            Assert.Contains(entries, item => item.MessagePackSupportMode == "always");
+            Assert.Contains(entries, item => item.MessagePackSupportMode == "generatedCodec");
+            Assert.Contains(entries, item => item.IsTemplate && item.MessagePackSupportMode == "unsupported");
+            for (var i = 0; i < entries.Count; i++)
+            {
+                var entry = entries[i];
+                var row = serialized[i];
+                Assert.Equal(entry.PublisherTypeFullName, row.GetProperty("publisherTypeFullName").GetString());
+                Assert.Equal(entry.MessagePackSupportMode, row.GetProperty("messagePackSupportMode").GetString());
+                Assert.Equal(entry.SupportsMsgPack, row.GetProperty("supportsMsgPack").GetBoolean());
+                Assert.Equal(entry.MessagePackSupportMode == "always" ||
+                    (entry.IsTemplate && entry.MessagePackSupportMode == "generatedCodec"), entry.SupportsMsgPack);
+            }
+        }
+
         [Theory]
         [InlineData("FoxgloveLaserScanPublisher")]
         [InlineData("FoxgloveCameraCalibrationPublisher")]

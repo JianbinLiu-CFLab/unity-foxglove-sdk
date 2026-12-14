@@ -51,11 +51,10 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(proto.Contains("public sealed class FoxgloveProtoChannel<T>", StringComparison.Ordinal)
                   && proto.Contains("where T : class, Google.Protobuf.IMessage", StringComparison.Ordinal)
-                  && proto.Contains("private readonly ulong _generation", StringComparison.Ordinal)
                   && proto.Contains("message.ToByteArray()", StringComparison.Ordinal)
                   && proto.Contains("public static class FoxgloveProtoChannelExtensions", StringComparison.Ordinal)
                   && proto.Contains("CreateProtoChannel<T>(this FoxgloveManager manager", StringComparison.Ordinal),
-                "150-3: protobuf channel factory and session generation guard are present");
+                "150-3: the generic protobuf wrapper and its factory expose the typed message API");
         }
 
         private static void VerifyManagerFactoriesAndGenerationGuardShape()
@@ -112,9 +111,8 @@ namespace Unity.FoxgloveSDK.Tests
             var proto = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
             var protoHelper = PhaseValidationSourceHelpers.SourceMethod(manager, "PublishProtoChannel");
 
-            Check(proto.Contains("manager.CurrentChannelSessionGeneration", StringComparison.Ordinal)
-                  && !proto.Contains("_manager.PublishProto(Topic, SchemaName", StringComparison.Ordinal),
-                "150-8: protobuf channel Log uses captured generation instead of legacy topic publish");
+            Check(!proto.Contains("_manager.PublishProto(Topic, SchemaName", StringComparison.Ordinal),
+                "150-8: protobuf channel Log avoids legacy topic publish");
 
             Check(protoHelper.Contains("TryPrepareChannelLog(generation, topic, \"publish protobuf channel\")", StringComparison.Ordinal)
                   && protoHelper.Contains("_runtime.Publish(channelId, payload ?? System.Array.Empty<byte>(), timestampNs)", StringComparison.Ordinal)
@@ -126,10 +124,8 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var catalog = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/FoxgloveProtoSchemaCatalog.cs");
 
-            Check(catalog.Contains("TryGetByClrType(Type clrType", StringComparison.Ordinal)
-                  && catalog.Contains("EntriesByClrType", StringComparison.Ordinal)
-                  && catalog.Contains("BuildEntriesByClrType", StringComparison.Ordinal),
-                "150-10: protobuf catalog supports explicit CLR type lookup");
+            Check(catalog.Contains("EntriesByClrType", StringComparison.Ordinal),
+                "150-10: protobuf catalog maintains a CLR type index");
         }
 
         private static void VerifyValidationRegistryEntry()

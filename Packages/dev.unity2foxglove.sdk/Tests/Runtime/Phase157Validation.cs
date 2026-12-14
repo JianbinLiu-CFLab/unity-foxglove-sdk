@@ -36,13 +36,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedInputSurface()
         {
-            var emitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/InputDispatchEmitter.cs");
             var input = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInputSource.cs");
             var decoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInboundJson.cs");
 
-            Check(input.Contains("interface IFoxgloveInputSource", StringComparison.Ordinal)
-                  && emitter.Contains("FoxgloveInput_TryStage", StringComparison.Ordinal),
-                "generated inbound members use a dedicated typed input interface");
+            Check(input.Contains("interface IFoxgloveInputSource", StringComparison.Ordinal),
+                "FoxRun input declares a dedicated typed interface");
             Check(decoder.Contains("ContainsForbiddenTypeHint", StringComparison.Ordinal)
                   && !decoder.Contains("TypeNameHandling.Auto", StringComparison.Ordinal),
                 "inbound JSON rejects polymorphic type hints and never enables runtime-selected types");

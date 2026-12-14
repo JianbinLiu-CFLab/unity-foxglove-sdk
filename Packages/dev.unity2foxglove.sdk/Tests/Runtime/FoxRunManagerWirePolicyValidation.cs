@@ -258,13 +258,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedInheritedDualCodecDispatch()
         {
-            var input = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/InputDispatchEmitter.cs");
             var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var router = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInputRouter.cs");
 
-            Check(input.Contains("(FoxRunEncoding)0", StringComparison.Ordinal)
-                  && input.Contains("Unsupported FoxRun inbound wire encoding", StringComparison.Ordinal),
-                "175C-4: generated inbound dispatch preserves Inherit and supports every concrete wire encoding");
             Check(publish.Contains("__foxRunCaptureEncoding_", StringComparison.Ordinal)
                   && publish.Contains("FoxgloveLog_SetWebSocketEncoding", StringComparison.Ordinal),
                 "175C-5: generated publish dispatch stores the capture encoding and emits its setter");

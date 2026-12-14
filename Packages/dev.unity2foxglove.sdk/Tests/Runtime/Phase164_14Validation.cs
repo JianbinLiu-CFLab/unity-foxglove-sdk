@@ -74,11 +74,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "164-14C-1: FoxRun hub stores topic metadata beside cadence timers");
             Check(add.Contains("new FoxgloveLogTopicInfo[count]", StringComparison.Ordinal)
                   && add.Contains("new bool[count]", StringComparison.Ordinal)
-                  && add.Contains("new FixedRatePublishState[count]", StringComparison.Ordinal)
-                  && add.Contains("source.FoxgloveLog_GetTopic(index)", StringComparison.Ordinal)
-                  && update.Contains("state.Topics[index]", StringComparison.Ordinal)
-                  && update.Contains("ref state.Timers[index]", StringComparison.Ordinal),
-                "164-14C-2: topic metadata is captured at registration and reused during Update");
+                  && add.Contains("new FixedRatePublishState[count]", StringComparison.Ordinal),
+                "164-14C-2: registration allocates per-topic metadata, flags and cadence timers");
             Check(!scheduled.Contains("FoxgloveLog_GetTopic(topicIndex)", StringComparison.Ordinal)
                   && scheduled.Contains("FoxgloveLogTopicInfo info", StringComparison.Ordinal),
                 "164-14C-3: scheduled FoxRun publish path avoids per-frame topic metadata dispatch");

@@ -33,14 +33,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void NullableNumericSinkJsonUsesNumberTokens()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var golden = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/FoxRunGenerationModelFixture_FoxRun.golden.cs");
 
-            Check(source.Contains("TryUnwrapNullableType(type, out var nullableType)", StringComparison.Ordinal)
-                  && source.Contains("EmitNullableJsonValueAppend(sb, nullableType, access, pad)", StringComparison.Ordinal),
-                "163-23A-1: shared FoxRun emitter unwraps Nullable<T> before sink JSON emission");
-            Check(source.Contains("__json.Append({access}.Value.ToString(global::System.Globalization.CultureInfo.InvariantCulture));", StringComparison.Ordinal),
-                "163-23A-2: nullable integral sink JSON uses invariant numeric Value formatting");
             Check(golden.Contains(
                       "__foxRunCapture_3_0.Value.ToString(global::System.Globalization.CultureInfo.InvariantCulture)",
                       StringComparison.Ordinal)

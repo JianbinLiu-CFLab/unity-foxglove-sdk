@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.Tests
 {
     public sealed partial class FoxRunTransportProviderTests
     {
-        private sealed class ProbeTransportProvider : IFoxRunTransportProvider
+        internal sealed class ProbeTransportProvider : IFoxRunTransportProvider
         {
             public ProbeTransportProvider(string id, FoxRunTransportCapabilities capabilities)
             {
@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class FakeProvider : IFoxRunTransportProvider
+        internal sealed class FakeProvider : IFoxRunTransportProvider
         {
             internal FakeProvider(
                 string id,
@@ -144,7 +144,7 @@ namespace Unity.FoxgloveSDK.Tests
                 return false;
             }
         }
-        private sealed class FakeEmitterContribution :
+        internal sealed class FakeEmitterContribution :
             IFoxRunTransportEmitterContribution
         {
             public string ProviderId => "unity2foxglove.example";
@@ -196,7 +196,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class OrdinarySession :
+        internal sealed class OrdinarySession :
             IFoxRunTransportSession,
             IFoxRunOrdinaryPayloadMapper
         {
@@ -267,7 +267,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class FakeSession :
+        internal sealed class FakeSession :
             IFoxRunTransportSession,
             IFoxRunTransportStatusSource
         {
@@ -336,7 +336,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class GeneratedSource :
+        internal sealed class GeneratedSource :
             IFoxRunGeneratedTransportSource
         {
             public int FoxRunTransport_MemberCount => 0;
@@ -349,7 +349,7 @@ namespace Unity.FoxgloveSDK.Tests
                 => 0;
         }
 
-        private sealed class GeneratedSession :
+        internal sealed class GeneratedSession :
             IFoxRunTransportSession,
             IFoxRunGeneratedTransportSession
         {
@@ -393,7 +393,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class OwnershipSession :
+        internal sealed class OwnershipSession :
             IFoxRunTransportSession,
             IFoxRunGeneratedTransportSession,
             IFoxRunGeneratedTransportOwnership
@@ -443,7 +443,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class FakeDetachedLease : IFoxRunDetachedRetirementLease
+        internal sealed class FakeDetachedLease : IFoxRunDetachedRetirementLease
         {
             public bool Disposed { get; private set; }
 
@@ -453,7 +453,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class BlockingDetachedLease : IFoxRunDetachedRetirementLease
+        internal sealed class BlockingDetachedLease : IFoxRunDetachedRetirementLease
         {
             internal System.Threading.ManualResetEventSlim DisposeEntered { get; } =
                 new System.Threading.ManualResetEventSlim(false);
@@ -468,7 +468,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class ThrowingDetachedLease : IFoxRunDetachedRetirementLease
+        internal sealed class ThrowingDetachedLease : IFoxRunDetachedRetirementLease
         {
             public void Dispose()
                 => throw new InvalidOperationException("test cleanup failure");

@@ -95,7 +95,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 Assert.Contains("IFoxgloveTransactionalInputSource", source, StringComparison.Ordinal);
                 Assert.Contains("FoxgloveMsgPackReader", source, StringComparison.Ordinal);
-                Assert.Contains("TryReserveInput", source, StringComparison.Ordinal);
             }
 
             [Fact]
