@@ -166,6 +166,32 @@ class VersionBumpTests(unittest.TestCase):
                 self.assertIn('"dev.unity2foxglove.sdk": "9.9.9"', text)
                 self.assertNotIn('"dev.unity2foxglove.sdk": "1.2.3"', text)
 
+    def test_update_optional_package_readmes_syncs_rerun_sdk_pin(self) -> None:
+        """Optional package README installation snippets should follow core SDK releases."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            readme = root / "Packages/dev.unity2foxglove.rerun/README.md"
+            readme.parent.mkdir(parents=True, exist_ok=True)
+            readme.write_text(
+                '```json\n'
+                '{\n'
+                '  "dependencies": {\n'
+                '    "dev.unity2foxglove.sdk": "1.2.3",\n'
+                '    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#15b45af02d4a437dd620584dfa583db2fc5c0d17"\n'
+                '  }\n'
+                '}\n'
+                '```\n',
+                encoding="utf-8",
+            )
+
+            bump = self.bump_module.VersionBump(root, "9.9.9", "2026-06-08", False)
+            bump.update_optional_package_readmes()
+
+            text = readme.read_text(encoding="utf-8")
+            self.assertIn('"dev.unity2foxglove.sdk": "9.9.9"', text)
+            self.assertNotIn('"dev.unity2foxglove.sdk": "1.2.3"', text)
+            self.assertIn("?path=/Packages/dev.unity2rerun.sdk#15b45af02d4a437dd620584dfa583db2fc5c0d17", text)
+
     def test_invalid_release_date_is_rejected_before_repository_writes(self) -> None:
         """Release dates must be canonical, real ISO calendar dates."""
         with mock.patch.object(
@@ -502,6 +528,7 @@ class VersionBumpTests(unittest.TestCase):
             "Packages/dev.unity2foxglove.ros2bridge/package.json",
             "Packages/dev.unity2foxglove.ros2forunity/package.json",
             "Packages/dev.unity2foxglove.rerun/package.json",
+            "Packages/dev.unity2foxglove.rerun/README.md",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackArtifactAcceptanceValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",

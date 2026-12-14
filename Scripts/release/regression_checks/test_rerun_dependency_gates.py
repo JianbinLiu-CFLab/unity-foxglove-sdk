@@ -56,17 +56,21 @@ class RerunDependencyGateTests(unittest.TestCase):
         gate.validate_dependency_consistency(roots)
 
     def test_workflow_and_actual_checkout_match_dependency_lock_commit(self) -> None:
-        """Both dotnet-tests.yml and the actual checked-out Unity2Rerun Git HEAD match the lock."""
+        """Both CI workflows and the actual checked-out Unity2Rerun Git HEAD match the lock."""
         rerun_root, _ = self._real_package_pair()
         lock = gate.load_dependency_lock()
         expected_commit = lock["rerun_repository"]["commit"]
-        workflow = (_REPO_ROOT / ".github/workflows/dotnet-tests.yml").read_text(encoding="utf-8")
-        match = re.search(
-            r"repository:\s*JianbinLiu-CFLab/unity-rerun-sdk\s*\n\s*ref:\s*([0-9a-f]{40})\b",
-            workflow,
-        )
-        self.assertIsNotNone(match, "dotnet-tests.yml must pin JianbinLiu-CFLab/unity-rerun-sdk")
-        self.assertEqual(expected_commit, match.group(1))
+        for workflow_path in (
+            ".github/workflows/dotnet-tests.yml",
+            ".github/workflows/unity-compile.yml",
+        ):
+            workflow = (_REPO_ROOT / workflow_path).read_text(encoding="utf-8")
+            match = re.search(
+                r"repository:\s*JianbinLiu-CFLab/unity-rerun-sdk\s*\n\s*ref:\s*([0-9a-f]{40})\b",
+                workflow,
+            )
+            self.assertIsNotNone(match, f"{workflow_path} must pin JianbinLiu-CFLab/unity-rerun-sdk")
+            self.assertEqual(expected_commit, match.group(1), workflow_path)
         actual_commit = gate.validate_rerun_checkout_commit(rerun_root)
         if os.environ.get("UNITY2RERUN_ALLOW_UNLOCKED_CHECKOUT") != "1":
             self.assertEqual(expected_commit, actual_commit)

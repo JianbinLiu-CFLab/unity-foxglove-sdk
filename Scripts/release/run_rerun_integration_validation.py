@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -35,6 +36,8 @@ _LOCKED_SHARED_ASSEMBLIES = tuple(
 )
 
 _STANDARD_UNITY_MODULES = {
+    "com.unity.burst": "1.8.18",
+    "com.unity.collections": "2.5.5",
     "com.unity.test-framework": "1.6.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.imageconversion": "1.0.0",
@@ -329,17 +332,11 @@ def _create_project(
 
     packages = dict(_STANDARD_UNITY_MODULES)
     if include_sdk:
-        packages["dev.unity2foxglove.sdk"] = "file:" + str(
-            Path(os.path.relpath(REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk", project / "Packages"))
-        ).replace("\\", "/")
+        packages["dev.unity2foxglove.sdk"] = "file:" + (REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk").resolve().as_posix()
     if include_rerun:
-        packages["dev.unity2rerun.sdk"] = "file:" + str(
-            Path(os.path.relpath(rerun_sdk / "Packages" / "dev.unity2rerun.sdk", project / "Packages"))
-        ).replace("\\", "/")
+        packages["dev.unity2rerun.sdk"] = "file:" + (rerun_sdk / "Packages" / "dev.unity2rerun.sdk").resolve().as_posix()
     if include_adapter:
-        packages["dev.unity2foxglove.rerun"] = "file:" + str(
-            Path(os.path.relpath(REPO_ROOT / "Packages" / "dev.unity2foxglove.rerun", project / "Packages"))
-        ).replace("\\", "/")
+        packages["dev.unity2foxglove.rerun"] = "file:" + (REPO_ROOT / "Packages" / "dev.unity2foxglove.rerun").resolve().as_posix()
     manifest: dict[str, object] = {"dependencies": packages}
     if mode == "rerun-only":
         manifest["testables"] = ["dev.unity2rerun.sdk"]
@@ -435,7 +432,7 @@ def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: 
     if mode == "combined-negative":
         _assert_negative(compile_log, compile_code)
         return {"compile": "PASS_NEGATIVE_CONTROL", "log": str(log)}
-    if compile_code != 0:
+    if compile_code != 0 or "will not be loaded due to errors:" in compile_log:
         raise RuntimeError(f"{mode} Unity compile failed, see {log}")
 
     tests = output / "editmode-results.xml"
@@ -513,8 +510,9 @@ def run(
     timeout: int,
     run_il2cpp: bool,
     allow_unlocked_rerun_checkout: bool = False,
+    selected_modes: tuple[str, ...] | None = None,
 ) -> int:
-    """Run all four Unity package combinations and emit a machine-readable summary."""
+    """Run the selected Unity package combinations and emit a machine-readable summary."""
     unity = unity.resolve()
     rerun_sdk = rerun_sdk.resolve()
     output = output.resolve()
@@ -527,17 +525,35 @@ def run(
         strict_commit=not allow_unlocked_rerun_checkout,
     )
     output.mkdir(parents=True, exist_ok=True)
-    modes = (
+    all_modes = (
         ("foxglove-only", True, False, False, ()),
         ("rerun-only", False, True, False, ()),
         ("combined-negative", True, True, True, ()),
         ("combined-positive", True, True, True, (MACRO,)),
     )
+    modes = all_modes
+    if selected_modes:
+        valid = {item[0] for item in all_modes}
+        unknown = [mode for mode in selected_modes if mode not in valid]
+        if unknown:
+            raise ValueError(f"Unknown validation mode(s): {', '.join(unknown)}")
+        modes = tuple(item for item in all_modes if item[0] in selected_modes)
     results = {}
-    for mode, include_sdk, include_rerun, include_adapter, defines in modes:
-        project = output / mode / "Project"
-        _create_project(project, rerun_sdk, mode, include_sdk, include_rerun, include_adapter, defines)
-        results[mode] = _run_mode(unity, project, mode, run_il2cpp, timeout, output / mode)
+    short_codes = {
+        "foxglove-only": "fo",
+        "rerun-only": "ro",
+        "combined-negative": "cn",
+        "combined-positive": "cp",
+    }
+    workspace_root = Path(tempfile.mkdtemp(prefix="u2f-rr-"))
+    try:
+        for mode, include_sdk, include_rerun, include_adapter, defines in modes:
+            project = workspace_root / short_codes[mode]
+            _create_project(project, rerun_sdk, mode, include_sdk, include_rerun, include_adapter, defines)
+            results[mode] = _run_mode(unity, project, mode, run_il2cpp, timeout, output / mode)
+            shutil.rmtree(project, ignore_errors=True)
+    finally:
+        shutil.rmtree(workspace_root, ignore_errors=True)
     _write_json(
         output / "summary.json",
         {
@@ -559,7 +575,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout-seconds", type=int, default=3600)
     parser.add_argument("--skip-il2cpp", action="store_true")
     parser.add_argument("--allow-unlocked-rerun-checkout", action="store_true")
+    parser.add_argument("--modes", default="")
     args = parser.parse_args(argv)
+    selected_modes = tuple(item.strip() for item in args.modes.split(",") if item.strip()) or None
     try:
         return run(
             args.unity,
@@ -568,6 +586,7 @@ def main(argv: list[str] | None = None) -> int:
             args.timeout_seconds,
             not args.skip_il2cpp,
             allow_unlocked_rerun_checkout=args.allow_unlocked_rerun_checkout,
+            selected_modes=selected_modes,
         )
     except (AssertionError, OSError, RuntimeError, subprocess.TimeoutExpired, ValueError) as exc:
         print(f"RERUN_INTEGRATION_FAIL: {exc}", file=sys.stderr)

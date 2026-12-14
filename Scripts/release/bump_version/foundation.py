@@ -39,6 +39,9 @@ SDK_DEPENDENT_PACKAGE_MANIFESTS = (
     "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
     "Packages/dev.unity2foxglove.rerun/package.json",
 )
+SDK_DEPENDENT_PACKAGE_READMES = (
+    "Packages/dev.unity2foxglove.rerun/README.md",
+)
 
 # Process exit code for a successful synchronization or dry run.
 EXIT_SUCCESS = 0
