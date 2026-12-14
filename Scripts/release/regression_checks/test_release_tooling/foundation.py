@@ -17,6 +17,7 @@ import os
 import re
 import signal
 import shutil
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -109,7 +110,13 @@ def run_unity_gate_step(repo: Path, job: str, **environment: str) -> subprocess.
     workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
     job_body = re.split(r"\n  [\w-]+:\n", workflow.split(f"\n  {job}:\n", 1)[1], maxsplit=1)[0]
     script = textwrap.dedent(job_body.split("\n        run: |\n", 1)[1])
-    return run_workflow_bash(repo, script, **environment)
+    defaults = dict.fromkeys(("DISTRO_INPUT", "RERUN_INPUT", "PUSH_COVERED", "VERIFIED_BASE", "BASE_SHA"), "")
+    if job == "unity_required":
+        defaults = {"PR_DRAFT": "false", "GRAPHICS_REQUIRED": "false"}
+    if job == "unity_scope" and os.name == "nt":
+        interpreter = shlex.quote(Path(sys.executable).as_posix())
+        script = f'python3() {{ {interpreter} "$@"; }}\n{script}'
+    return run_workflow_bash(repo, script, **(defaults | environment))
 
 
 def run_workflow_bash(repo: Path, script: str, **environment: str) -> subprocess.CompletedProcess[str]:
@@ -141,6 +148,13 @@ def commit_unity_scope_paths(repo: Path, changes: dict[str, str | None]) -> str:
         cwd=repo, check=True,
     )
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+
+
+def unity_scope_fixture_files() -> dict[str, str]:
+    """Install the checked-in isolated-mode classifier and catalog reader in a Git fixture."""
+    return {name: (ROOT / name).read_text(encoding="utf-8") for name in (
+        "Scripts/release/ci_scope.py", "Scripts/validation/source_text_inventory_behavior.py",
+    )}
 
 
 def _strip_yaml_scalar(raw: str) -> str:
@@ -361,7 +375,7 @@ def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
             if jindent != prop_indent:
                 cursor += 1
                 continue
-            if jstripped.startswith("if:"):
+            if jstripped.startswith(("name:", "if:", "uses:")):
                 cursor = _read_step_kv(lines, cursor, jstripped, prop_indent, job_data)
                 continue
             if jstripped.startswith("needs:"):

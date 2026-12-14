@@ -1,0 +1,26 @@
+name: Nightly self-hosted matrix
+
+on:
+  schedule:
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: nightly-self-hosted-matrix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-native:
+    name: Full Windows ROS2 Native
+    uses: ./.github/workflows/windows-ros2-native.yml
+
+  unity:
+    name: Full Unity matrix
+    uses: ./.github/workflows/unity-compile.yml
+    with:
+      distro: both
+      rerun: il2cpp

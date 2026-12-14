@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -163,6 +164,18 @@ class WindowsRos2NativeTests(unittest.TestCase):
         condition = normalize_workflow_expression(native["if"])
         self.assertIn("(github.event_name != 'pull_request' || github.event.pull_request.draft != true)", condition)
         self.assertNotRegex(condition, r"\b(?:always|failure|cancelled)\s*\(")
+        self.assertEqual("./.github/workflows/windows-ros2-native.yml", native["uses"])
+        reusable = (ROOT / ".github/workflows/windows-ros2-native.yml").read_text(encoding="utf-8")
+        native_job = parse_workflow_jobs(reusable)["windows-ros2-native"]
+        reusable_condition = normalize_workflow_expression(native_job["if"])
+        self.assertIn("github.event.pull_request.draft != true", reusable_condition)
+        self.assertIn("github.actor == github.repository_owner", reusable_condition)
+        evidence = next(step for step in jobs["push-evidence"]["steps"] if step.get("id") == "evidence")
+        argv = shlex.split(evidence["run"])
+        self.assertCountEqual(
+            [argv[index + 1] for index, arg in enumerate(argv) if arg == "--job"],
+            [native["name"], f"{native['name']} / {native_job['name']}"],
+        )
         self.assertEqual(jobs["test"]["if"], "always()")
 
     def test_actual_aggregate_step_defers_only_required_draft_native(self) -> None:
