@@ -70,6 +70,34 @@ namespace Unity2Foxglove.Tests.EditMode
             }
         }
 
+        [Test]
+        public void SdkPlayerAssembliesCompileWithoutOptionalRosAssemblies()
+        {
+            var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.PlayerWithoutTestAssemblies)
+                .Where(assembly => assembly.name.StartsWith("Unity.FoxgloveSDK", StringComparison.Ordinal)
+                    && assembly.sourceFiles.Any(path => path.Replace('\\', '/').Contains(PackagePath + "Runtime/")))
+                .ToArray();
+            Assert.That(assemblies.Select(assembly => assembly.name), Is.SupersetOf(new[]
+            {
+                "Unity.FoxgloveSDK",
+                "Unity.FoxgloveSDK.Sensors",
+                "Unity.FoxgloveSDK.Proto",
+                "Unity.FoxgloveSDK.Proto.Generated"
+            }));
+
+            foreach (var assembly in assemblies)
+            {
+                Assert.That(
+                    assembly.allReferences
+                        .Select(Path.GetFileNameWithoutExtension)
+                        .Where(IsOptionalRosDependency),
+                    Is.Empty,
+                    assembly.name);
+                var result = CompileWithoutRos(assembly, SdkSourcePaths(assembly), ReservedNamespace);
+                Assert.That(result.ExitCode, Is.Zero, assembly.name + Environment.NewLine + result.Diagnostics);
+            }
+        }
+
         private static IEnumerable<string> SdkSourcePaths(ScriptAssembly assembly)
         {
             foreach (var file in assembly.sourceFiles)
