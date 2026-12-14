@@ -54,7 +54,7 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^NuGet\.config$"),
     re.compile(r"^Scripts/validation/source_text_inventory_behavior\.py$"),
     re.compile(r"^Scripts/release/(?:ci_scope|push_evidence|windows_ros2_native_filter)\.py$"),
-    re.compile(r"^\.github/workflows/dotnet-tests\.yml$"),
+    re.compile(r"^\.github/workflows/(?:dotnet-tests|windows-ros2-native)\.yml$"),
 )
 
 _UNITY_IMPORT_SENSITIVE_PATTERN = re.compile(
@@ -82,26 +82,31 @@ _JAZZY_TYPESUPPORT_PATTERN = re.compile(
 _SHARED_TYPESUPPORT_PATTERN = re.compile(
     r"^Scripts/smoke/ros2/(?:packaged_typesupport/|run_packaged_typesupport\.py$)"
 )
-_SHARED_DISTRO_EXACT_PATHS = frozenset(
+_UNITY_GATE_INPUTS = frozenset({
+    ".github/workflows/unity-compile.yml",
+    "Scripts/release/ci_scope.py",
+    "Scripts/release/push_evidence.py",
+})
+_SHARED_DISTRO_EXACT_PATHS = _UNITY_GATE_INPUTS | frozenset(
     {
         "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
         "Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs",
-        ".github/workflows/unity-compile.yml",
-        "Scripts/release/ci_scope.py",
     }
 )
 _GRAPHICS_ACCEPTANCE_PATTERNS = (
     re.compile(
-        r"^Packages/dev\.unity2foxglove\.sdk/Runtime/.*(?:Camera|Video|Shader|Graphics)",
+        r"^Packages/dev\.unity2foxglove\.sdk/(?:Runtime|Editor|Plugins)/.*"
+        r"(?:Camera|Video|Shader|Graphics|Material|Render|OpenH264|MediaFoundation|StbImageWriteSharp)",
         re.IGNORECASE,
     ),
-    re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/Manager/FoxgloveManager"),
-    re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/Publishing/FoxglovePublisherBase\.cs$"),
-    re.compile(r"^Unity2Foxglove/Assets/Tests/PlayMode/CameraGraphicsAcceptanceTests\.cs$"),
-    re.compile(r"^Unity2Foxglove/ProjectSettings/"),
-    re.compile(r"^Scripts/release/run_unity_tests\.py$"),
-    re.compile(r"^Scripts/release/ci_scope\.py$"),
-    re.compile(r"^\.github/workflows/unity-compile\.yml$"),
+    re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/"
+               r"(?:Manager/(?:Decomposed/)?FoxgloveManager|Publishing/)"),
+    re.compile(r"^Packages/dev\.unity2foxglove\.sdk/(?:package\.json$|Runtime/.*\.(?:asmdef|asmref)(?:\.meta)?$)"),
+    re.compile(r"^(?:Unity2Foxglove/(?:Packages|ProjectSettings)/|"
+               r"Unity2Foxglove/Assets/(?:Settings|Rendering|Shaders|Materials)/)"),
+    re.compile(r"^Unity2Foxglove/Assets/.*\.(?:shader|shadergraph|hlsl|cginc|compute|mat)(?:\.meta)?$", re.IGNORECASE),
+    re.compile(r"^Unity2Foxglove/Assets/Tests/PlayMode/(?:CameraGraphicsAcceptanceTests\.cs|[^/]+\.asmdef)(?:\.meta)?$"),
+    re.compile(r"^Scripts/release/run_(?:unity_tests|unity_batch_compile)\.py$"),
 )
 _RERUN_EDITOR_PATTERN = re.compile(
     r"^Packages/dev\.unity2foxglove\.rerun/|"
@@ -111,11 +116,12 @@ _RERUN_EDITOR_PATTERN = re.compile(
 _RERUN_COMBINED_IL2CPP_PATTERN = re.compile(
     r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|package\.json$)|"
     r"^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/"
-    r"(?:FoxRun/Transport/|Manager/(?:FoxRunTransportCoordinator|"
-    r"FoxgloveManager\.FoxRun(?:TransportProviders|Publishing))\.cs$)"
+    r"(?:FoxRun/Transport/|Manager/(?:Decomposed/)?(?:FoxRunTransportCoordinator|"
+    r"FoxgloveManager\.FoxRun(?:TransportProviders|Publishing))(?:\.cs$|/))"
 )
 _RERUN_ALL_IL2CPP_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\.sdk/(?:Plugins/Google\.Protobuf|Runtime/Plugins/compression)/|"
+    r"^Packages/dev\.unity2foxglove\.sdk/(?:Plugins/|Runtime/Plugins/|package\.json$|"
+    r"(?:Runtime|Editor)/.*\.(?:asmdef|asmref)(?:\.meta)?$)|"
     r"^Unity2Foxglove/ProjectSettings/Project(?:Settings\.asset|Version\.txt)$|"
     r"^Scripts/release/(?:run_rerun_integration_validation\.py|"
     r"regression_checks/test_release_tooling/rerun_dependency_lock\.json)$"
@@ -141,6 +147,7 @@ class ScopeDecision:
 
     def to_output_map(self) -> dict[str, str]:
         """Serialize every scope field as GitHub Actions lowercase string outputs."""
+        matrix = ("humble", "lyrical") if self.distro_targets == "both" else (self.distro_targets,)
         return {
             "windows_ros2_native": str(self.windows_ros2_native).lower(),
             "unity_required": str(self.unity_required).lower(),
@@ -148,6 +155,7 @@ class ScopeDecision:
             "packaged_typesupport": str(self.packaged_typesupport).lower(),
             "distro_compile": str(self.distro_compile).lower(),
             "distro_targets": self.distro_targets,
+            "distro_matrix": json.dumps(matrix, separators=(",", ":")),
             "rerun_integration": str(self.rerun_integration).lower(),
             "rerun_il2cpp": self.rerun_il2cpp,
         }
@@ -324,7 +332,7 @@ def evaluate_scope(
         if not _is_sdk_non_import_test_change(status, path) and _UNITY_IMPORT_SENSITIVE_PATTERN.search(path):
             unity_required = True
 
-        if any(pattern.search(path) for pattern in _GRAPHICS_ACCEPTANCE_PATTERNS):
+        if path in _UNITY_GATE_INPUTS or any(pattern.search(path) for pattern in _GRAPHICS_ACCEPTANCE_PATTERNS):
             graphics_required = True
 
         if _HUMBLE_DISTRO_PATTERN.search(path):
@@ -350,7 +358,7 @@ def evaluate_scope(
             rerun_integration = True
             if rerun_il2cpp != "all":
                 rerun_il2cpp = "combined-positive"
-        if _RERUN_ALL_IL2CPP_PATTERN.search(path):
+        if path in _UNITY_GATE_INPUTS or _RERUN_ALL_IL2CPP_PATTERN.search(path):
             rerun_integration = True
             rerun_il2cpp = "all"
 
@@ -365,10 +373,8 @@ def evaluate_scope(
         if base_runs.get("windows-ros2-native", set()) != head_runs.get("windows-ros2-native", set()):
             windows_ros2_native = True
 
-    if rerun_integration:
+    if rerun_integration or graphics_required:
         unity_required = True
-    if not unity_required:
-        graphics_required = False
 
     decision = ScopeDecision(
         windows_ros2_native=windows_ros2_native,

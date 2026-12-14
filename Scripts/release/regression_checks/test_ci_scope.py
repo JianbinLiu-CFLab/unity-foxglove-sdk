@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as ET
 
 from Scripts.release import cancel_closed_pr_runs, ci_scope
@@ -87,6 +88,16 @@ def _catalog_json(
 class CiScopeTests(unittest.TestCase):
     """Verify fail-closed module routing for dotnet and Unity self-hosted lanes."""
 
+    def test_unity_distro_matrix_contains_only_requested_legs(self) -> None:
+        """The matrix is valid and nonempty even when the job-level distro gate is off."""
+        for targets, expected in (
+            ("none", ["none"]), ("humble", ["humble"]), ("lyrical", ["lyrical"]), ("both", ["humble", "lyrical"]),
+        ):
+            with self.subTest(targets=targets):
+                scope = ci_scope.ScopeDecision(distro_targets=targets).to_output_map()
+                self.assertEqual(expected, json.loads(scope["distro_matrix"]))
+                self.assertEqual(str(targets != "none").lower(), scope["distro_compile"])
+
     def test_windows_ros2_native_routing_matches_real_compile_and_runtime_boundaries(self) -> None:
         """Non-ROS2 modules skip windows-ros2-native while every real input triggers it."""
         sdk = "Packages/dev.unity2foxglove.sdk"
@@ -132,6 +143,7 @@ class CiScopeTests(unittest.TestCase):
                 "Scripts/release/ci_scope.py",
                 "Scripts/release/push_evidence.py",
                 ".github/workflows/dotnet-tests.yml",
+                ".github/workflows/windows-ros2-native.yml",
             )
             for path in must_trigger:
                 with self.subTest(trigger=path):
@@ -419,6 +431,101 @@ class CiScopeTests(unittest.TestCase):
             )
             self.assertEqual("true", written["windows_ros2_native"])
             self.assertEqual("true", written["unity_required"])
+
+    def test_unity_package_and_assembly_dependencies_keep_their_required_gates(self) -> None:
+        """Resolve local package and assembly dependencies before checking Unity and Rerun routing."""
+        tracked = subprocess.check_output(
+            ["git", "ls-files", "-z", "--", "Packages", "Unity2Foxglove/Assets"], cwd=ROOT, encoding="utf-8",
+        )
+        paths = [Path(name) for name in tracked.split("\0") if name]
+        manifests = {
+            path.parts[1]: path for path in paths
+            if len(path.parts) == 3 and path.parts[0] == "Packages" and path.name == "package.json"
+        }
+        assemblies = {path: json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
+                      for path in paths if path.suffix == ".asmdef"}
+        assembly_paths = {}
+        for path, assembly in assemblies.items():
+            assembly_paths.setdefault(assembly["name"], set()).add(path)
+            meta = ROOT / path.with_suffix(".asmdef.meta")
+            if meta.is_file():
+                for line in meta.read_text(encoding="utf-8-sig").splitlines():
+                    if line.startswith("guid: "):
+                        assembly_paths.setdefault(f"GUID:{line[6:].strip()}", set()).add(path)
+
+        dependencies = {
+            name: set(json.loads((ROOT / path).read_text(encoding="utf-8-sig")).get("dependencies", {})) & manifests.keys()
+            for name, path in manifests.items()
+        }
+        project = json.loads((ROOT / "Unity2Foxglove/Packages/manifest.json").read_text(encoding="utf-8"))["dependencies"]
+        local_project = {name for name, location in project.items() if location.startswith("file:")}
+        self.assertTrue(local_project)
+        self.assertLessEqual(local_project, manifests.keys())
+        for path, assembly in assemblies.items():
+            owner = path.parts[1] if path.parts[0] == "Packages" else None
+            local_refs = {referenced.parts[1] for name in assembly.get("references", ())
+                          for referenced in assembly_paths.get(name, ()) if referenced.parts[0] == "Packages"}
+            (local_project if owner is None else dependencies[owner]).update(local_refs)
+
+        rerun = "dev.unity2foxglove.rerun"
+        reachable = set()
+        pending = local_project | {rerun}
+        while pending:
+            package = pending.pop()
+            reachable.add(package)
+            pending.update(dependencies[package] - reachable)
+
+        def scope(path: Path) -> ci_scope.ScopeDecision:
+            """Classify one concrete dependency as a Git modification."""
+            with mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", path.as_posix())]):
+                decision, _ = ci_scope.evaluate_scope(ROOT, event="pull_request", base="base", head="head", lane="unity")
+            return decision
+
+        inputs = [path for path in paths if path.parts[0] == "Packages" and path.parts[1] in reachable
+                  and (path.parts[2] in {"Runtime", "Editor", "Plugins", "package.json"} or path in assemblies)]
+        missed = [path.as_posix() for path in inputs if not scope(path).unity_required]
+        self.assertFalse(missed, missed[:10])
+
+        adapter = next(path for path, assembly in assemblies.items() if assembly["name"] == "Unity.FoxgloveSDK.Rerun")
+        for path in (manifests[rerun], adapter):
+            self.assertEqual("combined-positive", scope(path).rerun_il2cpp, path)
+        for dependency in dependencies[rerun] - {rerun}:
+            self.assertEqual("all", scope(manifests[dependency]).rerun_il2cpp, dependency)
+        for ref in assemblies[adapter]["references"]:
+            for path in assembly_paths.get(ref, ()):
+                if path.parts[0] == "Packages" and path.parts[1] != rerun:
+                    self.assertEqual("all", scope(path).rerun_il2cpp, path)
+
+        for distro in ("humble", "jazzy", "lyrical"):
+            for family in ("ros2forunity.runtime", "foxrun.ros2.interfaces.typesupport"):
+                package = f"dev.unity2foxglove.{family}.{distro}.win64"
+                for path in (manifests[package], *(p for p in assemblies if p.parts[:2] == ("Packages", package))):
+                    with self.subTest(package=package, path=path):
+                        decision = scope(path)
+                        self.assertTrue(decision.unity_required)
+                        self.assertTrue(decision.packaged_typesupport)
+                        self.assertEqual("none" if distro == "jazzy" else distro, decision.distro_targets)
+
+    def test_graphics_gate_covers_active_camera_and_rendering_inputs(self) -> None:
+        """Verify the live camera, URP, project settings, and runner inputs trigger graphics acceptance."""
+        for path in (
+            "Unity2Foxglove/Assets/Tests/PlayMode/CameraGraphicsAcceptanceTests.cs",
+            "Unity2Foxglove/Assets/Settings/PC_Renderer.asset",
+            "Unity2Foxglove/Assets/Settings/PC_RPAsset.asset",
+            "Unity2Foxglove/Packages/packages-lock.json",
+            "Unity2Foxglove/ProjectSettings/GraphicsSettings.asset",
+            "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs",
+            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs",
+            "Scripts/release/push_evidence.py",
+            "Scripts/release/ci_scope.py",
+            ".github/workflows/unity-compile.yml",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / path).is_file())
+                with mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", path)]):
+                    decision, _ = ci_scope.evaluate_scope(ROOT, event="pull_request", base="base", head="head", lane="unity")
+                self.assertTrue(decision.unity_required)
+                self.assertTrue(decision.graphics_required)
 
     def test_cancel_closed_pr_runs_targets_only_matching_pull_request_runs(self) -> None:
         """Closed-PR cleanup respects explicit PR ownership, pagination, reopened PRs, and 409s."""

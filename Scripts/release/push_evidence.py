@@ -56,21 +56,21 @@ def _merged_head(before: str) -> str | None:
     return _merged_head_for("HEAD", expected_first_parent=before)
 
 
-def _run_job_passed(repository: str, run_id: int, job: str) -> bool:
-    """Return whether job completed with conclusion=success inside workflow run run_id."""
+def _run_job_passed(repository: str, run_id: int, job_names: list[str]) -> bool:
+    """Return whether an expected job completed successfully inside the workflow run."""
     jobs = _github_api(f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
-    return any(item["name"] == job and item["conclusion"] == "success" for item in jobs)
+    return any(item["name"] in job_names and item["conclusion"] == "success" for item in jobs)
 
 
-def _job_passed(repository: str, workflow: str, job: str, head: str) -> bool:
-    """Return whether the job succeeded in the newest pull request run for this head."""
+def _job_passed(repository: str, workflow: str, job_names: list[str], head: str) -> bool:
+    """Return whether an expected job succeeded in the newest pull request run for this head."""
     runs = _github_api(
         f"repos/{repository}/actions/workflows/{workflow}/runs"
         f"?head_sha={head}&event=pull_request&per_page=1"
     )["workflow_runs"]
     if not runs:
         return False
-    return _run_job_passed(repository, runs[0]["id"], job)
+    return _run_job_passed(repository, runs[0]["id"], job_names)
 
 
 def _is_strict_ancestor(candidate: str, current_head: str) -> bool:
@@ -90,19 +90,18 @@ def _is_strict_ancestor(candidate: str, current_head: str) -> bool:
 def _verified_push_base(
     repository: str,
     workflow: str,
-    job: str,
+    job_names: list[str],
     branch: str,
     current_head: str,
     *,
     max_inspected_runs: int = 20,
+    allow_pr_fallback: bool = True,
 ) -> str:
-    """Return the newest ancestor on branch with valid passing evidence for job.
+    """Return the newest branch ancestor with valid passing evidence.
 
-    A push run advances verified_base only when job itself succeeded in that push run
-    or when the push merged an up-to-date PR head whose pull_request run passed job on
-    the exact same tree. Successful workflow runs where job was skipped (for example
-    because the self-hosted runner was disabled or the commit only changed docs) never
-    advance verified_base, preserving any prior unvalidated obligation.
+    A successful push must contain a passing job with an expected name. When
+    allow_pr_fallback is enabled, a passing job from an up-to-date PR over the
+    same merged tree can also supply that evidence.
     """
     encoded_branch = urllib.parse.quote(branch, safe="")
     runs = _github_api(
@@ -126,11 +125,12 @@ def _verified_push_base(
             continue
         seen_shas.add(run_sha)
         inspected += 1
-        if _run_job_passed(repository, run_id, job):
+        if _run_job_passed(repository, run_id, job_names):
             return run_sha
-        merged_head = _merged_head_for(run_sha)
-        if merged_head is not None and _job_passed(repository, workflow, job, merged_head):
-            return run_sha
+        if allow_pr_fallback:
+            merged_head = _merged_head_for(run_sha)
+            if merged_head is not None and _job_passed(repository, workflow, job_names, merged_head):
+                return run_sha
         if inspected >= max_inspected_runs:
             break
     return ""
@@ -140,11 +140,14 @@ def main(argv: list[str] | None = None) -> int:
     """Write the covered output (and optional verified push base) for one workflow job."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workflow", required=True)
-    parser.add_argument("--job", required=True)
+    parser.add_argument("--job", action="append", required=True, help="Exact evidence job name. Repeat for renamed jobs.")
     parser.add_argument("--before", required=True)
     parser.add_argument("--emit-verified-base", action="store_true")
+    parser.add_argument("--require-verified-parent", action="store_true")
     parser.add_argument("--branch", default="main")
     args = parser.parse_args(argv)
+    if args.require_verified_parent and not args.emit_verified_base:
+        parser.error("--require-verified-parent requires --emit-verified-base")
     covered = False
     verified_base = ""
     try:
@@ -153,24 +156,31 @@ def main(argv: list[str] | None = None) -> int:
             reason = "the push is not a single merge of an up-to-date pull request head"
         else:
             covered = _job_passed(os.environ["GITHUB_REPOSITORY"], args.workflow, args.job, head)
-            reason = f"pull request head {head} {'passed' if covered else 'has no successful'} {args.job}"
+            names = ", ".join(args.job)
+            reason = f"pull request head {head} {'passed' if covered else 'has no successful'} {names}"
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
         reason = f"evidence lookup failed: {error}"
     if args.emit_verified_base:
         try:
             current_head = _git("rev-parse", "HEAD")
-            if covered:
-                verified_base = current_head
-            else:
+            if not covered or args.require_verified_parent:
                 verified_base = _verified_push_base(
                     os.environ["GITHUB_REPOSITORY"],
                     args.workflow,
                     args.job,
                     args.branch,
                     current_head,
+                    allow_pr_fallback=not args.require_verified_parent,
                 )
+            if covered and args.require_verified_parent and verified_base != args.before:
+                covered = False
+                reason = f"{reason}; previous push has no passing aggregate evidence"
+            if covered:
+                verified_base = current_head
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
             verified_base = ""
+            if args.require_verified_parent:
+                covered = False
             reason = f"{reason}; verified_base lookup failed: {error}"
     value = str(covered).lower()
     print(f"covered={value}: {reason}")

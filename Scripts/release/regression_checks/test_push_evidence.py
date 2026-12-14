@@ -100,6 +100,23 @@ class PushEvidenceTests(unittest.TestCase):
         self.assertIn("event=pull_request", paths[0])
         self.assertIn("/actions/runs/7/jobs", paths[1])
 
+    def test_reusable_job_can_supply_evidence_under_its_qualified_name(self) -> None:
+        """The legacy and qualified check names must match exactly and have passed."""
+        self._merge_feature()
+        qualified_name = f"{JOB} / Jazzy xUnit"
+        for name, conclusion, expected in (
+            (JOB, "success", "true"),
+            (qualified_name, "success", "true"),
+            (qualified_name, "skipped", "false"),
+            (f"unrelated / {qualified_name}", "success", "false"),
+        ):
+            with self.subTest(name=name, conclusion=conclusion):
+                output, _ = self._covered(self.base, [
+                    {"workflow_runs": [{"id": 7}]},
+                    {"jobs": [{"name": name, "conclusion": conclusion}]},
+                ], extra_args=["--job", qualified_name])
+                self.assertEqual(f"covered={expected}\n", output)
+
     def test_missing_or_unsuccessful_evidence_is_not_covered(self) -> None:
         """A forced merge, a skipped job, or a failed lookup must leave the jobs enabled."""
         self._merge_feature()
@@ -327,6 +344,46 @@ class PushEvidenceTests(unittest.TestCase):
                     lane="dotnet",
                 )
                 self.assertTrue(decision.windows_ros2_native)
+
+    def test_unity_same_tree_reuse_cannot_skip_unverified_main_debt(self) -> None:
+        """Readiness of a docs PR cannot certify Unity changes from a cancelled or failed push."""
+        m0 = self.base
+        self._run_git("switch", "-qc", "unity-change")
+        (self.repo / "Unity2Foxglove/Assets").mkdir(parents=True)
+        self._commit_file("Unity2Foxglove/Assets/RuntimeChange.cs")
+        self._run_git("switch", "-q", "main")
+        self._run_git("merge", "-q", "--no-ff", "-m", "Merge Unity change", "unity-change")
+        m1 = self._run_git("rev-parse", "HEAD")
+        self._run_git("switch", "-qc", "docs-followup")
+        (self.repo / "docs").mkdir()
+        self._commit_file("docs/notes.md")
+        self._run_git("switch", "-q", "main")
+        self._run_git("merge", "-q", "--no-ff", "-m", "Merge docs", "docs-followup")
+        m2 = self._run_git("rev-parse", "HEAD")
+
+        passed = {"jobs": [{"name": JOB, "conclusion": "success"}]}
+        base_run = {"id": 100, "event": "push", "head_branch": "main", "conclusion": "success", "head_sha": m0}
+        change_run = {"id": 101, "event": "push", "head_branch": "main", "head_sha": m1}
+        for label, history, expected_base, expected_covered in (
+            ("cancelled", [{"workflow_runs": [change_run | {"conclusion": "cancelled"}, base_run]}, passed], m0, False),
+            ("runner disabled", [{"workflow_runs": [change_run | {"conclusion": "failure"}, base_run]}, passed], m0, False),
+            ("missing push gate", [{"workflow_runs": [change_run | {"conclusion": "success"}, base_run]},
+                                   {"jobs": []}, passed], m0, False),
+            ("verified prior merge", [{"workflow_runs": [change_run | {"conclusion": "success"}, base_run]}, passed],
+             m2, True),
+            ("no ancestor", [{"workflow_runs": []}], "", False),
+            ("API failure", [subprocess.CalledProcessError(1, "gh")], "", False),
+        ):
+            with self.subTest(label=label):
+                output, _ = self._covered(
+                    m1, [{"workflow_runs": [{"id": 207}]}, passed, *history],
+                    extra_args=["--emit-verified-base", "--require-verified-parent", "--branch", "main"],
+                )
+                self.assertEqual(f"covered={str(expected_covered).lower()}\nverified_base={expected_base}\n", output)
+                decision, _ = ci_scope.evaluate_scope(
+                    self.repo, event="push", before=expected_base, head=m2, push_covered=expected_covered, lane="unity",
+                )
+                self.assertEqual(not expected_covered, decision.unity_required)
 
 
 if __name__ == "__main__":
