@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from Scripts.release.regression_checks.test_ci_scope import (
     DOTNET_WORKFLOW_PATH, ROOT, _catalog_json, _commit_changes,
@@ -39,6 +40,105 @@ def _selected(expression: str, name: str) -> bool:
         or (clause.startswith("FullyQualifiedName~") and clause.split("~", 1)[1] in name)
         for clause in expression.split("|")
     )
+
+
+def _write_discovery(path: Path, cases: list[tuple[str, str]], **completion: object) -> None:
+    """Write batched VSTest messages followed by the discovery completion event."""
+    tests = [{"Id": case_id, "FullyQualifiedName": method} for case_id, method in cases]
+    messages = [
+        {"MessageType": "TestDiscovery.TestFound", "Payload": tests[:-1]},
+        {"MessageType": "TestDiscovery.Completed", "Payload": {
+            "TotalTests": len(cases), "IsAborted": False, "LastDiscoveredTests": tests[-1:],
+            "FullyDiscoveredSources": ["Native.dll"], "PartiallyDiscoveredSources": [],
+            "NotDiscoveredSources": [], "SkippedDiscoverySources": [],
+        } | completion},
+    ]
+    path.write_text("\n".join(
+        "TpTrace Verbose: TestRequestSender.OnDiscoveryMessageReceived: Received message: " + json.dumps(message)
+        for message in messages
+    ), encoding="utf-8")
+
+
+def _write_trx(path: Path, cases: list[tuple[str, str, str, str]]) -> None:
+    """Write VSTest result rows and their corresponding method definitions."""
+    root = ET.Element("TestRun", {"xmlns": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"})
+    definitions = ET.SubElement(root, "TestDefinitions")
+    results = ET.SubElement(root, "Results")
+    summary = ET.SubElement(root, "ResultSummary")
+    ET.SubElement(summary, "Counters", total=str(len(cases)))
+    for case_id, method, display, outcome in cases:
+        owner, name = method.rsplit(".", 1)
+        test = ET.SubElement(definitions, "UnitTest", id=case_id)
+        ET.SubElement(test, "TestMethod", className=owner, name=name)
+        ET.SubElement(results, "UnitTestResult", testId=case_id, testName=display, outcome=outcome)
+    ET.ElementTree(root).write(path, encoding="utf-8")
+
+
+class WindowsNativeCoverageTests(unittest.TestCase):
+    """Verify that a filtered run needs complete, passing coverage evidence."""
+
+    def setUp(self) -> None:
+        """Create the matching Windows discovery and three test reports."""
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.directory = Path(temp.name)
+        self.diagnostics = self.directory / "discovery.log"
+        self.windows_trx = self.directory / "windows.trx"
+        self.native_trx = self.directory / "native.trx"
+        self.default_trx = self.directory / "default.trx"
+        self.windows = [("win", "Sensors.Native.Case", "Sensors.Native.Case", "Passed")]
+        self.native = [
+            ("a", "Shared.Sensor.Theory", "Shared.Sensor.Theory(rate: 1)", "Passed"),
+            ("b", "Shared.Sensor.Theory", "Shared.Sensor.Theory(rate: 2)", "Passed"),
+        ]
+        self.default = [(f"sdk-{case_id}", method, display, outcome) for case_id, method, display, outcome in self.native]
+        self.discovered = [(case_id, method) for case_id, method, _, _ in self.windows + self.native]
+
+    def _verify_coverage(self, **completion: object) -> subprocess.CompletedProcess[str]:
+        """Exercise isolated-mode coverage verification through its CI command."""
+        _write_discovery(self.diagnostics, self.discovered, **completion)
+        _write_trx(self.windows_trx, self.windows)
+        _write_trx(self.native_trx, self.native)
+        _write_trx(self.default_trx, self.default)
+        return subprocess.run(
+            [sys.executable, "-I", "-B", str(FILTER_SCRIPT), "--verify-coverage",
+             str(self.diagnostics), str(self.windows_trx), str(self.native_trx), str(self.default_trx)],
+            cwd=ROOT, capture_output=True, text=True, timeout=30, check=False,
+        )
+
+    def test_windows_and_hosted_runs_cover_discovered_cases(self) -> None:
+        """The filtered run can reuse matching passing cases from both hosted configurations."""
+        result = self._verify_coverage()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Verified coverage for 3 discovered Windows Native tests", result.stdout)
+
+    def test_new_windows_only_or_native_only_test_needs_full_run(self) -> None:
+        """Unselected tests outside the registry need proof from both hosted lanes."""
+        test = ("new", "Sensors.NewNativeTests.RequiresJazzy")
+        self.discovered.append(test)
+        self.assertNotEqual(self._verify_coverage().returncode, 0)
+        self.native.append((*test, test[1], "Passed"))
+        self.assertNotEqual(self._verify_coverage().returncode, 0)
+        self.windows.append((*test, test[1], "Passed"))
+        self.assertEqual(self._verify_coverage().returncode, 0)
+
+    def test_linux_skip_or_missing_theory_result_needs_full_run(self) -> None:
+        """Both reports must cover every distinct case and every repeated result row."""
+        case = self.native[-1]
+        self.native[-1] = (*case[:3], "NotExecuted")
+        self.assertNotEqual(self._verify_coverage().returncode, 0)
+        self.native[-1] = case
+        self.default.pop()
+        self.assertNotEqual(self._verify_coverage().returncode, 0)
+        self.default.append((f"sdk-{case[0]}", *case[1:]))
+        self.native.append(case)
+        self.assertNotEqual(self._verify_coverage().returncode, 0)
+
+    def test_incomplete_discovery_needs_full_run(self) -> None:
+        """An aborted, partial, or incomplete discovery cannot justify dropping tests."""
+        for completion in ({"IsAborted": True}, {"TotalTests": 4}, {"NotDiscoveredSources": ["Native.dll"]}):
+            with self.subTest(completion=completion):
+                self.assertNotEqual(self._verify_coverage(**completion).returncode, 0)
 
 
 class WindowsRos2NativeTests(unittest.TestCase):
