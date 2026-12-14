@@ -212,7 +212,7 @@ class _RunCiTestsPart2:
         )
 
     def test_self_hosted_windows_jobs_reuse_one_precheckout_runner_gate(self) -> None:
-        """Every discovered self-hosted job must reuse the anchored Node 24 runner gate."""
+        """Every discovered self-hosted job must reuse the anchored Node 24 gate and preinstalled .NET."""
         discovered_jobs = 0
         workflow_paths = sorted((ROOT / ".github" / "workflows").glob("*.y*ml"))
         for path in workflow_paths:
@@ -241,6 +241,14 @@ class _RunCiTestsPart2:
                     ("- &require_node24_runner", "- *require_node24_runner"),
                     path.name,
                 )
+                self.assertNotIn("actions/setup-dotnet", steps, path.name)
+                if "run_packaged_typesupport.py" in steps:
+                    self.assertIn("Require preinstalled .NET 10 SDK", steps, path.name)
+                    self.assertLess(
+                        steps.index("Require preinstalled .NET 10 SDK"),
+                        steps.index("run_packaged_typesupport.py"),
+                        path.name,
+                    )
         self.assertGreater(discovered_jobs, 0)
 
     def test_unity_scope_matches_import_sensitive_paths(self) -> None:
