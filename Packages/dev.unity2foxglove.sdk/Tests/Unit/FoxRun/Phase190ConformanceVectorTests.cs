@@ -78,7 +78,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             inbound.InputHubSafelyRebindsSessionPolicyAndAppliesTheCurrentSnapshotImmediately();
             inbound.InputHubRefreshesSessionPolicyBeforeFirstMessageDispatch();
             var providers = new Unity.FoxgloveSDK.Tests.FoxRunTransportProviderTests();
-            providers.CaptureFailsClosedForMissingUnavailableOrCapabilityMismatch();
+            new Unity.FoxgloveSDK.Tests.FoxRunTransportCaptureTests()
+                .CaptureFailsClosedForMissingUnavailableOrCapabilityMismatch();
             providers.ResolveRevalidatesProviderAfterReentrantMetadataMutation();
         }
 

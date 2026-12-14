@@ -81,98 +81,6 @@ namespace Unity.FoxgloveSDK.Tests
         }
 
         [Fact]
-        public void CapturedPublishTransportIdsRemainFrozenWithSession()
-        {
-            var registry = new FoxRunTransportProviderRegistry();
-            var alpha = new FakeProvider(
-                "unity2foxglove.alpha",
-                FoxRunTransportCapabilities.Publish);
-            var bravo = new FakeProvider(
-                "unity2foxglove.bravo",
-                FoxRunTransportCapabilities.Publish);
-            registry.Register(alpha);
-            registry.Register(bravo);
-            var configuredIds = new[] { alpha.Id.Value };
-            var selection = new FoxRunTransportSelection(
-                configuredIds,
-                subscriptionsEnabled: false,
-                subscribeTransportId: null);
-
-            Assert.True(registry.TryCaptureSession(
-                selection,
-                generation: 186,
-                out var snapshot,
-                out _));
-
-            configuredIds[0] = bravo.Id.Value;
-            registry.Unregister(alpha);
-            Assert.Equal(
-                new[] { alpha.Id.Value },
-                snapshot.PublishTransportIds.Select(id => id.Value));
-            Assert.Same(
-                alpha.LastCapturedSession,
-                snapshot.PublishTransports.Single());
-            snapshot.Dispose();
-
-            registry.Register(alpha);
-            var recapturedSelection = new FoxRunTransportSelection(
-                new[] { bravo.Id.Value },
-                subscriptionsEnabled: false,
-                subscribeTransportId: null);
-            Assert.True(registry.TryCaptureSession(
-                recapturedSelection,
-                generation: 187,
-                out var recaptured,
-                out _));
-            Assert.Equal(
-                new[] { bravo.Id.Value },
-                recaptured.PublishTransportIds.Select(id => id.Value));
-            Assert.Same(bravo.LastCapturedSession, recaptured.PublishTransports.Single());
-            Assert.NotSame(alpha.LastCapturedSession, recaptured.PublishTransports.Single());
-            recaptured.Dispose();
-        }
-
-        [Fact]
-        public void CaptureFailsClosedForMissingUnavailableOrCapabilityMismatch()
-        {
-            var registry = new FoxRunTransportProviderRegistry();
-            var publishOnly = new FakeProvider(
-                "unity2foxglove.publish-only",
-                FoxRunTransportCapabilities.Publish);
-            var unavailable = new FakeProvider(
-                "unity2foxglove.unavailable",
-                FoxRunTransportCapabilities.Publish,
-                FoxRunTransportLifecycleState.Unavailable);
-            registry.Register(publishOnly);
-            registry.Register(unavailable);
-
-            AssertCaptureFailure(
-                registry,
-                new FoxRunTransportSelection(
-                    new[] { "unity2foxglove.missing" },
-                    false,
-                    null),
-                FoxRunTransportSessionCaptureFailure.Missing);
-            AssertCaptureFailure(
-                registry,
-                new FoxRunTransportSelection(
-                    new[] { unavailable.Id.Value },
-                    false,
-                    null),
-                FoxRunTransportSessionCaptureFailure.Unavailable);
-            AssertCaptureFailure(
-                registry,
-                new FoxRunTransportSelection(
-                    Array.Empty<string>(),
-                    true,
-                    publishOnly.Id.Value),
-                FoxRunTransportSessionCaptureFailure.CapabilityMismatch);
-
-            Assert.Equal(0, publishOnly.CaptureCount);
-            Assert.Equal(0, unavailable.CaptureCount);
-        }
-
-        [Fact]
         public void ResolveRevalidatesProviderAfterReentrantMetadataMutation()
         {
             var registry = new FoxRunTransportProviderRegistry();
@@ -287,19 +195,6 @@ namespace Unity.FoxgloveSDK.Tests
             Assert.True(result.AnyAccepted);
             Assert.False(result.AllAccepted);
             snapshot.Dispose();
-        }
-
-        private static void AssertCaptureFailure(
-            FoxRunTransportProviderRegistry registry,
-            FoxRunTransportSelection selection,
-            FoxRunTransportSessionCaptureFailure expected)
-        {
-            Assert.False(registry.TryCaptureSession(
-                selection,
-                generation: 1,
-                out _,
-                out var failure));
-            Assert.Equal(expected, failure.Code);
         }
     }
 }
