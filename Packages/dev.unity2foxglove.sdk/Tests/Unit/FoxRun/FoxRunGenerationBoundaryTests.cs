@@ -93,7 +93,10 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 Assert.Equal(encoding == 0 ? "inherit" : encoding == FoxRunEncoding.JSON ? "json" : "protobuf",
                     descriptor.Encoding);
                 if (encoding == FoxRunEncoding.Protobuf)
+                {
                     Assert.Equal(17, manifest.ProtobufMetadata.FieldNumber);
+                    Assert.Equal(17, descriptor.ProtobufMetadata.FieldNumber);
+                }
             }
         }
 
