@@ -173,7 +173,7 @@ jobs:
             if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/|^Scripts/release/regression_checks/(test_rerun_dependency_gates|test_release_tooling/rerun_dependency_uniqueness_tests)\.py$' >/dev/null; then
               rerun_integration=true
             fi
-            if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/(Runtime/|package\.json$)|^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/(FoxRun/Transport/|Manager/FoxgloveManager\.FoxRunTransportProviders\.cs$)' >/dev/null; then
+            if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/(Runtime/|package\.json$)|^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/(FoxRun/Transport/|Manager/(FoxRunTransportCoordinator|FoxgloveManager\.FoxRun(TransportProviders|Publishing))\.cs$)' >/dev/null; then
               rerun_integration=true
               rerun_il2cpp=combined-positive
             fi
@@ -334,9 +334,19 @@ jobs:
         if: needs.unity_scope.outputs.packaged_typesupport == 'true'
         shell: pwsh
         run: |
+          $dotnetPath = (Get-Command dotnet -ErrorAction Stop).Source
+          Write-Host "Using dotnet: $dotnetPath"
+          $version = dotnet --version
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --version (exit $LASTEXITCODE)."
+          }
+          Write-Host "Default dotnet SDK version: $version"
           $sdks = dotnet --list-sdks
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --list-sdks (exit $LASTEXITCODE)."
+          }
           $sdks
-          if ($LASTEXITCODE -ne 0 -or -not ($sdks | Where-Object { $_ -match '^10\.' })) {
+          if (-not ($sdks | Where-Object { $_ -match '^10\.' })) {
             throw '.NET 10 SDK is required on the self-hosted runner.'
           }
 
@@ -555,9 +565,19 @@ jobs:
         if: steps.select_distro.outputs.run_distro == 'true' && needs.unity_scope.outputs.packaged_typesupport == 'true'
         shell: pwsh
         run: |
+          $dotnetPath = (Get-Command dotnet -ErrorAction Stop).Source
+          Write-Host "Using dotnet: $dotnetPath"
+          $version = dotnet --version
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --version (exit $LASTEXITCODE)."
+          }
+          Write-Host "Default dotnet SDK version: $version"
           $sdks = dotnet --list-sdks
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --list-sdks (exit $LASTEXITCODE)."
+          }
           $sdks
-          if ($LASTEXITCODE -ne 0 -or -not ($sdks | Where-Object { $_ -match '^10\.' })) {
+          if (-not ($sdks | Where-Object { $_ -match '^10\.' })) {
             throw '.NET 10 SDK is required on the self-hosted runner.'
           }
 

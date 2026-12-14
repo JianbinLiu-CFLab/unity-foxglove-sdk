@@ -137,4 +137,358 @@ def commit_unity_scope_paths(repo: Path, changes: dict[str, str | None]) -> str:
     )
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
 
-__all__ = ['BUMP_VERSION_PATH', 'DOCS_WORKFLOW_PATH', 'DOTNET_WORKFLOW_PATH', 'LOCAL_ENTRYPOINT_VALIDATOR_PATH', 'MCAP_CONFORMANCE_PATH', 'PACKAGE_WORKFLOW_PATH', 'PHASE16_VALIDATION_PATH', 'PHASE186_WINDOWS_LIVE_WORKFLOW_PATH', 'Path', 'REPOSITORY_BOUNDARY_WORKFLOW_PATH', 'ROOT', 'RUN_CI_PATH', 'UNITY_BATCH_COMPILE_PATH', 'UNITY_COMPILE_WORKFLOW_PATH', 'UNITY_IL2CPP_PATH', 'WORKFLOW_PATHS', 'active_workflow_line_index', 'annotations', 'ast', 'contextlib', 'ctypes', 'importlib', 'inspect', 'io', 'json', 'load_module', 'module_registry', 'mock', 'os', 're', 'read_python_validation_source', 'read_runtime_validation_source', 'read_split_source', 'shutil', 'signal', 'subprocess', 'sys', 'tempfile', 'threading', 'time', 'types', 'unittest']
+
+def _strip_yaml_scalar(raw: str) -> str:
+    """Strip unquoted YAML comments and matching outer quotes from a scalar."""
+    in_single = False
+    in_double = False
+    end = len(raw)
+    for index, char in enumerate(raw):
+        if char == "'" and not in_double:
+            in_single = not in_single
+        elif char == '"' and not in_single and (index == 0 or raw[index - 1] != "\\"):
+            in_double = not in_double
+        elif char == "#" and not in_single and not in_double:
+            if index == 0 or raw[index - 1].isspace():
+                end = index
+                break
+    value = raw[:end].strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+        return value[1:-1]
+    return value
+
+
+def _parse_yaml_flow_list(raw: str) -> list[str]:
+    """Parse one single-line YAML flow sequence such as [self-hosted, Windows]."""
+    cleaned = _strip_yaml_scalar(raw)
+    if not (cleaned.startswith("[") and cleaned.endswith("]")):
+        return [cleaned] if cleaned else []
+    items: list[str] = []
+    current: list[str] = []
+    in_single = False
+    in_double = False
+    for index, char in enumerate(cleaned[1:-1]):
+        if char == "'" and not in_double:
+            in_single = not in_single
+            current.append(char)
+        elif char == '"' and not in_single and (index == 0 or cleaned[index] != "\\"):
+            in_double = not in_double
+            current.append(char)
+        elif char == "," and not in_single and not in_double:
+            token = _strip_yaml_scalar("".join(current))
+            if token:
+                items.append(token)
+            current = []
+        else:
+            current.append(char)
+    token = _strip_yaml_scalar("".join(current))
+    if token:
+        items.append(token)
+    return items
+
+
+def _read_yaml_block_scalar(
+    lines: list[str],
+    start_index: int,
+    parent_indent: int,
+    indicator: str,
+) -> tuple[str, int]:
+    """Read a YAML literal or folded block scalar and return (value, next_index)."""
+    block_lines: list[str] = []
+    index = start_index
+    while index < len(lines):
+        line = lines[index]
+        if line.strip() == "":
+            block_lines.append("")
+            index += 1
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if indent <= parent_indent:
+            break
+        block_lines.append(line)
+        index += 1
+    non_empty_indents = [
+        len(line) - len(line.lstrip(" "))
+        for line in block_lines
+        if line.strip() != ""
+    ]
+    trim = min(non_empty_indents) if non_empty_indents else parent_indent + 1
+    dedented = [line[trim:] if len(line) >= trim else "" for line in block_lines]
+    while dedented and dedented[-1] == "":
+        dedented.pop()
+    if indicator.startswith(">"):
+        paragraphs: list[str] = []
+        current: list[str] = []
+        for line in dedented:
+            if line == "":
+                if current:
+                    paragraphs.append(" ".join(current))
+                    current = []
+            else:
+                current.append(line)
+        if current:
+            paragraphs.append(" ".join(current))
+        return "\n".join(paragraphs), index
+    return "\n".join(dedented), index
+
+
+def _parse_runs_on_field(
+    lines: list[str],
+    index: int,
+    raw_value: str,
+    field_indent: int,
+) -> tuple[list[str], int]:
+    """Parse a workflow job runs-on field across scalar, flow, sequence, and mapping forms."""
+    value = _strip_yaml_scalar(raw_value)
+    if value:
+        if value.startswith("["):
+            return _parse_yaml_flow_list(raw_value), index + 1
+        if value.startswith("{"):
+            match = re.search(r"labels\s*:\s*(\[[^\]]*\]|[^,}]+)", value)
+            if not match:
+                return [], index + 1
+            return _parse_yaml_flow_list(match.group(1)), index + 1
+        return [value], index + 1
+    labels: list[str] = []
+    cursor = index + 1
+    while cursor < len(lines):
+        line = lines[cursor]
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            cursor += 1
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if indent <= field_indent:
+            break
+        if stripped.startswith("- "):
+            item = _strip_yaml_scalar(stripped[2:])
+            if item:
+                labels.append(item)
+            cursor += 1
+            continue
+        if stripped.startswith("labels:"):
+            inline = stripped.split(":", 1)[1].strip()
+            nested_labels, cursor = _parse_runs_on_field(lines, cursor, inline, indent)
+            labels.extend(nested_labels)
+            continue
+        cursor += 1
+    return labels, cursor
+
+
+def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
+    """Structurally parse GitHub Actions jobs, runs-on labels, and steps using stdlib only."""
+    lines = workflow.splitlines()
+    jobs_start = next(
+        (
+            idx + 1
+            for idx, line in enumerate(lines)
+            if not line.startswith(" ") and _strip_yaml_scalar(line) == "jobs:"
+        ),
+        None,
+    )
+    if jobs_start is None:
+        return {}
+    anchors: dict[str, dict[str, object]] = {}
+    jobs: dict[str, dict[str, object]] = {}
+    cursor = jobs_start
+    while cursor < len(lines):
+        line = lines[cursor]
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            cursor += 1
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if indent == 0:
+            break
+        job_match = re.match(r"^  ([A-Za-z0-9_-]+):\s*(?:#.*)?$", line)
+        if not job_match:
+            cursor += 1
+            continue
+        job_id = job_match.group(1)
+        job_data: dict[str, object] = {"runs_on": [], "steps": []}
+        jobs[job_id] = job_data
+        cursor += 1
+        while cursor < len(lines):
+            jline = lines[cursor]
+            jstripped = jline.strip()
+            if not jstripped or jstripped.startswith("#"):
+                cursor += 1
+                continue
+            jindent = len(jline) - len(jline.lstrip(" "))
+            if jindent <= 2:
+                break
+            if jindent == 4 and jstripped.startswith("runs-on:"):
+                raw_val = jstripped.split(":", 1)[1].strip()
+                job_data["runs_on"], cursor = _parse_runs_on_field(lines, cursor, raw_val, jindent)
+                continue
+            if jindent == 4 and jstripped.startswith("steps:"):
+                steps: list[dict[str, object]] = []
+                job_data["steps"] = steps
+                cursor += 1
+                step_indent: int | None = None
+                while cursor < len(lines):
+                    sline = lines[cursor]
+                    sstripped = sline.strip()
+                    if not sstripped or sstripped.startswith("#"):
+                        cursor += 1
+                        continue
+                    sindent = len(sline) - len(sline.lstrip(" "))
+                    if sindent < 4 or (sindent == 4 and not sstripped.startswith("- ")):
+                        break
+                    if step_indent is None:
+                        if not sstripped.startswith("- "):
+                            break
+                        step_indent = sindent
+                    if sindent != step_indent or not sstripped.startswith("- "):
+                        cursor += 1
+                        continue
+                    rest = sstripped[2:].strip()
+                    if rest.startswith("*"):
+                        alias = rest[1:].split()[0]
+                        steps.append({**anchors.get(alias, {}), "alias": alias})
+                        cursor += 1
+                        continue
+                    step: dict[str, object] = {}
+                    key_indent = step_indent + 2
+                    if rest.startswith("&"):
+                        step["anchor"] = rest[1:].split()[0]
+                        cursor += 1
+                    else:
+                        key_match = re.match(r"^([A-Za-z0-9_-]+):(.*)$", rest)
+                        if key_match:
+                            key, raw_v = key_match.group(1), key_match.group(2).strip()
+                            if raw_v in {"|", "|-", "|+", ">", ">-", ">+"}:
+                                step[key], cursor = _read_yaml_block_scalar(lines, cursor + 1, key_indent, raw_v)
+                            elif raw_v:
+                                step[key] = _strip_yaml_scalar(raw_v)
+                                cursor += 1
+                            else:
+                                cursor += 1
+                                while cursor < len(lines):
+                                    nline = lines[cursor]
+                                    if nline.strip() and (len(nline) - len(nline.lstrip(" "))) <= key_indent:
+                                        break
+                                    cursor += 1
+                        else:
+                            cursor += 1
+                    while cursor < len(lines):
+                        kline = lines[cursor]
+                        kstripped = kline.strip()
+                        if not kstripped or kstripped.startswith("#"):
+                            cursor += 1
+                            continue
+                        kindent = len(kline) - len(kline.lstrip(" "))
+                        if kindent < key_indent:
+                            break
+                        if kindent > key_indent:
+                            cursor += 1
+                            continue
+                        key_match = re.match(r"^([A-Za-z0-9_-]+):(.*)$", kstripped)
+                        if not key_match:
+                            cursor += 1
+                            continue
+                        key, raw_v = key_match.group(1), key_match.group(2).strip()
+                        if raw_v in {"|", "|-", "|+", ">", ">-", ">+"}:
+                            step[key], cursor = _read_yaml_block_scalar(lines, cursor + 1, key_indent, raw_v)
+                        elif raw_v:
+                            step[key] = _strip_yaml_scalar(raw_v)
+                            cursor += 1
+                        else:
+                            cursor += 1
+                            while cursor < len(lines):
+                                nline = lines[cursor]
+                                if nline.strip() and (len(nline) - len(nline.lstrip(" "))) <= key_indent:
+                                    break
+                                cursor += 1
+                    if "anchor" in step:
+                        anchor_name = str(step["anchor"])
+                        anchors[anchor_name] = {k: v for k, v in step.items() if k != "anchor"}
+                    steps.append(step)
+                continue
+            cursor += 1
+    return jobs
+
+
+def is_self_hosted_runs_on(runs_on: list[str]) -> bool:
+    """Return True when a parsed runs-on label list targets a self-hosted runner."""
+    return any(label.strip().lower() == "self-hosted" for label in runs_on)
+
+
+def normalize_workflow_expression(value: object) -> str:
+    """Normalize whitespace in a GitHub Actions step condition expression."""
+    return " ".join(str(value or "").split())
+
+
+def write_fake_dotnet_shim(
+    directory: Path,
+    *,
+    version_output: str = "10.0.405",
+    version_exit: int = 0,
+    sdks_output: str = "",
+    sdks_exit: int = 0,
+) -> Path:
+    """Create a cross-platform fake dotnet executable for PowerShell gate behavior tests."""
+    if os.name == "nt":
+        shim = directory / "dotnet.cmd"
+        lines = ["@echo off", 'if "%~1"=="--version" (']
+        for entry in version_output.splitlines():
+            lines.append(f"  echo {entry}")
+        lines.extend([f"  exit /b {version_exit}", ")", 'if "%~1"=="--list-sdks" ('])
+        for entry in sdks_output.splitlines():
+            lines.append(f"  echo {entry}")
+        lines.extend([f"  exit /b {sdks_exit}", ")", "exit /b 1", ""])
+        shim.write_text("\r\n".join(lines), encoding="utf-8")
+        return shim
+    shim = directory / "dotnet"
+    version_escaped = version_output.replace("'", "'\"'\"'")
+    sdks_escaped = sdks_output.replace("'", "'\"'\"'")
+    body = "\n".join([
+        "#!/bin/sh",
+        'if [ "$1" = "--version" ]; then',
+        f"  printf '%s\\n' '{version_escaped}'" if version_output else "  :",
+        f"  exit {version_exit}",
+        "fi",
+        'if [ "$1" = "--list-sdks" ]; then',
+        f"  printf '%s\\n' '{sdks_escaped}'" if sdks_output else "  :",
+        f"  exit {sdks_exit}",
+        "fi",
+        "exit 1",
+        "",
+    ])
+    shim.write_text(body, encoding="utf-8")
+    shim.chmod(0o755)
+    return shim
+
+
+def run_preinstalled_dotnet_gate(
+    script: str,
+    fake_dotnet_dir: Path | None,
+) -> subprocess.CompletedProcess[str]:
+    """Execute a workflow's preinstalled .NET pwsh gate against an isolated PATH."""
+    pwsh = shutil.which("pwsh")
+    if not pwsh:
+        if os.name == "nt" or os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"):
+            raise AssertionError("pwsh is required to verify preinstalled .NET workflow gates.")
+        raise unittest.SkipTest("pwsh is not installed in this local environment.")
+    env = dict(os.environ)
+    with tempfile.TemporaryDirectory() as empty_path:
+        if os.name == "nt":
+            system32 = str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32")
+            env["PATH"] = f"{fake_dotnet_dir}{os.pathsep}{system32}" if fake_dotnet_dir else system32
+        else:
+            env["PATH"] = (
+                f"{fake_dotnet_dir}{os.pathsep}/usr/bin{os.pathsep}/bin"
+                if fake_dotnet_dir
+                else empty_path
+            )
+        return subprocess.run(
+            [pwsh, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script],
+            env=env,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=False,
+        )
+
+__all__ = ['BUMP_VERSION_PATH', 'DOCS_WORKFLOW_PATH', 'DOTNET_WORKFLOW_PATH', 'LOCAL_ENTRYPOINT_VALIDATOR_PATH', 'MCAP_CONFORMANCE_PATH', 'PACKAGE_WORKFLOW_PATH', 'PHASE16_VALIDATION_PATH', 'PHASE186_WINDOWS_LIVE_WORKFLOW_PATH', 'Path', 'REPOSITORY_BOUNDARY_WORKFLOW_PATH', 'ROOT', 'RUN_CI_PATH', 'UNITY_BATCH_COMPILE_PATH', 'UNITY_COMPILE_WORKFLOW_PATH', 'UNITY_IL2CPP_PATH', 'WORKFLOW_PATHS', 'active_workflow_line_index', 'annotations', 'ast', 'contextlib', 'ctypes', 'importlib', 'inspect', 'io', 'is_self_hosted_runs_on', 'json', 'load_module', 'module_registry', 'mock', 'normalize_workflow_expression', 'os', 'parse_workflow_jobs', 're', 'read_python_validation_source', 'read_runtime_validation_source', 'read_split_source', 'run_preinstalled_dotnet_gate', 'shutil', 'signal', 'subprocess', 'sys', 'tempfile', 'textwrap', 'threading', 'time', 'types', 'unittest', 'write_fake_dotnet_shim']

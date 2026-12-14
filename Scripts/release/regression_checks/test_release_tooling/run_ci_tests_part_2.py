@@ -212,44 +212,190 @@ class _RunCiTestsPart2:
         )
 
     def test_self_hosted_windows_jobs_reuse_one_precheckout_runner_gate(self) -> None:
-        """Every discovered self-hosted job must reuse the anchored Node 24 gate and preinstalled .NET."""
+        """Structurally verify self-hosted jobs, condition parity, and preinstalled .NET gate behavior."""
+        sample = textwrap.dedent(
+            """\
+            jobs:
+              scalar_job:
+                runs-on: self-hosted
+                steps: []
+              flow_job:
+                runs-on: ["self-hosted", "Windows", "X64"]
+                steps: []
+              sequence_job:
+                runs-on:
+                  - self-hosted
+                  - Windows
+                steps: []
+              mapping_job:
+                runs-on:
+                  group: local
+                  labels:
+                    - self-hosted
+                    - Windows
+                steps: []
+              hosted_job:
+                runs-on: ubuntu-latest
+                steps: []
+            """
+        )
+        parsed_sample = parse_workflow_jobs(sample)
+        for job_id, expected_self_hosted in (
+            ("scalar_job", True),
+            ("flow_job", True),
+            ("sequence_job", True),
+            ("mapping_job", True),
+            ("hosted_job", False),
+        ):
+            self.assertEqual(
+                expected_self_hosted,
+                is_self_hosted_runs_on(parsed_sample[job_id]["runs_on"]),
+                job_id,
+            )
+
         discovered_jobs = 0
+        dotnet_gate_scripts: dict[str, str] = {}
         workflow_paths = sorted((ROOT / ".github" / "workflows").glob("*.y*ml"))
         for path in workflow_paths:
             workflow = path.read_text(encoding="utf-8")
-            jobs = re.findall(
-                r"(?ms)^  [A-Za-z0-9_-]+:\n.*?(?=^  [A-Za-z0-9_-]+:\n|\Z)",
-                workflow,
-            )
+            parsed_jobs = parse_workflow_jobs(workflow)
             self_hosted_jobs = [
-                job
-                for job in jobs
-                if re.search(
-                    r"(?m)^\s+runs-on:\s*(?:\[\s*|)self-hosted(?:\s*,|\s*\]|\s*$)",
-                    job,
-                )
+                (job_id, job)
+                for job_id, job in parsed_jobs.items()
+                if is_self_hosted_runs_on(job["runs_on"])
             ]
             if not self_hosted_jobs:
                 continue
-            self.assertEqual(1, workflow.count("&require_node24_runner"), path.name)
+            anchor_count = sum(
+                1
+                for _job_id, job in self_hosted_jobs
+                for step in job["steps"]
+                if step.get("anchor") == "require_node24_runner"
+            )
+            self.assertEqual(1, anchor_count, path.name)
             discovered_jobs += len(self_hosted_jobs)
-            for job in self_hosted_jobs:
-                steps = job.split("    steps:\n", 1)[1]
-                first_step = steps.lstrip().splitlines()[0]
-                self.assertIn(
-                    first_step,
-                    ("- &require_node24_runner", "- *require_node24_runner"),
-                    path.name,
+            for job_id, job in self_hosted_jobs:
+                steps = job["steps"]
+                self.assertGreater(len(steps), 0, f"{path.name}:{job_id}")
+                first_step = steps[0]
+                self.assertTrue(
+                    first_step.get("anchor") == "require_node24_runner"
+                    or first_step.get("alias") == "require_node24_runner",
+                    f"{path.name}:{job_id}",
                 )
-                self.assertNotIn("actions/setup-dotnet", steps, path.name)
-                if "run_packaged_typesupport.py" in steps:
-                    self.assertIn("Require preinstalled .NET 10 SDK", steps, path.name)
-                    self.assertLess(
-                        steps.index("Require preinstalled .NET 10 SDK"),
-                        steps.index("run_packaged_typesupport.py"),
-                        path.name,
+                for step in steps:
+                    uses = str(step.get("uses", ""))
+                    self.assertFalse(
+                        uses.startswith("actions/setup-dotnet"),
+                        f"{path.name}:{job_id} must not use {uses}",
                     )
+                dotnet_consumer_indices = [
+                    idx
+                    for idx, step in enumerate(steps)
+                    if "run_packaged_typesupport.py" in str(step.get("run", ""))
+                    or re.search(r"\bdotnet\s+(?:restore|test|build)\b", str(step.get("run", "")))
+                ]
+                if not dotnet_consumer_indices:
+                    continue
+                sdk_indices = [
+                    idx
+                    for idx, step in enumerate(steps)
+                    if step.get("name") == "Require preinstalled .NET 10 SDK"
+                ]
+                self.assertEqual(1, len(sdk_indices), f"{path.name}:{job_id}")
+                sdk_index = sdk_indices[0]
+                sdk_step = steps[sdk_index]
+                self.assertEqual("pwsh", sdk_step.get("shell"), f"{path.name}:{job_id}")
+                sdk_script = str(sdk_step.get("run", ""))
+                self.assertIn("Get-Command dotnet", sdk_script, f"{path.name}:{job_id}")
+                self.assertIn("dotnet --version", sdk_script, f"{path.name}:{job_id}")
+                self.assertIn("dotnet --list-sdks", sdk_script, f"{path.name}:{job_id}")
+                self.assertIn("$LASTEXITCODE", sdk_script, f"{path.name}:{job_id}")
+                self.assertLess(sdk_index, dotnet_consumer_indices[0], f"{path.name}:{job_id}")
+                for consumer_index in dotnet_consumer_indices:
+                    consumer_step = steps[consumer_index]
+                    if "run_packaged_typesupport.py" in str(consumer_step.get("run", "")):
+                        self.assertEqual(
+                            normalize_workflow_expression(sdk_step.get("if")),
+                            normalize_workflow_expression(consumer_step.get("if")),
+                            f"{path.name}:{job_id} SDK check if-condition must match typesupport probe",
+                        )
+                dotnet_gate_scripts[f"{path.name}:{job_id}"] = sdk_script
         self.assertGreater(discovered_jobs, 0)
+        self.assertEqual(
+            {
+                "dotnet-tests.yml:windows-ros2-native",
+                "unity-compile.yml:unity-tests",
+                "unity-compile.yml:unity_distro_compile",
+            },
+            set(dotnet_gate_scripts),
+        )
+        unique_scripts = {
+            script_text: job_label
+            for job_label, script_text in dotnet_gate_scripts.items()
+        }
+        for script_text, job_label in unique_scripts.items():
+            with tempfile.TemporaryDirectory() as temp_dir:
+                root = Path(temp_dir)
+                valid_dir = root / "valid"
+                valid_dir.mkdir()
+                valid_shim = write_fake_dotnet_shim(
+                    valid_dir,
+                    version_output="11.0.100",
+                    sdks_output="9.0.321 [C:\\fake\\sdk]\n10.0.405 [C:\\fake\\sdk]\n11.0.100 [C:\\fake\\sdk]",
+                )
+                ok = run_preinstalled_dotnet_gate(script_text, valid_dir)
+                self.assertEqual(0, ok.returncode, f"{job_label}: {ok.stdout}\n{ok.stderr}")
+                self.assertIn(f"Using dotnet: {valid_shim}", ok.stdout)
+                self.assertIn("Default dotnet SDK version: 11.0.100", ok.stdout)
+                self.assertIn("10.0.405", ok.stdout)
+
+                missing_sdk_dir = root / "missing_sdk"
+                missing_sdk_dir.mkdir()
+                write_fake_dotnet_shim(
+                    missing_sdk_dir,
+                    version_output="9.0.321",
+                    sdks_output="9.0.321 [C:\\fake\\sdk]\n11.0.100 [C:\\fake\\sdk]",
+                )
+                missing_sdk = run_preinstalled_dotnet_gate(script_text, missing_sdk_dir)
+                self.assertNotEqual(0, missing_sdk.returncode, job_label)
+                self.assertIn(
+                    ".NET 10 SDK is required on the self-hosted runner.",
+                    missing_sdk.stdout + missing_sdk.stderr,
+                )
+
+                failing_version_dir = root / "failing_version"
+                failing_version_dir.mkdir()
+                write_fake_dotnet_shim(
+                    failing_version_dir,
+                    version_output="broken",
+                    version_exit=17,
+                    sdks_output="10.0.405 [C:\\fake\\sdk]",
+                )
+                failing_version = run_preinstalled_dotnet_gate(script_text, failing_version_dir)
+                self.assertNotEqual(0, failing_version.returncode, job_label)
+                self.assertIn(
+                    "Failed to query dotnet --version",
+                    failing_version.stdout + failing_version.stderr,
+                )
+
+                failing_list_dir = root / "failing_list"
+                failing_list_dir.mkdir()
+                write_fake_dotnet_shim(
+                    failing_list_dir,
+                    version_output="10.0.405",
+                    sdks_output="10.0.405 [C:\\fake\\sdk]",
+                    sdks_exit=42,
+                )
+                failing_list = run_preinstalled_dotnet_gate(script_text, failing_list_dir)
+                self.assertNotEqual(0, failing_list.returncode, job_label)
+                self.assertIn(
+                    "Failed to query dotnet --list-sdks",
+                    failing_list.stdout + failing_list.stderr,
+                )
+
+                no_dotnet = run_preinstalled_dotnet_gate(script_text, None)
+                self.assertNotEqual(0, no_dotnet.returncode, job_label)
 
     def test_unity_scope_matches_import_sensitive_paths(self) -> None:
         """Run the workflow scope against real Git changes for every path and enrollment case."""
@@ -329,7 +475,9 @@ class _RunCiTestsPart2:
             "Packages/dev.unity2foxglove.rerun/Runtime/Unity.FoxgloveSDK.Rerun.asmdef",
             "Packages/dev.unity2foxglove.rerun/package.json",
             f"{sdk}/Runtime/Components/FoxRun/Transport/FoxRunTransportContracts.cs",
+            f"{sdk}/Runtime/Components/Manager/FoxRunTransportCoordinator.cs",
             f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs",
+            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs",
         ):
             cases.append((path, {path: "new"}, rerun_adapter))
         for path in (
