@@ -382,12 +382,12 @@ jobs:
             "reason": "User approved this exact legacy-to-v2 parser migration through the reviewed workflow on 2026-11-10."
           }
           MIGRATION_APPROVAL
-          elif [ "$trusted_revision" = "7b7b781ca3ee24257cb076edee898335fc25b23e" ] &&
+          elif [ "$trusted_revision" = "07f70a6120b800c45d1b1f4bbbb2726517f6daa7" ] &&
                [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
-            "base_revision": "7b7b781ca3ee24257cb076edee898335fc25b23e",
+            "base_revision": "07f70a6120b800c45d1b1f4bbbb2726517f6daa7",
             "checker_sha256": "1b82b868adb9fb0509e2fb5c20e6b90157ab6837c6da469363894ef24c1bad31",
             "base_inventory_sha256": "5db1d3564cf94ffecf5f0f71b0a2a48ee1960928fc5fe602521f223a25e5787a",
             "current_inventory_sha256": "5db1d3564cf94ffecf5f0f71b0a2a48ee1960928fc5fe602521f223a25e5787a",
@@ -688,7 +688,17 @@ jobs:
       - name: Require preinstalled .NET 10 SDK
         shell: pwsh
         run: |
+          $dotnetPath = (Get-Command dotnet -ErrorAction Stop).Source
+          Write-Host "Using dotnet: $dotnetPath"
+          $version = dotnet --version
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --version (exit $LASTEXITCODE)."
+          }
+          Write-Host "Default dotnet SDK version: $version"
           $sdks = dotnet --list-sdks
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --list-sdks (exit $LASTEXITCODE)."
+          }
           $sdks
           if (-not ($sdks | Where-Object { $_ -match '^10\.' })) {
             throw '.NET 10 SDK is required on the self-hosted runner.'
