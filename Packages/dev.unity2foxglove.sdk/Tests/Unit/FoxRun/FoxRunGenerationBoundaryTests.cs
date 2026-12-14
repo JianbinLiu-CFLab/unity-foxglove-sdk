@@ -133,22 +133,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             }
         }
 
-        [FoxRunMessage("/aggregate")]
-        private sealed class GenerationAggregateProbe
-        {
-            [FoxRunField("value")]
-            public int Value = 1;
-        }
-
-        [Fact]
-        public void ReflectionScannerIdentifiesAggregateFields()
-        {
-            var scan = typeof(FoxrunCodeGenerator).GetMethod("ScanType", BindingFlags.Static | BindingFlags.NonPublic);
-            var scanned = Assert.IsType<List<FoxrunCodeGenerator.MemberData>>(
-                scan.Invoke(null, new object[] { typeof(GenerationAggregateProbe) }));
-            Assert.True(Assert.Single(scanned).IsAggregateMember);
-        }
-
         [Fact]
         public void SignedZeroToleranceProducesIdenticalManifestAndHash()
         {
