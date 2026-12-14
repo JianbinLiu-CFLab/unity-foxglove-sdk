@@ -415,6 +415,7 @@ jobs:
               --job-name "Linux: source-text inventory" \
               --revision "$trusted_revision" \
               --checker-sha256 "$trusted_checker_sha" \
+              --budget-seconds 75 \
               --output "build/review/source-text-inventory-trusted"; then
               trusted_base_ready=true
             fi
@@ -429,13 +430,15 @@ jobs:
           if [ "${SOURCE_TEXT_INVENTORY_EVENT_NAME:-}" = "push" ] && [ "${SOURCE_TEXT_INVENTORY_REF:-}" = "refs/heads/main" ]; then
             head_revision="$(git rev-parse HEAD)"
             if [ "$head_revision" != "${SOURCE_TEXT_INVENTORY_HEAD_SHA:-}" ]; then
-              echo "Checked-out HEAD ($head_revision) does not match SOURCE_TEXT_INVENTORY_HEAD_SHA" >&2
-              exit 1
-            fi
-            python3 -I -B Scripts/validation/trusted_inventory_artifact_cache.py write-manifest \
+              echo "::warning::Checked-out HEAD ($head_revision) does not match SOURCE_TEXT_INVENTORY_HEAD_SHA; skipping trusted-base cache manifest."
+              rm -f build/review/source-text-inventory/cache_manifest.json
+            elif ! python3 -I -B Scripts/validation/trusted_inventory_artifact_cache.py write-manifest \
               --inventory-dir build/review/source-text-inventory \
               --revision "$head_revision" \
-              --checker-sha256 "$actual_migration_checker_sha"
+              --checker-sha256 "$actual_migration_checker_sha"; then
+              echo "::warning::Trusted-base inventory cache manifest generation failed; continuing without cache manifest."
+              rm -f build/review/source-text-inventory/cache_manifest.json
+            fi
           fi
 
       - name: Upload live source-text inventory

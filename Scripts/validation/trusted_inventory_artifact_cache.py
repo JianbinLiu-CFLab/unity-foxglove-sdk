@@ -21,6 +21,7 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 from typing import Any, Callable
 import urllib.error
 import urllib.parse
@@ -36,6 +37,7 @@ SUMMARY_FILENAME = "SUMMARY.md"
 ARTIFACT_PREFIX = "source-text-inventory/"
 MAX_REDIRECTS = 5
 REQUEST_TIMEOUT_SECONDS = 30
+DEFAULT_RESTORE_BUDGET_SECONDS = 75.0
 MAX_JSON_BYTES = 10 * 1024 * 1024
 MAX_ARTIFACT_ZIP_BYTES = 64 * 1024 * 1024
 MAX_CSV_BYTES = 128 * 1024 * 1024
@@ -242,12 +244,27 @@ class GitHubArtifactApiClient:
         self._api_base = api_base.rstrip("/")
         self._api_host = parsed.hostname.lower()
         self._timeout = timeout
+        self._deadline: float | None = None
         self._opener = urllib.request.build_opener(_SafeHttpsRedirectHandler(self._api_host))
+
+    def set_deadline(self, deadline: float | None) -> None:
+        """Bind or clear a monotonic wall-clock deadline across subsequent HTTP requests."""
+        self._deadline = deadline
+
+    def _effective_timeout(self) -> float:
+        """Return the remaining request timeout bounded by the overall restore deadline."""
+        if self._deadline is None:
+            return float(self._timeout)
+        remaining = self._deadline - time.monotonic()
+        if remaining <= 0:
+            raise CacheMissError("restore_budget_exceeded")
+        return min(float(self._timeout), remaining)
 
     def get_json(self, path_and_query: str) -> dict[str, Any]:
         """Execute an authenticated HTTPS GET returning a JSON object."""
         if not path_and_query.startswith("/"):
             raise ValueError(f"Expected leading slash in API path: {path_and_query!r}")
+        self._effective_timeout()
         url = self._api_base + path_and_query
         raw = self._fetch_bytes(url, max_bytes=MAX_JSON_BYTES, accept="application/vnd.github+json")
         try:
@@ -285,8 +302,10 @@ class GitHubArtifactApiClient:
             method="GET",
         )
         try:
-            with self._opener.open(request, timeout=self._timeout) as response:
+            with self._opener.open(request, timeout=self._effective_timeout()) as response:
                 return _read_bounded_stream(response, max_bytes=max_bytes, error_code="response_too_large")
+        except CacheMissError:
+            raise
         except urllib.error.HTTPError as exc:
             raise CacheMissError(f"http_{exc.code}") from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
@@ -524,6 +543,7 @@ def restore_trusted_base_inventory(
     checker_sha256: str,
     output: Path,
     client: GitHubArtifactApiClient,
+    budget_seconds: float = DEFAULT_RESTORE_BUDGET_SECONDS,
 ) -> dict[str, Any]:
     """Restore a cryptographically verified trusted-base inventory from a main push artifact."""
     if not _REPO_RE.fullmatch(repository):
@@ -536,60 +556,71 @@ def restore_trusted_base_inventory(
         raise CacheMissError("invalid_revision")
     if not _SHA64_RE.fullmatch(checker_sha256):
         raise CacheMissError("invalid_checker_sha256")
+    if budget_seconds <= 0:
+        raise CacheMissError("restore_budget_exceeded")
 
-    workflow_file = workflow_path.rsplit("/", 1)[-1]
-    query = urllib.parse.urlencode(
-        {
-            "event": "push",
-            "branch": branch,
-            "head_sha": revision,
-            "per_page": "20",
-        }
-    )
-    runs_payload = client.get_json(f"/repos/{repository}/actions/workflows/{workflow_file}/runs?{query}")
-    runs = runs_payload.get("workflow_runs")
-    if not isinstance(runs, list):
-        raise CacheMissError("missing_workflow_runs")
-    candidates = _matching_push_runs(runs, repository, workflow_path, branch, revision)
-    if not candidates:
-        raise CacheMissError("no_matching_main_push_run")
-
-    last_reason = "no_verified_artifact"
-    for run in candidates:
-        run_id = int(run["id"])
-        jobs = _list_paginated(client.get_json, f"/repos/{repository}/actions/runs/{run_id}/jobs", "jobs")
-        job_started_at = _find_successful_job_started_at(jobs, job_name, revision)
-        if job_started_at is None:
-            last_reason = "job_not_successful"
-            continue
-        artifacts = _list_paginated(
-            client.get_json,
-            f"/repos/{repository}/actions/runs/{run_id}/artifacts",
-            "artifacts",
+    deadline = time.monotonic() + budget_seconds
+    client.set_deadline(deadline)
+    try:
+        workflow_file = workflow_path.rsplit("/", 1)[-1]
+        query = urllib.parse.urlencode(
+            {
+                "event": "push",
+                "branch": branch,
+                "head_sha": revision,
+                "per_page": "20",
+            }
         )
-        artifact = _find_matching_artifact(artifacts, run_id, branch, revision, job_started_at)
-        if artifact is None:
-            last_reason = "artifact_not_found"
-            continue
-        try:
-            zip_bytes = client.download_artifact_zip(artifact["archive_download_url"], repository)
-            csv_bytes, summary_bytes, manifest = _extract_verified_artifact_members(
-                zip_bytes,
-                expected_revision=revision,
-                expected_checker_sha256=checker_sha256,
+        runs_payload = client.get_json(f"/repos/{repository}/actions/workflows/{workflow_file}/runs?{query}")
+        runs = runs_payload.get("workflow_runs")
+        if not isinstance(runs, list):
+            raise CacheMissError("missing_workflow_runs")
+        candidates = _matching_push_runs(runs, repository, workflow_path, branch, revision)
+        if not candidates:
+            raise CacheMissError("no_matching_main_push_run")
+
+        last_reason = "no_verified_artifact"
+        for run in candidates:
+            if time.monotonic() >= deadline:
+                raise CacheMissError("restore_budget_exceeded")
+            run_id = int(run["id"])
+            jobs = _list_paginated(client.get_json, f"/repos/{repository}/actions/runs/{run_id}/jobs", "jobs")
+            job_started_at = _find_successful_job_started_at(jobs, job_name, revision)
+            if job_started_at is None:
+                last_reason = "job_not_successful"
+                continue
+            artifacts = _list_paginated(
+                client.get_json,
+                f"/repos/{repository}/actions/runs/{run_id}/artifacts",
+                "artifacts",
             )
-        except CacheMissError as exc:
-            last_reason = str(exc)
-            continue
-        _atomic_write_inventory_dir(output, csv_bytes, summary_bytes)
-        return {
-            "run_id": run_id,
-            "artifact_id": artifact.get("id"),
-            "revision": revision,
-            "row_count": manifest["row_count"],
-            "csv_sha256": manifest["files"][CSV_FILENAME],
-        }
-    raise CacheMissError(last_reason)
+            artifact = _find_matching_artifact(artifacts, run_id, branch, revision, job_started_at)
+            if artifact is None:
+                last_reason = "artifact_not_found"
+                continue
+            try:
+                zip_bytes = client.download_artifact_zip(artifact["archive_download_url"], repository)
+                csv_bytes, summary_bytes, manifest = _extract_verified_artifact_members(
+                    zip_bytes,
+                    expected_revision=revision,
+                    expected_checker_sha256=checker_sha256,
+                )
+            except CacheMissError as exc:
+                if str(exc) == "restore_budget_exceeded":
+                    raise
+                last_reason = str(exc)
+                continue
+            _atomic_write_inventory_dir(output, csv_bytes, summary_bytes)
+            return {
+                "run_id": run_id,
+                "artifact_id": artifact.get("id"),
+                "revision": revision,
+                "row_count": manifest["row_count"],
+                "csv_sha256": manifest["files"][CSV_FILENAME],
+            }
+        raise CacheMissError(last_reason)
+    finally:
+        client.set_deadline(None)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -610,6 +641,7 @@ def main(argv: list[str] | None = None) -> int:
     restore_parser.add_argument("--revision", required=True)
     restore_parser.add_argument("--checker-sha256", required=True)
     restore_parser.add_argument("--output", type=Path, required=True)
+    restore_parser.add_argument("--budget-seconds", type=float, default=DEFAULT_RESTORE_BUDGET_SECONDS)
 
     args = parser.parse_args(argv)
     if args.command == "write-manifest":
@@ -632,6 +664,7 @@ def main(argv: list[str] | None = None) -> int:
             checker_sha256=args.checker_sha256,
             output=args.output,
             client=client,
+            budget_seconds=args.budget_seconds,
         )
     except CacheMissError as exc:
         print(f"SOURCE_TEXT_INVENTORY_CACHE_MISS reason={exc}")

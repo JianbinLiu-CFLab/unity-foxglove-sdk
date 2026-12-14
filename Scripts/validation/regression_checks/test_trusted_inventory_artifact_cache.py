@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 from pathlib import Path
+import subprocess
+import sys
+import tarfile
 import tempfile
 import unittest
 import urllib.request
 import zipfile
 
+from Scripts.validation import source_text_inventory as scanner
 from Scripts.validation import source_text_inventory_ratchet as ratchet
 from Scripts.validation import source_text_inventory_report as report
 from Scripts.validation import trusted_inventory_artifact_cache as cache
+from .test_source_text_inventory_semantics import _FixtureSupport
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 REPO_NAME = "JianbinLiu-CFLab/unity-foxglove-sdk"
@@ -200,7 +206,7 @@ def _runs_route() -> str:
     )
 
 
-class TrustedInventoryArtifactCacheTests(unittest.TestCase):
+class TrustedInventoryArtifactCacheTests(_FixtureSupport, unittest.TestCase):
     """Exercise trusted-base inventory cache roundtrips and adversarial rejection cases."""
 
     def test_expected_csv_header_matches_real_inventory_report_writer(self) -> None:
@@ -460,7 +466,137 @@ class TrustedInventoryArtifactCacheTests(unittest.TestCase):
             'if [ "${SOURCE_TEXT_INVENTORY_EVENT_NAME:-}" = "push" ] && [ "${SOURCE_TEXT_INVENTORY_REF:-}" = "refs/heads/main" ]; then',
             job,
         )
+        self.assertIn("--budget-seconds 75", job)
+        self.assertIn("::warning::Trusted-base inventory cache manifest generation failed", job)
+        self.assertIn("rm -f build/review/source-text-inventory/cache_manifest.json", job)
         self.assertIn("overwrite: true", job)
+
+    def test_restore_enforces_total_budget_and_fails_closed(self) -> None:
+        """An exhausted total restore budget must abort immediately without touching output."""
+        client = _FakeGitHubClient(responses={_runs_route(): {"workflow_runs": [_make_run()]}}, zips={})
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "trusted"
+            with self.assertRaises(cache.CacheMissError) as ctx:
+                cache.restore_trusted_base_inventory(
+                    repository=REPO_NAME,
+                    workflow_path=WORKFLOW_PATH,
+                    branch="main",
+                    job_name=JOB_NAME,
+                    revision=REVISION,
+                    checker_sha256=CHECKER_SHA,
+                    output=output,
+                    client=client,
+                    budget_seconds=0.0,
+                )
+            self.assertEqual("restore_budget_exceeded", str(ctx.exception))
+            self.assertFalse(output.exists())
+
+    def test_restored_cache_matches_full_archive_scan_and_ratchet_verdict(self) -> None:
+        """Checkout-cached base inventory must be byte-identical to git-archive scan and yield identical ratchet verdicts."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._git_fixture(directory)
+            base_sha = subprocess.check_output(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+            ).strip()
+            checker_sha = ratchet._checker_digest(root)
+
+            checkout_dir = Path(directory) / "checkout-scan"
+            report.write_report(scanner.inventory(root), checkout_dir)
+            cache.write_cache_manifest(checkout_dir, base_sha, checker_sha)
+
+            zip_buf = io.BytesIO()
+            with zipfile.ZipFile(zip_buf, mode="w", compression=zipfile.ZIP_DEFLATED) as archive:
+                for filename in (cache.CSV_FILENAME, cache.SUMMARY_FILENAME, cache.MANIFEST_FILENAME):
+                    archive.write(checkout_dir / filename, arcname=cache.ARTIFACT_PREFIX + filename)
+            artifact = _make_artifact(head_sha=base_sha)
+            runs_route = (
+                f"/repos/{REPO_NAME}/actions/workflows/dotnet-tests.yml/runs"
+                f"?event=push&branch=main&head_sha={base_sha}&per_page=20"
+            )
+            client = _FakeGitHubClient(
+                responses={
+                    runs_route: {"workflow_runs": [_make_run(head_sha=base_sha)]},
+                    f"/repos/{REPO_NAME}/actions/runs/101/jobs?per_page=100&page=1": {
+                        "jobs": [_make_job(head_sha=base_sha)]
+                    },
+                    f"/repos/{REPO_NAME}/actions/runs/101/artifacts?per_page=100&page=1": {
+                        "artifacts": [artifact]
+                    },
+                },
+                zips={str(artifact["archive_download_url"]): zip_buf.getvalue()},
+            )
+            cached_base = Path(directory) / "base-from-cache"
+            cache.restore_trusted_base_inventory(
+                repository=REPO_NAME,
+                workflow_path=WORKFLOW_PATH,
+                branch="main",
+                job_name=JOB_NAME,
+                revision=base_sha,
+                checker_sha256=checker_sha,
+                output=cached_base,
+                client=client,
+            )
+
+            archive_tree = Path(directory) / "archive-tree"
+            archive_tree.mkdir()
+            archived = subprocess.check_output(["git", "-C", str(root), "archive", base_sha])
+            with tarfile.open(fileobj=io.BytesIO(archived)) as tar:
+                tar.extractall(archive_tree, filter="data")
+            full_base = Path(directory) / "base-from-archive"
+            report.write_report(scanner.inventory(archive_tree), full_base)
+
+            self.assertEqual(
+                hashlib.sha256((cached_base / cache.CSV_FILENAME).read_bytes()).hexdigest(),
+                hashlib.sha256((full_base / cache.CSV_FILENAME).read_bytes()).hexdigest(),
+            )
+            self.assertEqual(
+                hashlib.sha256((cached_base / cache.SUMMARY_FILENAME).read_bytes()).hexdigest(),
+                hashlib.sha256((full_base / cache.SUMMARY_FILENAME).read_bytes()).hexdigest(),
+            )
+
+            checker_cli = root / "Scripts/validation/source_text_inventory.py"
+
+            def run_ratchet(base_dir: Path, out_dir: Path) -> subprocess.CompletedProcess[str]:
+                """Execute the real inventory CLI against a base report directory."""
+                return subprocess.run(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        str(checker_cli),
+                        "--root",
+                        str(root),
+                        "--base-ref",
+                        base_sha,
+                        "--trusted-base-inventory",
+                        str(base_dir),
+                        "--output",
+                        str(out_dir),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+            pass_cache = run_ratchet(cached_base, Path(directory) / "out-pass-cache")
+            pass_full = run_ratchet(full_base, Path(directory) / "out-pass-full")
+            self.assertEqual(0, pass_cache.returncode, pass_cache.stdout + pass_cache.stderr)
+            self.assertEqual(pass_full.returncode, pass_cache.returncode)
+            self.assertEqual(pass_full.stdout, pass_cache.stdout)
+
+            validation_file = root / "Packages/fixture/Tests/Runtime/FixtureValidation.cs"
+            validation_file.write_text(
+                validation_file.read_text(encoding="utf-8").replace(
+                    'Check(source.Contains("Product"));',
+                    'Check(source.Contains("Product"));\n        Check(source.Contains("Added"));',
+                ),
+                encoding="utf-8",
+            )
+            fail_cache = run_ratchet(cached_base, Path(directory) / "out-fail-cache")
+            fail_full = run_ratchet(full_base, Path(directory) / "out-fail-full")
+            self.assertEqual(1, fail_cache.returncode, fail_cache.stdout + fail_cache.stderr)
+            self.assertEqual(fail_full.returncode, fail_cache.returncode)
+            self.assertEqual(fail_full.stdout, fail_cache.stdout)
 
 
 if __name__ == "__main__":
