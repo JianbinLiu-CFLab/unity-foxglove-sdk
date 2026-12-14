@@ -211,6 +211,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.validation.regression_checks.test_source_text_inventory_delegate_ratchet",
     "Scripts.architecture.regression_checks.test_structure_guards",
     "Scripts.release.regression_checks.test_regression_inventory",
+    "Scripts.release.regression_checks.test_rerun_dependency_gates",
     "Scripts.native.regression_checks.test_native_sources",
     "Scripts.package.regression_checks.test_validate_local_entrypoints",
     "Scripts.package.regression_checks.test_validate_phase186_package_matrix",
