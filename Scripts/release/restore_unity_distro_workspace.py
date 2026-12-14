@@ -23,14 +23,17 @@ STATE_DIRECTORY = ".u2f-distro-swap"
 
 
 def _project(workspace: Path) -> Path:
+    """Return the Unity project directory under a runner workspace."""
     return workspace / "Unity2Foxglove"
 
 
 def _state_root(workspace: Path) -> Path:
+    """Return the persistent distro journal directory."""
     return _project(workspace) / STATE_DIRECTORY
 
 
 def _atomic_write_json(path: Path, value: object) -> None:
+    """Write a JSON journal through a flushed temporary file and atomic replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
     try:
@@ -45,6 +48,7 @@ def _atomic_write_json(path: Path, value: object) -> None:
 
 
 def _atomic_copy(source: Path, destination: Path) -> None:
+    """Copy a tracked backup through a temporary file and atomic replace."""
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(f".{destination.name}.{uuid.uuid4().hex}.tmp")
     try:
@@ -58,6 +62,7 @@ def _atomic_copy(source: Path, destination: Path) -> None:
 
 
 def _move_once(source: Path, destination: Path) -> bool:
+    """Move one journal directory when ownership is unambiguous."""
     source_exists = source.exists()
     destination_exists = destination.exists()
     if not source_exists and destination_exists:
@@ -72,6 +77,7 @@ def _move_once(source: Path, destination: Path) -> bool:
 
 
 def _git_bytes(project: Path, relative_path: str) -> bytes | None:
+    """Read one tracked file from the current checkout, if it exists."""
     completed = subprocess.run(
         ["git", "-C", str(project.parent), "show", f"HEAD:{relative_path}"],
         stdout=subprocess.PIPE,
@@ -84,6 +90,7 @@ def _git_bytes(project: Path, relative_path: str) -> bytes | None:
 
 
 def _git_head(project: Path) -> str | None:
+    """Return the current checkout SHA, if Git is available."""
     completed = subprocess.run(
         ["git", "-C", str(project.parent), "rev-parse", "HEAD"],
         stdout=subprocess.PIPE,
@@ -97,6 +104,7 @@ def _git_head(project: Path) -> str | None:
 
 
 def _sha256(path: Path) -> str:
+    """Return the SHA-256 digest of a file."""
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
@@ -105,15 +113,18 @@ def _sha256(path: Path) -> str:
 
 
 def _tracked_backup_matches(project: Path, backup: Path, relative_path: str) -> bool:
+    """Check that a backup has the exact bytes tracked by the current HEAD."""
     head_bytes = _git_bytes(project, relative_path)
     return head_bytes is not None and _sha256(backup) == hashlib.sha256(head_bytes).hexdigest()
 
 
 def _relative(project: Path, path: Path) -> str:
+    """Return a project-relative POSIX path for journal storage."""
     return path.relative_to(project).as_posix()
 
 
 def _absolute(project: Path, relative_path: str) -> Path:
+    """Resolve a journal path while rejecting paths outside the Unity project."""
     root = project.resolve()
     candidate = (root / Path(relative_path)).resolve()
     if candidate == root or root not in candidate.parents:
@@ -122,12 +133,14 @@ def _absolute(project: Path, relative_path: str) -> Path:
 
 
 def _write_phase(state_path: Path, state: dict[str, object], phase: str, completed: int) -> None:
+    """Persist one completed forward operation and its phase atomically."""
     state["phase"] = phase
     state["completed_operations"] = completed
     _atomic_write_json(state_path, state)
 
 
 def _prepare(workspace: Path, distro: str, run_id: str) -> None:
+    """Capture tracked backups and execute the explicit forward cache swap."""
     if distro not in DISTROS:
         raise RuntimeError(f"Unsupported distro: {distro}")
     project = _project(workspace)
@@ -186,6 +199,7 @@ def _prepare(workspace: Path, distro: str, run_id: str) -> None:
 
 
 def _quarantine(workspace: Path, paths: list[Path]) -> None:
+    """Move ambiguous workspace caches to a disposable recovery directory."""
     existing = [path for path in paths if path.exists()]
     if not existing:
         return
@@ -199,6 +213,7 @@ def _quarantine(workspace: Path, paths: list[Path]) -> None:
 
 
 def _restore_tracked_files(project: Path, state: dict[str, object]) -> None:
+    """Restore tracked backups only when checkout identity and bytes still match."""
     checkout_sha = state.get("checkout_sha")
     current_sha = _git_head(project)
     if not isinstance(checkout_sha, str) or not checkout_sha or not current_sha or checkout_sha != current_sha:
@@ -223,6 +238,7 @@ def _restore_tracked_files(project: Path, state: dict[str, object]) -> None:
 
 
 def _reverse_operations(project: Path, state: dict[str, object]) -> None:
+    """Replay journal moves in reverse with safe repeated interruption handling."""
     operations = state.get("operations")
     if not isinstance(operations, list):
         raise RuntimeError("Distro recovery journal has no operation list")
@@ -252,6 +268,7 @@ def _reverse_operations(project: Path, state: dict[str, object]) -> None:
 
 
 def _restore_new_state(workspace: Path, state_path: Path) -> None:
+    """Recover one versioned journal or quarantine it when it is unusable."""
     project = _project(workspace)
     try:
         state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -287,6 +304,7 @@ def _restore_new_state(workspace: Path, state_path: Path) -> None:
 
 
 def _restore_legacy(workspace: Path, marker: Path) -> None:
+    """Recover the legacy marker conservatively without guessing cache ownership."""
     project = _project(workspace)
     try:
         state = json.loads(marker.read_text(encoding="utf-8"))
@@ -338,6 +356,7 @@ def _restore_legacy(workspace: Path, marker: Path) -> None:
 
 
 def _restore(workspace: Path) -> None:
+    """Recover all versioned and legacy journals left on a runner."""
     state_root = _state_root(workspace)
     if state_root.is_dir():
         for temporary in state_root.glob("*.tmp"):
@@ -353,6 +372,7 @@ def _restore(workspace: Path) -> None:
 
 
 def _parse_args(argv: list[str]) -> argparse.Namespace:
+    """Parse the prepare or recovery command line."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--prepare", action="store_true")
@@ -362,6 +382,7 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run one workspace preparation or recovery operation."""
     args = _parse_args(argv or sys.argv[1:])
     workspace = args.workspace.resolve()
     if args.prepare:
