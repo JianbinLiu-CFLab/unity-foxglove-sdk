@@ -6926,6 +6926,7 @@
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.UnitySelectsTheSdkEditorForFoxgloveManager",
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.InspectorInstancesRestoreTheirOwnFoldoutState",
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
+      "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkPlayerAssembliesCompileWithoutOptionalRosAssemblies",
       "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkRuntimeCompilesWithoutOptionalRosAssemblies",
       "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.IsolationCompilerRejectsRosImportsTypesAndNamespaceOwnership"
     ],

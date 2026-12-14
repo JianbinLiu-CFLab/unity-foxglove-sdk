@@ -163,8 +163,8 @@ class SourceTextInventoryCsvMigrationTests(_FixtureSupport, unittest.TestCase):
                 )
             )
             self.assertIn("migration_args=()", script)
-            self.assertIn('python3 -I -B "$trusted_checker" --root', script)
-            guard = script.split('python3 -I -B "$trusted_checker" --root', 1)[0]
+            self.assertIn("trusted_base_ready=false", script)
+            guard = script.split("trusted_base_ready=false", 1)[0]
             guard = guard.replace(
                 "fe195f288a3df0c9754056ef2d84c095c2e98cf7", minimum
             )

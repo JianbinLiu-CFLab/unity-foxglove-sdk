@@ -12,6 +12,15 @@ on:
           - humble
           - lyrical
           - both
+      rerun:
+        description: Unity Rerun integration gate to add to the distro compile checks
+        required: false
+        default: skip
+        type: choice
+        options:
+          - skip
+          - editor
+          - il2cpp
   push:
     branches: [main]
   pull_request:
@@ -22,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: unity-compile-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: unity-compile-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
@@ -33,6 +42,8 @@ jobs:
       unity_required: ${{ steps.scope.outputs.unity_required }}
       distro_compile: ${{ steps.scope.outputs.distro_compile }}
       packaged_typesupport: ${{ steps.scope.outputs.packaged_typesupport }}
+      rerun_integration: ${{ steps.scope.outputs.rerun_integration }}
+      rerun_il2cpp: ${{ steps.scope.outputs.rerun_il2cpp }}
     steps:
       - name: Checkout comparison tree
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,20 +51,38 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Look up pull request evidence
+        id: evidence
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: python3 -I -B Scripts/release/push_evidence.py --workflow unity-compile.yml --job unity-required --before "$BEFORE_SHA"
+
       - name: Determine whether Unity evidence is required
         id: scope
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
           DISTRO_INPUT: ${{ github.event.inputs.distro }}
+          RERUN_INPUT: ${{ github.event.inputs.rerun }}
+          PUSH_COVERED: ${{ steps.evidence.outputs.covered }}
           BEFORE_SHA: ${{ github.event.before }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ] && [ "${PUSH_COVERED:-}" = "true" ]; then
+            echo "The merged pull request already passed unity-required for this tree."
+            printf '%s=false\n' unity_required distro_compile packaged_typesupport rerun_integration >> "$GITHUB_OUTPUT"
+            echo "rerun_il2cpp=none" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           required=false
           distro_compile=false
           packaged_typesupport=false
+          rerun_integration=false
+          rerun_il2cpp=none
           paths_file="$(mktemp)"
           trap 'rm -f "$paths_file"' EXIT
           changed=()
@@ -65,6 +94,10 @@ jobs:
             if [ "${DISTRO_INPUT:-both}" = "humble" ] || [ "${DISTRO_INPUT:-both}" = "lyrical" ] || [ "${DISTRO_INPUT:-both}" = "both" ]; then
               distro_compile=true
             fi
+            case "${RERUN_INPUT:-skip}" in
+              editor) rerun_integration=true ;;
+              il2cpp) rerun_integration=true; rerun_il2cpp=all ;;
+            esac
           else
             diff_base="$BEFORE_SHA"
             if [ "$EVENT_NAME" = "pull_request" ]; then
@@ -136,11 +169,30 @@ jobs:
             required=true
           fi
 
+          if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
+            if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/|^Scripts/release/regression_checks/(test_rerun_dependency_gates|test_release_tooling/rerun_dependency_uniqueness_tests)\.py$' >/dev/null; then
+              rerun_integration=true
+            fi
+            if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/(Runtime/|package\.json$)|^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/(FoxRun/Transport/|Manager/FoxgloveManager\.FoxRunTransportProviders\.cs$)' >/dev/null; then
+              rerun_integration=true
+              rerun_il2cpp=combined-positive
+            fi
+            if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.sdk/(Plugins/Google\.Protobuf|Runtime/Plugins/compression)/|^Unity2Foxglove/ProjectSettings/Project(Settings\.asset|Version\.txt)$|^Scripts/release/(run_rerun_integration_validation\.py|regression_checks/test_release_tooling/rerun_dependency_lock\.json)$' >/dev/null; then
+              rerun_integration=true
+              rerun_il2cpp=all
+            fi
+            if [ "$rerun_integration" = "true" ]; then
+              required=true
+            fi
+          fi
+
           printf 'Changed paths:\n'
           printf '  - %q\n' "${changed[@]}"
           printf 'unity_required=%s\n' "$required" >> "$GITHUB_OUTPUT"
           printf 'distro_compile=%s\n' "$distro_compile" >> "$GITHUB_OUTPUT"
           printf 'packaged_typesupport=%s\n' "$packaged_typesupport" >> "$GITHUB_OUTPUT"
+          printf 'rerun_integration=%s\n' "$rerun_integration" >> "$GITHUB_OUTPUT"
+          printf 'rerun_il2cpp=%s\n' "$rerun_il2cpp" >> "$GITHUB_OUTPUT"
 
   unity_compile:
     name: unity-compile
@@ -588,6 +640,94 @@ jobs:
             build/smoke/ros2/packaged-typesupport/${{ matrix.distro }}/*.log
           if-no-files-found: warn
 
+  unity_rerun_integration:
+    name: unity-rerun-integration
+    needs: unity_scope
+    if: >-
+      needs.unity_scope.outputs.rerun_integration == 'true'
+      && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
+      && (github.event_name != 'pull_request'
+          || (github.event.pull_request.head.repo.full_name == github.repository
+              && github.actor == github.repository_owner))
+    runs-on: [self-hosted, Windows, X64, unity2foxglove-phase186-live]
+    timeout-minutes: 90
+    steps:
+      - *require_node24_runner
+
+      - name: Bootstrap PowerShell 7 on PATH
+        shell: cmd
+        run: |
+          set "POWERSHELL7=C:\Program Files\PowerShell\7"
+          if not exist "%POWERSHELL7%\pwsh.exe" (
+            echo PowerShell 7 MSI installation is required.
+            exit /b 1
+          )
+          echo %POWERSHELL7%>>"%GITHUB_PATH%"
+          set "PATH=%POWERSHELL7%;%PATH%"
+          where pwsh
+          pwsh -NoLogo -NoProfile -Command "$PSVersionTable.PSVersion.ToString()"
+
+      - name: Enable Git long-path support
+        shell: pwsh
+        run: |
+          $globalConfig = Join-Path $env:RUNNER_TEMP ("git-global-{0}.config" -f $env:GITHUB_RUN_ID)
+          "GIT_CONFIG_GLOBAL=$globalConfig" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $env:GIT_CONFIG_GLOBAL = $globalConfig
+          git config --global core.longpaths true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          clean: false
+
+      - name: Clean runner workspace before Rerun integration
+        shell: pwsh
+        run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'
+
+      - name: Checkout pinned Unity2Rerun dependency reference
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JianbinLiu-CFLab/unity-rerun-sdk
+          ref: 15b45af02d4a437dd620584dfa583db2fc5c0d17
+          path: build/external/unity-rerun-sdk
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned Rerun gate Python dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check --no-input dnfile==0.18.0 psutil==7.0.0
+
+      - name: Run four-mode Unity Rerun integration gate
+        shell: pwsh
+        run: >-
+          python -B Scripts/release/run_rerun_integration_validation.py
+          --rerun-sdk-path build/external/unity-rerun-sdk
+          --output build/226b/rerun-integration
+          --timeout-seconds 3600
+          --il2cpp ${{ needs.unity_scope.outputs.rerun_il2cpp }}
+
+      - name: Upload Unity Rerun integration diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unity-rerun-integration-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/226b/rerun-integration/summary.json
+            build/226b/rerun-integration/*/*.log
+            build/226b/rerun-integration/*/editmode-results.xml
+          if-no-files-found: warn
+
+      - name: Clean temporary Rerun integration artifacts
+        if: always()
+        shell: pwsh
+        run: |
+          Remove-Item -LiteralPath 'build/226b/rerun-integration' -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -LiteralPath 'build/external/unity-rerun-sdk' -Recurse -Force -ErrorAction SilentlyContinue
+
   unity_required:
     name: unity-required
     needs:
@@ -595,6 +735,7 @@ jobs:
       - unity_compile
       - unity-tests
       - unity_distro_compile
+      - unity_rerun_integration
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -607,6 +748,8 @@ jobs:
           TEST_RESULT: ${{ needs['unity-tests'].result }}
           DISTRO_RESULT: ${{ needs.unity_distro_compile.result }}
           DISTRO_REQUIRED: ${{ needs.unity_scope.outputs.distro_compile }}
+          RERUN_RESULT: ${{ needs.unity_rerun_integration.result }}
+          RERUN_REQUIRED: ${{ needs.unity_scope.outputs.rerun_integration }}
           RUNNER_ENABLED: ${{ vars.UNITY_SELF_HOSTED_RUNNER }}
           EVENT_NAME: ${{ github.event_name }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
@@ -621,6 +764,10 @@ jobs:
           fi
           if [ "$DISTRO_REQUIRED" = "true" ] && [ "$DISTRO_RESULT" != "success" ]; then
             echo "::error::unity-distro-compile result: $DISTRO_RESULT"
+            exit 1
+          fi
+          if [ "$RERUN_REQUIRED" = "true" ] && [ "$RERUN_RESULT" != "success" ]; then
+            echo "::error::unity-rerun-integration result: $RERUN_RESULT"
             exit 1
           fi
           if [ "$UNITY_REQUIRED" != "true" ]; then
