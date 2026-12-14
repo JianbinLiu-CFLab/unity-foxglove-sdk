@@ -124,8 +124,8 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         finally:
             temporary.cleanup()
 
-    def test_forward_move_completed_before_journal_update_is_recovered(self) -> None:
-        """A forward directory move recorded as moving is reversed from filesystem state."""
+    def test_forward_move_before_journal_update_is_recovered(self) -> None:
+        """A moving status recorded before the directory move is safely retried."""
         temporary, workspace = self._workspace()
         try:
             prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "forward-window")
@@ -140,6 +140,25 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
             last = state["operations"][-1]
             shutil.move(project / last["target"], project / last["source"])
             last["status"] = "moving"
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            restored = self._run(workspace)
+            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+            self.assertEqual("canonical", self._marker(workspace, "Library"))
+            self.assertEqual("jazzy", self._marker(workspace, "Library-jazzy"))
+            self.assertEqual("humble", self._marker(workspace, "Library-humble"))
+        finally:
+            temporary.cleanup()
+
+    def test_forward_move_completed_before_journal_update_is_recovered(self) -> None:
+        """A completed directory move with a stale moving status is safely reversed."""
+        temporary, workspace = self._workspace()
+        try:
+            prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "after-move")
+            self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
+            project = workspace / "Unity2Foxglove"
+            state_path = project / ".u2f-distro-swap/humble.state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["operations"][-1]["status"] = "moving"
             state_path.write_text(json.dumps(state), encoding="utf-8")
             restored = self._run(workspace)
             self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
@@ -232,6 +251,23 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         finally:
             temporary.cleanup()
 
+    def test_orphan_manifest_and_lock_backups_are_removed(self) -> None:
+        """Backups left before journal creation do not persist on the shared runner."""
+        temporary, workspace = self._workspace(with_caches=False)
+        try:
+            state_root = workspace / "Unity2Foxglove/.u2f-distro-swap"
+            state_root.mkdir(parents=True)
+            manifest_backup = state_root / "humble-orphan.manifest.json"
+            lock_backup = state_root / "humble-orphan.lock.json"
+            manifest_backup.write_text("orphan", encoding="utf-8")
+            lock_backup.write_text("orphan", encoding="utf-8")
+            restored = self._run(workspace)
+            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+            self.assertFalse(manifest_backup.exists())
+            self.assertFalse(lock_backup.exists())
+        finally:
+            temporary.cleanup()
+
     def test_legacy_recovery_does_not_guess_between_jazzy_and_distro_cache(self) -> None:
         """Legacy ambiguity is discarded instead of moving Jazzy into a distro cache."""
         temporary, workspace = self._workspace()
@@ -262,6 +298,27 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
             self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
             self.assertFalse((workspace / "Unity2Foxglove/Library").exists())
             self.assertFalse((workspace / "Unity2Foxglove/Library-jazzy").exists())
+            self.assertTrue(list(build.glob("unity-workspace-recovery-*")))
+        finally:
+            temporary.cleanup()
+
+    def test_legacy_cold_start_and_multiple_prior_caches_are_quarantined(self) -> None:
+        """Legacy caches without ownership evidence are isolated, including multiple priors."""
+        temporary, workspace = self._workspace(with_caches=False)
+        try:
+            project = workspace / "Unity2Foxglove"
+            (project / "Library").mkdir()
+            (project / "Library/marker.txt").write_text("generated", encoding="utf-8")
+            (project / "Library-jazzy-prior-one").mkdir()
+            (project / "Library-jazzy-prior-two").mkdir()
+            build = workspace / "build"
+            build.mkdir()
+            (build / "phase195-distro-swap-humble.json").write_text(json.dumps({"distro": "humble"}), encoding="utf-8")
+            restored = self._run(workspace)
+            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+            self.assertFalse((project / "Library").exists())
+            self.assertFalse((project / "Library-jazzy-prior-one").exists())
+            self.assertFalse((project / "Library-jazzy-prior-two").exists())
             self.assertTrue(list(build.glob("unity-workspace-recovery-*")))
         finally:
             temporary.cleanup()

@@ -460,6 +460,10 @@ def _restore_legacy(workspace: Path, marker: Path) -> None:
             _quarantine(workspace, [library, jazzy, target, *prior])
         elif library.exists() and jazzy.exists() and not target.exists():
             _quarantine(workspace, [library, jazzy, *prior])
+        elif library.exists() and not jazzy.exists() and not target.exists():
+            _quarantine(workspace, [library, *prior])
+        elif not library.exists() and not jazzy.exists() and not target.exists() and prior:
+            _quarantine(workspace, prior)
         _legacy_tracked_restore(workspace, project, distro)
         marker.unlink(missing_ok=True)
     except (json.JSONDecodeError, OSError, TypeError, ValueError, RuntimeError):
@@ -476,6 +480,7 @@ def _restore(workspace: Path) -> None:
         for state_path in state_paths:
             if state_path.exists():
                 _restore_new_state(workspace, state_path)
+        _cleanup_orphan_backups(state_root)
     legacy_root = workspace / "build"
     if legacy_root.is_dir():
         markers = sorted(legacy_root.glob("phase195-distro-swap-*.json"))
@@ -485,6 +490,26 @@ def _restore(workspace: Path) -> None:
                 _restore_legacy(workspace, marker)
     if state_root.is_dir() and not any(state_root.iterdir()):
         state_root.rmdir()
+
+
+def _cleanup_orphan_backups(state_root: Path) -> None:
+    """Remove manifest and lock backups that have no surviving journal reference."""
+    referenced: set[str] = set()
+    journal_paths = list(state_root.glob("*.state.json")) + list(state_root.glob("*.state.json.corrupt-*"))
+    for journal in journal_paths:
+        try:
+            state = json.loads(journal.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(state, dict):
+            for key in ("manifest_backup", "lock_backup"):
+                value = state.get(key)
+                if isinstance(value, str):
+                    referenced.add(Path(value).name)
+    for pattern in ("*.manifest.json", "*.lock.json"):
+        for backup in state_root.glob(pattern):
+            if backup.name not in referenced:
+                backup.unlink(missing_ok=True)
 
 
 def _parse_args(argv: list[str]) -> argparse.Namespace:
