@@ -1550,9 +1550,9 @@
       "replacement": "Behavior coverage is provided by GeneratedInputOnlyDispatchesWebSocketMembers, GenerationHostsPreserveCanonicalDirectionSpecificTransportIds.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunTransportProviderTests/ObservedStatusRejectsOverflowedContractCounts.cs",
-          "sha256": "d0511e3577988a24d2171f07f8a54f97ea7e6f8f736c006021715a422e791767",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRunTransportProviderTests.GenerationHostsPreserveCanonicalDirectionSpecificTransportIds",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/Transport/FoxRunTransportDeclarationTests.cs",
+          "sha256": "6a3f31b8584ec7ee77a38aec6aadba77523ba63470f4abd7a0e322d3c49096cc",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRunTransportDeclarationTests.GenerationHostsPreserveCanonicalDirectionSpecificTransportIds",
           "lane": "sdk-xunit"
         },
         {
@@ -4868,8 +4868,44 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "1d11abac204f9f6741fac3172be88cd4b1c34947",
-      "head_signature": "3069164f4e2d4d8f29b31c8d488ddf73bc19dccf",
-      "reason": "Strengthen the existing SDK behavior test used by this FoxRun and Proto migration.",
+      "head_signature": "572aad045875d7adb7c5cd30a40add4d54eb8822",
+      "reason": "Keep the observed status and retirement tests in their own class after the declaration tests move out.",
+      "replacement": "Bind the reviewed change to its exact Git blob pair."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunTransportProviderTests/GeneratedCoreEmitsStableDirectProviderMemberAccess.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "af1c2bdbbb4c81c52f63e76d01273a83a355a12a",
+      "head_signature": "82745cbdd1f0cdda11b80d65b2e6a00c4986703a",
+      "reason": "Give each FoxRun transport test group its own class without changing its test bodies.",
+      "replacement": "Bind the reviewed change to its exact Git blob pair."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunTransportProviderTests/OrdinaryFanoutClassifiesInvalidProviderResultAsFailure.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "9a5c560a6b99f1553d6e1d4fd7b1ccc548541d4a",
+      "head_signature": "efe390540c4e2819ae564fb2e9a78f4f855cb312",
+      "reason": "Give each FoxRun transport test group its own class without changing its test bodies.",
+      "replacement": "Bind the reviewed change to its exact Git blob pair."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunTransportProviderTests/ProbeTransportProvider.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "3472e314c4f4a22d76b0f799533a8922aa1d5ea1",
+      "head_signature": "080ea405e4d9404fe837951b7467bf5bb1fcfffd",
+      "reason": "Let the split FoxRun transport test classes use the shared fixtures.",
+      "replacement": "Bind the reviewed change to its exact Git blob pair."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/Phase190ConformanceVectorTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a95d7b1e278795ac0d0ea6a3dcf70e2e29669816",
+      "head_signature": "384f48473848e192841be054a87f60af1c821ad4",
+      "reason": "Call the generated fanout test through its new class.",
       "replacement": "Bind the reviewed change to its exact Git blob pair."
     },
     {
@@ -5138,7 +5174,7 @@
       "validation_flag": "--phase150",
       "class": "HARNESS",
       "base_signature": "9f35fe0429c0423135195f4a7c33990cae5cd0c8ee49660ee4f617122f0e62d1",
-      "head_signature": "039f62c655ad45405ba11f68687e729deb5bbd2af5035ecc139f67656b7afb01",
+      "head_signature": "65a856a8d8ea30b804651ee3493baab0dfd781d4f3a0146b89fa2b1986e1b4ff",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
@@ -6720,9 +6756,9 @@
       "replacement": "Behavior coverage is provided by GenerationHostsPreserveCanonicalDirectionSpecificTransportIds.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunTransportProviderTests/ObservedStatusRejectsOverflowedContractCounts.cs",
-          "sha256": "d0511e3577988a24d2171f07f8a54f97ea7e6f8f736c006021715a422e791767",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRunTransportProviderTests.GenerationHostsPreserveCanonicalDirectionSpecificTransportIds",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/Transport/FoxRunTransportDeclarationTests.cs",
+          "sha256": "6a3f31b8584ec7ee77a38aec6aadba77523ba63470f4abd7a0e322d3c49096cc",
+          "test": "Unity.FoxgloveSDK.Tests.FoxRunTransportDeclarationTests.GenerationHostsPreserveCanonicalDirectionSpecificTransportIds",
           "lane": "sdk-xunit"
         }
       ]
@@ -6792,7 +6828,7 @@
       "base_signature": "c80149222ec9c89fbdde0121a1223629b1897755381824616ec7a0d77f9d4420",
       "head_signature": "00fab0ee3c7d503b7036e13d2276830e197ab5ad7b78b86292d1886d4a141e11",
       "reason": "Retire 1 covered source predicates (14 to 13 Class C records).",
-      "replacement": "Behavior coverage is provided by TryGetByClrTypeResolvesBundledFoxgloveMessage.",
+      "replacement": "The write order for duplicate keys is a redundant implementation detail because CatalogClrTypesAreUnique rejects duplicate CLR types. TryGetByClrTypeResolvesBundledFoxgloveMessage covers lookup, not last-write-wins.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/ProtoSchemaCatalogTests.cs",
