@@ -223,13 +223,13 @@ class _RunCiTestsPart1:
     def test_heavy_pull_request_workflows_cancel_superseded_runs(self) -> None:
         """Superseded dotnet and package runs should release hosted CI capacity."""
 
-        for path in (DOTNET_WORKFLOW_PATH, PACKAGE_WORKFLOW_PATH):
+        for path, key in (
+            (DOTNET_WORKFLOW_PATH, "github.event.pull_request.number || github.sha"),
+            (PACKAGE_WORKFLOW_PATH, "github.ref"),
+        ):
             workflow = path.read_text(encoding="utf-8")
             self.assertRegex(workflow, r"(?m)^concurrency:\s*$")
-            self.assertIn(
-                "group: ${{ github.workflow }}-${{ github.ref }}",
-                workflow,
-            )
+            self.assertIn(f"group: ${{{{ github.workflow }}}}-${{{{ {key} }}}}", workflow)
             self.assertIn("cancel-in-progress: true", workflow)
 
     def test_run_ci_includes_schema_generated_output_freshness(self) -> None:
