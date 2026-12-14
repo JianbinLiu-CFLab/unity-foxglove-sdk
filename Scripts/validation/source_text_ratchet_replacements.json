@@ -4894,7 +4894,7 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunTransportProviderTests/ProbeTransportProvider.cs",
       "validation_flag": "",
       "class": "HARNESS_BLOB",
-      "base_signature": "3472e314c4f4a22d76b0f799533a8922aa1d5ea1",
+      "base_signature": "c786b86fc67da457cb99110368aea2ec51fbc2c9",
       "head_signature": "080ea405e4d9404fe837951b7467bf5bb1fcfffd",
       "reason": "Let the split FoxRun transport test classes use the shared fixtures.",
       "replacement": "Bind the reviewed change to its exact Git blob pair."
@@ -4904,8 +4904,8 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "a95d7b1e278795ac0d0ea6a3dcf70e2e29669816",
-      "head_signature": "384f48473848e192841be054a87f60af1c821ad4",
-      "reason": "Call the generated fanout test through its new class.",
+      "head_signature": "4142e03ffc7a9e901cf7715faef018bdea24716c",
+      "reason": "Call the capture and generated fanout tests through their new classes.",
       "replacement": "Bind the reviewed change to its exact Git blob pair."
     },
     {
@@ -5039,7 +5039,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "833a8da16339f06ad38e4dd2750239780808aceca04f4fd85448190c60a65762",
-      "head_signature": "057fc9521dfe19e6b383f5846f3bb206d0c3c24ef2974a25af5188eaaf8d2494",
+      "head_signature": "7ed40eb6de062ada6bb04a897064e783b2ff2f2a2dcd81eff3585d1caae74adb",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
     },
