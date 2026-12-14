@@ -168,17 +168,19 @@ class PushEvidenceTests(unittest.TestCase):
             [
                 {
                     "workflow_runs": [
-                        {"event": "push", "head_branch": "main", "conclusion": "cancelled", "head_sha": m1},
-                        {"event": "push", "head_branch": "main", "conclusion": "failure", "head_sha": m1},
-                        {"event": "push", "head_branch": "main", "conclusion": "success", "head_sha": m0},
+                        {"id": 102, "event": "push", "head_branch": "main", "conclusion": "cancelled", "head_sha": m1},
+                        {"id": 101, "event": "push", "head_branch": "main", "conclusion": "failure", "head_sha": m1},
+                        {"id": 100, "event": "push", "head_branch": "main", "conclusion": "success", "head_sha": m0},
                     ]
-                }
+                },
+                {"jobs": [{"name": JOB, "conclusion": "success"}]},
             ],
             extra_args=["--emit-verified-base", "--branch", "main"],
         )
         self.assertEqual(f"covered=false\nverified_base={m0}\n", output)
-        self.assertEqual(1, len(paths))
+        self.assertEqual(2, len(paths))
         self.assertIn("event=push&branch=main&status=completed", paths[0])
+        self.assertIn("/actions/runs/100/jobs", paths[1])
 
         decision, _entries = ci_scope.evaluate_scope(
             self.repo,
@@ -189,6 +191,110 @@ class PushEvidenceTests(unittest.TestCase):
             lane="dotnet",
         )
         self.assertTrue(decision.windows_ros2_native)
+
+    def test_successful_push_with_required_but_skipped_native_does_not_advance_verified_base(self) -> None:
+        """A green push run where the target job was skipped (e.g. runner disabled) must not advance verified_base."""
+        m0 = self.base
+        # M1: native change merged while runner disabled -> push workflow succeeded, target job skipped.
+        self._run_git("switch", "-qc", "native-disabled")
+        native_file = self.repo / "Packages/dev.unity2foxglove.sdk/Runtime/NativeChange.cs"
+        native_file.parent.mkdir(parents=True, exist_ok=True)
+        native_file.write_text("class NativeChange {}\n", encoding="utf-8")
+        self._run_git("add", "-A")
+        self._run_git("commit", "-qm", "native change while runner disabled")
+        self._run_git("switch", "-q", "main")
+        self._run_git("merge", "-q", "--no-ff", "-m", "Merge native-disabled", "native-disabled")
+        m1 = self._run_git("rev-parse", "HEAD")
+
+        # M2: docs-only commit while runner still disabled -> workflow succeeded, target job skipped.
+        docs2 = self.repo / "docs/m2.md"
+        docs2.parent.mkdir(parents=True, exist_ok=True)
+        docs2.write_text("m2\n", encoding="utf-8")
+        self._run_git("add", "-A")
+        self._run_git("commit", "-qm", "docs m2")
+        m2 = self._run_git("rev-parse", "HEAD")
+
+        # M3: docs-only commit after runner re-enabled -> must still see M1 native debt via M0..M3.
+        docs3 = self.repo / "docs/m3.md"
+        docs3.write_text("m3\n", encoding="utf-8")
+        self._run_git("add", "-A")
+        self._run_git("commit", "-qm", "docs m3")
+        m3 = self._run_git("rev-parse", "HEAD")
+
+        output, _paths = self._covered(
+            m2,
+            [
+                {
+                    "workflow_runs": [
+                        {"id": 202, "event": "push", "head_branch": "main", "conclusion": "success", "head_sha": m2},
+                        {"id": 201, "event": "push", "head_branch": "main", "conclusion": "success", "head_sha": m1},
+                        {"id": 200, "event": "push", "head_branch": "main", "conclusion": "success", "head_sha": m0},
+                    ]
+                },
+                {"jobs": [{"name": JOB, "conclusion": "skipped"}]},
+                {"jobs": [{"name": JOB, "conclusion": "skipped"}]},
+                {"workflow_runs": [{"id": 301}]},
+                {"jobs": [{"name": JOB, "conclusion": "skipped"}]},
+                {"jobs": [{"name": JOB, "conclusion": "success"}]},
+            ],
+            extra_args=["--emit-verified-base", "--branch", "main"],
+        )
+        self.assertEqual(f"covered=false\nverified_base={m0}\n", output)
+
+        decision, _entries = ci_scope.evaluate_scope(
+            self.repo,
+            event="push",
+            before=m0,
+            head=m3,
+            push_covered=False,
+            lane="dotnet",
+        )
+        self.assertTrue(decision.windows_ros2_native)
+
+    def test_verified_base_advances_for_push_covered_by_passing_pr_native_job(self) -> None:
+        """A merged PR whose pull_request run passed the target job legitimately advances verified_base."""
+        self._run_git("switch", "-qc", "native-tested")
+        native_file = self.repo / "Packages/dev.unity2foxglove.sdk/Runtime/NativeTested.cs"
+        native_file.parent.mkdir(parents=True, exist_ok=True)
+        native_file.write_text("class NativeTested {}\n", encoding="utf-8")
+        self._run_git("add", "-A")
+        self._run_git("commit", "-qm", "native tested on PR")
+        self._run_git("switch", "-q", "main")
+        self._run_git("merge", "-q", "--no-ff", "-m", "Merge native-tested", "native-tested")
+        m1 = self._run_git("rev-parse", "HEAD")
+
+        docs = self.repo / "docs/after-tested.md"
+        docs.parent.mkdir(parents=True, exist_ok=True)
+        docs.write_text("docs\n", encoding="utf-8")
+        self._run_git("add", "-A")
+        self._run_git("commit", "-qm", "docs after tested native PR")
+        m2 = self._run_git("rev-parse", "HEAD")
+
+        output, _paths = self._covered(
+            m1,
+            [
+                {
+                    "workflow_runs": [
+                        {"id": 401, "event": "push", "head_branch": "main", "conclusion": "success", "head_sha": m1},
+                    ]
+                },
+                {"jobs": [{"name": JOB, "conclusion": "skipped"}]},
+                {"workflow_runs": [{"id": 501}]},
+                {"jobs": [{"name": JOB, "conclusion": "success"}]},
+            ],
+            extra_args=["--emit-verified-base", "--branch", "main"],
+        )
+        self.assertEqual(f"covered=false\nverified_base={m1}\n", output)
+
+        decision, _entries = ci_scope.evaluate_scope(
+            self.repo,
+            event="push",
+            before=m1,
+            head=m2,
+            push_covered=False,
+            lane="dotnet",
+        )
+        self.assertFalse(decision.windows_ros2_native)
 
     def test_verified_base_fails_closed_when_api_fails_or_no_green_ancestor(self) -> None:
         """Missing or failed verified_base lookups emit empty base so ci_scope fails closed."""
@@ -201,8 +307,9 @@ class PushEvidenceTests(unittest.TestCase):
 
         for label, responses in (
             ("api error", [subprocess.CalledProcessError(1, "gh")]),
-            ("only cancelled", [{"workflow_runs": [{"event": "push", "head_branch": "main", "conclusion": "cancelled", "head_sha": self.base}]}]),
-            ("unrelated branch", [{"workflow_runs": [{"event": "push", "head_branch": "other", "conclusion": "success", "head_sha": self.base}]}]),
+            ("only cancelled", [{"workflow_runs": [{"id": 1, "event": "push", "head_branch": "main", "conclusion": "cancelled", "head_sha": self.base}]}]),
+            ("unrelated branch", [{"workflow_runs": [{"id": 2, "event": "push", "head_branch": "other", "conclusion": "success", "head_sha": self.base}]}]),
+            ("skipped job only", [{"workflow_runs": [{"id": 3, "event": "push", "head_branch": "main", "conclusion": "success", "head_sha": self.base}]}, {"jobs": [{"name": JOB, "conclusion": "skipped"}]}]),
         ):
             with self.subTest(label):
                 output, _paths = self._covered(

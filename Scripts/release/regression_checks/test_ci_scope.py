@@ -125,6 +125,8 @@ class CiScopeTests(unittest.TestCase):
                 "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Runtime/Msg.cs",
                 "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Foo.dll",
                 "Tools/source_text_delegate_targets/FoxDelegateTargets.props",
+                "Scripts/validation/source_text_delegate_targets.tsv",
+                "NuGet.config",
                 "Scripts/validation/source_text_inventory_behavior.py",
                 "Scripts/release/ci_scope.py",
                 "Scripts/release/push_evidence.py",
@@ -594,7 +596,7 @@ class CiScopeTests(unittest.TestCase):
         self.assertIn('if [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "true" ] && [ "$WINDOWS_ROS2_NATIVE_REQUIRED" != "false" ]', dotnet_text)
 
     def test_windows_ros2_native_patterns_cover_every_native_csproj_and_props_input(self) -> None:
-        """Every Compile, Import, and HintPath enabled under IncludeRos2ForUnityNative=true must trigger."""
+        """Recursively verify every Compile, Import, ProjectReference, AdditionalFiles, Analyzer, and HintPath."""
         excluded_conditions = (
             "IncludeRos2Bridge",
             "IncludeManagerProductionBoundary",
@@ -602,36 +604,71 @@ class CiScopeTests(unittest.TestCase):
             "IncludeFoxRunEditorDiscoverySurface",
             "IncludeClientEventManagerSurface",
         )
-        project_files = (
-            ROOT / "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props",
+        queue: list[Path] = [
             ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
-        )
-        checked_inputs = 0
-        for project_file in project_files:
-            base_dir = project_file.parent.relative_to(ROOT).as_posix()
+            ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Directory.Build.props",
+        ]
+        visited: set[Path] = set()
+        checked_inputs: set[str] = set()
+        while queue:
+            project_file = queue.pop(0).resolve()
+            if project_file in visited:
+                continue
+            visited.add(project_file)
+            sibling_props = project_file.parent / "Directory.Build.props"
+            if sibling_props.is_file() and sibling_props.resolve() not in visited:
+                queue.append(sibling_props)
+            rel_project = project_file.relative_to(ROOT.resolve()).as_posix()
+            self.assertTrue(
+                ci_scope.matches_windows_ros2_native(rel_project),
+                f"{rel_project} is part of the MSBuild graph but not covered by ci_scope windows_ros2_native",
+            )
+            base_dir = project_file.parent.relative_to(ROOT.resolve()).as_posix()
             xml_root = ET.fromstring(project_file.read_text(encoding="utf-8"))
             for elem in xml_root.iter():
                 tag = elem.tag.split("}")[-1]
                 condition = elem.attrib.get("Condition", "")
                 if any(marker in condition for marker in excluded_conditions):
                     continue
-                raw_paths: list[str] = []
-                if tag == "Compile" and elem.attrib.get("Include"):
-                    raw_paths.extend(p.strip() for p in elem.attrib["Include"].split(";") if p.strip())
+                raw_paths: list[tuple[str, str]] = []
+                if tag in {"Compile", "AdditionalFiles", "Analyzer", "ProjectReference"} and elem.attrib.get("Include"):
+                    raw_paths.extend(
+                        (tag, item.strip())
+                        for item in elem.attrib["Include"].split(";")
+                        if item.strip()
+                    )
                 elif tag == "Import" and elem.attrib.get("Project"):
-                    raw_paths.append(elem.attrib["Project"].strip())
+                    raw_paths.append((tag, elem.attrib["Project"].strip()))
                 elif tag == "HintPath" and elem.text and elem.text.strip():
-                    raw_paths.append(elem.text.strip())
-                for raw in raw_paths:
-                    normalized = raw.replace("$(MSBuildThisFileDirectory)", "").replace("\\", "/")
-                    resolved = posixpath.normpath(posixpath.join(base_dir, normalized))
+                    raw_paths.append((tag, elem.text.strip()))
+                for item_tag, raw in raw_paths:
+                    normalized = (
+                        raw.replace("$(MSBuildThisFileDirectory)", "")
+                        .replace("$(FoxDelegateTargetsRepoRoot)", "")
+                        .replace("\\", "/")
+                    )
+                    if raw.startswith("$(FoxDelegateTargetsRepoRoot)"):
+                        resolved = posixpath.normpath(normalized)
+                    else:
+                        resolved = posixpath.normpath(posixpath.join(base_dir, normalized))
                     sample = resolved.replace("**/*", "Sub/Sample").replace("*", "Sample")
-                    checked_inputs += 1
+                    checked_inputs.add(sample)
                     self.assertTrue(
                         ci_scope.matches_windows_ros2_native(sample),
-                        f"{project_file.name}: {raw} -> {sample} is not covered by ci_scope windows_ros2_native",
+                        f"{rel_project} ({item_tag}): {raw} -> {sample} is not covered by ci_scope windows_ros2_native",
                     )
-        self.assertGreater(checked_inputs, 50)
+                    if item_tag in {"Import", "ProjectReference"} and "*" not in resolved:
+                        nested = ROOT / resolved
+                        self.assertTrue(nested.is_file(), f"Missing transitive MSBuild file: {resolved}")
+                        queue.append(nested)
+        visited_rel = {path.relative_to(ROOT.resolve()).as_posix() for path in visited}
+        self.assertIn("Tools/source_text_delegate_targets/FoxDelegateTargets.props", visited_rel)
+        self.assertIn("Tools/source_text_delegate_targets/Directory.Build.props", visited_rel)
+        self.assertIn("Tools/source_text_delegate_targets/Unity2Foxglove.SourceTextDelegateTargets.csproj", visited_rel)
+        self.assertIn("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props", visited_rel)
+        self.assertIn("Scripts/validation/source_text_delegate_targets.tsv", checked_inputs)
+        self.assertTrue(ci_scope.matches_windows_ros2_native("NuGet.config"))
+        self.assertGreater(len(checked_inputs), 60)
 
 
 if __name__ == "__main__":
