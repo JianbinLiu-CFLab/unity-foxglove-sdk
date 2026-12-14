@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -163,7 +165,8 @@ class SourceTextInventoryCsvMigrationTests(_FixtureSupport, unittest.TestCase):
                 )
             )
             self.assertIn("migration_args=()", script)
-            guard = script.split("migration_args=()", 1)[0]
+            self.assertIn("trusted_base_ready=false", script)
+            guard = script.split("trusted_base_ready=false", 1)[0]
             guard = guard.replace(
                 "fe195f288a3df0c9754056ef2d84c095c2e98cf7", minimum
             )
@@ -185,10 +188,10 @@ class SourceTextInventoryCsvMigrationTests(_FixtureSupport, unittest.TestCase):
             environment["RUNNER_TEMP"] = converted
             environment["SOURCE_TEXT_INVENTORY_BASE_SHA"] = base
 
-            def run_guard():
+            def run_guard(script=guard):
                 """Run the extracted workflow guard in the fixture repository."""
                 return subprocess.run(
-                    [str(bash_path), "-lc", guard],
+                    [str(bash_path), "-lc", script],
                     cwd=fixture,
                     env=environment,
                     capture_output=True,
@@ -202,6 +205,25 @@ class SourceTextInventoryCsvMigrationTests(_FixtureSupport, unittest.TestCase):
             rejected = run_guard()
             self.assertNotEqual(0, rejected.returncode)
             self.assertIn("immutable base checker", rejected.stderr)
+
+            digest = hashlib.sha256()
+            for path in sorted(validation.glob("source_text_inventory*.py")):
+                digest.update(path.relative_to(fixture).as_posix().encode("utf-8") + b"\0")
+                digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+            approvals = re.findall(
+                r'"base_revision": "([0-9a-f]{40})",\s*"checker_sha256": "([0-9a-f]{64})"', guard
+            )
+            self.assertTrue(approvals)
+            for revision, checker_sha in approvals:
+                with self.subTest(revision=revision):
+                    pinned = minimum if revision == minimum else base
+                    environment["SOURCE_TEXT_INVENTORY_BASE_SHA"] = pinned
+                    approved = guard.replace(revision, pinned)
+                    rejected = run_guard(approved)
+                    self.assertNotEqual(0, rejected.returncode)
+                    self.assertIn("migration checker SHA-256 does not match", rejected.stderr)
+                    accepted = run_guard(approved.replace(checker_sha, digest.hexdigest()))
+                    self.assertEqual(0, accepted.returncode, accepted.stderr)
 
     def test_missing_file_targets_are_unresolved(self):
         """A reader path must resolve to an existing repository file."""

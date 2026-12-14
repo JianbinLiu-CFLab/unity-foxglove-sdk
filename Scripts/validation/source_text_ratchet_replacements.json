@@ -4,10 +4,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138UValidation.cs",
       "validation_flag": "--phase138u",
       "class": "HARNESS",
-      "base_signature": "0e4d779d5f1225813bdafe9e60e65185138a235dca08d5701d6cd5cf5c72ff51",
-      "head_signature": "05ba23a8244301aec1b5844747d935918e8abe0357de572cfd689dc915e35add",
-      "reason": "Remove duplicate import and generated-message namespace predicates while preserving LiDAR validation and its namespace declaration guard.",
-      "replacement": "--phase138s still rejects all five SDK isolation mutations. --phase138u retains the directory reader and rejects the namespace declaration mutation."
+      "base_signature": "05ba23a8244301aec1b5844747d935918e8abe0357de572cfd689dc915e35add",
+      "head_signature": "4587010f86e9f6041bc3aadca80641888b4a0969786f6de164a56d3f6b4d52c9",
+      "reason": "The entry drops its directory-wide predicates and keeps every other scoped check.",
+      "replacement": "Plan 224 Unity behavior tests and the retained checks in the same validation entry."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
@@ -22,10 +22,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
       "validation_flag": "--phase138t",
       "class": "HARNESS",
-      "base_signature": "d60d0a8cfd8e2d88c527b9a379d4f70d3a8385f53d54d36582b821b5393e191f",
-      "head_signature": "baf0e976648b261bf4bd86becf42ecbbb49ba46b8930281038900c9dd4a60fb2",
-      "reason": "Retire six duplicate package-wide ROS2 isolation predicates while retaining all camera and native transport checks.",
-      "replacement": "--phase138s retains all six predicates and rejects their corresponding fixture inputs."
+      "base_signature": "baf0e976648b261bf4bd86becf42ecbbb49ba46b8930281038900c9dd4a60fb2",
+      "head_signature": "2fcfc3f8e2f95c3002cbcad72d6a02fa603ffb3dabfaff5effe48fb189bfc875",
+      "reason": "The entry drops its directory-wide predicates and keeps every other scoped check.",
+      "replacement": "Plan 224 Unity behavior tests and the retained checks in the same validation entry."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_33Validation.cs",
@@ -2068,10 +2068,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
       "validation_flag": "--phase138m",
       "class": "HARNESS",
-      "base_signature": "954f6bc7311521cb890f433bc4d0a79a9a0a200c038b523a50a0cb8d9a0adcb4",
-      "head_signature": "6ed109d8072850d8fbea3bbc3d14d2463e6e0c9a78e57dfee78311fdfc8b42ba",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "6ed109d8072850d8fbea3bbc3d14d2463e6e0c9a78e57dfee78311fdfc8b42ba",
+      "head_signature": "42a5abe8da669313e6d0b4f012de313ad08c4008081cd9a447b9f4c13f990ad7",
+      "reason": "The entry drops its directory-wide predicates and keeps every other scoped check.",
+      "replacement": "Plan 224 Unity behavior tests and the retained checks in the same validation entry."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138PValidation.cs",
@@ -2101,10 +2101,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
       "validation_flag": "--phase138s",
       "class": "HARNESS",
-      "base_signature": "e177f7ca9a3e2590680174d764603be162faf31931edc464abdad6378304deb3",
-      "head_signature": "bafb258cd00a824b032639b771c65eb85cd0a25513270fe8b4f179dc49add710",
-      "reason": "Bind the exact validation harness after the reviewed duplicate or obsolete predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "bafb258cd00a824b032639b771c65eb85cd0a25513270fe8b4f179dc49add710",
+      "head_signature": "412a7b40b06d5a7fdbd3409508e8bb3aa448de73bf4c3d5eddce7554d7410aa5",
+      "reason": "The entry drops its directory-wide predicates and keeps every other scoped check.",
+      "replacement": "Plan 224 Unity behavior tests and the retained checks in the same validation entry."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_16Validation.cs",
@@ -6347,6 +6347,78 @@
       "head_signature": "063715b6942c428077add4c0603f32a0248dafbb63591ffcd70d56be00645dab",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase94Validation/ReadExact.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "7df0689450cab5cdf9203a94981001c179baaac4",
+      "head_signature": "05bf04daffbb0f7736470236ee3e92c09cdb6056",
+      "reason": "Approve only this zero-row partial blob after removing the unused Manager directory reader.",
+      "replacement": "ManagerOrdinaryBridgePublishTests and both runtime delegate manifest variants."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase94Validation/ReadExact.cs",
+      "validation_flag": "ReadRepoDirectoryText",
+      "class": "READER",
+      "base_signature": "1a268fd47b8b8188f4214e486470d41aaaa853553edf3b90a006528a4b572d76",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
+      "validation_flag": "ReadDirectory",
+      "class": "READER",
+      "base_signature": "a33ca30abd835c67550f4356b7dabcd74b01a107d876abfd0322afcdd1d594bd",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
+      "validation_flag": "ReadDirectory",
+      "class": "READER",
+      "base_signature": "432fc0a4da523baee572637e66f634f4a7a76fed5e6f66f9f37e4dd475a31223",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
+      "validation_flag": "ReadDirectory",
+      "class": "READER",
+      "base_signature": "67d3b1c1980bdb1233ca882b9aa6ff2dd763747300c28459ee040e33d865d08a",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138UValidation.cs",
+      "validation_flag": "ReadDirectory",
+      "class": "READER",
+      "base_signature": "e45cd789499282396c81d7845e1f636ff7d4ab8542cd6f220f2c5a8fdf711388",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Delete the directory reader after its last consumer moves to executed tests.",
+      "replacement": "Plan 224 bounded Unity test contracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase94Validation.cs",
+      "validation_flag": "--phase94",
+      "class": "HARNESS",
+      "base_signature": "4f8f346a5288285d91970e914141fc387a11abccb3e8a5093693c73b1c5687a3",
+      "head_signature": "6e74038cf4c24bf317a0f8655ac96de07dd352fe53e27f646b7995bed17f55c3",
+      "reason": "The entry drops its directory-wide predicates and keeps every other scoped check.",
+      "replacement": "Plan 224 Unity behavior tests and the retained checks in the same validation entry."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase94Validation.cs",
+      "validation_flag": "--phase94",
+      "class": "C",
+      "base_signature": "9faee182a683d2c2d18d418d89f9397f5198b06273f9528c96fdb45949b42563",
+      "head_signature": "ba165f9502bb2f63de50cf290fe9b4c2d03e54082f2a234d5c242aae34e714af",
+      "reason": "The Bridge Provider predicates stay after the Manager directory predicates leave the same check.",
+      "replacement": "ManagerOrdinaryBridgePublishTests covers the Manager route; the remaining Class C count is unchanged."
     }
   ],
   "required_behavior_runs": {
@@ -6589,7 +6661,13 @@
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro",
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwRejectsUnbundledSelectionsBeforeCreatingANativeContext",
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections",
-      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.EnvironmentRestorationWaitsForTheLastContextOwner"
+      "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.EnvironmentRestorationWaitsForTheLastContextOwner",
+      "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.UnitySelectsTheSdkEditorForFoxgloveManager",
+      "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.InspectorInstancesRestoreTheirOwnFoldoutState",
+      "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
+      "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkPlayerAssembliesCompileWithoutOptionalRosAssemblies",
+      "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkRuntimeCompilesWithoutOptionalRosAssemblies",
+      "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.IsolationCompilerRejectsRosImportsTypesAndNamespaceOwnership"
     ],
     "unity-playmode": [
       "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
@@ -6603,7 +6681,9 @@
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ModelColorOverrideRestoresBaseline",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ModelWithoutOverrideLeavesCubeColorOnTheSameTarget",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesApplyExplicitZeroDimensions",
-      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesPreserveScaleWhenDimensionsAreMissing"
+      "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesPreserveScaleWhenDimensionsAreMissing",
+      "Unity2Foxglove.Tests.PlayMode.ManagerOrdinaryBridgePublishTests.ManagerSendsNeutralCameraFrameToTheSelectedBridge",
+      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.NativePublisherDeliveryTests.OptionalProviderDeliversCameraAndTransformFrames"
     ],
     "windows-ros2-native": [
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.HiddenRecordingCannotConsumeUnavailableSelectedProvider",

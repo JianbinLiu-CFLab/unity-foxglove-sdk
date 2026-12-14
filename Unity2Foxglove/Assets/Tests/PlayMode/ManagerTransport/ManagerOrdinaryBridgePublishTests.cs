@@ -1,0 +1,184 @@
+using System;
+using System.Buffers.Binary;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Schemas.Camera;
+using Unity2Foxglove.Ros2Bridge;
+using Unity2Foxglove.Ros2Bridge.Protocol;
+using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace Unity2Foxglove.Tests.PlayMode
+{
+    [Category("DirectoryValidationMigration")]
+    public sealed class ManagerOrdinaryBridgePublishTests
+    {
+        [UnityTest]
+        public IEnumerator ManagerSendsNeutralCameraFrameToTheSelectedBridge()
+        {
+            const string topic = "/u2f_test/manager_camera";
+            const ulong timeNs = 1_712_345_678_901_234_567;
+            var bytes = new byte[] { 0xff, 0xd8, 0x11, 0xff, 0xd9 };
+            var frame = new SensorCompressedImageFrame(timeNs, "manager_camera", bytes, "jpeg");
+            var request = new FoxRunOrdinaryPayloadRequest("manager-camera", topic,
+                typeof(SensorCompressedImageFrame).FullName, frame, timeNs, 7, FoxRunDeliveryPolicy.ProviderDefault);
+            var receiver = new TcpListener(IPAddress.Loopback, 0);
+            var host = new GameObject(nameof(ManagerOrdinaryBridgePublishTests));
+            host.SetActive(false);
+            Task<(U2R2Message Message, byte[] Payload)> received = null;
+
+            try
+            {
+                receiver.Start(1);
+                received = ReceiveBridgePublish(receiver);
+
+                var manager = host.AddComponent<FoxgloveManager>();
+                var provider = host.AddComponent<Ros2BridgeTransportProvider>();
+                SetTransportConfiguration(manager, "_startOnEnable", false);
+                SetTransportConfiguration(provider, "_port", ((IPEndPoint)receiver.LocalEndpoint).Port);
+
+                var references = typeof(FoxgloveManager).Assembly.GetReferencedAssemblies();
+                var providerAssembly = typeof(Ros2BridgeTransportProvider).Assembly.GetName().Name;
+                Assert.That(references.Select(reference => reference.Name), Has.None.EqualTo(providerAssembly));
+                Assert.That(manager.PublishOrdinaryTransports(in request).Matched, Is.Zero);
+                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+                    subscriptionsEnabled: false, subscribeTransportId: null);
+                host.SetActive(true);
+
+                var deadline = Time.realtimeSinceStartupAsDouble + 15;
+                FoxRunOrdinaryTransportFanoutResult published = default;
+                while (!published.AnyAccepted && !received.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    published = manager.PublishOrdinaryTransports(in request);
+                    yield return null;
+                }
+
+                if (received.IsFaulted)
+                    received.GetAwaiter().GetResult();
+                Assert.That(manager.IsRunning, Is.False, "The WebSocket server must remain stopped.");
+                Assert.That(manager.ActiveFoxRunTransportSession?.PublishTransportIds, Is.EqualTo(new[] { provider.Id }));
+                Assert.That(published.Matched, Is.EqualTo(1));
+                Assert.That(published.Accepted, Is.EqualTo(1));
+
+                while (!received.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Assert.That(received.IsCompleted, Is.True, provider.GetStatsSnapshot().LastError);
+                var publication = received.GetAwaiter().GetResult();
+                Assert.That(publication.Message.Topic, Is.EqualTo(topic));
+                Assert.That(publication.Message.SchemaName, Is.EqualTo("sensor_msgs/msg/CompressedImage"));
+                Assert.That(publication.Message.LogTimeNs, Is.EqualTo(timeNs));
+                var payload = new Ros2CdrReader(publication.Payload);
+                Assert.That(payload.ReadInt32(), Is.EqualTo(1712345678));
+                Assert.That(payload.ReadUInt32(), Is.EqualTo(901234567));
+                Assert.That(payload.ReadString(), Is.EqualTo("manager_camera"));
+                Assert.That(payload.ReadString(), Is.EqualTo("jpeg"));
+                Assert.That(payload.ReadByteArray(), Is.EqualTo(bytes));
+                Assert.That(payload.RemainingBytes, Is.Zero);
+
+                manager.enabled = false;
+                Assert.That(manager.PublishOrdinaryTransports(in request).Matched, Is.Zero);
+            }
+            finally
+            {
+                host.SetActive(false);
+                Object.Destroy(host);
+                receiver.Stop();
+                if (received != null && !received.IsCompletedSuccessfully)
+                    _ = received.ContinueWith(task => _ = task.Exception, TaskContinuationOptions.OnlyOnFaulted);
+            }
+        }
+
+        private static void SetTransportConfiguration(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, fieldName);
+            field.SetValue(target, value);
+        }
+
+        private static async Task<(U2R2Message Message, byte[] Payload)> ReceiveBridgePublish(TcpListener listener)
+        {
+            using var client = await listener.AcceptTcpClientAsync().ConfigureAwait(false);
+            client.ReceiveTimeout = 12000;
+            client.SendTimeout = 12000;
+            using var stream = client.GetStream();
+
+            var helloFrame = ReadBridgeFrame(stream);
+            var hello = U2R2ProtocolCodec.ParseV2(helloFrame);
+            Assert.That(hello.Operation, Is.EqualTo(U2R2Operation.Hello));
+            var acknowledgement = new JObject
+            {
+                ["protocolVersion"] = 2,
+                ["op"] = "hello_ack",
+                ["requestId"] = hello.RequestId,
+                ["connectionGeneration"] = 1,
+                ["sessionId"] = "u2f-manager-contract",
+                ["status"] = "ok",
+                ["capabilities"] = helloFrame.Header["capabilities"].DeepClone()
+            };
+            WriteBridgeReply(stream, acknowledgement);
+
+            var preparation = U2R2ProtocolCodec.ParseV2(ReadBridgeFrame(stream));
+            Assert.That(preparation.Operation, Is.EqualTo(U2R2Operation.PreparePublisher));
+            WriteBridgeReply(stream, BridgeSuccess(preparation, "publisher_ready"));
+
+            var publishFrame = ReadBridgeFrame(stream);
+            var publish = U2R2ProtocolCodec.ParseV2(publishFrame);
+            Assert.That(publish.Operation, Is.EqualTo(U2R2Operation.Publish));
+            var response = BridgeSuccess(publish, "publish_result");
+            response["messageId"] = publish.MessageId;
+            WriteBridgeReply(stream, response);
+            return (publish, publishFrame.Payload.ToArray());
+        }
+
+        private static JObject BridgeSuccess(U2R2Message request, string operation)
+            => new JObject
+            {
+                ["protocolVersion"] = 2,
+                ["op"] = operation,
+                ["requestId"] = request.RequestId,
+                ["connectionGeneration"] = request.ConnectionGeneration,
+                ["sessionId"] = request.SessionId,
+                ["status"] = "ok"
+            };
+
+        private static void WriteBridgeReply(Stream stream, JObject header)
+        {
+            var bytes = U2R2ProtocolCodec.EncodeFrame(header, Array.Empty<byte>());
+            stream.Write(bytes, 0, bytes.Length);
+        }
+
+        private static U2R2Frame ReadBridgeFrame(Stream stream)
+        {
+            var fixedHeader = new byte[16];
+            ReadBridgeBytes(stream, fixedHeader, 0);
+            var headerSize = BinaryPrimitives.ReadUInt32LittleEndian(fixedHeader.AsSpan(8, 4));
+            var payloadSize = BinaryPrimitives.ReadUInt32LittleEndian(fixedHeader.AsSpan(12, 4));
+            Assert.That((long)headerSize + payloadSize, Is.InRange(1, 64 * 1024));
+            var frame = new byte[fixedHeader.Length + (int)headerSize + (int)payloadSize];
+            fixedHeader.CopyTo(frame, 0);
+            ReadBridgeBytes(stream, frame, fixedHeader.Length);
+            return U2R2ProtocolCodec.DecodeFrame(frame);
+        }
+
+        private static void ReadBridgeBytes(Stream stream, byte[] buffer, int offset)
+        {
+            while (offset < buffer.Length)
+            {
+                var read = stream.Read(buffer, offset, buffer.Length - offset);
+                if (read == 0)
+                    throw new EndOfStreamException("Bridge closed the connection during the test frame.");
+                offset += read;
+            }
+        }
+    }
+}

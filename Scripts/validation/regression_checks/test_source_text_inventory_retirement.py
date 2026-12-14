@@ -284,3 +284,93 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                     self.assertIn("helper=SourceTypeGuards", output)
                 self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_CHANGED", output)
                 self.assertNotIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
+
+    def _run_reader_deletion(self, *, reader_approval="exact", change_other_reader=False, stale_harness=False):
+        """Exercise a directory reader deletion and a harness transition in the same file."""
+        from Scripts.validation.source_text_inventory import inventory
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _helper_signature_records, _ratchet_harness_signature, RATCHET_REPLACEMENTS_PATH,
+        )
+
+        read_directory = (
+            "    private static string ReadDirectory(string path) {\n"
+            '        return string.Concat(Directory.GetFiles(path, "*.cs").Select(File.ReadAllText));\n'
+            "    }\n"
+        )
+        source = (
+            "public static class FixtureValidation {\n"
+            '    public static void Validate() { ReadDirectory("Packages/fixture/Runtime"); SourceGuards(); }\n'
+            f"{read_directory}"
+            "    private static void SourceGuards() {\n"
+            '        var source = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+            '        Check(source.Contains("Product"));\n'
+            "    }\n"
+            "}\n"
+        )
+        candidate = source.replace(read_directory, "").replace(
+            'ReadDirectory("Packages/fixture/Runtime"); ', "",
+        )
+        if change_other_reader:
+            candidate = candidate.replace('        Check(source.Contains("Product"));', (
+                "        var length = source.Length;\n"
+                '        Check(source.Contains("Product"));'
+            ))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._git_fixture(directory, validation_text=source)
+            fixture = "Packages/fixture/Tests/Runtime/FixtureValidation.cs"
+            file = root / fixture
+            key = (fixture.lower(), "--phase-fixture")
+            base_rows = inventory(root)
+            file.write_text(candidate, encoding="utf-8")
+            head_rows = inventory(root)
+            file.write_text(source, encoding="utf-8")
+            entries = [{
+                "file": fixture, "validation_flag": key[1], "class": "HARNESS",
+                "base_signature": _ratchet_harness_signature(base_rows, key),
+                "head_signature": (
+                    hashlib.sha256(b"stale harness").hexdigest()
+                    if stale_harness else _ratchet_harness_signature(head_rows, key)
+                ),
+                "reason": "The reviewed validation drops its unused directory read.",
+                "replacement": "FixtureValidation.SourceGuards",
+            }]
+            if reader_approval != "missing":
+                entries.append({
+                    "file": fixture, "validation_flag": "ReadDirectory", "class": "READER",
+                    "base_signature": _helper_signature_records(source)["ReadDirectory"],
+                    "head_signature": hashlib.sha256(
+                        b"" if reader_approval == "exact" else b"other reader"
+                    ).hexdigest(),
+                    "reason": "The reviewed reader is deleted.",
+                    "replacement": "FixtureValidation.SourceGuards",
+                })
+            (root / RATCHET_REPLACEMENTS_PATH).write_text(
+                json.dumps({"replacements": entries}), encoding="utf-8",
+            )
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "trusted approvals"], check=True)
+            file.write_text(candidate, encoding="utf-8")
+            return self._run_fixture_gate(root)
+
+    def test_exact_reader_deletion_allows_exact_harness_approval(self):
+        """An exact trusted deletion can coexist with a separately approved harness change."""
+        code, output = self._run_reader_deletion()
+        self.assertEqual(0, code, output)
+        self.assertIn("SOURCE_TEXT_RATCHET_READER_APPROVED", output)
+        self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
+
+    def test_reader_deletion_still_requires_exact_reader_and_harness_approvals(self):
+        """Missing or stale approval and an unrelated reader edit all fail closed."""
+        for options, expected in (
+            ({"reader_approval": "missing"}, "SOURCE_TEXT_RATCHET_HELPER_CHANGED"),
+            ({"reader_approval": "stale"}, "SOURCE_TEXT_RATCHET_READER_CHANGED"),
+            ({"stale_harness": True}, "SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_MISMATCH"),
+            ({"change_other_reader": True}, "helper=SourceGuards"),
+        ):
+            with self.subTest(options=options):
+                code, output = self._run_reader_deletion(**options)
+                self.assertEqual(1, code, output)
+                self.assertIn(expected, output)
+                self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_CHANGED", output)
+                self.assertNotIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
