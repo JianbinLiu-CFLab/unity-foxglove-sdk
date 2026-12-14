@@ -109,6 +109,11 @@ def run_unity_gate_step(repo: Path, job: str, **environment: str) -> subprocess.
     workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
     job_body = re.split(r"\n  [\w-]+:\n", workflow.split(f"\n  {job}:\n", 1)[1], maxsplit=1)[0]
     script = textwrap.dedent(job_body.split("\n        run: |\n", 1)[1])
+    return run_workflow_bash(repo, script, **environment)
+
+
+def run_workflow_bash(repo: Path, script: str, **environment: str) -> subprocess.CompletedProcess[str]:
+    """Execute a workflow Bash step with the supplied environment."""
     bash = shutil.which("bash") or "bash"
     if os.name == "nt":
         git_bash = Path(shutil.which("git") or "git").parent.parent / "bin" / "bash.exe"
@@ -355,6 +360,13 @@ def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
                 prop_indent = jindent
             if jindent != prop_indent:
                 cursor += 1
+                continue
+            if jstripped.startswith("if:"):
+                cursor = _read_step_kv(lines, cursor, jstripped, prop_indent, job_data)
+                continue
+            if jstripped.startswith("needs:"):
+                raw_val = jstripped.split(":", 1)[1].strip()
+                job_data["needs"], cursor = _parse_runs_on_field(lines, cursor, raw_val, prop_indent)
                 continue
             if jstripped.startswith("runs-on:"):
                 raw_val = jstripped.split(":", 1)[1].strip()

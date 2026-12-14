@@ -53,7 +53,7 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Scripts/validation/source_text_delegate_targets\.tsv$"),
     re.compile(r"^NuGet\.config$"),
     re.compile(r"^Scripts/validation/source_text_inventory_behavior\.py$"),
-    re.compile(r"^Scripts/release/(?:ci_scope|push_evidence)\.py$"),
+    re.compile(r"^Scripts/release/(?:ci_scope|push_evidence|windows_ros2_native_filter)\.py$"),
     re.compile(r"^\.github/workflows/dotnet-tests\.yml$"),
 )
 
