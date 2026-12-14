@@ -1,6 +1,8 @@
+#if UNITY_EDITOR_WIN
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -8,7 +10,9 @@ using ROS2;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.Camera;
 using Unity2Foxglove.Ros2ForUnity.Native;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -18,6 +22,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
     public sealed class NativePublisherDeliveryTests
     {
         [UnityTest]
+        [Category("NativeBridgeDelivery")]
         public IEnumerator OptionalProviderDeliversCameraAndTransformFrames()
         {
             var suffix = Guid.NewGuid().ToString("N");
@@ -29,6 +34,16 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             var infoTopic = prefix + "/camera_info";
             const string anchorParent = "test_vehicle";
             const ulong stamp = 1_702_345_678_456_000_000;
+            var originalScene = SceneManager.GetActiveScene();
+            var fixtureScenePath = "Assets/Scenes/SampleScene.unity";
+            var fixtureLoad = SceneManager.LoadSceneAsync(
+                fixtureScenePath,
+                new LoadSceneParameters(LoadSceneMode.Additive));
+            while (!fixtureLoad.isDone)
+                yield return null;
+            var fixtureScene = SceneManager.GetSceneByPath(fixtureScenePath);
+            Assert.That(fixtureScene.IsValid() && fixtureScene.isLoaded, Is.True, fixtureScenePath);
+            var createdBridges = new List<GameObject>();
             var host = new GameObject(nameof(NativePublisherDeliveryTests));
             host.SetActive(false);
 
@@ -41,6 +56,16 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
 
             try
             {
+                Assert.That(SceneManager.SetActiveScene(fixtureScene), Is.True);
+                SceneManager.MoveGameObjectToScene(host, fixtureScene);
+                foreach (var existingManager in Object.FindObjectsByType<FoxgloveManager>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None))
+                {
+                    existingManager.enabled = false;
+                    Object.Destroy(existingManager.gameObject);
+                }
+                yield return null;
                 var manager = host.AddComponent<FoxgloveManager>();
                 SetNativeFixtureField(typeof(FoxgloveManager), manager, "_startOnEnable", false);
                 var provider = host.AddComponent<FoxRunRos2TransportProvider>();
@@ -63,6 +88,18 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 Assert.That(Ros2NativeOutputPolicy.Enabled, Is.False);
                 Assert.That(CameraFrameHandler<SensorRawImageFrame>(camera, nameof(camera.SensorRawImageReady)), Is.Null);
 
+                var lifecycle = typeof(Ros2NativeOutputPolicy).Assembly.GetType(
+                    "Unity2Foxglove.Ros2ForUnity.Native.Ros2ForUnityNativeBridgeLifecycleGate", throwOnError: true);
+                const BindingFlags staticMembers = BindingFlags.Static | BindingFlags.NonPublic;
+                var canBootstrap = lifecycle.GetProperty("CanBootstrapBridge", staticMembers);
+                var sceneDeadline = Time.realtimeSinceStartupAsDouble + 5;
+                while (!(bool)canBootstrap.GetValue(null) && Time.realtimeSinceStartupAsDouble < sceneDeadline)
+                    yield return null;
+                Assert.That((bool)canBootstrap.GetValue(null), Is.True, fixtureScene.path);
+
+                StartNativeBridge("Ros2ForUnityCameraNativeBridge", createdBridges);
+                StartNativeBridge("Ros2ForUnityTransformNativeBridge", createdBridges);
+
                 executor = Object.FindFirstObjectByType<ROS2UnityComponent>();
                 if (executor == null)
                     executor = host.AddComponent<ROS2UnityComponent>();
@@ -70,6 +107,19 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 while (!executor.Ok() && Time.realtimeSinceStartupAsDouble < startupDeadline)
                     yield return null;
                 Assert.That(executor.Ok(), Is.True, "The native R2FU executor did not initialize.");
+                foreach (var bridge in createdBridges)
+                    PrepareNativeBridge(bridge);
+                Assert.That(CameraFrameHandler<SensorCompressedImageFrame>(
+                    camera,
+                    nameof(camera.SensorCompressedImageReady)), Is.Not.Null);
+                Assert.That(CameraFrameHandler<SensorRawImageFrame>(
+                    camera,
+                    nameof(camera.SensorRawImageReady)), Is.Not.Null);
+                Assert.That(CameraFrameHandler<SensorCameraInfoFrame>(
+                    info,
+                    nameof(info.SensorCameraInfoReady)), Is.Not.Null);
+                Assert.That(transformSource.isActiveAndEnabled, Is.True);
+                Assert.That(FrameTransformHandler(transformSource), Is.Not.Null);
 
                 node = executor.CreateNode("u2f_dds_validation_" + suffix);
                 node.CreateSubscription<sensor_msgs.msg.CompressedImage>(compressedTopic, message =>
@@ -118,6 +168,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                         CameraFrameHandler<SensorCompressedImageFrame>(camera, nameof(camera.SensorCompressedImageReady))?.Invoke(imageFrame);
                         CameraFrameHandler<SensorRawImageFrame>(camera, nameof(camera.SensorRawImageReady))?.Invoke(rawFrame);
                         CameraFrameHandler<SensorCameraInfoFrame>(info, nameof(info.SensorCameraInfoReady))?.Invoke(infoFrame);
+                        InvokeTransformUpdate(transformSource);
                     }
                     if (!compressed.IsEmpty && !raw.IsEmpty && !calibration.IsEmpty
                         && transforms.Any(frame => frame.Child == cameraId)
@@ -156,9 +207,62 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     executor.RemoveNode(node);
                 host.SetActive(false);
                 Object.Destroy(host);
+                foreach (var bridge in createdBridges)
+                {
+                    bridge.SetActive(false);
+                    Object.Destroy(bridge);
+                }
+                SceneManager.SetActiveScene(originalScene);
+                if (fixtureScene.isLoaded)
+                    SceneManager.UnloadSceneAsync(fixtureScene);
             }
 
             yield return null;
+        }
+
+        private static void StartNativeBridge(string name, ICollection<GameObject> created)
+        {
+            var type = typeof(Ros2NativeOutputPolicy).Assembly.GetType(
+                "Unity2Foxglove.Ros2ForUnity.Native." + name, throwOnError: true);
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var instance = type.GetField("_instance", flags);
+            var existing = (Component)instance.GetValue(null);
+            type.GetMethod("Bootstrap", flags).Invoke(null, null);
+            var active = (Component)instance.GetValue(null);
+            Assert.That(active != null && active.gameObject.activeInHierarchy, Is.True, name);
+            if (existing == null)
+                created.Add(active.gameObject);
+        }
+
+        private static void PrepareNativeBridge(GameObject bridge)
+        {
+            var type = bridge.GetComponent<MonoBehaviour>().GetType();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var ensure = type.GetMethod("EnsureRos2UnityReady", flags);
+            var refresh = type.GetMethod("RefreshBindings", flags);
+            Assert.That(ensure, Is.Not.Null, type.Name);
+            Assert.That(refresh, Is.Not.Null, type.Name);
+            Assert.That((bool)ensure.Invoke(bridge.GetComponent(type), null), Is.True, type.Name);
+            refresh.Invoke(bridge.GetComponent(type), null);
+        }
+
+        private static Action<Unity.FoxgloveSDK.Schemas.FrameTransformMessage> FrameTransformHandler(
+            FoxgloveTransformPublisher source)
+        {
+            var field = typeof(FoxgloveTransformPublisher).GetField(
+                nameof(source.FrameTransformReady),
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, nameof(source.FrameTransformReady));
+            return (Action<Unity.FoxgloveSDK.Schemas.FrameTransformMessage>)field.GetValue(source);
+        }
+
+        private static void InvokeTransformUpdate(FoxgloveTransformPublisher source)
+        {
+            var update = typeof(FoxgloveTransformPublisher).GetMethod(
+                "Update",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(update, Is.Not.Null);
+            update.Invoke(source, null);
         }
 
         private static Action<T> CameraFrameHandler<T>(FoxglovePublisherBase source, string eventName)
@@ -185,3 +289,4 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         }
     }
 }
+#endif
