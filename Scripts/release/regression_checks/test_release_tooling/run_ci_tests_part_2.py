@@ -252,6 +252,43 @@ class _RunCiTestsPart2:
                 is_self_hosted_runs_on(parsed_sample[job_id]["runs_on"]),
                 job_id,
             )
+        indented_sample = textwrap.dedent(
+            """\
+            jobs:
+                four_space_job:
+                    runs-on:
+                        - self-hosted
+                        - Windows
+                    steps:
+                        - &require_node24_runner
+                            name: Require Node 24
+                            run: echo ok
+                        - name: Build
+                          if: steps.sel.outputs.run == 'true'
+                          run: dotnet build Foo.csproj
+            """
+        )
+        parsed_indented = parse_workflow_jobs(indented_sample)
+        self.assertTrue(is_self_hosted_runs_on(parsed_indented["four_space_job"]["runs_on"]))
+        self.assertEqual("require_node24_runner", parsed_indented["four_space_job"]["steps"][0].get("anchor"))
+        self.assertEqual(
+            "steps.sel.outputs.run == 'true'",
+            parsed_indented["four_space_job"]["steps"][1].get("if"),
+        )
+        self.assertTrue(dotnet_gate_covers_consumer("", "", require_exact=False))
+        self.assertTrue(dotnet_gate_covers_consumer("", "steps.a.outputs.x == 'true'", require_exact=False))
+        self.assertFalse(dotnet_gate_covers_consumer("steps.a.outputs.x == 'true'", "", require_exact=False))
+        self.assertFalse(
+            dotnet_gate_covers_consumer(
+                "steps.a.outputs.x == 'true'",
+                "steps.a.outputs.y == 'true'",
+                require_exact=False,
+            )
+        )
+        self.assertFalse(dotnet_gate_covers_consumer("", "always()", require_exact=False))
+        self.assertFalse(
+            dotnet_gate_covers_consumer("", "needs.scope.outputs.p == 'true'", require_exact=True)
+        )
 
         discovered_jobs = 0
         dotnet_gate_scripts: dict[str, str] = {}
@@ -293,7 +330,10 @@ class _RunCiTestsPart2:
                     idx
                     for idx, step in enumerate(steps)
                     if "run_packaged_typesupport.py" in str(step.get("run", ""))
-                    or re.search(r"\bdotnet\s+(?:restore|test|build)\b", str(step.get("run", "")))
+                    or re.search(
+                        r"\bdotnet\s+(?:restore|test|build|run|publish)\b",
+                        str(step.get("run", "")),
+                    )
                 ]
                 if not dotnet_consumer_indices:
                     continue
@@ -312,14 +352,20 @@ class _RunCiTestsPart2:
                 self.assertIn("dotnet --list-sdks", sdk_script, f"{path.name}:{job_id}")
                 self.assertIn("$LASTEXITCODE", sdk_script, f"{path.name}:{job_id}")
                 self.assertLess(sdk_index, dotnet_consumer_indices[0], f"{path.name}:{job_id}")
+                sdk_if = normalize_workflow_expression(sdk_step.get("if"))
                 for consumer_index in dotnet_consumer_indices:
                     consumer_step = steps[consumer_index]
-                    if "run_packaged_typesupport.py" in str(consumer_step.get("run", "")):
-                        self.assertEqual(
-                            normalize_workflow_expression(sdk_step.get("if")),
-                            normalize_workflow_expression(consumer_step.get("if")),
-                            f"{path.name}:{job_id} SDK check if-condition must match typesupport probe",
-                        )
+                    consumer_run = str(consumer_step.get("run", ""))
+                    consumer_if = normalize_workflow_expression(consumer_step.get("if"))
+                    require_exact = "run_packaged_typesupport.py" in consumer_run
+                    self.assertTrue(
+                        dotnet_gate_covers_consumer(
+                            sdk_if,
+                            consumer_if,
+                            require_exact=require_exact,
+                        ),
+                        f"{path.name}:{job_id} SDK gate if={sdk_if!r} does not cover consumer if={consumer_if!r}",
+                    )
                 dotnet_gate_scripts[f"{path.name}:{job_id}"] = sdk_script
         self.assertGreater(discovered_jobs, 0)
         self.assertEqual(

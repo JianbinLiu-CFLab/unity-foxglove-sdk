@@ -275,22 +275,50 @@ def _parse_runs_on_field(
     return labels, cursor
 
 
+def _read_step_kv(
+    lines: list[str],
+    cursor: int,
+    text: str,
+    key_indent: int,
+    step: dict[str, object],
+) -> int:
+    """Parse one step key-value line and return the next line index."""
+    key_match = re.match(r"^([A-Za-z0-9_-]+):(.*)$", text)
+    if not key_match:
+        return cursor + 1
+    key, raw_value = key_match.group(1), key_match.group(2).strip()
+    if raw_value in {"|", "|-", "|+", ">", ">-", ">+"}:
+        step[key], next_cursor = _read_yaml_block_scalar(lines, cursor + 1, key_indent, raw_value)
+        return next_cursor
+    if raw_value:
+        step[key] = _strip_yaml_scalar(raw_value)
+        return cursor + 1
+    next_cursor = cursor + 1
+    while next_cursor < len(lines):
+        nested = lines[next_cursor]
+        if nested.strip() and (len(nested) - len(nested.lstrip(" "))) <= key_indent:
+            break
+        next_cursor += 1
+    return next_cursor
+
+
 def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
-    """Structurally parse GitHub Actions jobs, runs-on labels, and steps using stdlib only."""
+    """Parse repository GitHub Actions jobs, runs-on labels, and steps using stdlib only."""
     lines = workflow.splitlines()
-    jobs_start = next(
+    jobs_header = next(
         (
-            idx + 1
+            (idx, len(line) - len(line.lstrip(" ")))
             for idx, line in enumerate(lines)
-            if not line.startswith(" ") and _strip_yaml_scalar(line) == "jobs:"
+            if _strip_yaml_scalar(line) == "jobs:"
         ),
         None,
     )
-    if jobs_start is None:
+    if jobs_header is None:
         return {}
+    cursor, jobs_indent = jobs_header[0] + 1, jobs_header[1]
     anchors: dict[str, dict[str, object]] = {}
     jobs: dict[str, dict[str, object]] = {}
-    cursor = jobs_start
+    job_indent: int | None = None
     while cursor < len(lines):
         line = lines[cursor]
         stripped = line.strip()
@@ -298,9 +326,14 @@ def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
             cursor += 1
             continue
         indent = len(line) - len(line.lstrip(" "))
-        if indent == 0:
+        if indent <= jobs_indent:
             break
-        job_match = re.match(r"^  ([A-Za-z0-9_-]+):\s*(?:#.*)?$", line)
+        if job_indent is None:
+            job_indent = indent
+        if indent != job_indent:
+            cursor += 1
+            continue
+        job_match = re.match(r"^([A-Za-z0-9_-]+):\s*(?:#.*)?$", stripped)
         if not job_match:
             cursor += 1
             continue
@@ -308,6 +341,7 @@ def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
         job_data: dict[str, object] = {"runs_on": [], "steps": []}
         jobs[job_id] = job_data
         cursor += 1
+        prop_indent: int | None = None
         while cursor < len(lines):
             jline = lines[cursor]
             jstripped = jline.strip()
@@ -315,13 +349,18 @@ def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
                 cursor += 1
                 continue
             jindent = len(jline) - len(jline.lstrip(" "))
-            if jindent <= 2:
+            if jindent <= job_indent:
                 break
-            if jindent == 4 and jstripped.startswith("runs-on:"):
-                raw_val = jstripped.split(":", 1)[1].strip()
-                job_data["runs_on"], cursor = _parse_runs_on_field(lines, cursor, raw_val, jindent)
+            if prop_indent is None:
+                prop_indent = jindent
+            if jindent != prop_indent:
+                cursor += 1
                 continue
-            if jindent == 4 and jstripped.startswith("steps:"):
+            if jstripped.startswith("runs-on:"):
+                raw_val = jstripped.split(":", 1)[1].strip()
+                job_data["runs_on"], cursor = _parse_runs_on_field(lines, cursor, raw_val, prop_indent)
+                continue
+            if jstripped.startswith("steps:"):
                 steps: list[dict[str, object]] = []
                 job_data["steps"] = steps
                 cursor += 1
@@ -333,7 +372,7 @@ def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
                         cursor += 1
                         continue
                     sindent = len(sline) - len(sline.lstrip(" "))
-                    if sindent < 4 or (sindent == 4 and not sstripped.startswith("- ")):
+                    if sindent < prop_indent or (sindent == prop_indent and not sstripped.startswith("- ")):
                         break
                     if step_indent is None:
                         if not sstripped.startswith("- "):
@@ -342,35 +381,21 @@ def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
                     if sindent != step_indent or not sstripped.startswith("- "):
                         cursor += 1
                         continue
-                    rest = sstripped[2:].strip()
+                    after_dash = sline[step_indent + 1 :]
+                    rest = after_dash.strip()
                     if rest.startswith("*"):
                         alias = rest[1:].split()[0]
                         steps.append({**anchors.get(alias, {}), "alias": alias})
                         cursor += 1
                         continue
                     step: dict[str, object] = {}
-                    key_indent = step_indent + 2
+                    key_indent: int | None = None
                     if rest.startswith("&"):
                         step["anchor"] = rest[1:].split()[0]
                         cursor += 1
                     else:
-                        key_match = re.match(r"^([A-Za-z0-9_-]+):(.*)$", rest)
-                        if key_match:
-                            key, raw_v = key_match.group(1), key_match.group(2).strip()
-                            if raw_v in {"|", "|-", "|+", ">", ">-", ">+"}:
-                                step[key], cursor = _read_yaml_block_scalar(lines, cursor + 1, key_indent, raw_v)
-                            elif raw_v:
-                                step[key] = _strip_yaml_scalar(raw_v)
-                                cursor += 1
-                            else:
-                                cursor += 1
-                                while cursor < len(lines):
-                                    nline = lines[cursor]
-                                    if nline.strip() and (len(nline) - len(nline.lstrip(" "))) <= key_indent:
-                                        break
-                                    cursor += 1
-                        else:
-                            cursor += 1
+                        key_indent = step_indent + 1 + (len(after_dash) - len(after_dash.lstrip(" ")))
+                        cursor = _read_step_kv(lines, cursor, rest, key_indent, step)
                     while cursor < len(lines):
                         kline = lines[cursor]
                         kstripped = kline.strip()
@@ -378,28 +403,16 @@ def parse_workflow_jobs(workflow: str) -> dict[str, dict[str, object]]:
                             cursor += 1
                             continue
                         kindent = len(kline) - len(kline.lstrip(" "))
+                        if kindent <= step_indent:
+                            break
+                        if key_indent is None:
+                            key_indent = kindent
                         if kindent < key_indent:
                             break
                         if kindent > key_indent:
                             cursor += 1
                             continue
-                        key_match = re.match(r"^([A-Za-z0-9_-]+):(.*)$", kstripped)
-                        if not key_match:
-                            cursor += 1
-                            continue
-                        key, raw_v = key_match.group(1), key_match.group(2).strip()
-                        if raw_v in {"|", "|-", "|+", ">", ">-", ">+"}:
-                            step[key], cursor = _read_yaml_block_scalar(lines, cursor + 1, key_indent, raw_v)
-                        elif raw_v:
-                            step[key] = _strip_yaml_scalar(raw_v)
-                            cursor += 1
-                        else:
-                            cursor += 1
-                            while cursor < len(lines):
-                                nline = lines[cursor]
-                                if nline.strip() and (len(nline) - len(nline.lstrip(" "))) <= key_indent:
-                                    break
-                                cursor += 1
+                        cursor = _read_step_kv(lines, cursor, kstripped, key_indent, step)
                     if "anchor" in step:
                         anchor_name = str(step["anchor"])
                         anchors[anchor_name] = {k: v for k, v in step.items() if k != "anchor"}
@@ -417,6 +430,20 @@ def is_self_hosted_runs_on(runs_on: list[str]) -> bool:
 def normalize_workflow_expression(value: object) -> str:
     """Normalize whitespace in a GitHub Actions step condition expression."""
     return " ".join(str(value or "").split())
+
+
+def dotnet_gate_covers_consumer(
+    sdk_if: str,
+    consumer_if: str,
+    *,
+    require_exact: bool,
+) -> bool:
+    """Verify that a preinstalled .NET gate runs whenever its consumer step can run."""
+    if require_exact:
+        return sdk_if == consumer_if
+    if re.search(r"\b(?:always|failure)\s*\(", consumer_if):
+        return sdk_if == consumer_if
+    return sdk_if == "" or sdk_if == consumer_if
 
 
 def write_fake_dotnet_shim(
@@ -491,4 +518,4 @@ def run_preinstalled_dotnet_gate(
             check=False,
         )
 
-__all__ = ['BUMP_VERSION_PATH', 'DOCS_WORKFLOW_PATH', 'DOTNET_WORKFLOW_PATH', 'LOCAL_ENTRYPOINT_VALIDATOR_PATH', 'MCAP_CONFORMANCE_PATH', 'PACKAGE_WORKFLOW_PATH', 'PHASE16_VALIDATION_PATH', 'PHASE186_WINDOWS_LIVE_WORKFLOW_PATH', 'Path', 'REPOSITORY_BOUNDARY_WORKFLOW_PATH', 'ROOT', 'RUN_CI_PATH', 'UNITY_BATCH_COMPILE_PATH', 'UNITY_COMPILE_WORKFLOW_PATH', 'UNITY_IL2CPP_PATH', 'WORKFLOW_PATHS', 'active_workflow_line_index', 'annotations', 'ast', 'contextlib', 'ctypes', 'importlib', 'inspect', 'io', 'is_self_hosted_runs_on', 'json', 'load_module', 'module_registry', 'mock', 'normalize_workflow_expression', 'os', 'parse_workflow_jobs', 're', 'read_python_validation_source', 'read_runtime_validation_source', 'read_split_source', 'run_preinstalled_dotnet_gate', 'shutil', 'signal', 'subprocess', 'sys', 'tempfile', 'textwrap', 'threading', 'time', 'types', 'unittest', 'write_fake_dotnet_shim']
+__all__ = ['BUMP_VERSION_PATH', 'DOCS_WORKFLOW_PATH', 'DOTNET_WORKFLOW_PATH', 'LOCAL_ENTRYPOINT_VALIDATOR_PATH', 'MCAP_CONFORMANCE_PATH', 'PACKAGE_WORKFLOW_PATH', 'PHASE16_VALIDATION_PATH', 'PHASE186_WINDOWS_LIVE_WORKFLOW_PATH', 'Path', 'REPOSITORY_BOUNDARY_WORKFLOW_PATH', 'ROOT', 'RUN_CI_PATH', 'UNITY_BATCH_COMPILE_PATH', 'UNITY_COMPILE_WORKFLOW_PATH', 'UNITY_IL2CPP_PATH', 'WORKFLOW_PATHS', 'active_workflow_line_index', 'annotations', 'ast', 'contextlib', 'ctypes', 'dotnet_gate_covers_consumer', 'importlib', 'inspect', 'io', 'is_self_hosted_runs_on', 'json', 'load_module', 'module_registry', 'mock', 'normalize_workflow_expression', 'os', 'parse_workflow_jobs', 're', 'read_python_validation_source', 'read_runtime_validation_source', 'read_split_source', 'run_preinstalled_dotnet_gate', 'shutil', 'signal', 'subprocess', 'sys', 'tempfile', 'textwrap', 'threading', 'time', 'types', 'unittest', 'write_fake_dotnet_shim']
