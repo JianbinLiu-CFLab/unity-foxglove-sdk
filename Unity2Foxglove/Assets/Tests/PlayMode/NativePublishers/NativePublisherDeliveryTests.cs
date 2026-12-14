@@ -36,16 +36,15 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             const ulong stamp = 1_702_345_678_456_000_000;
             var originalScene = SceneManager.GetActiveScene();
             var fixtureScenePath = "Assets/Scenes/SampleScene.unity";
-            var fixtureLoad = SceneManager.LoadSceneAsync(
-                fixtureScenePath,
-                new LoadSceneParameters(LoadSceneMode.Additive));
-            while (!fixtureLoad.isDone)
-                yield return null;
-            var fixtureScene = SceneManager.GetSceneByPath(fixtureScenePath);
-            Assert.That(fixtureScene.IsValid() && fixtureScene.isLoaded, Is.True, fixtureScenePath);
+            Scene fixtureScene = default;
+            var fixtureSceneLoaded = false;
+            AsyncOperation unloadOperation = null;
             var createdBridges = new List<GameObject>();
-            var host = new GameObject(nameof(NativePublisherDeliveryTests));
-            host.SetActive(false);
+            var suppressedManagers = new List<(
+                FoxgloveManager Manager,
+                bool ComponentEnabled,
+                bool GameObjectActive)>();
+            GameObject host = null;
 
             var compressed = new ConcurrentQueue<(int Sec, string Format, byte[] Data)>();
             var raw = new ConcurrentQueue<(uint Width, uint Height, uint Step, byte Endian, string Encoding, byte[] Data)>();
@@ -56,14 +55,29 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
 
             try
             {
+                var fixtureLoad = SceneManager.LoadSceneAsync(
+                    fixtureScenePath,
+                    new LoadSceneParameters(LoadSceneMode.Additive));
+                Assert.That(fixtureLoad, Is.Not.Null, fixtureScenePath);
+                while (!fixtureLoad.isDone)
+                    yield return null;
+                fixtureScene = SceneManager.GetSceneByPath(fixtureScenePath);
+                fixtureSceneLoaded = fixtureScene.IsValid() && fixtureScene.isLoaded;
+                Assert.That(fixtureSceneLoaded, Is.True, fixtureScenePath);
+                host = new GameObject(nameof(NativePublisherDeliveryTests));
+                host.SetActive(false);
                 Assert.That(SceneManager.SetActiveScene(fixtureScene), Is.True);
                 SceneManager.MoveGameObjectToScene(host, fixtureScene);
                 foreach (var existingManager in Object.FindObjectsByType<FoxgloveManager>(
                     FindObjectsInactive.Include,
                     FindObjectsSortMode.None))
                 {
+                    suppressedManagers.Add((
+                        existingManager,
+                        existingManager.enabled,
+                        existingManager.gameObject.activeSelf));
                     existingManager.enabled = false;
-                    Object.Destroy(existingManager.gameObject);
+                    existingManager.gameObject.SetActive(false);
                 }
                 yield return null;
                 var manager = host.AddComponent<FoxgloveManager>();
@@ -205,18 +219,31 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             {
                 if (node != null && executor != null)
                     executor.RemoveNode(node);
-                host.SetActive(false);
-                Object.Destroy(host);
+                if (host != null)
+                {
+                    host.SetActive(false);
+                    Object.Destroy(host);
+                }
                 foreach (var bridge in createdBridges)
                 {
                     bridge.SetActive(false);
                     Object.Destroy(bridge);
                 }
-                SceneManager.SetActiveScene(originalScene);
-                if (fixtureScene.isLoaded)
-                    SceneManager.UnloadSceneAsync(fixtureScene);
+                foreach (var suppressed in suppressedManagers)
+                {
+                    if (suppressed.Manager == null)
+                        continue;
+                    suppressed.Manager.gameObject.SetActive(suppressed.GameObjectActive);
+                    suppressed.Manager.enabled = suppressed.ComponentEnabled;
+                }
+                if (originalScene.IsValid() && originalScene.isLoaded)
+                    SceneManager.SetActiveScene(originalScene);
+                if (fixtureSceneLoaded && fixtureScene.isLoaded)
+                    unloadOperation = SceneManager.UnloadSceneAsync(fixtureScene);
             }
 
+            while (unloadOperation != null && !unloadOperation.isDone)
+                yield return null;
             yield return null;
         }
 
