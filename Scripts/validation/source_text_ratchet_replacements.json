@@ -6427,7 +6427,7 @@
       "base_signature": "3f0fbe137267fe4e2c0aeb1ff30e6ec32dfea9b12b2d3ea03f657f364c0c40b2",
       "head_signature": "2657eab782f4a188fe884954f7a0a7ea99e41ac1bb5506e3e676f40338cea346",
       "reason": "Drop the assertions on Phase138S ReadDirectory, which was deleted with the directory predicates.",
-      "replacement": "SdkOptionalRosIsolationTests compiles the SDK without ROS; every other assertion in this test class stays."
+      "replacement": "No direct replacement required: the directory reader and its I/O and allocation path were removed in PR #948. All unrelated harness assertions remain unchanged."
     }
   ],
   "required_behavior_runs": {
