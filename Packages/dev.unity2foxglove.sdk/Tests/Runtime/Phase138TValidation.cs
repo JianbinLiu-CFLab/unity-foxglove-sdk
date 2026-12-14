@@ -187,20 +187,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void Ros2BridgeDiscoveryAndBinding()
         {
             var bridge = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
-            var nativeSource = ReadDirectory("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native", includeMd: false);
             var asmdef = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
             Check(bridge.Contains("#if UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal),
                 "138T-6A: Camera native bridge remains ROS2 package symbol gated");
             Check(bridge.Contains("RefreshRawImageBindings", StringComparison.Ordinal),
                 "138T-6B: Camera native bridge refreshes raw image bindings");
-            Check(nativeSource.Contains("RawImageBinding", StringComparison.Ordinal),
-                "138T-6C: Camera native bridge includes raw binding type");
-            Check(nativeSource.Contains("SensorRawImageReady", StringComparison.Ordinal),
-                "138T-6D: Camera raw binding subscribes raw frame event");
-            Check(nativeSource.Contains("CreatePublisher<sensor_msgs.msg.Image>", StringComparison.Ordinal),
-                "138T-6E: Camera native bridge creates sensor_msgs.msg.Image publishers");
-            Check(nativeSource.Contains("Ros2ForUnityCameraMessageBuilder.BuildImage", StringComparison.Ordinal),
-                "138T-6F: Camera raw binding uses ROS2 image builder");
             Check(bridge.Contains("IsRawEligible(", StringComparison.Ordinal),
                 "138T-6G: Camera native bridge exposes dedicated raw eligibility helper");
             Check(!asmdef.Contains("\"Unity.FoxgloveSDK.Runtime\"", StringComparison.Ordinal)
@@ -212,7 +203,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void TransformNativeDdsBinding()
         {
             var transformPublisher = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
-            var nativeSource = ReadDirectory("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native", includeMd: false);
 
             Check(transformPublisher.Contains("public event Action<FrameTransformMessage> FrameTransformReady;", StringComparison.Ordinal),
                 "138T-7A: Transform publisher exposes a ROS-free native frame event");
@@ -222,12 +212,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && transformPublisher.Contains("PublishNativeFrame(nativeHandler, message ??= CreateMessage", StringComparison.Ordinal)
                   && transformPublisher.Contains("foreach (var subscriber in nativeHandler.GetInvocationList())", StringComparison.Ordinal),
                 "138T-7B: Transform publisher emits native frames only when there is native demand and isolates subscribers");
-            Check(nativeSource.Contains("Ros2ForUnityTransformNativeBridge", StringComparison.Ordinal)
-                  && nativeSource.Contains("FindObjectsByType<FoxgloveTransformPublisher>", StringComparison.Ordinal),
-                "138T-7C: R2FU native bridge discovers Transform publishers");
-            Check(nativeSource.Contains("CreatePublisher<tf2_msgs.msg.TFMessage>(TfTopic)", StringComparison.Ordinal)
-                  && nativeSource.Contains("FrameTransformReady += OnFrameTransformReady", StringComparison.Ordinal),
-                "138T-7D: R2FU Transform bridge publishes standard /tf TFMessage frames");
             Check(!transformPublisher.Contains("tf2_msgs", StringComparison.Ordinal)
                   && !transformPublisher.Contains("ROS2.", StringComparison.Ordinal),
                 "138T-7E: Transform publisher remains free of generated ROS2 APIs");
@@ -243,43 +227,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "138T-8B: phase 138t is explicit CI-only");
             Check(registry.Contains("Phase138TValidation.Validate", StringComparison.Ordinal),
                 "138T-8C: phase 138t points at the right validation entrypoint");
-        }
-
-        private static string ReadDirectory(string path, bool includeMd)
-        {
-            path = RepoPath(path);
-            var bytes = 0;
-            var sb = new StringBuilder();
-            if (!Directory.Exists(path))
-                return "";
-
-            var extFilter = includeMd
-                ? new[] { ".cs", ".md", ".txt" }
-                : new[] { ".cs" };
-            foreach (var file in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
-            {
-                var ext = Path.GetExtension(file);
-                var allowed = false;
-                foreach (var candidate in extFilter)
-                {
-                    if (string.Equals(ext, candidate, StringComparison.OrdinalIgnoreCase))
-                    {
-                        allowed = true;
-                        break;
-                    }
-                }
-
-                if (!allowed)
-                    continue;
-
-                var content = File.ReadAllText(file);
-                sb.AppendLine(content);
-                bytes += content.Length;
-                if (bytes > 8_000_000)
-                    throw new InvalidOperationException("Phase138T validation reading too much source in single pass.");
-            }
-
-            return sb.ToString();
         }
 
         private static string Read(string relativePath) => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);

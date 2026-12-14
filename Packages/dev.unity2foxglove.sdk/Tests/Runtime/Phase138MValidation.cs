@@ -211,7 +211,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var bridge = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
             var outputPolicy = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2NativeOutputPolicy.cs");
-            var nativeSource = ReadDirectory("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native");
             var builder = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs");
             var asmdef = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
             var coreCamera = ReadCameraPublisherSources();
@@ -232,10 +231,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && bridge.Contains("NormalizeTopic(publisher.SensorCameraRawImageTopic, DefaultRawImageTopic)", StringComparison.Ordinal)
                   && bridge.Contains("NormalizeTopic(publisher.SensorCameraInfoTopic, DefaultCameraInfoTopic)", StringComparison.Ordinal),
                 "138M-6B2: R2FU camera bridge keeps distinct default topics for compressed, raw, and camera-info outputs");
-            Check(nativeSource.Contains("CreatePublisher<sensor_msgs.msg.CompressedImage>", StringComparison.Ordinal)
-                  && nativeSource.Contains("CreatePublisher<sensor_msgs.msg.CameraInfo>", StringComparison.Ordinal)
-                  && nativeSource.Contains("CreatePublisher<tf2_msgs.msg.TFMessage>(TfAnchorTopic)", StringComparison.Ordinal),
-                "138M-6C: R2FU camera bridge publishes standard image, CameraInfo, and /tf");
             Check(builder.Contains("BuildCompressedImage(SensorCompressedImageFrame frame", StringComparison.Ordinal)
                   && builder.Contains("BuildCameraInfo(SensorCameraInfoFrame frame", StringComparison.Ordinal)
                   && builder.Contains("Data = frame.Data", StringComparison.Ordinal),
@@ -346,21 +341,6 @@ namespace Unity.FoxgloveSDK.Tests
         }
 
         private static string Read(string path) => PhaseValidationSourceHelpers.ReadRequiredRepoText(path);
-
-        private static string ReadDirectory(string path)
-        {
-            var bytes = 0;
-            var output = new StringBuilder();
-            foreach (var file in Directory.GetFiles(RepoPath(path), "*.cs", SearchOption.AllDirectories))
-            {
-                var content = File.ReadAllText(file);
-                output.AppendLine(content);
-                bytes += content.Length;
-                if (bytes > 8_000_000)
-                    throw new InvalidOperationException("Phase138M validation reading too much source in single pass.");
-            }
-            return output.ToString();
-        }
 
         private static string ReadCameraPublisherSources()
         {

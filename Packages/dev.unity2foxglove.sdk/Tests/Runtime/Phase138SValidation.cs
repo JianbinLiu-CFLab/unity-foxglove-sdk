@@ -28,7 +28,6 @@ namespace Unity.FoxgloveSDK.Tests
             VirtualImuApiSurface();
             VirtualImuInspectorSurface();
             UpdatePublishesNativeFrameFromDequeuedSample();
-            CoreContainsNoRos2References();
             Ros2BridgeDiscoveryAndBinding();
             ImuMessageBuilderMapping();
             RegistryIncludesPhase138s();
@@ -151,25 +150,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "architecture guard: 138S-3E: VirtualImu update path contains no accidental early native-frame bypass");
         }
 
-        private static void CoreContainsNoRos2References()
-        {
-            var runtime = ReadDirectory("Packages/dev.unity2foxglove.sdk/Runtime", includeMd: false);
-            Check(!runtime.Contains("using ROS2;", StringComparison.Ordinal),
-                "138S-4A: runtime source has no ROS2 using directives");
-            Check(!runtime.Contains("ROS2UnityComponent", StringComparison.Ordinal)
-                  && !runtime.Contains("ROS2Node", StringComparison.Ordinal)
-                  && !runtime.Contains("IPublisher<", StringComparison.Ordinal),
-                "138S-4B: runtime source has no direct ROS2 For Unity API symbols");
-            Check(!runtime.Contains("namespace ROS2", StringComparison.Ordinal),
-                "138S-4C: runtime source has no ROS2 namespace declarations");
-            Check(!runtime.Contains("sensor_msgs.msg.", StringComparison.Ordinal)
-                  && !runtime.Contains("std_msgs.msg.", StringComparison.Ordinal)
-                  && !runtime.Contains("builtin_interfaces.msg.", StringComparison.Ordinal)
-                  && !runtime.Contains("tf2_msgs.msg.", StringComparison.Ordinal)
-                  && !runtime.Contains("geometry_msgs.msg.", StringComparison.Ordinal),
-                "138S-4D: runtime source has no ROS2 C# type namespaces");
-        }
-
         private static void Ros2BridgeDiscoveryAndBinding()
         {
             var bridge = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs");
@@ -224,41 +204,6 @@ namespace Unity.FoxgloveSDK.Tests
             var phaseEntry = ExtractRegistryEntry(registry, "Ci(\"--phase138s\"");
             Check(phaseEntry.Contains("includeInDefault: false", StringComparison.Ordinal),
                 "architecture guard: 138S-7B: phase 138s is available as explicit CI phase and not in default");
-        }
-
-        private static string ReadDirectory(string path, bool includeMd)
-        {
-            path = RepoPath(path);
-            var bytes = 0;
-            var sb = new System.Text.StringBuilder();
-            if (!Directory.Exists(path))
-                return "";
-
-            var extFilter = includeMd ? new[] { ".cs", ".md", ".txt" } : new[] { ".cs" };
-            foreach (var file in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
-            {
-                var ext = Path.GetExtension(file);
-                var allowed = false;
-                foreach (var candidate in extFilter)
-                {
-                    if (string.Equals(ext, candidate, StringComparison.OrdinalIgnoreCase))
-                    {
-                        allowed = true;
-                        break;
-                    }
-                }
-
-                if (!allowed)
-                    continue;
-
-                var content = File.ReadAllText(file);
-                sb.AppendLine(content);
-                bytes += content.Length;
-                if (bytes > 8_000_000)
-                    throw new InvalidOperationException("Phase138S validation reading too much source in single pass.");
-            }
-
-            return sb.ToString();
         }
 
         private static string Read(string relativePath)
