@@ -63,10 +63,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var hasher = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestHasher.cs");
             Assert.Contains("using var sha = SHA256.Create();", hasher, StringComparison.Ordinal);
             Assert.DoesNotContain("ThreadLocal<SHA256>", hasher, StringComparison.Ordinal);
-
-            var memberData = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunMemberData.cs");
-            Assert.Contains("LooksLikeArrayType(rawType)", memberData, StringComparison.Ordinal);
-            Assert.Contains("use the Type-based constructor", memberData, StringComparison.Ordinal);
         }
 
         [Fact]

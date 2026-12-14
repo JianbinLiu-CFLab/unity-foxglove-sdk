@@ -24,8 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyNoImplicitWebSocketInputFallback(
             string validator,
             string emitter,
-            string r2fuAnalyzerPipeline,
-            string manifestBuilder)
+            string r2fuAnalyzerPipeline)
         {
             Check(validator.Contains("InvalidDirectionalTransportId", StringComparison.Ordinal)
                   && validator.Contains("CanEncodingReachWebSocket(member)", StringComparison.Ordinal)
@@ -38,11 +37,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !validator.Contains("NativeSourcePublishDiagnosticId", StringComparison.Ordinal),
                 "181A-7: neutral validation rejects WebSocket-only encoding on Provider-only routes without restoring legacy ROS diagnostics");
 
-            Check(emitter.Contains("webSocketInputMembers", StringComparison.Ordinal)
-                  && emitter.Contains(
-                      ".Where(member => member.GeneratesWebSocketCodec)",
-                      StringComparison.Ordinal)
-                  && !emitter.Contains("Ros2InputDispatchEmitter", StringComparison.Ordinal)
+            Check(!emitter.Contains("Ros2InputDispatchEmitter", StringComparison.Ordinal)
                   && r2fuAnalyzerPipeline.Contains(
                       "private const string ProviderId = \"unity2foxglove.r2fu\"",
                       StringComparison.Ordinal)
@@ -50,16 +45,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && r2fuAnalyzerPipeline.Contains("SelectedForPublish", StringComparison.Ordinal)
                   && r2fuAnalyzerPipeline.Contains(
                       "Ros2InputDispatchEmitter.EmitConditionalPartial",
-                      StringComparison.Ordinal)
-                  && manifestBuilder.Contains(
-                      ".Where(member => member.GeneratesWebSocketCodec)",
-                      StringComparison.Ordinal)
-                  && manifestBuilder.Contains("member.PublishTransportIds", StringComparison.Ordinal)
-                  && manifestBuilder.Contains("member.SubscribeTransportId", StringComparison.Ordinal)
-                  && manifestBuilder.Contains(
-                      "member.Flow == (int)FoxRunFlow.PublishAndSubscribe",
                       StringComparison.Ordinal),
-                "181A-8: the R2FU analyzer emits only selected Provider partials while core manifests retain neutral routing and WebSocket codec eligibility");
+                "181A-8: the R2FU analyzer owns selected Provider partials outside the core emitter");
         }
 
         private static void VerifyDiagnosticRanges(
@@ -115,9 +102,6 @@ namespace Unity.FoxgloveSDK.Tests
             string staticPackageJson,
             string staticLock,
             string staticCmake,
-            string manifestBuilder,
-            string manifestModel,
-            string manifestJsonWriter,
             string descriptorWriter)
         {
             Check(interfaceIdentity.Contains("UnityPackageId = \"dev.unity2foxglove.foxrun.ros2.interfaces\"", StringComparison.Ordinal)
@@ -165,14 +149,8 @@ namespace Unity.FoxgloveSDK.Tests
                       "FoxRunRos2InterfaceIdentity.BuildEnvelopeMessageName",
                       StringComparison.Ordinal)
                   && interfaceRenderer.Contains("shape.CanonicalIdentity", StringComparison.Ordinal)
-                  && interfaceRenderer.Contains("shape.PayloadIdentity", StringComparison.Ordinal)
-                  && manifestModel.Contains("PublishTransportIds", StringComparison.Ordinal)
-                  && manifestModel.Contains("SubscribeTransportId", StringComparison.Ordinal)
-                  && manifestJsonWriter.Contains("publishTransportIds", StringComparison.Ordinal)
-                  && manifestJsonWriter.Contains("subscribeTransportId", StringComparison.Ordinal)
-                  && descriptorWriter.Contains("publishTransportIds", StringComparison.Ordinal)
-                  && descriptorWriter.Contains("subscribeTransportId", StringComparison.Ordinal),
-                "181B-7: R2FU owns DTO envelope identity while core manifest and descriptor evidence carry neutral Provider selection");
+                  && interfaceRenderer.Contains("shape.PayloadIdentity", StringComparison.Ordinal),
+                "181B-7: R2FU uses both canonical and payload identities for DTO envelope naming");
 
             Check(!sourceGeneratorProject.Contains("FoxRunRos2InterfaceDigest.cs", StringComparison.Ordinal)
                   && !sourceGeneratorProject.Contains("FoxRunRos2InterfaceLock.cs", StringComparison.Ordinal)

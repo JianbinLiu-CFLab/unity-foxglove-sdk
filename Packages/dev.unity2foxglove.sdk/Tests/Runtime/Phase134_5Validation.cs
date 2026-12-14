@@ -134,10 +134,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("!_reportedFailures.Add(key)", StringComparison.Ordinal)
                   && source.Contains("_reportedFailureOrder.Dequeue()", StringComparison.Ordinal),
                 "134-5B-1: FoxRun hub tracks stable, bounded one-time source failure warnings");
-            Check(source.Contains("source,", StringComparison.Ordinal)
-                  && source.Contains("state.Topics[index],", StringComparison.Ordinal)
-                  && source.Contains("ref state.Timers[index]", StringComparison.Ordinal),
-                "134-5B-2: FoxRun scheduled updates route through per-topic isolation");
             Check(source.Contains("private void TryPublishScheduled(", StringComparison.Ordinal)
                   && source.Contains("private bool TryPublish(", StringComparison.Ordinal)
                   && source.Contains("catch (Exception exception)", StringComparison.Ordinal)

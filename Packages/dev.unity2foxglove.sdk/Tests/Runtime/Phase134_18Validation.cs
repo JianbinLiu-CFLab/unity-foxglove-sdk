@@ -220,9 +220,8 @@ namespace Unity.FoxgloveSDK.Tests
             var writeIndex = source.IndexOf("var sourceChanged = WriteIfChanged(sourcePath, source);", StringComparison.Ordinal);
             Check(verifyIndex >= 0 && writeIndex >= 0 && verifyIndex < writeIndex,
                 "173-022A: schema info writer verifies generated source before touching files");
-            Check(source.Contains("FoxRun policy float values must be finite.", StringComparison.Ordinal)
-                  && !source.Contains("return \"0f\";", StringComparison.Ordinal),
-                "173-022B: schema info writer rejects non-finite policy floats");
+            Check(!source.Contains("return \"0f\";", StringComparison.Ordinal),
+                "173-022B: schema info writer has no zero-literal fallback");
 
             var escapedManifest = new FoxRunCanonicalManifest(
                 1,

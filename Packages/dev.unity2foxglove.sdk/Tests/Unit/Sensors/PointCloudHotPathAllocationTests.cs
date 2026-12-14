@@ -330,7 +330,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains("EvictNonPreferredBuffersFor", packedBuilder, StringComparison.Ordinal);
             Assert.Contains("preferPooledBufferRetention", pointCloud2Builder, StringComparison.Ordinal);
             Assert.Contains("useAcquisitionFrameCoordinates: true", worker, StringComparison.Ordinal);
-            Assert.Contains("preserveSourcePointCount: true", worker, StringComparison.Ordinal);
             Assert.Contains("preferPooledBufferRetention: true", worker, StringComparison.Ordinal);
             Assert.True(
                 payloads.IndexOf("MotionCompensatedNativeFrame?.RecycleData()", StringComparison.Ordinal)

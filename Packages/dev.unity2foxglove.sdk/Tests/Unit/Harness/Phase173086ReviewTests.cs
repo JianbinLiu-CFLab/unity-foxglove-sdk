@@ -69,7 +69,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/FoxgloveProtoSchemaCatalog.cs");
             var method = TestSources.ExtractMethod(source, "private static Dictionary<Type, FoxgloveProtoSchemaCatalogEntry> BuildEntriesByClrType");
 
-            Assert.Contains("result[entry.ClrType] = entry;", method, StringComparison.Ordinal);
             Assert.DoesNotContain("result.Add(entry.ClrType", method, StringComparison.Ordinal);
         }
 

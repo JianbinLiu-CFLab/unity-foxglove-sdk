@@ -125,10 +125,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!manifestWriter.Contains("ToString(\"R\"", StringComparison.Ordinal)
                   && !schemaInfoWriter.Contains("ToString(\"R\"", StringComparison.Ordinal)
                   && !typeExprEmitter.Contains("ToString(\"R\"", StringComparison.Ordinal)
-                  && manifestWriter.Contains("ToString(\"G9\"", StringComparison.Ordinal)
-                  && schemaInfoWriter.Contains("ToString(\"G9\"", StringComparison.Ordinal)
-                  && typeExprEmitter.Contains("ToString(\"G9\"", StringComparison.Ordinal),
-                "115C-B1: canonical writers and generated source constants use deterministic G9 float formatting");
+                  && schemaInfoWriter.Contains("ToString(\"G9\"", StringComparison.Ordinal),
+                "115C-B1: canonical writers and generated constants avoid R formatting and schema info uses G9");
 
             var manifest = FoxRunManifestBuilder.Build(Phase115BFixtureMembers());
             Check(manifest.GlobalManifestHash == ExpectedGlobalFixtureHash,

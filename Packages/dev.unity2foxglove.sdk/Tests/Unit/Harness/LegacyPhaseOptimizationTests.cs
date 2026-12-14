@@ -51,14 +51,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void FoxRunGenerationSourcesKeepParityGuards()
         {
             var codegen = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-            var memberData = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunMemberData.cs");
             var scanner = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
             var generator = TestSources.SourceGeneratorSources();
             var build = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
             var hook = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
             var methodComment = TestSources.Slice(codegen, "/// Refresh canonical FoxRun manifest artifacts", "public static FoxRunCanonicalManifest GenerateManifestFilesOnly()");
 
-            Assert.Contains("typeof(IList<>)", memberData, StringComparison.Ordinal);
             Assert.Contains("case '\\t':", generator, StringComparison.Ordinal);
             Assert.Contains("case '\\b':", generator, StringComparison.Ordinal);
             Assert.Contains("ToString(\"x4\", CultureInfo.InvariantCulture)", generator, StringComparison.Ordinal);

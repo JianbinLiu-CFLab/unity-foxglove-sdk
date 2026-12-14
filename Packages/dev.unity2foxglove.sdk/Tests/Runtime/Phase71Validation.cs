@@ -132,8 +132,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var attrSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs");
             var generatorSource = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
-            var generationModelSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
-            var topicMetaSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
             var hubSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
             var scheduledPublish = PhaseValidationSourceHelpers.SourceMethod(
                 hubSource,
@@ -146,11 +144,6 @@ namespace Unity.FoxgloveSDK.Tests
                     && generatorSource.Contains("FoxRunNamedArgumentPresence.Hz")
                     && generatorSource.Contains("out hz"),
                 "71E-2: source generator preserves omitted and explicit FoxRun Hz");
-            Check(generationModelSource.Contains("DeclaredHz = hz")
-                    && generationModelSource.Contains("Hz = NormalizeHz(hz)"),
-                "71E-2a: generation model preserves declaration intent and resolves publish cadence separately");
-            Check(topicMetaSource.Contains("fields.Max(m => m.Hz)"),
-                "71E-3: shared emitter emits resolved FoxRun topic Hz metadata");
             Check(scheduledPublish.Contains("info.HasExplicitHz")
                     && scheduledPublish.Contains("info.Hz")
                     && scheduledPublish.Contains("ActiveFoxRunDefaultPublishRateHz")

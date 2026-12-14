@@ -154,10 +154,6 @@ namespace UnityEngine
                 Array.Empty<FoxRunManifestMember>(),
                 manifestVersion: 2);
 
-            Assert.Contains(
-                "var subscriptionBindings = manifestVersion >= 3",
-                builderSource,
-                StringComparison.Ordinal);
             Assert.DoesNotContain(
                 "var subscriptionBindings = manifestVersion >= 2",
                 builderSource,

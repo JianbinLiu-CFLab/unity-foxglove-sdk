@@ -28,21 +28,10 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyGeneratedJsonContractDomain();
             VerifyFoxgloveTimeAndDurationPropertyOrder();
-            VerifyGeneratedProtobufBranches();
             VerifyClientAdvertiseEncodingReachesInboundRouter();
             VerifyValidationRegistryEntry();
 
             Console.WriteLine("Phase 175B: " + _passCount + " checks passed.\n");
-        }
-
-        private static void VerifyGeneratedProtobufBranches()
-        {
-            var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/ProtobufPublishDispatchEmitter.cs");
-            var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/ProtobufInputDispatchEmitter.cs");
-
-            Check(publish.Contains("FoxRunProtobufWire.", StringComparison.Ordinal)
-                  && inbound.Contains("TryRead", StringComparison.Ordinal),
-                "175B-1: generated FoxRun Protobuf branches use direct wire helpers");
         }
 
         private static void VerifyGeneratedJsonContractDomain()

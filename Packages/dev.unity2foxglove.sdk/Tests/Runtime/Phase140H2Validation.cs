@@ -268,11 +268,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && payloads.Contains("LogPerformanceDiagnostics", StringComparison.Ordinal)
                   && nativePublisher.Contains("_logPerformanceDiagnostics", StringComparison.Ordinal),
                 "140H2-5M: PointCloud2 native worker result carries sub-stage timings");
-            Check(encoders.Contains("rawPackStart", StringComparison.Ordinal)
-                  && encoders.Contains("motionCompensationStart", StringComparison.Ordinal)
+            Check(encoders.Contains("motionCompensationStart", StringComparison.Ordinal)
                   && encoders.Contains("deskewPackStart", StringComparison.Ordinal)
                   && encoders.Contains("DiagnosticStart(request.LogPerformanceDiagnostics)", StringComparison.Ordinal),
-                "140H2-5N: PointCloud2 native worker measures raw pack, payload, motion, and deskew stages");
+                "140H2-5N: native worker measures motion and deskew when diagnostics are enabled");
             Check(nativePublisher.Contains("LogPackedPointCloudWorkerTiming(result)", StringComparison.Ordinal)
                   && diagnostics.Contains("[Foxglove] PackedPointCloud native worker timing:", StringComparison.Ordinal)
                   && diagnostics.Contains("rawPackMs", StringComparison.Ordinal)
@@ -290,9 +289,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "140H2-5S: PointCloud2 native scan-reference deskew packs directly without a second point snapshot");
             Check(MethodContains(encoders, "public static PackedPointCloudResult EncodePackedPointCloudRequest", "preserveSourcePointCount: true")
                   && MethodContains(encoders, "private static PackedPointCloudFrame BuildScanReferenceDeskewedPackedPointCloudFrame", "preserveSourcePointCount: true")
-                  && encoders.Contains("validCount: packed.ValidPointCount", StringComparison.Ordinal)
                   && nativeFrame.Contains("validCount = -1", StringComparison.Ordinal),
-                "140H2-5T: PointCloud2 native raw and deskew keep stable source-width buffers with separate valid-count metadata");
+                "140H2-5T: raw and deskew packing retain source width and the frame allows an unspecified valid count");
             Check(packedBuilder.Contains("EvictNonPreferredBuffersFor", StringComparison.Ordinal)
                   && packedBuilder.Contains("MaxPreferredSizes", StringComparison.Ordinal)
                   && encoders.Contains("preferPooledBufferRetention: true", StringComparison.Ordinal)

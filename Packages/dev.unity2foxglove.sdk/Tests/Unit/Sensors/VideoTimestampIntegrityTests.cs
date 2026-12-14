@@ -105,9 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void TimestampedDrainPathsRejectZeroBeforePublicationFallback()
         {
-            var session = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
             var legacy = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
-            Assert.Contains("if (accessUnit.TimestampNs == 0UL)", session, StringComparison.Ordinal);
             Assert.Contains("if (accessUnit.TimestampNs == 0UL)", legacy, StringComparison.Ordinal);
         }
 

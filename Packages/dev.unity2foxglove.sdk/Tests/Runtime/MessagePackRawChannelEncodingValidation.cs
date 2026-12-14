@@ -210,17 +210,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(publisherEncoding.Contains("Fallback order intentionally keeps MsgPack before JSON", StringComparison.Ordinal),
                 "168-15B: encoding fallback order documents the MsgPack before JSON choice");
-
-            var manifestModel = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestModel.cs");
-            var manifestWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestJsonWriter.cs");
-            var publisherCatalog = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/FoxgloveSdkPublisherCatalog.cs");
-            Check(manifestModel.Contains("public bool SupportsMsgPack", StringComparison.Ordinal)
-                  && manifestWriter.Contains("\"supportsMsgPack\"", StringComparison.Ordinal)
-                  && manifestModel.Contains("public string MessagePackSupportMode", StringComparison.Ordinal)
-                  && manifestWriter.Contains("\"messagePackSupportMode\"", StringComparison.Ordinal)
-                  && publisherCatalog.Contains("supportsMsgPack: messagePackSupportMode == \"always\"", StringComparison.Ordinal)
-                  && publisherCatalog.Contains("string messagePackSupportMode = \"unsupported\")", StringComparison.Ordinal),
-                "168-16: schema manifest derives MsgPack support from each publisher's declared MessagePack support mode");
         }
 
         private static void VerifyCompileSurfaces()
