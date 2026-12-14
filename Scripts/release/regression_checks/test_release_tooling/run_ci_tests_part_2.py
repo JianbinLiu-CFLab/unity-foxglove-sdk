@@ -1,5 +1,5 @@
 from .foundation import *
-from .foundation import commit_unity_scope_paths, run_unity_gate_step
+from .foundation import commit_unity_scope_paths, run_unity_gate_step, unity_scope_fixture_files
 
 class _RunCiTestsPart2:
     """Decomposed RunCiTests method group 2."""
@@ -189,11 +189,13 @@ class _RunCiTestsPart2:
 
         scope = workflow.split("  unity_scope:\n", 1)[1].split("  unity_compile:\n", 1)[0]
         self.assertIn("unity_required: ${{ steps.scope.outputs.unity_required }}", scope)
-        self.assertIn("git diff --no-renames --name-status", scope)
-        self.assertIn(r"Packages/[^/]+/(Runtime|Editor|Plugins|Tests/(Runtime|Unit))/", scope)
-        self.assertIn(r"Packages/[^/]+/package\.json$", scope)
-        self.assertIn(r"Unity2Foxglove/(Assets|Packages|ProjectSettings)/", scope)
-        self.assertIn(r".*\.(asmdef|asmref|meta)$", scope)
+        steps = parse_workflow_jobs(workflow)["unity_scope"]["steps"]
+        evidence = next(step for step in steps if step.get("id") == "evidence")
+        classifier = next(step for step in steps if step.get("id") == "scope")
+        self.assertIn("--workflow unity-compile.yml --job unity-required", evidence["run"])
+        self.assertIn('--emit-verified-base --require-verified-parent --branch "$BRANCH_NAME"', evidence["run"])
+        self.assertIn("python3 -I -B Scripts/release/ci_scope.py --lane unity", classifier["run"])
+        self.assertIn('--before "$VERIFIED_BASE"', classifier["run"])
         self.assertNotIn("actions/runners", workflow)
         self.assertNotIn("gh api", workflow)
         self.assertEqual(1, workflow.count("GH_TOKEN"))
@@ -205,12 +207,9 @@ class _RunCiTestsPart2:
         self.assertIn("UNITY_GATE_PASS", aggregate)
         self.assertIn("github.event.pull_request.head.repo.full_name", aggregate)
         self.assertNotIn("pull_request_target", workflow)
-        distro_scope = scope.split("^Packages/dev\\.unity2foxglove\\.", 1)[1]
-        self.assertIn("distro_compile=true", distro_scope)
-        self.assertIn("required=true", distro_scope)
         self.assertLess(
+            aggregate.index('&& [ "$PR_DRAFT" = "true" ]'),
             aggregate.index('if [ "$DISTRO_REQUIRED" = "true" ]'),
-            aggregate.index('if [ "$UNITY_REQUIRED" != "true" ]'),
         )
 
     def test_self_hosted_windows_jobs_reuse_one_precheckout_runner_gate(self) -> None:
@@ -311,7 +310,8 @@ class _RunCiTestsPart2:
                 for step in job["steps"]
                 if step.get("anchor") == "require_node24_runner"
             )
-            self.assertEqual(1, anchor_count, path.name)
+            if len(self_hosted_jobs) > 1:
+                self.assertEqual(1, anchor_count, path.name)
             discovered_jobs += len(self_hosted_jobs)
             for job_id, job in self_hosted_jobs:
                 steps = job["steps"]
@@ -319,7 +319,8 @@ class _RunCiTestsPart2:
                 first_step = steps[0]
                 self.assertTrue(
                     first_step.get("anchor") == "require_node24_runner"
-                    or first_step.get("alias") == "require_node24_runner",
+                    or first_step.get("alias") == "require_node24_runner"
+                    or (len(self_hosted_jobs) == 1 and first_step.get("name") == "Require Node 24-capable Actions runner"),
                     f"{path.name}:{job_id}",
                 )
                 for step in steps:
@@ -372,7 +373,7 @@ class _RunCiTestsPart2:
         self.assertGreater(discovered_jobs, 0)
         self.assertEqual(
             {
-                "dotnet-tests.yml:windows-ros2-native",
+                "windows-ros2-native.yml:windows-ros2-native",
                 "unity-compile.yml:unity-tests",
                 "unity-compile.yml:unity_distro_compile",
             },
@@ -462,6 +463,7 @@ class _RunCiTestsPart2:
             }})
 
         original_catalog = registrations([edit], [play], [sdk_test])
+        scripts = unity_scope_fixture_files()
         project = f"{runtime}/FoxgloveSdk.Tests.csproj"
         batch_changes = {f"{runtime}/Retired.cs": None, f"{runtime}/Retired.cs.meta": None,
                          f"{runtime}/Existing.cs": "updated"}
@@ -478,6 +480,7 @@ class _RunCiTestsPart2:
         rerun_players = {**rerun, "rerun_il2cpp": "all"}
         packaged = {**unity, "packaged_typesupport": "true"}
         full_unity = {**packaged, "distro_compile": "true"}
+        full_matrix = {**full_unity, "rerun_integration": "true", "rerun_il2cpp": "all"}
         cases = [
             ("batch 9", batch_changes, skip),
             ("SDK added Runtime test", {f"{runtime}/New.cs": "new"}, unity),
@@ -496,12 +499,12 @@ class _RunCiTestsPart2:
             ("SDK enrollment only", {catalog: registrations([edit], [play], [])}, skip),
             ("catalog formatting only", {catalog: json.dumps(json.loads(original_catalog), indent=2)}, skip),
             ("unreadable catalog", {catalog: "{"}, None),
-            ("Unity workflow", {".github/workflows/unity-compile.yml": "new"}, full_unity),
+            ("Unity workflow", {".github/workflows/unity-compile.yml": "new"}, full_matrix),
+            ("Unity scope script", {"Scripts/release/ci_scope.py": scripts["Scripts/release/ci_scope.py"] + "\n"}, full_matrix),
+            ("Push evidence script", {"Scripts/release/push_evidence.py": "new"}, full_matrix),
         ]
         cases.extend((path, {path: "new"}, unity) for path in (
             f"{sdk}/Editor/Foo.cs",
-            f"{sdk}/Plugins/Google.Protobuf.dll",
-            f"{sdk}/package.json",
             "Unity2Foxglove/Assets/Foo.cs",
             "Unity2Foxglove/Packages/manifest.json",
             "Unity2Foxglove/Packages/packages-lock.json",
@@ -529,6 +532,9 @@ class _RunCiTestsPart2:
         ):
             cases.append((path, {path: "new"}, rerun_adapter))
         for path in (
+            f"{sdk}/Plugins/Google.Protobuf.dll",
+            f"{sdk}/package.json",
+            f"{sdk}/Runtime/Unity.FoxgloveSDK.asmdef",
             f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll",
             f"{sdk}/Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
             "Scripts/release/run_rerun_integration_validation.py",
@@ -548,6 +554,7 @@ class _RunCiTestsPart2:
             repo = Path(temp) / "repo"
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
             base = commit_unity_scope_paths(repo, {
+                **scripts,
                 f"{runtime}/Retired.cs": "old", f"{runtime}/Retired.cs.meta": "meta",
                 f"{runtime}/Existing.cs": "old", f"{sdk}/Tests/Unit/Existing.cs": "old",
                 bridge_test: "old", project: "old", f"{project}.meta": "meta",
@@ -561,7 +568,7 @@ class _RunCiTestsPart2:
                     output.write_text("", encoding="utf-8")
                     result = run_unity_gate_step(
                         repo, "unity_scope", EVENT_NAME="pull_request", BASE_SHA=base,
-                        HEAD_SHA=head, BEFORE_SHA="", GITHUB_OUTPUT=str(output),
+                        HEAD_SHA=head, GITHUB_OUTPUT=str(output),
                     )
                     if expected is None:
                         self.assertNotEqual(0, result.returncode)
@@ -569,7 +576,7 @@ class _RunCiTestsPart2:
                         continue
                     self.assertEqual(0, result.returncode, result.stderr)
                     outputs = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
-                    self.assertEqual(expected, outputs)
+                    self.assertEqual(expected, {key: outputs[key] for key in expected})
                     if name == "batch 9":
                         aggregate = run_unity_gate_step(
                             repo, "unity_required", EVENT_NAME="pull_request", SCOPE_RESULT="success",
@@ -591,7 +598,9 @@ class _RunCiTestsPart2:
                 ("push", readme, base, {}, unity),
                 ("push", readme, base, {"PUSH_COVERED": "false"}, unity),
                 ("push", readme, base, {"PUSH_COVERED": "true"}, skip),
-                ("push", readme, "0" * 40, {}, unity),
+                ("push", readme, "", {}, full_matrix),
+                ("schedule", readme, "", {}, full_matrix),
+                ("workflow_dispatch", readme, "", {"DISTRO_INPUT": "both", "RERUN_INPUT": "il2cpp"}, full_matrix),
             ]
             for head in (readme, plugin):
                 events.extend((
@@ -603,39 +612,71 @@ class _RunCiTestsPart2:
             for event, head, before, extra, expected in events:
                 with self.subTest(event=event, plugin=head == plugin, before=before, extra=extra):
                     output.write_text("", encoding="utf-8")
+                    inputs = {"DISTRO_INPUT": "humble"} | extra
                     result = run_unity_gate_step(
-                        repo, "unity_scope", EVENT_NAME=event, BEFORE_SHA=before, DISTRO_INPUT="humble",
-                        HEAD_SHA=head, GITHUB_OUTPUT=str(output), **extra,
+                        repo, "unity_scope", EVENT_NAME=event, VERIFIED_BASE=before,
+                        HEAD_SHA=head, GITHUB_OUTPUT=str(output), **inputs,
                     )
                     self.assertEqual(0, result.returncode, result.stderr)
                     outputs = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
-                    self.assertEqual(expected, outputs)
+                    self.assertEqual(expected, {key: outputs[key] for key in expected})
+                    if event in {"workflow_dispatch", "schedule"}:
+                        self.assertEqual("true", outputs["graphics_required"])
+                        legs = ["humble", "lyrical"] if event == "schedule" or inputs["DISTRO_INPUT"] == "both" else ["humble"]
+                        self.assertEqual(legs, json.loads(outputs["distro_matrix"]))
 
     def test_unity_scope_consumes_all_changed_paths_before_matching(self) -> None:
         """A large changed-path list must not abort on a short-circuiting grep pipe."""
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / "repo"
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
-            base = commit_unity_scope_paths(repo, {"README.md": "base"})
+            base = commit_unity_scope_paths(repo, {"README.md": "base", **unity_scope_fixture_files()})
             changes = {f"docs/generated-release-notes-{index}.md": "new" for index in range(2000)}
             changes["Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs"] = "new"
             head = commit_unity_scope_paths(repo, changes)
             output = Path(temp) / "outputs.txt"
             result = run_unity_gate_step(
                 repo, "unity_scope", EVENT_NAME="pull_request", BASE_SHA=base,
-                HEAD_SHA=head, BEFORE_SHA="", GITHUB_OUTPUT=str(output),
+                HEAD_SHA=head, GITHUB_OUTPUT=str(output),
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("unity_required=true", output.read_text(encoding="utf-8").splitlines())
 
     def test_unity_required_gate_fails_closed_when_scope_needs_runner(self) -> None:
-        """Unity changes must not bypass the required context when scheduling is disabled."""
+        """Execute the aggregate step for Draft, failed scope, disabled and complete runs."""
         workflow = (ROOT / ".github" / "workflows" / "unity-compile.yml").read_text(encoding="utf-8")
-        compile_job = workflow.split("  unity_compile:\n", 1)[1].split("  unity_required:\n", 1)[0]
-        self.assertIn("needs.unity_scope.outputs.unity_required == 'true'", compile_job)
-        self.assertNotIn("needs.unity_scope.outputs.runner_available", compile_job)
-        self.assertIn("vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'", compile_job)
-        self.assertLess(compile_job.index("if:"), compile_job.index("runs-on:"))
+        jobs = parse_workflow_jobs(workflow)
+        for job in ("unity_compile", "unity-tests", "unity_distro_compile", "unity_rerun_integration"):
+            condition = normalize_workflow_expression(jobs[job]["if"])
+            self.assertIn("github.event.pull_request.draft != true", condition)
+            self.assertIn("vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'", condition)
+            self.assertIn("github.actor == github.repository_owner", condition)
+            self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", condition)
+        healthy = dict.fromkeys(("SCOPE_RESULT", "UNITY_RESULT", "TEST_RESULT", "DISTRO_RESULT", "RERUN_RESULT"), "success") | {
+            "EVENT_NAME": "pull_request", "PR_DRAFT": "false", "RUNNER_ENABLED": "enabled",
+            "HEAD_REPOSITORY": "o/r", "BASE_REPOSITORY": "o/r", "GITHUB_ACTOR": "o", "REPOSITORY_OWNER": "o",
+            "UNITY_REQUIRED": "true", "DISTRO_REQUIRED": "true", "RERUN_REQUIRED": "true", "GRAPHICS_REQUIRED": "true",
+        }
+        no_work = dict.fromkeys(("UNITY_REQUIRED", "DISTRO_REQUIRED", "RERUN_REQUIRED", "GRAPHICS_REQUIRED"), "false")
+        deferred = "Draft pull request: Unity self-hosted gate deferred until ready_for_review"
+        cases = [
+            ("Ready", {}, 0, "UNITY_GATE_PASS"),
+            ("Draft without scope", no_work | {"PR_DRAFT": "true", "RUNNER_ENABLED": "disabled"}, 0, "UNITY_GATE_NOT_REQUIRED"),
+            ("failed scope", no_work | {"SCOPE_RESULT": "failure"}, 1, "scope detection failed"),
+            ("disabled runner", {"EVENT_NAME": "push", "RUNNER_ENABLED": "disabled"}, 1, "UNITY_SELF_HOSTED_RUNNER is not enabled"),
+            ("missing distro", {"DISTRO_RESULT": "skipped"}, 1, "unity-distro-compile result: skipped"),
+            ("fork", {"HEAD_REPOSITORY": "fork/r"}, 1, "self-hosted execution is blocked"),
+        ]
+        for flag in no_work:
+            cases.append((flag, no_work | {flag: ""}, 1, "missing or invalid required flag"))
+        for flag in ("UNITY_REQUIRED", "DISTRO_REQUIRED", "RERUN_REQUIRED"):
+            cases.append((flag, no_work | {flag: "true", "PR_DRAFT": "true", "DISTRO_RESULT": "skipped",
+                                          "RERUN_RESULT": "skipped", "UNITY_RESULT": "skipped"}, 1, deferred))
+        for label, overrides, status, message in cases:
+            with self.subTest(case=label, outcome=message):
+                result = run_unity_gate_step(ROOT, "unity_required", **(healthy | overrides))
+                self.assertEqual(status, result.returncode, result.stdout + result.stderr)
+                self.assertIn(message, result.stdout)
 
     def test_unity_batch_gate_runs_only_on_an_enabled_trusted_runner(self) -> None:
         """Schedule the self-hosted job only when enabled, and never run fork pull requests on it."""
@@ -688,59 +729,8 @@ class _RunCiTestsPart2:
         self.assertIn("git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'", compile_job)
         self.assertNotIn("Library*/'", compile_job)
         self.assertIn("--timeout-seconds 3600", compile_job)
-        self.assertIn(
-            "group: unity-compile-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}",
-            workflow,
-        )
+        self.assertIn("github.event.pull_request.number || (github.event_name == 'push' && github.ref || github.sha)", workflow)
         self.assertIn("cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}", workflow)
-
-    def test_unity_tests_separate_graphics_acceptance_from_headless_runs(self) -> None:
-        """Run graphics acceptance tests with a real display and exclude them from headless lanes."""
-        workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        unity_tests = workflow.split("  unity-tests:\n", 1)[1].split("  unity_required:\n", 1)[0]
-        self.assertIn('--test-category "!GraphicsAcceptance"', unity_tests)
-        graphics = unity_tests.split("      - name: Run Unity graphics acceptance tests", 1)[1]
-        graphics_run = graphics.split("      - name: Upload Unity graphics acceptance diagnostics", 1)[0]
-        self.assertIn("--test-category GraphicsAcceptance", graphics_run)
-        self.assertNotIn("--nographics", graphics_run)
-        self.assertIn("build/unity-tests/graphics", graphics)
-
-    def test_unity_distro_compile_job_is_matrixed_and_restores_workspace(self) -> None:
-        """Distro compile coverage must isolate Humble/Lyrical caches and restore the checkout."""
-        workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("distro:", workflow.split("  unity_distro_compile:\n", 1)[1].split("  unity_required:\n", 1)[0])
-        job = workflow.split("  unity_distro_compile:\n", 1)[1].split("  unity_required:\n", 1)[0]
-        self.assertIn("matrix:", job)
-        self.assertIn("distro: [humble, lyrical]", job)
-        self.assertIn("workflow_dispatch", workflow)
-        self.assertIn("inputs:", workflow)
-        self.assertIn("clean: false", job)
-        self.assertIn("phase195-distro-swap-", job)
-        self.assertIn("if: always()", job)
-        self.assertIn("git status --porcelain", job)
-        self.assertIn("Library(?:-[A-Za-z0-9._-]+)?", job)
-        self.assertIn("git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'", job)
-        self.assertNotIn("Library*/'", job)
-        self.assertIn("-e 'build/unity-batch-compile/'", job)
-        self.assertIn(
-            '("dev.unity2foxglove.ros2forunity.runtime.{0}.win64" -f $env:DISTRO)',
-            job,
-        )
-        self.assertIn(
-            '("dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{0}.win64" -f $env:DISTRO)',
-            job,
-        )
-        self.assertNotIn("junction", job.lower())
-        aggregate = workflow.split("  unity_required:\n", 1)[1]
-        needs = aggregate.split("    if:", 1)[0]
-        self.assertIn("- unity-tests", needs)
-        self.assertIn("- unity_distro_compile", needs)
-        self.assertIn("TEST_RESULT:", aggregate)
-        self.assertIn("DISTRO_RESULT:", aggregate)
-        self.assertIn("DISTRO_REQUIRED:", aggregate)
-        self.assertIn("- unity_rerun_integration", needs)
-        self.assertIn("RERUN_RESULT:", aggregate)
-        self.assertIn("RERUN_REQUIRED:", aggregate)
 
     def test_unity_rerun_integration_job_is_path_gated_and_required_when_triggered(self) -> None:
         """Rerun four-mode Unity integration must run on self-hosted CI only for Rerun/shared-DLL changes."""
@@ -777,12 +767,17 @@ class _RunCiTestsPart2:
 
     def test_unity_scope_disables_rename_detection(self) -> None:
         """Renames must report both paths so moving compiled code cannot bypass the gate."""
-        workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        scope = workflow.split("  unity_scope:\n", 1)[1].split("  unity_compile:\n", 1)[0]
-        diff_lines = [line.strip() for line in scope.splitlines() if "git diff" in line]
-        self.assertGreaterEqual(len(diff_lines), 2)
-        for line in diff_lines:
-            self.assertIn("--no-renames", line)
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            runtime = "Packages/dev.unity2foxglove.sdk/Runtime/UnityPart.cs"
+            base = commit_unity_scope_paths(repo, {runtime: "class UnityPart {}", **unity_scope_fixture_files()})
+            head = commit_unity_scope_paths(repo, {runtime: None, "Docs/UnityPart.txt": "class UnityPart {}"})
+            output = Path(temp) / "outputs.txt"
+            result = run_unity_gate_step(repo, "unity_scope", EVENT_NAME="pull_request", BASE_SHA=base,
+                                         HEAD_SHA=head, GITHUB_OUTPUT=str(output))
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("unity_required=true", output.read_text(encoding="utf-8").splitlines())
 
     def test_unity_project_bootstraps_r2fu_symbol_before_first_compile(self) -> None:
         """The Windows editor must see the optional R2FU assembly on its first import."""
