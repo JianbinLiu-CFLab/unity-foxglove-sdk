@@ -261,8 +261,14 @@ class _RunCiTestsPart2:
         project = f"{runtime}/FoxgloveSdk.Tests.csproj"
         batch_changes = {f"{runtime}/Retired.cs": None, f"{runtime}/Retired.cs.meta": None,
                          f"{runtime}/Existing.cs": "updated"}
-        skip = {"unity_required": "false", "distro_compile": "false", "packaged_typesupport": "false"}
+        skip = {
+            "unity_required": "false",
+            "distro_compile": "false",
+            "packaged_typesupport": "false",
+            "rerun_integration": "false",
+        }
         unity = {**skip, "unity_required": "true"}
+        rerun = {**unity, "rerun_integration": "true"}
         packaged = {**unity, "packaged_typesupport": "true"}
         full_unity = {**packaged, "distro_compile": "true"}
         cases = [
@@ -300,6 +306,17 @@ class _RunCiTestsPart2:
         for distro, expected in (("humble", full_unity), ("lyrical", full_unity), ("jazzy", packaged)):
             path = f"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{distro}.win64/Runtime/Foo.cs"
             cases.append((path, {path: "new"}, expected))
+        for path in (
+            "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
+            f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll",
+            f"{sdk}/Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
+            f"{sdk}/Runtime/Components/FoxRun/Transport/FoxRunTransportContracts.cs",
+            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs",
+            "Scripts/release/run_rerun_integration_validation.py",
+            "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json",
+            "Scripts/release/regression_checks/test_rerun_dependency_gates.py",
+        ):
+            cases.append((path, {path: "new"}, rerun))
         cases.extend((path, {path: "new"}, skip) for path in (
             "README.md", "Scripts/release/run_ci.py", ".github/workflows/test.yml",
         ))
@@ -333,7 +350,9 @@ class _RunCiTestsPart2:
                         aggregate = run_unity_gate_step(
                             repo, "unity_required", EVENT_NAME="pull_request", SCOPE_RESULT="success",
                             UNITY_REQUIRED=outputs["unity_required"], DISTRO_REQUIRED=outputs["distro_compile"],
-                            UNITY_RESULT="skipped", TEST_RESULT="skipped", DISTRO_RESULT="skipped",
+                            RERUN_REQUIRED=outputs["rerun_integration"],
+                            UNITY_RESULT="skipped", TEST_RESULT="skipped",
+                            DISTRO_RESULT="skipped", RERUN_RESULT="skipped",
                         )
                         self.assertEqual(0, aggregate.returncode, aggregate.stderr)
                         self.assertEqual("UNITY_GATE_NOT_REQUIRED", aggregate.stdout.strip())
@@ -480,6 +499,33 @@ class _RunCiTestsPart2:
         self.assertIn("TEST_RESULT:", aggregate)
         self.assertIn("DISTRO_RESULT:", aggregate)
         self.assertIn("DISTRO_REQUIRED:", aggregate)
+        self.assertIn("- unity_rerun_integration", needs)
+        self.assertIn("RERUN_RESULT:", aggregate)
+        self.assertIn("RERUN_REQUIRED:", aggregate)
+
+    def test_unity_rerun_integration_job_is_path_gated_and_required_when_triggered(self) -> None:
+        """Rerun four-mode Unity integration must run on self-hosted CI only for Rerun/shared-DLL changes."""
+        workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        job = workflow.split("  unity_rerun_integration:\n", 1)[1].split("  unity_required:\n", 1)[0]
+        self.assertIn("needs.unity_scope.outputs.rerun_integration == 'true'", job)
+        self.assertIn("vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'", job)
+        self.assertIn("Scripts/release/run_rerun_integration_validation.py", job)
+        self.assertIn("--output build/226b/rerun-integration", job)
+        self.assertIn("clean: false", job)
+        self.assertIn("git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'", job)
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            failed = run_unity_gate_step(
+                repo, "unity_required", EVENT_NAME="pull_request", SCOPE_RESULT="success",
+                UNITY_REQUIRED="true", DISTRO_REQUIRED="false", RERUN_REQUIRED="true",
+                RUNNER_ENABLED="enabled", HEAD_REPOSITORY="o/r", BASE_REPOSITORY="o/r",
+                GITHUB_ACTOR="o", REPOSITORY_OWNER="o",
+                UNITY_RESULT="success", TEST_RESULT="success",
+                DISTRO_RESULT="skipped", RERUN_RESULT="failure",
+            )
+            self.assertNotEqual(0, failed.returncode)
+            self.assertIn("unity-rerun-integration result: failure", failed.stdout)
 
     def test_phase186_live_workflow_preserves_library_and_bootstraps_powershell(self) -> None:
         """The live certification lane must reuse the Unity cache and resolve PowerShell 7."""
