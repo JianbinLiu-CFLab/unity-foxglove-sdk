@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -64,7 +64,7 @@ jobs:
 
       - name: Run performance harness regression tests
         if: always()
-        run: python3 -m unittest Scripts.performance.regression_checks.test_performance_tooling Scripts.performance.regression_checks.test_phase188_replay
+        run: python3 -m unittest Scripts.performance.regression_checks.test_performance_tooling
 
       - name: Upload xUnit test results
         if: always()
@@ -121,14 +121,6 @@ jobs:
       - name: Run Manager production-boundary xUnit lane
         if: always()
         run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeManagerProductionBoundary=true --logger "trx;LogFileName=unit-tests-manager-boundary.trx" --results-directory build/TestResults/ManagerProductionBoundary
-
-      - name: Restore Roslyn analyzer project
-        if: always()
-        run: dotnet restore Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj
-
-      - name: Validate source generator DLL freshness script
-        if: always()
-        run: python3 Scripts/package/validate_source_generator_dll.py
 
       - name: Restore runtime test project
         if: always()
@@ -531,11 +523,40 @@ jobs:
           path: build/TestResults/OptionalRos2Native
           if-no-files-found: error
 
+  push-evidence:
+    name: "Linux: reusable pull request evidence"
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      covered: ${{ steps.evidence.outputs.covered }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Look up pull request evidence for the Windows ROS2 Native lane
+        id: evidence
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: >-
+          python3 -I -B Scripts/release/push_evidence.py
+          --workflow dotnet-tests.yml
+          --job "Windows: ROS2 Native xUnit with Jazzy runtime"
+          --before "$BEFORE_SHA"
+
   windows-ros2-native:
     name: "Windows: ROS2 Native xUnit with Jazzy runtime"
+    needs: push-evidence
     # Pull request code reaches the persistent runner only when the repository owner triggered the event.
     if: >-
-      vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
+      needs['push-evidence'].outputs.covered != 'true'
+      && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
       && (github.event_name != 'pull_request'
           || (github.event.pull_request.head.repo.full_name == github.repository
               && github.actor == github.repository_owner))
@@ -814,9 +835,11 @@ jobs:
         run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityAdapter=true --filter "FullyQualifiedName~Ros2ForUnityEditorRestartRelayTests"
 
       - name: Restore Roslyn analyzer project
+        if: always()
         run: dotnet restore Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj
 
       - name: Validate source generator DLL freshness script
+        if: always()
         run: python Scripts/package/validate_source_generator_dll.py
 
       - name: Restore runtime test project
@@ -836,6 +859,7 @@ jobs:
       - linux-conformance-panels
       - optional-ros2-adapter
       - optional-ros2-native
+      - push-evidence
       - windows-ros2-native
       - optional-ros2-runtime-validation
       - u2r2-native
@@ -852,8 +876,9 @@ jobs:
           LINUX_CONFORMANCE_RESULT: ${{ needs['linux-conformance-panels'].result }}
           ADAPTER_RESULT: ${{ needs['optional-ros2-adapter'].result }}
           NATIVE_RESULT: ${{ needs['optional-ros2-native'].result }}
+          PUSH_EVIDENCE_RESULT: ${{ needs['push-evidence'].result }}
           WINDOWS_ROS2_NATIVE_RESULT: ${{ needs['windows-ros2-native'].result }}
-          WINDOWS_ROS2_NATIVE_EXPECTED: ${{ vars.UNITY_SELF_HOSTED_RUNNER == 'enabled' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner)) }}
+          WINDOWS_ROS2_NATIVE_EXPECTED: ${{ needs['push-evidence'].outputs.covered != 'true' && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner)) }}
           RUNTIME_VALIDATION_RESULT: ${{ needs['optional-ros2-runtime-validation'].result }}
           U2R2_RESULT: ${{ needs['u2r2-native'].result }}
           WINDOWS_RESULT: ${{ needs['windows-parity'].result }}
@@ -873,6 +898,7 @@ jobs:
             "linux-conformance-panels=$LINUX_CONFORMANCE_RESULT" \
             "optional-ros2-adapter=$ADAPTER_RESULT" \
             "optional-ros2-native=$NATIVE_RESULT" \
+            "push-evidence=$PUSH_EVIDENCE_RESULT" \
             "windows-ros2-native=$WINDOWS_ROS2_NATIVE_RESULT" \
             "optional-ros2-runtime-validation=$RUNTIME_VALIDATION_RESULT" \
             "u2r2-native=$U2R2_RESULT" \

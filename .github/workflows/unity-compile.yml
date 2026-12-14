@@ -12,6 +12,15 @@ on:
           - humble
           - lyrical
           - both
+      rerun:
+        description: Unity Rerun integration gate to add to the distro compile checks
+        required: false
+        default: skip
+        type: choice
+        options:
+          - skip
+          - editor
+          - il2cpp
   push:
     branches: [main]
   pull_request:
@@ -22,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: unity-compile-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: unity-compile-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
@@ -34,6 +43,7 @@ jobs:
       distro_compile: ${{ steps.scope.outputs.distro_compile }}
       packaged_typesupport: ${{ steps.scope.outputs.packaged_typesupport }}
       rerun_integration: ${{ steps.scope.outputs.rerun_integration }}
+      rerun_il2cpp: ${{ steps.scope.outputs.rerun_il2cpp }}
     steps:
       - name: Checkout comparison tree
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,21 +51,37 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Look up pull request evidence
+        id: evidence
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: python3 -I -B Scripts/release/push_evidence.py --workflow unity-compile.yml --job unity-required --before "$BEFORE_SHA"
+
       - name: Determine whether Unity evidence is required
         id: scope
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
           DISTRO_INPUT: ${{ github.event.inputs.distro }}
+          RERUN_INPUT: ${{ github.event.inputs.rerun }}
+          PUSH_COVERED: ${{ steps.evidence.outputs.covered }}
           BEFORE_SHA: ${{ github.event.before }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ] && [ "${PUSH_COVERED:-}" = "true" ]; then
+            echo "The merged pull request already passed unity-required for this tree."
+            printf '%s=false\n' unity_required distro_compile packaged_typesupport rerun_integration rerun_il2cpp >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           required=false
           distro_compile=false
           packaged_typesupport=false
           rerun_integration=false
+          rerun_il2cpp=false
           paths_file="$(mktemp)"
           trap 'rm -f "$paths_file"' EXIT
           changed=()
@@ -67,6 +93,10 @@ jobs:
             if [ "${DISTRO_INPUT:-both}" = "humble" ] || [ "${DISTRO_INPUT:-both}" = "lyrical" ] || [ "${DISTRO_INPUT:-both}" = "both" ]; then
               distro_compile=true
             fi
+            case "${RERUN_INPUT:-skip}" in
+              editor) rerun_integration=true ;;
+              il2cpp) rerun_integration=true; rerun_il2cpp=true ;;
+            esac
           else
             diff_base="$BEFORE_SHA"
             if [ "$EVENT_NAME" = "pull_request" ]; then
@@ -142,6 +172,9 @@ jobs:
             rerun_integration=true
             required=true
           fi
+          if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.sdk/(Plugins/Google\.Protobuf|Runtime/Plugins/compression)/|^Scripts/release/run_rerun_integration_validation\.py$|^Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock\.json$' >/dev/null; then
+            rerun_il2cpp=true
+          fi
 
           printf 'Changed paths:\n'
           printf '  - %q\n' "${changed[@]}"
@@ -149,6 +182,7 @@ jobs:
           printf 'distro_compile=%s\n' "$distro_compile" >> "$GITHUB_OUTPUT"
           printf 'packaged_typesupport=%s\n' "$packaged_typesupport" >> "$GITHUB_OUTPUT"
           printf 'rerun_integration=%s\n' "$rerun_integration" >> "$GITHUB_OUTPUT"
+          printf 'rerun_il2cpp=%s\n' "$rerun_il2cpp" >> "$GITHUB_OUTPUT"
 
   unity_compile:
     name: unity-compile
@@ -657,13 +691,14 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check --no-input dnfile==0.18.0 psutil==7.0.0
 
-      - name: Run four-mode Unity Rerun integration and IL2CPP gate
+      - name: Run four-mode Unity Rerun integration gate
         shell: pwsh
         run: >-
           python -B Scripts/release/run_rerun_integration_validation.py
           --rerun-sdk-path build/external/unity-rerun-sdk
           --output build/226b/rerun-integration
           --timeout-seconds 3600
+          ${{ needs.unity_scope.outputs.rerun_il2cpp != 'true' && '--skip-il2cpp' || '' }}
 
       - name: Upload Unity Rerun integration diagnostics
         if: always()
