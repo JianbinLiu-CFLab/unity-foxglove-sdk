@@ -36,8 +36,8 @@ _LOCKED_SHARED_ASSEMBLIES = tuple(
 )
 
 _STANDARD_UNITY_MODULES = {
-    "com.unity.burst": "1.8.18",
-    "com.unity.collections": "2.5.5",
+    "com.unity.burst": "1.8.29",
+    "com.unity.collections": "2.6.5",
     "com.unity.test-framework": "1.6.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.imageconversion": "1.0.0",
@@ -105,14 +105,122 @@ def _write_il2cpp_builder(project: Path, mode: str) -> None:
         },
     )
     setup_block = "\n".join(scene_setup_lines)
+    shared_dll_literals = ", ".join(f'"{name}.dll"' for name in _LOCKED_SHARED_ASSEMBLIES)
     (editor_dir / "RerunIl2CppValidation.cs").write_text(
         "using System;\n"
+        "using System.Collections.Generic;\n"
+        "using System.IO;\n"
         "using UnityEditor;\n"
         "using UnityEditor.Build;\n"
         "using UnityEditor.SceneManagement;\n"
+        "using UnityEngine;\n"
         "\n"
         "public static class RerunIl2CppValidation\n"
         "{\n"
+        f"    private static readonly string[] SharedDllNames = new[] {{ {shared_dll_literals} }};\n"
+        "\n"
+        "    private static bool ConstraintsSatisfied(string[] constraints, HashSet<string> defines)\n"
+        "    {\n"
+        "        if (constraints == null || constraints.Length == 0)\n"
+        "            return true;\n"
+        "        foreach (var raw in constraints)\n"
+        "        {\n"
+        "            var token = (raw ?? string.Empty).Trim();\n"
+        "            if (token.Length == 0)\n"
+        "                continue;\n"
+        "            if (token.StartsWith(\"!\", StringComparison.Ordinal))\n"
+        "            {\n"
+        "                if (defines.Contains(token.Substring(1).Trim()))\n"
+        "                    return false;\n"
+        "            }\n"
+        "            else if (!defines.Contains(token))\n"
+        "            {\n"
+        "                return false;\n"
+        "            }\n"
+        "        }\n"
+        "        return true;\n"
+        "    }\n"
+        "\n"
+        "    private static bool IsActiveForEditor(PluginImporter importer)\n"
+        "    {\n"
+        "        return (importer.GetCompatibleWithAnyPlatform() && !importer.GetExcludeEditorFromAnyPlatform())\n"
+        "            || importer.GetCompatibleWithEditor();\n"
+        "    }\n"
+        "\n"
+        "    private static bool IsActiveForWin64(PluginImporter importer)\n"
+        "    {\n"
+        "        return (importer.GetCompatibleWithAnyPlatform() && !importer.GetExcludeFromAnyPlatform(BuildTarget.StandaloneWindows64))\n"
+        "            || importer.GetCompatibleWithPlatform(BuildTarget.StandaloneWindows64);\n"
+        "    }\n"
+        "\n"
+        "    public static void VerifySharedPluginOwnership()\n"
+        "    {\n"
+        "        var defineString = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Standalone) ?? string.Empty;\n"
+        "        var defines = new HashSet<string>(\n"
+        "            defineString.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries),\n"
+        "            StringComparer.Ordinal);\n"
+        "        var expectedPrefix = Environment.GetEnvironmentVariable(\"RERUN_EXPECTED_OWNER_PREFIX\") ?? string.Empty;\n"
+        "        var importers = PluginImporter.GetAllImporters();\n"
+        "        var failed = false;\n"
+        "\n"
+        "        foreach (var dllName in SharedDllNames)\n"
+        "        {\n"
+        "            var editorPaths = new List<string>();\n"
+        "            var win64Paths = new List<string>();\n"
+        "            foreach (var importer in importers)\n"
+        "            {\n"
+        "                if (importer == null || string.IsNullOrEmpty(importer.assetPath))\n"
+        "                    continue;\n"
+        "                var normalizedPath = importer.assetPath.Replace('\\\\', '/');\n"
+        "                if (normalizedPath.IndexOf(\"/Editor/\", StringComparison.OrdinalIgnoreCase) >= 0\n"
+        "                    || normalizedPath.IndexOf(\"/analyzers/\", StringComparison.OrdinalIgnoreCase) >= 0)\n"
+        "                    continue;\n"
+        "                if (!string.Equals(Path.GetFileName(normalizedPath), dllName, StringComparison.OrdinalIgnoreCase))\n"
+        "                    continue;\n"
+        "                if (!ConstraintsSatisfied(importer.DefineConstraints, defines))\n"
+        "                    continue;\n"
+        "                if (IsActiveForEditor(importer))\n"
+        "                    editorPaths.Add(normalizedPath);\n"
+        "                if (IsActiveForWin64(importer))\n"
+        "                    win64Paths.Add(normalizedPath);\n"
+        "            }\n"
+        "            editorPaths.Sort(StringComparer.Ordinal);\n"
+        "            win64Paths.Sort(StringComparer.Ordinal);\n"
+        "            failed |= ValidateTarget(\"Editor\", dllName, editorPaths, expectedPrefix);\n"
+        "            failed |= ValidateTarget(\"StandaloneWindows64\", dllName, win64Paths, expectedPrefix);\n"
+        "        }\n"
+        "\n"
+        "        if (failed)\n"
+        "        {\n"
+        "            Debug.LogError(\"UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: FAIL\");\n"
+        "            EditorApplication.Exit(1);\n"
+        "            return;\n"
+        "        }\n"
+        "        Debug.Log(\"UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: PASS\");\n"
+        "    }\n"
+        "\n"
+        "    private static bool ValidateTarget(string target, string dllName, List<string> paths, string expectedPrefix)\n"
+        "    {\n"
+        "        var joined = string.Join(\", \", paths);\n"
+        "        Debug.Log($\"UNITY_PLUGIN_OWNER[{target}] {dllName} count={paths.Count} paths={joined}\");\n"
+        "        if (paths.Count > 1)\n"
+        "        {\n"
+        "            Debug.LogError($\"DUPLICATE_ACTIVE_SHARED_PLUGIN[{target}]: {dllName} -> {joined}\");\n"
+        "            return true;\n"
+        "        }\n"
+        "        if (paths.Count == 0)\n"
+        "        {\n"
+        "            Debug.LogError($\"MISSING_ACTIVE_SHARED_PLUGIN[{target}]: {dllName}\");\n"
+        "            return true;\n"
+        "        }\n"
+        "        if (!string.IsNullOrEmpty(expectedPrefix) && !paths[0].StartsWith(expectedPrefix, StringComparison.Ordinal))\n"
+        "        {\n"
+        "            Debug.LogError($\"UNEXPECTED_ACTIVE_SHARED_PLUGIN_OWNER[{target}]: {dllName} -> {paths[0]} (expected {expectedPrefix})\");\n"
+        "            return true;\n"
+        "        }\n"
+        "        return false;\n"
+        "    }\n"
+        "\n"
         "    public static void Build()\n"
         "    {\n"
         "        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);\n"
@@ -378,8 +486,26 @@ def _unity_command(unity: Path, project: Path, log: Path, *extra: str) -> list[s
     ]
 
 
-def _assert_negative(log: str, exit_code: int) -> None:
-    """Assert that combined mode without the Route A define fails on a shared duplicate assembly."""
+def _has_duplicate_plugin_ownership_failure(log: str) -> bool:
+    """Return True when Unity PluginImporter verification flagged every locked shared DLL as duplicate."""
+    if "UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: FAIL" not in log:
+        return False
+    for target in ("Editor", "StandaloneWindows64"):
+        for assembly_name in _LOCKED_SHARED_ASSEMBLIES:
+            prefix = f"DUPLICATE_ACTIVE_SHARED_PLUGIN[{target}]: {assembly_name}.dll -> "
+            matching = [line for line in log.splitlines() if prefix in line]
+            if not matching:
+                return False
+            if not any(
+                "Packages/dev.unity2foxglove.sdk/" in line and "Packages/dev.unity2rerun.sdk/" in line
+                for line in matching
+            ):
+                return False
+    return True
+
+
+def _assert_negative(log: str, exit_code: int) -> str:
+    """Assert that combined mode without the Route A define fails closed on shared duplicate assemblies."""
     markers = (
         "CS1704",
         "same simple name",
@@ -390,10 +516,24 @@ def _assert_negative(log: str, exit_code: int) -> None:
     lowered = log.lower()
     has_duplicate_marker = any(marker.lower() in lowered for marker in markers)
     has_shared_assembly = any(name.lower() in lowered for name in _LOCKED_SHARED_ASSEMBLIES)
-    if exit_code == 0 or not has_duplicate_marker or not has_shared_assembly:
-        raise RuntimeError(
-            "Combined mode without the external-dependency define did not fail on a locked shared duplicate assembly"
-        )
+    if exit_code != 0 and has_duplicate_marker and has_shared_assembly:
+        return "unity_compile_collision"
+    if exit_code != 0 and _has_duplicate_plugin_ownership_failure(log):
+        return "unity_plugin_importer_duplicate_active"
+    raise RuntimeError(
+        "Combined mode without the external-dependency define did not fail closed on locked shared duplicate assemblies"
+    )
+
+
+def _assert_positive_ownership(log: str, expected_prefix: str) -> None:
+    """Assert Unity PluginImporter reports exactly one active owner matching expected_prefix for all shared DLLs."""
+    if "UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: PASS" not in log:
+        raise RuntimeError("Unity PluginImporter shared-ownership check did not report PASS")
+    for target in ("Editor", "StandaloneWindows64"):
+        for assembly_name in _LOCKED_SHARED_ASSEMBLIES:
+            marker = f"UNITY_PLUGIN_OWNER[{target}] {assembly_name}.dll count=1 paths={expected_prefix}"
+            if marker not in log:
+                raise RuntimeError(f"Missing expected Unity PluginImporter ownership line: {marker}")
 
 
 def _parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] = ()) -> dict[str, object]:
@@ -425,15 +565,32 @@ def _parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] =
 
 
 def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: int, output: Path) -> dict:
-    """Execute Unity compile, EditMode tests, and optional Windows IL2CPP build for one mode."""
+    """Execute Unity compile, PluginImporter ownership, EditMode tests, and optional IL2CPP build for one mode."""
     log = output / "compile.log"
     environment = os.environ.copy()
-    compile_code, compile_log = _run(_unity_command(unity, project, log), log, environment, timeout)
+    if mode == "rerun-only":
+        expected_prefix = "Packages/dev.unity2rerun.sdk/"
+    elif mode in ("foxglove-only", "combined-positive"):
+        expected_prefix = "Packages/dev.unity2foxglove.sdk/"
+    else:
+        expected_prefix = ""
+    if expected_prefix:
+        environment["RERUN_EXPECTED_OWNER_PREFIX"] = expected_prefix
+    else:
+        environment.pop("RERUN_EXPECTED_OWNER_PREFIX", None)
+
+    compile_code, compile_log = _run(
+        _unity_command(unity, project, log, "-executeMethod", "RerunIl2CppValidation.VerifySharedPluginOwnership"),
+        log,
+        environment,
+        timeout,
+    )
     if mode == "combined-negative":
-        _assert_negative(compile_log, compile_code)
-        return {"compile": "PASS_NEGATIVE_CONTROL", "log": str(log)}
+        mechanism = _assert_negative(compile_log, compile_code)
+        return {"compile": "PASS_NEGATIVE_CONTROL", "mechanism": mechanism, "log": str(log)}
     if compile_code != 0 or "will not be loaded due to errors:" in compile_log:
-        raise RuntimeError(f"{mode} Unity compile failed, see {log}")
+        raise RuntimeError(f"{mode} Unity compile or PluginImporter verification failed, see {log}")
+    _assert_positive_ownership(compile_log, expected_prefix)
 
     tests = output / "editmode-results.xml"
     test_log = output / "editmode.log"
@@ -468,6 +625,7 @@ def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: 
 
     result: dict[str, object] = {
         "compile": "PASS",
+        "plugin_ownership": "PASS",
         "tests": "PASS",
         "test_summary": test_summary,
         "log": str(log),
@@ -500,6 +658,16 @@ def _validate_three_package_dependency_gates(rerun_sdk: Path, strict_commit: boo
     }
     dep_gate.validate_dependency_consistency({"foxglove": roots["foxglove"], "rerun": roots["rerun"]})
     dep_gate.validate_required_assembly_owners(roots, expected_owner="foxglove", defines=(MACRO,))
+    try:
+        dep_gate.validate_required_assembly_owners(roots, expected_owner="foxglove", defines=())
+    except AssertionError as exc:
+        missing = [name for name in _LOCKED_SHARED_ASSEMBLIES if name not in str(exc)]
+        if missing:
+            raise RuntimeError(
+                f"Negative Route A metadata gate did not report all locked shared assemblies: {missing}"
+            ) from exc
+    else:
+        raise RuntimeError("Negative Route A metadata gate unexpectedly passed without external-dependency define")
     return actual_commit
 
 

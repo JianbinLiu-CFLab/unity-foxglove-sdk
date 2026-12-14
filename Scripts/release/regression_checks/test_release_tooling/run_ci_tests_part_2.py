@@ -310,6 +310,8 @@ class _RunCiTestsPart2:
             "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
             f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll",
             f"{sdk}/Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
+            f"{sdk}/Runtime/Components/FoxRun/Transport/FoxRunTransportContracts.cs",
+            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs",
             "Scripts/release/run_rerun_integration_validation.py",
             "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json",
             "Scripts/release/regression_checks/test_rerun_dependency_gates.py",

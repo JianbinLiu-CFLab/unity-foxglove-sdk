@@ -390,6 +390,42 @@ class RerunDependencyGateTests(unittest.TestCase):
         expected_commit = gate.load_dependency_lock()["rerun_repository"]["commit"]
         self.assertEqual(expected_commit, runner.RERUN_COMMIT)
 
+    def test_integration_validation_ownership_assertions_fail_closed(self) -> None:
+        """Negative and positive PluginImporter ownership checks must fail closed on incomplete evidence."""
+        from Scripts.release import run_rerun_integration_validation as runner
+
+        self.assertEqual(
+            "unity_compile_collision",
+            runner._assert_negative("error CS1704: Google.Protobuf already imported", exit_code=1),
+        )
+        duplicate_lines = ["UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: FAIL"]
+        for target in ("Editor", "StandaloneWindows64"):
+            for name in runner._LOCKED_SHARED_ASSEMBLIES:
+                duplicate_lines.append(
+                    f"DUPLICATE_ACTIVE_SHARED_PLUGIN[{target}]: {name}.dll -> "
+                    f"Packages/dev.unity2foxglove.sdk/Plugins/{name}.dll, "
+                    f"Packages/dev.unity2rerun.sdk/Runtime/Plugins/{name}.dll"
+                )
+        self.assertEqual(
+            "unity_plugin_importer_duplicate_active",
+            runner._assert_negative("\n".join(duplicate_lines), exit_code=1),
+        )
+        with self.assertRaises(RuntimeError):
+            runner._assert_negative("\n".join(duplicate_lines), exit_code=0)
+        with self.assertRaises(RuntimeError):
+            runner._assert_negative("\n".join(duplicate_lines[:-1]), exit_code=1)
+
+        positive_lines = ["UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: PASS"]
+        for target in ("Editor", "StandaloneWindows64"):
+            for name in runner._LOCKED_SHARED_ASSEMBLIES:
+                positive_lines.append(
+                    f"UNITY_PLUGIN_OWNER[{target}] {name}.dll count=1 "
+                    f"paths=Packages/dev.unity2foxglove.sdk/Plugins/{name}.dll"
+                )
+        runner._assert_positive_ownership("\n".join(positive_lines), "Packages/dev.unity2foxglove.sdk/")
+        with self.assertRaises(RuntimeError):
+            runner._assert_positive_ownership("\n".join(positive_lines), "Packages/dev.unity2rerun.sdk/")
+
     def _make_shared_package_pair(self, directory: Path, rerun_constrained: bool) -> dict[str, Path]:
         """Build a synthetic two-package fixture copying the real shared DLL binaries."""
         foxglove = directory / "foxglove"

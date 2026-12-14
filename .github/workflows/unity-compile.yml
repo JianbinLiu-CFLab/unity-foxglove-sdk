@@ -138,7 +138,7 @@ jobs:
             required=true
           fi
 
-          if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/|^Packages/dev\.unity2foxglove\.sdk/(Plugins/Google\.Protobuf|Runtime/Plugins/compression)/|^Scripts/release/run_rerun_integration_validation\.py$|^Scripts/release/regression_checks/test_release_tooling/rerun_dependency_(lock\.json|uniqueness_tests\.py)$|^Scripts/release/regression_checks/test_rerun_dependency_gates\.py$' >/dev/null; then
+          if printf '%s\0' "${changed[@]}" | grep -zE '^Packages/dev\.unity2foxglove\.rerun/|^Packages/dev\.unity2foxglove\.sdk/(Plugins/Google\.Protobuf|Runtime/Plugins/compression|Runtime/Components/FoxRun/Transport)/|^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/Manager/FoxgloveManager\.FoxRunTransportProviders\.cs$|^Scripts/release/run_rerun_integration_validation\.py$|^Scripts/release/regression_checks/test_release_tooling/rerun_dependency_(lock\.json|uniqueness_tests\.py)$|^Scripts/release/regression_checks/test_rerun_dependency_gates\.py$' >/dev/null; then
             rerun_integration=true
             required=true
           fi
