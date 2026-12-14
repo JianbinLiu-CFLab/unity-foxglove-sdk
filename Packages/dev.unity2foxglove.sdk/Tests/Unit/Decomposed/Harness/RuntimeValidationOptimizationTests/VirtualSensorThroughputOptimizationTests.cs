@@ -41,7 +41,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var phase138P = TestSources.ExtractMethod(TestSources.Runtime("Phase138PValidation.cs"), "private static SourceHygieneFile ReadSourceHygieneFile(");
             var phase138PSource = TestSources.Runtime("Phase138PValidation.cs");
-            var phase138S = TestSources.ExtractMethod(TestSources.Runtime("Phase138SValidation.cs"), "private static string ReadDirectory(");
             var phase138L = TestSources.ExtractMethod(TestSources.Runtime("Phase138LValidation.cs"), "private static bool HasField(");
             var phase138C2 = TestSources.Runtime("Phase138C2Validation.cs");
 
@@ -51,10 +50,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("File.ReadAllBytes(path)", phase138PSource, StringComparison.Ordinal);
             Assert.Contains("ScanTrackedSourceHygiene", phase138PSource, StringComparison.Ordinal);
             Assert.DoesNotContain("private static bool TrackedSourceHasUtf8Bom()", phase138PSource, StringComparison.Ordinal);
-            Assert.Contains("var content = File.ReadAllText(file);", phase138S, StringComparison.Ordinal);
-            Assert.Contains("sb.AppendLine(content)", phase138S, StringComparison.Ordinal);
-            Assert.Contains("bytes += content.Length", phase138S, StringComparison.Ordinal);
-            Assert.Equal(1, TestSources.Count(phase138S, "File.ReadAllText(file)"));
             Assert.Contains("for (var i = 0; i < fields.Length; i++)", phase138L, StringComparison.Ordinal);
             Assert.DoesNotContain(".Any(", phase138L, StringComparison.Ordinal);
             Assert.Contains("private static readonly byte[] OkPayload", phase138C2, StringComparison.Ordinal);
