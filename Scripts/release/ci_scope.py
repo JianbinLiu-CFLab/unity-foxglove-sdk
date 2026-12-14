@@ -105,7 +105,7 @@ _GRAPHICS_ACCEPTANCE_PATTERNS = (
     re.compile(r"^(?:Unity2Foxglove/(?:Packages|ProjectSettings)/|"
                r"Unity2Foxglove/Assets/(?:Settings|Rendering|Shaders|Materials)/)"),
     re.compile(r"^Unity2Foxglove/Assets/.*\.(?:shader|shadergraph|hlsl|cginc|compute|mat)(?:\.meta)?$", re.IGNORECASE),
-    re.compile(r"^Unity2Foxglove/Assets/Tests/PlayMode/(?:CameraGraphicsAcceptanceTests\.cs|[^/]+\.asmdef)(?:\.meta)?$"),
+    re.compile(r"^Unity2Foxglove/Assets/Tests/PlayMode(?:/|\.meta$)"),
     re.compile(r"^Scripts/release/run_(?:unity_tests|unity_batch_compile)\.py$"),
 )
 _RERUN_EDITOR_PATTERN = re.compile(

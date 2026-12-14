@@ -527,6 +527,31 @@ class CiScopeTests(unittest.TestCase):
                 self.assertTrue(decision.unity_required)
                 self.assertTrue(decision.graphics_required)
 
+    def test_graphics_gate_covers_new_playmode_test_paths(self) -> None:
+        """Route new, edited, and deleted PlayMode tests without requiring a specific filename."""
+        playmode = "Unity2Foxglove/Assets/Tests/PlayMode/RenderingFixtures/FrameResizeCases.cs"
+        source = (
+            'using NUnit.Framework; [Category("GraphicsAcceptance")] public sealed class FrameResizeCases '
+            '{ [Test] public void Resizes() {} }\n'
+        )
+        mcap = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Common/McapCompression.cs"
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = _commit_changes(repo, {mcap: "class McapCompression { }"})
+            for label, changes, expected in (
+                ("add PlayMode test", {playmode: source}, True),
+                ("edit PlayMode test", {playmode: source.replace("Resizes", "ResizesWithoutErrors")}, True),
+                ("delete PlayMode test", {playmode: None}, True),
+                ("edit MCAP runtime", {mcap: "class McapCompression {}"}, False),
+            ):
+                with self.subTest(label=label):
+                    head = _commit_changes(repo, changes, label)
+                    decision, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head, lane="unity")
+                    self.assertTrue(decision.unity_required)
+                    self.assertEqual(expected, decision.graphics_required)
+                base = head
+
     def test_cancel_closed_pr_runs_targets_only_matching_pull_request_runs(self) -> None:
         """Closed-PR cleanup respects explicit PR ownership, pagination, reopened PRs, and 409s."""
         calls: list[tuple[str, str]] = []
