@@ -205,8 +205,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(serviceValidator.Contains("FOXSERVICE005", StringComparison.Ordinal)
                   && serviceValidator.Contains("duplicate service name", StringComparison.Ordinal),
                 "141B-37: build-time service fallback rejects duplicate service names");
-            Check(serviceValidator.Contains("Replace('+', '.')", StringComparison.Ordinal),
-                "141B-37a: build-time service fallback uses dot notation for nested DTO schema names");
             Check(serviceValidator.Contains("skipping duplicate generated service wrappers", StringComparison.Ordinal)
                   && serviceValidator.Contains("duplicateNames", StringComparison.Ordinal)
                   && !serviceValidator.Contains("ownersByServiceName", StringComparison.Ordinal),

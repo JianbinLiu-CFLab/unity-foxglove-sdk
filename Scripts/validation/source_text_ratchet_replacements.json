@@ -7155,7 +7155,21 @@
       "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.PausingPreservesOrNormalizesPlaybackSpeed",
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.SetupFailureDetachesRecordingBeforeRetryableSessionCleanup",
       "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.ConnectionAdvertisesAndSeedsOneSnapshotDespiteReentrantRegistryChanges",
-      "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.LateRuntimeMirrorAloneDrivesDemandAndReceivesLiveFrames"
+      "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.LateRuntimeMirrorAloneDrivesDemandAndReceivesLiveFrames",
+      "Unity.FoxgloveSDK.Tests.FoxRunTransportDeclarationTests.GenerationHostsPreserveCanonicalDirectionSpecificTransportIds",
+      "Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack.PublisherCatalogParityTests.PublisherSectionPreservesMessagePackCapabilities",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.CollectionMemberRequiresTypeIdentity",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.GeneratedInputOnlyDispatchesWebSocketMembers",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.ReflectionConversionPreservesWirePolicyAndFieldNumber",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionScannerIdentifiesAggregateFields",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.SchemaWriterRejectsNonFiniteRates",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.SignedZeroToleranceProducesIdenticalManifestAndHash",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.CompiledPublisherResolvesRatesAndRejectsUnknownPolicyIndices",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.CompiledPublishersDeliverTypedWirePayloads",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackInboundTests.GeneratedStreamConsumerReservesCancelsAndCommitsAcrossAssemblyBoundary",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.PlayerServiceScanRejectsInvalidSignaturesAndDtos",
+      "Unity.FoxgloveSDK.UnitTests.ProtoSchemaCatalogTests.TryGetByClrTypeResolvesBundledFoxgloveMessage",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainCountsTimestampedUnitsWithoutTimestampsAgainstBudget"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuEditorRmwSelectionTests.PanelSelectionWinsOverInheritedMiddleware",

@@ -79,10 +79,6 @@ namespace Unity.FoxgloveSDK.Tests
             var buildJob = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs");
             Check(buildJob.Contains("AcquisitionWorldToLocal", StringComparison.Ordinal),
                 "138U-1M: build job records per-batch acquisition-frame coordinates");
-
-            var workerEncoders = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
-            Check(workerEncoders.Contains("useAcquisitionFrameCoordinates: true", StringComparison.Ordinal),
-                "138U-1N: raw PointCloud2 Native packing uses rolling acquisition coordinates");
         }
 
         private static void PoseHistoryInterpolation()

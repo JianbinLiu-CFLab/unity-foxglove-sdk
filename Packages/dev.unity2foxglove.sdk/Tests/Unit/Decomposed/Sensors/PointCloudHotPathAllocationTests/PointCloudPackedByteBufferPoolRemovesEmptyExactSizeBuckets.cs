@@ -50,12 +50,7 @@ public sealed partial class PointCloudHotPathAllocationTests
             Assert.True(nextPayloadStage > rawPackCall);
 
             var rawPackBlock = worker.Substring(rawPackCall, nextPayloadStage - rawPackCall);
-            Assert.Contains("useAcquisitionFrameCoordinates: true", rawPackBlock, StringComparison.Ordinal);
-            Assert.Contains("preserveSourcePointCount: true", rawPackBlock, StringComparison.Ordinal);
             Assert.Contains("preferPooledBufferRetention: true", rawPackBlock, StringComparison.Ordinal);
-            Assert.Contains("width: checked((uint)packed.PointCount)", worker, StringComparison.Ordinal);
-            Assert.Contains("isDense: packed.ValidPointCount == packed.PointCount", worker, StringComparison.Ordinal);
-            Assert.Contains("validCount: packed.ValidPointCount", worker, StringComparison.Ordinal);
         }
 
         [Fact]

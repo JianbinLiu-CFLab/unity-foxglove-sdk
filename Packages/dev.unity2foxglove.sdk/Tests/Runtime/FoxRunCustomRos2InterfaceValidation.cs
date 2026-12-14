@@ -33,12 +33,6 @@ namespace Unity.FoxgloveSDK.Tests
             "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs";
         private const string R2fuAnalyzerPipelinePath =
             "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/FoxRunR2fuAnalyzerPipeline.cs";
-        private const string ManifestBuilderPath =
-            "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestBuilder.cs";
-        private const string ManifestModelPath =
-            "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestModel.cs";
-        private const string ManifestJsonWriterPath =
-            "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestJsonWriter.cs";
         private const string DescriptorWriterPath =
             "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorJsonWriter.cs";
         private const string InterfaceIdentityPath =
@@ -154,9 +148,6 @@ namespace Unity.FoxgloveSDK.Tests
             var emitter = PhaseValidationSourceHelpers.ReadRequiredRepoText(EmitterPath);
             var r2fuAnalyzerPipeline =
                 PhaseValidationSourceHelpers.ReadRequiredRepoText(R2fuAnalyzerPipelinePath);
-            var manifestBuilder = PhaseValidationSourceHelpers.ReadRequiredRepoText(ManifestBuilderPath);
-            var manifestModel = PhaseValidationSourceHelpers.ReadRequiredRepoText(ManifestModelPath);
-            var manifestJsonWriter = PhaseValidationSourceHelpers.ReadRequiredRepoText(ManifestJsonWriterPath);
             var descriptorWriter = PhaseValidationSourceHelpers.ReadRequiredRepoText(DescriptorWriterPath);
             var interfaceIdentity = PhaseValidationSourceHelpers.ReadRequiredRepoText(InterfaceIdentityPath);
             var interfaceRenderer = PhaseValidationSourceHelpers.ReadRequiredRepoText(InterfaceRendererPath);
@@ -214,8 +205,7 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyNoImplicitWebSocketInputFallback(
                 validator,
                 emitter,
-                r2fuAnalyzerPipeline,
-                manifestBuilder);
+                r2fuAnalyzerPipeline);
             VerifyDiagnosticRanges(
                 diagnostics,
                 unshippedLedger,
@@ -232,9 +222,6 @@ namespace Unity.FoxgloveSDK.Tests
                 staticPackageJson,
                 staticLock,
                 staticCmake,
-                manifestBuilder,
-                manifestModel,
-                manifestJsonWriter,
                 descriptorWriter);
             VerifyTypesupportAddOnActivation(
                 typesupportSelection,

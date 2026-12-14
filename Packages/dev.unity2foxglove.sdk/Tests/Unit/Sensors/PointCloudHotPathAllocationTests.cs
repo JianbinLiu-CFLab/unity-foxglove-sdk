@@ -172,17 +172,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled()
         {
-            var points = VirtualLidarPointSnapshotPool.Rent(1);
+            var points = VirtualLidarPointSnapshotPool.Rent(2);
             points[0] = new VirtualLidarPointData
             {
-                X = 1f,
-                Y = 2f,
-                Z = 3f,
-                IsValid = 1
+                X = 1f, Y = 2f, Z = 3f, IsValid = 1,
+                HasAcquisitionFrame = 1, AcquisitionX = 4f, AcquisitionY = 5f, AcquisitionZ = 6f
             };
+            points[1] = default;
             var request = new PackedPointCloudRequest(
                 points,
-                lidarPointCount: 1,
+                lidarPointCount: 2,
                 unixNs: 1UL,
                 frameId: "lidar",
                 emitAbsoluteTimeNs: false,
@@ -198,6 +197,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 result = PointCloudWorkerEncoders.EncodePackedPointCloudRequest(request);
 
                 Assert.True(result.Success, result.Error);
+                var frame = Assert.IsType<PackedPointCloudFrame>(result.NativeFrame);
+                Assert.Equal(2U, frame.Width);
+                Assert.False(frame.IsDense);
+                Assert.Equal(1, frame.ValidCount);
+                Assert.Equal(4f, BitConverter.ToSingle(frame.Data, 0));
+                Assert.Equal(5f, BitConverter.ToSingle(frame.Data, 4));
+                Assert.Equal(6f, BitConverter.ToSingle(frame.Data, 8));
+                Assert.True(result.RawPackMs > 0d);
                 Assert.True(
                     result.RawPayloadBuildMs > 0d,
                     "Enabled raw payload diagnostics must report a measured duration.");
@@ -323,7 +330,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains("EvictNonPreferredBuffersFor", packedBuilder, StringComparison.Ordinal);
             Assert.Contains("preferPooledBufferRetention", pointCloud2Builder, StringComparison.Ordinal);
             Assert.Contains("useAcquisitionFrameCoordinates: true", worker, StringComparison.Ordinal);
-            Assert.Contains("preserveSourcePointCount: true", worker, StringComparison.Ordinal);
             Assert.Contains("preferPooledBufferRetention: true", worker, StringComparison.Ordinal);
             Assert.True(
                 payloads.IndexOf("MotionCompensatedNativeFrame?.RecycleData()", StringComparison.Ordinal)

@@ -30,8 +30,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PolicyEmitter.cs");
 
-            Assert.Contains("default: return false;", source, StringComparison.Ordinal);
-            Assert.Contains("default: break;", source, StringComparison.Ordinal);
             Assert.DoesNotContain("default: return true;", source, StringComparison.Ordinal);
         }
 

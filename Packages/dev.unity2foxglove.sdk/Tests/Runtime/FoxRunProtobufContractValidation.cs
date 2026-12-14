@@ -29,24 +29,20 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyContractModelAndDescriptorBuilder()
         {
             var attributes = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs");
-            var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
 
             Check(attributes.Contains("FoxRunEncoding Encoding", StringComparison.Ordinal)
-                  && attributes.Contains("ProtobufFieldNumber", StringComparison.Ordinal)
-                  && model.Contains("DeclaredEncodingToText", StringComparison.Ordinal),
-                "175A-1: FoxRun source policy and field-number overrides flow into the shared model");
+                  && attributes.Contains("ProtobufFieldNumber", StringComparison.Ordinal),
+                "175A-1: FoxRun attributes expose encoding and field-number overrides");
         }
 
         private static void VerifyLiveTransportRemainsJsonOnly()
         {
             var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
             var publishEmitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-            var inputEmitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/InputDispatchEmitter.cs");
 
             Check(hub.Contains("_router.Dispatch", StringComparison.Ordinal)
-                  && publishEmitter.Contains("PublishFoxRunJsonBytes", StringComparison.Ordinal)
-                  && inputEmitter.Contains("FoxRunInboundJson.TryRead", StringComparison.Ordinal),
-                "175A-4: input routing and generated publish/apply paths use the JSON transport");
+                  && publishEmitter.Contains("PublishFoxRunJsonBytes", StringComparison.Ordinal),
+                "175A-4: the input hub routes dispatch and the emitter publishes JSON bytes");
         }
 
         private static void VerifyValidationRegistryEntry()

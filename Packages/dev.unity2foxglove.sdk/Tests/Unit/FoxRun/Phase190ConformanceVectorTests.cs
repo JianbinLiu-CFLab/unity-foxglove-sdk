@@ -62,7 +62,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             aggregate.AggregateSchedulingUsesTheSameShortVocabulary();
             var providers = new Unity.FoxgloveSDK.Tests.FoxRunTransportProviderTests();
             providers.OrdinaryFanoutContinuesAcrossThreeProvidersWhenMiddleProviderFails();
-            providers.GeneratedFanoutUsesExplicitRoutesAndClassifiesEverySelectedProvider();
+            new Unity.FoxgloveSDK.Tests.FoxRunTransportFanoutTests()
+                .GeneratedFanoutUsesExplicitRoutesAndClassifiesEverySelectedProvider();
         }
 
         [Fact]
@@ -77,7 +78,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             inbound.InputHubSafelyRebindsSessionPolicyAndAppliesTheCurrentSnapshotImmediately();
             inbound.InputHubRefreshesSessionPolicyBeforeFirstMessageDispatch();
             var providers = new Unity.FoxgloveSDK.Tests.FoxRunTransportProviderTests();
-            providers.CaptureFailsClosedForMissingUnavailableOrCapabilityMismatch();
+            new Unity.FoxgloveSDK.Tests.FoxRunTransportCaptureTests()
+                .CaptureFailsClosedForMissingUnavailableOrCapabilityMismatch();
             providers.ResolveRevalidatesProviderAfterReentrantMetadataMutation();
         }
 
