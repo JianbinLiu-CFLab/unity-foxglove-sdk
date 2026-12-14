@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.Tests
 {
     public sealed partial class FoxRunTransportProviderTests
     {
-        private sealed class ProbeTransportProvider : IFoxRunTransportProvider
+        internal sealed class ProbeTransportProvider : IFoxRunTransportProvider
         {
             public ProbeTransportProvider(string id, FoxRunTransportCapabilities capabilities)
             {
@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class FakeProvider : IFoxRunTransportProvider
+        internal sealed class FakeProvider : IFoxRunTransportProvider
         {
             internal FakeProvider(
                 string id,
@@ -267,7 +267,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private sealed class FakeSession :
+        internal sealed class FakeSession :
             IFoxRunTransportSession,
             IFoxRunTransportStatusSource
         {

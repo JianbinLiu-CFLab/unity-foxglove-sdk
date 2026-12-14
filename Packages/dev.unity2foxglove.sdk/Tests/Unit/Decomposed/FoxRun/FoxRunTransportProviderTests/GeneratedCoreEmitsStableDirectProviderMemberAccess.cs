@@ -347,7 +347,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static FoxRunTransportSelection PublishSelection(params string[] ids)
             => new FoxRunTransportSelection(ids, false, null);
 
-        private sealed class ProbeTransportSession : IFoxRunTransportSession, IFoxRunTransportStatusSource
+        internal sealed class ProbeTransportSession : IFoxRunTransportSession, IFoxRunTransportStatusSource
         {
             public ProbeTransportSession(FoxRunTransportId id, FoxRunTransportCapabilities capabilities, ulong generation)
             {
