@@ -26,6 +26,7 @@ import sys
 EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 ZERO_SHA = "0" * 40
 CATALOG_PATH = "Scripts/validation/source_text_ratchet_replacements.json"
+UNITY_WORKFLOW_PATH = ".github/workflows/unity-compile.yml"
 
 _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/"),
@@ -83,12 +84,14 @@ _SHARED_TYPESUPPORT_PATTERN = re.compile(
     r"^Scripts/smoke/ros2/(?:packaged_typesupport/|run_packaged_typesupport\.py$)"
 )
 _UNITY_GATE_INPUTS = frozenset({
-    ".github/workflows/unity-compile.yml",
+    UNITY_WORKFLOW_PATH,
     "Scripts/release/ci_scope.py",
     "Scripts/release/push_evidence.py",
 })
 _SHARED_DISTRO_EXACT_PATHS = _UNITY_GATE_INPUTS | frozenset(
     {
+        "Scripts/release/run_unity_batch_compile.py",
+        "Scripts/release/run_unity_tests.py",
         "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
         "Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs",
     }
@@ -216,6 +219,43 @@ def _read_catalog_lanes(repo: Path, revision: str, exists: bool) -> dict[str, se
     for lane, method_name in runs:
         grouped[lane].add(method_name)
     return grouped
+
+
+def _rerun_workflow_build_inputs(workflow: str) -> tuple[str, ...] | None:
+    """Read Rerun execution inputs from the checked-in workflow layout."""
+    workflow = workflow.replace("\r\n", "\n")
+    if re.search(r"(?m)^(?![ \t#]|[A-Za-z0-9_-]+:)\S", workflow):
+        return None
+    job = re.search(r"(?ms)^  unity_rerun_integration:[ \t]*\n(.*?)(?=^  \S|\Z)", workflow)
+    if job is None:
+        return None
+    header, separator, steps = job[1].partition("\n    steps:\n")
+    if not separator or "run_rerun_integration_validation.py" not in steps:
+        return None
+    inputs = [re.sub(r"(?m)^    (?:name|needs|if|concurrency):[^\n]*(?:\n {6,}[^\n]*)*", "", header)]
+    for step in re.split(r"(?m)(?=^      - \S)", steps):
+        if not re.search(r"(?m)^        uses: actions/upload-artifact@", step):
+            inputs.append(re.sub(r"(?m)^      - name:[^\n]*", "      - name:", step).strip())
+    inputs.extend(re.findall(r"(?ms)^(?:env|defaults|permissions):.*?(?=^\S|\Z)", workflow))
+    for alias in re.findall(r"(?m)^      - \*([A-Za-z0-9_-]+)", steps):
+        anchors = re.findall(rf"(?ms)^      - &{re.escape(alias)}\b[^\n]*\n.*?(?=^ {{0,6}}\S|\Z)", workflow)
+        if not anchors:
+            return None
+        inputs.extend(anchors)
+    return tuple(part.strip() for part in inputs)
+
+
+def _rerun_workflow_build_changed(repo: Path, base: str, head: str, status: str) -> bool:
+    """Require full Player validation for changed or unreadable Rerun build inputs."""
+    if status != "M":
+        return True
+    try:
+        old = _run_git(repo, ["show", f"{base}:{UNITY_WORKFLOW_PATH}"]).decode("utf-8")
+        new = _run_git(repo, ["show", f"{head}:{UNITY_WORKFLOW_PATH}"]).decode("utf-8")
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return True
+    old_inputs = _rerun_workflow_build_inputs(old)
+    return old_inputs is None or old_inputs != _rerun_workflow_build_inputs(new)
 
 
 def matches_windows_ros2_native(path: str) -> bool:
@@ -352,13 +392,15 @@ def evaluate_scope(
             packaged_typesupport = True
             unity_required = True
 
-        if _RERUN_EDITOR_PATTERN.search(path):
+        if path in _UNITY_GATE_INPUTS or _RERUN_EDITOR_PATTERN.search(path):
             rerun_integration = True
         if _RERUN_COMBINED_IL2CPP_PATTERN.search(path):
             rerun_integration = True
             if rerun_il2cpp != "all":
                 rerun_il2cpp = "combined-positive"
-        if path in _UNITY_GATE_INPUTS or _RERUN_ALL_IL2CPP_PATTERN.search(path):
+        if _RERUN_ALL_IL2CPP_PATTERN.search(path) or (
+            path == UNITY_WORKFLOW_PATH and _rerun_workflow_build_changed(repo, diff_base, head.strip(), status)
+        ):
             rerun_integration = True
             rerun_il2cpp = "all"
 

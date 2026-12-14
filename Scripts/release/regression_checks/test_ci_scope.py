@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 import posixpath
 from pathlib import Path
+import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -87,6 +89,108 @@ def _catalog_json(
 
 class CiScopeTests(unittest.TestCase):
     """Verify fail-closed module routing for dotnet and Unity self-hosted lanes."""
+
+    def test_rerun_routes_ci_orchestration_to_editor_and_keeps_player_builds(self) -> None:
+        """Run the four Editor modes for orchestration and all Player builds for shared build inputs."""
+        path = ".github/workflows/unity-compile.yml"
+        workflow = (ROOT / path).read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = _commit_changes(repo, {path: workflow})
+            orchestration = _commit_changes(repo, {
+                path: workflow.replace("name: Unity batch compile and path-aware gate", "name: Unity CI", 1),
+                "Scripts/release/ci_scope.py": "new scope",
+                "Scripts/release/push_evidence.py": "new evidence",
+            })
+            player_build = _commit_changes(repo, {
+                "Scripts/release/run_rerun_integration_validation.py": "new build entry point",
+            })
+            for head, expected in ((orchestration, "none"), (player_build, "all")):
+                with self.subTest(expected=expected):
+                    decision, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head, lane="unity")
+                    self.assertTrue(decision.rerun_integration)
+                    self.assertEqual(expected, decision.rerun_il2cpp)
+
+    def test_rerun_workflow_routes_player_configuration_changes_to_full_il2cpp(self) -> None:
+        """Compare actual workflow revisions for scheduling, reports, and Player build inputs."""
+        path = ".github/workflows/unity-compile.yml"
+        workflow = (ROOT / path).read_text(encoding="utf-8")
+        cases = (
+            ("workflow display name", "name: Unity batch compile and path-aware gate", "name: Unity CI", "none"),
+            ("job scheduling", "    needs: unity_scope\n", "    needs: [unity_scope]\n", "none"),
+            ("artifact name", "name: unity-rerun-integration-${{", "name: rerun-diagnostics-${{", "none"),
+            ("Python dependencies", "dnfile==0.18.0 psutil==7.0.0", "dnfile==0.18.0 psutil==7.1.0", "all"),
+            ("Player args", "--timeout-seconds 3600\n          --il2cpp", "--timeout-seconds 3000\n          --il2cpp", "all"),
+            ("IL2CPP input", "--il2cpp ${{ needs.unity_scope.outputs.rerun_il2cpp }}", "--il2cpp combined-positive", "all"),
+            ("shared Node runner", "$requiredVersion = [version]'2.327.1'", "$requiredVersion = [version]'2.328.0'", "all"),
+            ("workflow environment", "\npermissions:\n", "\nenv:\n  UNITY_PATH: alternate\n\npermissions:\n", "all"),
+            ("unrecognized job", "  unity_rerun_integration:", "  rerun_replacement:", "all"),
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            base = _commit_changes(repo, {path: workflow})
+            for label, before, after, expected in cases:
+                with self.subTest(change=label):
+                    source = workflow.replace(before, after)
+                    self.assertNotEqual(workflow, source)
+                    head = _commit_changes(repo, {path: source}, label)
+                    decision, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head, lane="unity")
+                    self.assertTrue(decision.rerun_integration)
+                    self.assertEqual(expected, decision.rerun_il2cpp)
+
+    def test_shared_distro_workflow_scripts_schedule_both_legs(self) -> None:
+        """Classify the shared Python entry points that the distro matrix actually invokes."""
+        workflow = (ROOT / ".github/workflows/unity-compile.yml").read_text(encoding="utf-8")
+        steps = parse_workflow_jobs(workflow)["unity_distro_compile"]["steps"]
+        scripts = {
+            path
+            for step in steps
+            for path in re.findall(r"\bScripts/[A-Za-z0-9_./-]+\.py\b", str(step.get("run", "")))
+        }
+        self.assertTrue(scripts)
+        for path in sorted(scripts):
+            with self.subTest(script=path):
+                self.assertTrue((ROOT / path).is_file())
+                with mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", path)]):
+                    decision, _ = ci_scope.evaluate_scope(ROOT, event="pull_request", base="base", head="head", lane="unity")
+                self.assertTrue(decision.unity_required)
+                self.assertTrue(decision.packaged_typesupport)
+                self.assertEqual(["humble", "lyrical"], json.loads(decision.to_output_map()["distro_matrix"]))
+
+    def test_rerun_workflow_passes_the_classified_mode_to_the_executor(self) -> None:
+        """Resolve the workflow command and run its real CLI up to the Unity executor."""
+        from Scripts.release import run_rerun_integration_validation as rerun
+
+        entrypoint = "Scripts/release/run_rerun_integration_validation.py"
+        workflow = (ROOT / ci_scope.UNITY_WORKFLOW_PATH).read_text(encoding="utf-8")
+        steps = parse_workflow_jobs(workflow)["unity_rerun_integration"]["steps"]
+        commands = [str(step["run"]) for step in steps if entrypoint in str(step.get("run", ""))]
+        self.assertEqual(1, len(commands))
+        for changed_path, expected in (
+            ("Scripts/release/ci_scope.py", "none"),
+            ("Packages/dev.unity2foxglove.rerun/package.json", "combined-positive"),
+            (entrypoint, "all"),
+        ):
+            with self.subTest(path=changed_path):
+                with mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", changed_path)]):
+                    decision, _ = ci_scope.evaluate_scope(ROOT, event="pull_request", base="base", head="head", lane="unity")
+                outputs = decision.to_output_map()
+                self.assertEqual("true", outputs["rerun_integration"])
+                self.assertEqual(expected, outputs["rerun_il2cpp"])
+                command = re.sub(
+                    r"\$\{\{\s*needs\.unity_scope\.outputs\.(\w+)\s*\}\}",
+                    lambda match: outputs[match[1]],
+                    commands[0],
+                )
+                argv = shlex.split(command)
+                self.assertIn(argv[0], {"python", "python3", "python.exe"})
+                with mock.patch.object(rerun, "run", return_value=0) as execute:
+                    self.assertEqual(0, rerun.main(argv[argv.index(entrypoint) + 1:]))
+                execute.assert_called_once()
+                self.assertEqual(outputs["rerun_il2cpp"], execute.call_args.args[4])
+                self.assertFalse(execute.call_args.kwargs["selected_modes"])
 
     def test_unity_distro_matrix_contains_only_requested_legs(self) -> None:
         """The matrix is valid and nonempty even when the job-level distro gate is off."""
