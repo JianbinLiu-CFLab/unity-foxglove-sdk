@@ -232,6 +232,69 @@ class _RunCiTestsPart1:
             self.assertIn(f"group: ${{{{ github.workflow }}}}-${{{{ {key} }}}}", workflow)
             self.assertIn("cancel-in-progress: true", workflow)
 
+    def test_unity_tests_separate_graphics_acceptance_from_headless_runs(self) -> None:
+        """Run graphics acceptance tests with a real display and exclude them from headless lanes."""
+        workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        unity_tests = workflow.split("  unity-tests:\n", 1)[1].split("  unity_required:\n", 1)[0]
+        self.assertIn('--test-category "!GraphicsAcceptance"', unity_tests)
+        graphics = unity_tests.split("      - name: Run Unity graphics acceptance tests", 1)[1]
+        graphics_run = graphics.split("      - name: Upload Unity graphics acceptance diagnostics", 1)[0]
+        self.assertIn("--test-category GraphicsAcceptance", graphics_run)
+        self.assertIn("!cancelled() && needs.unity_scope.outputs.graphics_required == 'true'", graphics_run)
+        self.assertIn("steps.graphics_acceptance.outcome == 'failure'", graphics)
+        self.assertNotIn("--nographics", graphics_run)
+        self.assertIn("build/unity-tests/graphics", graphics)
+
+    def test_unity_distro_compile_job_is_matrixed_and_restores_workspace(self) -> None:
+        """Distro compile coverage must isolate Humble/Lyrical caches and restore the checkout."""
+        workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("distro:", workflow.split("  unity_distro_compile:\n", 1)[1].split("  unity_required:\n", 1)[0])
+        job = workflow.split("  unity_distro_compile:\n", 1)[1].split("  unity_required:\n", 1)[0]
+        self.assertIn("matrix:", job)
+        self.assertIn("distro: ${{ fromJSON(needs.unity_scope.outputs.distro_matrix) }}", job)
+        self.assertIn("max-parallel: 1", job)
+        self.assertIn("if: always() && steps.validate_distro.outcome == 'success'", job)
+        self.assertIn("workflow_dispatch", workflow)
+        self.assertIn("inputs:", workflow)
+        self.assertIn("clean: false", job)
+        self.assertIn("phase195-distro-swap-", job)
+        self.assertIn("git status --porcelain", job)
+        self.assertIn("Library(?:-[A-Za-z0-9._-]+)?", job)
+        self.assertIn("git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'", job)
+        self.assertNotIn("Library*/'", job)
+        self.assertIn("-e 'build/unity-batch-compile/'", job)
+        self.assertIn(
+            '("dev.unity2foxglove.ros2forunity.runtime.{0}.win64" -f $env:DISTRO)',
+            job,
+        )
+        self.assertIn(
+            '("dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{0}.win64" -f $env:DISTRO)',
+            job,
+        )
+        self.assertNotIn("junction", job.lower())
+        aggregate = workflow.split("  unity_required:\n", 1)[1]
+        needs = aggregate.split("    if:", 1)[0]
+        self.assertIn("- unity-tests", needs)
+        self.assertIn("- unity_distro_compile", needs)
+        self.assertIn("TEST_RESULT:", aggregate)
+        self.assertIn("DISTRO_RESULT:", aggregate)
+        self.assertIn("DISTRO_REQUIRED:", aggregate)
+        self.assertIn("- unity_rerun_integration", needs)
+        self.assertIn("RERUN_RESULT:", aggregate)
+        self.assertIn("RERUN_REQUIRED:", aggregate)
+
+    def test_nightly_calls_the_native_and_unity_gates(self) -> None:
+        """The Nightly caller runs full xUnit and the same Unity jobs with full matrix inputs."""
+        workflow = (ROOT / ".github/workflows/nightly-self-hosted-matrix.yml").read_text(encoding="utf-8")
+        jobs = parse_workflow_jobs(workflow)
+        self.assertEqual("./.github/workflows/windows-ros2-native.yml", jobs["windows-native"]["uses"])
+        self.assertEqual("./.github/workflows/unity-compile.yml", jobs["unity"]["uses"])
+        self.assertRegex(workflow, r"(?m)^    - cron: '0 23 \* \* \*'$")
+        self.assertIn("  workflow_dispatch:", workflow)
+        self.assertIn("      distro: both\n      rerun: il2cpp", workflow)
+        self.assertNotIn("sdk_test_artifact:", workflow)
+        self.assertNotIn("native_test_artifact:", workflow)
+
     def test_run_ci_includes_schema_generated_output_freshness(self) -> None:
         """Local CI should reject stale committed schema generator outputs."""
         self.assertEqual(
