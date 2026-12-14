@@ -12,6 +12,7 @@ import json
 import posixpath
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -157,6 +158,39 @@ class CiScopeTests(unittest.TestCase):
                 self.assertTrue(decision.unity_required)
                 self.assertTrue(decision.packaged_typesupport)
                 self.assertEqual(["humble", "lyrical"], json.loads(decision.to_output_map()["distro_matrix"]))
+
+    def test_rerun_workflow_passes_the_classified_mode_to_the_executor(self) -> None:
+        """Resolve the workflow command and run its real CLI up to the Unity executor."""
+        from Scripts.release import run_rerun_integration_validation as rerun
+
+        entrypoint = "Scripts/release/run_rerun_integration_validation.py"
+        workflow = (ROOT / ci_scope.UNITY_WORKFLOW_PATH).read_text(encoding="utf-8")
+        steps = parse_workflow_jobs(workflow)["unity_rerun_integration"]["steps"]
+        commands = [str(step["run"]) for step in steps if entrypoint in str(step.get("run", ""))]
+        self.assertEqual(1, len(commands))
+        for changed_path, expected in (
+            ("Scripts/release/ci_scope.py", "none"),
+            ("Packages/dev.unity2foxglove.rerun/package.json", "combined-positive"),
+            (entrypoint, "all"),
+        ):
+            with self.subTest(path=changed_path):
+                with mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", changed_path)]):
+                    decision, _ = ci_scope.evaluate_scope(ROOT, event="pull_request", base="base", head="head", lane="unity")
+                outputs = decision.to_output_map()
+                self.assertEqual("true", outputs["rerun_integration"])
+                self.assertEqual(expected, outputs["rerun_il2cpp"])
+                command = re.sub(
+                    r"\$\{\{\s*needs\.unity_scope\.outputs\.(\w+)\s*\}\}",
+                    lambda match: outputs[match[1]],
+                    commands[0],
+                )
+                argv = shlex.split(command)
+                self.assertIn(argv[0], {"python", "python3", "python.exe"})
+                with mock.patch.object(rerun, "run", return_value=0) as execute:
+                    self.assertEqual(0, rerun.main(argv[argv.index(entrypoint) + 1:]))
+                execute.assert_called_once()
+                self.assertEqual(outputs["rerun_il2cpp"], execute.call_args.args[4])
+                self.assertFalse(execute.call_args.kwargs["selected_modes"])
 
     def test_unity_distro_matrix_contains_only_requested_legs(self) -> None:
         """The matrix is valid and nonempty even when the job-level distro gate is off."""
