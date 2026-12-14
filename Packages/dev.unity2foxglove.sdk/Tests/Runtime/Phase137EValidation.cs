@@ -36,6 +36,19 @@ namespace Unity.FoxgloveSDK.Tests
             "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs",
         };
 
+        private static readonly string[] FoldoutStatics =
+        {
+            "_connectionSecurityExpanded",
+            "_dataTransportExpanded",
+            "_dataTransportPublishExpanded",
+            "_dataTransportSubscribeExpanded",
+            "_mcapExpanded",
+            "_foxServicesExpanded",
+            "_schemaEvidenceAdvancedExpanded",
+            "_remoteFileAccessExpanded",
+            "_diagnosticsExpanded",
+        };
+
         private static int _passed;
 
         /// <summary>
@@ -49,7 +62,8 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyFilesExist();
             VerifyPartialDeclarations();
             VerifyPartialUsingDependencies();
-            VerifyCustomEditorDeclaration();
+            VerifyCustomEditorOnlyOnMain();
+            VerifyFoldoutStaticCounts();
             VerifySectionMethodCounts();
             VerifyAssetRootDefinitionDrawerPlacement();
             VerifyProviderSpecificEditorsAreExtracted();
@@ -88,11 +102,30 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static void VerifyCustomEditorDeclaration()
+        private static void VerifyCustomEditorOnlyOnMain()
         {
             var main = File.ReadAllText(Path.Combine(Dir, "FoxgloveManagerEditor.cs"));
             Check(main.Contains("[CustomEditor(typeof(Components.FoxgloveManager))]", StringComparison.Ordinal),
-                "137E-4: Manager CustomEditor declared in main file");
+                "137E-4: CustomEditor only on main file");
+
+            foreach (var f in PartialFiles)
+            {
+                if (f == "FoxgloveManagerEditor.cs") continue;
+                Check(!File.ReadAllText(Path.Combine(Dir, f)).Contains("[CustomEditor", StringComparison.Ordinal),
+                    "137E-5: no CustomEditor on " + f);
+            }
+        }
+
+        private static void VerifyFoldoutStaticCounts()
+        {
+            foreach (var field in FoldoutStatics)
+            {
+                var count = 0;
+                foreach (var f in PartialFiles)
+                    if (File.ReadAllText(Path.Combine(Dir, f)).Contains("private bool " + field, StringComparison.Ordinal))
+                        count++;
+                Check(count == 1, "137E-6: " + field + " declared exactly once (found " + count + ")");
+            }
         }
 
         private static void VerifySectionMethodCounts()
@@ -131,6 +164,12 @@ namespace Unity.FoxgloveSDK.Tests
             var main = File.ReadAllText(Path.Combine(Dir, "FoxgloveManagerEditor.cs"));
             Check(main.Contains("class AssetRootDefinitionDrawer", StringComparison.Ordinal),
                 "137E-8: AssetRootDefinitionDrawer in main file");
+            foreach (var f in PartialFiles)
+            {
+                if (f == "FoxgloveManagerEditor.cs") continue;
+                Check(!File.ReadAllText(Path.Combine(Dir, f)).Contains("AssetRootDefinitionDrawer", StringComparison.Ordinal),
+                    "137E-9: AssetRootDefinitionDrawer NOT in " + f);
+            }
         }
 
         private static void VerifyProviderSpecificEditorsAreExtracted()

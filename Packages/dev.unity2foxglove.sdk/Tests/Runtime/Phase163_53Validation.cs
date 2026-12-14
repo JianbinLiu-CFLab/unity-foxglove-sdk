@@ -91,7 +91,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyStringComparisonHardening()
         {
             var phase137e = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase137EValidation.cs");
-            Check(phase137e.Contains("Contains(\"public partial class FoxgloveManagerEditor\", StringComparison.Ordinal)", StringComparison.Ordinal),
+            Check(phase137e.Contains("Contains(\"public partial class FoxgloveManagerEditor\", StringComparison.Ordinal)", StringComparison.Ordinal)
+                  && phase137e.Contains("Contains(\"[CustomEditor\", StringComparison.Ordinal)", StringComparison.Ordinal)
+                  && phase137e.Contains("Contains(\"AssetRootDefinitionDrawer\", StringComparison.Ordinal)", StringComparison.Ordinal),
                 "163-53D-1: Phase137E source checks use explicit ordinal string comparisons");
         }
 
