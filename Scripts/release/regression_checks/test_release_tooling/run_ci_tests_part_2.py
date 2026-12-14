@@ -92,9 +92,11 @@ class _RunCiTestsPart2:
             "Scripts.validation.regression_checks.test_source_text_inventory_retirement",
             "Scripts.validation.regression_checks.test_source_text_delegate_targets",
             "Scripts.validation.regression_checks.test_source_text_inventory_delegate_ratchet",
+            "Scripts.validation.regression_checks.test_trusted_inventory_artifact_cache",
             "Scripts.architecture.regression_checks.test_structure_guards",
             "Scripts.release.regression_checks.test_regression_inventory",
             "Scripts.release.regression_checks.test_rerun_dependency_gates",
+            "Scripts.release.regression_checks.test_push_evidence",
             "Scripts.native.regression_checks.test_native_sources",
             "Scripts.package.regression_checks.test_validate_local_entrypoints",
             "Scripts.package.regression_checks.test_validate_phase186_package_matrix",
@@ -192,7 +194,7 @@ class _RunCiTestsPart2:
         self.assertIn(r".*\.(asmdef|asmref|meta)$", scope)
         self.assertNotIn("actions/runners", workflow)
         self.assertNotIn("gh api", workflow)
-        self.assertNotIn("GH_TOKEN", workflow)
+        self.assertEqual(1, workflow.count("GH_TOKEN"))
 
         aggregate = workflow.split("  unity_required:\n", 1)[1]
         self.assertIn("always()", aggregate)
@@ -261,8 +263,17 @@ class _RunCiTestsPart2:
         project = f"{runtime}/FoxgloveSdk.Tests.csproj"
         batch_changes = {f"{runtime}/Retired.cs": None, f"{runtime}/Retired.cs.meta": None,
                          f"{runtime}/Existing.cs": "updated"}
-        skip = {"unity_required": "false", "distro_compile": "false", "packaged_typesupport": "false"}
+        skip = {
+            "unity_required": "false",
+            "distro_compile": "false",
+            "packaged_typesupport": "false",
+            "rerun_integration": "false",
+            "rerun_il2cpp": "none",
+        }
         unity = {**skip, "unity_required": "true"}
+        rerun = {**unity, "rerun_integration": "true"}
+        rerun_adapter = {**rerun, "rerun_il2cpp": "combined-positive"}
+        rerun_players = {**rerun, "rerun_il2cpp": "all"}
         packaged = {**unity, "packaged_typesupport": "true"}
         full_unity = {**packaged, "distro_compile": "true"}
         cases = [
@@ -292,7 +303,6 @@ class _RunCiTestsPart2:
             "Unity2Foxglove/Assets/Foo.cs",
             "Unity2Foxglove/Packages/manifest.json",
             "Unity2Foxglove/Packages/packages-lock.json",
-            "Unity2Foxglove/ProjectSettings/ProjectVersion.txt",
             f"{sdk}/Foo.asmdef",
             f"{sdk}/Foo.asmref",
             f"{sdk}/Runtime/Foo.cs.meta",
@@ -300,6 +310,33 @@ class _RunCiTestsPart2:
         for distro, expected in (("humble", full_unity), ("lyrical", full_unity), ("jazzy", packaged)):
             path = f"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{distro}.win64/Runtime/Foo.cs"
             cases.append((path, {path: "new"}, expected))
+        for path in (
+            "Packages/dev.unity2foxglove.rerun/Tests/Runtime/RerunAdapterContractTests.cs",
+            "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_uniqueness_tests.py",
+            "Scripts/release/regression_checks/test_rerun_dependency_gates.py",
+        ):
+            cases.append((path, {path: "new"}, rerun))
+        for path in (
+            "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
+            "Packages/dev.unity2foxglove.rerun/Runtime/Unity.FoxgloveSDK.Rerun.asmdef",
+            "Packages/dev.unity2foxglove.rerun/package.json",
+            f"{sdk}/Runtime/Components/FoxRun/Transport/FoxRunTransportContracts.cs",
+            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs",
+        ):
+            cases.append((path, {path: "new"}, rerun_adapter))
+        for path in (
+            f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll",
+            f"{sdk}/Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
+            "Scripts/release/run_rerun_integration_validation.py",
+            "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json",
+            "Unity2Foxglove/ProjectSettings/ProjectSettings.asset",
+            "Unity2Foxglove/ProjectSettings/ProjectVersion.txt",
+        ):
+            cases.append((path, {path: "new"}, rerun_players))
+        cases.append(("adapter and shared plugin", {
+            "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs": "new",
+            f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll": "new",
+        }, rerun_players))
         cases.extend((path, {path: "new"}, skip) for path in (
             "README.md", "Scripts/release/run_ci.py", ".github/workflows/test.yml",
         ))
@@ -333,21 +370,38 @@ class _RunCiTestsPart2:
                         aggregate = run_unity_gate_step(
                             repo, "unity_required", EVENT_NAME="pull_request", SCOPE_RESULT="success",
                             UNITY_REQUIRED=outputs["unity_required"], DISTRO_REQUIRED=outputs["distro_compile"],
-                            UNITY_RESULT="skipped", TEST_RESULT="skipped", DISTRO_RESULT="skipped",
+                            RERUN_REQUIRED=outputs["rerun_integration"],
+                            UNITY_RESULT="skipped", TEST_RESULT="skipped",
+                            DISTRO_RESULT="skipped", RERUN_RESULT="skipped",
                         )
                         self.assertEqual(0, aggregate.returncode, aggregate.stderr)
                         self.assertEqual("UNITY_GATE_NOT_REQUIRED", aggregate.stdout.strip())
 
             subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
             commit_unity_scope_paths(repo, {catalog: registrations([edit], [play, "Unity.Tests.PlayMode.Second"], [sdk_test])})
-            head = commit_unity_scope_paths(repo, {"README.md": "new"})
-            for event, before, expected in (("push", base, unity), ("workflow_dispatch", "", full_unity),
-                                            ("push", "0" * 40, unity)):
-                with self.subTest(event=event, before=before):
+            readme = commit_unity_scope_paths(repo, {"README.md": "new"})
+            plugin = commit_unity_scope_paths(repo, {f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll": "new"})
+            editor_on_request = {**full_unity, "rerun_integration": "true"}
+            players_on_request = {**editor_on_request, "rerun_il2cpp": "all"}
+            events = [
+                ("push", readme, base, {}, unity),
+                ("push", readme, base, {"PUSH_COVERED": "false"}, unity),
+                ("push", readme, base, {"PUSH_COVERED": "true"}, skip),
+                ("push", readme, "0" * 40, {}, unity),
+            ]
+            for head in (readme, plugin):
+                events.extend((
+                    ("workflow_dispatch", head, "", {}, full_unity),
+                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "skip"}, full_unity),
+                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "editor"}, editor_on_request),
+                    ("workflow_dispatch", head, "", {"RERUN_INPUT": "il2cpp"}, players_on_request),
+                ))
+            for event, head, before, extra, expected in events:
+                with self.subTest(event=event, plugin=head == plugin, before=before, extra=extra):
                     output.write_text("", encoding="utf-8")
                     result = run_unity_gate_step(
                         repo, "unity_scope", EVENT_NAME=event, BEFORE_SHA=before, DISTRO_INPUT="humble",
-                        HEAD_SHA=head, GITHUB_OUTPUT=str(output),
+                        HEAD_SHA=head, GITHUB_OUTPUT=str(output), **extra,
                     )
                     self.assertEqual(0, result.returncode, result.stderr)
                     outputs = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
@@ -431,7 +485,7 @@ class _RunCiTestsPart2:
         self.assertNotIn("Library*/'", compile_job)
         self.assertIn("--timeout-seconds 3600", compile_job)
         self.assertIn(
-            "group: unity-compile-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}",
+            "group: unity-compile-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}",
             workflow,
         )
         self.assertIn("cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}", workflow)
@@ -480,6 +534,33 @@ class _RunCiTestsPart2:
         self.assertIn("TEST_RESULT:", aggregate)
         self.assertIn("DISTRO_RESULT:", aggregate)
         self.assertIn("DISTRO_REQUIRED:", aggregate)
+        self.assertIn("- unity_rerun_integration", needs)
+        self.assertIn("RERUN_RESULT:", aggregate)
+        self.assertIn("RERUN_REQUIRED:", aggregate)
+
+    def test_unity_rerun_integration_job_is_path_gated_and_required_when_triggered(self) -> None:
+        """Rerun four-mode Unity integration must run on self-hosted CI only for Rerun/shared-DLL changes."""
+        workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        job = workflow.split("  unity_rerun_integration:\n", 1)[1].split("  unity_required:\n", 1)[0]
+        self.assertIn("needs.unity_scope.outputs.rerun_integration == 'true'", job)
+        self.assertIn("vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'", job)
+        self.assertIn("Scripts/release/run_rerun_integration_validation.py", job)
+        self.assertIn("--output build/226b/rerun-integration", job)
+        self.assertIn("clean: false", job)
+        self.assertIn("git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/'", job)
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            failed = run_unity_gate_step(
+                repo, "unity_required", EVENT_NAME="pull_request", SCOPE_RESULT="success",
+                UNITY_REQUIRED="true", DISTRO_REQUIRED="false", RERUN_REQUIRED="true",
+                RUNNER_ENABLED="enabled", HEAD_REPOSITORY="o/r", BASE_REPOSITORY="o/r",
+                GITHUB_ACTOR="o", REPOSITORY_OWNER="o",
+                UNITY_RESULT="success", TEST_RESULT="success",
+                DISTRO_RESULT="skipped", RERUN_RESULT="failure",
+            )
+            self.assertNotEqual(0, failed.returncode)
+            self.assertIn("unity-rerun-integration result: failure", failed.stdout)
 
     def test_phase186_live_workflow_preserves_library_and_bootstraps_powershell(self) -> None:
         """The live certification lane must reuse the Unity cache and resolve PowerShell 7."""

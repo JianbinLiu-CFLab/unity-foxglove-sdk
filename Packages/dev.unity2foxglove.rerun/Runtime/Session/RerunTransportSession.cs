@@ -1,0 +1,278 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Packages/dev.unity2foxglove.rerun/Runtime/Session
+// Purpose: Owns one frozen FileOnly Rerun Provider generation.
+
+using System;
+using System.Globalization;
+using System.IO;
+using System.Threading;
+using Unity.FoxgloveSDK.Components;
+using Unity.RerunSDK.Core;
+
+namespace Unity.FoxgloveSDK.Rerun
+{
+    internal sealed class RerunTransportSession :
+        IFoxRunTransportSession,
+        IFoxRunTransportStatusSource,
+        IFoxRunOrdinaryPayloadMapper
+    {
+        private RerunOutputSession _output;
+        private RerunOutputDiagnostics _disposedDiagnostics;
+
+        internal string RecordingPath { get; }
+
+        internal bool IsRunning => _output?.IsRunning == true;
+
+        internal RerunOutputDiagnostics Diagnostics =>
+            _output?.Diagnostics ?? _disposedDiagnostics;
+
+        internal RerunTransportSession(
+            ulong generation,
+            string applicationId,
+            string rrdPath,
+            int maximumQueueMessages,
+            int maximumQueueMegabytes,
+            int shutdownTimeoutMilliseconds)
+            : this(
+                generation,
+                applicationId,
+                rrdPath,
+                maximumQueueMessages,
+                (long)maximumQueueMegabytes * 1024L * 1024L,
+                shutdownTimeoutMilliseconds)
+        {
+        }
+
+        internal RerunTransportSession(
+            ulong generation,
+            string applicationId,
+            string rrdPath,
+            int maximumQueueMessages,
+            long maximumQueueBytes,
+            int shutdownTimeoutMilliseconds)
+        {
+            if (string.IsNullOrWhiteSpace(rrdPath))
+                throw new ArgumentException(
+                    "Rerun RRD path cannot be empty.",
+                    nameof(rrdPath));
+
+            Generation = generation;
+            var configuredPath = Path.IsPathRooted(rrdPath)
+                ? rrdPath
+                : Path.GetFullPath(Path.Combine(
+                    UnityEngine.Application.dataPath,
+                    "..",
+                    rrdPath));
+            RecordingPath = CreateUniqueRecordingPath(configuredPath, generation);
+            _output = new RerunOutputSession(
+                new RerunOutputSessionOptions
+                {
+                    ApplicationId = applicationId,
+                    RrdPath = RecordingPath,
+                    MaximumQueueMessages = maximumQueueMessages,
+                    MaximumQueueBytes = maximumQueueBytes,
+                    ShutdownTimeoutMilliseconds = shutdownTimeoutMilliseconds
+                });
+        }
+
+        public FoxRunTransportId Id => new FoxRunTransportId(
+            RerunTransportProvider.ProviderId);
+
+        public FoxRunTransportCapabilities Capabilities =>
+            FoxRunTransportCapabilities.Publish;
+
+        public ulong Generation { get; }
+
+        public string StableMapperId => RerunTransportProvider.ProviderId;
+
+        public FoxRunTransportStatusSnapshot CaptureStatus(
+            FoxRunTransportCapabilities selectedDirections)
+        {
+            var diagnostics = Diagnostics;
+            var state = diagnostics.IsFaulted
+                ? FoxRunTransportObservedState.Failed
+                : diagnostics.IsRunning
+                    ? FoxRunTransportObservedState.Ready
+                    : FoxRunTransportObservedState.Stopped;
+            var diagnostic = string.IsNullOrEmpty(diagnostics.LastError)
+                ? (FoxRunTransportDiagnostic?)null
+                : new FoxRunTransportDiagnostic(
+                    "RERUN_OUTPUT",
+                    diagnostics.LastError);
+            var publishSelected =
+                (selectedDirections & FoxRunTransportCapabilities.Publish) != 0;
+            return new FoxRunTransportStatusSnapshot(
+                Id,
+                Generation,
+                publishSelected
+                    ? new FoxRunTransportDirectionStatus(
+                        FoxRunTransportDirection.Publish,
+                        selected: true,
+                        state,
+                        observedContractCount: 1,
+                        readyContractCount:
+                            state == FoxRunTransportObservedState.Ready ? 1 : 0,
+                        failedContractCount:
+                            state == FoxRunTransportObservedState.Failed ? 1 : 0,
+                        diagnostic)
+                    : FoxRunTransportDirectionStatus.Unselected(
+                        FoxRunTransportDirection.Publish),
+                FoxRunTransportDirectionStatus.Unselected(
+                    FoxRunTransportDirection.Subscribe));
+        }
+
+        public FoxRunTransportPublishResult Publish(
+            in FoxRunTransportPublishRoute route)
+        {
+            var output = _output;
+            if (output == null)
+                return FoxRunTransportPublishResult.Unavailable(
+                    "Rerun transport session has ended.");
+            if (!string.Equals(
+                    route.MessageEncoding,
+                    "scalar",
+                    StringComparison.Ordinal)
+                || route.Payload.Length != sizeof(double))
+            {
+                return FoxRunTransportPublishResult.Rejected(
+                    "FileOnly Rerun P1 accepts scalar payloads only.");
+            }
+
+            var value = BitConverter.ToDouble(route.Payload.ToArray(), 0);
+            if (!RerunTimelineBuilder.TryBuild(
+                    route.LogTimeNs,
+                    route.Sequence,
+                    out var snapshot,
+                    out var reason))
+            {
+                return FoxRunTransportPublishResult.Rejected(reason);
+            }
+
+            string entityPath;
+            try
+            {
+                entityPath = RerunEntityPathMapper.MapTopic(route.Topic);
+            }
+            catch (ArgumentException exception)
+            {
+                return FoxRunTransportPublishResult.Rejected(exception.Message);
+            }
+
+            var accepted = output.WriteScalar(
+                entityPath,
+                value,
+                snapshot);
+            if (accepted)
+                return FoxRunTransportPublishResult.Accepted();
+
+            var error = output.Diagnostics.LastError;
+            return FoxRunTransportPublishResult.Unavailable(
+                string.IsNullOrWhiteSpace(error)
+                    ? "Rerun output session rejected scalar write."
+                    : error);
+        }
+
+        public bool TryMap(
+            in FoxRunOrdinaryPayloadRequest request,
+            out FoxRunOrdinaryPayloadContribution contribution,
+            out string reason)
+        {
+            contribution = default;
+            reason = string.Empty;
+            if (!(request.Value is byte)
+                && !(request.Value is sbyte)
+                && !(request.Value is short)
+                && !(request.Value is ushort)
+                && !(request.Value is int)
+                && !(request.Value is uint)
+                && !(request.Value is long)
+                && !(request.Value is ulong)
+                && !(request.Value is float)
+                && !(request.Value is double))
+            {
+                reason = "Rerun scalar mapper requires a numeric value.";
+                return false;
+            }
+            var value = Convert.ToDouble(request.Value);
+            contribution = new FoxRunOrdinaryPayloadContribution(
+                "rerun.scalar.double",
+                BitConverter.GetBytes(value),
+                "scalar",
+                string.Empty);
+            return true;
+        }
+
+        public FoxRunTransportSubscribeResult Subscribe(
+            in FoxRunTransportSubscribeRoute route)
+            => FoxRunTransportSubscribeResult.Rejected(
+                "Rerun publish-only transport does not support Subscribe().");
+
+        public void Dispose()
+        {
+            var output = Interlocked.Exchange(ref _output, null);
+            if (output == null)
+                return;
+
+            try
+            {
+                output.Dispose();
+            }
+            finally
+            {
+                _disposedDiagnostics = output.Diagnostics;
+            }
+        }
+
+        private static string CreateUniqueRecordingPath(
+            string configuredPath,
+            ulong generation)
+        {
+            var lastChar = configuredPath[configuredPath.Length - 1];
+            if (lastChar == Path.DirectorySeparatorChar
+                || lastChar == Path.AltDirectorySeparatorChar)
+            {
+                throw new ArgumentException(
+                    "Rerun RRD path must specify a file name, not a directory.",
+                    nameof(configuredPath));
+            }
+
+            var fullPath = Path.GetFullPath(configuredPath);
+            if (Directory.Exists(fullPath))
+            {
+                throw new ArgumentException(
+                    "Rerun RRD path must specify a file name, not an existing directory.",
+                    nameof(configuredPath));
+            }
+
+            var directory = Path.GetDirectoryName(fullPath);
+            if (string.IsNullOrEmpty(directory))
+                directory = Directory.GetCurrentDirectory();
+            var stem = Path.GetFileNameWithoutExtension(fullPath);
+            if (string.IsNullOrWhiteSpace(stem))
+            {
+                throw new ArgumentException(
+                    "Rerun RRD path must specify a non-empty file name.",
+                    nameof(configuredPath));
+            }
+
+            var extension = Path.GetExtension(fullPath);
+            if (string.IsNullOrEmpty(extension))
+                extension = ".rrd";
+            var timestamp = DateTime.UtcNow.ToString(
+                "yyyyMMdd-HHmmssfff",
+                CultureInfo.InvariantCulture);
+            return Path.Combine(
+                directory,
+                string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{0}.{1}-g{2}-{3}{4}",
+                    stem,
+                    timestamp,
+                    generation,
+                    Guid.NewGuid().ToString("N"),
+                    extension));
+        }
+    }
+}

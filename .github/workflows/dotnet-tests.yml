@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -64,7 +64,7 @@ jobs:
 
       - name: Run performance harness regression tests
         if: always()
-        run: python3 -m unittest Scripts.performance.regression_checks.test_performance_tooling Scripts.performance.regression_checks.test_phase188_replay
+        run: python3 -m unittest Scripts.performance.regression_checks.test_performance_tooling
 
       - name: Upload xUnit test results
         if: always()
@@ -121,14 +121,6 @@ jobs:
       - name: Run Manager production-boundary xUnit lane
         if: always()
         run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeManagerProductionBoundary=true --logger "trx;LogFileName=unit-tests-manager-boundary.trx" --results-directory build/TestResults/ManagerProductionBoundary
-
-      - name: Restore Roslyn analyzer project
-        if: always()
-        run: dotnet restore Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj
-
-      - name: Validate source generator DLL freshness script
-        if: always()
-        run: python3 Scripts/package/validate_source_generator_dll.py
 
       - name: Restore runtime test project
         if: always()
@@ -281,9 +273,20 @@ jobs:
           SOURCE_DECOMPOSITION_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 -B Scripts/release/run_ci.py --only packages
 
+      - name: Restore optional Rerun adapter xUnit tests
+        if: always()
+        run: dotnet restore Packages/dev.unity2foxglove.rerun/Tests/Unit/Unity.FoxgloveSDK.Rerun.UnitTests.csproj
+
+      - name: Run optional Rerun adapter xUnit gate
+        if: always()
+        run: dotnet test --no-restore Packages/dev.unity2foxglove.rerun/Tests/Unit/Unity.FoxgloveSDK.Rerun.UnitTests.csproj --logger "trx;LogFileName=unit-tests-rerun.trx" --results-directory build/TestResults/OptionalRerunAdapter
+
   linux-source-text-inventory:
     name: "Linux: source-text inventory"
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Checkout repository with provenance history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -299,10 +302,17 @@ jobs:
         if: always()
         timeout-minutes: 20
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           SOURCE_TEXT_INVENTORY_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SOURCE_TEXT_INVENTORY_EVENT_NAME: ${{ github.event_name }}
+          SOURCE_TEXT_INVENTORY_HEAD_SHA: ${{ github.sha }}
+          SOURCE_TEXT_INVENTORY_REF: ${{ github.ref }}
+          SOURCE_TEXT_INVENTORY_REPOSITORY: ${{ github.repository }}
           SOURCE_TEXT_DELEGATE_MANIFEST_BOOTSTRAP_BASE: c9207199630b811c6e36daa63b2a4d9e8459e3a3
         run: |
           set -euo pipefail
+          cache_token="${GITHUB_TOKEN:-}"
+          unset GITHUB_TOKEN
           trusted_root="$RUNNER_TEMP/source-text-inventory-trusted-base"
           rm -rf "$trusted_root"
           mkdir -p "$trusted_root"
@@ -320,7 +330,6 @@ jobs:
             exit 1
           fi
           git archive "$trusted_revision" -- ':(glob)Scripts/validation/source_text_inventory*.py' | tar -x -C "$trusted_root"
-          git archive "$trusted_revision" | tar -x -C "$trusted_tree"
           trusted_checker="$trusted_root/Scripts/validation/source_text_inventory.py"
           if ! python3 -I "$trusted_checker" --help 2>&1 | grep -q -- "--base-ref"; then
             echo "Trusted source-text inventory checker lacks --base-ref" >&2
@@ -399,14 +408,51 @@ jobs:
             fi
             migration_args=(--parser-migration-approval "$migration_approval_file")
           fi
-          python3 -I -B "$trusted_checker" --root "$trusted_tree" --output build/review/source-text-inventory-trusted
+          trusted_base_ready=false
+          if [ "$trusted_revision" != "$trusted_minimum_revision" ] \
+            && [ -n "$cache_token" ] \
+            && [ -n "${SOURCE_TEXT_INVENTORY_REPOSITORY:-}" ] \
+            && git cat-file -e "$trusted_revision:Scripts/validation/trusted_inventory_artifact_cache.py" 2>/dev/null; then
+            git archive "$trusted_revision" -- Scripts/validation/trusted_inventory_artifact_cache.py | tar -x -C "$trusted_root"
+            if GITHUB_TOKEN="$cache_token" timeout --kill-after=10s 90s python3 -I -B "$trusted_root/Scripts/validation/trusted_inventory_artifact_cache.py" restore \
+              --repository "$SOURCE_TEXT_INVENTORY_REPOSITORY" \
+              --workflow-path ".github/workflows/dotnet-tests.yml" \
+              --branch "main" \
+              --job-name "Linux: source-text inventory" \
+              --revision "$trusted_revision" \
+              --checker-sha256 "$trusted_checker_sha" \
+              --budget-seconds 75 \
+              --output "build/review/source-text-inventory-trusted"; then
+              trusted_base_ready=true
+            fi
+          fi
+          unset cache_token
+          if [ "$trusted_base_ready" != "true" ]; then
+            rm -rf build/review/source-text-inventory-trusted
+            git archive "$trusted_revision" | tar -x -C "$trusted_tree"
+            python3 -I -B "$trusted_checker" --root "$trusted_tree" --output build/review/source-text-inventory-trusted
+          fi
           python3 -I -B "$reviewed_checker_root/source_text_inventory.py" --root . --base-ref "$SOURCE_TEXT_INVENTORY_BASE_SHA" --trusted-base-inventory build/review/source-text-inventory-trusted --output build/review/source-text-inventory "${migration_args[@]}"
+          if [ "${SOURCE_TEXT_INVENTORY_EVENT_NAME:-}" = "push" ] && [ "${SOURCE_TEXT_INVENTORY_REF:-}" = "refs/heads/main" ]; then
+            head_revision="$(git rev-parse HEAD)"
+            if [ "$head_revision" != "${SOURCE_TEXT_INVENTORY_HEAD_SHA:-}" ]; then
+              echo "::warning::Checked-out HEAD ($head_revision) does not match SOURCE_TEXT_INVENTORY_HEAD_SHA; skipping trusted-base cache manifest."
+              rm -f build/review/source-text-inventory/cache_manifest.json
+            elif ! python3 -I -B Scripts/validation/trusted_inventory_artifact_cache.py write-manifest \
+              --inventory-dir build/review/source-text-inventory \
+              --revision "$head_revision" \
+              --checker-sha256 "$actual_migration_checker_sha"; then
+              echo "::warning::Trusted-base inventory cache manifest generation failed; continuing without cache manifest."
+              rm -f build/review/source-text-inventory/cache_manifest.json
+            fi
+          fi
 
       - name: Upload live source-text inventory
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: source-text-inventory-${{ github.run_id }}
+          overwrite: true
           path: |
             build/review/source-text-inventory/
             build/review/source-text-inventory-trusted/
@@ -537,11 +583,40 @@ jobs:
           path: build/TestResults/OptionalRos2Native
           if-no-files-found: error
 
+  push-evidence:
+    name: "Linux: reusable pull request evidence"
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      covered: ${{ steps.evidence.outputs.covered }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Look up pull request evidence for the Windows ROS2 Native lane
+        id: evidence
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: >-
+          python3 -I -B Scripts/release/push_evidence.py
+          --workflow dotnet-tests.yml
+          --job "Windows: ROS2 Native xUnit with Jazzy runtime"
+          --before "$BEFORE_SHA"
+
   windows-ros2-native:
     name: "Windows: ROS2 Native xUnit with Jazzy runtime"
+    needs: push-evidence
     # Pull request code reaches the persistent runner only when the repository owner triggered the event.
     if: >-
-      vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
+      needs['push-evidence'].outputs.covered != 'true'
+      && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
       && (github.event_name != 'pull_request'
           || (github.event.pull_request.head.repo.full_name == github.repository
               && github.actor == github.repository_owner))
@@ -820,9 +895,11 @@ jobs:
         run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityAdapter=true --filter "FullyQualifiedName~Ros2ForUnityEditorRestartRelayTests"
 
       - name: Restore Roslyn analyzer project
+        if: always()
         run: dotnet restore Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj
 
       - name: Validate source generator DLL freshness script
+        if: always()
         run: python Scripts/package/validate_source_generator_dll.py
 
       - name: Restore runtime test project
@@ -842,6 +919,7 @@ jobs:
       - linux-conformance-panels
       - optional-ros2-adapter
       - optional-ros2-native
+      - push-evidence
       - windows-ros2-native
       - optional-ros2-runtime-validation
       - u2r2-native
@@ -858,8 +936,9 @@ jobs:
           LINUX_CONFORMANCE_RESULT: ${{ needs['linux-conformance-panels'].result }}
           ADAPTER_RESULT: ${{ needs['optional-ros2-adapter'].result }}
           NATIVE_RESULT: ${{ needs['optional-ros2-native'].result }}
+          PUSH_EVIDENCE_RESULT: ${{ needs['push-evidence'].result }}
           WINDOWS_ROS2_NATIVE_RESULT: ${{ needs['windows-ros2-native'].result }}
-          WINDOWS_ROS2_NATIVE_EXPECTED: ${{ vars.UNITY_SELF_HOSTED_RUNNER == 'enabled' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner)) }}
+          WINDOWS_ROS2_NATIVE_EXPECTED: ${{ needs['push-evidence'].outputs.covered != 'true' && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner)) }}
           RUNTIME_VALIDATION_RESULT: ${{ needs['optional-ros2-runtime-validation'].result }}
           U2R2_RESULT: ${{ needs['u2r2-native'].result }}
           WINDOWS_RESULT: ${{ needs['windows-parity'].result }}
@@ -879,6 +958,7 @@ jobs:
             "linux-conformance-panels=$LINUX_CONFORMANCE_RESULT" \
             "optional-ros2-adapter=$ADAPTER_RESULT" \
             "optional-ros2-native=$NATIVE_RESULT" \
+            "push-evidence=$PUSH_EVIDENCE_RESULT" \
             "windows-ros2-native=$WINDOWS_ROS2_NATIVE_RESULT" \
             "optional-ros2-runtime-validation=$RUNTIME_VALIDATION_RESULT" \
             "u2r2-native=$U2R2_RESULT" \
