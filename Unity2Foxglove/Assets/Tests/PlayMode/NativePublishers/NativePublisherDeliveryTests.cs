@@ -21,6 +21,23 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
     [Category("DirectoryValidationMigration")]
     public sealed class NativePublisherDeliveryTests
     {
+        private const string FixtureScenePath = "Assets/Scenes/SampleScene.unity";
+        private AsyncOperation _fixtureLoad;
+
+        [UnityTearDown]
+        public IEnumerator UnloadFixtureScene()
+        {
+            if (_fixtureLoad == null)
+                yield break;
+            while (!_fixtureLoad.isDone)
+                yield return null;
+            _fixtureLoad = null;
+            var unload = SceneManager.UnloadSceneAsync(SceneManager.GetSceneByPath(FixtureScenePath));
+            while (unload != null && !unload.isDone)
+                yield return null;
+            yield return null;
+        }
+
         [UnityTest]
         [Category("NativeBridgeDelivery")]
         public IEnumerator OptionalProviderDeliversCameraAndTransformFrames()
@@ -35,10 +52,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             const string anchorParent = "test_vehicle";
             const ulong stamp = 1_702_345_678_456_000_000;
             var originalScene = SceneManager.GetActiveScene();
-            var fixtureScenePath = "Assets/Scenes/SampleScene.unity";
             Scene fixtureScene = default;
-            var fixtureSceneLoaded = false;
-            AsyncOperation unloadOperation = null;
             var createdBridges = new List<GameObject>();
             var suppressedManagers = new List<(
                 FoxgloveManager Manager,
@@ -55,15 +69,14 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
 
             try
             {
-                var fixtureLoad = SceneManager.LoadSceneAsync(
-                    fixtureScenePath,
+                _fixtureLoad = SceneManager.LoadSceneAsync(
+                    FixtureScenePath,
                     new LoadSceneParameters(LoadSceneMode.Additive));
-                Assert.That(fixtureLoad, Is.Not.Null, fixtureScenePath);
-                while (!fixtureLoad.isDone)
+                Assert.That(_fixtureLoad, Is.Not.Null, FixtureScenePath);
+                while (!_fixtureLoad.isDone)
                     yield return null;
-                fixtureScene = SceneManager.GetSceneByPath(fixtureScenePath);
-                fixtureSceneLoaded = fixtureScene.IsValid() && fixtureScene.isLoaded;
-                Assert.That(fixtureSceneLoaded, Is.True, fixtureScenePath);
+                fixtureScene = SceneManager.GetSceneByPath(FixtureScenePath);
+                Assert.That(fixtureScene.IsValid() && fixtureScene.isLoaded, Is.True, FixtureScenePath);
                 host = new GameObject(nameof(NativePublisherDeliveryTests));
                 host.SetActive(false);
                 Assert.That(SceneManager.SetActiveScene(fixtureScene), Is.True);
@@ -238,13 +251,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 }
                 if (originalScene.IsValid() && originalScene.isLoaded)
                     SceneManager.SetActiveScene(originalScene);
-                if (fixtureSceneLoaded && fixtureScene.isLoaded)
-                    unloadOperation = SceneManager.UnloadSceneAsync(fixtureScene);
             }
-
-            while (unloadOperation != null && !unloadOperation.isDone)
-                yield return null;
-            yield return null;
         }
 
         private static void StartNativeBridge(string name, ICollection<GameObject> created)
