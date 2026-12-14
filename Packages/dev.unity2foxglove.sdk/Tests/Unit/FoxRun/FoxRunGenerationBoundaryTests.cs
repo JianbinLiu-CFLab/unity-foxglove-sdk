@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -73,6 +74,76 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var result = RunBoundaryGenerator("[FoxRun(\"/value\")] public int Value { get; init; }");
             Assert.DoesNotContain(result.Diagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
             Assert.Contains(result.GeneratedTrees, tree => tree.FilePath.EndsWith("FoxRun.g.cs", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public void ReflectionConversionPreservesWirePolicyAndFieldNumber()
+        {
+            foreach (var encoding in new[] { (FoxRunEncoding)0, FoxRunEncoding.JSON, FoxRunEncoding.Protobuf })
+            {
+                var data = new FoxrunCodeGenerator.MemberData("Count", typeof(int), "field", "Demo",
+                    "WireState", "/count", -1f, "", encoding: (int)encoding,
+                    protobufFieldNumber: encoding == FoxRunEncoding.Protobuf ? 17 : 0);
+                var manifest = data.ToManifestMember();
+                var lowered = FoxRunReflectionGenerationModelLowerer.Lower(new[] { data.ToReflectionMember() });
+                var descriptor = Assert.Single(Assert.Single(lowered.Types).Members);
+                Assert.Equal(-1f, descriptor.DeclaredHz);
+                Assert.Equal(10f, descriptor.Hz);
+                Assert.Equal((int)encoding, manifest.Encoding);
+                Assert.Equal(encoding == 0 ? "inherit" : encoding == FoxRunEncoding.JSON ? "json" : "protobuf",
+                    descriptor.Encoding);
+                if (encoding == FoxRunEncoding.Protobuf)
+                    Assert.Equal(17, manifest.ProtobufMetadata.FieldNumber);
+            }
+        }
+
+        [Fact]
+        public void CollectionMemberRequiresTypeIdentity()
+        {
+            foreach (var name in new[] { "int[]", "System.Collections.Generic.IList<int>" })
+            {
+                var error = Assert.Throws<ArgumentException>(() =>
+                    new FoxrunCodeGenerator.MemberData("Values", name, "/values", 1f, ""));
+                Assert.Equal("rawType", error.ParamName);
+                Assert.Contains("Type-based constructor", error.Message, StringComparison.Ordinal);
+            }
+            var member = new FoxrunCodeGenerator.MemberData("Values", typeof(IList<int>), "field",
+                "Demo", "Collection", "/values", 1f, "");
+            Assert.True(member.IsArray);
+            Assert.Equal("System.Int32", member.ElementTypeName);
+        }
+
+        [Fact]
+        public void SchemaWriterRejectsNonFiniteRates()
+        {
+            foreach (var rate in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+            {
+                var contract = new FoxRunManifestContract("Demo.InputPort", "/bad", "Demo.InputPort",
+                    "json", "contract", "binding", "policy",
+                    new[] { new FoxRunManifestField("value", "value", "field", "System.Single", true, false) },
+                    new FoxRunManifestPolicy("", rate, 0f));
+                var type = new FoxRunManifestType("Demo.InputPort", new[] { contract });
+                var invalid = new FoxRunCanonicalManifest(1, "package", new FoxRunManifestGenerator("generator", 1),
+                    new FoxRunManifestSections(new FoxRunManifestFoxRunSection("foxhash", new[] { type })), "globalhash");
+                var error = Assert.Throws<ArgumentOutOfRangeException>(() => FoxRunSchemaInfoWriter.GenerateSource(invalid));
+                Assert.Contains("FoxRun policy float values must be finite.", error.Message, StringComparison.Ordinal);
+            }
+        }
+
+        [FoxRunMessage("/aggregate")]
+        private sealed class GenerationAggregateProbe
+        {
+            [FoxRunField("value")]
+            public int Value = 1;
+        }
+
+        [Fact]
+        public void ReflectionScannerIdentifiesAggregateFields()
+        {
+            var scan = typeof(FoxrunCodeGenerator).GetMethod("ScanType", BindingFlags.Static | BindingFlags.NonPublic);
+            var scanned = Assert.IsType<List<FoxrunCodeGenerator.MemberData>>(
+                scan.Invoke(null, new object[] { typeof(GenerationAggregateProbe) }));
+            Assert.True(Assert.Single(scanned).IsAggregateMember);
         }
 
         [Fact]
