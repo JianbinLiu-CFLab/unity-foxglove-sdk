@@ -265,6 +265,32 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         }
 
         [Fact]
+        public void PlayerServiceScanRejectsInvalidSignaturesAndDtos()
+        {
+            var scan = typeof(FoxrunCodeGenerator).GetMethod("ScanServiceType", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(scan);
+            foreach (var (name, diagnostic) in new[]
+            {
+                ("BadPath", "FOXSERVICE001"),
+                ("BadArity", "FOXSERVICE002"),
+                ("RepeatedName", "FOXSERVICE005"),
+                ("InvalidRequest", "FOXSERVICE003"),
+                ("InvalidResponse", "FOXSERVICE004")
+            })
+            {
+                var type = ProbeAssembly.Value.GetType("C5Probe." + name, throwOnError: true);
+                var failure = Assert.Throws<TargetInvocationException>(() => scan.Invoke(null, new object[] { type }));
+                var error = Assert.IsType<InvalidOperationException>(failure.InnerException);
+                Assert.StartsWith(diagnostic + ":", error.Message, StringComparison.Ordinal);
+                Assert.Contains(name, error.Message, StringComparison.Ordinal);
+            }
+
+            var valid = ProbeAssembly.Value.GetType("C5Probe.NestedRequest", throwOnError: true);
+            var methods = Assert.IsType<List<FoxServiceSourceEmitter.ServiceMethod>>(scan.Invoke(null, new object[] { valid }));
+            Assert.Equal("C5Probe.NestedRequest.Request", Assert.Single(methods).RequestSchemaName);
+        }
+
+        [Fact]
         public void BestEffortCombinedScanSkipsUnsupportedServiceHostAndKeepsValidService()
         {
             var scan = InvokeCombinedScan(bestEffort: true);
@@ -501,6 +527,21 @@ namespace C5Probe
     public class DuplexInit
     {
         [FoxRun(""/c5/duplex"", Mode = FoxRunFlow.PublishAndSubscribe)] public int Value { get; init; }
+    }
+
+    public class BadPath { [FoxService(""relative"")] public void Invalid() { } }
+    public class BadArity { [FoxService(""/arity"")] public void Invalid(int a, int b) { } }
+    public class RepeatedName
+    {
+        [FoxService(""/repeated"")] public void First() { }
+        [FoxService(""/repeated"")] public void Second() { }
+    }
+    public class InvalidRequest { [FoxService(""/request"")] public void Invalid(object input) { } }
+    public class InvalidResponse { [FoxService(""/response"")] public object Invalid() => null; }
+    public class NestedRequest
+    {
+        public sealed class Request { public int Value; }
+        [FoxService(""/nested"")] public void Valid(Request input) { }
     }
 
     public class ValidHost : MonoBehaviour

@@ -26,9 +26,16 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             {
                 var source = hub.AddCountingSource(FoxRunPolicy.FixedRate, hz: 1f, hasExplicitHz: true);
 
+                var paired = hub.AddCountingSource(FoxRunPolicy.FixedRate, hz: 2f, hasExplicitHz: true, paired: true);
+                var reads = paired.TopicReads;
+                Assert.True(reads >= 2);
+
                 hub.RunHubFrames(8, 0.25);
 
                 Assert.Equal(2, source.Publishes);
+                Assert.Equal(4, paired.Publishes);
+                Assert.Equal(8, paired.SecondaryPublishes);
+                Assert.Equal(reads, paired.TopicReads);
             });
 
         [Fact]
@@ -172,10 +179,12 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             internal CountingSource CreateCountingSource(FoxRunPolicy policy, float hz, bool hasExplicitHz)
                 => new CountingSource(_nextSource++, policy, hz, hasExplicitHz);
 
-            internal CountingSource AddCountingSource(FoxRunPolicy policy, float hz, bool hasExplicitHz, bool includeRejectedTopic = false)
+            internal CountingSource AddCountingSource(FoxRunPolicy policy, float hz, bool hasExplicitHz, bool includeRejectedTopic = false, bool paired = false)
             {
                 var source = CreateCountingSource(policy, hz, hasExplicitHz);
                 source.IncludeRejectedTopic = includeRejectedTopic;
+                if (paired)
+                    source.Secondary = CreateCountingSource(FoxRunPolicy.FixedRate, 4f, true);
                 Assert.True((bool)InvokeHubMethod("AddSourceNow", source));
                 return source;
             }
@@ -254,25 +263,42 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             internal Action BeforeShouldPublish { get; set; }
 
             internal bool IncludeRejectedTopic { get; set; }
-            public int FoxgloveLog_TopicCount => IncludeRejectedTopic ? 2 : 1;
+            internal CountingSource Secondary { get; set; }
+            internal int SecondaryPublishes { get; private set; }
+            internal int TopicReads { get; private set; }
+            public int FoxgloveLog_TopicCount => IncludeRejectedTopic || Secondary != null ? 2 : 1;
 
             public string FoxgloveLog_Origin { get; }
 
             public FoxgloveLogTopicInfo FoxgloveLog_GetTopic(int index)
-                => index switch
+            {
+                TopicReads++;
+                return index switch
                 {
                     0 => _info,
+                    1 when Secondary != null => Secondary._info,
                     1 when IncludeRejectedTopic => new FoxgloveLogTopicInfo(
                         string.Empty, 1f, FoxRunPolicy.Trigger, 0f, FoxRunFlow.Publish,
                         null, null, 0, false, FoxRunDeliveryPolicy.ProviderDefault, false),
                     _ => throw new ArgumentOutOfRangeException(nameof(index))
                 };
+            }
 
             public FoxTopicContract FoxgloveLog_GetContract(int index)
-                => index == 0 ? _contract : throw new ArgumentOutOfRangeException(nameof(index));
+                => index switch
+                {
+                    0 => _contract,
+                    1 when Secondary != null => Secondary._contract,
+                    _ => throw new ArgumentOutOfRangeException(nameof(index))
+                };
 
             public void FoxgloveLog_Publish(int topicIndex, FoxgloveManager manager, ulong nowNs)
-                => Publishes++;
+            {
+                if (topicIndex == 0)
+                    Publishes++;
+                else
+                    SecondaryPublishes++;
+            }
 
             public bool FoxgloveLog_ShouldPublish(int topicIndex, double nowSeconds)
             {

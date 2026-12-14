@@ -447,6 +447,28 @@ namespace Unity.FoxgloveSDK.Tests
                     .Select(FoxRunManifestMember.FromGenerationMember)
                     .ToArray(),
                 manifestVersion: FoxrunManifestWriter.CurrentManifestVersion);
+            var external = new FoxRunManifestMember("Demo", "External", "Value", "field", "System.Int32",
+                true, false, "", "/external", 10f, "", 1, 0f, flow: (int)FoxRunFlow.Subscribe,
+                generatesWebSocketCodec: false, subscribeTransportId: "unity2foxglove.alpha");
+            var externalManifest = FoxRunManifestBuilder.Build(new[] { external }, manifestVersion: 3);
+            Assert.Empty(externalManifest.Sections.FoxRun.Types);
+            Assert.Equal("unity2foxglove.alpha", Assert.Single(externalManifest.Sections.Subscriptions.Bindings).SubscribeTransportId);
+
+            Assert.Throws<InvalidOperationException>(() =>
+                FoxRunManifestBuilder.Build(new[] { FoxRunManifestMember.FromGenerationMember(roslynMember) }, manifestVersion: 2));
+            foreach (var manifest in new[] { roslynManifest, reflectionManifest })
+            {
+                var binding = Assert.Single(manifest.Sections.Subscriptions.Bindings);
+                Assert.Equal(roslynMember.PublishTransportIds, binding.PublishTransportIds);
+                Assert.Equal("unity2foxglove.alpha", binding.SubscribeTransportId);
+                using var document = System.Text.Json.JsonDocument.Parse(FoxRunManifestJsonWriter.WriteCanonical(manifest));
+                var serialized = document.RootElement.GetProperty("sections").GetProperty("subscriptions")
+                    .GetProperty("bindings")[0];
+                Assert.Equal(roslynMember.PublishTransportIds,
+                    serialized.GetProperty("publishTransportIds").EnumerateArray().Select(id => id.GetString()));
+                Assert.Equal("unity2foxglove.alpha", serialized.GetProperty("subscribeTransportId").GetString());
+            }
+
             var contract = Assert.Single(
                 Assert.Single(roslynManifest.Sections.FoxRun.Types).Contracts,
                 candidate =>
