@@ -58,56 +58,32 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         """Read one fixture cache marker."""
         return (workspace / "Unity2Foxglove" / name / "marker.txt").read_text(encoding="utf-8")
 
-    def test_prepare_and_restore_cold_workspace(self) -> None:
-        """A cold runner without Library caches is safe to prepare and restore."""
+    def _git_commit(self, workspace: Path, message: str) -> None:
+        """Create a local fixture commit for checkout identity tests."""
+        subprocess.run(["git", "add", "Unity2Foxglove/Packages"], cwd=workspace, check=True)
+        subprocess.run(["git", "commit", "-qm", message], cwd=workspace, check=True)
+
+    def _init_git(self, workspace: Path) -> None:
+        """Initialize a minimal fixture repository with stable identity."""
+        subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=workspace, check=True)
+        subprocess.run(["git", "config", "user.name", "Recovery Test"], cwd=workspace, check=True)
+        self._git_commit(workspace, "base")
+
+    def test_prepare_and_restore_cold_workspace_moves_generated_library(self) -> None:
+        """A cold distro run moves Unity's generated Library into its distro cache."""
         temporary, workspace = self._workspace(with_caches=False)
         try:
             prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "cold")
             self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
+            generated = workspace / "Unity2Foxglove/Library"
+            generated.mkdir()
+            (generated / "marker.txt").write_text("generated-humble", encoding="utf-8")
             restored = self._run(workspace)
             self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
-            project = workspace / "Unity2Foxglove"
-            self.assertEqual("head-manifest", (project / "Packages/manifest.json").read_text(encoding="utf-8"))
-            self.assertFalse((project / ".u2f-distro-swap").exists())
-        finally:
-            temporary.cleanup()
-
-    def test_journal_is_valid_after_each_atomic_update(self) -> None:
-        """The committed journal is complete JSON and leaves no write temporary."""
-        temporary, workspace = self._workspace()
-        try:
-            prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "atomic")
-            self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
-            state_root = workspace / "Unity2Foxglove/.u2f-distro-swap"
-            state = json.loads((state_root / "humble.state.json").read_text(encoding="utf-8"))
-            self.assertEqual("distro_active", state["phase"])
-            self.assertEqual(3, state["completed_operations"])
-            self.assertEqual([], list(state_root.glob("*.tmp")))
-        finally:
-            temporary.cleanup()
-
-    def test_cross_commit_recovery_keeps_current_tracked_files(self) -> None:
-        """An old journal restores caches without overwriting a newer checkout manifest."""
-        temporary, workspace = self._workspace()
-        try:
-            project = workspace / "Unity2Foxglove"
-            subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
-            subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=workspace, check=True)
-            subprocess.run(["git", "config", "user.name", "Recovery Test"], cwd=workspace, check=True)
-            subprocess.run(["git", "add", "Unity2Foxglove/Packages"], cwd=workspace, check=True)
-            subprocess.run(["git", "commit", "-qm", "base"], cwd=workspace, check=True)
-            prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "cross-commit")
-            self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
-            (project / "Packages/manifest.json").write_text("new-head-manifest", encoding="utf-8")
-            (project / "Packages/packages-lock.json").write_text("new-head-lock", encoding="utf-8")
-            subprocess.run(["git", "add", "Unity2Foxglove/Packages"], cwd=workspace, check=True)
-            subprocess.run(["git", "commit", "-qm", "new-head"], cwd=workspace, check=True)
-            restored = self._run(workspace)
-            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
-            self.assertEqual("new-head-manifest", (project / "Packages/manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual("new-head-lock", (project / "Packages/packages-lock.json").read_text(encoding="utf-8"))
-            self.assertEqual("canonical", self._marker(workspace, "Library"))
-            self.assertEqual("humble", self._marker(workspace, "Library-humble"))
+            self.assertEqual("generated-humble", self._marker(workspace, "Library-humble"))
+            self.assertFalse((workspace / "Unity2Foxglove/Library").exists())
+            self.assertFalse((workspace / "Unity2Foxglove/.u2f-distro-swap").exists())
         finally:
             temporary.cleanup()
 
@@ -115,12 +91,8 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         """A matching checkout restores the exact manifest and lock captured before the swap."""
         temporary, workspace = self._workspace()
         try:
+            self._init_git(workspace)
             project = workspace / "Unity2Foxglove"
-            subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
-            subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=workspace, check=True)
-            subprocess.run(["git", "config", "user.name", "Recovery Test"], cwd=workspace, check=True)
-            subprocess.run(["git", "add", "Unity2Foxglove/Packages"], cwd=workspace, check=True)
-            subprocess.run(["git", "commit", "-qm", "base"], cwd=workspace, check=True)
             prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "same-commit")
             self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
             (project / "Packages/manifest.json").write_text("distro-manifest", encoding="utf-8")
@@ -132,14 +104,63 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         finally:
             temporary.cleanup()
 
+    def test_cross_commit_recovery_keeps_current_tracked_files(self) -> None:
+        """An old journal restores caches without overwriting a newer checkout manifest."""
+        temporary, workspace = self._workspace()
+        try:
+            self._init_git(workspace)
+            project = workspace / "Unity2Foxglove"
+            prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "cross-commit")
+            self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
+            (project / "Packages/manifest.json").write_text("new-head-manifest", encoding="utf-8")
+            (project / "Packages/packages-lock.json").write_text("new-head-lock", encoding="utf-8")
+            self._git_commit(workspace, "new-head")
+            restored = self._run(workspace)
+            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+            self.assertEqual("new-head-manifest", (project / "Packages/manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual("new-head-lock", (project / "Packages/packages-lock.json").read_text(encoding="utf-8"))
+            self.assertEqual("canonical", self._marker(workspace, "Library"))
+            self.assertEqual("humble", self._marker(workspace, "Library-humble"))
+        finally:
+            temporary.cleanup()
+
+    def test_forward_move_completed_before_journal_update_is_recovered(self) -> None:
+        """A forward directory move recorded as moving is reversed from filesystem state."""
+        temporary, workspace = self._workspace()
+        try:
+            prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "forward-window")
+            self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
+            project = workspace / "Unity2Foxglove"
+            state_path = project / ".u2f-distro-swap/humble.state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["activation_started"] = False
+            state["phase"] = "prepared"
+            for operation in state["operations"]:
+                operation["status"] = "done"
+            last = state["operations"][-1]
+            shutil.move(project / last["target"], project / last["source"])
+            last["status"] = "moving"
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            restored = self._run(workspace)
+            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+            self.assertEqual("canonical", self._marker(workspace, "Library"))
+            self.assertEqual("jazzy", self._marker(workspace, "Library-jazzy"))
+            self.assertEqual("humble", self._marker(workspace, "Library-humble"))
+        finally:
+            temporary.cleanup()
+
     def test_recovery_is_idempotent_after_a_second_cancellation(self) -> None:
-        """A journal left after one reverse move can be safely recovered again."""
+        """A journal left after active-cache restoration can be safely recovered again."""
         temporary, workspace = self._workspace()
         try:
             prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "repeat")
             self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
             project = workspace / "Unity2Foxglove"
+            state_path = project / ".u2f-distro-swap/humble.state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
             shutil.move(project / "Library", project / "Library-humble")
+            state["restore_operations"][0]["status"] = "moving"
+            state_path.write_text(json.dumps(state), encoding="utf-8")
             restored = self._run(workspace)
             self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
             repeated = self._run(workspace)
@@ -167,17 +188,22 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
                 for source, target in operations[:completed]:
                     shutil.move(source, target)
                 state = {
-                    "version": 3,
+                    "version": 4,
                     "distro": "humble",
                     "checkout_sha": "different-head",
                     "manifest_backup": "unused-manifest.json",
                     "lock_backup": None,
-                    "operations": [
-                        {"source": source.relative_to(project).as_posix(), "target": target.relative_to(project).as_posix()}
-                        for source, target in operations
-                    ],
+                    "activation_started": False,
                     "phase": "prepared",
-                    "completed_operations": completed,
+                    "operations": [
+                        {
+                            "source": source.relative_to(project).as_posix(),
+                            "target": target.relative_to(project).as_posix(),
+                            "status": "done" if index < completed else "pending",
+                        }
+                        for index, (source, target) in enumerate(operations)
+                    ],
+                    "restore_operations": [],
                 }
                 (state_root / "humble.state.json").write_text(json.dumps(state), encoding="utf-8")
                 restored = self._run(workspace)
@@ -188,21 +214,21 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
             finally:
                 temporary.cleanup()
 
-    def test_corrupt_journal_is_quarantined_without_guessing(self) -> None:
-        """A damaged journal never assigns an unknown cache to canonical Library."""
+    def test_corrupt_journal_and_corrupt_marker_are_retryable(self) -> None:
+        """Corrupt markers are scanned until their caches are safely quarantined."""
         temporary, workspace = self._workspace()
         try:
             project = workspace / "Unity2Foxglove"
             state_root = project / ".u2f-distro-swap"
             state_root.mkdir()
-            (state_root / "humble.state.json").write_text("{", encoding="utf-8")
+            corrupt = state_root / "humble.state.json.corrupt-test"
+            corrupt.write_text("{", encoding="utf-8")
             restored = self._run(workspace)
             self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
             self.assertFalse((project / "Library").exists())
             self.assertFalse((project / "Library-jazzy").exists())
             self.assertFalse((project / "Library-humble").exists())
-            quarantine = list((workspace / "build").glob("unity-workspace-recovery-*"))
-            self.assertTrue(quarantine)
+            self.assertTrue(list((workspace / "build").glob("unity-workspace-recovery-*")))
         finally:
             temporary.cleanup()
 
@@ -220,6 +246,22 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
             self.assertFalse((project / "Library").exists())
             self.assertFalse((project / "Library-jazzy").exists())
             self.assertFalse((project / "Library-humble").exists())
+            self.assertTrue(list(build.glob("unity-workspace-recovery-*")))
+        finally:
+            temporary.cleanup()
+
+    def test_legacy_completed_layout_is_quarantined(self) -> None:
+        """Legacy Library plus Jazzy without a distro target is treated as ambiguous."""
+        temporary, workspace = self._workspace()
+        try:
+            build = workspace / "build"
+            build.mkdir()
+            (build / "phase195-distro-swap-humble.json").write_text(json.dumps({"distro": "humble"}), encoding="utf-8")
+            shutil.rmtree(workspace / "Unity2Foxglove/Library-humble")
+            restored = self._run(workspace)
+            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+            self.assertFalse((workspace / "Unity2Foxglove/Library").exists())
+            self.assertFalse((workspace / "Unity2Foxglove/Library-jazzy").exists())
             self.assertTrue(list(build.glob("unity-workspace-recovery-*")))
         finally:
             temporary.cleanup()

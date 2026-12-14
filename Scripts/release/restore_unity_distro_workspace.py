@@ -18,8 +18,10 @@ import uuid
 
 
 DISTROS = {"humble", "lyrical"}
-STATE_VERSION = 3
+STATE_VERSION = 4
 STATE_DIRECTORY = ".u2f-distro-swap"
+FORWARD_OPERATIONS = "operations"
+RESTORE_OPERATIONS = "restore_operations"
 
 
 def _project(workspace: Path) -> Path:
@@ -132,17 +134,36 @@ def _absolute(project: Path, relative_path: str) -> Path:
     return candidate
 
 
-def _write_phase(state_path: Path, state: dict[str, object], phase: str, completed: int) -> None:
-    """Persist one completed forward operation and its phase atomically."""
-    state["phase"] = phase
-    state["completed_operations"] = completed
+def _write_state(state_path: Path, state: dict[str, object]) -> None:
+    """Persist the complete journal state atomically."""
     _atomic_write_json(state_path, state)
+
+
+def _set_operation_status(
+    state_path: Path,
+    state: dict[str, object],
+    operation_group: str,
+    index: int,
+    status: str,
+) -> None:
+    """Persist one operation status transition."""
+    operations = state.get(operation_group)
+    if not isinstance(operations, list) or index < 0 or index >= len(operations):
+        raise RuntimeError(f"Invalid journal operation index: {operation_group}[{index}]")
+    operation = operations[index]
+    if not isinstance(operation, dict):
+        raise RuntimeError("Journal operation is not an object")
+    operation["status"] = status
+    _write_state(state_path, state)
 
 
 def _prepare(workspace: Path, distro: str, run_id: str) -> None:
     """Capture tracked backups and execute the explicit forward cache swap."""
     if distro not in DISTROS:
         raise RuntimeError(f"Unsupported distro: {distro}")
+    if run_id and any(character not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for character in run_id):
+        raise RuntimeError("run id contains an unsupported character")
+
     project = _project(workspace)
     packages = project / "Packages"
     manifest = packages / "manifest.json"
@@ -154,8 +175,6 @@ def _prepare(workspace: Path, distro: str, run_id: str) -> None:
     if not manifest.is_file():
         raise RuntimeError(f"Unity manifest is missing: {manifest}")
 
-    if run_id and any(character not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for character in run_id):
-        raise RuntimeError("run id contains an unsupported character")
     token = run_id or uuid.uuid4().hex
     manifest_backup = state_root / f"{distro}-{token}.manifest.json"
     lock_backup = state_root / f"{distro}-{token}.lock.json"
@@ -170,14 +189,39 @@ def _prepare(workspace: Path, distro: str, run_id: str) -> None:
     jazzy = project / "Library-jazzy"
     target = project / f"Library-{distro}"
     prior_jazzy = project / f"Library-jazzy-prior-{token}"
-    operations: list[dict[str, str]] = []
-    if library.is_dir() and jazzy.is_dir():
-        operations.append({"source": _relative(project, jazzy), "target": _relative(project, prior_jazzy)})
-    if library.is_dir():
-        operations.append({"source": _relative(project, library), "target": _relative(project, jazzy)})
-    if target.is_dir():
-        operations.append({"source": _relative(project, target), "target": _relative(project, library)})
+    had_library = library.is_dir()
+    had_jazzy = jazzy.is_dir()
+    had_target = target.is_dir()
 
+    operations: list[dict[str, object]] = []
+    if had_library and had_jazzy:
+        operations.append({
+            "source": _relative(project, jazzy),
+            "target": _relative(project, prior_jazzy),
+            "status": "pending",
+        })
+    if had_library:
+        operations.append({
+            "source": _relative(project, library),
+            "target": _relative(project, jazzy),
+            "status": "pending",
+        })
+    if had_target:
+        operations.append({
+            "source": _relative(project, target),
+            "target": _relative(project, library),
+            "status": "pending",
+        })
+
+    restore_operations: list[dict[str, object]] = [
+        {
+            "source": _relative(project, library),
+            "target": _relative(project, target),
+            "status": "pending",
+            "optional": True,
+            "kind": "active",
+        },
+    ]
     state: dict[str, object] = {
         "version": STATE_VERSION,
         "distro": distro,
@@ -185,17 +229,27 @@ def _prepare(workspace: Path, distro: str, run_id: str) -> None:
         "run_id": token,
         "manifest_backup": _relative(project, manifest_backup),
         "lock_backup": lock_backup_relative,
-        "operations": operations,
+        "had_library": had_library,
+        "had_jazzy": had_jazzy,
+        "had_target": had_target,
+        "activation_started": False,
         "phase": "prepared",
-        "completed_operations": 0,
+        FORWARD_OPERATIONS: operations,
+        RESTORE_OPERATIONS: restore_operations,
     }
-    _atomic_write_json(state_path, state)
-    phases = ("jazzy_saved", "library_saved", "distro_active")
+    _write_state(state_path, state)
+
     for index, operation in enumerate(operations):
-        _move_once(_absolute(project, operation["source"]), _absolute(project, operation["target"]))
-        _write_phase(state_path, state, phases[min(index, len(phases) - 1)], index + 1)
-    if not operations:
-        _write_phase(state_path, state, "distro_active", 0)
+        _set_operation_status(state_path, state, FORWARD_OPERATIONS, index, "moving")
+        _move_once(
+            _absolute(project, str(operation["source"])),
+            _absolute(project, str(operation["target"])),
+        )
+        _set_operation_status(state_path, state, FORWARD_OPERATIONS, index, "done")
+
+    state["phase"] = "distro_active"
+    state["activation_started"] = True
+    _write_state(state_path, state)
 
 
 def _quarantine(workspace: Path, paths: list[Path]) -> None:
@@ -218,6 +272,7 @@ def _restore_tracked_files(project: Path, state: dict[str, object]) -> None:
     current_sha = _git_head(project)
     if not isinstance(checkout_sha, str) or not checkout_sha or not current_sha or checkout_sha != current_sha:
         return
+
     manifest_backup = _absolute(project, str(state["manifest_backup"]))
     manifest_relative = "Unity2Foxglove/Packages/manifest.json"
     manifest = project / "Packages/manifest.json"
@@ -237,34 +292,114 @@ def _restore_tracked_files(project: Path, state: dict[str, object]) -> None:
         lock.unlink(missing_ok=True)
 
 
-def _reverse_operations(project: Path, state: dict[str, object]) -> None:
-    """Replay journal moves in reverse with safe repeated interruption handling."""
-    operations = state.get("operations")
+def _recover_forward_operations(project: Path, state_path: Path, state: dict[str, object]) -> None:
+    """Reverse forward moves using per-operation status and actual directory ownership."""
+    operations = state.get(FORWARD_OPERATIONS)
     if not isinstance(operations, list):
-        raise RuntimeError("Distro recovery journal has no operation list")
-    completed = int(state.get("completed_operations", 0))
+        raise RuntimeError("Distro recovery journal has no forward operation list")
     for index in range(len(operations) - 1, -1, -1):
         operation = operations[index]
-        if not isinstance(operation, dict) or not isinstance(operation.get("source"), str) or not isinstance(operation.get("target"), str):
-            raise RuntimeError("Distro recovery journal contains an invalid operation")
-        source = _absolute(project, operation["target"])
-        destination = _absolute(project, operation["source"])
+        if not isinstance(operation, dict):
+            raise RuntimeError("Distro recovery journal contains an invalid forward operation")
+        status = operation.get("status")
+        if status == "reversed" or status == "pending":
+            continue
+        if status not in {"moving", "done", "reversing"}:
+            raise RuntimeError(f"Unknown forward operation status: {status}")
+        source = _absolute(project, str(operation["target"]))
+        destination = _absolute(project, str(operation["source"]))
         source_exists = source.exists()
         destination_exists = destination.exists()
-        if not source_exists and destination_exists:
-            continue
         if source_exists and not destination_exists:
-            if index >= completed:
-                continue
+            _set_operation_status(state_path, state, FORWARD_OPERATIONS, index, "reversing")
             _move_once(source, destination)
-            continue
-        if not source_exists and not destination_exists:
-            if index >= completed:
-                continue
+            _set_operation_status(state_path, state, FORWARD_OPERATIONS, index, "reversed")
+        elif not source_exists and destination_exists:
+            _set_operation_status(state_path, state, FORWARD_OPERATIONS, index, "reversed")
+        elif source_exists and destination_exists:
+            if status in {"moving", "reversing"}:
+                _set_operation_status(state_path, state, FORWARD_OPERATIONS, index, "reversed")
+            else:
+                raise RuntimeError(f"Recovery cannot determine directory ownership: {source} and {destination}")
+        elif status in {"moving", "reversing"}:
             raise RuntimeError(f"Completed journal move lost both paths: {source} and {destination}")
-        if index >= completed:
+
+
+def _recover_restore_operations(
+    project: Path,
+    state_path: Path,
+    state: dict[str, object],
+    kinds: set[str],
+) -> None:
+    """Restore active, canonical, and Jazzy caches with persistent reverse progress."""
+    operations = state.get(RESTORE_OPERATIONS)
+    if not isinstance(operations, list):
+        raise RuntimeError("Distro recovery journal has no restore operation list")
+    for index, operation in enumerate(operations):
+        if not isinstance(operation, dict):
+            raise RuntimeError("Distro recovery journal contains an invalid restore operation")
+        if operation.get("kind") not in kinds:
             continue
-        raise RuntimeError(f"Recovery cannot determine directory ownership: {source} and {destination}")
+        status = operation.get("status")
+        if status == "done":
+            continue
+        if status not in {"pending", "moving", "reversing"}:
+            raise RuntimeError(f"Unknown restore operation status: {status}")
+        source = _absolute(project, str(operation["source"]))
+        destination = _absolute(project, str(operation["target"]))
+        source_exists = source.exists()
+        destination_exists = destination.exists()
+        optional = bool(operation.get("optional"))
+        if source_exists and not destination_exists:
+            _set_operation_status(state_path, state, RESTORE_OPERATIONS, index, "moving")
+            _move_once(source, destination)
+            _set_operation_status(state_path, state, RESTORE_OPERATIONS, index, "done")
+        elif not source_exists and destination_exists:
+            _set_operation_status(state_path, state, RESTORE_OPERATIONS, index, "done")
+        elif not source_exists and not destination_exists:
+            if optional:
+                _set_operation_status(state_path, state, RESTORE_OPERATIONS, index, "done")
+            else:
+                raise RuntimeError(f"Required restore paths are missing: {source} and {destination}")
+        elif status in {"moving", "reversing"}:
+            raise RuntimeError(f"Restore operation has two owners: {source} and {destination}")
+        else:
+            raise RuntimeError(f"Recovery cannot determine restore ownership: {source} and {destination}")
+
+
+def _cleanup_state_files(project: Path, state: dict[str, object], state_path: Path) -> None:
+    """Remove backups and the journal only after all recovery operations succeed."""
+    for key in ("manifest_backup", "lock_backup"):
+        value = state.get(key)
+        if value:
+            _absolute(project, str(value)).unlink(missing_ok=True)
+    state_path.unlink(missing_ok=True)
+
+
+def _quarantine_corrupt_state(workspace: Path, state_path: Path) -> None:
+    """Retryable quarantine for malformed journals and their unknown caches."""
+    if ".corrupt-" not in state_path.name:
+        corrupt = state_path.with_name(f"{state_path.name}.corrupt-{uuid.uuid4().hex}")
+        state_path.replace(corrupt)
+    else:
+        corrupt = state_path
+    project = _project(workspace)
+    distro = corrupt.name.split(".", 1)[0]
+    for backup in corrupt.parent.glob(f"{distro}-*.manifest.json"):
+        backup.unlink(missing_ok=True)
+    for backup in corrupt.parent.glob(f"{distro}-*.lock.json"):
+        backup.unlink(missing_ok=True)
+    _quarantine(
+        workspace,
+        [
+            project / "Library",
+            project / "Library-jazzy",
+            project / "Library-humble",
+            project / "Library-lyrical",
+            *project.glob("Library-jazzy-prior-*"),
+        ],
+    )
+    corrupt.unlink(missing_ok=True)
 
 
 def _restore_new_state(workspace: Path, state_path: Path) -> None:
@@ -274,33 +409,29 @@ def _restore_new_state(workspace: Path, state_path: Path) -> None:
         state = json.loads(state_path.read_text(encoding="utf-8"))
         if not isinstance(state, dict) or state.get("version") != STATE_VERSION or state.get("distro") not in DISTROS:
             raise ValueError("unsupported journal schema")
-        _atomic_write_json(state_path, {**state, "phase": "restoring"})
-        _reverse_operations(project, state)
+        _write_state(state_path, {**state, "phase": "restoring"})
+        state["phase"] = "restoring"
+        if bool(state.get("activation_started")):
+            _recover_restore_operations(project, state_path, state, {"active"})
+        _recover_forward_operations(project, state_path, state)
         _restore_tracked_files(project, state)
-        for key in ("manifest_backup", "lock_backup"):
-            value = state.get(key)
-            if value:
-                _absolute(project, str(value)).unlink(missing_ok=True)
-        state_path.unlink(missing_ok=True)
+        _cleanup_state_files(project, state, state_path)
     except (json.JSONDecodeError, KeyError, OSError, TypeError, ValueError, RuntimeError):
-        corrupt = state_path.with_name(f"{state_path.name}.corrupt-{uuid.uuid4().hex}")
-        state_path.replace(corrupt)
-        distro = state_path.name.split(".", 1)[0]
-        for backup in state_path.parent.glob(f"{distro}-*.manifest.json"):
-            backup.unlink(missing_ok=True)
-        for backup in state_path.parent.glob(f"{distro}-*.lock.json"):
-            backup.unlink(missing_ok=True)
-        _quarantine(
-            workspace,
-            [
-                project / "Library",
-                project / "Library-jazzy",
-                project / "Library-humble",
-                project / "Library-lyrical",
-                *project.glob("Library-jazzy-prior-*")
-            ],
-        )
-        corrupt.unlink(missing_ok=True)
+        _quarantine_corrupt_state(workspace, state_path)
+
+
+def _legacy_tracked_restore(workspace: Path, project: Path, distro: str) -> None:
+    """Restore legacy tracked backups only when their bytes match current HEAD."""
+    manifest_backup = workspace / "build" / f"phase195-manifest-{distro}.json"
+    manifest = project / "Packages/manifest.json"
+    if manifest_backup.is_file() and _tracked_backup_matches(project, manifest_backup, "Unity2Foxglove/Packages/manifest.json"):
+        _atomic_copy(manifest_backup, manifest)
+    lock_backup = workspace / "build" / f"phase195-lock-{distro}.json"
+    lock = project / "Packages/packages-lock.json"
+    if lock_backup.is_file() and _tracked_backup_matches(project, lock_backup, "Unity2Foxglove/Packages/packages-lock.json"):
+        _atomic_copy(lock_backup, lock)
+    manifest_backup.unlink(missing_ok=True)
+    lock_backup.unlink(missing_ok=True)
 
 
 def _restore_legacy(workspace: Path, marker: Path) -> None:
@@ -315,7 +446,7 @@ def _restore_legacy(workspace: Path, marker: Path) -> None:
         jazzy = project / "Library-jazzy"
         target = project / f"Library-{distro}"
         prior = sorted(project.glob("Library-jazzy-prior-*"))
-        if not library.exists() and jazzy.exists() and not target.exists():
+        if not library.exists() and jazzy.exists() and not target.exists() and len(prior) <= 1:
             _move_once(jazzy, library)
             if prior and not jazzy.exists():
                 _move_once(prior[0], jazzy)
@@ -327,32 +458,12 @@ def _restore_legacy(workspace: Path, marker: Path) -> None:
             _quarantine(workspace, [library, target, *prior])
         elif library.exists() and jazzy.exists() and target.exists():
             _quarantine(workspace, [library, jazzy, target, *prior])
-
-        manifest_backup = workspace / "build" / f"phase195-manifest-{distro}.json"
-        manifest = project / "Packages/manifest.json"
-        if manifest_backup.is_file() and _tracked_backup_matches(project, manifest_backup, "Unity2Foxglove/Packages/manifest.json"):
-            _atomic_copy(manifest_backup, manifest)
-        lock_backup = workspace / "build" / f"phase195-lock-{distro}.json"
-        lock = project / "Packages/packages-lock.json"
-        if lock_backup.is_file() and _tracked_backup_matches(project, lock_backup, "Unity2Foxglove/Packages/packages-lock.json"):
-            _atomic_copy(lock_backup, lock)
+        elif library.exists() and jazzy.exists() and not target.exists():
+            _quarantine(workspace, [library, jazzy, *prior])
+        _legacy_tracked_restore(workspace, project, distro)
         marker.unlink(missing_ok=True)
-        manifest_backup.unlink(missing_ok=True)
-        lock_backup.unlink(missing_ok=True)
     except (json.JSONDecodeError, OSError, TypeError, ValueError, RuntimeError):
-        corrupt = marker.with_name(f"{marker.name}.corrupt-{uuid.uuid4().hex}")
-        marker.replace(corrupt)
-        _quarantine(
-            workspace,
-            [
-                project / "Library",
-                project / "Library-jazzy",
-                project / "Library-humble",
-                project / "Library-lyrical",
-                *project.glob("Library-jazzy-prior-*")
-            ],
-        )
-        corrupt.unlink(missing_ok=True)
+        _quarantine_corrupt_state(workspace, marker)
 
 
 def _restore(workspace: Path) -> None:
@@ -361,12 +472,17 @@ def _restore(workspace: Path) -> None:
     if state_root.is_dir():
         for temporary in state_root.glob("*.tmp"):
             temporary.unlink(missing_ok=True)
-        for state_path in sorted(state_root.glob("*.state.json")):
-            _restore_new_state(workspace, state_path)
+        state_paths = sorted(state_root.glob("*.state.json")) + sorted(state_root.glob("*.state.json.corrupt-*"))
+        for state_path in state_paths:
+            if state_path.exists():
+                _restore_new_state(workspace, state_path)
     legacy_root = workspace / "build"
     if legacy_root.is_dir():
-        for marker in sorted(legacy_root.glob("phase195-distro-swap-*.json")):
-            _restore_legacy(workspace, marker)
+        markers = sorted(legacy_root.glob("phase195-distro-swap-*.json"))
+        markers += sorted(legacy_root.glob("phase195-distro-swap-*.json.corrupt-*"))
+        for marker in markers:
+            if marker.exists():
+                _restore_legacy(workspace, marker)
     if state_root.is_dir() and not any(state_root.iterdir()):
         state_root.rmdir()
 
