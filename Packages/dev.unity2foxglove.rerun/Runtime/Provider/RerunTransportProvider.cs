@@ -16,6 +16,8 @@ namespace Unity.FoxgloveSDK.Rerun
     {
         public const string ProviderId = "unity2foxglove.rerun";
 
+        private FoxgloveManager _manager;
+
         [SerializeField]
         private string _applicationId = "unity-foxglove";
         [SerializeField]
@@ -37,15 +39,79 @@ namespace Unity.FoxgloveSDK.Rerun
                 ? FoxRunTransportLifecycleState.Available
                 : FoxRunTransportLifecycleState.Unavailable;
 
+        /// <summary>
+        /// Configures FileOnly Rerun output settings for the next captured session.
+        /// </summary>
+        public void ConfigureFileOnly(
+            string applicationId,
+            string rrdPath,
+            int maximumQueueMessages = 256,
+            int maximumQueueMegabytes = 16,
+            int shutdownTimeoutMilliseconds = 1000)
+        {
+            _applicationId = applicationId;
+            _rrdPath = rrdPath;
+            _maximumQueueMessages = maximumQueueMessages;
+            _maximumQueueMegabytes = maximumQueueMegabytes;
+            _shutdownTimeoutMilliseconds = shutdownTimeoutMilliseconds;
+        }
+
+        private void Reset()
+        {
+            _manager = GetComponent<FoxgloveManager>();
+        }
+
+        private void OnEnable()
+        {
+            ResolveManager();
+            _manager?.RegisterFoxRunTransportProvider(this);
+        }
+
+        private void OnDisable()
+        {
+            ResolveManager();
+            _manager?.UnregisterFoxRunTransportProvider(this);
+        }
+
+        private void OnDestroy()
+        {
+            ResolveManager();
+            _manager?.UnregisterFoxRunTransportProvider(this);
+        }
+
+        private void OnValidate()
+        {
+            _maximumQueueMessages = Math.Max(1, _maximumQueueMessages);
+            _maximumQueueMegabytes = Math.Max(1, _maximumQueueMegabytes);
+            _shutdownTimeoutMilliseconds = Math.Max(1, _shutdownTimeoutMilliseconds);
+        }
+
         public bool TryCaptureSession(
             ulong generation,
             out IFoxRunTransportSession session,
             out string reason)
         {
             session = null;
+            if (!isActiveAndEnabled)
+            {
+                reason = "Rerun Transport Provider is unavailable.";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(_applicationId))
+            {
+                reason = "Rerun application ID cannot be empty.";
+                return false;
+            }
             if (string.IsNullOrWhiteSpace(_rrdPath))
             {
                 reason = "Rerun RRD path cannot be empty.";
+                return false;
+            }
+            if (_maximumQueueMessages <= 0
+                || _maximumQueueMegabytes <= 0
+                || _shutdownTimeoutMilliseconds <= 0)
+            {
+                reason = "Rerun queue and shutdown limits must be positive.";
                 return false;
             }
 
@@ -78,6 +144,12 @@ namespace Unity.FoxgloveSDK.Rerun
                 reason = exception.Message;
                 return false;
             }
+        }
+
+        private void ResolveManager()
+        {
+            if (_manager == null)
+                _manager = GetComponent<FoxgloveManager>();
         }
     }
 }

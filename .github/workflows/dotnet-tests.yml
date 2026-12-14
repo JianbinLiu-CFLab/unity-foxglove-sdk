@@ -281,6 +281,14 @@ jobs:
           SOURCE_DECOMPOSITION_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 -B Scripts/release/run_ci.py --only packages
 
+      - name: Restore optional Rerun adapter xUnit tests
+        if: always()
+        run: dotnet restore Packages/dev.unity2foxglove.rerun/Tests/Unit/Unity.FoxgloveSDK.Rerun.UnitTests.csproj
+
+      - name: Run optional Rerun adapter xUnit gate
+        if: always()
+        run: dotnet test --no-restore Packages/dev.unity2foxglove.rerun/Tests/Unit/Unity.FoxgloveSDK.Rerun.UnitTests.csproj --logger "trx;LogFileName=unit-tests-rerun.trx" --results-directory build/TestResults/OptionalRerunAdapter
+
   linux-source-text-inventory:
     name: "Linux: source-text inventory"
     runs-on: ubuntu-latest

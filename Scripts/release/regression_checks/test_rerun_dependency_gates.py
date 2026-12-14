@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 import re
@@ -17,6 +18,7 @@ from Scripts.release.regression_checks.test_release_tooling import (
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _FOXGLOVE_PACKAGE = _REPO_ROOT / "Packages/dev.unity2foxglove.sdk"
+_RERUN_ADAPTER_PACKAGE = _REPO_ROOT / "Packages/dev.unity2foxglove.rerun"
 _EXTERNAL_DEPS_DEFINE = "UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS"
 _DISABLED_ALL_META = (
     "fileFormatVersion: 2\n"
@@ -96,9 +98,12 @@ class RerunDependencyGateTests(unittest.TestCase):
             expected_owner="rerun",
             defines=(),
         )
-        # 3. Combined + Define -> exactly 1 active Foxglove owner per shared assembly.
+        # 3. Combined + Define (with optional Rerun adapter) -> exactly 1 active Foxglove owner per shared assembly.
+        combined_with_adapter = dict(roots)
+        if _RERUN_ADAPTER_PACKAGE.is_dir():
+            combined_with_adapter["rerun_adapter"] = _RERUN_ADAPTER_PACKAGE
         gate.validate_required_assembly_owners(
-            roots,
+            combined_with_adapter,
             expected_owner="foxglove",
             defines=(_EXTERNAL_DEPS_DEFINE,),
         )
@@ -358,6 +363,28 @@ class RerunDependencyGateTests(unittest.TestCase):
             child_drift.write_text("<Project><BrokenXml>", encoding="utf-8")
             with self.assertRaisesRegex(AssertionError, "Unable to parse MSBuild project file"):
                 gate.validate_dependency_consistency(roots)
+
+    def test_rerun_adapter_package_manifest_uses_semver_dependencies(self) -> None:
+        """The optional Rerun adapter package.json must declare pure SemVer dependencies without Git URLs."""
+        _, roots = self._real_package_pair()
+        adapter_manifest = json.loads((_RERUN_ADAPTER_PACKAGE / "package.json").read_text(encoding="utf-8"))
+        sdk_manifest = json.loads((roots["foxglove"] / "package.json").read_text(encoding="utf-8"))
+        rerun_manifest = json.loads((roots["rerun"] / "package.json").read_text(encoding="utf-8"))
+        dependencies = adapter_manifest.get("dependencies", {})
+        semver_re = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
+        self.assertEqual(sdk_manifest["version"], dependencies.get("dev.unity2foxglove.sdk"))
+        self.assertEqual(rerun_manifest["version"], dependencies.get("dev.unity2rerun.sdk"))
+        for package_name, spec in dependencies.items():
+            self.assertNotIn("git", spec.lower(), f"{package_name} must not use a Git URL in package.json")
+            self.assertNotIn("://", spec, f"{package_name} must not use a URL in package.json")
+            self.assertRegex(spec, semver_re, f"{package_name} must declare a SemVer version")
+
+    def test_integration_validation_script_uses_locked_rerun_commit(self) -> None:
+        """The Unity integration matrix script must resolve RERUN_COMMIT from the dependency lock."""
+        from Scripts.release import run_rerun_integration_validation as runner
+
+        expected_commit = gate.load_dependency_lock()["rerun_repository"]["commit"]
+        self.assertEqual(expected_commit, runner.RERUN_COMMIT)
 
     def _make_shared_package_pair(self, directory: Path, rerun_constrained: bool) -> dict[str, Path]:
         """Build a synthetic two-package fixture copying the real shared DLL binaries."""

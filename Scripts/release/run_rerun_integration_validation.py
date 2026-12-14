@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Run the three Unity package combinations required by the Rerun adapter."""
+"""Run the four Unity package combinations required by the Rerun adapter."""
 
 from __future__ import annotations
 
@@ -14,26 +14,54 @@ import re
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(errors="replace")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from Scripts.release.regression_checks.test_release_tooling import (  # noqa: E402
+    rerun_dependency_uniqueness_tests as dep_gate,
+)
+
 DEFAULT_UNITY = Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe")
 MACRO = "UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS"
-RERUN_COMMIT = "da3a2474e63aa86e9adf16b4b6fea27012c614f1"
+RERUN_COMMIT = dep_gate.load_dependency_lock()["rerun_repository"]["commit"]
+_LOCKED_SHARED_ASSEMBLIES = tuple(
+    entry["assembly_name"] for entry in dep_gate.load_dependency_lock()["shared_assemblies"]
+)
+
+_STANDARD_UNITY_MODULES = {
+    "com.unity.test-framework": "1.6.0",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+}
 
 
 def _write_json(path: Path, value: dict) -> None:
+    """Write a formatted JSON object with UTF-8 encoding."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
 def _write_project_settings(source: Path, destination: Path, defines: tuple[str, ...]) -> None:
+    """Rewrite scriptingDefineSymbols in ProjectSettings.asset for one validation mode."""
     text = source.read_text(encoding="utf-8")
-    value = ";".join(defines)
-    pattern = re.compile(r"(?m)^  scriptingDefineSymbols:\r?\n(?:    .*\r?\n)?")
-    replacement = f"  scriptingDefineSymbols:\n    Standalone: {value}\n    Editor: {value}\n"
+    pattern = re.compile(r"(?m)^  scriptingDefineSymbols:(?: \{\})?\r?\n(?:    .*\r?\n)*")
+    if defines:
+        value = ";".join(defines)
+        replacement = f"  scriptingDefineSymbols:\n    Standalone: {value}\n"
+    else:
+        replacement = "  scriptingDefineSymbols: {}\n"
     text, count = pattern.subn(replacement, text, count=1)
     if count != 1:
         raise RuntimeError("ProjectSettings.asset has no scriptingDefineSymbols block")
@@ -41,20 +69,54 @@ def _write_project_settings(source: Path, destination: Path, defines: tuple[str,
     destination.write_text(text, encoding="utf-8")
 
 
-def _write_il2cpp_builder(project: Path) -> None:
-    builder = project / "Assets" / "Editor" / "RerunIl2CppValidation.cs"
-    builder.parent.mkdir(parents=True, exist_ok=True)
-    builder.write_text(
+def _write_il2cpp_builder(project: Path, mode: str) -> None:
+    """Write the Editor asmdef and build entry point for Windows Standalone IL2CPP verification."""
+    editor_dir = project / "Assets" / "Editor"
+    editor_dir.mkdir(parents=True, exist_ok=True)
+    if mode == "foxglove-only":
+        references = ["Unity.FoxgloveSDK"]
+        scene_setup_lines = [
+            "        var host = new UnityEngine.GameObject(\"FoxgloveIl2CppHost\");",
+            "        host.AddComponent<Unity.FoxgloveSDK.Components.FoxgloveManager>();",
+        ]
+    elif mode == "rerun-only":
+        references = ["Unity.RerunSDK"]
+        scene_setup_lines = [
+            "        var host = new UnityEngine.GameObject(\"RerunOnlyIl2CppHost\");",
+            "        host.AddComponent<Unity.RerunSDK.Unity.RerunManager>();",
+        ]
+    else:
+        references = ["Unity.FoxgloveSDK", "Unity.RerunSDK", "Unity.FoxgloveSDK.Rerun"]
+        scene_setup_lines = [
+            "        var host = new UnityEngine.GameObject(\"RerunIl2CppHost\");",
+            "        host.AddComponent<Unity.FoxgloveSDK.Components.FoxgloveManager>();",
+            "        host.AddComponent<Unity.FoxgloveSDK.Rerun.RerunTransportProvider>();",
+        ]
+    _write_json(
+        editor_dir / "RerunIl2CppValidation.asmdef",
+        {
+            "name": "RerunIl2CppValidation",
+            "references": references,
+            "includePlatforms": ["Editor"],
+            "autoReferenced": False,
+        },
+    )
+    setup_block = "\n".join(scene_setup_lines)
+    (editor_dir / "RerunIl2CppValidation.cs").write_text(
         "using System;\n"
         "using UnityEditor;\n"
+        "using UnityEditor.Build;\n"
         "using UnityEditor.SceneManagement;\n"
-        "using UnityEngine.SceneManagement;\n"
         "\n"
         "public static class RerunIl2CppValidation\n"
         "{\n"
         "    public static void Build()\n"
         "    {\n"
+        "        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);\n"
+        "        if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Standalone) != ScriptingImplementation.IL2CPP)\n"
+        "            throw new InvalidOperationException(\"Standalone scripting backend must be IL2CPP\");\n"
         "        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);\n"
+        f"{setup_block}\n"
         "        var scenePath = \"Assets/Validation.unity\";\n"
         "        EditorSceneManager.SaveScene(scene, scenePath);\n"
         "        var output = Environment.GetEnvironmentVariable(\"RERUN_IL2CPP_OUTPUT\");\n"
@@ -76,6 +138,7 @@ def _write_il2cpp_builder(project: Path) -> None:
 
 
 def _write_integration_tests(project: Path, mode: str) -> None:
+    """Write the host-project EditMode behavior tests for one package combination."""
     if mode == "foxglove-only":
         references = ["Unity.FoxgloveSDK"]
         expected = "Unity.FoxgloveSDK"
@@ -83,7 +146,7 @@ def _write_integration_tests(project: Path, mode: str) -> None:
         references = ["Unity.RerunSDK"]
         expected = "Unity.RerunSDK"
     else:
-        references = ["Unity.FoxgloveSDK.Rerun"]
+        references = ["Unity.FoxgloveSDK.Rerun", "Unity.FoxgloveSDK", "Unity.RerunSDK"]
         expected = "Unity.FoxgloveSDK.Rerun"
     tests = project / "Assets" / "Tests"
     tests.mkdir(parents=True, exist_ok=True)
@@ -100,6 +163,7 @@ def _write_integration_tests(project: Path, mode: str) -> None:
     )
     source = [
         "using System;",
+        "using System.IO;",
         "using NUnit.Framework;",
         "using UnityEngine;",
         "",
@@ -111,17 +175,88 @@ def _write_integration_tests(project: Path, mode: str) -> None:
         f'        Assert.That(Array.Exists(AppDomain.CurrentDomain.GetAssemblies(), assembly => assembly.GetName().Name == "{expected}"), Is.True);',
         "    }",
     ]
-    if mode == "combined-positive":
+    if mode == "foxglove-only":
+        source.extend(
+            [
+                "",
+                "    [Test]",
+                "    public void FoxgloveManagerCapturesBuiltInTransportWithoutRerunPackage()",
+                "    {",
+                "        var gameObject = new GameObject(\"FoxgloveOnlyIntegration\");",
+                "        try",
+                "        {",
+                "            var manager = gameObject.AddComponent<Unity.FoxgloveSDK.Components.FoxgloveManager>();",
+                "            var field = typeof(Unity.FoxgloveSDK.Components.FoxgloveManager).GetField(\"_foxgloveOutputEnabled\", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);",
+                "            field.SetValue(manager, false);",
+                "            manager.StartServer();",
+                "            Assert.That(manager.ActiveFoxRunTransportSession, Is.Not.Null);",
+                "            var statuses = manager.CaptureFoxRunTransportStatuses();",
+                "            Assert.That(statuses.Count, Is.EqualTo(1));",
+                "            foreach (var diag in statuses[0].Diagnostics)",
+                "                Assert.That(diag.Code, Is.Not.EqualTo(\"FOXTRANSPORT003\"));",
+                "            var disable = typeof(Unity.FoxgloveSDK.Components.FoxgloveManager).GetMethod(\"OnDisable\", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);",
+                "            disable.Invoke(manager, null);",
+                "        }",
+                "        finally",
+                "        {",
+                "            UnityEngine.Object.DestroyImmediate(gameObject);",
+                "        }",
+                "    }",
+            ]
+        )
+    elif mode == "rerun-only":
+        source.extend(
+            [
+                "",
+                "    [Test]",
+                "    public void RerunOutputSessionWritesAndReleasesRrdWithoutFoxglovePackage()",
+                "    {",
+                "        var tempDir = Path.Combine(Path.GetTempPath(), \"u2r-only-\" + Guid.NewGuid().ToString(\"N\"));",
+                "        Directory.CreateDirectory(tempDir);",
+                "        var path = Path.Combine(tempDir, \"rerun-only.rrd\");",
+                "        try",
+                "        {",
+                "            using (var session = new Unity.RerunSDK.Core.RerunOutputSession(new Unity.RerunSDK.Core.RerunOutputSessionOptions",
+                "            {",
+                "                ApplicationId = \"rerun-only-validation\",",
+                "                RrdPath = path,",
+                "                MaximumQueueMessages = 32,",
+                "                MaximumQueueBytes = 1024 * 1024,",
+                "                ShutdownTimeoutMilliseconds = 5000",
+                "            }))",
+                "            {",
+                "                Assert.That(session.IsRunning, Is.True);",
+                "                Assert.That(session.WriteScalar(\"telemetry/standalone\", 42.5d, Unity.RerunSDK.Core.RerunTimelineSnapshot.Create(1_700_000_000_000_000_000L, 1L)), Is.True);",
+                "                session.Stop();",
+                "                Assert.That(session.Diagnostics.Written, Is.EqualTo(1));",
+                "                Assert.That(session.Diagnostics.Faulted, Is.EqualTo(0));",
+                "            }",
+                "            using (var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))",
+                "            {",
+                "                Assert.That(stream.Length, Is.GreaterThan(Unity.RerunSDK.IO.Rrd.RrdConstants.StreamHeaderSize));",
+                "            }",
+                "        }",
+                "        finally",
+                "        {",
+                "            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);",
+                "        }",
+                "    }",
+            ]
+        )
+    elif mode == "combined-positive":
         source.extend(
             [
                 "",
                 "    [Test]",
                 "    public void ProviderReportsOneReadyPublishContract()",
                 "    {",
+                "        var tempDir = Path.Combine(Path.GetTempPath(), \"u2f-rerun-int-\" + Guid.NewGuid().ToString(\"N\"));",
+                "        Directory.CreateDirectory(tempDir);",
                 "        var gameObject = new GameObject(\"RerunIntegration\");",
                 "        try",
                 "        {",
                 "            var provider = gameObject.AddComponent<Unity.FoxgloveSDK.Rerun.RerunTransportProvider>();",
+                "            provider.ConfigureFileOnly(\"integration-smoke\", Path.Combine(tempDir, \"smoke.rrd\"), 32, 1, 5000);",
                 "            Assert.That(provider.TryCaptureSession(1, out var session, out var reason), Is.True, reason);",
                 "            try",
                 "            {",
@@ -137,6 +272,7 @@ def _write_integration_tests(project: Path, mode: str) -> None:
                 "        finally",
                 "        {",
                 "            UnityEngine.Object.DestroyImmediate(gameObject);",
+                "            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);",
                 "        }",
                 "    }",
                 "",
@@ -147,7 +283,7 @@ def _write_integration_tests(project: Path, mode: str) -> None:
                 "        try",
                 "        {",
                 "            var provider = gameObject.AddComponent<Unity.FoxgloveSDK.Rerun.RerunTransportProvider>();",
-                "            typeof(Unity.FoxgloveSDK.Rerun.RerunTransportProvider).GetField(\"_applicationId\", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(provider, string.Empty);",
+                "            provider.ConfigureFileOnly(string.Empty, Path.Combine(Path.GetTempPath(), \"invalid.rrd\"));",
                 "            Assert.That(provider.TryCaptureSession(2, out var session, out var reason), Is.False);",
                 "            Assert.That(session, Is.Null);",
                 "            Assert.That(reason, Is.Not.Empty);",
@@ -164,6 +300,7 @@ def _write_integration_tests(project: Path, mode: str) -> None:
 
 
 def _manifest_path(project: Path) -> Path:
+    """Return the UPM manifest.json path for a temporary Unity validation project."""
     return project / "Packages" / "manifest.json"
 
 
@@ -176,6 +313,7 @@ def _create_project(
     include_adapter: bool,
     defines: tuple[str, ...],
 ) -> None:
+    """Create a fresh isolated Unity project configured for one validation mode."""
     if project.exists():
         shutil.rmtree(project)
     project.mkdir(parents=True)
@@ -186,14 +324,10 @@ def _create_project(
     shutil.copy2(source_settings / "ProjectVersion.txt", settings / "ProjectVersion.txt")
     shutil.copy2(source_settings / "ProjectSettings.asset", settings / "ProjectSettings.asset")
     _write_project_settings(settings / "ProjectSettings.asset", settings / "ProjectSettings.asset", defines)
-    _write_il2cpp_builder(project)
+    _write_il2cpp_builder(project, mode)
     _write_integration_tests(project, mode)
 
-    packages = {
-        "com.unity.test-framework": "1.6.0",
-        "com.unity.modules.imageconversion": "1.0.0",
-        "com.unity.modules.physics": "1.0.0",
-    }
+    packages = dict(_STANDARD_UNITY_MODULES)
     if include_sdk:
         packages["dev.unity2foxglove.sdk"] = "file:" + str(
             Path(os.path.relpath(REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk", project / "Packages"))
@@ -206,11 +340,16 @@ def _create_project(
         packages["dev.unity2foxglove.rerun"] = "file:" + str(
             Path(os.path.relpath(REPO_ROOT / "Packages" / "dev.unity2foxglove.rerun", project / "Packages"))
         ).replace("\\", "/")
-    manifest = {"dependencies": packages}
+    manifest: dict[str, object] = {"dependencies": packages}
+    if mode == "rerun-only":
+        manifest["testables"] = ["dev.unity2rerun.sdk"]
+    elif mode == "combined-positive":
+        manifest["testables"] = ["dev.unity2foxglove.rerun"]
     _write_json(_manifest_path(project), manifest)
 
 
 def _run(command: list[str], log: Path, environment: dict[str, str], timeout: int) -> tuple[int, str]:
+    """Execute one Unity subprocess and return its exit code and combined log text."""
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(
@@ -226,6 +365,7 @@ def _run(command: list[str], log: Path, environment: dict[str, str], timeout: in
 
 
 def _unity_command(unity: Path, project: Path, log: Path, *extra: str) -> list[str]:
+    """Build a batchmode Unity Editor invocation targeting StandaloneWindows64."""
     return [
         str(unity),
         "-batchmode",
@@ -242,6 +382,7 @@ def _unity_command(unity: Path, project: Path, log: Path, *extra: str) -> list[s
 
 
 def _assert_negative(log: str, exit_code: int) -> None:
+    """Assert that combined mode without the Route A define fails on a shared duplicate assembly."""
     markers = (
         "CS1704",
         "same simple name",
@@ -249,11 +390,45 @@ def _assert_negative(log: str, exit_code: int) -> None:
         "Multiple precompiled assemblies",
         "duplicate assembly",
     )
-    if exit_code == 0 or not any(marker.lower() in log.lower() for marker in markers):
-        raise RuntimeError("Combined mode without the external-dependency define did not expose the duplicate assembly")
+    lowered = log.lower()
+    has_duplicate_marker = any(marker.lower() in lowered for marker in markers)
+    has_shared_assembly = any(name.lower() in lowered for name in _LOCKED_SHARED_ASSEMBLIES)
+    if exit_code == 0 or not has_duplicate_marker or not has_shared_assembly:
+        raise RuntimeError(
+            "Combined mode without the external-dependency define did not fail on a locked shared duplicate assembly"
+        )
+
+
+def _parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] = ()) -> dict[str, object]:
+    """Parse Unity EditMode NUnit XML results and fail closed on zero or non-passing cases."""
+    tree = ET.parse(results_path)
+    root = tree.getroot()
+    total = int(root.attrib.get("total", "0"))
+    passed = int(root.attrib.get("passed", "0"))
+    failed = int(root.attrib.get("failed", "0"))
+    inconclusive = int(root.attrib.get("inconclusive", "0"))
+    skipped = int(root.attrib.get("skipped", "0"))
+    cases = [elem.attrib.get("fullname", elem.attrib.get("name", "")) for elem in root.iter("test-case")]
+    if total <= 0 or failed != 0 or inconclusive != 0 or skipped != 0 or passed != total:
+        raise RuntimeError(
+            f"Unexpected EditMode test summary in {results_path}: "
+            f"total={total}, passed={passed}, failed={failed}, inconclusive={inconclusive}, skipped={skipped}"
+        )
+    for marker in required_markers:
+        if not any(marker in name for name in cases):
+            raise RuntimeError(f"Expected test marker {marker!r} did not run in {results_path}: {cases}")
+    return {
+        "total": total,
+        "passed": passed,
+        "failed": failed,
+        "inconclusive": inconclusive,
+        "skipped": skipped,
+        "cases": cases,
+    }
 
 
 def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: int, output: Path) -> dict:
+    """Execute Unity compile, EditMode tests, and optional Windows IL2CPP build for one mode."""
     log = output / "compile.log"
     environment = os.environ.copy()
     compile_code, compile_log = _run(_unity_command(unity, project, log), log, environment, timeout)
@@ -282,8 +457,25 @@ def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: 
     test_code, _ = _run(test_command, test_log, environment, timeout)
     if test_code != 0 or not tests.is_file():
         raise RuntimeError(f"{mode} Unity EditMode tests failed, see {test_log}")
+    required_markers: tuple[str, ...] = ()
+    if mode == "foxglove-only":
+        required_markers = ("FoxgloveManagerCapturesBuiltInTransportWithoutRerunPackage",)
+    elif mode == "rerun-only":
+        required_markers = (
+            "RerunOutputSessionWritesAndReleasesRrdWithoutFoxglovePackage",
+            "RerunInspectorDiagnosticsTests",
+        )
+    elif mode == "combined-positive":
+        required_markers = ("RerunAdapterContractTests",)
+    test_summary = _parse_nunit_results(tests, required_markers=required_markers)
 
-    result = {"compile": "PASS", "tests": "PASS", "log": str(log), "test_results": str(tests)}
+    result: dict[str, object] = {
+        "compile": "PASS",
+        "tests": "PASS",
+        "test_summary": test_summary,
+        "log": str(log),
+        "test_results": str(tests),
+    }
     if run_il2cpp:
         il2cpp_log = output / "il2cpp.log"
         il2cpp_output = output / "Player" / "RerunValidation.exe"
@@ -301,7 +493,28 @@ def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: 
     return result
 
 
-def run(unity: Path, rerun_sdk: Path, output: Path, timeout: int, run_il2cpp: bool) -> int:
+def _validate_three_package_dependency_gates(rerun_sdk: Path, strict_commit: bool) -> str:
+    """Verify Route A dependency identity, commit pin, and 3-package owner activation before Unity."""
+    actual_commit = dep_gate.validate_rerun_checkout_commit(rerun_sdk, strict=strict_commit)
+    roots = {
+        "foxglove": REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk",
+        "rerun": rerun_sdk / "Packages" / "dev.unity2rerun.sdk",
+        "rerun_adapter": REPO_ROOT / "Packages" / "dev.unity2foxglove.rerun",
+    }
+    dep_gate.validate_dependency_consistency({"foxglove": roots["foxglove"], "rerun": roots["rerun"]})
+    dep_gate.validate_required_assembly_owners(roots, expected_owner="foxglove", defines=(MACRO,))
+    return actual_commit
+
+
+def run(
+    unity: Path,
+    rerun_sdk: Path,
+    output: Path,
+    timeout: int,
+    run_il2cpp: bool,
+    allow_unlocked_rerun_checkout: bool = False,
+) -> int:
+    """Run all four Unity package combinations and emit a machine-readable summary."""
     unity = unity.resolve()
     rerun_sdk = rerun_sdk.resolve()
     output = output.resolve()
@@ -309,6 +522,10 @@ def run(unity: Path, rerun_sdk: Path, output: Path, timeout: int, run_il2cpp: bo
         raise RuntimeError(f"Unity executable not found: {unity}")
     if not (rerun_sdk / "Packages" / "dev.unity2rerun.sdk" / "package.json").is_file():
         raise RuntimeError(f"Rerun SDK package not found: {rerun_sdk}")
+    actual_commit = _validate_three_package_dependency_gates(
+        rerun_sdk,
+        strict_commit=not allow_unlocked_rerun_checkout,
+    )
     output.mkdir(parents=True, exist_ok=True)
     modes = (
         ("foxglove-only", True, False, False, ()),
@@ -321,22 +538,38 @@ def run(unity: Path, rerun_sdk: Path, output: Path, timeout: int, run_il2cpp: bo
         project = output / mode / "Project"
         _create_project(project, rerun_sdk, mode, include_sdk, include_rerun, include_adapter, defines)
         results[mode] = _run_mode(unity, project, mode, run_il2cpp, timeout, output / mode)
-    _write_json(output / "summary.json", {"rerun_sdk": RERUN_COMMIT, "modes": results})
+    _write_json(
+        output / "summary.json",
+        {
+            "locked_rerun_sdk": RERUN_COMMIT,
+            "actual_rerun_sdk": actual_commit,
+            "modes": results,
+        },
+    )
     print(json.dumps(results, indent=2))
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI entry point for the Unity Rerun adapter integration matrix."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--unity", type=Path, default=DEFAULT_UNITY)
     parser.add_argument("--rerun-sdk-path", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=REPO_ROOT / "build" / "rerun-integration")
+    parser.add_argument("--output", type=Path, default=REPO_ROOT / "build" / "226b" / "rerun-integration")
     parser.add_argument("--timeout-seconds", type=int, default=3600)
     parser.add_argument("--skip-il2cpp", action="store_true")
+    parser.add_argument("--allow-unlocked-rerun-checkout", action="store_true")
     args = parser.parse_args(argv)
     try:
-        return run(args.unity, args.rerun_sdk_path, args.output, args.timeout_seconds, not args.skip_il2cpp)
-    except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        return run(
+            args.unity,
+            args.rerun_sdk_path,
+            args.output,
+            args.timeout_seconds,
+            not args.skip_il2cpp,
+            allow_unlocked_rerun_checkout=args.allow_unlocked_rerun_checkout,
+        )
+    except (AssertionError, OSError, RuntimeError, subprocess.TimeoutExpired, ValueError) as exc:
         print(f"RERUN_INTEGRATION_FAIL: {exc}", file=sys.stderr)
         return 1
 

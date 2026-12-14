@@ -7,6 +7,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Unity.RerunSDK.Core;
 
@@ -18,13 +19,14 @@ namespace Unity.FoxgloveSDK.Rerun
         IFoxRunOrdinaryPayloadMapper
     {
         private RerunOutputSession _output;
+        private RerunOutputDiagnostics _disposedDiagnostics;
 
         internal string RecordingPath { get; }
 
         internal bool IsRunning => _output?.IsRunning == true;
 
         internal RerunOutputDiagnostics Diagnostics =>
-            _output?.Diagnostics ?? default(RerunOutputDiagnostics);
+            _output?.Diagnostics ?? _disposedDiagnostics;
 
         internal RerunTransportSession(
             ulong generation,
@@ -33,7 +35,29 @@ namespace Unity.FoxgloveSDK.Rerun
             int maximumQueueMessages,
             int maximumQueueMegabytes,
             int shutdownTimeoutMilliseconds)
+            : this(
+                generation,
+                applicationId,
+                rrdPath,
+                maximumQueueMessages,
+                (long)maximumQueueMegabytes * 1024L * 1024L,
+                shutdownTimeoutMilliseconds)
         {
+        }
+
+        internal RerunTransportSession(
+            ulong generation,
+            string applicationId,
+            string rrdPath,
+            int maximumQueueMessages,
+            long maximumQueueBytes,
+            int shutdownTimeoutMilliseconds)
+        {
+            if (string.IsNullOrWhiteSpace(rrdPath))
+                throw new ArgumentException(
+                    "Rerun RRD path cannot be empty.",
+                    nameof(rrdPath));
+
             Generation = generation;
             var configuredPath = Path.IsPathRooted(rrdPath)
                 ? rrdPath
@@ -48,7 +72,7 @@ namespace Unity.FoxgloveSDK.Rerun
                     ApplicationId = applicationId,
                     RrdPath = RecordingPath,
                     MaximumQueueMessages = maximumQueueMessages,
-                    MaximumQueueBytes = (long)maximumQueueMegabytes * 1024 * 1024,
+                    MaximumQueueBytes = maximumQueueBytes,
                     ShutdownTimeoutMilliseconds = shutdownTimeoutMilliseconds
                 });
         }
@@ -66,8 +90,7 @@ namespace Unity.FoxgloveSDK.Rerun
         public FoxRunTransportStatusSnapshot CaptureStatus(
             FoxRunTransportCapabilities selectedDirections)
         {
-            var diagnostics = _output?.Diagnostics
-                              ?? default(RerunOutputDiagnostics);
+            var diagnostics = Diagnostics;
             var state = diagnostics.IsFaulted
                 ? FoxRunTransportObservedState.Failed
                 : diagnostics.IsRunning
@@ -103,7 +126,8 @@ namespace Unity.FoxgloveSDK.Rerun
         public FoxRunTransportPublishResult Publish(
             in FoxRunTransportPublishRoute route)
         {
-            if (_output == null)
+            var output = _output;
+            if (output == null)
                 return FoxRunTransportPublishResult.Unavailable(
                     "Rerun transport session has ended.");
             if (!string.Equals(
@@ -125,14 +149,29 @@ namespace Unity.FoxgloveSDK.Rerun
             {
                 return FoxRunTransportPublishResult.Rejected(reason);
             }
-            var accepted = _output.WriteScalar(
-                RerunEntityPathMapper.MapTopic(route.Topic),
+
+            string entityPath;
+            try
+            {
+                entityPath = RerunEntityPathMapper.MapTopic(route.Topic);
+            }
+            catch (ArgumentException exception)
+            {
+                return FoxRunTransportPublishResult.Rejected(exception.Message);
+            }
+
+            var accepted = output.WriteScalar(
+                entityPath,
                 value,
                 snapshot);
-            return accepted
-                ? FoxRunTransportPublishResult.Accepted()
-                : FoxRunTransportPublishResult.Unavailable(
-                    _output.Diagnostics.LastError);
+            if (accepted)
+                return FoxRunTransportPublishResult.Accepted();
+
+            var error = output.Diagnostics.LastError;
+            return FoxRunTransportPublishResult.Unavailable(
+                string.IsNullOrWhiteSpace(error)
+                    ? "Rerun output session rejected scalar write."
+                    : error);
         }
 
         public bool TryMap(
@@ -172,20 +211,52 @@ namespace Unity.FoxgloveSDK.Rerun
 
         public void Dispose()
         {
-            var output = _output;
-            _output = null;
-            output?.Dispose();
+            var output = Interlocked.Exchange(ref _output, null);
+            if (output == null)
+                return;
+
+            try
+            {
+                output.Dispose();
+            }
+            finally
+            {
+                _disposedDiagnostics = output.Diagnostics;
+            }
         }
 
         private static string CreateUniqueRecordingPath(
             string configuredPath,
             ulong generation)
         {
+            var lastChar = configuredPath[configuredPath.Length - 1];
+            if (lastChar == Path.DirectorySeparatorChar
+                || lastChar == Path.AltDirectorySeparatorChar)
+            {
+                throw new ArgumentException(
+                    "Rerun RRD path must specify a file name, not a directory.",
+                    nameof(configuredPath));
+            }
+
             var fullPath = Path.GetFullPath(configuredPath);
+            if (Directory.Exists(fullPath))
+            {
+                throw new ArgumentException(
+                    "Rerun RRD path must specify a file name, not an existing directory.",
+                    nameof(configuredPath));
+            }
+
             var directory = Path.GetDirectoryName(fullPath);
             if (string.IsNullOrEmpty(directory))
                 directory = Directory.GetCurrentDirectory();
             var stem = Path.GetFileNameWithoutExtension(fullPath);
+            if (string.IsNullOrWhiteSpace(stem))
+            {
+                throw new ArgumentException(
+                    "Rerun RRD path must specify a non-empty file name.",
+                    nameof(configuredPath));
+            }
+
             var extension = Path.GetExtension(fullPath);
             if (string.IsNullOrEmpty(extension))
                 extension = ".rrd";
