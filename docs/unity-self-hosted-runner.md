@@ -127,4 +127,4 @@ gh workflow run unity-compile.yml --ref main
 | `PowerShell 7 MSI installation is required` | Only the Store/MSIX PowerShell is installed |
 | `Filename too long` during checkout | The long-path step did not run before checkout |
 | `unity.json` verdict `NOT_RUN` | The runner user lacks the interactive environment, or another Unity instance owns the project |
-| Test verdict `FAIL` with every test passed and `Unity process tree did not quiesce after exit` | Unity child processes outlived the 10 s grace period, usually because other Unity work on the same machine competes for CPU and disk. Check `residual_processes` in the uploaded result, then re-run the failed job when the machine is idle |
+| Test verdict `FAIL` with every test passed and `Unity process tree did not quiesce after exit` | Unity child processes outlived the 10 s grace period. This may be caused by other Unity work on the same machine competing for CPU and disk, or by a Unity child-process lifecycle bug. `residual_processes` in the uploaded result is a snapshot taken before the tree was terminated; re-run the failed job when the machine is idle, and investigate if it recurs on an idle runner |

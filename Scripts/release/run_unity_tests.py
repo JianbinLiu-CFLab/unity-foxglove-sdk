@@ -121,6 +121,7 @@ def _not_run(result_path: Path, reason: str) -> int:
         "diagnostics": [reason],
         "timed_out": False,
         "residual_pids": [],
+        "residual_processes": [],
     }
     _write_result(result_path, result)
     return 7

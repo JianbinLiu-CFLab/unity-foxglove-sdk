@@ -352,7 +352,7 @@ jobs:
               && github.event.pull_request.head.repo.full_name == github.repository
               && github.actor == github.repository_owner))
     runs-on: [self-hosted, Windows, X64, unity2foxglove-phase186-live]
-    timeout-minutes: 135
+    timeout-minutes: 150
     env:
       DISTRO: ${{ matrix.distro }}
     steps:

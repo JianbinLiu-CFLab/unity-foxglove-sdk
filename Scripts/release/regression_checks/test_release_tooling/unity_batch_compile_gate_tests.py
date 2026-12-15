@@ -354,6 +354,7 @@ class UnityTestRunnerTests(unittest.TestCase):
             payload = json.loads((root / "results.json").read_text(encoding="utf-8"))
         self.assertEqual(7, result)
         self.assertEqual("NOT_RUN", payload["verdict"])
+        self.assertEqual([], payload["residual_processes"])
 
     def test_run_marks_timeout_and_failed_test(self) -> None:
         """Classify a timed-out process and preserve the failed test name."""
