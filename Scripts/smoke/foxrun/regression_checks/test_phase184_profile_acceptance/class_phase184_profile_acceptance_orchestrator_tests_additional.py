@@ -24,6 +24,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
         self.assertNotEqual(-2.0, third._PROCESS_IMPORTED_UNIX_SECONDS)
 
     def test_scene_route_scripts_have_unique_filenames(self):
+        """Keep one matching MonoScript filename for each scene route."""
         directory = ROOT / "Unity2Foxglove" / "Assets" / "Scripts" / "ManualAcceptance"
         routes = sorted(directory.glob("Phase184*Route.cs"))
         self.assertEqual(5, len(routes))
