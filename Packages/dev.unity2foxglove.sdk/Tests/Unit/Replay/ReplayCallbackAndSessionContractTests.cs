@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Editor;
@@ -33,22 +34,26 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             var path = WriteSingleTopicReplayFile(new ulong[] { 1_000_000UL, 2_000_000UL });
             try
             {
-                using var controller = new ReplayController(new RecordingReplayLogger(), null, null);
+                var logger = new RecordingReplayLogger();
+                using var controller = new ReplayController(logger, null, null);
                 var messageCalls = 0;
                 var contextCalls = 0;
                 var batchCalls = 0;
                 var observedNonNullEngine = false;
+                var observedMessageTopics = new List<string>();
+                var observedContextTopics = new List<string>();
 
                 controller.OnReplayMessage += (topic, payload) =>
                 {
                     messageCalls++;
+                    observedMessageTopics.Add(topic);
                     observedNonNullEngine |= controller.Engine != null;
                     controller.Seek(1_000_000UL);
                 };
                 controller.OnReplayMessageContext += context =>
                 {
                     contextCalls++;
-                    Assert.Equal("/replay/contract/sample", context.Topic);
+                    observedContextTopics.Add(context.Topic);
                     controller.Seek(2_000_000UL);
                 };
                 controller.OnReplayBatchCompleted += batch =>
@@ -62,10 +67,107 @@ namespace Unity.FoxgloveSDK.Tests.Replay
 
                 controller.ApplyTickToScene(2_000_000UL);
 
+                Assert.Empty(logger.Warnings);
+                Assert.Empty(logger.Errors);
                 Assert.True(observedNonNullEngine);
                 Assert.Equal(2, messageCalls);
                 Assert.Equal(2, contextCalls);
                 Assert.Equal(1, batchCalls);
+                Assert.Equal(new[] { "/replay/contract/sample", "/replay/contract/sample" }, observedMessageTopics);
+                Assert.Equal(new[] { "/replay/contract/sample", "/replay/contract/sample" }, observedContextTopics);
+                Assert.False(controller.IsEnabled);
+            }
+            finally
+            {
+                DeleteReplayTempFile(path);
+            }
+        }
+
+        [Fact]
+        public void ReplayCallbacksExecuteOutsideReplayEngineLockForConcurrentThreads()
+        {
+            var path = WriteSingleTopicReplayFile(new ulong[] { 1_000_000UL, 2_000_000UL });
+            try
+            {
+                var logger = new RecordingReplayLogger();
+                using var controller = new ReplayController(logger, null, null);
+                using var enteredContextCallback = new ManualResetEventSlim(false);
+                using var contextBackgroundDone = new ManualResetEventSlim(false);
+                using var enteredBatchCallback = new ManualResetEventSlim(false);
+                using var batchBackgroundDone = new ManualResetEventSlim(false);
+
+                var contextCallbackCount = 0;
+                var contextCallbackWaitedOk = false;
+                var batchCallbackCount = 0;
+                var batchCallbackWaitedOk = false;
+                var backgroundObservedEngineInContext = false;
+                var backgroundChannelCountInContext = -1;
+                var backgroundObservedEngineInBatch = false;
+                Exception backgroundError = null;
+
+                var worker = new Thread(() =>
+                {
+                    try
+                    {
+                        if (!enteredContextCallback.Wait(TimeSpan.FromSeconds(5)))
+                            throw new TimeoutException("Timed out waiting to enter OnReplayMessageContext.");
+
+                        backgroundObservedEngineInContext = controller.Engine != null;
+                        backgroundChannelCountInContext = controller.GetChannels()?.Count ?? -1;
+                        controller.Seek(1_000_000UL);
+                        contextBackgroundDone.Set();
+
+                        if (!enteredBatchCallback.Wait(TimeSpan.FromSeconds(5)))
+                            throw new TimeoutException("Timed out waiting to enter OnReplayBatchCompleted.");
+
+                        backgroundObservedEngineInBatch = controller.Engine != null;
+                        controller.Disable();
+                        batchBackgroundDone.Set();
+                    }
+                    catch (Exception ex)
+                    {
+                        backgroundError = ex;
+                    }
+                    finally
+                    {
+                        contextBackgroundDone.Set();
+                        batchBackgroundDone.Set();
+                    }
+                }) { IsBackground = true };
+
+                controller.OnReplayMessageContext += _ =>
+                {
+                    contextCallbackCount++;
+                    if (contextCallbackCount == 1)
+                    {
+                        enteredContextCallback.Set();
+                        contextCallbackWaitedOk = contextBackgroundDone.Wait(TimeSpan.FromSeconds(5));
+                    }
+                };
+                controller.OnReplayBatchCompleted += _ =>
+                {
+                    batchCallbackCount++;
+                    enteredBatchCallback.Set();
+                    batchCallbackWaitedOk = batchBackgroundDone.Wait(TimeSpan.FromSeconds(5));
+                };
+
+                controller.Enable(path, SchemaIdentityMode.Off);
+                Assert.True(controller.IsEnabled, controller.LastEnableFailureMessage);
+
+                worker.Start();
+                controller.ApplyTickToScene(2_000_000UL);
+
+                Assert.True(worker.Join(TimeSpan.FromSeconds(5)), "Concurrent lock-probe thread did not finish.");
+                Assert.Null(backgroundError);
+                Assert.Empty(logger.Warnings);
+                Assert.Empty(logger.Errors);
+                Assert.Equal(2, contextCallbackCount);
+                Assert.True(contextCallbackWaitedOk, "OnReplayMessageContext deadlocked waiting for cross-thread _replayEngineLock access.");
+                Assert.True(backgroundObservedEngineInContext);
+                Assert.Equal(1, backgroundChannelCountInContext);
+                Assert.Equal(1, batchCallbackCount);
+                Assert.True(batchCallbackWaitedOk, "OnReplayBatchCompleted deadlocked waiting for cross-thread _replayEngineLock access.");
+                Assert.True(backgroundObservedEngineInBatch);
                 Assert.False(controller.IsEnabled);
             }
             finally
@@ -77,36 +179,135 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         [Fact]
         public void ReplayCallbackQueueOverflowDropsAtomicBatchAndLogsWarning()
         {
-            var logger = new RecordingReplayLogger();
-            using var controller = new ReplayController(logger, null, null);
-            var deliveredMessages = 0;
-            var deliveredBatches = 0;
-            controller.OnReplayMessageContext += _ => deliveredMessages++;
-            controller.OnReplayBatchCompleted += _ => deliveredBatches++;
-
-            var oversized = new List<ReplayMessageContext>(8193);
-            for (var index = 0; index < 8193; index++)
+            var countLogger = new RecordingReplayLogger();
+            using (var countController = new ReplayController(countLogger, null, null))
             {
-                oversized.Add(new ReplayMessageContext(
+                var deliveredMessages = 0;
+                var deliveredBatches = 0;
+                countController.OnReplayMessageContext += _ => deliveredMessages++;
+                countController.OnReplayBatchCompleted += _ => deliveredBatches++;
+
+                var oversizedCount = new List<ReplayMessageContext>(8193);
+                for (var index = 0; index < 8193; index++)
+                {
+                    oversizedCount.Add(new ReplayMessageContext(
+                        1,
+                        "/replay/contract/overflow-count",
+                        "json",
+                        string.Empty,
+                        string.Empty,
+                        (ulong)index,
+                        0UL,
+                        Array.Empty<byte>()));
+                }
+
+                InvokeQueueReplaySceneBatch(countController, oversizedCount, 8193UL, "OverflowCountContract");
+                countController.DrainReplayCallbacks();
+
+                Assert.Equal(0, deliveredMessages);
+                Assert.Equal(0, deliveredBatches);
+                Assert.Contains(countLogger.Warnings, warning =>
+                    warning.IndexOf("limits=8192/", StringComparison.Ordinal) >= 0);
+
+                var validAfterCountOverflow = new List<ReplayMessageContext>
+                {
+                    new ReplayMessageContext(
+                        1,
+                        "/replay/contract/after-count-overflow",
+                        "json",
+                        string.Empty,
+                        string.Empty,
+                        9000UL,
+                        0UL,
+                        new byte[] { 1, 2, 3 })
+                };
+                InvokeQueueReplaySceneBatch(countController, validAfterCountOverflow, 9000UL, "PostCountOverflowContract");
+                countController.DrainReplayCallbacks();
+
+                Assert.Equal(1, deliveredMessages);
+                Assert.Equal(1, deliveredBatches);
+            }
+
+            var byteLogger = new RecordingReplayLogger();
+            using (var byteController = new ReplayController(byteLogger, null, null))
+            {
+                var deliveredMessages = 0;
+                var deliveredBatches = 0;
+                byteController.OnReplayMessageContext += _ => deliveredMessages++;
+                byteController.OnReplayBatchCompleted += _ => deliveredBatches++;
+
+                var oneMiB = new byte[1024 * 1024];
+                var exactByteBudgetBatch = new List<ReplayMessageContext>(64);
+                for (var index = 0; index < 64; index++)
+                {
+                    exactByteBudgetBatch.Add(new ReplayMessageContext(
+                        1,
+                        "/replay/contract/exact-bytes",
+                        "json",
+                        string.Empty,
+                        string.Empty,
+                        (ulong)(index + 1),
+                        0UL,
+                        oneMiB));
+                }
+
+                InvokeQueueReplaySceneBatch(byteController, exactByteBudgetBatch, 64UL, "ExactByteBudgetContract");
+                byteController.DrainReplayCallbacks();
+
+                Assert.Equal(64, deliveredMessages);
+                Assert.Equal(1, deliveredBatches);
+                Assert.Empty(byteLogger.Warnings);
+
+                var oversizedByteBatch = new List<ReplayMessageContext>(65);
+                for (var index = 0; index < 64; index++)
+                {
+                    oversizedByteBatch.Add(new ReplayMessageContext(
+                        1,
+                        "/replay/contract/overflow-bytes",
+                        "json",
+                        string.Empty,
+                        string.Empty,
+                        (ulong)(100 + index),
+                        0UL,
+                        oneMiB));
+                }
+                oversizedByteBatch.Add(new ReplayMessageContext(
                     1,
-                    "/replay/contract/overflow",
+                    "/replay/contract/overflow-bytes",
                     "json",
                     string.Empty,
                     string.Empty,
-                    (ulong)index,
+                    164UL,
                     0UL,
-                    Array.Empty<byte>()));
+                    new byte[] { 0xFF }));
+
+                InvokeQueueReplaySceneBatch(byteController, oversizedByteBatch, 164UL, "OverflowByteBudgetContract");
+                byteController.DrainReplayCallbacks();
+
+                Assert.Equal(64, deliveredMessages);
+                Assert.Equal(1, deliveredBatches);
+                Assert.Contains(byteLogger.Warnings, warning =>
+                    warning.IndexOf("rejectedPayloadBytes=67108865", StringComparison.Ordinal) >= 0
+                    && warning.IndexOf("/67108864 bytes.", StringComparison.Ordinal) >= 0);
+
+                var validAfterByteOverflow = new List<ReplayMessageContext>
+                {
+                    new ReplayMessageContext(
+                        1,
+                        "/replay/contract/after-byte-overflow",
+                        "json",
+                        string.Empty,
+                        string.Empty,
+                        200UL,
+                        0UL,
+                        new byte[16])
+                };
+                InvokeQueueReplaySceneBatch(byteController, validAfterByteOverflow, 200UL, "PostByteOverflowContract");
+                byteController.DrainReplayCallbacks();
+
+                Assert.Equal(65, deliveredMessages);
+                Assert.Equal(2, deliveredBatches);
             }
-
-            InvokeQueueReplaySceneBatch(controller, oversized, 8193UL, "OverflowContract");
-            controller.DrainReplayCallbacks();
-
-            Assert.Equal(0, deliveredMessages);
-            Assert.Equal(0, deliveredBatches);
-            Assert.Contains(logger.Warnings, warning =>
-                warning.IndexOf("queue", StringComparison.OrdinalIgnoreCase) >= 0
-                || warning.IndexOf("budget", StringComparison.OrdinalIgnoreCase) >= 0
-                || warning.IndexOf("limit", StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         [Fact]
@@ -425,9 +626,10 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         private sealed class RecordingReplayLogger : IFoxgloveLogger
         {
             public List<string> Warnings { get; } = new List<string>();
+            public List<string> Errors { get; } = new List<string>();
             public void LogInfo(string message) { }
             public void LogWarning(string message) => Warnings.Add(message ?? string.Empty);
-            public void LogError(string message) { }
+            public void LogError(string message) => Errors.Add(message ?? string.Empty);
         }
 
         private sealed class CountingReplayTransport : IFoxgloveTransport
