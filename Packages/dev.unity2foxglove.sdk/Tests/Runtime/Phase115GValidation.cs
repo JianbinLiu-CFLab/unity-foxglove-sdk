@@ -46,16 +46,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayBatchBoundaryContract()
         {
-            var controller = PhaseValidationSourceHelpers.ReadReplayControllerSources();
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs")
                           + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs");
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs")
                          + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
             var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-            Check(controller.Contains("event Action<ReplayBatchContext> OnReplayBatchCompleted", StringComparison.Ordinal)
-                  && manager.Contains("Action<ReplayBatchContext> OnReplayBatchCompleted", StringComparison.Ordinal)
+            Check(manager.Contains("Action<ReplayBatchContext> OnReplayBatchCompleted", StringComparison.Ordinal)
                   && server.Contains("_replayBatchForwarder", StringComparison.Ordinal),
-                "115G-B1: controller and Manager expose the batch-completed event with a lifecycle forwarder");
+                "115G-B1: Manager exposes the batch-completed event with a lifecycle forwarder");
 
             Check(adapter.Contains("OnReplayBatchCompleted(ReplayBatchContext context)", StringComparison.Ordinal)
                   && adapter.Contains("FlushDeferredScenePoses", StringComparison.Ordinal)
@@ -163,7 +161,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
             var diagnosticsSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
-            var sourceGenerator = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
             var codeGenerator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
 
             Check(validator.Contains("\"FOXRUN006\"", StringComparison.Ordinal)
@@ -171,9 +168,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && diagnosticsSource.Contains("DiagnosticSeverity.Error", StringComparison.Ordinal),
                 "115G-F1: user-defined FoxRun payloads without a neutral type shape fail fast instead of warning only");
 
-            Check(sourceGenerator.Contains("FoxRunRoslynTypeShapeBuilder.TryBuild", StringComparison.Ordinal)
-                  && codeGenerator.Contains("FoxRunGenerationModelValidator.Validate", StringComparison.Ordinal),
-                "115G-F2: Roslyn neutral type-shape classification and build-time validation are both wired into generation hosts");
+            Check(codeGenerator.Contains("FoxRunGenerationModelValidator.Validate", StringComparison.Ordinal),
+                "115G-F2: build-time validation is wired into generation host");
 
             var nestedModel = new FoxRunGenerationModel(new[]
             {

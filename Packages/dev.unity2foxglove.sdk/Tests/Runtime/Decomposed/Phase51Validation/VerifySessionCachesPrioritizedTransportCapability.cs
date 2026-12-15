@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyManagerDocumentsStopServerDetachOrder()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var stop = ExtractMethodBody(source, "private void StopServer");
+            var stop = PhaseValidationSourceHelpers.SourceMethod(source, "private void StopServer");
             var stopIndex = source.IndexOf("private void StopServer", StringComparison.Ordinal);
             var detachCallIndex = stop.IndexOf(
                 "DetachTransportForwarders(cleanupSession)",
@@ -126,7 +126,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRuntimeTickLockBoundaryIsDocumented()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
-            var tick = ExtractMethodBody(source, "public void Tick");
+            var tick = PhaseValidationSourceHelpers.SourceMethod(source, "public void Tick");
             Check(tick.Contains("broadcastLiveTime") && tick.Contains("session.BroadcastTime()"),
                 "51B-31: live time broadcast runs outside the playback control lock");
             Check(tick.Contains("Replay work intentionally stays inside _playbackControlLock"),
@@ -142,9 +142,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
             var pendingQueue = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayPendingQueue.cs");
-            var tick = ExtractMethodBody(source, "public List<McapMessage> Tick(ulong nowNs, List<McapMessage> result)");
-            var popPending = ExtractMethodBody(source, "private McapMessage PopPending");
-            var seek = ExtractMethodBody(source, "public void Seek");
+            var tick = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Tick(ulong nowNs, List<McapMessage> result)");
+            var popPending = PhaseValidationSourceHelpers.SourceMethod(source, "private McapMessage PopPending");
+            var seek = PhaseValidationSourceHelpers.SourceMethod(source, "public void Seek");
             Check(source.Contains("private readonly McapReplayPendingQueue _pending = new()", StringComparison.Ordinal)
                   && pendingQueue.Contains("private int _headIndex", StringComparison.Ordinal),
                 "51C-2c: McapReplayEngine tracks a pending head index for O(1) front dequeue");
@@ -159,8 +159,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyMcapReplayHistoryCapAvoidsRepeatedFullSort()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var history = ExtractMethodBody(source, "public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages)");
-            var trimHistory = ExtractMethodBody(source, "private static void TrimHistoryToLatestMessages");
+            var history = PhaseValidationSourceHelpers.SourceMethodContaining(source, "History", "TrimHistoryToLatestMessages");
+            var trimHistory = PhaseValidationSourceHelpers.SourceMethod(source, "private static void TrimHistoryToLatestMessages");
             Check(history.Contains("result.Sort(CompareMessages)")
                   && history.Contains("TrimHistoryToLatestMessages(result, maxMessages)")
                   && trimHistory.Contains("result.RemoveRange(0, result.Count - maxMessages)")
@@ -195,7 +195,7 @@ namespace Unity.FoxgloveSDK.Tests
             };
             foreach (var method in commonRecordMethods)
             {
-                var body = ExtractMethodBody(source, method);
+                var body = PhaseValidationSourceHelpers.SourceMethod(source, method);
                 Check(!body.Contains("new MemoryStream") && !body.Contains(".ToArray()"),
                     $"51C-2b: {method} avoids per-record MemoryStream allocation and ToArray copy");
             }
@@ -214,7 +214,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyConnectionGraphSnapshotAvoidsLinqInsideLock()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ConnectionGraphRegistry.cs");
-            var snapshot = ExtractMethodBody(source, "public ConnectionGraphUpdate GetSnapshot");
+            var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "public ConnectionGraphUpdate GetSnapshot");
             Check(!snapshot.Contains(".Select(") && !snapshot.Contains(".ToList()"),
                 "51C-3c: connection graph snapshot avoids LINQ allocation while holding the registry lock");
             Check(source.Contains("CopyTopology"),
@@ -224,7 +224,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySubscriptionRegistryRemoveChannelUsesReverseIndex()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
-            var removeChannel = ExtractMethodBody(source, "public List<(uint clientId, uint subscriptionId, uint channelId)> RemoveChannel");
+            var removeChannel = PhaseValidationSourceHelpers.SourceMethod(source, "public List<(uint clientId, uint subscriptionId, uint channelId)> RemoveChannel");
             Check(source.Contains("_byChannel"),
                 "51C-3e: subscription registry maintains a channel-to-subscriber reverse index");
             Check(removeChannel.Contains("_byChannel.TryGetValue")
@@ -237,7 +237,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var cube = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             Check(cube.Contains("_renderer")
-                  && ExtractMethodBody(cube, "ApplyColorToRenderer").Contains("_propertyBlock"),
+                  && PhaseValidationSourceHelpers.SourceMethod(cube, "ApplyColorToRenderer").Contains("_propertyBlock"),
                 "51C-4: SceneCube publisher caches renderer and MaterialPropertyBlock");
 
             var laser = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
@@ -302,26 +302,6 @@ namespace Unity.FoxgloveSDK.Tests
             Buffer.BlockCopy(enc, 0, frame, 13, enc.Length);
             Buffer.BlockCopy(payload, 0, frame, 13 + enc.Length, payload.Length);
             return frame;
-        }
-
-        private static string ExtractMethodBody(string source, string methodName)
-        {
-            var index = source.IndexOf(methodName, StringComparison.Ordinal);
-            if (index < 0) return "";
-            var brace = source.IndexOf('{', index);
-            if (brace < 0) return "";
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{') depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(brace, i - brace + 1);
-                }
-            }
-            return source.Substring(brace);
         }
 
         private static string ReadRepoText(string relativePath)

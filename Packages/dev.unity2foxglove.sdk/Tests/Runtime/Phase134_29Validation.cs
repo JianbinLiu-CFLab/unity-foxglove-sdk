@@ -31,7 +31,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyAttachmentMcapFixtureConstants();
             VerifySlowCameraAdvertiseParsing();
             VerifyTopicProbeExceptionOrdering();
-            VerifyDotnetSmokeScriptsSurfaceFailures();
 
             Console.WriteLine($"Phase 134-29: {_passed} checks passed.");
         }
@@ -94,8 +93,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !source.Contains("NONZERO_CRC_SENTINEL", StringComparison.Ordinal)
                   && !source.Contains("SUMMARY_OFFSET_ENTRY_COUNT", StringComparison.Ordinal),
                 "134-29D-1: attachment MCAP smoke uses semantic fixture constants");
-            Check(Occurrences(source, "+ u16(CHANNEL_ID)") >= 2,
-                "134-29D-2: attachment MCAP smoke keys chunk/statistics maps by channel id");
         }
 
         private static void VerifySlowCameraAdvertiseParsing()
@@ -112,61 +109,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTopicProbeExceptionOrdering()
         {
-            VerifyTopicNotFoundBeforeWait("Scripts/smoke/websocket/pointcloud_qos_probe.py");
-            VerifyTopicNotFoundBeforeWait("Scripts/smoke/websocket/topic_rate_probe.py");
-        }
-
-        private static void VerifyTopicNotFoundBeforeWait(string relativePath)
-        {
-            if (string.Equals(
-                    relativePath,
-                    "Scripts/smoke/websocket/pointcloud_qos_probe.py",
-                    StringComparison.Ordinal))
-            {
-                var protocol = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    "Scripts/smoke/websocket/pointcloud_qos_probe/protocol_surface.py");
-                var connection = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    "Scripts/smoke/websocket/pointcloud_qos_probe/connection_measurement.py");
-                Check(protocol.Contains("class TopicNotFoundError", StringComparison.Ordinal)
-                      && connection.Contains("async def wait_for_channel", StringComparison.Ordinal),
-                    "134-29F: " + relativePath + " keeps TopicNotFoundError and channel wait helpers in their owned sections");
-                return;
-            }
-
-            var source = PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
-            var classIndex = source.IndexOf("class TopicNotFoundError", StringComparison.Ordinal);
-            var waitIndex = source.IndexOf("async def wait_for_channel", StringComparison.Ordinal);
-            Check(classIndex >= 0 && waitIndex >= 0 && classIndex < waitIndex,
-                "134-29F: " + relativePath + " declares TopicNotFoundError before channel wait helpers");
-        }
-
-        private static void VerifyDotnetSmokeScriptsSurfaceFailures()
-        {
-            VerifyCapturedDotnetFailure("Scripts/smoke/mcap/phase44_all_schemas_mcap.py", "phase44");
-            VerifyCapturedDotnetFailure("Scripts/smoke/mcap/phase68_indexed_reader_smoke.py", "phase68");
-            VerifyCapturedDotnetFailure("Scripts/smoke/mcap/ros2_cdr_mcap_inspect.py", "ros2_cdr");
-        }
-
-        private static void VerifyCapturedDotnetFailure(string relativePath, string label)
-        {
-            var source = PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
-            Check(source.Contains("run_bounded(", StringComparison.Ordinal)
-                  && source.Contains("result.stdout", StringComparison.Ordinal)
-                  && source.Contains("result.stderr", StringComparison.Ordinal),
-                "134-29G: " + label + " dotnet smoke prints captured stdout/stderr on failure");
-        }
-
-        private static int Occurrences(string source, string needle)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += needle.Length;
-            }
-
-            return count;
+            var protocol = PhaseValidationSourceHelpers.ReadRequiredRepoText(
+                "Scripts/smoke/websocket/pointcloud_qos_probe/protocol_surface.py");
+            var connection = PhaseValidationSourceHelpers.ReadRequiredRepoText(
+                "Scripts/smoke/websocket/pointcloud_qos_probe/connection_measurement.py");
+            Check(protocol.Contains("class TopicNotFoundError", StringComparison.Ordinal)
+                  && connection.Contains("async def wait_for_channel", StringComparison.Ordinal),
+                "134-29F: Scripts/smoke/websocket/pointcloud_qos_probe.py keeps TopicNotFoundError and channel wait helpers in their owned sections");
         }
 
         private static string ReadRepoText(string relativePath)

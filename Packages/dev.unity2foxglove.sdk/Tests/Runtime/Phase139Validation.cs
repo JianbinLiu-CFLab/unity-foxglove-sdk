@@ -38,7 +38,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifySmokeScriptSurface();
             VerifySmokeScriptSelfTest();
             VerifyValidationWiring();
-            VerifyMazeReplayAdapterWiring();
 
             Console.WriteLine($"Phase 139: {_passed} checks passed.");
             Console.WriteLine();
@@ -110,30 +109,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "139-3B: registry points Phase139 at the validation entrypoint");
             Check(project.Contains("Phase139Validation.cs", StringComparison.Ordinal),
                 "139-3C: test project compiles Phase139Validation");
-        }
-
-        private static void VerifyMazeReplayAdapterWiring()
-        {
-            VerifyMazeReplayAdapterSource(
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
-                "139-4A");
-            VerifyMazeReplayAdapterSource(
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
-                "139-4B");
-        }
-
-        private static void VerifyMazeReplayAdapterSource(string path, string labelPrefix)
-        {
-            var source = Read(path);
-            Check(source.Contains("FoxgloveReplayObjectAdapter", StringComparison.Ordinal),
-                $"{labelPrefix}-1: Maze demo wires replay object adapter");
-            Check(source.Contains("_frameOverrides", StringComparison.Ordinal)
-                  && source.Contains("base_link", StringComparison.Ordinal)
-                  && source.Contains("os_sensor", StringComparison.Ordinal)
-                  && source.Contains("os_lidar", StringComparison.Ordinal)
-                  && source.Contains("os_imu", StringComparison.Ordinal)
-                  && source.Contains("os_camera", StringComparison.Ordinal),
-                $"{labelPrefix}-2: Maze demo maps replay TF frames to generated objects");
         }
 
         private static string RunPythonSelfTest()

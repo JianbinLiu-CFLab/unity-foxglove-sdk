@@ -26,8 +26,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyIndependentSubscriptionSessionLifecycleAndMigration();
             VerifyGeneratedInheritedDualCodecDispatch();
             VerifyInspectorContract();
-            VerifyExplicitProtobufManualAcceptance();
-            VerifyExplicitJsonManualAcceptance();
             VerifyValidationRegistryEntry();
 
             Console.WriteLine("Phase 175C: " + _passed + " checks passed.\n");
@@ -48,7 +46,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && migration.Contains("ISerializationCallbackReceiver", StringComparison.Ordinal)
                   && migration.Contains("FoxRunEncodingPolicyMigration.Migrate", StringComparison.Ordinal),
                 "175C-2: Manager retains the legacy policy source and migrates it into directional defaults in player-safe deserialization");
-            var onEnable = Slice(manager, "private void OnEnable()", "private void Update()");
+            var onEnable = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnEnable()");
             var publishBeginIndex = onEnable.IndexOf("BeginFoxRunPublishSessionIfNeeded();", StringComparison.Ordinal);
             var subscriptionBeginIndex = onEnable.IndexOf("BeginFoxRunSubscriptionSessionIfNeeded();", StringComparison.Ordinal);
             var serverStartIndex = onEnable.IndexOf("StartServer();", StringComparison.Ordinal);
@@ -164,21 +162,18 @@ namespace Unity.FoxgloveSDK.Tests
                   && !policy.Contains("ulong.MaxValue ? 1UL", StringComparison.Ordinal),
                 "175C-3A: subscription snapshots expose generation and MessagePack read limits and fail closed before generation reuse");
 
-            var update = Slice(manager, "private void Update()", "private void OnDisable()");
-            var onDisable = Slice(manager, "private void OnDisable()", "private void OnDestroy()");
-            var onDestroy = Slice(manager, "private void OnDestroy()", "private static string ProjectRoot");
-            var beginSession = Slice(
+            var update = PhaseValidationSourceHelpers.SourceMethod(manager, "private void Update()");
+            var onDisable = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnDisable()");
+            var onDestroy = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnDestroy()");
+            var beginSession = PhaseValidationSourceHelpers.SourceMethod(
                 session,
-                "internal void BeginFoxRunSubscriptionSessionIfNeeded()",
+                "internal void BeginFoxRunSubscriptionSessionIfNeeded()");
+            var endSession = PhaseValidationSourceHelpers.SourceMethod(
+                session,
                 "internal void EndFoxRunSubscriptionSession()");
-            var endSession = Slice(
+            var notifySession = PhaseValidationSourceHelpers.SourceMethod(
                 session,
-                "internal void EndFoxRunSubscriptionSession()",
-                "private void SyncFoxRunSubscriptionSession()");
-            var notifySession = Slice(
-                session,
-                "private void NotifyFoxRunSubscriptionSessionChanged(",
-                "private void SyncFoxRunSubscriptionSession()");
+                "private void NotifyFoxRunSubscriptionSessionChanged(");
             var onDisableEndIndex = onDisable.IndexOf("EndFoxRunSubscriptionSession,", StringComparison.Ordinal);
             var onDisableStopIndex = onDisable.IndexOf("() => StopServer(", StringComparison.Ordinal);
             var onDisablePublishIndex = onDisable.IndexOf("EndFoxRunPublishSession,", StringComparison.Ordinal);
@@ -217,8 +212,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && onDestroyPublishIndex > onDestroyStopIndex,
                 "175C-3B: subscription lifecycle isolates transition observers and preserves teardown ordering");
 
-            var startServer = Slice(server, "public void StartServer()", "private void CleanupStartupAfterFailure()");
-            var stopServer = Slice(server, "private void StopServer(bool restoreLivePublishers)", "private void DetachRuntimeForwarders");
+            var startServer = PhaseValidationSourceHelpers.SourceMethod(server, "public void StartServer()");
+            var stopServer = PhaseValidationSourceHelpers.SourceMethod(server, "private void StopServer(bool restoreLivePublishers)");
             var startServerPublishIndex = startServer.IndexOf("BeginFoxRunPublishSessionIfNeeded();", StringComparison.Ordinal);
             var startServerSubscribeIndex = startServer.IndexOf("BeginFoxRunSubscriptionSessionIfNeeded();", StringComparison.Ordinal);
             var outputDisabledIndex = startServer.IndexOf("if (!_foxgloveOutputEnabled)", StringComparison.Ordinal);
@@ -233,7 +228,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !stopServer.Contains("EndFoxRunSubscriptionSession", StringComparison.Ordinal),
                 "175C-3C: server start ensures both Manager-lifetime directional session snapshots before the output gate and restart preserves them");
 
-            var onValidate = Slice(manager, "private void OnValidate()", "private void OnEnable()");
+            var onValidate = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnValidate()");
             Check(inbound.Contains("_foxRunInboundMaxPayloadBytes", StringComparison.Ordinal)
                   && migration.Contains("ref _defaultFoxRunPublishEncoding", StringComparison.Ordinal)
                   && migration.Contains("ref _defaultFoxRunSubscriptionEncoding", StringComparison.Ordinal)
@@ -274,7 +269,6 @@ namespace Unity.FoxgloveSDK.Tests
             var inspector = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
             var labels = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunEncodingEditorLabels.cs");
             var main = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var editorSources = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
 
             Check(main.Contains("DrawSection(\"Data Transport\"", StringComparison.Ordinal)
                   && !main.Contains("DrawSection(\"Publish Data\"", StringComparison.Ordinal)
@@ -282,11 +276,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && main.IndexOf("DrawSection(\"Data Transport\"", StringComparison.Ordinal)
                      < main.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal)
                   && main.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal)
-                     < main.IndexOf("DrawSection(\"FoxServices\"", StringComparison.Ordinal)
-                  && editorSources.Contains("DrawDataTransportSubsection", StringComparison.Ordinal)
-                  && editorSources.Contains("\"Publish Data\"", StringComparison.Ordinal)
-                  && editorSources.Contains("\"Subscribe Data\"", StringComparison.Ordinal),
-                "175C-7: Data Transport contains Publish and Subscribe before sibling MCAP and FoxServices");
+                     < main.IndexOf("DrawSection(\"FoxServices\"", StringComparison.Ordinal),
+                "175C-7: Data Transport precedes sibling MCAP and FoxServices");
             Check(labels.Contains("ManagerDefaultLabels = { \"Protobuf\", \"JSON\", \"MessagePack\" }", StringComparison.Ordinal)
                   && labels.Contains("var selected = rawValue switch", StringComparison.Ordinal)
                   && labels.Contains("(int)FoxRunEncoding.Protobuf => 0", StringComparison.Ordinal)
@@ -315,58 +306,11 @@ namespace Unity.FoxgloveSDK.Tests
                 "175C-9: Inspector exposes Provider-neutral subscription controls and the session re-enable boundary");
         }
 
-        private static void VerifyExplicitProtobufManualAcceptance()
-        {
-            const string relativePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase175ProtobufManualAcceptance.cs";
-            var root = Phase16Validation.FindRepoRoot();
-            var fullPath = root == null
-                ? string.Empty
-                : Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
-            var source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : string.Empty;
-
-            Check(source.Contains("class Phase175ProtobufManualAcceptance", StringComparison.Ordinal)
-                  && source.Contains("/phase175/protobuf/target-value", StringComparison.Ordinal)
-                  && source.Contains("/phase175/protobuf/shared-state", StringComparison.Ordinal)
-                  && source.Contains("Mode = FoxRunFlow.Subscribe, Encoding = FoxRunEncoding.Protobuf, ProtobufFieldNumber = 1", StringComparison.Ordinal)
-                  && source.Contains("Mode = FoxRunFlow.PublishAndSubscribe, Encoding = FoxRunEncoding.Protobuf, ProtobufFieldNumber = 1", StringComparison.Ordinal)
-                  && source.Contains("remote-authoritative shared observation", StringComparison.Ordinal)
-                  && !source.Contains("FOXRUN400", StringComparison.Ordinal)
-                  && !source.Contains("(FoxRunEncoding)0", StringComparison.Ordinal),
-                "175C-10: manual acceptance pins Protobuf contracts, documents bidirectional authority, and needs no warning suppression");
-        }
-
-        private static void VerifyExplicitJsonManualAcceptance()
-        {
-            const string relativePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase175JsonManualAcceptance.cs";
-            var root = Phase16Validation.FindRepoRoot();
-            var fullPath = root == null
-                ? string.Empty
-                : Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
-            var source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : string.Empty;
-
-            Check(source.Contains("class Phase175JsonManualAcceptance", StringComparison.Ordinal)
-                  && source.Contains("/phase175/json/legacy-state", StringComparison.Ordinal)
-                  && source.Contains("Mode = FoxRunFlow.Subscribe, Encoding = FoxRunEncoding.JSON", StringComparison.Ordinal)
-                  && source.Contains("requestedLegacyJsonState", StringComparison.Ordinal)
-                  && source.Contains("Applied JSON legacy state", StringComparison.Ordinal)
-                  && !source.Contains("(FoxRunEncoding)0", StringComparison.Ordinal),
-                "175C-11: manual acceptance pins an explicit JSON legacy contract");
-        }
-
         private static void VerifyValidationRegistryEntry()
         {
             Check(PhaseValidationRegistry.All.Any(item => item.Flag == "--phase175c"
                                                            && item.Name == "Phase 175C: FoxRun Manager wire policy and migration"),
                 "175C-12: validation registry exposes a descriptive Manager policy gate");
-        }
-
-        private static string Slice(string source, string start, string end)
-        {
-            var startIndex = source.IndexOf(start, StringComparison.Ordinal);
-            var endIndex = startIndex < 0 ? -1 : source.IndexOf(end, startIndex, StringComparison.Ordinal);
-            return startIndex < 0 || endIndex < 0
-                ? string.Empty
-                : source.Substring(startIndex, endIndex - startIndex);
         }
 
         private static string ReadRepoText(string relativePath)

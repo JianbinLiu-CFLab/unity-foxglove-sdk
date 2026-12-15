@@ -137,7 +137,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void ManagedPointCloudLayoutAvoidsIntermediateList()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            var layout = SourceBetween(source, "public sealed class PointCloudLayout", "        }\n    }\n}");
+            var layout = PhaseValidationSourceHelpers.SourceType(source, "PointCloudLayout");
             Check(!layout.Contains("new List<PointCloudPackedField>", StringComparison.Ordinal)
                   && !layout.Contains("fields.ToArray()", StringComparison.Ordinal),
                 "140-12H-2: managed point-cloud layout allocates only its final field array");
@@ -146,7 +146,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void SchemaRegistryNormalizesEncodingOnce()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Registry/ISchemaRegistry.cs");
-            var makeKey = SourceBetween(source, "private static string MakeKey", "private static string NormalizeEncoding");
+            var makeKey = PhaseValidationSourceHelpers.SourceMethod(source, "private static string MakeKey");
             Check(!makeKey.Contains("NormalizeEncoding", StringComparison.Ordinal),
                 "140-12H-3: schema registry key construction does not normalize an already-normalized encoding");
         }
@@ -218,15 +218,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var root = FindRepoRoot();
             return File.ReadAllText(Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar)));
-        }
-
-        private static string SourceBetween(string source, string startMarker, string endMarker)
-        {
-            var start = source.IndexOf(startMarker, StringComparison.Ordinal);
-            var end = source.IndexOf(endMarker, start + startMarker.Length, StringComparison.Ordinal);
-            if (start < 0 || end < 0)
-                throw new InvalidOperationException("Could not locate Phase140-12 source markers.");
-            return source.Substring(start, end - start);
         }
 
         private static string FindRepoRoot()

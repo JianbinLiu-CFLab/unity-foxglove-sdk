@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("EnsureMappingArrays();", StringComparison.Ordinal),
                 "134-5A-3: replay adapter normalizes mapping arrays during Inspector validation");
 
-            var start = Slice(source, "private void Start()", "/// <summary>Subscribes");
+            var start = PhaseValidationSourceHelpers.SourceMethod(source, "private void Start()");
             var ensureIndex = start.IndexOf("EnsureMappingArrays();", StringComparison.Ordinal);
             var frameIndex = start.IndexOf("foreach (var fm in _frameOverrides)", StringComparison.Ordinal);
             var entityIndex = start.IndexOf("foreach (var em in _entityOverrides)", StringComparison.Ordinal);
@@ -116,7 +116,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("!(ex is AccessViolationException)", StringComparison.Ordinal),
                 "134-5A-6: replay adapter does not swallow fatal-like exceptions");
 
-            var reset = Slice(source, "private void ResetPoseOwnershipSession()", "private void FlushDeferredScenePoses");
+            var reset = PhaseValidationSourceHelpers.SourceMethod(source, "private void ResetPoseOwnershipSession()");
             Check(reset.Contains("_warnedFrames.Clear();", StringComparison.Ordinal)
                   && reset.Contains("_warnedEntities.Clear();", StringComparison.Ordinal)
                   && reset.Contains("_warnedTopics.Clear();", StringComparison.Ordinal)
@@ -152,7 +152,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("Debug.LogWarning(\"[FoxRun] \" + message)", StringComparison.Ordinal),
                 "134-5B-5: FoxRun source failure warnings use stable identity and retain detail in the first message");
 
-            var update = Slice(source, "private void Update()", "private void ResolveManager()");
+            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update()");
             Check(!update.Contains("FoxgloveLog_Publish", StringComparison.Ordinal)
                   && !update.Contains("FoxgloveLog_ShouldPublish", StringComparison.Ordinal)
                   && !update.Contains("FoxgloveLog_MarkPublished", StringComparison.Ordinal),
@@ -181,7 +181,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-5B-9: FoxRun source isolation delegates to the shared fatal-exception policy");
 
             var overlay = ReadRepoText(DebugOverlayPath);
-            var publish = Slice(overlay, "public static bool Publish(", "public static bool PublishValue(");
+            var publish = PhaseValidationSourceHelpers.SourceMethod(overlay, "public static bool Publish(");
             var suppressIndex = publish.IndexOf("manager.SuppressLivePublishersForReplay", StringComparison.Ordinal);
             var envelopeIndex = publish.IndexOf("FoxgloveDebugOverlayEnvelope.TryCreate", StringComparison.Ordinal);
             Check(suppressIndex >= 0 && envelopeIndex >= 0 && suppressIndex < envelopeIndex,
@@ -202,7 +202,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-5C-2: schema registry test clear hook is no longer public runtime API");
             Check(!RuntimeOrEditorCodeCallsClearForTests(),
                 "134-5C-3: no runtime/editor code depends on the internal schema registry test clear hook");
-            var getOrBuild = Slice(registry, "private static string GetOrBuildGeneratedSchema", "        private static bool IsGeneratedAggregateContract");
+            var getOrBuild = PhaseValidationSourceHelpers.SourceMethod(registry, "private static string GetOrBuildGeneratedSchema");
             var buildIndex = getOrBuild.IndexOf("var built = FoxRunJsonSchemaBuilder.Build(contract);", StringComparison.Ordinal);
             var lockIndex = getOrBuild.IndexOf("lock (Sync)", StringComparison.Ordinal);
             Check(buildIndex >= 0 && lockIndex >= 0 && buildIndex > lockIndex
@@ -319,15 +319,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             return false;
-        }
-
-        private static string Slice(string source, string startToken, string endToken)
-        {
-            var start = source.IndexOf(startToken, StringComparison.Ordinal);
-            if (start < 0)
-                return string.Empty;
-            var end = source.IndexOf(endToken, start + startToken.Length, StringComparison.Ordinal);
-            return end < 0 ? string.Empty : source.Substring(start, end - start);
         }
 
         private static string ReadRepoText(string relativePath)

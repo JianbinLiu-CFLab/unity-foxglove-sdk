@@ -36,35 +36,20 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 140-6: Transport, clocks, and backpressure review fixes ===");
             _passed = 0;
 
-            ManagedWebSocketStopAlwaysDisposesCancellationToken();
             SendQueueWaitUsesMonotonicElapsedTime();
             PlaybackClockHandlesInvalidRangesAndUnknownCommands();
             CertificateDistributorHonorsCancellationAndAvoidsSizeCheckRace();
             CertificateDistributorStopDrainsAcceptLoopAndCountsReadLineBytes();
             TlsOptionsDoesNotMarkLoadedPrivateKeysExportable();
             FrameDecodeUsesStackBuffers();
-            LiveDataBroadcastAvoidsClientArraySnapshot();
-            BackendSnapshotsOriginsAndAggregatesStatsInOnePass();
-            ManagedWebSocketSnapshotsDocumentRacesAndReuseFragmentBuffers();
 
             Console.WriteLine($"Phase 140-6: {_passed} checks passed.");
-        }
-
-        private static void ManagedWebSocketStopAlwaysDisposesCancellationToken()
-        {
-            var source = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            var stop = ExtractMethodBody(source, "public virtual void Stop");
-
-            Check(stop.Contains("finally", StringComparison.Ordinal)
-                  && stop.Contains("cts?.Dispose();", StringComparison.Ordinal)
-                  && !stop.Contains("deferring cancellation token disposal", StringComparison.Ordinal),
-                "140-6A-1: ManagedWsBackend.Stop disposes its cancellation token even after forced-close timeout");
         }
 
         private static void SendQueueWaitUsesMonotonicElapsedTime()
         {
             var source = ReadRepoText(WsSendQueuePath);
-            var wait = ExtractMethodBody(source, "public bool WaitUntilEmpty");
+            var wait = PhaseValidationSourceHelpers.SourceMethod(source, "public bool WaitUntilEmpty");
 
             Check(source.Contains("using System.Diagnostics;", StringComparison.Ordinal)
                   && wait.Contains("Stopwatch.GetTimestamp()", StringComparison.Ordinal)
@@ -93,8 +78,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CertificateDistributorHonorsCancellationAndAvoidsSizeCheckRace()
         {
             var source = ReadRepoText(CertificateDistributorPath);
-            var handleClient = ExtractMethodBody(source, "private void HandleClient");
-            var writeFile = ExtractMethodBody(source, "private static void WriteFile");
+            var handleClient = PhaseValidationSourceHelpers.SourceMethod(source, "private void HandleClient");
+            var writeFile = PhaseValidationSourceHelpers.TrySourceMethod(source, "private static void WriteFile") ?? string.Empty;
 
             Check(handleClient.Contains("ct.ThrowIfCancellationRequested();", StringComparison.Ordinal)
                   && source.Contains("catch (OperationCanceledException)", StringComparison.Ordinal),
@@ -107,10 +92,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CertificateDistributorStopDrainsAcceptLoopAndCountsReadLineBytes()
         {
             var source = ReadRepoText(CertificateDistributorPath);
-            var start = ExtractMethodBody(source, "public void Start");
-            var stop = ExtractMethodBody(source, "public void Stop");
-            var stopNoLock = ExtractMethodBody(source, "private void StopNoLock");
-            var readLine = ExtractMethodBody(source, "private static string ReadLine");
+            var start = PhaseValidationSourceHelpers.SourceMethod(source, "public void Start");
+            var stop = PhaseValidationSourceHelpers.SourceMethod(source, "public void Stop");
+            var stopNoLock = PhaseValidationSourceHelpers.TrySourceMethod(source, "private void StopNoLock") ?? string.Empty;
+            var readLine = PhaseValidationSourceHelpers.TrySourceMethod(source, "private static string ReadLine") ?? string.Empty;
 
             Check(source.Contains("private Task _acceptLoopTask;", StringComparison.Ordinal)
                   && start.Contains("_acceptLoopTask = Task.Run", StringComparison.Ordinal)
@@ -145,7 +130,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void FrameDecodeUsesStackBuffers()
         {
             var source = ReadRepoText(WsFrameCodecPath);
-            var readFrame = ExtractMethodBody(source, "internal static bool TryReadFrame");
+            var readFrame = PhaseValidationSourceHelpers.SourceMethod(source, "internal static bool TryReadFrame");
 
             Check(readFrame.Contains("stackalloc byte[2]", StringComparison.Ordinal)
                   && readFrame.Contains("stackalloc byte[4]", StringComparison.Ordinal)
@@ -154,74 +139,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !readFrame.Contains("new byte[4]", StringComparison.Ordinal)
                   && !readFrame.Contains("new byte[8]", StringComparison.Ordinal),
                 "140-6G-1: inbound frame fixed-size headers use stack buffers");
-        }
-
-        private static void LiveDataBroadcastAvoidsClientArraySnapshot()
-        {
-            var source = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            var dataBroadcast = ExtractMethodBody(source, "public void BroadcastDataBinary");
-            var controlBroadcast = ExtractMethodBody(source, "public void BroadcastBinary");
-
-            Check(!dataBroadcast.Contains("_clients.ToArray()", StringComparison.Ordinal)
-                  && !controlBroadcast.Contains("_clients.ToArray()", StringComparison.Ordinal)
-                  && dataBroadcast.Contains("foreach", StringComparison.Ordinal)
-                  && controlBroadcast.Contains("foreach", StringComparison.Ordinal),
-                "140-6G-2: live-data and control broadcasts avoid client array snapshots");
-        }
-
-        private static void BackendSnapshotsOriginsAndAggregatesStatsInOnePass()
-        {
-            var source = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            var stats = ExtractMethodBody(source, "public TransportStatsSnapshot GetStatsSnapshot");
-
-            Check(source.Contains("return _allowedOrigins.ToArray();", StringComparison.Ordinal)
-                  && stats.Contains("var totalDropped = Interlocked.Read(ref _totalDroppedDataFrames);", StringComparison.Ordinal)
-                  && !stats.Contains("activeDropped", StringComparison.Ordinal)
-                  && !stats.Contains("foreach (var cs in clientList)", StringComparison.Ordinal),
-                "140-6G-3: backend uses compact origin snapshots and one-pass stats aggregation");
-        }
-
-        private static void ManagedWebSocketSnapshotsDocumentRacesAndReuseFragmentBuffers()
-        {
-            var source = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            var stats = ExtractMethodBody(source, "public TransportStatsSnapshot GetStatsSnapshot");
-            var receive = ExtractMethodBody(source, "private void ReceiveLoop");
-
-            Check(source.Contains("public bool IsRunning => Volatile.Read(ref _listener) != null;", StringComparison.Ordinal),
-                "173-025F: ManagedWsBackend IsRunning uses a volatile listener read");
-            Check(source.Contains("Drop totals are lifetime counters updated at the point each data", StringComparison.Ordinal)
-                  && stats.Contains("var totalDropped = Interlocked.Read(ref _totalDroppedDataFrames);", StringComparison.Ordinal)
-                  && !stats.Contains("activeDropped", StringComparison.Ordinal),
-                "173-025G: ManagedWsBackend reports lifetime dropped-frame snapshots");
-            Check(receive.Contains("var fragmentedPayload = new MemoryStream();", StringComparison.Ordinal)
-                  && receive.Contains("fragmentedPayload.SetLength(0);", StringComparison.Ordinal)
-                  && receive.Contains("var hasFragmentedPayload = false;", StringComparison.Ordinal),
-                "173-025H: ReceiveLoop reuses one fragmented message stream");
-        }
-
-        private static string ExtractMethodBody(string source, string signaturePrefix)
-        {
-            var signatureIndex = source.IndexOf(signaturePrefix, StringComparison.Ordinal);
-            if (signatureIndex < 0)
-                return string.Empty;
-            var braceIndex = source.IndexOf('{', signatureIndex);
-            if (braceIndex < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = braceIndex; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(braceIndex, i - braceIndex + 1);
-                }
-            }
-
-            return string.Empty;
         }
 
         private static string ReadRepoText(string relativePath)

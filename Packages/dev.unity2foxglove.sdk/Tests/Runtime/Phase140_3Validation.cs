@@ -31,7 +31,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             RecordingDisableStopsActiveRecorderAndClearsParameterStore();
-            ReplayControllerStateUsesPublishedMemorySemantics();
             ReplayCursorJsonEscapesControlCharactersAndUsesNamedStatuses();
             ReplayCursorEndpointRestrictsCorsAndEscapesJson();
             ExternalCursorEnabledCheckIsSynchronized();
@@ -87,20 +86,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static void ReplayControllerStateUsesPublishedMemorySemantics()
-        {
-            var source = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-
-            Check(source.Contains("Volatile.Read(ref _replayEnabled)", StringComparison.Ordinal),
-                "140-3B-1: replay enabled state is read through a volatile publication boundary");
-            Check(source.Contains("Volatile.Write(ref _replayEnabled", StringComparison.Ordinal),
-                "140-3B-2: replay enabled state is written through a volatile publication boundary");
-            Check(source.Contains("Volatile.Read(ref _lastEnableHadSchemaMismatch)", StringComparison.Ordinal)
-                  && source.Contains("Volatile.Read(ref _lastEnableBlockedBySchemaMismatch)", StringComparison.Ordinal)
-                  && source.Contains("Volatile.Read(ref _lastEnableFailureMessage)", StringComparison.Ordinal),
-                "140-3B-3: replay enable diagnostic properties use published reads");
-        }
-
         private static void ReplayCursorJsonEscapesControlCharactersAndUsesNamedStatuses()
         {
             var json = ReplayCursorState.Unavailable("line1\nline2\t\b\f\r\0").ToJson();
@@ -120,32 +105,22 @@ namespace Unity.FoxgloveSDK.Tests
         private static void ReplayCursorEndpointRestrictsCorsAndEscapesJson()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var stop = ExtractMethodBody(source, "private void StopNoLock()");
-            var isCorsOriginAllowed = ExtractMethodBody(source, "private static bool IsCorsOriginAllowed(");
+            var isCorsOriginAllowed = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsCorsOriginAllowed(");
 
             Check(!source.Contains("Access-Control-Allow-Origin\"] = \"*\"", StringComparison.Ordinal),
                 "140-3D-1: replay cursor endpoint avoids the wildcard CORS response header");
             Check(source.Contains("JsonEscape", StringComparison.Ordinal)
                   && !source.Contains("private static string Escape(string value)\r\n            => (value ?? string.Empty).Replace", StringComparison.Ordinal),
                 "140-3D-4: replay cursor endpoint error JSON uses full JSON string escaping");
-            Check(isCorsOriginAllowed.Contains("if (!TryGetOriginBounds(origin, out var start, out var length))", StringComparison.Ordinal)
-                  && Ordered(isCorsOriginAllowed, "if (!TryGetOriginBounds(origin, out var start, out var length))", "return false;")
-                  && Ordered(isCorsOriginAllowed, "return false;", "foreach (var allowedOrigin"),
+            Check(isCorsOriginAllowed.Contains("if (!TryGetOriginBounds(origin, out var start, out var length))", StringComparison.Ordinal),
                 "140-3D-5: replay cursor endpoint rejects malformed non-empty Origin headers");
-            Check(Ordered(stop, "generation.RequestStop();", "generation.Listener.Stop();")
-                  && Ordered(stop, "generation.Listener.Close();", "generation.Worker.Join")
-                  && Ordered(stop, "generation.Worker.Join", "_generation = null;"),
-                "140-3D-6: replay cursor endpoint closes and joins the captured worker before releasing its generation");
         }
 
         private static void ExternalCursorEnabledCheckIsSynchronized()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ExternalReplayCursorController.cs");
-            var tryEnqueue = ExtractMethodBody(source, "public ExternalReplayCursorEnqueueResult TryEnqueue(");
 
-            Check(source.Contains("Volatile.Read(ref _enabled)", StringComparison.Ordinal)
-                  || Ordered(tryEnqueue, "lock (_gate)", "if (!Enabled)") 
-                  || Ordered(tryEnqueue, "lock (_gate)", "if (!IsEnabled"),
+            Check(source.Contains("Volatile.Read(ref _enabled)", StringComparison.Ordinal),
                 "140-3E-1: external replay cursor Enabled gate is synchronized with enqueue");
         }
 

@@ -80,7 +80,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void FetchAssetSuccessUsesSharedLittleEndianWriter()
         {
             var source = ReadRepoText(BinaryEncodingPath);
-            var success = ExtractMethodBody(source, "public static byte[] EncodeFetchAssetResponseSuccess");
+            var success = PhaseValidationSourceHelpers.SourceMethod(source, "public static byte[] EncodeFetchAssetResponseSuccess");
             var frame = BinaryEncoding.EncodeFetchAssetResponseSuccess(42U, new byte[] { 1, 2, 3 });
 
             Check(BinaryEncoding.ReadU32LE(frame, 6) == 0U,
@@ -250,7 +250,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void PointCloudStrideScanShortCircuitsWhenLayoutIsKnown()
         {
             var source = ReadRepoText(PointCloudQoSPath);
-            var method = ExtractMethodBody(source, "public static int ComputePackedStride");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public static int ComputePackedStride");
 
             Check(method.Contains("if (hasIntensity && hasReflectivity && hasRing && hasTimeOffset)", StringComparison.Ordinal)
                   && method.Contains("break;", StringComparison.Ordinal),
@@ -260,7 +260,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void StreamCrcUsesPooledBuffer()
         {
             var source = ReadRepoText(Crc32HelperPath);
-            var method = ExtractMethodBody(source, "public static uint Compute(Stream stream, long length)");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public static uint Compute(Stream stream, long length)");
             var data = Enumerable.Range(0, 100_000).Select(i => (byte)i).ToArray();
             using var stream = new MemoryStream(data);
 
@@ -276,7 +276,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void SingleValueDebugEnvelopeAvoidsIntermediateDictionary()
         {
             var source = ReadRepoText(DebugOverlayEnvelopePath);
-            var method = ExtractMethodBody(source, "public static bool TryCreateValue");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public static bool TryCreateValue");
 
             Check(FoxgloveDebugOverlayEnvelope.TryCreateValue(
                     "/debug/phase140-7",
@@ -296,7 +296,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var onEnable = ExtractMethodBody(source, "protected virtual void OnEnable");
+            var onEnable = PhaseValidationSourceHelpers.SourceMethod(source, "protected virtual void OnEnable");
 
             Check(onEnable.Contains("_publishRateState = default;", StringComparison.Ordinal),
                 "140-7K-1: stale indexed publisher-rate finding remains closed on current HEAD");
@@ -306,31 +306,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             public int Generation { get; set; }
             public int Value { get; set; }
-        }
-
-        private static string ExtractMethodBody(string source, string signaturePrefix)
-        {
-            var signatureIndex = source.IndexOf(signaturePrefix, StringComparison.Ordinal);
-            if (signatureIndex < 0)
-                return string.Empty;
-            var braceIndex = source.IndexOf('{', signatureIndex);
-            if (braceIndex < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = braceIndex; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(braceIndex, i - braceIndex + 1);
-                }
-            }
-
-            return string.Empty;
         }
 
         private static string ReadRepoText(string relativePath)

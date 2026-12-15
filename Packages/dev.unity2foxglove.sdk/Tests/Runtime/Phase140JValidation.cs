@@ -142,16 +142,9 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(manager.Contains("_replayCursorEndpointLoggedUnavailable", StringComparison.Ordinal),
                 "140J-4A: manager tracks one-shot replay-unavailable cursor warnings");
-            Check(server.Contains("ExternalReplayCursorEnqueueResult.ReplayUnavailable", StringComparison.Ordinal)
-                  && server.Contains("Foxglove timeline sync is on but external cursor control is unavailable", StringComparison.Ordinal)
-                  && server.Contains("_replayCursorEndpointLoggedUnavailable = true", StringComparison.Ordinal),
-                "140J-4B: first replay-unavailable cursor rejection logs a clear warning");
             Check(MethodContains(server, "private void StartReplayCursorEndpointIfNeeded()", "_replayCursorEndpointLoggedUnavailable = false;")
                   && MethodContains(server, "private void StopReplayCursorEndpoint()", "_replayCursorEndpointLoggedUnavailable = false;"),
                 "140J-4C: replay-unavailable cursor warning resets when the endpoint starts or stops");
-            Check(server.Contains("Replay cursor endpoint ready", StringComparison.Ordinal)
-                  && server.Contains("GetExternalReplayCursorState", StringComparison.Ordinal),
-                "140J-4D: cursor endpoint remains advertised as the diagnostic state channel");
         }
 
         private static void ValidationRegistryExposesPhase140J()

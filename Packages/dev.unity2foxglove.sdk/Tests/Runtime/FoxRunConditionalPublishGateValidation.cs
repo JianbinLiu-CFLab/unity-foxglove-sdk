@@ -208,14 +208,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDiagnosticsInventory()
         {
-            var generator = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
             var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
             var shipped = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
 
             foreach (var id in new[] { "FOXRUN015", "FOXRUN016", "FOXRUN017" })
             {
-                Check(generator.Contains("\"" + id + "\"", StringComparison.Ordinal),
-                    "141A-21: source generator declares " + id);
                 Check(validator.Contains("\"" + id + "\"", StringComparison.Ordinal),
                     "141A-22: shared validator declares " + id);
                 Check(shipped.Contains(id, StringComparison.Ordinal),

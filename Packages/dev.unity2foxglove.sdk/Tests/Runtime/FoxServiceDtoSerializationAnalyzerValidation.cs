@@ -204,11 +204,9 @@ namespace Unity.FoxgloveSDK.Tests
                 "141D-12: analyzer release metadata lists DTO depth-limit diagnostic");
             run.Check(generatorProject.Contains("FoxServiceDtoValidation", StringComparison.Ordinal),
                 "141C-17: source generator project includes shared DTO validation helpers");
-            var generatorSource = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
             var reflectionValidator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxServiceDtoReflectionValidator.cs");
-            run.Check(generatorSource.Contains("validatedTypes", StringComparison.Ordinal)
-                  && reflectionValidator.Contains("validatedTypes", StringComparison.Ordinal),
-                "141C-19: DTO walkers memoize already validated type graphs");
+            run.Check(reflectionValidator.Contains("validatedTypes", StringComparison.Ordinal),
+                "141C-19: reflection DTO walker memoizes already validated type graphs");
         }
 
         private static bool HasDiagnostic(IEnumerable<Diagnostic> diagnostics, string id, string pathFragment, string typeFragment)

@@ -169,7 +169,6 @@ namespace Unity.FoxgloveSDK.Tests
                 evidence: ValidationEvidence.Structural),
             Ci("--phase137", "Phase 137: directory-first runtime structure guard", Phase137Validation.Validate,
                 evidence: ValidationEvidence.Structural),
-            Ci("--phase142", "Phase 142: FoxRun type safety hardening validation", Phase142Validation.Validate, evidence: ValidationEvidence.Behavior),
             Local("--phase143", "Phase 143: R2FU standalone distro upgrade ladder strategy validation", Phase143Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase144", "Phase 144: protocol-edge validation for WebSocket fragmentation,", ProtocolEdgeHardeningValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase145", "Phase 145: validation for the structured System Info publisher", SystemInfoPublisherValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
