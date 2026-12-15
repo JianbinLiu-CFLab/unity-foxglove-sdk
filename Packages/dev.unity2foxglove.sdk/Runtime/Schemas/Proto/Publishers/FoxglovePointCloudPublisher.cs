@@ -110,6 +110,10 @@ namespace Unity.FoxgloveSDK.Components
         protected override string SchemaName => SchemaNameOverride;
         protected virtual string SchemaNameOverride => ActiveProfile.SchemaName;
         protected virtual string DefaultTopic => ActiveProfile.DefaultTopic;
+        internal bool HasLidarDemand()
+            => isActiveAndEnabled && !IsReplaySuppressed && (ShouldPreparePackedPointCloudFrame()
+                || _publishOnEnable && (HasPointCloudProviderDemand() || ShouldPreparePublishPayload()));
+
         private bool HasPointCloudProviderDemand()
             => ShouldPrepareOrdinaryTransportPayload()
                 && FoxRunOrdinaryTransportFanout.HasDemand(_manager.ActiveFoxRunTransportSession,

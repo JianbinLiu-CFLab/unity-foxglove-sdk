@@ -79,6 +79,8 @@ namespace Unity.FoxgloveSDK.Components
         private ulong _epochUnixNs;
         private double _epochPhysSeconds;
         private long _nextSampleIndex;
+        private ulong _providerSequence;
+        private string _providerPublisherId;
         private ulong _lifecycleGeneration;
         private long _lastReportedDroppedSamples;
         private double _nextDroppedSamplesLogTime;
@@ -190,6 +192,12 @@ namespace Unity.FoxgloveSDK.Components
                     ResetSensorGenerationState);
             }
 
+            if (ImuNativeFrameReady == null && !HasImuProviderDemand() && !HasImuChannelDemand())
+            {
+                ResetSensorGenerationState();
+                return;
+            }
+
             var worldVelocity = _rigidbody.linearVelocity;
             if (!_hasLastVelocity)
             {
@@ -276,6 +284,19 @@ namespace Unity.FoxgloveSDK.Components
             _nextSampleIndex = 0;
         }
 
+        private bool HasImuChannelDemand()
+        {
+            if (_manager == null || _manager.Runtime == null)
+                return false;
+            EnsureSchemaRegistered();
+            return _manager.TryPrepareSchemaPublish(_topic, ImuSchema.SchemaName,
+                ProtobufSchemaRegistry.MessageEncoding, out _, requireDemand: true);
+        }
+
+        private bool HasImuProviderDemand()
+            => _manager != null && FoxRunOrdinaryTransportFanout.HasDemand(
+                _manager.ActiveFoxRunTransportSession, typeof(ImuNativeFrame));
+
         private void Update()
         {
             using (PublishMarker.Auto())
@@ -289,15 +310,13 @@ namespace Unity.FoxgloveSDK.Components
                 }
                 if (_queue.Count == 0)
                     return;
-                if (_manager.Runtime == null)
-                    return;
-
-                EnsureSchemaRegistered();
+                var publishProvider = HasImuProviderDemand();
+                var publishChannel = HasImuChannelDemand();
 
                 LogDroppedSamplesIfNeeded();
 
                 var queuedAtFrameStart = _queue.Count;
-                var webSocketBudget = ResolveWebSocketSamplesPerFrame(queuedAtFrameStart);
+                var webSocketBudget = publishChannel ? ResolveWebSocketSamplesPerFrame(queuedAtFrameStart) : 0;
                 var webSocketSkipCount = queuedAtFrameStart - webSocketBudget;
                 var webSocketPublished = 0;
                 var nativeFrameHandler = ImuNativeFrameReady;
@@ -307,7 +326,7 @@ namespace Unity.FoxgloveSDK.Components
                        && _queue.TryDequeue(out var sample))
                 {
                     ImuNativeFrame nativeFrame = null;
-                    if (nativeFrameHandler != null)
+                    if (nativeFrameHandler != null || publishProvider)
                     {
                         nativeFrame = CreateNativeFrame(
                             sample.TimestampNs,
@@ -328,7 +347,18 @@ namespace Unity.FoxgloveSDK.Components
                         webSocketPublished++;
                     }
 
-                    if (nativeFrame != null)
+                    if (publishProvider && updateGeneration == _lifecycleGeneration)
+                    {
+                        _providerPublisherId ??= "imu-" + GetInstanceID();
+                        var request = new FoxRunOrdinaryPayloadRequest(_providerPublisherId, ImuNativeTopic,
+                            ImuSchema.SchemaName, nativeFrame, sample.TimestampNs, ++_providerSequence,
+                            FoxRunDeliveryPolicy.ProviderDefault);
+                        _manager.PublishOrdinaryTransports(in request);
+                    }
+
+                    if (updateGeneration != _lifecycleGeneration)
+                        break;
+                    if (nativeFrameHandler != null)
                     {
                         _nativeFrameDispatch.Invoke(
                             nativeFrameHandler,

@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.Camera;
+using Unity.FoxgloveSDK.Schemas.Imu;
+using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
 using UnityEngine;
@@ -32,13 +34,24 @@ namespace Unity.FoxgloveSDK.Rerun
         internal static bool Supports(object value)
             => value is Msg.FrameTransform || value is Msg.CameraCalibration
                 || value is Msg.CompressedImage || value is SensorCameraInfoFrame
-                || UnsupportedMode(value.GetType()) != null;
+                || value is Msg.PointCloud || value is PackedPointCloudFrame || value is Msg.LaserScan
+                || value is ImuNativeFrame || UnsupportedMode(value.GetType()) != null;
 
         internal Result Write(RerunOutputSession output, in FoxRunOrdinaryPayloadRequest request,
             RerunTimelineSnapshot time, long queueBudget)
         {
             switch (request.Value)
             {
+                case Msg.PointCloud cloud:
+                    return RerunRangeSensorMapper.Cloud(output, cloud, request.Topic, time, queueBudget);
+                case PackedPointCloudFrame packed:
+                    return RerunRangeSensorMapper.Packed(output, packed, request.Topic, time, queueBudget);
+                case Msg.LaserScan scan:
+                    return RerunRangeSensorMapper.Scan(output, scan, request.Topic, time, queueBudget);
+                case ImuNativeFrame imu:
+                    if (string.IsNullOrWhiteSpace(imu.FrameId))
+                        return Result.Rejected("IMU requires a frame.");
+                    return RerunIngressMapper.PublishImu(output, SensorPath(imu.FrameId, "imu", request.Topic), imu, time);
                 case Msg.FrameTransform transform:
                     return Transform(output, transform, request.UnityLeftHanded, time);
                 case Msg.CameraCalibration calibration:
@@ -53,6 +66,9 @@ namespace Unity.FoxgloveSDK.Rerun
                     return Result.Rejected(UnsupportedMode(request.Value.GetType()) ?? "Unsupported Rerun sensor value.");
             }
         }
+
+        internal static string SensorPath(string frameId, string kind, string topic)
+            => FramePath(frameId) + "/" + kind + "/" + RerunIngressMapper.FrameSegment(topic.Trim('/'));
 
         private static string FramePath(string id)
             => "frames/" + RerunIngressMapper.FrameSegment(id);
@@ -140,9 +156,9 @@ namespace Unity.FoxgloveSDK.Rerun
             return true;
         }
 
-        private static bool Finite(double value) => value >= -float.MaxValue && value <= float.MaxValue;
+        internal static bool Finite(double value) => value >= -float.MaxValue && value <= float.MaxValue;
 
-        private static Result Enqueued(RerunOutputSession output, bool accepted)
+        internal static Result Enqueued(RerunOutputSession output, bool accepted)
             => accepted ? Result.Accepted()
                 : Result.Failed(output.Diagnostics.LastError ?? "Rerun queue rejected sensor sample.");
     }
