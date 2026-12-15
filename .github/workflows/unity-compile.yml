@@ -602,6 +602,7 @@ jobs:
             build/226b/rerun-integration/*/sensors-*/playmode-results.xml
             build/226b/rerun-integration/**/*.rrd
             build/226b/rerun-integration/**/*.mcap
+            build/226b/rerun-integration/**/*.cdr
           if-no-files-found: warn
 
       - name: Clean temporary Rerun integration artifacts
