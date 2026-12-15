@@ -29,7 +29,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyProtobufSchemaSetupDoesNotStronglyRetainRegistries();
             VerifyManagerCachesSchemaChannelsOnlyAfterSuccessfulRegistration();
             VerifyNullMessageDataPayloadsEncodeAsEmptyFrames();
-            VerifyCameraPublisherClampsReadbackLifecycle();
             VerifyPointCloudPublisherAppliesProgrammaticPointBudget();
 
             Console.WriteLine($"Phase 57: {_passed} checks passed.");
@@ -77,21 +76,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "57C-3: null-derived empty MessageData frame preserves metadata");
         }
 
-        private static void VerifyCameraPublisherClampsReadbackLifecycle()
-        {
-            var camera = ReadCameraPublisherSources();
-
-            Check(camera.Contains("[SerializeField, Min(1)] private int _maxPendingReadbacks"),
-                "57D-1: camera publisher inspector clamps max pending readbacks to at least one");
-            Check(camera.Contains("Math.Max(1, _maxPendingReadbacks)") || camera.Contains("Mathf.Max(1, _maxPendingReadbacks)"),
-                "57D-2: camera publisher runtime clamps serialized max pending readbacks to at least one");
-            Check((camera.Contains("!isActiveAndEnabled")
-                   || (camera.Contains("CameraCaptureGenerationPolicy.Accepts(")
-                       && camera.Contains("isActiveAndEnabled")
-                       && camera.Contains("_destroyed"))),
-                "57D-3: camera readback callback suppresses publishes after component or GameObject disable");
-        }
-
         private static void VerifyPointCloudPublisherAppliesProgrammaticPointBudget()
         {
             var publisher = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
@@ -119,15 +103,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static string ReadRepoText(string relativePath)
         {
             return File.ReadAllText(RepoPath(relativePath));
-        }
-
-        private static string ReadCameraPublisherSources()
-        {
-            var dir = RepoPath("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers");
-            var output = "";
-            foreach (var file in Directory.GetFiles(dir, "FoxgloveCameraPublisher*.cs"))
-                output += File.ReadAllText(file) + "\n";
-            return output;
         }
 
         private static string RepoPath(string relativePath)

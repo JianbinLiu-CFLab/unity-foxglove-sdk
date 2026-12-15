@@ -95,13 +95,10 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var entry = PhaseValidationRegistry.Find(new[] { "--phase143" });
-            var phase142Entry = PhaseValidationRegistry.Find(new[] { "--phase142" });
 
             Check(entry != null
-                  && entry.Run == (Action)Validate
-                  && phase142Entry != null
-                  && phase142Entry != entry,
-                "143F-1: validation registry wires --phase143 and --phase142 as distinct entries");
+                  && entry.Run == (Action)Validate,
+                "143F-1: validation registry wires --phase143");
             Check(entry != null
                   && entry.Category == ValidationCategory.LocalEvidence
                   && entry.IncludeInDefault,

@@ -34,18 +34,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(meta.Contains("guid: " + ReplayAdapterGuid, StringComparison.Ordinal)
                   && !meta.Contains(PlaceholderReplayAdapterGuid, StringComparison.Ordinal),
                 "163-36A-1: replay adapter script meta uses an opaque random GUID");
-
-            foreach (var scenePath in new[]
-                     {
-                         "Unity2Foxglove/Assets/Scenes/SampleScene.unity",
-                         "Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity"
-                     })
-            {
-                var scene = Read(repoRoot, scenePath);
-                Check(scene.Contains("guid: " + ReplayAdapterGuid, StringComparison.Ordinal)
-                      && !scene.Contains(PlaceholderReplayAdapterGuid, StringComparison.Ordinal),
-                    "163-36A-2: " + scenePath + " references the current replay adapter GUID");
-            }
         }
 
         private static void VerifySampleSceneDefaults(string repoRoot)

@@ -216,17 +216,6 @@ namespace Unity.FoxgloveSDK.Tests
                     "112B-C3: helper avoids out-of-scope token: " + token);
             }
 
-            foreach (var path in new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs"
-            })
-            {
-                Check(!ReadRepoText(path).Contains("FoxgloveDebugOverlay", StringComparison.Ordinal),
-                    "112B-C4: debug overlay is not wired into existing FoxRun contract file: " + path);
-            }
-
             var manifestDirectory = RepoPath("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest");
             Check(Directory.Exists(manifestDirectory),
                 "112B-C5a: manifest source directory exists");

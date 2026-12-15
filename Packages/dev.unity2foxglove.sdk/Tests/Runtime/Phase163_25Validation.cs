@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
             var bridgeHealthDrawer = ReadRepoText(
                 "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs");
-            var managerDisable = Slice(manager, "private void OnDisable()", "private void CacheSerializedProperties()");
+            var managerDisable = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnDisable()");
 
             Check(drawer.Contains("McapReplayPreflightDrawer : IDisposable", StringComparison.Ordinal)
                   && drawer.Contains("AssemblyReloadEvents.beforeAssemblyReload += CancelPendingWork", StringComparison.Ordinal)
@@ -78,8 +78,8 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var mcap = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var replayBlock = Slice(mcap, "private void DrawReplayAutoPlayControl()", "private void DrawRemoteFileAccessSection");
-            var certificateBlock = Slice(manager, "private void GenerateLocalDevCertificate()", "private void DrawCertificateUtilityButtons");
+            var replayBlock = PhaseValidationSourceHelpers.SourceMethod(mcap, "private void DrawReplayAutoPlayControl()");
+            var certificateBlock = PhaseValidationSourceHelpers.SourceMethod(manager, "private void GenerateLocalDevCertificate()");
 
             Check(!replayBlock.Contains("Undo.RecordObject", StringComparison.Ordinal)
                   && !replayBlock.Contains("EditorUtility.SetDirty", StringComparison.Ordinal)
@@ -111,7 +111,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !camera.Contains("private static bool _showDiagnostics", StringComparison.Ordinal)
                   && !camera.Contains("_showRos2Outputs", StringComparison.Ordinal),
                 "163-25E-1: camera publisher foldout state is instance-scoped");
-            Check(Slice(camera, "private void OnDisable()", "\n        }").Contains("_openH264CheckTask = null;", StringComparison.Ordinal),
+            Check(PhaseValidationSourceHelpers.SourceMethodContaining(camera, "OnDisable", "CompleteFfmpegCheckIfReady").Contains("_openH264CheckTask = null;", StringComparison.Ordinal),
                 "163-25E-2: camera publisher editor drops OpenH264 task reference on disable");
         }
 
@@ -125,17 +125,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("--phase163-25", StringComparison.Ordinal)
                   && registry.Contains("Phase163_25Validation.Validate", StringComparison.Ordinal),
                 "163-25F-2: validation registry exposes --phase163-25");
-        }
-
-        private static string Slice(string text, string startMarker, string endMarker)
-        {
-            var start = text.IndexOf(startMarker, StringComparison.Ordinal);
-            if (start < 0)
-                throw new InvalidOperationException("Missing start marker: " + startMarker);
-            var end = text.IndexOf(endMarker, start + startMarker.Length, StringComparison.Ordinal);
-            if (end < 0)
-                throw new InvalidOperationException("Missing end marker: " + endMarker);
-            return text.Substring(start, end - start);
         }
 
         private static string ReadRepoText(string relativePath)
