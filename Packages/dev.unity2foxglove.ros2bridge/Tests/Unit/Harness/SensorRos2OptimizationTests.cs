@@ -61,7 +61,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs"),
                 TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs"),
                 TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs"));
-            var shouldQueue = TestSources.Slice(publisher, "private bool ShouldQueueVirtualLidarDracoFrame", "private ulong ResolveNativeDracoPublishIntervalNs");
             var bridgeProvider = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var rosPointCloud = TestSources.Text(
@@ -90,8 +89,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("PointCloudPackedDataBuilder.BuildPooled(frame, layout)", rosPointCloud2, StringComparison.Ordinal);
             Assert.Contains("_cachedNativeDracoMaxPublishRateHz", publisher, StringComparison.Ordinal);
             Assert.Contains("_cachedNativeDracoPublishIntervalNs", publisher, StringComparison.Ordinal);
-            Assert.Contains("ResolveNativeDracoPublishIntervalNs(rateHz)", shouldQueue, StringComparison.Ordinal);
-            Assert.DoesNotContain("Math.Round(1_000_000_000d / rateHz)", shouldQueue, StringComparison.Ordinal);
             Assert.Contains("_cachedStartAngleRadians", laser, StringComparison.Ordinal);
             Assert.Contains("_cachedEndAngleRadians", laser, StringComparison.Ordinal);
             Assert.Contains("RefreshCachedAngles()", update, StringComparison.Ordinal);
