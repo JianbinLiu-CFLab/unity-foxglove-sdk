@@ -53,6 +53,9 @@ jobs:
         if: always()
         run: dotnet test --no-restore Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj --logger "trx;LogFileName=unit-tests-ros2bridge.trx" --results-directory build/TestResults/Ros2Bridge
 
+      - name: Verify migrated ROS2 Bridge behavior tests
+        run: python3 -I -B Scripts/validation/source_text_inventory_behavior.py bridge-xunit build/TestResults/Ros2Bridge/unit-tests-ros2bridge.trx
+
       - name: Remove generated ROS2 Bridge test intermediates
         if: always()
         run: rm -rf Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/bin Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/obj
@@ -386,18 +389,18 @@ jobs:
             "reason": "User approved this exact legacy-to-v2 parser migration through the reviewed workflow on 2026-11-10."
           }
           MIGRATION_APPROVAL
-          elif [ "$trusted_revision" = "1da63b267cde0190e33bba089bffa62acabf27b4" ] &&
+          elif [ "$trusted_revision" = "08c96be64f59900c31884440e66df4422c6df214" ] &&
                [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
-            "base_revision": "1da63b267cde0190e33bba089bffa62acabf27b4",
-            "checker_sha256": "b54af31f185f16a13ed97926ec56db48e88f1009b4abc13eaa9b0db2d539502a",
-            "base_inventory_sha256": "9ae5abec52bcc41bc8df3f5567d9a54fdbbe0ac56acaabbcd441d9e221c1c336",
-            "current_inventory_sha256": "9ae5abec52bcc41bc8df3f5567d9a54fdbbe0ac56acaabbcd441d9e221c1c336",
+            "base_revision": "08c96be64f59900c31884440e66df4422c6df214",
+            "checker_sha256": "06449971d336a2acae46520395a5d274783b2f8f5cb20d34c48fb53179668fe1",
+            "base_inventory_sha256": "b0cec4ba4ff7558232742218cb9a3d1dbbe35827bd438050a08f6815c51ea781",
+            "current_inventory_sha256": "b0cec4ba4ff7558232742218cb9a3d1dbbe35827bd438050a08f6815c51ea781",
             "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "scope": "versioned-parser-maintenance",
-            "reason": "Maintainer approved extending the zero-row allowlist on 2026-12-14. This adds four exact FoxRun transport test paths without a parser row change."
+            "reason": "Maintainer approved adding the bridge-xunit behavior verification lane for Plan 229A on 2026-12-15 without changing parser inventory rows."
           }
           MIGRATION_APPROVAL
           elif [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then

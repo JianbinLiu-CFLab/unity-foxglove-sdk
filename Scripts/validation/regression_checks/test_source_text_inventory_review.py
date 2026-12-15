@@ -34,6 +34,8 @@ class SourceTextInventoryReviewTests(_FixtureSupport, unittest.TestCase):
             for lane, template, row, other, outcome in [
                 ("sdk-xunit", trx, '<UnitTestResult testId="1" outcome="{}"/>',
                  '<UnitTestResult testId="2" outcome="Passed"/>', "NotExecuted"),
+                ("bridge-xunit", trx, '<UnitTestResult testId="1" outcome="{}"/>',
+                 '<UnitTestResult testId="2" outcome="Passed"/>', "NotExecuted"),
                 ("unity-editmode", nunit, '<test-case classname="Demo.ProductTests" methodname="ConstructsProduct" result="{}"/>',
                  '<test-case classname="Other.ProductTests" methodname="ConstructsProduct" result="Passed"/>', "Skipped"),
             ]:
@@ -49,6 +51,24 @@ class SourceTextInventoryReviewTests(_FixtureSupport, unittest.TestCase):
                             self.assertIn(method, run.stdout)
                 report.unlink()
                 self.assertEqual(1, subprocess.run(command, capture_output=True).returncode)
+
+    def test_dotnet_workflow_verifies_bridge_xunit_behavior_report(self):
+        """Linux xUnit workflow must verify bridge-xunit registrations against the ROS2 Bridge TRX."""
+        root = Path(__file__).resolve().parents[3]
+        workflow = (root / ".github" / "workflows" / "dotnet-tests.yml").read_text(encoding="utf-8")
+        run_step = (
+            "dotnet test --no-restore Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/"
+            "Unity2Foxglove.Ros2Bridge.UnitTests.csproj --logger \"trx;LogFileName=unit-tests-ros2bridge.trx\" "
+            "--results-directory build/TestResults/Ros2Bridge"
+        )
+        verify_step = (
+            "python3 -I -B Scripts/validation/source_text_inventory_behavior.py "
+            "bridge-xunit build/TestResults/Ros2Bridge/unit-tests-ros2bridge.trx"
+        )
+        run_index = workflow.find(run_step)
+        verify_index = workflow.find(verify_step)
+        self.assertGreaterEqual(run_index, 0, "Missing ROS2 Bridge xUnit TRX step in dotnet-tests.yml")
+        self.assertGreater(verify_index, run_index, "Missing bridge-xunit verification step after ROS2 Bridge xUnit run")
 
     def test_registered_runs_survive_cleanup_of_the_last_migration_approval(self):
         """Cleaning up the historical approval must preserve the independently registered run."""
