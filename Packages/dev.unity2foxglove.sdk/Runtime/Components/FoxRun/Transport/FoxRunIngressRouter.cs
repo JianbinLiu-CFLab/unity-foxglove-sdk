@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.Components
 
     public interface IFoxRunPointCloudIngressAdmission
     {
-        FoxRunTransportPublishResult TryAdmitPointCloud(int pointCount);
+        FoxRunTransportPublishResult TryAdmitPointCloud(int pointCount, int byteCount);
     }
 
     public enum FoxRunIngressTimeDomain
@@ -124,7 +124,7 @@ namespace Unity.FoxgloveSDK.Components
                         continue;
                     }
                     result = cloud != null && receiver is IFoxRunPointCloudIngressAdmission admission
-                        ? admission.TryAdmitPointCloud(cloud.ValidCount)
+                        ? admission.TryAdmitPointCloud(cloud.ValidCount, cloud.Data.Length)
                         : FoxRunTransportPublishResult.Accepted();
                     if (result.State == FoxRunTransportRouteResultState.Accepted)
                     {

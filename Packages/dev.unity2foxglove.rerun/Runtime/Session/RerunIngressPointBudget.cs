@@ -9,6 +9,7 @@ namespace Unity.FoxgloveSDK.Rerun
 {
     internal sealed class RerunIngressPointBudget
     {
+        internal const int BytesPerPoint = 32;
         internal const int DefaultFrameLimit = 262144;
         internal const int DefaultRate = 1000000;
 
@@ -30,9 +31,10 @@ namespace Unity.FoxgloveSDK.Rerun
             _last = _clock();
         }
 
-        internal FoxRunTransportPublishResult TryConsume(int count)
+        internal FoxRunTransportPublishResult TryConsume(int pointCount, int byteCount)
         {
-            if (count <= 0 || count > _capacity)
+            var cost = Math.Max(pointCount, ((long)byteCount + BytesPerPoint - 1) / BytesPerPoint);
+            if (pointCount <= 0 || byteCount <= 0 || cost > _capacity)
                 return FoxRunTransportPublishResult.Rejected("Point cloud exceeds the ingress frame limit.");
             var now = _clock();
             var elapsed = now - _last;
@@ -41,9 +43,9 @@ namespace Unity.FoxgloveSDK.Rerun
                 _available = Math.Min(_capacity, _available + (double)elapsed * _pointsPerSecond / Stopwatch.Frequency);
                 _last = now;
             }
-            if (count > _available)
+            if (cost > _available)
                 return FoxRunTransportPublishResult.Rejected("Point cloud exceeds the ingress rate limit.");
-            _available -= count;
+            _available -= cost;
             return FoxRunTransportPublishResult.Accepted();
         }
     }
