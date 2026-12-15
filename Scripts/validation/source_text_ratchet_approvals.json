@@ -296,6 +296,15 @@
       "class": "A",
       "base_count": 3,
       "head_count": 2
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase131Validation.cs",
+      "validation_flag": "--phase131",
+      "class": "B",
+      "reason": "Plan 229B: migrate Phase131 README matrix/secondary-command checks (131E-1, 131E-4) into RepositoryBoundaryAndAssetGovernanceContractTests.",
+      "replacement": "Unity.FoxgloveSDK.UnitTests.Architecture.RepositoryBoundaryAndAssetGovernanceContractTests.Phase131RvizStandardVisualizationKitMetadataConfigDocsAndRosBoundariesHold",
+      "base_count": 22,
+      "head_count": 19
     }
   ]
 }

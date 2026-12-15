@@ -1,0 +1,217 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Assets/Tests/EditMode/Plan229Contracts
+// Purpose: Unity EditMode behavioral contract tests for PointCloud/Camera publisher readback lifecycle
+// and Virtual LiDAR Maze Demo replay adapter frame overrides.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Schemas;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
+{
+    public sealed class SensorPublisherAndMazeDemoEditModeTests
+    {
+        private const BindingFlags NonPublicInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+        private const BindingFlags NonPublicStatic = BindingFlags.Static | BindingFlags.NonPublic;
+
+        private readonly List<GameObject> _createdObjects = new List<GameObject>();
+
+        [TearDown]
+        public void TearDown()
+        {
+            for (var i = _createdObjects.Count - 1; i >= 0; i--)
+            {
+                if (_createdObjects[i] != null)
+                    Object.DestroyImmediate(_createdObjects[i]);
+            }
+
+            _createdObjects.Clear();
+        }
+
+        [Test]
+        public void PointCloudPublisherExposesProtectedVirtualHookAndCachesPreparedDemand()
+        {
+            var hook = typeof(FoxglovePointCloudPublisher).GetMethod(
+                "PublishPreparedFrame",
+                BindingFlags.Instance | BindingFlags.NonPublic,
+                binder: null,
+                types: new[] { typeof(PointCloudFrame), typeof(ulong) },
+                modifiers: null);
+            Assert.That(hook, Is.Not.Null);
+            Assert.That(hook.IsFamily, Is.True, "PublishPreparedFrame must be protected.");
+            Assert.That(hook.IsVirtual && !hook.IsFinal, Is.True, "PublishPreparedFrame must be virtual.");
+
+            var go = CreateObject("PointCloudDemandHost", active: false);
+            var publisher = go.AddComponent<FoxglovePointCloudPublisher>();
+            var state = GetField<object>(publisher, "_publishState");
+            Assert.That(state, Is.Not.Null);
+            var tryGetPreparedDemand = state.GetType().GetMethod(
+                "TryGetPreparedDemand",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.That(tryGetPreparedDemand, Is.Not.Null);
+
+            var initialArgs = new object[] { false, false };
+            Assert.That((bool)tryGetPreparedDemand.Invoke(state, initialArgs), Is.False);
+
+            InvokeNonPublic(publisher, "SetPreparedPublishDemand", true, false);
+            var setArgs = new object[] { false, false };
+            Assert.That((bool)tryGetPreparedDemand.Invoke(state, setArgs), Is.True);
+            Assert.That((bool)setArgs[0], Is.True);
+            Assert.That((bool)setArgs[1], Is.False);
+
+            InvokeNonPublic(publisher, "ClearPreparedPublishDemand");
+            var clearedArgs = new object[] { false, false };
+            Assert.That((bool)tryGetPreparedDemand.Invoke(state, clearedArgs), Is.False);
+        }
+
+        [Test]
+        public void CameraAndLegacyVideoPublishersEnforcePendingReadbackBoundsAndDeferredDrainCleanup()
+        {
+            // 1. FoxgloveCameraPublisher: [SerializeField, Min(1)] _maxPendingReadbacks + generation & deferred drain.
+            var camMaxPendingField = typeof(FoxgloveCameraPublisher).GetField("_maxPendingReadbacks", NonPublicInstance);
+            Assert.That(camMaxPendingField, Is.Not.Null);
+            Assert.That(camMaxPendingField.GetCustomAttribute<SerializeField>(), Is.Not.Null);
+            var camMinAttr = camMaxPendingField.GetCustomAttribute<MinAttribute>();
+            Assert.That(camMinAttr, Is.Not.Null);
+            Assert.That(camMinAttr.min, Is.GreaterThanOrEqualTo(1f));
+
+            var camGo = CreateObject("CameraPublisherLifecycleHost", active: false);
+            camGo.AddComponent<Camera>();
+            var camPub = camGo.AddComponent<FoxgloveCameraPublisher>();
+            SetField(camPub, "_pendingRequests", 1);
+            var camGenBefore = GetField<int>(camPub, "_captureGeneration");
+
+            InvokeNonPublic(camPub, "OnDisable");
+            var camGenAfter = GetField<int>(camPub, "_captureGeneration");
+            Assert.That(camGenAfter, Is.GreaterThan(camGenBefore));
+            Assert.That(GetField<bool>(camPub, "_cleanupWhenReadbacksDrain"), Is.True);
+
+            InvokeNonPublic(camPub, "CompletePendingReadback", camGenBefore);
+            Assert.That(GetField<int>(camPub, "_pendingRequests"), Is.EqualTo(0));
+            Assert.That(GetField<bool>(camPub, "_cleanupWhenReadbacksDrain"), Is.False);
+
+            // 2. Legacy FoxgloveCompressedVideoCameraPublisher: same [SerializeField, Min(1)] + generation & deferred drain.
+#pragma warning disable CS0618
+            var legacyMaxPendingField = typeof(FoxgloveCompressedVideoCameraPublisher).GetField("_maxPendingReadbacks", NonPublicInstance);
+            Assert.That(legacyMaxPendingField, Is.Not.Null);
+            Assert.That(legacyMaxPendingField.GetCustomAttribute<SerializeField>(), Is.Not.Null);
+            var legacyMinAttr = legacyMaxPendingField.GetCustomAttribute<MinAttribute>();
+            Assert.That(legacyMinAttr, Is.Not.Null);
+            Assert.That(legacyMinAttr.min, Is.GreaterThanOrEqualTo(1f));
+
+            var legacyGo = CreateObject("LegacyVideoPublisherLifecycleHost", active: false);
+            legacyGo.AddComponent<Camera>();
+            var legacyPub = legacyGo.AddComponent<FoxgloveCompressedVideoCameraPublisher>();
+            SetField(legacyPub, "_pendingRequests", 1);
+            var legacyGenBefore = GetField<int>(legacyPub, "_captureGeneration");
+
+            InvokeNonPublic(legacyPub, "OnDisable");
+            var legacyGenAfter = GetField<int>(legacyPub, "_captureGeneration");
+            Assert.That(legacyGenAfter, Is.GreaterThan(legacyGenBefore));
+            Assert.That(GetField<bool>(legacyPub, "_cleanupWhenReadbacksDrain"), Is.True);
+
+            InvokeNonPublic(legacyPub, "CompletePendingReadback");
+            Assert.That(GetField<int>(legacyPub, "_pendingRequests"), Is.EqualTo(0));
+            Assert.That(GetField<bool>(legacyPub, "_cleanupWhenReadbacksDrain"), Is.False);
+#pragma warning restore CS0618
+        }
+
+        [Test]
+        public void MazeDemoBootstrapAndSceneBuilderWireReplayObjectAdapterFrameOverrides()
+        {
+            var bootstrapType = Type.GetType(
+                "Unity.FoxgloveSDK.Samples.LidarMaze.Phase138MazeDemoBootstrap, Assembly-CSharp",
+                throwOnError: false);
+            var builderType = Type.GetType(
+                "Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools.Phase138MazeDemoSceneBuilder, Assembly-CSharp-Editor",
+                throwOnError: false);
+            Assert.That(bootstrapType, Is.Not.Null, "Could not resolve Phase138MazeDemoBootstrap in Assembly-CSharp.");
+            Assert.That(builderType, Is.Not.Null, "Could not resolve Phase138MazeDemoSceneBuilder in Assembly-CSharp-Editor.");
+
+            VerifyMazeDemoConfigureReplayAdapter(bootstrapType, "BootstrapHost");
+            VerifyMazeDemoConfigureReplayAdapter(builderType, "SceneBuilderHost");
+        }
+
+        private void VerifyMazeDemoConfigureReplayAdapter(Type targetType, string hostName)
+        {
+            var configure = targetType.GetMethod("ConfigureReplayAdapter", NonPublicStatic);
+            Assert.That(configure, Is.Not.Null, targetType.FullName + ".ConfigureReplayAdapter not found.");
+
+            var mgrGo = CreateObject(hostName + "_Manager", active: false);
+            var manager = mgrGo.AddComponent<FoxgloveManager>();
+            SetField(manager, "_startOnEnable", false);
+
+            var vehicle = CreateObject(hostName + "_Vehicle", active: false).transform;
+            var sensorUnit = CreateObject(hostName + "_SensorUnit", active: false).transform;
+            var lidarMount = CreateObject(hostName + "_Lidar", active: false).transform;
+            var imuMount = CreateObject(hostName + "_Imu", active: false).transform;
+            var cameraMount = CreateObject(hostName + "_Camera", active: false).transform;
+
+            configure.Invoke(null, new object[] { mgrGo, manager, vehicle, sensorUnit, lidarMount, imuMount, cameraMount });
+
+            var adapter = mgrGo.GetComponent<FoxgloveReplayObjectAdapter>();
+            Assert.That(adapter, Is.Not.Null, targetType.Name + " did not attach FoxgloveReplayObjectAdapter.");
+            Assert.That(GetField<FoxgloveManager>(adapter, "_manager"), Is.SameAs(manager));
+
+            var overrides = GetField<FoxgloveReplayObjectAdapter.FrameMapping[]>(adapter, "_frameOverrides");
+            Assert.That(overrides, Is.Not.Null);
+            var map = overrides.ToDictionary(m => m.ChildFrameId, m => m.Target, StringComparer.Ordinal);
+            Assert.That(map.Count, Is.EqualTo(5));
+            Assert.That(map["base_link"], Is.SameAs(vehicle));
+            Assert.That(map["os_sensor"], Is.SameAs(sensorUnit));
+            Assert.That(map["os_lidar"], Is.SameAs(lidarMount));
+            Assert.That(map["os_imu"], Is.SameAs(imuMount));
+            Assert.That(map["os_camera"], Is.SameAs(cameraMount));
+        }
+
+        private GameObject CreateObject(string name, bool active)
+        {
+            var go = new GameObject(name);
+            go.SetActive(active);
+            _createdObjects.Add(go);
+            return go;
+        }
+
+        private static void SetField(object target, string name, object value)
+        {
+            var field = FindField(target.GetType(), name);
+            Assert.That(field, Is.Not.Null, "Missing field: " + name);
+            field.SetValue(target, value);
+        }
+
+        private static T GetField<T>(object target, string name)
+        {
+            var field = FindField(target.GetType(), name);
+            Assert.That(field, Is.Not.Null, "Missing field: " + name);
+            return (T)field.GetValue(target);
+        }
+
+        private static FieldInfo FindField(Type type, string name)
+        {
+            while (type != null)
+            {
+                var field = type.GetField(name, NonPublicInstance);
+                if (field != null)
+                    return field;
+                type = type.BaseType;
+            }
+
+            return null;
+        }
+
+        private static object InvokeNonPublic(object target, string methodName, params object[] args)
+        {
+            var method = target.GetType().GetMethod(methodName, NonPublicInstance);
+            Assert.That(method, Is.Not.Null, "Missing method: " + methodName);
+            return method.Invoke(target, args);
+        }
+    }
+}
