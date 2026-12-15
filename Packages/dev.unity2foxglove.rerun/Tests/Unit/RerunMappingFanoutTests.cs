@@ -180,8 +180,8 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 session.Dispose();
                 var rows = DecodeScalars(session.RecordingPath);
                 Assert.Equal(2, rows.Count);
-                Assert.Equal(("telemetry/group/first", 12d, 77L, 188L), rows[0]);
-                Assert.Equal(("telemetry/group/last", 34d, 77L, 188L), rows[1]);
+                Assert.Equal(("telemetry/group/__foxrun_grouped/first", 12d, 77L, 188L), rows[0]);
+                Assert.Equal(("telemetry/group/__foxrun_grouped/last", 34d, 77L, 188L), rows[1]);
             }
             finally
             {

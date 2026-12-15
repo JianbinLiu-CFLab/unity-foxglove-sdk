@@ -30,6 +30,7 @@ namespace Unity.FoxgloveSDK.Components
             in FoxRunOrdinaryPayloadRequest request)
             => FoxRunOrdinaryTransportFanout.Publish(
                 _session?.PublishTransports,
+                _inherited,
                 in request);
 
         public FoxRunGeneratedTransportFanoutResult PublishGenerated(

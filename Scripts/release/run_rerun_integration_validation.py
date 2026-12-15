@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime as _datetime
 import json
 import os
 from pathlib import Path
@@ -72,15 +73,47 @@ def _write_project_settings(source: Path, destination: Path, defines: tuple[str,
     destination.write_text(text, encoding="utf-8")
 
 
-def _generate_foxrun_sources(project: Path, probe_root: Path) -> None:
+def _generate_foxrun_sources(unity: Path, project: Path, probe_root: Path) -> None:
     """Generate the temporary project's FoxRun partials with the packaged analyzer."""
     unity_project = REPO_ROOT / "Unity2Foxglove"
-    artifacts = unity_project / "Library" / "Bee" / "artifacts" / "1900b0aE.dag"
-    rsp_path = artifacts / "Unity.FoxgloveSDK.rsp"
-    if not rsp_path.is_file():
-        raise RuntimeError(f"Unity SDK compiler references not found: {rsp_path}")
+    generator_log = project / "GeneratorBuild" / "unity-reference.log"
+    generator_log.parent.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run(
+        [
+            str(unity),
+            "-batchmode",
+            "-nographics",
+            "-quit",
+            "-buildTarget",
+            "StandaloneWindows64",
+            "-projectPath",
+            str(unity_project),
+            "-logFile",
+            str(generator_log),
+        ],
+        cwd=REPO_ROOT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.STDOUT,
+        timeout=1800,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            "Unity SDK reference compilation failed; see " + str(generator_log))
+    rsp_candidates = sorted(
+        (unity_project / "Library" / "Bee" / "artifacts").glob(
+            "*/Unity.FoxgloveSDK.rsp"),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )
+    if not rsp_candidates:
+        raise RuntimeError(
+            "Unity SDK compiler references were not produced by the current Unity invocation")
+    rsp_path = rsp_candidates[0]
+    artifacts = rsp_path.parent
 
     def compiler_arguments() -> list[str]:
+        """Read the freshly compiled Unity SDK response file into compiler arguments."""
         lines = rsp_path.read_text(encoding="utf-8-sig").splitlines()
         arguments = []
         for line in lines:
@@ -103,13 +136,14 @@ def _generate_foxrun_sources(project: Path, probe_root: Path) -> None:
                 arguments.append(f'-r:"{reference.resolve()}"')
         return arguments
 
-    csc = DEFAULT_UNITY.parent / "Data" / "DotNetSdkRoslyn" / "csc.dll"
-    dotnet = DEFAULT_UNITY.parent / "Data" / "NetCoreRuntime" / "dotnet.exe"
+    csc = unity.parent / "Data" / "DotNetSdkRoslyn" / "csc.dll"
+    dotnet = unity.parent / "Data" / "NetCoreRuntime" / "dotnet.exe"
     analyzer = REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "SourceGenerators" / "analyzers" / "dotnet" / "cs" / "FoxgloveLogSourceGenerator.dll"
     if not csc.is_file() or not dotnet.is_file() or not analyzer.is_file():
         raise RuntimeError("Unity Roslyn compiler or FoxRun analyzer is unavailable")
 
     def generate(name: str, output: Path, sources: list[Path]) -> None:
+        """Run the packaged FoxRun analyzer for one temporary source set."""
         output.mkdir(parents=True, exist_ok=True)
         intermediate = project / "GeneratorBuild" / name
         intermediate.mkdir(parents=True, exist_ok=True)
@@ -575,6 +609,7 @@ def _manifest_path(project: Path) -> Path:
 
 
 def _create_project(
+    unity: Path,
     project: Path,
     rerun_sdk: Path,
     mode: str,
@@ -609,7 +644,7 @@ def _create_project(
         packages["dev.unity2foxglove.rerun"] = "file:" + adapter_package.resolve().as_posix()
         if mode == "combined-positive":
             probe_root = _write_capture_probes(project, adapter_package)
-            _generate_foxrun_sources(project, probe_root)
+            _generate_foxrun_sources(unity, project, probe_root)
     manifest: dict[str, object] = {"dependencies": packages}
     if mode == "rerun-only":
         manifest["testables"] = ["dev.unity2rerun.sdk"]
@@ -729,6 +764,69 @@ def _parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] =
     }
 
 
+def _verify_player_rrd(path: Path) -> dict[str, object]:
+    """Verify the Player recording format and the expected scalar timelines."""
+    cli = os.environ.get("RERUN_CLI") or shutil.which("rerun") or shutil.which("rerun.exe")
+    if not cli:
+        raise RuntimeError("Rerun CLI is required to verify the IL2CPP Player recording")
+    verify = subprocess.run(
+        [cli, "rrd", "verify", str(path)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+        check=False,
+    )
+    if verify.returncode != 0:
+        raise RuntimeError(
+            "Rerun CLI rejected the IL2CPP Player recording: "
+            + (verify.stdout + verify.stderr).strip())
+    printed = subprocess.run(
+        [cli, "rrd", "print", "-vvv", "--entity", "/telemetry/player/value", str(path)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+        check=False,
+    )
+    if printed.returncode != 0:
+        raise RuntimeError(
+            "Rerun CLI could not decode the IL2CPP Player recording: "
+            + (printed.stdout + printed.stderr).strip())
+    text = (printed.stdout or "") + (printed.stderr or "")
+    expected_ns = 1_700_000_000_000_000_123
+    seconds, nanos = divmod(expected_ns, 1_000_000_000)
+    expected_time = (
+        _datetime.datetime.fromtimestamp(seconds, _datetime.timezone.utc)
+        .strftime("%Y-%m-%dT%H:%M:%S.")
+        + f"{nanos:09d}"
+    )
+    required = (
+        "entity_path: /telemetry/player/value",
+        expected_time,
+        "[1.0]",
+    )
+    missing = [marker for marker in required if marker not in text]
+    if not re.search(r"row_[^\r\n]*\s0\s+[^\r\n]*\[1(?:\.0)?\]", text):
+        missing.append("log_tick=0")
+    if missing:
+        raise RuntimeError(
+            "IL2CPP Player RRD did not contain the expected scalar/timeline data: "
+            + ", ".join(missing))
+    return {
+        "format": "PASS",
+        "entity_path": "/telemetry/player/value",
+        "source_time_ns": expected_ns,
+        "log_tick": 0,
+        "scalar": 1.0,
+        "cli": cli,
+    }
+
+
 def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: int, output: Path) -> dict:
     """Execute Unity compile, PluginImporter ownership, EditMode tests, and optional IL2CPP build for one mode."""
     log = output / "compile.log"
@@ -836,8 +934,10 @@ def _run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: 
             if (player_code != 0 or "RERUN_PLAYER_CAPTURE_OK" not in log_text
                     or len(files) != 1 or files[0].stat().st_size == 0):
                 raise RuntimeError(f"Generated Player capture failed, see {player_log}")
+            player_rrd_validation = _verify_player_rrd(files[0])
             result["player_capture"] = "PASS"
             result["player_rrd"] = str(files[0])
+            result["player_rrd_validation"] = player_rrd_validation
     return result
 
 
@@ -910,7 +1010,7 @@ def run(
     try:
         for mode, include_sdk, include_rerun, include_adapter, defines in modes:
             project = workspace_root / short_codes[mode]
-            _create_project(project, rerun_sdk, mode, include_sdk, include_rerun, include_adapter, defines)
+            _create_project(unity, project, rerun_sdk, mode, include_sdk, include_rerun, include_adapter, defines)
             results[mode] = _run_mode(unity, project, mode, il2cpp in ("all", mode), timeout, output / mode)
             shutil.rmtree(project, ignore_errors=True)
     finally:

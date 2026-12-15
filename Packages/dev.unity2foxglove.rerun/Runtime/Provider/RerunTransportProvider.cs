@@ -94,13 +94,31 @@ namespace Unity.FoxgloveSDK.Rerun
             if (!TryFreezeSession(generation, out session, out reason))
                 return false;
             var candidate = (RerunTransportSession)session;
-            candidate.StartOutput();
-            if (candidate.IsRunning)
-                return true;
-            reason = string.IsNullOrWhiteSpace(candidate.Diagnostics.LastError)
-                ? "Rerun output session failed during initialization."
-                : candidate.Diagnostics.LastError;
-            candidate.Dispose();
+            try
+            {
+                candidate.StartOutput();
+                if (candidate.IsRunning)
+                    return true;
+                reason = string.IsNullOrWhiteSpace(candidate.Diagnostics.LastError)
+                    ? "Rerun output session failed during initialization."
+                    : candidate.Diagnostics.LastError;
+            }
+            catch (Exception exception)
+            {
+                reason = string.IsNullOrWhiteSpace(exception.Message)
+                    ? "Rerun output session failed during initialization."
+                    : exception.Message;
+            }
+
+            try
+            {
+                candidate.Dispose();
+            }
+            catch (Exception cleanupException)
+            {
+                if (string.IsNullOrWhiteSpace(reason))
+                    reason = cleanupException.Message;
+            }
             session = null;
             return false;
         }

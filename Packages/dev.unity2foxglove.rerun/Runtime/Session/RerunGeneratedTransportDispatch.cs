@@ -68,11 +68,12 @@ namespace Unity.FoxgloveSDK.Rerun
                 return FoxRunTransportPublishResult.Rejected("Cannot map a null Rerun member.");
 
             var topic = member.Topic;
+            string groupedEntityPath = null;
             if (grouped)
             {
                 var id = member.StableMemberId;
                 var field = id.Substring(id.LastIndexOf('\n') + 1);
-                topic = topic.TrimEnd('/') + "/" + field;
+                groupedEntityPath = RerunEntityPathMapper.MapGroupedMember(topic, field);
             }
             var ordinary = new FoxRunOrdinaryPayloadRequest(
                 member.StableMemberId, topic, member.LogicalSchemaName, value, time, sequence, member.DeliveryPolicy);
@@ -82,7 +83,9 @@ namespace Unity.FoxgloveSDK.Rerun
             var route = new FoxRunTransportPublishRoute(
                 member.StableMemberId, topic, mapped.LogicalSchemaName, mapped.Payload, time, sequence,
                 member.DeliveryPolicy, mapped.MessageEncoding, mapped.SchemaEncoding);
-            return session.Publish(in route);
+            return groupedEntityPath == null
+                ? session.Publish(in route)
+                : session.PublishMapped(groupedEntityPath, in route);
         }
     }
 }

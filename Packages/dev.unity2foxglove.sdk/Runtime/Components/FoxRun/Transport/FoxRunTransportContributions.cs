@@ -489,6 +489,12 @@ namespace Unity.FoxgloveSDK.Components
         internal static FoxRunOrdinaryTransportFanoutResult Publish(
             IReadOnlyList<IFoxRunTransportSession> sessions,
             in FoxRunOrdinaryPayloadRequest request)
+            => Publish(sessions, inheritedTransportIds: null, in request);
+
+        internal static FoxRunOrdinaryTransportFanoutResult Publish(
+            IReadOnlyList<IFoxRunTransportSession> sessions,
+            IReadOnlyList<FoxRunTransportId> inheritedTransportIds,
+            in FoxRunOrdinaryPayloadRequest request)
         {
             var matched = 0;
             var accepted = 0;
@@ -509,6 +515,9 @@ namespace Unity.FoxgloveSDK.Components
             {
                 var session = sessions[index];
                 if (!(session is IFoxRunOrdinaryPayloadMapper mapper))
+                    continue;
+                if (inheritedTransportIds != null
+                    && !Selects(session.Id, inheritedTransportIds))
                     continue;
                 matched++;
                 FoxRunTransportPublishResult result;
@@ -579,6 +588,18 @@ namespace Unity.FoxgloveSDK.Components
                 rejected,
                 unavailable,
                 failed);
+        }
+
+        private static bool Selects(
+            FoxRunTransportId id,
+            IReadOnlyList<FoxRunTransportId> inheritedTransportIds)
+        {
+            for (var index = 0; index < inheritedTransportIds.Count; index++)
+            {
+                if (inheritedTransportIds[index] == id)
+                    return true;
+            }
+            return false;
         }
     }
 

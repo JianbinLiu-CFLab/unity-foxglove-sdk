@@ -306,9 +306,17 @@ namespace Unity.FoxgloveSDK.Components
                     _activeFoxRunTransportSession?.PublishTransports;
                 if (sessions == null)
                     return false;
+                var selected = _activeFoxRunTransportSession.PublishTransportIds;
                 for (var index = 0; index < sessions.Count; index++)
-                    if (sessions[index] is IFoxRunOrdinaryPayloadMapper)
-                        return true;
+                {
+                    if (!(sessions[index] is IFoxRunOrdinaryPayloadMapper))
+                        continue;
+                    for (var selectedIndex = 0; selectedIndex < selected.Count; selectedIndex++)
+                    {
+                        if (selected[selectedIndex] == sessions[index].Id)
+                            return true;
+                    }
+                }
                 return false;
             }
         }

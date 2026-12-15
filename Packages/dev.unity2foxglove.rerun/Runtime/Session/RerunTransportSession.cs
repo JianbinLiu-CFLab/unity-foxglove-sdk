@@ -7,7 +7,6 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Unity.RerunSDK.Core;
 
@@ -22,6 +21,7 @@ namespace Unity.FoxgloveSDK.Rerun
         private RerunOutputSessionOptions _pending;
         private RerunOutputSession _output;
         private RerunOutputDiagnostics _disposedDiagnostics;
+        private readonly object _lifecycleGate = new object();
 
         internal string RecordingPath { get; }
 
@@ -83,9 +83,15 @@ namespace Unity.FoxgloveSDK.Rerun
 
         public void StartOutput()
         {
-            var options = Interlocked.Exchange(ref _pending, null);
-            if (options != null)
-                _output = new RerunOutputSession(options);
+            lock (_lifecycleGate)
+            {
+                if (_output != null)
+                    return;
+                var options = _pending;
+                _pending = null;
+                if (options != null)
+                    _output = new RerunOutputSession(options);
+            }
         }
 
         public FoxRunTransportId Id => new FoxRunTransportId(
@@ -137,6 +143,22 @@ namespace Unity.FoxgloveSDK.Rerun
         public FoxRunTransportPublishResult Publish(
             in FoxRunTransportPublishRoute route)
         {
+            string entityPath;
+            try
+            {
+                entityPath = RerunEntityPathMapper.MapTopic(route.Topic);
+            }
+            catch (ArgumentException exception)
+            {
+                return FoxRunTransportPublishResult.Rejected(exception.Message);
+            }
+            return PublishMapped(entityPath, in route);
+        }
+
+        internal FoxRunTransportPublishResult PublishMapped(
+            string entityPath,
+            in FoxRunTransportPublishRoute route)
+        {
             var output = _output;
             if (output == null)
                 return FoxRunTransportPublishResult.Unavailable(
@@ -150,16 +172,6 @@ namespace Unity.FoxgloveSDK.Rerun
                     out var reason))
             {
                 return FoxRunTransportPublishResult.Rejected(reason);
-            }
-
-            string entityPath;
-            try
-            {
-                entityPath = RerunEntityPathMapper.MapTopic(route.Topic);
-            }
-            catch (ArgumentException exception)
-            {
-                return FoxRunTransportPublishResult.Rejected(exception.Message);
             }
 
             return RerunTransportEncoding.Write(output, entityPath, snapshot, in route);
@@ -192,18 +204,22 @@ namespace Unity.FoxgloveSDK.Rerun
 
         public void Dispose()
         {
-            Interlocked.Exchange(ref _pending, null);
-            var output = Interlocked.Exchange(ref _output, null);
-            if (output == null)
-                return;
+            lock (_lifecycleGate)
+            {
+                _pending = null;
+                var output = _output;
+                _output = null;
+                if (output == null)
+                    return;
 
-            try
-            {
-                output.Dispose();
-            }
-            finally
-            {
-                _disposedDiagnostics = output.Diagnostics;
+                try
+                {
+                    output.Dispose();
+                }
+                finally
+                {
+                    _disposedDiagnostics = output.Diagnostics;
+                }
             }
         }
 
