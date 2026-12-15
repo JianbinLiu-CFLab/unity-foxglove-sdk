@@ -101,12 +101,15 @@ component separately.
 
 Rerun checks point clouds before requesting a shared copy or converting
 points. Each captured provider session shares a single budget across its
-routers. By default a cloud can contain up to 262,144 points. The budget
-starts full, refills at 1,000,000 points per second of monotonic time and
-holds at most one frame limit. ROS timestamps do not replenish it. Set
+routers. A cloud costs the larger of its point count and its compact
+data length divided by 32 bytes, rounded up. This includes padding within
+each point. By default the budget starts full at 262,144 units (at most
+8 MiB) and refills by 1,000,000 units (at most 32,000,000 bytes) per
+second of monotonic time. The Native bridge's separate frame limit still
+applies. ROS timestamps do not replenish the budget. Set
 **Maximum Ingress Points Per Frame** and **Maximum Ingress Points Per Second**
 on the provider before starting the session. The writer queue byte limit
-also applies. An oversized cloud or one without enough available points
+also applies. An oversized cloud or one without enough available units
 is rejected in full for Rerun. Other selected receivers, images and IMU
 samples can still proceed. The Native bridge's initial copy and
 `FrameReceived` delivery are independent of this budget.

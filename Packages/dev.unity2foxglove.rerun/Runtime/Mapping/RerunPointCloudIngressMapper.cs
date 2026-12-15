@@ -11,7 +11,7 @@ namespace Unity.FoxgloveSDK.Rerun
     internal static class RerunPointCloudIngressMapper
     {
         internal static bool FitsQueue(int pointCount, long queueBudget)
-            => Math.Max(1024L, pointCount * 32L) <= queueBudget;
+            => Math.Max(1024L, (long)pointCount * RerunIngressPointBudget.BytesPerPoint) <= queueBudget;
 
         internal static bool TryConvert(PackedPointCloudFrame cloud, long queueBudget,
             out RerunPoint3DValue[] points, out string reason)

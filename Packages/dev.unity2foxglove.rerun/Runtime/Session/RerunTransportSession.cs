@@ -187,13 +187,13 @@ namespace Unity.FoxgloveSDK.Rerun
             return RerunTransportEncoding.Write(output, entityPath, snapshot, in route);
         }
 
-        public FoxRunTransportPublishResult TryAdmitPointCloud(int pointCount)
+        public FoxRunTransportPublishResult TryAdmitPointCloud(int pointCount, int byteCount)
         {
             if (!IsRunning || _ingressEnabled?.Invoke() == false)
                 return FoxRunTransportPublishResult.Unavailable("Rerun ingress is inactive.");
             if (!RerunPointCloudIngressMapper.FitsQueue(pointCount, _queueBudget))
                 return FoxRunTransportPublishResult.Rejected("Point cloud exceeds the Rerun queue budget.");
-            return _ingressPointBudget.TryConsume(pointCount);
+            return _ingressPointBudget.TryConsume(pointCount, byteCount);
         }
 
         public FoxRunTransportPublishResult PublishIngress(in FoxRunIngressFrame frame)
