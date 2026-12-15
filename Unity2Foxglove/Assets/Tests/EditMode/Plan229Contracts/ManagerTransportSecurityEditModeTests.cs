@@ -226,7 +226,9 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
         {
             _host.SetActive(true);
             var bridgeProvider = _host.AddComponent<Ros2BridgeTransportProvider>();
-            SetField(bridgeProvider, "_autoConnect", false);
+            SetField(bridgeProvider, "_host", "127.0.0.1");
+            SetField(bridgeProvider, "_port", GetFreeLoopbackPort());
+            SetField(bridgeProvider, "_autoConnect", true);
 
             // 1. Ros2BridgeTransportProvider.TryMap fails closed with a bounded reason on unsupported value.
             var unsupportedRequest = new FoxRunOrdinaryPayloadRequest(

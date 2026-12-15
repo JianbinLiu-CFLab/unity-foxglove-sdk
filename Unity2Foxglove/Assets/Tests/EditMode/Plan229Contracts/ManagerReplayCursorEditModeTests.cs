@@ -248,7 +248,8 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             Assert.That(receivedContexts.Count, Is.GreaterThanOrEqualTo(1));
             Assert.That(receivedContexts.Any(c =>
                 c.Topic == "/plan229b/replay_fwd"
-                && c.SchemaName == "plan229b.TestMsg"),
+                && c.SchemaName == "plan229b.TestMsg"
+                && c.LogTimeNs == 1_050_000_000UL),
                 Is.True);
             Assert.That(receivedBatches.Count, Is.GreaterThanOrEqualTo(1));
             Assert.That(receivedBatches.Any(b => b.MessageCount >= 1), Is.True);
@@ -257,31 +258,12 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
         private static string WriteTestMcapFile(string path)
         {
             using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
-            using (var writer = new McapWriter(fs))
+            using (var recorder = new McapRecorder(fs))
             {
-                var schemaBytes = Encoding.UTF8.GetBytes("{}");
-                writer.WriteMagic();
-                writer.WriteHeader("foxglove", "unity2foxglove");
-                writer.WriteSchema(1, "plan229b.TestMsg", "jsonschema", schemaBytes);
-                writer.WriteChannel(1, 1, "/plan229b/replay_fwd", "json", new Dictionary<string, string>());
-                writer.WriteMessage(1, 1u, 1_000_000_000UL, 1_000_000_000UL, Encoding.UTF8.GetBytes("{\"v\":1}"));
-                writer.WriteMessage(1, 2u, 1_050_000_000UL, 1_050_000_000UL, Encoding.UTF8.GetBytes("{\"v\":2}"));
-                writer.WriteDataEnd();
-                var summaryStart = (ulong)fs.Position;
-                writer.WriteSchema(1, "plan229b.TestMsg", "jsonschema", schemaBytes);
-                writer.WriteChannel(1, 1, "/plan229b/replay_fwd", "json", new Dictionary<string, string>());
-                writer.WriteStatistics(
-                    messageCount: 2UL,
-                    schemaCount: 1,
-                    channelCount: 1u,
-                    attachmentCount: 0u,
-                    metadataCount: 0u,
-                    chunkCount: 0u,
-                    startTime: 1_000_000_000UL,
-                    endTime: 1_050_000_000UL,
-                    channelMessageCounts: new Dictionary<ushort, ulong> { { 1, 2UL } });
-                writer.WriteFooter(summaryStart, 0UL, 0u);
-                writer.WriteMagic();
+                recorder.AddChannel(1, "/plan229b/replay_fwd", "json", "plan229b.TestMsg", "jsonschema", "{}");
+                recorder.WriteMessage(1, 1_000_000_000UL, Encoding.UTF8.GetBytes("{\"v\":1}"));
+                recorder.WriteMessage(1, 1_050_000_000UL, Encoding.UTF8.GetBytes("{\"v\":2}"));
+                recorder.Close();
             }
 
             return path;
