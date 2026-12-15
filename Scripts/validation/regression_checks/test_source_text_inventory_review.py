@@ -69,6 +69,8 @@ class SourceTextInventoryReviewTests(_FixtureSupport, unittest.TestCase):
         verify_index = workflow.find(verify_step)
         self.assertGreaterEqual(run_index, 0, "Missing ROS2 Bridge xUnit TRX step in dotnet-tests.yml")
         self.assertGreater(verify_index, run_index, "Missing bridge-xunit verification step after ROS2 Bridge xUnit run")
+        self.assertIn("name: ros2bridge-unit-test-results", workflow)
+        self.assertIn("path: build/TestResults/Ros2Bridge", workflow)
 
     def test_registered_runs_survive_cleanup_of_the_last_migration_approval(self):
         """Cleaning up the historical approval must preserve the independently registered run."""

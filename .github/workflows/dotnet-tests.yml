@@ -81,6 +81,14 @@ jobs:
           path: build/TestResults/Unit
           if-no-files-found: error
 
+      - name: Upload ROS2 Bridge xUnit test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ros2bridge-unit-test-results
+          path: build/TestResults/Ros2Bridge
+          if-no-files-found: error
+
   linux-runtime:
     name: "Linux: Manager boundary xUnit and runtime validation"
     runs-on: ubuntu-latest
