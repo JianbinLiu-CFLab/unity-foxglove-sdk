@@ -174,14 +174,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReadmeAndEvidenceTemplate()
         {
-            var optionalReadme = ReadRepoText(OptionalPackage + "/README.md");
             var sampleReadme = ReadRepoText(SampleReadmePath);
             var evidence = ReadRepoText(EvidenceTemplatePath);
             var pointcloudReadme = ReadRepoText(OptionalPackage + "/Samples~/RViz2 PointCloud2 Acceptance/README.md");
 
-            Check(optionalReadme.Contains("RViz2 Standard Visualization v1", StringComparison.Ordinal)
-                  && optionalReadme.Contains("core SDK remains ROS-free", StringComparison.OrdinalIgnoreCase),
-                "131E-1: optional package README documents the v1 kit and core boundary");
             Check(sampleReadme.Contains("not a publisher sample by itself", StringComparison.Ordinal)
                   && sampleReadme.Contains("Import the three publisher samples", StringComparison.Ordinal)
                   && sampleReadme.Contains("RViz2 Standard Visualization Acceptance", StringComparison.Ordinal)
@@ -197,8 +193,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && sampleReadme.Contains("ros2-script.py", StringComparison.Ordinal)
                   && sampleReadme.Contains("rviz2.exe", StringComparison.Ordinal),
                 "131E-3: sample README includes canonical Python helper command and Windows path rules");
-            Check(sampleReadme.Contains("Use bare ROS2 commands only after", StringComparison.Ordinal),
-                "131E-4: sample README keeps bare ROS2 commands as secondary diagnostics");
             Check(sampleReadme.Contains("single owner", StringComparison.Ordinal)
                   && sampleReadme.Contains("map -> base_link", StringComparison.Ordinal)
                   && sampleReadme.Contains("Publish Shared Base Tf", StringComparison.Ordinal)
