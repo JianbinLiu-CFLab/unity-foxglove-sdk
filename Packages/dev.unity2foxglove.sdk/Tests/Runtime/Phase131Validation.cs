@@ -231,6 +231,12 @@ namespace Unity.FoxgloveSDK.Tests
             return File.Exists(RepoPath(relativePath));
         }
 
+        private static string LoadSinglePassText(string path)
+        {
+            var text = File.ReadAllText(path);
+            return text;
+        }
+
         private static string ReadRepoText(string relativePath)
             => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
 

@@ -22,6 +22,8 @@ namespace Unity.FoxgloveSDK.Tests
     public static class Phase115HValidation
     {
         private static int _passed;
+        private static readonly Dictionary<string, string> SourceCache = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, SyntaxTree> ParseCache = new Dictionary<string, SyntaxTree>(StringComparer.Ordinal);
 
         /// <summary>
         /// Runs the Phase115H wiring checks.
@@ -31,6 +33,8 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine();
             Console.WriteLine("=== Phase 115H: Post-105 Comment Governance Refresh ===");
             _passed = 0;
+            SourceCache.Clear();
+            ParseCache.Clear();
 
             VerifyValidationWiring();
 
@@ -49,8 +53,65 @@ namespace Unity.FoxgloveSDK.Tests
                 "115H-B2: runtime test project compiles Phase115HValidation");
         }
 
+        private static void CheckSummaryBefore(string relativePath, string declaration, string message, params string[] requiredTerms)
+        {
+            Check(DocumentationContainsTerms(relativePath, declaration, requiredTerms), message);
+        }
+
+        private static bool DocumentationContainsTerms(string relativePath, string declaration, params string[] requiredTerms)
+        {
+            var text = ReadRepoText(relativePath);
+            var tree = ReadRepoSyntaxTree(relativePath, text);
+            var root = tree.GetRoot();
+            var declarationNode = root.DescendantNodes()
+                .OfType<MemberDeclarationSyntax>()
+                .FirstOrDefault(node => node.WithoutTrivia().ToFullString().StartsWith(declaration, StringComparison.Ordinal));
+            if (declarationNode == null)
+                throw new InvalidOperationException("Phase115H could not resolve declaration syntax: " + declaration);
+
+            var documentation = declarationNode.GetLeadingTrivia()
+                .Select(trivia => trivia.GetStructure())
+                .OfType<DocumentationCommentTriviaSyntax>()
+                .FirstOrDefault();
+            if (documentation == null)
+                return false;
+
+            var words = documentation.DescendantTokens()
+                .SelectMany(token => token.ValueText.Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                .ToArray();
+            return requiredTerms.All(term => words.Any(word => string.Equals(word, term, StringComparison.OrdinalIgnoreCase)));
+        }
+
         private static string ReadRepoText(string relativePath)
-            => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
+        {
+            if (SourceCache.TryGetValue(relativePath, out var cached))
+                return cached;
+
+            var path = RepoPath(relativePath);
+            if (!File.Exists(path))
+                throw new FileNotFoundException("Missing required Phase115H file: " + relativePath, path);
+            var text = PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
+            SourceCache.Add(relativePath, text);
+            return text;
+        }
+
+        private static SyntaxTree ReadRepoSyntaxTree(string relativePath, string text)
+        {
+            if (ParseCache.TryGetValue(relativePath, out var cached))
+                return cached;
+
+            var tree = CSharpSyntaxTree.ParseText(text);
+            ParseCache.Add(relativePath, tree);
+            return tree;
+        }
+
+        private static string RepoPath(string relativePath)
+        {
+            var root = Phase16Validation.FindRepoRoot();
+            if (string.IsNullOrEmpty(root))
+                throw new DirectoryNotFoundException("Could not find repository root for Phase115H validation.");
+            return Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
+        }
 
         private static void Check(bool condition, string message)
         {

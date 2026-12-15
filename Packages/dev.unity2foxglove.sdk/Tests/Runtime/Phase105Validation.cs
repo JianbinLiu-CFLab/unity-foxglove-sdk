@@ -19,6 +19,7 @@ namespace Unity.FoxgloveSDK.Tests
     public static class Phase105Validation
     {
         private static int _passed;
+        private static readonly Dictionary<string, string[]> SummaryLineCache = new Dictionary<string, string[]>(StringComparer.Ordinal);
 
         /// <summary>
         /// Runs the Phase105 validation suite and throws when any cleanup or
@@ -29,6 +30,7 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine();
             Console.WriteLine("=== Phase 105: Phase100 Cleanup Comment Governance ===");
             _passed = 0;
+            SummaryLineCache.Clear();
 
             VerifyPhase100CleanupScope();
             VerifyValidationWiring();
@@ -79,7 +81,59 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("[PASS] " + message);
         }
 
+        private static LineWindow FindWindowBefore(string relativePath, string declaration, int lookbackLines, string message)
+        {
+            var lines = ReadRepoLines(relativePath);
+            return WindowBefore(lines, declaration, lookbackLines, message);
+        }
+
+        private static LineWindow WindowBefore(string[] lines, string declaration, int lookbackLines, string checkMessage)
+        {
+            var index = Array.FindIndex(lines, line => line.Contains(declaration, StringComparison.Ordinal));
+            if (index < 0)
+                throw new InvalidOperationException(checkMessage + " (missing declaration: " + declaration + ")");
+
+            var start = Math.Max(0, index - lookbackLines);
+            return new LineWindow(lines, start, index);
+        }
+
+        private static string[] ReadRepoLines(string relativePath)
+        {
+            if (SummaryLineCache.TryGetValue(relativePath, out var lines))
+                return lines;
+
+            var text = ReadRepoText(relativePath);
+            lines = text.Replace("\r\n", "\n").Split('\n');
+            SummaryLineCache.Add(relativePath, lines);
+            return lines;
+        }
+
         private static string ReadRepoText(string relativePath)
             => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
+
+        private readonly struct LineWindow
+        {
+            private readonly string[] _lines;
+            private readonly int _start;
+            private readonly int _endExclusive;
+
+            public LineWindow(string[] lines, int start, int endExclusive)
+            {
+                _lines = lines;
+                _start = start;
+                _endExclusive = endExclusive;
+            }
+
+            public bool Contains(string value, StringComparison comparison)
+            {
+                for (var i = _start; i < _endExclusive; i++)
+                {
+                    if (_lines[i].IndexOf(value, comparison) >= 0)
+                        return true;
+                }
+
+                return false;
+            }
+        }
     }
 }
