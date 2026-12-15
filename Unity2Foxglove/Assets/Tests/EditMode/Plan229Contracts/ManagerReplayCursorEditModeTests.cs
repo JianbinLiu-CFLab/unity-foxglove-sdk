@@ -88,7 +88,12 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             _manager.StartServer();
 
             Assert.That(_manager.IsRunning, Is.True);
-            Assert.That(_manager.Runtime.GetExternalReplayCursorState().Enabled, Is.False);
+            Assert.That(_manager.Runtime.GetExternalReplayCursorState().Available, Is.False);
+            Assert.That(
+                _manager.Runtime.TryEnqueueExternalReplayCursor(
+                    ReplayCursorRequest.CreateForTests(1_000_000_000UL, "ext-disabled", 1),
+                    out _),
+                Is.EqualTo(ExternalReplayCursorEnqueueResult.Disabled));
             Assert.That(
                 _logs.Any(e => e.Type == LogType.Warning
                     && e.Message.Contains("[Foxglove] Replay cursor bridge disabled: injected-cursor-bind-failure")),
@@ -132,8 +137,8 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             var req2 = ReplayCursorRequest.CreateForTests(1_100_000_000UL, "ext-unavail", 2);
             var res1 = capturedQueue(req1);
             var res2 = capturedQueue(req2);
-            Assert.That(res1.Accepted, Is.False);
-            Assert.That(res2.Accepted, Is.False);
+            Assert.That(res1.Success, Is.False);
+            Assert.That(res2.Success, Is.False);
 
             var unavailableWarnings = _logs.Count(e =>
                 e.Type == LogType.Warning
@@ -156,15 +161,15 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
 
             var ok1 = capturedQueue(ReplayCursorRequest.CreateForTests(1_000_000_000UL, "foxglove-ext", 10));
             var ok2 = capturedQueue(ReplayCursorRequest.CreateForTests(1_050_000_000UL, "foxglove-ext", 11));
-            Assert.That(ok1.Accepted, Is.True);
-            Assert.That(ok2.Accepted, Is.True);
+            Assert.That(ok1.Success, Is.True);
+            Assert.That(ok2.Success, Is.True);
 
             var firstCursorLogs = _logs.Count(e =>
                 e.Type == LogType.Log
                 && e.Message.Contains("[Foxglove] Replay cursor bridge received cursor from foxglove-ext"));
             Assert.That(firstCursorLogs, Is.EqualTo(1));
             Assert.That(capturedGetState().Available, Is.True);
-            Assert.That(capturedGetState().Enabled, Is.True);
+            Assert.That(capturedGetState().ReplayEnabled, Is.True);
         }
 
         [Test]

@@ -321,10 +321,13 @@ namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System
             var protoSource = File.ReadAllText(protoPath);
             var jsonSource = File.ReadAllText(jsonPath);
 
-            // AST check: neither manual acceptance script uses legacy (FoxRunEncoding)0 cast.
-            foreach (var scriptSource in new[] { protoSource, jsonSource })
+            // AST & trivia check: neither manual acceptance script uses legacy (FoxRunEncoding)0 cast,
+            // Protobuf script documents bidirectional authority without FOXRUN400 pragma suppression,
+            // and JSON script retains its explicit legacy-state applied log/status literal.
+            var protoTreeRoot = CSharpSyntaxTree.ParseText(protoSource).GetRoot();
+            var jsonTreeRoot = CSharpSyntaxTree.ParseText(jsonSource).GetRoot();
+            foreach (var root in new[] { protoTreeRoot, jsonTreeRoot })
             {
-                var root = CSharpSyntaxTree.ParseText(scriptSource).GetRoot();
                 var zeroCasts = root.DescendantNodes()
                     .OfType<CastExpressionSyntax>()
                     .Where(c => c.Type.ToString().EndsWith("FoxRunEncoding", StringComparison.Ordinal)
@@ -332,6 +335,24 @@ namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System
                     .ToArray();
                 Assert.Empty(zeroCasts);
             }
+
+            var protoTriviaAndLiterals = protoTreeRoot.DescendantTrivia().Select(t => t.ToFullString())
+                .Concat(protoTreeRoot.DescendantNodes().OfType<LiteralExpressionSyntax>().Select(l => l.Token.ValueText))
+                .ToArray();
+            Assert.Contains(
+                protoTriviaAndLiterals,
+                text => text.IndexOf("remote-authoritative shared observation", StringComparison.Ordinal) >= 0);
+            Assert.DoesNotContain(
+                protoTriviaAndLiterals,
+                text => text.IndexOf("FOXRUN400", StringComparison.Ordinal) >= 0);
+
+            var jsonLiterals = jsonTreeRoot.DescendantNodes()
+                .OfType<LiteralExpressionSyntax>()
+                .Select(l => l.Token.ValueText)
+                .ToArray();
+            Assert.Contains(
+                jsonLiterals,
+                text => text.IndexOf("Applied JSON legacy state", StringComparison.Ordinal) >= 0);
 
             var run = RunGeneratorOnSources(new[]
             {

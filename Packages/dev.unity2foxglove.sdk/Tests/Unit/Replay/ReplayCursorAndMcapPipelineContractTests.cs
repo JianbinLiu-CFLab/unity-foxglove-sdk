@@ -19,6 +19,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
+using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Replay
@@ -520,6 +521,70 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                     table[(byte)(op.Value & 0xFF)] = op;
             }
             return table;
+        }
+
+        [Fact]
+        public void ReplayControllerEnableSynchronizesClockActivationUnderEngineLockBeforePublishing()
+        {
+            // Commit a5cd972b5 intentionally moved _clock?.EnableRange(...) inside the second _replayEngineLock
+            // after re-validating ReferenceEquals(_replayEngine, loadedEngine), superseding stale 163-8E.
+            var mcapPath = WritePlainReplayMcapFile(("/plan229b/clock_sync", "{\"v\":1}", 5_000_000_000UL));
+            try
+            {
+                var logger = new ReplayContractLogger();
+                var clock = new LockObservingRangeClock();
+                using var controller = new ReplayController(logger, recordingState: null, clock: clock);
+
+                var lockField = typeof(ReplayController).GetField(
+                    "_replayEngineLock",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(lockField);
+                var engineLock = lockField.GetValue(controller);
+                Assert.NotNull(engineLock);
+
+                clock.AttachObserver(controller, engineLock);
+                controller.Enable(mcapPath, SchemaIdentityMode.Off);
+
+                Assert.True(clock.EnableRangeCalled);
+                Assert.True(clock.LockWasHeldDuringEnableRange);
+                Assert.False(clock.ControllerWasEnabledDuringEnableRange);
+                Assert.True(controller.IsEnabled);
+                Assert.Equal(5_000_000_000UL, clock.StartNs);
+                Assert.Equal(5_000_000_000UL, clock.EndNs);
+            }
+            finally
+            {
+                if (File.Exists(mcapPath))
+                    File.Delete(mcapPath);
+            }
+        }
+
+        private sealed class LockObservingRangeClock : IRangePlaybackClock
+        {
+            private ReplayController _controller;
+            private object _engineLock;
+
+            public bool EnableRangeCalled { get; private set; }
+            public bool LockWasHeldDuringEnableRange { get; private set; }
+            public bool ControllerWasEnabledDuringEnableRange { get; private set; }
+            public ulong StartNs { get; private set; }
+            public ulong EndNs { get; private set; }
+            public ulong NowNs => StartNs;
+
+            public void AttachObserver(ReplayController controller, object engineLock)
+            {
+                _controller = controller;
+                _engineLock = engineLock;
+            }
+
+            public void EnableRange(ulong startNs, ulong endNs)
+            {
+                EnableRangeCalled = true;
+                StartNs = startNs;
+                EndNs = endNs;
+                LockWasHeldDuringEnableRange = Monitor.IsEntered(_engineLock);
+                ControllerWasEnabledDuringEnableRange = _controller.IsEnabled;
+            }
         }
 
         private sealed class ReplayContractLogger : IFoxgloveLogger

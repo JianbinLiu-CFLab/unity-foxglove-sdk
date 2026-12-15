@@ -5,7 +5,9 @@
 // Purpose: Behavioral contract tests for ROS2 Bridge worker shutdown ObjectDisposedException exit and top-level failure guard.
 
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Components;
@@ -18,8 +20,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         private static readonly FoxRunTransportId ShutdownGuardProviderId =
             new FoxRunTransportId("unity2foxglove.ros2bridge.shutdown-fault-guard-tests");
 
+        private static readonly OpCode[] BridgeSingleByteOpCodes = BuildBridgeSingleByteOpCodes();
+        private static readonly OpCode[] BridgeMultiByteOpCodes = BuildBridgeMultiByteOpCodes();
+
         [Fact]
-        public async Task WorkerLoopAbandonsLateConnectCleanlyOnStopAndRetainsFilteredObjectDisposedGuard()
+        public async Task WorkerLoopAbandonsLateConnectCleanlyOnStopWithoutFrameFailure()
         {
             var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
             var sink = new ShutdownDisposingSink();
@@ -55,9 +60,13 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(0L, stats.FailedFrames);
             Assert.True(string.IsNullOrEmpty(stats.LastError), "Unexpected shutdown error: " + stats.LastError);
             Assert.Equal(1, sink.ObservedDisposeCount);
+        }
 
-            // Verify compiled WorkerLoop retains the filtered ObjectDisposedException shutdown guard
-            // (catch (ObjectDisposedException) when (ShouldStop(generation))) without mutating shared _signal.
+        [Fact]
+        public void WorkerLoopRetainsFilteredObjectDisposedShutdownClause()
+        {
+            // Structural IL contract (100A-3): decode WorkerLoop filter regions strictly on IL instruction boundaries
+            // to verify catch (ObjectDisposedException) when (ShouldStop(generation)) remains compiled into WorkerLoop.
             var workerLeaseType = typeof(Ros2BridgeRuntime).Assembly.GetType("Unity2Foxglove.Ros2Bridge.Ros2BridgeWorkerLease");
             Assert.NotNull(workerLeaseType);
             var workerLoop = workerLeaseType.GetMethod("WorkerLoop", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -67,6 +76,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             var il = body.GetILAsByteArray();
             Assert.NotNull(il);
             var module = workerLoop.Module;
+            var genericTypeArgs = workerLeaseType.IsGenericType ? workerLeaseType.GetGenericArguments() : Type.EmptyTypes;
+            var genericMethodArgs = workerLoop.IsGenericMethod ? workerLoop.GetGenericArguments() : Type.EmptyTypes;
 
             var hasFilteredObjectDisposedShutdownClause = false;
             foreach (var clause in body.ExceptionHandlingClauses)
@@ -74,27 +85,21 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 if (clause.Flags != ExceptionHandlingClauseOptions.Filter)
                     continue;
 
-                var filterStart = clause.FilterOffset;
-                var filterEnd = clause.HandlerOffset;
                 var checksObjectDisposed = false;
                 var callsShouldStop = false;
-                for (var i = filterStart; i + 4 < filterEnd; i++)
+                foreach (var (opcode, token) in DecodeBridgeIlRange(il, clause.FilterOffset, clause.HandlerOffset))
                 {
-                    var op = il[i];
-                    if (op != 0x75 && op != 0x28 && op != 0x6F)
-                        continue;
-
-                    var token = BitConverter.ToInt32(il, i + 1);
-                    try
+                    if (opcode == OpCodes.Isinst)
                     {
-                        if (op == 0x75 && module.ResolveType(token) == typeof(ObjectDisposedException))
+                        var resolvedType = module.ResolveType(token, genericTypeArgs, genericMethodArgs);
+                        if (resolvedType == typeof(ObjectDisposedException))
                             checksObjectDisposed = true;
-                        else if ((op == 0x28 || op == 0x6F) && module.ResolveMethod(token)?.Name == "ShouldStop")
-                            callsShouldStop = true;
                     }
-                    catch
+                    else if (opcode == OpCodes.Call || opcode == OpCodes.Callvirt)
                     {
-                        // Ignore non-metadata tokens encountered during linear scan.
+                        var resolvedMethod = module.ResolveMethod(token, genericTypeArgs, genericMethodArgs);
+                        if (string.Equals(resolvedMethod?.Name, "ShouldStop", StringComparison.Ordinal))
+                            callsShouldStop = true;
                     }
                 }
 
@@ -108,6 +113,83 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.True(
                 hasFilteredObjectDisposedShutdownClause,
                 "WorkerLoop must retain a filtered ObjectDisposedException shutdown clause guarded by ShouldStop.");
+        }
+
+        private static List<(OpCode OpCode, int Token)> DecodeBridgeIlRange(byte[] il, int startOffset, int endOffset)
+        {
+            var result = new List<(OpCode, int)>();
+            var offset = startOffset;
+            while (offset < endOffset)
+            {
+                var first = il[offset++];
+                var opcode = first == 0xFE ? BridgeMultiByteOpCodes[il[offset++]] : BridgeSingleByteOpCodes[first];
+                switch (opcode.OperandType)
+                {
+                    case OperandType.InlineNone:
+                        break;
+                    case OperandType.ShortInlineBrTarget:
+                    case OperandType.ShortInlineI:
+                    case OperandType.ShortInlineVar:
+                        offset += 1;
+                        break;
+                    case OperandType.InlineVar:
+                        offset += 2;
+                        break;
+                    case OperandType.InlineMethod:
+                    case OperandType.InlineType:
+                    {
+                        var token = BitConverter.ToInt32(il, offset);
+                        offset += 4;
+                        result.Add((opcode, token));
+                        break;
+                    }
+                    case OperandType.InlineBrTarget:
+                    case OperandType.InlineField:
+                    case OperandType.InlineI:
+                    case OperandType.InlineSig:
+                    case OperandType.InlineString:
+                    case OperandType.InlineTok:
+                    case OperandType.ShortInlineR:
+                        offset += 4;
+                        break;
+                    case OperandType.InlineI8:
+                    case OperandType.InlineR:
+                        offset += 8;
+                        break;
+                    case OperandType.InlineSwitch:
+                    {
+                        var count = BitConverter.ToInt32(il, offset);
+                        offset += 4 + (count * 4);
+                        break;
+                    }
+                    default:
+                        throw new InvalidOperationException("Unsupported IL operand type: " + opcode.OperandType);
+                }
+            }
+
+            return result;
+        }
+
+        private static OpCode[] BuildBridgeSingleByteOpCodes()
+        {
+            var table = new OpCode[256];
+            foreach (var field in typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static))
+            {
+                if (field.GetValue(null) is OpCode op && op.Size == 1)
+                    table[(byte)op.Value] = op;
+            }
+            return table;
+        }
+
+        private static OpCode[] BuildBridgeMultiByteOpCodes()
+        {
+            var table = new OpCode[256];
+            foreach (var field in typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static))
+            {
+                if (field.GetValue(null) is OpCode op && op.Size == 2)
+                    table[(byte)(op.Value & 0xFF)] = op;
+            }
+            return table;
         }
 
         [Fact]

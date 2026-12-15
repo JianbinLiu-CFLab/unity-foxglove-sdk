@@ -200,7 +200,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     "all marker types are supported",
                 });
 
-            // 131H-1: Core SDK production files have zero hard R2FU or standard ROS2 message symbol references
+            // 131H-1: Core SDK production files (.cs, .md, .json, .asmdef, .txt) have zero hard R2FU or standard ROS2 references.
+            // Parse C# under both empty and UNITY2FOXGLOVE_ROS2_FOR_UNITY preprocessor symbols so guarded dead code cannot hide violations.
             var coreForbiddenIdentifiers = new HashSet<string>(StringComparer.Ordinal)
             {
                 "ROS2UnityComponent",
@@ -208,6 +209,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 "tf2_msgs",
                 "sensor_msgs",
                 "visualization_msgs",
+            };
+            var coreForbiddenNonCsTokens = new[]
+            {
+                "using ROS2;",
+                "ROS2UnityComponent",
+                "ROS2Node",
+                "tf2_msgs.msg",
+                "sensor_msgs.msg",
+                "visualization_msgs.msg",
+            };
+            var boundaryExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".cs", ".md", ".json", ".asmdef", ".txt",
+            };
+            var coreParseConfigs = new[]
+            {
+                CSharpParseOptions.Default.WithPreprocessorSymbols(Array.Empty<string>()),
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY"),
             };
             var coreRoots = new[]
             {
@@ -218,45 +237,100 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var coreViolations = new List<string>();
             foreach (var dir in coreRoots.Where(d => Directory.Exists(d)))
             {
-                foreach (var csFile in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories))
+                foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
                 {
-                    var root = CSharpSyntaxTree.ParseText(File.ReadAllText(csFile)).GetRoot();
-                    var badUsing = root.DescendantNodes()
-                        .OfType<UsingDirectiveSyntax>()
-                        .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
-                    var badId = root.DescendantNodes()
-                        .OfType<IdentifierNameSyntax>()
-                        .FirstOrDefault(id => coreForbiddenIdentifiers.Contains(id.Identifier.ValueText));
-                    if (badUsing || badId != null)
-                        coreViolations.Add(Path.GetRelativePath(repoRoot, csFile) + " -> " + (badUsing ? "using ROS2;" : badId.Identifier.ValueText));
+                    var ext = Path.GetExtension(file);
+                    if (!boundaryExtensions.Contains(ext))
+                        continue;
+
+                    var content = File.ReadAllText(file);
+                    if (string.Equals(ext, ".cs", StringComparison.OrdinalIgnoreCase))
+                    {
+                        foreach (var parseOptions in coreParseConfigs)
+                        {
+                            var root = CSharpSyntaxTree.ParseText(content, parseOptions).GetRoot();
+                            var badUsing = root.DescendantNodes()
+                                .OfType<UsingDirectiveSyntax>()
+                                .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+                            var badId = root.DescendantNodes()
+                                .OfType<IdentifierNameSyntax>()
+                                .FirstOrDefault(id => coreForbiddenIdentifiers.Contains(id.Identifier.ValueText));
+                            if (badUsing || badId != null)
+                            {
+                                coreViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + (badUsing ? "using ROS2;" : badId.Identifier.ValueText));
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        foreach (var token in coreForbiddenNonCsTokens)
+                        {
+                            if (Regex.IsMatch(content, Regex.Escape(token), RegexOptions.CultureInvariant))
+                                coreViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + token);
+                        }
+                    }
                 }
             }
             Assert.Empty(coreViolations);
 
-            // 131H-2: Optional ros2forunity Runtime keeps every ROS2 reference behind #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
-            // Parse with NO preprocessor symbols defined; any unguarded R2FU/ROS2 symbol in active code will appear in the AST!
+            // 131H-2: Optional ros2forunity Runtime (.cs, .md, .json, .asmdef, .txt) keeps every ROS2/R2FU reference behind
+            // #if UNITY2FOXGLOVE_ROS2_FOR_UNITY (parsing C# with empty symbols catches any unguarded using/namespace/type/generic).
             var optionalRuntimeDir = Path.Combine(repoRoot, OptionalRos2Package.Replace('/', Path.DirectorySeparatorChar), "Runtime");
             var optionalForbiddenIdentifiers = new HashSet<string>(StringComparer.Ordinal)
             {
                 "ROS2UnityComponent",
                 "ROS2Node",
+                "IPublisher",
+                "ISubscription",
+                "tf2_msgs",
+                "sensor_msgs",
+                "visualization_msgs",
+            };
+            var optionalForbiddenNonCsTokens = new[]
+            {
+                "using ROS2;",
+                "namespace ROS2",
+                "ROS2UnityComponent",
+                "ROS2Node",
+                "IPublisher<",
+                "ISubscription<",
                 "tf2_msgs",
                 "sensor_msgs",
                 "visualization_msgs",
             };
             var parseWithoutR2fu = CSharpParseOptions.Default.WithPreprocessorSymbols(Array.Empty<string>());
             var unguardedViolations = new List<string>();
-            foreach (var csFile in Directory.EnumerateFiles(optionalRuntimeDir, "*.cs", SearchOption.AllDirectories))
+            foreach (var file in Directory.EnumerateFiles(optionalRuntimeDir, "*", SearchOption.AllDirectories))
             {
-                var root = CSharpSyntaxTree.ParseText(File.ReadAllText(csFile), parseWithoutR2fu).GetRoot();
-                var badUsing = root.DescendantNodes()
-                    .OfType<UsingDirectiveSyntax>()
-                    .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
-                var badId = root.DescendantNodes()
-                    .OfType<IdentifierNameSyntax>()
-                    .FirstOrDefault(id => optionalForbiddenIdentifiers.Contains(id.Identifier.ValueText));
-                if (badUsing || badId != null)
-                    unguardedViolations.Add(Path.GetRelativePath(repoRoot, csFile) + " -> " + (badUsing ? "using ROS2;" : badId.Identifier.ValueText));
+                var ext = Path.GetExtension(file);
+                if (!boundaryExtensions.Contains(ext))
+                    continue;
+
+                var content = File.ReadAllText(file);
+                if (string.Equals(ext, ".cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    var root = CSharpSyntaxTree.ParseText(content, parseWithoutR2fu).GetRoot();
+                    var badUsing = root.DescendantNodes()
+                        .OfType<UsingDirectiveSyntax>()
+                        .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+                    var badNamespace = root.DescendantNodes()
+                        .OfType<NamespaceDeclarationSyntax>()
+                        .Any(ns => string.Equals(ns.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+                    var badId = root.DescendantNodes()
+                        .OfType<SimpleNameSyntax>()
+                        .FirstOrDefault(id => optionalForbiddenIdentifiers.Contains(id.Identifier.ValueText));
+                    if (badUsing || badNamespace || badId != null)
+                        unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + (badUsing ? "using ROS2;" : badNamespace ? "namespace ROS2" : badId.Identifier.ValueText));
+                }
+                else
+                {
+                    foreach (var token in optionalForbiddenNonCsTokens)
+                    {
+                        if (Regex.IsMatch(content, Regex.Escape(token), RegexOptions.CultureInvariant))
+                            unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + token);
+                    }
+                }
             }
             Assert.Empty(unguardedViolations);
         }

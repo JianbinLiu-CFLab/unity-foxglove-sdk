@@ -8,13 +8,11 @@ from __future__ import annotations
 import ast
 from contextlib import redirect_stderr
 import importlib
-import inspect
 import io
 from pathlib import Path
 import struct
 import sys
 import tempfile
-import types
 import unittest
 from unittest import mock
 
@@ -25,6 +23,7 @@ class _FakeBoundedResult:
     """Minimal stand-in for process_runner.BoundedProcessResult."""
 
     def __init__(self, returncode: int, stdout: str, stderr: str, timed_out: bool = False) -> None:
+        """Store captured process exit code, stdout, stderr, and timeout state."""
         self.returncode = returncode
         self.stdout = stdout
         self.stderr = stderr

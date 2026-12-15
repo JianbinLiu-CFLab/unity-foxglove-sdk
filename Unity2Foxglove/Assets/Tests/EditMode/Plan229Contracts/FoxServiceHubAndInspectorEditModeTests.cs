@@ -218,14 +218,14 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                 "/plan229b/add_one",
                 new JObject { ["value"] = 41 },
                 TimeSpan.FromSeconds(1));
-            Assert.That(ok.Success, Is.True);
+            Assert.That(ok.Status, Is.EqualTo(FoxgloveLocalServiceCallStatus.Succeeded));
             Assert.That(ok.Response?["result"]?.Value<int>(), Is.EqualTo(42));
 
             var missing = _serviceHub.CallLocal(
                 "/plan229b/nonexistent",
                 new JObject(),
                 TimeSpan.FromSeconds(1));
-            Assert.That(missing.Success, Is.False);
+            Assert.That(missing.Status, Is.EqualTo(FoxgloveLocalServiceCallStatus.MissingService));
 
             var snapshots = _serviceHub.GetRegisteredServiceSnapshots();
             var listText = (string)InvokeNonPublicStatic(

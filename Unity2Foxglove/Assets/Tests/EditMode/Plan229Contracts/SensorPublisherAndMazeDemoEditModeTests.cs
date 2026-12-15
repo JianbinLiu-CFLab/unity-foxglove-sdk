@@ -11,7 +11,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
-using Unity.FoxgloveSDK.Schemas.PointCloud;
+using Unity.FoxgloveSDK.Schemas;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
