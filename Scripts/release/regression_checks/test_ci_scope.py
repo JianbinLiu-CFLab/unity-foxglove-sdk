@@ -72,19 +72,18 @@ def _catalog_json(
     playmode: list[str] | None = None,
     windows_native: list[str] | None = None,
     sdk_xunit: list[str] | None = None,
+    bridge_xunit: list[str] | None = None,
 ) -> str:
     """Build a minimal source_text_ratchet_replacements.json payload."""
-    return json.dumps(
-        {
-            "replacements": [],
-            "required_behavior_runs": {
-                "unity-editmode": editmode if editmode is not None else ["Edit.One"],
-                "unity-playmode": playmode if playmode is not None else ["Play.One"],
-                "windows-ros2-native": windows_native if windows_native is not None else ["WinNative.One"],
-                "sdk-xunit": sdk_xunit if sdk_xunit is not None else ["Sdk.One"],
-            },
-        }
-    )
+    runs = {
+        "unity-editmode": editmode if editmode is not None else ["Edit.One"],
+        "unity-playmode": playmode if playmode is not None else ["Play.One"],
+        "windows-ros2-native": windows_native if windows_native is not None else ["WinNative.One"],
+        "sdk-xunit": sdk_xunit if sdk_xunit is not None else ["Sdk.One"],
+    }
+    if bridge_xunit is not None:
+        runs["bridge-xunit"] = bridge_xunit
+    return json.dumps({"replacements": [], "required_behavior_runs": runs})
 
 
 class CiScopeTests(unittest.TestCase):
@@ -416,6 +415,16 @@ class CiScopeTests(unittest.TestCase):
             decision_unity, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_unity)
             self.assertFalse(decision_unity.windows_ros2_native)
             self.assertTrue(decision_unity.unity_required)
+
+            # 3b. bridge-xunit lane edit stays hosted and skips both self-hosted lanes.
+            subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+            head_bridge = _commit_changes(
+                repo,
+                {ci_scope.CATALOG_PATH: _catalog_json(bridge_xunit=["Bridge.One"])},
+            )
+            decision_bridge, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_bridge)
+            self.assertFalse(decision_bridge.windows_ros2_native)
+            self.assertFalse(decision_bridge.unity_required)
 
             # 4. Exact-content rename emits D + A (--no-renames), so SDK test rename still triggers Unity.
             subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
