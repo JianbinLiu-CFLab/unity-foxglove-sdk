@@ -259,14 +259,28 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
             using (var writer = new McapWriter(fs))
             {
+                var schemaBytes = Encoding.UTF8.GetBytes("{}");
                 writer.WriteMagic();
                 writer.WriteHeader("foxglove", "unity2foxglove");
-                var schemaId = writer.WriteSchema("plan229b.TestMsg", "jsonschema", Encoding.UTF8.GetBytes("{}"));
-                var channelId = writer.WriteChannel(schemaId, "/plan229b/replay_fwd", "json");
-                writer.WriteMessage(channelId, 1u, 1_000_000_000UL, 1_000_000_000UL, Encoding.UTF8.GetBytes("{\"v\":1}"));
-                writer.WriteMessage(channelId, 2u, 1_050_000_000UL, 1_050_000_000UL, Encoding.UTF8.GetBytes("{\"v\":2}"));
+                writer.WriteSchema(1, "plan229b.TestMsg", "jsonschema", schemaBytes);
+                writer.WriteChannel(1, 1, "/plan229b/replay_fwd", "json", new Dictionary<string, string>());
+                writer.WriteMessage(1, 1u, 1_000_000_000UL, 1_000_000_000UL, Encoding.UTF8.GetBytes("{\"v\":1}"));
+                writer.WriteMessage(1, 2u, 1_050_000_000UL, 1_050_000_000UL, Encoding.UTF8.GetBytes("{\"v\":2}"));
                 writer.WriteDataEnd();
-                writer.WriteSummaryAndFooter();
+                var summaryStart = (ulong)fs.Position;
+                writer.WriteSchema(1, "plan229b.TestMsg", "jsonschema", schemaBytes);
+                writer.WriteChannel(1, 1, "/plan229b/replay_fwd", "json", new Dictionary<string, string>());
+                writer.WriteStatistics(
+                    messageCount: 2UL,
+                    schemaCount: 1,
+                    channelCount: 1u,
+                    attachmentCount: 0u,
+                    metadataCount: 0u,
+                    chunkCount: 0u,
+                    startTime: 1_000_000_000UL,
+                    endTime: 1_050_000_000UL,
+                    channelMessageCounts: new Dictionary<ushort, ulong> { { 1, 2UL } });
+                writer.WriteFooter(summaryStart, 0UL, 0u);
                 writer.WriteMagic();
             }
 
