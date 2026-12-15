@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REPLACEMENTS = Path("Scripts/validation/source_text_ratchet_replacements.json")
-LANES = {"sdk-xunit", "windows-ros2-native", "unity-editmode", "unity-playmode"}
+LANES = {"sdk-xunit", "bridge-xunit", "windows-ros2-native", "unity-editmode", "unity-playmode"}
 METHOD = re.compile(r"\w+(?:\.\w+)+")
 
 
@@ -46,7 +46,7 @@ def check_report(lane: str, path: Path, expected: set[str]) -> list[str]:
         return []
     report = ET.parse(path).getroot()
     passed, unsuccessful = set(), set()
-    if lane in {"sdk-xunit", "windows-ros2-native"}:
+    if lane in {"sdk-xunit", "bridge-xunit", "windows-ros2-native"}:
         definitions = {}
         for case in report.findall("./{*}TestDefinitions/{*}UnitTest"):
             method = case.find("{*}TestMethod")
