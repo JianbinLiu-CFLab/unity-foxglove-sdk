@@ -30,6 +30,21 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
     public sealed class FoxRunCodegenDiagnosticsAndFanoutContractTests
     {
         [Fact]
+        public void FoxRunManagerSearchResetsCooldownFromNamedInterval()
+        {
+            var path = Path.Combine(LocateFoxRunRepoRoot(), "Packages", "dev.unity2foxglove.sdk",
+                "Runtime", "Components", "FoxRun", "Decomposed", "FoxgloveLogHub", "LifecycleAndRegistration.cs");
+            var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetRoot();
+            var resolve = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "ResolveManager");
+            var reset = resolve.Body.Statements.OfType<ExpressionStatementSyntax>()
+                .Select(statement => statement.Expression).OfType<AssignmentExpressionSyntax>()
+                .Single(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    && a.Left is IdentifierNameSyntax field && field.Identifier.ValueText == "_managerSearchCooldown");
+            Assert.Equal("ManagerSearchIntervalSeconds", Assert.IsType<IdentifierNameSyntax>(reset.Right).Identifier.ValueText);
+        }
+
+        [Fact]
         public void FoxRunChangeHelperHandlesNaNFiniteEpsilonSignedZeroAndExtremes()
         {
             Assert.False(FoxRunChangeHelper.FloatChanged(float.NaN, float.NaN, 0f));

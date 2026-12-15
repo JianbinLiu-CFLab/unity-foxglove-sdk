@@ -131,11 +131,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 .ToList();
             Assert.NotEmpty(clampCalls);
 
-            AssertCameraGenerationWiring(camRoots, expectedOnReadbackArgCount: 2, expectedCompleteArgCount: 1);
+            AssertCameraGenerationWiring(camRoots, legacy: false);
 
             var legacyRoot = CSharpSyntaxTree.ParseText(
                 File.ReadAllText(Path.Combine(publishersDir, "FoxgloveCompressedVideoCameraPublisher.cs"))).GetRoot();
-            AssertCameraGenerationWiring(new[] { legacyRoot }, expectedOnReadbackArgCount: 2, expectedCompleteArgCount: null);
+            AssertCameraGenerationWiring(new[] { legacyRoot }, legacy: true);
         }
 
         [Fact]
@@ -223,8 +223,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         private static void AssertCameraGenerationWiring(
             IReadOnlyList<Microsoft.CodeAnalysis.SyntaxNode> roots,
-            int expectedOnReadbackArgCount,
-            int? expectedCompleteArgCount)
+            bool legacy)
         {
             var fieldNames = roots
                 .SelectMany(r => r.DescendantNodes().OfType<FieldDeclarationSyntax>())
@@ -234,20 +233,49 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains("_captureGeneration", fieldNames);
             Assert.Contains("_cleanupWhenReadbacksDrain", fieldNames);
 
-            var invocations = roots
-                .SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>())
-                .ToList();
+            var methods = roots.SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>()).ToList();
+            var schedule = methods.Single(m => m.Identifier.ValueText == "LateUpdate");
+            var snapshot = schedule.Body.Statements.OfType<LocalDeclarationStatementSyntax>()
+                .SelectMany(statement => statement.Declaration.Variables)
+                .Single(v => v.Identifier.ValueText == (legacy ? "generation" : "captureIdentity"));
+            var generation = legacy
+                ? snapshot.Initializer.Value
+                : Assert.IsType<ObjectCreationExpressionSyntax>(snapshot.Initializer.Value)
+                    .ArgumentList.Arguments[0].Expression;
+            Assert.True(SyntaxFactory.AreEquivalent(
+                SyntaxFactory.ParseExpression(legacy ? "_captureGeneration" : "Volatile.Read(ref _captureGeneration)"),
+                generation));
 
-            Assert.Contains(
-                invocations,
-                inv => ExtractSensorInvocationName(inv) == "OnReadbackComplete"
-                       && inv.ArgumentList.Arguments.Count >= expectedOnReadbackArgCount);
+            var request = schedule.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(inv => SyntaxFactory.AreEquivalent(
+                    inv.Expression, SyntaxFactory.ParseExpression("AsyncGPUReadback.Request")));
+            Assert.True(snapshot.Span.End < request.SpanStart);
+            var callback = Assert.IsType<SimpleLambdaExpressionSyntax>(request.ArgumentList.Arguments.Last().Expression);
+            var parameter = callback.Parameter.Identifier.Text;
+            var expectedCall = legacy
+                ? $"OnReadbackComplete({parameter}, generation, renderUnixNs)"
+                : $"OnReadbackComplete({parameter}, captureIdentity)";
+            Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseExpression(expectedCall), callback.Body));
 
-            Assert.Contains(
-                invocations,
-                inv => ExtractSensorInvocationName(inv) == "CompletePendingReadback"
-                       && (!expectedCompleteArgCount.HasValue
-                           || inv.ArgumentList.Arguments.Count == expectedCompleteArgCount.Value));
+            var handler = methods.Single(m => m.Identifier.ValueText == "OnReadbackComplete");
+            var completion = handler.Body.Statements.OfType<TryStatementSyntax>().Single(t => t.Finally != null);
+            AssertReadbackCompletion(completion.Finally.Block, legacy
+                ? "CompletePendingReadback()"
+                : "CompletePendingReadback(identity.Generation)");
+            if (!legacy)
+            {
+                var scheduling = request.Ancestors().OfType<TryStatementSyntax>().First();
+                AssertReadbackCompletion(Assert.Single(scheduling.Catches).Block,
+                    "CompletePendingReadback(captureIdentity.Generation)");
+            }
+        }
+
+        private static void AssertReadbackCompletion(BlockSyntax block, string expectedCall)
+        {
+            var call = block.Statements.OfType<ExpressionStatementSyntax>()
+                .Select(statement => statement.Expression).OfType<InvocationExpressionSyntax>()
+                .Single(inv => ExtractSensorInvocationName(inv) == "CompletePendingReadback");
+            Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseExpression(expectedCall), call));
         }
 
         private static string ExtractSensorInvocationName(InvocationExpressionSyntax inv)
