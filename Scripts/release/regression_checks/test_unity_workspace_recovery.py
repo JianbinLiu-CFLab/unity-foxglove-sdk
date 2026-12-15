@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -14,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from Scripts.release.regression_checks.test_release_tooling.foundation import ROOT
 
@@ -69,6 +71,13 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=workspace, check=True)
         subprocess.run(["git", "config", "user.name", "Recovery Test"], cwd=workspace, check=True)
         self._git_commit(workspace, "base")
+
+    def _load_recovery_module(self):
+        """Load the recovery CLI in-process so directory renames can be faulted."""
+        spec = importlib.util.spec_from_file_location("_u2f_restore_unity_distro_workspace", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
 
     def test_prepare_and_restore_cold_workspace_moves_generated_library(self) -> None:
         """A cold distro run moves Unity's generated Library into its distro cache."""
@@ -243,6 +252,59 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
                 self.assertEqual("humble", self._marker(workspace, "Library-humble"))
             finally:
                 temporary.cleanup()
+
+    def test_failed_directory_rename_keeps_journal_for_retry(self) -> None:
+        """A locked cache aborts recovery without quarantine, and the next attempt restores the topology."""
+        temporary, workspace = self._workspace()
+        try:
+            prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "locked")
+            self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
+            state_path = workspace / "Unity2Foxglove/.u2f-distro-swap/humble.state.json"
+            module = self._load_recovery_module()
+            with mock.patch.object(module.os, "rename", side_effect=PermissionError(13, "locked")):
+                with self.assertRaises(PermissionError):
+                    module.main(["--workspace", str(workspace)])
+            self.assertTrue(state_path.is_file())
+            self.assertEqual([], list(state_path.parent.glob("*.corrupt-*")))
+            self.assertFalse((workspace / "build").exists())
+            self.assertEqual("humble", self._marker(workspace, "Library"))
+            self.assertEqual("canonical", self._marker(workspace, "Library-jazzy"))
+
+            restored = self._run(workspace)
+            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+            self.assertEqual("canonical", self._marker(workspace, "Library"))
+            self.assertEqual("jazzy", self._marker(workspace, "Library-jazzy"))
+            self.assertEqual("humble", self._marker(workspace, "Library-humble"))
+        finally:
+            temporary.cleanup()
+
+    def test_forward_move_with_two_owners_is_quarantined(self) -> None:
+        """An interrupted forward move whose source and target both exist is not marked reversed."""
+        temporary, workspace = self._workspace(with_caches=False)
+        try:
+            project = workspace / "Unity2Foxglove"
+            (project / "Library").mkdir()
+            (project / "Library/marker.txt").write_text("canonical", encoding="utf-8")
+            prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "two-owners")
+            self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
+            state_path = project / ".u2f-distro-swap/humble.state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["activation_started"] = False
+            state["phase"] = "prepared"
+            state["operations"][0]["status"] = "moving"
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            (project / "Library").mkdir()
+            (project / "Library/marker.txt").write_text("partial", encoding="utf-8")
+
+            restored = self._run(workspace)
+            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+            self.assertIn("humble.state.json", restored.stderr)
+            self.assertFalse((project / "Library").exists())
+            self.assertFalse((project / "Library-jazzy").exists())
+            self.assertFalse(state_path.exists())
+            self.assertTrue(list((workspace / "build").glob("unity-workspace-recovery-*")))
+        finally:
+            temporary.cleanup()
 
     def test_corrupt_journal_and_corrupt_marker_are_retryable(self) -> None:
         """Corrupt markers are scanned until their caches are safely quarantined."""

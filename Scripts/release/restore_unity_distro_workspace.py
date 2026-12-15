@@ -95,7 +95,7 @@ def _move_once(source: Path, destination: Path) -> bool:
     if source_exists and destination_exists:
         raise RuntimeError(f"Journal move has two owners: {source} and {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(source), str(destination))
+    os.rename(source, destination)
     return True
 
 
@@ -496,7 +496,7 @@ def _quarantine(workspace: Path, paths: list[Path]) -> None:
         destination = root / path.name
         if destination.exists():
             destination = root / f"{path.name}-{uuid.uuid4().hex}"
-        shutil.move(str(path), str(destination))
+        os.rename(path, destination)
 
 
 def _restore_tracked_files(project: Path, state: dict[str, object]) -> None:
@@ -550,10 +550,7 @@ def _recover_forward_operations(project: Path, state_path: Path, state: dict[str
         elif not source_exists and destination_exists:
             _set_operation_status(state_path, state, FORWARD_OPERATIONS, index, "reversed")
         elif source_exists and destination_exists:
-            if status in {"moving", "reversing"}:
-                _set_operation_status(state_path, state, FORWARD_OPERATIONS, index, "reversed")
-            else:
-                raise RuntimeError(f"Recovery cannot determine directory ownership: {source} and {destination}")
+            raise RuntimeError(f"Recovery cannot determine directory ownership: {source} and {destination}")
         elif status in {"moving", "reversing"}:
             raise RuntimeError(f"Completed journal move lost both paths: {source} and {destination}")
 
@@ -665,7 +662,8 @@ def _restore_new_state(workspace: Path, state_path: Path) -> None:
         _recover_forward_operations(project, state_path, state)
         _restore_tracked_files(project, state)
         _cleanup_state_files(project, state, state_path)
-    except (json.JSONDecodeError, KeyError, OSError, TypeError, ValueError, RuntimeError):
+    except (KeyError, TypeError, ValueError, RuntimeError) as exc:
+        print(f"Quarantining unusable recovery journal {state_path}: {exc}", file=sys.stderr, flush=True)
         _quarantine_corrupt_state(workspace, state_path)
 
 
@@ -715,7 +713,8 @@ def _restore_legacy(workspace: Path, marker: Path) -> None:
             _quarantine(workspace, [library, jazzy, target, *prior])
         _legacy_tracked_restore(workspace, project, distro)
         marker.unlink(missing_ok=True)
-    except (json.JSONDecodeError, OSError, TypeError, ValueError, RuntimeError):
+    except (TypeError, ValueError, RuntimeError) as exc:
+        print(f"Quarantining unusable legacy distro marker {marker}: {exc}", file=sys.stderr, flush=True)
         _quarantine_corrupt_state(workspace, marker)
 
 
