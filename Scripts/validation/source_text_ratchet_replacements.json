@@ -571,9 +571,9 @@
       "validation_flag": "--phase111f",
       "class": "HARNESS",
       "base_signature": "3e027c50f8851b481ebd9e431aaaee643e819f9efaf3f1ddeba0f041eb45cd1b",
-      "head_signature": "7e43febeca215891d6c09c867453ce3d68f18cfa2e4706bbabdde4e8574d39f6",
-      "reason": "Plan 228 Wave 1: bind exact validation harness after migrating UNRESOLVED assertions (-17 U, 0 Class C/A/B delta).",
-      "replacement": "Ros2BridgeContractBehaviorTests (bridge-unit), Ros2BridgeRetirementLifecycleTests, VideoSidecarContractBehaviorTests (sdk-xunit)"
+      "head_signature": "163aeea103cf7dcf20ec125d93892b6bde96351f7369ae3d1c5cd79bb8a173fd",
+      "reason": "Plan 228 Wave 1: bind exact validation harness after migrating UNRESOLVED assertions (-6 U, 0 Class C/A/B delta).",
+      "replacement": "VideoSidecarContractBehaviorTests (sdk-xunit)"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115HValidation.cs",
@@ -5284,10 +5284,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_16Validation.cs",
       "validation_flag": "--phase134-16",
       "class": "HARNESS",
-      "base_signature": "3191694a1c26408f2ac3fa278f5217f4cee48cfa65d804c3dccccf7bd5391127",
-      "head_signature": "820d51655554464a0eedb5330e9d33e460866685b4e6202102a3f44bb4d21b0d",
-      "reason": "Plan 228 Wave 1: bind exact validation harness after migrating UNRESOLVED assertions (-11 U, 0 Class C/A/B delta).",
-      "replacement": "Ros2BridgeContractBehaviorTests (bridge-unit), Ros2BridgeCommandOutputTests, Ros2BridgeRetirementLifecycleTests"
+      "base_signature": "0d9fffc67fb5096069e475651bfd3bd8a70a3859bd0c4d7f6a1532839e68c598",
+      "head_signature": "3191694a1c26408f2ac3fa278f5217f4cee48cfa65d804c3dccccf7bd5391127",
+      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
+      "replacement": "--phase134-16"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/FoxRunGenerationHostOptimizationTests.cs",
@@ -7194,9 +7194,9 @@
       "validation_flag": "--phase100",
       "class": "HARNESS",
       "base_signature": "73c753c054b478fad699dac6336af126908990e7a958bd465b659524a6a3aa58",
-      "head_signature": "119a65a0274e85205d9d6f2741315cf746b9a94ded288efade22bbd778d4b14b",
-      "reason": "Plan 228 Wave 1: bind exact validation harness after migrating UNRESOLVED assertions (-19 U, 0 Class C/A/B delta).",
-      "replacement": "Ros2BridgeContractBehaviorTests (bridge-unit), Ros2BridgeRetirementLifecycleTests, VideoSidecarContractBehaviorTests (sdk-xunit)"
+      "head_signature": "3271a00e1a060ef376eb61dd5d2126df8d1324ef79db52a09fab20b9f7c62d06",
+      "reason": "Plan 228 Wave 1: bind exact validation harness after migrating UNRESOLVED assertions (-6 U, 0 Class C/A/B delta).",
+      "replacement": "VideoSidecarContractBehaviorTests (sdk-xunit)"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_5Validation.cs",
@@ -7480,6 +7480,7 @@
       "Unity.FoxgloveSDK.UnitTests.ProtoSchemaCatalogTests.TryGetByClrTypeResolvesBundledFoxgloveMessage",
       "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainCountsTimestampedUnitsWithoutTimestampsAgainstBudget",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayCallbackQueueOverflowDropsAtomicBatchAndLogsWarning",
+      "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayCallbacksExecuteOutsideReplayEngineLockForConcurrentThreads",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayCallbacksMayReenterSeekEngineAndDisableWithoutDeadlock",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayChannelBehaviorSummaryIsKeyedByChannelIdRatherThanTopic",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayEnableEnforcesStrictWarnAndOffSchemaIdentityModes",
