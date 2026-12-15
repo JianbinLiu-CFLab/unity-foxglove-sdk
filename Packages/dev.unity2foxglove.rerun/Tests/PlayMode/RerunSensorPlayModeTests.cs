@@ -1,0 +1,230 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using NUnit.Framework;
+using Unity.FoxgloveSDK.Components;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
+{
+    public sealed class RerunSensorPlayModeTests
+    {
+        [UnityTest]
+        public IEnumerator DualOutputSharesOneSensorCapture() => CaptureSensors(true, true);
+
+        [UnityTest]
+        public IEnumerator RerunOnlyCapturesWithoutSubscribers() => CaptureSensors(false, true);
+
+        [UnityTest]
+        public IEnumerator UnselectedSensorsStayIdle() => CaptureSensors(false, false);
+
+        private static IEnumerator CaptureSensors(bool paired, bool selected)
+        {
+            Assert.That(SystemInfo.supportsAsyncGPUReadback, Is.True, "A graphics device with GPU readback is required.");
+            var destination = Environment.GetEnvironmentVariable("RERUN_SENSOR_CAPTURE_DIR");
+            var root = Path.Combine(destination ?? Application.temporaryCachePath,
+                (paired ? "paired-" : selected ? "solo-" : "idle-") + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            var host = new GameObject("sensor-manager");
+            var rig = new GameObject("rig");
+            host.SetActive(false);
+            rig.SetActive(false);
+            var originalScale = Time.timeScale;
+            try
+            {
+                Time.timeScale = 0;
+                var manager = host.AddComponent<FoxgloveManager>();
+                var provider = host.AddComponent<RerunTransportProvider>();
+                provider.ConfigureFileOnly("unity-sensors", Path.Combine(root, "sensors.rrd"), 128, 8, 5000);
+                var ids = new List<string>();
+                if (paired) ids.Add(FoxgloveWebSocketTransport.Id);
+                if (selected) ids.Add(provider.Id.Value);
+                manager.ConfigureFoxRunTransports(ids, false, null);
+                var listener = new TcpListener(IPAddress.Loopback, 0);
+                listener.Start();
+                AssignSensor(manager, "_port", ((IPEndPoint)listener.LocalEndpoint).Port);
+                listener.Stop();
+                AssignSensor(manager, "_foxgloveOutputEnabled", paired);
+                AssignSensor(manager, "_enableRecording", paired);
+                AssignSensor(manager, "_recordingDirectory", root);
+                host.SetActive(true);
+                yield return null;
+                Assert.That(manager.LastFoxRunTransportSessionCaptureError, Is.Null);
+                Assert.That(manager.ActiveFoxRunTransportSession, Is.Not.Null);
+                Assert.That(manager.IsRunning, Is.EqualTo(paired));
+
+                var camera = rig.AddComponent<Camera>();
+                camera.enabled = false;
+                var image = AttachPublisher<FoxgloveCameraPublisher>(rig, manager, "/image");
+                AssignSensor(image, "_width", 64);
+                AssignSensor(image, "_height", 48);
+                AssignSensor(image, "_useAsyncJpeg", paired);
+                AssignSensor(image, "_frameId", "eye");
+                var lens = AttachPublisher<FoxgloveCameraCalibrationPublisher>(rig, manager, "/lens");
+                AssignSensor(lens, "_sourceCamera", camera);
+                AssignSensor(lens, "_widthOverride", 64u);
+                AssignSensor(lens, "_heightOverride", 48u);
+                AssignSensor(lens, "_frameId", "eye");
+                var tf = AttachPublisher<FoxgloveTransformPublisher>(rig, manager, "/tf");
+                AssignSensor(tf, "_childFrameId", "eye");
+                var cube = AttachPublisher<FoxgloveSceneCubePublisher>(rig, manager, "/scene");
+                AssignSensor(cube, "_frameId", "eye");
+                AssignSensor(cube, "_entityId", "target");
+                var scan = AttachPublisher<FoxgloveLaserScanPublisher>(rig, manager, "/scan");
+                AssignSensor(scan, "_frameId", "eye");
+                var cloud = AttachPublisher<FoxglovePointCloudPublisher>(rig, manager, "/points");
+                AssignSensor(cloud, "_outputMode", PointCloudOutputMode.Raw);
+                AssignSensor(cloud, "_publishRateHz", 0f);
+                var lidar = rig.AddComponent<VirtualLidar>();
+                AssignSensor(lidar, "_manager", manager);
+                AssignSensor(lidar, "_pointCloudPublisher", cloud);
+                AssignSensor(lidar, "_frameId", "eye");
+                AssignSensor(lidar, "_profileSource", VirtualLidar.ProfileSource.Custom);
+                AssignSensor(lidar, "_customPixelsPerColumn", 2);
+                AssignSensor(lidar, "_customColumnsPerFrame", 16);
+                AssignSensor(lidar, "_customScanRateHz", 10f);
+                AssignSensor(lidar, "_columnStep", 1);
+                AssignSensor(lidar, "_layerMask", (LayerMask)(1 << 8));
+                rig.AddComponent<Rigidbody>().isKinematic = true;
+                var imu = rig.AddComponent<VirtualImu>();
+                AssignSensor(imu, "_manager", manager);
+                AssignSensor(imu, "_frameId", "eye");
+                AssignSensor(imu, "_topic", "/imu");
+                AssignSensor(imu, "_targetRateHz", 0);
+                var images = new List<byte[]>();
+                var nativeImu = new List<ulong>();
+                if (paired)
+                {
+                    image.SensorCompressedImageReady += frame => images.Add(frame.Data);
+                    imu.ImuNativeFrameReady += frame => nativeImu.Add(frame.UnixNs);
+                }
+
+                EncloseRig(host);
+                rig.SetActive(true);
+                yield return null;
+                TickOnce(tf);
+                TickOnce(lens);
+                TickOnce(cube);
+                TickOnce(scan);
+                TickOnce(image, "LateUpdate");
+                RunSensorTick(imu, "FixedUpdate");
+                RunSensorTick(imu, "FixedUpdate");
+                RunSensorTick(imu, "Update");
+
+                AssignSensor(cloud, "_publishOnEnable", true);
+                RunSensorTick(lidar, "FixedUpdate");
+                AssignSensor(lidar, "_prevFixedTime", Time.fixedTimeAsDouble - 0.11);
+                RunSensorTick(lidar, "FixedUpdate");
+                var scheduler = SensorValue(lidar, "_scanScheduler");
+                Assert.That(SensorValue(scheduler, "_nextPendingScanId"), Is.EqualTo(selected ? 1 : 0));
+                var deadline = Time.realtimeSinceStartupAsDouble + 15;
+                while (selected && lidar.LastFrame == null && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    yield return null;
+                    RunSensorTick(lidar, "FixedUpdate");
+                }
+                if (selected)
+                {
+                    Assert.That(lidar.LastFrame, Is.Not.Null);
+                    Assert.That(lidar.LastFrame.Points.Count, Is.Positive);
+                    Assert.That(SensorValue(scheduler, "_nextPendingScanId"), Is.EqualTo(1));
+                }
+                if ((ulong)SensorValue(cloud, "_ordinaryTransportSequence") == 0)
+                    RunSensorTick(cloud, "Update");
+                Assert.That(SensorValue(cloud, "_ordinaryTransportSequence"), Is.EqualTo(selected ? 1UL : 0UL));
+                AssignSensor(cloud, "_publishOnEnable", false);
+                while (selected && (ulong)SensorValue(image, "_lastPublishedCaptureUnixNs") == 0
+                    && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+
+                var resources = SensorValue(image, "_captureResources");
+                Assert.That(SensorValue(resources, "_readbackCount"), Is.EqualTo(selected ? 1 : 0));
+                var worker = SensorValue(SensorValue(image, "_jpegPublishPipeline"), "_jpegPipeline");
+                var syncCount = (int)SensorValue(resources, "_synchronousEncodeCount");
+                var asyncCount = worker == null ? 0 : (int)SensorValue(worker, "_workerEncodeCount");
+                Assert.That(syncCount, Is.EqualTo(selected && !paired ? 1 : 0));
+                Assert.That(asyncCount, Is.EqualTo(paired ? 1 : 0));
+                Assert.That(images.Count, Is.EqualTo(paired ? 1 : 0));
+                Assert.That(nativeImu.Count, Is.EqualTo(paired ? 1 : 0));
+                Assert.That(SensorValue(imu, "_providerSequence"), Is.EqualTo(selected ? 1UL : 0UL));
+                rig.SetActive(false);
+                host.SetActive(false);
+                if (selected)
+                    RerunSensorRecordings.Verify(root, paired, images.SingleOrDefault(), nativeImu.SingleOrDefault());
+                else
+                    Assert.That(Directory.GetFiles(root), Is.Empty);
+            }
+            finally
+            {
+                Time.timeScale = originalScale;
+                UnityEngine.Object.DestroyImmediate(rig);
+                UnityEngine.Object.DestroyImmediate(host);
+                if (destination == null)
+                    Directory.Delete(root, true);
+            }
+        }
+
+        private static T AttachPublisher<T>(GameObject rig, FoxgloveManager manager, string topic)
+            where T : FoxglovePublisherBase
+        {
+            var publisher = rig.AddComponent<T>();
+            AssignSensor(publisher, "_manager", manager);
+            AssignSensor(publisher, "_topic", topic);
+            AssignSensor(publisher, "_publishOnEnable", false);
+            AssignSensor(publisher, "_encodingOverride", PublisherEncodingOverride.Protobuf);
+            AssignSensor(publisher, "_publishRateSource", PublisherRateSource.OverrideLocal);
+            AssignSensor(publisher, "_publishRateHz", 1000f);
+            return publisher;
+        }
+
+        private static void TickOnce(FoxglovePublisherBase publisher, string method = "Update")
+        {
+            AssignSensor(publisher, "_publishOnEnable", true);
+            RunSensorTick(publisher, method);
+            AssignSensor(publisher, "_publishOnEnable", false);
+        }
+
+        private static void EncloseRig(GameObject host)
+        {
+            foreach (var axis in new[] { Vector3.right, Vector3.up, Vector3.forward })
+            foreach (var side in new[] { -1, 1 })
+            {
+                var wall = new GameObject("range-target");
+                wall.layer = 8;
+                wall.transform.SetParent(host.transform);
+                wall.transform.position = axis * (5 * side);
+                wall.AddComponent<BoxCollider>().size = Vector3.one * 11 - axis * 10.9f;
+            }
+            Physics.SyncTransforms();
+        }
+
+        private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        private static void RunSensorTick(object source, string name)
+            => source.GetType().GetMethod(name, Flags).Invoke(source, null);
+
+        private static FieldInfo SensorMember(object source, string name)
+        {
+            for (var type = source.GetType(); type != null; type = type.BaseType)
+            {
+                var field = type.GetField(name, Flags);
+                if (field != null) return field;
+            }
+            throw new MissingFieldException(source.GetType().FullName, name);
+        }
+
+        private static void AssignSensor(object source, string name, object value)
+            => SensorMember(source, name).SetValue(source, value);
+
+        private static object SensorValue(object source, string name) => SensorMember(source, name).GetValue(source);
+    }
+}

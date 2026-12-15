@@ -599,6 +599,7 @@ jobs:
             build/226b/rerun-integration/summary.json
             build/226b/rerun-integration/*/*.log
             build/226b/rerun-integration/*/editmode-results.xml
+            build/226b/rerun-integration/*/sensors-*/playmode-results.xml
             build/226b/rerun-integration/**/*.rrd
             build/226b/rerun-integration/**/*.mcap
           if-no-files-found: warn

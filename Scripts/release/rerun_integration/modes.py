@@ -15,6 +15,7 @@ from .checks import (
     assert_positive_ownership,
     parse_nunit_results,
     verify_player_rrd,
+    verify_sensor_rrds,
 )
 from .common import CAPTURE_PREFIX, MACRO, SAMPLES_PREFIX, run_logged, unity_command
 
@@ -93,6 +94,37 @@ def _run_editmode_tests(
     if test_code != 0 or not tests.is_file():
         raise RuntimeError(f"{mode} Unity EditMode tests failed, see {test_log}")
     return tests, parse_nunit_results(tests, required_markers=_REQUIRED_TEST_MARKERS.get(mode, ()))
+
+
+def run_sensor_playmode(
+    unity: Path, project: Path, environment: dict[str, str], timeout: int, output: Path,
+) -> dict[str, object]:
+    """Require hardware-backed sensor tests and fresh paired, solo and idle output."""
+    capture = Path(tempfile.mkdtemp(prefix="sensors-", dir=output))
+    tests = capture / "playmode-results.xml"
+    log = output / "sensor-playmode.log"
+    command = [
+        str(unity), "-batchmode", "-runTests", "-testPlatform", "PlayMode",
+        "-assemblyNames", "Unity.FoxgloveSDK.Rerun.PlayModeTests",
+        "-testResults", str(tests), "-projectPath", str(project), "-logFile", str(log),
+    ]
+    code, _ = run_logged(command, log, dict(environment, RERUN_SENSOR_CAPTURE_DIR=str(capture)), timeout)
+    if code != 0 or not tests.is_file():
+        raise RuntimeError(f"Unity sensor PlayMode tests failed, see {log}")
+    summary = parse_nunit_results(tests, required_markers=(
+        "DualOutputSharesOneSensorCapture", "RerunOnlyCapturesWithoutSubscribers", "UnselectedSensorsStayIdle",
+    ))
+    recordings = []
+    for label, expected_rrd, expected_mcap in (("paired", 1, 1), ("solo", 1, 0), ("idle", 0, 0)):
+        folders = list(capture.glob(label + "-*"))
+        rrd = list(capture.glob(label + "-*/*.rrd"))
+        mcap = list(capture.glob(label + "-*/*.mcap"))
+        if (len(folders) != 1 or len(rrd) != expected_rrd or len(mcap) != expected_mcap
+                or any(item.stat().st_size == 0 for item in rrd + mcap)):
+            raise RuntimeError(f"Unexpected {label} sensor evidence in {capture}")
+        recordings.extend(rrd)
+    verify_sensor_rrds(recordings)
+    return {"sensor_tests": summary, "sensor_test_results": str(tests), "sensor_captures": str(capture)}
 
 
 def _collect_sample_evidence(evidence: Path) -> dict[str, object]:
@@ -178,6 +210,7 @@ def run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: i
     }
     if mode == "combined-positive":
         result.update(_collect_sample_evidence(Path(environment["RERUN_VALIDATION_OUTPUT"])))
+        result.update(run_sensor_playmode(unity, project, environment, timeout, output))
     if run_il2cpp:
         result.update(_build_and_capture_player(unity, project, mode, environment, timeout, output))
     return result

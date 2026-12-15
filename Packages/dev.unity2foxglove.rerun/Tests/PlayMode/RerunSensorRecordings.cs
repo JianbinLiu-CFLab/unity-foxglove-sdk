@@ -1,0 +1,111 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Apache.Arrow;
+using Apache.Arrow.Ipc;
+using NUnit.Framework;
+using Unity.FoxgloveSDK.IO;
+using Unity.RerunSDK.IO.Rrd;
+using Log = global::Rerun.LogMsg.V1Alpha1;
+
+namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
+{
+    internal static class RerunSensorRecordings
+    {
+        private static readonly Dictionary<string, string> Topics = new Dictionary<string, string>
+        {
+            ["frames/eye"] = "/tf",
+            ["frames/eye/optical"] = "/lens",
+            ["frames/eye/optical/pinhole"] = "/lens",
+            ["frames/eye/optical/pinhole/image/image"] = "/image",
+            ["frames/eye/points/points"] = "/points",
+            ["frames/eye/scan/scan"] = "/scan",
+            ["frames/eye/scene/scene/target/boxes"] = "/scene",
+            ["frames/eye/imu/imu/orientation"] = "/imu",
+            ["frames/eye/imu/imu/angular_velocity/x"] = "/imu",
+            ["frames/eye/imu/imu/angular_velocity/y"] = "/imu",
+            ["frames/eye/imu/imu/angular_velocity/z"] = "/imu",
+            ["frames/eye/imu/imu/linear_acceleration/x"] = "/imu",
+            ["frames/eye/imu/imu/linear_acceleration/y"] = "/imu",
+            ["frames/eye/imu/imu/linear_acceleration/z"] = "/imu"
+        };
+
+        internal static void Verify(string root, bool paired, byte[] nativeImage, ulong nativeImu)
+        {
+            var files = Directory.GetFiles(root, "*.mcap");
+            Assert.That(files.Length, Is.EqualTo(paired ? 1 : 0));
+            var recorded = paired ? ReadSensorsMcap(files.Single()) : null;
+            if (paired)
+            {
+                var image = global::Foxglove.CompressedImage.Parser.ParseFrom(recorded["/image"].Data);
+                Assert.That(image.Data.ToByteArray(), Is.EqualTo(nativeImage));
+                Assert.That(recorded["/imu"].LogTime, Is.EqualTo(nativeImu));
+            }
+
+            var entities = new HashSet<string>();
+            using var input = new BinaryReader(File.OpenRead(Directory.GetFiles(root, "*.rrd").Single()));
+            input.BaseStream.Position = RrdConstants.StreamHeaderSize;
+            while (true)
+            {
+                var kind = input.ReadUInt64();
+                var bytes = input.ReadBytes(checked((int)input.ReadUInt64()));
+                if (kind == RrdConstants.MsgKindEnd) break;
+                if (kind != RrdConstants.MsgKindArrowMsg) continue;
+                var message = Log.ArrowMsg.Parser.ParseFrom(bytes);
+                using var ipc = new ArrowStreamReader(new MemoryStream(message.Payload.ToByteArray()));
+                using var row = ipc.ReadNextRecordBatch();
+                var path = row.Schema.Metadata["rerun:entity_path"];
+                Assert.That(entities.Add(path), Is.True, path);
+                Assert.That(row.Length, Is.EqualTo(1), path);
+                var source = ((TimestampArray)row.Column("source_time")).Values[0];
+                Assert.That(source, Is.Positive, path);
+                Assert.That(((Int64Array)row.Column("log_tick")).Values[0], Is.EqualTo(1), path);
+                if (paired)
+                    Assert.That((ulong)source, Is.EqualTo(recorded[Topics[path]].LogTime), path);
+
+                switch (Topics[path])
+                {
+                    case "/image" when path.EndsWith("/image", StringComparison.Ordinal):
+                        var blob = (ListArray)((ListArray)row.Column("EncodedImage:blob")).Values;
+                        var jpeg = ((UInt8Array)blob.Values).Values.ToArray();
+                        Assert.That(jpeg.Length, Is.GreaterThan(4));
+                        Assert.That(jpeg[0], Is.EqualTo(255));
+                        if (paired) Assert.That(jpeg, Is.EqualTo(nativeImage));
+                        break;
+                    case "/points":
+                    case "/scan":
+                        var points = SensorFloats(row, "Points3D:positions");
+                        Assert.That(points.Length, Is.Positive);
+                        Assert.That(points.All(value => !float.IsNaN(value) && !float.IsInfinity(value)), Is.True);
+                        break;
+                    case "/scene":
+                        Assert.That(SensorFloats(row, "Boxes3D:half_sizes"), Is.EqualTo(new[] { 0.5f, 0.5f, 0.5f }));
+                        break;
+                    case "/lens" when path.EndsWith("/pinhole", StringComparison.Ordinal):
+                        Assert.That(SensorFloats(row, "Pinhole:resolution"), Is.EqualTo(new[] { 64f, 48f }));
+                        break;
+                }
+            }
+            Assert.That(entities, Is.EquivalentTo(Topics.Keys));
+        }
+
+        private static float[] SensorFloats(RecordBatch row, string name)
+            => ((FloatArray)((FixedSizeListArray)((ListArray)row.Column(name)).Values).Values).Values.ToArray();
+
+        private static Dictionary<string, McapMessage> ReadSensorsMcap(string path)
+        {
+            using var stream = File.OpenRead(path);
+            using var reader = new McapReader(stream);
+            var summary = reader.ReadSummary();
+            var channels = summary.Channels.ToDictionary(c => c.Id, c => c.Topic);
+            var messages = reader.ReadSequentialMessages(summary.DataSectionEndOffset)
+                .Where(m => Topics.ContainsValue(channels[m.ChannelId])).ToDictionary(m => channels[m.ChannelId]);
+            Assert.That(messages.Keys, Is.EquivalentTo(Topics.Values.Distinct()));
+            return messages;
+        }
+    }
+}

@@ -58,10 +58,52 @@ become (-x, -y, z, w). Canonical Transform3D payloads are already right-handed.
 
 The Manager supplies one nanosecond timestamp to the capture. Rerun stores it
 as `source_time`. The `log_tick` timeline preserves a generated object
-sequence when available. Other captures use a zero-based per-topic counter
-that restarts with each Manager transport session. MCAP assigns a separate
+sequence when available. Other generated captures use a zero-based per-topic
+counter that restarts with each Manager transport session. Ordinary sensor
+publishers supply their own sequence starting at one. MCAP assigns a separate
 per-channel sequence on recording. Drops and suppressed outputs can make
 recorded message counts differ.
+
+## Unity sensor output
+
+Choose `unity2foxglove.rerun` in the Manager default publish list. Ordinary
+publishers use this list even when an unrelated FoxRun topic overrides it.
+Enable recording on the Foxglove output for paired MCAP and RRD captures.
+For RRD alone, disable Foxglove output and leave the Rerun provider enabled.
+A selected sensor reuses the same capture timestamp and payload for its
+outputs. The adapter reads typed values before wire serialization.
+
+| Input | Rerun representation | Limits |
+| --- | --- | --- |
+| FrameTransform | Transform3D at `frames/<child>` with an explicit parent frame | Use distinct, nonempty parent and child IDs. Parent transforms may arrive later. |
+| JPEG camera | EncodedImage below `frames/<frame>/optical/pinhole/image/<topic>` | Preserves compressed bytes. Raw RGB and H.264/H.265 are unsupported. |
+| Camera calibration | Pinhole under the same optical frame as the image | Use matching frame IDs, positive focal lengths, zero skew and zero distortion. Empty, none and plumb_bob models are accepted. Unchanged intrinsics are reused. |
+| Raw and packed point clouds | Points3D with the same XYZ and color rules as Native PointCloud2 below | Identity pose for raw clouds. VirtualLidar returns forward-left-up data. Draco is unsupported. |
+| LaserScan | Points3D in the scan frame | Identity pose. The projection ignores invalid and nonpositive ranges while preserving beam angles. |
+| VirtualImu | Angular velocity and linear acceleration as scalar axes, plus valid orientation as Transform3D | Samples use the shared sensor clock. Components enter the queue separately. |
+| SceneUpdate | Boxes3D with half sizes and LineStrips3D with transformed vertices | Named, frame-attached permanent entities. Use unindexed line strips with a single color. No deletion, expiry, indexed geometry, line width or other primitives. |
+
+Frame path segments keep ASCII letters and digits. Other UTF-8 bytes use
+`_HH` escapes. Forward-left-up coordinates map to `(-y, z, -x)`. The
+camera optical frame rotates 180 degrees about X. Check the provider
+diagnostic `RERUN_SENSOR` for unsupported modes and invalid input. One
+rejected shape rejects the scene update before writing. Queue saturation
+can still drop individual rows of a multi-row measurement.
+
+### Mapping an application value
+
+Register an exact type on the provider before enabling its Manager. For a
+project type named `Distance` with a `Millimeters` property, use
+
+```csharp
+provider.Mappings.RegisterScalar<Distance>(d => d.Millimeters * 0.001);
+```
+
+`RegisterText<T>` and `RegisterUnityPose<T>` accept converters returning
+`string` and `UnityEngine.Pose`. These mappings apply to typed values supplied
+by ordinary publishers and compatible generated producers. A session takes
+a snapshot of its provider's mappings. Later registrations apply on the
+next capture. Built-in mappings cannot be replaced.
 
 ## ROS2 sensor input
 
