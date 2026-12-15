@@ -46,7 +46,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ConditionDiagnosticsUseStableIds()
         {
-            var generator = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
             var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
             var invalidOnlyIf = FoxRunGenerationModelValidator.Validate(new FoxRunGenerationModel(new[]
             {
@@ -66,10 +65,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(invalidOnlyIf.Any(diagnostic => diagnostic.Id == "FOXRUN015" && diagnostic.MemberName == "_speed"),
                 "163-23B-1: invalid OnlyIf condition names use FOXRUN015");
-            Check(generator.Contains("ResolveConditionMemberKind", StringComparison.Ordinal)
-                  && generator.Contains("FoxRunNamedArgumentPresence.OnlyIf", StringComparison.Ordinal)
-                  && generator.Contains("SpecialType.System_Boolean", StringComparison.Ordinal),
-                "163-23B-2: Roslyn generator resolves OnlyIf members and requires bool");
+            // 163-23B-2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
             Check(validator.Contains("FoxRun OnlyIf condition member name is invalid or missing.", StringComparison.Ordinal)
                   && validator.Contains("FoxRun OnlyIf must name a bool field, bool property, or zero-argument bool method.", StringComparison.Ordinal),
                 "163-23B-3: shared validator distinguishes missing and non-bool OnlyIf members");
@@ -77,27 +73,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void DescriptorCarrierChunksLargeJson()
         {
-            var generator = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
-
-            Check(generator.Contains("if (escaped.Length > 60000)", StringComparison.Ordinal)
-                  && generator.Contains("ChunkedDescriptorCarrierSource(escaped)", StringComparison.Ordinal),
-                "163-23C-1: descriptor carrier switches to chunked output before the IL string limit");
-            Check(generator.Contains("private const string DescriptorJsonPart", StringComparison.Ordinal)
-                  && generator.Contains("public static readonly string DescriptorJson = string.Concat", StringComparison.Ordinal),
-                "163-23C-2: chunked descriptor carrier keeps per-string constants below the large literal limit");
-            Check(generator.Contains("public static readonly string DescriptorJson = \\\"", StringComparison.Ordinal),
-                "163-23C-3: small descriptor carrier uses the same readonly API shape");
+            // 163-23C-1, 163-23C-2, and 163-23C-3 are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void UnknownGeneratorDiagnosticsFailClosed()
         {
-            var generator = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
-
-            Check(generator.Contains("UnknownFoxRunDiagnostic(string id)", StringComparison.Ordinal)
-                  && generator.Contains("UnknownFoxServiceDiagnostic(string id)", StringComparison.Ordinal),
-                "163-23D-1: source generator has fallback descriptors for unmapped diagnostics");
-            Check(!generator.Contains("throw new ArgumentOutOfRangeException(nameof(id)", StringComparison.Ordinal),
-                "163-23D-2: unmapped generator diagnostics no longer crash source generation");
+            // 163-23D-1 and 163-23D-2 are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void AnalyzerReleaseTrackingPreservesHistory()

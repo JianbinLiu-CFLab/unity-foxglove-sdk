@@ -104,10 +104,7 @@ namespace Unity.FoxgloveSDK.Tests
                 File.Delete(tmp);
             }
 
-            var replayController = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            Check(replayController.Contains("History(")
-                  && replayController.Contains("ScrubHistoryMaxMessagesPerRequest"),
-                "55B-4: ReplayController pushes the panel history cap into the engine query");
+            // 55B-4 is covered behaviorally by ReplayCallbackAndSessionContractTests.
         }
 
         private static void VerifyPlaybackClockRestartsFromBeginningAfterEnded()

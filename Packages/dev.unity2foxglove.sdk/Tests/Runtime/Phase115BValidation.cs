@@ -264,12 +264,7 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(RepoFileExists(path), "115B-D1: required source file exists: " + path);
             }
 
-            var replay = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            Check(replay.Contains("identityMode = SchemaIdentityMode.Strict", StringComparison.Ordinal)
-                  && replay.Contains("SchemaIdentityMode.Off", StringComparison.Ordinal)
-                  && replay.Contains("SchemaIdentityMode.Warn", StringComparison.Ordinal)
-                  && replay.Contains("LastEnableHadSchemaMismatch", StringComparison.Ordinal),
-                "115B-D2: ReplayController exposes policy-aware Off/Warn/Strict schema guard behavior");
+            // 115B-D2 is covered behaviorally by ReplayCallbackAndSessionContractTests.
 
             var setup = ReadRepoText(ManagerSetupPath);
             var server = ReadRepoText(ManagerServerPath);

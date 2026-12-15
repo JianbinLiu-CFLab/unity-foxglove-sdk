@@ -52,16 +52,7 @@ namespace Unity.FoxgloveSDK.Tests
             var snap = backend.GetStatsSnapshot();
             Check(snap.MaxClients == 2, "134-6A-4: transport stats expose configured max-client budget");
             Check(snap.TotalRejectedClients == 0, "134-6A-5: transport stats expose rejected-client counter");
-
-            var backendSource = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            Check(backendSource.Contains("private readonly object _clientAdmissionLock", StringComparison.Ordinal)
-                  && backendSource.Contains("private bool TryRegisterClient", StringComparison.Ordinal),
-                "134-6A-6: backend registers active clients through a bounded admission gate");
-            var handshakeSource = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
-            Check(backendSource.Contains("HasClientCapacityForHandshake", StringComparison.Ordinal)
-                  && backendSource.Contains("_handshakeHandler.Handshake(stream, HasClientCapacityForHandshake)", StringComparison.Ordinal),
-                "134-6A-7: the backend supplies a capacity check during the handshake");
+            // 134-6A-6 and 134-6A-7 are covered behaviorally by ManagedWebSocketAndRuntimeContractTests.
         }
 
         private static void VerifyManagedBackendRejectsOverBudgetClient()
@@ -134,11 +125,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(certSource.Contains("MaxRequestHeaders = 100", StringComparison.Ordinal)
                   && certSource.Contains("headerCount > MaxRequestHeaders", StringComparison.Ordinal),
                 "134-6C-4: certificate distributor bounds HTTP header count");
-            Check(backendSource.Contains("StopDisconnectWaitMs", StringComparison.Ordinal)
-                  && backendSource.Contains("StopForcedCloseWaitMs", StringComparison.Ordinal)
-                  && backendSource.Contains("forcing network close", StringComparison.Ordinal)
-                  && backendSource.Contains("WaitForClientHandlers(clientHandlers)", StringComparison.Ordinal),
-                "134-6C-5: managed WebSocket Stop forces network close and joins tracked handlers");
+            // 134-6C-5 is covered behaviorally by ManagedWebSocketAndRuntimeContractTests.
             Check(connectionSource.Contains("nowMs - _connectedAtMs", StringComparison.Ordinal),
                 "134-6C-6: connection duration uses monotonic time instead of wall-clock deltas");
             Check(connectionSource.Contains("Stopwatch.GetTimestamp() / StopwatchTicksPerMillisecond", StringComparison.Ordinal),

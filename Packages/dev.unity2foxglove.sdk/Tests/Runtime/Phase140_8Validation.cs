@@ -113,12 +113,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             Check(McapRecorder.DefaultChunkSizeBytes == McapWriterOptions.DefaultChunkSizeBytes,
                 "140-8E-1: recorder legacy default chunk size stays aligned with writer options");
-
-            var source = PhaseValidationSourceHelpers.ReadMcapRecorderSources();
-            Check(source.Contains(
-                    "public const int DefaultChunkSizeBytes = McapWriterOptions.DefaultChunkSizeBytes;",
-                    StringComparison.Ordinal),
-                "140-8E-2: recorder default chunk size is an alias, not an independent literal");
+            // 140-8E-2 is covered behaviorally by McapRecorderContractBehaviorTests.
         }
 
         private static void SegmentCompressionRoundTripsWithoutCopyPatterns()
@@ -157,37 +152,18 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RecorderReusesChannelScratchAndTopicSignature()
         {
-            var source = PhaseValidationSourceHelpers.ReadMcapRecorderSources();
-            Check(source.Contains("private readonly HashSet<ushort> _seenChannelIds = new();", StringComparison.Ordinal)
-                  && source.Contains("private readonly List<ChannelWriteState> _allChannelWriteStates = new();", StringComparison.Ordinal)
-                  && !source.Contains("var seen = new HashSet<ushort>();", StringComparison.Ordinal),
-                "140-8H-1: recorder reuses explicit channel-state scratch collections");
-            Check(source.Contains("CreateTopicSignature(", StringComparison.Ordinal)
-                  && !source.Contains("var incoming = new TopicSignature", StringComparison.Ordinal),
-                "140-8H-2: topic routing constructs one reusable signature instead of dead duplicate hashes");
+            // 140-8H-1 and 140-8H-2 are covered behaviorally by McapRecorderContractBehaviorTests.
         }
 
         private static void RecorderResourceAndScratchGuards()
         {
             var source = PhaseValidationSourceHelpers.ReadMcapRecorderSources();
 
-            Check(source.Contains("private readonly MemoryStream _chunkBuf;", StringComparison.Ordinal),
-                "173-025A: recorder chunk buffer ownership is readonly");
+            // 173-025A, 173-025C, 173-025D, and 173-025E are covered behaviorally by McapRecorderContractBehaviorTests.
             Check(!source.Contains("[ThreadStatic] private static SHA256", StringComparison.Ordinal)
                   && source.Contains("private static readonly SHA256 SharedSha256 = SHA256.Create();", StringComparison.Ordinal)
                   && source.Contains("private static readonly object Sha256Gate = new object();", StringComparison.Ordinal),
                 "173-025B: recorder SHA256 reuse avoids undisposed thread-static instances");
-            Check(!source.Contains("static readonly Dictionary<string, string> EmptyChannelMetadata", StringComparison.Ordinal)
-                  && source.Contains("CreateEmptyChannelMetadata() => new Dictionary<string, string>()", StringComparison.Ordinal),
-                "173-025C: recorder avoids shared mutable empty channel metadata");
-            Check(source.Contains("FillAndGetScratchChannelWriteStates()", StringComparison.Ordinal)
-                  && source.Contains("System.Diagnostics.Debug.Assert(Monitor.IsEntered(_lock));", StringComparison.Ordinal)
-                  && !source.Contains("AllChannelWriteStates()", StringComparison.Ordinal),
-                "173-025D: recorder scratch channel list is named and lock-asserted");
-            Check(source.Contains("public ulong MsgCount;", StringComparison.Ordinal)
-                  && source.Contains("map.MsgCount++;", StringComparison.Ordinal)
-                  && source.Contains("counts[state.McapId] = state.MsgCount;", StringComparison.Ordinal),
-                "173-025E: recorder statistics use non-wrapping message counts");
         }
 
         private static void ReplaceChunkBufferWithNonPublicBuffer(McapRecorder recorder)

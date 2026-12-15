@@ -243,15 +243,15 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceEmitterEscapesGeneratedStringLiterals()
         {
-            var source = FoxgloveSourceEmitter.EmitClass("", "EscapedSource", new[]
+            var emitted = FoxgloveSourceEmitter.EmitClass("", "EscapedSource", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember("Value", "string", "/debug/quote\"topic", 10f, "schema\"name"),
                 new FoxgloveSourceEmitter.TopicMember("Other", "string", "/debug/back\\slash", 10f, "")
             });
 
-            Check(source.Contains("/debug/quote\\\"topic") && source.Contains("schema\\\"name"),
+            Check(emitted.Contains("/debug/quote\\\"topic") && emitted.Contains("schema\\\"name"),
                 "50G-1: generated C# escapes quotes in topic and schema strings");
-            Check(source.Contains("/debug/back\\\\slash"),
+            Check(emitted.Contains("/debug/back\\\\slash"),
                 "50G-2: generated C# escapes backslashes in topic strings");
         }
 
