@@ -557,6 +557,13 @@ namespace Unity.FoxgloveSDK.Components
             object value,
             string logicalSchemaName,
             ulong logTimeNs)
+            => PublishOrdinaryTransport(value, logicalSchemaName, logTimeNs, false);
+
+        protected FoxRunOrdinaryTransportFanoutResult PublishOrdinaryTransport(
+            object value,
+            string logicalSchemaName,
+            ulong logTimeNs,
+            bool unityLeftHanded)
         {
             if (IsReplaySuppressed)
                 return default;
@@ -578,7 +585,8 @@ namespace Unity.FoxgloveSDK.Components
                 value,
                 logTimeNs,
                 ++_ordinaryTransportSequence,
-                FoxRunDeliveryPolicy.ProviderDefault);
+                FoxRunDeliveryPolicy.ProviderDefault,
+                unityLeftHanded);
             var result = _manager.PublishOrdinaryTransports(in request);
             if (result.Matched > 0
                 && result.Accepted == 0

@@ -400,7 +400,21 @@ namespace Unity.FoxgloveSDK.Components
             ulong logTimeNs,
             ulong sequence,
             FoxRunDeliveryPolicy deliveryPolicy)
+            : this(stablePublisherId, topic, logicalSchemaName, value, logTimeNs, sequence, deliveryPolicy, false)
         {
+        }
+
+        public FoxRunOrdinaryPayloadRequest(
+            string stablePublisherId,
+            string topic,
+            string logicalSchemaName,
+            object value,
+            ulong logTimeNs,
+            ulong sequence,
+            FoxRunDeliveryPolicy deliveryPolicy,
+            bool unityLeftHanded)
+        {
+            UnityLeftHanded = unityLeftHanded;
             if (string.IsNullOrWhiteSpace(stablePublisherId))
                 throw new ArgumentException(
                     "Stable publisher ID cannot be empty.",
@@ -421,6 +435,7 @@ namespace Unity.FoxgloveSDK.Components
         public string Topic { get; }
         public string LogicalSchemaName { get; }
         public object Value { get; }
+        public bool UnityLeftHanded { get; }
         public ulong LogTimeNs { get; }
         public ulong Sequence { get; }
         public FoxRunDeliveryPolicy DeliveryPolicy { get; }
@@ -456,6 +471,16 @@ namespace Unity.FoxgloveSDK.Components
             out string reason);
     }
 
+    public interface IFoxRunOrdinaryValueSession : IFoxRunOrdinaryPayloadMapper
+    {
+        bool HasOrdinaryDemand(Type valueType);
+
+        /// <summary>Consume the borrowed value synchronously. Return false to use normal payload mapping.</summary>
+        bool TryPublishOrdinaryValue(
+            in FoxRunOrdinaryPayloadRequest request,
+            out FoxRunTransportPublishResult result);
+    }
+
     /// <summary>Allocation-free aggregate for one ordinary-publisher Provider fanout.</summary>
     public readonly struct FoxRunOrdinaryTransportFanoutResult
     {
@@ -484,6 +509,31 @@ namespace Unity.FoxgloveSDK.Components
 
     internal static class FoxRunOrdinaryTransportFanout
     {
+        internal static bool HasDemand(FoxRunTransportSessionSnapshot snapshot, Type valueType)
+        {
+            if (snapshot == null)
+                return false;
+
+            bool demand = false;
+            var sessions = snapshot.PublishTransports;
+            for (var index = 0; index < sessions.Count; index++)
+            {
+                var session = sessions[index];
+                if (!(session is IFoxRunOrdinaryPayloadMapper)
+                    || !IsSelected(session.Id, snapshot.InheritedPublishIds))
+                    continue;
+                try
+                {
+                    demand |= !(session is IFoxRunOrdinaryValueSession typed) || typed.HasOrdinaryDemand(valueType);
+                }
+                catch (Exception exception)
+                {
+                    FoxRunProviderDiagnostics.Record(session.Id.Value, "Demand", exception, session.Generation, "");
+                }
+            }
+            return demand;
+        }
+
         internal static FoxRunOrdinaryTransportFanoutResult Publish(
             IReadOnlyList<IFoxRunTransportSession> sessions,
             in FoxRunOrdinaryPayloadRequest request)
@@ -520,27 +570,10 @@ namespace Unity.FoxgloveSDK.Components
                 FoxRunTransportPublishResult result;
                 try
                 {
-                    if (!mapper.TryMap(
-                            in request,
-                            out var contribution,
-                            out var reason))
+                    if (!(mapper is IFoxRunOrdinaryValueSession typed)
+                        || !typed.TryPublishOrdinaryValue(in request, out result))
                     {
-                        result =
-                            FoxRunTransportPublishResult.Rejected(reason);
-                    }
-                    else
-                    {
-                        var route = new FoxRunTransportPublishRoute(
-                            request.StablePublisherId,
-                            request.Topic,
-                            contribution.LogicalSchemaName,
-                            contribution.Payload,
-                            request.LogTimeNs,
-                            request.Sequence,
-                            request.DeliveryPolicy,
-                            contribution.MessageEncoding,
-                            contribution.SchemaEncoding);
-                        result = session.Publish(in route);
+                        result = PublishPayload(session, mapper, in request);
                     }
                 }
                 catch (Exception exception)
@@ -585,6 +618,27 @@ namespace Unity.FoxgloveSDK.Components
                 rejected,
                 unavailable,
                 failed);
+        }
+
+        private static FoxRunTransportPublishResult PublishPayload(
+            IFoxRunTransportSession session,
+            IFoxRunOrdinaryPayloadMapper mapper,
+            in FoxRunOrdinaryPayloadRequest request)
+        {
+            if (!mapper.TryMap(in request, out var contribution, out var reason))
+                return FoxRunTransportPublishResult.Rejected(reason);
+
+            var route = new FoxRunTransportPublishRoute(
+                request.StablePublisherId,
+                request.Topic,
+                contribution.LogicalSchemaName,
+                contribution.Payload,
+                request.LogTimeNs,
+                request.Sequence,
+                request.DeliveryPolicy,
+                contribution.MessageEncoding,
+                contribution.SchemaEncoding);
+            return session.Publish(in route);
         }
 
         /// <summary>

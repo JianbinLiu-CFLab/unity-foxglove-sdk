@@ -18,8 +18,10 @@ namespace Unity.FoxgloveSDK.Rerun
         IFoxRunGeneratedTransportSession,
         IFoxRunIngressSession,
         IFoxRunPointCloudIngressAdmission,
-        IFoxRunOrdinaryPayloadMapper
+        IFoxRunOrdinaryValueSession
     {
+        private readonly RerunSensorMapper _sensors = new RerunSensorMapper();
+        private volatile string _sensorRejection;
         private readonly Func<bool> _ingressEnabled;
         private readonly long _queueBudget;
         private readonly RerunIngressPointBudget _ingressPointBudget;
@@ -128,6 +130,9 @@ namespace Unity.FoxgloveSDK.Rerun
                 : new FoxRunTransportDiagnostic(
                     "RERUN_OUTPUT",
                     diagnostics.LastError);
+            var rejection = _sensorRejection;
+            if (!diagnostic.HasValue && rejection != null)
+                diagnostic = new FoxRunTransportDiagnostic("RERUN_SENSOR", rejection);
             var publishSelected =
                 (selectedDirections & FoxRunTransportCapabilities.Publish) != 0;
             return new FoxRunTransportStatusSnapshot(
@@ -211,6 +216,39 @@ namespace Unity.FoxgloveSDK.Rerun
             => !IsRunning
                 ? FoxRunTransportPublishResult.Unavailable("Rerun output is not running.")
                 : RerunGeneratedTransportDispatch.Publish(this, in request);
+
+        public bool HasOrdinaryDemand(Type valueType)
+        {
+            if (!IsRunning || _ingressEnabled?.Invoke() == false)
+                return false;
+            var reason = RerunSensorMapper.UnsupportedMode(valueType);
+            if (reason == null)
+                return true;
+            _sensorRejection = reason;
+            return false;
+        }
+
+        public bool TryPublishOrdinaryValue(
+            in FoxRunOrdinaryPayloadRequest request,
+            out FoxRunTransportPublishResult result)
+        {
+            result = default;
+            if (!RerunSensorMapper.Supports(request.Value))
+                return false;
+
+            var output = _output;
+            if (output?.IsRunning != true || _ingressEnabled?.Invoke() == false)
+                result = FoxRunTransportPublishResult.Unavailable("Rerun output is not running.");
+            else if (!request.DeliveryPolicy.Equals(FoxRunDeliveryPolicy.ProviderDefault))
+                result = FoxRunTransportPublishResult.Rejected("Rerun does not support a custom delivery policy.");
+            else if (!RerunTimelineBuilder.TryBuild(request.LogTimeNs, request.Sequence, out var time, out var reason))
+                result = FoxRunTransportPublishResult.Rejected(reason);
+            else
+                result = _sensors.Write(output, in request, time, _queueBudget);
+            if (result.State == FoxRunTransportRouteResultState.Rejected)
+                _sensorRejection = result.Reason;
+            return true;
+        }
 
         public bool TryMap(
             in FoxRunOrdinaryPayloadRequest request,

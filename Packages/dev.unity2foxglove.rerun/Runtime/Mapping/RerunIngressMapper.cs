@@ -70,7 +70,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 && output.WriteScalar(path + "/y", flu.Z, time)
                 && output.WriteScalar(path + "/z", -flu.X, time);
 
-        private static string FrameSegment(string frameId)
+        internal static string FrameSegment(string frameId)
         {
             var segment = new StringBuilder();
             foreach (var b in Encoding.UTF8.GetBytes(frameId ?? string.Empty))

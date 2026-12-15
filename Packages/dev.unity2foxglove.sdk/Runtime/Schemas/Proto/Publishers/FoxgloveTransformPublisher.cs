@@ -111,7 +111,8 @@ namespace Unity.FoxgloveSDK.Components
                 PublishOrdinaryTransport(
                     providerMessage,
                     SchemaName,
-                    unixNs);
+                    unixNs,
+                    Manager?.ActiveOutputCoordinateMode != CoordinateMode.RightHand);
             }
 
             if (publishNativeFrame)

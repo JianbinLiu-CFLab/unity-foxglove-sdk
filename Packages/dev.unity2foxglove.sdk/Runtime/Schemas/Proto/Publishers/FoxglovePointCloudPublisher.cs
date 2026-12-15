@@ -110,6 +110,13 @@ namespace Unity.FoxgloveSDK.Components
         protected override string SchemaName => SchemaNameOverride;
         protected virtual string SchemaNameOverride => ActiveProfile.SchemaName;
         protected virtual string DefaultTopic => ActiveProfile.DefaultTopic;
+        private bool HasPointCloudProviderDemand()
+            => ShouldPrepareOrdinaryTransportPayload()
+                && FoxRunOrdinaryTransportFanout.HasDemand(_manager.ActiveFoxRunTransportSession,
+                    _outputMode == PointCloudOutputMode.Draco ? typeof(Foxglove.CompressedPointCloud)
+                    : _outputMode == PointCloudOutputMode.PackedPointCloud ? typeof(PackedPointCloudFrame)
+                    : typeof(Foxglove.PointCloud));
+
         /// <summary>True when VirtualLidar may use the low-allocation Draco queue.</summary>
         internal bool CanQueueVirtualLidarDracoFrame => _outputMode == PointCloudOutputMode.Draco;
         /// <summary>True when VirtualLidar may use the low-allocation PackedPointCloud Native queue.</summary>
@@ -293,7 +300,7 @@ namespace Unity.FoxgloveSDK.Components
             ResolveManager();
             if (_manager == null || frame == null) return;
             var publishWebSocket = ShouldPreparePublishPayload();
-            var publishProvider = ShouldPrepareOrdinaryTransportPayload();
+            var publishProvider = HasPointCloudProviderDemand();
             var publishNativeFrame = ShouldPreparePackedPointCloudFrame();
             if (!publishWebSocket && !publishProvider && !publishNativeFrame) return;
 
@@ -345,7 +352,7 @@ namespace Unity.FoxgloveSDK.Components
             if (!_publishOnEnable) return;
             if (!ShouldPublishNow()) return;
             var publishWebSocket = ShouldPreparePublishPayload();
-            var publishProvider = ShouldPrepareOrdinaryTransportPayload();
+            var publishProvider = HasPointCloudProviderDemand();
             var publishNativeFrame = ShouldPreparePackedPointCloudFrame();
             if (!publishWebSocket && !publishProvider && !publishNativeFrame) return;
 
