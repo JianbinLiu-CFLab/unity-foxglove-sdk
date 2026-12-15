@@ -516,8 +516,7 @@ namespace Unity.FoxgloveSDK.Components
                 var session = sessions[index];
                 if (!(session is IFoxRunOrdinaryPayloadMapper mapper))
                     continue;
-                if (inheritedTransportIds != null
-                    && !Selects(session.Id, inheritedTransportIds))
+                if (!IsSelected(session.Id, inheritedTransportIds))
                     continue;
                 matched++;
                 FoxRunTransportPublishResult result;
@@ -589,6 +588,16 @@ namespace Unity.FoxgloveSDK.Components
                 unavailable,
                 failed);
         }
+
+        /// <summary>
+        /// Ordinary fan-out selection shared with demand checks: a null
+        /// inherited list selects every mapper session.
+        /// </summary>
+        internal static bool IsSelected(
+            FoxRunTransportId id,
+            IReadOnlyList<FoxRunTransportId> inheritedTransportIds)
+            => inheritedTransportIds == null
+               || Selects(id, inheritedTransportIds);
 
         private static bool Selects(
             FoxRunTransportId id,

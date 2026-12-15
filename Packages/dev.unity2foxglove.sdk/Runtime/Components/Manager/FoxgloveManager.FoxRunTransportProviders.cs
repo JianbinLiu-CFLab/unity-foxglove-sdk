@@ -295,28 +295,20 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         /// <summary>
-        /// True when the frozen session contains at least one optional
-        /// Provider capable of mapping ordinary publisher values.
+        /// True when the frozen session holds an ordinary-payload Provider
+        /// mapper selected by the same inherited IDs that ordinary fan-out uses.
         /// </summary>
         public bool HasOrdinaryTransportDemand
         {
             get
             {
-                var sessions =
-                    _activeFoxRunTransportSession?.PublishTransports;
+                var sessions = _activeFoxRunTransportSession?.PublishTransports;
                 if (sessions == null)
                     return false;
-                var selected = _activeFoxRunTransportSession.PublishTransportIds;
                 for (var index = 0; index < sessions.Count; index++)
-                {
-                    if (!(sessions[index] is IFoxRunOrdinaryPayloadMapper))
-                        continue;
-                    for (var selectedIndex = 0; selectedIndex < selected.Count; selectedIndex++)
-                    {
-                        if (selected[selectedIndex] == sessions[index].Id)
-                            return true;
-                    }
-                }
+                    if (sessions[index] is IFoxRunOrdinaryPayloadMapper
+                        && _foxRunTransportCoordinator.SelectsOrdinary(sessions[index].Id))
+                        return true;
                 return false;
             }
         }

@@ -4,25 +4,15 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests
 {
-    public sealed partial class FoxRunTransportProviderTests
+    public sealed class FoxRunTransportProviderSelectionTests
     {
         [Fact]
         public void OrdinaryFanoutUsesOnlyTheInheritedPublishSelection()
         {
             var calls = new List<string>();
-            var alpha = new OrdinaryProvider(
-                "unity2foxglove.alpha",
-                calls,
-                failPublish: false);
-            var bravo = new OrdinaryProvider(
-                "unity2foxglove.bravo",
-                calls,
-                failPublish: false);
-            var sessions = new IFoxRunTransportSession[]
-            {
-                alpha.TryCaptureSession(1, out var alphaSession, out _) ? alphaSession : null,
-                bravo.TryCaptureSession(1, out var bravoSession, out _) ? bravoSession : null,
-            };
+            var alpha = new SelectionMapperSession("unity2foxglove.alpha", calls);
+            var bravo = new SelectionMapperSession("unity2foxglove.bravo", calls);
+            var sessions = new IFoxRunTransportSession[] { alpha, bravo };
             var request = new FoxRunOrdinaryPayloadRequest(
                 "ordinary-selection-fixture",
                 "/selection",
@@ -34,13 +24,58 @@ namespace Unity.FoxgloveSDK.Tests
 
             var result = FoxRunOrdinaryTransportFanout.Publish(
                 sessions,
-                new[] { new FoxRunTransportId(alpha.Id.Value) },
+                new[] { alpha.Id },
                 in request);
 
             Assert.Equal(new[] { alpha.Id.Value }, calls);
             Assert.Equal(1, result.Matched);
             Assert.Equal(1, result.Accepted);
             Assert.Equal(0, result.Failed);
+        }
+
+        private sealed class SelectionMapperSession :
+            IFoxRunTransportSession,
+            IFoxRunOrdinaryPayloadMapper
+        {
+            private readonly List<string> _calls;
+
+            internal SelectionMapperSession(string id, List<string> calls)
+            {
+                Id = new FoxRunTransportId(id);
+                _calls = calls;
+            }
+
+            public FoxRunTransportId Id { get; }
+            public FoxRunTransportCapabilities Capabilities => FoxRunTransportCapabilities.Publish;
+            public ulong Generation => 1;
+            public string StableMapperId => Id.Value + ".ordinary";
+
+            public bool TryMap(
+                in FoxRunOrdinaryPayloadRequest request,
+                out FoxRunOrdinaryPayloadContribution contribution,
+                out string reason)
+            {
+                contribution = new FoxRunOrdinaryPayloadContribution(
+                    request.LogicalSchemaName,
+                    new byte[] { 1 },
+                    "fixture",
+                    "fixture");
+                reason = string.Empty;
+                return true;
+            }
+
+            public FoxRunTransportPublishResult Publish(in FoxRunTransportPublishRoute route)
+            {
+                _calls.Add(Id.Value);
+                return FoxRunTransportPublishResult.Accepted();
+            }
+
+            public FoxRunTransportSubscribeResult Subscribe(in FoxRunTransportSubscribeRoute route)
+                => FoxRunTransportSubscribeResult.Rejected("not used");
+
+            public void Dispose()
+            {
+            }
         }
     }
 }

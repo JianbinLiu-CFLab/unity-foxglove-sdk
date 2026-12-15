@@ -86,6 +86,42 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
         }
 
         [Fact]
+        public void OrdinaryDemandSelectionMatchesOrdinaryFanoutRouting()
+        {
+            var session = NewOutput(1);
+            try
+            {
+                var coordinator = new FoxRunTransportCoordinator();
+                var sessions = new IFoxRunTransportSession[] { session };
+                var request = new FoxRunOrdinaryPayloadRequest(
+                    "speed", "/robot/speed", typeof(double).FullName, 2.5d, 200, 3,
+                    FoxRunDeliveryPolicy.ProviderDefault);
+                using var snapshot = new FoxRunTransportSessionSnapshot(1, sessions, null, sessions);
+                foreach (var inherited in new[]
+                         {
+                             new[] { FoxgloveWebSocketTransport.TransportId },
+                             new[] { session.Id },
+                         })
+                {
+                    coordinator.SetSession(snapshot, inherited);
+                    var selected = coordinator.SelectsOrdinary(session.Id);
+                    var result = coordinator.PublishOrdinary(in request);
+                    Assert.Equal(inherited[0] == session.Id, selected);
+                    Assert.Equal(selected ? 1 : 0, result.Matched);
+                    Assert.Equal(selected ? 1 : 0, result.Accepted);
+                }
+                coordinator.ClearSession();
+                session.Dispose();
+                Assert.Single(DecodeScalars(session.RecordingPath));
+            }
+            finally
+            {
+                session.Dispose();
+                File.Delete(session.RecordingPath);
+            }
+        }
+
+        [Fact]
         public void CdrAndRrdShareCaptureEvenWhenOneOutputStops()
         {
             var source = new Accessors();

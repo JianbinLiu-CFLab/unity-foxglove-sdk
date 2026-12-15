@@ -24,35 +24,61 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
         }
 
         [Fact]
+        public void StartAfterDisposeDoesNotReopenDeferredSession()
+        {
+            var directory = NewDirectory();
+            var session = NewDeferredSession(1, directory);
+            try
+            {
+                session.Dispose();
+                session.StartOutput();
+                Assert.False(session.IsRunning);
+                Assert.False(File.Exists(session.RecordingPath));
+            }
+            finally
+            {
+                session.Dispose();
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+
+        [Fact]
         public void DisposingDeferredSessionPreventsAConcurrentStartFromReopeningIt()
         {
             for (var iteration = 0; iteration < 128; iteration++)
             {
-                var directory = Path.Combine(
-                    Path.GetTempPath(),
-                    "rerun-session-race-" + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(directory);
-                var session = new RerunTransportSession(
-                    (ulong)iteration + 1,
-                    "race",
-                    Path.Combine(directory, "recording.rrd"),
-                    16,
-                    1024 * 1024L,
-                    5000,
-                    deferStart: true);
+                var directory = NewDirectory();
+                var session = NewDeferredSession((ulong)iteration + 1, directory);
                 try
                 {
                     Parallel.Invoke(session.StartOutput, session.Dispose);
-                    session.Dispose();
                     Assert.False(session.IsRunning);
                 }
                 finally
                 {
                     session.Dispose();
-                    if (Directory.Exists(directory))
-                        Directory.Delete(directory, recursive: true);
+                    Directory.Delete(directory, recursive: true);
                 }
             }
         }
+
+        private static string NewDirectory()
+        {
+            var directory = Path.Combine(
+                Path.GetTempPath(),
+                "rerun-session-race-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            return directory;
+        }
+
+        private static RerunTransportSession NewDeferredSession(ulong generation, string directory)
+            => new RerunTransportSession(
+                generation,
+                "race",
+                Path.Combine(directory, "recording.rrd"),
+                16,
+                1024 * 1024L,
+                5000,
+                deferStart: true);
     }
 }

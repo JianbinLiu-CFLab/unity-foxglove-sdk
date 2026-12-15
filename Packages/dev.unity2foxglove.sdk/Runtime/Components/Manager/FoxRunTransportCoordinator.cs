@@ -26,6 +26,9 @@ namespace Unity.FoxgloveSDK.Components
         public void ClearSession()
             => SetSession(null);
 
+        public bool SelectsOrdinary(FoxRunTransportId id)
+            => FoxRunOrdinaryTransportFanout.IsSelected(id, _inherited);
+
         public FoxRunOrdinaryTransportFanoutResult PublishOrdinary(
             in FoxRunOrdinaryPayloadRequest request)
             => FoxRunOrdinaryTransportFanout.Publish(

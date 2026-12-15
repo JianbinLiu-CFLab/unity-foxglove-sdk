@@ -12,6 +12,7 @@ namespace Unity2Foxglove.Tests.PlayMode
     public sealed class OrdinaryTransportDemandTests
     {
         private GameObject _managerObject;
+        private GameObject _contractObject;
 
         [UnityTearDown]
         public IEnumerator ReleaseOrdinaryTransportDemandFixture()
@@ -22,8 +23,58 @@ namespace Unity2Foxglove.Tests.PlayMode
                 UnityEngine.Object.Destroy(_managerObject);
                 _managerObject = null;
             }
+            if (_contractObject != null)
+            {
+                UnityEngine.Object.Destroy(_contractObject);
+                _contractObject = null;
+            }
 
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator SceneExplicitMapperDoesNotCreateInheritedOrdinaryDemand()
+        {
+            var manager = CreateStoppedManager();
+            var inherited = new OrdinaryDemandFixtureProvider(hasMapper: false);
+            var explicitMapper = new OrdinaryDemandFixtureProvider(
+                hasMapper: true, "tests.ordinary-demand.explicit");
+            Assert.That(manager.RegisterFoxRunTransportProvider(inherited),
+                Is.EqualTo(FoxRunTransportRegistrationResult.Added));
+            Assert.That(manager.RegisterFoxRunTransportProvider(explicitMapper),
+                Is.EqualTo(FoxRunTransportRegistrationResult.Added));
+            manager.ConfigureFoxRunTransports(new[] { inherited.Id.Value },
+                subscriptionsEnabled: false, subscribeTransportId: null);
+            _contractObject = new GameObject(nameof(ExplicitPublishTransportSource));
+            _contractObject.AddComponent<ExplicitPublishTransportSource>().TransportId =
+                explicitMapper.Id.Value;
+
+            _managerObject.SetActive(true);
+            yield return null;
+
+            var session = manager.ActiveFoxRunTransportSession;
+            Assert.That(session, Is.Not.Null);
+            Assert.That(session.PublishTransportIds,
+                Is.EquivalentTo(new[] { inherited.Id, explicitMapper.Id }));
+            Assert.That(explicitMapper.Captured is IFoxRunOrdinaryPayloadMapper, Is.True);
+            var request = new FoxRunOrdinaryPayloadRequest(
+                "tests.ordinary-demand.publisher", "/tests/ordinary-demand", typeof(int).FullName,
+                1, 1UL, 0UL, FoxRunDeliveryPolicy.ProviderDefault);
+            Assert.That(manager.PublishOrdinaryTransports(in request).Matched, Is.Zero);
+            Assert.That(manager.HasOrdinaryTransportDemand, Is.False,
+                "A scene-explicit mapper must not create demand that inherited ordinary fan-out never serves.");
+        }
+
+        private FoxgloveManager CreateStoppedManager()
+        {
+            _managerObject = new GameObject(nameof(OrdinaryTransportDemandTests));
+            _managerObject.SetActive(false);
+            var manager = _managerObject.AddComponent<FoxgloveManager>();
+            var startOnEnable = typeof(FoxgloveManager).GetField(
+                "_startOnEnable", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(startOnEnable, Is.Not.Null);
+            startOnEnable.SetValue(manager, false);
+            return manager;
         }
 
         [UnityTest]
@@ -36,14 +87,7 @@ namespace Unity2Foxglove.Tests.PlayMode
 
         private IEnumerator VerifyStoppedWebSocketOrdinaryDemand(bool hasMapper)
         {
-            _managerObject = new GameObject(nameof(OrdinaryTransportDemandTests));
-            _managerObject.SetActive(false);
-            var manager = _managerObject.AddComponent<FoxgloveManager>();
-            var startOnEnable = typeof(FoxgloveManager).GetField(
-                "_startOnEnable", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(startOnEnable, Is.Not.Null);
-            startOnEnable.SetValue(manager, false);
-
+            var manager = CreateStoppedManager();
             var provider = new OrdinaryDemandFixtureProvider(hasMapper);
             Assert.That(manager.RegisterFoxRunTransportProvider(provider),
                 Is.EqualTo(FoxRunTransportRegistrationResult.Added));
@@ -80,9 +124,13 @@ namespace Unity2Foxglove.Tests.PlayMode
         {
             private readonly bool _hasMapper;
 
-            public OrdinaryDemandFixtureProvider(bool hasMapper) => _hasMapper = hasMapper;
+            public OrdinaryDemandFixtureProvider(bool hasMapper, string id = "tests.ordinary-demand")
+            {
+                _hasMapper = hasMapper;
+                Id = new FoxRunTransportId(id);
+            }
 
-            public FoxRunTransportId Id { get; } = new FoxRunTransportId("tests.ordinary-demand");
+            public FoxRunTransportId Id { get; }
             public FoxRunTransportCapabilities Capabilities => FoxRunTransportCapabilities.Publish;
             public FoxRunTransportLifecycleState LifecycleState => FoxRunTransportLifecycleState.Available;
             public OrdinaryDemandFixtureSession Captured { get; private set; }
