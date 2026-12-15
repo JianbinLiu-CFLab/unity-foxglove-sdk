@@ -7774,7 +7774,14 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.JazzyAssemblyAndSensorStayPlatformAndPublisherBound",
       "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.JazzyRuntimeUsesMetadataBeforeClaimingStandaloneEnvironment",
       "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.NodeReleaseClaimsBothResourcesUnderTheDisposalGuard",
-      "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.WindowsPluginPathAndMetadataUseIsolatedProcessInputs"
+      "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.WindowsPluginPathAndMetadataUseIsolatedProcessInputs",
+      "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeEntryContractTests.BridgeFacingShutdownReadsOnlyCachedSceneState",
+      "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeEntryContractTests.BridgeStartupAndColdInitializationAreGuardedBeforeUnityCalls",
+      "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeEntryContractTests.CameraBindingsAvoidSceneLookupsOnFramesAndPublisherAccess",
+      "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeSceneGateTests.SceneAndEditorEventsControlColdStartAndHotShutdown",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.LocalR2fuImportIgnoresOnlyThePackageAndItsMetadata",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.RuntimePackageValidatorsResolveFromTheSharedRoot",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.VirtualLidarSampleExposesThePackedPointCloudBuilder"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
