@@ -7484,6 +7484,7 @@
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayCallbacksMayReenterSeekEngineAndDisableWithoutDeadlock",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayChannelBehaviorSummaryIsKeyedByChannelIdRatherThanTopic",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayEnableEnforcesStrictWarnAndOffSchemaIdentityModes",
+      "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayEngineGetterSynchronizesWithReplayEngineLock",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayPanelHistorySnapshotCapsDeliveredMessagesAtScrubLimit",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayTestHooksUseQueuedDrainWithExceptionIsolationAndDisableSuppression",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayTickAndSnapshotContextsShareLogTimeStartTimeAndUniqueSessionId",

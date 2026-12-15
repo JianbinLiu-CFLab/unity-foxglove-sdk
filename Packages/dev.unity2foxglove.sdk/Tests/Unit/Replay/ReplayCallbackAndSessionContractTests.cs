@@ -177,6 +177,78 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         }
 
         [Fact]
+        public void ReplayEngineGetterSynchronizesWithReplayEngineLock()
+        {
+            var path = WriteSingleTopicReplayFile(new ulong[] { 1_000_000UL });
+            try
+            {
+                var logger = new RecordingReplayLogger();
+                using var controller = new ReplayController(logger, null, null);
+                controller.Enable(path, SchemaIdentityMode.Off);
+                Assert.True(controller.IsEnabled, controller.LastEnableFailureMessage);
+
+                var lockField = typeof(ReplayController).GetField(
+                    "_replayEngineLock",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(lockField);
+                var replayEngineLock = lockField.GetValue(controller);
+                Assert.NotNull(replayEngineLock);
+
+                using var readerStarted = new ManualResetEventSlim(false);
+                using var readerFinished = new ManualResetEventSlim(false);
+                McapReplayEngine observedEngine = null;
+                Exception readerError = null;
+
+                var readerThread = new Thread(() =>
+                {
+                    try
+                    {
+                        readerStarted.Set();
+                        observedEngine = controller.Engine;
+                    }
+                    catch (Exception ex)
+                    {
+                        readerError = ex;
+                    }
+                    finally
+                    {
+                        readerFinished.Set();
+                    }
+                }) { IsBackground = true };
+
+                var lockHeld = false;
+                try
+                {
+                    Monitor.Enter(replayEngineLock, ref lockHeld);
+                    readerThread.Start();
+                    Assert.True(readerStarted.Wait(TimeSpan.FromSeconds(5)), "Engine getter probe thread did not start.");
+                    Assert.False(
+                        readerFinished.Wait(TimeSpan.FromMilliseconds(150)),
+                        "ReplayController.Engine getter returned while _replayEngineLock was held by another thread.");
+                }
+                finally
+                {
+                    if (lockHeld)
+                        Monitor.Exit(replayEngineLock);
+                }
+
+                Assert.True(readerFinished.Wait(TimeSpan.FromSeconds(5)), "ReplayController.Engine getter did not unblock after _replayEngineLock release.");
+                Assert.True(readerThread.Join(TimeSpan.FromSeconds(5)), "Engine getter probe thread did not exit.");
+                Assert.Null(readerError);
+                Assert.NotNull(observedEngine);
+
+                controller.Disable();
+                Assert.Null(controller.Engine);
+                Assert.Empty(logger.Warnings);
+                Assert.Empty(logger.Errors);
+            }
+            finally
+            {
+                DeleteReplayTempFile(path);
+            }
+        }
+
+        [Fact]
         public void ReplayCallbackQueueOverflowDropsAtomicBatchAndLogsWarning()
         {
             var countLogger = new RecordingReplayLogger();
