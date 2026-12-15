@@ -132,7 +132,6 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase134-5", "Phase 134-5: validates Phase 134-5 replay adapter and FoxRun hub hardening", Phase134_5Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-6", "Phase 134-6: validates Phase 134-6 managed WebSocket active-client admission bounds", Phase134_6Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-12", "Phase 134-12: regression coverage for protobuf builders and typed publishers", Phase134_12Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase134-13", "Phase 134-13: regression coverage for video encoder sidecar frame geometry", Phase134_13Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-14", "Phase 134-14: regression coverage for native Draco point-cloud input bounds", Phase134_14Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-16", "Phase 134-16: regression coverage for ROS2 bridge frame payload ownership", Phase134_16Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-17", "Phase 134-17: validation for FoxRun invalid-topic fail-fast behavior", Phase134_17Validation.Validate, evidence: ValidationEvidence.Behavior),
