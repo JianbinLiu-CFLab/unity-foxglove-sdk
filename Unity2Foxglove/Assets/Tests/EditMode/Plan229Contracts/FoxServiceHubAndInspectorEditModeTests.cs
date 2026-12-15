@@ -164,9 +164,13 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                     requestSchemaName: "req",
                     responseSchemaName: "resp",
                     handler: _ => new JObject()));
-            transient.enabled = false;
             FoxgloveServiceHub.RegisterSource(transient);
             InvokeNonPublic(_serviceHub, "Update");
+            Assert.That(_serviceHub.GetRegisteredServiceSnapshots().Single().Name, Is.EqualTo("/plan229b/transient"));
+
+            transient.enabled = false;
+            InvokeNonPublic(_serviceHub, "Update");
+            Assert.That(_serviceHub.GetRegisteredServiceSnapshots(), Is.Empty);
             Assert.That(parked.Contains(transient), Is.True);
             Object.DestroyImmediate(transientGo);
             InvokeNonPublic(_serviceHub, "Update");
