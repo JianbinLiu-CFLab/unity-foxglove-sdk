@@ -222,6 +222,15 @@ class CiScopeTests(unittest.TestCase):
             )
 
             must_trigger = (
+                "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
+                "Packages/dev.unity2foxglove.rerun/Runtime/Mapping/RerunIngressMapper.cs",
+                "Packages/dev.unity2foxglove.rerun/Runtime/Mapping/RerunPointCloudIngressMapper.cs",
+                "Packages/dev.unity2foxglove.rerun/Tests/Unit/RerunNativeIngressTests.cs",
+                "Packages/dev.unity2foxglove.rerun/Tests/Unit/Unity.FoxgloveSDK.Rerun.UnitTests.csproj",
+                "Packages/dev.unity2foxglove.rerun/Tests/Unit/Directory.Build.props",
+                "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json",
+                "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host/LiveRos2Facades.cs",
+                "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host/BridgeHarness.cs",
                 f"{sdk}/Runtime/IO/Mcap/Writer/McapWriter.cs",
                 f"{sdk}/Editor/Certificates/FoxgloveCertificatePairTransaction.cs",
                 f"{sdk}/Editor/Shared/FoxgloveSourceEmitter/Emitter.cs",
@@ -266,7 +275,9 @@ class CiScopeTests(unittest.TestCase):
                 "docs/guide.md",
                 "Scripts/release/run_ci.py",
                 "Scripts/validation/trusted_inventory_artifact_cache.py",
-                "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
+                "Packages/dev.unity2foxglove.rerun/README.md",
+                "Packages/dev.unity2foxglove.rerun/Tests/Runtime/RerunIngressManagerTests.cs",
+                "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host/Other.cs",
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Bridge.cs",
                 "Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md",
                 "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Gateway.cs",
@@ -858,6 +869,8 @@ class CiScopeTests(unittest.TestCase):
         queue: list[Path] = [
             ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
             ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Directory.Build.props",
+            ROOT / "Packages/dev.unity2foxglove.rerun/Tests/Unit/Unity.FoxgloveSDK.Rerun.UnitTests.csproj",
+            ROOT / "Packages/dev.unity2foxglove.rerun/Tests/Unit/Directory.Build.props",
         ]
         visited: set[Path] = set()
         checked_inputs: set[str] = set()
@@ -876,6 +889,14 @@ class CiScopeTests(unittest.TestCase):
             )
             base_dir = project_file.parent.relative_to(ROOT.resolve()).as_posix()
             xml_root = ET.fromstring(project_file.read_text(encoding="utf-8"))
+            for group in xml_root.findall("ItemGroup"):
+                if group.get("Condition") == "'$(IncludeRos2ForUnityNative)' != 'true'":
+                    xml_root.remove(group)
+            properties = {
+                f"$({prop.tag})": prop.text.strip()
+                for prop in xml_root.findall("PropertyGroup/*")
+                if prop.tag in {"SdkTests", "LiveHost"} and prop.text
+            }
             for elem in xml_root.iter():
                 tag = elem.tag.split("}")[-1]
                 condition = elem.attrib.get("Condition", "")
@@ -893,12 +914,16 @@ class CiScopeTests(unittest.TestCase):
                 elif tag == "HintPath" and elem.text and elem.text.strip():
                     raw_paths.append((tag, elem.text.strip()))
                 for item_tag, raw in raw_paths:
+                    for variable, value in properties.items():
+                        raw = raw.replace(variable, value)
                     normalized = (
                         raw.replace("$(MSBuildThisFileDirectory)", "")
                         .replace("$(FoxDelegateTargetsRepoRoot)", "")
                         .replace("\\", "/")
                     )
-                    if raw.startswith("$(FoxDelegateTargetsRepoRoot)"):
+                    if normalized.startswith("$(_RerunRuntimeDir)/"):
+                        resolved = "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json"
+                    elif raw.startswith("$(FoxDelegateTargetsRepoRoot)"):
                         resolved = posixpath.normpath(normalized)
                     else:
                         resolved = posixpath.normpath(posixpath.join(base_dir, normalized))
@@ -917,6 +942,11 @@ class CiScopeTests(unittest.TestCase):
         self.assertIn("Tools/source_text_delegate_targets/Directory.Build.props", visited_rel)
         self.assertIn("Tools/source_text_delegate_targets/Unity2Foxglove.SourceTextDelegateTargets.csproj", visited_rel)
         self.assertIn("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props", visited_rel)
+        self.assertIn("Packages/dev.unity2foxglove.rerun/Tests/Unit/RerunNativeIngressTests.cs", checked_inputs)
+        live_host = "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host"
+        self.assertIn(f"{live_host}/LiveRos2Facades.cs", checked_inputs)
+        self.assertIn(f"{live_host}/BridgeHarness.cs", checked_inputs)
+        self.assertIn("Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json", checked_inputs)
         self.assertIn("Scripts/validation/source_text_delegate_targets.tsv", checked_inputs)
         self.assertTrue(ci_scope.matches_windows_ros2_native("NuGet.config"))
         self.assertGreater(len(checked_inputs), 60)

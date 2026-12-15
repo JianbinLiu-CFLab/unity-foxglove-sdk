@@ -14,6 +14,7 @@
 
   <PropertyGroup Condition="'$(IncludeRos2ForUnityNative)' == 'true'">
     <IncludeRos2ForUnityAdapter>true</IncludeRos2ForUnityAdapter>
+    <IncludeRos2Bridge>false</IncludeRos2Bridge>
     <DefineConstants>$(DefineConstants);UNITY2FOXGLOVE_ROS2_FOR_UNITY;UNITY_EDITOR_WIN</DefineConstants>
     <SdkTests>../../../dev.unity2foxglove.sdk/Tests</SdkTests>
     <LiveHost>../../../../Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host</LiveHost>
