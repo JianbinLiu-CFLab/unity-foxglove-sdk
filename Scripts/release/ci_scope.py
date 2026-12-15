@@ -90,6 +90,7 @@ _UNITY_GATE_INPUTS = frozenset({
 })
 _SHARED_DISTRO_EXACT_PATHS = _UNITY_GATE_INPUTS | frozenset(
     {
+        "Scripts/release/restore_unity_distro_workspace.py",
         "Scripts/release/run_unity_batch_compile.py",
         "Scripts/release/run_unity_tests.py",
         "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
