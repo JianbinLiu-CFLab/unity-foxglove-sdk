@@ -290,6 +290,9 @@ namespace Unity.FoxgloveSDK.Rerun.Tests
                     Assert.That(record.LogTick, Is.EqualTo(index + 1));
                     Assert.That(record.ScalarValue, Is.EqualTo(index + 0.5d).Within(1e-12));
                 }
+                var evidence = Environment.GetEnvironmentVariable("RERUN_VALIDATION_OUTPUT");
+                if (!string.IsNullOrEmpty(evidence))
+                    File.Copy(recordingPath, Path.Combine(evidence, Path.GetFileName(recordingPath)));
             }
             finally
             {
@@ -429,7 +432,7 @@ namespace Unity.FoxgloveSDK.Rerun.Tests
         }
 
         [Test]
-        public void NonScalarPayloadsAndSubscribeAreExplicitlyRejected()
+        public void UnsupportedPayloadsAndSubscribeAreExplicitlyRejected()
         {
             var session = CreateRerunSessionForTest(1, "rejections");
             var path = session.RecordingPath;
@@ -438,8 +441,8 @@ namespace Unity.FoxgloveSDK.Rerun.Tests
                 var badRequest = new FoxRunOrdinaryPayloadRequest(
                     "pub-1",
                     "/bad/payload",
-                    "string",
-                    "not-a-number",
+                    "System.Object",
+                    new object(),
                     100UL,
                     1UL,
                     FoxRunDeliveryPolicy.ProviderDefault);

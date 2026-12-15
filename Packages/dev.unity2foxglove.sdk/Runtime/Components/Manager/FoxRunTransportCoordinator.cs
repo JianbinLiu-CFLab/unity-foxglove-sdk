@@ -10,18 +10,30 @@ namespace Unity.FoxgloveSDK.Components
 {
     internal sealed class FoxRunTransportCoordinator
     {
+        private readonly Dictionary<string, ulong> _channelSequences = new Dictionary<string, ulong>();
         private FoxRunTransportSessionSnapshot _session;
+        private IReadOnlyList<FoxRunTransportId> _inherited;
 
-        public void SetSession(FoxRunTransportSessionSnapshot session)
-            => _session = session;
+        public void SetSession(
+            FoxRunTransportSessionSnapshot session,
+            IReadOnlyList<FoxRunTransportId> inherited = null)
+        {
+            _channelSequences.Clear();
+            _session = session;
+            _inherited = inherited ?? session?.PublishTransportIds;
+        }
 
         public void ClearSession()
-            => _session = null;
+            => SetSession(null);
+
+        public bool SelectsOrdinary(FoxRunTransportId id)
+            => FoxRunOrdinaryTransportFanout.IsSelected(id, _inherited);
 
         public FoxRunOrdinaryTransportFanoutResult PublishOrdinary(
             in FoxRunOrdinaryPayloadRequest request)
             => FoxRunOrdinaryTransportFanout.Publish(
                 _session?.PublishTransports,
+                _inherited,
                 in request);
 
         public FoxRunGeneratedTransportFanoutResult PublishGenerated(
@@ -33,15 +45,19 @@ namespace Unity.FoxgloveSDK.Components
             string suppressedTransportId = "",
             ulong suppressedGeneration = 0)
         {
+            _channelSequences.TryGetValue(topic ?? string.Empty, out var sequence);
             var request = new FoxRunGeneratedTransportPublishRequest(
                 source,
                 topicIndex,
                 topic,
-                logTimeNs);
+                logTimeNs,
+                sequence);
+            if (_session != null)
+                _channelSequences[topic] = checked(sequence + 1);
             return FoxRunGeneratedTransportFanout.Publish(
                 _session?.PublishTransports,
                 explicitTransportIds,
-                _session?.PublishTransportIds,
+                _inherited,
                 in request,
                 suppressedTransportId,
                 suppressedGeneration);

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -410,9 +411,9 @@ class RerunDependencyGateTests(unittest.TestCase):
                 (["--skip-il2cpp"], ()),
             ):
                 with self.subTest(arguments), \
-                        mock.patch.object(runner, "_validate_three_package_dependency_gates", return_value="c"), \
-                        mock.patch.object(runner, "_create_project"), \
-                        mock.patch.object(runner, "_run_mode", return_value={}) as run_mode, \
+                        mock.patch.object(runner, "validate_three_package_dependency_gates", return_value="c"), \
+                        mock.patch.object(runner, "create_project"), \
+                        mock.patch.object(runner, "run_mode", return_value={}) as run_mode, \
                         mock.patch("builtins.print"):
                     self.assertEqual(0, runner.main([
                         "--unity", str(unity), "--rerun-sdk-path", str(root / "rerun"),
@@ -424,15 +425,15 @@ class RerunDependencyGateTests(unittest.TestCase):
 
     def test_integration_validation_ownership_assertions_fail_closed(self) -> None:
         """Negative and positive PluginImporter ownership checks must fail closed on incomplete evidence."""
-        from Scripts.release import run_rerun_integration_validation as runner
+        from Scripts.release.rerun_integration import checks
 
         self.assertEqual(
             "unity_compile_collision",
-            runner._assert_negative("error CS1704: Google.Protobuf already imported", exit_code=1),
+            checks.assert_negative("error CS1704: Google.Protobuf already imported", exit_code=1),
         )
         duplicate_lines = ["UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: FAIL"]
         for target in ("Editor", "StandaloneWindows64"):
-            for name in runner._LOCKED_SHARED_ASSEMBLIES:
+            for name in checks.LOCKED_SHARED_ASSEMBLIES:
                 duplicate_lines.append(
                     f"DUPLICATE_ACTIVE_SHARED_PLUGIN[{target}]: {name}.dll -> "
                     f"Packages/dev.unity2foxglove.sdk/Plugins/{name}.dll, "
@@ -440,23 +441,82 @@ class RerunDependencyGateTests(unittest.TestCase):
                 )
         self.assertEqual(
             "unity_plugin_importer_duplicate_active",
-            runner._assert_negative("\n".join(duplicate_lines), exit_code=1),
+            checks.assert_negative("\n".join(duplicate_lines), exit_code=1),
         )
         with self.assertRaises(RuntimeError):
-            runner._assert_negative("\n".join(duplicate_lines), exit_code=0)
+            checks.assert_negative("\n".join(duplicate_lines), exit_code=0)
         with self.assertRaises(RuntimeError):
-            runner._assert_negative("\n".join(duplicate_lines[:-1]), exit_code=1)
+            checks.assert_negative("\n".join(duplicate_lines[:-1]), exit_code=1)
 
         positive_lines = ["UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: PASS"]
         for target in ("Editor", "StandaloneWindows64"):
-            for name in runner._LOCKED_SHARED_ASSEMBLIES:
+            for name in checks.LOCKED_SHARED_ASSEMBLIES:
                 positive_lines.append(
                     f"UNITY_PLUGIN_OWNER[{target}] {name}.dll count=1 "
                     f"paths=Packages/dev.unity2foxglove.sdk/Plugins/{name}.dll"
                 )
-        runner._assert_positive_ownership("\n".join(positive_lines), "Packages/dev.unity2foxglove.sdk/")
+        checks.assert_positive_ownership("\n".join(positive_lines), "Packages/dev.unity2foxglove.sdk/")
         with self.assertRaises(RuntimeError):
-            runner._assert_positive_ownership("\n".join(positive_lines), "Packages/dev.unity2rerun.sdk/")
+            checks.assert_positive_ownership("\n".join(positive_lines), "Packages/dev.unity2rerun.sdk/")
+
+    def test_integration_validation_requires_the_pinned_rerun_cli(self) -> None:
+        """Player RRD verification must fail closed unless the resolved CLI reports the pinned version."""
+        from Scripts.release.rerun_integration import checks
+
+        pinned = checks.RERUN_CLI_VERSION
+        with mock.patch.dict(os.environ, {"RERUN_CLI": "pinned-rerun"}):
+            for reported, code, accepted in (
+                (f"rerun-cli {pinned} (base web_viewer) [rustc 1.92.0]", 0, True),
+                (f"rerun-cli {pinned}0 (base)", 0, False),
+                ("rerun-cli 0.46.1 (base)", 0, False),
+                (f"rerun-cli {pinned} (base)", 1, False),
+                ("", 0, False),
+            ):
+                completed = subprocess.CompletedProcess(["pinned-rerun"], code, reported, "")
+                with self.subTest(reported=reported, code=code), \
+                        mock.patch.object(checks, "_run_cli", return_value=completed) as run_cli:
+                    if accepted:
+                        self.assertEqual("pinned-rerun", checks.resolve_rerun_cli())
+                    else:
+                        with self.assertRaises(RuntimeError):
+                            checks.resolve_rerun_cli()
+                    run_cli.assert_called_once_with("pinned-rerun", "--version", timeout=60)
+
+    def test_rerun_workflow_pins_the_cli_and_uploads_nested_evidence(self) -> None:
+        """The CI job installs the pinned CLI and its upload globs cover every evidence file the gate writes."""
+        from Scripts.release.rerun_integration import common
+
+        workflow = (_REPO_ROOT / ".github/workflows/unity-compile.yml").read_text(encoding="utf-8")
+        job = workflow.split("\n  unity_rerun_integration:\n", 1)[1].split("\n  unity_required:\n", 1)[0]
+        self.assertIn(f" rerun-sdk=={common.RERUN_CLI_VERSION}", job)
+        upload = job.split("uses: actions/upload-artifact@", 1)[1]
+        block = upload.split("path: |\n", 1)[1].split("if-no-files-found:", 1)[0]
+        patterns = [line.strip() for line in block.splitlines() if line.strip()]
+        output = "build/226b/rerun-integration"
+        samples = f"combined-positive/{common.SAMPLES_PREFIX}a1"
+        evidence = {
+            "summary.json",
+            "combined-positive/compile.log",
+            "combined-positive/editmode-results.xml",
+            "combined-positive/player.log",
+            f"{samples}/manager-scalars.0.rrd",
+            f"{samples}/{common.CAPTURE_PREFIX}b2/session.rrd",
+            f"{samples}/{common.CAPTURE_PREFIX}b2/session.mcap",
+            f"combined-positive/{common.CAPTURE_PREFIX}c3/player.rrd",
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in evidence:
+                path = root / output / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"x")
+            uploaded = {
+                path.relative_to(root / output).as_posix()
+                for pattern in patterns
+                for path in root.glob(pattern)
+                if path.is_file()
+            }
+        self.assertEqual(evidence, uploaded)
 
     def _make_shared_package_pair(self, directory: Path, rerun_constrained: bool) -> dict[str, Path]:
         """Build a synthetic two-package fixture copying the real shared DLL binaries."""

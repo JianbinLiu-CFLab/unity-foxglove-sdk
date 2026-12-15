@@ -543,6 +543,7 @@ class _RunCiTestsPart2:
             f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll",
             f"{sdk}/Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
             "Scripts/release/run_rerun_integration_validation.py",
+            "Scripts/release/rerun_integration/checks.py",
             "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json",
             "Unity2Foxglove/ProjectSettings/ProjectSettings.asset",
             "Unity2Foxglove/ProjectSettings/ProjectVersion.txt",
