@@ -14,7 +14,8 @@ namespace Unity.FoxgloveSDK.Rerun
             => Math.Max(1024L, pointCount * 32L) <= queueBudget;
 
         internal static bool TryConvert(PackedPointCloudFrame cloud, long queueBudget,
-            out RerunPoint3DValue[] points, out string reason, bool unityLeftHanded = false)
+            out RerunPoint3DValue[] points, out string reason, bool unityLeftHanded = false,
+            bool allowMissingRays = false)
         {
             points = null;
             reason = "Unsupported point layout. Expected little-endian XYZ and optional rgb, rgba or intensity.";
@@ -44,19 +45,34 @@ namespace Unity.FoxgloveSDK.Rerun
             else if (intensity != null && !ValidField(intensity, cloud.PointStep))
                 return false;
 
-            if (!FitsQueue(cloud.ValidCount, queueBudget))
+            var slots = checked((int)((ulong)cloud.Height * cloud.Width));
+            var sparse = slots != cloud.ValidCount;
+            if (sparse && (!allowMissingRays || cloud.IsDense))
+            {
+                reason = "Unexpected missing point slots.";
+                return false;
+            }
+            if (!FitsQueue(slots, queueBudget))
             {
                 reason = "Point cloud exceeds the Rerun queue budget.";
                 return false;
             }
             var values = new RerunPoint3DValue[cloud.ValidCount];
             var data = cloud.Data;
-            for (int i = 0; i < values.Length; i++)
+            var written = 0;
+            for (int i = 0; i < slots; i++)
             {
                 var offset = i * (int)cloud.PointStep;
                 var forward = Read(data, offset, x);
                 var left = Read(data, offset, y);
                 var up = Read(data, offset, z);
+                if (sparse && float.IsNaN(forward) && float.IsNaN(left) && float.IsNaN(up))
+                    continue;
+                if (written == values.Length)
+                {
+                    reason = "More point returns than declared.";
+                    return false;
+                }
                 if (!Finite(forward) || !Finite(left) || !Finite(up))
                 {
                     reason = "Point cloud contains non-finite coordinates.";
@@ -79,9 +95,14 @@ namespace Unity.FoxgloveSDK.Rerun
                     var gray = (uint)Math.Min(255f, Math.Max(0f, value));
                     rgba = gray * 0x01010100u | 255u;
                 }
-                values[i] = unityLeftHanded
+                values[written++] = unityLeftHanded
                     ? new RerunPoint3DValue(forward, left, -up, rgba, 0.01f)
                     : new RerunPoint3DValue(-left, up, -forward, rgba, 0.01f);
+            }
+            if (written != values.Length)
+            {
+                reason = "Fewer point returns than declared.";
+                return false;
             }
             points = values;
             reason = string.Empty;

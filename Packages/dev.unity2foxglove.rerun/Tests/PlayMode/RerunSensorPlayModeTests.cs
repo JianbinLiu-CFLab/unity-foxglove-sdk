@@ -11,6 +11,7 @@ using System.Net.Sockets;
 using System.Reflection;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Schemas.PointCloud;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -27,12 +28,15 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
         [UnityTest]
         public IEnumerator UnselectedSensorsStayIdle() => CaptureSensors(false, false);
 
-        private static IEnumerator CaptureSensors(bool paired, bool selected)
+        [UnityTest]
+        public IEnumerator PackedLidarSharesNativeReturns() => CaptureSensors(false, true, true);
+
+        private static IEnumerator CaptureSensors(bool paired, bool selected, bool packed = false)
         {
             Assert.That(SystemInfo.supportsAsyncGPUReadback, Is.True, "A graphics device with GPU readback is required.");
             var destination = Environment.GetEnvironmentVariable("RERUN_SENSOR_CAPTURE_DIR");
             var root = Path.Combine(destination ?? Application.temporaryCachePath,
-                (paired ? "paired-" : selected ? "solo-" : "idle-") + Guid.NewGuid().ToString("N"));
+                (packed ? "packed-" : paired ? "paired-" : selected ? "solo-" : "idle-") + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
             var host = new GameObject("sensor-manager");
             var rig = new GameObject("rig");
@@ -82,7 +86,19 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 var scan = AttachPublisher<FoxgloveLaserScanPublisher>(rig, manager, "/scan");
                 AssignSensor(scan, "_frameId", "eye");
                 var cloud = AttachPublisher<FoxglovePointCloudPublisher>(rig, manager, "/points");
-                AssignSensor(cloud, "_outputMode", PointCloudOutputMode.Raw);
+                AssignSensor(cloud, "_outputMode", packed ? PointCloudOutputMode.PackedPointCloud : PointCloudOutputMode.Raw);
+                var nativeCloud = new List<float>();
+                var nativeFrames = 0;
+                ulong nativeCloudTime = 0;
+                if (packed)
+                {
+                    cloud.PackedPointCloudFrameReady += frame =>
+                    {
+                        nativeFrames++;
+                        nativeCloudTime = frame.UnixNs;
+                        CaptureNativeReturns(frame, nativeCloud);
+                    };
+                }
                 AssignSensor(cloud, "_publishRateHz", 0f);
                 var lidar = rig.AddComponent<VirtualLidar>();
                 AssignSensor(lidar, "_manager", manager);
@@ -108,7 +124,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                     imu.ImuNativeFrameReady += frame => nativeImu.Add(frame.UnixNs);
                 }
 
-                EncloseRig(host);
+                EncloseRig(host, packed);
                 rig.SetActive(true);
                 yield return null;
                 TickOnce(tf);
@@ -135,10 +151,19 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 if (selected)
                 {
                     Assert.That(lidar.LastFrame, Is.Not.Null);
-                    Assert.That(lidar.LastFrame.Points.Count, Is.Positive);
+                    if (!packed)
+                        Assert.That(lidar.LastFrame.Points.Count, Is.Positive);
                     Assert.That(SensorValue(scheduler, "_nextPendingScanId"), Is.EqualTo(1));
                 }
-                if ((ulong)SensorValue(cloud, "_ordinaryTransportSequence") == 0)
+                if (packed)
+                {
+                    while (nativeFrames == 0 && Time.realtimeSinceStartupAsDouble < deadline)
+                        yield return null;
+                    Assert.That(nativeFrames, Is.EqualTo(1));
+                    Assert.That(nativeCloudTime, Is.EqualTo(lidar.LastFrame.UnixNs));
+                    Assert.That(nativeCloud.Count, Is.Positive);
+                }
+                else if ((ulong)SensorValue(cloud, "_ordinaryTransportSequence") == 0)
                     RunSensorTick(cloud, "Update");
                 Assert.That(SensorValue(cloud, "_ordinaryTransportSequence"), Is.EqualTo(selected ? 1UL : 0UL));
                 AssignSensor(cloud, "_publishOnEnable", false);
@@ -159,7 +184,8 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 rig.SetActive(false);
                 host.SetActive(false);
                 if (selected)
-                    RerunSensorRecordings.Verify(root, paired, images.SingleOrDefault(), nativeImu.SingleOrDefault());
+                    RerunSensorRecordings.Verify(root, paired, images.SingleOrDefault(), nativeImu.SingleOrDefault(),
+                        packed ? nativeCloud.ToArray() : null, nativeCloudTime);
                 else
                     Assert.That(Directory.GetFiles(root), Is.Empty);
             }
@@ -193,11 +219,28 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
             AssignSensor(publisher, "_publishOnEnable", false);
         }
 
-        private static void EncloseRig(GameObject host)
+        private static void CaptureNativeReturns(PackedPointCloudFrame frame, List<float> positions)
+        {
+            var stride = checked((int)frame.PointStep);
+            for (int i = 0; i < frame.Data.Length; i += stride)
+            {
+                var x = BitConverter.ToSingle(frame.Data, i);
+                var y = BitConverter.ToSingle(frame.Data, i + 4);
+                var z = BitConverter.ToSingle(frame.Data, i + 8);
+                if (float.IsNaN(x) && float.IsNaN(y) && float.IsNaN(z)) continue;
+                positions.Add(-y);
+                positions.Add(z);
+                positions.Add(-x);
+            }
+        }
+
+        private static void EncloseRig(GameObject host, bool leaveOpenSide)
         {
             foreach (var axis in new[] { Vector3.right, Vector3.up, Vector3.forward })
             foreach (var side in new[] { -1, 1 })
             {
+                if (leaveOpenSide && axis == Vector3.forward && side > 0)
+                    continue;
                 var wall = new GameObject("range-target");
                 wall.layer = 8;
                 wall.transform.SetParent(host.transform);

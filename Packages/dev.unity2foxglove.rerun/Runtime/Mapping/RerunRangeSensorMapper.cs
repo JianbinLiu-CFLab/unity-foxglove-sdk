@@ -39,7 +39,8 @@ namespace Unity.FoxgloveSDK.Rerun
         {
             if (string.IsNullOrWhiteSpace(frame.FrameId))
                 return Result.Rejected("Point cloud requires a frame.");
-            if (!RerunPointCloudIngressMapper.TryConvert(frame, budget, out var values, out var reason, unityLeftHanded))
+            if (!RerunPointCloudIngressMapper.TryConvert(frame, budget, out var values, out var reason,
+                    unityLeftHanded, allowMissingRays: true))
                 return Result.Rejected(reason);
             return RerunSensorMapper.Enqueued(output, output.WritePoints3D(
                 RerunSensorMapper.SensorPath(frame.FrameId, "points", topic), values, time));
