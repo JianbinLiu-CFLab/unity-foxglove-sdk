@@ -340,18 +340,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VideoSidecarStderrReadersAreBounded()
         {
-            foreach (var path in new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs"
-            })
-            {
-                var source = Read(path);
-                Check(source.Contains("ReadBoundedDiagnosticStream", StringComparison.Ordinal)
-                      && !source.Contains("ReadLineAsync()", StringComparison.Ordinal),
-                    "138P-14: sidecar stderr reader is chunked and bounded: " + Path.GetFileName(path));
-            }
+            // 138P-14 is covered behaviorally by VideoSidecarContractBehaviorTests.
 
             Check(typeof(FfmpegH264EncoderOptions).GetField("MaxStderrLineBytes") != null
                   && Type.GetType("Foxglove.Schemas.Video.FfmpegH265EncoderOptions, FoxgloveSdk.Tests")?.GetField("MaxStderrLineBytes") != null

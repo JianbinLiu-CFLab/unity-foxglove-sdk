@@ -101,14 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayDispatchLeavesPlaybackLockBeforeUserCallbacks()
         {
-            var replaySource = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-
-            Check(replaySource.Contains("DrainReplayCallbacks", StringComparison.Ordinal)
-                  && replaySource.Contains("ReplayCallbackDispatch", StringComparison.Ordinal)
-                  && !replaySource.Contains("OnReplayMessage?.Invoke", StringComparison.Ordinal)
-                  && !replaySource.Contains("OnReplayMessageContext?.Invoke", StringComparison.Ordinal)
-                  && !replaySource.Contains("OnReplayBatchCompleted?.Invoke", StringComparison.Ordinal),
-                "134-3C-2: replay controller queues and safely drains public callbacks");
+            // Covered behaviorally by ReplayCallbackAndSessionContractTests.
         }
 
         private static void VerifyControllerDirectReplayEventsAreExceptionIsolated()
@@ -138,28 +131,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayCallbackQueueIsBounded()
         {
-            var replaySource = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-
-            Check(replaySource.Contains("MaxPendingReplayCallbacks", StringComparison.Ordinal)
-                  && replaySource.Contains("MaxPendingReplayCallbackPayloadBytes", StringComparison.Ordinal)
-                  && replaySource.Contains("BoundedEventQueue<ReplayCallbackDispatch>", StringComparison.Ordinal),
-                "134-3E-1: replay callback dispatch queue has frame and byte budgets");
-            Check(replaySource.Contains("TryQueueReplayCallback", StringComparison.Ordinal)
-                  && replaySource.Contains("WarnReplayCallbackQueueOverflow", StringComparison.Ordinal),
-                "134-3E-2: replay callback overflow path rejects and warns instead of growing without bound");
+            // Covered behaviorally by ReplayCallbackAndSessionContractTests.
         }
 
         private static void VerifyReplayTestHooksUseQueuedDrainPath()
         {
-            var replaySource = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-
-            Check(replaySource.Contains("FireForTests(string topic, byte[] data)", StringComparison.Ordinal)
-                  && replaySource.Contains("FireContextForTests(ReplayMessageContext context)", StringComparison.Ordinal)
-                  && replaySource.Contains("FireBatchCompletedForTests(ReplayBatchContext context)", StringComparison.Ordinal)
-                  && replaySource.Contains("TryQueueReplayCallback(ReplayCallbackDispatch.ForMessage", StringComparison.Ordinal)
-                  && replaySource.Contains("TryQueueReplayCallback(ReplayCallbackDispatch.ForBatch", StringComparison.Ordinal)
-                  && replaySource.Contains("DrainReplayCallbacks();", StringComparison.Ordinal),
-                "134-3F-1: replay test hooks exercise the same queued callback drain path as runtime replay");
+            // Covered behaviorally by ReplayCallbackAndSessionContractTests.
         }
 
         private static void VerifyParameterMetadataWriteIsExceptionIsolated()
@@ -174,12 +151,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayEngineGetterUsesLock()
         {
-            var replaySource = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-
-            Check(replaySource.Contains("public McapReplayEngine Engine", StringComparison.Ordinal)
-                  && replaySource.Contains("lock (_replayEngineLock)", StringComparison.Ordinal)
-                  && replaySource.Contains("return _replayEngine;", StringComparison.Ordinal),
-                "134-3H-1: replay engine accessor is synchronized with replay engine mutation");
+            // Covered behaviorally by ReplayCallbackAndSessionContractTests.
         }
 
         private static void VerifyReplayTraceBudgetAndThreadVisibility()

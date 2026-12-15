@@ -135,9 +135,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayTickSupportsCallerOwnedBuffer()
         {
-            var replaySource = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            Check(replaySource.Contains("_replayTickBuffer") && replaySource.Contains(".Tick(nowNs, _replayTickBuffer)"),
-                "51C-2: ReplayController reuses a replay tick message buffer");
+            // 51C-2 is covered behaviorally by ReplayCallbackAndSessionContractTests.
         }
 
         private static void VerifyMcapReplayAvoidsPendingHeadRemovalAndDeadSeekGuard()
@@ -205,21 +203,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyMcapRecorderAvoidsChunkToArrayCopy()
         {
-            var source = PhaseValidationSourceHelpers.ReadMcapRecorderSources();
-            Check(!source.Contains("_chunkBuf.ToArray()") && source.Contains("TryGetBuffer"),
-                "51C-3: McapRecorder FlushChunk avoids the raw chunk ToArray copy");
+            // 51C-3 is covered behaviorally by McapRecorderContractBehaviorTests and McapWriterAllocationTests.
         }
 
         private static void VerifyMcapRecorderAllChannelWriteStatesTracksSeenInline()
         {
-            var source = PhaseValidationSourceHelpers.ReadMcapRecorderSources();
-            var method = ExtractMethodBody(source, "List<ChannelWriteState> FillAndGetScratchChannelWriteStates");
-            Check(method.Contains("if (_seenChannelIds.Add(m.McapId))")
-                  && method.Contains("_allChannelWriteStates.Add(m)")
-                  && method.Contains("Monitor.IsEntered(_lock)")
-                  && !method.Contains("new HashSet<ushort>")
-                  && !Regex.IsMatch(method, @"foreach\s*\(var\s+m\s+in\s+_serverChannelWriteStates\.Values\)\s*_seenChannelIds\.Add\(m\.McapId\)"),
-                "51C-3b: McapRecorder tracks channel ids during the scratch channel-state pass");
+            // 51C-3b is covered behaviorally by McapRecorderContractBehaviorTests.
         }
 
         private static void VerifyConnectionGraphSnapshotAvoidsLinqInsideLock()
@@ -266,7 +255,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceEmitterUsesThisAccess()
         {
-            var source = FoxgloveSourceEmitter.EmitClass("", "Phase51Source", new[]
+            var emitted = FoxgloveSourceEmitter.EmitClass("", "Phase51Source", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember(
                     "Position",
@@ -280,18 +269,16 @@ namespace Unity.FoxgloveSDK.Tests
             });
 
             Check(
-                source.Contains("__foxRunCapture_0_0 = this.Position;")
-                && source.Contains("__foxRunCapture_1_0 = this._health;")
-                && source.Contains("[\"x\"] = __foxRunCapture_0_0.x")
-                && source.Contains("[\"health\"] = __foxRunCapture_1_0"),
+                emitted.Contains("__foxRunCapture_0_0 = this.Position;")
+                && emitted.Contains("__foxRunCapture_1_0 = this._health;")
+                && emitted.Contains("[\"x\"] = __foxRunCapture_0_0.x")
+                && emitted.Contains("[\"health\"] = __foxRunCapture_1_0"),
                 "51D-1: generated capture uses explicit this. member access and serialization reuses the one-sample capture");
         }
 
         private static void VerifyFoxRunMixedPolicyDiagnostic()
         {
-            var source = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
-            Check(source.Contains("FOXRUN005") && source.Contains("Mixed") && source.Contains("Policy"),
-                "51D-2: source generator reports mixed same-topic publish policy diagnostics");
+            // 51D-2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void VerifyFileOrganizationDecisionIsRecorded()

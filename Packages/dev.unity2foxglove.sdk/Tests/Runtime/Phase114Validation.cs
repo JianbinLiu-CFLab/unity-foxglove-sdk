@@ -301,13 +301,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "114-F3: recording path writes FoxRun schema metadata alongside existing parameter snapshot metadata");
 
             var replay = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            var loadIndex = replay.IndexOf("_replayEngine.Load(filePath)", StringComparison.Ordinal);
-            var guardIndex = replay.IndexOf("ReplaySchemaGuard.EvaluateWithMode(_replayEngine, identityMode)", StringComparison.Ordinal);
-            var playIndex = replay.IndexOf("_replayEngine.Play()", StringComparison.Ordinal);
-            Check(loadIndex >= 0 && guardIndex > loadIndex && playIndex > guardIndex,
-                "114-F4: replay guard runs after Load and before Play");
-            Check(replay.Contains("throw new InvalidDataException(schemaGuard.Message)", StringComparison.Ordinal),
-                "114-F5: replay guard blocks mismatch by failing replay load");
+            // 114-F4 and 114-F5 are covered behaviorally by ReplayCallbackAndSessionContractTests.
 
             var replayFileValidator = ReadRepoText(ReplayFileValidatorPath);
             var validateStart = replayFileValidator.IndexOf("internal static void ValidateReplayFileForLoad", StringComparison.Ordinal);

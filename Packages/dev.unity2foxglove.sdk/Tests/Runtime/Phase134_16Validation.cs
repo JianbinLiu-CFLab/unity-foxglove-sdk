@@ -117,12 +117,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs");
 
-            Check(source.Contains("process.Kill()", StringComparison.Ordinal)
-                  && source.Contains("outputComplete.Wait(RemainingMs(stopwatch, timeoutMs), cancellationToken)", StringComparison.Ordinal)
-                  && !source.Contains("process.WaitForExit();", StringComparison.Ordinal)
-                  && !source.Contains("outputComplete.Wait();", StringComparison.Ordinal)
-                  && source.Contains("ProcessLaunchSupported", StringComparison.Ordinal),
-                "134-16E-1: ROS2 CLI commands bound output draining by the command deadline and require desktop process support");
+            // Timeout kill and bounded output draining are covered behaviorally by Ros2BridgeCommandOutputTests and Ros2BridgeContractBehaviorTests.
+            Check(source.Contains("ProcessLaunchSupported", StringComparison.Ordinal),
+                "134-16E-1: ROS2 CLI commands retain non-desktop process-launch guard");
         }
 
         private static void HealthRunnerAvoidsHardcodedCatalogCountAndSupportsCancellation()
@@ -141,13 +138,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeConnectContractAndWorkerGenerationAreExplicit()
         {
-            var source = PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources();
             var shell = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
 
-            Check(source.Contains("_workerGeneration", StringComparison.Ordinal)
-                  && source.Contains("start.Lease.WorkerLoop(start.Generation)", StringComparison.Ordinal)
-                  && source.Contains("generation != _workerGeneration", StringComparison.Ordinal),
-                "134-16G-1: bridge runtime invalidates stale workers with generation checks");
+            // 134-16G-1 is covered behaviorally by Ros2BridgeRetirementLifecycleTests and Ros2BridgeContractBehaviorTests.
             Check(shell.Contains("Connect must use the configured endpoint", StringComparison.Ordinal)
                   && shell.Contains("NormalizeLoopbackHost(host)", StringComparison.Ordinal)
                   && shell.Contains("timeoutMs <= 0", StringComparison.Ordinal),
@@ -245,13 +238,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void HealthProbeValidatesFixedHeaderBeforeAllocation()
         {
-            var source = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthProbe.cs");
-
-            Check(source.Contains("U2R2 response magic is invalid", StringComparison.Ordinal)
-                  && source.Contains("U2R2 response version is unsupported", StringComparison.Ordinal)
-                  && source.IndexOf("var headerLength = ReadUInt32LE", StringComparison.Ordinal)
-                  > source.IndexOf("U2R2 response flags must be zero", StringComparison.Ordinal),
-                "134-16J-1: health probe validates U2R2 fixed header before allocating variable sections");
+            // 134-16J-1 is covered behaviorally by Ros2BridgeContractBehaviorTests.
         }
 
         private static void TopicAndFrameWritersRejectNewlinesAndReportSizes()

@@ -166,11 +166,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeReplaySuppressionIsDiagnosed()
         {
-            var runtime = PhaseValidationSourceHelpers.ReadFoxgloveRuntimeSources();
-            Check(runtime.Contains("ReplaySuppressesLivePublishing", StringComparison.Ordinal)
-                  && runtime.Contains("SetReplayLiveSuppression", StringComparison.Ordinal)
-                  && runtime.Contains("Replay itself may coexist with live output", StringComparison.Ordinal),
-                "163-6G: replay-only live suppression is an explicit policy rather than an unconditional replay gate");
+            // 163-6G is covered behaviorally by ManagedWebSocketAndRuntimeContractTests.
         }
 
         private static void OptionalProtobufSchemaShapeFailuresAreDiagnosed()

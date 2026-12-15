@@ -131,7 +131,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyFoxRunRateResolution()
         {
             var attrSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs");
-            var generatorSource = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
             var hubSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
             var scheduledPublish = PhaseValidationSourceHelpers.SourceMethod(
                 hubSource,
@@ -139,11 +138,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(attrSource.Contains("public float Hz { get; set; } = -1f"),
                 "71E-1: FoxRunAttribute keeps an explicit unspecified Hz sentinel");
-            Check(generatorSource.Contains("var hz = -1f")
-                    && generatorSource.Contains("case \"Hz\":")
-                    && generatorSource.Contains("FoxRunNamedArgumentPresence.Hz")
-                    && generatorSource.Contains("out hz"),
-                "71E-2: source generator preserves omitted and explicit FoxRun Hz");
+            // 71E-2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
             Check(scheduledPublish.Contains("info.HasExplicitHz")
                     && scheduledPublish.Contains("info.Hz")
                     && scheduledPublish.Contains("ActiveFoxRunDefaultPublishRateHz")

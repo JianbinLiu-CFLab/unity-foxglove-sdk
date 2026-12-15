@@ -41,14 +41,9 @@ namespace Unity.FoxgloveSDK.Tests
             Check(FoxgloveSourceEmitter.GeneratedSourceName("Robotics.Sim", "Telemetry") == "Robotics_Sim_Telemetry_FoxRun.g.cs",
                 "56A-2: generated names include namespace identity for collision avoidance");
 
-            var roslynGenerator = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
             var buildTimeGenerator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
 
-            Check(roslynGenerator.Contains("FoxgloveSourceEmitter", StringComparison.Ordinal)
-                  && roslynGenerator.Contains(".GeneratedSourceName(", StringComparison.Ordinal)
-                  && roslynGenerator.Contains("type.Namespace,", StringComparison.Ordinal)
-                  && roslynGenerator.Contains("type.ClassName)", StringComparison.Ordinal),
-                "56A-3: Roslyn generator uses shared generated source naming");
+            // 56A-3 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
             Check(buildTimeGenerator.Contains("FoxgloveSourceEmitter.GeneratedSourceName(kv.Key.Ns, kv.Key.ClassName)"),
                 "56A-4: build-time fallback uses shared generated source naming");
         }

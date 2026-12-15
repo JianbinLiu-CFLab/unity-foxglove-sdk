@@ -48,47 +48,16 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEncoderStopHygiene()
         {
-            foreach (var relativePath in new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs",
-            })
-            {
-                var source = ReadRepoText(relativePath);
-                Check(source.Contains("Stop(clearOutputQueue: true)", StringComparison.Ordinal)
-                      && source.Contains("Stop(clearOutputQueue: false)", StringComparison.Ordinal),
-                    "111F-A1: encoder separates hard stop from publisher tail disposal: " + relativePath);
-                Check(source.Contains("DrainOutputQueue()", StringComparison.Ordinal)
-                      && (source.Contains("_outputCount = 0", StringComparison.Ordinal)
-                          || source.Contains("Volatile.Write(ref _outputCount, 0)", StringComparison.Ordinal)
-                          || source.Contains("Interlocked.Exchange(ref _outputCount, 0)", StringComparison.Ordinal)),
-                    "111F-A2: encoder hard stop clears output queue/count: " + relativePath);
-            }
+            // 111F-A1 and 111F-A2 are covered behaviorally by VideoSidecarContractBehaviorTests.
         }
 
         private static void VerifyBridgeLifecycle()
         {
-            var source = PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources();
             var shell = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
             Check(shell.Contains("if (!enabled || !autoConnect)", StringComparison.Ordinal)
                   && shell.Contains("runtime is not ready", StringComparison.Ordinal),
                 "111F-B1: Ros2Bridge creates no worker and rejects sends when auto-connect is disabled");
-            Check(source.Contains("DisconnectSink(_ownedSink)", StringComparison.Ordinal)
-                  && source.Contains("worker.Join(joinTimeoutMs)", StringComparison.Ordinal)
-                  && source.Contains("TryRetireAfterTimeout()", StringComparison.Ordinal),
-                "111F-B2: Ros2Bridge wakes the sink before bounded join and retires without premature disposal");
-            Check(source.Contains("countFrameFailure: false", StringComparison.Ordinal),
-                "111F-B3: Ros2Bridge connection failures do not inflate frame failures");
-            Check(source.Contains("IRos2BridgeSink sink;", StringComparison.Ordinal)
-                  && source.Contains("sink = _sink;", StringComparison.Ordinal)
-                  && source.Contains("if (sink is IRos2BridgeRawWireSink rawWireSink)", StringComparison.Ordinal)
-                  && source.Contains("rawWireSink.SendWire(", StringComparison.Ordinal)
-                  && source.Contains("outboundLease.WireBytes", StringComparison.Ordinal)
-                  && source.Contains("sink.Send(", StringComparison.Ordinal)
-                  && source.Contains("outboundLease.SourceFrame", StringComparison.Ordinal),
-                "111F-B4: Ros2Bridge worker snapshots sink before send");
+            // 111F-B2, 111F-B3, and 111F-B4 are covered behaviorally by Ros2BridgeRetirementLifecycleTests and Ros2BridgeContractBehaviorTests.
         }
 
         private static void VerifyAdapterLifecycle()

@@ -198,15 +198,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySharedDiagnosticsMapStrictly()
         {
-            var source = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
-            Check(source.Contains("case \"FOXRUN011\": return MissingClassName;", StringComparison.Ordinal)
-                  && source.Contains("case \"FOXRUN012\": return MissingMemberName;", StringComparison.Ordinal)
-                  && source.Contains("case \"FOXRUN013\": return InvalidPolicy;", StringComparison.Ordinal),
-                "134-18-F1: Roslyn shared diagnostic map covers every shared validator error id");
-            Check(source.Contains("return UnknownFoxRunDiagnostic(id);", StringComparison.Ordinal)
-                  && source.Contains("return UnknownFoxServiceDiagnostic(id);", StringComparison.Ordinal)
-                  && !source.Contains("throw new ArgumentOutOfRangeException(nameof(id), id", StringComparison.Ordinal),
-                "134-18-F2: Roslyn shared diagnostic map uses fallback descriptors for unmapped ids");
+            // 134-18-F1 and 134-18-F2 are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void VerifySchemaInfoWriterIsAtomicAndEscapeAware()
