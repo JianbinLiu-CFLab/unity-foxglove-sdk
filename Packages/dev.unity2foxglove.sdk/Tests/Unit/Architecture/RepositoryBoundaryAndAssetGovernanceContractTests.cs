@@ -1,0 +1,359 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/Architecture
+// Purpose: Behavioral and structured-parser contract tests for gitignore, Roslyn isolation boundaries, docs, RViz config, and Unity scene GUIDs.
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Architecture
+{
+    public sealed class RepositoryBoundaryAndAssetGovernanceContractTests
+    {
+        private const string ReplayAdapterGuid = "745c54bef9ea4071a9b783828520c63d";
+        private const string PlaceholderReplayAdapterGuid = "b3d0f1e2a4b5c6d7e8f9a0b1c2d3e4f5";
+        private const string OptionalRos2Package = "Packages/dev.unity2foxglove.ros2forunity";
+
+        [Fact]
+        public void RepositoryGitIgnoreIgnoresGeneratedFoxRunArtifactsWithoutGlobalExcludesPollution()
+        {
+            var repoRoot = LocateBoundaryRepoRoot();
+
+            Assert.Equal(0, RunIsolatedGitCheckIgnore(repoRoot, "Unity2Foxglove/Assets/Generated/FoxRun/probe.cs"));
+            Assert.Equal(0, RunIsolatedGitCheckIgnore(repoRoot, "Unity2Foxglove/Assets/Generated.meta"));
+            // Negative control: tracked SDK package manifest must NOT be ignored by repository .gitignore.
+            Assert.Equal(1, RunIsolatedGitCheckIgnore(repoRoot, "Packages/dev.unity2foxglove.sdk/package.json"));
+        }
+
+        [Fact]
+        public void CoreFoxRunContractSourcesCarryNoSymbolReferencesToDebugOverlayOrSchemaInfoRegistry()
+        {
+            var repoRoot = LocateBoundaryRepoRoot();
+            var contractFiles = new[]
+            {
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs",
+            };
+
+            foreach (var relPath in contractFiles)
+            {
+                var fullPath = Path.Combine(repoRoot, relPath.Replace('/', Path.DirectorySeparatorChar));
+                Assert.True(File.Exists(fullPath), "Missing contract file: " + relPath);
+                var root = CSharpSyntaxTree.ParseText(File.ReadAllText(fullPath)).GetRoot();
+                var identifiers = root.DescendantNodes()
+                    .OfType<IdentifierNameSyntax>()
+                    .Select(id => id.Identifier.ValueText)
+                    .ToHashSet(StringComparer.Ordinal);
+
+                Assert.DoesNotContain("FoxgloveDebugOverlay", identifiers);
+                Assert.DoesNotContain("FoxRunSchemaInfoRegistry", identifiers);
+            }
+        }
+
+        [Fact]
+        public void SchemaEvidenceAndRuntimeSchemaInfoDocsDocumentRequiredModesAndBoundaries()
+        {
+            var repoRoot = LocateBoundaryRepoRoot();
+
+            // 115B-E1: Schema evidence docs
+            var phase115bDocs = new[]
+            {
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/08_MCAP_Recording_and_Replay.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/13_Schema_Coverage.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/08_MCAP录制回放.md",
+                "docs/research-shared-emitter-architecture.md",
+            };
+            var phase115bTerms = new[] { "Schema Evidence", "Off", "Warn", "Strict", ".schema", "Unity2Foxglove" };
+            foreach (var relPath in phase115bDocs)
+            {
+                var content = LoadUtf8Text(repoRoot, relPath);
+                AssertMarkdownDocumentsAllTerms(content, relPath, phase115bTerms, ignoreCase: false);
+            }
+
+            // 113-E1: Runtime schema info docs
+            var phase113Docs = new[]
+            {
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_FoxRun_Zero_Code_Publishing.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md",
+                "docs/research-shared-emitter-architecture.md",
+            };
+            var phase113Terms = new[] { "runtime schema info", "manifest hash", "Editor Play Mode", "MCAP" };
+            foreach (var relPath in phase113Docs)
+            {
+                var content = LoadUtf8Text(repoRoot, relPath);
+                AssertMarkdownDocumentsAllTerms(content, relPath, phase113Terms, ignoreCase: true);
+            }
+        }
+
+        [Fact]
+        public void Phase131RvizStandardVisualizationKitMetadataConfigDocsAndRosBoundariesHold()
+        {
+            var repoRoot = LocateBoundaryRepoRoot();
+
+            // 131A-4: package.json sample description names all v1 topics
+            using (var doc = JsonDocument.Parse(LoadUtf8Text(repoRoot, OptionalRos2Package + "/package.json")))
+            {
+                var samples = doc.RootElement.GetProperty("samples");
+                var v1Entry = samples.EnumerateArray()
+                    .Single(e => e.TryGetProperty("displayName", out var name)
+                                 && string.Equals(name.GetString(), "RViz2 Standard Visualization v1", StringComparison.Ordinal));
+                var desc = v1Entry.GetProperty("description").GetString() ?? string.Empty;
+                AssertMarkdownDocumentsAllTerms(desc, "package.json sample description", new[] { "/tf", "/scan", "/points", "/markers" }, ignoreCase: false);
+            }
+
+            // 131C-1 / 131C-2: RViz config references map + v1 displays and avoids deferred message families
+            var rvizPath = OptionalRos2Package + "/Samples~/RViz2 Standard Visualization v1/rviz2_phase131_standard_visualization.rviz";
+            var rvizText = LoadUtf8Text(repoRoot, rvizPath);
+            AssertMarkdownDocumentsAllTerms(
+                rvizText,
+                rvizPath,
+                new[]
+                {
+                    "Fixed Frame: map",
+                    "/tf", "/scan", "/points", "/markers",
+                    "rviz_default_plugins/TF",
+                    "rviz_default_plugins/LaserScan",
+                    "rviz_default_plugins/PointCloud2",
+                    "rviz_default_plugins/MarkerArray",
+                },
+                ignoreCase: false);
+            AssertMarkdownExcludesAllTerms(
+                rvizText,
+                rvizPath,
+                new[]
+                {
+                    "CameraInfo", "CompressedImage", "NavSatFix", "Odometry", "PoseStamped",
+                    "rviz_default_plugins/Image", "sensor_msgs/msg/Image", "MCAP", "rosbag2",
+                });
+
+            // 131E-1, 131E-2, 131E-4, 131E-7, 131E-8, 131E-9: Docs & evidence template
+            var optionalReadme = LoadUtf8Text(repoRoot, OptionalRos2Package + "/README.md");
+            var sampleReadme = LoadUtf8Text(repoRoot, OptionalRos2Package + "/Samples~/RViz2 Standard Visualization v1/README.md");
+            var evidence = LoadUtf8Text(repoRoot, OptionalRos2Package + "/Samples~/RViz2 Standard Visualization v1/phase131_standard_visualization_evidence_template.md");
+            var pcReadme = LoadUtf8Text(repoRoot, OptionalRos2Package + "/Samples~/RViz2 PointCloud2 Acceptance/README.md");
+
+            AssertMarkdownDocumentsAllTerms(
+                optionalReadme,
+                "optional package README",
+                new[] { "RViz2 Standard Visualization v1", "/tf", "/scan", "/points", "/markers" },
+                ignoreCase: false);
+            AssertMarkdownDocumentsAllTerms(optionalReadme, "optional package README", new[] { "core SDK remains ROS-free" }, ignoreCase: true);
+
+            AssertMarkdownDocumentsAllTerms(
+                sampleReadme,
+                "sample README",
+                new[]
+                {
+                    "not a publisher sample by itself",
+                    "Import the three publisher samples",
+                    "RViz2 Standard Visualization Acceptance",
+                    "RViz2 PointCloud2 Acceptance",
+                    "RViz2 MarkerArray Acceptance",
+                    "Use bare ROS2 commands only after",
+                    "ros2 topic info /tf",
+                    "ros2 topic info /scan",
+                    "ros2 topic info /points",
+                    "ros2 topic info /markers",
+                    "ros2 topic echo --once /tf",
+                    "ros2 topic echo --once /scan",
+                    "ros2 topic echo --once /points",
+                    "ros2 topic echo --once /markers",
+                },
+                ignoreCase: false);
+
+            AssertMarkdownDocumentsAllTerms(
+                evidence,
+                "evidence template",
+                new[]
+                {
+                    "Commit hash", "Package version", "Unity version", "ROS2 distro", "RMW implementation",
+                    "RViz2 version", "/tf", "/scan", "/points", "/markers", "Screenshot", "Verdict",
+                    "PASS", "PASS WITH NOTED LIMITATIONS", "BLOCKED", "SKIPPED",
+                },
+                ignoreCase: false);
+            Assert.False(Regex.IsMatch(evidence, Regex.Escape("SKIPPED LIVE"), RegexOptions.CultureInvariant));
+
+            var combinedDocs = string.Join("\n", optionalReadme, sampleReadme, evidence, pcReadme);
+            AssertMarkdownExcludesAllTerms(
+                combinedDocs,
+                "Phase131 combined docs",
+                new[]
+                {
+                    "CameraInfo is supported",
+                    "raw Image is supported",
+                    "CompressedImage is supported",
+                    "IMU is supported",
+                    "Odometry is supported",
+                    "NavSatFix is supported",
+                    "MCAP replay fanout is supported",
+                    "rosbag2 interop is supported",
+                    "all marker types are supported",
+                });
+
+            // 131H-1: Core SDK production files have zero hard R2FU or standard ROS2 message symbol references
+            var coreForbiddenIdentifiers = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "ROS2UnityComponent",
+                "ROS2Node",
+                "tf2_msgs",
+                "sensor_msgs",
+                "visualization_msgs",
+            };
+            var coreRoots = new[]
+            {
+                Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Runtime"),
+                Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Editor"),
+                Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Samples~"),
+            };
+            var coreViolations = new List<string>();
+            foreach (var dir in coreRoots.Where(d => Directory.Exists(d)))
+            {
+                foreach (var csFile in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories))
+                {
+                    var root = CSharpSyntaxTree.ParseText(File.ReadAllText(csFile)).GetRoot();
+                    var badUsing = root.DescendantNodes()
+                        .OfType<UsingDirectiveSyntax>()
+                        .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+                    var badId = root.DescendantNodes()
+                        .OfType<IdentifierNameSyntax>()
+                        .FirstOrDefault(id => coreForbiddenIdentifiers.Contains(id.Identifier.ValueText));
+                    if (badUsing || badId != null)
+                        coreViolations.Add(Path.GetRelativePath(repoRoot, csFile) + " -> " + (badUsing ? "using ROS2;" : badId.Identifier.ValueText));
+                }
+            }
+            Assert.Empty(coreViolations);
+
+            // 131H-2: Optional ros2forunity Runtime keeps every ROS2 reference behind #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
+            // Parse with NO preprocessor symbols defined; any unguarded R2FU/ROS2 symbol in active code will appear in the AST!
+            var optionalRuntimeDir = Path.Combine(repoRoot, OptionalRos2Package.Replace('/', Path.DirectorySeparatorChar), "Runtime");
+            var optionalForbiddenIdentifiers = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "ROS2UnityComponent",
+                "ROS2Node",
+                "tf2_msgs",
+                "sensor_msgs",
+                "visualization_msgs",
+            };
+            var parseWithoutR2fu = CSharpParseOptions.Default.WithPreprocessorSymbols(Array.Empty<string>());
+            var unguardedViolations = new List<string>();
+            foreach (var csFile in Directory.EnumerateFiles(optionalRuntimeDir, "*.cs", SearchOption.AllDirectories))
+            {
+                var root = CSharpSyntaxTree.ParseText(File.ReadAllText(csFile), parseWithoutR2fu).GetRoot();
+                var badUsing = root.DescendantNodes()
+                    .OfType<UsingDirectiveSyntax>()
+                    .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+                var badId = root.DescendantNodes()
+                    .OfType<IdentifierNameSyntax>()
+                    .FirstOrDefault(id => optionalForbiddenIdentifiers.Contains(id.Identifier.ValueText));
+                if (badUsing || badId != null)
+                    unguardedViolations.Add(Path.GetRelativePath(repoRoot, csFile) + " -> " + (badUsing ? "using ROS2;" : badId.Identifier.ValueText));
+            }
+            Assert.Empty(unguardedViolations);
+        }
+
+        [Fact]
+        public void UnityDemoScenesReferenceCurrentReplayAdapterScriptGuidInMonoBehaviourYamlRecords()
+        {
+            var repoRoot = LocateBoundaryRepoRoot();
+            var scenePaths = new[]
+            {
+                "Unity2Foxglove/Assets/Scenes/SampleScene.unity",
+                "Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity",
+            };
+
+            var scriptGuidRegex = new Regex(@"^\s*m_Script:\s*\{[^}]*guid:\s*([0-9a-f]{32})\b", RegexOptions.Multiline | RegexOptions.CultureInvariant);
+            foreach (var relPath in scenePaths)
+            {
+                var yaml = LoadUtf8Text(repoRoot, relPath);
+                var documents = Regex.Split(yaml, @"(?m)^--- !u!");
+                var monoBehaviourGuids = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var doc in documents)
+                {
+                    if (!Regex.IsMatch(doc, @"(?m)^MonoBehaviour:\s*$"))
+                        continue;
+                    var match = scriptGuidRegex.Match(doc);
+                    if (match.Success)
+                        monoBehaviourGuids.Add(match.Groups[1].Value);
+                }
+
+                Assert.Contains(ReplayAdapterGuid, monoBehaviourGuids);
+                Assert.DoesNotContain(PlaceholderReplayAdapterGuid, monoBehaviourGuids);
+            }
+        }
+
+        private static int RunIsolatedGitCheckIgnore(string repoRoot, string relativePath)
+        {
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "git",
+                Arguments = $"-c core.excludesFile= check-ignore --no-index -q \"{relativePath}\"",
+                WorkingDirectory = repoRoot,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            using var process = Process.Start(startInfo);
+            Assert.NotNull(process);
+            Assert.True(process.WaitForExit(10_000), "git check-ignore timed out.");
+            return process.ExitCode;
+        }
+
+        private static void AssertMarkdownDocumentsAllTerms(
+            string content,
+            string label,
+            IEnumerable<string> requiredTerms,
+            bool ignoreCase)
+        {
+            var options = RegexOptions.CultureInvariant | (ignoreCase ? RegexOptions.IgnoreCase : RegexOptions.None);
+            foreach (var term in requiredTerms)
+            {
+                Assert.True(
+                    Regex.IsMatch(content, Regex.Escape(term), options),
+                    $"Expected '{term}' in {label}.");
+            }
+        }
+
+        private static void AssertMarkdownExcludesAllTerms(
+            string content,
+            string label,
+            IEnumerable<string> forbiddenTerms)
+        {
+            foreach (var term in forbiddenTerms)
+            {
+                Assert.False(
+                    Regex.IsMatch(content, Regex.Escape(term), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+                    $"Unexpected forbidden claim '{term}' in {label}.");
+            }
+        }
+
+        private static string LoadUtf8Text(string repoRoot, string relativePath)
+        {
+            var fullPath = Path.Combine(repoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(fullPath), "Missing expected file: " + relativePath);
+            return File.ReadAllText(fullPath);
+        }
+
+        private static string LocateBoundaryRepoRoot()
+        {
+            var dir = AppContext.BaseDirectory;
+            while (!string.IsNullOrEmpty(dir))
+            {
+                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                    return dir;
+                dir = Directory.GetParent(dir)?.FullName;
+            }
+            throw new DirectoryNotFoundException("Could not locate repository root.");
+        }
+    }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Unity2Foxglove.Plan229Contracts.EditModeTests",
+  "rootNamespace": "Unity2Foxglove.Tests.EditMode.Plan229Contracts",
+  "references": [
+    "Unity.FoxgloveSDK",
+    "Unity.FoxgloveSDK.Editor",
+    "Unity.FoxgloveSDK.Proto",
+    "Unity.FoxgloveSDK.Sensors",
+    "Unity2Foxglove.Ros2Bridge",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Newtonsoft.Json.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
