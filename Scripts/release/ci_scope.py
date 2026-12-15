@@ -119,6 +119,7 @@ _GRAPHICS_ACCEPTANCE_PATTERNS = (
     re.compile(r"^Scripts/release/run_(?:unity_tests|unity_batch_compile)\.py$"),
 )
 _RERUN_EDITOR_PATTERN = re.compile(
+    r"^Packages/dev\.unity2foxglove\.ros2bridge/(?:Runtime/|package\.json$)|"
     r"^Packages/dev\.unity2foxglove\.rerun/|"
     r"^Packages/dev\.unity2foxglove\.sdk/Runtime/(?:Sensors/(?:Imu|Lidar)/|"
     r"Schemas/Proto/(?:Publishers|Builders)/|Components/Publishing/FoxglovePublisherBase\.cs$)|"

@@ -52,6 +52,14 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 var ids = new List<string>();
                 if (paired) ids.Add(FoxgloveWebSocketTransport.Id);
                 if (selected) ids.Add(provider.Id.Value);
+#if RERUN_SENSOR_BRIDGE_TEST
+                var bridge = paired ? new RerunSensorBridgeProbe(host.transform) : null;
+                if (bridge != null)
+                {
+                    manager.RegisterFoxRunTransportProvider(bridge);
+                    ids.Add(bridge.Id.Value);
+                }
+#endif
                 manager.ConfigureFoxRunTransports(ids, false, null);
                 var listener = new TcpListener(IPAddress.Loopback, 0);
                 listener.Start();
@@ -96,7 +104,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                     {
                         nativeFrames++;
                         nativeCloudTime = frame.UnixNs;
-                        CaptureNativeReturns(frame, nativeCloud);
+                        nativeCloud.AddRange(CloudPositions(frame.Data, checked((int)frame.PointStep)));
                     };
                 }
                 AssignSensor(cloud, "_publishRateHz", 0f);
@@ -181,6 +189,9 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 Assert.That(images.Count, Is.EqualTo(paired ? 1 : 0));
                 Assert.That(nativeImu.Count, Is.EqualTo(paired ? 1 : 0));
                 Assert.That(SensorValue(imu, "_providerSequence"), Is.EqualTo(selected ? 1UL : 0UL));
+#if RERUN_SENSOR_BRIDGE_TEST
+                if (paired) bridge.VerifyBridgeCloud(root, lidar.LastFrame.UnixNs);
+#endif
                 rig.SetActive(false);
                 host.SetActive(false);
                 if (selected)
@@ -219,18 +230,19 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
             AssignSensor(publisher, "_publishOnEnable", false);
         }
 
-        private static void CaptureNativeReturns(PackedPointCloudFrame frame, List<float> positions)
+        internal static IEnumerable<float> CloudPositions(byte[] data, int stride)
         {
-            var stride = checked((int)frame.PointStep);
-            for (int i = 0; i < frame.Data.Length; i += stride)
+            Assert.That(stride, Is.GreaterThanOrEqualTo(12));
+            Assert.That(data.Length % stride, Is.Zero);
+            for (int i = 0; i < data.Length; i += stride)
             {
-                var x = BitConverter.ToSingle(frame.Data, i);
-                var y = BitConverter.ToSingle(frame.Data, i + 4);
-                var z = BitConverter.ToSingle(frame.Data, i + 8);
+                var x = BitConverter.ToSingle(data, i);
+                var y = BitConverter.ToSingle(data, i + 4);
+                var z = BitConverter.ToSingle(data, i + 8);
                 if (float.IsNaN(x) && float.IsNaN(y) && float.IsNaN(z)) continue;
-                positions.Add(-y);
-                positions.Add(z);
-                positions.Add(-x);
+                yield return -y;
+                yield return z;
+                yield return -x;
             }
         }
 

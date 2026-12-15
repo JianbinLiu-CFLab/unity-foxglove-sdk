@@ -27,6 +27,8 @@ class SensorEvidenceTests(unittest.TestCase):
             runtime + "Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs",
             runtime + "Components/Publishing/FoxglovePublisherBase.cs",
             "Packages/dev.unity2foxglove.rerun/Tests/PlayMode/RerunSensorPlayModeTests.cs",
+            "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
+            "Packages/dev.unity2foxglove.ros2bridge/package.json",
         ):
             with self.subTest(path=path), mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", path)]):
                 decision, _ = ci_scope.evaluate_scope(root, event="pull_request", base="base", head="head", lane="unity")
@@ -56,6 +58,8 @@ class SensorEvidenceTests(unittest.TestCase):
                         (folder / "sensors.rrd").write_bytes(b"test")
                     if label == "paired":
                         (folder / "sensors.mcap").write_bytes(b"test")
+                        if bridge:
+                            (folder / "points.cdr").write_bytes(b"test")
                     if extra and label == "solo":
                         (folder / "unexpected.mcap").write_bytes(b"extra")
                 return 0, ""
@@ -63,6 +67,7 @@ class SensorEvidenceTests(unittest.TestCase):
             with mock.patch.object(modes, "run_logged", side_effect=simulate), \
                     mock.patch.object(modes, "verify_sensor_rrds") as verify:
                 extra = False
+                bridge = True
                 result = modes.run_sensor_playmode(Path("Unity"), root, {}, 90, root)
                 self.assertEqual(4, result["sensor_tests"]["passed"])
                 self.assertEqual(3, len(verify.call_args.args[0]))
@@ -70,6 +75,10 @@ class SensorEvidenceTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     modes.run_sensor_playmode(Path("Unity"), root, {}, 90, root)
                 extra = False
+                bridge = False
+                with self.assertRaisesRegex(RuntimeError, "paired"):
+                    modes.run_sensor_playmode(Path("Unity"), root, {}, 90, root)
+                bridge = True
                 cases.pop()
                 with self.assertRaisesRegex(RuntimeError, "UnselectedSensorsStayIdle"):
                     modes.run_sensor_playmode(Path("Unity"), root, {}, 90, root)

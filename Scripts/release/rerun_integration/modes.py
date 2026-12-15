@@ -18,6 +18,7 @@ from .checks import (
     verify_sensor_rrds,
 )
 from .common import CAPTURE_PREFIX, MACRO, SAMPLES_PREFIX, run_logged, unity_command
+from .project_files import enable_sensor_bridge
 
 
 @dataclass(frozen=True)
@@ -122,8 +123,9 @@ def run_sensor_playmode(
         folders = list(capture.glob(label + "-*"))
         rrd = list(capture.glob(label + "-*/*.rrd"))
         mcap = list(capture.glob(label + "-*/*.mcap"))
+        cdr = list(capture.glob(label + "-*/points.cdr"))
         if (len(folders) != 1 or len(rrd) != expected_rrd or len(mcap) != expected_mcap
-                or any(item.stat().st_size == 0 for item in rrd + mcap)):
+                or len(cdr) != expected_mcap or any(item.stat().st_size == 0 for item in rrd + mcap + cdr)):
             raise RuntimeError(f"Unexpected {label} sensor evidence in {capture}")
         recordings.extend(rrd)
     verify_sensor_rrds(recordings)
@@ -213,7 +215,9 @@ def run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: i
     }
     if mode == "combined-positive":
         result.update(_collect_sample_evidence(Path(environment["RERUN_VALIDATION_OUTPUT"])))
-        result.update(run_sensor_playmode(unity, project, environment, timeout, output))
     if run_il2cpp:
         result.update(_build_and_capture_player(unity, project, mode, environment, timeout, output))
+    if mode == "combined-positive":
+        enable_sensor_bridge(project)
+        result.update(run_sensor_playmode(unity, project, environment, timeout, output))
     return result

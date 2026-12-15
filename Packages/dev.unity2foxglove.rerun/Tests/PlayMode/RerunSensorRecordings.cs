@@ -45,6 +45,17 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 var image = global::Foxglove.CompressedImage.Parser.ParseFrom(recorded["/image"].Data);
                 Assert.That(image.Data.ToByteArray(), Is.EqualTo(nativeImage));
                 Assert.That(recorded["/imu"].LogTime, Is.EqualTo(nativeImu));
+                var cloud = global::Foxglove.PointCloud.Parser.ParseFrom(recorded["/points"].Data);
+#if RERUN_SENSOR_BRIDGE_TEST
+                var cdr = File.ReadAllBytes(Path.Combine(root, "points.cdr"));
+                var bridge = Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg.Ros2CdrGeneratedDeserializers.DeserializePointCloud(cdr);
+                Assert.That(bridge.FrameId, Is.EqualTo(cloud.FrameId));
+                Assert.That(bridge.Timestamp, Is.EqualTo(cloud.Timestamp));
+                Assert.That(bridge.PointStride, Is.EqualTo(cloud.PointStride));
+                Assert.That(bridge.Data, Is.EqualTo(cloud.Data));
+#endif
+                nativeCloudTime = recorded["/points"].LogTime;
+                nativeCloud = RerunSensorPlayModeTests.CloudPositions(cloud.Data.ToByteArray(), checked((int)cloud.PointStride)).ToArray();
             }
 
             var entities = new HashSet<string>();
