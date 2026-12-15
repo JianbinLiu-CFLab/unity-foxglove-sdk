@@ -250,7 +250,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             var bridgeSession = _manager.ActiveFoxRunTransportSession.PublishTransports
                 .Single(s => s.Id.Value == Ros2BridgeTransportProvider.ProviderId);
             var invalidRoute = new FoxRunTransportPublishRoute(
-                stablePublisherId: "pub-1",
+                stableMemberId: "pub-1",
                 topic: "/plan229b/invalid_wire",
                 logicalSchemaName: "std_msgs/msg/String",
                 payload: new byte[] { 0xFF },
@@ -261,11 +261,11 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                 schemaEncoding: "ros2msg");
             var invalidResult = bridgeSession.Publish(in invalidRoute);
             Assert.That(
-                invalidResult.Status == FoxRunTransportPublishStatus.Rejected
-                || invalidResult.Status == FoxRunTransportPublishStatus.Failed
-                || invalidResult.Status == FoxRunTransportPublishStatus.Unavailable,
+                invalidResult.State == FoxRunTransportRouteResultState.Rejected
+                || invalidResult.State == FoxRunTransportRouteResultState.Failed
+                || invalidResult.State == FoxRunTransportRouteResultState.Unavailable,
                 Is.True,
-                "Expected non-throwing rejected/failed/unavailable status, got: " + invalidResult.Status);
+                "Expected non-throwing rejected/failed/unavailable state, got: " + invalidResult.State);
 
             InvokeNonPublic(_manager, "EndFoxRunTransportSession");
 
@@ -273,7 +273,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             var customProvider = new RejectAndThrowOrdinaryProvider("plan229b.custom.ordinary");
             Assert.That(
                 _manager.RegisterFoxRunTransportProvider(customProvider),
-                Is.EqualTo(FoxRunTransportRegistrationResult.Registered));
+                Is.EqualTo(FoxRunTransportRegistrationResult.Added));
             try
             {
                 _manager.ConfigureFoxRunTransports(
@@ -284,13 +284,13 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
 
                 customProvider.RejectMapping = true;
                 var rejected = _manager.PublishOrdinaryTransport(customProvider.Id.Value, in unsupportedRequest);
-                Assert.That(rejected.Status, Is.EqualTo(FoxRunTransportPublishStatus.Rejected));
+                Assert.That(rejected.State, Is.EqualTo(FoxRunTransportRouteResultState.Rejected));
                 Assert.That(rejected.Reason, Does.Contain("injected-mapping-rejection"));
 
                 customProvider.RejectMapping = false;
                 customProvider.ThrowOnPublish = true;
                 var failed = _manager.PublishOrdinaryTransport(customProvider.Id.Value, in unsupportedRequest);
-                Assert.That(failed.Status, Is.EqualTo(FoxRunTransportPublishStatus.Failed));
+                Assert.That(failed.State, Is.EqualTo(FoxRunTransportRouteResultState.Failed));
                 Assert.That(failed.Reason, Does.Contain("injected-publish-exception"));
             }
             finally
@@ -412,7 +412,6 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             FoxRunTransportLifecycleState IFoxRunTransportProvider.LifecycleState => FoxRunTransportLifecycleState.Available;
 
             bool IFoxRunTransportProvider.TryCaptureSession(
-                FoxRunTransportCapabilities selectedDirections,
                 ulong generation,
                 out IFoxRunTransportSession session,
                 out string reason)
@@ -465,7 +464,12 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                 {
                     if (_owner.ThrowOnPublish)
                         throw new InvalidOperationException("injected-publish-exception");
-                    return FoxRunTransportPublishResult.Accepted;
+                    return FoxRunTransportPublishResult.Accepted();
+                }
+
+                FoxRunTransportSubscribeResult IFoxRunTransportSession.Subscribe(in FoxRunTransportSubscribeRoute route)
+                {
+                    return FoxRunTransportSubscribeResult.Unavailable("publish-only-test-provider");
                 }
 
                 void IDisposable.Dispose()

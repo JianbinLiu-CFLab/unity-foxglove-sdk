@@ -146,12 +146,12 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             InvokeNonPublic(_serviceHub, "Update");
             Assert.That(_serviceHub.GetRegisteredServiceSnapshots().Count, Is.EqualTo(0));
             var parked = GetField<List<IFoxgloveServiceSource>>(_serviceHub, "_temporarilyUnavailableSources");
-            Assert.That(parked, Does.Contain(primary));
+            Assert.That(parked.Contains(primary), Is.True);
 
             // Pumping Update while still disabled keeps it unregistered and parked.
             InvokeNonPublic(_serviceHub, "Update");
             Assert.That(_serviceHub.GetRegisteredServiceSnapshots().Count, Is.EqualTo(0));
-            Assert.That(parked, Does.Contain(primary));
+            Assert.That(parked.Contains(primary), Is.True);
 
             // A destroyed parked source is discarded cleanly on Update.
             var transientGo = CreateObject("DestroyedParkedSource", active: true);
@@ -167,22 +167,22 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             transient.enabled = false;
             FoxgloveServiceHub.RegisterSource(transient);
             InvokeNonPublic(_serviceHub, "Update");
-            Assert.That(parked, Does.Contain(transient));
+            Assert.That(parked.Contains(transient), Is.True);
             Object.DestroyImmediate(transientGo);
             InvokeNonPublic(_serviceHub, "Update");
-            Assert.That(parked, Does.Not.Contain(transient));
+            Assert.That(parked.Contains(transient), Is.False);
 
             // Re-enabling primary restores registration and removes it from parked list.
             primary.enabled = true;
             InvokeNonPublic(_serviceHub, "Update");
             Assert.That(_serviceHub.GetRegisteredServiceSnapshots().Count, Is.EqualTo(1));
-            Assert.That(parked, Does.Not.Contain(primary));
+            Assert.That(parked.Contains(primary), Is.False);
 
             // Manager stop suspends registrations into parked list; restart re-registers live sources.
             _manager.StopServer();
             InvokeNonPublic(_serviceHub, "Update");
             Assert.That(_serviceHub.GetRegisteredServiceSnapshots().Count, Is.EqualTo(0));
-            Assert.That(parked, Does.Contain(primary));
+            Assert.That(parked.Contains(primary), Is.True);
 
             SetField(_manager, "_port", GetFreeLoopbackPort());
             _manager.StartServer();
@@ -378,7 +378,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                     flow: FoxRunFlow.Publish,
                     publishTransportIds: new[] { FoxgloveWebSocketTransport.Id },
                     subscribeTransportId: null,
-                    declaredEncoding: FoxRunEncoding.Json,
+                    declaredEncoding: FoxRunEncoding.JSON,
                     hasExplicitEncoding: true,
                     deliveryPolicy: FoxRunDeliveryPolicy.ProviderDefault,
                     hasExplicitDeliveryPolicy: false,

@@ -13,6 +13,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.Tests;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
@@ -275,31 +276,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Empty(coreViolations);
 
             // 131H-2: Optional ros2forunity Runtime (.cs, .md, .json, .asmdef, .txt) keeps every ROS2/R2FU reference behind
-            // #if UNITY2FOXGLOVE_ROS2_FOR_UNITY (parsing C# with empty symbols catches any unguarded using/namespace/type/generic).
+            // #if UNITY2FOXGLOVE_ROS2_FOR_UNITY using the shared PhaseRos2ForUnityValidationHelpers guard analyzer
+            // plus Roslyn AST verification over all non-R2FU preprocessor combinations.
             var optionalRuntimeDir = Path.Combine(repoRoot, OptionalRos2Package.Replace('/', Path.DirectorySeparatorChar), "Runtime");
-            var optionalForbiddenIdentifiers = new HashSet<string>(StringComparer.Ordinal)
-            {
-                "ROS2UnityComponent",
-                "ROS2Node",
-                "IPublisher",
-                "ISubscription",
-                "tf2_msgs",
-                "sensor_msgs",
-                "visualization_msgs",
-            };
-            var optionalForbiddenNonCsTokens = new[]
-            {
-                "using ROS2;",
-                "namespace ROS2",
-                "ROS2UnityComponent",
-                "ROS2Node",
-                "IPublisher<",
-                "ISubscription<",
-                "tf2_msgs",
-                "sensor_msgs",
-                "visualization_msgs",
-            };
-            var parseWithoutR2fu = CSharpParseOptions.Default.WithPreprocessorSymbols(Array.Empty<string>());
             var unguardedViolations = new List<string>();
             foreach (var file in Directory.EnumerateFiles(optionalRuntimeDir, "*", SearchOption.AllDirectories))
             {
@@ -310,22 +289,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 var content = File.ReadAllText(file);
                 if (string.Equals(ext, ".cs", StringComparison.OrdinalIgnoreCase))
                 {
-                    var root = CSharpSyntaxTree.ParseText(content, parseWithoutR2fu).GetRoot();
-                    var badUsing = root.DescendantNodes()
-                        .OfType<UsingDirectiveSyntax>()
-                        .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
-                    var badNamespace = root.DescendantNodes()
-                        .OfType<NamespaceDeclarationSyntax>()
-                        .Any(ns => string.Equals(ns.Name?.ToString(), "ROS2", StringComparison.Ordinal));
-                    var badId = root.DescendantNodes()
-                        .OfType<SimpleNameSyntax>()
-                        .FirstOrDefault(id => optionalForbiddenIdentifiers.Contains(id.Identifier.ValueText));
-                    if (badUsing || badNamespace || badId != null)
-                        unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + (badUsing ? "using ROS2;" : badNamespace ? "namespace ROS2" : badId.Identifier.ValueText));
+                    if (!PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(
+                            content,
+                            "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                            PhaseRos2ForUnityValidationHelpers.R2fuGuardTokens,
+                            out var error))
+                    {
+                        unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + error);
+                    }
+
+                    var astViolation = FindUnguardedR2fuReferenceInCSharp(content);
+                    if (astViolation != null)
+                        unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + astViolation);
                 }
                 else
                 {
-                    foreach (var token in optionalForbiddenNonCsTokens)
+                    foreach (var token in PhaseRos2ForUnityValidationHelpers.R2fuGuardTokens)
                     {
                         if (Regex.IsMatch(content, Regex.Escape(token), RegexOptions.CultureInvariant))
                             unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + token);
@@ -333,6 +312,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 }
             }
             Assert.Empty(unguardedViolations);
+        }
+
+        [Fact]
+        public void OptionalRos2GuardHelperEnforcesPreprocessorBranchRules()
+        {
+            const string define = "UNITY2FOXGLOVE_ROS2_FOR_UNITY";
+            var tokens = PhaseRos2ForUnityValidationHelpers.R2fuGuardTokens;
+
+            const string editorOnly = "#if UNITY_EDITOR\nusing ROS2;\n#endif";
+            Assert.False(PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(editorOnly, define, tokens, out _));
+            Assert.NotNull(FindUnguardedR2fuReferenceInCSharp(editorOnly));
+
+            const string r2fuOnly = "#if UNITY2FOXGLOVE_ROS2_FOR_UNITY\nusing ROS2;\n#endif";
+            Assert.True(PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(r2fuOnly, define, tokens, out var okErr1), okErr1);
+            Assert.Null(FindUnguardedR2fuReferenceInCSharp(r2fuOnly));
+
+            const string editorAndR2fu = "#if UNITY_EDITOR && UNITY2FOXGLOVE_ROS2_FOR_UNITY\nusing ROS2;\n#endif";
+            Assert.True(PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(editorAndR2fu, define, tokens, out var okErr2), okErr2);
+            Assert.Null(FindUnguardedR2fuReferenceInCSharp(editorAndR2fu));
+
+            const string editorOrR2fu = "#if UNITY_EDITOR || UNITY2FOXGLOVE_ROS2_FOR_UNITY\nusing ROS2;\n#endif";
+            Assert.False(PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(editorOrR2fu, define, tokens, out _));
+            Assert.NotNull(FindUnguardedR2fuReferenceInCSharp(editorOrR2fu));
         }
 
         [Fact]
@@ -409,6 +411,62 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     Regex.IsMatch(content, Regex.Escape(term), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
                     $"Unexpected forbidden claim '{term}' in {label}.");
             }
+        }
+
+        private static string FindUnguardedR2fuReferenceInCSharp(string content)
+        {
+            const string r2fuDefine = "UNITY2FOXGLOVE_ROS2_FOR_UNITY";
+            var baselineRoot = CSharpSyntaxTree.ParseText(content).GetRoot();
+            var otherSymbols = baselineRoot.DescendantTrivia(descendIntoTrivia: true)
+                .Select(trivia => trivia.GetStructure())
+                .Where(structure => structure is IfDirectiveTriviaSyntax || structure is ElifDirectiveTriviaSyntax)
+                .SelectMany(directive => directive.DescendantNodes().OfType<IdentifierNameSyntax>())
+                .Select(id => id.Identifier.ValueText)
+                .Where(name => !string.Equals(name, r2fuDefine, StringComparison.Ordinal))
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .ToArray();
+
+            // Fail closed if a single file ever introduces more than 10 distinct non-R2FU preprocessor symbols.
+            Assert.True(
+                otherSymbols.Length <= 10,
+                $"Too many distinct non-R2FU preprocessor symbols ({otherSymbols.Length}) for exhaustive truth-table check.");
+
+            var combinations = 1 << otherSymbols.Length;
+            var activeSymbols = new List<string>(otherSymbols.Length);
+            var guardIdentifiers = PhaseRos2ForUnityValidationHelpers.R2fuGuardTokens
+                .Select(token => token.Replace("using ", string.Empty).Replace("namespace ", string.Empty).TrimEnd(';', '<'))
+                .ToHashSet(StringComparer.Ordinal);
+            for (var mask = 0; mask < combinations; mask++)
+            {
+                activeSymbols.Clear();
+                for (var bit = 0; bit < otherSymbols.Length; bit++)
+                {
+                    if ((mask & (1 << bit)) != 0)
+                        activeSymbols.Add(otherSymbols[bit]);
+                }
+
+                var root = CSharpSyntaxTree.ParseText(
+                    content,
+                    CSharpParseOptions.Default.WithPreprocessorSymbols(activeSymbols)).GetRoot();
+                var badUsing = root.DescendantNodes()
+                    .OfType<UsingDirectiveSyntax>()
+                    .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+                var badNamespace = root.DescendantNodes()
+                    .OfType<NamespaceDeclarationSyntax>()
+                    .Any(ns => string.Equals(ns.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+                var badId = root.DescendantNodes()
+                    .OfType<SimpleNameSyntax>()
+                    .FirstOrDefault(id => guardIdentifiers.Contains(id.Identifier.ValueText));
+                if (badUsing || badNamespace || badId != null)
+                {
+                    var label = badUsing ? "using ROS2;" : badNamespace ? "namespace ROS2" : badId.Identifier.ValueText;
+                    var config = activeSymbols.Count == 0 ? "<none>" : string.Join(",", activeSymbols);
+                    return $"{label} (active when symbols=[{config}], {r2fuDefine}=false)";
+                }
+            }
+
+            return null;
         }
 
         private static string LoadUtf8Text(string repoRoot, string relativePath)

@@ -559,6 +559,37 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             }
         }
 
+        [Fact]
+        public void ReplayEnableRevalidatesEngineIdentityBeforeClockActivation()
+        {
+            var source = File.ReadAllText(Path.Combine(
+                LocateRepositoryRootDirectory(),
+                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayController.Lifecycle.cs"));
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var method = root.DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "EnableCore");
+            var clockCall = method.DescendantNodes()
+                .OfType<InvocationExpressionSyntax>()
+                .Single(i => i.Expression is MemberBindingExpressionSyntax member
+                    && member.Name.Identifier.ValueText == "EnableRange");
+            var activationLock = clockCall.Ancestors()
+                .OfType<LockStatementSyntax>()
+                .First();
+            Assert.True(SyntaxFactory.AreEquivalent(
+                activationLock.Expression,
+                SyntaxFactory.ParseExpression("_replayEngineLock")));
+
+            var block = Assert.IsType<BlockSyntax>(activationLock.Statement);
+            var guard = Assert.IsType<IfStatementSyntax>(block.Statements[0]);
+            Assert.True(SyntaxFactory.AreEquivalent(
+                guard.Condition,
+                SyntaxFactory.ParseExpression("!ReferenceEquals(_replayEngine, loadedEngine)")));
+            Assert.IsType<ReturnStatementSyntax>(guard.Statement);
+            Assert.Null(guard.Else);
+            Assert.True(guard.Span.End < clockCall.SpanStart);
+        }
+
         private sealed class LockObservingRangeClock : IRangePlaybackClock
         {
             private ReplayController _controller;
