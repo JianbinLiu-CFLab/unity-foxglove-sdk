@@ -23,6 +23,14 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
 
         self.assertNotEqual(-2.0, third._PROCESS_IMPORTED_UNIX_SECONDS)
 
+    def test_scene_route_scripts_have_unique_filenames(self):
+        directory = ROOT / "Unity2Foxglove" / "Assets" / "Scripts" / "ManualAcceptance"
+        routes = sorted(directory.glob("Phase184*Route.cs"))
+        self.assertEqual(5, len(routes))
+        for route in routes:
+            with self.subTest(route=route.name):
+                self.assertEqual([route], list(directory.rglob(route.name)))
+
     def test_unity_routes_emit_native_gate_before_full_bridge_readiness(self):
         """Verify unity routes emit native gate before full bridge readiness."""
 
@@ -40,11 +48,11 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
             "Phase184FoxRunProfileAcceptance.Context.cs",
             "Phase184TransportClientMarkerState.cs",
             "Phase184AcceptanceRoute.cs",
-            "Phase184FoxgloveProfileRoute.cs",
-            "Phase184MultiTargetRoute.cs",
-            "Phase184DegradedTargetRoute.cs",
-            "Phase184QosContractRoute.cs",
-            "Phase184StreamRoute.cs",
+            "Phase184FoxgloveProfileRoute.Implementation.cs",
+            "Phase184MultiTargetRoute.Implementation.cs",
+            "Phase184DegradedTargetRoute.Implementation.cs",
+            "Phase184QosContractRoute.Implementation.cs",
+            "Phase184StreamRoute.Implementation.cs",
             "Phase184AcceptanceText.cs",
         )
         source = facade.read_text(encoding="utf-8") + "\n" + "\n".join(
