@@ -41,8 +41,8 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Tests/Runtime/"
         r"(?:(?:McapRecordReader|FoxgloveProtoSampleFactory|ValidationCategory|ValidationEvidence|"
-        r"PhaseValidationCase|PhaseValidationSourceHelpers|FoxRunGenerationDescriptorJsonReader|"
-        r"Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
+        r"PhaseValidationCase|PhaseValidationSourceHelpers|PhaseRos2ForUnityValidationHelpers|"
+        r"FoxRunGenerationDescriptorJsonReader|Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
         r"Schemas/AllSchemasMcapGenerator\.cs$|"
         r"Decomposed/(?:PhaseValidationSourceHelpers|FoxRunGenerationDescriptorJsonReader)/)"
     ),
