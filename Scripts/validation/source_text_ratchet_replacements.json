@@ -7767,7 +7767,14 @@
       "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.CoordinatorAcceptsZeroSpeedPauseWithoutWarning",
       "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.PausingPreservesOrNormalizesPlaybackSpeed",
       "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.OversizedDataFrameDoesNotEvictExistingBacklog",
-      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.QueueByteCapacityCheckDoesNotOverflowNearIntMax"
+      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.QueueByteCapacityCheckDoesNotOverflowNearIntMax",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosTimeSourceTests.PackagedTimeSourcesPreservePrecisionAndOwnership",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.ComponentConstructionAndExecutorSnapshotsRespectAvailability",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.ExecutorStopsBeforeOwnerDetachesAndTimeoutKeepsNodes",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.JazzyAssemblyAndSensorStayPlatformAndPublisherBound",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.JazzyRuntimeUsesMetadataBeforeClaimingStandaloneEnvironment",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.NodeReleaseClaimsBothResourcesUnderTheDisposalGuard",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.WindowsPluginPathAndMetadataUseIsolatedProcessInputs"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
@@ -7850,7 +7857,22 @@
     "bridge-xunit": [
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopAbandonsLateConnectCleanlyOnStopWithoutFrameFailure",
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopRetainsFilteredObjectDisposedShutdownClause",
-      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopTopLevelFailureGuardRecordsConnectSendAndOuterLoopFailuresCleanly"
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopTopLevelFailureGuardRecordsConnectSendAndOuterLoopFailuresCleanly",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Ros2BridgePublisherPreparationTests.FirstProbeIsPendingUntilCorrelatedExactContractAck",
+      "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.CommandLaunchFollowsDesktopPlatformSupport",
+      "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.DracoQueueUsesCachedRateInsteadOfRoundingEachSample",
+      "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.OrdinaryProtobufUsesRegistrySerializerAfterLogicalSchemaValidation",
+      "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.ProductionScannersPassDoubleUnscaledTimeAndDeadlineByReference",
+      "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.PublisherQueuesTheFirstFrameUnlessPreparationWasRejected",
+      "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.WorkerEntryForwardsTheLeaseGenerationAndUsesBoundedAutoResetWaits",
+      "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.WorkerSnapshotsItsDestinationUnderLockBeforeSending",
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeCommandOutputTests.MissingEndOfOutputAtDeadlineIsReported",
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeCommandOutputTests.TerminationFailurePreservesTheReasonForStopping",
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeContractBehaviorTests.HealthProbeRejectsInvalidFixedHeaderBeforeReadingBody",
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeContractBehaviorTests.RunningLeaseRejectsAStaleGenerationBeforeShutdown",
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeContractBehaviorTests.SamplePreflightPropagatesRos2ExitCodes",
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeContractBehaviorTests.WorkerUsesTheCurrentSinkAndConfiguredTimeoutAcrossRestarts",
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeRetirementLifecycleTests.JoinTimeoutConvertsOriginalReservationWithoutDisposingLiveResources"
     ]
   }
 }
