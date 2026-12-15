@@ -120,20 +120,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(accessUnit.Contains("public readonly struct EncodedVideoAccessUnit") && accessUnit.Contains("public ulong TimestampNs { get; }"),
                 "134-12D-3: encoded video access units expose the render timestamp");
 
-            foreach (var file in new[]
-                     {
-                         "FfmpegH264EncoderSidecar.cs",
-                         "FfmpegH265EncoderSidecar.cs",
-                         "OpenH264EncoderSidecar.cs",
-                         "MediaFoundationH264EncoderSidecar.cs"
-                     })
-            {
-                var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/" + file);
-                Check(source.Contains("ITimestampedCameraVideoEncoderSidecar"),
-                    $"134-12D-4: {file} implements timestamped sidecar contract");
-                Check(source.Contains("new EncodedVideoAccessUnit") && source.Contains("timestampNs"),
-                    $"134-12D-5: {file} enqueues encoded access units with timestamps");
-            }
+            // 134-12D-4 and 134-12D-5 are covered behaviorally by VideoSidecarContractBehaviorTests.
         }
 
         /// <summary>
@@ -141,18 +128,7 @@ namespace Unity.FoxgloveSDK.Tests
         /// </summary>
         private static void CompressedCameraBuildersUseTimestampHelper()
         {
-            foreach (var path in new[]
-                     {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CameraCompressedImageBuilder.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CameraCompressedVideoBuilder.cs"
-                     })
-            {
-                var source = Read(path);
-                Check(source.Contains("Timestamp = FoxgloveProtoBuilderUtil.ToTimestamp(unixNs)"),
-                    $"134-12E-1: {Path.GetFileName(path)} uses shared timestamp helper");
-                Check(!source.Contains("unixNs / 1_000_000_000UL"),
-                    $"134-12E-2: {Path.GetFileName(path)} no longer inlines timestamp conversion");
-            }
+            // 134-12E-1 and 134-12E-2 are covered behaviorally by VideoSidecarContractBehaviorTests.
         }
 
         /// <summary>

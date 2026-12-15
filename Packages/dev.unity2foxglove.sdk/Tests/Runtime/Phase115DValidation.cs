@@ -180,17 +180,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && manager.Contains("Action<ReplayMessageContext> OnReplayMessageContext", StringComparison.Ordinal),
                 "115D-D1: controller and Manager expose the context-rich replay event");
 
-            Check(controller.Contains("_channelBehaviorMap", StringComparison.Ordinal)
-                  && controller.Contains("GetChannelBehavior(ushort channelId)", StringComparison.Ordinal)
-                  && !controller.Contains("_replayTopicSet", StringComparison.Ordinal)
-                  && !controller.Contains("HasTopic(string topic)", StringComparison.Ordinal),
-                "115D-D2: replay behavior summary is keyed by channel id, not topic");
-
-            Check(controller.Contains("CreateReplayMessageContext", StringComparison.Ordinal)
-                  && controller.Contains("QueueReplaySceneBatch", StringComparison.Ordinal)
-                  && controller.Contains("logTimeNs:", StringComparison.Ordinal)
-                  && controller.Contains("StartTimeNs", StringComparison.Ordinal),
-                "115D-D3: tick and snapshot forwarding share context construction using replay log time");
+            // 115D-D2 and 115D-D3 are covered behaviorally by ReplayCallbackAndSessionContractTests.
 
             Check(orchestrator.Contains("_replayContextForwarder", StringComparison.Ordinal)
                   || server.Contains("_replayContextForwarder", StringComparison.Ordinal),

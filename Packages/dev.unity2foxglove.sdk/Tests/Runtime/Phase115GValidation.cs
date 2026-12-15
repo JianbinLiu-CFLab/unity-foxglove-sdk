@@ -143,15 +143,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyFoxRunTypeAndPolicyHardening()
         {
             var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
-            var sourceGenerator = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
 
             Check(!model.Contains("var sourceType = IsArray", StringComparison.Ordinal)
                   && !model.Contains(": RawObservedTypeName;", StringComparison.Ordinal),
                 "115G-E1: CanonicalType no longer falls back to raw observed host type text");
 
-            Check(sourceGenerator.Contains("Convert.ToSingle", StringComparison.Ordinal)
-                  && !sourceGenerator.Contains("named.Value.Value is float eps", StringComparison.Ordinal),
-                "115G-E2: Roslyn Tolerance accepts numeric constants beyond float literals");
+            // 115G-E2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
 
             var epsilonModel = GenerateDescriptorModel(EpsilonPolicyFixtureSource(), "FoxRunEpsilonPolicy115G", out var epsilonDiagnostics);
             Check(!epsilonDiagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error),

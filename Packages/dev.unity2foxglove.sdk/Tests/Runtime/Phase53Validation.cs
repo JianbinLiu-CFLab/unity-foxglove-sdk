@@ -63,33 +63,33 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEmitterGeneratesTriggerMethods()
         {
-            var source = FoxgloveSourceEmitter.EmitClass("", "TriggerSource", new[]
+            var emitted = FoxgloveSourceEmitter.EmitClass("", "TriggerSource", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember("_state", "System.String", "/events/state", 10f, "",
                     (int)FoxRunPolicy.Trigger, 0f)
             });
 
-            Check(source.Contains("public bool FoxRun_Publish_state()"),
+            Check(emitted.Contains("public bool FoxRun_Publish_state()"),
                 "53B-1: emitter includes member publish method for Trigger field");
-            Check(source.Contains("public bool FoxRun_PublishAll()"),
+            Check(emitted.Contains("public bool FoxRun_PublishAll()"),
                 "53B-2: emitter includes PublishAll when any trigger topic exists");
-            Check(source.Contains("FoxgloveLogHub.Trigger(this, 0)"),
+            Check(emitted.Contains("FoxgloveLogHub.Trigger(this, 0)"),
                 "53B-3: generated trigger method calls FoxgloveLogHub.Trigger");
-            Check(!source.Contains("System.Reflection") && !source.Contains("GetCustomAttributes"),
+            Check(!emitted.Contains("System.Reflection") && !emitted.Contains("GetCustomAttributes"),
                 "53B-4: generated trigger source contains no runtime reflection calls");
         }
 
         private static void VerifyEmitterSkipsTimerOnlyTriggers()
         {
-            var source = FoxgloveSourceEmitter.EmitClass("", "TimerOnlySource", new[]
+            var emitted = FoxgloveSourceEmitter.EmitClass("", "TimerOnlySource", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember("_value", "System.Int32", "/debug/value", 10f, "",
                     (int)FoxRunPolicy.Change, 0f)
             });
 
-            Check(!source.Contains("FoxRun_Publish_value") && !source.Contains("FoxRun_PublishAll"),
+            Check(!emitted.Contains("FoxRun_Publish_value") && !emitted.Contains("FoxRun_PublishAll"),
                 "53B-5: emitter does not generate explicit publish methods for timer-only members");
-            Check(!source.Contains("FoxgloveLogHub.Trigger"),
+            Check(!emitted.Contains("FoxgloveLogHub.Trigger"),
                 "53B-6: timer-only generated source does not route through trigger API");
         }
 
@@ -114,7 +114,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyMixedTopicWithTriggerIsTriggerOnly()
         {
-            var source = FoxgloveSourceEmitter.EmitClass("", "MixedTriggerSource", new[]
+            var emitted = FoxgloveSourceEmitter.EmitClass("", "MixedTriggerSource", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember("_event", "System.String", "/events/mixed", 10f, "",
                     (int)FoxRunPolicy.Trigger, 0f),
@@ -122,13 +122,13 @@ namespace Unity.FoxgloveSDK.Tests
                     (int)FoxRunPolicy.Change, 0f)
             });
 
-            Check(source.Contains("FoxRunPolicy.Trigger"),
+            Check(emitted.Contains("FoxRunPolicy.Trigger"),
                 "53C-1: mixed topic with any trigger member reports Trigger topic metadata");
-            Check(source.Contains("case 0: return false;"),
+            Check(emitted.Contains("case 0: return false;"),
                 "53C-2: mixed trigger topic is skipped by scheduled policy path");
-            Check(source.Contains("public bool FoxRun_Publish_event()"),
+            Check(emitted.Contains("public bool FoxRun_Publish_event()"),
                 "53C-3: trigger member in mixed topic gets a member publish method");
-            Check(!source.Contains("FoxRun_Publish_counter()"),
+            Check(!emitted.Contains("FoxRun_Publish_counter()"),
                 "53C-4: timer-only member in mixed topic does not get an explicit publish method");
         }
 

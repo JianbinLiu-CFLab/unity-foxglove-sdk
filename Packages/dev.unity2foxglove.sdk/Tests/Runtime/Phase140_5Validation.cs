@@ -49,17 +49,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static void ReplaySessionIdentityUsesControllerSessionId()
         {
             var context = ReadRepoText(ReplayContextPath);
-            var controller = PhaseValidationSourceHelpers.ReadReplayControllerSources();
             var adapter = ReadRepoText(AdapterPath);
 
             Check(context.Contains("public readonly ulong ReplaySessionId;", StringComparison.Ordinal)
                   && context.Contains("ReplaySessionId = replaySessionId;", StringComparison.Ordinal),
                 "140-5A-1: replay message and batch contexts carry a replay session id");
-            Check(controller.Contains("_replaySessionId", StringComparison.Ordinal)
-                  && controller.Contains("NextReplaySessionId", StringComparison.Ordinal)
-                  && controller.Contains("replaySessionId:", StringComparison.Ordinal)
-                  && controller.Contains("ReplaySessionId", StringComparison.Ordinal),
-                "140-5A-2: replay controller publishes a unique session id into scene contexts");
+            // 140-5A-2 is covered behaviorally by ReplayCallbackAndSessionContractTests.
             Check(adapter.Contains("_activeReplaySessionId", StringComparison.Ordinal)
                   && adapter.Contains("IsSameReplaySession(context)", StringComparison.Ordinal)
                   && adapter.Contains("context.ReplaySessionId", StringComparison.Ordinal),

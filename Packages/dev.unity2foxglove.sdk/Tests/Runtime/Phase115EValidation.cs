@@ -182,13 +182,16 @@ namespace Unity.FoxgloveSDK.Tests
             var roslynSemantic = SemanticDescriptor(roslynDescriptor);
             var reflectionSemantic = SemanticDescriptor(reflectionDescriptor);
 
+            var roslynJson = JObject.Parse(roslynDescriptor);
+            var reflectionJson = JObject.Parse(reflectionDescriptor);
+
             Check(JToken.DeepEquals(roslynSemantic, reflectionSemantic),
                 "115E-D1: Roslyn descriptor and reflection descriptor are semantically equivalent at fixture scope");
-            Check(roslynDescriptor.Contains("\"hostKind\":\"Roslyn\"", StringComparison.Ordinal)
-                  && reflectionDescriptor.Contains("\"hostKind\":\"Reflection\"", StringComparison.Ordinal),
+            Check(roslynJson.Descendants().OfType<JProperty>().Any(p => p.Name == "hostKind" && string.Equals(p.Value.ToString(), "Roslyn", StringComparison.Ordinal))
+                  && reflectionJson.Descendants().OfType<JProperty>().Any(p => p.Name == "hostKind" && string.Equals(p.Value.ToString(), "Reflection", StringComparison.Ordinal)),
                 "115E-D2: descriptor provenance records host differences without defining semantic equality");
-            Check(!roslynDescriptor.Contains(RepoRoot, StringComparison.OrdinalIgnoreCase)
-                  && !reflectionDescriptor.Contains(RepoRoot, StringComparison.OrdinalIgnoreCase),
+            Check(!roslynJson.Descendants().OfType<JValue>().Any(v => v.Type == JTokenType.String && v.Value<string>().IndexOf(RepoRoot, StringComparison.OrdinalIgnoreCase) >= 0)
+                  && !reflectionJson.Descendants().OfType<JValue>().Any(v => v.Type == JTokenType.String && v.Value<string>().IndexOf(RepoRoot, StringComparison.OrdinalIgnoreCase) >= 0),
                 "115E-D3: descriptors exclude machine-local repository paths");
         }
 

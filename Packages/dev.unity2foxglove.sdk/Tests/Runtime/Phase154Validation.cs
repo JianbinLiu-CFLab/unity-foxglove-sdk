@@ -79,11 +79,7 @@ namespace Unity.FoxgloveSDK.Tests
                       RegexOptions.CultureInvariant),
                 "Source generator derives an aggregate schema name from its declaring type");
 
-            Check(generator.Contains("FOXRUN018", StringComparison.Ordinal)
-                  && generator.Contains("FOXRUN019", StringComparison.Ordinal)
-                  && generator.Contains("FOXRUN020", StringComparison.Ordinal)
-                  && generator.Contains("FOXRUN022", StringComparison.Ordinal),
-                "Source generator exposes fail-closed diagnostics for invalid aggregate message shapes");
+            // Invalid aggregate message shape diagnostics (FOXRUN018/019/020/022) are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
 
             Check(publish.Contains("PublishFoxRunJsonBytes", StringComparison.Ordinal)
                   && !publish.Contains("JsonConvert.SerializeObject", StringComparison.Ordinal),

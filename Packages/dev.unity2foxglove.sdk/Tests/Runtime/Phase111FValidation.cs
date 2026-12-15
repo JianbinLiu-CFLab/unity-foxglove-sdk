@@ -48,24 +48,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEncoderStopHygiene()
         {
-            foreach (var relativePath in new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs",
-            })
-            {
-                var source = ReadRepoText(relativePath);
-                Check(source.Contains("Stop(clearOutputQueue: true)", StringComparison.Ordinal)
-                      && source.Contains("Stop(clearOutputQueue: false)", StringComparison.Ordinal),
-                    "111F-A1: encoder separates hard stop from publisher tail disposal: " + relativePath);
-                Check(source.Contains("DrainOutputQueue()", StringComparison.Ordinal)
-                      && (source.Contains("_outputCount = 0", StringComparison.Ordinal)
-                          || source.Contains("Volatile.Write(ref _outputCount, 0)", StringComparison.Ordinal)
-                          || source.Contains("Interlocked.Exchange(ref _outputCount, 0)", StringComparison.Ordinal)),
-                    "111F-A2: encoder hard stop clears output queue/count: " + relativePath);
-            }
+            // 111F-A1 and 111F-A2 are covered behaviorally by VideoSidecarContractBehaviorTests.
         }
 
         private static void VerifyBridgeLifecycle()

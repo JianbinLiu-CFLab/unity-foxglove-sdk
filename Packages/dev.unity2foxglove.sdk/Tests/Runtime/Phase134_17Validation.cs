@@ -81,14 +81,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !validator.Contains("AddError(diagnostics, \"FOXRUN001\", member", StringComparison.Ordinal),
                 "134-17-D1: blank and relative topic diagnostics use the mapped FOXRUN008 error");
 
-            var sourceGenerator = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
-            Check(sourceGenerator.Contains("\"FOXRUN008\", \"FoxRun topic must be absolute\"", StringComparison.Ordinal)
-                  && sourceGenerator.Contains("DiagnosticSeverity.Error", StringComparison.Ordinal),
-                "134-17-D2: Roslyn FOXRUN008 descriptor uses error severity");
-
-            Check(sourceGenerator.Contains("\"FOXRUN014\", \"FoxRun member kind invalid\"", StringComparison.Ordinal)
-                  && sourceGenerator.Contains("case \"FOXRUN014\": return InvalidMemberKind;", StringComparison.Ordinal),
-                "134-17-D3: Roslyn maps FOXRUN014 shared member-kind diagnostics");
+            // 134-17-D2 and 134-17-D3 are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
 
             Check(!validator.Contains("foreach (var prefix in new[]", StringComparison.Ordinal),
                 "134-17-D4: native container validation reuses a static prefix table");

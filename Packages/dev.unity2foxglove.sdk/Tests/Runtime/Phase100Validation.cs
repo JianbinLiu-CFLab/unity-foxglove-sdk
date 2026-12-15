@@ -139,14 +139,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEncoderSidecarStopHygiene(string relativePath, string label)
         {
-            var source = ReadRepoText(relativePath);
-            Check(source.Contains("Stop(clearOutputQueue: true)") && source.Contains("Stop(clearOutputQueue: false)"),
-                "100D-5: " + label + " separates restart cleanup from publisher tail-dispose");
-            Check(source.Contains("DrainOutputQueue()")
-                  && (source.Contains("_outputCount = 0")
-                      || source.Contains("Volatile.Write(ref _outputCount, 0)")
-                      || source.Contains("Interlocked.Exchange(ref _outputCount, 0)")),
-                "100D-6: " + label + " clears queued access units and output count on hard stop");
+            // 100D-5 and 100D-6 are covered behaviorally by VideoSidecarContractBehaviorTests.
         }
 
         private static void VerifyFoxRunIntervalsAreNamed()
