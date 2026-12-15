@@ -10,6 +10,9 @@ namespace Unity.FoxgloveSDK.Rerun
 {
     internal static class RerunPointCloudIngressMapper
     {
+        internal static bool FitsQueue(int pointCount, long queueBudget)
+            => Math.Max(1024L, pointCount * 32L) <= queueBudget;
+
         internal static bool TryConvert(PackedPointCloudFrame cloud, long queueBudget,
             out RerunPoint3DValue[] points, out string reason)
         {
@@ -41,7 +44,7 @@ namespace Unity.FoxgloveSDK.Rerun
             else if (intensity != null && !ValidField(intensity, cloud.PointStep))
                 return false;
 
-            if (Math.Max(1024L, cloud.ValidCount * 32L) > queueBudget)
+            if (!FitsQueue(cloud.ValidCount, queueBudget))
             {
                 reason = "Point cloud exceeds the Rerun queue budget.";
                 return false;

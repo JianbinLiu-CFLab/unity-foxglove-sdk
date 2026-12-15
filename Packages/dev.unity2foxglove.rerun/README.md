@@ -99,6 +99,18 @@ publishers during replay stops this delivery. Inspect `LastResult` and
 can leave a partial multi-axis sample since the writer admits each
 component separately.
 
+Rerun checks point clouds before requesting a shared copy or converting
+points. Each captured provider session shares a single budget across its
+routers. By default a cloud can contain up to 262,144 points. The budget
+starts full, refills at 1,000,000 points per second of monotonic time and
+holds at most one frame limit. ROS timestamps do not replenish it. Set
+**Maximum Ingress Points Per Frame** and **Maximum Ingress Points Per Second**
+on the provider before starting the session. The writer queue byte limit
+also applies. An oversized cloud or one without enough available points
+is rejected in full for Rerun. Other selected receivers, images and IMU
+samples can still proceed. The Native bridge's initial copy and
+`FrameReceived` delivery are independent of this budget.
+
 ## Recording lifecycle
 
 Invalid configuration rejects registry capture. The registry freezes all

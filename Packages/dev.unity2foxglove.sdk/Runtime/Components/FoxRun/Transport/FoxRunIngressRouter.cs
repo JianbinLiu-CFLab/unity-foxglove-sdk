@@ -14,6 +14,11 @@ namespace Unity.FoxgloveSDK.Components
         FoxRunTransportPublishResult PublishIngress(in FoxRunIngressFrame frame);
     }
 
+    public interface IFoxRunPointCloudIngressAdmission
+    {
+        FoxRunTransportPublishResult TryAdmitPointCloud(int pointCount);
+    }
+
     public enum FoxRunIngressTimeDomain
     {
         RosHeader
@@ -85,7 +90,8 @@ namespace Unity.FoxgloveSDK.Components
 
             int accepted = 0, rejected = 0, unavailable = 0, failed = 0;
             var owned = default(FoxRunIngressFrame);
-            var prepared = false;
+            var validated = false;
+            string invalidFrame = null;
             var receivers = session.PublishTransports;
             for (int i = 0; i < receivers.Count && !session.IsDisposed; i++)
             {
@@ -101,24 +107,31 @@ namespace Unity.FoxgloveSDK.Components
                 {
                     if (receiver.Generation != session.Generation)
                         continue;
-                    if (!prepared)
+                    if (!validated)
                     {
-                        prepared = true;
+                        validated = true;
                         var bytes = cloud?.Data ?? image?.Data;
                         var frameId = cloud?.FrameId ?? image?.FrameId ?? imu?.FrameId ?? string.Empty;
                         if (string.IsNullOrWhiteSpace(topic) || Encoding.UTF8.GetByteCount(frameId) > 256)
-                            LastError = "Missing ingress topic or frame ID exceeds 256 bytes.";
+                            invalidFrame = "Missing ingress topic or frame ID exceeds 256 bytes.";
                         else if (imu == null && (bytes == null || bytes.Length == 0 || bytes.LongLength > maxFrameBytes))
-                            LastError = "Invalid ingress frame size.";
-                        else
-                            owned = Capture(session.Generation, topic, cloud, image, imu);
+                            invalidFrame = "Invalid ingress frame size.";
                     }
-                    if (owned.Topic == null)
+                    if (invalidFrame != null)
                     {
+                        LastError = invalidFrame;
                         rejected++;
                         continue;
                     }
-                    result = receiver.PublishIngress(in owned);
+                    result = cloud != null && receiver is IFoxRunPointCloudIngressAdmission admission
+                        ? admission.TryAdmitPointCloud(cloud.ValidCount)
+                        : FoxRunTransportPublishResult.Accepted();
+                    if (result.State == FoxRunTransportRouteResultState.Accepted)
+                    {
+                        if (owned.Topic == null)
+                            owned = Capture(session.Generation, topic, cloud, image, imu);
+                        result = receiver.PublishIngress(in owned);
+                    }
                 }
                 catch (Exception exception)
                 {

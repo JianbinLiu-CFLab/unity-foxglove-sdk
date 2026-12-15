@@ -17,10 +17,12 @@ namespace Unity.FoxgloveSDK.Rerun
         IFoxRunTransportStatusSource,
         IFoxRunGeneratedTransportSession,
         IFoxRunIngressSession,
+        IFoxRunPointCloudIngressAdmission,
         IFoxRunOrdinaryPayloadMapper
     {
         private readonly Func<bool> _ingressEnabled;
         private readonly long _queueBudget;
+        private readonly RerunIngressPointBudget _ingressPointBudget;
         private RerunOutputSessionOptions _pending;
         private RerunOutputSession _output;
         private RerunOutputDiagnostics _disposedDiagnostics;
@@ -58,7 +60,8 @@ namespace Unity.FoxgloveSDK.Rerun
             long maximumQueueBytes,
             int shutdownTimeoutMilliseconds,
             bool deferStart = false,
-            Func<bool> ingressEnabled = null)
+            Func<bool> ingressEnabled = null,
+            RerunIngressPointBudget ingressPointBudget = null)
         {
             if (string.IsNullOrWhiteSpace(rrdPath))
                 throw new ArgumentException(
@@ -68,6 +71,7 @@ namespace Unity.FoxgloveSDK.Rerun
             Generation = generation;
             _queueBudget = maximumQueueBytes;
             _ingressEnabled = ingressEnabled;
+            _ingressPointBudget = ingressPointBudget ?? new RerunIngressPointBudget();
             var configuredPath = Path.IsPathRooted(rrdPath)
                 ? rrdPath
                 : Path.GetFullPath(Path.Combine(
@@ -181,6 +185,15 @@ namespace Unity.FoxgloveSDK.Rerun
             }
 
             return RerunTransportEncoding.Write(output, entityPath, snapshot, in route);
+        }
+
+        public FoxRunTransportPublishResult TryAdmitPointCloud(int pointCount)
+        {
+            if (!IsRunning || _ingressEnabled?.Invoke() == false)
+                return FoxRunTransportPublishResult.Unavailable("Rerun ingress is inactive.");
+            if (!RerunPointCloudIngressMapper.FitsQueue(pointCount, _queueBudget))
+                return FoxRunTransportPublishResult.Rejected("Point cloud exceeds the Rerun queue budget.");
+            return _ingressPointBudget.TryConsume(pointCount);
         }
 
         public FoxRunTransportPublishResult PublishIngress(in FoxRunIngressFrame frame)
