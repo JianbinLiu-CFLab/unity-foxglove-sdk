@@ -111,11 +111,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.DoesNotContain(
                 outerAncestors.OfType<UsingStatementSyntax>(),
                 stmt => stmt.Expression != null
-                        && stmt.Expression.DescendantNodes()
+                        && stmt.Expression.DescendantNodesAndSelf()
                             .OfType<ObjectCreationExpressionSyntax>()
                             .Any(obj => obj.Type.ToString().EndsWith("DisabledScope", StringComparison.Ordinal)));
 
             // 52C-1f + 52C-1i2 + 52C-1j: Redacted WSS URL, Foxglove Web URL actions, and certificate helper buttons.
+            AssertRootCaDistributorEditorWiring(editorMain);
             var refreshWebUrl = FindSingleMethod(editorMain, "RefreshWebUrlCache");
             Assert.Contains(
                 refreshWebUrl.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -147,6 +148,37 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Contains("Reveal Certificate Folder", allEditorButtonLabels);
             Assert.Contains("Copy Root CA SHA-256", allEditorButtonLabels);
             Assert.Contains("Copy Redacted WSS URL", allEditorButtonLabels);
+        }
+
+        private static void AssertRootCaDistributorEditorWiring(SyntaxNode editorMain)
+        {
+            var initializer = editorMain.DescendantNodes().OfType<ConstructorDeclarationSyntax>()
+                .Single(ctor => ctor.Identifier.ValueText == "FoxgloveManagerEditor" && ctor.Modifiers.Any(SyntaxKind.StaticKeyword));
+            foreach (var binding in new[]
+                     {
+                         "AssemblyReloadEvents.beforeAssemblyReload += StopEditorRootCaDistributor;",
+                         "EditorApplication.quitting += StopEditorRootCaDistributor;",
+                         "EditorApplication.playModeStateChanged += OnPlayModeStateChanged;"
+                     })
+            {
+                var expected = SyntaxFactory.ParseStatement(binding);
+                Assert.Contains(initializer.Body.Statements, statement => SyntaxFactory.AreEquivalent(expected, statement));
+            }
+
+            var generate = FindSingleMethod(editorMain, "GenerateLocalDevCertificate");
+            var statements = generate.Body.Statements.OfType<TryStatementSyntax>().Single().Block.Statements;
+            var certificate = SyntaxFactory.ParseStatement(
+                "var result = FoxgloveLocalDevCertificateGenerator.Generate(host, BuildCertificateGeneratorOptions());");
+            var start = SyntaxFactory.ParseStatement(
+                "var pageStarted = StartEditorRootCaDistributor(result.RootCaPath, LocalRootCaDistributorHost, LocalRootCaDistributorPort, out var pageError);");
+            var generated = statements.Single(statement => SyntaxFactory.AreEquivalent(certificate, statement));
+            var started = statements.Single(statement => SyntaxFactory.AreEquivalent(start, statement));
+            var success = statements.OfType<IfStatementSyntax>().Single(branch =>
+                SyntaxFactory.AreEquivalent(branch.Condition, SyntaxFactory.IdentifierName("pageStarted")));
+            Assert.True(generated.Span.End <= started.SpanStart && started.Span.End <= success.SpanStart);
+            var openPage = SyntaxFactory.ParseStatement("Application.OpenURL(LocalRootCaPageUrl);");
+            Assert.Contains(Assert.IsType<BlockSyntax>(success.Statement).Statements,
+                statement => SyntaxFactory.AreEquivalent(openPage, statement));
         }
 
         [Fact]
