@@ -7587,6 +7587,7 @@
       "Unity.FoxgloveSDK.UnitTests.Core.Session.SubscriptionRegistrySharedChannelDemandTests.DisconnectingOneClientPreservesSharedChannelDemandAndRecipient",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunChangePolicyTests.ChangeComparisonSuppressesToleranceAndRepeatedNaN",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunCodegenDiagnosticsAndFanoutContractTests.FoxRunChangeHelperHandlesNaNFiniteEpsilonSignedZeroAndExtremes",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunCodegenDiagnosticsAndFanoutContractTests.FoxRunManagerSearchResetsCooldownFromNamedInterval",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunCodegenDiagnosticsAndFanoutContractTests.FoxRunValidatorClassifiesNativeContainersDistinctlyFromGenericUnsupportedTypesAndPreservesFoxRun001Through017Inventory",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunCodegenDiagnosticsAndFanoutContractTests.FoxgloveSourceEmitterUsesSharedFoxRunChangeHelperWithoutInlineCopiesAndPreservesFallback",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunCodegenDiagnosticsAndFanoutContractTests.Phase175ManualAcceptanceScriptsCompileThroughFoxRunGeneratorWithExplicitProtobufAndJsonContracts",

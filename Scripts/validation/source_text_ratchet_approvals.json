@@ -302,7 +302,7 @@
       "validation_flag": "--phase131",
       "class": "B",
       "reason": "Plan 229B: migrate Phase131 README matrix/secondary-command checks (131E-1, 131E-4) into RepositoryBoundaryAndAssetGovernanceContractTests.",
-      "replacement": "Unity.FoxgloveSDK.UnitTests.Architecture.RepositoryBoundaryAndAssetGovernanceContractTests.OptionalRos2VisualizationDocsAndRvizConfigDocumentMatrixAndExcludeFalseClaims",
+      "replacement": "Unity.FoxgloveSDK.UnitTests.Architecture.RepositoryBoundaryAndAssetGovernanceContractTests.Phase131RvizStandardVisualizationKitMetadataConfigDocsAndRosBoundariesHold",
       "base_count": 22,
       "head_count": 19
     }
