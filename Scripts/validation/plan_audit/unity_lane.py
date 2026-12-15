@@ -95,7 +95,9 @@ def _workflow(checks: list[audit_lib.Check], output: Path, base: str) -> None:
     tests_at = text.find("\n  unity-tests:")
     required_at = text.find("\n  unity_required:")
     tests_block = text[tests_at:required_at] if tests_at >= 0 and required_at > tests_at else ""
-    if "needs: [unity_scope, unity_compile]" not in tests_block:
+    tests_needs_line = next((line for line in tests_block.splitlines() if line.startswith("    needs: [")), "")
+    tests_needs = {name.strip() for name in tests_needs_line.partition("[")[2].partition("]")[0].split(",")}
+    if not {"unity_scope", "unity_compile"} <= tests_needs:
         missing.append("unity-tests must consume scope and compile results")
     if "runs-on: [self-hosted, Windows, X64, unity2foxglove-phase186-live]" not in tests_block:
         missing.append("same runner")

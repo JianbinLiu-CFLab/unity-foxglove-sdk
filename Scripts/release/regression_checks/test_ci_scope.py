@@ -118,7 +118,12 @@ class CiScopeTests(unittest.TestCase):
         workflow = (ROOT / path).read_text(encoding="utf-8")
         cases = (
             ("workflow display name", "name: Unity batch compile and path-aware gate", "name: Unity CI", "none"),
-            ("job scheduling", "    needs: unity_scope\n", "    needs: [unity_scope]\n", "none"),
+            (
+                "job scheduling",
+                "    needs: [unity_scope, unity_compile]\n    if: >-\n      needs.unity_scope.outputs.rerun_integration == 'true'\n      && needs.unity_compile.result == 'success'\n",
+                "    needs: unity_scope\n    if: >-\n      needs.unity_scope.outputs.rerun_integration == 'true'\n",
+                "none",
+            ),
             ("artifact name", "name: unity-rerun-integration-${{", "name: rerun-diagnostics-${{", "none"),
             ("Python dependencies", "dnfile==0.18.0 psutil==7.0.0", "dnfile==0.18.0 psutil==7.1.0", "all"),
             ("Player args", "--timeout-seconds 3600\n          --il2cpp", "--timeout-seconds 3000\n          --il2cpp", "all"),

@@ -89,6 +89,23 @@ def _active_unity_project(project_path: Path) -> bool:
     return False
 
 
+def _describe_processes(pids: list[int]) -> list[dict[str, object]]:
+    """Name residual processes before termination so runner contention can be classified."""
+    import psutil
+
+    described: list[dict[str, object]] = []
+    for pid in pids:
+        entry: dict[str, object] = {"pid": pid, "name": None, "cmdline": None}
+        try:
+            process = psutil.Process(pid)
+            entry["name"] = process.name()
+            entry["cmdline"] = " ".join(process.cmdline())[:300]
+        except (psutil.Error, OSError):
+            pass
+        described.append(entry)
+    return described
+
+
 def _write_result(result_path: Path, result: dict) -> None:
     """Write and print the JSON test verdict."""
     result_path.parent.mkdir(parents=True, exist_ok=True)
@@ -169,6 +186,7 @@ def run(
     except OSError as exc:
         return _not_run(result_path, f"failed to launch Unity: {exc}")
     residual = []
+    residual_processes: list[dict[str, object]] = []
     timed_out = False
     try:
         try:
@@ -180,6 +198,7 @@ def run(
         else:
             observed_residual = await_tree_quiescence(tree, 10.0)
             if observed_residual:
+                residual_processes = _describe_processes(observed_residual)
                 terminated_residual = tree.terminate()
                 residual = list(dict.fromkeys([*observed_residual, *terminated_residual]))
     finally:
@@ -207,6 +226,7 @@ def run(
         "diagnostics": diagnostics,
         "timed_out": timed_out,
         "residual_pids": residual,
+        "residual_processes": residual_processes,
     }
     _write_result(result_path, result)
     return 0 if verdict == "PASS" else 1

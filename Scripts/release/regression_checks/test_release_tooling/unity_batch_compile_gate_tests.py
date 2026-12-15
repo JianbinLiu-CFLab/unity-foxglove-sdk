@@ -439,7 +439,7 @@ class UnityTestRunnerTests(unittest.TestCase):
                     ):
                         with mock.patch(
                             "Scripts.unity_build.unity_il2cpp.await_tree_quiescence",
-                            return_value=[424242],
+                            return_value=[424242, os.getpid()],
                         ):
                             residual_result = self.runner.run(
                                 residual_unity,
@@ -452,7 +452,12 @@ class UnityTestRunnerTests(unittest.TestCase):
             residual_payload = json.loads(residual_results.with_suffix(".json").read_text(encoding="utf-8"))
         self.assertEqual(1, residual_result)
         self.assertIn("Unity process tree did not quiesce after exit", residual_payload["diagnostics"])
-        self.assertEqual([424242], residual_payload["residual_pids"])
+        self.assertEqual([424242, os.getpid()], residual_payload["residual_pids"])
+        described = {entry["pid"]: entry for entry in residual_payload["residual_processes"]}
+        self.assertEqual([424242, os.getpid()], list(described))
+        import psutil
+
+        self.assertEqual(psutil.Process().name(), described[os.getpid()]["name"])
 
     def test_main_forwards_platform_and_paths(self) -> None:
         """Forward command-line test platform and output paths to run."""
