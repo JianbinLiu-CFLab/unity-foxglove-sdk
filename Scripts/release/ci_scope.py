@@ -127,7 +127,7 @@ _RERUN_ALL_IL2CPP_PATTERN = re.compile(
     r"^Packages/dev\.unity2foxglove\.sdk/(?:Plugins/|Runtime/Plugins/|package\.json$|"
     r"(?:Runtime|Editor)/.*\.(?:asmdef|asmref)(?:\.meta)?$)|"
     r"^Unity2Foxglove/ProjectSettings/Project(?:Settings\.asset|Version\.txt)$|"
-    r"^Scripts/release/(?:run_rerun_integration_validation\.py|"
+    r"^Scripts/release/(?:run_rerun_integration_validation\.py|rerun_integration/[^/]+\.py|"
     r"regression_checks/test_release_tooling/rerun_dependency_lock\.json)$"
 )
 

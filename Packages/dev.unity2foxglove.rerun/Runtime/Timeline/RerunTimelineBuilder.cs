@@ -29,9 +29,13 @@ namespace Unity.FoxgloveSDK.Rerun
                 reason = "Rerun log_tick exceeds signed sequence range.";
                 return false;
             }
-            snapshot = RerunTimelineSnapshot.Create(
-                (long)sourceTimeNs,
-                (long)sequence);
+            snapshot = sequence == 0
+                ? new RerunTimelineSnapshot(new[]
+                {
+                    new RerunTimelineEntry("source_time", (long)sourceTimeNs, RerunTimelineKind.TimestampNs),
+                    new RerunTimelineEntry("log_tick", 0, RerunTimelineKind.Sequence)
+                })
+                : RerunTimelineSnapshot.Create((long)sourceTimeNs, (long)sequence);
             return true;
         }
     }

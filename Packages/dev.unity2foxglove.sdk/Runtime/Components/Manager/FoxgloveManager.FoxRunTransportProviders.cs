@@ -150,14 +150,13 @@ namespace Unity.FoxgloveSDK.Components
                     out var selection,
                     out var selectionReason))
             {
-                var configuredId = default(FoxRunTransportId);
                 var configuredText = _enableFoxRunInbound
                     ? _foxRunSubscribeTransportId
                     : (_foxRunPublishTransportIds ?? Array.Empty<string>())
                         .FirstOrDefault();
                 FoxRunTransportId.TryCreate(
                     configuredText,
-                    out configuredId);
+                    out var configuredId);
                 return ReportFoxRunTransportSessionCaptureFailure(
                     new FoxRunTransportSessionCaptureError(
                         FoxRunTransportSessionCaptureFailure.Missing,
@@ -166,6 +165,7 @@ namespace Unity.FoxgloveSDK.Components
                         + selectionReason));
             }
 
+            var inherited = ConfiguredFoxRunPublishTransportIds;
             if (!_foxRunTransportProviderRegistry.TryCaptureSession(
                     selection,
                     generation + 1UL,
@@ -179,7 +179,7 @@ namespace Unity.FoxgloveSDK.Components
             _lastFoxRunTransportSessionCaptureError = null;
             FoxRunProviderDiagnostics.BeginGeneration(
                 _activeFoxRunTransportSession.Generation);
-            _foxRunTransportCoordinator.SetSession(_activeFoxRunTransportSession);
+            _foxRunTransportCoordinator.SetSession(_activeFoxRunTransportSession, inherited);
             return true;
         }
 
@@ -295,19 +295,19 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         /// <summary>
-        /// True when the frozen session contains at least one optional
-        /// Provider capable of mapping ordinary publisher values.
+        /// True when the frozen session holds an ordinary-payload Provider
+        /// mapper selected by the same inherited IDs that ordinary fan-out uses.
         /// </summary>
         public bool HasOrdinaryTransportDemand
         {
             get
             {
-                var sessions =
-                    _activeFoxRunTransportSession?.PublishTransports;
+                var sessions = _activeFoxRunTransportSession?.PublishTransports;
                 if (sessions == null)
                     return false;
                 for (var index = 0; index < sessions.Count; index++)
-                    if (sessions[index] is IFoxRunOrdinaryPayloadMapper)
+                    if (sessions[index] is IFoxRunOrdinaryPayloadMapper
+                        && _foxRunTransportCoordinator.SelectsOrdinary(sessions[index].Id))
                         return true;
                 return false;
             }

@@ -604,6 +604,21 @@ namespace Unity.FoxgloveSDK.Components
             FoxRunTransportCapabilities selectedDirections);
     }
 
+    /// <summary>Freeze configuration without opening outputs during registry acquisition.</summary>
+    public interface IFoxRunDeferredSessionProvider : IFoxRunTransportProvider
+    {
+        bool TryFreezeSession(
+            ulong generation,
+            out IFoxRunTransportSession session,
+            out string reason);
+    }
+
+    /// <summary>Start after acquisition. Report output failures through session status.</summary>
+    public interface IFoxRunDeferredTransportSession : IFoxRunTransportSession
+    {
+        void StartOutput();
+    }
+
     /// <summary>Manager-local registration endpoint implemented by provider companions.</summary>
     public interface IFoxRunTransportProvider
     {

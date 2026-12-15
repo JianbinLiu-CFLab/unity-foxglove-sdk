@@ -12,7 +12,7 @@ namespace Unity.FoxgloveSDK.Rerun
 {
     [AddComponentMenu("Foxglove/Rerun Transport Provider")]
     [DisallowMultipleComponent]
-    public sealed class RerunTransportProvider : MonoBehaviour, IFoxRunTransportProvider
+    public sealed class RerunTransportProvider : MonoBehaviour, IFoxRunDeferredSessionProvider
     {
         public const string ProviderId = "unity2foxglove.rerun";
 
@@ -91,6 +91,45 @@ namespace Unity.FoxgloveSDK.Rerun
             out IFoxRunTransportSession session,
             out string reason)
         {
+            if (!TryFreezeSession(generation, out session, out reason))
+                return false;
+            var candidate = (RerunTransportSession)session;
+            try
+            {
+                candidate.StartOutput();
+                if (candidate.IsRunning)
+                    return true;
+                reason = string.IsNullOrWhiteSpace(candidate.Diagnostics.LastError)
+                    ? "Rerun output session failed during initialization."
+                    : candidate.Diagnostics.LastError;
+            }
+            catch (Exception exception)
+            {
+                reason = string.IsNullOrWhiteSpace(exception.Message)
+                    ? "Rerun output session failed during initialization."
+                    : exception.Message;
+            }
+
+            try
+            {
+                candidate.Dispose();
+            }
+            catch (Exception cleanupException)
+            {
+                if (string.IsNullOrWhiteSpace(reason))
+                    reason = cleanupException.Message;
+            }
+            session = null;
+            return false;
+        }
+
+        bool IFoxRunDeferredSessionProvider.TryFreezeSession(
+            ulong generation, out IFoxRunTransportSession session, out string reason)
+            => TryFreezeSession(generation, out session, out reason);
+
+        private bool TryFreezeSession(
+            ulong generation, out IFoxRunTransportSession session, out string reason)
+        {
             session = null;
             if (!isActiveAndEnabled)
             {
@@ -115,32 +154,21 @@ namespace Unity.FoxgloveSDK.Rerun
                 return false;
             }
 
-            RerunTransportSession candidate = null;
             try
             {
-                candidate = new RerunTransportSession(
+                session = new RerunTransportSession(
                     generation,
                     _applicationId,
                     _rrdPath,
                     _maximumQueueMessages,
-                    _maximumQueueMegabytes,
-                    _shutdownTimeoutMilliseconds);
-                if (!candidate.IsRunning || candidate.Diagnostics.IsFaulted)
-                {
-                    reason = string.IsNullOrWhiteSpace(candidate.Diagnostics.LastError)
-                        ? "Rerun output session failed during initialization."
-                        : candidate.Diagnostics.LastError;
-                    candidate.Dispose();
-                    return false;
-                }
-
-                session = candidate;
+                    (long)_maximumQueueMegabytes * 1024L * 1024L,
+                    _shutdownTimeoutMilliseconds,
+                    deferStart: true);
                 reason = string.Empty;
                 return true;
             }
             catch (Exception exception)
             {
-                candidate?.Dispose();
                 reason = exception.Message;
                 return false;
             }

@@ -427,8 +427,10 @@ namespace Unity.FoxgloveSDK.Components
                     string reason;
                     try
                     {
-                        if (!provider.TryCaptureSession(generation, out session, out reason)
-                            || session == null)
+                        var accepted = provider is RegisteredProvider registered
+                            ? registered.TryFreezeSession(generation, out session, out reason)
+                            : provider.TryCaptureSession(generation, out session, out reason);
+                        if (!accepted || session == null)
                         {
                             failure = new FoxRunTransportSessionCaptureError(
                                 FoxRunTransportSessionCaptureFailure.ProviderRejected,
@@ -483,6 +485,24 @@ namespace Unity.FoxgloveSDK.Components
                     }
 
                     captured.Add(provider, session);
+                }
+
+                foreach (var entry in captured)
+                {
+                    if (!(entry.Value is IFoxRunDeferredTransportSession deferred))
+                        continue;
+                    try
+                    {
+                        deferred.StartOutput();
+                    }
+                    catch (Exception ex)
+                    {
+                        failure = new FoxRunTransportSessionCaptureError(
+                            FoxRunTransportSessionCaptureFailure.ProviderFailed, entry.Key.Id, ex.Message);
+                        DisposeCaptured(captured.Values);
+                        snapshot = null;
+                        return false;
+                    }
                 }
 
                 var publishSessions = publishProviders
@@ -651,10 +671,15 @@ namespace Unity.FoxgloveSDK.Components
                 ulong generation,
                 out IFoxRunTransportSession session,
                 out string reason)
-                => _inner.TryCaptureSession(
-                    generation,
-                    out session,
-                    out reason);
+                => _inner.TryCaptureSession(generation, out session, out reason);
+
+            internal bool TryFreezeSession(
+                ulong generation,
+                out IFoxRunTransportSession session,
+                out string reason)
+                => _inner is IFoxRunDeferredSessionProvider deferred
+                    ? deferred.TryFreezeSession(generation, out session, out reason)
+                    : _inner.TryCaptureSession(generation, out session, out reason);
         }
 
         private sealed class ReferenceIdentityComparer<T> : IEqualityComparer<T>
