@@ -1,0 +1,120 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using Unity.RerunSDK.Core;
+using Unity.RerunSDK.Encoding;
+using Msg = global::Foxglove;
+using Result = Unity.FoxgloveSDK.Components.FoxRunTransportPublishResult;
+
+namespace Unity.FoxgloveSDK.Rerun
+{
+    internal static class RerunScenePrimitiveMapper
+    {
+        private sealed class Geometry
+        {
+            internal readonly List<RerunBox3D> Boxes = new List<RerunBox3D>();
+            internal readonly List<RerunLineStrip3D> Lines = new List<RerunLineStrip3D>();
+        }
+
+        internal static Result Write(RerunOutputSession output, Msg.SceneUpdate scene,
+            string topic, RerunTimelineSnapshot time, long budget)
+        {
+            if (scene.Deletions.Count != 0 || scene.Entities.Count == 0)
+                return Result.Rejected("SceneUpdate requires geometry and does not support deletions.");
+
+            var shapes = new Dictionary<string, Geometry>();
+            foreach (var entity in scene.Entities)
+            {
+                if (string.IsNullOrWhiteSpace(entity.Id) || string.IsNullOrWhiteSpace(entity.FrameId)
+                    || entity.Cubes.Count + entity.Lines.Count == 0 || entity.Arrows.Count > 0
+                    || entity.Spheres.Count > 0 || entity.Cylinders.Count > 0 || entity.Triangles.Count > 0
+                    || entity.Texts.Count > 0 || entity.Models.Count > 0
+                    || entity.Lifetime != null && (entity.Lifetime.Seconds != 0 || entity.Lifetime.Nanos != 0))
+                    return Result.Rejected("Unsupported scene primitive, lifetime or missing frame or entity ID.");
+
+                var path = RerunSensorMapper.SensorPath(entity.FrameId, "scene", topic)
+                    + "/" + RerunIngressMapper.FrameSegment(entity.Id);
+                if (shapes.ContainsKey(path))
+                    return Result.Rejected("Duplicate scene entity in one update.");
+                var geometry = new Geometry();
+                shapes.Add(path, geometry);
+                budget -= 64L * entity.Cubes.Count;
+                if (budget < 0)
+                    return Result.Rejected("Scene boxes exceed the Rerun queue budget.");
+                foreach (var cube in entity.Cubes)
+                {
+                    var size = cube.Size;
+                    if (size == null || !Positive(size.X) || !Positive(size.Y) || !Positive(size.Z)
+                        || !TryPose(cube.Pose, out var center, out var rotation)
+                        || !TryColor(cube.Color, out var rgba))
+                        return Result.Rejected("Box requires a finite pose, positive size and valid RGBA.");
+                    geometry.Boxes.Add(new RerunBox3D(new RerunVec3(center.X, center.Y, center.Z),
+                        new RerunVec3((float)size.Y / 2, (float)size.Z / 2, (float)size.X / 2),
+                        new RerunQuat(rotation.X, rotation.Y, rotation.Z, rotation.W), rgba));
+                }
+                foreach (var line in entity.Lines)
+                {
+                    budget -= 32L + line.Points.Count * 12L;
+                    if (budget < 0 || line.Type != Msg.LinePrimitive.Types.Type.LineStrip || line.Points.Count < 2
+                        || line.Colors.Count != 0 || line.Indices.Count != 0
+                        || !TryPose(line.Pose, out var origin, out var rotation)
+                        || !TryColor(line.Color, out var rgba))
+                        return Result.Rejected("Expected an unindexed single-color line strip within budget.");
+                    var vertices = new RerunVec3[line.Points.Count];
+                    for (var i = 0; i < vertices.Length; i++)
+                    {
+                        var point = line.Points[i];
+                        var local = new Vector3((float)-point.Y, (float)point.Z, (float)-point.X);
+                        var world = Vector3.Transform(local, rotation) + origin;
+                        if (!Finite(world))
+                            return Result.Rejected("Line contains a non-finite vertex.");
+                        vertices[i] = new RerunVec3(world.X, world.Y, world.Z);
+                    }
+                    geometry.Lines.Add(new RerunLineStrip3D(vertices, rgba));
+                }
+            }
+
+            foreach (var pair in shapes)
+            {
+                var g = pair.Value;
+                if (g.Boxes.Count > 0 && !output.WriteBoxes3D(pair.Key + "/boxes", g.Boxes, time))
+                    return RerunSensorMapper.Enqueued(output, false);
+                if (g.Lines.Count > 0 && !output.WriteLineStrips3D(pair.Key + "/lines", g.Lines, time))
+                    return RerunSensorMapper.Enqueued(output, false);
+            }
+            return Result.Accepted();
+        }
+
+        private static bool TryPose(Msg.Pose pose, out Vector3 translation, out Quaternion rotation)
+        {
+            var p = pose?.Position;
+            var q = pose?.Orientation;
+            translation = p == null ? default : new Vector3((float)-p.Y, (float)p.Z, (float)-p.X);
+            rotation = q == null ? Quaternion.Identity
+                : new Quaternion((float)-q.Y, (float)q.Z, (float)-q.X, (float)q.W);
+            return Finite(translation) && Math.Abs(rotation.LengthSquared() - 1) < 0.001f;
+        }
+
+        private static bool Positive(double value) => (float)value / 2 > 0 && value <= float.MaxValue;
+
+        private static bool Finite(Vector3 v)
+            => RerunSensorMapper.Finite(v.X) && RerunSensorMapper.Finite(v.Y) && RerunSensorMapper.Finite(v.Z);
+
+        private static bool TryColor(Msg.Color color, out uint rgba)
+        {
+            rgba = 0xffffffff;
+            if (color == null)
+                return true;
+            if (!Channel(color.R) || !Channel(color.G) || !Channel(color.B) || !Channel(color.A))
+                return false;
+            rgba = ByteValue(color.R) << 24 | ByteValue(color.G) << 16 | ByteValue(color.B) << 8 | ByteValue(color.A);
+            return true;
+        }
+
+        private static bool Channel(double value) => value >= 0 && value <= 1;
+        private static uint ByteValue(double value) => (uint)(value * 255 + 0.5);
+    }
+}

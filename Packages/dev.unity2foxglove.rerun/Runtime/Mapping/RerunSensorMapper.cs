@@ -31,17 +31,20 @@ namespace Unity.FoxgloveSDK.Rerun
             return null;
         }
 
-        internal static bool Supports(object value)
-            => value is Msg.FrameTransform || value is Msg.CameraCalibration
-                || value is Msg.CompressedImage || value is SensorCameraInfoFrame
-                || value is Msg.PointCloud || value is PackedPointCloudFrame || value is Msg.LaserScan
-                || value is ImuNativeFrame || UnsupportedMode(value.GetType()) != null;
+        internal static bool Supports(Type type)
+            => type == typeof(Msg.FrameTransform) || type == typeof(Msg.CameraCalibration)
+                || type == typeof(Msg.CompressedImage) || type == typeof(SensorCameraInfoFrame)
+                || type == typeof(Msg.PointCloud) || type == typeof(PackedPointCloudFrame)
+                || type == typeof(Msg.LaserScan) || type == typeof(ImuNativeFrame)
+                || type == typeof(Msg.SceneUpdate) || UnsupportedMode(type) != null;
 
         internal Result Write(RerunOutputSession output, in FoxRunOrdinaryPayloadRequest request,
             RerunTimelineSnapshot time, long queueBudget)
         {
             switch (request.Value)
             {
+                case Msg.SceneUpdate scene:
+                    return RerunScenePrimitiveMapper.Write(output, scene, request.Topic, time, queueBudget);
                 case Msg.PointCloud cloud:
                     return RerunRangeSensorMapper.Cloud(output, cloud, request.Topic, time, queueBudget);
                 case PackedPointCloudFrame packed:

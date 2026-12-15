@@ -23,6 +23,7 @@ namespace Unity.FoxgloveSDK.Rerun
         private readonly RerunSensorMapper _sensors = new RerunSensorMapper();
         private volatile string _sensorRejection;
         private readonly Func<bool> _ingressEnabled;
+        private readonly RerunMappingRegistry _mappings;
         private readonly long _queueBudget;
         private readonly RerunIngressPointBudget _ingressPointBudget;
         private RerunOutputSessionOptions _pending;
@@ -63,7 +64,8 @@ namespace Unity.FoxgloveSDK.Rerun
             int shutdownTimeoutMilliseconds,
             bool deferStart = false,
             Func<bool> ingressEnabled = null,
-            RerunIngressPointBudget ingressPointBudget = null)
+            RerunIngressPointBudget ingressPointBudget = null,
+            RerunMappingRegistry mappings = null)
         {
             if (string.IsNullOrWhiteSpace(rrdPath))
                 throw new ArgumentException(
@@ -72,6 +74,7 @@ namespace Unity.FoxgloveSDK.Rerun
 
             Generation = generation;
             _queueBudget = maximumQueueBytes;
+            _mappings = mappings?.Snapshot() ?? new RerunMappingRegistry();
             _ingressEnabled = ingressEnabled;
             _ingressPointBudget = ingressPointBudget ?? new RerunIngressPointBudget();
             var configuredPath = Path.IsPathRooted(rrdPath)
@@ -233,7 +236,7 @@ namespace Unity.FoxgloveSDK.Rerun
             out FoxRunTransportPublishResult result)
         {
             result = default;
-            if (!RerunSensorMapper.Supports(request.Value))
+            if (!RerunSensorMapper.Supports(request.Value?.GetType()))
                 return false;
 
             var output = _output;
@@ -261,7 +264,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 reason = "Rerun does not support a custom delivery policy.";
                 return false;
             }
-            return RerunMappingRegistry.TryMap(request.Value, out contribution, out reason);
+            return _mappings.TryMap(request.Value, out contribution, out reason);
         }
 
         public FoxRunTransportSubscribeResult Subscribe(

@@ -16,6 +16,8 @@ namespace Unity.FoxgloveSDK.Rerun
     {
         public const string ProviderId = "unity2foxglove.rerun";
 
+        public RerunMappingRegistry Mappings { get; } = new RerunMappingRegistry();
+
         private FoxgloveManager _manager;
 
         [SerializeField]
@@ -172,7 +174,8 @@ namespace Unity.FoxgloveSDK.Rerun
                     deferStart: true,
                     ingressEnabled: () => this != null && isActiveAndEnabled,
                     ingressPointBudget: new RerunIngressPointBudget(
-                        _maximumIngressPointsPerFrame, _maximumIngressPointsPerSecond));
+                        _maximumIngressPointsPerFrame, _maximumIngressPointsPerSecond),
+                    mappings: Mappings);
                 reason = string.Empty;
                 return true;
             }
