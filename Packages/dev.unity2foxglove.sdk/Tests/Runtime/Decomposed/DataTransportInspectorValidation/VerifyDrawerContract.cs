@@ -155,11 +155,18 @@ namespace Unity.FoxgloveSDK.Tests
                     "FoxgloveManagerEditor",
                     "CanEditMultipleObjects");
             var extensionText = extensions.ToFullString();
+            var hasMultipleDifferentValuesAccessCount = shouldEnsureProvider
+                .DescendantNodes()
+                .OfType<MemberAccessExpressionSyntax>()
+                .Count(access => string.Equals(
+                    access.Name.Identifier.ValueText,
+                    "hasMultipleDifferentValues",
+                    StringComparison.Ordinal));
             var directGuard = managerEditor.Contains("private bool ShouldEnsureProvider(", StringComparison.Ordinal)
                 && managerEditor.Contains("serializedObject.isEditingMultipleObjects", StringComparison.Ordinal)
                 && managerEditor.Contains("publishTransportIds != null", StringComparison.Ordinal)
                 && managerEditor.Contains("subscribeTransportId != null", StringComparison.Ordinal)
-                && Count(managerEditor, "hasMultipleDifferentValues") >= 2
+                && hasMultipleDifferentValuesAccessCount >= 2
                 && managerEditor.Contains("return publishSelected || subscribeSelected;", StringComparison.Ordinal);
 
             Check(loop != null
@@ -194,9 +201,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && selectionContext.Contains(
                       "subscribeTransportId != null",
                       StringComparison.Ordinal)
-                  && Count(
-                      selectionContext,
-                      "hasMultipleDifferentValues") >= 2
+                  && hasMultipleDifferentValuesAccessCount >= 2
                   && isMultiObjectEditor
                   && multiObjectFalseGate
                   || directGuard,
@@ -208,15 +213,18 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyFoldoutState(string managerEditor)
         {
-            Check(Count(
-                      managerEditor,
-                      "private bool _dataTransportExpanded;") == 1
-                  && Count(
-                      managerEditor,
-                      "private bool _dataTransportPublishExpanded;") == 1
-                  && Count(
-                      managerEditor,
-                      "private bool _dataTransportSubscribeExpanded;") == 1
+            var fields = CSharpSyntaxTree.ParseText(managerEditor)
+                .GetRoot()
+                .DescendantNodes()
+                .OfType<FieldDeclarationSyntax>()
+                .Where(field => field.Modifiers.Any(SyntaxKind.PrivateKeyword)
+                                && string.Equals(field.Declaration.Type.ToString(), "bool", StringComparison.Ordinal))
+                .SelectMany(field => field.Declaration.Variables)
+                .Select(variable => variable.Identifier.ValueText)
+                .ToArray();
+            Check(fields.Count(name => string.Equals(name, "_dataTransportExpanded", StringComparison.Ordinal)) == 1
+                  && fields.Count(name => string.Equals(name, "_dataTransportPublishExpanded", StringComparison.Ordinal)) == 1
+                  && fields.Count(name => string.Equals(name, "_dataTransportSubscribeExpanded", StringComparison.Ordinal)) == 1
                   && !managerEditor.Contains(
                       "_dataTransportNativeRuntimeExpanded",
                       StringComparison.Ordinal)

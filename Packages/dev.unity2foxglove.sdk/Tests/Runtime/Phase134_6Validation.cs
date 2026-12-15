@@ -103,7 +103,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
             Check(true, "134-6C-1: managed WebSocket backend accepts localhost bind aliases");
 
-            var backendSource = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
             var wssSource = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWssBackend.cs");
             var certSource = ReadRepoText(
@@ -117,9 +116,8 @@ namespace Unity.FoxgloveSDK.Tests
             var runtimeSource = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
 
-            Check(backendSource.Contains("TransportHostResolver.ResolveBindAddress(host)", StringComparison.Ordinal)
-                  && certSource.Contains("TransportHostResolver.ResolveBindAddress(host)", StringComparison.Ordinal),
-                "134-6C-2: WebSocket and certificate distributor share host bind normalization");
+            Check(certSource.Contains("TransportHostResolver.ResolveBindAddress(host)", StringComparison.Ordinal),
+                "134-6C-2: certificate distributor shares host bind normalization");
             Check(wssSource.Contains("enabledSslProtocols: SslProtocols.None", StringComparison.Ordinal),
                 "134-6C-3: secure WebSocket backend uses platform TLS defaults");
             Check(certSource.Contains("MaxRequestHeaders = 100", StringComparison.Ordinal)

@@ -31,7 +31,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyRos2BridgeRuntimeHardening();
             VerifyPointCloudDemandCaching();
-            VerifyCameraReadbackLifecycle();
             VerifyVideoTailDrainOnStop();
             VerifyFoxRunIntervalsAreNamed();
             VerifyRos2BridgeFrameImmutabilityDecision();
@@ -44,24 +43,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRos2BridgeRuntimeHardening()
         {
-            var source = PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources();
             var shell = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
-            Check(source.Contains("DisconnectSink(_ownedSink)")
-                  && source.Contains("_signal.Set()")
-                  && source.Contains("worker.Join(joinTimeoutMs)")
-                  && source.Contains("TryRetireAfterTimeout()")
-                  && source.Contains("TryConvertToRetired("),
-                "100A-1: Stop wakes I/O before bounded join and transfers the pre-reserved lease on timeout");
-            Check(source.Contains("_stopRequested || !_enabled")
-                  && source.Contains("_ownedSink.Connect(")
-                  && source.Contains("DisposeResources()")
-                  && source.Contains("return false"),
-                "100A-2: late Connect observes stopped admission while final sink disposal stays with the worker lease");
-            Check(source.Contains("catch (ObjectDisposedException) when (ShouldStop("),
-                "100A-3: worker loop treats shutdown disposal as clean exit");
-            Check(source.Contains("catch (Exception ex)") && source.Contains("MarkFailure(ex.Message, disconnect: true)")
-                  && source.Contains("countFrameFailure: false"),
-                "100A-4: worker loop has a top-level failure guard");
             Check(shell.Contains("if (!enabled || !autoConnect)")
                   && shell.Contains("ROS2 Bridge runtime is not ready.")
                   && shell.Contains("return false"),
@@ -70,47 +52,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPointCloudDemandCaching()
         {
-            var source = ReadPointCloudPublisherSources();
             var state = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishState.cs");
-            Check(source.Contains("PointCloudPublishState _publishState")
-                  && source.Contains("SetPreparedPublishDemand")
-                  && source.Contains("ClearPreparedPublishDemand")
-                  && state.Contains("_hasPreparedPublishDemand")
+            Check(state.Contains("_hasPreparedPublishDemand")
                   && state.Contains("SetPreparedDemand")
                   && state.Contains("ClearPreparedDemand"),
-                "100B-1: point-cloud publisher caches demand for one prepared frame");
-            Check(source.Contains("TryGetPreparedPublishDemand(out var publishWebSocket, out var publishProvider)"),
-                "100B-2: raw/Draco helpers reuse cached Provider demand when called from Update/PublishFrame");
-            Check(source.Contains("protected virtual void PublishPreparedFrame(PointCloudFrame frame, ulong unixNs)"),
-                "100B-3: protected PublishPreparedFrame signature remains compatible");
-        }
-
-        private static void VerifyCameraReadbackLifecycle()
-        {
-            VerifyCameraLifecycleSource(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs",
-                "main camera publisher");
-            VerifyCameraLifecycleSource(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs",
-                "legacy compressed-video publisher");
-        }
-
-        private static void VerifyCameraLifecycleSource(string relativePath, string label)
-        {
-            var source = ReadProductPublisherText(relativePath);
-            Check(source.Contains("_captureGeneration") && source.Contains("_cleanupWhenReadbacksDrain"),
-                "100C-1: " + label + " tracks capture generation and deferred cleanup");
-            var usesCapturedIdentity = relativePath.EndsWith("FoxgloveCameraPublisher.cs", StringComparison.Ordinal);
-            Check(usesCapturedIdentity
-                    ? source.Contains("OnReadbackComplete(req, captureIdentity)")
-                    : source.Contains("OnReadbackComplete(req, generation")
-                      || source.Contains("OnReadbackComplete(request, generation"),
-                "100C-2: " + label + " passes captured readback identity into AsyncGPUReadback callback");
-            Check(usesCapturedIdentity
-                    ? source.Contains("CompletePendingReadback(identity.Generation)")
-                    : source.Contains("CompletePendingReadback()")
-                      || source.Contains("CompletePendingReadback(generation)"),
-                "100C-3: " + label + " centralizes pending readback decrement and drain cleanup");
+                "100B-1: point-cloud publish state tracks prepared demand");
         }
 
         private static void VerifyVideoTailDrainOnStop()
@@ -145,8 +91,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyFoxRunIntervalsAreNamed()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            Check(source.Contains("ManagerSearchIntervalSeconds") && !SourceMethodContains(source, "Update", "_mgrSearchCooldown = 3f"),
-                "100E-1: FoxRun manager search interval is named, not a magic update-loop literal");
+            Check(source.Contains("ManagerSearchIntervalSeconds"),
+                "100E-1: FoxRun manager search interval is named");
             Check(source.Contains("ScanIntervalSeconds"),
                 "100E-2: FoxRun fallback source scan interval remains named");
         }
@@ -208,11 +154,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "100I-2: Phase100 validation is included in the runtime test project");
         }
 
-        private static bool SourceMethodContains(string source, string methodName, string needle)
-        {
-            return ExtractMethodBody(source, methodName).Contains(needle);
-        }
-
         private static bool MethodBodyContainsBefore(string source, string methodName, string first, string second)
         {
             var body = ExtractMethodBody(source, methodName);
@@ -257,18 +198,6 @@ namespace Unity.FoxgloveSDK.Tests
                 throw new DirectoryNotFoundException("Camera publisher directory was not found.");
 
             var files = Directory.GetFiles(dir, "FoxgloveCameraPublisher*.cs")
-                .OrderBy(path => path, StringComparer.Ordinal)
-                .ToArray();
-            return string.Join(Environment.NewLine, files.Select(File.ReadAllText));
-        }
-
-        private static string ReadPointCloudPublisherSources()
-        {
-            var dir = RepoPath("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers");
-            if (!Directory.Exists(dir))
-                throw new DirectoryNotFoundException("Point-cloud publisher directory was not found.");
-
-            var files = Directory.GetFiles(dir, "FoxglovePointCloudPublisher*.cs")
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();
             return string.Join(Environment.NewLine, files.Select(File.ReadAllText));

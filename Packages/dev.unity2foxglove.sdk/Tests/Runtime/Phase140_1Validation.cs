@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyManagerStartupSetupFailuresUseUnifiedCleanup()
         {
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var startServer = ExtractMethodBody(server, "public void StartServer()");
+            var startServer = PhaseValidationSourceHelpers.SourceMethod(server, "public void StartServer()");
             var tryIndex = startServer.IndexOf("try", StringComparison.Ordinal);
             var setupRecordingIndex = startServer.IndexOf("SetupRecording()", StringComparison.Ordinal);
             var setupReplayIndex = startServer.IndexOf("SetupReplay()", StringComparison.Ordinal);
@@ -80,12 +80,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyOptionalProtobufRegistrationAvoidsMethodInfoInvoke()
         {
-            var runtime = PhaseValidationSourceHelpers.ReadFoxgloveRuntimeSources();
             var packageLink = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/link.xml");
 
-            Check(!runtime.Contains("method.Invoke", StringComparison.Ordinal)
-                  && runtime.Contains("CreateDelegate", StringComparison.Ordinal),
-                "140-1C-1: optional protobuf schema registration avoids MethodInfo.Invoke");
             Check(packageLink.Contains("Unity.FoxgloveSDK.Proto", StringComparison.Ordinal)
                   && packageLink.Contains("Google.Protobuf", StringComparison.Ordinal),
                 "140-1C-2: package link.xml preserves optional protobuf registration dependencies");
@@ -113,31 +109,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             var path = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
             return PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
-        }
-
-        private static string ExtractMethodBody(string source, string signature)
-        {
-            var signatureIndex = source.IndexOf(signature, StringComparison.Ordinal);
-            if (signatureIndex < 0)
-                return string.Empty;
-            var braceIndex = source.IndexOf('{', signatureIndex);
-            if (braceIndex < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = braceIndex; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(braceIndex, i - braceIndex + 1);
-                }
-            }
-
-            return string.Empty;
         }
 
         private static void VerifyOpt1PublishJsonByteEquivalence()
@@ -228,9 +199,10 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            var body = ExtractMethodBody(
+            var body = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
                 source,
-                "public FoxRunTransportPublishResult Publish(");
+                "public FoxRunTransportPublishResult Publish(",
+                "UNITY_5_3_OR_NEWER");
             Check(!string.IsNullOrEmpty(body),
                 "OPT-2: ROS2 Bridge Provider publish method body found");
 

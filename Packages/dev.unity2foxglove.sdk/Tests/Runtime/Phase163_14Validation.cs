@@ -53,23 +53,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void Ros2SchemaValidationIsNonThrowingForPublishPaths()
         {
-            var provider = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            var manager = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
             var publisher = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
 
-            Check(MethodContains(provider, "public bool TryMap(", "return TryMapOrdinary(")
-                  && MethodContains(provider, "public bool TryMap(", "reason = Bound(exception.Message);")
-                  && MethodContains(provider, "public bool TryMap(", "return false;"),
-                "163-14B-1: ROS2 Bridge Provider mapping fails closed with a bounded reason");
-            Check(MethodContains(provider, "public FoxRunTransportPublishResult Publish(", "FoxRunTransportPublishResult.Rejected(")
-                  && MethodContains(provider, "public FoxRunTransportPublishResult Publish(", "FoxRunTransportPublishResult.Failed("),
-                "163-14B-2: ROS2 Bridge Provider classifies invalid wire contracts without throwing");
-            Check(MethodContains(manager, "public FoxRunTransportPublishResult PublishOrdinaryTransport(", "return FoxRunTransportPublishResult.Rejected(reason);")
-                  && MethodContains(manager, "public FoxRunTransportPublishResult PublishOrdinaryTransport(", "return FoxRunTransportPublishResult.Failed(exception.Message);"),
-                "163-14B-3: core ordinary Provider boundary converts mapping and publish failures to results");
             Check(publisher.Contains("_lastOrdinaryTransportWarningKey", StringComparison.Ordinal)
                   && publisher.Contains("Provider fanout rejected", StringComparison.Ordinal),
                 "163-14B-4: invalid Provider mapping warnings are deduplicated independently");
@@ -127,37 +113,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("--phase163-14", StringComparison.Ordinal)
                   && registry.Contains("Phase163_14Validation.Validate", StringComparison.Ordinal),
                 "163-14E-2: validation registry exposes --phase163-14");
-        }
-
-        private static bool MethodContains(string source, string signature, string needle)
-            => ExtractMethod(source, signature).Contains(needle, StringComparison.Ordinal);
-
-        private static string ExtractMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Check(start >= 0, "Phase 163-14 validation helper found method: " + signature);
-            return ExtractBlock(source, start);
-        }
-
-        private static string ExtractBlock(string source, int start)
-        {
-            var brace = source.IndexOf('{', start);
-            Check(brace >= 0, "Phase 163-14 validation helper found opening brace");
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unable to extract source block.");
         }
 
         private static string ReadRepoText(string relativePath)

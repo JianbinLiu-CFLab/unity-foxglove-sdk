@@ -344,24 +344,6 @@ namespace Unity.FoxgloveSDK.Tests
                     name.Identifier.ValueText
                     == identifier);
 
-        private static int Count(
-            string source,
-            string token)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(
-                       token,
-                       index,
-                       StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += token.Length;
-            }
-
-            return count;
-        }
-
         private static void Check(
             bool condition,
             string name)

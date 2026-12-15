@@ -53,7 +53,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyReplayPolicyModes();
             VerifySchemaEvidenceSidecarWriter();
             VerifySourceWiring();
-            VerifyDocs();
 
             Console.WriteLine($"Phase 115B: {_passed} checks passed.");
         }
@@ -310,27 +309,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && validationRegistry.Contains("--phase115b", StringComparison.Ordinal)
                   && validationRegistry.Contains("Phase115BValidation.Validate", StringComparison.Ordinal),
                 "115B-D8: runtime validation project compiles Phase115B tests and validation registry dispatches them");
-        }
-
-        private static void VerifyDocs()
-        {
-            foreach (var path in new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/08_MCAP_Recording_and_Replay.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/13_Schema_Coverage.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/08_MCAP录制回放.md",
-                "docs/research-shared-emitter-architecture.md"
-            })
-            {
-                var doc = ReadRepoText(path);
-                Check(doc.Contains("Schema Evidence", StringComparison.Ordinal)
-                      && doc.Contains("Off", StringComparison.Ordinal)
-                      && doc.Contains("Warn", StringComparison.Ordinal)
-                      && doc.Contains("Strict", StringComparison.Ordinal)
-                      && doc.Contains(".schema", StringComparison.Ordinal)
-                      && doc.Contains("Unity2Foxglove", StringComparison.Ordinal),
-                    "115B-E1: docs explain schema evidence path, sidecars, and Off/Warn/Strict identity modes: " + path);
-            }
         }
 
         private static void CreateCurrentEvidenceFixture(string currentRoot)

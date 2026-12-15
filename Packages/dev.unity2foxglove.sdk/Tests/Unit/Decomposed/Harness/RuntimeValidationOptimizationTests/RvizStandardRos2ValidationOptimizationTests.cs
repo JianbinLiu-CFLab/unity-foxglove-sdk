@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void BoundaryScansReadEachFileOncePerTokenGroup()
         {
-            foreach (var file in new[] { "Phase128Validation.cs", "Phase129Validation.cs", "Phase130Validation.cs", "Phase131Validation.cs", "Phase132Validation.cs", "Phase143Validation.cs" })
+            foreach (var file in new[] { "Phase128Validation.cs", "Phase129Validation.cs", "Phase130Validation.cs", "Phase132Validation.cs", "Phase143Validation.cs" })
             {
                 var source = TestSources.Runtime(file);
                 Assert.DoesNotContain("File.ReadAllText(path).Contains", source, StringComparison.Ordinal);

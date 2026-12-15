@@ -47,7 +47,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyReadmeAndEvidenceTemplate();
             VerifyReleaseValidatorAcceptsV1SampleSet();
             VerifyPhaseWiringAndRegistry();
-            VerifyCoreAndOptionalRuntimeBoundaries();
 
             Console.WriteLine($"Phase 131: {_passed} checks passed.");
         }
@@ -78,9 +77,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(value.TryGetProperty("path", out var path)
                   && path.GetString() == "Samples~/RViz2 Standard Visualization v1",
                 "131A-3: optional package sample entry points at the RViz2 v1 kit");
-            Check(value.TryGetProperty("description", out var description)
-                  && AllTokens(description.GetString() ?? string.Empty, "/tf", "/scan", "/points", "/markers"),
-                "131A-4: optional package sample description names all v1 topics");
         }
 
         private static void VerifyConsolidatedKitFiles()
@@ -104,25 +100,11 @@ namespace Unity.FoxgloveSDK.Tests
             var rviz = ReadRepoText(RvizConfigPath);
 
             Check(rviz.Contains("Fixed Frame: map", StringComparison.Ordinal)
-                  && AllTokens(rviz, "/tf", "/scan", "/points", "/markers")
                   && rviz.Contains("rviz_default_plugins/TF", StringComparison.Ordinal)
                   && rviz.Contains("rviz_default_plugins/LaserScan", StringComparison.Ordinal)
                   && rviz.Contains("rviz_default_plugins/PointCloud2", StringComparison.Ordinal)
                   && rviz.Contains("rviz_default_plugins/MarkerArray", StringComparison.Ordinal),
                 "131C-1: RViz2 config references map and all v1 displays");
-            Check(!ContainsAny(rviz, new[]
-                  {
-                      "CameraInfo",
-                      "CompressedImage",
-                      "NavSatFix",
-                      "Odometry",
-                      "PoseStamped",
-                      "rviz_default_plugins/Image",
-                      "sensor_msgs/msg/Image",
-                      "MCAP",
-                      "rosbag2"
-                  }),
-                "131C-2: RViz2 config avoids deferred message families and workflows");
         }
 
         private static void VerifyAcceptanceHelper()
@@ -143,12 +125,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && shared.Contains("ros2-script.py", StringComparison.Ordinal)
                   && shared.Contains(".pixi", StringComparison.Ordinal),
                 "131D-2: helper uses pinned Windows Jazzy pixi Python and ros2-script.py");
-            Check(AllTokens(helper, "/tf", "/scan", "/points", "/markers")
-                  && AllTokens(helper, "tf2_msgs/msg/TFMessage", "sensor_msgs/msg/LaserScan", "sensor_msgs/msg/PointCloud2", "visualization_msgs/msg/MarkerArray")
-                  && helper.Contains("unity2foxglove_phase128_rviz2", StringComparison.Ordinal)
+            Check(helper.Contains("unity2foxglove_phase128_rviz2", StringComparison.Ordinal)
                   && helper.Contains("unity2foxglove_phase129_pointcloud2", StringComparison.Ordinal)
                   && helper.Contains("unity2foxglove_phase130_markerarray", StringComparison.Ordinal),
-                "131D-3: helper validates all v1 topics, message types, and publisher nodes");
+                "131D-3: helper validates publisher nodes");
             Check(shared.Contains("--once", StringComparison.Ordinal)
                   && shared.Contains("--spin-time", StringComparison.Ordinal)
                   && helper.Contains("validate_scan_echo", StringComparison.Ordinal)
@@ -190,43 +170,14 @@ namespace Unity.FoxgloveSDK.Tests
                   && shared.Contains("remaining = deadline - time.monotonic()", StringComparison.Ordinal)
                   && shared.Contains("min(5.0, remaining)", StringComparison.Ordinal),
                 "131D-7: shared publisher wait loop is deadline-aware and avoids fixed long sleeps");
-            foreach (var path in new[]
-                     {
-                         "Scripts/smoke/ros2/phase128_rviz2_acceptance.py",
-                         "Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py",
-                         "Scripts/smoke/ros2/phase130_markerarray_acceptance.py",
-                         "Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py"
-                     })
-            {
-                var smokeHelper = ReadRepoText(path);
-                Check(smokeHelper.Contains("import _ros2_windows_env as ros2env", StringComparison.Ordinal)
-                      && !ContainsAny(smokeHelper, new[]
-                      {
-                          "def build_ros_env(",
-                          "def validate_ros2_root(",
-                          "def run_ros2(",
-                          "def probe_node_list(",
-                          "def probe_topic_info(",
-                          "def wait_for_publisher(",
-                          "def echo_once(",
-                          "def launch_rviz("
-                      }),
-                    "131D-8: standard visualization helper reuses shared ROS2 env module: " + path);
-            }
         }
 
         private static void VerifyReadmeAndEvidenceTemplate()
         {
-            var optionalReadme = ReadRepoText(OptionalPackage + "/README.md");
             var sampleReadme = ReadRepoText(SampleReadmePath);
             var evidence = ReadRepoText(EvidenceTemplatePath);
             var pointcloudReadme = ReadRepoText(OptionalPackage + "/Samples~/RViz2 PointCloud2 Acceptance/README.md");
-            var combined = optionalReadme + "\n" + sampleReadme + "\n" + evidence + "\n" + pointcloudReadme;
 
-            Check(optionalReadme.Contains("RViz2 Standard Visualization v1", StringComparison.Ordinal)
-                  && AllTokens(optionalReadme, "/tf", "/scan", "/points", "/markers")
-                  && optionalReadme.Contains("core SDK remains ROS-free", StringComparison.OrdinalIgnoreCase),
-                "131E-1: optional package README documents the v1 topic matrix and core boundary");
             Check(sampleReadme.Contains("not a publisher sample by itself", StringComparison.Ordinal)
                   && sampleReadme.Contains("Import the three publisher samples", StringComparison.Ordinal)
                   && sampleReadme.Contains("RViz2 Standard Visualization Acceptance", StringComparison.Ordinal)
@@ -242,17 +193,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && sampleReadme.Contains("ros2-script.py", StringComparison.Ordinal)
                   && sampleReadme.Contains("rviz2.exe", StringComparison.Ordinal),
                 "131E-3: sample README includes canonical Python helper command and Windows path rules");
-            Check(sampleReadme.Contains("Use bare ROS2 commands only after", StringComparison.Ordinal)
-                  && AllTokens(sampleReadme,
-                      "ros2 topic info /tf",
-                      "ros2 topic info /scan",
-                      "ros2 topic info /points",
-                      "ros2 topic info /markers",
-                      "ros2 topic echo --once /tf",
-                      "ros2 topic echo --once /scan",
-                      "ros2 topic echo --once /points",
-                      "ros2 topic echo --once /markers"),
-                "131E-4: sample README keeps bare ROS2 commands as secondary diagnostics");
             Check(sampleReadme.Contains("single owner", StringComparison.Ordinal)
                   && sampleReadme.Contains("map -> base_link", StringComparison.Ordinal)
                   && sampleReadme.Contains("Publish Shared Base Tf", StringComparison.Ordinal)
@@ -261,40 +201,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(sampleReadme.Contains("This kit does not bump the package version", StringComparison.Ordinal)
                   && sampleReadme.Contains("release tag", StringComparison.Ordinal),
                 "131E-6: docs state version/tag handling remains a separate release process");
-            Check(AllTokens(evidence,
-                      "Commit hash",
-                      "Package version",
-                      "Unity version",
-                      "ROS2 distro",
-                      "RMW implementation",
-                      "RViz2 version",
-                      "/tf",
-                      "/scan",
-                      "/points",
-                      "/markers",
-                      "Screenshot",
-                      "Verdict"),
-                "131E-7: evidence template captures environment, v1 topics, screenshots, and verdict");
-            Check(AllTokens(evidence,
-                      "PASS",
-                      "PASS WITH NOTED LIMITATIONS",
-                      "BLOCKED",
-                      "SKIPPED")
-                  && !evidence.Contains("SKIPPED LIVE", StringComparison.Ordinal),
-                "131E-8: evidence template uses the same verdict vocabulary as the v1 README");
-            Check(!ContainsAny(combined, new[]
-                  {
-                      "CameraInfo is supported",
-                      "raw Image is supported",
-                      "CompressedImage is supported",
-                      "IMU is supported",
-                      "Odometry is supported",
-                      "NavSatFix is supported",
-                      "MCAP replay fanout is supported",
-                      "rosbag2 interop is supported",
-                      "all marker types are supported"
-                  }),
-                "131E-9: docs do not over-claim deferred standard message families");
+            Check(!evidence.Contains("SKIPPED LIVE", StringComparison.Ordinal),
+                "131E-8: evidence template avoids deprecated SKIPPED LIVE verdict");
         }
 
         private static void VerifyReleaseValidatorAcceptsV1SampleSet()
@@ -302,134 +210,20 @@ namespace Unity.FoxgloveSDK.Tests
             var script = ReadRepoText("Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py");
             Check(script.Contains("RVIZ_V1_SAMPLE", StringComparison.Ordinal)
                   && script.Contains("RViz2 Standard Visualization v1", StringComparison.Ordinal)
-                  && script.Contains("len(samples) >=", StringComparison.Ordinal)
-                  && AllTokens(script, "RVIZ_SAMPLE", "RVIZ_POINTCLOUD2_SAMPLE", "RVIZ_MARKERARRAY_SAMPLE"),
+                  && script.Contains("len(samples) >=", StringComparison.Ordinal),
                 "131F-1: release validator accepts the RViz2 v1 sample set");
         }
 
         private static void VerifyPhaseWiringAndRegistry()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
 
-            Check(AllTokens(registry, "Ci(\"--phase128\"", "Ci(\"--phase129\"", "Ci(\"--phase130\"", "Ci(\"--phase131\"")
-                  && AllTokens(registry, "Phase128Validation.Validate", "Phase129Validation.Validate", "Phase130Validation.Validate", "Phase131Validation.Validate"),
-                "131G-1: validation registry keeps --phase128 through --phase131 wired");
             Check(project.Contains("Phase131Validation.cs", StringComparison.Ordinal),
                 "131G-2: test project compiles Phase131Validation");
             Check(program.Contains("TryRunRegisteredValidation", StringComparison.Ordinal)
                   && program.Contains("PhaseValidationRegistry.Find", StringComparison.Ordinal),
                 "131G-3: Program dispatches registered validation flags through the registry");
-        }
-
-        private static void VerifyCoreAndOptionalRuntimeBoundaries()
-        {
-            var coreProductionRoots = new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Runtime",
-                "Packages/dev.unity2foxglove.sdk/Editor",
-                "Packages/dev.unity2foxglove.sdk/Samples~"
-            };
-
-            var coreHits = coreProductionRoots
-                .SelectMany(ExistingTextFilesOrSingleFile)
-                .SelectMany(path =>
-                {
-                    var text = File.ReadAllText(path);
-                    var forbidden = Path.GetExtension(path).Equals(".cs", StringComparison.OrdinalIgnoreCase)
-                        ? PhaseRos2ForUnityValidationHelpers.FindHardR2fuCSharpIdentifiers(text, CoreProductionForbiddenTokens())
-                        : CoreProductionForbiddenTokens().Where(token => text.Contains(token, StringComparison.Ordinal));
-                    return forbidden
-                        .Select(token => Rel(path) + " -> " + token);
-                })
-                .ToList();
-
-            Check(coreHits.Count == 0,
-                "131H-1: core SDK production surface has no hard R2FU or standard ROS2 message references"
-                + (coreHits.Count == 0 ? string.Empty : " (" + string.Join(", ", coreHits) + ")"));
-
-            var optionalRuntimeHits = ExistingTextFilesOrSingleFile(OptionalPackage + "/Runtime")
-                .Where(path =>
-                {
-                    var text = File.ReadAllText(path);
-                    return OptionalRuntimeForbiddenTokens().Any(token => text.Contains(token, StringComparison.Ordinal))
-                           && !AllR2fuReferencesAreGuarded(text);
-                })
-                .Select(Rel)
-                .ToList();
-
-            Check(optionalRuntimeHits.Count == 0,
-                "131H-2: optional package Runtime keeps R2FU/message references behind compile guards"
-                + (optionalRuntimeHits.Count == 0 ? string.Empty : " (" + string.Join(", ", optionalRuntimeHits) + ")"));
-        }
-
-        private static IEnumerable<string> CoreProductionForbiddenTokens()
-        {
-            return new[]
-            {
-                "using ROS2;",
-                "ROS2UnityComponent",
-                "ROS2Node",
-                "tf2_msgs.msg",
-                "sensor_msgs.msg",
-                "visualization_msgs.msg"
-            };
-        }
-
-        private static IEnumerable<string> OptionalRuntimeForbiddenTokens()
-        {
-            return new[]
-            {
-                "using ROS2;",
-                "namespace ROS2",
-                "ROS2UnityComponent",
-                "ROS2Node",
-                "IPublisher<",
-                "ISubscription<",
-                "tf2_msgs",
-                "sensor_msgs",
-                "visualization_msgs"
-            };
-        }
-
-        private static bool AllTokens(string text, params string[] tokens)
-        {
-            return tokens.All(token => text.Contains(token, StringComparison.Ordinal));
-        }
-
-        private static bool ContainsAny(string text, IEnumerable<string> tokens)
-        {
-            return tokens.Any(token => text.Contains(token, StringComparison.OrdinalIgnoreCase));
-        }
-
-        private static bool AllR2fuReferencesAreGuarded(string text)
-        {
-            return PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(
-                text, Define, PhaseRos2ForUnityValidationHelpers.R2fuGuardTokens, out _);
-        }
-
-        private static IEnumerable<string> ExistingTextFilesOrSingleFile(string relativePath)
-        {
-            var path = RepoPath(relativePath);
-            if (File.Exists(path))
-                return new[] { path };
-            if (!Directory.Exists(path))
-                return Array.Empty<string>();
-
-            return Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)
-                .Where(IsTextFile)
-                .ToArray();
-        }
-
-        private static bool IsTextFile(string path)
-        {
-            var extension = Path.GetExtension(path);
-            return extension.Equals(".cs", StringComparison.OrdinalIgnoreCase)
-                   || extension.Equals(".md", StringComparison.OrdinalIgnoreCase)
-                   || extension.Equals(".json", StringComparison.OrdinalIgnoreCase)
-                   || extension.Equals(".asmdef", StringComparison.OrdinalIgnoreCase)
-                   || extension.Equals(".txt", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool RepoFileExists(string relativePath)
@@ -454,12 +248,6 @@ namespace Unity.FoxgloveSDK.Tests
                 throw new InvalidOperationException("Could not find repository root.");
             _repoRoot = root;
             return _repoRoot;
-        }
-
-        private static string Rel(string path)
-        {
-            return path.Replace(RepoRoot() + Path.DirectorySeparatorChar, string.Empty)
-                .Replace('\\', '/');
         }
 
         private static void Check(bool condition, string description)

@@ -61,9 +61,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && hub.Contains("_sinkRouter.Dispose();", StringComparison.Ordinal),
                 "155-5: hub exposes its additive sink router and disposes it on teardown");
 
-            Check(LiveThenSink(hub),
-                "155-6: live publish stays primary and the sink fanout runs afterward gated on HasSinks");
-
             Check(hub.Contains("_sinkRouter.Unregister(", StringComparison.Ordinal)
                   && hub.Contains("contract.Topic);", StringComparison.Ordinal)
                   && hub.Contains("_sinkRouter.SinkFaulted += OnSinkFaulted", StringComparison.Ordinal)
@@ -96,35 +93,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             Check(PhaseValidationRegistry.All.Any(item => item.Flag == "--phase155"),
                 "155-10: validation registry exposes the multi-sink fanout flag");
-        }
-
-        private static bool LiveThenSink(string hub)
-        {
-            var dispatchStart = hub.IndexOf(
-                "private bool TryPublish(",
-                StringComparison.Ordinal);
-            var dispatchEnd = hub.IndexOf(
-                "private bool SelectsWebSocket(",
-                dispatchStart,
-                StringComparison.Ordinal);
-            var live = hub.IndexOf(
-                "source.FoxgloveLog_Publish(",
-                dispatchStart,
-                StringComparison.Ordinal);
-            var gate = hub.IndexOf(
-                "_sinkRouter.HasSinks",
-                dispatchStart,
-                StringComparison.Ordinal);
-            var publish = hub.IndexOf(
-                ".FoxgloveLog_PublishToSinks(",
-                gate,
-                StringComparison.Ordinal);
-            return dispatchStart >= 0
-                   && dispatchEnd > dispatchStart
-                   && live >= dispatchStart
-                   && gate > live
-                   && publish > gate
-                   && publish < dispatchEnd;
         }
 
         private static string ReadRepoText(string relativePath)

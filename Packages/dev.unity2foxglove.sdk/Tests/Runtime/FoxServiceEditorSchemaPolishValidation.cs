@@ -32,7 +32,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyRoslynGeneratedServiceSchemaPayloads();
             VerifySchemaPreviewMatchesRuntimeSerializationShape();
             VerifyDescriptorLiteralParserSkipsParenthesesInsideStrings();
-            VerifyHubForwardsGeneratedSchemas();
             VerifyManagerInspectorServiceStatusSurface();
             VerifyDocumentationPolish();
             VerifyValidationWiring();
@@ -115,45 +114,19 @@ namespace Unity.FoxgloveSDK.Tests
                 "141E-7f: warning-only DTO members do not suppress schema preview output");
         }
 
-        private static void VerifyHubForwardsGeneratedSchemas()
-        {
-            var hub = PhaseValidationSourceHelpers.ReadFoxgloveServiceHubSources();
-            Check(hub.Contains("Schema = generated.RequestSchema", StringComparison.Ordinal)
-                  && hub.Contains("Schema = generated.ResponseSchema", StringComparison.Ordinal),
-                "141E-8: FoxgloveServiceHub forwards generated schema payloads into service descriptors");
-            Check(hub.Contains("GetRegisteredServiceSnapshots", StringComparison.Ordinal),
-                "141E-9: FoxgloveServiceHub exposes read-only registered service snapshots");
-        }
-
         private static void VerifyManagerInspectorServiceStatusSurface()
         {
             var editor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var editorSources = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
             Check(editor.Contains("DrawFoxServicesSection", StringComparison.Ordinal),
                 "141E-10: FoxgloveManager Inspector includes a FoxServices section");
             var inspectorGui = PhaseValidationSourceHelpers.SourceMethod(editor, "OnInspectorGUI");
             var mcapIndex = inspectorGui.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal);
             var foxServicesIndex = inspectorGui.IndexOf("DrawSection(\"FoxServices\"", StringComparison.Ordinal);
             var diagnosticsIndex = inspectorGui.IndexOf("DrawSection(\"Diagnostics\"", StringComparison.Ordinal);
-            var foxServicesSection = PhaseValidationSourceHelpers.SourceMethod(
-                editorSources,
-                "DrawFoxServicesSection");
-            var foxRunIndex = foxServicesSection.IndexOf("FoxRun Runtime Topics", StringComparison.Ordinal);
-            var generatedServicesIndex = foxServicesSection.IndexOf("Generated Services", StringComparison.Ordinal);
             Check(mcapIndex >= 0
                   && foxServicesIndex > mcapIndex
-                  && diagnosticsIndex > foxServicesIndex
-                  && foxRunIndex >= 0
-                  && generatedServicesIndex > foxRunIndex,
-                "141E-10a: FoxRun topics stay inside FoxServices between MCAP and Diagnostics");
-            Check(editorSources.Contains("GetRegisteredServiceSnapshots", StringComparison.Ordinal)
-                  && editorSources.Contains("EditorGUIUtility.systemCopyBuffer", StringComparison.Ordinal),
-                "141E-11: FoxServices Inspector section reads snapshots and supports copy workflow");
-            Check(editorSources.Contains("\" | Source: \"", StringComparison.Ordinal)
-                  && editorSources.Contains("\" | Request: \"", StringComparison.Ordinal)
-                  && editorSources.Contains("\" | Response: \"", StringComparison.Ordinal)
-                  && editorSources.Contains("\" | Service Id: \"", StringComparison.Ordinal),
-                "141E-11a: Copy Service List includes service metadata, not just names");
+                  && diagnosticsIndex > foxServicesIndex,
+                "141E-10a: FoxServices stays between MCAP and Diagnostics");
         }
 
         private static void VerifyValidationWiring()

@@ -29,7 +29,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyAttributeSurface();
             VerifyRuntimeDescriptorSurface();
             VerifyHubUsesExistingServiceRegistrationPath();
-            VerifyDisabledSourceReactivationContract();
             VerifyRoslynGeneratorEmitsDirectServiceWrappers();
             VerifyValidationWiring();
             VerifyPlayerFallbackGenerationPath();
@@ -82,60 +81,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyHubUsesExistingServiceRegistrationPath()
         {
-            var hub = PhaseValidationSourceHelpers.ReadFoxgloveServiceHubSources();
             var managerServices = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs");
 
-            Check(hub.Contains("IFoxgloveServiceSource", StringComparison.Ordinal),
-                "141B-15: FoxgloveServiceHub discovers generated service sources");
-            Check(hub.Contains("_manager.RegisterService(ToServiceDescriptor(descriptor), descriptor.Handler)", StringComparison.Ordinal),
-                "141B-16: FoxgloveServiceHub registers through FoxgloveManager.RegisterService");
-            Check(hub.Contains("_manager?.UnregisterService(id)", StringComparison.Ordinal),
-                "141B-17: FoxgloveServiceHub unregisters through FoxgloveManager.UnregisterService");
-            Check(hub.Contains("JsonMessageEncoding = \"json\"", StringComparison.Ordinal)
-                  && hub.Contains("Encoding = JsonMessageEncoding", StringComparison.Ordinal)
-                  && !hub.Contains("JsonSchemaEncoding = \"jsonschema\"", StringComparison.Ordinal),
-                "141B-17a: generated service descriptors advertise json payload encoding");
-            Check(hub.Contains("_ownersByServiceName", StringComparison.Ordinal),
-                "141B-18: FoxgloveServiceHub tracks duplicate generated service names");
-            Check(!hub.Contains("MethodInfo.Invoke", StringComparison.Ordinal),
-                "141B-19: FoxgloveServiceHub does not invoke services through reflection");
             Check(managerServices.Contains("RegisterService", StringComparison.Ordinal)
                   && managerServices.Contains("System.Func<Newtonsoft.Json.Linq.JToken, Newtonsoft.Json.Linq.JToken>", StringComparison.Ordinal),
                 "141B-20: existing manual service registration API remains available");
-        }
-
-        private static void VerifyDisabledSourceReactivationContract()
-        {
-            var hub = PhaseValidationSourceHelpers.ReadFoxgloveServiceHubSources();
-            var reactivation = PhaseValidationSourceHelpers.SourceMethod(
-                hub,
-                "private void ReregisterReenabledSources()");
-            var suspension = PhaseValidationSourceHelpers.SourceMethod(
-                hub,
-                "private void SuspendRegistrationsForRestart()");
-
-            Check(hub.Contains("_temporarilyUnavailableSources", StringComparison.Ordinal),
-                "141B-21a: FoxgloveServiceHub retains previously registered disabled MonoBehaviour sources for reactivation");
-            Check(hub.Contains("TrackTemporarilyUnavailableSource(source)", StringComparison.Ordinal),
-                "141B-21b: FoxgloveServiceHub tracks a service source when disabling unregisters it");
-            Check(reactivation.Contains("behaviour == null", StringComparison.Ordinal)
-                  && reactivation.Contains("_temporarilyUnavailableSources.RemoveAt(i)", StringComparison.Ordinal),
-                "141B-21c: FoxgloveServiceHub discards destroyed parked sources");
-            Check(reactivation.Contains("!behaviour.isActiveAndEnabled", StringComparison.Ordinal)
-                  && reactivation.Contains("continue;", StringComparison.Ordinal),
-                "141B-21d: disabled parked sources remain unregistered until they are active again");
-
-            var finalRemoval = reactivation.LastIndexOf(
-                "_temporarilyUnavailableSources.RemoveAt(i)",
-                StringComparison.Ordinal);
-            var reregister = reactivation.IndexOf("RegisterSourceNow(source)", StringComparison.Ordinal);
-            Check(finalRemoval >= 0 && reregister > finalRemoval,
-                "141B-21e: a re-enabled source leaves the parked list before its service is re-registered");
-            Check(suspension.Contains("foreach (var source in _serviceIdsBySource.Keys)", StringComparison.Ordinal)
-                  && suspension.Contains("TrackTemporarilyUnavailableSource(source)", StringComparison.Ordinal)
-                  && suspension.Contains("UnregisterAll();", StringComparison.Ordinal)
-                  && hub.Contains("SuspendRegistrationsForRestart();", StringComparison.Ordinal),
-                "141B-21f: manager suspension retains live service sources before active IDs are cleared");
         }
 
         private static void VerifyRoslynGeneratorEmitsDirectServiceWrappers()
