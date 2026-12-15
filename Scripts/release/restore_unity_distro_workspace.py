@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,26 @@ STATE_VERSION = 4
 STATE_DIRECTORY = ".u2f-distro-swap"
 FORWARD_OPERATIONS = "operations"
 RESTORE_OPERATIONS = "restore_operations"
+VALID_PHASES = {"prepared", "distro_active", "restoring"}
+VALID_FORWARD_STATUSES = {"pending", "moving", "done", "reversing", "reversed"}
+VALID_RESTORE_STATUSES = {"pending", "moving", "reversing", "done"}
+VALID_STATE_KEYS = {
+    "version",
+    "distro",
+    "checkout_sha",
+    "run_id",
+    "manifest_backup",
+    "lock_backup",
+    "had_library",
+    "had_jazzy",
+    "had_target",
+    "activation_started",
+    "phase",
+    FORWARD_OPERATIONS,
+    RESTORE_OPERATIONS,
+}
+RUN_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+GIT_SHA_PATTERN = re.compile(r"^[0-9a-fA-F]{40,64}$")
 
 
 def _project(workspace: Path) -> Path:
@@ -128,10 +149,216 @@ def _relative(project: Path, path: Path) -> str:
 def _absolute(project: Path, relative_path: str) -> Path:
     """Resolve a journal path while rejecting paths outside the Unity project."""
     root = project.resolve()
+    raw = project / Path(relative_path)
+    _reject_symlink_chain(project, raw)
     candidate = (root / Path(relative_path)).resolve()
     if candidate == root or root not in candidate.parents:
         raise RuntimeError(f"Journal path escapes the Unity project: {relative_path}")
     return candidate
+
+
+def _reject_symlink_chain(root: Path, candidate: Path) -> None:
+    """Reject symlinks along a candidate path relative to its expected root."""
+    if root.is_symlink():
+        raise ValueError(f"Recovery root cannot be a symlink: {root}")
+    try:
+        relative = candidate.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"Path escapes expected root: {candidate}") from exc
+    current = root
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"Recovery path cannot traverse a symlink: {current}")
+
+
+def _validate_run_id(run_id: str) -> str:
+    """Validate that a journal run identifier is a safe single path token."""
+    if not isinstance(run_id, str) or ".." in run_id or not RUN_ID_PATTERN.fullmatch(run_id):
+        raise ValueError("Invalid recovery journal run_id")
+    return run_id
+
+
+def _git_toplevel(workspace: Path) -> Path | None:
+    """Return the Git worktree root when workspace is the repository root."""
+    has_git_marker = (workspace / ".git").exists()
+    completed = subprocess.run(
+        ["git", "-C", str(workspace), "rev-parse", "--show-toplevel"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        if has_git_marker:
+            raise RuntimeError(f"Failed to verify Git worktree root for recovery workspace: {workspace}")
+        return None
+    root_text = completed.stdout.strip()
+    if not root_text:
+        if has_git_marker:
+            raise RuntimeError(f"Empty Git worktree root for recovery workspace: {workspace}")
+        return None
+    root = Path(root_text).resolve()
+    if os.path.normcase(str(root)) != os.path.normcase(str(workspace.resolve())):
+        if has_git_marker:
+            raise RuntimeError(f"Git worktree root mismatch for recovery workspace: {workspace}")
+        return None
+    return root
+
+
+def _reject_tracked_recovery_state(workspace: Path) -> None:
+    """Refuse recovery journals, backups, or legacy markers tracked in Git."""
+    if _git_toplevel(workspace) is None:
+        return
+    completed = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(workspace),
+            "ls-files",
+            "-z",
+            "--",
+            ":(icase)Unity2Foxglove/.u2f-distro-swap",
+            ":(icase)build",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    if completed.returncode != 0:
+        raise RuntimeError("Failed to inspect Git-tracked recovery state paths")
+    tracked = [
+        entry.decode("utf-8", errors="replace")
+        for entry in completed.stdout.split(b"\0")
+        if entry
+    ]
+    blocked: list[str] = []
+    for tracked_path in tracked:
+        normalized = tracked_path.replace("\\", "/").lower()
+        if (
+            normalized == "unity2foxglove/.u2f-distro-swap"
+            or normalized.startswith("unity2foxglove/.u2f-distro-swap/")
+            or normalized.startswith("build/phase195-distro-swap-")
+            or normalized.startswith("build/phase195-manifest-")
+            or normalized.startswith("build/phase195-lock-")
+        ):
+            blocked.append(tracked_path)
+    if blocked:
+        raise RuntimeError(
+            "Refusing Git-tracked Unity recovery state files: " + ", ".join(sorted(blocked))
+        )
+
+
+def _validated_backup_path(project: Path, value: object, expected_name: str) -> Path:
+    """Validate that a backup path matches the exact schema location in .u2f-distro-swap."""
+    expected_relative = f"{STATE_DIRECTORY}/{expected_name}"
+    if not isinstance(value, str) or value != expected_relative:
+        raise ValueError(f"Unexpected recovery backup path: {value!r}")
+    state_root = (project / STATE_DIRECTORY).resolve()
+    resolved = _absolute(project, value)
+    if resolved.parent != state_root or resolved.name != expected_name:
+        raise ValueError(f"Backup path escapes recovery state directory: {value}")
+    return resolved
+
+
+def _validated_cache_dir(project: Path, value: object, allowed_names: set[str]) -> Path:
+    """Validate that a journal move endpoint is an allowlisted direct cache child."""
+    if not isinstance(value, str) or value not in allowed_names:
+        raise ValueError(f"Disallowed recovery directory path: {value!r}")
+    project_root = project.resolve()
+    resolved = _absolute(project, value)
+    if resolved.parent != project_root or resolved.name != value:
+        raise ValueError(f"Recovery directory escapes Unity project root: {value}")
+    return resolved
+
+
+def _validate_journal_state(project: Path, state_path: Path, state: object) -> dict[str, object]:
+    """Validate every journal field, backup path, and move path against a strict allowlist."""
+    if not isinstance(state, dict):
+        raise ValueError("Recovery journal must be a JSON object")
+    if not set(state.keys()).issubset(VALID_STATE_KEYS):
+        raise ValueError("Recovery journal contains unsupported keys")
+    version = state.get("version")
+    if type(version) is not int or version != STATE_VERSION:
+        raise ValueError("Unsupported recovery journal version")
+    distro = state.get("distro")
+    if not isinstance(distro, str) or distro not in DISTROS:
+        raise ValueError("Unsupported recovery journal distro")
+    if state_path.name != f"{distro}.state.json":
+        raise ValueError("Recovery journal filename does not match distro")
+    run_id = _validate_run_id(state.get("run_id"))
+    phase = state.get("phase")
+    if not isinstance(phase, str) or phase not in VALID_PHASES:
+        raise ValueError("Unsupported recovery journal phase")
+    activation_started = state.get("activation_started")
+    if type(activation_started) is not bool:
+        raise ValueError("Recovery journal activation_started must be boolean")
+    if phase == "prepared" and activation_started:
+        raise ValueError("Prepared recovery journal cannot mark activation_started")
+    if phase == "distro_active" and not activation_started:
+        raise ValueError("Active recovery journal must mark activation_started")
+    checkout_sha = state.get("checkout_sha")
+    if checkout_sha is not None and (
+        not isinstance(checkout_sha, str) or not GIT_SHA_PATTERN.fullmatch(checkout_sha)
+    ):
+        raise ValueError("Invalid recovery journal checkout_sha")
+    for flag in ("had_library", "had_jazzy", "had_target"):
+        if flag in state and type(state[flag]) is not bool:
+            raise ValueError(f"Recovery journal {flag} must be boolean")
+
+    _validated_backup_path(project, state.get("manifest_backup"), f"{distro}-{run_id}.manifest.json")
+    lock_backup = state.get("lock_backup")
+    if lock_backup is not None:
+        _validated_backup_path(project, lock_backup, f"{distro}-{run_id}.lock.json")
+
+    allowed_cache_names = {
+        "Library",
+        "Library-jazzy",
+        f"Library-{distro}",
+        f"Library-jazzy-prior-{run_id}",
+    }
+    allowed_forward_pairs = (
+        ("Library-jazzy", f"Library-jazzy-prior-{run_id}"),
+        ("Library", "Library-jazzy"),
+        (f"Library-{distro}", "Library"),
+    )
+    forward_operations = state.get(FORWARD_OPERATIONS)
+    if not isinstance(forward_operations, list) or len(forward_operations) > len(allowed_forward_pairs):
+        raise ValueError("Invalid recovery forward operation list")
+    last_rank = -1
+    for operation in forward_operations:
+        if not isinstance(operation, dict) or set(operation.keys()) != {"source", "target", "status"}:
+            raise ValueError("Recovery forward operation must have exact schema fields")
+        source = operation.get("source")
+        target = operation.get("target")
+        status = operation.get("status")
+        if status not in VALID_FORWARD_STATUSES:
+            raise ValueError(f"Invalid forward operation status: {status!r}")
+        pair = (source, target)
+        if pair not in allowed_forward_pairs:
+            raise ValueError(f"Disallowed forward operation pair: {pair!r}")
+        rank = allowed_forward_pairs.index(pair)
+        if rank <= last_rank:
+            raise ValueError(f"Out-of-order or duplicate forward operation: {pair!r}")
+        last_rank = rank
+        _validated_cache_dir(project, source, allowed_cache_names)
+        _validated_cache_dir(project, target, allowed_cache_names)
+
+    restore_operations = state.get(RESTORE_OPERATIONS)
+    if not isinstance(restore_operations, list) or len(restore_operations) != 1:
+        raise ValueError("Invalid recovery restore operation list")
+    restore_op = restore_operations[0]
+    if not isinstance(restore_op, dict) or set(restore_op.keys()) != {"source", "target", "status", "optional", "kind"}:
+        raise ValueError("Recovery restore operation must have exact schema fields")
+    if restore_op.get("source") != "Library" or restore_op.get("target") != f"Library-{distro}":
+        raise ValueError("Disallowed restore operation endpoints")
+    if restore_op.get("kind") != "active" or type(restore_op.get("optional")) is not bool:
+        raise ValueError("Invalid restore operation metadata")
+    if restore_op.get("status") not in VALID_RESTORE_STATUSES:
+        raise ValueError("Invalid restore operation status")
+    _validated_cache_dir(project, restore_op["source"], allowed_cache_names)
+    _validated_cache_dir(project, restore_op["target"], allowed_cache_names)
+    return state
 
 
 def _write_state(state_path: Path, state: dict[str, object]) -> None:
@@ -161,14 +388,20 @@ def _prepare(workspace: Path, distro: str, run_id: str) -> None:
     """Capture tracked backups and execute the explicit forward cache swap."""
     if distro not in DISTROS:
         raise RuntimeError(f"Unsupported distro: {distro}")
-    if run_id and any(character not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for character in run_id):
-        raise RuntimeError("run id contains an unsupported character")
+    if run_id:
+        try:
+            _validate_run_id(run_id)
+        except ValueError as exc:
+            raise RuntimeError(str(exc)) from exc
+    _reject_tracked_recovery_state(workspace)
 
     project = _project(workspace)
     packages = project / "Packages"
     manifest = packages / "manifest.json"
     lock = packages / "packages-lock.json"
     state_root = _state_root(workspace)
+    if state_root.is_symlink():
+        raise RuntimeError(f"Recovery state directory cannot be a symlink: {state_root}")
     state_path = state_root / f"{distro}.state.json"
     if state_path.exists():
         raise RuntimeError(f"Distro recovery journal already exists: {state_path}")
@@ -368,11 +601,23 @@ def _recover_restore_operations(
 
 
 def _cleanup_state_files(project: Path, state: dict[str, object], state_path: Path) -> None:
-    """Remove backups and the journal only after all recovery operations succeed."""
-    for key in ("manifest_backup", "lock_backup"):
-        value = state.get(key)
-        if value:
-            _absolute(project, str(value)).unlink(missing_ok=True)
+    """Remove allowlisted backups and the journal only after all recovery operations succeed."""
+    distro = str(state["distro"])
+    run_id = _validate_run_id(state.get("run_id"))
+    manifest_backup = _validated_backup_path(
+        project,
+        state.get("manifest_backup"),
+        f"{distro}-{run_id}.manifest.json",
+    )
+    manifest_backup.unlink(missing_ok=True)
+    lock_value = state.get("lock_backup")
+    if lock_value is not None:
+        lock_backup = _validated_backup_path(
+            project,
+            lock_value,
+            f"{distro}-{run_id}.lock.json",
+        )
+        lock_backup.unlink(missing_ok=True)
     state_path.unlink(missing_ok=True)
 
 
@@ -384,11 +629,14 @@ def _quarantine_corrupt_state(workspace: Path, state_path: Path) -> None:
     else:
         corrupt = state_path
     project = _project(workspace)
-    distro = corrupt.name.split(".", 1)[0]
-    for backup in corrupt.parent.glob(f"{distro}-*.manifest.json"):
-        backup.unlink(missing_ok=True)
-    for backup in corrupt.parent.glob(f"{distro}-*.lock.json"):
-        backup.unlink(missing_ok=True)
+    state_root = _state_root(workspace)
+    if state_root.is_dir() and not state_root.is_symlink() and corrupt.parent.resolve() == state_root.resolve():
+        distro = corrupt.name.split(".", 1)[0]
+        if distro in DISTROS:
+            for pattern in (f"{distro}-*.manifest.json", f"{distro}-*.lock.json"):
+                for backup in state_root.glob(pattern):
+                    if not backup.is_symlink():
+                        backup.unlink(missing_ok=True)
     _quarantine(
         workspace,
         [
@@ -406,9 +654,10 @@ def _restore_new_state(workspace: Path, state_path: Path) -> None:
     """Recover one versioned journal or quarantine it when it is unusable."""
     project = _project(workspace)
     try:
-        state = json.loads(state_path.read_text(encoding="utf-8"))
-        if not isinstance(state, dict) or state.get("version") != STATE_VERSION or state.get("distro") not in DISTROS:
-            raise ValueError("unsupported journal schema")
+        if state_path.is_symlink() or ".corrupt-" in state_path.name:
+            raise ValueError("corrupt or symlinked recovery journal")
+        raw_state = json.loads(state_path.read_text(encoding="utf-8"))
+        state = _validate_journal_state(project, state_path, raw_state)
         _write_state(state_path, {**state, "phase": "restoring"})
         state["phase"] = "restoring"
         if bool(state.get("activation_started")):
@@ -424,23 +673,35 @@ def _legacy_tracked_restore(workspace: Path, project: Path, distro: str) -> None
     """Restore legacy tracked backups only when their bytes match current HEAD."""
     manifest_backup = workspace / "build" / f"phase195-manifest-{distro}.json"
     manifest = project / "Packages/manifest.json"
-    if manifest_backup.is_file() and _tracked_backup_matches(project, manifest_backup, "Unity2Foxglove/Packages/manifest.json"):
+    if (
+        not manifest_backup.is_symlink()
+        and manifest_backup.is_file()
+        and _tracked_backup_matches(project, manifest_backup, "Unity2Foxglove/Packages/manifest.json")
+    ):
         _atomic_copy(manifest_backup, manifest)
     lock_backup = workspace / "build" / f"phase195-lock-{distro}.json"
     lock = project / "Packages/packages-lock.json"
-    if lock_backup.is_file() and _tracked_backup_matches(project, lock_backup, "Unity2Foxglove/Packages/packages-lock.json"):
+    if (
+        not lock_backup.is_symlink()
+        and lock_backup.is_file()
+        and _tracked_backup_matches(project, lock_backup, "Unity2Foxglove/Packages/packages-lock.json")
+    ):
         _atomic_copy(lock_backup, lock)
-    manifest_backup.unlink(missing_ok=True)
-    lock_backup.unlink(missing_ok=True)
+    if not manifest_backup.is_symlink():
+        manifest_backup.unlink(missing_ok=True)
+    if not lock_backup.is_symlink():
+        lock_backup.unlink(missing_ok=True)
 
 
 def _restore_legacy(workspace: Path, marker: Path) -> None:
     """Recover the legacy marker conservatively without guessing cache ownership."""
     project = _project(workspace)
     try:
+        if marker.is_symlink() or ".corrupt-" in marker.name:
+            raise ValueError("corrupt or symlinked legacy distro marker")
         state = json.loads(marker.read_text(encoding="utf-8"))
         distro = state.get("distro") if isinstance(state, dict) else None
-        if distro not in DISTROS:
+        if distro not in DISTROS or marker.name != f"phase195-distro-swap-{distro}.json":
             raise ValueError("invalid legacy distro marker")
         library = project / "Library"
         jazzy = project / "Library-jazzy"
@@ -450,20 +711,8 @@ def _restore_legacy(workspace: Path, marker: Path) -> None:
             _move_once(jazzy, library)
             if prior and not jazzy.exists():
                 _move_once(prior[0], jazzy)
-        elif not library.exists() and jazzy.exists() and target.exists():
-            _quarantine(workspace, [jazzy, target, *prior])
-        elif not library.exists() and not jazzy.exists() and target.exists():
-            _quarantine(workspace, [target, *prior])
-        elif library.exists() and not jazzy.exists() and target.exists():
-            _quarantine(workspace, [library, target, *prior])
-        elif library.exists() and jazzy.exists() and target.exists():
+        else:
             _quarantine(workspace, [library, jazzy, target, *prior])
-        elif library.exists() and jazzy.exists() and not target.exists():
-            _quarantine(workspace, [library, jazzy, *prior])
-        elif library.exists() and not jazzy.exists() and not target.exists():
-            _quarantine(workspace, [library, *prior])
-        elif not library.exists() and not jazzy.exists() and not target.exists() and prior:
-            _quarantine(workspace, prior)
         _legacy_tracked_restore(workspace, project, distro)
         marker.unlink(missing_ok=True)
     except (json.JSONDecodeError, OSError, TypeError, ValueError, RuntimeError):
@@ -472,23 +721,27 @@ def _restore_legacy(workspace: Path, marker: Path) -> None:
 
 def _restore(workspace: Path) -> None:
     """Recover all versioned and legacy journals left on a runner."""
+    _reject_tracked_recovery_state(workspace)
     state_root = _state_root(workspace)
+    if state_root.is_symlink():
+        raise RuntimeError(f"Recovery state directory cannot be a symlink: {state_root}")
     if state_root.is_dir():
         for temporary in state_root.glob("*.tmp"):
-            temporary.unlink(missing_ok=True)
+            if not temporary.is_symlink():
+                temporary.unlink(missing_ok=True)
         state_paths = sorted(state_root.glob("*.state.json")) + sorted(state_root.glob("*.state.json.corrupt-*"))
         for state_path in state_paths:
-            if state_path.exists():
+            if state_path.exists() or state_path.is_symlink():
                 _restore_new_state(workspace, state_path)
         _cleanup_orphan_backups(state_root)
     legacy_root = workspace / "build"
-    if legacy_root.is_dir():
+    if legacy_root.is_dir() and not legacy_root.is_symlink():
         markers = sorted(legacy_root.glob("phase195-distro-swap-*.json"))
         markers += sorted(legacy_root.glob("phase195-distro-swap-*.json.corrupt-*"))
         for marker in markers:
-            if marker.exists():
+            if marker.exists() or marker.is_symlink():
                 _restore_legacy(workspace, marker)
-    if state_root.is_dir() and not any(state_root.iterdir()):
+    if state_root.is_dir() and not state_root.is_symlink() and not any(state_root.iterdir()):
         state_root.rmdir()
 
 
@@ -497,6 +750,8 @@ def _cleanup_orphan_backups(state_root: Path) -> None:
     referenced: set[str] = set()
     journal_paths = list(state_root.glob("*.state.json")) + list(state_root.glob("*.state.json.corrupt-*"))
     for journal in journal_paths:
+        if journal.is_symlink():
+            continue
         try:
             state = json.loads(journal.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -504,11 +759,11 @@ def _cleanup_orphan_backups(state_root: Path) -> None:
         if isinstance(state, dict):
             for key in ("manifest_backup", "lock_backup"):
                 value = state.get(key)
-                if isinstance(value, str):
+                if isinstance(value, str) and value.startswith(f"{STATE_DIRECTORY}/"):
                     referenced.add(Path(value).name)
     for pattern in ("*.manifest.json", "*.lock.json"):
         for backup in state_root.glob(pattern):
-            if backup.name not in referenced:
+            if not backup.is_symlink() and backup.name not in referenced:
                 backup.unlink(missing_ok=True)
 
 
