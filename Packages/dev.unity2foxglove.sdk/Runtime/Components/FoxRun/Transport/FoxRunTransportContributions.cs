@@ -509,7 +509,11 @@ namespace Unity.FoxgloveSDK.Components
 
     internal static class FoxRunOrdinaryTransportFanout
     {
-        internal static bool HasDemand(FoxRunTransportSessionSnapshot snapshot, Type valueType)
+        internal static bool SelectsFoxglove(FoxRunTransportSessionSnapshot snapshot)
+            => snapshot == null || IsSelected(FoxgloveWebSocketTransport.TransportId,
+                snapshot.InheritedPublishIds ?? snapshot.PublishTransportIds);
+
+        internal static bool HasDemand(FoxRunTransportSessionSnapshot snapshot, Type valueType, bool typedOnly = false)
         {
             if (snapshot == null)
                 return false;
@@ -524,7 +528,9 @@ namespace Unity.FoxgloveSDK.Components
                     continue;
                 try
                 {
-                    demand |= !(session is IFoxRunOrdinaryValueSession typed) || typed.HasOrdinaryDemand(valueType);
+                    demand |= session is IFoxRunOrdinaryValueSession typed
+                        ? typed.HasOrdinaryDemand(valueType)
+                        : !typedOnly;
                 }
                 catch (Exception exception)
                 {
@@ -539,10 +545,15 @@ namespace Unity.FoxgloveSDK.Components
             in FoxRunOrdinaryPayloadRequest request)
             => Publish(sessions, inheritedTransportIds: null, in request);
 
+        internal static FoxRunOrdinaryTransportFanoutResult PublishTyped(
+            FoxRunTransportSessionSnapshot snapshot, in FoxRunOrdinaryPayloadRequest request)
+            => Publish(snapshot?.PublishTransports, snapshot?.InheritedPublishIds, in request, typedOnly: true);
+
         internal static FoxRunOrdinaryTransportFanoutResult Publish(
             IReadOnlyList<IFoxRunTransportSession> sessions,
             IReadOnlyList<FoxRunTransportId> inheritedTransportIds,
-            in FoxRunOrdinaryPayloadRequest request)
+            in FoxRunOrdinaryPayloadRequest request,
+            bool typedOnly = false)
         {
             var matched = 0;
             var accepted = 0;
@@ -562,7 +573,8 @@ namespace Unity.FoxgloveSDK.Components
             for (var index = 0; index < sessions.Count; index++)
             {
                 var session = sessions[index];
-                if (!(session is IFoxRunOrdinaryPayloadMapper mapper))
+                if (!(session is IFoxRunOrdinaryPayloadMapper mapper)
+                    || (typedOnly && !(session is IFoxRunOrdinaryValueSession)))
                     continue;
                 if (!IsSelected(session.Id, inheritedTransportIds))
                     continue;

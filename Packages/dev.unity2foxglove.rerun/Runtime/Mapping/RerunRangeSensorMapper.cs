@@ -13,7 +13,7 @@ namespace Unity.FoxgloveSDK.Rerun
     internal static class RerunRangeSensorMapper
     {
         internal static Result Cloud(RerunOutputSession output, Msg.PointCloud cloud, string topic,
-            RerunTimelineSnapshot time, long budget)
+            RerunTimelineSnapshot time, long budget, bool unityLeftHanded)
         {
             var stride = cloud.PointStride;
             if (stride == 0 || cloud.Data.Length == 0 || cloud.Data.Length % stride != 0
@@ -31,15 +31,15 @@ namespace Unity.FoxgloveSDK.Rerun
             }
             using var frame = new PackedPointCloudFrame(0, cloud.FrameId, 1, (uint)count, fields, stride,
                 cloud.Data.ToByteArray(), true);
-            return Packed(output, frame, topic, time, budget);
+            return Packed(output, frame, topic, time, budget, unityLeftHanded);
         }
 
         internal static Result Packed(RerunOutputSession output, PackedPointCloudFrame frame, string topic,
-            RerunTimelineSnapshot time, long budget)
+            RerunTimelineSnapshot time, long budget, bool unityLeftHanded)
         {
             if (string.IsNullOrWhiteSpace(frame.FrameId))
                 return Result.Rejected("Point cloud requires a frame.");
-            if (!RerunPointCloudIngressMapper.TryConvert(frame, budget, out var values, out var reason))
+            if (!RerunPointCloudIngressMapper.TryConvert(frame, budget, out var values, out var reason, unityLeftHanded))
                 return Result.Rejected(reason);
             return RerunSensorMapper.Enqueued(output, output.WritePoints3D(
                 RerunSensorMapper.SensorPath(frame.FrameId, "points", topic), values, time));

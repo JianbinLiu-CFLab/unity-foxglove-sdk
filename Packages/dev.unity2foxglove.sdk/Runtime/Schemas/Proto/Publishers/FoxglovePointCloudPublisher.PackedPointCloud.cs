@@ -112,7 +112,8 @@ namespace Unity.FoxgloveSDK.Components
                 PublishOrdinaryTransport(
                     nativeFrame,
                     typeof(PackedPointCloudFrame).FullName,
-                    unixNs);
+                    unixNs,
+                    _preparedUnityLeftHanded);
             }
 
             if (publishNativeFrame)

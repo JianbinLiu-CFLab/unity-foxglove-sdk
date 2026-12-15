@@ -89,6 +89,7 @@ namespace Unity.FoxgloveSDK.Components
         [SerializeField] private bool _suppressTransformFallbackAfterSourceFrames = true;
 
         private readonly PointCloudPendingFrameSlot _pendingFrameSlot = new PointCloudPendingFrameSlot();
+        private bool _preparedUnityLeftHanded;
         private readonly PointCloudPublishState _publishState = new PointCloudPublishState();
         private readonly PointCloudQoSReducer _qosReducer = new PointCloudQoSReducer(Debug.LogWarning);
         private readonly TransformPointCloudSource _transformPointCloudSource = new TransformPointCloudSource();
@@ -397,7 +398,8 @@ namespace Unity.FoxgloveSDK.Components
             _pendingFrameSlot.ResetReplacementWarning();
             if (frame == null || frame.GetPointCount() == 0) return;
 
-            SetPreparedPublishDemand(publishWebSocket, publishProvider);
+            SetPreparedPublishDemand(publishWebSocket, publishProvider,
+                pendingFrame == null && _manager.ActiveOutputCoordinateMode == CoordinateMode.LeftHand);
             try
             {
                 PublishPreparedFrame(frame, unixNs, packedLayout);
@@ -516,13 +518,15 @@ namespace Unity.FoxgloveSDK.Components
 
 
 
-        private void SetPreparedPublishDemand(bool publishWebSocket, bool publishProvider)
+        private void SetPreparedPublishDemand(bool publishWebSocket, bool publishProvider, bool unityLeftHanded = false)
         {
+            _preparedUnityLeftHanded = unityLeftHanded;
             _publishState.SetPreparedDemand(publishWebSocket, publishProvider);
         }
 
         private void ClearPreparedPublishDemand()
         {
+            _preparedUnityLeftHanded = false;
             _publishState.ClearPreparedDemand();
         }
 

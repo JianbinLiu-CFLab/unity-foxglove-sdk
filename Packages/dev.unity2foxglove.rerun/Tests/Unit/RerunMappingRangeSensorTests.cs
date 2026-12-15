@@ -16,6 +16,33 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
     public sealed class RerunMappingRangeSensorTests
     {
         [Fact]
+        public void UnityTransformCloudUsesTheSourceBasisInsteadOfLidarAxes()
+        {
+            var output = RangeSensorSession();
+            try
+            {
+                using (output)
+                {
+                    var bytes = new byte[16];
+                    BitConverter.GetBytes(2f).CopyTo(bytes, 0);
+                    BitConverter.GetBytes(3f).CopyTo(bytes, 4);
+                    BitConverter.GetBytes(4f).CopyTo(bytes, 8);
+                    var cloud = RawLidarCloud(bytes);
+                    var request = new FoxRunOrdinaryPayloadRequest("sensor", "/front", cloud.GetType().FullName,
+                        cloud, 101, 1, FoxRunDeliveryPolicy.ProviderDefault, true);
+                    var result = FoxRunOrdinaryTransportFanout.Publish(new IFoxRunTransportSession[] { output }, in request);
+                    Assert.Equal(1, result.Accepted);
+                }
+                var row = Assert.Single(RerunIngressRecording.Decode(output.RecordingPath));
+                Assert.Equal(new float[] { 2, 3, -4 }, row.Values);
+            }
+            finally
+            {
+                File.Delete(output.RecordingPath);
+            }
+        }
+
+        [Fact]
         public void RawPackedAndLaserUseOneFrameAndPreserveAnglesAcrossMissingReturns()
         {
             var output = RangeSensorSession();

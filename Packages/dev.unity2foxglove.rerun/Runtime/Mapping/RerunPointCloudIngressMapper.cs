@@ -14,7 +14,7 @@ namespace Unity.FoxgloveSDK.Rerun
             => Math.Max(1024L, pointCount * 32L) <= queueBudget;
 
         internal static bool TryConvert(PackedPointCloudFrame cloud, long queueBudget,
-            out RerunPoint3DValue[] points, out string reason)
+            out RerunPoint3DValue[] points, out string reason, bool unityLeftHanded = false)
         {
             points = null;
             reason = "Unsupported point layout. Expected little-endian XYZ and optional rgb, rgba or intensity.";
@@ -79,7 +79,9 @@ namespace Unity.FoxgloveSDK.Rerun
                     var gray = (uint)Math.Min(255f, Math.Max(0f, value));
                     rgba = gray * 0x01010100u | 255u;
                 }
-                values[i] = new RerunPoint3DValue(-left, up, -forward, rgba, 0.01f);
+                values[i] = unityLeftHanded
+                    ? new RerunPoint3DValue(forward, left, -up, rgba, 0.01f)
+                    : new RerunPoint3DValue(-left, up, -forward, rgba, 0.01f);
             }
             points = values;
             reason = string.Empty;

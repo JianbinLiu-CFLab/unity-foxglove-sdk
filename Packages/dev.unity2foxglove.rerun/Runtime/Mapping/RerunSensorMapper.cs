@@ -46,9 +46,9 @@ namespace Unity.FoxgloveSDK.Rerun
                 case Msg.SceneUpdate scene:
                     return RerunScenePrimitiveMapper.Write(output, scene, request.Topic, time, queueBudget);
                 case Msg.PointCloud cloud:
-                    return RerunRangeSensorMapper.Cloud(output, cloud, request.Topic, time, queueBudget);
+                    return RerunRangeSensorMapper.Cloud(output, cloud, request.Topic, time, queueBudget, request.UnityLeftHanded);
                 case PackedPointCloudFrame packed:
-                    return RerunRangeSensorMapper.Packed(output, packed, request.Topic, time, queueBudget);
+                    return RerunRangeSensorMapper.Packed(output, packed, request.Topic, time, queueBudget, request.UnityLeftHanded);
                 case Msg.LaserScan scan:
                     return RerunRangeSensorMapper.Scan(output, scan, request.Topic, time, queueBudget);
                 case ImuNativeFrame imu:

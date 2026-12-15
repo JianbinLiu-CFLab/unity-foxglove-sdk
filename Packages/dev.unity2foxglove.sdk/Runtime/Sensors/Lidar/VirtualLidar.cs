@@ -409,7 +409,7 @@ namespace Unity.FoxgloveSDK.Components
                         ResetSensorGenerationState);
                 }
 
-                if (_manager != null && _manager.ActiveFoxRunTransportSession != null
+                if (!FoxRunOrdinaryTransportFanout.SelectsFoxglove(_manager?.ActiveFoxRunTransportSession)
                     && _pointCloudPublisher != null && !_drawDebugRays && !_pointCloudPublisher.HasLidarDemand())
                 {
                     if (!_pausedForDemand)
