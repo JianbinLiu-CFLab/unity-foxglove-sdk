@@ -10,7 +10,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
@@ -28,7 +27,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [InlineData("U2R2", (ushort)1, (ushort)0, uint.MaxValue, 0u, "header length is invalid")]
         [InlineData("U2R2", (ushort)1, (ushort)0, 0u, 0u, "header length is invalid")]
         [InlineData("U2R2", (ushort)1, (ushort)0, 16u, uint.MaxValue, "payload length exceeds maximum")]
-        public async Task HealthProbeRejectsMalformedFixedHeaderBeforeAllocatingVariableBody(
+        public void HealthProbeRejectsMalformedFixedHeaderBeforeAllocatingVariableBody(
             string magic,
             ushort version,
             ushort flags,
@@ -42,28 +41,41 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             try
             {
                 var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-                var serverTask = Task.Run(() =>
+                Exception serverError = null;
+                using var serverReady = new ManualResetEventSlim(false);
+                var serverThread = new Thread(() =>
                 {
-                    using var serverClient = listener.AcceptTcpClient();
-                    using var stream = serverClient.GetStream();
-                    stream.ReadTimeout = 2000;
-                    var requestHeader = new byte[16];
-                    ReadExactProbeBytes(stream, requestHeader);
-                    var reqHeaderLen = ReadLittleEndianUInt32(requestHeader, 8);
-                    if (reqHeaderLen > 0 && reqHeaderLen <= Ros2BridgeFrameWriter.MaxHeaderBytes)
+                    try
                     {
-                        var discard = new byte[reqHeaderLen];
-                        ReadExactProbeBytes(stream, discard);
-                    }
+                        serverReady.Set();
+                        using var serverClient = listener.AcceptTcpClient();
+                        using var stream = serverClient.GetStream();
+                        stream.ReadTimeout = 5000;
+                        var requestHeader = new byte[16];
+                        ReadExactProbeBytes(stream, requestHeader);
+                        var reqHeaderLen = ReadLittleEndianUInt32(requestHeader, 8);
+                        if (reqHeaderLen > 0 && reqHeaderLen <= Ros2BridgeFrameWriter.MaxHeaderBytes)
+                        {
+                            var discard = new byte[reqHeaderLen];
+                            ReadExactProbeBytes(stream, discard);
+                        }
 
-                    stream.Write(fixedHeader, 0, fixedHeader.Length);
-                    stream.Flush();
-                });
+                        stream.Write(fixedHeader, 0, fixedHeader.Length);
+                        stream.Flush();
+                    }
+                    catch (Exception ex)
+                    {
+                        serverError = ex;
+                    }
+                }) { IsBackground = true };
+                serverThread.Start();
+                Assert.True(serverReady.Wait(TimeSpan.FromSeconds(5)), "Loopback probe stub thread did not start.");
 
                 var probe = new Ros2BridgeU2R2HealthProbe();
-                var result = probe.Ping("127.0.0.1", port, timeoutMs: 2000);
+                var result = probe.Ping("127.0.0.1", port, timeoutMs: 5000);
 
-                await serverTask.WaitAsync(TimeSpan.FromSeconds(3));
+                Assert.True(serverThread.Join(TimeSpan.FromSeconds(5)), "Loopback probe stub thread did not finish.");
+                Assert.Null(serverError);
                 Assert.False(result.Succeeded);
                 Assert.Contains(expectedErrorFragment, result.Message, StringComparison.OrdinalIgnoreCase);
             }
