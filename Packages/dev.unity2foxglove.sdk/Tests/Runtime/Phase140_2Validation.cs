@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionTimeBroadcaster.cs");
-            var method = ExtractMethodBody(source, "internal bool TryReserveBroadcast(long nowTicks, float rateHz)");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "internal bool TryReserveBroadcast(long nowTicks, float rateHz)");
 
             Check(session.Contains("_timeBroadcaster.TryReserveBroadcast(DateTime.UtcNow.Ticks, rateHz)", StringComparison.Ordinal)
                   && method.Contains("Interlocked.Read(ref _lastBroadcastTicks)", StringComparison.Ordinal)
@@ -106,7 +106,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyClientPublishRemovalDoesNotMutateGraphUnderClientLock()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs");
-            var method = ExtractMethodBody(source, "public void RemoveClient(uint clientId)");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public void RemoveClient(uint clientId)");
             var lockIndex = method.IndexOf("lock (_clientChannelsLock)", StringComparison.Ordinal);
             var graphIndex = method.IndexOf("_graph.RemoveClientPublishedTopic", StringComparison.Ordinal);
 
@@ -224,31 +224,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string ReadRepoText(string relativePath)
             => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
-
-        private static string ExtractMethodBody(string source, string signature)
-        {
-            var signatureIndex = source.IndexOf(signature, StringComparison.Ordinal);
-            if (signatureIndex < 0)
-                return string.Empty;
-            var braceIndex = source.IndexOf('{', signatureIndex);
-            if (braceIndex < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = braceIndex; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(braceIndex, i - braceIndex + 1);
-                }
-            }
-
-            return string.Empty;
-        }
 
         private static void Check(bool condition, string name)
         {

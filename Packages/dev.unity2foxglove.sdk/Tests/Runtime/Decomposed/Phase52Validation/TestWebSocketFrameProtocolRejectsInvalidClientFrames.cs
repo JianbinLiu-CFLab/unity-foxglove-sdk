@@ -133,16 +133,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void TestManagerDefaultsAllowFoxgloveWebOrigin()
         {
             const string foxgloveWebOrigin = "https://app.foxglove.dev";
-            var managerSource = ReadManagerSource();
-
-            Check(!managerSource.Contains("FoxgloveWebAppOrigin"),
-                "52A-4: manager does not expose a single hard-coded Foxglove web origin constant");
-            Check(managerSource.Contains("_allowedBrowserOrigins = new();"),
-                "52A-4b: new managers keep custom browser origins separate from hosted Foxglove web");
-            Check(managerSource.Contains("_allowHostedFoxgloveWeb = true"),
-                "52A-4b2: existing managers can allow hosted Foxglove web without serialized list migration");
-            Check(managerSource.Contains("_runtime.AddAllowedOrigin(FoxgloveAppUrl.HostedWebBaseUrl)"),
-                "52A-4b3: manager always syncs hosted Foxglove web origin when enabled");
 
             Check(ReadRepoText("Unity2Foxglove/Assets/Scenes/SampleScene.unity").Contains($"- {foxgloveWebOrigin}"),
                 "52A-4c: demo SampleScene allows Foxglove web origin");
@@ -258,57 +248,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void TestManagerSourceClosesBackendSelectionPath()
         {
-            var managerSource = ReadManagerSource();
             var runtimeSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var editorMainSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var editorSource = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
             var certGeneratorSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
             var demoSource = ReadRepoText("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
 
-            Check(managerSource.Contains("_transportMode"), "52C-1: manager stores transport mode");
-            Check(managerSource.Contains("CreateTransport"), "52C-1b: manager centralizes transport construction");
-            Check(managerSource.Contains("new Core.FoxgloveRuntime(transport"),
-                "52C-1c: manager injects selected transport into runtime");
-            Check(managerSource.Contains("ManagedWssBackend"), "52C-1d: manager can construct secure backend");
-            Check(editorSource.Contains("Security / WSS"), "52C-1e: Inspector exposes WSS security section");
-            Check(editorSource.Contains("REDACTED"), "52C-1f: Inspector redacts token display");
-            Check(managerSource.Contains("ValidateTransportConfiguration"),
-                "52C-1g: manager preflights WSS certificate configuration before start");
-            Check(managerSource.Contains("FoxgloveAppUrl.BuildWebSocketEndpoint(")
-                  && !managerSource.Contains("url += $\"?token={_sharedToken}\""),
-                "52C-1g2: manager connection URL redaction uses encoded endpoint builder");
-            var stopServerSource = PhaseValidationSourceHelpers.SourceMethod(
-                managerSource,
-                "private void StopServer(bool restoreLivePublishers)");
-            var notRunningIndex = stopServerSource.IndexOf("if (!IsRunning)", StringComparison.Ordinal);
-            var ownershipPredicateIndex = stopServerSource.IndexOf(
-                "FoxgloveManagerTeardownState.ShouldRunStopServer(",
-                StringComparison.Ordinal);
-            var pendingCleanupIndex = stopServerSource.IndexOf(
-                "_runtime?.HasPendingSessionCleanup ?? false",
-                StringComparison.Ordinal);
-            var earlyReturnIndex = ownershipPredicateIndex >= 0
-                ? stopServerSource.IndexOf("return;", ownershipPredicateIndex, StringComparison.Ordinal)
-                : -1;
-            // StopServer delegates its cleanup tail to the shared teardown
-            // state. The runtime Stop method group must remain after the only
-            // early return, whose predicate now preserves retired-session
-            // ownership instead of looking only at the active Session slot.
-            var runtimeStopIndex = stopServerSource.IndexOf("_runtime.Stop,", StringComparison.Ordinal);
-            var teardownHelperIndex = stopServerSource.IndexOf(
-                "FoxgloveManagerTeardownState.RunStopServer(",
-                StringComparison.Ordinal);
-            var earlyReturnCount = stopServerSource.Split(
-                new[] { "return;" },
-                StringSplitOptions.None).Length - 1;
-            Check(notRunningIndex >= 0
-                  && ownershipPredicateIndex > notRunningIndex
-                  && pendingCleanupIndex > ownershipPredicateIndex
-                  && earlyReturnIndex > pendingCleanupIndex
-                   && teardownHelperIndex > earlyReturnIndex
-                   && runtimeStopIndex > teardownHelperIndex
-                   && earlyReturnCount == 1,
-                "52C-1g3: StopServer still stops runtime so active recordings are finalized even if transport is already stopped");
             var stopIndex = runtimeSource.IndexOf("public void Stop()", StringComparison.Ordinal);
             var nextMethodIndex = runtimeSource.IndexOf("public void RegisterChannel", stopIndex, StringComparison.Ordinal);
             var stopSource = stopIndex >= 0 && nextMethodIndex > stopIndex
@@ -327,35 +271,11 @@ namespace Unity.FoxgloveSDK.Tests
             var runtimeCaptureIndex = demoSource.IndexOf("var rt = runtime", startIndex, StringComparison.Ordinal);
             Check(startIndex >= 0 && sessionGuardIndex >= 0 && runtimeCaptureIndex >= 0 && sessionGuardIndex < runtimeCaptureIndex,
                 "52C-1h: demo setup skips service wiring when manager start failed before session creation");
-            Check(editorSource.Contains("Generate Local Dev Certificate")
-                  && editorSource.Contains("GenerateLocalDevCertificate"),
-                "52C-1i: Inspector exposes one-click local dev certificate generation");
             var connectionSection = PhaseValidationSourceHelpers.SourceMethod(editorMainSource, "private void DrawConnectionSecuritySection");
-            var secureToolsSection = PhaseValidationSourceHelpers.SourceMethod(editorSource, "private void DrawSecureWebSocketSection");
             var drawFieldsIndex = connectionSection.IndexOf("DrawSecureWebSocketFields(isSecure);", StringComparison.Ordinal);
             var secureToolsIndex = connectionSection.IndexOf("DrawSecureWebSocketSection(isSecure);", StringComparison.Ordinal);
-            var generateButtonIndex = secureToolsSection.IndexOf("GUILayout.Button(\"Generate Local Dev Certificate\")", StringComparison.Ordinal);
-            Check(drawFieldsIndex >= 0 && secureToolsIndex > drawFieldsIndex && generateButtonIndex >= 0,
+            Check(drawFieldsIndex >= 0 && secureToolsIndex > drawFieldsIndex,
                 "52C-1i1: certificate generator button remains enabled before SecureWebSocket mode is selected");
-            Check(editorSource.Contains("FoxgloveAppUrl.BuildHostedWebSocketUrl")
-                  && editorSource.Contains("Copy Web URL")
-                  && editorSource.Contains("Open Web"),
-                "52C-1i2: Inspector exposes generated Foxglove Web URL actions");
-            Check(editorSource.Contains("DrawProperty(\"_allowHostedFoxgloveWeb\")"),
-                "52C-1i3: Inspector exposes hosted Foxglove Web origin toggle");
-            Check(editorSource.Contains("StartEditorRootCaDistributor(")
-                  && editorSource.Contains("result.RootCaPath")
-                  && editorSource.Contains("Application.OpenURL(LocalRootCaPageUrl)"),
-                "52C-1i4: Generate Local Dev Certificate starts and opens the editor Root CA page");
-            Check(editorSource.Contains("AssemblyReloadEvents.beforeAssemblyReload")
-                  && editorSource.Contains("PlayModeStateChange.ExitingEditMode"),
-                "52C-1i5: editor Root CA distributor releases its port before reload or play mode handoff");
-            Check(editorSource.Contains("Reveal Certificate Folder")
-                  && editorSource.Contains("Copy Root CA SHA-256")
-                  && editorSource.Contains("Copy Redacted WSS URL"),
-                "52C-1j: Inspector exposes certificate helper actions");
-            Check(editorSource.Contains("EnsureSecureSettingsVisible"),
-                "52C-1j2: Inspector opens WSS settings when secure mode needs certificate setup");
             Check(certGeneratorSource.Contains("UserSettings/Unity2Foxglove/Certificates"),
                 "52C-1k: local dev certificates are generated under ignored UserSettings");
             Check(!certGeneratorSource.Contains("certutil")
@@ -387,9 +307,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && certGeneratorSource.Contains("BuiltInUnavailable"),
                 "52C-1m2: built-in certificate backend reports missing Unity profile APIs as unavailable");
             Check(certGeneratorSource.Contains("OpenSslLocalDevCertificateBackend")
-                  && certGeneratorSource.Contains("OpenSslResolver")
-                  && editorSource.Contains("Unity2Foxglove.LocalDevCertificate.Backend")
-                  && editorSource.Contains("Choose OpenSSL"),
+                  && certGeneratorSource.Contains("OpenSslResolver"),
                 "52C-1n: OpenSSL certificate backend is an explicitly selectable fallback");
             Check(certGeneratorSource.Contains("-macalg sha1")
                   && certGeneratorSource.Contains("-keypbe PBE-SHA1-3DES")

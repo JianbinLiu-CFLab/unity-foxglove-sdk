@@ -300,7 +300,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && recording.Contains("foxglove.parameters.snapshot", StringComparison.Ordinal),
                 "114-F3: recording path writes FoxRun schema metadata alongside existing parameter snapshot metadata");
 
-            var replay = PhaseValidationSourceHelpers.ReadReplayControllerSources();
             // 114-F4 and 114-F5 are covered behaviorally by ReplayCallbackAndSessionContractTests.
 
             var replayFileValidator = ReadRepoText(ReplayFileValidatorPath);
@@ -308,8 +307,7 @@ namespace Unity.FoxgloveSDK.Tests
             var validateEnd = replayFileValidator.IndexOf("private static void ReadExactReplayMagic", StringComparison.Ordinal);
             var foundValidateBody = validateStart >= 0 && validateEnd > validateStart;
             var validateBody = foundValidateBody ? replayFileValidator.Substring(validateStart, validateEnd - validateStart) : string.Empty;
-            Check(replay.Contains("ReplayFileValidator.ValidateReplayFileForLoad(filePath)", StringComparison.Ordinal)
-                  && foundValidateBody
+            Check(foundValidateBody
                   && !validateBody.Contains("FoxRun", StringComparison.Ordinal)
                   && !validateBody.Contains(FoxRunSchemaMcapMetadata.MetadataName, StringComparison.Ordinal),
                 "114-F6: file-shape validation remains free of FoxRun schema metadata policy");

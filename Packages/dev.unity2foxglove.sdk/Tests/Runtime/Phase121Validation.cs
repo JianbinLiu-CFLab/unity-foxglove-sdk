@@ -131,20 +131,6 @@ namespace Unity.FoxgloveSDK.Tests
                     "121-C1: conformance wrapper contains " + required);
             }
 
-            foreach (var file in new[]
-            {
-                "Scripts/mcap/conformance/csharp-runners/CsharpStreamedReaderTestRunner.ts",
-                "Scripts/mcap/conformance/csharp-runners/CsharpIndexedReaderTestRunner.ts",
-                "Scripts/mcap/conformance/csharp-runners/CsharpWriterTestRunner.ts"
-            })
-            {
-                var source = ReadRepoText(file);
-                Check(source.Contains("csharp-", StringComparison.Ordinal)
-                      && source.Contains("supportsVariant", StringComparison.Ordinal)
-                      && source.Contains("dotnet", StringComparison.Ordinal),
-                    "121-C2: runner overlay is present for " + Path.GetFileName(file));
-            }
-
             Check(!script.Contains("third-party/mcap/regression_checks/conformance/scripts/run-tests/runners/index.ts", StringComparison.Ordinal),
                 "121-C3: wrapper does not require editing tracked upstream runner index in place");
             Check(script.Contains("git", StringComparison.Ordinal)

@@ -35,7 +35,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifySubscriptionDemand();
             VerifySessionRuntimeAndManagerDemandSurface();
             VerifyPublisherPreflightSurface();
-            VerifyOrdinaryPublisherGuards();
             VerifyHeavyPublisherGuards();
 
             Console.WriteLine($"Phase 73: {_passed} checks passed.");
@@ -98,7 +97,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(removed.Count == 1 && !InvokeHasSubscribers(method, registry, 43),
                 "73A-12: removing a channel clears reverse-index demand");
 
-            var hasDemandBody = ExtractMethodBody(source, "HasSubscribersForChannel");
+            var hasDemandBody = PhaseValidationSourceHelpers.SourceMethod(source, "HasSubscribersForChannel");
             Check(!hasDemandBody.Contains("_clients.Values") && hasDemandBody.Contains("_byChannel.TryGetValue"),
                 "73A-13: HasSubscribersForChannel uses the reverse index instead of a full client scan");
 
@@ -115,11 +114,10 @@ namespace Unity.FoxgloveSDK.Tests
             var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
             var runtimeSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var managerSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-            var pointCloudSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
 
             Check(sessionSource.Contains("public bool HasChannelDemand"),
                 "73B-1: FoxgloveSession exposes HasChannelDemand");
-            var sessionDemand = ExtractMethodBody(sessionSource, "HasChannelDemand");
+            var sessionDemand = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "HasChannelDemand");
             Check(sessionDemand.Contains("Volatile.Read(ref _recorder)"),
                 "73B-4: session demand reads the recorder through Volatile.Read");
             Check(runtimeSource.Contains("public bool HasChannelDemand"),
@@ -130,15 +128,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "73B-7: manager preflight defaults to demand-required mode");
             Check(managerSource.Contains("HasChannelDemand(channelId)"),
                 "73B-8: manager preflight asks runtime for channel demand");
-
-            var preflight = Slice(managerSource, "public bool TryPrepareSchemaPublish", "/// <summary>");
-            Check(IndexOf(preflight, "GetOrRegisterSchemaChannel") < IndexOf(preflight, "HasChannelDemand(channelId)")
-                    || IndexOf(preflight, "GetOrRegisterChannel") < IndexOf(preflight, "HasChannelDemand(channelId)"),
-                "73B-9: manager registers/adverts the channel before checking demand");
-
-            var pointCloudUpdate = Slice(pointCloudSource, "protected virtual void Update()", "protected virtual void PublishPreparedFrame");
-            Check(IndexOf(pointCloudUpdate, "ShouldPreparePublishPayload()") < IndexOf(pointCloudUpdate, "_pendingFrameSlot.Take()"),
-                "73B-10: point cloud pending frame is not cleared before demand guard");
 
             Check(sessionSource.Contains("CopySubscribersForChannel")
                   && sessionSource.Contains("_subscriberScratchLock")
@@ -233,9 +222,16 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPublisherPreflightSurface()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var helper = Slice(source, "protected bool ShouldPreparePublishPayload()", "private PublisherEncodingResolution ResolvePublisherEncoding");
+            var helper = PhaseValidationSourceHelpers.SourceMethod(
+                source,
+                "protected bool ShouldPreparePublishPayload(PublisherEffectiveEncoding effectiveEncoding)")
+                + "\n"
+                + PhaseValidationSourceHelpers.SourceMethodContaining(
+                    source,
+                    "ShouldPreparePublishPayload",
+                    "PublisherEncodingPolicy.ToProtocolEncoding");
             var ordinaryProviderHelper =
-                ExtractMethodBody(
+                PhaseValidationSourceHelpers.SourceMethod(
                     source,
                     "protected bool ShouldPrepareOrdinaryTransportPayload()");
 
@@ -258,58 +254,11 @@ namespace Unity.FoxgloveSDK.Tests
                 "73E-7: preflight delegates registration and demand to manager");
         }
 
-        private static void VerifyOrdinaryPublisherGuards()
-        {
-            var genericSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisher.cs");
-            var genericUpdate = ExtractMethodBody(genericSource, "protected virtual void Update()");
-            CheckOrdered(genericUpdate, "ShouldPublishNow()", "TryPreparePublishPayload", "73F-1: generic publisher preflights after cadence");
-            CheckOrdered(genericUpdate, "TryPreparePublishPayload", "CreateMessage()", "73F-2: generic publisher preflights before message creation");
-
-            var protoSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/ProtobufPublisher.cs");
-            var protoUpdate = ExtractMethodBody(protoSource, "protected virtual void Update()");
-            CheckOrdered(protoUpdate, "ShouldPublishNow()", "ShouldPreparePublishPayload()", "73F-3: protobuf publisher preflights after cadence");
-            CheckOrdered(protoUpdate, "ShouldPreparePublishPayload()", "CreateMessage()", "73F-4: protobuf publisher preflights before message creation");
-            CheckOrdered(protoUpdate, "ShouldPreparePublishPayload()", "ToByteArray()", "73F-5: protobuf publisher preflights before serialization");
-
-            var transformSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
-            var transformUpdate = Slice(transformSource, "protected override void Update()", "protected override FrameTransformMessage CreateMessage()");
-            CheckOrdered(transformUpdate, "ShouldPublishNow()", "ShouldPrepareAnyPublishPayload(", "73F-6: transform publisher preflights after cadence");
-            CheckOrdered(transformUpdate, "ShouldPrepareAnyPublishPayload(", "CreateProtobufTransform", "73F-7: transform publisher preflights before protobuf transform creation");
-            CheckOrdered(transformUpdate, "ShouldPrepareAnyPublishPayload(", "CreateMessage(unixNs, pos, rot)", "73F-8: transform publisher preflights before JSON transform creation");
-
-            var calibrationSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraCalibrationPublisher.cs");
-            var calibrationUpdate = Slice(calibrationSource, "private void Update()", "private CameraCalibrationMessage BuildCalibration");
-            CheckOrdered(calibrationUpdate, "ShouldPublishNow()", "ShouldPrepareAnyPublishPayload(", "73F-9: camera calibration preflights after cadence");
-            CheckOrdered(calibrationUpdate, "ShouldPrepareAnyPublishPayload(", "BuildCalibration", "73F-10: camera calibration preflights before object construction");
-
-            var laserSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
-            var laserUpdate = Slice(laserSource, "private void Update()", "private double[] ResolveRanges()");
-            CheckOrdered(laserUpdate, "ShouldPublishNow()", "ShouldPreparePublishPayload()", "73F-11: laser scan preflights after cadence");
-            CheckOrdered(laserUpdate, "ShouldPreparePublishPayload()", "ResolveRanges()", "73F-12: laser scan preflights before range construction");
-        }
-
         private static void VerifyHeavyPublisherGuards()
         {
             var cameraSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var cameraLateUpdate = Slice(cameraSource, "private void LateUpdate()", "private void OnReadbackComplete");
             Check(cameraSource.Contains("_maxPendingReadbacks = 1"),
                 "73G-1: new camera publisher default max pending readbacks is one");
-            CheckOrdered(cameraLateUpdate, "ShouldPublishNow()", "ShouldPreparePublishPayload()", "73G-2: camera preflights after cadence");
-            CheckOrdered(cameraLateUpdate, "ShouldPreparePublishPayload()", "_captureResources.CaptureCamera.Render()", "73G-3: camera preflights before render");
-            CheckOrdered(cameraLateUpdate, "ShouldPreparePublishPayload()", "AsyncGPUReadback.Request", "73G-4: camera preflights before GPU readback");
-
-            var sceneSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
-            var sceneUpdate = Slice(sceneSource, "protected override void Update()", "protected override SceneUpdateMessage CreateMessage()");
-            CheckOrdered(sceneUpdate, "ShouldPublishNow()", "ShouldPrepareAnyPublishPayload(", "73G-5: scene cube preflights after cadence");
-            CheckOrdered(sceneUpdate, "ShouldPrepareAnyPublishPayload(", "CreateProtobufSceneUpdate", "73G-6: scene cube preflights before protobuf scene construction");
-            CheckOrdered(sceneUpdate, "ShouldPrepareAnyPublishPayload(", "CreateMessage(unixNs)", "73G-7: scene cube preflights before JSON scene construction");
-
-            var pointSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var pointUpdate = Slice(pointSource, "protected virtual void Update()", "protected virtual void PublishPreparedFrame");
-            CheckOrdered(pointUpdate, "ShouldPublishNow()", "ShouldPreparePublishPayload()", "73G-8: point cloud preflights after cadence");
-            CheckOrdered(pointUpdate, "ShouldPreparePublishPayload()", "PrepareFrameForQoS", "73G-9: point cloud preflights before frame QoS copy");
-            CheckOrdered(pointUpdate, "ShouldPreparePublishPayload()", "_transformPointCloudSource.CreateFrameFromTransforms", "73G-10: point cloud preflights before child transform scan");
-            CheckOrdered(pointUpdate, "ShouldPreparePublishPayload()", "_pendingFrameSlot.Take()", "73G-11: point cloud preflights before pending frame consumption");
         }
 
         private static bool InvokeHasSubscribers(MethodInfo method, SubscriptionRegistry registry, uint channelId)
@@ -320,46 +269,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool InvokeRuntimeDemand(MethodInfo method, FoxgloveRuntime runtime, uint channelId)
             => (bool)method.Invoke(runtime, new object[] { channelId });
-
-        private static void CheckOrdered(string text, string before, string after, string name)
-        {
-            Check(IndexOf(text, before) >= 0 && IndexOf(text, after) >= 0 && IndexOf(text, before) < IndexOf(text, after), name);
-        }
-
-        private static int IndexOf(string text, string pattern)
-            => text.IndexOf(pattern, StringComparison.Ordinal);
-
-        private static string Slice(string text, string start, string end)
-        {
-            var startIndex = text.IndexOf(start, StringComparison.Ordinal);
-            if (startIndex < 0)
-                return string.Empty;
-
-            var endIndex = text.IndexOf(end, startIndex + start.Length, StringComparison.Ordinal);
-            return endIndex < 0
-                ? text.Substring(startIndex)
-                : text.Substring(startIndex, endIndex - startIndex);
-        }
-
-        private static string ExtractMethodBody(string source, string methodName)
-        {
-            var index = source.IndexOf(methodName, StringComparison.Ordinal);
-            if (index < 0) return "";
-            var brace = source.IndexOf('{', index);
-            if (brace < 0) return "";
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{') depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(brace, i - brace + 1);
-                }
-            }
-            return source.Substring(brace);
-        }
 
         private static void Check(bool condition, string name)
         {

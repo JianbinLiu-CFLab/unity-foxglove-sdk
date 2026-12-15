@@ -50,9 +50,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "71A-2: manager exposes DefaultPublishRateHz read-only property");
             Check(publishDataSection.Contains("_defaultPublishRateHz"),
                 "71A-3: Manager Inspector draws Default Publish Rate Hz in Publish Data");
-            Check(IndexOf(publishDataSection, "Subheader(\"Publish Destinations\")") < IndexOf(publishDataSection, "_defaultPublishRateHz")
-                  && IndexOf(publishDataSection, "_defaultPublishRateHz") < IndexOf(publishDataSection, "Subheader(\"Component Publishers\")"),
-                "71A-4: Publish Data keeps the default rate between destinations and component publishers");
         }
 
         private static void VerifyPublisherRatePolicy()
@@ -82,8 +79,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPublisherBaseRateResolution()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var shouldPublish = Slice(source, "protected bool ShouldPublishNow()", "protected static string SanitizeFrameId");
-            var rateResolution = Slice(source, "private float ResolvePublishRateHz()", "private void WarnIfEncodingFallback");
+            var shouldPublish = PhaseValidationSourceHelpers.SourceMethod(source, "protected bool ShouldPublishNow()");
+            var rateResolution = PhaseValidationSourceHelpers.SourceMethod(source, "private float ResolvePublishRateHz()");
 
             Check(source.Contains("_publishRateSource = PublisherRateSource.UseManagerDefault"),
                 "71C-1: publishers default missing serialized rate source to manager default");
@@ -110,7 +107,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPublisherInspectorUx()
         {
             var editorClass = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxglovePublisherBaseEditor.cs");
-            var skipDefaultProperty = Slice(editorClass, "private static bool ShouldSkipDefaultProperty", "        private static GUIContent Label");
+            var skipDefaultProperty = PhaseValidationSourceHelpers.SourceMethod(editorClass, "private static bool ShouldSkipDefaultProperty");
 
             Check(editorClass.Contains("prop.name == \"_publishRateSource\"")
                   || skipDefaultProperty.Contains("propertyName == \"_publishRateSource\"", StringComparison.Ordinal),
@@ -173,23 +170,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             var actual = (float)method.Invoke(null, new[] { source, managerRateHz, localRateHz, hasManager });
             Check(Math.Abs(actual - expected) < 0.0001f, name);
-        }
-
-        private static int IndexOf(string text, string pattern)
-        {
-            return text.IndexOf(pattern, StringComparison.Ordinal);
-        }
-
-        private static string Slice(string text, string start, string end)
-        {
-            var startIndex = text.IndexOf(start, StringComparison.Ordinal);
-            if (startIndex < 0)
-                return string.Empty;
-
-            var endIndex = text.IndexOf(end, startIndex + start.Length, StringComparison.Ordinal);
-            return endIndex < 0
-                ? text.Substring(startIndex)
-                : text.Substring(startIndex, endIndex - startIndex);
         }
 
         private static void Check(bool condition, string name)

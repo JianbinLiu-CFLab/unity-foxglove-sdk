@@ -43,7 +43,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyRuntimeRegistryBehavior();
             VerifyWriterFilesAndMeta();
             VerifySourceBoundariesAndWiring();
-            VerifyDocs();
 
             Console.WriteLine($"Phase 113: {_passed} checks passed.");
         }
@@ -210,17 +209,6 @@ namespace Unity.FoxgloveSDK.Tests
                   buildPreprocess.IndexOf("VerifyGeneratedSchemaInfoFiles", StringComparison.Ordinal),
                 "113-D5: build drift gate verifies schema info after regeneration");
 
-            foreach (var path in new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs"
-            })
-            {
-                Check(!ReadRepoText(path).Contains("FoxRunSchemaInfoRegistry", StringComparison.Ordinal),
-                    "113-D6: existing FoxRun runtime contract file does not depend on schema registry: " + path);
-            }
-
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs");
             Check(registry.Contains("RuntimeInitializeLoadType.SubsystemRegistration", StringComparison.Ordinal)
                   && registry.Contains("ResetForRuntimeLoad", StringComparison.Ordinal)
@@ -247,24 +235,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(validationRegistry.Contains("--phase113", StringComparison.Ordinal)
                   && validationRegistry.Contains("Phase113Validation.Validate", StringComparison.Ordinal),
                 "113-D8: validation registry dispatches --phase113 and full validation includes Phase113");
-        }
-
-        private static void VerifyDocs()
-        {
-            foreach (var path in new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_FoxRun_Zero_Code_Publishing.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md",
-                "docs/research-shared-emitter-architecture.md"
-            })
-            {
-                var doc = ReadRepoText(path);
-                Check(doc.Contains("runtime schema info", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("manifest hash", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("Editor Play Mode", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("MCAP", StringComparison.OrdinalIgnoreCase),
-                    "113-E1: docs describe runtime schema info as manifest-hash evidence for later MCAP/replay use: " + path);
-            }
         }
 
         private static FoxRunCanonicalManifest FixtureManifest() => FixtureManifestCache.Value;

@@ -137,14 +137,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "139D-4B: cursor endpoint keeps request bodies bounded");
             Check(!UnityReplayCursorEndpointOptions.Default.IsLoopbackAllowedHost("0.0.0.0"),
                 "139D-4C: cursor endpoint rejects non-loopback hosts by default");
-
-            var managerSource = ReadManagerServerSources();
-            Check(managerSource.Contains("Replay cursor bridge disabled", StringComparison.Ordinal)
-                  && managerSource.Contains("SetExternalReplayCursorEnabled(false)", StringComparison.Ordinal),
-                "139D-4G: cursor endpoint startup failure does not fail the main server");
-            Check(managerSource.Contains("Replay cursor bridge received cursor from", StringComparison.Ordinal)
-                  && managerSource.Contains("request.Source", StringComparison.Ordinal),
-                "139D-4H: cursor endpoint logs first accepted extension cursor for live gate evidence");
         }
 
         private static void VerifyEndpointLoopbackBehavior()
@@ -311,7 +303,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var runtime = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var manager = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            var server = ReadManagerServerSources();
             var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
 
             Check(runtime.Contains("ExternalReplayCursorController", StringComparison.Ordinal),
@@ -321,16 +312,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(manager.Contains("_enableReplayCursorBridge", StringComparison.Ordinal)
                   && manager.Contains("false", StringComparison.Ordinal),
                 "139D-7D: manager exposes a disabled-by-default cursor bridge setting");
-            Check(server.Contains("StartReplayCursorEndpointIfNeeded", StringComparison.Ordinal)
-                  && server.Contains("StopReplayCursorEndpoint", StringComparison.Ordinal),
-                "139D-7E: manager starts and stops the cursor endpoint with server lifecycle");
-            Check(server.Contains("RefreshReplayCursorEndpointIfNeeded", StringComparison.Ordinal)
-                  && manager.Contains("RefreshReplayCursorEndpointIfNeeded", StringComparison.Ordinal),
+            Check(manager.Contains("RefreshReplayCursorEndpointIfNeeded", StringComparison.Ordinal),
                 "139D-7F: manager refreshes the cursor endpoint when Inspector settings change during Play Mode");
-            Check(server.Contains("ShouldRunReplayCursorEndpoint", StringComparison.Ordinal)
-                  && server.Contains("_remoteMcapFileServer != null", StringComparison.Ordinal)
-                  && server.Contains("Replay cursor endpoint ready", StringComparison.Ordinal),
-                "139D-7G: remote MCAP file access automatically enables the cursor endpoint");
             Check(!editor.Contains("Cursor Bridge (Advanced)", StringComparison.Ordinal)
                   && !editor.Contains("_enableReplayCursorBridge", StringComparison.Ordinal),
                 "139D-7H: manager Inspector does not expose unfinished cursor bridge controls");

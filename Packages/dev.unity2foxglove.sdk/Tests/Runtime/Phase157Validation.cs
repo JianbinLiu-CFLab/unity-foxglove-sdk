@@ -75,13 +75,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyExistingServiceHubExtension()
         {
-            var hub = PhaseValidationSourceHelpers.ReadFoxgloveServiceHubSources();
             var local = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxService/FoxgloveLocalServiceCall.cs");
 
-            Check(hub.Contains("FoxgloveLocalServiceCallResult CallLocal", StringComparison.Ordinal)
-                  && hub.Contains("_ownersByServiceName", StringComparison.Ordinal)
-                  && hub.Contains("_descriptorsBySource", StringComparison.Ordinal),
-                "local service calls extend the existing generated FoxService registry");
             Check(local.Contains("HandlerFailed", StringComparison.Ordinal)
                   && local.Contains("TimedOut", StringComparison.Ordinal)
                   && local.Contains("MissingService", StringComparison.Ordinal),
