@@ -44,8 +44,24 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRos2BridgeRuntimeHardening()
         {
+            var source = PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources();
             var shell = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
-            // 100A-1..100A-4 are covered behaviorally by Ros2BridgeRetirementLifecycleTests and Ros2BridgeContractBehaviorTests.
+            Check(source.Contains("DisconnectSink(_ownedSink)")
+                  && source.Contains("_signal.Set()")
+                  && source.Contains("worker.Join(joinTimeoutMs)")
+                  && source.Contains("TryRetireAfterTimeout()")
+                  && source.Contains("TryConvertToRetired("),
+                "100A-1: Stop wakes I/O before bounded join and transfers the pre-reserved lease on timeout");
+            Check(source.Contains("_stopRequested || !_enabled")
+                  && source.Contains("_ownedSink.Connect(")
+                  && source.Contains("DisposeResources()")
+                  && source.Contains("return false"),
+                "100A-2: late Connect observes stopped admission while final sink disposal stays with the worker lease");
+            Check(source.Contains("catch (ObjectDisposedException) when (ShouldStop("),
+                "100A-3: worker loop treats shutdown disposal as clean exit");
+            Check(source.Contains("catch (Exception ex)") && source.Contains("MarkFailure(ex.Message, disconnect: true)")
+                  && source.Contains("countFrameFailure: false"),
+                "100A-4: worker loop has a top-level failure guard");
             Check(shell.Contains("if (!enabled || !autoConnect)")
                   && shell.Contains("ROS2 Bridge runtime is not ready.")
                   && shell.Contains("return false"),
