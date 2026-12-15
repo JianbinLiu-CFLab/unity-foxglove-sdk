@@ -150,14 +150,13 @@ namespace Unity.FoxgloveSDK.Components
                     out var selection,
                     out var selectionReason))
             {
-                var configuredId = default(FoxRunTransportId);
                 var configuredText = _enableFoxRunInbound
                     ? _foxRunSubscribeTransportId
                     : (_foxRunPublishTransportIds ?? Array.Empty<string>())
                         .FirstOrDefault();
                 FoxRunTransportId.TryCreate(
                     configuredText,
-                    out configuredId);
+                    out var configuredId);
                 return ReportFoxRunTransportSessionCaptureFailure(
                     new FoxRunTransportSessionCaptureError(
                         FoxRunTransportSessionCaptureFailure.Missing,
@@ -166,6 +165,7 @@ namespace Unity.FoxgloveSDK.Components
                         + selectionReason));
             }
 
+            var inherited = ConfiguredFoxRunPublishTransportIds;
             if (!_foxRunTransportProviderRegistry.TryCaptureSession(
                     selection,
                     generation + 1UL,
@@ -179,7 +179,7 @@ namespace Unity.FoxgloveSDK.Components
             _lastFoxRunTransportSessionCaptureError = null;
             FoxRunProviderDiagnostics.BeginGeneration(
                 _activeFoxRunTransportSession.Generation);
-            _foxRunTransportCoordinator.SetSession(_activeFoxRunTransportSession, ConfiguredFoxRunPublishTransportIds);
+            _foxRunTransportCoordinator.SetSession(_activeFoxRunTransportSession, inherited);
             return true;
         }
 

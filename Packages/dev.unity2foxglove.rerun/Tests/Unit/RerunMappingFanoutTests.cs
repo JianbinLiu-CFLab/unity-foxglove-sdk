@@ -86,6 +86,25 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
         }
 
         [Fact]
+        public void UnmatchedGeneratedPublishDoesNotAllocateOrReadTheCaptureSequence()
+        {
+            var source = new Accessors();
+            source.Members.Add(Member("int32", () => 123));
+            var ros = new Int32BridgeSession();
+            var coordinator = new FoxRunTransportCoordinator();
+            var sessions = new IFoxRunTransportSession[] { ros };
+            using var snapshot = new FoxRunTransportSessionSnapshot(1, sessions, null, sessions);
+            coordinator.SetSession(snapshot, new[] { FoxgloveWebSocketTransport.TransportId });
+            Assert.Equal(0, coordinator.PublishGenerated(source, 0, Topic, null, 100).Matched);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            for (var i = 0; i < 64; i++)
+                coordinator.PublishGenerated(source, 0, Topic, null, 101UL + (ulong)i);
+            Assert.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before);
+            Assert.Equal(0, source.SequenceReads);
+            Assert.Empty(ros.Samples);
+        }
+
+        [Fact]
         public void OrdinaryDemandSelectionMatchesOrdinaryFanoutRouting()
         {
             var session = NewOutput(1);
@@ -218,6 +237,32 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 Assert.Equal(2, rows.Count);
                 Assert.Equal(("telemetry/group/__foxrun_grouped/first", 12d, 77L, 188L), rows[0]);
                 Assert.Equal(("telemetry/group/__foxrun_grouped/last", 34d, 77L, 188L), rows[1]);
+            }
+            finally
+            {
+                session.Dispose();
+                File.Delete(session.RecordingPath);
+            }
+        }
+
+        [Fact]
+        public void InvalidGroupedMemberPathDoesNotDiscardHealthySiblings()
+        {
+            var source = new Accessors { Sequence = 78 };
+            source.Members.Add(Member("first", () => 12));
+            source.Members.Add(Member("bad/field", () => 56));
+            source.Members.Add(Member("last", () => 34));
+            var session = NewOutput(6);
+            try
+            {
+                var result = session.PublishGenerated(new FoxRunGeneratedTransportPublishRequest(source, 0, Topic, 189));
+                Assert.Equal(FoxRunTransportRouteResultState.Rejected, result.State);
+                Assert.Contains("bad/field", result.Reason);
+                session.Dispose();
+                var rows = DecodeScalars(session.RecordingPath);
+                Assert.Equal(2, rows.Count);
+                Assert.Equal(("telemetry/group/__foxrun_grouped/first", 12d, 78L, 189L), rows[0]);
+                Assert.Equal(("telemetry/group/__foxrun_grouped/last", 34d, 78L, 189L), rows[1]);
             }
             finally
             {

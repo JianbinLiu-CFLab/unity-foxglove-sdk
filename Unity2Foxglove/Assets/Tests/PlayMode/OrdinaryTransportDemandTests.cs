@@ -65,6 +65,30 @@ namespace Unity2Foxglove.Tests.PlayMode
                 "A scene-explicit mapper must not create demand that inherited ordinary fan-out never serves.");
         }
 
+        [UnityTest]
+        public IEnumerator ReconfiguringDuringCaptureKeepsTheFrozenInheritedSelection()
+        {
+            var manager = CreateStoppedManager();
+            var next = new FoxRunTransportId("tests.ordinary-demand.next");
+            var provider = new OrdinaryDemandFixtureProvider(hasMapper: true,
+                onCapture: () => manager.ConfigureFoxRunTransports(new[] { next.Value },
+                    subscriptionsEnabled: false, subscribeTransportId: null));
+            Assert.That(manager.RegisterFoxRunTransportProvider(provider),
+                Is.EqualTo(FoxRunTransportRegistrationResult.Added));
+            manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+                subscriptionsEnabled: false, subscribeTransportId: null);
+
+            _managerObject.SetActive(true);
+            yield return null;
+
+            var session = manager.ActiveFoxRunTransportSession;
+            Assert.That(session, Is.Not.Null);
+            Assert.That(session.PublishTransportIds, Is.EqualTo(new[] { provider.Id }));
+            Assert.That(manager.ConfiguredFoxRunPublishTransportIds, Is.EqualTo(new[] { next }));
+            Assert.That(manager.HasOrdinaryTransportDemand, Is.True,
+                "Ordinary routing must keep the inherited IDs frozen before Provider capture.");
+        }
+
         private FoxgloveManager CreateStoppedManager()
         {
             _managerObject = new GameObject(nameof(OrdinaryTransportDemandTests));
@@ -123,10 +147,13 @@ namespace Unity2Foxglove.Tests.PlayMode
         private sealed class OrdinaryDemandFixtureProvider : IFoxRunTransportProvider
         {
             private readonly bool _hasMapper;
+            private readonly Action _onCapture;
 
-            public OrdinaryDemandFixtureProvider(bool hasMapper, string id = "tests.ordinary-demand")
+            public OrdinaryDemandFixtureProvider(
+                bool hasMapper, string id = "tests.ordinary-demand", Action onCapture = null)
             {
                 _hasMapper = hasMapper;
+                _onCapture = onCapture;
                 Id = new FoxRunTransportId(id);
             }
 
@@ -138,6 +165,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             bool IFoxRunTransportProvider.TryCaptureSession(
                 ulong generation, out IFoxRunTransportSession session, out string reason)
             {
+                _onCapture?.Invoke();
                 Captured = _hasMapper
                     ? new OrdinaryDemandFixtureMapperSession(Id, generation)
                     : new OrdinaryDemandFixtureSession(Id, generation);

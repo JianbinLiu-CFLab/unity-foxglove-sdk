@@ -72,8 +72,15 @@ namespace Unity.FoxgloveSDK.Rerun
             if (grouped)
             {
                 var id = member.StableMemberId;
-                var field = id.Substring(id.LastIndexOf('\n') + 1);
-                groupedEntityPath = RerunEntityPathMapper.MapGroupedMember(topic, field);
+                try
+                {
+                    groupedEntityPath = RerunEntityPathMapper.MapGroupedMember(
+                        topic, id.Substring(id.LastIndexOf('\n') + 1));
+                }
+                catch (ArgumentException exception)
+                {
+                    return FoxRunTransportPublishResult.Rejected(id + ": " + exception.Message);
+                }
             }
             var ordinary = new FoxRunOrdinaryPayloadRequest(
                 member.StableMemberId, topic, member.LogicalSchemaName, value, time, sequence, member.DeliveryPolicy);

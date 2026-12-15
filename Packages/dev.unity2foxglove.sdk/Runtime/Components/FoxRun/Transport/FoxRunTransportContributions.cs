@@ -44,44 +44,40 @@ namespace Unity.FoxgloveSDK.Components
             TopicIndex = topicIndex;
             Topic = topic;
             LogTimeNs = logTimeNs;
-            _captureSequence = new CaptureSequenceState(source, topicIndex, channelSequence);
+            _channelSequence = channelSequence;
+            _captureSequence = 0;
+            _sequenceResolved = false;
         }
 
-        public ulong CaptureSequence => _captureSequence.Value;
-
-        private readonly CaptureSequenceState _captureSequence;
-
-        private sealed class CaptureSequenceState
+        private FoxRunGeneratedTransportPublishRequest(
+            in FoxRunGeneratedTransportPublishRequest request,
+            ulong captureSequence)
         {
-            private readonly IFoxRunGeneratedTransportSource _source;
-            private readonly int _topicIndex;
-            private readonly ulong _fallback;
-            private bool _resolved;
-            private ulong _value;
+            Source = request.Source;
+            TopicIndex = request.TopicIndex;
+            Topic = request.Topic;
+            LogTimeNs = request.LogTimeNs;
+            _channelSequence = request._channelSequence;
+            _captureSequence = captureSequence;
+            _sequenceResolved = true;
+        }
 
-            internal CaptureSequenceState(
-                IFoxRunGeneratedTransportSource source,
-                int topicIndex,
-                ulong fallback)
-            {
-                _source = source;
-                _topicIndex = topicIndex;
-                _fallback = fallback;
-            }
+        public ulong CaptureSequence
+            => _sequenceResolved ? _captureSequence : ReadCaptureSequence();
 
-            internal ulong Value
-            {
-                get
-                {
-                    if (!_resolved)
-                    {
-                        var captured = _source.FoxRunTransport_GetCaptureSequence(_topicIndex);
-                        _value = captured == 0 ? _fallback : captured;
-                        _resolved = true;
-                    }
-                    return _value;
-                }
-            }
+        private readonly ulong _channelSequence;
+        private readonly ulong _captureSequence;
+        private readonly bool _sequenceResolved;
+
+        internal FoxRunGeneratedTransportPublishRequest WithResolvedCaptureSequence()
+            => _sequenceResolved
+                ? this
+                : new FoxRunGeneratedTransportPublishRequest(in this, ReadCaptureSequence());
+
+        private ulong ReadCaptureSequence()
+        {
+            var captured = Source.FoxRunTransport_GetCaptureSequence(TopicIndex);
+            return captured == 0 ? _channelSequence : captured;
         }
 
         public IFoxRunGeneratedTransportSource Source { get; }
@@ -217,6 +213,7 @@ namespace Unity.FoxgloveSDK.Components
             var unavailable = 0;
             var failed = 0;
             FoxRunGeneratedTransportTargetResult[] targetResults = null;
+            var routed = request;
             var sessionCount = sessions?.Count ?? 0;
             for (var index = 0; index < sessionCount; index++)
             {
@@ -230,7 +227,7 @@ namespace Unity.FoxgloveSDK.Components
                         session.Id,
                         explicitTransportIds,
                         inheritedTransportIds)
-                    || !OwnsTopic(session, in request))
+                    || !OwnsTopic(session, in routed))
                 {
                     continue;
                 }
@@ -239,7 +236,8 @@ namespace Unity.FoxgloveSDK.Components
                 FoxRunTransportPublishResult result;
                 try
                 {
-                    result = generated.PublishGenerated(in request);
+                    routed = routed.WithResolvedCaptureSequence();
+                    result = generated.PublishGenerated(in routed);
                 }
                 catch (Exception exception)
                 {
