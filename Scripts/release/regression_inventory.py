@@ -121,6 +121,7 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
         "Scripts.validation.regression_checks.test_trusted_inventory_artifact_cache",
         "Scripts.architecture.regression_checks.test_structure_guards",
         "Scripts.release.regression_checks.test_regression_inventory",
+        "Scripts.release.regression_checks.test_unity_workspace_recovery",
         "Scripts.release.regression_checks.test_rerun_dependency_gates",
         "Scripts.release.regression_checks.test_push_evidence",
         "Scripts.release.regression_checks.test_ci_scope",
