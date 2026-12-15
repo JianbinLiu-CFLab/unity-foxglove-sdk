@@ -10,7 +10,7 @@ Unity Package Manager only permits Git URL dependencies in the host project's `P
 {
   "dependencies": {
     "dev.unity2foxglove.sdk": "1.9.7",
-    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#15b45af02d4a437dd620584dfa583db2fc5c0d17",
+    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#c876fd1397e0b3b1e59a6044567732c6087fbde1",
     "dev.unity2foxglove.rerun": "file:../../Packages/dev.unity2foxglove.rerun"
   }
 }
