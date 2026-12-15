@@ -21,6 +21,16 @@ namespace Unity.FoxgloveSDK.Components
             int topicIndex,
             string topic,
             ulong logTimeNs)
+            : this(source, topicIndex, topic, logTimeNs, 0)
+        {
+        }
+
+        internal FoxRunGeneratedTransportPublishRequest(
+            IFoxRunGeneratedTransportSource source,
+            int topicIndex,
+            string topic,
+            ulong logTimeNs,
+            ulong channelSequence)
         {
             Source = source
                      ?? throw new ArgumentNullException(nameof(source));
@@ -34,6 +44,40 @@ namespace Unity.FoxgloveSDK.Components
             TopicIndex = topicIndex;
             Topic = topic;
             LogTimeNs = logTimeNs;
+            _channelSequence = channelSequence;
+            _captureSequence = 0;
+            _sequenceResolved = false;
+        }
+
+        private FoxRunGeneratedTransportPublishRequest(
+            in FoxRunGeneratedTransportPublishRequest request,
+            ulong captureSequence)
+        {
+            Source = request.Source;
+            TopicIndex = request.TopicIndex;
+            Topic = request.Topic;
+            LogTimeNs = request.LogTimeNs;
+            _channelSequence = request._channelSequence;
+            _captureSequence = captureSequence;
+            _sequenceResolved = true;
+        }
+
+        public ulong CaptureSequence
+            => _sequenceResolved ? _captureSequence : ReadCaptureSequence();
+
+        private readonly ulong _channelSequence;
+        private readonly ulong _captureSequence;
+        private readonly bool _sequenceResolved;
+
+        internal FoxRunGeneratedTransportPublishRequest WithResolvedCaptureSequence()
+            => _sequenceResolved
+                ? this
+                : new FoxRunGeneratedTransportPublishRequest(in this, ReadCaptureSequence());
+
+        private ulong ReadCaptureSequence()
+        {
+            var captured = Source.FoxRunTransport_GetCaptureSequence(TopicIndex);
+            return captured == 0 ? _channelSequence : captured;
         }
 
         public IFoxRunGeneratedTransportSource Source { get; }
@@ -169,6 +213,7 @@ namespace Unity.FoxgloveSDK.Components
             var unavailable = 0;
             var failed = 0;
             FoxRunGeneratedTransportTargetResult[] targetResults = null;
+            var routed = request;
             var sessionCount = sessions?.Count ?? 0;
             for (var index = 0; index < sessionCount; index++)
             {
@@ -182,7 +227,7 @@ namespace Unity.FoxgloveSDK.Components
                         session.Id,
                         explicitTransportIds,
                         inheritedTransportIds)
-                    || !OwnsTopic(session, in request))
+                    || !OwnsTopic(session, in routed))
                 {
                     continue;
                 }
@@ -191,7 +236,8 @@ namespace Unity.FoxgloveSDK.Components
                 FoxRunTransportPublishResult result;
                 try
                 {
-                    result = generated.PublishGenerated(in request);
+                    routed = routed.WithResolvedCaptureSequence();
+                    result = generated.PublishGenerated(in routed);
                 }
                 catch (Exception exception)
                 {
@@ -441,6 +487,12 @@ namespace Unity.FoxgloveSDK.Components
         internal static FoxRunOrdinaryTransportFanoutResult Publish(
             IReadOnlyList<IFoxRunTransportSession> sessions,
             in FoxRunOrdinaryPayloadRequest request)
+            => Publish(sessions, inheritedTransportIds: null, in request);
+
+        internal static FoxRunOrdinaryTransportFanoutResult Publish(
+            IReadOnlyList<IFoxRunTransportSession> sessions,
+            IReadOnlyList<FoxRunTransportId> inheritedTransportIds,
+            in FoxRunOrdinaryPayloadRequest request)
         {
             var matched = 0;
             var accepted = 0;
@@ -461,6 +513,8 @@ namespace Unity.FoxgloveSDK.Components
             {
                 var session = sessions[index];
                 if (!(session is IFoxRunOrdinaryPayloadMapper mapper))
+                    continue;
+                if (!IsSelected(session.Id, inheritedTransportIds))
                     continue;
                 matched++;
                 FoxRunTransportPublishResult result;
@@ -531,6 +585,28 @@ namespace Unity.FoxgloveSDK.Components
                 rejected,
                 unavailable,
                 failed);
+        }
+
+        /// <summary>
+        /// Ordinary fan-out selection shared with demand checks: a null
+        /// inherited list selects every mapper session.
+        /// </summary>
+        internal static bool IsSelected(
+            FoxRunTransportId id,
+            IReadOnlyList<FoxRunTransportId> inheritedTransportIds)
+            => inheritedTransportIds == null
+               || Selects(id, inheritedTransportIds);
+
+        private static bool Selects(
+            FoxRunTransportId id,
+            IReadOnlyList<FoxRunTransportId> inheritedTransportIds)
+        {
+            for (var index = 0; index < inheritedTransportIds.Count; index++)
+            {
+                if (inheritedTransportIds[index] == id)
+                    return true;
+            }
+            return false;
         }
     }
 

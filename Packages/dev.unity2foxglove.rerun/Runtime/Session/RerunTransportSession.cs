@@ -7,19 +7,21 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Unity.RerunSDK.Core;
 
 namespace Unity.FoxgloveSDK.Rerun
 {
     internal sealed class RerunTransportSession :
-        IFoxRunTransportSession,
+        IFoxRunDeferredTransportSession,
         IFoxRunTransportStatusSource,
+        IFoxRunGeneratedTransportSession,
         IFoxRunOrdinaryPayloadMapper
     {
+        private RerunOutputSessionOptions _pending;
         private RerunOutputSession _output;
         private RerunOutputDiagnostics _disposedDiagnostics;
+        private readonly object _lifecycleGate = new object();
 
         internal string RecordingPath { get; }
 
@@ -51,7 +53,8 @@ namespace Unity.FoxgloveSDK.Rerun
             string rrdPath,
             int maximumQueueMessages,
             long maximumQueueBytes,
-            int shutdownTimeoutMilliseconds)
+            int shutdownTimeoutMilliseconds,
+            bool deferStart = false)
         {
             if (string.IsNullOrWhiteSpace(rrdPath))
                 throw new ArgumentException(
@@ -66,15 +69,29 @@ namespace Unity.FoxgloveSDK.Rerun
                     "..",
                     rrdPath));
             RecordingPath = CreateUniqueRecordingPath(configuredPath, generation);
-            _output = new RerunOutputSession(
-                new RerunOutputSessionOptions
-                {
-                    ApplicationId = applicationId,
-                    RrdPath = RecordingPath,
-                    MaximumQueueMessages = maximumQueueMessages,
-                    MaximumQueueBytes = maximumQueueBytes,
-                    ShutdownTimeoutMilliseconds = shutdownTimeoutMilliseconds
-                });
+            _pending = new RerunOutputSessionOptions
+            {
+                ApplicationId = applicationId,
+                RrdPath = RecordingPath,
+                MaximumQueueMessages = maximumQueueMessages,
+                MaximumQueueBytes = maximumQueueBytes,
+                ShutdownTimeoutMilliseconds = shutdownTimeoutMilliseconds
+            };
+            if (!deferStart)
+                StartOutput();
+        }
+
+        public void StartOutput()
+        {
+            lock (_lifecycleGate)
+            {
+                if (_output != null)
+                    return;
+                var options = _pending;
+                _pending = null;
+                if (options != null)
+                    _output = new RerunOutputSession(options);
+            }
         }
 
         public FoxRunTransportId Id => new FoxRunTransportId(
@@ -126,30 +143,6 @@ namespace Unity.FoxgloveSDK.Rerun
         public FoxRunTransportPublishResult Publish(
             in FoxRunTransportPublishRoute route)
         {
-            var output = _output;
-            if (output == null)
-                return FoxRunTransportPublishResult.Unavailable(
-                    "Rerun transport session has ended.");
-            if (!string.Equals(
-                    route.MessageEncoding,
-                    "scalar",
-                    StringComparison.Ordinal)
-                || route.Payload.Length != sizeof(double))
-            {
-                return FoxRunTransportPublishResult.Rejected(
-                    "FileOnly Rerun P1 accepts scalar payloads only.");
-            }
-
-            var value = BitConverter.ToDouble(route.Payload.ToArray(), 0);
-            if (!RerunTimelineBuilder.TryBuild(
-                    route.LogTimeNs,
-                    route.Sequence,
-                    out var snapshot,
-                    out var reason))
-            {
-                return FoxRunTransportPublishResult.Rejected(reason);
-            }
-
             string entityPath;
             try
             {
@@ -159,49 +152,49 @@ namespace Unity.FoxgloveSDK.Rerun
             {
                 return FoxRunTransportPublishResult.Rejected(exception.Message);
             }
-
-            var accepted = output.WriteScalar(
-                entityPath,
-                value,
-                snapshot);
-            if (accepted)
-                return FoxRunTransportPublishResult.Accepted();
-
-            var error = output.Diagnostics.LastError;
-            return FoxRunTransportPublishResult.Unavailable(
-                string.IsNullOrWhiteSpace(error)
-                    ? "Rerun output session rejected scalar write."
-                    : error);
+            return PublishMapped(entityPath, in route);
         }
+
+        internal FoxRunTransportPublishResult PublishMapped(
+            string entityPath,
+            in FoxRunTransportPublishRoute route)
+        {
+            var output = _output;
+            if (output == null)
+                return FoxRunTransportPublishResult.Unavailable(
+                    "Rerun transport session has ended.");
+            if (!route.DeliveryPolicy.Equals(FoxRunDeliveryPolicy.ProviderDefault))
+                return FoxRunTransportPublishResult.Rejected("Rerun does not support a custom delivery policy.");
+            if (!RerunTimelineBuilder.TryBuild(
+                    route.LogTimeNs,
+                    route.Sequence,
+                    out var snapshot,
+                    out var reason))
+            {
+                return FoxRunTransportPublishResult.Rejected(reason);
+            }
+
+            return RerunTransportEncoding.Write(output, entityPath, snapshot, in route);
+        }
+
+        public FoxRunTransportPublishResult PublishGenerated(
+            in FoxRunGeneratedTransportPublishRequest request)
+            => !IsRunning
+                ? FoxRunTransportPublishResult.Unavailable("Rerun output is not running.")
+                : RerunGeneratedTransportDispatch.Publish(this, in request);
 
         public bool TryMap(
             in FoxRunOrdinaryPayloadRequest request,
             out FoxRunOrdinaryPayloadContribution contribution,
             out string reason)
         {
-            contribution = default;
-            reason = string.Empty;
-            if (!(request.Value is byte)
-                && !(request.Value is sbyte)
-                && !(request.Value is short)
-                && !(request.Value is ushort)
-                && !(request.Value is int)
-                && !(request.Value is uint)
-                && !(request.Value is long)
-                && !(request.Value is ulong)
-                && !(request.Value is float)
-                && !(request.Value is double))
+            if (!request.DeliveryPolicy.Equals(FoxRunDeliveryPolicy.ProviderDefault))
             {
-                reason = "Rerun scalar mapper requires a numeric value.";
+                contribution = default;
+                reason = "Rerun does not support a custom delivery policy.";
                 return false;
             }
-            var value = Convert.ToDouble(request.Value);
-            contribution = new FoxRunOrdinaryPayloadContribution(
-                "rerun.scalar.double",
-                BitConverter.GetBytes(value),
-                "scalar",
-                string.Empty);
-            return true;
+            return RerunMappingRegistry.TryMap(request.Value, out contribution, out reason);
         }
 
         public FoxRunTransportSubscribeResult Subscribe(
@@ -211,17 +204,22 @@ namespace Unity.FoxgloveSDK.Rerun
 
         public void Dispose()
         {
-            var output = Interlocked.Exchange(ref _output, null);
-            if (output == null)
-                return;
+            lock (_lifecycleGate)
+            {
+                _pending = null;
+                var output = _output;
+                _output = null;
+                if (output == null)
+                    return;
 
-            try
-            {
-                output.Dispose();
-            }
-            finally
-            {
-                _disposedDiagnostics = output.Diagnostics;
+                try
+                {
+                    output.Dispose();
+                }
+                finally
+                {
+                    _disposedDiagnostics = output.Diagnostics;
+                }
             }
         }
 
