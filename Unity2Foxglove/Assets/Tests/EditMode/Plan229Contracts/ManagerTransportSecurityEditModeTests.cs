@@ -17,6 +17,7 @@ using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Unity2Foxglove.Ros2Bridge;
 using UnityEditor;
@@ -167,18 +168,21 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                 // 2. BuildCertificateGeneratorOptions honors EditorPrefs backend selection.
                 EditorPrefs.DeleteKey(CertificateBackendPrefKey);
                 EditorPrefs.DeleteKey(OpenSslPathPrefKey);
-                var builtInOptions = (FoxgloveLocalDevCertificateOptions)InvokeNonPublicStatic(
+                var builtInOptions = InvokeNonPublicStatic(
                     typeof(FoxgloveManagerEditor),
                     "BuildCertificateGeneratorOptions");
-                Assert.That(builtInOptions.Backend, Is.EqualTo(FoxgloveLocalDevCertificateBackend.BuiltIn));
+                Assert.That(builtInOptions, Is.Not.Null);
+                Assert.That(GetPropertyValue(builtInOptions, "Backend")?.ToString(), Is.EqualTo("BuiltIn"));
 
-                EditorPrefs.SetString(CertificateBackendPrefKey, FoxgloveLocalDevCertificateBackend.OpenSsl.ToString());
-                EditorPrefs.SetString(OpenSslPathPrefKey, Path.Combine(tempRoot, "openssl.exe"));
-                var openSslOptions = (FoxgloveLocalDevCertificateOptions)InvokeNonPublicStatic(
+                var expectedOpenSslPath = Path.Combine(tempRoot, "openssl.exe");
+                EditorPrefs.SetString(CertificateBackendPrefKey, "OpenSsl");
+                EditorPrefs.SetString(OpenSslPathPrefKey, expectedOpenSslPath);
+                var openSslOptions = InvokeNonPublicStatic(
                     typeof(FoxgloveManagerEditor),
                     "BuildCertificateGeneratorOptions");
-                Assert.That(openSslOptions.Backend, Is.EqualTo(FoxgloveLocalDevCertificateBackend.OpenSsl));
-                Assert.That(openSslOptions.OpenSslExecutablePath, Is.EqualTo(Path.Combine(tempRoot, "openssl.exe")));
+                Assert.That(openSslOptions, Is.Not.Null);
+                Assert.That(GetPropertyValue(openSslOptions, "Backend")?.ToString(), Is.EqualTo("OpenSsl"));
+                Assert.That(GetPropertyValue(openSslOptions, "OpenSslPath"), Is.EqualTo(expectedOpenSslPath));
 
                 // 3. Editor Root CA distributor starts on loopback and stops on ExitingEditMode.
                 var freePort = GetFreeLoopbackPort();
@@ -296,6 +300,29 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             }
         }
 
+        [Test]
+        public void FoxgloveRuntimeLogsNonFatalWarningWhenProtobufSchemaRegistrationThrows()
+        {
+            var setupType = Type.GetType("Foxglove.Schemas.ProtobufSchemasSetup, Unity.FoxgloveSDK.Proto", throwOnError: false);
+            Assert.That(
+                setupType,
+                Is.Not.Null,
+                "Unity.FoxgloveSDK.Proto assembly must be loaded in Unity EditMode so protobuf registration failure is exercised.");
+
+            var logger = new CapturingEditModeLogger();
+            using var transport = new PassiveEditModeTransport();
+            var throwingRegistry = new ThrowingEditModeProtobufSchemaRegistry();
+
+            using var runtime = new FoxgloveRuntime(transport, new SystemClock(), throwingRegistry, logger);
+            Assert.That(runtime, Is.Not.Null);
+            Assert.That(
+                logger.Warnings.Any(warning =>
+                    warning.IndexOf("protobuf", StringComparison.OrdinalIgnoreCase) >= 0
+                    && warning.IndexOf("injected-editmode-schema-failure", StringComparison.Ordinal) >= 0),
+                Is.True,
+                "Expected non-fatal protobuf registration warning, got: " + string.Join(" | ", logger.Warnings));
+        }
+
         private static int GetFreeLoopbackPort()
         {
             var listener = new TcpListener(IPAddress.Loopback, 0);
@@ -349,6 +376,15 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             var method = target.GetType().GetMethod(methodName, NonPublicInstance);
             Assert.That(method, Is.Not.Null, "Missing method: " + methodName);
             return method.Invoke(target, args);
+        }
+
+        private static object GetPropertyValue(object target, string name)
+        {
+            var property = target.GetType().GetProperty(
+                name,
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.That(property, Is.Not.Null, "Missing property: " + name);
+            return property.GetValue(target);
         }
 
         private static object InvokeNonPublicStatic(Type type, string methodName, params object[] args)
@@ -435,6 +471,47 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                 void IDisposable.Dispose()
                 {
                 }
+            }
+        }
+        private sealed class CapturingEditModeLogger : IFoxgloveLogger
+        {
+            internal List<string> Warnings { get; } = new List<string>();
+            internal List<string> Errors { get; } = new List<string>();
+
+            void IFoxgloveLogger.LogWarning(string message) => Warnings.Add(message ?? string.Empty);
+            void IFoxgloveLogger.LogError(string message) => Errors.Add(message ?? string.Empty);
+        }
+
+        private sealed class PassiveEditModeTransport : IFoxgloveTransport
+        {
+            private bool _isRunning;
+            bool IFoxgloveTransport.IsRunning => _isRunning;
+            event Action<uint> IFoxgloveTransport.OnClientConnected { add { } remove { } }
+            event Action<uint> IFoxgloveTransport.OnClientDisconnected { add { } remove { } }
+            event Action<uint, string> IFoxgloveTransport.OnTextReceived { add { } remove { } }
+            event Action<uint, byte[]> IFoxgloveTransport.OnBinaryReceived { add { } remove { } }
+
+            void IFoxgloveTransport.Start(string host, int port) => _isRunning = true;
+            void IFoxgloveTransport.Stop() => _isRunning = false;
+            void IDisposable.Dispose() { }
+            void IFoxgloveTransport.BroadcastText(string json) { }
+            void IFoxgloveTransport.BroadcastBinary(byte[] data) { }
+            void IFoxgloveTransport.SendText(uint clientId, string json) { }
+            void IFoxgloveTransport.SendBinary(uint clientId, byte[] data) { }
+        }
+
+        private sealed class ThrowingEditModeProtobufSchemaRegistry : ISchemaRegistry
+        {
+            void ISchemaRegistry.Register(SchemaEntry entry)
+            {
+                if (string.Equals(entry.Encoding, "protobuf", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("injected-editmode-schema-failure");
+            }
+
+            bool ISchemaRegistry.TryGetSchema(string schemaName, out SchemaEntry entry)
+            {
+                entry = default;
+                return false;
             }
         }
     }

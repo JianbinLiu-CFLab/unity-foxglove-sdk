@@ -51,18 +51,25 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
 
             var go = CreateObject("PointCloudDemandHost", active: false);
             var publisher = go.AddComponent<FoxglovePointCloudPublisher>();
-            var state = GetField<PointCloudPublishState>(publisher, "_publishState");
+            var state = GetField<object>(publisher, "_publishState");
             Assert.That(state, Is.Not.Null);
+            var tryGetPreparedDemand = state.GetType().GetMethod(
+                "TryGetPreparedDemand",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.That(tryGetPreparedDemand, Is.Not.Null);
 
-            Assert.That(state.TryGetPreparedDemand(out _, out _), Is.False);
+            var initialArgs = new object[] { false, false };
+            Assert.That((bool)tryGetPreparedDemand.Invoke(state, initialArgs), Is.False);
 
             InvokeNonPublic(publisher, "SetPreparedPublishDemand", true, false);
-            Assert.That(state.TryGetPreparedDemand(out var wsDemand, out var providerDemand), Is.True);
-            Assert.That(wsDemand, Is.True);
-            Assert.That(providerDemand, Is.False);
+            var setArgs = new object[] { false, false };
+            Assert.That((bool)tryGetPreparedDemand.Invoke(state, setArgs), Is.True);
+            Assert.That((bool)setArgs[0], Is.True);
+            Assert.That((bool)setArgs[1], Is.False);
 
             InvokeNonPublic(publisher, "ClearPreparedPublishDemand");
-            Assert.That(state.TryGetPreparedDemand(out _, out _), Is.False);
+            var clearedArgs = new object[] { false, false };
+            Assert.That((bool)tryGetPreparedDemand.Invoke(state, clearedArgs), Is.False);
         }
 
         [Test]

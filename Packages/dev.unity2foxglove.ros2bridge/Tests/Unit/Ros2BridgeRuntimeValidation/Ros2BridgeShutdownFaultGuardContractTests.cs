@@ -19,7 +19,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             new FoxRunTransportId("unity2foxglove.ros2bridge.shutdown-fault-guard-tests");
 
         [Fact]
-        public async Task WorkerLoopTreatsObjectDisposedExceptionDuringShutdownAsCleanExitWithoutFrameFailure()
+        public async Task WorkerLoopAbandonsLateConnectCleanlyOnStopAndRetainsFilteredObjectDisposedGuard()
         {
             var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
             var sink = new ShutdownDisposingSink();
@@ -39,24 +39,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             runtime.Start(enabled: true, autoConnect: true);
             Assert.True(sink.ConnectEnteredSignal.Wait(TimeSpan.FromSeconds(2)), "Worker did not enter Connect.");
 
-            // Stop sets _stopRequested and calls Disconnect(); dispose _signal before releasing Connect()
-            // so WorkerLoop hits _signal.WaitOne() -> ObjectDisposedException while ShouldStop(generation) is true.
-            var leaseField = typeof(Ros2BridgeRuntime).GetField(
-                "_run",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.NotNull(leaseField);
-            var lease = leaseField.GetValue(runtime);
-            Assert.NotNull(lease);
-            var signalField = lease.GetType().GetField(
-                "_signal",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.NotNull(signalField);
-            var signal = Assert.IsType<AutoResetEvent>(signalField.GetValue(lease));
-
+            // Stop sets _stopRequested, closes outbound scheduling, and wakes the blocked sink via Disconnect.
+            // Releasing Connect after Stop must abandon the late connection cleanly without frame failure or leak.
             var stopTask = Task.Run(() => runtime.Stop());
             Assert.True(sink.DisconnectCalledSignal.Wait(TimeSpan.FromSeconds(2)), "Stop did not wake sink via Disconnect.");
 
-            signal.Dispose();
             sink.ReleaseConnectSignal.Set();
             var completed = await Task.WhenAny(stopTask, Task.Delay(TimeSpan.FromSeconds(3)));
             Assert.Same(stopTask, completed);
@@ -68,6 +55,59 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(0L, stats.FailedFrames);
             Assert.True(string.IsNullOrEmpty(stats.LastError), "Unexpected shutdown error: " + stats.LastError);
             Assert.Equal(1, sink.ObservedDisposeCount);
+
+            // Verify compiled WorkerLoop retains the filtered ObjectDisposedException shutdown guard
+            // (catch (ObjectDisposedException) when (ShouldStop(generation))) without mutating shared _signal.
+            var workerLeaseType = typeof(Ros2BridgeRuntime).Assembly.GetType("Unity2Foxglove.Ros2Bridge.Ros2BridgeWorkerLease");
+            Assert.NotNull(workerLeaseType);
+            var workerLoop = workerLeaseType.GetMethod("WorkerLoop", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(workerLoop);
+            var body = workerLoop.GetMethodBody();
+            Assert.NotNull(body);
+            var il = body.GetILAsByteArray();
+            Assert.NotNull(il);
+            var module = workerLoop.Module;
+
+            var hasFilteredObjectDisposedShutdownClause = false;
+            foreach (var clause in body.ExceptionHandlingClauses)
+            {
+                if (clause.Flags != ExceptionHandlingClauseOptions.Filter)
+                    continue;
+
+                var filterStart = clause.FilterOffset;
+                var filterEnd = clause.HandlerOffset;
+                var checksObjectDisposed = false;
+                var callsShouldStop = false;
+                for (var i = filterStart; i + 4 < filterEnd; i++)
+                {
+                    var op = il[i];
+                    if (op != 0x75 && op != 0x28 && op != 0x6F)
+                        continue;
+
+                    var token = BitConverter.ToInt32(il, i + 1);
+                    try
+                    {
+                        if (op == 0x75 && module.ResolveType(token) == typeof(ObjectDisposedException))
+                            checksObjectDisposed = true;
+                        else if ((op == 0x28 || op == 0x6F) && module.ResolveMethod(token)?.Name == "ShouldStop")
+                            callsShouldStop = true;
+                    }
+                    catch
+                    {
+                        // Ignore non-metadata tokens encountered during linear scan.
+                    }
+                }
+
+                if (checksObjectDisposed && callsShouldStop)
+                {
+                    hasFilteredObjectDisposedShutdownClause = true;
+                    break;
+                }
+            }
+
+            Assert.True(
+                hasFilteredObjectDisposedShutdownClause,
+                "WorkerLoop must retain a filtered ObjectDisposedException shutdown clause guarded by ShouldStop.");
         }
 
         [Fact]

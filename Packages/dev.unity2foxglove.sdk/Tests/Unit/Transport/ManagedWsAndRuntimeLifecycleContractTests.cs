@@ -106,7 +106,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
 
                 releaseConnectCallback.Set();
                 Assert.True(
-                    SpinWait.SpinUntil(() => backend.GetStatsSnapshot().ActiveClientCount == 1, TimeSpan.FromSeconds(3)));
+                    WaitUntilClientPublicationCallbackCompleted(backend, expectedClientCount: 1, TimeSpan.FromSeconds(3)),
+                    "Client publication callback did not complete before broadcasting post-announce data.");
 
                 var firstReceived = ReadServerBinaryPayload(client.GetStream(), TimeSpan.FromSeconds(3));
                 Assert.Equal(controlDuringConnect, firstReceived);
@@ -209,7 +210,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
         }
 
         [Fact]
-        public void FoxgloveRuntimeProtobufRegistrationUsesCreateDelegateWithoutMethodInfoInvokeAndLogsNonFatalWarningOnFailure()
+        public void FoxgloveRuntimeProtobufRegistrationUsesCreateDelegateWithoutMethodInfoInvoke()
         {
             var registerMethod = typeof(FoxgloveRuntime).GetMethod(
                 "TryRegisterProtobufSchemas",
@@ -224,19 +225,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                 targets,
                 method => typeof(MethodBase).IsAssignableFrom(method.DeclaringType) && method.Name == nameof(MethodBase.Invoke));
 
+            // Full Unity.FoxgloveSDK.Proto throwing-registration warning behavior is verified unconditionally in
+            // ManagerTransportSecurityEditModeTests.FoxgloveRuntimeLogsNonFatalWarningWhenProtobufSchemaRegistrationThrows.
             var logger = new LifecycleCapturingLogger();
             using var transport = new PassiveLifecycleTransport();
             var throwingRegistry = new ThrowingProtobufSchemaRegistry();
 
             using var runtime = new FoxgloveRuntime(transport, new SystemClock(), throwingRegistry, logger);
             Assert.NotNull(runtime);
-            if (Type.GetType("Foxglove.Schemas.ProtobufSchemasSetup, Unity.FoxgloveSDK.Proto") != null)
-            {
-                Assert.Contains(
-                    logger.Warnings,
-                    warning => warning.Contains("protobuf", StringComparison.OrdinalIgnoreCase)
-                               && warning.Contains("injected-schema-failure", StringComparison.Ordinal));
-            }
+            Assert.Empty(logger.Errors);
         }
 
         [Fact]
@@ -483,6 +480,52 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                 payloadLen = (ext[0] << 8) | ext[1];
             }
             return ReadExactBytes(stream, payloadLen);
+        }
+
+        private static bool WaitUntilClientPublicationCallbackCompleted(
+            ManagedWsBackend backend,
+            int expectedClientCount,
+            TimeSpan timeout)
+        {
+            var admissionLockField = typeof(ManagedWsBackend).GetField(
+                "_clientAdmissionLock",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            var publicationsField = typeof(ManagedWsBackend).GetField(
+                "_clientPublications",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(admissionLockField);
+            Assert.NotNull(publicationsField);
+
+            var admissionLock = admissionLockField.GetValue(backend);
+            var publications = publicationsField.GetValue(backend) as System.Collections.IDictionary;
+            Assert.NotNull(admissionLock);
+            Assert.NotNull(publications);
+
+            return SpinWait.SpinUntil(() =>
+            {
+                if (backend.GetStatsSnapshot().ActiveClientCount != expectedClientCount)
+                    return false;
+
+                lock (admissionLock)
+                {
+                    if (publications.Count != expectedClientCount)
+                        return false;
+
+                    foreach (System.Collections.DictionaryEntry entry in publications)
+                    {
+                        var publication = entry.Value;
+                        if (publication == null)
+                            return false;
+                        var completedField = publication.GetType().GetField(
+                            "CallbackCompleted",
+                            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                        if (completedField == null || !(bool)completedField.GetValue(publication))
+                            return false;
+                    }
+
+                    return true;
+                }
+            }, timeout);
         }
 
         private static byte[] ReadExactBytes(Stream stream, int count)
