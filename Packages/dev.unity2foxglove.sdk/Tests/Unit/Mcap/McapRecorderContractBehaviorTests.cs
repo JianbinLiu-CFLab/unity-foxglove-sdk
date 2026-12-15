@@ -73,28 +73,61 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         [Fact]
         public void RecorderStatisticsTrackUlongCountsPerChannelAcrossMultipleChannels()
         {
+            var msgCountField = typeof(McapRecorder).GetField("_msgCount", BindingFlags.Instance | BindingFlags.NonPublic);
+            var serverStatesField = typeof(McapRecorder).GetField("_serverChannelWriteStates", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(msgCountField);
+            Assert.NotNull(serverStatesField);
+            Assert.Equal(typeof(ulong), msgCountField.FieldType);
+
             var output = new MemoryStream();
             using (var recorder = new McapRecorder(output, leaveOpen: true))
             {
                 recorder.AddChannel(1, "/mcap/counts/a", "json", "Counts", "jsonschema", "{}");
                 recorder.AddChannel(2, "/mcap/counts/b", "json", "Counts", "jsonschema", "{}");
                 var payload = Encoding.UTF8.GetBytes("{}");
-                for (var index = 0; index < 7; index++)
-                    recorder.WriteMessage(1, (ulong)(index + 1) * 10UL, payload);
-                for (var index = 0; index < 3; index++)
-                    recorder.WriteMessage(2, (ulong)(index + 1) * 15UL, payload);
+
+                recorder.WriteMessage(1, 10UL, payload);
+                recorder.WriteMessage(2, 15UL, payload);
+
+                var serverStates = (System.Collections.IDictionary)serverStatesField.GetValue(recorder);
+                Assert.NotNull(serverStates);
+                var channel1State = serverStates[1U];
+                Assert.NotNull(channel1State);
+
+                var seqField = channel1State.GetType().GetField("Seq", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                var channelMsgCountField = channel1State.GetType().GetField("MsgCount", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                Assert.NotNull(seqField);
+                Assert.NotNull(channelMsgCountField);
+                Assert.Equal(typeof(uint), seqField.FieldType);
+                Assert.Equal(typeof(ulong), channelMsgCountField.FieldType);
+
+                // Position channel 1 right at the 32-bit boundary so the next writes wrap uint Seq
+                // while proving internal per-channel and total statistics counters advance as ulong.
+                seqField.SetValue(channel1State, uint.MaxValue);
+                channelMsgCountField.SetValue(channel1State, (ulong)uint.MaxValue);
+                msgCountField.SetValue(recorder, (ulong)uint.MaxValue + 1UL);
+
+                recorder.WriteMessage(1, 20UL, payload);
+                recorder.WriteMessage(1, 30UL, payload);
                 recorder.Close();
             }
 
             output.Position = 0;
             using var reader = new McapIndexedReader(output, leaveOpen: true);
             Assert.NotNull(reader.Summary.Statistics);
-            Assert.Equal(10UL, reader.Summary.Statistics.MessageCount);
+            Assert.Equal((ulong)uint.MaxValue + 3UL, reader.Summary.Statistics.MessageCount);
             Assert.Equal(2U, reader.Summary.Statistics.ChannelCount);
             Assert.Equal(typeof(ulong), typeof(McapStatistics).GetField("MessageCount")?.FieldType
                 ?? typeof(McapStatistics).GetProperty("MessageCount")?.PropertyType);
-            Assert.Equal(7UL, reader.Summary.Statistics.ChannelMessageCounts[1]);
-            Assert.Equal(3UL, reader.Summary.Statistics.ChannelMessageCounts[2]);
+            Assert.Equal((ulong)uint.MaxValue + 2UL, reader.Summary.Statistics.ChannelMessageCounts[1]);
+            Assert.Equal(1UL, reader.Summary.Statistics.ChannelMessageCounts[2]);
+
+            var channel1Sequences = reader.ReadMessages()
+                .Where(m => m.ChannelId == 1)
+                .OrderBy(m => m.LogTime)
+                .Select(m => m.Sequence)
+                .ToArray();
+            Assert.Equal(new uint[] { 0u, uint.MaxValue, 0u }, channel1Sequences);
         }
 
         [Fact]
