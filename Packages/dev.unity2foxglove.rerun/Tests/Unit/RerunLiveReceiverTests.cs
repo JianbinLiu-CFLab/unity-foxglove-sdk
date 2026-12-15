@@ -1,0 +1,111 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading;
+using Unity.FoxgloveSDK.Components;
+using Unity.RerunSDK.Core;
+using UnityEngine;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.Rerun.UnitTests
+{
+    public sealed class RerunLiveReceiverTests
+    {
+        [Theory]
+        [InlineData(RerunOutputMode.LiveOnly)]
+        [InlineData(RerunOutputMode.FileAndLive)]
+        public void RestartReceiverAndPreserveCapture(RerunOutputMode mode)
+        {
+            var executable = Environment.GetEnvironmentVariable("RERUN_TEST_CLI");
+            Assert.True(File.Exists(executable), "Set RERUN_TEST_CLI to the Rerun CLI executable.");
+            var root = Path.Combine(Environment.GetEnvironmentVariable("RERUN_TEST_OUTPUT"), mode.ToString());
+            Directory.CreateDirectory(root);
+            var port = ReserveReceiverPort();
+            var provider = new GameObject("receiver-test").AddComponent<RerunTransportProvider>();
+            provider.ConfigureOutput(mode, "sensors", Path.Combine(root, "local.rrd"),
+                $"rerun+http://127.0.0.1:{port}/proxy", shutdownTimeoutMilliseconds: 5000);
+            Assert.True(provider.TryCaptureSession(17, out var session, out var reason), reason);
+            var output = Assert.IsType<RerunTransportSession>(session);
+            ulong tick = 0;
+            using (output)
+            {
+                PublishPair(output, ref tick);
+                WaitForReceiver(output, () => output.OutputDiagnostics.Live.ReconnectCount > 0);
+                for (int round = 0; round < 2; round++)
+                {
+                    var receiverPath = Path.Combine(root, $"receiver-{round}.rrd");
+                    var previous = output.OutputDiagnostics.Live;
+                    var start = new ProcessStartInfo(executable)
+                    {
+                        UseShellExecute = false, CreateNoWindow = true,
+                        ArgumentList = { "--bind", "127.0.0.1", "--port", port.ToString(), "--threads", "2",
+                            "--save", receiverPath },
+                        Environment = { ["RERUN_ANALYTICS_ENABLED"] = "false" }
+                    };
+                    using var receiver = Process.Start(start);
+                    try
+                    {
+                        WaitForReceiver(output, () => !receiver.HasExited &&
+                            output.OutputDiagnostics.Live.SentStoreInfoCount > previous.SentStoreInfoCount);
+                        var sent = output.OutputDiagnostics.Live.SentDataCount;
+                        PublishPair(output, ref tick);
+                        WaitForReceiver(output, () => output.OutputDiagnostics.Live.SentDataCount >= sent + 2);
+                        WaitForReceiver(output, () => File.Exists(receiverPath) && new FileInfo(receiverPath).Length > 256);
+                        if (round == 1) output.Dispose();
+                    }
+                    finally
+                    {
+                        if (!receiver.HasExited) receiver.Kill();
+                        Assert.True(receiver.WaitForExit(30000), "CLI process did not exit after termination.");
+                    }
+                    if (round == 0)
+                    {
+                        var reconnects = output.OutputDiagnostics.Live.ReconnectCount;
+                        PublishPair(output, ref tick);
+                        WaitForReceiver(output, () => output.OutputDiagnostics.Live.ReconnectCount > reconnects);
+                    }
+                }
+            }
+            var final = output.OutputDiagnostics;
+            File.WriteAllText(Path.Combine(root, "stats.json"), System.Text.Json.JsonSerializer.Serialize(final));
+            Assert.False(final.LiveStopTimedOut);
+            Assert.Equal((long)tick, final.LiveAccepted + final.Live.DroppedCount);
+            Assert.Equal(final.LiveAccepted, final.Live.SentDataCount + final.LiveUnsent);
+            Assert.True(final.Live.SentStoreInfoCount >= 2);
+            if (mode == RerunOutputMode.FileAndLive)
+            {
+                Assert.Equal((long)tick, final.File.Written);
+                Assert.Equal(0, final.File.Dropped);
+                Assert.False(final.File.IsFaulted);
+                Assert.Equal((int)tick, RerunIngressRecording.Decode(output.RecordingPath).Count);
+            }
+            else Assert.Empty(output.RecordingPath);
+        }
+
+        private static int ReserveReceiverPort()
+        {
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            return ((IPEndPoint)listener.LocalEndpoint).Port;
+        }
+
+        private static void PublishPair(RerunTransportSession output, ref ulong tick)
+        {
+            var scan = new global::Foxglove.LaserScan { FrameId = "lidar", EndAngle = 1d, Ranges = { 2d, 3d } };
+            foreach (object sample in new object[] { 4.5d, scan })
+                Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, sample, ++tick).Accepted);
+        }
+
+        private static void WaitForReceiver(RerunTransportSession output, Func<bool> predicate)
+        {
+            var timer = Stopwatch.StartNew();
+            while (!predicate() && timer.ElapsedMilliseconds < 45000) Thread.Sleep(50);
+            Assert.True(predicate(), System.Text.Json.JsonSerializer.Serialize(output.OutputDiagnostics));
+        }
+    }
+}

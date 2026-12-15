@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Packages/dev.unity2foxglove.rerun/Runtime/Session
-// Purpose: Owns one frozen FileOnly Rerun Provider generation.
+// Purpose: Owns one frozen Rerun Provider generation.
 
 using System;
 using System.Globalization;
@@ -15,6 +15,7 @@ namespace Unity.FoxgloveSDK.Rerun
     internal sealed class RerunTransportSession :
         IFoxRunDeferredTransportSession,
         IFoxRunTransportStatusSource,
+        IRerunProviderDiagnosticsSource,
         IFoxRunGeneratedTransportSession,
         IFoxRunIngressSession,
         IFoxRunPointCloudIngressAdmission,
@@ -28,15 +29,18 @@ namespace Unity.FoxgloveSDK.Rerun
         private readonly RerunIngressPointBudget _ingressPointBudget;
         private RerunOutputSessionOptions _pending;
         private RerunOutputSession _output;
-        private RerunOutputDiagnostics _disposedDiagnostics;
+        private RerunOutputSession _retired;
+        private readonly RerunOutputMode _mode;
         private readonly object _lifecycleGate = new object();
 
         internal string RecordingPath { get; }
 
         internal bool IsRunning => _output?.IsRunning == true;
 
-        internal RerunOutputDiagnostics Diagnostics =>
-            _output?.Diagnostics ?? _disposedDiagnostics;
+        public RerunProviderDiagnosticsSnapshot OutputDiagnostics =>
+            new RerunProviderDiagnosticsSnapshot(Generation, _mode, _output ?? _retired);
+
+        internal RerunOutputDiagnostics Diagnostics => OutputDiagnostics.File;
 
         internal RerunTransportSession(
             ulong generation,
@@ -65,9 +69,13 @@ namespace Unity.FoxgloveSDK.Rerun
             bool deferStart = false,
             Func<bool> ingressEnabled = null,
             RerunIngressPointBudget ingressPointBudget = null,
-            RerunMappingRegistry mappings = null)
+            RerunMappingRegistry mappings = null,
+            RerunOutputMode mode = RerunOutputMode.FileOnly,
+            string endpoint = null,
+            bool reconnect = true)
         {
-            if (string.IsNullOrWhiteSpace(rrdPath))
+            _mode = mode;
+            if (mode != RerunOutputMode.LiveOnly && string.IsNullOrWhiteSpace(rrdPath))
                 throw new ArgumentException(
                     "Rerun RRD path cannot be empty.",
                     nameof(rrdPath));
@@ -77,15 +85,20 @@ namespace Unity.FoxgloveSDK.Rerun
             _mappings = mappings?.Snapshot() ?? new RerunMappingRegistry();
             _ingressEnabled = ingressEnabled;
             _ingressPointBudget = ingressPointBudget ?? new RerunIngressPointBudget();
-            var configuredPath = Path.IsPathRooted(rrdPath)
+            var configuredPath = mode == RerunOutputMode.LiveOnly ? null : Path.IsPathRooted(rrdPath)
                 ? rrdPath
                 : Path.GetFullPath(Path.Combine(
                     UnityEngine.Application.dataPath,
                     "..",
                     rrdPath));
-            RecordingPath = CreateUniqueRecordingPath(configuredPath, generation);
+            RecordingPath = configuredPath == null ? string.Empty : CreateUniqueRecordingPath(configuredPath, generation);
             _pending = new RerunOutputSessionOptions
             {
+                OutputMode = mode,
+                GrpcEndpoint = endpoint,
+                Reconnect = reconnect,
+                MaximumLiveQueueMessages = maximumQueueMessages,
+                MaximumLiveQueueBytes = maximumQueueBytes,
                 ApplicationId = applicationId,
                 RrdPath = RecordingPath,
                 MaximumQueueMessages = maximumQueueMessages,
@@ -122,17 +135,24 @@ namespace Unity.FoxgloveSDK.Rerun
         public FoxRunTransportStatusSnapshot CaptureStatus(
             FoxRunTransportCapabilities selectedDirections)
         {
-            var diagnostics = Diagnostics;
-            var state = diagnostics.IsFaulted
-                ? FoxRunTransportObservedState.Failed
-                : diagnostics.IsRunning
-                    ? FoxRunTransportObservedState.Ready
-                    : FoxRunTransportObservedState.Stopped;
-            var diagnostic = string.IsNullOrEmpty(diagnostics.LastError)
+            var sinks = OutputDiagnostics;
+            var file = sinks.File;
+            var live = sinks.Live;
+            int observed = _mode == RerunOutputMode.FileAndLive ? 2 : 1;
+            int ready = file.IsRunning && !file.IsFaulted ? 1 : 0;
+            int failed = file.IsFaulted ? 1 : 0;
+            if (live.LiveState == RerunLiveState.Connected && live.SentStoreInfoCount > 0) ready++;
+            if (live.LiveState == RerunLiveState.Failed || sinks.LiveStopTimedOut) failed++;
+            var state = failed == observed ? FoxRunTransportObservedState.Failed
+                : ready == observed ? FoxRunTransportObservedState.Ready
+                : ready > 0 || failed > 0 ? FoxRunTransportObservedState.Degraded
+                : live.LiveState == RerunLiveState.Reconnecting ? FoxRunTransportObservedState.Reconnecting
+                : live.IsRunning ? FoxRunTransportObservedState.Starting
+                : FoxRunTransportObservedState.Stopped;
+            var diagnostic = string.IsNullOrEmpty(sinks.LastError)
                 ? (FoxRunTransportDiagnostic?)null
                 : new FoxRunTransportDiagnostic(
-                    "RERUN_OUTPUT",
-                    diagnostics.LastError);
+                    string.IsNullOrEmpty(file.LastError) ? "RERUN_LIVE" : "RERUN_OUTPUT", sinks.LastError);
             var rejection = _sensorRejection;
             if (!diagnostic.HasValue && rejection != null)
                 diagnostic = new FoxRunTransportDiagnostic("RERUN_SENSOR", rejection);
@@ -146,11 +166,9 @@ namespace Unity.FoxgloveSDK.Rerun
                         FoxRunTransportDirection.Publish,
                         selected: true,
                         state,
-                        observedContractCount: 1,
-                        readyContractCount:
-                            state == FoxRunTransportObservedState.Ready ? 1 : 0,
-                        failedContractCount:
-                            state == FoxRunTransportObservedState.Failed ? 1 : 0,
+                        observedContractCount: observed,
+                        readyContractCount: ready,
+                        failedContractCount: failed,
                         diagnostic)
                     : FoxRunTransportDirectionStatus.Unselected(
                         FoxRunTransportDirection.Publish),
@@ -278,18 +296,11 @@ namespace Unity.FoxgloveSDK.Rerun
             {
                 _pending = null;
                 var output = _output;
-                _output = null;
                 if (output == null)
                     return;
-
-                try
-                {
-                    output.Dispose();
-                }
-                finally
-                {
-                    _disposedDiagnostics = output.Diagnostics;
-                }
+                _retired = output;
+                _output = null;
+                output.Dispose();
             }
         }
 

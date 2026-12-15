@@ -7,6 +7,7 @@
 using System;
 using Unity.FoxgloveSDK.Components;
 using UnityEngine;
+using Unity.RerunSDK.Core;
 
 namespace Unity.FoxgloveSDK.Rerun
 {
@@ -19,6 +20,12 @@ namespace Unity.FoxgloveSDK.Rerun
         public RerunMappingRegistry Mappings { get; } = new RerunMappingRegistry();
 
         private FoxgloveManager _manager;
+        [SerializeField]
+        private RerunOutputMode _outputMode;
+        [SerializeField]
+        private string _grpcEndpoint = "rerun+http://127.0.0.1:9876/proxy";
+        [SerializeField]
+        private bool _reconnect = true;
 
         [SerializeField]
         private string _applicationId = "unity-foxglove";
@@ -54,7 +61,17 @@ namespace Unity.FoxgloveSDK.Rerun
             int maximumQueueMessages = 256,
             int maximumQueueMegabytes = 16,
             int shutdownTimeoutMilliseconds = 1000)
+            => ConfigureOutput(RerunOutputMode.FileOnly, applicationId, rrdPath, string.Empty,
+                true, maximumQueueMessages, maximumQueueMegabytes, shutdownTimeoutMilliseconds);
+
+        public void ConfigureOutput(
+            RerunOutputMode mode, string applicationId, string rrdPath, string grpcEndpoint,
+            bool reconnect = true, int maximumQueueMessages = 256, int maximumQueueMegabytes = 16,
+            int shutdownTimeoutMilliseconds = 1000)
         {
+            _outputMode = mode;
+            _grpcEndpoint = grpcEndpoint;
+            _reconnect = reconnect;
             _applicationId = applicationId;
             _rrdPath = rrdPath;
             _maximumQueueMessages = maximumQueueMessages;
@@ -107,9 +124,9 @@ namespace Unity.FoxgloveSDK.Rerun
                 candidate.StartOutput();
                 if (candidate.IsRunning)
                     return true;
-                reason = string.IsNullOrWhiteSpace(candidate.Diagnostics.LastError)
-                    ? "Rerun output session failed during initialization."
-                    : candidate.Diagnostics.LastError;
+                reason = candidate.OutputDiagnostics.LastError;
+                if (string.IsNullOrWhiteSpace(reason))
+                    reason = "Rerun output session failed during initialization.";
             }
             catch (Exception exception)
             {
@@ -149,7 +166,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 reason = "Rerun application ID cannot be empty.";
                 return false;
             }
-            if (string.IsNullOrWhiteSpace(_rrdPath))
+            if (_outputMode != RerunOutputMode.LiveOnly && string.IsNullOrWhiteSpace(_rrdPath))
             {
                 reason = "Rerun RRD path cannot be empty.";
                 return false;
@@ -175,7 +192,7 @@ namespace Unity.FoxgloveSDK.Rerun
                     ingressEnabled: () => this != null && isActiveAndEnabled,
                     ingressPointBudget: new RerunIngressPointBudget(
                         _maximumIngressPointsPerFrame, _maximumIngressPointsPerSecond),
-                    mappings: Mappings);
+                    mappings: Mappings, mode: _outputMode, endpoint: _grpcEndpoint, reconnect: _reconnect);
                 reason = string.Empty;
                 return true;
             }

@@ -1,6 +1,6 @@
 # Unity2Foxglove Rerun Adapter (`dev.unity2foxglove.rerun`)
 
-Optional FileOnly Rerun telemetry output Provider (`unity2foxglove.rerun`) for `dev.unity2foxglove.sdk`.
+Optional Rerun telemetry output Provider (`unity2foxglove.rerun`) for `dev.unity2foxglove.sdk`.
 
 ## Host Project Installation (Route A)
 
@@ -24,7 +24,7 @@ UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS
 
 This disables the duplicate copies of `Google.Protobuf` (`3.29.3`), `K4os.Compression.LZ4` (`1.3.8`), and `K4os.Hash.xxHash` (`1.0.8`) bundled inside `dev.unity2rerun.sdk` so `dev.unity2foxglove.sdk` remains the sole active owner across Editor, Win64, and Linux64 targets.
 
-## FoxRun and FileOnly output
+## FoxRun output
 
 Add the Rerun Transport Provider to the Manager GameObject. Select
 `unity2foxglove.rerun` in the Manager publish list, or select it on a topic.
@@ -63,6 +63,41 @@ counter that restarts with each Manager transport session. Ordinary sensor
 publishers supply their own sequence starting at one. MCAP assigns a separate
 per-channel sequence on recording. Drops and suppressed outputs can make
 recorded message counts differ.
+
+## Live streaming and independent recording
+
+`FileOnly` is the default. To send data to a Viewer, install the native
+dependencies for Cysharp YetAnotherHttpHandler 1.11.5 in the host project
+as described in the Rerun SDK prerequisites. Start the Viewer manually.
+Configure the provider before starting the Manager. The provider never
+launches or closes a Viewer process.
+
+```csharp
+provider.ConfigureOutput(
+    Unity.RerunSDK.Core.RerunOutputMode.FileAndLive,
+    "robot", "Captures/robot.rrd", viewerEndpoint,
+    reconnect: true, maximumQueueMessages: 256,
+    maximumQueueMegabytes: 16, shutdownTimeoutMilliseconds: 1000);
+```
+
+Use `rerun+http://127.0.0.1:<port>/proxy` with the port of the running
+Viewer. Remote endpoints require HTTPS. Use `LiveOnly` with a null path
+to omit local recording. File paths are unique per generation. Viewer
+startup and reconnect run in the background. Each new connection receives
+StoreInfo for the same recording. A disconnected Viewer can miss data.
+
+Each sink has its own count and byte budget. If only one has capacity,
+the other can drop the sample. The live sink also limits a single message
+to 4 MiB. The queue budgets exclude encoder scratch space and in-flight I/O.
+The Manager reports a degraded session when only one output is ready.
+Read `IRerunProviderDiagnosticsSource.OutputDiagnostics` from the captured
+session for each sink. `File.Written` counts completed backend writes.
+`LiveAccepted` counts admission, `Live.SentDataCount` counts completed
+local stream writes and `LiveUnsent` counts failed in-flight writes.
+`Live.DroppedCount` includes rejected and discarded queued data.
+Only the receiver can confirm what arrived. Check `File.StopTimedOut`
+and `LiveStopTimedOut` after stop. A blocked filesystem call can finish
+after the shutdown budget expires.
 
 ## Unity sensor output
 

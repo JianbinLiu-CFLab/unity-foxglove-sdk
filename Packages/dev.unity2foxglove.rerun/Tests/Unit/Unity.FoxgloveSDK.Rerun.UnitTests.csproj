@@ -29,6 +29,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Grpc.Net.Client" Version="2.76.0" />
+    <PackageReference Include="Grpc.Core.Api" Version="2.76.0" />
     <PackageReference Include="Apache.Arrow" Version="19.0.0" />
     <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
@@ -51,6 +53,7 @@
     <Compile Include="RerunAdapterUnityCompileStubs.cs" />
     <Compile Include="RerunAdapterUnitTests.cs" />
     <Compile Include="RerunMapping*.cs" />
+    <Compile Include="RerunLiveReceiverTests.cs" Condition="'$(RunRerunLiveSmoke)' == 'true'" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Generated/Messages/*.cs" LinkBase="FoxgloveMessages" />
     <Compile Include="../../../dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrReader.cs" Link="Bridge/Ros2CdrReader.cs" />
     <Compile Include="../../../dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs" Link="Bridge/Ros2CdrWriter.cs" />
@@ -70,6 +73,14 @@
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxRunTransportCoordinator.cs" Link="FoxRunTransport/FoxRunTransportCoordinator.cs" />
 
     <!-- Real Unity2Rerun headless FileOnly output facade, encoder, and RRD writer -->
+    <Compile Include="$(_RerunRuntimeDir)/Core/RerunLiveState.cs" Link="UnityRerunSdk/Core/RerunLiveState.cs" />
+    <Compile Include="$(_RerunRuntimeDir)/Core/RerunOutputMode.cs" Link="UnityRerunSdk/Core/RerunOutputMode.cs" />
+    <Compile Include="$(_RerunRuntimeDir)/Transport/RerunTransportStatsSnapshot.cs" Link="UnityRerunSdk/Transport/RerunTransportStatsSnapshot.cs" />
+    <Compile Include="$(_RerunRuntimeDir)/Transport/Grpc/RerunGrpcViewerProbe.cs" Link="UnityRerunSdk/Transport/Grpc/RerunGrpcViewerProbe.cs" />
+    <Compile Include="$(_RerunRuntimeDir)/Transport/Grpc/RerunGrpcClient.cs" Link="UnityRerunSdk/Transport/Grpc/RerunGrpcClient.cs" />
+    <Compile Include="$(_RerunRuntimeDir)/Transport/Grpc/RerunGrpcEndpoint.cs" Link="UnityRerunSdk/Transport/Grpc/RerunGrpcEndpoint.cs" />
+    <Compile Include="$(_RerunRuntimeDir)/Transport/Grpc/Protos/SdkComms.cs" Link="UnityRerunSdk/Transport/Grpc/Protos/SdkComms.cs" />
+    <Compile Include="$(_RerunRuntimeDir)/Transport/Grpc/Protos/SdkCommsGrpc.cs" Link="UnityRerunSdk/Transport/Grpc/Protos/SdkCommsGrpc.cs" />
     <Compile Include="$(_RerunRuntimeDir)/Core/IRerunBackend.cs" Link="UnityRerunSdk/Core/IRerunBackend.cs" Condition="Exists('$(_RerunRuntimeDir)/Core/RerunOutputSession.cs')" />
     <Compile Include="$(_RerunRuntimeDir)/Core/RerunRuntime.cs" Link="UnityRerunSdk/Core/RerunRuntime.cs" Condition="Exists('$(_RerunRuntimeDir)/Core/RerunOutputSession.cs')" />
     <Compile Include="$(_RerunRuntimeDir)/Core/RerunEntityPath.cs" Link="UnityRerunSdk/Core/RerunEntityPath.cs" Condition="Exists('$(_RerunRuntimeDir)/Core/RerunOutputSession.cs')" />
