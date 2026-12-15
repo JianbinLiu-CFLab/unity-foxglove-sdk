@@ -7,13 +7,17 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Foxglove.Schemas;
 using Foxglove.Schemas.Video;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
@@ -81,36 +85,71 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public async Task VideoSidecarDiagnosticStreamReaderBoundsOversizedStderrLines()
         {
-            var sidecarTypes = new[]
-            {
-                typeof(FfmpegH264EncoderSidecar),
-                typeof(FfmpegH265EncoderSidecar),
-                typeof(OpenH264EncoderSidecar)
-            };
+            const int configuredMaxBytes = 32;
+            var expectedTruncatedLine = new string('E', configuredMaxBytes) + " [truncated]";
 
-            var longLine = new string('E', 120) + "\nshort\n";
-            var payload = Encoding.UTF8.GetBytes(longLine);
+            await VerifySidecarProcessStderrConsumption(
+                sidecarFactory: () => new FfmpegH264EncoderSidecar(),
+                optionsFactory: () => new FfmpegH264EncoderOptions
+                {
+                    Width = 2,
+                    Height = 2,
+                    MaxStderrLineBytes = configuredMaxBytes,
+                    MaxStderrRetainedBytes = configuredMaxBytes
+                },
+                startStderrReader: (sidecar, process, token, _) =>
+                {
+                    var method = typeof(FfmpegH264EncoderSidecar).GetMethod(
+                        "RunStderrReader",
+                        BindingFlags.Instance | BindingFlags.NonPublic);
+                    Assert.NotNull(method);
+                    return (Task)method.Invoke(sidecar, new object[] { process, token });
+                },
+                readLastDiagnostic: sidecar => ((FfmpegH264EncoderSidecar)sidecar).LastStderrLine,
+                expectedTruncatedLine: expectedTruncatedLine,
+                expectedFollowUpLine: "short_after_truncation");
 
-            foreach (var sidecarType in sidecarTypes)
-            {
-                var readerMethod = sidecarType.GetMethod(
-                    "ReadBoundedDiagnosticStream",
-                    BindingFlags.Static | BindingFlags.NonPublic);
-                Assert.NotNull(readerMethod);
+            await VerifySidecarProcessStderrConsumption(
+                sidecarFactory: () => new FfmpegH265EncoderSidecar(),
+                optionsFactory: () => new FfmpegH265EncoderOptions
+                {
+                    Width = 2,
+                    Height = 2,
+                    MaxStderrLineBytes = configuredMaxBytes,
+                    MaxStderrRetainedBytes = configuredMaxBytes
+                },
+                startStderrReader: (sidecar, process, token, _) =>
+                {
+                    var method = typeof(FfmpegH265EncoderSidecar).GetMethod(
+                        "RunStderrReader",
+                        BindingFlags.Instance | BindingFlags.NonPublic);
+                    Assert.NotNull(method);
+                    return (Task)method.Invoke(sidecar, new object[] { process, token });
+                },
+                readLastDiagnostic: sidecar => ((FfmpegH265EncoderSidecar)sidecar).LastStderrLine,
+                expectedTruncatedLine: expectedTruncatedLine,
+                expectedFollowUpLine: "short_after_truncation");
 
-                var lines = new List<string>();
-                Action<string> capture = line => lines.Add(line);
-                using var stream = new MemoryStream(payload);
-                var task = (Task)readerMethod.Invoke(
-                    null,
-                    new object[] { stream, capture, CancellationToken.None, 32, 32 });
-                await task;
-
-                Assert.Equal(2, lines.Count);
-                Assert.EndsWith("[truncated]", lines[0], StringComparison.Ordinal);
-                Assert.True(lines[0].Length <= 32 + " [truncated]".Length);
-                Assert.Equal("short", lines[1]);
-            }
+            await VerifySidecarProcessStderrConsumption(
+                sidecarFactory: () => new OpenH264EncoderSidecar(),
+                optionsFactory: () => new OpenH264EncoderOptions
+                {
+                    Width = 2,
+                    Height = 2,
+                    MaxStderrLineBytes = configuredMaxBytes,
+                    MaxStderrRetainedBytes = configuredMaxBytes
+                },
+                startStderrReader: (sidecar, process, token, sessionId) =>
+                {
+                    var method = typeof(OpenH264EncoderSidecar).GetMethod(
+                        "RunStderrReaderForSession",
+                        BindingFlags.Instance | BindingFlags.NonPublic);
+                    Assert.NotNull(method);
+                    return (Task)method.Invoke(sidecar, new object[] { process, token, sessionId });
+                },
+                readLastDiagnostic: sidecar => ((OpenH264EncoderSidecar)sidecar).LastDiagnosticLine,
+                expectedTruncatedLine: expectedTruncatedLine,
+                expectedFollowUpLine: "short_after_truncation");
         }
 
         [Fact]
@@ -193,5 +232,117 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.NotNull(countField);
             return (int)countField.GetValue(sidecar);
         }
+
+        private static async Task VerifySidecarProcessStderrConsumption(
+            Func<ICameraVideoEncoderSidecar> sidecarFactory,
+            Func<object> optionsFactory,
+            Func<ICameraVideoEncoderSidecar, Process, CancellationToken, long, Task> startStderrReader,
+            Func<ICameraVideoEncoderSidecar, string> readLastDiagnostic,
+            string expectedTruncatedLine,
+            string expectedFollowUpLine)
+        {
+            var tempDir = Path.Combine(
+                Path.GetTempPath(),
+                "u2f-sidecar-stderr-contract-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            Process process = null;
+            using var stopCts = new CancellationTokenSource();
+            using var sidecar = sidecarFactory();
+            try
+            {
+                var childDll = Path.Combine(tempDir, "StderrEmitterChild.dll");
+                File.WriteAllBytes(childDll, StderrEmitterChildAssembly.Value);
+                File.WriteAllText(
+                    Path.ChangeExtension(childDll, ".runtimeconfig.json"),
+                    "{\"runtimeOptions\":{\"tfm\":\"net10.0\",\"framework\":{\"name\":\"Microsoft.NETCore.App\",\"version\":\"10.0.0\"}}}");
+
+                var startInfo = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
+                {
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+                startInfo.ArgumentList.Add(childDll);
+                startInfo.ArgumentList.Add(expectedFollowUpLine);
+
+                process = Process.Start(startInfo);
+                Assert.NotNull(process);
+
+                var type = sidecar.GetType();
+                const long sessionId = 42L;
+                type.GetField("_options", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(sidecar, optionsFactory());
+                type.GetField("_process", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(sidecar, process);
+                type.GetField("_sessionId", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(sidecar, sessionId);
+
+                var stderrTask = startStderrReader(sidecar, process, stopCts.Token, sessionId);
+                Assert.Equal(
+                    "FIRST_STDERR_SENT",
+                    await process.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(10)));
+
+                Assert.True(
+                    SpinWait.SpinUntil(
+                        () => string.Equals(readLastDiagnostic(sidecar), expectedTruncatedLine, StringComparison.Ordinal),
+                        TimeSpan.FromSeconds(5)),
+                    $"Sidecar {type.Name} did not publish bounded truncated stderr line. Actual: '{readLastDiagnostic(sidecar)}'");
+
+                await process.StandardInput.WriteLineAsync("NEXT");
+                await process.StandardInput.FlushAsync();
+
+                await stderrTask.WaitAsync(TimeSpan.FromSeconds(10));
+                await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
+
+                Assert.Equal(expectedFollowUpLine, readLastDiagnostic(sidecar));
+            }
+            finally
+            {
+                stopCts.Cancel();
+                if (process != null)
+                {
+                    try { if (!process.HasExited) process.Kill(); } catch (InvalidOperationException) { }
+                    try { process.WaitForExit(5000); } catch (InvalidOperationException) { }
+                    process.Dispose();
+                }
+
+                sidecar.GetType().GetField("_process", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(sidecar, null);
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
+
+        private static readonly Lazy<byte[]> StderrEmitterChildAssembly = new Lazy<byte[]>(() =>
+        {
+            const string source = @"
+using System;
+internal static class StderrEmitterProgram
+{
+    public static int Main(string[] args)
+    {
+        var followUp = args.Length > 0 ? args[0] : ""short"";
+        Console.Error.Write(new string('E', 240) + ""\n"");
+        Console.Error.Flush();
+        Console.Out.WriteLine(""FIRST_STDERR_SENT"");
+        Console.Out.Flush();
+        Console.In.ReadLine();
+        Console.Error.Write(followUp + ""\n"");
+        Console.Error.Flush();
+        return 0;
+    }
+}";
+            var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
+                .Split(Path.PathSeparator)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(path => MetadataReference.CreateFromFile(path));
+            var compilation = CSharpCompilation.Create(
+                "StderrEmitterChild",
+                new[] { CSharpSyntaxTree.ParseText(source, path: "StderrEmitterChild.cs") },
+                references,
+                new CSharpCompilationOptions(OutputKind.ConsoleApplication));
+            using var output = new MemoryStream();
+            var emit = compilation.Emit(output);
+            Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
+            return output.ToArray();
+        });
     }
 }
