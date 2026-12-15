@@ -35,6 +35,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private int _failureCount;
 
         public event Action<ImuNativeFrame> FrameReceived;
+        internal string SubscriptionTopic { get; private set; }
 
         public string Topic
         {
@@ -183,8 +184,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 {
                     var generation = _lifecycle.CurrentGeneration;
                     var slot = _slot;
+                    SubscriptionTopic = Topic;
                     _subscription = _node.CreateSubscription<Ros2ForUnityGuardedImuMessage>(
-                        Topic,
+                        SubscriptionTopic,
                         message => OnImu(message, generation, slot),
                         qosProfile.NativeProfile);
                 }

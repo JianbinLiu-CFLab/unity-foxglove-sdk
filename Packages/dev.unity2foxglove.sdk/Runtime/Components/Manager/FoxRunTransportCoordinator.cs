@@ -21,6 +21,8 @@ namespace Unity.FoxgloveSDK.Components
             _channelSequences.Clear();
             _session = session;
             _inherited = inherited ?? session?.PublishTransportIds;
+            if (session != null)
+                session.InheritedPublishIds = _inherited;
         }
 
         public void ClearSession()

@@ -12,16 +12,40 @@
     <_RerunRuntimeDir>$(UnityRerunSdkRoot)\Packages\dev.unity2rerun.sdk\Runtime</_RerunRuntimeDir>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(IncludeRos2ForUnityNative)' == 'true'">
+    <IncludeRos2ForUnityAdapter>true</IncludeRos2ForUnityAdapter>
+    <DefineConstants>$(DefineConstants);UNITY2FOXGLOVE_ROS2_FOR_UNITY;UNITY_EDITOR_WIN</DefineConstants>
+    <SdkTests>../../../dev.unity2foxglove.sdk/Tests</SdkTests>
+    <LiveHost>../../../../Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host</LiveHost>
+  </PropertyGroup>
+
+  <Import Project="$(SdkTests)/FoxgloveSdk.TestSurface.props" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
+  <ItemGroup Condition="'$(IncludeRos2ForUnityNative)' == 'true'">
+    <Compile Include="$(SdkTests)/AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" LinkBase="NativeHost" />
+    <Compile Include="$(SdkTests)/NativeCompileStubs/FoxRunCustomRos2InterfaceCompileStubs.cs" LinkBase="NativeHost" />
+    <Compile Include="$(LiveHost)/LiveRos2Facades.cs;$(LiveHost)/BridgeHarness.cs" LinkBase="NativeHost" />
+    <Compile Include="RerunMappingValueStubs.cs;RerunMappingIngressRecording.cs;RerunNativeIngressTests.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Apache.Arrow" Version="19.0.0" />
-    <PackageReference Include="Google.Protobuf" Version="3.29.3" />
     <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(IncludeRos2ForUnityNative)' != 'true'">
+    <PackageReference Include="Google.Protobuf" Version="3.29.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Protocol/FoxgloveSchemaAttribute.cs" LinkBase="Core" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveSensorMessages.cs" LinkBase="Core" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveVisualMessages.cs" LinkBase="Core" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/PointCloudFrameExtensions.cs" LinkBase="Core" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs" LinkBase="Core" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudFrame.cs" LinkBase="Core" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/Camera/SensorCompressedImageFrame.cs" LinkBase="Core" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/Imu/ImuNativeFrame.cs" LinkBase="Core" />
     <Compile Include="RerunAdapterUnityCompileStubs.cs" />
     <Compile Include="RerunAdapterUnitTests.cs" />
     <Compile Include="RerunMapping*.cs" />
@@ -30,13 +54,16 @@
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Core/Abstractions/IFoxgloveProfiler.cs" Link="Core/IFoxgloveProfiler.cs" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Core/Profiling/*.cs" LinkBase="Core" />
 
-    <!-- Real Rerun Adapter production sources -->
-    <Compile Include="../../Runtime/**/*.cs" Exclude="../../Runtime/AssemblyInfo.cs" LinkBase="RerunAdapterRuntime" />
-
     <!-- Real FoxRun transport contracts & provider registry -->
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Components/Attributes/*.cs" LinkBase="FoxRunAttributes" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunEncodingResolver.cs" Link="FoxRunTransport/FoxRunEncodingResolver.cs" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/*.cs" LinkBase="FoxRunTransport" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Real Rerun Adapter production sources -->
+    <Compile Include="../../Runtime/**/*.cs" Exclude="../../Runtime/AssemblyInfo.cs" LinkBase="RerunAdapterRuntime" />
+
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxRunTransportCoordinator.cs" Link="FoxRunTransport/FoxRunTransportCoordinator.cs" />
 
     <!-- Real Unity2Rerun headless FileOnly output facade, encoder, and RRD writer -->

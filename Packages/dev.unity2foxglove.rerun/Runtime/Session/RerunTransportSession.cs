@@ -16,8 +16,11 @@ namespace Unity.FoxgloveSDK.Rerun
         IFoxRunDeferredTransportSession,
         IFoxRunTransportStatusSource,
         IFoxRunGeneratedTransportSession,
+        IFoxRunIngressSession,
         IFoxRunOrdinaryPayloadMapper
     {
+        private readonly Func<bool> _ingressEnabled;
+        private readonly long _queueBudget;
         private RerunOutputSessionOptions _pending;
         private RerunOutputSession _output;
         private RerunOutputDiagnostics _disposedDiagnostics;
@@ -54,7 +57,8 @@ namespace Unity.FoxgloveSDK.Rerun
             int maximumQueueMessages,
             long maximumQueueBytes,
             int shutdownTimeoutMilliseconds,
-            bool deferStart = false)
+            bool deferStart = false,
+            Func<bool> ingressEnabled = null)
         {
             if (string.IsNullOrWhiteSpace(rrdPath))
                 throw new ArgumentException(
@@ -62,6 +66,8 @@ namespace Unity.FoxgloveSDK.Rerun
                     nameof(rrdPath));
 
             Generation = generation;
+            _queueBudget = maximumQueueBytes;
+            _ingressEnabled = ingressEnabled;
             var configuredPath = Path.IsPathRooted(rrdPath)
                 ? rrdPath
                 : Path.GetFullPath(Path.Combine(
@@ -175,6 +181,16 @@ namespace Unity.FoxgloveSDK.Rerun
             }
 
             return RerunTransportEncoding.Write(output, entityPath, snapshot, in route);
+        }
+
+        public FoxRunTransportPublishResult PublishIngress(in FoxRunIngressFrame frame)
+        {
+            var output = _output;
+            if (frame.Generation != Generation || output?.IsRunning != true || _ingressEnabled?.Invoke() == false)
+                return FoxRunTransportPublishResult.Unavailable("Rerun ingress is inactive.");
+            if (!RerunTimelineBuilder.TryBuild(frame.SourceTimeNs, frame.Sequence, out var time, out var reason))
+                return FoxRunTransportPublishResult.Rejected(reason);
+            return RerunIngressMapper.Write(output, in frame, time, _queueBudget);
         }
 
         public FoxRunTransportPublishResult PublishGenerated(

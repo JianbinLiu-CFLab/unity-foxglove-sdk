@@ -163,7 +163,8 @@ namespace Unity.FoxgloveSDK.Rerun
                     _maximumQueueMessages,
                     (long)_maximumQueueMegabytes * 1024L * 1024L,
                     _shutdownTimeoutMilliseconds,
-                    deferStart: true);
+                    deferStart: true,
+                    ingressEnabled: () => this != null && isActiveAndEnabled);
                 reason = string.Empty;
                 return true;
             }
