@@ -508,7 +508,8 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         [Fact]
         public void ReplayPanelHistorySnapshotCapsDeliveredMessagesAtScrubLimit()
         {
-            var totalMessages = ReplayController.ScrubHistoryMaxMessagesPerRequest + 150;
+            const int excessMessages = 150;
+            var totalMessages = ReplayController.ScrubHistoryMaxMessagesPerRequest + excessMessages;
             var path = Path.Combine(
                 Path.GetTempPath(),
                 "u2f-replay-history-cap-" + Guid.NewGuid().ToString("N") + ".mcap");
@@ -518,9 +519,8 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 using (var recorder = new McapRecorder(stream))
                 {
                     recorder.AddChannel(1, "/replay/history-cap", "json", "", "", "");
-                    var payload = Encoding.UTF8.GetBytes("{}");
                     for (var index = 1; index <= totalMessages; index++)
-                        recorder.WriteMessage(1, (ulong)index * 1_000UL, payload);
+                        recorder.WriteMessage(1, (ulong)index * 1_000UL, Encoding.UTF8.GetBytes("{\"seq\":" + index + "}"));
                     recorder.Close();
                 }
 
@@ -531,16 +531,54 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 Assert.True(controller.IsEnabled, controller.LastEnableFailureMessage);
                 controller.RegisterChannels(session);
 
+                // Direct engine query check: bounded History(...) retains only the latest requested window.
+                var directWindow = new List<McapMessage>();
+                controller.Engine.History(
+                    1_000UL,
+                    (ulong)totalMessages * 1_000UL,
+                    directWindow,
+                    maxMessages: 200,
+                    channelFilter: new HashSet<ushort> { 1 });
+                Assert.Equal(200, directWindow.Count);
+                Assert.Equal((ulong)(totalMessages - 200 + 1) * 1_000UL, directWindow[0].LogTime);
+                Assert.Equal((ulong)totalMessages * 1_000UL, directWindow[directWindow.Count - 1].LogTime);
+
                 var replayChannelId = (uint)(McapReplayEngine.ReplayChannelIdBase | 1);
                 transport.DeliverClientText(
                     1,
                     "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":1,\"channelId\":" + replayChannelId + "}]}");
 
                 controller.PublishSnapshot(session, (ulong)totalMessages * 1_000UL);
+
+                // Verify the cap was pushed down into the Engine History query itself (buffered count == 5000, not 5150)
+                // and retained the latest window [151_000..5_150_000] before drain completion.
+                var panelHistoryField = typeof(ReplayController).GetField(
+                    "_panelHistory",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(panelHistoryField);
+                var panelHistory = panelHistoryField.GetValue(controller);
+                Assert.NotNull(panelHistory);
+                var debugGetClientBuffer = panelHistory.GetType().GetMethod(
+                    "DebugGetClientBuffer",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(debugGetClientBuffer);
+                var queriedBuffer = (List<McapMessage>)debugGetClientBuffer.Invoke(panelHistory, new object[] { 1U });
+                Assert.NotNull(queriedBuffer);
+                Assert.Equal(ReplayController.ScrubHistoryMaxMessagesPerRequest, queriedBuffer.Count);
+                var expectedFirstLogTimeNs = (ulong)(excessMessages + 1) * 1_000UL;
+                var expectedLastLogTimeNs = (ulong)totalMessages * 1_000UL;
+                Assert.Equal(expectedFirstLogTimeNs, queriedBuffer[0].LogTime);
+                Assert.Equal(expectedLastLogTimeNs, queriedBuffer[queriedBuffer.Count - 1].LogTime);
+
                 for (var pump = 0; pump < 200; pump++)
                     controller.DrainPanelHistory(session);
 
                 Assert.Equal(ReplayController.ScrubHistoryMaxMessagesPerRequest, transport.BinaryMessageCount);
+                Assert.Equal(ReplayController.ScrubHistoryMaxMessagesPerRequest, transport.BinaryMessageTimestamps.Count);
+                Assert.Equal(expectedFirstLogTimeNs, transport.BinaryMessageTimestamps[0]);
+                Assert.Equal(expectedLastLogTimeNs, transport.BinaryMessageTimestamps[transport.BinaryMessageTimestamps.Count - 1]);
+                for (var i = 1; i < transport.BinaryMessageTimestamps.Count; i++)
+                    Assert.Equal(transport.BinaryMessageTimestamps[i - 1] + 1_000UL, transport.BinaryMessageTimestamps[i]);
             }
             finally
             {
@@ -707,6 +745,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         private sealed class CountingReplayTransport : IFoxgloveTransport
         {
             public int BinaryMessageCount { get; private set; }
+            public List<ulong> BinaryMessageTimestamps { get; } = new List<ulong>();
             public bool IsRunning => true;
             public event Action<uint> OnClientConnected;
             public event Action<uint> OnClientDisconnected;
@@ -719,8 +758,11 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             public void SendText(uint clientId, string json) { }
             public void SendBinary(uint clientId, byte[] data)
             {
-                if (data != null && data.Length > 0 && data[0] == ServerOpcode.MessageData)
+                if (data != null && data.Length >= BinaryEncoding.ServerMessageDataHeaderLength && data[0] == ServerOpcode.MessageData)
+                {
                     BinaryMessageCount++;
+                    BinaryMessageTimestamps.Add(BitConverter.ToUInt64(data, 5));
+                }
             }
             public void BroadcastText(string json) { }
             public void BroadcastBinary(byte[] data) { }
