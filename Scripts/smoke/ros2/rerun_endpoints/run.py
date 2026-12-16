@@ -4,12 +4,12 @@
 """Run the manual Windows Jazzy endpoint matrix from the repository root."""
 
 import argparse
-import datetime
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 from Scripts.release.rerun_integration.checks import (
     parse_nunit_results, resolve_rerun_cli, validate_three_package_dependency_gates,
@@ -23,6 +23,7 @@ from .verify import verify_capture
 
 
 PACKAGE = "dev.unity2foxglove.rerun"
+JAZZY_RUNTIME = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
 MATRIX = {
     "NativeAlone": "native", "WithWebSocket": "ws", "WithoutWebSocket": "hero",
     "AllOutputs": "all", "RetireWebSocket": "stop-web", "RetireRerun": "stop-rr",
@@ -86,9 +87,11 @@ def prepare(project: Path, upstream: Path, cache: Path) -> None:
     for name in ("BridgeRecordingTests.cs", "RerunSensorBridgeProbe.cs", "EndpointSceneLifetimeTests.cs"):
         shutil.copy2(assembly.parent / name, play)
     dependencies = {**STANDARD_UNITY_MODULES, **http_dependencies(cache)}
-    for key in ("dev.unity2foxglove.sdk", "dev.unity2foxglove.ros2forunity",
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"):
+    for key in ("dev.unity2foxglove.sdk", "dev.unity2foxglove.ros2forunity"):
         dependencies[key] = "file:" + (REPO_ROOT / "Packages" / key).as_posix()
+    runtime = project.parent / "Packages" / JAZZY_RUNTIME
+    shutil.copytree(REPO_ROOT / "Packages" / JAZZY_RUNTIME, runtime)
+    dependencies[JAZZY_RUNTIME] = "file:" + runtime.as_posix()
     dependencies["dev.unity2rerun.sdk"] = "file:" + (upstream / "Packages/dev.unity2rerun.sdk").as_posix()
     dependencies[PACKAGE] = "file:" + adapter.as_posix()
     write_json(project / "Packages/manifest.json", {"dependencies": dependencies, "testables": [PACKAGE]})
@@ -110,8 +113,10 @@ def main() -> None:
     revision = validate_three_package_dependency_gates(upstream, strict_commit=True)
     env = distro_environment(REPO_ROOT, "jazzy")
     cli = resolve_rerun_cli()
-    root = REPO_ROOT / "build/smoke/ros2/rerun" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    project = root / "project"
+    base = REPO_ROOT / "build/rr"
+    base.mkdir(parents=True, exist_ok=True)
+    root = Path(tempfile.mkdtemp(dir=base, prefix=""))
+    project = root / "unity"
     print(f"Results: {root}", flush=True)
     prepare(project, upstream, cache)
     env.update(MATRIX_DESTINATION=str(root), ROS_LOG_DIR=str(root / "ros"), ROS_DOMAIN_ID="84",

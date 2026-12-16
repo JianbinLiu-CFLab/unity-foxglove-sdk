@@ -10,7 +10,9 @@ From the repository root run
 python -B -m Scripts.smoke.ros2.rerun_endpoints.run --rerun-root "$env:UNITY2RERUN_ROOT"
 ```
 
-Use `--case WithoutWebSocket` for the Native + Rerun case or `--help` to list the other cases. Omit the filter for all 11 Native cases, the Bridge CDR check and the scene lifetime check. Each invocation creates a separate project and evidence directory below `build/smoke/ros2/rerun/`. Keep DDS domain 84 available. Discovery is local to the machine. The WebSocket client and the gRPC receivers use ephemeral loopback ports.
+Use `--case WithoutWebSocket` for the Native + Rerun case or `--help` to list the other cases. Omit the filter for all 11 Native cases, the Bridge CDR check and the scene lifetime check. Each invocation creates a separate project and evidence directory below `build/rr/`. The short path accommodates Unity's assembly updater. The project loads a copy of the Jazzy runtime from the sibling `Packages` directory where the Editor discovers runtime candidates.
+
+Keep DDS domain 84 available. Discovery is local to the machine. The WebSocket client and the gRPC receivers use ephemeral loopback ports.
 
 The scene captures a JPEG, publishes it to DDS and sends the inbound frame through the Manager router. The final delivery must have one matching frame, identical bytes and the same stamp. When WebSocket is active, the independent client must receive the Protobuf bytes recorded in MCAP. When recording is active, the RRD must pass the CLI verifier and contain distinct outbound and inbound entities. The two fault cases use local gRPC receiver processes. One terminates the first receiver and checks delivery on its replacement. The other pauses the file writer for over two seconds and checks continued live delivery. Receiver files may lack a footer after termination. Only the SDK-owned RRD is required to close cleanly.
 
