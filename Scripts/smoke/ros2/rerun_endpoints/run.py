@@ -5,6 +5,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -18,7 +19,6 @@ from Scripts.release.rerun_integration.common import (
     DEFAULT_UNITY, MACRO, REPO_ROOT, STANDARD_UNITY_MODULES, run_logged, write_json,
 )
 from Scripts.release.rerun_integration.project_files import enable_sensor_bridge, write_project_settings
-from Scripts.smoke.ros2.packaged_message_lifetime.probe_packaged_message_lifetime import distro_environment
 from .verify import verify_capture
 
 
@@ -111,7 +111,7 @@ def main() -> None:
     upstream = args.rerun_root.resolve()
     cache = (args.cache or upstream / "Unity2Rerun/Library/PackageCache").resolve()
     revision = validate_three_package_dependency_gates(upstream, strict_commit=True)
-    env = distro_environment(REPO_ROOT, "jazzy")
+    env = os.environ.copy()
     cli = resolve_rerun_cli()
     base = REPO_ROOT / "build/rr"
     base.mkdir(parents=True, exist_ok=True)

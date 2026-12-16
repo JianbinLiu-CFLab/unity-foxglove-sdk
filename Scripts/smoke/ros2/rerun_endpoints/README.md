@@ -1,6 +1,6 @@
 # Native ROS2 and Rerun endpoint checks
 
-Run this manual matrix on an idle Windows graphics host with Unity 6000.3.14f1, the packaged Jazzy runtime, and a local `ros2-windows/ros2_jazzy` distribution. Use Python with `rerun-sdk==0.31.4`, `websockets>=15`, `mcap`, `pyarrow`, `protobuf` and `Pillow`. Set `RERUN_CLI` to the matching executable if it is outside the Python scripts directory and PATH.
+Run this manual matrix on an idle Windows graphics host with Unity 6000.3.14f1 and the packaged standalone Jazzy runtime. Open a fresh shell without sourcing an external ROS2 distribution. Use Python with `rerun-sdk==0.31.4`, `websockets>=15`, `mcap`, `pyarrow`, `protobuf` and `Pillow`. Set `RERUN_CLI` to the matching executable if it is outside the Python scripts directory and PATH.
 
 The Rerun repository must be at the commit in `Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json`. Open its example project once to resolve YetAnotherHttpHandler 1.11.5, its companion package and transitive NuGet dependencies. An existing compatible Unity package cache may be supplied with `--cache`. No project Library or compiler response files are copied.
 
