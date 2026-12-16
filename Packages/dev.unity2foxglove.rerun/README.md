@@ -113,7 +113,10 @@ StoreInfo for the same recording. A disconnected Viewer can miss data.
 
 Each sink has its own count and byte budget. If only one has capacity,
 the other can drop the sample. The live sink also limits a single message
-to 4 MiB. The queue budgets exclude encoder scratch space and in-flight I/O.
+to 4 MiB. In LiveOnly, the ingress router checks the estimated size of the
+point cloud against this limit before copying it. FileAndLive can still
+record a larger cloud when the file budget permits. The queue budgets
+exclude encoder scratch space and in-flight I/O.
 The Manager reports a degraded session when only one output is ready.
 Read `IRerunProviderDiagnosticsSource.OutputDiagnostics` from the captured
 session for each sink. `File.Written` counts completed backend writes.
@@ -141,7 +144,7 @@ outputs. The adapter reads typed values before wire serialization.
 | Raw and packed point clouds | Points3D with the same XYZ and color rules as Native PointCloud2 below | Identity pose for raw clouds. VirtualLidar uses forward-left-up data. Packed scans skip declared missing rays with NaN in all three coordinates. A count mismatch rejects the scan. Draco is unsupported. |
 | LaserScan | Points3D in the scan frame | Identity pose. The projection ignores invalid and nonpositive ranges while preserving beam angles. |
 | VirtualImu | Angular velocity and linear acceleration as scalar axes, plus valid orientation as Transform3D | Samples use the shared sensor clock. Components enter the queue separately. |
-| SceneUpdate | Boxes3D with half sizes and LineStrips3D with transformed vertices | Named, frame-attached permanent entities. Keep the same frame for an entity ID on a topic. Each replacement writes both child paths, using empty batches to clear removed boxes or lines. Use unindexed line strips with a single color. No deletion, expiry, indexed geometry, line width or other primitives. |
+| SceneUpdate | Boxes3D with half sizes and LineStrips3D with transformed vertices | Named, permanent entities with `frame_locked=true`. Enable **Frame Locked** on the cube publisher to follow its frame. The default is off. Rerun rejects the whole update if any entity needs a fixed pose at its capture time. Keep the same frame for an entity ID on a topic. Each replacement writes both child paths, using empty batches to clear removed boxes or lines. Use unindexed line strips with a single color. No deletion, expiry, indexed geometry, line width or other primitives. |
 
 Frame path segments keep ASCII letters and digits. Other UTF-8 bytes use
 `_HH` escapes. Forward-left-up coordinates map to `(-y, z, -x)`. The

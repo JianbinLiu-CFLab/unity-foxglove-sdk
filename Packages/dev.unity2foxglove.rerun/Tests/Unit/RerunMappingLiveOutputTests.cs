@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity.RerunSDK.Core;
 using UnityEngine;
 using Xunit;
@@ -13,6 +17,49 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
 {
     public sealed class RerunMappingLiveOutputTests
     {
+        [Fact]
+        public void LiveMessageLimitAppliesBeforeCloudCopyOnlyWhenThereIsNoFileSink()
+        {
+            const int points = 4 * 1024 * 1024 / 32;
+            const int budget = 16 * 1024 * 1024;
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            var endpoint = $"rerun+http://{listener.LocalEndpoint}/proxy";
+            using var live = new RerunTransportSession(17, "points", null, 16, (long)budget, 200,
+                mode: RerunOutputMode.LiveOnly, endpoint: endpoint);
+            var sessions = new IFoxRunTransportSession[] { live };
+            using var snapshot = new FoxRunTransportSessionSnapshot(17, sessions, null, sessions);
+            var router = new FoxRunIngressRouter(new FoxRunTransportId("ros2.native"),
+                new FoxRunTransportId("unity2foxglove.r2fu"));
+            using var probe = new PackedPointCloudFrame(
+                1, "lidar", 1, points + 1, new UnreadableLiveFields(), 3, new byte[(points + 1) * 3], true, "/scan");
+            var result = router.Publish(snapshot, probe, probe.Data.Length);
+            Assert.Equal(1, result.Rejected);
+            Assert.Equal(0, result.Failed);
+            Assert.Equal(FoxRunTransportRouteResultState.Accepted, live.TryAdmitPointCloud(points, 3 * points).State);
+            using var dual = new RerunTransportSession(18, "points", Path.Combine(Path.GetTempPath(), "dual.rrd"),
+                16, (long)budget, 5000, mode: RerunOutputMode.FileAndLive, endpoint: "invalid");
+            try
+            {
+                Assert.Equal(FoxRunTransportRouteResultState.Accepted, dual.TryAdmitPointCloud(points + 1, probe.Data.Length).State);
+            }
+            finally
+            {
+                dual.Dispose();
+                if (!dual.Diagnostics.StopTimedOut)
+                    File.Delete(dual.RecordingPath);
+            }
+        }
+
+        private sealed class UnreadableLiveFields : IReadOnlyList<PointCloudPackedField>
+        {
+            public int Count => throw new InvalidOperationException("Unexpected cloud copy");
+            public PointCloudPackedField this[int index] => throw new InvalidOperationException();
+            public IEnumerator<PointCloudPackedField> GetEnumerator()
+                => throw new InvalidOperationException();
+            System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+        }
+
         [Fact]
         public void InvalidViewerAddressKeepsRecordingAndReportsEachSink()
         {

@@ -81,7 +81,6 @@ namespace Unity.FoxgloveSDK.Rerun
                     nameof(rrdPath));
 
             Generation = generation;
-            _queueBudget = maximumQueueBytes;
             _mappings = mappings?.Snapshot() ?? new RerunMappingRegistry();
             _ingressEnabled = ingressEnabled;
             _ingressPointBudget = ingressPointBudget ?? new RerunIngressPointBudget();
@@ -105,6 +104,9 @@ namespace Unity.FoxgloveSDK.Rerun
                 MaximumQueueBytes = maximumQueueBytes,
                 ShutdownTimeoutMilliseconds = shutdownTimeoutMilliseconds
             };
+            _queueBudget = mode == RerunOutputMode.LiveOnly
+                ? Math.Min(maximumQueueBytes, _pending.MaximumLiveMessageBytes)
+                : maximumQueueBytes;
             if (!deferStart)
                 StartOutput();
         }

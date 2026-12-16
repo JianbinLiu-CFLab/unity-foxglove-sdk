@@ -14,6 +14,28 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
     public sealed class RerunMappingSceneTests
     {
         [Fact]
+        public void UnlockedEntityRejectsTheWholeUpdateBeforeAttachingAnyGeometry()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    var unlocked = SceneFixture();
+                    unlocked.Id = "unlocked";
+                    unlocked.FrameLocked = false;
+                    var scene = new Msg.SceneUpdate { Entities = { SceneFixture(), unlocked } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 1).Rejected);
+                    Assert.Contains("frame_locked", output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic.Value.Message);
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, 2.5, 2).Accepted);
+                }
+                Assert.Equal(2.5, Assert.Single(RerunIngressRecording.Decode(output.RecordingPath)).Scalar);
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
+        [Fact]
         public void SceneEntityUsesHalfExtentsAndRotatesAndTranslatesLineVerticesInFrameSpace()
         {
             var output = SceneSession();
@@ -133,7 +155,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             var color = new Msg.Color { R = 1, G = 0.5, A = 1 };
             return new Msg.SceneEntity
             {
-                Id = "arm/1", FrameId = "base",
+                Id = "arm/1", FrameId = "base", FrameLocked = true,
                 Cubes = { new Msg.CubePrimitive
                 {
                     Pose = pose, Color = color, Size = new Msg.Vector3 { X = 2, Y = 4, Z = 6 }

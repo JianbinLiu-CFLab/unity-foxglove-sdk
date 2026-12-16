@@ -97,6 +97,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 var cube = AttachPublisher<FoxgloveSceneCubePublisher>(rig, manager, "/scene");
                 AssignSensor(cube, "_frameId", "eye");
                 AssignSensor(cube, "_entityId", "target");
+                AssignSensor(cube, "_frameLocked", true);
                 var scan = AttachPublisher<FoxgloveLaserScanPublisher>(rig, manager, "/scan");
                 AssignSensor(scan, "_frameId", "eye");
                 var cloud = AttachPublisher<FoxglovePointCloudPublisher>(rig, manager, "/points");

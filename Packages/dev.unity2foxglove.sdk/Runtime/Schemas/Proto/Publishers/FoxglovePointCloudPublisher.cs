@@ -400,10 +400,10 @@ namespace Unity.FoxgloveSDK.Components
             _pendingFrameSlot.ResetReplacementWarning();
             if (frame == null || frame.GetPointCount() == 0) return;
 
-            SetPreparedPublishDemand(publishWebSocket, publishProvider,
-                pendingFrame == null && _manager.ActiveOutputCoordinateMode == CoordinateMode.LeftHand);
+            SetPreparedPublishDemand(publishWebSocket, publishProvider);
             try
             {
+                _preparedUnityLeftHanded = pendingFrame == null && _manager.ActiveOutputCoordinateMode == CoordinateMode.LeftHand;
                 PublishPreparedFrame(frame, unixNs, packedLayout);
                 _diagnostics.LogIfReady(_logPerformanceDiagnostics, LogPointCloudDiagnosticMessage);
             }
@@ -520,9 +520,9 @@ namespace Unity.FoxgloveSDK.Components
 
 
 
-        private void SetPreparedPublishDemand(bool publishWebSocket, bool publishProvider, bool unityLeftHanded = false)
+        private void SetPreparedPublishDemand(bool publishWebSocket, bool publishProvider)
         {
-            _preparedUnityLeftHanded = unityLeftHanded;
+            _preparedUnityLeftHanded = false;
             _publishState.SetPreparedDemand(publishWebSocket, publishProvider);
         }
 
