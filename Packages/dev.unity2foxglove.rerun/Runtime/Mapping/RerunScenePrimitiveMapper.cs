@@ -35,6 +35,9 @@ namespace Unity.FoxgloveSDK.Rerun
                     || entity.Lifetime != null && (entity.Lifetime.Seconds != 0 || entity.Lifetime.Nanos != 0))
                     return Result.Rejected("Unsupported scene primitive, lifetime or missing frame or entity ID.");
 
+                if (!entity.FrameLocked)
+                    return Result.Rejected("Rerun scene geometry requires frame_locked=true to follow its frame.");
+
                 var path = RerunSensorMapper.SensorPath(entity.FrameId, "scene", topic)
                     + "/" + RerunIngressMapper.FrameSegment(entity.Id);
                 if (shapes.ContainsKey(path))
