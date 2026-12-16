@@ -22,5 +22,5 @@ The disk and live senders have separate bounded queues. Full queues drop or reje
 - Use finite scalars. Integer precision is limited to the inclusive range from −2^53 to 2^53. TextLog accepts up to 64 KiB of UTF-8.
 - Use JPEG for Unity camera output. Raw RGB, H.264, H.265 and Draco are unsupported. Native compressed-image ingress accepts JPEG and PNG.
 - Native point clouds reject invalid coordinates as a whole. Intensity can map to grayscale. The original intensity channel is not preserved. IMU components are admitted separately.
-- Scene updates support permanent named boxes and uniform-color line strips. Deletion, expiry, indexed geometry and other primitive types are unsupported.
+- Scene updates support permanent named boxes and uniform-color line strips that follow their frame. Enable **Frame Locked** on the cube publisher. An unlocked entity rejects the whole Rerun update because it would need a fixed pose at capture time. Deletion, expiry, indexed geometry and other primitive types are unsupported.
 - The Windows sample uses one Manager. The adapter excludes WebGL. See the [sensor table](../../README.md#unity-sensor-output) for the full mapping limits.

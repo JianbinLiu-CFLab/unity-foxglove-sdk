@@ -18,7 +18,9 @@ Never align unrelated clocks by their integer values. Use separate Native router
 
 ## Interpret positions
 
-Unity positions map to `(x, y, -z)` and rotations to `(-x, -y, z, w)`. The camera optical frame adds a half-turn around X. Native ROS forward-left-up vectors and the vector part of IMU quaternions map to `(-y, z, -x)`. The quaternion scalar stays unchanged. Apply each conversion once. Supply matching frame IDs for camera intrinsics and images.
+Unity positions map to `(x, y, -z)` and rotations to `(-x, -y, z, w)`. The camera optical frame adds a half-turn around X. Native ROS forward-left-up vectors and the vector part of IMU quaternions map to `(-y, z, -x)`. The quaternion scalar stays unchanged. Apply each conversion once. Supply matching frame IDs for camera intrinsics and images. The adapter repeats the optical rotation at the capture time of a delayed image if it predates the first rotation. Intrinsics keep their own calibration timestamps.
+
+VirtualImu reports absolute rotation. Look under `sensors/imu/<frame>/<topic>/orientation` for the world-space quaternion. The separate path prevents a moving parent frame from rotating the measurement a second time. Acceleration and angular velocity remain body-frame measurements.
 
 ## Register a conversion
 
