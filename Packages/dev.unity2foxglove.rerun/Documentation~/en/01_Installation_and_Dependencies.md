@@ -42,6 +42,8 @@ FileOnly works without a Viewer or HTTP/2 package. For live output, merge the fo
 }
 ```
 
+For IL2CPP live builds keep the handler's constructor and `Http2Only` property available to reflection. The imported sample includes a [link.xml](../../Samples~/MultiEndpointTelemetry/link.xml). In other projects merge its Cysharp assembly entry into a linker descriptor under `Assets`.
+
 Start Rerun Viewer 0.31.4 separately. Use the port the Viewer reports in the provider endpoint, for example `rerun+http://127.0.0.1:9876/proxy`. Keep plaintext traffic on loopback. The provider never launches or owns the Viewer.
 
 ## Return to core only
