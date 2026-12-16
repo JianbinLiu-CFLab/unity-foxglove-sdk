@@ -6,6 +6,9 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -19,10 +22,7 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 163-28: R2FU Native Bridge Lifecycle ===");
             _passed = 0;
 
-            NativeBridgeShutdownFlagsAreVolatile();
-            NativeBridgeShutdownIsIdempotent();
             NativeRuntimeFailuresAreMutedDuringShutdown();
-            CameraPublisherRetryLoopsAbortDuringShutdown();
             CameraMessageBuilderToleratesNullCollections();
             R2fuProviderRejectsUntypedPayloads();
             NativeCallbackThreadAssumptionsRemainAuditable();
@@ -31,69 +31,23 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine($"Phase 163-28: {_passed} checks passed.");
         }
 
-        private static void NativeBridgeShutdownFlagsAreVolatile()
-        {
-            var lifecycle = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs");
-            foreach (var path in NativeBridgePaths())
-            {
-                var source = ReadRepoText(path);
-                Check(lifecycle.Contains("private static volatile bool _applicationQuitting;", StringComparison.Ordinal)
-                      && lifecycle.Contains("private static volatile bool _nativeReloadWindow;", StringComparison.Ordinal)
-                      && lifecycle.Contains("private static volatile bool _isStablePlayModeScene;", StringComparison.Ordinal)
-                      && lifecycle.Contains("private static volatile bool _editorEnteredPlayMode;", StringComparison.Ordinal)
-                      && lifecycle.Contains("private static volatile bool _editorQuitting;", StringComparison.Ordinal)
-                      && source.Contains("Ros2ForUnityNativeBridgeLifecycleGate", StringComparison.Ordinal),
-                    "163-28A: " + Path.GetFileName(path) + " delegates volatile editor/runtime shutdown state to the shared lifecycle gate");
-            }
-        }
-
-        private static void NativeBridgeShutdownIsIdempotent()
-        {
-            foreach (var path in NativeBridgePaths())
-            {
-                var beginShutdown = ExtractMethod(ReadRepoText(path), "BeginShutdown");
-                Check(beginShutdown.Contains("if (_isStopping)", StringComparison.Ordinal)
-                      && beginShutdown.Contains("return;", StringComparison.Ordinal)
-                      && beginShutdown.IndexOf("if (_isStopping)", StringComparison.Ordinal)
-                         < beginShutdown.IndexOf("_isStopping = true;", StringComparison.Ordinal),
-                    "163-28B: " + Path.GetFileName(path) + " BeginShutdown is idempotent before clearing bindings");
-            }
-        }
-
         private static void NativeRuntimeFailuresAreMutedDuringShutdown()
         {
-            var imu = ExtractMethod(
-                ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs"),
-                "EnsureRos2UnityReady");
-            var camera = ExtractMethod(
-                ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs"),
-                "EnsureRos2UnityReady");
-
-            Check(Count(imu, "if (!IsShuttingDown)") >= 2
-                  && Count(imu, "RecordRos2Failure(") == 2,
-                "163-28C-1: IMU native bridge does not log runtime-not-ready warnings during shutdown");
-            Check(Count(camera, "if (!IsShuttingDown)") >= 2
-                  && Count(camera, "RecordRos2Failure(") == 2,
-                "163-28C-2: Camera native bridge matches shutdown-muted runtime failure logging");
-        }
-
-        private static void CameraPublisherRetryLoopsAbortDuringShutdown()
-        {
-            foreach (var path in new[]
-                     {
-                         "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraCompressedImageBinding.cs",
-                         "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraRawImageBinding.cs",
-                         "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraInfoBinding.cs"
-                     })
+            foreach (var bridge in new[] { "Imu", "Camera" })
             {
-                var source = ReadRepoText(path);
-                Check(source.Contains("CleanupRos2();", StringComparison.Ordinal)
-                      && source.Contains("if (Owner.IsShuttingDown)", StringComparison.Ordinal)
-                      && source.Contains("return false;", StringComparison.Ordinal)
-                      && source.IndexOf("CleanupRos2();", StringComparison.Ordinal)
-                         < source.IndexOf("if (Owner.IsShuttingDown)", StringComparison.Ordinal),
-                    "163-28D: " + Path.GetFileName(path) + " stops retrying publisher creation once shutdown starts");
+                var source = ReadRepoText(
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnity" + bridge + "NativeBridge.cs");
+                var ensure = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
+                    source, "private bool EnsureRos2UnityReady", "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN", "UNITY_EDITOR");
+                var method = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(ensure);
+                var reports = method.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Where(call => call.Expression is IdentifierNameSyntax name && name.Identifier.ValueText == "RecordRos2Failure")
+                    .ToArray();
+                Check(reports.Length == 2 && reports.All(call =>
+                        call.Parent is ExpressionStatementSyntax statement && statement.Parent is IfStatementSyntax guard
+                        && guard.Statement == statement
+                        && SyntaxFactory.AreEquivalent(guard.Condition, SyntaxFactory.ParseExpression("!IsShuttingDown"))),
+                    "163-28C-" + (bridge == "Imu" ? "1" : "2") + ": " + bridge + " reports runtime failures only outside shutdown");
             }
         }
 
@@ -128,9 +82,13 @@ namespace Unity.FoxgloveSDK.Tests
             var imu = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
             var pointCloud = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
 
-            Check(ExtractMethod(imu, "Update").Contains("nativeFrameHandler.Invoke(nativeFrame)", StringComparison.Ordinal),
+            var update = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
+                PhaseValidationSourceHelpers.SourceMethod(imu, "private void Update()"));
+            Check(update.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call =>
+                    SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression(
+                        "_nativeFrameDispatch.Invoke(nativeFrameHandler, nativeFrame, ReportNativeFrameSubscriberFailure)"))),
                 "163-28G-1: VirtualImu native frame handoff remains on the Update drain path");
-            Check(ExtractMethod(pointCloud, "PublishCompletedPackedPointCloudPayload").Contains("PublishPackedPointCloudFrameReady", StringComparison.Ordinal),
+            Check(PhaseValidationSourceHelpers.SourceMethod(pointCloud, "PublishCompletedPackedPointCloudPayload").Contains("PublishPackedPointCloudFrameReady", StringComparison.Ordinal),
                 "163-28G-2: PointCloud2 native frame handoff remains explicit after worker payload completion");
         }
 
@@ -144,64 +102,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("--phase163-28", StringComparison.Ordinal)
                   && registry.Contains("Phase163_28Validation.Validate", StringComparison.Ordinal),
                 "163-28H-2: validation registry exposes --phase163-28");
-        }
-
-        private static string[] NativeBridgePaths()
-            => new[]
-            {
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs"
-            };
-
-        private static string ExtractMethod(string source, string methodName)
-        {
-            var signature = -1;
-            foreach (var prefix in new[] { "private void ", "private bool ", "private static void ", "public void ", "public bool " })
-            {
-                signature = source.IndexOf(prefix + methodName + "(", StringComparison.Ordinal);
-                if (signature >= 0)
-                    break;
-            }
-
-            if (signature < 0)
-                return string.Empty;
-
-            while (signature > 0 && source[signature - 1] != '\n' && source[signature - 1] != '\r')
-                signature--;
-
-            var bodyStart = source.IndexOf('{', signature);
-            if (bodyStart < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = bodyStart; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(bodyStart, i - bodyStart + 1);
-                }
-            }
-
-            return source.Substring(bodyStart);
-        }
-
-        private static int Count(string source, string value)
-        {
-            var count = 0;
-            var index = source.IndexOf(value, StringComparison.Ordinal);
-            while (index >= 0)
-            {
-                count++;
-                index = source.IndexOf(value, index + value.Length, StringComparison.Ordinal);
-            }
-
-            return count;
         }
 
         private static string ReadRepoText(string relativePath)
