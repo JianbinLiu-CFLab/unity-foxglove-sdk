@@ -43,6 +43,8 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
             var recorded = paired ? ReadSensorsMcap(files.Single()) : null;
             if (paired)
             {
+                var scene = global::Foxglove.SceneUpdate.Parser.ParseFrom(recorded["/scene"].Data);
+                Assert.That(scene.Entities.Single().FrameLocked, Is.True);
                 var image = global::Foxglove.CompressedImage.Parser.ParseFrom(recorded["/image"].Data);
                 Assert.That(image.Data.ToByteArray(), Is.EqualTo(nativeImage));
                 Assert.That(recorded["/imu"].LogTime, Is.EqualTo(nativeImu));
