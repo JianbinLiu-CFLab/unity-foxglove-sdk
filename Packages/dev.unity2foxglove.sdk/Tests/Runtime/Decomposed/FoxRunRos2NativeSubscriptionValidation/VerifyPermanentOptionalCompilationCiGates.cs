@@ -446,6 +446,15 @@ namespace Unity.FoxgloveSDK.Tests
             return method;
         }
 
+        private static int CountOccurrences(string source, string value)
+        {
+            if (value.StartsWith("if (", StringComparison.Ordinal) && value.EndsWith(")", StringComparison.Ordinal))
+                return CountAstIfConditions(source, value.Substring(4, value.Length - 5));
+            if (value.Length >= 2 && value[0] == '"' && value[value.Length - 1] == '"')
+                return CountAstStringLiterals(source, value.Substring(1, value.Length - 2));
+            return CountAstExpressions(source, value);
+        }
+
         private static int CountAstStringLiterals(string source, string literalValue)
         {
             var root = CSharpSyntaxTree.ParseText(

@@ -192,7 +192,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && OccursBefore(observe, "currentFingerprint == _lastObservedFingerprint", "TryParseBurstValue(")
                   && probe.Contains("private bool CanEmitMarker", StringComparison.Ordinal)
                   && probe.Contains("!_evidenceComplete", StringComparison.Ordinal)
-                  && CountAstIfConditions(probe, "CanEmitMarker") >= 6,
+                  && CountOccurrences(probe, "if (CanEmitMarker)") >= 6,
                 "manual probe retains only bounded Inspector strings, fingerprints unchanged values, and stops constructing capped evidence markers");
 
             Check(!string.IsNullOrEmpty(probeGuid)
@@ -231,7 +231,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && sample.Contains("geometry_msgs.msg.Twist", StringComparison.Ordinal)
                   && sample.Contains("sensor_msgs.msg.Joy", StringComparison.Ordinal)
                   && sample.Contains("sensor_msgs.msg.Imu", StringComparison.Ordinal)
-                  && CountAstExpressions(
+                  && CountOccurrences(
                       sample,
                       "FoxRunRos2TransportProvider.IdValue") == 4
                   && !sample.Contains("FoxRunEndpoint", StringComparison.Ordinal)
