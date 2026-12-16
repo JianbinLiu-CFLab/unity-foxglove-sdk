@@ -25,7 +25,7 @@
     <Compile Include="$(SdkTests)/AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" LinkBase="NativeHost" />
     <Compile Include="$(SdkTests)/NativeCompileStubs/FoxRunCustomRos2InterfaceCompileStubs.cs" LinkBase="NativeHost" />
     <Compile Include="$(LiveHost)/LiveRos2Facades.cs;$(LiveHost)/BridgeHarness.cs" LinkBase="NativeHost" />
-    <Compile Include="RerunMappingValueStubs.cs;RerunMappingIngressRecording.cs;RerunNativeIngressTests.cs" />
+    <Compile Include="RerunMappingValueStubs.cs;RerunMappingIngressRecording.cs;RerunNativeIngressTests.cs;RerunNativeIngressTestsClock.cs" />
   </ItemGroup>
 
   <ItemGroup>
