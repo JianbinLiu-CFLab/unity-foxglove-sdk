@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void SyncJpegFallbackUpdatesPublishTimeForEverySuccessfulPath()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
-            var method = ExtractMethod(source, "private void PublishJpegFrame(AsyncGPUReadbackRequest req, CameraCaptureIdentity identity");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "private void PublishJpegFrame(AsyncGPUReadbackRequest req, CameraCaptureIdentity identity");
 
             Check(CountOccurrences(method, "_lastPublishedCaptureUnixNs = identity.TimestampNs") >= 4,
                 "140-14A-1: synchronous JPEG fallback updates publish order after every successful output path");
@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void OutputModeWarningIsNotLoggedFromPropertyGetter()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var property = ExtractBlock(source, "private CameraOutputMode ResolvedOutputMode");
+            var property = PhaseValidationSourceHelpers.SourceProperty(source, "private CameraOutputMode ResolvedOutputMode");
 
             Check(!property.Contains("Debug.LogWarning", StringComparison.Ordinal)
                   && source.Contains("WarnIfRuntimeOutputModeSwitchIgnored", StringComparison.Ordinal),
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VideoFrameFactoryNullCheckRunsBeforeOtherValidation()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            var method = ExtractMethod(
+            var method = PhaseValidationSourceHelpers.SourceMethod(
                 source.Replace("\r\n", "\n", StringComparison.Ordinal),
                 "public CameraVideoSubmitResult SubmitVideoFrame<TFrameBytes>(\n            TFrameBytes frameBytes,\n            CameraCaptureIdentity identity)");
 
@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VideoFrameSubmitAvoidsPerFrameClosure()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs");
-            var method = ExtractMethod(
+            var method = PhaseValidationSourceHelpers.SourceMethod(
                 source.Replace("\r\n", "\n", StringComparison.Ordinal),
                 "private void SubmitVideoFrame(\n            AsyncGPUReadbackRequest req,\n            CameraVideoOutputProfile profile,\n            CameraCaptureIdentity identity)");
 
@@ -135,8 +135,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CameraDemandChecksReuseResolvedProfile()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var lateUpdate = ExtractMethod(source, "private void LateUpdate");
-            var readback = ExtractMethod(source, "private void OnReadbackComplete");
+            var lateUpdate = PhaseValidationSourceHelpers.SourceMethod(source, "private void LateUpdate");
+            var readback = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnReadbackComplete");
 
             Check(lateUpdate.Contains("HasSensorCompressedImageDemand(profile)", StringComparison.Ordinal)
                   && readback.Contains("HasSensorCompressedImageDemand(profile)", StringComparison.Ordinal)
@@ -162,41 +162,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("\"--phase140-14\"", StringComparison.Ordinal)
                   && registry.Contains("Phase140_14Validation.Validate", StringComparison.Ordinal),
                 "140-14I-2: validation registry exposes --phase140-14");
-        }
-
-        private static string ExtractMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Check(start >= 0, "Phase 140-14 validation helper found method: " + signature);
-            return ExtractBlock(source, start);
-        }
-
-        private static string ExtractBlock(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Check(start >= 0, "Phase 140-14 validation helper found block: " + signature);
-            return ExtractBlock(source, start);
-        }
-
-        private static string ExtractBlock(string source, int start)
-        {
-            var brace = source.IndexOf('{', start);
-            Check(brace >= 0, "Phase 140-14 validation helper found opening brace");
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unable to extract source block.");
         }
 
         private static int CountOccurrences(string source, string needle)

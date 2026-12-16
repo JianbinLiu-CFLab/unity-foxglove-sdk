@@ -6,6 +6,8 @@
 
 using System;
 using System.IO;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -65,19 +67,23 @@ namespace Unity.FoxgloveSDK.Tests
         private static void PublishBoundaryRecordsJsonProtobufAndRos2()
         {
             var publishing = PhaseValidationSourceHelpers.ReadFoxgloveManagerPublishingSources();
-            Check(MethodContains(publishing, "public void PublishJson", "_runtime.PublishJson(channelId, message, logTimeNs);")
-                  && MethodContains(publishing, "public void PublishJson", "RecordPublishCadence(topic, JsonEncoding);"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(publishing, "public void PublishJson", "_runtime.PublishJson(channelId, message, logTimeNs);")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(publishing, "public void PublishJson", "RecordPublishCadence(topic, JsonEncoding);"),
                 "140H-2A: JSON publish path records cadence after successful publish");
-            Check(MethodContains(publishing, "public void PublishProto", "_runtime.Publish(channelId, payload ?? System.Array.Empty<byte>(), logTimeNs);")
-                  && MethodContains(publishing, "public void PublishProto", "RecordPublishCadence(topic, ProtobufEncoding);"),
+            var entry = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
+                PhaseValidationSourceHelpers.SourceMethod(publishing, "public void PublishProto("));
+            Check(SyntaxFactory.AreEquivalent(entry.ExpressionBody?.Expression,
+                      SyntaxFactory.ParseExpression(@"PublishProtoCore(topic, schemaName, payload, logTimeNs, ""public API"")"))
+                  && PhaseValidationSourceHelpers.SourceMethodContains(publishing, "private void PublishProtoCore(", "_runtime.Publish(channelId, payload ?? System.Array.Empty<byte>(), logTimeNs);")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(publishing, "private void PublishProtoCore(", "RecordPublishCadence(topic, ProtobufEncoding);"),
                 "140H-2B: protobuf publish path records cadence after successful publish");
             var providers = Read(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-            Check(MethodContains(
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(
                       providers,
                       "public FoxRunTransportPublishResult PublishOrdinaryTransport(",
                       "return session.Publish(in route);")
-                  && !MethodContains(
+                  && !PhaseValidationSourceHelpers.SourceMethodContains(
                       providers,
                       "public FoxRunTransportPublishResult PublishOrdinaryTransport(",
                       "RecordPublishCadence("),
@@ -108,14 +114,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static void FixedSchedulerHelperIsDriftOnly()
         {
             var publisherBase = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            Check(MethodContains(publisherBase, "protected bool ShouldPublishNow()", "Time.unscaledTimeAsDouble"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(publisherBase, "protected bool ShouldPublishNow()", "Time.unscaledTimeAsDouble"),
                 "140H-4A: existing render-clock scheduler helper remains unchanged");
-            Check(MethodContains(publisherBase, "protected bool ShouldPublishNowFixed()", "Time.fixedTimeAsDouble")
-                  && MethodContains(publisherBase, "protected bool ShouldPublishNowFixed()", "FixedRatePublishScheduler.ShouldPublish(")
-                  && MethodContains(publisherBase, "protected bool ShouldPublishNowFixed()", "ref _publishRateStateFixed"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(publisherBase, "protected bool ShouldPublishNowFixed()", "Time.fixedTimeAsDouble")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(publisherBase, "protected bool ShouldPublishNowFixed()", "FixedRatePublishScheduler.ShouldPublish(")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(publisherBase, "protected bool ShouldPublishNowFixed()", "ref _publishRateStateFixed"),
                 "140H-4B: fixed-time scheduler helper uses independent fixed scheduler state");
             Check(publisherBase.Contains("private FixedRatePublishState _publishRateStateFixed;", StringComparison.Ordinal)
-                  && MethodContains(publisherBase, "protected virtual void OnEnable()", "_publishRateStateFixed = default;"),
+                  && PhaseValidationSourceHelpers.SourceMethodContains(publisherBase, "protected virtual void OnEnable()", "_publishRateStateFixed = default;"),
                 "140H-4C: fixed-time scheduler state resets independently on enable");
             Check(publisherBase.Contains("This is drift-only for physics-clock publishers", StringComparison.Ordinal)
                   && publisherBase.Contains("WebSocket arrival cadence", StringComparison.Ordinal),
@@ -140,35 +146,6 @@ namespace Unity.FoxgloveSDK.Tests
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             Check(registry.Contains("Ci(\"--phase140h\", \"Phase 140H: publish cadence diagnostics and fixed-time scheduler boundary validation\", Phase140HValidation.Validate", StringComparison.Ordinal),
                 "140H-6A: validation registry exposes --phase140h");
-        }
-
-        private static bool MethodContains(string source, string signature, string expected)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                return false;
-
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                return false;
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                    {
-                        var method = source.Substring(start, i - start + 1);
-                        return method.Contains(expected, StringComparison.Ordinal);
-                    }
-                }
-            }
-
-            return false;
         }
 
         private static string Read(string relativePath)

@@ -86,8 +86,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void DracoHelperSurfacesTaskFaultsSeparatelyFromTimeouts()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
-            var tryEncode = ExtractMethod(source, "public bool TryEncode");
-            var wait = ExtractMethod(source, "private static bool WaitForTask(Task task, DateTime deadlineUtc, out string error)");
+            var tryEncode = PhaseValidationSourceHelpers.SourceMethod(source, "public bool TryEncode");
+            var wait = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool WaitForTask(Task task, DateTime deadlineUtc, out string error)");
 
             Check(tryEncode.Contains("out var writeError", StringComparison.Ordinal)
                   && tryEncode.Contains("Failed writing point-cloud frame to Draco helper", StringComparison.Ordinal)
@@ -152,9 +152,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void LaserScanPublisherSanitizesEmptyFrameIds()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
-            var publishFrame = ExtractMethod(source, "private void PublishFrameOnMainThread");
-            var update = ExtractMethod(source, "private void Update");
-            var sanitizer = ExtractMethod(source, "private static string SanitizeNonEmptyFrameId");
+            var publishFrame = PhaseValidationSourceHelpers.SourceMethod(source, "private void PublishFrameOnMainThread");
+            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update");
+            var sanitizer = PhaseValidationSourceHelpers.SourceMethod(source, "private static string SanitizeNonEmptyFrameId");
 
             Check(publishFrame.Contains("SanitizeNonEmptyFrameId(frameId, \"laser\")", StringComparison.Ordinal),
                 "163-17E-1: event-driven LaserScan publishes sanitize caller-provided frame ids");
@@ -182,7 +182,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void PointCloudDisableClearsPendingFrameSlot()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var onDisable = ExtractMethod(source, "protected override void OnDisable");
+            var onDisable = PhaseValidationSourceHelpers.SourceMethod(source, "protected override void OnDisable");
 
             Check(onDisable.Contains("_pendingFrameSlot.Take();", StringComparison.Ordinal)
                   && CheckOrdered(onDisable, "_pendingFrameSlot.Take();", "_dracoEncodePipeline?.Stop(clearCompleted: true);"),
@@ -193,8 +193,8 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
             var normalizedSource = source.Replace("\r\n", "\n");
-            var serialize = ExtractMethod(normalizedSource, "public static byte[] Serialize(\n            ulong unixNs");
-            var guard = ExtractMethod(normalizedSource, "private static void EnsureLittleEndianRuntime");
+            var serialize = PhaseValidationSourceHelpers.SourceMethod(normalizedSource, "public static byte[] Serialize(\n            ulong unixNs");
+            var guard = PhaseValidationSourceHelpers.SourceMethod(normalizedSource, "private static void EnsureLittleEndianRuntime");
 
             Check(source.Contains("Builds little-endian CDR payloads", StringComparison.Ordinal)
                   && source.Contains("is_bigendian flag is serialized as false", StringComparison.Ordinal),
@@ -227,34 +227,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("--phase163-17", StringComparison.Ordinal)
                   && registry.Contains("Phase163_17Validation.Validate", StringComparison.Ordinal),
                 "163-17J-2: validation registry exposes --phase163-17");
-        }
-
-        private static string ExtractMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Check(start >= 0, "Phase 163-17 validation helper found method: " + signature);
-            return ExtractBlock(source, start);
-        }
-
-        private static string ExtractBlock(string source, int start)
-        {
-            var brace = source.IndexOf('{', start);
-            Check(brace >= 0, "Phase 163-17 validation helper found opening brace");
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unable to extract source block.");
         }
 
         private static bool CheckOrdered(string source, string first, string second)

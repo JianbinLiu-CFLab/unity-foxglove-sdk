@@ -6,6 +6,9 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Text;
 
 namespace Unity.FoxgloveSDK.Tests
@@ -34,8 +37,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void LegacyCompressedVideoLifecycleIsThreadVisible()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
-            var onReadback = ExtractMethod(source, "private void OnReadbackComplete");
-            var onDestroy = ExtractMethod(source, "private void OnDestroy");
+            var onReadback = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnReadbackComplete");
+            var onDestroy = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnDestroy");
 
             Check(source.Contains("using System.Threading;", StringComparison.Ordinal)
                   && CountOccurrences(source, "Interlocked.Increment(ref _captureGeneration)") >= 3,
@@ -53,8 +56,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void PrimaryCameraDestroyOrdersCleanupBeforeWorkerStop()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var lateUpdate = ExtractMethod(source, "private void LateUpdate");
-            var onDestroy = ExtractMethod(source, "private void OnDestroy");
+            var lateUpdate = PhaseValidationSourceHelpers.SourceMethod(source, "private void LateUpdate");
+            var onDestroy = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnDestroy");
 
             Check(CheckOrdered(onDestroy, "_cleanupWhenReadbacksDrain = _pendingRequests > 0;", "StopVideoSidecar();")
                   && CheckOrdered(onDestroy, "_cleanupWhenReadbacksDrain = _pendingRequests > 0;", "StopJpegWorker(clearQueues: true);"),
@@ -83,9 +86,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CameraInfoProfileAndFallbacksAreStable()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-            var resolveFrame = ExtractMethod(source, "private string ResolveFrameId");
-            var resolveTopic = ExtractMethod(source, "private string ResolveSensorCameraInfoTopic");
-            var resolveParent = ExtractMethod(source, "private string ResolveTfParentFrame");
+            var resolveFrame = PhaseValidationSourceHelpers.SourceMethod(source, "private string ResolveFrameId");
+            var resolveTopic = PhaseValidationSourceHelpers.SourceMethod(source, "private string ResolveSensorCameraInfoTopic");
+            var resolveParent = PhaseValidationSourceHelpers.SourceMethod(source, "private string ResolveTfParentFrame");
 
             Check(CountOccurrences(resolveFrame, "ResolveSensorProfile()") == 1
                   && CountOccurrences(resolveTopic, "ResolveSensorProfile()") == 1
@@ -102,7 +105,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CameraBackpressureDoesNotSuppressRawOnlyCapture()
         {
             var gate = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraBackpressureGate.cs");
-            var unsupportedStatsBlock = ExtractBlock(gate, gate.IndexOf("if (!statsSupported)", StringComparison.Ordinal));
+            var unsupportedStatsBlock = CSharpSyntaxTree.ParseText(gate).GetRoot().DescendantNodes()
+                .OfType<IfStatementSyntax>().Single(branch => SyntaxFactory.AreEquivalent(
+                    branch.Condition, SyntaxFactory.ParseExpression("!statsSupported"))).Statement.ToString();
 
             Check(gate.Contains("transport does not support drop stats; adaptation is inactive", StringComparison.Ordinal)
                   && gate.Contains("_warnedStatsUnsupported", StringComparison.Ordinal),
@@ -140,34 +145,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("--phase163-15", StringComparison.Ordinal)
                   && registry.Contains("Phase163_15Validation.Validate", StringComparison.Ordinal),
                 "163-15G-2: validation registry exposes --phase163-15");
-        }
-
-        private static string ExtractMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Check(start >= 0, "Phase 163-15 validation helper found method: " + signature);
-            return ExtractBlock(source, start);
-        }
-
-        private static string ExtractBlock(string source, int start)
-        {
-            var brace = source.IndexOf('{', start);
-            Check(brace >= 0, "Phase 163-15 validation helper found opening brace");
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unable to extract source block.");
         }
 
         private static bool CheckOrdered(string source, string first, string second)
