@@ -33,6 +33,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 call => call.Expression is GenericNameSyntax name && name.Identifier.ValueText == "FindFirstObjectByType");
             Assert.True(bootstrapGuard.Span.End < lookup.SpanStart);
 
+            var stop = NativeBridgeMethod(type, "BeginShutdown");
+            Assert.True(SyntaxFactory.AreEquivalent(stop.Body.Statements.First(),
+                SyntaxFactory.ParseStatement("_isStopping = true;")));
+            Assert.True(SyntaxFactory.AreEquivalent(stop.Body.Statements[1],
+                SyntaxFactory.ParseStatement("ClearBindings();")));
+
             var shutdown = type.Members.OfType<PropertyDeclarationSyntax>().Single(p => p.Identifier.ValueText == "IsShuttingDown");
             Assert.True(SyntaxFactory.AreEquivalent(shutdown.ExpressionBody.Expression, SyntaxFactory.ParseExpression(
                 "_isStopping || Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge(gameObject.scene)")));
@@ -79,13 +85,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var type = ParseNativeBridgeType(name, "Ros2ForUnityCameraNativeBridge").Members.OfType<ClassDeclarationSyntax>().Single();
             AssertNoBridgeSceneQuery(NativeBridgeMethod(type, "OnFrameReady"));
-            AssertNoBridgeSceneQuery(NativeBridgeMethod(type, "TryEnsurePublisher"));
+            var publisher = NativeBridgeMethod(type, "TryEnsurePublisher");
+            AssertNoBridgeSceneQuery(publisher);
+            var retry = Assert.Single(publisher.DescendantNodes().OfType<ForStatementSyntax>());
+            var onFailure = Assert.Single(retry.DescendantNodes().OfType<CatchClauseSyntax>());
+            var cleanup = Assert.Single(onFailure.Block.Statements, item =>
+                SyntaxFactory.AreEquivalent(item, SyntaxFactory.ParseStatement("CleanupRos2();")));
+            var abort = Assert.Single(onFailure.Block.Statements, item =>
+                SyntaxFactory.AreEquivalent(item, SyntaxFactory.ParseStatement("if (Owner.IsShuttingDown) return false;")));
+            Assert.True(cleanup.Span.End < abort.SpanStart);
         }
 
         [Fact]
         public void BridgeFacingShutdownReadsOnlyCachedSceneState()
         {
             var gate = ParseNativeBridgeType("Ros2ForUnityNativeBridgeLifecycleGate");
+            foreach (var name in new[] { "_applicationQuitting", "_nativeReloadWindow", "_isStablePlayModeScene",
+                         "_editorEnteredPlayMode", "_editorQuitting" })
+            {
+                var field = Assert.Single(gate.Members.OfType<FieldDeclarationSyntax>(),
+                    f => f.Declaration.Variables.Any(variable => variable.Identifier.ValueText == name));
+                Assert.True(field.Modifiers.Any(SyntaxKind.PrivateKeyword) && field.Modifiers.Any(SyntaxKind.StaticKeyword)
+                    && field.Modifiers.Any(SyntaxKind.VolatileKeyword)
+                    && field.Declaration.Type.IsKind(SyntaxKind.PredefinedType)
+                    && field.Declaration.Type.GetFirstToken().IsKind(SyntaxKind.BoolKeyword));
+            }
             AssertNoBridgeSceneQuery(NativeBridgeMethod(gate, "IsShuttingDownForBridge"));
             AssertNoBridgeSceneQuery(NativeBridgeMethod(gate, "IsBridgeSceneUnsafe"));
         }
