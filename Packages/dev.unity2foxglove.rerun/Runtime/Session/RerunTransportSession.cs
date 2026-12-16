@@ -148,8 +148,9 @@ namespace Unity.FoxgloveSDK.Rerun
             var file = sinks.File;
             var live = sinks.Live;
             int observed = _mode == RerunOutputMode.FileAndLive ? 2 : 1;
-            int ready = file.IsRunning && !file.IsFaulted ? 1 : 0;
-            int failed = file.IsFaulted ? 1 : 0;
+            bool hasFile = _mode != RerunOutputMode.LiveOnly;
+            int ready = hasFile && file.IsRunning && !file.IsFaulted ? 1 : 0;
+            int failed = hasFile && file.IsFaulted ? 1 : 0;
             if (live.LiveState == RerunLiveState.Failed || sinks.LiveStopTimedOut) failed++;
             else if (live.LiveState == RerunLiveState.Connected && live.SentStoreInfoCount > 0) ready++;
             var state = failed == observed ? FoxRunTransportObservedState.Failed
@@ -161,7 +162,8 @@ namespace Unity.FoxgloveSDK.Rerun
             var diagnostic = string.IsNullOrEmpty(sinks.LastError)
                 ? (FoxRunTransportDiagnostic?)null
                 : new FoxRunTransportDiagnostic(
-                    string.IsNullOrEmpty(file.LastError) ? "RERUN_LIVE" : "RERUN_OUTPUT", sinks.LastError);
+                    hasFile && !string.IsNullOrEmpty(file.LastError) ? "RERUN_OUTPUT" : "RERUN_LIVE",
+                    sinks.LastError);
             var rejection = _sensorRejection;
             if (!diagnostic.HasValue && rejection != null)
                 diagnostic = new FoxRunTransportDiagnostic("RERUN_SENSOR", rejection);
