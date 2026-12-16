@@ -90,6 +90,7 @@ namespace Unity.FoxgloveSDK.Components
 
         private readonly PointCloudPendingFrameSlot _pendingFrameSlot = new PointCloudPendingFrameSlot();
         private bool _preparedUnityLeftHanded;
+        protected override bool OrdinaryTransportUsesUnityCoordinates => _preparedUnityLeftHanded;
         private readonly PointCloudPublishState _publishState = new PointCloudPublishState();
         private readonly PointCloudQoSReducer _qosReducer = new PointCloudQoSReducer(Debug.LogWarning);
         private readonly TransformPointCloudSource _transformPointCloudSource = new TransformPointCloudSource();
@@ -113,7 +114,8 @@ namespace Unity.FoxgloveSDK.Components
         protected virtual string DefaultTopic => ActiveProfile.DefaultTopic;
         internal bool HasLidarDemand()
             => isActiveAndEnabled && !IsReplaySuppressed && (ShouldPreparePackedPointCloudFrame()
-                || _publishOnEnable && (HasPointCloudProviderDemand() || ShouldPreparePublishPayload()));
+                || (_publishOnEnable || CanQueueVirtualLidarNativeFrame)
+                    && (HasPointCloudProviderDemand() || ShouldPreparePublishPayload()));
 
         private bool HasPointCloudProviderDemand()
             => ShouldPrepareOrdinaryTransportPayload()

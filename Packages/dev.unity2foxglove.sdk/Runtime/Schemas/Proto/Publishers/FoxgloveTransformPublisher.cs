@@ -30,6 +30,8 @@ namespace Unity.FoxgloveSDK.Components
         [SerializeField] private bool _useSharedSensorClock = true;
 
         public override bool SupportsProtobufEncoding => true;
+        protected override bool OrdinaryTransportUsesUnityCoordinates
+            => Manager?.ActiveOutputCoordinateMode != CoordinateMode.RightHand;
 
         public event Action<FrameTransformMessage> FrameTransformReady;
 
@@ -111,8 +113,7 @@ namespace Unity.FoxgloveSDK.Components
                 PublishOrdinaryTransport(
                     providerMessage,
                     SchemaName,
-                    unixNs,
-                    Manager?.ActiveOutputCoordinateMode != CoordinateMode.RightHand);
+                    unixNs);
             }
 
             if (publishNativeFrame)

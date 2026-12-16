@@ -208,7 +208,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: JianbinLiu-CFLab/unity-rerun-sdk
-          ref: c876fd1397e0b3b1e59a6044567732c6087fbde1
+          ref: 99c3f5f7c714daf6010e931b39fe7263cd8aeffb
           path: build/external/unity-rerun-sdk
           persist-credentials: false
 

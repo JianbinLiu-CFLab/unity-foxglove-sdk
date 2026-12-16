@@ -343,10 +343,12 @@ namespace Unity.FoxgloveSDK.Components
                 var publishRawFrame = HasSensorRawImageDemand();
 
                 var publishWebSocket = ShouldPreparePublishPayload();
-                var publishProvider = ShouldPrepareOrdinaryTransportPayload();
-                var publishNativeFrame = HasSensorCompressedImageDemand(profile);
-                var publishJpegFrame = !profile.IsVideo && (publishWebSocket || publishProvider || publishNativeFrame);
                 var publishVideo = profile.IsVideo && publishWebSocket;
+                var publishProvider = !profile.IsVideo && ShouldPrepareOrdinaryTransportPayload()
+                    && FoxRunOrdinaryTransportFanout.HasDemand(
+                        _manager.ActiveFoxRunTransportSession, typeof(Foxglove.CompressedImage));
+                var publishNativeFrame = HasSensorCompressedImageDemand(profile);
+                var publishJpegFrame = publishWebSocket || publishProvider || publishNativeFrame;
                 if (publishVideo)
                 {
                     SubmitVideoFrame(req, profile, identity);

@@ -25,6 +25,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
             ["frames/eye/points/points"] = "/points",
             ["frames/eye/scan/scan"] = "/scan",
             ["frames/eye/scene/scene/target/boxes"] = "/scene",
+            ["frames/eye/scene/scene/target/lines"] = "/scene",
             ["frames/eye/imu/imu/orientation"] = "/imu",
             ["frames/eye/imu/imu/angular_velocity/x"] = "/imu",
             ["frames/eye/imu/imu/angular_velocity/y"] = "/imu",
@@ -98,6 +99,11 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                             Assert.That(points, Is.EqualTo(nativeCloud));
                         }
                         Assert.That(points.All(value => !float.IsNaN(value) && !float.IsInfinity(value)), Is.True);
+                        break;
+                    case "/scene" when path.EndsWith("/lines", StringComparison.Ordinal):
+                        var strips = (ListArray)row.Column("LineStrips3D:strips");
+                        Assert.That(strips.IsValid(0), Is.True);
+                        Assert.That(strips.GetValueLength(0), Is.Zero);
                         break;
                     case "/scene":
                         Assert.That(SensorFloats(row, "Boxes3D:half_sizes"), Is.EqualTo(new[] { 0.5f, 0.5f, 0.5f }));

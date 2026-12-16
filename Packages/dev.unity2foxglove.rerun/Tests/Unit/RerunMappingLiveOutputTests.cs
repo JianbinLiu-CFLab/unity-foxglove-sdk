@@ -3,6 +3,7 @@
 
 using System;
 using System.IO;
+using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Unity.RerunSDK.Core;
 using UnityEngine;
@@ -24,6 +25,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             {
                 using (output)
                 {
+                    Assert.True(SpinWait.SpinUntil(() => output.Diagnostics.IsRunning || output.Diagnostics.IsFaulted, 15000));
                     var status = output.CaptureStatus(FoxRunTransportCapabilities.Publish).Publish;
                     Assert.Equal(FoxRunTransportObservedState.Degraded, status.State);
                     Assert.Equal(2, status.ObservedContractCount);
@@ -31,10 +33,13 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                     Assert.Equal(1, status.FailedContractCount);
                     Assert.Equal("RERUN_LIVE", status.Diagnostic.Value.Code);
                     Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, 4.5, 1).Accepted);
+                    Assert.True(SpinWait.SpinUntil(() => output.Diagnostics.Written == 1 || output.Diagnostics.IsFaulted, 15000));
                 }
                 var sinks = ((IRerunProviderDiagnosticsSource)session).OutputDiagnostics;
                 Assert.Equal(42UL, sinks.SessionGeneration);
+                Assert.False(sinks.File.StopTimedOut, sinks.File.LastError);
                 Assert.Equal(1, sinks.File.Written);
+                using (File.Open(output.RecordingPath, FileMode.Open, FileAccess.Read, FileShare.None)) { }
                 Assert.Equal(1, sinks.Live.DroppedCount);
                 Assert.Single(RerunIngressRecording.Decode(output.RecordingPath));
                 Assert.False(output.IsRunning);
@@ -43,7 +48,8 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             finally
             {
                 output.Dispose();
-                File.Delete(output.RecordingPath);
+                if (!output.Diagnostics.StopTimedOut)
+                    File.Delete(output.RecordingPath);
             }
         }
 
