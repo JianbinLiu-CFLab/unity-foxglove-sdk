@@ -63,9 +63,6 @@ namespace Unity.FoxgloveSDK.Rerun
                 ranges[i] = (float)scan.Ranges[i];
             var projected = RerunLaserScanProjection.ProjectToXz(ranges, (float)scan.StartAngle,
                 (float)increment, float.Epsilon, float.MaxValue);
-            if (projected.Count == 0)
-                return Result.Rejected("LaserScan has no finite positive returns.");
-
             var points = new RerunPoint3DValue[projected.Count];
             for (var i = 0; i < points.Length; i++)
             {

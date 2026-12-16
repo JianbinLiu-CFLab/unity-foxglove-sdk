@@ -290,8 +290,7 @@ namespace Unity.FoxgloveSDK.Components
             if (_manager == null || _manager.Runtime == null)
                 return false;
             EnsureSchemaRegistered();
-            return _manager.TryPrepareSchemaPublish(_topic, ImuSchema.SchemaName,
-                ProtobufSchemaRegistry.MessageEncoding, out _, requireDemand: true);
+            return _manager.HasVirtualImuChannelDemand(_topic, ImuSchema.SchemaName);
         }
 
         private bool HasImuProviderDemand()

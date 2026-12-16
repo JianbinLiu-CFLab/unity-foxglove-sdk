@@ -9,6 +9,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
@@ -52,6 +53,12 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
             {
                 Time.timeScale = 0;
                 var manager = host.AddComponent<FoxgloveManager>();
+                var unityFrame = !paired && !packed;
+                if (unityFrame)
+                {
+                    AssignSensor(manager, "_outputCoordinateMode", CoordinateMode.LeftHand);
+                    rig.transform.position = Vector3.forward;
+                }
                 var provider = host.AddComponent<RerunTransportProvider>();
                 provider.ConfigureFileOnly("unity-sensors", Path.Combine(root, "sensors.rrd"), 128, 8, 5000);
                 var ids = new List<string>();
@@ -98,6 +105,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 AssignSensor(cube, "_frameId", "eye");
                 AssignSensor(cube, "_entityId", "target");
                 AssignSensor(cube, "_frameLocked", true);
+                AssignSensor(cube, "_size", new Vector3(2, 4, 6));
                 var scan = AttachPublisher<FoxgloveLaserScanPublisher>(rig, manager, "/scan");
                 AssignSensor(scan, "_frameId", "eye");
                 var cloud = AttachPublisher<FoxglovePointCloudPublisher>(rig, manager, "/points");
@@ -199,6 +207,12 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 Assert.That(asyncCount, Is.EqualTo(paired ? 1 : 0));
                 Assert.That(images.Count, Is.EqualTo(paired ? 1 : 0));
                 Assert.That(nativeImu.Count, Is.EqualTo(paired ? 1 : 0));
+                if (paired)
+                {
+                    var contracts = (JToken)typeof(FoxgloveManager).GetMethod("HandleTopicContractRequest", Flags)
+                        .Invoke(manager, new object[] { new JObject { ["topic"] = "/imu" } });
+                    Assert.That((string)contracts["claims"].Single()["ownerKind"], Is.EqualTo("VirtualImu"));
+                }
                 Assert.That(SensorValue(imu, "_providerSequence"), Is.EqualTo(selected ? 1UL : 0UL));
 #if RERUN_SENSOR_BRIDGE_TEST
                 if (paired) bridge.VerifyBridgeCloud(root, lidar.LastFrame.UnixNs);
@@ -207,7 +221,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 host.SetActive(false);
                 if (selected)
                     RerunSensorRecordings.Verify(root, paired, images.SingleOrDefault(), nativeImu.SingleOrDefault(),
-                        packed && !providerOnly ? nativeCloud.ToArray() : null, nativeCloudTime);
+                        packed && !providerOnly ? nativeCloud.ToArray() : null, nativeCloudTime, unityFrame);
                 else
                     Assert.That(Directory.GetFiles(root), Is.Empty);
             }

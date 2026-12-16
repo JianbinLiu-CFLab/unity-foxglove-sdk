@@ -86,22 +86,11 @@ namespace Unity.FoxgloveSDK.Components
         /// <param name="channelId">Resolved channel identifier when preparation succeeds.</param>
         /// <param name="requireDemand">When true, return false unless a subscriber or MCAP recorder needs data.</param>
         /// <returns>True when payload preparation should continue.</returns>
-        public bool TryPrepareSchemaPublish(
-            string topic,
-            string schemaName,
-            string encoding,
-            out uint channelId,
-            bool requireDemand = true)
+        public bool TryPrepareSchemaPublish(string topic, string schemaName, string encoding,
+            out uint channelId, bool requireDemand = true)
         {
             channelId = 0;
-
-            if (SuppressLivePublishersForReplay)
-                return false;
-
-            if (!IsRunning)
-                return false;
-
-            if (!TryValidatePublishTopic(topic, "prepare schema publish"))
+            if (!CanPrepareSchemaPublish(topic))
                 return false;
 
             var messageEncoding = string.IsNullOrEmpty(encoding) ? JsonEncoding : encoding;
@@ -110,6 +99,17 @@ namespace Unity.FoxgloveSDK.Components
                 : GetOrRegisterSchemaChannelCore(topic, schemaName, messageEncoding, "component");
 
             return !requireDemand || _runtime.HasChannelDemand(channelId);
+        }
+
+        private bool CanPrepareSchemaPublish(string topic)
+            => !SuppressLivePublishersForReplay && IsRunning
+                && TryValidatePublishTopic(topic, "prepare schema publish");
+
+        internal bool HasVirtualImuChannelDemand(string topic, string schemaName)
+        {
+            if (!CanPrepareSchemaPublish(topic)) return false;
+            var channelId = GetOrRegisterSchemaChannelCore(topic, schemaName, ProtobufEncoding, "VirtualImu");
+            return _runtime.HasChannelDemand(channelId);
         }
 
         /// <summary>
