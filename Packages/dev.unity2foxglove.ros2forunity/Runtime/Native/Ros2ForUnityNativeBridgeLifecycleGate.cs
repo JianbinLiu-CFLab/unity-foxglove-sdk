@@ -33,6 +33,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private static volatile bool _editorAssemblyReloading;
         private static volatile bool _editorCompiling;
         private static volatile bool _editorPlayModeTransition;
+        private static Action _pendingBootstrap;
 #endif
 
         internal static bool IsStablePlayModeScene => _isStablePlayModeScene;
@@ -175,6 +176,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         private static void ResetEditorState()
         {
+            _pendingBootstrap = null;
             _editorEnteredPlayMode = false;
             _editorQuitting = false;
             _editorAssemblyReloading = false;
@@ -243,6 +245,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 case PlayModeStateChange.ExitingEditMode:
                 case PlayModeStateChange.ExitingPlayMode:
                 case PlayModeStateChange.EnteredEditMode:
+                    _pendingBootstrap = null;
                     _editorEnteredPlayMode = false;
                     _editorPlayModeTransition = true;
                     _isStablePlayModeScene = false;
@@ -251,6 +254,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
             RefreshNativeReloadWindow();
             RefreshSceneState();
+        }
+
+        internal static void RetryWhenPlayModeIsStable(Action bootstrap)
+        {
+            if (!_applicationQuitting && !IsHardEditorShutdownWindow && (!_editorEnteredPlayMode || _editorPlayModeTransition))
+                _pendingBootstrap += bootstrap;
         }
 
         private static void OnEditorUpdateUntilPlayModeStable()
@@ -269,6 +278,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             EditorApplication.update -= OnEditorUpdateUntilPlayModeStable;
             RefreshNativeReloadWindow();
             RefreshSceneState();
+            var pending = _pendingBootstrap;
+            _pendingBootstrap = null;
+            pending?.Invoke();
         }
 #endif
 
