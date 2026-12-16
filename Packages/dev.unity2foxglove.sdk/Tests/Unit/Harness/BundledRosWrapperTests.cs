@@ -214,6 +214,65 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     i.Ancestors().OfType<LockStatementSyntax>().Any(l => WrapperMatches(l.Expression, "mutex")));
         }
 
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void CreateSensorPublisherMapsSensorDataQosProfileAcrossAllBundledDistros(string distro)
+        {
+            var node = WrapperTree("ROS2Node", distro);
+            var createSensor = WrapperMethod(node, "CreateSensorPublisher");
+            var host = SyntaxFactory.ParseCompilationUnit(SensorQosProbeHost);
+            var probeType = host.DescendantNodes().OfType<ClassDeclarationSyntax>()
+                .Single(c => c.Identifier.ValueText == "SensorQosProbe");
+            var program = host.ReplaceNode(probeType, probeType.AddMembers(createSensor));
+            var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
+                .Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path));
+            var compilation = CSharpCompilation.Create("RosSensorQosProbe_" + distro + "_" + Guid.NewGuid().ToString("N"),
+                new[] { program.SyntaxTree }, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            using var buffer = new MemoryStream();
+            var emitted = compilation.Emit(buffer);
+            Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
+            var exercise = Assembly.Load(buffer.ToArray()).GetType("SensorQosProbe", true)
+                .GetMethod("Exercise").CreateDelegate<Func<string, (string, string, bool)>>();
+            var (topic, preset, disposed) = exercise("/sensor/imu");
+            Assert.Equal("/sensor/imu", topic);
+            Assert.Equal("SENSOR_DATA", preset);
+            Assert.True(disposed);
+        }
+
+        private const string SensorQosProbeHost = @"
+            using System;
+            public enum QosPresetProfile { DEFAULT, SENSOR_DATA }
+            public class Message {}
+            public class SampleSensorMessage : Message {}
+            public sealed class Publisher<T> where T : Message, new() {}
+            public sealed class QualityOfServiceProfile : IDisposable
+            {
+                public QosPresetProfile Preset { get; }
+                public bool Disposed { get; private set; }
+                public QualityOfServiceProfile(QosPresetProfile preset) { Preset = preset; }
+                public void Dispose() { Disposed = true; }
+            }
+            public class SensorQosProbe
+            {
+                private string _capturedTopic;
+                private QualityOfServiceProfile _capturedQos;
+                public Publisher<T> CreatePublisher<T>(string topicName, QualityOfServiceProfile qos = null) where T : Message, new()
+                {
+                    _capturedTopic = topicName;
+                    _capturedQos = qos;
+                    return new Publisher<T>();
+                }
+                public static (string, string, bool) Exercise(string topic)
+                {
+                    var probe = new SensorQosProbe();
+                    probe.CreateSensorPublisher<SampleSensorMessage>(topic);
+                    return (probe._capturedTopic, probe._capturedQos?.Preset.ToString(), probe._capturedQos?.Disposed == true);
+                }
+            }
+            ";
+
         private const string WrapperHost = @"
             using System;
             using System.IO;
