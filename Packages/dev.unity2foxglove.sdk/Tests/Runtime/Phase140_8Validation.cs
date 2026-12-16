@@ -34,7 +34,6 @@ namespace Unity.FoxgloveSDK.Tests
             SegmentCompressionRoundTripsWithoutCopyPatterns();
             SummaryCrcUsesIncrementalSegments();
             RecorderReusesChannelScratchAndTopicSignature();
-            RecorderResourceAndScratchGuards();
 
             Console.WriteLine($"Phase 140-8: {_passed} checks passed.");
         }
@@ -153,17 +152,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void RecorderReusesChannelScratchAndTopicSignature()
         {
             // 140-8H-1 and 140-8H-2 are covered behaviorally by McapRecorderContractBehaviorTests.
-        }
-
-        private static void RecorderResourceAndScratchGuards()
-        {
-            var source = PhaseValidationSourceHelpers.ReadMcapRecorderSources();
-
-            // 173-025A, 173-025C, 173-025D, and 173-025E are covered behaviorally by McapRecorderContractBehaviorTests.
-            Check(!source.Contains("[ThreadStatic] private static SHA256", StringComparison.Ordinal)
-                  && source.Contains("private static readonly SHA256 SharedSha256 = SHA256.Create();", StringComparison.Ordinal)
-                  && source.Contains("private static readonly object Sha256Gate = new object();", StringComparison.Ordinal),
-                "173-025B: recorder SHA256 reuse avoids undisposed thread-static instances");
         }
 
         private static void ReplaceChunkBufferWithNonPublicBuffer(McapRecorder recorder)

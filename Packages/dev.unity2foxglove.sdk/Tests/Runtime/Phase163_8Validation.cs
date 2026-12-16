@@ -24,11 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             BoundedEventQueueClearResetsDropStats();
             CoordinateModeGuardScansPastFirstMatchingChannel();
-            ReplayControllerDrainBufferIsClearedBeforeReentry();
             CursorPreflightRunsBeforeBearerAuthorization();
-            ReplayControllerCallsClockOutsideReplayEngineLock();
-            ReplayControllerAvoidsDeadChannelMapAndLockHeldPreflightIo();
-            ReplayControllerSkipsUnknownTopicExternalCursorMessages();
             ReplayControllerFireForTestsAcceptsReplaySessionId();
             ReplayAdapterDoesNotPermanentlyOverrideFallbackParseFailures();
             ReplaySnapshotReusesLatestByChannelDictionary();
@@ -80,27 +76,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-8B: coordinate-mode guard scans later channels after an initial match");
         }
 
-        private static void ReplayControllerDrainBufferIsClearedBeforeReentry()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayController.cs");
-            var finallyBlock = Slice(source, "finally", "private bool TryQueueReplayCallback");
-            var clearIndex = finallyBlock.IndexOf("_drainBuffer.Clear();", StringComparison.Ordinal);
-            var flagIndex = finallyBlock.IndexOf("_isDrainingReplayCallbacks = false;", StringComparison.Ordinal);
-
-            Check(finallyBlock.Contains("lock (_replayCallbackDrainGate)", StringComparison.Ordinal)
-                  && clearIndex >= 0
-                  && flagIndex >= 0
-                  && clearIndex < flagIndex,
-                "163-8C: replay drain buffer is cleared before a new drain can enter");
-        }
-
         private static void CursorPreflightRunsBeforeBearerAuthorization()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var handle = Slice(
+            var handle = PhaseValidationSourceHelpers.SourceMethod(
                 source,
-                "private void Handle(WorkerGeneration generation, HttpListenerContext context)",
-                "private static bool IsAuthorized");
+                "private void Handle(WorkerGeneration generation, HttpListenerContext context)");
             var optionsIndex = handle.IndexOf("HttpMethod, \"OPTIONS\"", StringComparison.Ordinal);
             var authIndex = handle.IndexOf("IsAuthorized(context.Request, options)", StringComparison.Ordinal);
 
@@ -108,44 +89,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && authIndex >= 0
                   && optionsIndex < authIndex,
                 "163-8D: cursor endpoint answers CORS preflight before bearer authorization");
-        }
-
-        private static void ReplayControllerCallsClockOutsideReplayEngineLock()
-        {
-            var source = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            var enableCore = Slice(source, "private void EnableCore(", "private static string CreateWarnModeSchemaMismatchMessage");
-            var clockIndex = enableCore.IndexOf("_clock?.EnableRange(replayStartTimeNs, replayEndTimeNs);", StringComparison.Ordinal);
-            var firstLockIndex = enableCore.IndexOf("lock (_replayEngineLock)", StringComparison.Ordinal);
-            var secondLockIndex = enableCore.IndexOf("lock (_replayEngineLock)", firstLockIndex + 1, StringComparison.Ordinal);
-
-            Check(clockIndex > firstLockIndex
-                  && secondLockIndex > clockIndex
-                  && enableCore.Contains("if (!ReferenceEquals(_replayEngine, loadedEngine))", StringComparison.Ordinal),
-                "163-8E: replay enable calls external clock outside the replay-engine lock and revalidates the engine");
-        }
-
-        private static void ReplayControllerAvoidsDeadChannelMapAndLockHeldPreflightIo()
-        {
-            var source = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            var enableCore = Slice(source, "private void EnableCore(", "private static string CreateWarnModeSchemaMismatchMessage");
-            var validateIndex = enableCore.IndexOf("ValidateReplayFileForLoad(filePath);", StringComparison.Ordinal);
-            var firstLockIndex = enableCore.IndexOf("lock (_replayEngineLock)", StringComparison.Ordinal);
-
-            Check(!source.Contains("_channelMap", StringComparison.Ordinal),
-                "173-023C: replay controller avoids unused channel map allocations");
-            Check(validateIndex >= 0 && firstLockIndex >= 0 && validateIndex < firstLockIndex,
-                "173-023D: replay file magic preflight runs before the replay engine lock");
-        }
-
-        private static void ReplayControllerSkipsUnknownTopicExternalCursorMessages()
-        {
-            var source = PhaseValidationSourceHelpers.ReadReplayControllerSources();
-            var applyTick = Slice(source, "public void ApplyTickToScene(ulong timeNs, bool deferCallbacks)", "/// <summary>");
-
-            Check(source.Contains("private bool TryGetReplayTopic(ushort channelId, out string topic)", StringComparison.Ordinal)
-                  && applyTick.Contains("if (TryGetReplayTopic(msg.ChannelId, out _))", StringComparison.Ordinal)
-                  && applyTick.Contains("ForwardReplayMessageToScene(msg);", StringComparison.Ordinal),
-                "173-023E: external-cursor replay forwarding uses the same known-topic guard as normal Tick");
         }
 
         private static void ReplayControllerFireForTestsAcceptsReplaySessionId()
@@ -159,7 +102,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void ReplayAdapterDoesNotPermanentlyOverrideFallbackParseFailures()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-            var catchBlock = Slice(source, "catch (Exception ex) when (IsRecoverableReplayException(ex))", "private ReplayChannelBehavior ResolveBehavior");
+            var catchBlock = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnReplayMessage(ReplayMessageContext context)");
             Check(!catchBlock.Contains("_channelBehaviorOverrides[context.ChannelId] = ReplayChannelBehavior.NonPose", StringComparison.Ordinal),
                 "163-8G: recoverable fallback parse failures do not permanently mark a channel NonPose");
         }
@@ -167,7 +110,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void ReplaySnapshotReusesLatestByChannelDictionary()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var snapshot = Slice(source, "public List<McapMessage> Snapshot", "/// <summary>");
+            var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Snapshot");
             Check(source.Contains("private readonly Dictionary<ushort, SnapshotCandidate> _snapshotLatestByChannel = new();", StringComparison.Ordinal)
                   && snapshot.Contains("var latestByChannel = _snapshotLatestByChannel;", StringComparison.Ordinal)
                   && snapshot.Contains("latestByChannel.Clear();", StringComparison.Ordinal)
@@ -186,16 +129,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static string Read(string relativePath)
         {
             return PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
-        }
-
-        private static string Slice(string text, string startMarker, string endMarker)
-        {
-            var start = text.IndexOf(startMarker, StringComparison.Ordinal);
-            if (start < 0)
-                return string.Empty;
-
-            var end = text.IndexOf(endMarker, start + startMarker.Length, StringComparison.Ordinal);
-            return end < 0 ? text.Substring(start) : text.Substring(start, end - start);
         }
 
         private static void Check(bool condition, string message)

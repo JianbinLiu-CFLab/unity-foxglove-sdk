@@ -107,6 +107,7 @@
     <Compile Include="../Runtime/PhaseValidationCase.cs" Link="TestHarness/PhaseValidationCase.cs" />
     <Compile Include="../Runtime/PhaseValidationSourceHelpers.cs" Link="TestHelpers/PhaseValidationSourceHelpers.cs" />
     <Compile Include="../Runtime/Decomposed/PhaseValidationSourceHelpers/*.cs" LinkBase="TestHelpers/Decomposed/PhaseValidationSourceHelpers" />
+    <Compile Include="../Runtime/PhaseRos2ForUnityValidationHelpers.cs" Link="TestHelpers/PhaseRos2ForUnityValidationHelpers.cs" />
     <Compile Include="../Runtime/FoxRunGenerationDescriptorJsonReader.cs" Link="TestHelpers/FoxRunGenerationDescriptorJsonReader.cs" />
     <Compile Include="../Runtime/Decomposed/FoxRunGenerationDescriptorJsonReader/*.cs" Link="TestHelpers/%(Filename)%(Extension)" />
     <Compile Include="../../../../Tools/source_text_delegate_targets/src/*.cs" LinkBase="TestHelpers/SourceTextDelegateTargets" />

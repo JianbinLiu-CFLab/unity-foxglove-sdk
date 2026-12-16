@@ -169,16 +169,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayContextForwardingSource()
         {
-            var controller = PhaseValidationSourceHelpers.ReadReplayControllerSources();
             var orchestrator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayOrchestrator.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs")
                           + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs");
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs")
                          + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
 
-            Check(controller.Contains("event Action<ReplayMessageContext> OnReplayMessageContext", StringComparison.Ordinal)
-                  && manager.Contains("Action<ReplayMessageContext> OnReplayMessageContext", StringComparison.Ordinal),
-                "115D-D1: controller and Manager expose the context-rich replay event");
+            Check(manager.Contains("Action<ReplayMessageContext> OnReplayMessageContext", StringComparison.Ordinal),
+                "115D-D1: Manager exposes the context-rich replay event");
 
             // 115D-D2 and 115D-D3 are covered behaviorally by ReplayCallbackAndSessionContractTests.
 

@@ -29,6 +29,12 @@ CATALOG_PATH = "Scripts/validation/source_text_ratchet_replacements.json"
 UNITY_WORKFLOW_PATH = ".github/workflows/unity-compile.yml"
 
 _WINDOWS_ROS2_NATIVE_PATTERNS = (
+    re.compile(r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|Tests/Unit/)"),
+    re.compile(r"^Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock\.json$"),
+    re.compile(
+        r"^Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/"
+        r"PointCloud2InboundTopicSwitchProbe/Host/(?:LiveRos2Facades|BridgeHarness)\.cs$"
+    ),
     re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/"),
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Editor/"
@@ -41,8 +47,8 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Tests/Runtime/"
         r"(?:(?:McapRecordReader|FoxgloveProtoSampleFactory|ValidationCategory|ValidationEvidence|"
-        r"PhaseValidationCase|PhaseValidationSourceHelpers|FoxRunGenerationDescriptorJsonReader|"
-        r"Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
+        r"PhaseValidationCase|PhaseValidationSourceHelpers|PhaseRos2ForUnityValidationHelpers|"
+        r"FoxRunGenerationDescriptorJsonReader|Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
         r"Schemas/AllSchemasMcapGenerator\.cs$|"
         r"Decomposed/(?:PhaseValidationSourceHelpers|FoxRunGenerationDescriptorJsonReader)/)"
     ),

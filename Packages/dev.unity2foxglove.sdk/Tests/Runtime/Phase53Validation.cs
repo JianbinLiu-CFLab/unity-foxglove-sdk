@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEmitterRoutesMemberTriggerTopics()
         {
-            var source = FoxgloveSourceEmitter.EmitClass("", "MultiTriggerSource", new[]
+            var emitted = FoxgloveSourceEmitter.EmitClass("", "MultiTriggerSource", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember("_event", "System.Int32", "/events/a", 10f, "",
                     (int)FoxRunPolicy.Trigger, 0f),
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.Tests
                     (int)FoxRunPolicy.FixedRate, 0f)
             });
 
-            var body = ExtractMethodBody(source, "FoxRun_Publish_event");
+            var body = ExtractMethodBody(emitted, "FoxRun_Publish_event");
             Check(body.Contains("FoxgloveLogHub.Trigger(this, 1)") && body.Contains("FoxgloveLogHub.Trigger(this, 2)"),
                 "53B-7: same member trigger method calls every trigger topic index after ordinal topic ordering");
             Check(!body.Contains("FoxgloveLogHub.Trigger(this, 0)"),

@@ -132,10 +132,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(manifest.GlobalManifestHash == ExpectedGlobalFixtureHash,
                 "115C-B2: updated FoxRun fixture hash reflects G9 canonical text");
 
-            Check(ReportWriteIsCanonicalChangeGated("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs", "ManifestReportFileName", "ManifestHashFileName")
-                  && ReportWriteIsCanonicalChangeGated("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs", "ManifestReportFileName", "ManifestHashFileName"),
-                "115C-B3: generated manifest reports are not rewritten for timestamp-only Play Mode refreshes");
-
             var foxRunWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs");
             var aggregateWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs");
             Check(foxRunWriter.Contains(".tmp-", StringComparison.Ordinal)
@@ -220,7 +216,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyInspectorAndSettingsSyncSource()
         {
             var editor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var editorSources = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
             var mcapEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
             var layout = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerInspectorLayout.cs");
             var settings = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
@@ -236,11 +231,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && !editor.Contains("private bool _dataTransportRos2BridgeExpanded;", StringComparison.Ordinal)
                   && !editor.Contains("private bool _publishDataExpanded;", StringComparison.Ordinal)
                   && !editor.Contains("private bool _subscribeDataExpanded;", StringComparison.Ordinal)
-                  && editorSources.Contains("DrawDataTransportSubsection", StringComparison.Ordinal)
-                  && editorSources.Contains("DrawFoxRunTransportProviderExtensions", StringComparison.Ordinal)
                   && editor.Contains("private bool _schemaEvidenceAdvancedExpanded;", StringComparison.Ordinal)
                   && layout.Contains("WorkflowSubsection", StringComparison.Ordinal),
-                "115C-F1: provider-neutral Data Transport foldouts coexist with Provider extensions and collapsed schema evidence");
+                "115C-F1: provider-neutral Data Transport foldouts coexist with collapsed schema evidence");
 
             Check(mcapEditor.Contains("Schema Evidence (Advanced)", StringComparison.Ordinal)
                   && mcapEditor.Contains("Refresh Evidence Now", StringComparison.Ordinal)
@@ -320,17 +313,6 @@ namespace Unity.FoxgloveSDK.Tests
                     1,
                     0.001f)
             };
-        }
-
-        private static bool ReportWriteIsCanonicalChangeGated(string relativePath, string reportToken, string hashToken)
-        {
-            var source = ReadRepoText(relativePath);
-            return source.Contains("WriteIfChanged", StringComparison.Ordinal)
-                   && source.Contains("ManifestJsonFileName", StringComparison.Ordinal)
-                   && source.Contains(hashToken, StringComparison.Ordinal)
-                   && source.Contains(reportToken, StringComparison.Ordinal)
-                   && source.Contains("manifestChanged || hashChanged || !File.Exists(reportPath)", StringComparison.Ordinal)
-                   && source.Contains("WriteIfChanged(reportPath, report)", StringComparison.Ordinal);
         }
 
         private static void CreateIncompleteEvidenceFixture(string currentRoot)

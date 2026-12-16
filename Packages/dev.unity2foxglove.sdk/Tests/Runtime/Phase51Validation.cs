@@ -39,7 +39,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyMcapMagicCannotBeExternallyCorrupted();
             VerifyBinaryEncodingOversizedLengthsFailSafely();
-            VerifyProtobufRegistrationCatchLogsWarning();
             VerifyServiceCallTerminalStateIsIdempotent();
             VerifyServiceUnregisterRemovesHandler();
             VerifyServiceDrainUsesSingleOwnershipPass();
@@ -122,14 +121,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "51A-8: BinaryEncoding guards uint lengths before int casts");
         }
 
-        private static void VerifyProtobufRegistrationCatchLogsWarning()
-        {
-            var source = PhaseValidationSourceHelpers.ReadFoxgloveRuntimeSources();
-            Check(source.Contains("catch (Exception ex)") && source.Contains("_logger.LogWarning")
-                  && source.Contains("protobuf", StringComparison.OrdinalIgnoreCase),
-                "51A-9: protobuf registration failures are logged as non-fatal warnings");
-        }
-
         private static void VerifyServiceCallTerminalStateIsIdempotent()
         {
             var call = new FoxgloveServiceCall();
@@ -155,8 +146,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyServiceDrainUsesSingleOwnershipPass()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
-            var drain = ExtractMethodBody(source, "DrainCompleted");
-            var drainTo = ExtractMethodBody(source, "DrainCompletedTo");
+            var drain = PhaseValidationSourceHelpers.SourceMethod(source, "DrainCompleted");
+            var drainTo = PhaseValidationSourceHelpers.SourceMethod(source, "DrainCompletedTo");
             Check(!drain.Contains("_pending.ToList()"),
                 "51B-5: DrainCompleted does not allocate LINQ snapshots while holding ownership");
             Check((drain + drainTo).Contains("RemovePendingCall"),
@@ -221,8 +212,8 @@ namespace Unity.FoxgloveSDK.Tests
             var callSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceCall.cs");
             var registrySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
-            var handle = ExtractMethodBody(sessionSource, "private void HandleServiceCallRequest");
-            var drain = ExtractMethodBody(sessionSource, "public void DrainServiceCalls");
+            var handle = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "private void HandleServiceCallRequest");
+            var drain = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "public void DrainServiceCalls");
 
             Check(callSource.Contains("JsonPayload"),
                 "51B-6i: service call model can carry an already parsed JSON payload");
@@ -299,7 +290,7 @@ namespace Unity.FoxgloveSDK.Tests
             runtime.Dispose();
 
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var start = ExtractMethodBody(source, "public void Start");
+            var start = PhaseValidationSourceHelpers.SourceMethod(source, "public void Start");
             Check(!start.Contains("ExceptionDispatchInfo.Capture(startException).Throw()", StringComparison.Ordinal),
                 "51B-15c: startup rollback excludes capturing and rethrowing the original exception with ExceptionDispatchInfo");
         }

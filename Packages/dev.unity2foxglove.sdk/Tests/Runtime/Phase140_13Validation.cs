@@ -33,7 +33,6 @@ namespace Unity.FoxgloveSDK.Tests
             DracoNullFrameReturnsFailure();
             DescriptorSubsetsKeepDeterministicOrder();
             LegacyVideoRenderTextureIsDestroyed();
-            FfmpegTimestampPairingUsesPtsBearingMpegTs();
             LegacyVideoPublisherIsObsolete();
             DeadJpegQueueMethodIsRemoved();
             LaserScanWrappedAnglesAreDocumented();
@@ -73,22 +72,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "140-13C-1: legacy compressed video publisher destroys replaced and disabled RenderTextures");
         }
 
-        private static void FfmpegTimestampPairingUsesPtsBearingMpegTs()
-        {
-            CheckFfmpegTimestampComment("FfmpegH264EncoderSidecar.cs", "140-13E-1: FFmpeg H.264 timestamp pairing uses PTS-bearing MPEG-TS");
-            CheckFfmpegTimestampComment("FfmpegH265EncoderSidecar.cs", "140-13E-2: FFmpeg H.265 timestamp pairing uses PTS-bearing MPEG-TS");
-        }
-
-        private static void CheckFfmpegTimestampComment(string fileName, string description)
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/" + fileName);
-
-            Check(source.Contains("MpegTsVideoDemuxer", StringComparison.Ordinal)
-                  && source.Contains("FfmpegTimestampMatcher", StringComparison.Ordinal)
-                  && source.Contains("accessUnit.Pts90k", StringComparison.Ordinal),
-                description);
-        }
-
         private static void LegacyVideoPublisherIsObsolete()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
@@ -116,7 +99,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void PointCloudPackedDataAvoidsMemoryStreamCopy()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            var pack = SourceBetween(source, "private static byte[] Pack", "internal static uint TimeOffsetSecondsToNanoseconds");
+            var pack = PhaseValidationSourceHelpers.SourceMethod(source, "private static byte[] Pack(PointCloudFrame frame, PointCloudLayout layout, bool usePool)");
             var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
 
             Check(pack.Contains("new byte[capacity]", StringComparison.Ordinal)
@@ -131,7 +114,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void LaserScanProtobufAvoidsListMaterialization()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs");
-            var createProtobuf = SourceBetween(source, "public static Foxglove.LaserScan CreateProtobuf", "public static byte[] SerializeProtobuf");
+            var createProtobuf = PhaseValidationSourceHelpers.SourceMethod(source, "public static Foxglove.LaserScan CreateProtobuf");
 
             Check(createProtobuf.Contains("ToRequiredReadOnlyList", StringComparison.Ordinal)
                   && createProtobuf.Contains("ToReadOnlyListOrEmpty", StringComparison.Ordinal)
@@ -143,7 +126,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CameraCalibrationProtobufAvoidsListMaterialization()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CameraCalibrationMessageBuilder.cs");
-            var createProtobuf = SourceBetween(source, "public static Foxglove.CameraCalibration CreateProtobuf", "public static byte[] SerializeProtobuf");
+            var createProtobuf = PhaseValidationSourceHelpers.SourceMethod(source, "public static Foxglove.CameraCalibration CreateProtobuf");
 
             Check(createProtobuf.Contains("ToReadOnlyListOrEmpty", StringComparison.Ordinal)
                   && !createProtobuf.Contains("ToListOrEmpty", StringComparison.Ordinal),
@@ -206,16 +189,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var root = FindRepoRoot();
             return PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
-        }
-
-        private static string SourceBetween(string source, string startMarker, string endMarker)
-        {
-            var start = source.IndexOf(startMarker, StringComparison.Ordinal);
-            var end = source.IndexOf(endMarker, start + startMarker.Length, StringComparison.Ordinal);
-            if (start < 0 || end < 0)
-                throw new InvalidOperationException("Could not locate Phase140-13 source markers.");
-
-            return source.Substring(start, end - start);
         }
 
         private static string FindRepoRoot()

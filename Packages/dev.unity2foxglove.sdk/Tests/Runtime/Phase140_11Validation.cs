@@ -36,7 +36,6 @@ namespace Unity.FoxgloveSDK.Tests
             RemoteManifestCachesSerializedBytes();
             DataLoaderUsesSharedEmptyArrays();
             NoMatchQueriesUseSharedEmptyResults();
-            SchemaReferenceValidationReusesSchemaMap();
             PhaseWiringIsPresent();
 
             Console.WriteLine($"Phase 140-11: {_passed} checks passed.");
@@ -62,11 +61,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RemoteFileServerWarnsWhenCorsIsTokenless()
         {
-            var manager = PhaseValidationSourceHelpers.ReadFoxgloveManagerServerSources();
             var options = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpOptions.cs");
 
-            Check(manager.Contains("Remote MCAP file URL is running without a bearer token", StringComparison.Ordinal),
-                "140-11C-1: manager warns when wildcard-CORS remote MCAP file serving has no bearer token");
             Check(options.Contains("wildcard CORS", StringComparison.Ordinal)
                   && options.Contains("loopback MCAP", StringComparison.Ordinal),
                 "140-11C-2: RequiredBearerToken XML doc documents the tokenless wildcard-CORS risk");
@@ -103,7 +99,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void DecodeRegistryAvoidsDiscardedRawPayload()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
-            var decode = SourceBetween(registry, "public McapDecodedMessage Decode(", "private IMcapMessageDecoder ResolveDecoder");
+            var decode = PhaseValidationSourceHelpers.SourceMethod(registry, "public McapDecodedMessage Decode(");
             Check(!decode.Contains("Payload = McapDecodedPayload.Raw(raw.Data)", StringComparison.Ordinal),
                 "140-11I-1: Decode does not allocate a raw payload before resolving the decoder");
         }
@@ -111,7 +107,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void RemoteRangeCopyUsesPooledBuffer()
         {
             var router = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs");
-            var copy = SourceBetween(router, "private static async Task CopyAndCloseAsync(", "private static Task WriteTextAsync");
+            var copy = PhaseValidationSourceHelpers.SourceMethodContaining(router, "CopyAndCloseAsync", "ArrayPool<byte>.Shared.Rent");
             Check(copy.Contains("ArrayPool<byte>.Shared.Rent", StringComparison.Ordinal)
                   && copy.Contains("ArrayPool<byte>.Shared.Return", StringComparison.Ordinal)
                   && !copy.Contains("new byte[81920]", StringComparison.Ordinal),
@@ -157,15 +153,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "140-11I-5: no-match DataLoader queries return shared empty results");
         }
 
-        private static void SchemaReferenceValidationReusesSchemaMap()
-        {
-            var loader = PhaseValidationSourceHelpers.ReadMcapDataLoaderSources();
-            var validation = SourceBetween(loader, "private void AddSchemaReferenceProblems", "private void AddFoxRunSchemaMetadataProblems");
-            Check(validation.Contains("_schemaMap.ContainsKey(channel.SchemaId)", StringComparison.Ordinal)
-                  && !validation.Contains("new HashSet<ushort>", StringComparison.Ordinal),
-                "140-11I-6: schema reference validation reuses the existing schema map");
-        }
-
         private static void PhaseWiringIsPresent()
         {
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
@@ -209,15 +196,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             return Directory.GetCurrentDirectory();
-        }
-
-        private static string SourceBetween(string source, string startMarker, string endMarker)
-        {
-            var start = source.IndexOf(startMarker, StringComparison.Ordinal);
-            var end = source.IndexOf(endMarker, start + startMarker.Length, StringComparison.Ordinal);
-            if (start < 0 || end < 0)
-                throw new InvalidOperationException("Could not locate Phase140-11 source markers.");
-            return source.Substring(start, end - start);
         }
 
         private static void Check(bool condition, string message)

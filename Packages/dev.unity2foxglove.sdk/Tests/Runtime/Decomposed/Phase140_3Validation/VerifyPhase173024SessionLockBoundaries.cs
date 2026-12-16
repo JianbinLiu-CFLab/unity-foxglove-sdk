@@ -25,13 +25,13 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
             var parameters = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Parameters.cs");
-            var publish = ExtractMethodBody(session, "public void Publish(uint channelId, byte[] payload, ulong logTimeNs)");
-            var copy = ExtractMethodBody(session, "private List<(uint clientId, uint subscriptionId)> CopySubscribersForPublish");
-            var replay = ExtractMethodBody(session, "internal void PublishReplay");
-            var dispose = ExtractMethodBody(session, "public void Dispose()");
-            var broadcast = ExtractMethodBody(parameters, "public void BroadcastParameterValues");
-            var advertise = ExtractMethodBody(session, "private string SerializeSingleAdvertise");
-            var unadvertise = ExtractMethodBody(session, "private string SerializeSingleUnadvertise");
+            var publish = PhaseValidationSourceHelpers.TrySourceMethod(session, "public void Publish(uint channelId, byte[] payload, ulong logTimeNs)") ?? string.Empty;
+            var copy = PhaseValidationSourceHelpers.TrySourceMethod(session, "private List<(uint clientId, uint subscriptionId)> CopySubscribersForPublish") ?? string.Empty;
+            var replay = PhaseValidationSourceHelpers.TrySourceMethod(session, "internal void PublishReplay") ?? string.Empty;
+            var dispose = PhaseValidationSourceHelpers.TrySourceMethod(session, "public void Dispose()") ?? string.Empty;
+            var broadcast = PhaseValidationSourceHelpers.TrySourceMethod(parameters, "public void BroadcastParameterValues") ?? string.Empty;
+            var advertise = PhaseValidationSourceHelpers.TrySourceMethod(session, "private string SerializeSingleAdvertise") ?? string.Empty;
+            var unadvertise = PhaseValidationSourceHelpers.TrySourceMethod(session, "private string SerializeSingleUnadvertise") ?? string.Empty;
 
             Check(session.Contains("[ThreadStatic]", StringComparison.Ordinal)
                   && session.Contains("s_publishSubscriberScratch", StringComparison.Ordinal)
@@ -93,38 +93,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             var path = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
             return File.Exists(path) ? File.ReadAllText(path) : string.Empty;
-        }
-
-        private static string ExtractMethodBody(string source, string signature)
-        {
-            var signatureIndex = source.IndexOf(signature, StringComparison.Ordinal);
-            if (signatureIndex < 0)
-                return string.Empty;
-            var braceIndex = source.IndexOf('{', signatureIndex);
-            if (braceIndex < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = braceIndex; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(braceIndex, i - braceIndex + 1);
-                }
-            }
-
-            return string.Empty;
-        }
-
-        private static bool Ordered(string source, string first, string second)
-        {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
         }
 
         private static T GetPrivateField<T>(object target, string name)

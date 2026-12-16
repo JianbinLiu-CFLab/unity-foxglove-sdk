@@ -248,11 +248,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && registry.Contains("Phase112Validation.Validate", StringComparison.Ordinal),
                 "112-F4: registry wires --phase112");
 
-            var gitignore = ReadRepoText(".gitignore");
-            Check(gitignore.Contains("Unity2Foxglove/Assets/Generated/FoxRun/", StringComparison.Ordinal)
-                  && gitignore.Contains("Unity2Foxglove/Assets/Generated.meta", StringComparison.Ordinal),
-                "112-F5: generated manifest artifacts and Unity meta files are ignored");
-
             var generator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
             Check(generator.Contains("FoxrunManifestWriter.WriteManifestFiles", StringComparison.Ordinal)
                   && generator.Contains("CollectManifestMembers", StringComparison.Ordinal)

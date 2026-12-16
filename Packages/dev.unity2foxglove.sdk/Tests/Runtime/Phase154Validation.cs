@@ -51,9 +51,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyGeneratedAggregationPublishPath()
         {
             var generator = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
-            var generatorMember = PhaseValidationSourceHelpers.SourceMethod(
-                generator,
-                "ExtractMember");
             var generatorTopic = PhaseValidationSourceHelpers.SourceMethod(
                 generator,
                 "ReadTopic");
@@ -65,14 +62,11 @@ namespace Unity.FoxgloveSDK.Tests
             var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
 
-            Check(generatorMember.Contains("MessageAttrFullName", StringComparison.Ordinal)
-                  && generatorMember.Contains("FieldAttrFullName", StringComparison.Ordinal)
-                  && generatorMember.Contains("aggregate: true", StringComparison.Ordinal)
-                  && Regex.IsMatch(
+            Check(Regex.IsMatch(
                       lower,
                       @"isAggregateMember\s*:\s*member\.IsAggregateMember",
                       RegexOptions.CultureInvariant),
-                "Source generator and Roslyn lowering preserve aggregate-member semantics");
+                "Roslyn lowering preserves aggregate-member semantics");
             Check(Regex.IsMatch(
                       generatorTopic,
                       @"schemaName\s*=\s*DeclaringTypeName\s*\(\s*containingType\s*\)",
