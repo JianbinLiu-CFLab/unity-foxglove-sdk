@@ -87,7 +87,9 @@ Frame path segments keep ASCII letters and digits. Other UTF-8 bytes use
 `_HH` escapes. Forward-left-up coordinates map to `(-y, z, -x)`. The
 camera optical frame rotates 180 degrees about X. A delayed JPEG that predates
 the first optical transform also records the rotation at capture time.
-Intrinsics retain their calibration timestamps. Check the provider
+Each repeated calibration adds a Pinhole row. If a different calibration
+arrives late, the next recorded sample restores the correct intrinsics
+at its original timestamp. Check the provider
 diagnostic `RERUN_SENSOR` for unsupported modes and invalid input. One
 rejected shape rejects the scene update before writing. Queue saturation
 can still drop individual rows of a multi-row measurement.
