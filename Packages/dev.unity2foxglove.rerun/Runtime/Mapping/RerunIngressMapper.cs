@@ -42,14 +42,22 @@ namespace Unity.FoxgloveSDK.Rerun
             else
             {
                 var imu = frame.Imu;
-                var norm = imu.Orientation.LengthSquared();
-                var rotate = imu.HasOrientation && norm >= 1e-12f && !float.IsInfinity(norm);
-                if (!imu.HasAngularVelocity && !imu.HasLinearAcceleration && !rotate)
-                    return FoxRunTransportPublishResult.Rejected("No available IMU measurements.");
-                accepted = WriteImu(output, path, imu, rotate, time);
+                return PublishImu(output, path, imu, time);
             }
             return accepted ? FoxRunTransportPublishResult.Accepted()
                 : FoxRunTransportPublishResult.Failed(output.Diagnostics.LastError ?? "Rerun queue rejected sample.");
+        }
+
+        internal static FoxRunTransportPublishResult PublishImu(RerunOutputSession output, string path,
+            ImuNativeFrame imu, RerunTimelineSnapshot time)
+        {
+            var norm = imu.Orientation.LengthSquared();
+            var rotate = imu.HasOrientation && norm >= 1e-12f && !float.IsInfinity(norm);
+            if (!imu.HasAngularVelocity && !imu.HasLinearAcceleration && !rotate)
+                return FoxRunTransportPublishResult.Rejected("No available IMU measurements.");
+            return WriteImu(output, path, imu, rotate, time)
+                ? FoxRunTransportPublishResult.Accepted()
+                : FoxRunTransportPublishResult.Failed(output.Diagnostics.LastError ?? "Rerun queue rejected IMU sample.");
         }
 
         private static bool WriteImu(RerunOutputSession output, string path, ImuNativeFrame imu, bool rotate,
@@ -70,7 +78,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 && output.WriteScalar(path + "/y", flu.Z, time)
                 && output.WriteScalar(path + "/z", -flu.X, time);
 
-        private static string FrameSegment(string frameId)
+        internal static string FrameSegment(string frameId)
         {
             var segment = new StringBuilder();
             foreach (var b in Encoding.UTF8.GetBytes(frameId ?? string.Empty))

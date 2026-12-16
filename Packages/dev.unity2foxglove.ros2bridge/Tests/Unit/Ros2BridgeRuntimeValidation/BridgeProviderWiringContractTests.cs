@@ -5,7 +5,9 @@
 // Purpose: Check Bridge worker and Unity provider wiring in their active compilation contexts.
 
 using System;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -113,8 +115,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             var block = enqueue.Ancestors().OfType<TryStatementSyntax>().First().Block;
             var readiness = block.Statements.OfType<LocalDeclarationStatementSyntax>()
                 .Single(item => item.Declaration.Variables.Any(variable => variable.Identifier.ValueText == "readiness"));
-            var guard = Assert.Single(block.Statements.OfType<IfStatementSyntax>()
-                .Where(item => item.SpanStart > readiness.SpanStart && item.SpanStart < enqueue.SpanStart));
+            var guard = Assert.Single(block.Statements.OfType<IfStatementSyntax>(),
+                item => item.SpanStart > readiness.SpanStart && item.SpanStart < enqueue.SpanStart);
             Assert.True(SyntaxFactory.AreEquivalent(guard.Condition,
                 SyntaxFactory.ParseExpression("readiness == Ros2BridgePublisherReadiness.Rejected")));
             Assert.IsType<ReturnStatementSyntax>(guard.Statement);
@@ -156,6 +158,49 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             AssertBridgeInvocation(method, "PointCloudPublishRateGate.ShouldPublish(ref _lastNativeDracoPublishUnixNs, timestampNs, intervalNs)");
             Assert.DoesNotContain(method.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 item => SyntaxFactory.AreEquivalent(item.Expression, SyntaxFactory.ParseExpression("Math.Round")));
+        }
+
+        [Fact]
+        public void SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame()
+        {
+            var framing = TestSources.Text(
+                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/FramingAndParsing.inl");
+            var dispatch = TestSources.Text(
+                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl");
+            var parsePublishBody = ExtractBraceBody(framing, @"BridgeFrame\s+parse_publish_frame\s*\([^)]*\)");
+            var processClientBody = ExtractBraceBody(dispatch, @"void\s+process_client\s*\([^)]*BridgeNode\s*&[^)]*\)");
+            const string opReadPattern = @"const\s+auto\s+op\s*=\s*raw\.header\.at\(""op""\)\.get<std::string>\(\)";
+            Assert.DoesNotMatch(opReadPattern, parsePublishBody);
+            Assert.Matches(opReadPattern, processClientBody);
+        }
+
+        private static string ExtractBraceBody(string source, string signaturePattern)
+        {
+            var match = Regex.Match(source, signaturePattern, RegexOptions.Singleline);
+            Assert.True(match.Success, "Missing C++ signature: " + signaturePattern);
+            var brace = -1;
+            for (var i = match.Index + match.Length; i < source.Length; i++)
+            {
+                if (source[i] == '{')
+                {
+                    brace = i;
+                    break;
+                }
+            }
+            Assert.True(brace >= 0, "Missing opening brace after: " + signaturePattern);
+            var depth = 0;
+            for (var i = brace; i < source.Length; i++)
+            {
+                if (source[i] == '{')
+                    depth++;
+                else if (source[i] == '}')
+                {
+                    depth--;
+                    if (depth == 0)
+                        return source.Substring(brace, i - brace + 1);
+                }
+            }
+            throw new InvalidOperationException("Unbalanced braces for: " + signaturePattern);
         }
 
         private static CompilationUnitSyntax BridgeContractTree(string path, params string[] symbols)

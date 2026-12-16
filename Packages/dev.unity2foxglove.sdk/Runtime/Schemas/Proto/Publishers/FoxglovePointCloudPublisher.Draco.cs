@@ -44,7 +44,7 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             var publishWebSocket = ShouldPreparePublishPayload();
-            var publishProvider = ShouldPrepareOrdinaryTransportPayload();
+            var publishProvider = HasPointCloudProviderDemand();
             if (!publishWebSocket && !publishProvider)
             {
                 VirtualLidarPointSnapshotPool.Return(points);
@@ -116,7 +116,7 @@ namespace Unity.FoxgloveSDK.Components
             if (!TryGetPreparedPublishDemand(out var publishWebSocket, out var publishProvider))
             {
                 publishWebSocket = ShouldPreparePublishPayload();
-                publishProvider = ShouldPrepareOrdinaryTransportPayload();
+                publishProvider = HasPointCloudProviderDemand();
             }
 
             // No main-thread clone. Callers must transfer ownership of the frame before queueing.

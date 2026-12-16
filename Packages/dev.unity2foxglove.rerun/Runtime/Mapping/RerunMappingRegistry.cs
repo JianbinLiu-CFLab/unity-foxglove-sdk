@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.Rerun
         bool TryMap(object value, out FoxRunOrdinaryPayloadContribution contribution, out string reason);
     }
 
-    internal static class RerunMappingRegistry
+    public sealed class RerunMappingRegistry
     {
         private const long ExactLimit = 1L << 53;
         private static readonly Quaternion Identity = new Quaternion(0, 0, 0, 1);
@@ -42,7 +42,52 @@ namespace Unity.FoxgloveSDK.Rerun
                 [typeof(Pose)] = Transform<Pose>(v => v)
             };
 
-        internal static bool TryMap(object value, out FoxRunOrdinaryPayloadContribution contribution, out string reason)
+        private readonly Dictionary<Type, IRerunValueMapper> _custom = new Dictionary<Type, IRerunValueMapper>();
+
+        public void RegisterScalar<T>(Func<T, double> convert)
+        {
+            if (convert == null)
+                throw new ArgumentNullException(nameof(convert));
+            Register<T>(Scalar(convert));
+        }
+
+        public void RegisterText<T>(Func<T, string> convert)
+        {
+            if (convert == null)
+                throw new ArgumentNullException(nameof(convert));
+            Register<T>(new ValueMapper<T>(value => RerunTransportEncoding.Text(
+                convert(value) ?? throw new ArgumentException("A mapped TextLog cannot be null."))));
+        }
+
+        public void RegisterUnityPose<T>(Func<T, Pose> convert)
+        {
+            if (convert == null)
+                throw new ArgumentNullException(nameof(convert));
+            Register<T>(Transform(convert));
+        }
+
+        private void Register<T>(IRerunValueMapper mapper)
+        {
+            var type = typeof(T);
+            lock (_custom)
+            {
+                if (Mappers.ContainsKey(type) || _custom.ContainsKey(type) || RerunSensorMapper.Supports(type)
+                    || Nullable.GetUnderlyingType(type) != null || type.IsAbstract || type.IsInterface)
+                    throw new ArgumentException("Register a unique concrete sensor type.");
+                _custom.Add(type, mapper);
+            }
+        }
+
+        internal RerunMappingRegistry Snapshot()
+        {
+            var result = new RerunMappingRegistry();
+            lock (_custom)
+                foreach (var pair in _custom)
+                    result._custom.Add(pair.Key, pair.Value);
+            return result;
+        }
+
+        internal bool TryMap(object value, out FoxRunOrdinaryPayloadContribution contribution, out string reason)
         {
             contribution = default;
             if (value is long signed && (signed < -ExactLimit || signed > ExactLimit)
@@ -51,7 +96,8 @@ namespace Unity.FoxgloveSDK.Rerun
                 reason = "Rerun scalar integers must be within +/-2^53 for exact double precision.";
                 return false;
             }
-            if (value == null || !Mappers.TryGetValue(value.GetType(), out var mapper))
+            if (value == null || !Mappers.TryGetValue(value.GetType(), out var mapper)
+                && !_custom.TryGetValue(value.GetType(), out mapper))
             {
                 reason = "Rerun has no registered mapper for this value.";
                 return false;

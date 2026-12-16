@@ -84,6 +84,58 @@ class _Phase184ProfileAcceptanceOrchestratorTests_extension_10:
             )
             with self.assertRaisesRegex(module.AcceptanceFailure, "FAIL_TERMINAL"):
                 module._observed_profile_evidence(config)
+
+    def test_live_transport_markers_preserve_case_evidence(self):
+        """Check current provider IDs against the three remaining dispatch contracts."""
+        module = load_module()
+        token = "p184g_A1b2C3d4E5f6"
+        TEST_ROOT.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="dispatch-", dir=TEST_ROOT) as raw:
+            path = pathlib.Path(raw) / "unity.log"
+            for case, source, targets, expected in (
+                ("foxglove-profile", "foxglove.websocket", "foxglove.websocket", ["Foxglove"]),
+                ("qos-contract", "None", "unity2foxglove.r2fu,unity2foxglove.ros2bridge", ["Ros2Native", "Ros2Bridge"]),
+                ("degraded-target", "None", "foxglove.websocket,unity2foxglove.ros2bridge", ["Foxglove", "Ros2Bridge"]),
+            ):
+                with self.subTest(case=case):
+                    topics = module.protocol.CASE_CONTRACTS[case].topics
+                    config = {"case": case, "token": token, "unityLog": str(path), "topics": topics}
+                    correlation = f"case={case} token={token}"
+                    foxglove_only = case == "foxglove-profile"
+                    lines = [
+                        f"PHASE184G_PROFILE_EVIDENCE {correlation} source={source} targets={targets} "
+                        + ("publishEncoding=protobuf,json subscribeEncoding=protobuf,json" if foxglove_only
+                           else "publishEncoding=protobuf subscribeEncoding=not_applicable")
+                    ]
+                    end = f"PHASE184G_CASE_PASS {correlation}"
+                    if foxglove_only:
+                        lines.append(f"PHASE184G_FOXGLOVE_TARGET_STATUS {correlation} "
+                                     "status=Active succeeded=foxglove.websocket failed=None topics=2")
+                    elif case == "qos-contract":
+                        lines.extend(f"PHASE184G_QOS_TARGET_STATUS {correlation} topic={topic} "
+                                     f"status=Active succeeded={targets} failed=None" for topic in topics)
+                    else:
+                        end += (" status=Degraded succeeded=foxglove.websocket failed=unity2foxglove.ros2bridge"
+                                " foxgloveState=Ready ros2BridgeState=Unavailable bridgeDiagnostics=1")
+                    path.write_text("\n".join(lines + [end]), encoding="utf-8")
+                    profile = module._observed_profile_evidence(config)
+                    self.assertEqual("Foxglove" if foxglove_only else "None", profile["source"])
+                    self.assertEqual(expected, profile["targets"])
+                    terminal = module.wait_for_terminal_marker(config, 0)
+                    status = module._observed_target_evidence(config, terminal)["statusEvidence"]
+                    if foxglove_only:
+                        self.assertEqual({"aggregate": "Ready", "succeeded": "Foxglove",
+                                          "failed": "None", "topics": 2}, status)
+                    elif case == "qos-contract":
+                        self.assertEqual({"topics": {topic: {"aggregate": "Ready", "succeeded": "Ros2Native,Ros2Bridge",
+                                                            "failed": "None"} for topic in topics}}, status)
+                    else:
+                        self.assertEqual({"aggregate": "Degraded", "succeeded": "Foxglove",
+                                          "failed": "Ros2Bridge", "bridgeDiagnostics": 1}, status)
+                        wrong = end.replace("status=Degraded", "status=Active")
+                        with self.assertRaisesRegex(module.AcceptanceFailure, "FAIL_FANOUT"):
+                            module._observed_target_evidence(config, module.find_terminal_marker([wrong], case, token))
+
     def test_degraded_summary_consumes_exact_unity_target_status_fields(self):
         """The parent must carry the runtime status marker instead of recreating it."""
 
