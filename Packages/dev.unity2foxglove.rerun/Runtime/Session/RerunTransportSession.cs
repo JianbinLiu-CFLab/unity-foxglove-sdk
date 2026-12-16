@@ -141,8 +141,8 @@ namespace Unity.FoxgloveSDK.Rerun
             int observed = _mode == RerunOutputMode.FileAndLive ? 2 : 1;
             int ready = file.IsRunning && !file.IsFaulted ? 1 : 0;
             int failed = file.IsFaulted ? 1 : 0;
-            if (live.LiveState == RerunLiveState.Connected && live.SentStoreInfoCount > 0) ready++;
             if (live.LiveState == RerunLiveState.Failed || sinks.LiveStopTimedOut) failed++;
+            else if (live.LiveState == RerunLiveState.Connected && live.SentStoreInfoCount > 0) ready++;
             var state = failed == observed ? FoxRunTransportObservedState.Failed
                 : ready == observed ? FoxRunTransportObservedState.Ready
                 : ready > 0 || failed > 0 ? FoxRunTransportObservedState.Degraded
