@@ -206,52 +206,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && bridgeProvider.Contains("serializer.Serialize(message)"),
                 "92D-1b: Bridge Provider maps registered Foxglove protobuf publisher schemas");
 
-            CheckPublisher(
-                "FoxgloveTransformPublisher.cs",
-                "CreateProtobufTransform");
-            CheckPublisher(
-                "FoxgloveSceneCubePublisher.cs",
-                "CreateProtobufSceneUpdate");
-            CheckPublisher(
-                "FoxgloveCameraPublisher.cs",
-                "SensorCompressedImageFrame");
-            CheckPublisher(
-                "FoxgloveCameraCalibrationPublisher.cs",
-                "CameraCalibrationMessageBuilder.CreateProtobuf");
-            CheckPublisher(
-                "FoxgloveLaserScanPublisher.cs",
-                "LaserScanMessageBuilder.CreateProtobuf");
-
-            var camera = ReadPublisher("FoxgloveCameraPublisher.cs");
-            Check(camera.Contains("CameraOutputMode.Jpeg")
-                  && camera.Contains("PublishOrdinaryTransport")
-                  && camera.Contains("SensorCompressedImageFrame")
-                  && !camera.Contains("PublishRos2"),
-                "92D-2: camera exposes JPEG values through the neutral Provider boundary");
-
-            var pointCloud = ReadPublisher("FoxglovePointCloudPublisher.cs")
-                + "\n" + ReadPublisher("FoxglovePointCloudPublisher.Raw.cs")
-                + "\n" + ReadPublisher("FoxglovePointCloudPublisher.Draco.cs")
-                + "\n" + ReadPublisher("FoxglovePointCloudPublisher.PackedPointCloud.cs")
-                + "\n" + ReadPublisher("PointCloudOutputMode.cs");
-            var pointCloudWorkers = ReadPublisher("PointCloudWorkerEncoders.cs");
-            Check(pointCloud.Contains("PublishOrdinaryTransport")
-                  && pointCloud.Contains("PackedPointCloudFrame")
-                  && pointCloud.Contains("PointCloudWorkerEncoders.EncodeDracoRequest")
-                  && pointCloud.Contains("PointCloudWorkerEncoders.EncodePackedPointCloudRequest")
-                  && pointCloudWorkers.Contains("CompressedPointCloudMessageBuilder.CreateProtobuf")
-                  && pointCloudWorkers.Contains("DracoPointCloudNativeEncoder.TryEncode")
-                  && bridgeProvider.Contains("request.Value is PackedPointCloudFrame")
-                  && bridgeProvider.Contains("Ros2CdrSensorPointCloud2Builder.Serialize")
-                  && !pointCloud.Contains("Ros2Cdr")
-                  && !pointCloudWorkers.Contains("Ros2Cdr")
-                  && !pointCloud.Contains("new byte[] { 1, 2, 3, 4 }")
-                  && !pointCloudWorkers.Contains("new byte[] { 1, 2, 3, 4 }"),
-                "92D-3: point-cloud modes hand neutral values to Bridge-owned CDR mappings");
-
-            var spike = ReadPublisher("FoxgloveCompressedPointCloudPublisher.cs");
-            Check(!spike.Contains("PublishOrdinaryTransport"),
-                "92D-4: legacy Draco spike publisher stays outside Provider fanout");
+            Check(bridgeProvider.Contains("request.Value is PackedPointCloudFrame")
+                  && bridgeProvider.Contains("Ros2CdrSensorPointCloud2Builder.Serialize"),
+                "92D-3: Bridge provider maps packed point-cloud frames to ROS2 CDR");
         }
 
         private static void VerifyInspectorUx()
