@@ -7794,7 +7794,12 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.FfmpegPresetsRejectControlsAndAcceptOrdinaryNames",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.InvalidFrameSizesRejectSubmissionsWithoutQueueing",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.OverflowingGeometryFailsBeforeEncoderLaunch",
-      "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.SidecarsUseTheByteCountOfTheirRawInputAndConversionFormats"
+      "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.SidecarsUseTheByteCountOfTheirRawInputAndConversionFormats",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.RequiredReaderDelegateReturnsExactBytesAndRejectsMissingPaths",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.SharedReaderAndSourceMethodDelegatesReturnBehavioralResults",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.ConditionalDeclarationsUseOnlyTheRequestedSymbolSet",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.OverloadsAndExpressionBodiesResolveOnlyTheirOwnDeclaration",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.ThirdPartyWorkspaceIsIgnoredWithoutHidingSiblingSources"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
