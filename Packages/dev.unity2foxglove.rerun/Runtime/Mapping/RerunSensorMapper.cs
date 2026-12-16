@@ -17,8 +17,6 @@ namespace Unity.FoxgloveSDK.Rerun
 {
     internal sealed class RerunSensorMapper
     {
-        private readonly Dictionary<string, (RerunPinhole Lens, ulong Start)> _lenses =
-            new Dictionary<string, (RerunPinhole, ulong)>();
         private readonly Dictionary<string, ulong> _firstOpticalTime = new Dictionary<string, ulong>();
 
         internal static string UnsupportedMode(Type type)
@@ -45,7 +43,7 @@ namespace Unity.FoxgloveSDK.Rerun
             switch (request.Value)
             {
                 case Msg.SceneUpdate scene:
-                    return RerunScenePrimitiveMapper.Write(output, scene, request.Topic, time, queueBudget);
+                    return RerunScenePrimitiveMapper.Write(output, scene, request.Topic, time, queueBudget, request.UnityLeftHanded);
                 case Msg.PointCloud cloud:
                     return RerunRangeSensorMapper.Cloud(output, cloud, request.Topic, time, queueBudget, request.UnityLeftHanded);
                 case PackedPointCloudFrame packed:
@@ -140,18 +138,8 @@ namespace Unity.FoxgloveSDK.Rerun
             var optical = FramePath(frameId) + "/optical";
             lock (_firstOpticalTime)
             {
-                var hasLens = _lenses.TryGetValue(optical, out var cached);
-                var previous = cached.Lens;
-                if (hasLens && cached.Start <= stamp && previous.Width == lens.Width
-                    && previous.Height == lens.Height && previous.Fx == lens.Fx && previous.Fy == lens.Fy
-                    && previous.Cx == lens.Cx && previous.Cy == lens.Cy)
-                    return Result.Accepted();
-                if (!EnsureOpticalFrame(output, optical, time, stamp)
-                    || !output.WritePinhole(optical + "/pinhole", lens, time))
-                    return Enqueued(output, false);
-                if (!hasLens || stamp >= cached.Start)
-                    _lenses[optical] = (lens, stamp);
-                return Result.Accepted();
+                return Enqueued(output, EnsureOpticalFrame(output, optical, time, stamp)
+                    && output.WritePinhole(optical + "/pinhole", lens, time));
             }
         }
 

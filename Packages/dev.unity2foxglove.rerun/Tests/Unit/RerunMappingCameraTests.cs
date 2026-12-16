@@ -58,7 +58,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 }
                 var rows = RerunIngressRecording.Decode(output.RecordingPath);
                 var lenses = rows.FindAll(row => row.Entity == Lens);
-                Assert.Equal(new long[] { 103, 101, 102, 104 }, lenses.ConvertAll(row => row.Time));
+                Assert.Equal(new long[] { 103, 101, 102, 104, 105 }, lenses.ConvertAll(row => row.Time));
                 var frames = rows.FindAll(row => row.Entity == Frame + "/optical");
                 Assert.Equal(new long[] { 103, 101 }, frames.ConvertAll(row => row.Time));
                 Assert.All(frames, row => Assert.Equal(new float[] { 1, 0, 0, 0 }, row.Values));
@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
         }
 
         [Fact]
-        public void ImageBeforeExtrinsicsKeepsItsBytesAndOnlyChangedIntrinsicsAreWritten()
+        public void ImageBeforeExtrinsicsKeepsItsBytesAndEveryCalibrationTimestamp()
         {
             var jpeg = CameraFixtureJpeg();
             var camera = new Msg.CompressedImage
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 }
 
                 var rows = RerunIngressRecording.Decode(output.RecordingPath);
-                Assert.Equal(5, rows.Count);
+                Assert.Equal(6, rows.Count);
                 Assert.Equal(Frame + "/optical", rows[0].Entity);
                 Assert.Equal(new float[] { 1, 0, 0, 0 }, rows[0].Values);
                 Assert.Equal(Lens + "/image/front", rows[1].Entity);
@@ -113,18 +113,21 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 Assert.Equal(jpeg, rows[1].Bytes);
                 Assert.Equal(Lens, rows[2].Entity);
                 Assert.Equal(Lens, rows[3].Entity);
-                Assert.Equal(Frame, rows[4].Entity);
-                Assert.Equal(new[] { 0f, 0f, -0.6f, 0.8f }, rows[4].Values);
-                Assert.Equal(new long[] { 1, 1, 2, 4, 5 }, rows.ConvertAll(row => row.Tick));
+                Assert.Equal(Lens, rows[4].Entity);
+                Assert.Equal(Frame, rows[5].Entity);
+                Assert.Equal(new[] { 0f, 0f, -0.6f, 0.8f }, rows[5].Values);
+                Assert.Equal(new long[] { 1, 1, 2, 3, 4, 5 }, rows.ConvertAll(row => row.Tick));
                 Assert.All(rows, row => Assert.Equal(Source + row.Tick, row.Time));
                 using var input = new BinaryReader(File.OpenRead(output.RecordingPath));
                 input.BaseStream.Position = RrdConstants.StreamHeaderSize;
                 using var optical = ReadSensorBatch(input);
                 using var image = ReadSensorBatch(input);
                 using var initial = ReadSensorBatch(input);
+                using var repeated = ReadSensorBatch(input);
                 using var changed = ReadSensorBatch(input);
                 using var pose = ReadSensorBatch(input);
                 Assert.Equal(new float[] { 3, 0, 0, 0, 4, 0, 1, 1, 1 }, SensorVector(initial, "Pinhole:image_from_camera"));
+                Assert.Equal(SensorVector(initial, "Pinhole:image_from_camera"), SensorVector(repeated, "Pinhole:image_from_camera"));
                 Assert.Equal(6, SensorVector(changed, "Pinhole:image_from_camera")[0]);
                 Assert.Equal(new float[] { -2, 3, -1 }, SensorVector(pose, "Transform3D:translation"));
                 var parents = (ListArray)pose.Column("Transform3D:parent_frame");

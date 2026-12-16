@@ -159,10 +159,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "reason": "Pin the reviewed validation harness after the MCAP and replay source assertion replacements.",
-      "replacement": "Phase 219 UnityReplayCursorEndpointGenerationTests harness",
-      "base_signature": "c69d22a8e0c77e38c0395cfd39b31048a64039ace6995b3d169d8fa5f1e02557",
-      "head_signature": "a808a767bbb786e4cc8ac4e14a1ec324019250bb20711524015b6f83be7df2c9"
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged.",
+      "base_signature": "a808a767bbb786e4cc8ac4e14a1ec324019250bb20711524015b6f83be7df2c9",
+      "head_signature": "87b3c25d0ecab5f3e0c5b228b511419c728685f0fed5558a2f75f48b169eb199"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
@@ -678,46 +678,46 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "reason": "Exercise cached snapshots of nodes and actions on both executor owners through registration and removal.",
-      "replacement": "ExecutorSnapshotsRemainStableUntilRegistrationsChange",
-      "base_signature": "ed2acc77976a503096731f6efbc93abef51f2f1a6c3f02f2fdc643b7573d0bca",
-      "head_signature": "581fa55ae851c323f3b1f44e6096c654a19ff3d8107b64fcc83e4adf4081dfde"
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged.",
+      "base_signature": "581fa55ae851c323f3b1f44e6096c654a19ff3d8107b64fcc83e4adf4081dfde",
+      "head_signature": "28b673103dfd89aa748bb487830ecd303fd59b2f552cf846c50e32b5fcdd30db"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "d6db6a93e312359f4d69a7c3409e7d8662c9cfb33a3e7c5cc04d9e793664fb73",
-      "head_signature": "3a0864f6b298adbb9b91dfac8e87e442f2d65fd568f2d793dccb664005f0cf64",
-      "reason": "Keep the existing node ownership assertions as the shared Phase173087 partial test changes.",
-      "replacement": "Preserved node release checks in the Phase173087 partial test"
+      "base_signature": "3a0864f6b298adbb9b91dfac8e87e442f2d65fd568f2d793dccb664005f0cf64",
+      "head_signature": "09999929e63cc314b3c8995db1efcb1ca115356d568d56196a8f7a39555db1f4",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "749c2c8155d4e3f49815fe956b439050db5913a2b0a2c3606b75f1f1d24e3cfa",
-      "head_signature": "4dce63fdfeb99520f3f4ede81ea9aa7171d45201e24c76e76dd65b328ba472e5",
-      "reason": "Keep the existing URL redaction assertions as the shared Phase173087 partial test changes.",
-      "replacement": "Preserved URL redaction checks in the Phase173087 partial test"
+      "base_signature": "4dce63fdfeb99520f3f4ede81ea9aa7171d45201e24c76e76dd65b328ba472e5",
+      "head_signature": "5fc96a2a5c8342298fa4c64d70d3980275f4b703eea6d3d93507144eb9283f6a",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/RuntimeNodeDisposalCommitsOnlyAfterNativeRemoval.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "9adf251170d457b631448833adc5a228bfe0dca833bb21ce0c57e46af978d41d",
-      "head_signature": "d59a69deaf78230878bfa5f678356da04e119945a56fecd7cc2ec4dfa824758a",
-      "reason": "Remove source predicates for the retired add-on PATH lease while retaining runtime environment guards.",
-      "replacement": "EnvironmentRestorationWaitsForTheLastContextOwner, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner"
+      "base_signature": "d59a69deaf78230878bfa5f678356da04e119945a56fecd7cc2ec4dfa824758a",
+      "head_signature": "21dc5038908df354bef143a1d54713582eb10fefe13c4609a38b23453fed48dc",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "reason": "Exercise offset initialization outside the Unity snapshot lock and the first, repeated and recovered clock warnings.",
-      "replacement": "ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock, Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
-      "base_signature": "e126150dc47978af79a793af01c7e6139e66117535c39fc6b8d920628324c406",
-      "head_signature": "321d41532147fe66d1080e89a0f5901768c2031c5eba5c9c0115649b2c5cccf0"
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged.",
+      "base_signature": "321d41532147fe66d1080e89a0f5901768c2031c5eba5c9c0115649b2c5cccf0",
+      "head_signature": "a3f1e28b7bb1c58e1665372d5bf288ce53766490f3c51867f30d447921a218a2"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173090ReviewTests.cs",
@@ -732,10 +732,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173100ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "36c3165af911f250b409ccae73f4045e04f6e4175307463fc86eb99383c309ce",
-      "head_signature": "2033981cb66880a0143560f332ff11582e549cd3042611fe64dfa977a522ba03",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "2033981cb66880a0143560f332ff11582e549cd3042611fe64dfa977a522ba03",
+      "head_signature": "02da8c9ff99b9dc154da352d81648dabb9aa715555eb210e391722a9f3e3bcfa",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
@@ -1227,10 +1227,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunSubscriptionCatalogTests/AllowsNull.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "693fc001d164fc88039e8e72c10ede844df91bb0288e7a599bc82aa84ae79abc",
-      "head_signature": "bec2decbd52f957f14b5f7ba0d2c1c3fa50e10d3fb045f5de908de3bec9f8ded",
-      "reason": "Pin the exact validation harness after introducing direct subscription catalog response checks.",
-      "replacement": "Exact harness signature for the catalog SDK xUnit partial type in the catalog response batch."
+      "base_signature": "bec2decbd52f957f14b5f7ba0d2c1c3fa50e10d3fb045f5de908de3bec9f8ded",
+      "head_signature": "b9fb7d9dc5a3a657684b28fb38cb1a8ee5fc30dcb69ff3dba95b0d69c7cfd4f1",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138QValidation/CameraPublisherDelegatesReadbackTiming.cs",
@@ -1397,10 +1397,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "8e4da46aeb97b206ed46a10170d5f3d1c89a1b6e5d44bdd5bc3203ac84bc30f8",
-      "head_signature": "35f4dff4e56354988802c435a341e2911ea2e73799ff379cafa9ad8fc0622d86",
-      "reason": "Pin the exact harness update for the SDK video validation consolidation.",
-      "replacement": "Verified harness with the migrated predicates removed."
+      "base_signature": "35f4dff4e56354988802c435a341e2911ea2e73799ff379cafa9ad8fc0622d86",
+      "head_signature": "603bb8327841c115f6b25a18e139a5a9c4aa05169e1454e5ac13d7196c07fa52",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
@@ -2612,11 +2612,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs",
       "validation_flag": "",
-      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
-      "replacement": "Ros2ForUnityPackageContractTests.cs",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged.",
       "class": "HARNESS",
-      "base_signature": "f06aab3456ae4fef62acd87160292b29e0c2279ea20e5f9443be5760a898ead9",
-      "head_signature": "4234ff31c3104ba11adcdcfe72ae65307311fb44b6f3116f188b358529c808d8"
+      "base_signature": "4234ff31c3104ba11adcdcfe72ae65307311fb44b6f3116f188b358529c808d8",
+      "head_signature": "3cd98c69c9289a446f553fa5a66fe5ba4a891ce995299c00cf8f54bb25d374e1"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
@@ -2631,10 +2631,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "169e120a21f7a121dbd033d7620789b4edcfb4bd30a9c17f64f159096bbd5aec",
-      "head_signature": "01f1fd2897ebd7acbccfdc0e592a9fa058496dc6202de8c164b5e17186bf6db6",
-      "reason": "Phase 222 edits this validation harness for the corrected replay and remote MCAP contracts.",
-      "replacement": "Exact reviewed harness transition."
+      "base_signature": "01f1fd2897ebd7acbccfdc0e592a9fa058496dc6202de8c164b5e17186bf6db6",
+      "head_signature": "3001fad12443c20838a1a74114708d30081b9c0d30e6cdd45e7f8e79b3cd659f",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
@@ -2663,10 +2663,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "6d61394fa73da79c9b507296a5843253c6e2982f3f6c6cf8e763c2d5413a633f",
-      "head_signature": "081101a0b78f19b66f9efa76e4e1212e698ef88f7463ddfcde046c33361896b2",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "081101a0b78f19b66f9efa76e4e1212e698ef88f7463ddfcde046c33361896b2",
+      "head_signature": "6e72616d548caefd3bdbd9873e4e92f5b09365f673fb124068a427f3d96b0019",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase140_3Validation/VerifyPhase173024SessionLockBoundaries.cs",
@@ -3638,10 +3638,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/ComponentMessagePack/ComponentPublisherSerializationBoundaryTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "dbd872d5cc33a8a6a70aa6ad63b8feb206bf05ce45a528472ab9788463065069",
-      "head_signature": "f0b8458821236a7e83f7b5b4878db9d026cbd292c31371fed615c84fe92bbb9e",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "f0b8458821236a7e83f7b5b4878db9d026cbd292c31371fed615c84fe92bbb9e",
+      "head_signature": "9293abfbd0ad5c55b28b7be835685052c209957ebb2253064c30204ebbc3c663",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs",
@@ -3662,19 +3662,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "23f4295174b608bf70cf1e68979b8c8a8bdee62c2dbde7eaf5bcdf46c46c1388",
-      "head_signature": "014d38c809dcb26f27ad9dded938dd39c888c8b99712f148c9e7b80fd86a4517",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "014d38c809dcb26f27ad9dded938dd39c888c8b99712f148c9e7b80fd86a4517",
+      "head_signature": "bbcce9c42adf6b7756b6848103f5ac83e8c855f33fe5ac9fabf873c4c236821d",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/RouterIsolatesAssignmentExceptionsAndContinuesInRegistrationOrder.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "0286aa26cdfba23442e9589bca0d7d168a9ab7f7b9607be896586e6939ad4327",
-      "head_signature": "dfb213ad2e59d31b2266fcd2928301ca8a6c62e2b24d86faff1c2bcfecd76fde",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "dfb213ad2e59d31b2266fcd2928301ca8a6c62e2b24d86faff1c2bcfecd76fde",
+      "head_signature": "f3583f9ae98f113ef3e31307aa56826e80a4337a7ade07bcbb1f755aaa55606b",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/InspectorPublisherHardeningTests.cs",
@@ -3695,10 +3695,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/InspectorPublisherHardeningTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "7bb1c43047bcd73cb998600796067c7493ef0f80b4980b1b62e1f71623c44fe0",
-      "head_signature": "f127302740846fc22eedb79c1774c943e3a5e1cb564192ca1c8b377f335ce059",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "f127302740846fc22eedb79c1774c943e3a5e1cb564192ca1c8b377f335ce059",
+      "head_signature": "559b6ceb1091cb789235feee475054722f04ed974c0df3768b84d4a2a881edda",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
@@ -3760,10 +3760,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunInboundTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "c332a73196bae24f9f0861c6af23fa6c355b9609fcded695a6611d314ee31ad2",
-      "head_signature": "2a044d0e8e8fe919ea34bebe702b22803d4aa02a91a6b1bcc07feca9b3532b07",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "2a044d0e8e8fe919ea34bebe702b22803d4aa02a91a6b1bcc07feca9b3532b07",
+      "head_signature": "1f1e8ade187bbe125bd49d771d0b49959836a7a79094364ccef0df3e4900ab74",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSafetyReviewTests.cs",
@@ -3784,10 +3784,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSafetyReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "2ff5bc92ab3283704655326cdcf3880d627a2a48deb8c5ed331a99e4c3f80d13",
-      "head_signature": "0eb524ce9bafd0f06ff08f264035a75320800d9184a4048dd2da802f5199f4e9",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "0eb524ce9bafd0f06ff08f264035a75320800d9184a4048dd2da802f5199f4e9",
+      "head_signature": "718bf099b9e1d1162832e8afacaa0a556f95886cacaf0a7d16893b9d76ab2f96",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173088ReviewTests.cs",
@@ -3812,10 +3812,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173088ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "0dd6d649a2cf7fe53e40d814eb9d274400e1b5c297f5f7d07e61892bcfe4f557",
-      "head_signature": "7b67dd12eead5135c1673e58d3c884d6e4bcdd88610376865681f51b58d044ba",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "7b67dd12eead5135c1673e58d3c884d6e4bcdd88610376865681f51b58d044ba",
+      "head_signature": "d221ba7d6aee99d2616a03f96ffe80f463abbad9f877caa07ef9d30c06573257",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173100ReviewTests.cs",
@@ -3851,10 +3851,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherBaseReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "c3f5992bd16fb2d769766cdde6204a66531d1b84e4c7c0db97e826596caf163b",
-      "head_signature": "98a8f10ac7d7c7b19df718df35f3b4c151f69abb95326996282facf521f9af7b",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "98a8f10ac7d7c7b19df718df35f3b4c151f69abb95326996282facf521f9af7b",
+      "head_signature": "00f7482110c8283518859f6be215cf1b735864485a6df4cab6b0ebea1661ed5f",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAttributionTests.cs",
@@ -3883,10 +3883,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAttributionTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "2ca0c4a8815fad69a45f06e6afddbfbc82da5d22d243fabad95770808ca8bc1d",
-      "head_signature": "763fe1594af4e74bf6a1d26483f8a2c292b2fd2228c630994eecf055ed913a56",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "763fe1594af4e74bf6a1d26483f8a2c292b2fd2228c630994eecf055ed913a56",
+      "head_signature": "67955997041670093f503820963034063321e4436f59143bad684ff652269ec7",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03ImuLifecycleTests.cs",
@@ -3907,10 +3907,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03ImuLifecycleTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "481af7b5b08c176d2566d18345d3ddfeaf1aba6b03482079bf671530aae51383",
-      "head_signature": "88b22c066137c06d55cfd48033867feb6b0237934ccff6a4621e09b21ebd8e95",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "88b22c066137c06d55cfd48033867feb6b0237934ccff6a4621e09b21ebd8e95",
+      "head_signature": "abff35f546bc4491458e7d08a00063a7ea3732ed820dfa1a0371deb890fc8877",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/RuntimeReviewFindingTests.cs",
@@ -3934,10 +3934,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "65e83916995c760703a69ea66214fa8b88875f5caa8435c2d8b989f899d8004e",
-      "head_signature": "b8397835b2202ea9c5dc81208c1513bbc71763f397e6c54e129e7aa602753c9b",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "b8397835b2202ea9c5dc81208c1513bbc71763f397e6c54e129e7aa602753c9b",
+      "head_signature": "f784e73f84feb11b18b18b88b6aa7651638567f4fcc5a6c93470d9970d80578b",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_6Validation.cs",
@@ -4312,10 +4312,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeHarnessTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "792a468fb5bb044d8c255b8a5671257f387cc6f8a392f9d3daea20f5eaed644a",
-      "head_signature": "3a6b4c050c1416218f5e4aa5651cc111078c91209988f618023b54bbae7080a1",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "3a6b4c050c1416218f5e4aa5651cc111078c91209988f618023b54bbae7080a1",
+      "head_signature": "aa7d22af4694ea0a780d663c1cae76c2f917668435c1732b983f269f92533bd8",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_34Validation.cs",
@@ -4380,10 +4380,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/RvizStandardRos2ValidationOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "6edd0ab0dfe1557737a20fcee19278edae1d3e6e3f42b15cea63fbb304e3c9a6",
-      "head_signature": "3e233880b8a985e8402d78059b5f9e29181a0ce6fd046004843b9e5a4217a3bb",
-      "reason": "Plan 229B moves the Phase131 boundary scans out of the runtime validator. Keep the single-read check for the five remaining scan owners.",
-      "replacement": "RepositoryBoundaryAndAssetGovernanceContractTests.Phase131RvizStandardVisualizationKitMetadataConfigDocsAndRosBoundariesHold reads each boundary file once before the token and AST checks. RuntimeReadersDelegateToSplitAwareHelper still covers Phase131.ReadRepoText."
+      "base_signature": "3e233880b8a985e8402d78059b5f9e29181a0ce6fd046004843b9e5a4217a3bb",
+      "head_signature": "9138346cb0825ea0f418e37a4b37dba5fcc2e6206df6be4d5b1633d824193b58",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_7Validation.cs",
@@ -5147,19 +5147,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/FoxRunGenerationHostOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "2fffc599da84690ef5ab970c97688699f850be773fde6c49d5bdffcaf9a24ceb",
-      "head_signature": "41beb6757c7c8080b6f12f67650d51c1c9668bac768d80361a86460cd38ad7ed",
-      "reason": "Approve the exact Phase 223 FoxRun validation harness and its resolved test helper dependencies.",
-      "replacement": "FoxRunGenerationHostOptimizationTests.cs"
+      "base_signature": "41beb6757c7c8080b6f12f67650d51c1c9668bac768d80361a86460cd38ad7ed",
+      "head_signature": "59bd526c74c8c08384643ba3cd874b1d4ed16b91c00f4a6f1ceaf9edb80fbde6",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunTransportProviderTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "833a8da16339f06ad38e4dd2750239780808aceca04f4fd85448190c60a65762",
-      "head_signature": "7ed40eb6de062ada6bb04a897064e783b2ff2f2a2dcd81eff3585d1caae74adb",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "7ed40eb6de062ada6bb04a897064e783b2ff2f2a2dcd81eff3585d1caae74adb",
+      "head_signature": "fa0656fb6e7ffa2483dea82c851a81663c0fbfea37485b48a4710f8355984fb7",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/FoxRunGenerationHostOptimizationTests.cs",
@@ -5641,10 +5641,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/MsgPackWriterTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "a57341006293866b22d5fe080771e5a1804231b5df1990ff4c65cd9b3fc419bf",
-      "head_signature": "7d70a3084b36867513b2b0cbf112a29b1f65921a726d50f9caa8090a56a4913f",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "7d70a3084b36867513b2b0cbf112a29b1f65921a726d50f9caa8090a56a4913f",
+      "head_signature": "b977d3a4c9edfd0e0e4ec3008015cfe38530a266cc2cba26f902236170dcf068",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/DataTransportInspectorValidation/VerifyDrawerContract.cs",
@@ -6146,10 +6146,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "4fa90c6e6593a911710b1ced5dd50379600d0868fda20c09346947e404686b10",
-      "head_signature": "1364cc4842261c63b461fae7176c48e7bd5d240ca04c7c57cbc1213ba2d65908",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "1364cc4842261c63b461fae7176c48e7bd5d240ca04c7c57cbc1213ba2d65908",
+      "head_signature": "10ca3265d18999b79a713b96376b4d6a8417f9255bfda7264fc87834f7aded7e",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
@@ -6184,19 +6184,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "00a5a11363b5d4c1f71e1fd403ccb6e550b2f7df40c18ed7446a6c0386ed9cd3",
-      "head_signature": "998c3642728a05b80131746a0d095222f471a640036d4be32472ed074bb55158",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "998c3642728a05b80131746a0d095222f471a640036d4be32472ed074bb55158",
+      "head_signature": "0197f7415464dd5f8985d71f853cb51b3b7359245878a6befb07f038b46293c7",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeStateReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "78564a5efc7ae45715688fa803a806b5103c78bb514a34b568a50e1e2465b9a4",
-      "head_signature": "b1f846eac6336a7106d9e872fac106ddb3975ff9433766a0de5019e921bc95ae",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "b1f846eac6336a7106d9e872fac106ddb3975ff9433766a0de5019e921bc95ae",
+      "head_signature": "9faac957489594ce2c0dc086fdff365a09cd7aca8aaf0a227c5545b06e5e0301",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
@@ -6254,19 +6254,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "0b7ddf3fdeda456af97f7547484249710eaf01f1a5e9cf44aea457d8a3935da4",
-      "head_signature": "e6bbbbb4c50afcbc26cca0ac4ae39b9af67f24f149c916838324163b8c96d4b4",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "e6bbbbb4c50afcbc26cca0ac4ae39b9af67f24f149c916838324163b8c96d4b4",
+      "head_signature": "862e53d7ccbbdf5f87b8a34a45e41288a857056bbbe96da2d824b883e7c7baba",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunProtobufContractTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "cf0c016d5cf72d09bd39c1a52918ed1d39931bda167c8e6549e8628140d56042",
-      "head_signature": "1789e0946c7bd7020b63fc0c27560e7b80865ed87733c4f4bd3a7e78cc27eb34",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "1789e0946c7bd7020b63fc0c27560e7b80865ed87733c4f4bd3a7e78cc27eb34",
+      "head_signature": "1fe32e52375c3d3a155a60986906d5bf2726bba60fc1bcf264b045affe466297",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_47Validation.cs",
@@ -6404,10 +6404,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173095ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "fcfc01c34720f5c41277ca7d1683e3765f9a48f4e925bcd47b1b2be9077f631a",
-      "head_signature": "d2726b7b39628825295559ad07b2bcdfb0310d5548ebab71a99d0164518a36c1",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "d2726b7b39628825295559ad07b2bcdfb0310d5548ebab71a99d0164518a36c1",
+      "head_signature": "94e113cf101b684c149aeeb0c0765d643295fa3b9037f0550249a74e13c4b046",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173106ReviewTests.cs",
@@ -6430,10 +6430,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173106ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "bdae70b5a2e55fbe861669d67b8d0ee1535fa38dd2dc936b00091a8fb92a5d27",
-      "head_signature": "063715b6942c428077add4c0603f32a0248dafbb63591ffcd70d56be00645dab",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "063715b6942c428077add4c0603f32a0248dafbb63591ffcd70d56be00645dab",
+      "head_signature": "8ea42306f9ac02a38e79eaba315de6019df6f5ccbba948f1bb8f82e28a8ce590",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase94Validation/ReadExact.cs",
@@ -6511,10 +6511,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/VirtualSensorThroughputOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "3f0fbe137267fe4e2c0aeb1ff30e6ec32dfea9b12b2d3ea03f657f364c0c40b2",
-      "head_signature": "2657eab782f4a188fe884954f7a0a7ea99e41ac1bb5506e3e676f40338cea346",
-      "reason": "Drop the assertions on Phase138S ReadDirectory, which was deleted with the directory predicates.",
-      "replacement": "No direct replacement required: the directory reader and its I/O and allocation path were removed in PR #948. All unrelated harness assertions remain unchanged."
+      "base_signature": "2657eab782f4a188fe884954f7a0a7ea99e41ac1bb5506e3e676f40338cea346",
+      "head_signature": "63be3286503fc2de7357ff3ee4afa65839acfc81b43c4bb4d68f8ebe12516b2f",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoSerializationAnalyzerValidation.cs",
@@ -6719,10 +6719,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/SchemaEvidenceManifestOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "7ce9fd8491b1097a5f30eef25719d9d7cb7043f93428e89923dbbc73261e864a",
-      "head_signature": "73cf6a5d57327e631f6b3ac824fcc8e72ca1cb021e267ab66953d8b04889e29a",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "73cf6a5d57327e631f6b3ac824fcc8e72ca1cb021e267ab66953d8b04889e29a",
+      "head_signature": "4c033731e1eb5c3594d75ee1dc09c2d66610ac8970b31e2bbcddb7bb44aba912",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs",
@@ -6820,10 +6820,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunCodegenDecompositionTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "87228c75462ce063ab4c0a398588379223f6c63fb33bf9d96e3bbe2fef8d86ba",
-      "head_signature": "f9ada889b587e723a953968c7280ae5d194df7eb1db68e07f007b2f805d33ae5",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "f9ada889b587e723a953968c7280ae5d194df7eb1db68e07f007b2f805d33ae5",
+      "head_signature": "5db63a931f996376da42848cb6f104f6ab3e2dde00ff40f2bb47b6a0a0e4e313",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyPhaseOptimizationTests.cs",
@@ -6846,10 +6846,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyPhaseOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "7e31d10da1e1b1d4b5a23ab6cff4a9552bba0af2da9ff305fd248005b0d4408a",
-      "head_signature": "b16d26287a8d2186f38a5ef98694409a80d87d57220c504f976f28ed6fd6bb6d",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "b16d26287a8d2186f38a5ef98694409a80d87d57220c504f976f28ed6fd6bb6d",
+      "head_signature": "e76188c6570c5779ee53f762dc2d0627f798182b546493790b57048cc4137b4e",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173086ReviewTests.cs",
@@ -6872,10 +6872,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173086ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "6a8e7901db597871ad8760e63db06416dc110eeb7ee1eae0805e9fd17747152c",
-      "head_signature": "8192ebd005c42a8c9d4713d84589ee661f0a86ae09ce898fc78d899a1b579ebb",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "8192ebd005c42a8c9d4713d84589ee661f0a86ae09ce898fc78d899a1b579ebb",
+      "head_signature": "53f4cd06a13c2a4856889cdd2498c42cbc57a8e6399b1c7e72b670446e8df8ae",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173094ReviewTests.cs",
@@ -6898,10 +6898,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173094ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "6408c7febea9dd3d3221a6a9ba00e1dfdcf239c0b6c416ceb784a826e2672afc",
-      "head_signature": "e3506e5948c6aaf2bd6e1b95c01fe840b24e8d0642ffb735fb9c5230117124c7",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "e3506e5948c6aaf2bd6e1b95c01fe840b24e8d0642ffb735fb9c5230117124c7",
+      "head_signature": "076eace96bbbe8522ce1cbb3569793d66f7890f9d90bcc7c74f7665553660631",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
@@ -7445,6 +7445,438 @@
       "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "Plan 229B: remove retired delegate-target manifest entry after migrating UNRESOLVED assertions out of the validation helper.",
       "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/TestSources.Composition.cs",
+      "validation_flag": "Phase184AcceptanceSources",
+      "class": "READER",
+      "base_signature": "2e85e9b9a6c01a498f438f779f0f707ae6a68251c78610fdd66afae7b8a4b8d7",
+      "head_signature": "0a2d2905ca1bade0751b6436ee39b8a2e5e33fce378721c1d774a2ae3b1a9000",
+      "reason": "The Phase184 reader must open the five renamed route implementations in their original order.",
+      "replacement": "Phase184AcceptanceSourceManifestPreservesSceneGuidOwnership checks the exact implementation set and all five scene GUIDs."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/GeneratedProtoScriptMetaTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "fd4279962732d92a4707b9283ab6c2e13b0de6624e88c7a2d217756c641fd5ca",
+      "head_signature": "60b4224928bb1cd877b5a14470da195c172a1924fe895b4bad2b35d170a67aa8",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Certificates/FoxgloveCertificatePairTransactionTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "89877edd999054820d6df9669e7fb48abfce25b5f829d049ee96d5fb7bcd2a37",
+      "head_signature": "e4048d736df73082ebbca505106d6db54444aeec74ff361249fd9d3d1f3d667c",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunDeclarationModelTests/ManifestGroupsIdenticalContractsWithOrdinalKeys.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "e8afb6863e6ffd91609f059cd4d6a1cfabff2e7d59cc84741203d8539857ec22",
+      "head_signature": "ed580a47e6b5c542f262b0fd538e0635f1014760cdb5b0623d6424817e461ab9",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunDeclarationModelTests/Phase184AcceptanceThrottlesStableTransportClientEvidence.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "366c1b58e3daa480dcd219b289934ab35e8668ccda19469d05a28a63b92e361f",
+      "head_signature": "3ea1d47529f05cb35b4779345cb9d1857ae0676c3d1cf26f462d40a692a7e9f3",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunDeclarationModelTests/Phase184BatchExitQuiescesFoxRunSourcesBeforePlayModeShutdown.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "b2f4f252b0281a311b309da06c986c117c53ea33e45fdf79203b585b3f9b2b47",
+      "head_signature": "d0ba83148c112d095e78a51c5b0aa7231d44aa4611e7c6fc265b264f69af1c82",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunDeclarationModelTests/Phase184NativePreflightPrecedesManagerMutation.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "035a93fe03df26b84f34133152faf29f061cef8ee7d18d98a45d41eed4638e24",
+      "head_signature": "aef5325bb354aed7e2bdbc673a7829dfa6abedab6637ff3a4cc27ee59f050ed0",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/InspectorEditorOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "13a1d8c836564edcc7196b4bcf8ae42114c11291f54de1ba307921a5352faa88",
+      "head_signature": "67e8934b7069580f58a8c253a8d9e362a42c2afa1c31240889d34d20c20d2f3a",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/Ros2ForUnityAdapterOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "ae93233f0d61df7f7a0c876ece63db28ae38905b77af99810fccf8f79c34a3ca",
+      "head_signature": "81565324e8051921d40b41432f0d16155f3946015d9ce086e2875976610cad36",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/NativeEditorSchemaEvidenceHardeningTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "6a4b65c1c0f097cc88f6d9575f273eb0719eeb2739e39335fe017f414335b768",
+      "head_signature": "f1c34530c908c13efeab3cf374f8b62e5f09d366fd9264923e1f59119c061394",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "a9d949e46fb89850a94cf75eb9666d55496d0c94997f28d6b151875c411e710c",
+      "head_signature": "2fe774092604b73b964d58e42fac477cc8cd55dae2dbd9875364154011489200",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/OptionalRos2ValidationOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "0b0451ef7c07ca68a25b72881734dce54a1c577150ff542ec577fc68a85cc4ab",
+      "head_signature": "941a69720566e25344078272d4c0c4ec00b7e67bdb64deaec6f1abec1f0f0096",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/SchemaEvidencePackageOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "0186a6ef69a2e67849cd8d186eccc5fb694c17638cf1404c72634c3848b200c2",
+      "head_signature": "be5615df40e9f12445a4027d4c9891b2f112fdfdcf717979d45efc74f77e0f19",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/TestSources.Composition.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "be896c16bba6c91fcef6cea0faa3d4529aafd46d7c162add4cf04800ebbdd186",
+      "head_signature": "e4e05603dc473aff2ed48274f648a68fdb5322ab4b8f64432f2c6fc93640f6c4",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Ros2ForUnity/Ros2ForUnityEditorRestartRelayTests/RuntimeSelectionDelegatesReplacementLaunchToTheExitAwareRelay.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "1700bf19e98fac2faf5caf522551f5a2f1fb0bc1729cc40c35c111cd6450f466",
+      "head_signature": "522b02c777104db3183508f69111e61eb23dc698130d0c6d4dcf96abcbd5a531",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunLegacyApiRemovalTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "8305dbd9c1d9ed7e1a42bbd319567887827b373177349fb79159c5ca71bc0aee",
+      "head_signature": "78ab9ec462e141e72668536bcef9762db8e851103a330723f5bfeb1713c775a0",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BdIntegrityReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "74a66f75d8a86cfac734dfa0f5609008084c509ae26057e5a7e40844075bca8b",
+      "head_signature": "a4761a7f1c63d05be18328a6e124e09d77dfdfe25cfab57349b2cd373d91ce25",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ConformancePerformanceOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "649a14d8c88bb627d7291748e788fe17aa8208eb7106da65e792b5016c4e6ee5",
+      "head_signature": "d87551f6c30765104ea587c67d1c6f5b6e82e822905a32e4bcffcdb324f85488",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "f6a3713fc1ea82f93fb79d0174535af068040165875de62d25e7b688e4471628",
+      "head_signature": "ff800b052755c1ddc83f554b57971c6f5b4385e987ce8e44ed463f773a75d850",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxgloveManagerStateDecompositionTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "646a2850a0422b17d8794376b73f08d59b9267312ddd0680a6f178e259f41369",
+      "head_signature": "a4afeaec0d2c57c2cf9001a4749dbf04a491aba6c60e043cfacc3fe6e641fb88",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunEncodingInspectorTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "586f38545a56a633bb50cd01c37c8e67f2c6ef1a2baea182e764248aa30f8c25",
+      "head_signature": "0d5e56e45d45f331057b8f2772980c17604c0577160d74e8093e2eedc26158e0",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/GenerationEditorOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "01d2e4205b490bab50417b82dbec3cdf0d1c451789117a77fdbdb7bbaba12217",
+      "head_signature": "a6efe352423ef47904e2aaec6a08e7fc89fa1fc5a27e9e57ec15ba6018b62840",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapReaderDecompositionTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "0b8dc40fcd172c48aa30bc493b8679feda641d5e5badcb480031b58458270822",
+      "head_signature": "a8feb55c36c2d54e64ac4aa9e463828d1671066638f3d49590c0f0673dd0a40c",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapReplayEngineReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "d7dd34742cbe94dd2ab32d4dc4c8ca05f4899cd72c6b3793df38a55bfab35846",
+      "head_signature": "c2ddeb025d55a2a93dfc349d41bdb2c33ca538a7d890d29c38c82514cc40a2d5",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173091ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "28b9af84d8b6ced4694a4e904ee4080ceea467980758d297a7acd147cd6dee33",
+      "head_signature": "b653c3f900e2d7e230d4215035d7a97d707f33e62ef849d694e5e89a870f4575",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173092ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "a8b00d1456ca2f3fff6e976ed1086989feb29deafdd1d9ad7679ac1a3d589804",
+      "head_signature": "d69189948f0b5bb016e202745eca64e0f7aab04ef943b277afd5a07c9d6f33aa",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173101ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "aa7758dccde752ca876c3a1cb72b81265fef79882f3f29348c320872f0fc88a1",
+      "head_signature": "96552206bf3a9e41bb4cd21520f0778ab5e7c2709a0a3e77e5f4dab3372d7568",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173102ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "0e9a235638df739bed4f3fe876d9290aaa940e40f0f5dbd9f40326c7dc651378",
+      "head_signature": "44cc6f729cbf3d9410a630c25f889445098b2a0b40d5342f5ea33723599cbfae",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173103ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "4c9748f028f3509f5839c3b77d554db07ba6031384793b6dd169f5417e3daaee",
+      "head_signature": "c93d5c22724372b55941609dd555b55d01bbfa28b67c5c1fec0266dda79e87ef",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173104ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "1f823581ce613bda7849bb7b85e02223aadbb3875135a2d67c15e5a911543d2e",
+      "head_signature": "64fab00e48d925bf11ad3530c5d0d45c377215158012c1471bcba21abdc4d657",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173105ReviewTests.cs",
+      "validation_flag": "<unit>",
+      "class": "HARNESS",
+      "base_signature": "f1a3ac0d8bfcf45964d25b0859a69dcc008e895a01f45559281344b7dd7ea68c",
+      "head_signature": "01008fb3824b1ccfaf7507f18f8a2030ad3164bb863ec9b044ebc6f1f6fe6a7b",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173107ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "762c40e206bc724ffa16359e6d60345f17b9ebd9ccd6fedccbac53333cd57271",
+      "head_signature": "0f34d51e43803eaf19deb51953b4e2d22d72e569350a442faa010a2a3a0219db",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173108ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "eac5218128fda0af3ab40bf39e72f1662c9018bde1c3d1e44dc770d70aa7f5e4",
+      "head_signature": "09b78d88011e5fdb14fa6b5e3cf2dfc48f90ec45858357e088e879b07e816e3a",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173109ReviewTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "3d9a1a5bada04744edfbdbcda7224a18ca2de060a247669873477c50b3aeab78",
+      "head_signature": "9b67e80b8c7d4586b1285711cd56e09bd3fa6ef985d17bc000583a8ce2033688",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeValidationOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "056025815cb1c30d4fb9838e690f88b6c047d3f7102a46a77eed9838f06bf3d5",
+      "head_signature": "4561c09001d3ef7d0ee5524003c66cd1712c67c5dcccbbb73bc46fe985cbaf16",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SourceGeneratorDecompositionTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "56c95295adbd3bf6130baf96324ac255a5cedadadf5efacb1b1fb705dcda9e4a",
+      "head_signature": "66774233b24bf6ca0e57e3c8927bb376016cc2bea8cbba260c21fa9a39766aed",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ValidationEvidenceOutputTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "8f78c37b3ae03c89869f95ad8c670684ebb46a73bb67b2eaa2544fe9f9b922d4",
+      "head_signature": "1ea2c1553ba905de5198edd47025f33713c71563bc879b9ca693ef9da3cd00bb",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamFClosureTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "3c1844ffcaa1d0dc759ac657a193299e30256e7d1f8995fb9cb7cacf26204ce8",
+      "head_signature": "481ead76e086dd0ae2b3207e385b24e1b8497fbca3107d94dc58dae57bcb0514",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Manager/ClientEventDispatchStateTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "2ddd78e6d63f2d2400f26194fc30c93537c43c0d415a115fa8655fb4d378769a",
+      "head_signature": "695cbdc77f3194a7054fc6188e89feb76cc5f376a860d05ca1a461881b39c22b",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Manager/ManagerProductionBoundaryRegressionTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "47777d4985d7d72e6488d92c4fc731e8c1297aac1067d030dad4aeae7e494ab4",
+      "head_signature": "075b45b75d3f9be353e4f29dc07af6f7412c375ec96dc2968ea4d388470eea10",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayObjectAdapterProtobufTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "bc6ab3b5796913cbddb9ce911f9b82756292457a4404d2ab82cc13044a8afe39",
+      "head_signature": "99ae90efbbfe45b50e3eedafeff13f92f8f985bc47c0ea11287cb5dbda444bc5",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/Ros2ForUnityScanIntervalGateTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "619c35a4e19c2289b1dffa70e4fae326a62e97b8664852e38b1d1e46b1ac3986",
+      "head_signature": "88acea7d2ae895340c18ef2d0f51e01b12a61412c1ad9278e9d57d7200c5b19b",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/Proto/CameraJpegWorkerPayloadTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "3e06cd63deaf593199293cfc23f168023415cfb13577f35cc0b4edfaaec06c28",
+      "head_signature": "36b5421726b04f220af23d6406e0b8d838db4529eb063e80fe02a07302218f56",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraPipelineHealthPolicyTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "6869b6076bcf4d75c3234f110cf2e4862d19cc626a5c17cee80d7d4d08a7f36e",
+      "head_signature": "719b8ece066f354614d3b4c40dfff06e521b25e31f3dacfb8b372164f2501e43",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03ImuBuilderTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "78b32baca3f853ac428df7ef1c1ff86918d57e6238c9c863f974565dff0ac9c8",
+      "head_signature": "1cec7d172ae47ba19e5392d9f0a77dc68dd48ec5a02c2c507cb56171d4b8764d",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03LaserScanReplayTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "4c078bb0e7a948e72df4c3d7b26b5c9845af49d56d745c38ba912a1381b109e2",
+      "head_signature": "8f55b4e32d4e94901c57fbbc4a9f8d1d337c5e3434798b337cde5e6dc0ceff4a",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03PointCloudReplayPolicyTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "933b659998d59dfe7c07add1d3b26c228eba21d68ce00fd9340030f03ce9bd2b",
+      "head_signature": "574bed7ad94991336026c6f2bb24980011be01d214a9916f2ebbac62284e744c",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/ImuSampleQueueTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "48b3b8691c8d41eca2a6e2588d54c417145953bf13543c2dfd08c17721d1f3fd",
+      "head_signature": "37f6998d64381d3b4ee61dc80d19e2c3743f89c67fe3ede92b524f07642f9dbc",
+      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
+      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
     }
   ],
   "required_behavior_runs": {

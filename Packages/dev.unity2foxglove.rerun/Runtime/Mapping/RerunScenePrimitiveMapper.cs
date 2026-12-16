@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.Rerun
         }
 
         internal static Result Write(RerunOutputSession output, Msg.SceneUpdate scene,
-            string topic, RerunTimelineSnapshot time, long budget)
+            string topic, RerunTimelineSnapshot time, long budget, bool unityLeftHanded)
         {
             if (scene.Deletions.Count != 0 || scene.Entities.Count == 0)
                 return Result.Rejected("SceneUpdate requires geometry and does not support deletions.");
@@ -51,11 +51,13 @@ namespace Unity.FoxgloveSDK.Rerun
                 {
                     var size = cube.Size;
                     if (size == null || !Positive(size.X) || !Positive(size.Y) || !Positive(size.Z)
-                        || !TryPose(cube.Pose, out var center, out var rotation)
+                        || !TryPose(cube.Pose, unityLeftHanded, out var center, out var rotation)
                         || !TryColor(cube.Color, out var rgba))
                         return Result.Rejected("Box requires a finite pose, positive size and valid RGBA.");
                     geometry.Boxes.Add(new RerunBox3D(new RerunVec3(center.X, center.Y, center.Z),
-                        new RerunVec3((float)size.Y / 2, (float)size.Z / 2, (float)size.X / 2),
+                        unityLeftHanded
+                            ? new RerunVec3((float)size.X / 2, (float)size.Y / 2, (float)size.Z / 2)
+                            : new RerunVec3((float)size.Y / 2, (float)size.Z / 2, (float)size.X / 2),
                         new RerunQuat(rotation.X, rotation.Y, rotation.Z, rotation.W), rgba));
                 }
                 foreach (var line in entity.Lines)
@@ -63,14 +65,14 @@ namespace Unity.FoxgloveSDK.Rerun
                     budget -= 32L + line.Points.Count * 12L;
                     if (budget < 0 || line.Type != Msg.LinePrimitive.Types.Type.LineStrip || line.Points.Count < 2
                         || line.Colors.Count != 0 || line.Indices.Count != 0
-                        || !TryPose(line.Pose, out var origin, out var rotation)
+                        || !TryPose(line.Pose, unityLeftHanded, out var origin, out var rotation)
                         || !TryColor(line.Color, out var rgba))
                         return Result.Rejected("Expected an unindexed single-color line strip within budget.");
                     var vertices = new RerunVec3[line.Points.Count];
                     for (var i = 0; i < vertices.Length; i++)
                     {
                         var point = line.Points[i];
-                        var local = new Vector3((float)-point.Y, (float)point.Z, (float)-point.X);
+                        var local = Position(point.X, point.Y, point.Z, unityLeftHanded);
                         var world = Vector3.Transform(local, rotation) + origin;
                         if (!Finite(world))
                             return Result.Rejected("Line contains a non-finite vertex.");
@@ -91,12 +93,17 @@ namespace Unity.FoxgloveSDK.Rerun
             return Result.Accepted();
         }
 
-        private static bool TryPose(Msg.Pose pose, out Vector3 translation, out Quaternion rotation)
+        private static Vector3 Position(double x, double y, double z, bool unityLeftHanded)
+            => unityLeftHanded ? new Vector3((float)x, (float)y, (float)-z)
+                : new Vector3((float)-y, (float)z, (float)-x);
+
+        private static bool TryPose(Msg.Pose pose, bool unityLeftHanded, out Vector3 translation, out Quaternion rotation)
         {
             var p = pose?.Position;
             var q = pose?.Orientation;
-            translation = p == null ? default : new Vector3((float)-p.Y, (float)p.Z, (float)-p.X);
+            translation = p == null ? default : Position(p.X, p.Y, p.Z, unityLeftHanded);
             rotation = q == null ? Quaternion.Identity
+                : unityLeftHanded ? new Quaternion((float)-q.X, (float)-q.Y, (float)q.Z, (float)q.W)
                 : new Quaternion((float)-q.Y, (float)q.Z, (float)-q.X, (float)q.W);
             return Finite(translation) && Math.Abs(rotation.LengthSquared() - 1) < 0.001f;
         }

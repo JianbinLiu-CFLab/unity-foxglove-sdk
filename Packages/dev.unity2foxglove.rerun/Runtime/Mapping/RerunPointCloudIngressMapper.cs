@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.Rerun
         {
             points = null;
             reason = "Unsupported point layout. Expected little-endian XYZ and optional rgb, rgba or intensity.";
-            if (!BitConverter.IsLittleEndian || cloud.ValidCount == 0)
+            if (!BitConverter.IsLittleEndian || cloud.Width == 0)
                 return false;
             PointCloudPackedField x = null, y = null, z = null, color = null, intensity = null;
             foreach (var field in cloud.Fields)
