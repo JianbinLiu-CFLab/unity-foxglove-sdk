@@ -28,6 +28,10 @@ namespace Unity.FoxgloveSDK.Rerun
         private int _maximumQueueMegabytes = 16;
         [SerializeField, Min(1)]
         private int _shutdownTimeoutMilliseconds = 1000;
+        [SerializeField, Min(1)]
+        private int _maximumIngressPointsPerFrame = RerunIngressPointBudget.DefaultFrameLimit;
+        [SerializeField, Min(1)]
+        private int _maximumIngressPointsPerSecond = RerunIngressPointBudget.DefaultRate;
 
         public FoxRunTransportId Id => new FoxRunTransportId(ProviderId);
 
@@ -84,6 +88,8 @@ namespace Unity.FoxgloveSDK.Rerun
             _maximumQueueMessages = Math.Max(1, _maximumQueueMessages);
             _maximumQueueMegabytes = Math.Max(1, _maximumQueueMegabytes);
             _shutdownTimeoutMilliseconds = Math.Max(1, _shutdownTimeoutMilliseconds);
+            _maximumIngressPointsPerFrame = Math.Max(1, _maximumIngressPointsPerFrame);
+            _maximumIngressPointsPerSecond = Math.Max(1, _maximumIngressPointsPerSecond);
         }
 
         public bool TryCaptureSession(
@@ -163,7 +169,10 @@ namespace Unity.FoxgloveSDK.Rerun
                     _maximumQueueMessages,
                     (long)_maximumQueueMegabytes * 1024L * 1024L,
                     _shutdownTimeoutMilliseconds,
-                    deferStart: true);
+                    deferStart: true,
+                    ingressEnabled: () => this != null && isActiveAndEnabled,
+                    ingressPointBudget: new RerunIngressPointBudget(
+                        _maximumIngressPointsPerFrame, _maximumIngressPointsPerSecond));
                 reason = string.Empty;
                 return true;
             }

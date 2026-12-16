@@ -63,6 +63,57 @@ that restarts with each Manager transport session. MCAP assigns a separate
 per-channel sequence on recording. Drops and suppressed outputs can make
 recorded message counts differ.
 
+## ROS2 sensor input
+
+On a Windows host with ROS2 For Unity enabled, add `Ros2ForUnityIngressRouter`
+to the Manager object and select `unity2foxglove.rerun` in the Manager's
+default publish list. Assign the desired Native inbound bridges in the
+Inspector before enabling the router. It can also find bridges on its own
+GameObject. Keep one router per source. Disable Foxglove output to record
+without opening a WebSocket. A Rerun selection on an unrelated explicit
+FoxRun topic does not enable this route.
+
+| Input | Coverage | Recorded representation |
+| --- | --- | --- |
+| ROS2 Native PointCloud2 | Supported | Little-endian XYZ by field offset and stride, with row padding removed by the bridge. Non-finite coordinates reject the cloud. Packed PCL rgb or rgba supplies color. Otherwise intensity is clamped to 0–255 and truncated for grayscale. The original intensity channel is not archived. |
+| ROS2 Native CompressedImage | Supported | JPEG or PNG bytes and MIME type, without decoding or recompression. |
+| ROS2 Native Imu | Supported | Available angular velocity and linear acceleration axes as scalars, plus a normalized orientation transform when valid. A covariance marker of -1 suppresses its measurement. All-zero covariance leaves it available. |
+| ROS2 Bridge | Outside this route | Generated subscriptions deliver CDR to registered input callbacks. They do not raise the three Native frame events. |
+
+ROS forward-left-up becomes right-up-back `(-y, z, -x)` once, including
+the vector part of an IMU quaternion. Entities use
+`ros2/<topic>/<points|image|imu>/frame_<frame_id>`. Non-alphanumeric UTF-8
+bytes in the frame ID use `_HH` hex escapes. The ingress limit is 256
+UTF-8 bytes. `source_time` keeps the ROS header nanoseconds delivered by
+the bridge, including zero. `log_tick` counts input captures per router
+and session generation. Measurements from the same sample share a tick.
+
+The router copies cloud and image bytes inside the bridge callback under
+the bridge's `MaxFrameBytes` limit. Providers must treat the shared copy
+as read-only. Only selected `IFoxRunIngressSession` receivers participate.
+The source endpoint and the originating provider are excluded. The
+existing Unity frame events remain independent of the recording. Disabling
+the router or Rerun provider, stopping the Manager, or suppressing live
+publishers during replay stops this delivery. Inspect `LastResult` and
+`LastError` on the router for the most recent dispatch. A queue rejection
+can leave a partial multi-axis sample since the writer admits each
+component separately.
+
+Rerun checks point clouds before requesting a shared copy or converting
+points. Each captured provider session shares a single budget across its
+routers. A cloud costs the larger of its point count and its compact
+data length divided by 32 bytes, rounded up. This includes padding within
+each point. By default the budget starts full at 262,144 units (at most
+8 MiB) and refills by 1,000,000 units (at most 32,000,000 bytes) per
+second of monotonic time. The Native bridge's separate frame limit still
+applies. ROS timestamps do not replenish the budget. Set
+**Maximum Ingress Points Per Frame** and **Maximum Ingress Points Per Second**
+on the provider before starting the session. The writer queue byte limit
+also applies. An oversized cloud or one without enough available units
+is rejected in full for Rerun. Other selected receivers, images and IMU
+samples can still proceed. The Native bridge's initial copy and
+`FrameReceived` delivery are independent of this budget.
+
 ## Recording lifecycle
 
 Invalid configuration rejects registry capture. The registry freezes all
