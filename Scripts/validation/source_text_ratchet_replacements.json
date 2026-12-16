@@ -7801,7 +7801,12 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.SharedReaderAndSourceMethodDelegatesReturnBehavioralResults",
       "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.ConditionalDeclarationsUseOnlyTheRequestedSymbolSet",
       "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.OverloadsAndExpressionBodiesResolveOnlyTheirOwnDeclaration",
-      "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.ThirdPartyWorkspaceIsIgnoredWithoutHidingSiblingSources"
+      "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.ThirdPartyWorkspaceIsIgnoredWithoutHidingSiblingSources",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.CameraDelegatesVideoAndJpegWorkToTheirOwnPipelines",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.CameraUsesCaptureResourcesAndSensorProfileResolver",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.CameraRoutesOutputPolicyDiagnosticsAndBackpressure",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.PointCloudQueuesTypedRequestsAndRecordsEncoderResults",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.PointCloudUsesPreparedDemandFrameSlotAndTransformFallback"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
@@ -7833,7 +7838,9 @@
       "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections",
       "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.IsolationCompilerRejectsRosImportsTypesAndNamespaceOwnership",
       "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkPlayerAssembliesCompileWithoutOptionalRosAssemblies",
-      "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkRuntimeCompilesWithoutOptionalRosAssemblies"
+      "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkRuntimeCompilesWithoutOptionalRosAssemblies",
+      "Unity2Foxglove.Tests.EditMode.Plan229Contracts.PublisherPipelineOwnershipTests.CameraOwnsPipelinesAndDelegatesCodecAndCaptureState",
+      "Unity2Foxglove.Tests.EditMode.Plan229Contracts.PublisherPipelineOwnershipTests.PointCloudOwnsTypedPipelinesAndDelegatesWorkerAndQueueState"
     ],
     "unity-playmode": [
       "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
