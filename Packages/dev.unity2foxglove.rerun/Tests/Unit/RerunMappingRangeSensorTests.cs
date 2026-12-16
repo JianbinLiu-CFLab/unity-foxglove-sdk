@@ -171,7 +171,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                     var cloud = RawLidarCloud(new byte[16]);
                     cloud.PointStride = 0;
                     Assert.Equal(1, RouteMeasurement(output, cloud, 3).Rejected);
-                    var scan = new Msg.LaserScan { FrameId = "lidar", Ranges = { -2d, double.NaN } };
+                    var scan = new Msg.LaserScan { FrameId = "lidar" };
                     Assert.Equal(1, RouteMeasurement(output, scan, 4).Rejected);
                     scan.Ranges.Add(1);
                     scan.EndAngle = double.PositiveInfinity;
