@@ -101,6 +101,8 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         public ulong Generation { get; }
+        internal bool IsDisposed => Volatile.Read(ref _disposed) != 0;
+        internal IReadOnlyList<FoxRunTransportId> InheritedPublishIds { get; set; }
         public IReadOnlyList<FoxRunTransportId> PublishTransportIds =>
             _publishIdView;
         public IReadOnlyList<IFoxRunTransportSession> PublishTransports => _publishView;
