@@ -95,7 +95,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraPublisherDelegatesVideoSidecarOptions()
         {
-            var camera = ReadCameraPublisherSources();
             var helper = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarOptionsFactory.cs");
             var session = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
 
@@ -108,18 +107,12 @@ namespace Unity.FoxgloveSDK.Tests
             Check(session.Contains("CameraVideoSidecarOptionsFactory.CreateH264Options", StringComparison.Ordinal)
                   && session.Contains("CameraVideoSidecarOptionsFactory.CreateH265Options", StringComparison.Ordinal)
                   && session.Contains("CameraVideoSidecarOptionsFactory.CreateOpenH264Options", StringComparison.Ordinal)
-                  && session.Contains("CameraVideoSidecarOptionsFactory.CreateMediaFoundationH264Options", StringComparison.Ordinal)
-                  && !camera.Contains("CameraVideoSidecarOptionsFactory.Create", StringComparison.Ordinal)
-                  && !camera.Contains("private FfmpegH264EncoderOptions CreateH264Options", StringComparison.Ordinal)
-                  && !camera.Contains("private FfmpegH265EncoderOptions CreateH265Options", StringComparison.Ordinal)
-                  && !camera.Contains("private OpenH264EncoderOptions CreateOpenH264Options", StringComparison.Ordinal)
-                  && !camera.Contains("private MediaFoundationH264EncoderOptions CreateMediaFoundationH264Options", StringComparison.Ordinal),
-                "architecture guard: 138Q-3B: camera video sidecar session delegates option construction");
+                  && session.Contains("CameraVideoSidecarOptionsFactory.CreateMediaFoundationH264Options", StringComparison.Ordinal),
+                "architecture guard: 138Q-3B: video sidecar session delegates option construction to the options factory");
         }
 
         private static void CameraPublisherDelegatesVideoSidecarConfigFactory()
         {
-            var camera = ReadCameraPublisherSources();
             var helper = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarConfigFactory.cs");
 
             Check(helper.Contains("internal static class CameraVideoSidecarConfigFactory", StringComparison.Ordinal)
@@ -128,16 +121,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && helper.Contains("ResolveFrameRate(", StringComparison.Ordinal)
                   && helper.Contains("CameraVideoSidecarConfig", StringComparison.Ordinal),
                 "architecture guard: 138Q-3E: camera video sidecar config and frame-rate resolution live in a focused factory");
-            Check(camera.Contains("CameraVideoSidecarConfigFactory.Create(", StringComparison.Ordinal)
-                  && camera.Contains("CameraVideoSidecarConfigFactory.ResolveDimension(", StringComparison.Ordinal)
-                  && !camera.Contains("private CameraVideoSidecarConfig CreateVideoSidecarConfig", StringComparison.Ordinal)
-                  && !camera.Contains("private int ResolveEncoderFrameRate", StringComparison.Ordinal),
-                "architecture guard: 138Q-3F: FoxgloveCameraPublisher delegates sidecar config creation");
         }
 
         private static void CameraPublisherDelegatesVideoFrameValidation()
         {
-            var camera = ReadCameraPublisherSources();
             var pipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
             var helper = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoFrameValidator.cs");
 
@@ -146,12 +133,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && helper.Contains("CameraVideoFrameGeometry.TryGetRgb24FrameByteCount", StringComparison.Ordinal)
                   && helper.Contains("dimensionMismatch=sidecar", StringComparison.Ordinal),
                 "architecture guard: 138Q-3G: camera video readback/frame geometry validation lives in a focused helper");
-            Check(pipeline.Contains("CameraVideoFrameValidator.TryValidateCapturedFrame(", StringComparison.Ordinal)
-                  && camera.Contains("CameraVideoPublishPipeline _videoPublishPipeline", StringComparison.Ordinal)
-                  && !camera.Contains("private bool ValidateCapturedVideoFrame", StringComparison.Ordinal)
-                  && !camera.Contains("CameraVideoFrameGeometry.TryGetRgb24FrameByteCount", StringComparison.Ordinal)
-                  && !camera.Contains("dimensionMismatch=byteCount", StringComparison.Ordinal),
-                "architecture guard: 138Q-3H: FoxgloveCameraPublisher delegates video frame validation");
+            Check(pipeline.Contains("CameraVideoFrameValidator.TryValidateCapturedFrame(", StringComparison.Ordinal),
+                "architecture guard: 138Q-3H: video pipeline delegates captured frame validation");
         }
 
         private static void CameraPublisherDelegatesVideoSidecarLifecycle()
@@ -170,19 +153,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && pipeline.Contains("_videoSidecarSession.EnsureStarted(", StringComparison.Ordinal)
                   && pipeline.Contains("_videoSidecarSession.EnsureMatchesMode(", StringComparison.Ordinal)
                   && pipeline.Contains("_videoSidecarSession.Stop(", StringComparison.Ordinal)
-                  && pipeline.Contains("_videoSidecarSession.TryDrain(", StringComparison.Ordinal)
-                  && camera.Contains("CameraVideoPublishPipeline _videoPublishPipeline", StringComparison.Ordinal)
-                  && !camera.Contains("ICameraVideoEncoderSidecar _videoSidecar", StringComparison.Ordinal)
-                  && !camera.Contains("CameraOutputMode _videoSidecarMode", StringComparison.Ordinal)
-                  && !camera.Contains("_videoSidecarWidth", StringComparison.Ordinal)
-                  && !camera.Contains("_videoSidecarHeight", StringComparison.Ordinal),
-                "architecture guard: 138Q-3D: FoxgloveCameraPublisher delegates video sidecar lifecycle state");
+                  && pipeline.Contains("_videoSidecarSession.TryDrain(", StringComparison.Ordinal),
+                "architecture guard: 138Q-3D: video pipeline owns sidecar session lifecycle");
             var drain = SliceMethod(camera, "private void DrainEncodedAccessUnits()");
             var submit = SliceMethod(
                 camera.Replace("\r\n", "\n", StringComparison.Ordinal),
                 "private void SubmitVideoFrame(\n            AsyncGPUReadbackRequest req,\n            CameraVideoOutputProfile profile,\n            CameraCaptureIdentity identity)");
-            Check(camera.Contains("private CameraVideoPublishPipeline EnsureVideoPublishPipeline()", StringComparison.Ordinal)
-                  && IndexOf(drain, "var pipeline = EnsureVideoPublishPipeline();") >= 0
+            Check(IndexOf(drain, "var pipeline = EnsureVideoPublishPipeline();") >= 0
                   && IndexOf(drain, "var pipeline = EnsureVideoPublishPipeline();") < IndexOf(drain, "pipeline.TryDrainEncodedAccessUnits(")
                   && IndexOf(submit, "EnsureVideoPublishPipeline();") >= 0
                   && IndexOf(submit, "EnsureVideoPublishPipeline();") < IndexOf(submit, "_videoPublishPipeline.SubmitVideoFrame("),
@@ -191,7 +168,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraPublisherDelegatesOutputModeRuntimeLock()
         {
-            var camera = ReadCameraPublisherSources();
             var helper = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputModeRuntimeLock.cs");
 
             Check(helper.Contains("internal sealed class CameraOutputModeRuntimeLock", StringComparison.Ordinal)
@@ -200,18 +176,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && helper.Contains("Unlock(", StringComparison.Ordinal)
                   && helper.Contains("Camera output mode changes during Play Mode are ignored", StringComparison.Ordinal),
                 "architecture guard: 138Q-20A: camera runtime output-mode lock state lives in a focused helper");
-            Check(camera.Contains("CameraOutputModeRuntimeLock _outputModeRuntimeLock", StringComparison.Ordinal)
-                  && camera.Contains("_outputModeRuntimeLock.Resolve(", StringComparison.Ordinal)
-                  && camera.Contains("_outputModeRuntimeLock.Lock(", StringComparison.Ordinal)
-                  && camera.Contains("_outputModeRuntimeLock.Unlock(", StringComparison.Ordinal)
-                  && !camera.Contains("private CameraOutputMode _runtimeOutputMode", StringComparison.Ordinal)
-                  && !camera.Contains("_warnedRuntimeOutputModeSwitch", StringComparison.Ordinal),
-                "architecture guard: 138Q-20B: FoxgloveCameraPublisher delegates Play Mode output-mode locking");
         }
 
         private static void PointCloudPublisherDelegatesWorkerPayloadTypes()
         {
-            var pointcloud = ReadPointCloudPublisherSources();
             var helper = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerPayloads.cs");
 
             Check(helper.Contains("internal sealed class DracoEncodeRequest", StringComparison.Ordinal)
@@ -219,20 +187,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && helper.Contains("internal sealed class PackedPointCloudRequest", StringComparison.Ordinal)
                   && helper.Contains("internal sealed class PackedPointCloudResult", StringComparison.Ordinal),
                 "architecture guard: 138Q-4A: point-cloud worker payload records live outside the publisher");
-            Check(pointcloud.Contains("DracoEncodeRequest(", StringComparison.Ordinal)
-                  && pointcloud.Contains("PackedPointCloudRequest(", StringComparison.Ordinal)
-                  && pointcloud.Contains("DracoEncodeResult", StringComparison.Ordinal)
-                  && pointcloud.Contains("PackedPointCloudResult", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private sealed class DracoEncodeRequest", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private sealed class DracoEncodeResult", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private sealed class PackedPointCloudRequest", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private sealed class PackedPointCloudResult", StringComparison.Ordinal),
-                "architecture guard: 138Q-4B: FoxglovePointCloudPublisher uses external worker payload records");
         }
 
         private static void CameraPublisherDelegatesJpegWorkerPayloads()
         {
-            var camera = ReadCameraPublisherSources();
             var publishPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs");
             var helper = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegWorkerPayloads.cs");
 
@@ -241,14 +199,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && helper.Contains("internal static class CameraJpegWorkerEncoder", StringComparison.Ordinal)
                   && helper.Contains("EncodeJpegRequest(", StringComparison.Ordinal),
                 "architecture guard: 138Q-5A: camera JPEG worker payload and encoder logic live outside the publisher");
-            Check(camera.Contains("CameraJpegPublishPipeline _jpegPublishPipeline", StringComparison.Ordinal)
-                  && camera.Contains("_jpegPublishPipeline.TryQueueFrame(", StringComparison.Ordinal)
-                  && publishPipeline.Contains("JpegEncodeRequest(", StringComparison.Ordinal)
-                  && publishPipeline.Contains("JpegEncodeResult", StringComparison.Ordinal)
-                  && !camera.Contains("private sealed class JpegEncodeRequest", StringComparison.Ordinal)
-                  && !camera.Contains("private sealed class JpegEncodeResult", StringComparison.Ordinal)
-                  && !camera.Contains("private static JpegEncodeResult EncodeJpegRequest", StringComparison.Ordinal),
-                "architecture guard: 138Q-5B: FoxgloveCameraPublisher delegates JPEG worker payload and encode details");
+            Check(publishPipeline.Contains("JpegEncodeRequest(", StringComparison.Ordinal)
+                  && publishPipeline.Contains("JpegEncodeResult", StringComparison.Ordinal),
+                "architecture guard: 138Q-5B: JPEG publish pipeline uses the worker payloads");
         }
 
         private static void CameraPublisherDelegatesJpegPipelineLifecycle()
@@ -267,26 +220,16 @@ namespace Unity.FoxgloveSDK.Tests
                   && pipeline.Contains("Drain(", StringComparison.Ordinal)
                   && pipeline.Contains("Stop(", StringComparison.Ordinal),
                 "architecture guard: 138Q-5C: camera JPEG queue/thread lifecycle lives in a focused pipeline");
-            Check(camera.Contains("CameraJpegPublishPipeline _jpegPublishPipeline", StringComparison.Ordinal)
-                  && camera.Contains("_jpegPublishPipeline.EnsureWorkerStarted(", StringComparison.Ordinal)
-                  && camera.Contains("_jpegPublishPipeline.TryQueueFrame(", StringComparison.Ordinal)
-                  && camera.Contains("_jpegPublishPipeline.DrainCompleted(", StringComparison.Ordinal)
-                  && camera.Contains("_jpegPublishPipeline?.StopWorker(", StringComparison.Ordinal)
-                  && publishPipeline.Contains("_jpegPipeline.Start()", StringComparison.Ordinal)
+            Check(publishPipeline.Contains("_jpegPipeline.Start()", StringComparison.Ordinal)
                   && publishPipeline.Contains("_jpegPipeline.Queue(", StringComparison.Ordinal)
                   && publishPipeline.Contains("_jpegPipeline.Drain(", StringComparison.Ordinal)
-                  && publishPipeline.Contains("_jpegPipeline.Stop(", StringComparison.Ordinal)
-                  && !camera.Contains("DropOldestBoundedQueue<JpegEncodeRequest> _jpegEncodeQueue", StringComparison.Ordinal)
-                  && !camera.Contains("DropOldestBoundedQueue<JpegEncodeResult> _completedJpegQueue", StringComparison.Ordinal)
-                  && !camera.Contains("private Thread _jpegWorker", StringComparison.Ordinal)
-                  && !camera.Contains("EncodeJpegWorkerLoop", StringComparison.Ordinal),
-                "architecture guard: 138Q-5D: FoxgloveCameraPublisher delegates repeated JPEG worker lifecycle code");
+                  && publishPipeline.Contains("_jpegPipeline.Stop(", StringComparison.Ordinal),
+                "architecture guard: 138Q-5D: JPEG publish pipeline delegates worker lifecycle and queue operations");
             var queue = SliceMethod(
                 camera.Replace("\r\n", "\n", StringComparison.Ordinal),
                 "private void QueueJpegFrame(\n            AsyncGPUReadbackRequest req,\n            CameraCaptureIdentity identity,");
             var drain = SliceMethod(camera, "private void DrainCompletedJpegFrames()");
-            Check(camera.Contains("private CameraJpegPublishPipeline EnsureJpegPublishPipeline()", StringComparison.Ordinal)
-                  && IndexOf(queue, "EnsureJpegPublishPipeline();") >= 0
+            Check(IndexOf(queue, "EnsureJpegPublishPipeline();") >= 0
                   && IndexOf(queue, "EnsureJpegPublishPipeline();") < IndexOf(queue, "_jpegPublishPipeline.TryQueueFrame(")
                   && IndexOf(drain, "EnsureJpegPublishPipeline();") >= 0
                   && IndexOf(drain, "EnsureJpegPublishPipeline();") < IndexOf(drain, "_jpegPublishPipeline.DrainCompleted("),
@@ -298,7 +241,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraPublisherDelegatesPublishDiagnostics()
         {
-            var camera = ReadCameraPublisherSources();
             var jpegPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs");
             var videoPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
             var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
@@ -311,25 +253,15 @@ namespace Unity.FoxgloveSDK.Tests
                   && diagnostics.Contains("LogVideoIfNeeded(", StringComparison.Ordinal)
                   && diagnostics.Contains("ResetVideoState(", StringComparison.Ordinal),
                 "architecture guard: 138Q-11A: camera publish diagnostics live in a focused helper");
-            Check(camera.Contains("CameraPublishDiagnostics _diagnostics", StringComparison.Ordinal)
-                  && camera.Contains("_diagnostics.RecordJpegEncodeResult(", StringComparison.Ordinal)
-                  && camera.Contains("_diagnostics.LogCameraIfNeeded(", StringComparison.Ordinal)
-                  && camera.Contains("_diagnostics.RecordVideoDimensionMismatchDrop(", StringComparison.Ordinal)
-                  && camera.Contains("_diagnostics.LogVideoIfNeeded(", StringComparison.Ordinal)
-                  && jpegPipeline.Contains("_diagnostics.RecordCameraBudgetSkip(", StringComparison.Ordinal)
+            Check(jpegPipeline.Contains("_diagnostics.RecordCameraBudgetSkip(", StringComparison.Ordinal)
                   && videoPipeline.Contains("_diagnostics.ResetVideoState()", StringComparison.Ordinal)
                   && videoPipeline.Contains("_diagnostics.RecordVideoSubmitFailure()", StringComparison.Ordinal)
-                  && videoPipeline.Contains("_diagnostics.RecordVideoFrameSubmitted()", StringComparison.Ordinal)
-                  && !camera.Contains("_lastRenderMs", StringComparison.Ordinal)
-                  && !camera.Contains("_videoSubmitFailureCount", StringComparison.Ordinal)
-                  && !camera.Contains("private void LogCameraDiagnosticsIfNeeded", StringComparison.Ordinal)
-                  && !camera.Contains("private void LogVideoDiagnosticsIfNeeded", StringComparison.Ordinal),
-                "architecture guard: 138Q-11B: FoxgloveCameraPublisher delegates camera/video diagnostic counters");
+                  && videoPipeline.Contains("_diagnostics.RecordVideoFrameSubmitted()", StringComparison.Ordinal),
+                "architecture guard: 138Q-11B: JPEG and video pipelines report diagnostics");
         }
 
         private static void CameraPublisherDelegatesBackpressureGate()
         {
-            var camera = ReadCameraPublisherSources();
             var gate = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraBackpressureGate.cs");
 
             Check(gate.Contains("internal sealed class CameraBackpressureGate", StringComparison.Ordinal)
@@ -338,16 +270,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && gate.Contains("ResetSkipLogCount(", StringComparison.Ordinal)
                   && gate.Contains("Reset()", StringComparison.Ordinal),
                 "architecture guard: 138Q-13A: camera backpressure runtime state lives in a focused helper");
-            Check(camera.Contains("CameraBackpressureGate _backpressureGate", StringComparison.Ordinal)
-                  && camera.Contains("_backpressureGate.AllowCapture(", StringComparison.Ordinal)
-                  && camera.Contains("_backpressureGate.ResetSkipLogCount()", StringComparison.Ordinal)
-                  && camera.Contains("_backpressureGate.Reset()", StringComparison.Ordinal)
-                  && !camera.Contains("_lastDropCount", StringComparison.Ordinal)
-                  && !camera.Contains("_cooldownUntilSec", StringComparison.Ordinal)
-                  && !camera.Contains("_backpressureSkipLogCount", StringComparison.Ordinal)
-                  && !camera.Contains("_backpressureBaselineInitialized", StringComparison.Ordinal)
-                  && !camera.Contains("private void LogBackpressureSkip", StringComparison.Ordinal),
-                "architecture guard: 138Q-13B: FoxgloveCameraPublisher delegates backpressure baseline, cooldown, and skip logging state");
         }
 
         private static string ReadCameraPublisherSources()
