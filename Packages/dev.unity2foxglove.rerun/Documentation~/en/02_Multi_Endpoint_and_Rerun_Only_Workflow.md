@@ -22,7 +22,20 @@ The initial dual mode opens `ws://127.0.0.1:8765`. Files go to `Recordings` unde
 
 ## Native DDS and bag playback
 
-Install the ROS2 For Unity adapter and the matching Windows runtime, for example `dev.unity2foxglove.ros2forunity.runtime.jazzy.win64`. Enable `UNITY2FOXGLOVE_ROS2_FOR_UNITY`. The sample enables its ROS2 button when the Native provider is available. Native output uses the compressed camera stream, IMU and packed LiDAR. The yaw value uses the generated FoxRun path. Custom ROS2 DTO publication needs compatible generated interfaces and type support.
+Install the ROS2 For Unity adapter and one matching Windows runtime. For the repository layout, put the host project beside the checkout's `Packages` directory. The Editor looks for runtime candidates in that sibling directory. For example, a host at `unity-foxglove-sdk/Host` can use the following entries in `Host/Packages/manifest.json`.
+
+```json
+{
+  "dependencies": {
+    "dev.unity2foxglove.ros2forunity": "file:../../Packages/dev.unity2foxglove.ros2forunity",
+    "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64": "file:../../Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+  }
+}
+```
+
+Merge these entries with the existing dependencies. Adjust the other relative paths if you move the host. Confirm that the Editor retains `UNITY2FOXGLOVE_ROS2_FOR_UNITY` after import. If it removes the symbol, check that the full selected package is present under the sibling `Packages` directory.
+
+The sample enables its ROS2 button when the Native provider is available. Native output uses the compressed camera stream, IMU and packed LiDAR. The yaw value uses the generated FoxRun path. Custom ROS2 DTO publication needs compatible generated interfaces and type support.
 
 To inspect a FAST-LIVO2 recording, first run `ros2 bag info <bag-directory>`. Identify topics of type `sensor_msgs/msg/PointCloud2`, `sensor_msgs/msg/CompressedImage` and `sensor_msgs/msg/Imu`. Raw Livox custom packets and raw images need conversion before this route can consume them.
 
