@@ -71,7 +71,7 @@ def assert_positive_ownership(log: str, expected_prefix: str) -> None:
 
 
 def parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] = ()) -> dict[str, object]:
-    """Parse Unity EditMode NUnit XML results and fail closed on zero or non-passing cases."""
+    """Parse Unity NUnit XML results and fail closed on zero or non-passing cases."""
     tree = ET.parse(results_path)
     root = tree.getroot()
     total = int(root.attrib.get("total", "0"))
@@ -82,7 +82,7 @@ def parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] = 
     cases = [elem.attrib.get("fullname", elem.attrib.get("name", "")) for elem in root.iter("test-case")]
     if total <= 0 or failed != 0 or inconclusive != 0 or skipped != 0 or passed != total:
         raise RuntimeError(
-            f"Unexpected EditMode test summary in {results_path}: "
+            f"Unexpected Unity test summary in {results_path}: "
             f"total={total}, passed={passed}, failed={failed}, inconclusive={inconclusive}, skipped={skipped}"
         )
     for marker in required_markers:
@@ -125,6 +125,15 @@ def resolve_rerun_cli() -> str:
         first_line = reported.splitlines()[0] if reported else "no version output"
         raise RuntimeError(f"Rerun CLI {cli} reported {first_line!r}; expected rerun-cli {RERUN_CLI_VERSION}")
     return cli
+
+
+def verify_sensor_rrds(paths: list[Path]) -> None:
+    """Check both graphics captures with the same pinned CLI used by the Player gate."""
+    cli = resolve_rerun_cli()
+    for path in paths:
+        verified = _run_cli(cli, "rrd", "verify", str(path))
+        if verified.returncode != 0:
+            raise RuntimeError(f"Invalid sensor recording {path}: " + (verified.stdout + verified.stderr).strip())
 
 
 def verify_player_rrd(path: Path) -> dict[str, object]:

@@ -4,17 +4,27 @@ Optional FileOnly Rerun telemetry output Provider (`unity2foxglove.rerun`) for `
 
 ## Host Project Installation (Route A)
 
-Unity Package Manager only permits Git URL dependencies in the host project's `Packages/manifest.json` (never inside a package's own `package.json`). Add both `dev.unity2rerun.sdk` (pinned to the locked Route A commit with `?path=/Packages/dev.unity2rerun.sdk`) and `dev.unity2foxglove.rerun` in your Unity project's `Packages/manifest.json`:
+Use the SDK and adapter from the **same checkout**. The published SDK v1.9.7
+lacks `IFoxRunOrdinaryValueSession`. The example assumes a Unity host at
+`<checkout>/Host`. Put the dependencies in `Host/Packages/manifest.json`
+and adjust both local paths if the host lives elsewhere. Keep the Rerun
+Git URL in the host manifest. Update the adapter's SDK dependency together
+with the core version before publishing a release.
 
 ```json
 {
   "dependencies": {
-    "dev.unity2foxglove.sdk": "1.9.7",
-    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#15b45af02d4a437dd620584dfa583db2fc5c0d17",
+    "dev.unity2foxglove.sdk": "file:../../Packages/dev.unity2foxglove.sdk",
+    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#24885ec0414a5c12588266a389cb53d55df0c406",
     "dev.unity2foxglove.rerun": "file:../../Packages/dev.unity2foxglove.rerun"
   }
 }
 ```
+
+For a published release that includes `IFoxRunOrdinaryValueSession` (published
+v1.9.7 predates it), replace the local SDK path with the matching release
+version maintained by `Scripts/release/bump_version.py`, e.g.
+`"dev.unity2foxglove.sdk": "1.9.7"`.
 
 When `dev.unity2foxglove.sdk` and `dev.unity2rerun.sdk` are installed in the same Unity project, add the following scripting define symbol in **Project Settings -> Player -> Scripting Define Symbols** for your target platform:
 
@@ -58,10 +68,65 @@ become (-x, -y, z, w). Canonical Transform3D payloads are already right-handed.
 
 The Manager supplies one nanosecond timestamp to the capture. Rerun stores it
 as `source_time`. The `log_tick` timeline preserves a generated object
-sequence when available. Other captures use a zero-based per-topic counter
-that restarts with each Manager transport session. MCAP assigns a separate
+sequence when available. Other generated captures use a zero-based per-topic
+counter that restarts with each Manager transport session. Ordinary sensor
+publishers supply their own sequence starting at one. MCAP assigns a separate
 per-channel sequence on recording. Drops and suppressed outputs can make
 recorded message counts differ.
+
+## Unity sensor output
+
+Choose `unity2foxglove.rerun` in the Manager default publish list. Ordinary
+publishers use this list even when an unrelated FoxRun topic overrides it.
+Enable recording on the Foxglove output for paired MCAP and RRD captures.
+For RRD alone, disable Foxglove output and leave the Rerun provider enabled.
+A selected sensor reuses the same capture timestamp and payload for its
+outputs. The adapter reads typed values before wire serialization.
+
+| Input | Rerun representation | Limits |
+| --- | --- | --- |
+| FrameTransform | Transform3D at `frames/<child>` with an explicit parent frame | Use distinct, nonempty parent and child IDs. Parent transforms may arrive later. |
+| JPEG camera | EncodedImage below `frames/<frame>/optical/pinhole/image/<topic>` | Preserves compressed bytes. Raw RGB and H.264/H.265 are unsupported. |
+| Camera calibration | Pinhole under the same optical frame as the image | Use matching frame IDs, positive focal lengths, zero skew and zero distortion. Empty, none and plumb_bob models are accepted. Each calibration retains its timestamp, even when a delayed sample arrives between two identical calibrations. |
+| Raw and packed point clouds | Points3D with the same XYZ and color rules as Native PointCloud2 below | Identity pose for raw clouds. VirtualLidar uses forward-left-up data. Packed scans skip declared missing rays with NaN in all three coordinates. A sparse scan with all slots missing clears earlier points. A count mismatch rejects the scan. Draco is unsupported. |
+| LaserScan | Points3D in the scan frame | Identity pose. The projection ignores invalid and nonpositive ranges while preserving beam angles. A nonempty scan with no usable ranges clears earlier points. |
+| VirtualImu | Angular velocity and linear acceleration as scalar axes, plus valid orientation as Transform3D | The absolute world orientation is recorded under `sensors/imu/<frame>/<topic>/orientation` outside the moving frame hierarchy. Components use the shared sensor clock and enter the queue separately. |
+| SceneUpdate | Boxes3D with half sizes and LineStrips3D with transformed vertices | Named, permanent entities with `frame_locked=true`. Enable **Frame Locked** on the cube publisher to follow its frame. The default is off. Rerun rejects the whole update if any entity needs a fixed pose at its capture time. Keep the same frame for an entity ID on a topic. Built-in cubes keep Unity XYZ sizes. Canonical forward-left-up sizes map to YZX. Each replacement writes both child paths, using empty batches to clear removed boxes or lines. Use unindexed line strips with a single color. No deletion, expiry, indexed geometry, line width or other primitives. |
+
+For a packed VirtualLidar scan, `ReplaceOutput` sends the deskewed frame
+to the selected providers at its reference time, even without a Native
+listener. The deskew rate limit still applies. `RawAndDeskewedTopic`
+keeps the raw frame in Rerun and the separate deskewed topic on Native.
+
+Sensor topic segments omit one leading slash for absolute names. Relative
+names start with `_R`. All other slashes are encoded as `_2F`, so `/front`,
+`front` and `/front/` have distinct histories.
+
+Frame path segments keep ASCII letters and digits. Other UTF-8 bytes use
+`_HH` escapes. Forward-left-up coordinates map to `(-y, z, -x)`. The
+camera optical frame rotates 180 degrees about X. A delayed JPEG that predates
+the first optical transform also records the rotation at capture time.
+Each repeated calibration adds a Pinhole row. If a different calibration
+arrives late, the next recorded sample restores the correct intrinsics
+at its original timestamp. Check the provider
+diagnostic `RERUN_SENSOR` for unsupported modes and invalid input. One
+rejected shape rejects the scene update before writing. Queue saturation
+can still drop individual rows of a multi-row measurement.
+
+### Mapping an application value
+
+Register an exact type on the provider before enabling its Manager. For a
+project type named `Distance` with a `Millimeters` property, use
+
+```csharp
+provider.Mappings.RegisterScalar<Distance>(d => d.Millimeters * 0.001);
+```
+
+`RegisterText<T>` and `RegisterUnityPose<T>` accept converters returning
+`string` and `UnityEngine.Pose`. These mappings apply to typed values supplied
+by ordinary publishers and compatible generated producers. A session takes
+a snapshot of its provider's mappings. Later registrations apply on the
+next capture. Built-in mappings cannot be replaced.
 
 ## ROS2 sensor input
 
