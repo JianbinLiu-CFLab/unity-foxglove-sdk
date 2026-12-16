@@ -137,6 +137,7 @@ def build_editor_batch_environment(
     """Prepend the selected runtime's native plugin directory to the Editor batch PATH."""
 
     env = ros2env.sanitized_subprocess_env(dict(source))
+    env.pop("ROS_DISTRO", None)
     existing_path = env.get("PATH", "")
     env["PATH"] = os.pathsep.join(
         entry
