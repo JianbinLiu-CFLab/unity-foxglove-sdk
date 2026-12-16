@@ -147,7 +147,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 : ready == observed ? FoxRunTransportObservedState.Ready
                 : ready > 0 || failed > 0 ? FoxRunTransportObservedState.Degraded
                 : live.LiveState == RerunLiveState.Reconnecting ? FoxRunTransportObservedState.Reconnecting
-                : live.IsRunning ? FoxRunTransportObservedState.Starting
+                : live.IsRunning || IsRunning ? FoxRunTransportObservedState.Starting
                 : FoxRunTransportObservedState.Stopped;
             var diagnostic = string.IsNullOrEmpty(sinks.LastError)
                 ? (FoxRunTransportDiagnostic?)null
