@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Threading;
@@ -24,6 +25,47 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 => Task.CompletedTask;
             public Task CompleteAsync() => ReleaseStream.Task;
             public Task ResponseAsync => Task.CompletedTask;
+        }
+
+        private sealed class BrokenPoints : IReadOnlyList<RerunPoint3DValue>
+        {
+            public int Count => 1;
+            public RerunPoint3DValue this[int index] => throw new InvalidDataException("Point copy failed.");
+            public IEnumerator<RerunPoint3DValue> GetEnumerator() => throw new InvalidDataException("Point copy failed.");
+            System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+        }
+
+        [Fact]
+        public void LiveEncodingFailureDoesNotInventAFailedFileSink()
+        {
+            using var stream = new SlowCompletion();
+            stream.ReleaseStream.TrySetResult(true);
+            var client = new RerunGrpcClient(RerunGrpcEndpoint.Default)
+            {
+                CustomStreamFactory = (_, _) => Task.FromResult<RerunGrpcClient.IWriteStreamAdapter>(stream)
+            };
+            using var session = new RerunTransportSession(6, "fault", null, 4, 65536L, 200,
+                deferStart: true, mode: RerunOutputMode.LiveOnly);
+            using var output = new RerunOutputSession(new RerunOutputSessionOptions
+            {
+                OutputMode = RerunOutputMode.LiveOnly
+            }, null, client);
+            typeof(RerunTransportSession).GetField("_output", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(session, output);
+            Assert.True(SpinWait.SpinUntil(() =>
+                session.CaptureStatus(FoxRunTransportCapabilities.Publish).Publish.IsReady, 30000));
+            var timeline = new RerunTimelineSnapshot();
+            Assert.False(output.WritePoints3D("cloud", new BrokenPoints(), timeline));
+            Assert.Equal(1, output.LiveDiagnostics.DroppedCount);
+            Assert.True(output.WriteScalar("value", 1, timeline));
+            Assert.True(SpinWait.SpinUntil(() => output.LiveDiagnostics.SentDataCount == 1, 30000));
+            var status = session.CaptureStatus(FoxRunTransportCapabilities.Publish).Publish;
+            Assert.True(status.IsReady);
+            Assert.Equal(1, status.ObservedContractCount);
+            Assert.Equal(1, status.ReadyContractCount);
+            Assert.Equal(0, status.FailedContractCount);
+            Assert.Equal("RERUN_LIVE", status.Diagnostic.Value.Code);
+            Assert.Contains("Point copy failed", session.OutputDiagnostics.LastError);
         }
 
         [Fact]
