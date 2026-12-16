@@ -14,7 +14,6 @@
 --phase163-19  # Phase 163-19: validation for ROS2 CDR writer and generator review fixes
 --phase163-20  # Phase 163-20: validation for ROS2 Bridge and R2FU boundary review fixes
 --phase163-27  # Phase 163-27: validation for R2FU runtime selection and play-mode guards
---phase163-28  # Phase 163-28: validation for R2FU native bridge lifecycle hardening
 --phase163-36  # Phase 163-36: phase163-36 Unity demo scene and project-settings review closure
 --phase164-2   # Phase 164-2: phase164-2 optimization regression coverage for runtime lifecycle hot paths
 --phase164-18  # Phase 164-18
