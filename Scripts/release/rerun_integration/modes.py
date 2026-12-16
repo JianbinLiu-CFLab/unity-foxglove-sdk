@@ -53,6 +53,7 @@ _REQUIRED_TEST_MARKERS = {
     "combined-positive": (
         "ManagerRerunOnlyScalarPublishWritesVerifiableRrdAndReleasesHandle",
         "GeneratedEndpointsShareOneCapture",
+        "WebSocketDisabledManagerOwnsIngressUntilProviderDisableOrShutdown",
     ),
 }
 
