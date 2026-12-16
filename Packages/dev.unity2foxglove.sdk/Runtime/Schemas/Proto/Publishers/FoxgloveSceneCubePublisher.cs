@@ -34,6 +34,7 @@ namespace Unity.FoxgloveSDK.Components
         private string _cachedExplicitFrameId;
 
         public override bool SupportsProtobufEncoding => true;
+        protected override bool OrdinaryTransportUsesUnityCoordinates => true;
 
         public UColor SceneCubeColor
         {

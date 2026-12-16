@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
         };
 
         internal static void Verify(string root, bool paired, byte[] nativeImage, ulong nativeImu,
-            float[] nativeCloud, ulong nativeCloudTime)
+            float[] nativeCloud, ulong nativeCloudTime, bool unityFrame)
         {
             var files = Directory.GetFiles(root, "*.mcap");
             Assert.That(files.Length, Is.EqualTo(paired ? 1 : 0));
@@ -45,6 +45,8 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
             {
                 var scene = global::Foxglove.SceneUpdate.Parser.ParseFrom(recorded["/scene"].Data);
                 Assert.That(scene.Entities.Single().FrameLocked, Is.True);
+                var size = scene.Entities.Single().Cubes.Single().Size;
+                Assert.That(new[] { size.X, size.Y, size.Z }, Is.EqualTo(new[] { 2d, 4d, 6d }));
                 var image = global::Foxglove.CompressedImage.Parser.ParseFrom(recorded["/image"].Data);
                 Assert.That(image.Data.ToByteArray(), Is.EqualTo(nativeImage));
                 Assert.That(recorded["/imu"].LogTime, Is.EqualTo(nativeImu));
@@ -94,6 +96,9 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
 
                 switch (Topics[path])
                 {
+                    case "/tf" when unityFrame:
+                        Assert.That(SensorFloats(row, "Transform3D:translation"), Is.EqualTo(new[] { 0f, 0f, -1f }));
+                        break;
                     case "/image" when path.EndsWith("/image", StringComparison.Ordinal):
                         imageTime = source;
                         var blob = (ListArray)((ListArray)row.Column("EncodedImage:blob")).Values;
@@ -119,7 +124,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                         Assert.That(strips.GetValueLength(0), Is.Zero);
                         break;
                     case "/scene":
-                        Assert.That(SensorFloats(row, "Boxes3D:half_sizes"), Is.EqualTo(new[] { 0.5f, 0.5f, 0.5f }));
+                        Assert.That(SensorFloats(row, "Boxes3D:half_sizes"), Is.EqualTo(new[] { 1f, 2f, 3f }));
                         break;
                     case "/lens" when path.EndsWith("/pinhole", StringComparison.Ordinal):
                         lensTime = source;
