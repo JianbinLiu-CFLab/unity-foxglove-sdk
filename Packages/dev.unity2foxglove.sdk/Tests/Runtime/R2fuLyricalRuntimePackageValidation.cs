@@ -306,13 +306,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "/Runtime/Ros2ForUnity/StreamingAssets/Ros2ForUnity/share/rmw_zenoh_cpp/config/DEFAULT_RMW_ZENOH_SESSION_CONFIG.json5",
             })
             {
-                var config = ReadRepoText(RuntimePackage + relative);
-                var adminspace = config.Substring(config.IndexOf("adminspace:", StringComparison.Ordinal));
-                Check(config.Contains("exit_on_failure: false", StringComparison.Ordinal)
-                      && config.Contains("max_message_size: 134217728", StringComparison.Ordinal)
-                      && !config.Contains("max_message_size: 1073741824", StringComparison.Ordinal)
-                      && adminspace.Contains("enabled: false", StringComparison.Ordinal)
-                      && adminspace.Contains("read: false", StringComparison.Ordinal),
+                Check(ZenohSessionDefaultsMatch(ReadRepoText(RuntimePackage + relative)),
                     "162-B2: Lyrical Zenoh session config is Unity-safe by default: " + relative);
             }
 
@@ -328,6 +322,18 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyInventoriedZenohConfigHash(
                 "StreamingAssets/Ros2ForUnity/share/rmw_zenoh_cpp/config/DEFAULT_RMW_ZENOH_ROUTER_CONFIG.json5",
                 "162-B3d");
+        }
+
+        internal static bool ZenohSessionDefaultsMatch(string text)
+        {
+            var config = JObject.Parse(text, new JsonLoadSettings
+            {
+                DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error,
+            });
+            return JToken.DeepEquals(config.SelectToken("listen.exit_on_failure"), new JValue(false))
+                && JToken.DeepEquals(config.SelectToken("transport.link.rx.max_message_size"), new JValue(134217728))
+                && JToken.DeepEquals(config.SelectToken("adminspace.enabled"), new JValue(false))
+                && JToken.DeepEquals(config.SelectToken("adminspace.permissions.read"), new JValue(false));
         }
 
         private static void Phase162SelectorScopesCommunicationModeToZenohCapability()
