@@ -233,18 +233,12 @@ namespace Unity.FoxgloveSDK.Tests
                 OptionalPackage + "/Editor/Decomposed/Ros2ForUnityCustomTypesupportSelectionTransaction/Ros2ForUnityCustomTypesupportSelectionTransaction.Models.cs",
                 OptionalPackage + "/Editor/Decomposed/Ros2ForUnityCustomTypesupportSelectionTransaction/Ros2ForUnityCustomTypesupportSelectionTransaction.NativeIdentity.cs",
             };
+            var allowedEditorFiles = expectedTopLevelEditorFiles
+                .Concat(expectedRuntimeSelectionSections)
+                .Concat(expectedTypesupportSelectionSections);
             var unexpectedEditorFiles = editorFiles
-                .Where(path =>
-                    !expectedTopLevelEditorFiles.Contains(
-                        path,
-                        StringComparer.Ordinal)
-                    && !expectedRuntimeSelectionSections.Contains(
-                        path,
-                        StringComparer.Ordinal)
-                    && !expectedTypesupportSelectionSections.Contains(
-                        path,
-                        StringComparer.Ordinal)
-                    && !path.StartsWith(
+                .Except(allowedEditorFiles, StringComparer.Ordinal)
+                .Where(path => !path.StartsWith(
                         OptionalPackage + "/Editor/Native/",
                         StringComparison.Ordinal)
                     && !path.StartsWith(
