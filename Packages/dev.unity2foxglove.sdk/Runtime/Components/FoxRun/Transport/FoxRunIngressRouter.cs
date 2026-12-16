@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.Components
     {
         private readonly FoxRunTransportId _source;
         private readonly FoxRunTransportId _origin;
-        private readonly FoxRunIngressTimeDomain _domain;
+        private FoxRunIngressTimeDomain _domain;
         private ulong _generation;
         private ulong _sequence;
 
@@ -71,14 +71,19 @@ namespace Unity.FoxgloveSDK.Components
         public FoxRunIngressRouter(FoxRunTransportId sourceTransportId, FoxRunTransportId originProviderId,
             FoxRunIngressTimeDomain domain)
         {
-            if (domain != FoxRunIngressTimeDomain.RosHeader && domain != FoxRunIngressTimeDomain.RosSimulation)
-                throw new ArgumentOutOfRangeException(nameof(domain));
-            _domain = domain;
+            SetTimeDomain(domain);
             _source = new FoxRunTransportId(sourceTransportId.Value);
             _origin = new FoxRunTransportId(originProviderId.Value);
         }
 
         public string LastError { get; private set; }
+
+        public void SetTimeDomain(FoxRunIngressTimeDomain domain)
+        {
+            if (domain != FoxRunIngressTimeDomain.RosHeader && domain != FoxRunIngressTimeDomain.RosSimulation)
+                throw new ArgumentOutOfRangeException(nameof(domain));
+            _domain = domain;
+        }
 
         public FoxRunOrdinaryTransportFanoutResult Publish(FoxRunTransportSessionSnapshot session,
             PackedPointCloudFrame cloud, long maxFrameBytes)

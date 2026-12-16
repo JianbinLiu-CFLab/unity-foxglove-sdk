@@ -32,8 +32,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private void OnEnable()
         {
             _router ??= new FoxRunIngressRouter(
-                new FoxRunTransportId("ros2.native"), new FoxRunTransportId(FoxRunRos2TransportProvider.IdValue),
-                _timeDomain);
+                new FoxRunTransportId("ros2.native"), new FoxRunTransportId(FoxRunRos2TransportProvider.IdValue));
+            _router.SetTimeDomain(_timeDomain);
             if (_manager == null) _manager = GetComponent<FoxgloveManager>();
             _boundPoints = _points != null ? _points : GetComponent<Ros2ForUnityPointCloud2InboundBridge>();
             _boundImages = _images != null ? _images : GetComponent<Ros2ForUnityCompressedImageInboundBridge>();
