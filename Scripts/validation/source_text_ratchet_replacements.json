@@ -7795,7 +7795,8 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.FfmpegPresetsRejectControlsAndAcceptOrdinaryNames",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.InvalidFrameSizesRejectSubmissionsWithoutQueueing",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.OverflowingGeometryFailsBeforeEncoderLaunch",
-      "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.SidecarsUseTheByteCountOfTheirRawInputAndConversionFormats"
+      "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.SidecarsUseTheByteCountOfTheirRawInputAndConversionFormats",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraIntrinsicFallbackTests.FallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
