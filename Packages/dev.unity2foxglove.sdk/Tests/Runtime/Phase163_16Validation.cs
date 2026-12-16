@@ -8,6 +8,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -93,8 +95,7 @@ namespace Unity.FoxgloveSDK.Tests
             var download = PhaseValidationSourceHelpers.SourceMethod(source, "private static void DownloadFile");
 
             Check(install.Contains("OpenH264OfficialBinaryManifest.AssetName + \".download\"", StringComparison.Ordinal)
-                  && CheckOrdered(install, "OpenH264OfficialBinaryManifest.DownloadUrl,", "TryVerifySha256(")
-                  && CheckOrdered(install, "TryVerifySha256(", "TryCreateProtectedFile(tempDllName"),
+                  && VerifiesDownloadedArchiveBeforeCreatingDll(install),
                 "163-16C-1: OpenH264 installer verifies downloaded archive before moving it to the final path");
             Check(download.Contains("OpenH264WindowsSafeFile destination", StringComparison.Ordinal)
                   && download.Contains("CancellationTokenSource(DownloadBodyTimeoutMs)", StringComparison.Ordinal)
@@ -195,11 +196,30 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-16H-2: validation registry exposes --phase163-16");
         }
 
-        private static bool CheckOrdered(string source, string first, string second)
+        private static bool VerifiesDownloadedArchiveBeforeCreatingDll(string install)
         {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
+            var calls = SyntaxFactory.ParseMemberDeclaration(install).DescendantNodes()
+                .OfType<InvocationExpressionSyntax>().ToArray();
+            var download = calls.FirstOrDefault(call => call.Expression is IdentifierNameSyntax name
+                && name.Identifier.ValueText == "DownloadFile"
+                && call.ArgumentList.Arguments.Count >= 2
+                && SyntaxFactory.AreEquivalent(call.ArgumentList.Arguments[0].Expression,
+                    SyntaxFactory.ParseExpression("OpenH264OfficialBinaryManifest.DownloadUrl"))
+                && call.ArgumentList.Arguments[1].Expression is IdentifierNameSyntax destination
+                && destination.Identifier.ValueText == "safeCompressedDownload");
+            var verify = calls.FirstOrDefault(call => SyntaxFactory.AreEquivalent(call.Expression,
+                    SyntaxFactory.ParseExpression("OpenH264ArtifactHashVerifier.TryVerifySha256"))
+                && call.ArgumentList.Arguments.Count >= 2
+                && call.ArgumentList.Arguments[0].Expression is IdentifierNameSyntax input
+                && input.Identifier.ValueText == "safeCompressedDownload"
+                && SyntaxFactory.AreEquivalent(call.ArgumentList.Arguments[1].Expression,
+                    SyntaxFactory.ParseExpression("OpenH264OfficialBinaryManifest.CompressedAssetSha256")));
+            var create = calls.FirstOrDefault(call => call.Expression is MemberAccessExpressionSyntax member
+                && member.Name.Identifier.ValueText == "TryCreateProtectedFile"
+                && call.ArgumentList.Arguments.FirstOrDefault()?.Expression is IdentifierNameSyntax file
+                && file.Identifier.ValueText == "tempDllName");
+            return download != null && verify != null && create != null
+                && download.Span.End < verify.SpanStart && verify.Span.End < create.SpanStart;
         }
 
         private static byte[] ReadRepoBytes(string relativePath)

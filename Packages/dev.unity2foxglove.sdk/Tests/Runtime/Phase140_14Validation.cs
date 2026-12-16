@@ -6,6 +6,9 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -44,7 +47,9 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
             var method = PhaseValidationSourceHelpers.SourceMethod(source, "private void PublishJpegFrame(AsyncGPUReadbackRequest req, CameraCaptureIdentity identity");
 
-            Check(CountOccurrences(method, "_lastPublishedCaptureUnixNs = identity.TimestampNs") >= 4,
+            var publishTime = SyntaxFactory.ParseExpression("_lastPublishedCaptureUnixNs = identity.TimestampNs");
+            Check(SyntaxFactory.ParseMemberDeclaration(method).DescendantNodes()
+                    .OfType<AssignmentExpressionSyntax>().Count(node => SyntaxFactory.AreEquivalent(node, publishTime)) >= 4,
                 "140-14A-1: synchronous JPEG fallback updates publish order after every successful output path");
             Check(method.Contains("if (!CameraJpegPublishOrderPolicy.ShouldPublish(identity.TimestampNs, _lastPublishedCaptureUnixNs))", StringComparison.Ordinal),
                 "140-14A-2: synchronous JPEG fallback rejects late or duplicate timestamps before publishing");
@@ -67,7 +72,9 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
 
             Check(source.Contains("private readonly object _queueGate", StringComparison.Ordinal)
-                  && CountOccurrences(source, "lock (_queueGate)") >= 4,
+                  && SyntaxFactory.ParseCompilationUnit(source).DescendantNodes()
+                      .OfType<LockStatementSyntax>().Count(node => node.Expression is IdentifierNameSyntax gate
+                          && gate.Identifier.ValueText == "_queueGate") >= 4,
                 "140-14C-1: JPEG worker queue access and capacity migration share one synchronization gate");
         }
 
@@ -162,19 +169,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("\"--phase140-14\"", StringComparison.Ordinal)
                   && registry.Contains("Phase140_14Validation.Validate", StringComparison.Ordinal),
                 "140-14I-2: validation registry exposes --phase140-14");
-        }
-
-        private static int CountOccurrences(string source, string needle)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += needle.Length;
-            }
-
-            return count;
         }
 
         private static string ReadRepoText(string relativePath)
