@@ -81,6 +81,48 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             }
         }
 
+        [Fact]
+        public void ReplacingBoxesAndLinesEmitsEmptyComponentsForRemovedGeometry()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    var entity = SceneFixture();
+                    var scene = new Msg.SceneUpdate { Entities = { entity } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 1).Accepted);
+                    entity.Lines.Clear();
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 2).Accepted);
+                    entity.Cubes.Clear();
+                    entity.Lines.Add(SceneFixture().Lines[0]);
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 3).Accepted);
+                }
+                Assert.Equal(6, output.Diagnostics.Written);
+                using var input = new BinaryReader(File.OpenRead(output.RecordingPath));
+                input.BaseStream.Position = RrdConstants.StreamHeaderSize;
+                for (var tick = 1; tick <= 3; tick++)
+                {
+                    using var boxes = RerunMappingCameraTests.ReadSensorBatch(input);
+                    using var lines = RerunMappingCameraTests.ReadSensorBatch(input);
+                    VerifyReplacement(boxes, "boxes", "Boxes3D:half_sizes", tick, tick == 3 ? 0 : 1);
+                    VerifyReplacement(lines, "lines", "LineStrips3D:strips", tick, tick == 2 ? 0 : 1);
+                }
+                RerunMappingRangeSensorTests.RetainRangeSensorEvidence(output.RecordingPath);
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
+        private static void VerifyReplacement(RecordBatch row, string path, string component, int tick, int count)
+        {
+            Assert.Equal("frames/base/scene/front/arm_2F1/" + path, row.Schema.Metadata["rerun:entity_path"]);
+            Assert.Equal(tick, ((Int64Array)row.Column("log_tick")).Values[0]);
+            Assert.Equal(100 + tick, ((TimestampArray)row.Column("source_time")).Values[0]);
+            var batch = Assert.IsType<ListArray>(row.Column(component));
+            Assert.True(batch.IsValid(0));
+            Assert.Equal(count, batch.GetValueLength(0));
+        }
+
         private static Msg.SceneEntity SceneFixture()
         {
             var pose = new Msg.Pose

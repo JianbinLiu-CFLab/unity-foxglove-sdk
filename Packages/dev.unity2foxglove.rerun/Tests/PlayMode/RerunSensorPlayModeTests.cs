@@ -31,12 +31,17 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
         [UnityTest]
         public IEnumerator PackedLidarSharesNativeReturns() => CaptureSensors(false, true, true);
 
-        private static IEnumerator CaptureSensors(bool paired, bool selected, bool packed = false)
+        [UnityTest]
+        public IEnumerator SourceDrivenPackedLidarNeedsNoNativeSubscriber()
+            => CaptureSensors(false, true, true, true);
+
+        private static IEnumerator CaptureSensors(bool paired, bool selected, bool packed = false,
+            bool providerOnly = false)
         {
             Assert.That(SystemInfo.supportsAsyncGPUReadback, Is.True, "A graphics device with GPU readback is required.");
             var destination = Environment.GetEnvironmentVariable("RERUN_SENSOR_CAPTURE_DIR");
             var root = Path.Combine(destination ?? Application.temporaryCachePath,
-                (packed ? "packed-" : paired ? "paired-" : selected ? "solo-" : "idle-") + Guid.NewGuid().ToString("N"));
+                (providerOnly ? "source-" : packed ? "packed-" : paired ? "paired-" : selected ? "solo-" : "idle-") + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
             var host = new GameObject("sensor-manager");
             var rig = new GameObject("rig");
@@ -80,6 +85,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 AssignSensor(image, "_width", 64);
                 AssignSensor(image, "_height", 48);
                 AssignSensor(image, "_useAsyncJpeg", paired);
+                AssignSensor(image, "_mainLoopCaptureCooldownThresholdMs", 0f);
                 AssignSensor(image, "_frameId", "eye");
                 var lens = AttachPublisher<FoxgloveCameraCalibrationPublisher>(rig, manager, "/lens");
                 AssignSensor(lens, "_sourceCamera", camera);
@@ -98,7 +104,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 var nativeCloud = new List<float>();
                 var nativeFrames = 0;
                 ulong nativeCloudTime = 0;
-                if (packed)
+                if (packed && !providerOnly)
                 {
                     cloud.PackedPointCloudFrameReady += frame =>
                     {
@@ -144,7 +150,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 RunSensorTick(imu, "FixedUpdate");
                 RunSensorTick(imu, "Update");
 
-                AssignSensor(cloud, "_publishOnEnable", true);
+                AssignSensor(cloud, "_publishOnEnable", !providerOnly);
                 RunSensorTick(lidar, "FixedUpdate");
                 AssignSensor(lidar, "_prevFixedTime", Time.fixedTimeAsDouble - 0.11);
                 RunSensorTick(lidar, "FixedUpdate");
@@ -165,11 +171,15 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 }
                 if (packed)
                 {
-                    while (nativeFrames == 0 && Time.realtimeSinceStartupAsDouble < deadline)
+                    while ((ulong)SensorValue(cloud, "_ordinaryTransportSequence") == 0
+                        && Time.realtimeSinceStartupAsDouble < deadline)
                         yield return null;
-                    Assert.That(nativeFrames, Is.EqualTo(1));
-                    Assert.That(nativeCloudTime, Is.EqualTo(lidar.LastFrame.UnixNs));
-                    Assert.That(nativeCloud.Count, Is.Positive);
+                    Assert.That(nativeFrames, Is.EqualTo(providerOnly ? 0 : 1));
+                    if (!providerOnly)
+                    {
+                        Assert.That(nativeCloudTime, Is.EqualTo(lidar.LastFrame.UnixNs));
+                        Assert.That(nativeCloud.Count, Is.Positive);
+                    }
                 }
                 else if ((ulong)SensorValue(cloud, "_ordinaryTransportSequence") == 0)
                     RunSensorTick(cloud, "Update");
@@ -196,7 +206,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 host.SetActive(false);
                 if (selected)
                     RerunSensorRecordings.Verify(root, paired, images.SingleOrDefault(), nativeImu.SingleOrDefault(),
-                        packed ? nativeCloud.ToArray() : null, nativeCloudTime);
+                        packed && !providerOnly ? nativeCloud.ToArray() : null, nativeCloudTime);
                 else
                     Assert.That(Directory.GetFiles(root), Is.Empty);
             }

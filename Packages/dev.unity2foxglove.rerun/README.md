@@ -10,7 +10,7 @@ Unity Package Manager only permits Git URL dependencies in the host project's `P
 {
   "dependencies": {
     "dev.unity2foxglove.sdk": "1.9.7",
-    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#c876fd1397e0b3b1e59a6044567732c6087fbde1",
+    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#99c3f5f7c714daf6010e931b39fe7263cd8aeffb",
     "dev.unity2foxglove.rerun": "file:../../Packages/dev.unity2foxglove.rerun"
   }
 }
@@ -81,7 +81,7 @@ outputs. The adapter reads typed values before wire serialization.
 | Raw and packed point clouds | Points3D with the same XYZ and color rules as Native PointCloud2 below | Identity pose for raw clouds. VirtualLidar uses forward-left-up data. Packed scans skip declared missing rays with NaN in all three coordinates. A count mismatch rejects the scan. Draco is unsupported. |
 | LaserScan | Points3D in the scan frame | Identity pose. The projection ignores invalid and nonpositive ranges while preserving beam angles. |
 | VirtualImu | Angular velocity and linear acceleration as scalar axes, plus valid orientation as Transform3D | Samples use the shared sensor clock. Components enter the queue separately. |
-| SceneUpdate | Boxes3D with half sizes and LineStrips3D with transformed vertices | Named, frame-attached permanent entities. Use unindexed line strips with a single color. No deletion, expiry, indexed geometry, line width or other primitives. |
+| SceneUpdate | Boxes3D with half sizes and LineStrips3D with transformed vertices | Named, frame-attached permanent entities. Keep the same frame for an entity ID on a topic. Each replacement writes both child paths, using empty batches to clear removed boxes or lines. Use unindexed line strips with a single color. No deletion, expiry, indexed geometry, line width or other primitives. |
 
 Frame path segments keep ASCII letters and digits. Other UTF-8 bytes use
 `_HH` escapes. Forward-left-up coordinates map to `(-y, z, -x)`. The
