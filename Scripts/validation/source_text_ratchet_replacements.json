@@ -7796,6 +7796,7 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.InvalidFrameSizesRejectSubmissionsWithoutQueueing",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.OverflowingGeometryFailsBeforeEncoderLaunch",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.SidecarsUseTheByteCountOfTheirRawInputAndConversionFormats",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraIntrinsicFallbackTests.FallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect",
       "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.RequiredReaderDelegateReturnsExactBytesAndRejectsMissingPaths",
       "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.SharedReaderAndSourceMethodDelegatesReturnBehavioralResults",
       "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.ConditionalDeclarationsUseOnlyTheRequestedSymbolSet",

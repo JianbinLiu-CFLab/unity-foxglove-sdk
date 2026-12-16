@@ -47,9 +47,23 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
             var method = PhaseValidationSourceHelpers.SourceMethod(source, "private void PublishJpegFrame(AsyncGPUReadbackRequest req, CameraCaptureIdentity identity");
 
-            var publishTime = SyntaxFactory.ParseExpression("_lastPublishedCaptureUnixNs = identity.TimestampNs");
-            Check(SyntaxFactory.ParseMemberDeclaration(method).DescendantNodes()
-                    .OfType<AssignmentExpressionSyntax>().Count(node => SyntaxFactory.AreEquivalent(node, publishTime)) >= 4,
+            var body = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(method);
+            var publishTime = SyntaxFactory.ParseStatement("_lastPublishedCaptureUnixNs = identity.TimestampNs;");
+            var calls = body.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var messagePack = calls.Single(call => call.Expression is IdentifierNameSyntax name
+                && name.Identifier.ValueText == "TryPublishComponentMessagePackImage");
+            var outputs = new[] { "PublishProto", "Publish", "PublishOrdinaryTransport", "InvokeCompressedSubscribers" };
+            Check(messagePack.Parent is IfStatementSyntax { Statement: BlockSyntax success }
+                  && SyntaxFactory.AreEquivalent(success.Statements.FirstOrDefault(), publishTime)
+                  && outputs.All(output =>
+                  {
+                      var call = calls.Single(node => node.Expression is IdentifierNameSyntax name
+                          && name.Identifier.ValueText == output);
+                      if (call.Parent is not ExpressionStatementSyntax statement || statement.Parent is not BlockSyntax block)
+                          return false;
+                      var next = block.Statements.IndexOf(statement) + 1;
+                      return next < block.Statements.Count && SyntaxFactory.AreEquivalent(block.Statements[next], publishTime);
+                  }),
                 "140-14A-1: synchronous JPEG fallback updates publish order after every successful output path");
             Check(method.Contains("if (!CameraJpegPublishOrderPolicy.ShouldPublish(identity.TimestampNs, _lastPublishedCaptureUnixNs))", StringComparison.Ordinal),
                 "140-14A-2: synchronous JPEG fallback rejects late or duplicate timestamps before publishing");
@@ -71,10 +85,14 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
 
+            var accesses = SyntaxFactory.ParseCompilationUnit(source).DescendantNodes()
+                .OfType<IdentifierNameSyntax>()
+                .Where(node => node.Identifier.ValueText is "_encodeQueue" or "_completedQueue").ToArray();
             Check(source.Contains("private readonly object _queueGate", StringComparison.Ordinal)
-                  && SyntaxFactory.ParseCompilationUnit(source).DescendantNodes()
-                      .OfType<LockStatementSyntax>().Count(node => node.Expression is IdentifierNameSyntax gate
-                          && gate.Identifier.ValueText == "_queueGate") >= 4,
+                  && accesses.Any(node => node.Identifier.ValueText == "_encodeQueue")
+                  && accesses.Any(node => node.Identifier.ValueText == "_completedQueue")
+                  && accesses.All(node => node.Ancestors().OfType<LockStatementSyntax>()
+                      .Any(scope => scope.Expression is IdentifierNameSyntax gate && gate.Identifier.ValueText == "_queueGate")),
                 "140-14C-1: JPEG worker queue access and capacity migration share one synchronization gate");
         }
 

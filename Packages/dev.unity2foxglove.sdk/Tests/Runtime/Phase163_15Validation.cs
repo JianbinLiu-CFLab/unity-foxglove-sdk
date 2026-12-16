@@ -7,9 +7,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using System.Text;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -25,7 +25,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             LegacyCompressedVideoLifecycleIsThreadVisible();
             PrimaryCameraDestroyOrdersCleanupBeforeWorkerStop();
-            CameraInfoAndCalibrationIntrinsicsUseAspectRatio();
             CameraInfoProfileAndFallbacksAreStable();
             CameraBackpressureDoesNotSuppressRawOnlyCapture();
             CameraDiagnosticsAndEditorContractsAreExplicit();
@@ -40,16 +39,22 @@ namespace Unity.FoxgloveSDK.Tests
             var onReadback = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnReadbackComplete");
             var onDestroy = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnDestroy");
 
+            var methods = SyntaxFactory.ParseCompilationUnit(source).DescendantNodes().OfType<MethodDeclarationSyntax>();
+            var increment = SyntaxFactory.ParseStatement("Interlocked.Increment(ref _captureGeneration);");
             Check(source.Contains("using System.Threading;", StringComparison.Ordinal)
-                  && CountOccurrences(source, "Interlocked.Increment(ref _captureGeneration)") >= 3,
+                  && new[] { "OnEnable", "OnDisable", "OnDestroy" }.All(name => methods
+                      .Single(method => method.Identifier.ValueText == name).Body.Statements
+                      .Any(statement => SyntaxFactory.AreEquivalent(statement, increment))),
                 "163-15A-1: legacy compressed-video generation increments use Interlocked");
             Check(onReadback.Contains("Volatile.Read(ref _captureGeneration)", StringComparison.Ordinal),
                 "163-15A-2: legacy compressed-video stale readback check uses Volatile.Read");
             Check(onReadback.Contains("try", StringComparison.Ordinal)
                   && onReadback.Contains("finally", StringComparison.Ordinal)
-                  && CheckOrdered(onReadback, "finally", "CompletePendingReadback();"),
+                  && SyntaxFactory.ParseMemberDeclaration(onReadback).DescendantNodes()
+                      .OfType<FinallyClauseSyntax>().Any(clause => clause.Block.Statements.Any(statement =>
+                          SyntaxFactory.AreEquivalent(statement, SyntaxFactory.ParseStatement("CompletePendingReadback();")))),
                 "163-15A-3: legacy compressed-video decrements pending readbacks in finally");
-            Check(CheckOrdered(onDestroy, "_cleanupWhenReadbacksDrain = _pendingRequests > 0;", "StopSidecar();"),
+            Check(CameraStatementPrecedes(onDestroy, "_cleanupWhenReadbacksDrain = _pendingRequests > 0;", "StopSidecar();"),
                 "163-15A-4: legacy compressed-video destroy marks drain cleanup before sidecar stop");
         }
 
@@ -59,28 +64,17 @@ namespace Unity.FoxgloveSDK.Tests
             var lateUpdate = PhaseValidationSourceHelpers.SourceMethod(source, "private void LateUpdate");
             var onDestroy = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnDestroy");
 
-            Check(CheckOrdered(onDestroy, "_cleanupWhenReadbacksDrain = _pendingRequests > 0;", "StopVideoSidecar();")
-                  && CheckOrdered(onDestroy, "_cleanupWhenReadbacksDrain = _pendingRequests > 0;", "StopJpegWorker(clearQueues: true);"),
+            Check(CameraStatementPrecedes(onDestroy, "_cleanupWhenReadbacksDrain = _pendingRequests > 0;", "StopVideoSidecar();")
+                  && CameraStatementPrecedes(onDestroy, "_cleanupWhenReadbacksDrain = _pendingRequests > 0;", "StopJpegWorker(clearQueues: true);"),
                 "163-15B-1: primary camera destroy marks drain cleanup before stopping workers");
             Check(lateUpdate.Contains("var publishJpegOutput = !profile.IsVideo && (publishWebSocket || publishProvider || publishNativeFrame);", StringComparison.Ordinal)
-                  && CheckOrdered(lateUpdate, "var publishRawFrame = HasSensorRawImageDemand();", "if (publishJpegOutput && !AllowJpegCaptureByBackpressure()) return;"),
+                  && CameraStatementPrecedes(lateUpdate, "var publishRawFrame = HasSensorRawImageDemand();", "if (publishJpegOutput && !AllowJpegCaptureByBackpressure()) return;"),
                 "163-15B-2: raw-only camera output is not suppressed by JPEG backpressure");
             var r2fuBinding = ReadRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraRawImageBinding.cs");
             Check(source.Contains("public event Action<SensorRawImageFrame> SensorRawImageReady;", StringComparison.Ordinal)
                   && r2fuBinding.Contains("_source.SensorRawImageReady += OnFrameReady;", StringComparison.Ordinal),
                 "163-15B-3: core raw event and optional R2FU subscriber remain explicitly separated");
-        }
-
-        private static void CameraInfoAndCalibrationIntrinsicsUseAspectRatio()
-        {
-            var info = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-            var calibration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraCalibrationPublisher.cs");
-
-            Check(info.Contains("var fx = fy * ((double)width / Math.Max(1.0, height));", StringComparison.Ordinal),
-                "163-15C-1: CameraInfo derives fx from vertical FOV and aspect ratio");
-            Check(calibration.Contains("var fx = fy * ((double)width / Math.Max(1.0, height));", StringComparison.Ordinal),
-                "163-15C-2: CameraCalibration derives fx from vertical FOV and aspect ratio");
         }
 
         private static void CameraInfoProfileAndFallbacksAreStable()
@@ -90,9 +84,10 @@ namespace Unity.FoxgloveSDK.Tests
             var resolveTopic = PhaseValidationSourceHelpers.SourceMethod(source, "private string ResolveSensorCameraInfoTopic");
             var resolveParent = PhaseValidationSourceHelpers.SourceMethod(source, "private string ResolveTfParentFrame");
 
-            Check(CountOccurrences(resolveFrame, "ResolveSensorProfile()") == 1
-                  && CountOccurrences(resolveTopic, "ResolveSensorProfile()") == 1
-                  && CountOccurrences(resolveParent, "ResolveSensorProfile()") == 1,
+            var resolve = SyntaxFactory.ParseExpression("ResolveSensorProfile()");
+            Check(new[] { resolveFrame, resolveTopic, resolveParent }.All(method =>
+                    SyntaxFactory.ParseMemberDeclaration(method).DescendantNodes().OfType<InvocationExpressionSyntax>()
+                        .Count(node => SyntaxFactory.AreEquivalent(node, resolve)) == 1),
                 "163-15D-1: CameraInfo profile-dependent helpers cache the profile per call");
             Check(source.Contains("_topic == \"/unity/sensor/camera/camera_info\"", StringComparison.Ordinal)
                   && source.Contains("_topic == \"/unity/camera/info\"", StringComparison.Ordinal),
@@ -147,24 +142,14 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-15G-2: validation registry exposes --phase163-15");
         }
 
-        private static bool CheckOrdered(string source, string first, string second)
+        private static bool CameraStatementPrecedes(string source, string first, string second)
         {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
-        }
-
-        private static int CountOccurrences(string source, string needle)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += needle.Length;
-            }
-
-            return count;
+            var method = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(source);
+            var start = SyntaxFactory.ParseStatement(first);
+            var end = SyntaxFactory.ParseStatement(second);
+            var before = method.Body.Statements.FirstOrDefault(node => SyntaxFactory.AreEquivalent(node, start));
+            var after = method.Body.Statements.FirstOrDefault(node => SyntaxFactory.AreEquivalent(node, end));
+            return before != null && after != null && before.Span.End < after.SpanStart;
         }
 
         private static string ReadRepoText(string relativePath)

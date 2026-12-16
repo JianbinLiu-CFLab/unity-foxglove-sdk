@@ -6,6 +6,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -88,8 +89,11 @@ namespace Unity.FoxgloveSDK.Tests
                       "public FoxRunTransportPublishResult PublishOrdinaryTransport(",
                       "RecordPublishCadence("),
                 "140H-2C: optional Provider publish remains outside WebSocket cadence accounting");
-            Check(!publishing.Contains("PublishRos2(", StringComparison.Ordinal)
-                  && !publishing.Contains("PublishRos2BridgeCdr(", StringComparison.Ordinal)
+            var unity = CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_2020_3_OR_NEWER");
+            Check(new[] { CSharpParseOptions.Default, unity }.All(options =>
+                      !CSharpSyntaxTree.ParseText(publishing, options).GetRoot().DescendantNodes()
+                          .OfType<SimpleNameSyntax>().Any(node =>
+                              node.Identifier.ValueText is "PublishRos2" or "PublishRos2BridgeCdr"))
                   && !providers.Contains("RecordPublishCadence(", StringComparison.Ordinal),
                 "140H-2D: core publish boundaries contain no ROS-specific cadence route");
         }
