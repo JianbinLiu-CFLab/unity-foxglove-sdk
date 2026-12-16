@@ -44,20 +44,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "92G-3: existing scenes still default to Protobuf");
         }
 
-        private static void CheckPublisher(string fileName, string builderToken)
-        {
-            var source = ReadPublisher(fileName);
-            var builderSource = fileName == "FoxgloveCameraPublisher.cs"
-                ? source + ReadPublisher("CameraSensorProfileResolver.cs")
-                : source;
-            Check(source.Contains("publishProvider")
-                  && builderSource.Contains(builderToken)
-                  && source.Contains("PublishOrdinaryTransport")
-                  && !source.Contains("PublishRos2")
-                  && !source.Contains("Ros2Cdr"),
-                "92D-source: " + fileName + " exposes a neutral Provider value");
-        }
-
         private static List<Phase92Sample> BuildProductSamples()
         {
             var pointFrame = BuildPointCloudFrame();
@@ -158,17 +144,6 @@ namespace Unity.FoxgloveSDK.Tests
             yield return (Ros2PublisherSchemaNames.CompressedPointCloud,
                 "CompressedPointCloud = Ros2CdrCompressedPointCloudBuilder.SchemaName");
         }
-
-        private static string ReadPublisher(string fileName)
-        {
-            if (fileName == "FoxgloveCameraPublisher.cs")
-                return ReadCameraPublisherSources();
-
-            return ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/" + fileName);
-        }
-
-        private static string ReadCameraPublisherSources()
-            => PhaseValidationSourceHelpers.ReadCameraPublisherSources();
 
         private static JToken FirstAdvertisedChannel(string json)
         {
