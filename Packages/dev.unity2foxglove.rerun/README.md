@@ -88,7 +88,10 @@ StoreInfo for the same recording. A disconnected Viewer can miss data.
 
 Each sink has its own count and byte budget. If only one has capacity,
 the other can drop the sample. The live sink also limits a single message
-to 4 MiB. The queue budgets exclude encoder scratch space and in-flight I/O.
+to 4 MiB. In LiveOnly, the ingress router checks the estimated size of the
+point cloud against this limit before copying it. FileAndLive can still
+record a larger cloud when the file budget permits. The queue budgets
+exclude encoder scratch space and in-flight I/O.
 The Manager reports a degraded session when only one output is ready.
 Read `IRerunProviderDiagnosticsSource.OutputDiagnostics` from the captured
 session for each sink. `File.Written` counts completed backend writes.
