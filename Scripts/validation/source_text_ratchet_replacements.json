@@ -7782,7 +7782,10 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.LocalR2fuImportIgnoresOnlyThePackageAndItsMetadata",
       "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.RuntimePackageValidatorsResolveFromTheSharedRoot",
       "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.VirtualLidarSampleExposesThePackedPointCloudBuilder",
-      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSmokeLifecycleTests.SmokeSamplesReleaseBackgroundLeaseAndRetryEndpointsSeparately"
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSmokeLifecycleTests.SmokeSamplesReleaseBackgroundLeaseAndRetryEndpointsSeparately",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.NeutralProviderWiringTests.StandardPublishersBuildAndForwardValuesInProviderDemandBranch",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.NeutralProviderWiringTests.CameraPublishesJpegProviderFramesFromBothCompletionPaths",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.NeutralProviderWiringTests.PointCloudProviderKeepsPackingSeparateFromBridgeSerialization"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
