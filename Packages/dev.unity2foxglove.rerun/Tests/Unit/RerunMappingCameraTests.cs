@@ -20,10 +20,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
         private const string Frame = "frames/rig_2Fcam";
         private const string Lens = Frame + "/optical/pinhole";
 
-        [Fact]
-        public void ImageBeforeExtrinsicsKeepsItsBytesAndOnlyChangedIntrinsicsAreWritten()
-        {
-            var jpeg = Convert.FromBase64String(
+        private static byte[] CameraFixtureJpeg() => Convert.FromBase64String(
                 "/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcp"
                 + "LDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy"
                 + "MjIyMjIyMjIyMjIyMjL/wAARCAACAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAA"
@@ -33,6 +30,48 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 + "AgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5"
                 + "OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPE"
                 + "xcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5/ooooA//2Q==");
+
+        [Fact]
+        public void EarlierJpegHasAnOpticalTransformAtItsCaptureTime()
+        {
+            var output = OpenCameraOutput();
+            try
+            {
+                using (output)
+                {
+                    var lens = new Msg.CameraCalibration
+                    {
+                        FrameId = "rig/cam", Width = 2, Height = 2, K = { 3, 0, 1, 0, 4, 1, 0, 0, 1 }
+                    };
+                    var image = new Msg.CompressedImage
+                    {
+                        FrameId = lens.FrameId, Format = "jpeg", Data = ByteString.CopyFrom(CameraFixtureJpeg())
+                    };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, lens, 3).Accepted);
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, image, 1).Accepted);
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, image, 2).Accepted);
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, lens, 1).Accepted);
+                    lens.K[0] = 6;
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, lens, 2).Accepted);
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, lens, 4).Accepted);
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, lens, 5).Accepted);
+                }
+                var rows = RerunIngressRecording.Decode(output.RecordingPath);
+                var lenses = rows.FindAll(row => row.Entity == Lens);
+                Assert.Equal(new long[] { 103, 101, 102, 104 }, lenses.ConvertAll(row => row.Time));
+                var frames = rows.FindAll(row => row.Entity == Frame + "/optical");
+                Assert.Equal(new long[] { 103, 101 }, frames.ConvertAll(row => row.Time));
+                Assert.All(frames, row => Assert.Equal(new float[] { 1, 0, 0, 0 }, row.Values));
+                var images = rows.FindAll(row => row.Entity == Lens + "/image/front");
+                Assert.Equal(new long[] { 101, 102 }, images.ConvertAll(row => row.Time));
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
+        [Fact]
+        public void ImageBeforeExtrinsicsKeepsItsBytesAndOnlyChangedIntrinsicsAreWritten()
+        {
+            var jpeg = CameraFixtureJpeg();
             var camera = new Msg.CompressedImage
             {
                 FrameId = "rig/cam", Format = "jpeg", Data = ByteString.CopyFrom(jpeg)

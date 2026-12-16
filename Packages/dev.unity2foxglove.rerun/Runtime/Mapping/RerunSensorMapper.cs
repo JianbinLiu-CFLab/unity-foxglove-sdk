@@ -17,8 +17,9 @@ namespace Unity.FoxgloveSDK.Rerun
 {
     internal sealed class RerunSensorMapper
     {
-        private readonly Dictionary<string, RerunPinhole> _lenses = new Dictionary<string, RerunPinhole>();
-        private readonly HashSet<string> _opticalFrames = new HashSet<string>();
+        private readonly Dictionary<string, (RerunPinhole Lens, ulong Start)> _lenses =
+            new Dictionary<string, (RerunPinhole, ulong)>();
+        private readonly Dictionary<string, ulong> _firstOpticalTime = new Dictionary<string, ulong>();
 
         internal static string UnsupportedMode(Type type)
         {
@@ -54,17 +55,19 @@ namespace Unity.FoxgloveSDK.Rerun
                 case ImuNativeFrame imu:
                     if (string.IsNullOrWhiteSpace(imu.FrameId))
                         return Result.Rejected("IMU requires a frame.");
-                    return RerunIngressMapper.PublishImu(output, SensorPath(imu.FrameId, "imu", request.Topic), imu, time);
+                    var path = "sensors/imu/" + RerunIngressMapper.FrameSegment(imu.FrameId)
+                        + "/" + RerunIngressMapper.FrameSegment(request.Topic.Trim('/'));
+                    return RerunIngressMapper.PublishImu(output, path, imu, time);
                 case Msg.FrameTransform transform:
                     return Transform(output, transform, request.UnityLeftHanded, time);
                 case Msg.CameraCalibration calibration:
                     return Calibration(output, calibration.FrameId, calibration.Width, calibration.Height,
-                        calibration.DistortionModel, calibration.D, calibration.K, time);
+                        calibration.DistortionModel, calibration.D, calibration.K, time, request.LogTimeNs);
                 case SensorCameraInfoFrame info:
                     return Calibration(output, info.FrameId, info.Width, info.Height,
-                        info.DistortionModel, info.D, info.K, time);
+                        info.DistortionModel, info.D, info.K, time, request.LogTimeNs);
                 case Msg.CompressedImage image:
-                    return Image(output, image, request.Topic, time, queueBudget);
+                    return Image(output, image, request.Topic, time, request.LogTimeNs, queueBudget);
                 default:
                     return Result.Rejected(UnsupportedMode(request.Value.GetType()) ?? "Unsupported Rerun sensor value.");
             }
@@ -99,7 +102,7 @@ namespace Unity.FoxgloveSDK.Rerun
         }
 
         private Result Image(RerunOutputSession output, Msg.CompressedImage image, string topic,
-            RerunTimelineSnapshot time, long queueBudget)
+            RerunTimelineSnapshot time, ulong stamp, long queueBudget)
         {
             if (string.IsNullOrWhiteSpace(image.FrameId) || string.IsNullOrWhiteSpace(topic.Trim('/'))
                 || !(string.Equals(image.Format, "jpeg", StringComparison.OrdinalIgnoreCase)
@@ -109,15 +112,15 @@ namespace Unity.FoxgloveSDK.Rerun
                 return Result.Rejected("Expected a framed JPEG image within the queue budget.");
             var optical = FramePath(image.FrameId) + "/optical";
             var path = optical + "/pinhole/image/" + RerunIngressMapper.FrameSegment(topic.Trim('/'));
-            lock (_opticalFrames)
+            lock (_firstOpticalTime)
             {
-                return Enqueued(output, EnsureOpticalFrame(output, optical, time)
+                return Enqueued(output, EnsureOpticalFrame(output, optical, time, stamp)
                     && output.WriteEncodedImage(path, image.Data.ToByteArray(), "image/jpeg", time));
             }
         }
 
         private Result Calibration(RerunOutputSession output, string frameId, uint width, uint height,
-            string model, IReadOnlyList<double> distortion, IReadOnlyList<double> k, RerunTimelineSnapshot time)
+            string model, IReadOnlyList<double> distortion, IReadOnlyList<double> k, RerunTimelineSnapshot time, ulong stamp)
         {
             if (string.IsNullOrWhiteSpace(frameId) || width == 0 || width > int.MaxValue
                 || height == 0 || height > int.MaxValue || k.Count != 9
@@ -135,27 +138,30 @@ namespace Unity.FoxgloveSDK.Rerun
             var lens = new RerunPinhole((int)width, (int)height,
                 (float)k[0], (float)k[4], (float)k[2], (float)k[5]);
             var optical = FramePath(frameId) + "/optical";
-            lock (_opticalFrames)
+            lock (_firstOpticalTime)
             {
-                if (_lenses.TryGetValue(optical, out var previous) && previous.Width == lens.Width
+                var hasLens = _lenses.TryGetValue(optical, out var cached);
+                var previous = cached.Lens;
+                if (hasLens && cached.Start <= stamp && previous.Width == lens.Width
                     && previous.Height == lens.Height && previous.Fx == lens.Fx && previous.Fy == lens.Fy
                     && previous.Cx == lens.Cx && previous.Cy == lens.Cy)
                     return Result.Accepted();
-                if (!EnsureOpticalFrame(output, optical, time)
+                if (!EnsureOpticalFrame(output, optical, time, stamp)
                     || !output.WritePinhole(optical + "/pinhole", lens, time))
                     return Enqueued(output, false);
-                _lenses[optical] = lens;
+                if (!hasLens || stamp >= cached.Start)
+                    _lenses[optical] = (lens, stamp);
                 return Result.Accepted();
             }
         }
 
-        private bool EnsureOpticalFrame(RerunOutputSession output, string path, RerunTimelineSnapshot time)
+        private bool EnsureOpticalFrame(RerunOutputSession output, string path, RerunTimelineSnapshot time, ulong stamp)
         {
-            if (_opticalFrames.Contains(path))
+            if (_firstOpticalTime.TryGetValue(path, out var first) && first <= stamp)
                 return true;
             if (!output.WriteTransform3D(path, 0, 0, 0, 1, 0, 0, 0, time))
                 return false;
-            _opticalFrames.Add(path);
+            _firstOpticalTime[path] = stamp;
             return true;
         }
 
