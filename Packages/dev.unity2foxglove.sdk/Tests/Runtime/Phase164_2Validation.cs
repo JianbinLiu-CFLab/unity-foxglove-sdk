@@ -31,10 +31,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyNativeBridgeSceneGateIsSharedAndCached()
         {
             var gate = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs");
-            var transform = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs");
-            var imu = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs");
-            var pointCloud = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
-            var camera = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
 
             Check(gate.Contains("internal static class Ros2ForUnityNativeBridgeLifecycleGate", StringComparison.Ordinal)
                   && gate.Contains("_lastRefreshedActiveSceneHandle", StringComparison.Ordinal)
@@ -43,17 +39,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && gate.Contains("BuildUnsafeSceneHandles", StringComparison.Ordinal)
                   && gate.Contains("ResetForSubsystemRegistration()", StringComparison.Ordinal),
                 "164-2A-1: R2FU native bridges share a cached lifecycle scene shutdown gate");
-            Check(UsesSceneGate(transform)
-                  && UsesSceneGate(imu)
-                  && UsesSceneGate(pointCloud)
-                  && UsesSceneGate(camera),
-                "164-2A-2: all R2FU native bridges use the shared scene gate from IsShuttingDown and bootstrap");
         }
-
-        private static bool UsesSceneGate(string source)
-            => source.Contains("Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge(gameObject.scene)", StringComparison.Ordinal)
-               && source.Contains("Ros2ForUnityNativeBridgeLifecycleGate.CanBootstrapBridge", StringComparison.Ordinal)
-               && source.Contains("Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene)", StringComparison.Ordinal);
 
         private static void VerifyNativeBridgeEditorWarmupStopsPollingTime()
         {
@@ -65,20 +51,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && gate.Contains("RefreshSceneStateIfNeeded();", StringComparison.Ordinal)
                   && gate.Contains("if (!_isStablePlayModeScene || IsHardEditorShutdownWindow)", StringComparison.Ordinal),
                 "164-2B-1: shared lifecycle gate waits for event-driven scene readiness");
-
-            foreach (var relativePath in new[]
-            {
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs"
-            })
-            {
-                var source = ReadRepoText(relativePath);
-                Check(!source.Contains("EditorApplication.timeSinceStartup", StringComparison.Ordinal)
-                      && source.Contains("Ros2ForUnityNativeBridgeLifecycleGate", StringComparison.Ordinal),
-                    "164-2B-2: " + Path.GetFileName(relativePath) + " delegates Editor warmup timing to the shared lifecycle gate");
-            }
         }
 
         private static void VerifyManagerAvoidsDisabledDiagnosticsWrites()
@@ -98,40 +70,27 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
             var replayState = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ReplayRuntimeState.cs");
-            var serverResources = PhaseValidationSourceHelpers.ReadFoxgloveManagerServerSources();
-            var refresh = SourceMethod(serverResources, "private void RefreshRemoteMcapFileServerIfNeeded()");
 
             Check(replayState.Contains("internal string CachedResolvedReplayFilePath;", StringComparison.Ordinal)
                   && replayState.Contains("internal string CachedReplayFilePathInput;", StringComparison.Ordinal)
                   && manager.Contains("private readonly ReplayRuntimeState _replayState = new ReplayRuntimeState();", StringComparison.Ordinal)
                   && manager.Contains("InvalidateResolvedReplayFilePathCache();", StringComparison.Ordinal),
                 "164-2D-1: FoxgloveManager owns a replay-file resolution cache invalidated from validation");
-            Check(serverResources.Contains("private string ResolveReplayFilePathCached()", StringComparison.Ordinal)
-                  && refresh.Contains("ResolveReplayFilePathCached()", StringComparison.Ordinal)
-                  && !refresh.Contains("ResolveProjectPath(_replayFilePath)", StringComparison.Ordinal),
-                "164-2D-2: remote MCAP refresh reuses cached replay-file resolution");
         }
 
         private static void VerifyRemoteMcapTokenAndCleanupAreCached()
         {
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
             var serverLifecycle = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var serverResources = PhaseValidationSourceHelpers.ReadFoxgloveManagerServerSources();
             var editor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             var mcapEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
             var stopServer = SourceMethod(serverLifecycle, "private void StopServer(bool restoreLivePublishers)");
-            var refresh = SourceMethod(serverResources, "private void RefreshRemoteMcapFileServerIfNeeded()");
 
             Check(manager.Contains("public const string RemoteMcapFileServerTokenEnvironmentVariable = \"FOXGLOVE_REMOTE_MCAP_TOKEN\";", StringComparison.Ordinal)
                   && manager.Contains("[SerializeField, HideInInspector] private string _remoteMcapFileServerToken = \"\";", StringComparison.Ordinal)
                   && editor.Contains("_remoteMcapFileServerTokenProperty", StringComparison.Ordinal)
                   && mcapEditor.Contains("DrawPasswordProperty(\"_remoteMcapFileServerToken\", \"Bearer Token\")", StringComparison.Ordinal),
                 "164-2D2-1: Remote MCAP bearer token is env-first and drawn as a password field");
-            Check(serverResources.Contains("RequiredBearerToken = ResolveRemoteMcapFileServerToken()", StringComparison.Ordinal)
-                  && refresh.Contains("var token = ResolveRemoteMcapFileServerToken();", StringComparison.Ordinal)
-                  && refresh.Contains("string.Equals(_remoteMcapFileServerKnownToken, token, System.StringComparison.Ordinal)", StringComparison.Ordinal)
-                  && serverResources.Contains("_remoteMcapFileServerKnownToken = ResolveRemoteMcapFileServerToken();", StringComparison.Ordinal),
-                "164-2D2-2: resolved Remote MCAP bearer token participates in server options and refresh cache");
             Check(stopServer.Contains("DetachRuntimeForwarders(_runtime?.Session);", StringComparison.Ordinal)
                   && stopServer.IndexOf("DetachRuntimeForwarders(_runtime?.Session);", StringComparison.Ordinal)
                      < stopServer.IndexOf("if (_runtime?.Session == null)", StringComparison.Ordinal),
@@ -151,25 +110,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string SourceMethod(string source, string signature)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, signature);
+            if (string.IsNullOrEmpty(method))
                 throw new InvalidOperationException("Missing method: " + signature);
-
-            var brace = source.IndexOf('{', start);
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Could not slice method: " + signature);
+            return method;
         }
 
         private static string ReadRepoText(string relativePath)

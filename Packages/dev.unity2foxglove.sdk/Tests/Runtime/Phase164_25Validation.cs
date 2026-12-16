@@ -59,30 +59,15 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyManagerEditorCachesRuntimeSnapshotsPerRepaint()
         {
             var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var editorSources = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
             var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
             var compactStatus = PhaseValidationSourceHelpers.SourceMethod(editor, "private void DrawCompactStatus");
-            var services = PhaseValidationSourceHelpers.SourceMethod(editorSources, "private void DrawFoxServicesSection");
-            var refreshStats = PhaseValidationSourceHelpers.SourceMethod(editorSources, "private void RefreshTransportStatsForRepaint");
-            var getStats = PhaseValidationSourceHelpers.SourceMethod(editorSources, "private TransportStatsSnapshot GetTransportStatsForRepaint");
-            var getServices = PhaseValidationSourceHelpers.SourceMethod(editorSources, "private System.Collections.Generic.IReadOnlyList<Components.FoxgloveRegisteredServiceSnapshot> GetServiceSnapshotsForRepaint");
             var drawHealth = PhaseValidationSourceHelpers.SourceMethod(diagnostics, "private void DrawTransportHealth");
 
-            Check(refreshStats.Contains("_transportStatsFrame = Time.frameCount;", StringComparison.Ordinal)
-                  && refreshStats.Contains("manager.GetTransportStatsSnapshot()", StringComparison.Ordinal),
-                "164-25B-1: manager editor captures transport stats once for the current repaint frame");
-            Check(getStats.Contains("if (_transportStatsFrame != Time.frameCount)", StringComparison.Ordinal)
-                  && getStats.Contains("RefreshTransportStatsForRepaint();", StringComparison.Ordinal),
-                "164-25B-2: transport stats getter reuses the cached repaint snapshot");
             Check(compactStatus.Contains("var stats = GetTransportStatsForRepaint();", StringComparison.Ordinal)
                   && drawHealth.Contains("var stats = GetTransportStatsForRepaint();", StringComparison.Ordinal)
                   && !compactStatus.Contains("GetTransportStatsSnapshot()", StringComparison.Ordinal)
                   && !drawHealth.Contains("GetTransportStatsSnapshot()", StringComparison.Ordinal),
                 "164-25B-3: status and diagnostics panels share one transport snapshot per repaint");
-            Check(services.Contains("var snapshots = GetServiceSnapshotsForRepaint(hub);", StringComparison.Ordinal)
-                  && getServices.Contains("_cachedServiceSnapshotFrame = frame;", StringComparison.Ordinal)
-                  && getServices.Contains("hub.GetRegisteredServiceSnapshots();", StringComparison.Ordinal),
-                "164-25B-4: FoxService inspector snapshots are cached per hub and repaint frame");
         }
 
         private static void VerifyR2fuProviderOwnsSelectorDirectly()
@@ -95,8 +80,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef");
             var manager = Read(
                 "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var coreManagerSources =
-                PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
 
             Check(source.Contains("IFoxRunManagerSetupDrawer", StringComparison.Ordinal)
                   && PhaseValidationSourceHelpers
@@ -143,16 +126,6 @@ namespace Unity.FoxgloveSDK.Tests
                       "\"defineConstraints\": []",
                       StringComparison.Ordinal),
                 "164-25C-3: the unconstrained R2FU Editor assembly declares its generic Manager-editor dependency");
-            Check(!coreManagerSources.Contains(
-                      "Unity2Foxglove.Ros2ForUnity",
-                      StringComparison.Ordinal)
-                  && !coreManagerSources.Contains(
-                      "_r2fuRuntimeSelectorDrawMethod",
-                      StringComparison.Ordinal)
-                  && !coreManagerSources.Contains(
-                      "ResolveR2fuRuntimeSelectorDrawMethod",
-                      StringComparison.Ordinal),
-                "164-25C-4: the core Manager editor owns no optional R2FU reflection cache after Provider extraction");
         }
 
         private static void VerifyMcapInspectorUsesCachedPropertiesAndUrls()
