@@ -15,13 +15,18 @@ namespace Unity.FoxgloveSDK.Schemas.Camera
     public sealed class SensorCompressedImageFrame
     {
         public SensorCompressedImageFrame(ulong unixNs, string frameId, byte[] data, string format)
+            : this(unixNs, frameId, data, format, null) { }
+
+        public SensorCompressedImageFrame(ulong unixNs, string frameId, byte[] data, string format, string topic)
         {
+            Topic = topic;
             UnixNs = unixNs;
             FrameId = frameId ?? string.Empty;
             Data = data ?? throw new ArgumentNullException(nameof(data));
             Format = string.IsNullOrWhiteSpace(format) ? "jpeg" : format;
         }
 
+        public string Topic { get; }
         public ulong UnixNs { get; }
         public string FrameId { get; }
         public byte[] Data { get; }
