@@ -86,7 +86,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var type = host.DescendantNodes().OfType<ClassDeclarationSyntax>().Single(c => c.Identifier.ValueText == "Probe");
             var program = host.ReplaceNode(type, type.AddMembers(fields.Cast<MemberDeclarationSyntax>().Concat(members).ToArray()));
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
-                .Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path));
+                .Split(Path.PathSeparator)
+                .Where(path => !Path.GetFileName(path).StartsWith("Foxglove", StringComparison.OrdinalIgnoreCase)
+                    && !Path.GetFileName(path).StartsWith("Unity", StringComparison.OrdinalIgnoreCase))
+                .Select(path => MetadataReference.CreateFromFile(path));
             var compilation = CSharpCompilation.Create("RosWrapperProbe_" + Guid.NewGuid().ToString("N"),
                 new[] { program.SyntaxTree }, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             using var buffer = new MemoryStream();
@@ -227,7 +230,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Single(c => c.Identifier.ValueText == "SensorQosProbe");
             var program = host.ReplaceNode(probeType, probeType.AddMembers(createSensor));
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
-                .Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path));
+                .Split(Path.PathSeparator)
+                .Where(path => !Path.GetFileName(path).StartsWith("Foxglove", StringComparison.OrdinalIgnoreCase)
+                    && !Path.GetFileName(path).StartsWith("Unity", StringComparison.OrdinalIgnoreCase))
+                .Select(path => MetadataReference.CreateFromFile(path));
             var compilation = CSharpCompilation.Create("RosSensorQosProbe_" + distro + "_" + Guid.NewGuid().ToString("N"),
                 new[] { program.SyntaxTree }, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             using var buffer = new MemoryStream();

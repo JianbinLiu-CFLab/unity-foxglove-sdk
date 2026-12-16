@@ -48,7 +48,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Single(c => c.Identifier.ValueText == "FoxRunRos2CustomPublisherHub");
             var programUnit = hostUnit.ReplaceNode(hostClass, hostClass.AddMembers(stopAllMethod));
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
-                .Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path));
+                .Split(Path.PathSeparator)
+                .Where(path => !Path.GetFileName(path).StartsWith("Foxglove", StringComparison.OrdinalIgnoreCase)
+                    && !Path.GetFileName(path).StartsWith("Unity", StringComparison.OrdinalIgnoreCase))
+                .Select(path => MetadataReference.CreateFromFile(path));
             var compilation = CSharpCompilation.Create(
                 "FoxRunTeardownProbe_" + Guid.NewGuid().ToString("N"),
                 new[]
