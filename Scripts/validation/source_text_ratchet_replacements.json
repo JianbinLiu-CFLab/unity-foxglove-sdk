@@ -7782,6 +7782,7 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.LocalR2fuImportIgnoresOnlyThePackageAndItsMetadata",
       "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.RuntimePackageValidatorsResolveFromTheSharedRoot",
       "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.VirtualLidarSampleExposesThePackedPointCloudBuilder",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSmokeLifecycleTests.SmokeSamplesReleaseBackgroundLeaseAndRetryEndpointsSeparately",
       "FoxgloveSdk.UnitTests.Profiling.CdrProfilerScopeTests.CdrOperationsOpenBoundedProfilerScopes",
       "FoxgloveSdk.UnitTests.Profiling.ProfilerMarkerInstrumentationTests.Phase151BMarkersUseBoundedLiteralNames",
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraReadbackRetirementTests.CameraTeardownDefersOnlyItsOwnPendingReadbacks",
