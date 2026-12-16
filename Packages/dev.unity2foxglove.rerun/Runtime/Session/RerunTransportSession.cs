@@ -30,9 +30,7 @@ namespace Unity.FoxgloveSDK.Rerun
         private RerunOutputSessionOptions _pending;
         private RerunOutputSession _output;
         private RerunOutputSession _retired;
-        private readonly RerunOutputMode _mode;
-        private readonly string _applicationId;
-        private readonly RerunRecordingCompression _compression;
+        private readonly RerunOutputSessionOptions _settings;
         private readonly object _lifecycleGate = new object();
 
         internal string RecordingPath { get; }
@@ -40,8 +38,7 @@ namespace Unity.FoxgloveSDK.Rerun
         internal bool IsRunning => _output?.IsRunning == true;
 
         public RerunProviderDiagnosticsSnapshot OutputDiagnostics =>
-            new RerunProviderDiagnosticsSnapshot(Generation, _mode, _output ?? _retired,
-                _applicationId, RecordingPath, _compression);
+            new RerunProviderDiagnosticsSnapshot(Generation, _settings, _ingressPointBudget, _output ?? _retired);
 
         internal RerunOutputDiagnostics Diagnostics => OutputDiagnostics.File;
 
@@ -78,9 +75,6 @@ namespace Unity.FoxgloveSDK.Rerun
             bool reconnect = true,
             RerunRecordingCompression compression = RerunRecordingCompression.None)
         {
-            _mode = mode;
-            _applicationId = applicationId;
-            _compression = compression;
             if (mode != RerunOutputMode.LiveOnly && string.IsNullOrWhiteSpace(rrdPath))
                 throw new ArgumentException(
                     "Rerun RRD path cannot be empty.",
@@ -97,7 +91,7 @@ namespace Unity.FoxgloveSDK.Rerun
                     "..",
                     rrdPath));
             RecordingPath = configuredPath == null ? string.Empty : CreateUniqueRecordingPath(configuredPath, generation);
-            _pending = new RerunOutputSessionOptions
+            _settings = new RerunOutputSessionOptions
             {
                 OutputMode = mode,
                 GrpcEndpoint = endpoint,
@@ -111,6 +105,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 MaximumQueueBytes = maximumQueueBytes,
                 ShutdownTimeoutMilliseconds = shutdownTimeoutMilliseconds
             };
+            _pending = _settings;
             _queueBudget = mode == RerunOutputMode.LiveOnly
                 ? Math.Min(maximumQueueBytes, _pending.MaximumLiveMessageBytes)
                 : maximumQueueBytes;
@@ -147,8 +142,8 @@ namespace Unity.FoxgloveSDK.Rerun
             var sinks = OutputDiagnostics;
             var file = sinks.File;
             var live = sinks.Live;
-            int observed = _mode == RerunOutputMode.FileAndLive ? 2 : 1;
-            bool hasFile = _mode != RerunOutputMode.LiveOnly;
+            int observed = sinks.Mode == RerunOutputMode.FileAndLive ? 2 : 1;
+            bool hasFile = sinks.Mode != RerunOutputMode.LiveOnly;
             int ready = hasFile && file.IsRunning && !file.IsFaulted ? 1 : 0;
             int failed = hasFile && file.IsFaulted ? 1 : 0;
             if (live.LiveState == RerunLiveState.Failed || sinks.LiveStopTimedOut) failed++;

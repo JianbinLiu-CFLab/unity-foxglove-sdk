@@ -35,7 +35,7 @@ namespace Unity.FoxgloveSDK.Rerun.Editor
             var mode = serializedObject.FindProperty("_outputMode");
             EditorGUILayout.PropertyField(mode);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_applicationId"), new GUIContent("Application ID"));
-            EditorGUILayout.LabelField("Capture timeline", "source_time (Unix ns)");
+            EditorGUILayout.LabelField("Unity capture", "source_time (Unix ns)");
             if ((RerunOutputMode)mode.intValue != RerunOutputMode.LiveOnly)
             {
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("_rrdPath"), new GUIContent("RRD path"));
@@ -62,6 +62,11 @@ namespace Unity.FoxgloveSDK.Rerun.Editor
             EditorGUILayout.LabelField($"Active session {status.SessionGeneration}", EditorStyles.boldLabel);
             EditorGUILayout.LabelField("Mode", status.Mode.ToString());
             EditorGUILayout.LabelField("Application ID", status.ApplicationId);
+            EditorGUILayout.LabelField("Queue limit per sink",
+                $"{status.MaximumQueueMessages} messages, {status.MaximumQueueBytes / (1024 * 1024)} MiB");
+            EditorGUILayout.LabelField("Stop timeout", $"{status.ShutdownTimeoutMilliseconds} ms");
+            EditorGUILayout.LabelField("Ingress point budget",
+                $"{status.MaximumIngressPointsPerFrame} per frame, {status.MaximumIngressPointsPerSecond} per second");
             if (status.Mode != RerunOutputMode.LiveOnly)
             {
                 var file = status.File;
@@ -77,13 +82,16 @@ namespace Unity.FoxgloveSDK.Rerun.Editor
             if (status.Mode != RerunOutputMode.FileOnly)
             {
                 var live = status.Live;
+                EditorGUILayout.LabelField("Endpoint", status.GrpcEndpoint);
+                EditorGUILayout.LabelField("Reconnect", status.Reconnect ? "On" : "Off");
                 EditorGUILayout.LabelField("gRPC", live.LiveState.ToString());
                 EditorGUILayout.LabelField("Live queue", $"{live.QueueDepth} pending, {live.QueuedBytes} bytes");
                 EditorGUILayout.LabelField("Accepted / sent", $"{status.LiveAccepted} / {live.SentDataCount}");
                 EditorGUILayout.LabelField("Dropped / unsent", $"{live.DroppedCount} / {status.LiveUnsent}");
                 EditorGUILayout.LabelField("Reconnects / timeouts", $"{live.ReconnectCount} / {live.WriteTimeoutCount}");
-                if (!string.IsNullOrEmpty(live.LastError))
-                    EditorGUILayout.HelpBox(live.LastError, MessageType.Warning);
+                var error = status.Mode == RerunOutputMode.LiveOnly ? status.LastError : live.LastError;
+                if (!string.IsNullOrEmpty(error))
+                    EditorGUILayout.HelpBox(error, MessageType.Warning);
                 if (status.LiveStopTimedOut)
                     EditorGUILayout.HelpBox("Live shutdown exceeded its time limit.", MessageType.Warning);
             }

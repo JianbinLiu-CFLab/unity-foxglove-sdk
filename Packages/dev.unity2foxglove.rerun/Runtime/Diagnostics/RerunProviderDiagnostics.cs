@@ -16,14 +16,21 @@ namespace Unity.FoxgloveSDK.Rerun
 
     public readonly struct RerunProviderDiagnosticsSnapshot
     {
-        internal RerunProviderDiagnosticsSnapshot(ulong generation, RerunOutputMode mode, RerunOutputSession output,
-            string applicationId, string recordingPath, RerunRecordingCompression compression)
+        internal RerunProviderDiagnosticsSnapshot(ulong generation, RerunOutputSessionOptions options,
+            RerunIngressPointBudget budget, RerunOutputSession output)
         {
-            ApplicationId = applicationId;
-            RecordingPath = recordingPath;
-            RecordingCompression = compression;
+            ApplicationId = options.ApplicationId;
+            RecordingPath = options.RrdPath;
+            RecordingCompression = options.RecordingCompression;
+            GrpcEndpoint = options.GrpcEndpoint;
+            Reconnect = options.Reconnect;
+            MaximumQueueMessages = options.MaximumQueueMessages;
+            MaximumQueueBytes = options.MaximumQueueBytes;
+            ShutdownTimeoutMilliseconds = options.ShutdownTimeoutMilliseconds;
+            MaximumIngressPointsPerFrame = budget.Capacity;
+            MaximumIngressPointsPerSecond = budget.PointsPerSecond;
             SessionGeneration = generation;
-            Mode = mode;
+            Mode = options.OutputMode;
             File = output?.Diagnostics ?? default;
             Live = output?.LiveDiagnostics ?? default;
             LiveAccepted = output?.LiveAccepted ?? 0;
@@ -34,6 +41,13 @@ namespace Unity.FoxgloveSDK.Rerun
         public string ApplicationId { get; }
         public string RecordingPath { get; }
         public RerunRecordingCompression RecordingCompression { get; }
+        public string GrpcEndpoint { get; }
+        public bool Reconnect { get; }
+        public int MaximumQueueMessages { get; }
+        public long MaximumQueueBytes { get; }
+        public int ShutdownTimeoutMilliseconds { get; }
+        public int MaximumIngressPointsPerFrame { get; }
+        public int MaximumIngressPointsPerSecond { get; }
         public ulong SessionGeneration { get; }
         public RerunOutputMode Mode { get; }
         public RerunOutputDiagnostics File { get; }
