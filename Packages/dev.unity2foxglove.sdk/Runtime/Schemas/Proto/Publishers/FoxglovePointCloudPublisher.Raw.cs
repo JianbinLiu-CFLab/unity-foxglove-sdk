@@ -72,8 +72,7 @@ namespace Unity.FoxgloveSDK.Components
                 PublishOrdinaryTransport(
                     protobufMessage,
                     Foxglove.PointCloud.Descriptor.FullName,
-                    unixNs,
-                    _preparedUnityLeftHanded);
+                    unixNs);
             }
         }
     }

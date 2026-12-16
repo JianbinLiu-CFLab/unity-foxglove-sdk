@@ -80,9 +80,9 @@ namespace Unity.FoxgloveSDK.Rerun
             foreach (var pair in shapes)
             {
                 var g = pair.Value;
-                if (g.Boxes.Count > 0 && !output.WriteBoxes3D(pair.Key + "/boxes", g.Boxes, time))
+                if (!output.WriteBoxes3D(pair.Key + "/boxes", g.Boxes, time))
                     return RerunSensorMapper.Enqueued(output, false);
-                if (g.Lines.Count > 0 && !output.WriteLineStrips3D(pair.Key + "/lines", g.Lines, time))
+                if (!output.WriteLineStrips3D(pair.Key + "/lines", g.Lines, time))
                     return RerunSensorMapper.Enqueued(output, false);
             }
             return Result.Accepted();

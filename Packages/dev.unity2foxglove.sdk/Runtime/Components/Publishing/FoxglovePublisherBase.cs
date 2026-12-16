@@ -557,13 +557,6 @@ namespace Unity.FoxgloveSDK.Components
             object value,
             string logicalSchemaName,
             ulong logTimeNs)
-            => PublishOrdinaryTransport(value, logicalSchemaName, logTimeNs, false);
-
-        protected FoxRunOrdinaryTransportFanoutResult PublishOrdinaryTransport(
-            object value,
-            string logicalSchemaName,
-            ulong logTimeNs,
-            bool unityLeftHanded)
         {
             if (IsReplaySuppressed)
                 return default;
@@ -586,7 +579,7 @@ namespace Unity.FoxgloveSDK.Components
                 logTimeNs,
                 ++_ordinaryTransportSequence,
                 FoxRunDeliveryPolicy.ProviderDefault,
-                unityLeftHanded);
+                OrdinaryTransportUsesUnityCoordinates);
             var result = _manager.PublishOrdinaryTransports(in request);
             if (result.Matched > 0
                 && result.Accepted == 0
@@ -608,6 +601,8 @@ namespace Unity.FoxgloveSDK.Components
             }
             return result;
         }
+
+        protected virtual bool OrdinaryTransportUsesUnityCoordinates => false;
 
         private string EnsureOrdinaryTransportPublisherId()
         {
