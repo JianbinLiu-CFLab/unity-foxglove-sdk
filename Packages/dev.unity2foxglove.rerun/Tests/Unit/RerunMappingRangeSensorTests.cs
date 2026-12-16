@@ -16,6 +16,37 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
     public sealed class RerunMappingRangeSensorTests
     {
         [Fact]
+        public void AbsoluteImuOrientationDoesNotInheritTheRotatingBodyTransform()
+        {
+            var output = RangeSensorSession();
+            try
+            {
+                var half = (float)Math.Sqrt(0.5);
+                using (output)
+                {
+                    var body = new Msg.FrameTransform
+                    {
+                        ParentFrameId = "world", ChildFrameId = "body",
+                        Translation = new Msg.Vector3(), Rotation = new Msg.Quaternion { Z = half, W = half }
+                    };
+                    var imu = new ImuNativeFrame(102, "body", Vector3.Zero, Vector3.Zero,
+                        new Quaternion(0, 0, half, half), true, false, false);
+                    Assert.Equal(1, RouteMeasurement(output, body, 1).Accepted);
+                    Assert.Equal(1, RouteMeasurement(output, imu, 2).Accepted);
+                }
+                var rows = RerunIngressRecording.Decode(output.RecordingPath);
+                Assert.Equal(2, rows.Count);
+                Assert.Equal("frames/body", rows[0].Entity);
+                Assert.Equal("sensors/imu/body/front/orientation", rows[1].Entity);
+                Assert.Equal(4, rows[1].Values.Length);
+                for (var i = 0; i < 4; i++)
+                    Assert.Equal(rows[0].Values[i], rows[1].Values[i], 5);
+                Assert.Equal(102, rows[1].Time);
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
+        [Fact]
         public void UnityTransformCloudUsesTheSourceBasisInsteadOfLidarAxes()
         {
             var output = RangeSensorSession();
@@ -110,7 +141,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 }
                 var rows = RerunIngressRecording.Decode(output.RecordingPath);
                 Assert.Equal(10, rows.Count);
-                Assert.All(rows, row => Assert.StartsWith("frames/body/imu/front/", row.Entity));
+                Assert.All(rows, row => Assert.StartsWith("sensors/imu/body/front/", row.Entity));
                 Assert.All(rows, row => Assert.Equal(100 + row.Tick, row.Time));
                 Assert.Equal(-5, rows.Find(r => r.Entity.EndsWith("angular_velocity/x")).Scalar);
                 Assert.Equal(3, rows.Find(r => r.Entity.EndsWith("linear_acceleration/y")).Scalar);
