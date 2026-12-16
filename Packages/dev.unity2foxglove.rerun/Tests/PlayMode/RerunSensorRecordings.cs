@@ -26,13 +26,13 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
             ["frames/eye/scan/scan"] = "/scan",
             ["frames/eye/scene/scene/target/boxes"] = "/scene",
             ["frames/eye/scene/scene/target/lines"] = "/scene",
-            ["frames/eye/imu/imu/orientation"] = "/imu",
-            ["frames/eye/imu/imu/angular_velocity/x"] = "/imu",
-            ["frames/eye/imu/imu/angular_velocity/y"] = "/imu",
-            ["frames/eye/imu/imu/angular_velocity/z"] = "/imu",
-            ["frames/eye/imu/imu/linear_acceleration/x"] = "/imu",
-            ["frames/eye/imu/imu/linear_acceleration/y"] = "/imu",
-            ["frames/eye/imu/imu/linear_acceleration/z"] = "/imu"
+            ["sensors/imu/eye/imu/orientation"] = "/imu",
+            ["sensors/imu/eye/imu/angular_velocity/x"] = "/imu",
+            ["sensors/imu/eye/imu/angular_velocity/y"] = "/imu",
+            ["sensors/imu/eye/imu/angular_velocity/z"] = "/imu",
+            ["sensors/imu/eye/imu/linear_acceleration/x"] = "/imu",
+            ["sensors/imu/eye/imu/linear_acceleration/y"] = "/imu",
+            ["sensors/imu/eye/imu/linear_acceleration/z"] = "/imu"
         };
 
         internal static void Verify(string root, bool paired, byte[] nativeImage, ulong nativeImu,
@@ -62,6 +62,9 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
             }
 
             var entities = new HashSet<string>();
+            var opticalTimes = new List<long>();
+            long imageTime = 0;
+            long lensTime = 0;
             using var input = new BinaryReader(File.OpenRead(Directory.GetFiles(root, "*.rrd").Single()));
             input.BaseStream.Position = RrdConstants.StreamHeaderSize;
             while (true)
@@ -74,17 +77,25 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 using var ipc = new ArrowStreamReader(new MemoryStream(message.Payload.ToByteArray()));
                 using var row = ipc.ReadNextRecordBatch();
                 var path = row.Schema.Metadata["rerun:entity_path"];
-                Assert.That(entities.Add(path), Is.True, path);
+                var optical = path == "frames/eye/optical";
+                if (optical) entities.Add(path);
+                else Assert.That(entities.Add(path), Is.True, path);
                 Assert.That(row.Length, Is.EqualTo(1), path);
                 var source = ((TimestampArray)row.Column("source_time")).Values[0];
                 Assert.That(source, Is.Positive, path);
                 Assert.That(((Int64Array)row.Column("log_tick")).Values[0], Is.EqualTo(1), path);
-                if (paired)
+                if (optical)
+                {
+                    Assert.That(SensorFloats(row, "Transform3D:quaternion"), Is.EqualTo(new[] { 1f, 0f, 0f, 0f }));
+                    opticalTimes.Add(source);
+                }
+                else if (paired)
                     Assert.That((ulong)source, Is.EqualTo(recorded[Topics[path]].LogTime), path);
 
                 switch (Topics[path])
                 {
                     case "/image" when path.EndsWith("/image", StringComparison.Ordinal):
+                        imageTime = source;
                         var blob = (ListArray)((ListArray)row.Column("EncodedImage:blob")).Values;
                         var jpeg = ((UInt8Array)blob.Values).Values.ToArray();
                         Assert.That(jpeg.Length, Is.GreaterThan(4));
@@ -111,11 +122,14 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                         Assert.That(SensorFloats(row, "Boxes3D:half_sizes"), Is.EqualTo(new[] { 0.5f, 0.5f, 0.5f }));
                         break;
                     case "/lens" when path.EndsWith("/pinhole", StringComparison.Ordinal):
+                        lensTime = source;
                         Assert.That(SensorFloats(row, "Pinhole:resolution"), Is.EqualTo(new[] { 64f, 48f }));
                         break;
                 }
             }
             Assert.That(entities, Is.EquivalentTo(Topics.Keys));
+            Assert.That(opticalTimes, Is.EqualTo(imageTime < lensTime
+                ? new[] { lensTime, imageTime } : new[] { lensTime }));
         }
 
         private static float[] SensorFloats(RecordBatch row, string name)
