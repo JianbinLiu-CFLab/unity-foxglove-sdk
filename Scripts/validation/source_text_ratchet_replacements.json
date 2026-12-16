@@ -7781,7 +7781,8 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeSceneGateTests.SceneAndEditorEventsControlColdStartAndHotShutdown",
       "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.LocalR2fuImportIgnoresOnlyThePackageAndItsMetadata",
       "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.RuntimePackageValidatorsResolveFromTheSharedRoot",
-      "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.VirtualLidarSampleExposesThePackedPointCloudBuilder"
+      "Unity.FoxgloveSDK.UnitTests.Harness.RosPackageDiscoveryContractTests.VirtualLidarSampleExposesThePackedPointCloudBuilder",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSmokeLifecycleTests.SmokeSamplesReleaseBackgroundLeaseAndRetryEndpointsSeparately"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
