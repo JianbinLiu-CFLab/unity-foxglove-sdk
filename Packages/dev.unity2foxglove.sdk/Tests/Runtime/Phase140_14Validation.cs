@@ -64,9 +64,9 @@ namespace Unity.FoxgloveSDK.Tests
                       var next = block.Statements.IndexOf(statement) + 1;
                       return next < block.Statements.Count && SyntaxFactory.AreEquivalent(block.Statements[next], publishTime);
                   }),
-                "140-14A-1: synchronous JPEG fallback updates publish order after every successful output path");
+                "architecture guard: 140-14A-1: synchronous JPEG fallback updates publish order after every successful output path");
             Check(method.Contains("if (!CameraJpegPublishOrderPolicy.ShouldPublish(identity.TimestampNs, _lastPublishedCaptureUnixNs))", StringComparison.Ordinal),
-                "140-14A-2: synchronous JPEG fallback rejects late or duplicate timestamps before publishing");
+                "architecture guard: 140-14A-2: synchronous JPEG fallback rejects late or duplicate timestamps before publishing");
         }
 
         private static void CaptureGenerationUsesMemoryBarriers()
@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && method.Contains("ICameraVideoFrameBytesSource", StringComparison.Ordinal)
                   && method.Contains("frameBytes.CopyTo(_rgbScratch)", StringComparison.Ordinal)
                   && method.Contains("var ownedFrameBytes = _rgbScratch", StringComparison.Ordinal),
-                "140-14G-1: video submit accepts a frame byte source and reuses the pipeline RGB scratch buffer");
+                "architecture guard: 140-14G-1: video submit accepts a frame byte source and reuses the pipeline RGB scratch buffer");
         }
 
         private static void VideoFrameSubmitAvoidsPerFrameClosure()
@@ -147,14 +147,14 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!method.Contains("() => readbackData.ToArray()", StringComparison.Ordinal)
                   && method.Contains("new CameraVideoReadbackFrameBytesSource(req)", StringComparison.Ordinal)
                   && method.Contains("readbackData,", StringComparison.Ordinal),
-                "140-14G-2: camera video readback submit does not allocate a per-frame bytes factory closure");
+                "architecture guard: 140-14G-2: camera video readback submit does not allocate a per-frame bytes factory closure");
 
             Check(source.Contains("private readonly NativeArray<byte> _data;", StringComparison.Ordinal)
                   && source.Contains("public int Length => _data.Length;", StringComparison.Ordinal)
                   && source.Contains("destination.Length < _data.Length", StringComparison.Ordinal)
                   && source.Contains("NativeArray<byte>.Copy(_data, 0, destination, 0, _data.Length);", StringComparison.Ordinal)
                   && !source.Contains("_data.CopyTo(destination);", StringComparison.Ordinal),
-                "140-14G-2b: camera video readback byte source copies exactly the NativeArray length into pooled destinations");
+                "architecture guard: 140-14G-2b: camera video readback byte source copies exactly the NativeArray length into pooled destinations");
         }
 
         private static void CameraDemandChecksReuseResolvedProfile()
@@ -166,7 +166,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(lateUpdate.Contains("HasSensorCompressedImageDemand(profile)", StringComparison.Ordinal)
                   && readback.Contains("HasSensorCompressedImageDemand(profile)", StringComparison.Ordinal)
                   && source.Contains("private bool HasSensorCompressedImageDemand(CameraVideoOutputProfile profile)", StringComparison.Ordinal),
-                "140-14G-3: camera compressed-image demand reuses the per-frame resolved profile");
+                "architecture guard: 140-14G-3: camera compressed-image demand reuses the per-frame resolved profile");
         }
 
         private static void RawImageBuilderDocumentsPackedRgb24Assumption()
