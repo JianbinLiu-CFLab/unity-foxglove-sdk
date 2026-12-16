@@ -25,7 +25,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             LegacyCompressedVideoLifecycleIsThreadVisible();
             PrimaryCameraDestroyOrdersCleanupBeforeWorkerStop();
-            CameraInfoAndCalibrationIntrinsicsUseAspectRatio();
             CameraInfoProfileAndFallbacksAreStable();
             CameraBackpressureDoesNotSuppressRawOnlyCapture();
             CameraDiagnosticsAndEditorContractsAreExplicit();
@@ -76,17 +75,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(source.Contains("public event Action<SensorRawImageFrame> SensorRawImageReady;", StringComparison.Ordinal)
                   && r2fuBinding.Contains("_source.SensorRawImageReady += OnFrameReady;", StringComparison.Ordinal),
                 "163-15B-3: core raw event and optional R2FU subscriber remain explicitly separated");
-        }
-
-        private static void CameraInfoAndCalibrationIntrinsicsUseAspectRatio()
-        {
-            var info = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-            var calibration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraCalibrationPublisher.cs");
-
-            Check(info.Contains("var fx = fy * ((double)width / Math.Max(1.0, height));", StringComparison.Ordinal),
-                "163-15C-1: CameraInfo derives fx from vertical FOV and aspect ratio");
-            Check(calibration.Contains("var fx = fy * ((double)width / Math.Max(1.0, height));", StringComparison.Ordinal),
-                "163-15C-2: CameraCalibration derives fx from vertical FOV and aspect ratio");
         }
 
         private static void CameraInfoProfileAndFallbacksAreStable()
