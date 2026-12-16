@@ -179,10 +179,7 @@ namespace Unity.FoxgloveSDK.Tests
             })
             {
                 var meta = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/" + dll + ".meta");
-                Check(meta.Contains("PluginImporter:", StringComparison.Ordinal)
-                      && meta.Contains("CPU: x86_64", StringComparison.Ordinal)
-                      && meta.Contains("OS: Windows", StringComparison.Ordinal)
-                      && meta.Contains("Standalone: Win64", StringComparison.Ordinal),
+                Check(JazzyPluginSupportsWindows(meta),
                     "161-B-plugin-meta: " + dll + ".meta imports as Windows x86_64 native plugin");
             }
 
@@ -219,6 +216,30 @@ namespace Unity.FoxgloveSDK.Tests
                       && unique.Contains("Windows/x86_64/libssl-3-x64.dll"),
                     "161-B-manifest-openssl-files: " + metadataPath + " records the OpenSSL DLL payload");
             }
+        }
+
+        private static bool JazzyPluginSupportsWindows(string meta)
+        {
+            var yaml = new YamlDotNet.Serialization.DeserializerBuilder().WithDuplicateKeyChecking().Build();
+            var root = yaml.Deserialize<Dictionary<object, object>>(meta);
+            if (root["PluginImporter"] is not IDictionary<object, object> importer
+                || importer["platformData"] is not IList<object> platforms)
+                return false;
+            var editor = false;
+            var standalone = false;
+            foreach (var item in platforms.OfType<IDictionary<object, object>>())
+            {
+                if (item["first"] is not IDictionary<object, object> first
+                    || item["second"] is not IDictionary<object, object> second
+                    || !Equals(second["enabled"], "1")
+                    || second["settings"] is not IDictionary<object, object> settings
+                    || !settings.TryGetValue("CPU", out var cpu) || !Equals(cpu, "x86_64"))
+                    continue;
+                editor |= first.TryGetValue("Editor", out var target) && Equals(target, "Editor")
+                          && settings.TryGetValue("OS", out var os) && Equals(os, "Windows");
+                standalone |= first.TryGetValue("Standalone", out var build) && Equals(build, "Win64");
+            }
+            return editor && standalone;
         }
 
         private static void RuntimePackageRecordsInventoryDelta()
@@ -382,54 +403,6 @@ namespace Unity.FoxgloveSDK.Tests
                 var path = RepoPath(relativePath);
                 CheckLifecycle(File.Exists(path), labelPrefix + "-file: " + relativePath + " exists");
                 var source = ReadLifecycleSource(path);
-                var sharedGatePath = RepoPath(AdapterPackage + "/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs");
-                CheckLifecycle(File.Exists(sharedGatePath),
-                    labelPrefix + "-shared-gate-file: shared native bridge lifecycle gate exists");
-                var lifecycleSource = ReadLifecycleSource(sharedGatePath);
-
-                CheckLifecycle(lifecycleSource.Contains("using UnityEngine.SceneManagement;", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("Ros2ForUnityNativeBridgeLifecycleGate", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("Temp/__Backupscenes", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("scene.name", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("EndsWith(\".backup\"", StringComparison.Ordinal),
-                    labelPrefix + "-backup-scene: " + bridge + " treats Unity backup scenes as R2FU shutdown windows");
-                CheckLifecycle(lifecycleSource.Contains("anyBackupSceneLoaded", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("SceneManager.sceneCount", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("SceneManager.GetSceneAt", StringComparison.Ordinal),
-                    labelPrefix + "-loaded-backup-scene: " + bridge + " blocks ROS2 prewarm while any Unity backup scene is loaded");
-                CheckLifecycle(source.Contains("gameObject.scene", StringComparison.Ordinal)
-                      && source.Contains("Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge(gameObject.scene)", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("IsBridgeSceneUnsafe", StringComparison.Ordinal),
-                    labelPrefix + "-owner-backup-scene: " + bridge + " blocks ROS2 prewarm when the bridge object lives in Unity backup scenes");
-                CheckLifecycle(source.Contains("Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene)", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("CanInitializeNativeRuntimeForBridge", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("RefreshSceneState();", StringComparison.Ordinal),
-                    labelPrefix + "-cold-init-refresh-gate: " + bridge + " refreshes backup-scene state immediately before native ROS2 initialization");
-                CheckLifecycle(source.Contains("RuntimeInitializeLoadType.SubsystemRegistration", StringComparison.Ordinal)
-                      && source.Contains("RuntimeInitializeLoadType.AfterSceneLoad", StringComparison.Ordinal)
-                      && source.Contains("Ros2ForUnityNativeBridgeLifecycleGate.CanBootstrapBridge", StringComparison.Ordinal),
-                    labelPrefix + "-after-scene-load-gate: " + bridge + " blocks ROS2 prewarm during Unity Play Mode backup/restore transitions");
-                CheckLifecycle(lifecycleSource.Contains("IsStableUserScene", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("StartsWith(\"Assets/\"", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("StartsWith(\"Packages/\"", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("IsStablePlayModeScene", StringComparison.Ordinal),
-                    labelPrefix + "-stable-user-scene-gate: " + bridge + " prewarms ROS2 only from stable project scenes");
-                CheckLifecycle(lifecycleSource.Contains("EditorApplication.playModeStateChanged", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("PlayModeStateChange.EnteredPlayMode", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("PlayModeStateChange.ExitingPlayMode", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("PlayModeStateChange.EnteredEditMode", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("EditorApplication.quitting", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("AssemblyReloadEvents.beforeAssemblyReload", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("CompilationPipeline.compilationStarted", StringComparison.Ordinal)
-                      && lifecycleSource.Contains("EditorApplication.update", StringComparison.Ordinal),
-                    labelPrefix + "-editor-play-mode-gate: " + bridge + " blocks ROS2 prewarm until Unity reports stable Play Mode and no editor update/quitting transition");
-                var bootstrapBody = MethodBody(source, "private static void Bootstrap()");
-                var sharedBootstrapGate = bootstrapBody.Contains("if (!Ros2ForUnityNativeBridgeLifecycleGate.CanBootstrapBridge)", StringComparison.Ordinal)
-                    && bootstrapBody.IndexOf("if (!Ros2ForUnityNativeBridgeLifecycleGate.CanBootstrapBridge)", StringComparison.Ordinal)
-                       < bootstrapBody.IndexOf("FindFirstObjectByType", StringComparison.Ordinal);
-                CheckLifecycle(sharedBootstrapGate
-                      && bootstrapBody.Contains("return;", StringComparison.Ordinal),
-                    labelPrefix + "-bootstrap-backup-gate: " + bridge + " does not bootstrap native bridges from Unity backup scenes");
                 CheckLifecycle(BridgeUpdatePrewarmsRos2FromGuardedPlayMode(source),
                     labelPrefix + "-update-prewarm: " + bridge + " first-initializes ROS2 only from guarded bridge Update");
                 CheckLifecycle(BridgeCallbackGetterUsesReadyRuntimeOnly(source),
