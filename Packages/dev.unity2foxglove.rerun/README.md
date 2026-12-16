@@ -64,6 +64,31 @@ publishers supply their own sequence starting at one. MCAP assigns a separate
 per-channel sequence on recording. Drops and suppressed outputs can make
 recorded message counts differ.
 
+## Clocks and replay
+
+| Clock | Recording contract |
+| --- | --- |
+| ROS header with an epoch stamp | RosHeader writes the sensor stamp to `source_time` as a timestamp. |
+| ROS simulation or a bag with relative stamps | RosSimulation writes a duration to `sim_time`. A seek can move it backwards. |
+| Unity elapsed time | Pass nanoseconds and `RerunTimeDomain.UnityMonotonic` to `RerunTimelineBuilder.TryBuild` for the `unity_time` duration. |
+| Manager UTC | Ordinary and generated captures use `source_time` in Unix nanoseconds. |
+| Rerun diagnostics | `log_time` records UTC when the adapter builds the snapshot. `log_tick` is the capture sequence described above. |
+| MCAP | Compare message LogTime to `source_time` only for the same event in the same clock domain. |
+
+The Native router uses the configured clock for its lifetime. Use separate
+routers for different clocks. The adapter does not infer an epoch from a
+value or subscribe to `/clock`. Matching recording timestamps establish
+fidelity of the captured event, without measuring hardware synchronization.
+
+Manual `PublishJson`, `PublishProto` and `PublishMsgPack` calls stay on the
+Manager's existing channels, MCAP recorder and optional `IFoxgloveMirrorSink`.
+The adapter leaves an installed mirror in place. Use a typed publisher or
+generated source for Rerun. With **Disable Live Publishers** active during
+MCAP replay, the Manager suppresses manual writes, ordinary and generated
+fanout, and Native ingress. A selected recorder may create an empty stream.
+Stopping only WebSocket leaves the other selected providers running.
+Disable the Manager to retire all outputs before changing the selection.
+
 ## Live streaming and independent recording
 
 `FileOnly` is the default. To send data to a Viewer, install the native
@@ -161,8 +186,10 @@ ROS forward-left-up becomes right-up-back `(-y, z, -x)` once, including
 the vector part of an IMU quaternion. Entities use
 `ros2/<topic>/<points|image|imu>/frame_<frame_id>`. Non-alphanumeric UTF-8
 bytes in the frame ID use `_HH` hex escapes. The ingress limit is 256
-UTF-8 bytes. `source_time` keeps the ROS header nanoseconds delivered by
-the bridge, including zero. `log_tick` counts input captures per router
+UTF-8 bytes. With the default RosHeader setting, `source_time` keeps the
+ROS header nanoseconds delivered by the bridge, including zero. Select
+RosSimulation before the router first starts for a simulated clock.
+`log_tick` counts input captures per router
 and session generation. Measurements from the same sample share a tick.
 
 The router copies cloud and image bytes inside the bridge callback under

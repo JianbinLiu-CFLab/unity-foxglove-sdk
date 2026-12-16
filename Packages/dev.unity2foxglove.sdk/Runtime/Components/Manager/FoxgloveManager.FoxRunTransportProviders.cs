@@ -237,6 +237,8 @@ namespace Unity.FoxgloveSDK.Components
             string providerId,
             in FoxRunOrdinaryPayloadRequest request)
         {
+            if (SuppressLivePublishersForReplay)
+                return FoxRunTransportPublishResult.Unavailable("Live publishing is disabled during replay.");
             FoxRunTransportId id;
             try
             {
@@ -303,7 +305,7 @@ namespace Unity.FoxgloveSDK.Components
             get
             {
                 var sessions = _activeFoxRunTransportSession?.PublishTransports;
-                if (sessions == null)
+                if (sessions == null || SuppressLivePublishersForReplay)
                     return false;
                 for (var index = 0; index < sessions.Count; index++)
                     if (sessions[index] is IFoxRunOrdinaryPayloadMapper
@@ -321,7 +323,7 @@ namespace Unity.FoxgloveSDK.Components
         public FoxRunOrdinaryTransportFanoutResult PublishOrdinaryTransports(
             in FoxRunOrdinaryPayloadRequest request)
         {
-            return _foxRunTransportCoordinator.PublishOrdinary(in request);
+            return SuppressLivePublishersForReplay ? default : _foxRunTransportCoordinator.PublishOrdinary(in request);
         }
 
         /// <summary>
@@ -338,6 +340,8 @@ namespace Unity.FoxgloveSDK.Components
                 string suppressedTransportId = "",
                 ulong suppressedGeneration = 0)
         {
+            if (SuppressLivePublishersForReplay)
+                return default;
             return _foxRunTransportCoordinator.PublishGenerated(
                 source,
                 topicIndex,
