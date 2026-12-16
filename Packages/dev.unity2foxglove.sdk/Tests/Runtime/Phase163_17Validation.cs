@@ -9,6 +9,8 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
@@ -185,7 +187,7 @@ namespace Unity.FoxgloveSDK.Tests
             var onDisable = PhaseValidationSourceHelpers.SourceMethod(source, "protected override void OnDisable");
 
             Check(onDisable.Contains("_pendingFrameSlot.Take();", StringComparison.Ordinal)
-                  && CheckOrdered(onDisable, "_pendingFrameSlot.Take();", "_dracoEncodePipeline?.Stop(clearCompleted: true);"),
+                  && TakesPendingFrameBeforeDracoStop(onDisable),
                 "163-17G-1: point-cloud OnDisable clears any pending last-value frame before stopping workers");
         }
 
@@ -229,11 +231,15 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-17J-2: validation registry exposes --phase163-17");
         }
 
-        private static bool CheckOrdered(string source, string first, string second)
+        private static bool TakesPendingFrameBeforeDracoStop(string onDisable)
         {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
+            var method = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(onDisable);
+            var take = SyntaxFactory.ParseStatement("_pendingFrameSlot.Take();");
+            var stop = SyntaxFactory.ParseStatement("_dracoEncodePipeline?.Stop(clearCompleted: true);");
+            var statements = method.Body.Statements;
+            var first = statements.FirstOrDefault(node => SyntaxFactory.AreEquivalent(node, take));
+            var second = statements.FirstOrDefault(node => SyntaxFactory.AreEquivalent(node, stop));
+            return first != null && second != null && first.Span.End < second.SpanStart;
         }
 
         private static string ReadRepoText(string relativePath)

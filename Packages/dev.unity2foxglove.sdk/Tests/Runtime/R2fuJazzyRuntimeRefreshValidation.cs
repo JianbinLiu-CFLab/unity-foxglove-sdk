@@ -179,7 +179,7 @@ namespace Unity.FoxgloveSDK.Tests
             })
             {
                 var meta = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/" + dll + ".meta");
-                Check(JazzyPluginSupportsWindows(meta),
+                Check(NativePluginSupportsWin64(meta),
                     "161-B-plugin-meta: " + dll + ".meta imports as Windows x86_64 native plugin");
             }
 
@@ -218,11 +218,13 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static bool JazzyPluginSupportsWindows(string meta)
+        internal static bool NativePluginSupportsWin64(string meta)
         {
             var yaml = new YamlDotNet.Serialization.DeserializerBuilder().WithDuplicateKeyChecking().Build();
             var root = yaml.Deserialize<Dictionary<object, object>>(meta);
-            if (root["PluginImporter"] is not IDictionary<object, object> importer
+            if (root.ContainsKey("TextScriptImporter")
+                || !root.TryGetValue("PluginImporter", out var plugin)
+                || plugin is not IDictionary<object, object> importer
                 || importer["platformData"] is not IList<object> platforms)
                 return false;
             var editor = false;
