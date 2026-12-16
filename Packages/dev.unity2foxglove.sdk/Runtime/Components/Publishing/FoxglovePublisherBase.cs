@@ -578,7 +578,8 @@ namespace Unity.FoxgloveSDK.Components
                 value,
                 logTimeNs,
                 ++_ordinaryTransportSequence,
-                FoxRunDeliveryPolicy.ProviderDefault);
+                FoxRunDeliveryPolicy.ProviderDefault,
+                OrdinaryTransportUsesUnityCoordinates);
             var result = _manager.PublishOrdinaryTransports(in request);
             if (result.Matched > 0
                 && result.Accepted == 0
@@ -600,6 +601,8 @@ namespace Unity.FoxgloveSDK.Components
             }
             return result;
         }
+
+        protected virtual bool OrdinaryTransportUsesUnityCoordinates => false;
 
         private string EnsureOrdinaryTransportPublisherId()
         {

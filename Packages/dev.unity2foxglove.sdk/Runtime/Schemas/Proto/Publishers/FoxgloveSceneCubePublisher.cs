@@ -25,6 +25,7 @@ namespace Unity.FoxgloveSDK.Components
     {
         [SerializeField] private string _entityId = "";
         [SerializeField] private string _frameId = "";
+        [SerializeField] private bool _frameLocked;
         [SerializeField] private UVector3 _size = UVector3.one;
         [SerializeField] private UColor _color = UColor.green;
         private UnityEngine.Renderer _renderer;
@@ -33,6 +34,7 @@ namespace Unity.FoxgloveSDK.Components
         private string _cachedExplicitFrameId;
 
         public override bool SupportsProtobufEncoding => true;
+        protected override bool OrdinaryTransportUsesUnityCoordinates => true;
 
         public UColor SceneCubeColor
         {
@@ -185,6 +187,7 @@ namespace Unity.FoxgloveSDK.Components
                     {
                         Id = ResolvedEntityId,
                         FrameId = ResolvedFrameId,
+                        FrameLocked = _frameLocked,
                         Timestamp = FoxgloveTimeUtil.ToFoxgloveTime(unixNs),
                         Lifetime = new FoxgloveDuration(),
                         Cubes = new List<CubePrimitive>
@@ -215,6 +218,7 @@ namespace Unity.FoxgloveSDK.Components
                     {
                         Id = ResolvedEntityId,
                         FrameId = ResolvedFrameId,
+                        FrameLocked = _frameLocked,
                         Timestamp = FoxgloveProtoBuilderUtil.ToTimestamp(unixNs),
                         Lifetime = new Duration(),
                         Cubes =

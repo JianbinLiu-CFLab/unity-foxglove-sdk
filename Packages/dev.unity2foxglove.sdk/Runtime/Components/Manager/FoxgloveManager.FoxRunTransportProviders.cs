@@ -262,10 +262,10 @@ namespace Unity.FoxgloveSDK.Components
 
             try
             {
-                if (!mapper.TryMap(
-                        in request,
-                        out var contribution,
-                        out var reason))
+                if (mapper is IFoxRunOrdinaryValueSession typed
+                    && typed.TryPublishOrdinaryValue(in request, out var result))
+                    return result;
+                if (!mapper.TryMap(in request, out var contribution, out var reason))
                 {
                     return FoxRunTransportPublishResult.Rejected(reason);
                 }
