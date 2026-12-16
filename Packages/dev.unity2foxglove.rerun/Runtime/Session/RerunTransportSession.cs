@@ -31,6 +31,8 @@ namespace Unity.FoxgloveSDK.Rerun
         private RerunOutputSession _output;
         private RerunOutputSession _retired;
         private readonly RerunOutputMode _mode;
+        private readonly string _applicationId;
+        private readonly RerunRecordingCompression _compression;
         private readonly object _lifecycleGate = new object();
 
         internal string RecordingPath { get; }
@@ -38,7 +40,8 @@ namespace Unity.FoxgloveSDK.Rerun
         internal bool IsRunning => _output?.IsRunning == true;
 
         public RerunProviderDiagnosticsSnapshot OutputDiagnostics =>
-            new RerunProviderDiagnosticsSnapshot(Generation, _mode, _output ?? _retired);
+            new RerunProviderDiagnosticsSnapshot(Generation, _mode, _output ?? _retired,
+                _applicationId, RecordingPath, _compression);
 
         internal RerunOutputDiagnostics Diagnostics => OutputDiagnostics.File;
 
@@ -72,9 +75,12 @@ namespace Unity.FoxgloveSDK.Rerun
             RerunMappingRegistry mappings = null,
             RerunOutputMode mode = RerunOutputMode.FileOnly,
             string endpoint = null,
-            bool reconnect = true)
+            bool reconnect = true,
+            RerunRecordingCompression compression = RerunRecordingCompression.None)
         {
             _mode = mode;
+            _applicationId = applicationId;
+            _compression = compression;
             if (mode != RerunOutputMode.LiveOnly && string.IsNullOrWhiteSpace(rrdPath))
                 throw new ArgumentException(
                     "Rerun RRD path cannot be empty.",
@@ -101,6 +107,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 MaximumLiveQueueBytes = maximumQueueBytes,
                 ApplicationId = applicationId,
                 RrdPath = RecordingPath,
+                RecordingCompression = compression,
                 MaximumQueueMessages = maximumQueueMessages,
                 MaximumQueueBytes = maximumQueueBytes,
                 ShutdownTimeoutMilliseconds = shutdownTimeoutMilliseconds

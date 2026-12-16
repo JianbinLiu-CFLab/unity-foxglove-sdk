@@ -2,6 +2,14 @@
 
 Optional Rerun telemetry output Provider (`unity2foxglove.rerun`) for `dev.unity2foxglove.sdk`.
 
+## Manual
+
+- [Installation and Dependencies](Documentation~/en/01_Installation_and_Dependencies.md)
+- [Multi Endpoint and Rerun Only Workflow](Documentation~/en/02_Multi_Endpoint_and_Rerun_Only_Workflow.md)
+- [Time Coordinates and Custom Mappers](Documentation~/en/03_Time_Coordinates_and_Custom_Mappers.md)
+- [Troubleshooting and Limitations](Documentation~/en/04_Troubleshooting_and_Limitations.md)
+- [Multi-Endpoint Telemetry sample](Samples~/MultiEndpointTelemetry/README.md)
+
 ## Host Project Installation (Route A)
 
 Unity Package Manager only permits Git URL dependencies in the host project's `Packages/manifest.json` (never inside a package's own `package.json`). Add both `dev.unity2rerun.sdk` (pinned to the locked Route A commit with `?path=/Packages/dev.unity2rerun.sdk`) and `dev.unity2foxglove.rerun` in your Unity project's `Packages/manifest.json`:

@@ -1,0 +1,13 @@
+{
+  "name": "Unity.FoxgloveSDK.Rerun.Editor",
+  "rootNamespace": "Unity.FoxgloveSDK.Rerun.Editor",
+  "references": [
+    "Unity.FoxgloveSDK",
+    "Unity.FoxgloveSDK.Rerun",
+    "Unity.RerunSDK"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false
+}

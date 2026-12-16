@@ -23,6 +23,15 @@ namespace Unity.FoxgloveSDK.Rerun
         [SerializeField]
         private RerunOutputMode _outputMode;
         [SerializeField]
+        private RerunRecordingCompression _recordingCompression;
+
+        public RerunRecordingCompression RecordingCompression
+        {
+            get => _recordingCompression;
+            set => _recordingCompression = value;
+        }
+
+        [SerializeField]
         private string _grpcEndpoint = "rerun+http://127.0.0.1:9876/proxy";
         [SerializeField]
         private bool _reconnect = true;
@@ -192,7 +201,8 @@ namespace Unity.FoxgloveSDK.Rerun
                     ingressEnabled: () => this != null && isActiveAndEnabled,
                     ingressPointBudget: new RerunIngressPointBudget(
                         _maximumIngressPointsPerFrame, _maximumIngressPointsPerSecond),
-                    mappings: Mappings, mode: _outputMode, endpoint: _grpcEndpoint, reconnect: _reconnect);
+                    mappings: Mappings, mode: _outputMode, endpoint: _grpcEndpoint, reconnect: _reconnect,
+                    compression: _recordingCompression);
                 reason = string.Empty;
                 return true;
             }

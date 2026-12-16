@@ -1,0 +1,5 @@
+<linker>
+  <assembly fullname="Unity2Foxglove.Ros2ForUnity.Native" ignoreIfMissing="1">
+    <type fullname="Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2TransportProvider" preserve="all" />
+  </assembly>
+</linker>

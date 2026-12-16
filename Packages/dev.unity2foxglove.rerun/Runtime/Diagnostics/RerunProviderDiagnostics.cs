@@ -16,8 +16,12 @@ namespace Unity.FoxgloveSDK.Rerun
 
     public readonly struct RerunProviderDiagnosticsSnapshot
     {
-        internal RerunProviderDiagnosticsSnapshot(ulong generation, RerunOutputMode mode, RerunOutputSession output)
+        internal RerunProviderDiagnosticsSnapshot(ulong generation, RerunOutputMode mode, RerunOutputSession output,
+            string applicationId, string recordingPath, RerunRecordingCompression compression)
         {
+            ApplicationId = applicationId;
+            RecordingPath = recordingPath;
+            RecordingCompression = compression;
             SessionGeneration = generation;
             Mode = mode;
             File = output?.Diagnostics ?? default;
@@ -27,6 +31,9 @@ namespace Unity.FoxgloveSDK.Rerun
             LiveStopTimedOut = output?.LiveStopTimedOut ?? false;
         }
 
+        public string ApplicationId { get; }
+        public string RecordingPath { get; }
+        public RerunRecordingCompression RecordingCompression { get; }
         public ulong SessionGeneration { get; }
         public RerunOutputMode Mode { get; }
         public RerunOutputDiagnostics File { get; }
