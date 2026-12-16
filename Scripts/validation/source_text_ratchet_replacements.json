@@ -2550,33 +2550,7 @@
       "base_signature": "4efaba690c293e3928a6a1347aa817835f430796d78d0ded9e41b6f63ad6fb6e",
       "head_signature": "ba4fb4dbff05ea1e8a789a977c49a59eda51d9b35b79af52c2c8603b1af8e238",
       "reason": "Plan 229C: retire obsolete Phase161 self-reference text checks (8 to 6 Class A records) superseded by direct shared lifecycle gate contract tests.",
-      "replacement": "NativeBridgeEntryContractTests and NativeBridgeSceneGateTests (sdk-xunit).",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeBridgeEntryContractTests.cs",
-          "sha256": "234300e385b896204efa35872fd157077828d5c4fc49f4e40ae4230389885c84",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeEntryContractTests.BridgeStartupAndColdInitializationAreGuardedBeforeUnityCalls",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeBridgeEntryContractTests.cs",
-          "sha256": "234300e385b896204efa35872fd157077828d5c4fc49f4e40ae4230389885c84",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeEntryContractTests.CameraBindingsAvoidSceneLookupsOnFramesAndPublisherAccess",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeBridgeEntryContractTests.cs",
-          "sha256": "234300e385b896204efa35872fd157077828d5c4fc49f4e40ae4230389885c84",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeEntryContractTests.BridgeFacingShutdownReadsOnlyCachedSceneState",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeBridgeSceneGateTests.cs",
-          "sha256": "5fc0a1f2cb857c73c51dde1e997578ffcbf12bcaf978e339815efb82bf11ccec",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeSceneGateTests.SceneAndEditorEventsControlColdStartAndHotShutdown",
-          "lane": "sdk-xunit"
-        }
-      ]
+      "replacement": "NativeBridgeEntryContractTests and NativeBridgeSceneGateTests (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuNativeBridgeHotPathLifecycleValidation.cs",
