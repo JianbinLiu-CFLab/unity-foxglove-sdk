@@ -193,17 +193,18 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                         out var qosProfile).Succeeded)
                     throw new InvalidOperationException("R2FU sensor-data QoS profile could not be created.");
 
+                var topic = Topic;
                 using (qosProfile)
                 {
                     _subscription = _node.CreateSubscription<sensor_msgs.msg.CompressedImage>(
-                        Topic,
-                        OnCompressedImage,
+                        topic,
+                        message => OnCompressedImage(message, topic),
                         qosProfile.NativeProfile);
                 }
 
                 if (_subscription == null)
                     throw new InvalidOperationException("R2FU returned no CompressedImage subscription.");
-                _subscribedTopic = Topic;
+                _subscribedTopic = topic;
                 _cleanupPending = false;
                 _failureCount = 0;
             }
@@ -214,7 +215,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             }
         }
 
-        private void OnCompressedImage(sensor_msgs.msg.CompressedImage message)
+        private void OnCompressedImage(sensor_msgs.msg.CompressedImage message, string topic)
         {
             var data = message?.Data;
             if (message == null || data == null)
@@ -284,7 +285,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 return;
             }
 
-            _slot.Publish(frame);
+            _slot.Publish(new SensorCompressedImageFrame(frame.UnixNs, frame.FrameId, frame.Data, frame.Format, topic));
         }
 
         private void DrainOne()
