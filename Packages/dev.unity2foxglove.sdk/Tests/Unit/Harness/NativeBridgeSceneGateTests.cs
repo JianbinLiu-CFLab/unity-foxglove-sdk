@@ -24,6 +24,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 new[] { CSharpSyntaxTree.ParseText(File.ReadAllText(path), options, path),
                     CSharpSyntaxTree.ParseText(SceneHost, options) },
                 ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator)
+                    .Where(file => !Path.GetFileName(file).StartsWith("Foxglove", StringComparison.OrdinalIgnoreCase)
+                        && !Path.GetFileName(file).StartsWith("Unity", StringComparison.OrdinalIgnoreCase))
                     .Select(file => MetadataReference.CreateFromFile(file)),
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             using var buffer = new MemoryStream();
