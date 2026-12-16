@@ -227,7 +227,9 @@ namespace Unity.FoxgloveSDK.Rerun
             var output = _output;
             if (frame.Generation != Generation || output?.IsRunning != true || _ingressEnabled?.Invoke() == false)
                 return FoxRunTransportPublishResult.Unavailable("Rerun ingress is inactive.");
-            if (!RerunTimelineBuilder.TryBuild(frame.SourceTimeNs, frame.Sequence, out var time, out var reason))
+            var domain = frame.TimeDomain == FoxRunIngressTimeDomain.RosSimulation
+                ? RerunTimeDomain.RosSimulation : RerunTimeDomain.UnixEpoch;
+            if (!RerunTimelineBuilder.TryBuild(frame.SourceTimeNs, frame.Sequence, domain, out var time, out var reason))
                 return FoxRunTransportPublishResult.Rejected(reason);
             return RerunIngressMapper.Write(output, in frame, time, _queueBudget);
         }
