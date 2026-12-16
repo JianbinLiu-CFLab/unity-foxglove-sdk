@@ -21,6 +21,11 @@ with the core version before publishing a release.
 }
 ```
 
+For a published release that includes `IFoxRunOrdinaryValueSession` (published
+v1.9.7 predates it), replace the local SDK path with the matching release
+version maintained by `Scripts/release/bump_version.py`, e.g.
+`"dev.unity2foxglove.sdk": "1.9.7"`.
+
 When `dev.unity2foxglove.sdk` and `dev.unity2rerun.sdk` are installed in the same Unity project, add the following scripting define symbol in **Project Settings -> Player -> Scripting Define Symbols** for your target platform:
 
 ```text
