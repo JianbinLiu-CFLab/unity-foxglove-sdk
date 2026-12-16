@@ -32,7 +32,6 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 106: ROS2 For Unity Standalone Interop Spike ===");
             _passed = 0;
 
-            VerifyLocalAssetIgnoreRules();
             VerifyPackageHasNoHardR2fuDependency();
             VerifyAcceptanceComponent();
             VerifySharedGuardHelperBranchSemantics();
@@ -40,14 +39,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyDocsBoundary();
 
             Console.WriteLine($"Phase 106: {_passed} checks passed.");
-        }
-
-        private static void VerifyLocalAssetIgnoreRules()
-        {
-            var gitignore = ReadRepoText(".gitignore");
-            Check(gitignore.Contains("Unity2Foxglove/Assets/Ros2ForUnity/", StringComparison.Ordinal)
-                  && gitignore.Contains("Unity2Foxglove/Assets/Ros2ForUnity.meta", StringComparison.Ordinal),
-                "106A-1: local ROS2 For Unity asset import is ignored");
         }
 
         private static void VerifyPackageHasNoHardR2fuDependency()

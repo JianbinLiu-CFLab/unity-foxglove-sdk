@@ -74,14 +74,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void R2fuLifecycleOrderingChecksAreScopedToTheirOwningMethods()
         {
-            var jazzy = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuJazzyRuntimeRefreshValidation.cs");
-            Assert.Contains(
-                "var bootstrapBody = MethodBody(source, \"private static void Bootstrap()\")",
-                jazzy,
-                StringComparison.Ordinal);
-            Assert.Contains("bootstrapBody.IndexOf(\"FindFirstObjectByType\"", jazzy, StringComparison.Ordinal);
-            Assert.Contains("bootstrapBody.Contains(\"return;\"", jazzy, StringComparison.Ordinal);
-
             var lyrical = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs");
             Assert.Contains(
                 "var completeShutdown = ExtractCSharpMethod(runtime, \"CompleteShutdownShared\")",

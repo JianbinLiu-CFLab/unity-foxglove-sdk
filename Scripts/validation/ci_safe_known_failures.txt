@@ -5,7 +5,6 @@
 
 --phase137g    # Phase 137G
 --phase146a    # Phase 146A: validation for the project-level R2FU active runtime selector
---phase165     # R2FU native bridge hot path performance
 --phase171     # Phase 171: optional Remote Access Gateway package boundary
 --phase163-4   # Phase 163-4: phase163-4 review regression checks for registries, assets, parameters, and s
 --phase163-10  # Phase 163-10: phase163-10 review regression checks for MCAP reader parsing
