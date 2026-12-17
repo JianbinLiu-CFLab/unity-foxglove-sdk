@@ -162,10 +162,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "137F-20: field writes before event subscription in Attach");
 
             var catchClause = attachMethod.DescendantNodes().OfType<CatchClauseSyntax>()
-                .FirstOrDefault(c => c.SpanStart > subscribeEvent.SpanStart);
-            var detachRollback = catchClause != null && catchClause.Block.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("Detach(replay)")));
-            Check(catchClause != null && detachRollback,
+                .FirstOrDefault(c => subscribeEvent != null && c.SpanStart > subscribeEvent.SpanStart);
+            var catchIndex = catchClause?.SpanStart ?? -1;
+            var detachRollback = catchIndex >= 0
+                ? (catchClause.Block.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .FirstOrDefault(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("Detach(replay)")))?.SpanStart ?? -1)
+                : -1;
+            Check(catchIndex >= 0 && detachRollback >= 0,
                 "137F-21: Attach rolls back with Detach on subscription failure");
 
             var registerChannels = attachMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
