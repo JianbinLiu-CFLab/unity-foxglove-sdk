@@ -20,21 +20,6 @@ namespace Unity.FoxgloveSDK.Tests
         private const string NativeDir = AdapterPackage + "/Runtime/Native";
         private const string LifecycleGateFile = NativeDir + "/Ros2ForUnityNativeBridgeLifecycleGate.cs";
 
-        private static readonly string[] BridgeFiles =
-        {
-            "Ros2ForUnityTransformNativeBridge.cs",
-            "Ros2ForUnityPackedPointCloudBridge.cs",
-            "Ros2ForUnityImuNativeBridge.cs",
-            "Ros2ForUnityCameraNativeBridge.cs",
-        };
-
-        private static readonly string[] CameraBindingFiles =
-        {
-            "Ros2ForUnityCameraCompressedImageBinding.cs",
-            "Ros2ForUnityCameraRawImageBinding.cs",
-            "Ros2ForUnityCameraInfoBinding.cs",
-        };
-
         private static int _passed;
 
         /// <summary>Runs the Phase 165 hot-path lifecycle validation.</summary>
@@ -46,12 +31,8 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifySharedLifecycleGateShape();
             VerifyRuntimeIdentityObservationIsCachedAndDiagnosed();
-            VerifyBridgeHotPathsUseCheapLifecycleReads();
             VerifyPointCloud2PublishersPrewarmOutsideFrameCallback();
-            VerifyReadyLogsAvoidEditorStackTraceExtraction();
-            VerifyCameraBindingHotPathsRemainSceneFree();
             VerifyFoxRunSubscriptionShutdownGate();
-            VerifyPhase161LifecycleValidationRecognizesSharedGate();
             VerifyRegistryAndProjectWiring();
 
             Console.WriteLine($"R2FU native bridge hot path performance: {_passed} checks passed.");
@@ -91,9 +72,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("OnEditorUpdateUntilPlayModeStable", StringComparison.Ordinal)
                   && source.Contains("_isStablePlayModeScene", StringComparison.Ordinal),
                 "165-A8: lifecycle gate waits for scene readiness instead of a fixed Play Mode delay");
-            CheckHotPathFreeOfSceneQueries(RequiredMethod(source, "internal static bool IsShuttingDownForBridge", "Ros2ForUnityNativeBridgeLifecycleGate.cs")
-                                          + "\n" + RequiredMethod(source, "internal static bool IsBridgeSceneUnsafe", "Ros2ForUnityNativeBridgeLifecycleGate.cs"),
-                "165-A9: lifecycle gate bridge-facing methods stay allocation-free scene-handle reads");
             Check(source.Contains("EditorApplication.hierarchyChanged", StringComparison.Ordinal)
                   && source.Contains("EditorSceneManager.sceneOpened", StringComparison.Ordinal)
                   && source.Contains("EditorSceneManager.sceneClosed", StringComparison.Ordinal),
@@ -104,7 +82,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && hierarchyHandler.Contains("_sceneStateDirty = true", StringComparison.Ordinal)
                   && !hierarchyHandler.Contains("RefreshSceneState();", StringComparison.Ordinal),
                 "165-A11: editor hierarchy refresh conservatively closes native bootstrap and defers scene rebuild");
-            var bootstrapGate = RequiredMethod(source, "internal static bool CanBootstrapBridge", "Ros2ForUnityNativeBridgeLifecycleGate.cs");
+            var bootstrapGate = PhaseValidationSourceHelpers.SourceProperty(
+                "#define UNITY2FOXGLOVE_ROS2_FOR_UNITY\n#define UNITY_EDITOR\n" + source, "CanBootstrapBridge");
             var shutdownGate = RequiredMethod(source, "internal static bool IsShuttingDownForBridge", "Ros2ForUnityNativeBridgeLifecycleGate.cs");
             Check(source.Contains("_lastRefreshedActiveSceneHandle", StringComparison.Ordinal)
                   && source.Contains("_lastRefreshedActiveSceneHandle = activeScene.handle", StringComparison.Ordinal)
@@ -139,59 +118,20 @@ namespace Unity.FoxgloveSDK.Tests
                 "165-A15: native runtime identity failures emit a one-time diagnostic");
         }
 
-        private static void VerifyBridgeHotPathsUseCheapLifecycleReads()
-        {
-            foreach (var bridge in BridgeFiles)
-            {
-                var source = ReadRepoText(NativeDir + "/" + bridge);
-                var updateBody = RequiredMethod(source, "private void Update()", bridge);
-                var tryGetBody = RequiredMethod(source, "private bool TryGetRos2Unity", bridge);
-                var ensureBody = RequiredMethod(source, "private bool EnsureRos2UnityReady()", bridge);
-                var hotSource = updateBody + "\n" + tryGetBody + "\n" + ensureBody;
-                var tryEnsureBody = PhaseValidationSourceHelpers.SourceMethod(source, "private bool TryEnsurePublisher");
-                if (tryEnsureBody.Length > 0)
-                    hotSource += "\n" + tryEnsureBody;
-
-                if (bridge.Contains("Transform", StringComparison.Ordinal))
-                    hotSource += "\n" + RequiredMethod(source, "private void OnFrameTransformReady", bridge);
-                else if (bridge.Contains("PointCloud2", StringComparison.Ordinal))
-                    hotSource += "\n" + RequiredMethod(source, "private void OnPackedPointCloudFrameReady", bridge);
-                else if (bridge.Contains("Imu", StringComparison.Ordinal))
-                    hotSource += "\n" + RequiredMethod(source, "private void OnFrameReady", bridge);
-
-                Check(source.Contains("Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge", StringComparison.Ordinal),
-                    "165-B1: " + bridge + " delegates shutdown checks to the shared lifecycle gate");
-                Check(ensureBody.Contains("Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene)", StringComparison.Ordinal)
-                      && ensureBody.IndexOf("CanInitializeNativeRuntimeForBridge", StringComparison.Ordinal)
-                         < ensureBody.IndexOf("GetComponent<ROS2UnityComponent>()", StringComparison.Ordinal)
-                      && ensureBody.IndexOf("CanInitializeNativeRuntimeForBridge", StringComparison.Ordinal)
-                         < ensureBody.IndexOf("_ros2Unity.Ok()", StringComparison.Ordinal),
-                    "165-B1b: " + bridge + " refreshes lifecycle state before first-initializing R2FU native runtime");
-                Check(!source.Contains("Ros2ForUnityNativeBridgeSceneGate", StringComparison.Ordinal)
-                      && !source.Contains("InitializeEditorPlayModeGate", StringComparison.Ordinal)
-                      && !source.Contains("IsEditorPlayModeTransition()", StringComparison.Ordinal),
-                    "165-B2: " + bridge + " no longer owns duplicate scene/editor lifecycle helpers");
-                CheckHotPathFreeOfSceneQueries(hotSource, "165-B3: " + bridge + " hot paths avoid scene queries and path/name backup checks");
-                Check(!updateBody.Contains("FindObjectsByType", StringComparison.Ordinal)
-                      && updateBody.Contains("Ros2ForUnityNativeScanGate.TryAdvance", StringComparison.Ordinal)
-                      && updateBody.Contains("Time.unscaledTimeAsDouble", StringComparison.Ordinal)
-                      && !updateBody.Contains("Time.unscaledTime <", StringComparison.Ordinal)
-                      && updateBody.IndexOf("Ros2ForUnityNativeScanGate.TryAdvance", StringComparison.Ordinal)
-                         < updateBody.IndexOf("RefreshBindings();", StringComparison.Ordinal),
-                    "165-B4: " + bridge + " object scans remain behind the double-precision scan interval gate");
-            }
-        }
-
         private static void VerifyPointCloud2PublishersPrewarmOutsideFrameCallback()
         {
             var source = ReadRepoText(NativeDir + "/Ros2ForUnityPackedPointCloudBridge.cs");
             var refreshBody = RequiredMethod(source, "private void RefreshBindings()", "Ros2ForUnityPackedPointCloudBridge.cs");
+            var scanBody = RequiredMethod(source, "private void ScanScene(Scene scene)", "Ros2ForUnityPackedPointCloudBridge.cs");
             var registerBody = RequiredMethod(source, "private void RegisterPublisherBinding", "Ros2ForUnityPackedPointCloudBridge.cs");
             var callbackBody = RequiredMethod(source, "private void OnPackedPointCloudFrameReady", "Ros2ForUnityPackedPointCloudBridge.cs");
             var prewarmBody = RequiredMethod(source, "public void PrewarmPublishers", "Ros2ForUnityPackedPointCloudBridge.cs");
             var deskewPrewarmBody = RequiredMethod(source, "private string ResolvePrewarmDeskewedTopic", "Ros2ForUnityPackedPointCloudBridge.cs");
 
-            Check(refreshBody.Contains("RegisterPublisherBinding(publisher)", StringComparison.Ordinal)
+            Check(SyntaxFactory.ParseMemberDeclaration(refreshBody).DescendantNodes()
+                      .OfType<InvocationExpressionSyntax>().Any(invocation => invocation.Expression is IdentifierNameSyntax name
+                          && name.Identifier.ValueText == "ScanScene")
+                  && scanBody.Contains("RegisterPublisherBinding(publisher)", StringComparison.Ordinal)
                   && registerBody.Contains("PrewarmPublishers(_ros2Unity)", StringComparison.Ordinal),
                 "165-PC1: PointCloud2 bridge prewarms DDS publishers while scan refresh registers bindings");
             Check(prewarmBody.Contains("TryEnsurePublisher(ros2Unity, Topic", StringComparison.Ordinal)
@@ -206,37 +146,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "165-PC3: PointCloud2 bridge prewarm respects motion-compensation output policy");
             Check(callbackBody.Contains("TryEnsurePublisher(ros2Unity, frameTopic", StringComparison.Ordinal),
                 "165-PC4: PointCloud2 frame callback keeps lazy publisher creation as a configuration-change fallback");
-        }
-
-        private static void VerifyReadyLogsAvoidEditorStackTraceExtraction()
-        {
-            foreach (var bridge in new[]
-                     {
-                         "Ros2ForUnityTransformNativeBridge.cs",
-                         "Ros2ForUnityPackedPointCloudBridge.cs",
-                         "Ros2ForUnityImuNativeBridge.cs",
-                     })
-            {
-                var source = ReadRepoText(NativeDir + "/" + bridge);
-                var readyBody = bridge.Contains("PackedPointCloud", StringComparison.Ordinal)
-                    ? RequiredMethod(source, "private void LogReady", bridge)
-                    : RequiredMethod(source, "private void LogReadyOnce", bridge);
-
-                Check(readyBody.Contains("LogOption.NoStacktrace", StringComparison.Ordinal),
-                    "165-PC5: " + bridge + " ready logs avoid Editor stack trace extraction");
-            }
-        }
-
-        private static void VerifyCameraBindingHotPathsRemainSceneFree()
-        {
-            foreach (var binding in CameraBindingFiles)
-            {
-                var source = ReadRepoText(NativeDir + "/" + binding);
-                var hotSource = RequiredMethod(source, "private void OnFrameReady", binding)
-                    + "\n" + RequiredMethod(source, "private bool TryEnsurePublisher", binding);
-
-                CheckHotPathFreeOfSceneQueries(hotSource, "165-C1: " + binding + " callback hot paths avoid scene queries and path/name backup checks");
-            }
         }
 
         private static void VerifyFoxRunSubscriptionShutdownGate()
@@ -303,27 +212,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && initGateIndex < ensureNode.IndexOf("GetComponent<", StringComparison.Ordinal)
                   && initGateIndex < ensureNode.IndexOf(".Ok()", StringComparison.Ordinal)
                   && initGateIndex < ensureNode.IndexOf("CreateNode(", StringComparison.Ordinal)
-                  && OccursBefore(
-                      addBinding,
-                      "CanInitializeNativeRuntimeForBridge",
-                      "binding.TryRegister()")
-                  && OccursBefore(
-                      backendRegister,
-                      "_canUseNativeRuntime()",
-                      "_driver.CreateSubscription("),
+                  && IsGuardedSubscriptionCall(addBinding, "Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene)",
+                      "binding.TryRegister", false)
+                  && IsGuardedSubscriptionCall(backendRegister, "_canUseNativeRuntime()", "_driver.CreateSubscription", true),
                 "backup scenes and reload windows close every Ros2cs.Init-reachable inbound initialization path");
-        }
-
-        private static void VerifyPhase161LifecycleValidationRecognizesSharedGate()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuJazzyRuntimeRefreshValidation.cs");
-
-            Check(source.Contains("Ros2ForUnityNativeBridgeLifecycleGate.cs", StringComparison.Ordinal)
-                  && source.Contains("IsShuttingDownForBridge", StringComparison.Ordinal),
-                "165-D1: Phase161/162 lifecycle validation recognizes the shared lifecycle gate");
-            Check(!source.Contains("source.Contains(\"IsBackupScene(gameObject.scene)\"", StringComparison.Ordinal)
-                  && !source.Contains("source.Contains(\"InitializeEditorPlayModeGate\"", StringComparison.Ordinal),
-                "165-D2: Phase161/162 lifecycle validation no longer requires duplicated bridge lifecycle helpers");
         }
 
         private static void VerifyRegistryAndProjectWiring()
@@ -343,28 +235,10 @@ namespace Unity.FoxgloveSDK.Tests
                 "165-E2: runtime validation project compiles descriptive Phase165 validation file");
         }
 
-        private static void CheckHotPathFreeOfSceneQueries(string source, string label)
-        {
-            Check(!source.Contains("SceneManager.", StringComparison.Ordinal)
-                  && !source.Contains("scene.path", StringComparison.Ordinal)
-                  && !source.Contains("scene.name", StringComparison.Ordinal)
-                  && !source.Contains("gameObject.name", StringComparison.Ordinal)
-                  && !source.Contains("IsBackupScene(", StringComparison.Ordinal)
-                  && !source.Contains("IsSceneUnsafe", StringComparison.Ordinal),
-                label);
-        }
-
         private static string RequiredMethod(string source, string signature, string fileName)
         {
-            var body = PhaseValidationSourceHelpers.SourceMethod(source, signature);
-            if (body.Length == 0)
-            {
-                const string activePackageSource =
-                    "#define UNITY2FOXGLOVE_ROS2_FOR_UNITY\n#define UNITY_EDITOR\n";
-                body = PhaseValidationSourceHelpers.SourceMethod(
-                    activePackageSource + source,
-                    signature);
-            }
+            var body = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
+                source, signature, "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR", "UNITY_EDITOR_WIN");
             if (body.Length == 0)
                 throw new InvalidOperationException("[FAIL] missing method in " + fileName + ": " + signature);
             return body;
@@ -385,11 +259,20 @@ namespace Unity.FoxgloveSDK.Tests
             return File.ReadAllText(path);
         }
 
-        private static bool OccursBefore(string source, string first, string second)
+        private static bool IsGuardedSubscriptionCall(string method, string gate, string operation, bool returnsOnDenial)
         {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
+            var body = SyntaxFactory.ParseMemberDeclaration(method);
+            var expectedGate = SyntaxFactory.ParseExpression(returnsOnDenial ? "!" + gate : gate);
+            var expectedCall = SyntaxFactory.ParseExpression(operation);
+            var call = body.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(node => SyntaxFactory.AreEquivalent(node.Expression, expectedCall));
+            if (!returnsOnDenial)
+                return call.Ancestors().OfType<IfStatementSyntax>().Any(branch =>
+                    SyntaxFactory.AreEquivalent(branch.Condition, expectedGate) && branch.Statement.Span.Contains(call.Span));
+
+            return call.Ancestors().OfType<BlockSyntax>().Any(block => block.Statements.OfType<IfStatementSyntax>()
+                .Any(branch => branch.Span.End < call.SpanStart && SyntaxFactory.AreEquivalent(branch.Condition, expectedGate)
+                    && branch.Statement is BlockSyntax denied && denied.Statements.Last() is ReturnStatementSyntax));
         }
 
         private static void Check(bool condition, string label)

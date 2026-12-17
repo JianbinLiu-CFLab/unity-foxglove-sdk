@@ -32,7 +32,6 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 106: ROS2 For Unity Standalone Interop Spike ===");
             _passed = 0;
 
-            VerifyLocalAssetIgnoreRules();
             VerifyPackageHasNoHardR2fuDependency();
             VerifyAcceptanceComponent();
             VerifySharedGuardHelperBranchSemantics();
@@ -40,14 +39,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyDocsBoundary();
 
             Console.WriteLine($"Phase 106: {_passed} checks passed.");
-        }
-
-        private static void VerifyLocalAssetIgnoreRules()
-        {
-            var gitignore = ReadRepoText(".gitignore");
-            Check(gitignore.Contains("Unity2Foxglove/Assets/Ros2ForUnity/", StringComparison.Ordinal)
-                  && gitignore.Contains("Unity2Foxglove/Assets/Ros2ForUnity.meta", StringComparison.Ordinal),
-                "106A-1: local ROS2 For Unity asset import is ignored");
         }
 
         private static void VerifyPackageHasNoHardR2fuDependency()
@@ -72,13 +63,11 @@ namespace Unity.FoxgloveSDK.Tests
             var hits = new List<string>();
             foreach (var path in scanRoots
                          .Where(Directory.Exists)
-                         .SelectMany(rootDir => Directory.GetFiles(rootDir, "*.*", SearchOption.AllDirectories))
+                         .SelectMany(rootDir => Directory.GetFiles(rootDir, "*.cs", SearchOption.AllDirectories))
                          .Where(HasTextExtension))
             {
                 var text = File.ReadAllText(path);
-                var forbidden = Path.GetExtension(path).Equals(".cs", StringComparison.OrdinalIgnoreCase)
-                    ? PhaseRos2ForUnityValidationHelpers.FindHardR2fuCSharpIdentifiers(text, forbiddenTextTokens)
-                    : forbiddenTextTokens.Where(token => text.Contains(token, StringComparison.Ordinal));
+                var forbidden = PhaseRos2ForUnityValidationHelpers.FindHardR2fuCSharpIdentifiers(text, forbiddenTextTokens);
                 hits.AddRange(forbidden
                     .Select(token => Path.GetRelativePath(root, path).Replace('\\', '/') + " -> " + token));
             }

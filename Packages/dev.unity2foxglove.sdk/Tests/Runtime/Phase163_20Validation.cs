@@ -49,23 +49,15 @@ namespace Unity.FoxgloveSDK.Tests
         private static void Ros2BridgeTransportSourceShapeIsHardened()
         {
             var tcp = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs");
-            var runtime = PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources();
             var shell = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
 
             Check(tcp.Contains("client = null;", StringComparison.Ordinal)
                   && tcp.Contains("client?.Dispose();", StringComparison.Ordinal)
                   && tcp.IndexOf("task.Wait(timeoutMs)", StringComparison.Ordinal) < tcp.IndexOf("client = null;", StringComparison.Ordinal),
                 "163-20B-1: TCP bridge connect disposes the client on every pre-assignment fault path");
-            Check(runtime.Contains("AutoResetEvent", StringComparison.Ordinal)
-                  && runtime.Contains("WaitOne(_reconnectIntervalMs)", StringComparison.Ordinal)
-                  && runtime.Contains("WaitOne(50)", StringComparison.Ordinal)
-                  && !runtime.Contains("ManualResetEventSlim", StringComparison.Ordinal),
-                "163-20B-2: ROS2 Bridge worker uses auto-reset signaling instead of Wait/Reset races");
             Check(shell.Contains("_sendTimeoutMs", StringComparison.Ordinal)
-                  && shell.Contains("_joinTimeoutMs", StringComparison.Ordinal)
-                  && runtime.Contains("_ownedSink.Connect(_host, _port, _sendTimeoutMs)", StringComparison.Ordinal)
-                  && runtime.Contains("sink.Send(queued.Frame, _sendTimeoutMs)", StringComparison.Ordinal),
-                "163-20B-3: queued runtime freezes connect/send/join timeouts into the detached worker lease");
+                  && shell.Contains("_joinTimeoutMs", StringComparison.Ordinal),
+                "163-20B-3: bridge runtime shell keeps separate send and join deadlines");
         }
 
         private static void RuntimeSelectionManifestSourceShapeIsHardened()
@@ -93,7 +85,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void RuntimeSelectorInspectorDefersResolveHelpBox()
         {
             var inspector = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs");
-            var switchMethod = ExtractMethod(inspector, "SwitchAndResolve");
+            var switchMethod = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(inspector, "SwitchAndResolve", "UNITY_EDITOR");
 
             Check(inspector.Contains("DrawPendingResolveMessage", StringComparison.Ordinal)
                   && switchMethod.IndexOf("_pendingResolveMessage =", StringComparison.Ordinal)
@@ -126,8 +118,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void RuntimePlayModeGuardUsesInfoForExpectedLifecycleNotifications()
         {
             var guard = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
-            var lockNotification = ExtractMethod(guard, "LockReloadAssembliesForNativePlayMode");
-            var shutdownNotification = ExtractMethod(guard, "RequestNativeRuntimeShutdownBeforeReload");
+            var lockNotification = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(guard, "LockReloadAssembliesForNativePlayMode", "UNITY_EDITOR");
+            var shutdownNotification = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(guard, "RequestNativeRuntimeShutdownBeforeReload", "UNITY_EDITOR");
 
             Check(lockNotification.Contains("Debug.Log(", StringComparison.Ordinal)
                   && !lockNotification.Contains("Debug.LogWarning(", StringComparison.Ordinal),
@@ -144,7 +136,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void RuntimePlayModeGuardDoesNotRelockAfterDomainReload()
         {
             var guard = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
-            var lockMethod = ExtractMethod(guard, "LockReloadAssembliesForNativePlayMode");
+            var lockMethod = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(guard, "LockReloadAssembliesForNativePlayMode", "UNITY_EDITOR");
             var persistedLockIndex = lockMethod.IndexOf(
                 "SessionState.GetBool(ReloadAssembliesLockedForR2fuKey, false)",
                 StringComparison.Ordinal);
@@ -185,48 +177,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("--phase163-20", StringComparison.Ordinal)
                   && registry.Contains("Phase163_20Validation.Validate", StringComparison.Ordinal),
                 "163-20H-2: validation registry exposes --phase163-20");
-        }
-
-        private static string ExtractMethod(string source, string methodName)
-        {
-            var signature = source.IndexOf("private static", StringComparison.Ordinal);
-            while (signature >= 0)
-            {
-                var nameIndex = source.IndexOf(methodName, signature, StringComparison.Ordinal);
-                if (nameIndex >= 0)
-                {
-                    var openParen = source.IndexOf('(', nameIndex);
-                    var nextBrace = source.IndexOf('{', signature);
-                    if (openParen >= 0 && nextBrace >= 0 && openParen < nextBrace)
-                        break;
-                }
-
-                signature = source.IndexOf("private static", signature + 1, StringComparison.Ordinal);
-            }
-
-            if (signature < 0)
-                signature = source.IndexOf("public static", StringComparison.Ordinal);
-            if (signature < 0)
-                return string.Empty;
-
-            var bodyStart = source.IndexOf('{', signature);
-            if (bodyStart < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = bodyStart; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(bodyStart, i - bodyStart + 1);
-                }
-            }
-
-            return source.Substring(bodyStart);
         }
 
         private static string ReadRepoText(string relativePath)

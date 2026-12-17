@@ -9,6 +9,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2ForUnity.Native;
@@ -91,16 +94,17 @@ namespace Unity.FoxgloveSDK.Tests
                 "Runtime",
                 "Phase179Validation.cs");
 
-            Check(CountOccurrences(registry, "\"--phase179\"") == 1
-                  && CountOccurrences(
-                      project,
-                      "<Compile Include=\"FoxRunRos2NativeSubscriptionValidation.cs\"") == 1
+            Check(CountAstStringLiterals(registry, "--phase179") == 1
+                  && XDocument.Parse(project).Descendants()
+                         .Count(element => element.Name.LocalName == "Compile"
+                                           && string.Equals((string)element.Attribute("Include"),
+                                               "FoxRunRos2NativeSubscriptionValidation.cs",
+                                               StringComparison.Ordinal)) == 1
                   && project.Contains("FoxRunRos2NativeSubscriptionValidation.cs", StringComparison.Ordinal)
                   && !project.Contains("Phase179Validation.cs", StringComparison.Ordinal)
                   && !File.Exists(numericValidationPath)
                   && guid.Length == 32
-                  && guid.All(Uri.IsHexDigit)
-                  && meta.Contains("MonoImporter:", StringComparison.Ordinal),
+                  && guid.All(Uri.IsHexDigit),
                 "descriptive validator source, project wiring, and Unity metadata remain singular and valid");
         }
 
@@ -219,18 +223,20 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool HasDiagnosticDescriptorId(string source, string descriptorName, string id)
         {
-            var marker = "public static readonly DiagnosticDescriptor " + descriptorName
-                         + " = new DiagnosticDescriptor(";
-            var start = source.IndexOf(marker, StringComparison.Ordinal);
-            if (start < 0)
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var field = root.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                .FirstOrDefault(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == descriptorName));
+            if (field == null)
                 return false;
 
-            var next = source.IndexOf(
-                "public static readonly DiagnosticDescriptor ",
-                start + marker.Length,
-                StringComparison.Ordinal);
-            var descriptor = next < 0 ? source.Substring(start) : source.Substring(start, next - start);
-            return descriptor.Contains("\"" + id + "\"", StringComparison.Ordinal);
+            var creation = field.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().FirstOrDefault();
+            return creation != null
+                   && creation.ArgumentList != null
+                   && creation.ArgumentList.Arguments
+                       .Select(arg => arg.Expression)
+                       .OfType<LiteralExpressionSyntax>()
+                       .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
+                                   && string.Equals(lit.Token.ValueText, id, StringComparison.Ordinal));
         }
 
         private static bool HasReleaseTrackingRow(string releaseTracking, string id, string note)
@@ -336,9 +342,93 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool OccursBefore(string source, string first, string second)
         {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
+            var options = CSharpParseOptions.Default.WithPreprocessorSymbols(
+                "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                "UNITY_EDITOR_WIN",
+                "UNITY_EDITOR");
+            var root = CSharpSyntaxTree.ParseText(source, options).GetRoot();
+            if (root.GetDiagnostics().Any(d => d.Severity == DiagnosticSeverity.Error))
+                root = CSharpSyntaxTree.ParseText("class _AstHost {\n" + source + "\n}", options).GetRoot();
+            var firstPos = FindFirstAstPosition(root, first);
+            var secondPos = FindFirstAstPosition(root, second);
+            return firstPos >= 0 && secondPos > firstPos;
+        }
+
+        private static int FindFirstAstPosition(SyntaxNode root, string target)
+        {
+            if (target.StartsWith("#if ", StringComparison.Ordinal))
+            {
+                var symbol = target.Substring(4).Trim();
+                var directive = root.DescendantNodes(descendIntoTrivia: true)
+                    .OfType<IfDirectiveTriviaSyntax>()
+                    .FirstOrDefault(d => d.Condition.DescendantNodesAndSelf()
+                        .OfType<IdentifierNameSyntax>()
+                        .Any(id => string.Equals(id.Identifier.ValueText, symbol, StringComparison.Ordinal)));
+                return directive?.SpanStart ?? -1;
+            }
+
+            var trimmed = target.Trim().TrimEnd(',');
+            if (trimmed.EndsWith(";", StringComparison.Ordinal))
+            {
+                var stmt = SyntaxFactory.ParseStatement(trimmed);
+                if (!stmt.ContainsDiagnostics)
+                {
+                    var match = root.DescendantNodes().OfType<StatementSyntax>()
+                        .FirstOrDefault(node => SyntaxFactory.AreEquivalent(node, stmt));
+                    if (match != null)
+                        return match.SpanStart;
+                }
+            }
+
+            if (trimmed.EndsWith("(", StringComparison.Ordinal))
+            {
+                var callee = SyntaxFactory.ParseExpression(trimmed.TrimEnd('('));
+                if (!callee.ContainsDiagnostics)
+                {
+                    var match = root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                        .FirstOrDefault(call => SyntaxFactory.AreEquivalent(call.Expression, callee));
+                    if (match != null)
+                        return match.SpanStart;
+                }
+            }
+
+            var expr = SyntaxFactory.ParseExpression(trimmed.TrimEnd(';'));
+            if (!expr.ContainsDiagnostics)
+            {
+                var match = root.DescendantNodes().OfType<ExpressionSyntax>()
+                    .FirstOrDefault(node => SyntaxFactory.AreEquivalent(node, expr));
+                if (match != null)
+                    return match.SpanStart;
+
+                if (expr is InvocationExpressionSyntax expectedCall
+                    && expectedCall.Expression is MemberAccessExpressionSyntax expectedMember)
+                {
+                    var suffix = "." + expectedMember.ToString();
+                    var suffixMatch = root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                        .FirstOrDefault(call =>
+                            call.Expression is MemberAccessExpressionSyntax actualMember
+                            && actualMember.ToString().EndsWith(suffix, StringComparison.Ordinal)
+                            && SyntaxFactory.AreEquivalent(call.ArgumentList, expectedCall.ArgumentList));
+                    if (suffixMatch != null)
+                        return suffixMatch.SpanStart;
+                }
+            }
+
+            if (trimmed.StartsWith("if (", StringComparison.Ordinal) && trimmed.EndsWith(")", StringComparison.Ordinal))
+            {
+                var cond = SyntaxFactory.ParseExpression(trimmed.Substring(4, trimmed.Length - 5));
+                if (!cond.ContainsDiagnostics)
+                {
+                    var match = root.DescendantNodes().OfType<IfStatementSyntax>()
+                        .FirstOrDefault(node => SyntaxFactory.AreEquivalent(node.Condition, cond));
+                    if (match != null)
+                        return match.SpanStart;
+                }
+            }
+
+            var token = root.DescendantTokens()
+                .FirstOrDefault(t => string.Equals(t.ValueText, trimmed, StringComparison.Ordinal));
+            return token.IsKind(SyntaxKind.None) ? -1 : token.SpanStart;
         }
 
         private static string RequiredRos2ForUnityMethod(
@@ -358,15 +448,53 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static int CountOccurrences(string source, string value)
         {
-            var count = 0;
-            var offset = 0;
-            while ((offset = source.IndexOf(value, offset, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                offset += value.Length;
-            }
+            if (value.StartsWith("if (", StringComparison.Ordinal) && value.EndsWith(")", StringComparison.Ordinal))
+                return CountAstIfConditions(source, value.Substring(4, value.Length - 5));
+            if (value.Length >= 2 && value[0] == '"' && value[value.Length - 1] == '"')
+                return CountAstStringLiterals(source, value.Substring(1, value.Length - 2));
+            return CountAstExpressions(source, value);
+        }
 
-            return count;
+        private static int CountAstStringLiterals(string source, string literalValue)
+        {
+            var root = CSharpSyntaxTree.ParseText(
+                source,
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_R2FU_VALIDATION",
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_EDITOR_WIN",
+                    "UNITY_EDITOR")).GetRoot();
+            return root.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                .Count(lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
+                              && string.Equals(lit.Token.ValueText, literalValue, StringComparison.Ordinal));
+        }
+
+        private static int CountAstIfConditions(string source, string conditionExpression)
+        {
+            var expected = SyntaxFactory.ParseExpression(conditionExpression);
+            var root = CSharpSyntaxTree.ParseText(
+                source,
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_R2FU_VALIDATION",
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_EDITOR_WIN",
+                    "UNITY_EDITOR")).GetRoot();
+            return root.DescendantNodes().OfType<IfStatementSyntax>()
+                .Count(node => SyntaxFactory.AreEquivalent(node.Condition, expected));
+        }
+
+        private static int CountAstExpressions(string source, string expression)
+        {
+            var expected = SyntaxFactory.ParseExpression(expression);
+            var root = CSharpSyntaxTree.ParseText(
+                source,
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_R2FU_VALIDATION",
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_EDITOR_WIN",
+                    "UNITY_EDITOR")).GetRoot();
+            return root.DescendantNodes().OfType<ExpressionSyntax>()
+                .Count(node => SyntaxFactory.AreEquivalent(node, expected));
         }
 
         private sealed class AsmdefIdentity

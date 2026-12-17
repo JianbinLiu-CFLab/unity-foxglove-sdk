@@ -48,7 +48,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private static void Bootstrap()
         {
             if (!Ros2ForUnityNativeBridgeLifecycleGate.CanBootstrapBridge)
+            {
+#if UNITY_EDITOR
+                Ros2ForUnityNativeBridgeLifecycleGate.RetryWhenPlayModeIsStable(Bootstrap);
+#endif
                 return;
+            }
 
             if (_instance != null)
                 return;

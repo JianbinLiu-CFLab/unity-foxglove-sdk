@@ -100,7 +100,7 @@ def _run_editmode_tests(
 def run_sensor_playmode(
     unity: Path, project: Path, environment: dict[str, str], timeout: int, output: Path,
 ) -> dict[str, object]:
-    """Require hardware-backed sensor tests and fresh paired, solo, packed, source-driven and idle output."""
+    """Require hardware-backed sensor tests and fresh recordings for each sensor scenario."""
     capture = Path(tempfile.mkdtemp(prefix="sensors-", dir=output))
     tests = capture / "playmode-results.xml"
     log = output / "sensor-playmode.log"
@@ -115,11 +115,13 @@ def run_sensor_playmode(
     summary = parse_nunit_results(tests, required_markers=(
         "DualOutputSharesOneSensorCapture", "RerunOnlyCapturesWithoutSubscribers",
         "PackedLidarSharesNativeReturns", "SourceDrivenPackedLidarNeedsNoNativeSubscriber",
+        "ReplaceOutputUsesScanEndWithoutNativeListener", "ReplaceOutputSharesDeskewedFrameWithNativeListener",
         "UnselectedSensorsStayIdle",
     ))
     recordings = []
     for label, expected_rrd, expected_mcap in (
-        ("paired", 1, 1), ("solo", 1, 0), ("packed", 1, 0), ("source", 1, 0), ("idle", 0, 0),
+        ("paired", 1, 1), ("solo", 1, 0), ("packed", 1, 0), ("source", 1, 0),
+        ("replace", 1, 0), ("shared", 1, 0), ("idle", 0, 0),
     ):
         folders = list(capture.glob(label + "-*"))
         rrd = list(capture.glob(label + "-*/*.rrd"))

@@ -13,7 +13,7 @@ from Scripts.release.rerun_integration import modes
 
 
 class SensorEvidenceTests(unittest.TestCase):
-    """The combined gate must run all five scenarios and verify each recording."""
+    """The combined gate must run all seven scenarios and verify each recording."""
 
     def test_each_sensor_input_selects_combined_validation(self) -> None:
         """Treat single-file publisher and sampler changes as combined integration inputs."""
@@ -26,6 +26,10 @@ class SensorEvidenceTests(unittest.TestCase):
             runtime + "Schemas/Proto/Publishers/CameraCaptureResources.cs",
             runtime + "Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs",
             runtime + "Components/Publishing/FoxglovePublisherBase.cs",
+            runtime + "Schemas/PointCloud/PackedPointCloudDataBuilder.cs",
+            runtime + "Schemas/PointCloud/PackedPointCloudFrame.cs",
+            runtime + "Schemas/Imu/ImuNativeFrame.cs",
+            runtime + "Schemas/Camera/SensorCameraInfoFrame.cs",
             "Packages/dev.unity2foxglove.rerun/Tests/PlayMode/RerunSensorPlayModeTests.cs",
             "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
             "Packages/dev.unity2foxglove.ros2bridge/package.json",
@@ -41,7 +45,8 @@ class SensorEvidenceTests(unittest.TestCase):
             root = Path(temp)
             cases = ["DualOutputSharesOneSensorCapture", "RerunOnlyCapturesWithoutSubscribers",
                      "PackedLidarSharesNativeReturns", "SourceDrivenPackedLidarNeedsNoNativeSubscriber",
-                     "UnselectedSensorsStayIdle"]
+                     "ReplaceOutputUsesScanEndWithoutNativeListener",
+                     "ReplaceOutputSharesDeskewedFrameWithNativeListener", "UnselectedSensorsStayIdle"]
 
             def simulate(command, log, environment, timeout):
                 """Generate Unity artifacts for one invocation."""
@@ -52,7 +57,7 @@ class SensorEvidenceTests(unittest.TestCase):
                                + "".join(f'<test-case fullname="{name}" result="Passed"/>' for name in cases)
                                + "</test-run>", encoding="utf-8")
                 capture = Path(environment["RERUN_SENSOR_CAPTURE_DIR"])
-                for label in ("paired", "solo", "packed", "source", "idle"):
+                for label in ("paired", "solo", "packed", "source", "replace", "shared", "idle"):
                     folder = capture / (label + "-test")
                     folder.mkdir()
                     if label != "idle":
@@ -70,8 +75,8 @@ class SensorEvidenceTests(unittest.TestCase):
                 extra = False
                 bridge = True
                 result = modes.run_sensor_playmode(Path("Unity"), root, {}, 90, root)
-                self.assertEqual(5, result["sensor_tests"]["passed"])
-                self.assertEqual(4, len(verify.call_args.args[0]))
+                self.assertEqual(7, result["sensor_tests"]["passed"])
+                self.assertEqual(6, len(verify.call_args.args[0]))
                 extra = True
                 with self.assertRaises(RuntimeError):
                     modes.run_sensor_playmode(Path("Unity"), root, {}, 90, root)

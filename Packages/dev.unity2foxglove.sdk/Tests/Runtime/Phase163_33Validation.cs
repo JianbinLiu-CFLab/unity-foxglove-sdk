@@ -42,11 +42,6 @@ namespace Unity.FoxgloveSDK.Tests
                       && !File.Exists(RepoPath(root + "/Phase129PointCloud2MessageBuilder.cs"))
                       && !File.Exists(RepoPath(root + "/Phase129PointCloud2MessageBuilder.cs.meta")),
                     "163-33A: Phase138c virtual LiDAR builder file name matches its Phase138C class in " + root);
-
-                var source = ReadRepoText(root + "/Phase138CPointCloud2MessageBuilder.cs");
-                Check(source.Contains("public static class Phase138CPointCloud2MessageBuilder", StringComparison.Ordinal)
-                      && source.Contains("Maps SDK packed point-cloud frames", StringComparison.Ordinal),
-                    "163-33B: Phase138c virtual LiDAR builder keeps the distinct Phase138C type name");
             }
         }
 

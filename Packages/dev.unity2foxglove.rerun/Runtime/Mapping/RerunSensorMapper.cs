@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.Rerun
                     if (string.IsNullOrWhiteSpace(imu.FrameId))
                         return Result.Rejected("IMU requires a frame.");
                     var path = "sensors/imu/" + RerunIngressMapper.FrameSegment(imu.FrameId)
-                        + "/" + RerunIngressMapper.FrameSegment(request.Topic.Trim('/'));
+                        + "/" + TopicSegment(request.Topic);
                     return RerunIngressMapper.PublishImu(output, path, imu, time);
                 case Msg.FrameTransform transform:
                     return Transform(output, transform, request.UnityLeftHanded, time);
@@ -72,7 +72,11 @@ namespace Unity.FoxgloveSDK.Rerun
         }
 
         internal static string SensorPath(string frameId, string kind, string topic)
-            => FramePath(frameId) + "/" + kind + "/" + RerunIngressMapper.FrameSegment(topic.Trim('/'));
+            => FramePath(frameId) + "/" + kind + "/" + TopicSegment(topic);
+
+        private static string TopicSegment(string topic)
+            => topic[0] == '/' ? RerunIngressMapper.FrameSegment(topic.Substring(1))
+                : "_R" + RerunIngressMapper.FrameSegment(topic);
 
         private static string FramePath(string id)
             => "frames/" + RerunIngressMapper.FrameSegment(id);
@@ -109,7 +113,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 || image.Data.Length > queueBudget)
                 return Result.Rejected("Expected a framed JPEG image within the queue budget.");
             var optical = FramePath(image.FrameId) + "/optical";
-            var path = optical + "/pinhole/image/" + RerunIngressMapper.FrameSegment(topic.Trim('/'));
+            var path = optical + "/pinhole/image/" + TopicSegment(topic);
             lock (_firstOpticalTime)
             {
                 return Enqueued(output, EnsureOpticalFrame(output, optical, time, stamp)
