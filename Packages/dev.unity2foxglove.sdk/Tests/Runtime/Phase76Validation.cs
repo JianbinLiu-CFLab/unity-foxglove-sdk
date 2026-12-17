@@ -156,22 +156,22 @@ namespace Unity.FoxgloveSDK.Tests
                 "76C-4: FFmpeg stdin/stdout/stderr are redirected");
 
             var command = psi.FileName + " " + psi.Arguments;
-            CheckContains(command, "-f rawvideo", "76C-5: command declares rawvideo input");
-            CheckContains(command, "-pix_fmt rgb24", "76C-6: command declares rgb24 input");
-            CheckContains(command, "-s 320x240", "76C-7: command uses configured size");
-            CheckContains(command, "-r 24", "76C-8: command uses configured frame rate");
-            CheckContains(command, "-vf vflip", "76C-9: command flips Unity readback rows for Foxglove video display");
-            CheckContains(command, "-c:v libx265", "76C-10: command uses libx265");
-            CheckContains(command, "-pix_fmt yuv420p", "76C-11: command emits yuv420p HEVC");
-            CheckContains(command, "-tune zerolatency", "76C-12: command requests zerolatency tuning");
-            CheckContains(command, "-bf 0", "76C-13: command disables B frames");
-            CheckContains(command, "-g 24", "76C-14: command uses configured keyframe interval");
-            CheckContains(command, "-b:v 1200k", "76C-15: command uses configured bitrate");
-            CheckContains(command, "aud=1", "76C-16: command emits HEVC AUD NAL units");
-            CheckContains(command, "repeat-headers=1", "76C-17: command repeats VPS/SPS/PPS headers");
-            CheckContains(command, "bframes=0", "76C-18: command disables x265 B frames");
-            CheckContains(command, "-f mpegts", "76C-19: command outputs PTS-bearing MPEG-TS");
-            CheckContains(command, "pipe:1", "76C-20: command writes Annex B stream to stdout");
+            Check(command.Contains("-f rawvideo"), "76C-5: command declares rawvideo input");
+            Check(command.Contains("-pix_fmt rgb24"), "76C-6: command declares rgb24 input");
+            Check(command.Contains("-s 320x240"), "76C-7: command uses configured size");
+            Check(command.Contains("-r 24"), "76C-8: command uses configured frame rate");
+            Check(command.Contains("-vf vflip"), "76C-9: command flips Unity readback rows for Foxglove video display");
+            Check(command.Contains("-c:v libx265"), "76C-10: command uses libx265");
+            Check(command.Contains("-pix_fmt yuv420p"), "76C-11: command emits yuv420p HEVC");
+            Check(command.Contains("-tune zerolatency"), "76C-12: command requests zerolatency tuning");
+            Check(command.Contains("-bf 0"), "76C-13: command disables B frames");
+            Check(command.Contains("-g 24"), "76C-14: command uses configured keyframe interval");
+            Check(command.Contains("-b:v 1200k"), "76C-15: command uses configured bitrate");
+            Check(command.Contains("aud=1"), "76C-16: command emits HEVC AUD NAL units");
+            Check(command.Contains("repeat-headers=1"), "76C-17: command repeats VPS/SPS/PPS headers");
+            Check(command.Contains("bframes=0"), "76C-18: command disables x265 B frames");
+            Check(command.Contains("-f mpegts"), "76C-19: command outputs PTS-bearing MPEG-TS");
+            Check(command.Contains("pipe:1"), "76C-20: command writes Annex B stream to stdout");
 
             var sidecarType = Type.GetType("Foxglove.Schemas.Video.FfmpegH265EncoderSidecar, FoxgloveSdk.Tests");
             Check(sidecarType != null, "76C-21: FfmpegH265EncoderSidecar type exists");
@@ -197,13 +197,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(sessionSource.Contains("CameraCompressedVideoBuilder.H265Format"), "76D-5: camera publishes format=h265");
             Check(sessionSource.Contains("profile.VideoFormat"), "76D-6: camera serializes video using resolved profile format");
 
-            var lateUpdate = Slice(source, "private void LateUpdate()", "private void OnReadbackComplete");
-            CheckOrdered(lateUpdate, "ShouldPublishNow()", "ShouldPreparePublishPayload()", "76D-7: demand preflight happens after cadence");
-            CheckOrdered(lateUpdate, "ShouldPreparePublishPayload()", "EnsureVideoSidecarStarted(profile)", "76D-8: demand preflight happens before sidecar startup");
-            CheckOrdered(lateUpdate, "ShouldPreparePublishPayload()", "_captureResources.CaptureCamera.Render()", "76D-9: demand preflight happens before render");
-            CheckOrdered(lateUpdate, "ShouldPreparePublishPayload()", "AsyncGPUReadback.Request", "76D-10: demand preflight happens before GPU readback");
-
-            var sidecarStart = Slice(sessionSource, "public bool EnsureStarted", "public bool TrySubmitFrame");
+            // 76D-7..10 are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherDemandPreflightAndVideoFailureOrderContracts.
+            var sidecarStart = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "public bool EnsureStarted");
             Check(!sidecarStart.Contains("EncodeToJPG") && !sidecarStart.Contains("CameraCompressedImageBuilder"),
                 "76D-11: H.265 failure path does not fall back to JPEG");
         }
@@ -229,9 +224,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(docs.Contains("format") && docs.Contains("h265"),
                 "76E-7: docs mention H.265 CompressedVideo format");
         }
-
-        private static void CheckContains(string text, string pattern, string name)
-            => Check(text.Contains(pattern), name);
 
         private static string GetStaticStringField(Type type, string name)
             => type.GetField(name, BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as string;
@@ -308,22 +300,6 @@ namespace Unity.FoxgloveSDK.Tests
                 offset += chunk.Length;
             }
             return result;
-        }
-
-        private static void CheckOrdered(string text, string first, string second, string name)
-        {
-            var firstIdx = text.IndexOf(first, StringComparison.Ordinal);
-            var secondIdx = text.IndexOf(second, StringComparison.Ordinal);
-            Check(firstIdx >= 0 && secondIdx >= 0 && firstIdx < secondIdx, name);
-        }
-
-        private static string Slice(string text, string start, string end)
-        {
-            if (string.IsNullOrEmpty(text)) return "";
-            var startIdx = text.IndexOf(start, StringComparison.Ordinal);
-            if (startIdx < 0) return "";
-            var endIdx = text.IndexOf(end, startIdx + start.Length, StringComparison.Ordinal);
-            return endIdx < 0 ? text.Substring(startIdx) : text.Substring(startIdx, endIdx - startIdx);
         }
 
         private static string ReadRepoText(string relativePath)

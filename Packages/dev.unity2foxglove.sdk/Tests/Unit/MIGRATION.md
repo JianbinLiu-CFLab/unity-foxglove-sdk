@@ -160,6 +160,7 @@ any manual tool kept in the runner.
 | `--phase134-9` | `Mcap/McapReaderIndexingTests` | |
 | `--phase134-10` | `Replay/McapDataLoaderQueryBudgetTests` | |
 | `--phase134-11` | `Schemas/SchemaDescriptorImmutabilityTests`; `Core/RuntimeClockAndLifecycleTests.UnixAnchorPreservesSubMillisecondTicks`; the SceneUpdate CDR guard is in ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
+| `--phase134-13` | `Sensors/VideoFrameGeometryContractTests`, `Sensors/VideoEncoderConcurrencyContractTests`, `Sensors/CameraReadbackRetirementTests` | |
 | `--phase134-15` | ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
 | `--phase134-22` | `Harness/BundledRosTimeSourceTests`, `Harness/BundledRosWrapperTests` | |
 | `--phase134-34` | MCAP, WebSocket, and FoxRun behavior suites listed here for `--phase24d`, `--phase28`, `--phase33`, `--phase34`, and `--phase41` | |

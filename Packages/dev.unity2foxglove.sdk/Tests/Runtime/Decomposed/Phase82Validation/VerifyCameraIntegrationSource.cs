@@ -21,7 +21,6 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyCameraIntegrationSource()
         {
-            var publisherSource = ReadCameraPublisherSources();
             var videoPipelineSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
             var factorySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarOptionsFactory.cs");
             var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
@@ -33,21 +32,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && sessionSource.Contains("CameraVideoSidecarOptionsFactory.CreateMediaFoundationH264Options(")
                   && factorySource.Contains("MediaFoundationH264EncoderOptions"),
                 "82D-3: camera publisher starts the Media Foundation sidecar");
-            CheckOrdered(publisherSource, "ShouldPreparePublishPayload()", "EnsureVideoSidecarStarted(profile)",
-                "82D-5: demand preflight remains before native sidecar startup");
-            CheckOrdered(publisherSource, "ShouldPreparePublishPayload()", "_captureResources.CaptureCamera.Render()",
-                "82D-6: demand preflight remains before camera render");
-            var submitIndex = publisherSource.IndexOf("private void SubmitVideoFrame", StringComparison.Ordinal);
-            var pipelineSubmitIndex = submitIndex >= 0
-                ? publisherSource.IndexOf("_videoPublishPipeline.SubmitVideoFrame(", submitIndex, StringComparison.Ordinal)
-                : -1;
-            var drainIndex = pipelineSubmitIndex >= 0
-                ? publisherSource.IndexOf("DrainEncodedAccessUnits();", pipelineSubmitIndex, StringComparison.Ordinal)
-                : -1;
-            Check(videoPipelineSource.Contains("_videoSidecarSession.TrySubmitFrame(ownedFrameBytes, identity.TimestampNs)")
-                  && submitIndex >= 0
-                  && pipelineSubmitIndex > submitIndex
-                  && drainIndex > pipelineSubmitIndex,
+            // 82D-5, 82D-6, and SubmitVideoFrame -> DrainEncodedAccessUnits ordering in 82D-7 are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherDemandPreflightAndVideoFailureOrderContracts.
+            Check(videoPipelineSource.Contains("_videoSidecarSession.TrySubmitFrame(ownedFrameBytes, identity.TimestampNs)"),
                 "82D-7: camera publisher drains encoded video immediately after sidecar submit");
         }
 

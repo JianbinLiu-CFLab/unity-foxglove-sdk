@@ -141,24 +141,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraPublisherHasSensorClockAndStandardImageMode()
         {
-            var source = ReadCameraPublisherSources();
             var resolver = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
             var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
 
-            Check(source.Contains("_sensorUnitProfile", StringComparison.Ordinal)
-                  && source.Contains("_useSharedSensorClock", StringComparison.Ordinal)
-                  && source.Contains("SensorCompressedImageReady", StringComparison.Ordinal)
-                  && !source.Contains("_publishStandardRos2", StringComparison.Ordinal),
-                "138M-4A: core camera publisher exposes a transport-neutral sensor payload without removed ROS toggles");
-            Check(source.Contains("ResolveCameraCaptureUnixNs", StringComparison.Ordinal)
-                  && source.Contains("GetSharedSensorClockUnixTime(Time.fixedTimeAsDouble)", StringComparison.Ordinal)
-                  && source.Contains("ResolveFrameId", StringComparison.Ordinal),
-                "138M-4B: camera capture timestamp and frame id resolve through sensor mode");
-            Check(source.Contains("new SensorCompressedImageFrame", StringComparison.Ordinal)
-                  && source.Contains("SensorCompressedImageReady", StringComparison.Ordinal)
-                  && source.Contains("SensorCompressedImageFrame", StringComparison.Ordinal)
-                  && !resolver.Contains("Ros2Cdr", StringComparison.Ordinal)
-                  && !source.Contains("Ros2Cdr", StringComparison.Ordinal),
+            // 138M-4A, 138M-4B, and FoxgloveCameraPublisher checks in 138M-4C are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
+            Check(!resolver.Contains("Ros2Cdr", StringComparison.Ordinal),
                 "138M-4C: camera publisher emits a schema-neutral compressed-image handoff frame");
             Check(editor.Contains("Provider Payload", StringComparison.Ordinal)
                   && editor.Contains("Sensor Unit Profile", StringComparison.Ordinal)
@@ -213,7 +200,6 @@ namespace Unity.FoxgloveSDK.Tests
             var outputPolicy = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2NativeOutputPolicy.cs");
             var builder = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs");
             var asmdef = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
-            var coreCamera = ReadCameraPublisherSources();
             var coreCameraResolver = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
             var coreInfo = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
 
@@ -235,9 +221,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && builder.Contains("BuildCameraInfo(SensorCameraInfoFrame frame", StringComparison.Ordinal)
                   && builder.Contains("Data = frame.Data", StringComparison.Ordinal),
                 "138M-6D: R2FU camera message builder maps schema-neutral frames to generated ROS2 messages");
-            Check(!coreCamera.Contains("sensor_msgs", StringComparison.Ordinal)
-                  && !coreCamera.Contains("tf2_msgs", StringComparison.Ordinal)
-                  && !coreCameraResolver.Contains("sensor_msgs", StringComparison.Ordinal)
+            // FoxgloveCameraPublisher ROS-free check in 138M-6E is covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
+            Check(!coreCameraResolver.Contains("sensor_msgs", StringComparison.Ordinal)
                   && !coreCameraResolver.Contains("tf2_msgs", StringComparison.Ordinal)
                   && !coreInfo.Contains("sensor_msgs", StringComparison.Ordinal)
                   && !coreInfo.Contains("tf2_msgs", StringComparison.Ordinal),
@@ -341,21 +326,6 @@ namespace Unity.FoxgloveSDK.Tests
         }
 
         private static string Read(string path) => PhaseValidationSourceHelpers.ReadRequiredRepoText(path);
-
-        private static string ReadCameraPublisherSources()
-        {
-            const string cacheKey = "FoxgloveCameraPublisher*.cs";
-            if (SourceCache.TryGetValue(cacheKey, out var cached))
-                return cached;
-
-            var dir = RepoPath("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers");
-            var output = new StringBuilder();
-            foreach (var file in Directory.GetFiles(dir, "FoxgloveCameraPublisher*.cs"))
-                output.AppendLine(File.ReadAllText(file));
-            var text = output.ToString();
-            SourceCache[cacheKey] = text;
-            return text;
-        }
 
         private static string RepoPath(string relativePath)
         {
