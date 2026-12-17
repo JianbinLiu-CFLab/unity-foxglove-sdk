@@ -26,9 +26,9 @@ namespace Unity.FoxgloveSDK.Rerun.Samples
         private GUIStyle _caption;
         private GUIStyle _button;
         private float _angle;
-        private Material _paint;
-        private Material _slate;
-        private Material _white;
+        private Color _paint;
+        private Color _slate;
+        private Color _white;
 
         [FoxRun("/sample/yaw", Hz = 10f)]
         private float Yaw => _angle;
@@ -83,11 +83,9 @@ namespace Unity.FoxgloveSDK.Rerun.Samples
             sun.type = LightType.Directional;
             sun.intensity = 1.35f;
             sun.shadows = LightShadows.Soft;
-            var shader = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null
-                ? Shader.Find("Standard") : Shader.Find("Universal Render Pipeline/Lit");
-            _paint = new Material(shader) { color = new Color(1f, .35f, .08f) };
-            _slate = new Material(shader) { color = new Color(.18f, .27f, .34f) };
-            _white = new Material(shader) { color = new Color(.84f, .89f, .9f) };
+            _paint = new Color(1f, .35f, .08f);
+            _slate = new Color(.18f, .27f, .34f);
+            _white = new Color(.84f, .89f, .9f);
             PlaceTarget("Floor", new Vector3(0, -.15f, 0), new Vector3(26, .3f, 26), _slate);
             for (int i = 0; i < 16; i++)
             {
@@ -105,7 +103,7 @@ namespace Unity.FoxgloveSDK.Rerun.Samples
             Physics.SyncTransforms();
         }
 
-        private Transform PlaceTarget(string label, Vector3 position, Vector3 size, Material material)
+        private Transform PlaceTarget(string label, Vector3 position, Vector3 size, Color color)
         {
             var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
             block.name = label;
@@ -113,15 +111,8 @@ namespace Unity.FoxgloveSDK.Rerun.Samples
             block.transform.SetParent(transform);
             block.transform.position = position;
             block.transform.localScale = size;
-            block.GetComponent<MeshRenderer>().sharedMaterial = material;
+            block.GetComponent<MeshRenderer>().material.color = color;
             return block.transform;
-        }
-
-        private void OnDestroy()
-        {
-            Destroy(_paint);
-            Destroy(_slate);
-            Destroy(_white);
         }
 
         private void OnGUI()
