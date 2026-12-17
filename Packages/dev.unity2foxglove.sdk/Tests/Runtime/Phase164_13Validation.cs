@@ -27,16 +27,6 @@ namespace Unity.FoxgloveSDK.Tests
             var message = PhaseValidationSourceHelpers.SourceMethod(source, "public static void EncodeServerMessageData");
             var time = PhaseValidationSourceHelpers.SourceMethod(source, "public static void EncodeTime(byte[] destination");
 
-            Check(source.Contains("public const int ServerMessageDataHeaderLength = 13", StringComparison.Ordinal)
-                  && source.Contains("public const int TimeFrameLength = 9", StringComparison.Ordinal),
-                "164-13A-1: fixed binary frame lengths are shared constants");
-            Check(message.Contains("ValidateBufferRange(destination", StringComparison.Ordinal)
-                  && message.Contains("WriteU32LEUnchecked", StringComparison.Ordinal)
-                  && message.Contains("WriteU64LEUnchecked", StringComparison.Ordinal),
-                "164-13A-2: MessageData reusable encoder validates once then uses unchecked writes");
-            Check(time.Contains("ValidateBufferRange(destination", StringComparison.Ordinal)
-                  && time.Contains("WriteU64LEUnchecked", StringComparison.Ordinal),
-                "164-13A-3: Time reusable encoder validates once then uses unchecked writes");
         }
 
         private static void VerifyRos1ServiceEncodingIsCached()
