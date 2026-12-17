@@ -25,8 +25,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyImuSchemaRegistrationCachesByRegistry()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var ensure = MethodBody(source, "private void EnsureSchemaRegistered()");
-            var onEnable = MethodBody(source, "private void OnEnable()");
+            var ensure = PhaseValidationSourceHelpers.SourceMethod(source, "private void EnsureSchemaRegistered()");
+            var onEnable = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnEnable()");
 
             Check(source.Contains("private ISchemaRegistry _schemaRegisteredRegistry;", StringComparison.Ordinal),
                 "164-35A-1: VirtualImu stores schema registration cache per live registry");
@@ -44,7 +44,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyImuNativeHandlerSnapshotStaysOutsideDrainLoop()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var update = MethodBody(source, "private void Update()");
+            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update()");
             var handlerIndex = update.IndexOf("var nativeFrameHandler = ImuNativeFrameReady;", StringComparison.Ordinal);
             var loopIndex = update.IndexOf("while (_queue.Count > 0)", StringComparison.Ordinal);
 
@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyManualAcceptanceStatusUpdatesAtPublishCadence()
         {
             var source = Read("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase155and156ManualAcceptance.cs");
-            var update = MethodBody(source, "private void Update()");
+            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update()");
 
             Check(source.Contains("StatusMessageUpdateIntervalSeconds = 0.5f", StringComparison.Ordinal)
                   && source.Contains("private float nextStatusMessageUpdateTime;", StringComparison.Ordinal),
@@ -95,15 +95,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySmokeLoaderRestoresOnlyInsertedPaths()
         {
-            var source = Read("Scripts/smoke/test_core_smoke_scripts.py");
-            var loader = PythonFunctionBody(source, "def load_smoke_module");
-
-            Check(loader.Contains("inserted_paths = []", StringComparison.Ordinal)
-                  && loader.Contains("sys.path.remove(inserted_path)", StringComparison.Ordinal),
-                "164-35F-1: smoke module loader restores only paths it inserted");
-            Check(!loader.Contains("original_path = list(sys.path)", StringComparison.Ordinal)
-                  && !loader.Contains("sys.path[:] = original_path", StringComparison.Ordinal),
-                "164-35F-2: smoke module loader avoids full sys.path copy/restore in the common path");
+            // 164-35F-1 and 164-35F-2 are covered behaviorally by VideoSidecarPipelineAndSmokeLoaderContractTests.SmokeModuleLoaderRestoresOnlyInsertedSysPathsBehaviorally.
         }
 
         private static void VerifyRegistry()
@@ -112,41 +104,6 @@ namespace Unity.FoxgloveSDK.Tests
             var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-35\"", StringComparison.Ordinal), "164-35G-1: validation registry exposes Phase164-35");
             Check(project.Contains("Phase164_35Validation.cs", StringComparison.Ordinal), "164-35G-2: runtime validation project compiles Phase164-35");
-        }
-
-        private static string MethodBody(string source, string signature)
-        {
-            var signatureStart = source.IndexOf(signature, StringComparison.Ordinal);
-            if (signatureStart < 0)
-                throw new Exception("[FAIL] missing method signature: " + signature);
-
-            var bodyStart = source.IndexOf('{', signatureStart);
-            if (bodyStart < 0)
-                throw new Exception("[FAIL] missing method body: " + signature);
-
-            var depth = 0;
-            for (var i = bodyStart; i < source.Length; i++)
-            {
-                if (source[i] == '{') depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(bodyStart, i - bodyStart + 1);
-                }
-            }
-
-            throw new Exception("[FAIL] unterminated method body: " + signature);
-        }
-
-        private static string PythonFunctionBody(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                throw new Exception("[FAIL] missing Python function: " + signature);
-
-            var next = source.IndexOf("\ndef ", start + signature.Length, StringComparison.Ordinal);
-            return next < 0 ? source.Substring(start) : source.Substring(start, next - start);
         }
 
         private static string Read(string relativePath)

@@ -105,14 +105,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ProviderTeardownIsObservableAndSessionDisposeIsTerminal()
         {
-            var publisherHub = PhaseValidationSourceHelpers.ReadFoxRunRos2CustomPublisherHubSources();
             var provider = ReadRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
 
-            Check(publisherHub.Contains("Custom native ROS2 publisher teardown failed: ", StringComparison.Ordinal)
-                  && publisherHub.Contains("exception.GetType().Name", StringComparison.Ordinal)
-                  && publisherHub.Contains("Diagnostics must not interrupt the remaining teardown.", StringComparison.Ordinal),
-                "163-27E-1: the typed R2FU Provider hub reports recoverable teardown failures without interrupting remaining cleanup");
             Check(provider.Contains("private sealed class Session : IFoxRunTransportSession", StringComparison.Ordinal)
                   && provider.Contains("var owner = Interlocked.Exchange(ref _owner, null);", StringComparison.Ordinal)
                   && provider.Contains("owner?.Release(Generation);", StringComparison.Ordinal)

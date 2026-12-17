@@ -89,6 +89,8 @@ namespace Unity.FoxgloveSDK.Components
         [SerializeField] private bool _suppressTransformFallbackAfterSourceFrames = true;
 
         private readonly PointCloudPendingFrameSlot _pendingFrameSlot = new PointCloudPendingFrameSlot();
+        private bool _preparedUnityLeftHanded;
+        protected override bool OrdinaryTransportUsesUnityCoordinates => _preparedUnityLeftHanded;
         private readonly PointCloudPublishState _publishState = new PointCloudPublishState();
         private readonly PointCloudQoSReducer _qosReducer = new PointCloudQoSReducer(Debug.LogWarning);
         private readonly TransformPointCloudSource _transformPointCloudSource = new TransformPointCloudSource();
@@ -110,6 +112,18 @@ namespace Unity.FoxgloveSDK.Components
         protected override string SchemaName => SchemaNameOverride;
         protected virtual string SchemaNameOverride => ActiveProfile.SchemaName;
         protected virtual string DefaultTopic => ActiveProfile.DefaultTopic;
+        internal bool HasLidarDemand()
+            => isActiveAndEnabled && !IsReplaySuppressed && (ShouldPreparePackedPointCloudFrame()
+                || (_publishOnEnable || CanQueueVirtualLidarNativeFrame)
+                    && (HasPointCloudProviderDemand() || ShouldPreparePublishPayload()));
+
+        private bool HasPointCloudProviderDemand()
+            => ShouldPrepareOrdinaryTransportPayload()
+                && FoxRunOrdinaryTransportFanout.HasDemand(_manager.ActiveFoxRunTransportSession,
+                    _outputMode == PointCloudOutputMode.Draco ? typeof(Foxglove.CompressedPointCloud)
+                    : _outputMode == PointCloudOutputMode.PackedPointCloud ? typeof(PackedPointCloudFrame)
+                    : typeof(Foxglove.PointCloud));
+
         /// <summary>True when VirtualLidar may use the low-allocation Draco queue.</summary>
         internal bool CanQueueVirtualLidarDracoFrame => _outputMode == PointCloudOutputMode.Draco;
         /// <summary>True when VirtualLidar may use the low-allocation PackedPointCloud Native queue.</summary>
@@ -293,7 +307,7 @@ namespace Unity.FoxgloveSDK.Components
             ResolveManager();
             if (_manager == null || frame == null) return;
             var publishWebSocket = ShouldPreparePublishPayload();
-            var publishProvider = ShouldPrepareOrdinaryTransportPayload();
+            var publishProvider = HasPointCloudProviderDemand();
             var publishNativeFrame = ShouldPreparePackedPointCloudFrame();
             if (!publishWebSocket && !publishProvider && !publishNativeFrame) return;
 
@@ -345,7 +359,7 @@ namespace Unity.FoxgloveSDK.Components
             if (!_publishOnEnable) return;
             if (!ShouldPublishNow()) return;
             var publishWebSocket = ShouldPreparePublishPayload();
-            var publishProvider = ShouldPrepareOrdinaryTransportPayload();
+            var publishProvider = HasPointCloudProviderDemand();
             var publishNativeFrame = ShouldPreparePackedPointCloudFrame();
             if (!publishWebSocket && !publishProvider && !publishNativeFrame) return;
 
@@ -389,6 +403,7 @@ namespace Unity.FoxgloveSDK.Components
             SetPreparedPublishDemand(publishWebSocket, publishProvider);
             try
             {
+                _preparedUnityLeftHanded = pendingFrame == null && _manager.ActiveOutputCoordinateMode == CoordinateMode.LeftHand;
                 PublishPreparedFrame(frame, unixNs, packedLayout);
                 _diagnostics.LogIfReady(_logPerformanceDiagnostics, LogPointCloudDiagnosticMessage);
             }
@@ -507,11 +522,13 @@ namespace Unity.FoxgloveSDK.Components
 
         private void SetPreparedPublishDemand(bool publishWebSocket, bool publishProvider)
         {
+            _preparedUnityLeftHanded = false;
             _publishState.SetPreparedDemand(publishWebSocket, publishProvider);
         }
 
         private void ClearPreparedPublishDemand()
         {
+            _preparedUnityLeftHanded = false;
             _publishState.ClearPreparedDemand();
         }
 

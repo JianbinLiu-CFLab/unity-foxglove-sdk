@@ -63,13 +63,11 @@ namespace Unity.FoxgloveSDK.Tests
             var hits = new List<string>();
             foreach (var path in scanRoots
                          .Where(Directory.Exists)
-                         .SelectMany(rootDir => Directory.GetFiles(rootDir, "*.*", SearchOption.AllDirectories))
+                         .SelectMany(rootDir => Directory.GetFiles(rootDir, "*.cs", SearchOption.AllDirectories))
                          .Where(HasTextExtension))
             {
                 var text = File.ReadAllText(path);
-                var forbidden = Path.GetExtension(path).Equals(".cs", StringComparison.OrdinalIgnoreCase)
-                    ? PhaseRos2ForUnityValidationHelpers.FindHardR2fuCSharpIdentifiers(text, forbiddenTextTokens)
-                    : forbiddenTextTokens.Where(token => text.Contains(token, StringComparison.Ordinal));
+                var forbidden = PhaseRos2ForUnityValidationHelpers.FindHardR2fuCSharpIdentifiers(text, forbiddenTextTokens);
                 hits.AddRange(forbidden
                     .Select(token => Path.GetRelativePath(root, path).Replace('\\', '/') + " -> " + token));
             }

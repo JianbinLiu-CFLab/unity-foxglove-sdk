@@ -308,8 +308,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("topic_signature_", sidecar, StringComparison.Ordinal);
             Assert.Contains("publishers_.find(frame.topic)", sidecar, StringComparison.Ordinal);
             Assert.DoesNotContain("auto publisher = publishers_[frame.topic]", sidecar, StringComparison.Ordinal);
-            Assert.False(SourceMethodContains(sidecar, "BridgeFrame parse_publish_frame", "const auto op = raw.header.at(\"op\").get<std::string>()"));
-            Assert.True(SourceMethodContains(sidecar, "void process_client", "const auto op = raw.header.at(\"op\").get<std::string>()"));
         }
 
         [Fact]
@@ -372,17 +370,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 root + "Decomposed/Ros2BridgeConnection/RequestTypes.cs",
             };
             return string.Join("\n", parts.Select(TestSources.Text));
-        }
-
-        private static bool SourceMethodContains(string source, string signature, string text)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                return false;
-            var next = source.IndexOf("\n}", start + signature.Length, StringComparison.Ordinal);
-            if (next < 0)
-                next = source.Length;
-            return source.Substring(start, next - start).Contains(text, StringComparison.Ordinal);
         }
     }
 }

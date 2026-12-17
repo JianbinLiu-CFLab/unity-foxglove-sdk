@@ -63,6 +63,23 @@ def manifest_path(project: Path) -> Path:
     return project / "Packages" / "manifest.json"
 
 
+def enable_sensor_bridge(project: Path) -> None:
+    """Include the optional Bridge only for the final sensor PlayMode run."""
+    bridge = "dev.unity2foxglove.ros2bridge"
+    path = manifest_path(project)
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["dependencies"][bridge] = "file:" + (REPO_ROOT / "Packages" / bridge).resolve().as_posix()
+    tests = project / "PackageSources" / "dev.unity2foxglove.rerun" / "Tests" / "PlayMode"
+    asmdef = tests / "Unity.FoxgloveSDK.Rerun.PlayModeTests.asmdef"
+    assembly = json.loads(asmdef.read_text(encoding="utf-8"))
+    assembly["references"].extend(["Unity2Foxglove.Ros2Bridge", "Unity2Foxglove.Ros2Bridge.Generated"])
+    assembly["versionDefines"].append({
+        "name": bridge, "expression": "", "define": "RERUN_SENSOR_BRIDGE_TEST",
+    })
+    write_json(asmdef, assembly)
+    write_json(path, manifest)
+
+
 def create_project(
     unity: Path,
     project: Path,

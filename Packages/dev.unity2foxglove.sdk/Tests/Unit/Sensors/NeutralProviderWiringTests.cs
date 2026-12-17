@@ -65,7 +65,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var cloud = ProviderSyntaxNodes("FoxglovePointCloudPublisher", "PointCloudOutputMode");
             NeutralProviderInvocation(cloud, "protobufMessage, Foxglove.PointCloud.Descriptor.FullName, unixNs");
             NeutralProviderInvocation(cloud, "nativeFrame, typeof(PackedPointCloudFrame).FullName, unixNs");
-            NeutralProviderInvocation(cloud, "result.NativeFrame, typeof(PackedPointCloudFrame).FullName, result.Request.UnixNs");
+            NeutralProviderInvocation(cloud, "primary, typeof(PackedPointCloudFrame).FullName, primary.UnixNs");
             NeutralProviderInvocation(cloud, "result.ProtobufMessage, Foxglove.CompressedPointCloud.Descriptor.FullName, result.Request.UnixNs");
             foreach (var encoder in new[] { "PointCloudWorkerEncoders.EncodeDracoRequest", "PointCloudWorkerEncoders.EncodePackedPointCloudRequest" })
                 Assert.Contains(cloud.OfType<ArgumentSyntax>(), arg =>
@@ -80,6 +80,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 array => SyntaxFactory.AreEquivalent(array, sample));
             var legacy = ProviderSyntaxNodes("FoxgloveCompressedPointCloudPublisher");
             Assert.DoesNotContain(legacy.OfType<SimpleNameSyntax>(), n => n.Identifier.ValueText == "PublishOrdinaryTransport");
+        }
+
+        [Theory]
+        [InlineData("FoxgloveTransformPublisher")]
+        [InlineData("FoxgloveSceneCubePublisher")]
+        [InlineData("FoxgloveCameraPublisher")]
+        [InlineData("FoxgloveCameraCalibrationPublisher")]
+        [InlineData("FoxgloveLaserScanPublisher")]
+        [InlineData("FoxglovePointCloudPublisher")]
+        public void AllProductPublishersUseNeutralPrepareGateAndOrdinaryTransportFanout(string publisher)
+        {
+            var nodes = ProviderSyntaxNodes(publisher);
+            var invocations = nodes.OfType<InvocationExpressionSyntax>()
+                .Select(call => call.Expression switch
+                {
+                    IdentifierNameSyntax id => id.Identifier.ValueText,
+                    MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText,
+                    _ => string.Empty
+                })
+                .ToArray();
+            Assert.Contains(invocations, name =>
+                name is "ShouldPrepareAnyPublishPayload" or "ShouldPrepareOrdinaryTransportPayload");
+            Assert.Contains(invocations, name => name == "PublishOrdinaryTransport");
         }
 
         private static InvocationExpressionSyntax NeutralProviderInvocation(SyntaxNode[] nodes, string arguments)

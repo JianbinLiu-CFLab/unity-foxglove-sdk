@@ -305,6 +305,24 @@
       "replacement": "Unity.FoxgloveSDK.UnitTests.Architecture.RepositoryBoundaryAndAssetGovernanceContractTests.Phase131RvizStandardVisualizationKitMetadataConfigDocsAndRosBoundariesHold",
       "base_count": 22,
       "head_count": 19
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuNativeBridgeHotPathLifecycleValidation.cs",
+      "validation_flag": "--phase165",
+      "class": "A",
+      "reason": "Plan 229C: retire obsolete Phase161 self-reference text checks (165-D1, 165-D2) superseded by direct shared lifecycle gate contract tests.",
+      "replacement": "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeEntryContractTests and Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeSceneGateTests (sdk-xunit).",
+      "base_count": 8,
+      "head_count": 6
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_35Validation.cs",
+      "validation_flag": "--phase164-35",
+      "class": "A",
+      "base_count": 5,
+      "head_count": 3,
+      "reason": "Plan 229D: migrate negative source-text guards (5 to 3 Class A records) to standalone behavioral and Roslyn AST contract tests.",
+      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
     }
   ]
 }

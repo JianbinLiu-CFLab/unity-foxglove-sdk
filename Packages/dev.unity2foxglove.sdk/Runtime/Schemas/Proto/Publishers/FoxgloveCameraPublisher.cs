@@ -220,6 +220,16 @@ namespace Unity.FoxgloveSDK.Components
             var publishProvider = ShouldPrepareOrdinaryTransportPayload();
             var publishNativeFrame = HasSensorCompressedImageDemand(profile);
             var publishRawFrame = HasSensorRawImageDemand();
+            if (publishProvider && publishRawFrame)
+                FoxRunOrdinaryTransportFanout.HasDemand(_manager.ActiveFoxRunTransportSession, typeof(Foxglove.RawImage));
+            if (publishProvider && !profile.IsVideo)
+                publishProvider = FoxRunOrdinaryTransportFanout.HasDemand(
+                    _manager.ActiveFoxRunTransportSession, typeof(Foxglove.CompressedImage));
+            if (publishProvider && profile.IsVideo)
+            {
+                FoxRunOrdinaryTransportFanout.HasDemand(_manager.ActiveFoxRunTransportSession, typeof(Foxglove.CompressedVideo));
+                publishProvider = false;
+            }
             if (!publishWebSocket && !publishProvider && !publishNativeFrame && !publishRawFrame) return;
             var publishJpegOutput = !profile.IsVideo && (publishWebSocket || publishProvider || publishNativeFrame);
             if (publishJpegOutput && !AllowJpegCaptureByBackpressure()) return;
@@ -333,10 +343,12 @@ namespace Unity.FoxgloveSDK.Components
                 var publishRawFrame = HasSensorRawImageDemand();
 
                 var publishWebSocket = ShouldPreparePublishPayload();
-                var publishProvider = ShouldPrepareOrdinaryTransportPayload();
+                var publishVideo = profile.IsVideo && publishWebSocket;
+                var publishProvider = !profile.IsVideo && ShouldPrepareOrdinaryTransportPayload()
+                    && FoxRunOrdinaryTransportFanout.HasDemand(
+                        _manager.ActiveFoxRunTransportSession, typeof(Foxglove.CompressedImage));
                 var publishNativeFrame = HasSensorCompressedImageDemand(profile);
                 var publishJpegFrame = publishWebSocket || publishProvider || publishNativeFrame;
-                var publishVideo = profile.IsVideo && publishWebSocket;
                 if (publishVideo)
                 {
                     SubmitVideoFrame(req, profile, identity);

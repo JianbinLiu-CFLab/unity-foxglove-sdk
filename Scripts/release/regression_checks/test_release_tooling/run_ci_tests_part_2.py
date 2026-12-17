@@ -97,6 +97,7 @@ class _RunCiTestsPart2:
             "Scripts.release.regression_checks.test_regression_inventory",
             "Scripts.release.regression_checks.test_unity_workspace_recovery",
             "Scripts.release.regression_checks.test_rerun_dependency_gates",
+            "Scripts.release.regression_checks.test_rerun_sensor_evidence",
             "Scripts.release.regression_checks.test_push_evidence",
             "Scripts.release.regression_checks.test_ci_scope",
             "Scripts.release.regression_checks.test_windows_ros2_native",
@@ -524,6 +525,7 @@ class _RunCiTestsPart2:
             "Packages/dev.unity2foxglove.rerun/Tests/Runtime/RerunAdapterContractTests.cs",
             "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_uniqueness_tests.py",
             "Scripts/release/regression_checks/test_rerun_dependency_gates.py",
+            "Scripts/release/regression_checks/test_rerun_sensor_evidence.py",
         ):
             cases.append((path, {path: "new"}, rerun))
         for path in (
