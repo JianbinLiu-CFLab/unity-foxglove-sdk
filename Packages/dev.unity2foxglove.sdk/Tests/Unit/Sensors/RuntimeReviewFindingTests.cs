@@ -7,8 +7,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Numerics;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Foxglove.Schemas;
 using Foxglove.Schemas.Video;
 using Unity.FoxgloveSDK.Components;
@@ -308,8 +312,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                          "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs"
                      })
             {
-                var source = Text(relativePath);
-                Assert.Contains("SubscriberFanout.Invoke", source, StringComparison.Ordinal);
+                var root = CSharpSyntaxTree.ParseText(Text(relativePath)).GetRoot();
+                Assert.True(root.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                    .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("SubscriberFanout.Invoke"))));
             }
         }
 

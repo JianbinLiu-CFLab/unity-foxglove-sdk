@@ -80,38 +80,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         private static string SourceMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(start >= 0, "Missing method: " + signature);
-            return SourceBlock(source, start, signature);
-        }
+            => Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.SourceMethod(source, signature);
 
         private static string SourceProperty(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(start >= 0, "Missing property: " + signature);
-            return SourceBlock(source, start, signature);
-        }
-
-        private static string SourceBlock(string source, int start, string label)
-        {
-            var brace = source.IndexOf('{', start);
-            Assert.True(brace >= 0, "Missing body: " + label);
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unterminated body: " + label);
-        }
+            => Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.SourceProperty(source, signature);
     }
 }

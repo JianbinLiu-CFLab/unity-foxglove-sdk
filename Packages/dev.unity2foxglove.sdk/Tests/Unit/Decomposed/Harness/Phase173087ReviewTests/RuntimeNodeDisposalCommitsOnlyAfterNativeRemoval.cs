@@ -131,11 +131,11 @@ public sealed partial class Phase173087ReviewTests
             {
                 var readme = TestSources.Text(
                     "Packages/dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64/README.md");
-                Assert.Contains("process-wide", readme, StringComparison.OrdinalIgnoreCase);
+                Assert.True(HasReadmeSubstring(readme, "process-wide", StringComparison.OrdinalIgnoreCase));
                 var normalizedReadme = readme.Replace("\r", " ").Replace("\n", " ");
-                Assert.Contains("restart Unity", normalizedReadme, StringComparison.OrdinalIgnoreCase);
-                Assert.Contains("RMW_IMPLEMENTATION", readme, StringComparison.Ordinal);
-                Assert.Contains("ROS_DISTRO", readme, StringComparison.Ordinal);
+                Assert.True(HasReadmeSubstring(normalizedReadme, "restart Unity", StringComparison.OrdinalIgnoreCase));
+                Assert.True(HasReadmeSubstring(readme, "RMW_IMPLEMENTATION", StringComparison.Ordinal));
+                Assert.True(HasReadmeSubstring(readme, "ROS_DISTRO", StringComparison.Ordinal));
             }
 
             var publisher = TestSources.Text(
@@ -167,8 +167,11 @@ public sealed partial class Phase173087ReviewTests
             {
                 var source = TestSources.Text(
                     "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + child);
-                Assert.Contains("CleanupComplete", source, StringComparison.Ordinal);
-                Assert.Contains("CleanupNode();", source, StringComparison.Ordinal);
+                var syntax = ParseR2fuRuntimeSource(source);
+                Assert.True(syntax.DescendantNodes().OfType<IdentifierNameSyntax>()
+                    .Any(id => id.Identifier.ValueText == "CleanupComplete"));
+                Assert.True(syntax.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("CleanupNode()"))));
                 AssertCleanupClearsPublisherAfterNativeRemoval(source);
             }
 
@@ -180,8 +183,11 @@ public sealed partial class Phase173087ReviewTests
             {
                 var source = TestSources.Text(
                     "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + bridge);
-                Assert.Contains("TryDispose()", source, StringComparison.Ordinal);
-                Assert.Contains("TryRemoveNode", source, StringComparison.Ordinal);
+                var syntax = ParseR2fuRuntimeSource(source);
+                Assert.True(syntax.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => GetReviewInvokedMethodName(c) == "TryDispose"));
+                Assert.True(syntax.DescendantNodes().OfType<IdentifierNameSyntax>()
+                    .Any(id => id.Identifier.ValueText == "TryRemoveNode"));
                 AssertCleanupClearsPublisherAfterNativeRemoval(source);
             }
 
@@ -202,12 +208,20 @@ public sealed partial class Phase173087ReviewTests
                          pointCloud
                      })
             {
-                var beginShutdown = TestSources.ExtractMethod(bridge, "private void BeginShutdown()");
-                Assert.DoesNotContain("if (_isStopping)", beginShutdown, StringComparison.Ordinal);
-                Assert.Contains("_isStopping = true;", beginShutdown, StringComparison.Ordinal);
-                Assert.Contains("ClearBindings();", beginShutdown, StringComparison.Ordinal);
-                var onDestroy = TestSources.ExtractMethod(bridge, "private void OnDestroy()");
-                Assert.Contains("BeginShutdown();", onDestroy, StringComparison.Ordinal);
+                var bridgeRoot = ParseR2fuRuntimeSource(bridge);
+                var beginShutdown = bridgeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == "BeginShutdown" && m.ParameterList.Parameters.Count == 0);
+                Assert.False(beginShutdown.DescendantNodes().OfType<IfStatementSyntax>()
+                    .Any(branch => SyntaxFactory.AreEquivalent(branch.Condition, SyntaxFactory.ParseExpression("_isStopping"))));
+                Assert.True(beginShutdown.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                    .Any(a => SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("_isStopping"))
+                        && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("true"))));
+                Assert.True(beginShutdown.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("ClearBindings()"))));
+                var onDestroy = bridgeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == "OnDestroy" && m.ParameterList.Parameters.Count == 0);
+                Assert.True(onDestroy.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("BeginShutdown()"))));
             }
 
             var subscriptionHub = TestSources.Text(
@@ -216,6 +230,23 @@ public sealed partial class Phase173087ReviewTests
             var success = stop.IndexOf("if (cleanupComplete && hostReleased)", StringComparison.Ordinal);
             var clearRuntime = stop.IndexOf("_ros2Unity = null", success, StringComparison.Ordinal);
             Assert.True(success >= 0 && clearRuntime > success);
+        }
+
+        private static SyntaxNode ParseR2fuRuntimeSource(string source)
+            => CSharpSyntaxTree.ParseText(
+                source,
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetRoot();
+
+        private static bool HasReadmeSubstring(string haystack, string needle, StringComparison comparison)
+        {
+            if (string.IsNullOrEmpty(needle) || haystack.Length < needle.Length)
+                return false;
+            for (var i = 0; i <= haystack.Length - needle.Length; i++)
+            {
+                if (string.Compare(haystack, i, needle, 0, needle.Length, comparison) == 0)
+                    return true;
+            }
+            return false;
         }
     }
 }

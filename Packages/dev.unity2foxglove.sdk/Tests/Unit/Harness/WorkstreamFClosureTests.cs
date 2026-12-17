@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
@@ -323,11 +324,20 @@ namespace Unity.FoxgloveSDK.Components
 
             foreach (var source in sources)
             {
-                var entryPoint = source.Contains("public static void BuildScene()", StringComparison.Ordinal)
-                    ? "public static void BuildScene()"
-                    : "private void Start()";
-                var entryPointBody = TestSources.ExtractMethod(source, entryPoint);
-                Assert.Contains("CoordinateModeAuthority.Apply<CoordinateMode>", entryPointBody, StringComparison.Ordinal);
+                var root = CSharpSyntaxTree.ParseText(
+                    source,
+                    CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR")).GetRoot();
+                var methods = root.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();
+                var entryPoint = methods.FirstOrDefault(m =>
+                    m.Identifier.ValueText == "BuildScene"
+                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))
+                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
+                    && m.ParameterList.Parameters.Count == 0)
+                    ?? methods.Single(m =>
+                        m.Identifier.ValueText == "Start"
+                        && m.ParameterList.Parameters.Count == 0);
+                Assert.True(entryPoint.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                    .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("CoordinateModeAuthority.Apply<CoordinateMode>"))));
                 Assert.DoesNotContain("\"_coordinateMode\"", source, StringComparison.Ordinal);
             }
         }

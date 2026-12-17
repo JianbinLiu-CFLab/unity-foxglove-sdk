@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
@@ -40,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             {
                 var meta = Text(Relative(metaPath));
                 Assert.True(HasValidUnityGuid(meta), Relative(metaPath) + " should have a valid Unity GUID.");
-                Assert.Contains("MonoImporter:", meta, StringComparison.Ordinal);
+                Assert.True(HasTopLevelYamlKey(meta, "MonoImporter:"), Relative(metaPath) + " should use MonoImporter.");
                 Assert.True(meta.EndsWith("\n", StringComparison.Ordinal), Relative(metaPath) + " should end with a newline for Unity YAML import.");
                 Assert.True(generatedGuidSet.Add(GuidFromMeta(meta)), Relative(metaPath) + " should have a unique GUID.");
             }
@@ -77,7 +78,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             {
                 var meta = Text(metaPath);
                 Assert.True(HasValidUnityGuid(meta), metaPath + " should have a valid Unity GUID.");
-                Assert.Contains("MonoImporter:", meta, StringComparison.Ordinal);
+                Assert.True(HasTopLevelYamlKey(meta, "MonoImporter:"), metaPath + " should use MonoImporter.");
             }
         }
 
@@ -99,14 +100,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var ros2TypedFactoryMeta = Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/McapRos2CdrTypedDecoderFactory.cs.meta");
             var ros2BridgePublisherMeta = Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs.meta");
 
-            Assert.Contains("\"name\": \"Unity.FoxgloveSDK.Proto.Generated\"", protoGeneratedAsmdef, StringComparison.Ordinal);
-            Assert.Contains("\"references\": []", protoGeneratedAsmdef, StringComparison.Ordinal);
-            Assert.Contains("AssemblyDefinitionImporter:", protoGeneratedAsmdefMeta, StringComparison.Ordinal);
-            Assert.Contains("\"name\": \"Unity2Foxglove.Ros2Bridge.Generated\"", generatedAsmdef, StringComparison.Ordinal);
-            Assert.Contains("\"Unity.FoxgloveSDK\"", generatedAsmdef, StringComparison.Ordinal);
-            Assert.Contains("\"Unity.FoxgloveSDK.Proto.Generated\"", generatedAsmdef, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"Unity.FoxgloveSDK.Proto\"", generatedAsmdef, StringComparison.Ordinal);
-            Assert.Contains("AssemblyDefinitionImporter:", generatedAsmdefMeta, StringComparison.Ordinal);
+            AssertAsmdefNameAndReferences(
+                protoGeneratedAsmdef,
+                "Unity.FoxgloveSDK.Proto.Generated",
+                requiredReferences: Array.Empty<string>(),
+                forbiddenReferences: Array.Empty<string>(),
+                requireEmptyReferences: true);
+            Assert.True(HasTopLevelYamlKey(protoGeneratedAsmdefMeta, "AssemblyDefinitionImporter:"));
+            AssertAsmdefNameAndReferences(
+                generatedAsmdef,
+                "Unity2Foxglove.Ros2Bridge.Generated",
+                requiredReferences: new[] { "Unity.FoxgloveSDK", "Unity.FoxgloveSDK.Proto.Generated" },
+                forbiddenReferences: new[] { "Unity.FoxgloveSDK.Proto" },
+                requireEmptyReferences: false);
+            Assert.True(HasTopLevelYamlKey(generatedAsmdefMeta, "AssemblyDefinitionImporter:"));
             Assert.DoesNotContain("Ros2", runtimeAssemblyInfo, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("\"Unity.FoxgloveSDK.Proto\"", runtimeAsmdef, StringComparison.Ordinal);
             Assert.DoesNotContain("\"Unity.FoxgloveSDK.Proto.Messages\"", runtimeAsmdef, StringComparison.Ordinal);
@@ -167,6 +174,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var path = PathOf(relativePath);
             Assert.True(File.Exists(path), relativePath + " not found.");
             return File.ReadAllText(path);
+        }
+
+        private static bool HasTopLevelYamlKey(string yaml, string key)
+            => yaml.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Any(line => string.Equals(line, key, StringComparison.Ordinal));
+
+        private static void AssertAsmdefNameAndReferences(
+            string json,
+            string expectedName,
+            string[] requiredReferences,
+            string[] forbiddenReferences,
+            bool requireEmptyReferences)
+        {
+            using var doc = JsonDocument.Parse(json);
+            Assert.True(doc.RootElement.TryGetProperty("name", out var nameProp));
+            Assert.Equal(expectedName, nameProp.GetString());
+            Assert.True(doc.RootElement.TryGetProperty("references", out var refsProp));
+            Assert.Equal(JsonValueKind.Array, refsProp.ValueKind);
+            var refs = refsProp.EnumerateArray().Select(item => item.GetString() ?? string.Empty).ToArray();
+            if (requireEmptyReferences)
+                Assert.Empty(refs);
+            foreach (var req in requiredReferences)
+                Assert.True(refs.Any(r => string.Equals(r, req, StringComparison.Ordinal)), $"Missing asmdef reference {req}");
+            foreach (var forb in forbiddenReferences)
+                Assert.False(refs.Any(r => string.Equals(r, forb, StringComparison.Ordinal)), $"Forbidden asmdef reference {forb}");
         }
 
         private static string Relative(string absolutePath)

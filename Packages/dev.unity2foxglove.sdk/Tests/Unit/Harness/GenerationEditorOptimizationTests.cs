@@ -98,9 +98,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var json = FoxRunGenerationDescriptorJsonWriter.Write(model);
             var comparison = FoxRunGenerationDescriptorComparer.Compare(model, model);
 
-            Assert.Contains("\"descriptorVersion\":6", json, StringComparison.Ordinal);
-            Assert.Contains("\"elementTypeName\":\"float\"", json, StringComparison.Ordinal);
-            Assert.Contains("\"topic\":\"/vehicle/samples\"", json, StringComparison.Ordinal);
+            using (var doc = JsonDocument.Parse(json))
+            {
+                Assert.Equal(6, doc.RootElement.GetProperty("descriptorVersion").GetInt32());
+                var emittedMember = doc.RootElement.GetProperty("types")[0].GetProperty("members")[0];
+                Assert.Equal("float", emittedMember.GetProperty("elementTypeName").GetString());
+                Assert.Equal("/vehicle/samples", emittedMember.GetProperty("topic").GetString());
+            }
             Assert.True(comparison.IsSemanticEqual);
             Assert.True(comparison.IsProvenanceEqual);
         }
@@ -132,10 +136,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var exception = Assert.Throws<InvalidOperationException>(
                 () => FoxRunGenerationDescriptorJsonWriter.Write(model));
 
-            Assert.Contains(
-                "descriptor v" + FoxRunGenerationDescriptorConstants.DescriptorVersion,
-                exception.Message,
-                StringComparison.Ordinal);
+            Assert.True(
+                HasOrdinalMessageText(
+                    exception.Message,
+                    "descriptor v" + FoxRunGenerationDescriptorConstants.DescriptorVersion),
+                "Unexpected exception message: " + exception.Message);
         }
 
         [Fact]
@@ -210,10 +215,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var error = Assert.ThrowsAny<Xunit.Sdk.XunitException>(
                 () => TestSources.Slice("alpha\nbeta", "alpha", "missing"));
 
-            Assert.Contains(
-                "Could not locate source slice end: missing",
-                error.Message,
-                StringComparison.Ordinal);
+            Assert.True(
+                HasOrdinalMessageText(
+                    error.Message,
+                    "Could not locate source slice end: missing"),
+                "Unexpected slice error message: " + error.Message);
+        }
+
+        private static bool HasOrdinalMessageText(string message, string expected)
+        {
+            if (string.IsNullOrEmpty(expected) || message.Length < expected.Length)
+                return false;
+            for (var i = 0; i <= message.Length - expected.Length; i++)
+            {
+                if (string.Compare(message, i, expected, 0, expected.Length, StringComparison.Ordinal) == 0)
+                    return true;
+            }
+            return false;
         }
     }
 

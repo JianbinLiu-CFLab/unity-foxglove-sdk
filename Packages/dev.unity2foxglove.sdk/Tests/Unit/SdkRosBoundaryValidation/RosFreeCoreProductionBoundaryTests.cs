@@ -9,6 +9,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Phase186
@@ -316,16 +319,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
         {
             var source = File.ReadAllText(
                 PathOf("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs"));
-            var configure = Harness.TestSources.ExtractMethod(
+            var root = CSharpSyntaxTree.ParseText(
                 source,
-                "private static void TryConfigureAndPlay()");
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_EDITOR_WIN")).GetRoot();
+            var configure = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "TryConfigureAndPlay" && m.ParameterList.Parameters.Count == 0);
+            var catchClause = configure.DescendantNodes().OfType<CatchClauseSyntax>()
+                .FirstOrDefault(c =>
+                    c.Block.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                        .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("RestoreEnvironmentAfterOverride()")))
+                    && c.Block.DescendantNodes().OfType<ThrowStatementSyntax>()
+                        .Any(t => t.Expression == null));
 
-            Assert.Contains("catch", configure, StringComparison.Ordinal);
-            Assert.Contains(
-                "RestoreEnvironmentAfterOverride();",
-                configure,
-                StringComparison.Ordinal);
-            Assert.Contains("throw;", configure, StringComparison.Ordinal);
+            Assert.NotNull(catchClause);
         }
 
         [Fact]

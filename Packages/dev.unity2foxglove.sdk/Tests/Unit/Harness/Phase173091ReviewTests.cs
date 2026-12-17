@@ -5,6 +5,7 @@
 // Purpose: Phase 173-091 review regressions for DTO, profiler, R2FU, and Phase172 validation findings.
 
 using System;
+using System.Linq;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
@@ -70,12 +71,27 @@ namespace Unity.FoxgloveSDK.UnitTests
                 }
                 var builder = TestSources.Text("Scripts/ros2forunity/windows/" + distro + "/build_r2fu_runtime_package.py");
 
-                Assert.Contains("Repo root resolution failed", test, StringComparison.Ordinal);
-                Assert.Contains("test_patch_deps_json_sha512_updates_inventory_hash", test, StringComparison.Ordinal);
-                Assert.Contains("def sha512_file(path: Path) -> str:", builder, StringComparison.Ordinal);
-                Assert.Contains("def patch_deps_json_sha512(package: Path) -> None:", builder, StringComparison.Ordinal);
-                Assert.Contains("patch_deps_json_sha512(paths.package)", builder, StringComparison.Ordinal);
+                var testLines = test.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+                var builderLines = builder.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+
+                Assert.True(HasOrdinalPythonText(test, "Repo root resolution failed"));
+                Assert.True(testLines.Any(l => l.TrimStart().StartsWith("def test_patch_deps_json_sha512_updates_inventory_hash(", StringComparison.Ordinal)));
+                Assert.True(builderLines.Any(l => string.Equals(l.Trim(), "def sha512_file(path: Path) -> str:", StringComparison.Ordinal)));
+                Assert.True(builderLines.Any(l => string.Equals(l.Trim(), "def patch_deps_json_sha512(package: Path) -> None:", StringComparison.Ordinal)));
+                Assert.True(builderLines.Any(l => string.Equals(l.Trim(), "patch_deps_json_sha512(paths.package)", StringComparison.Ordinal)));
             }
+        }
+
+        private static bool HasOrdinalPythonText(string text, string expected)
+        {
+            if (string.IsNullOrEmpty(expected) || text.Length < expected.Length)
+                return false;
+            for (var i = 0; i <= text.Length - expected.Length; i++)
+            {
+                if (string.Compare(text, i, expected, 0, expected.Length, StringComparison.Ordinal) == 0)
+                    return true;
+            }
+            return false;
         }
     }
 }

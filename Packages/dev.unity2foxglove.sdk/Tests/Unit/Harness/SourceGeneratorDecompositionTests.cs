@@ -6,6 +6,10 @@
 
 using System;
 using System.Linq;
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -20,7 +24,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var runtimeProject = TestSources.Runtime("FoxgloveSdk.Tests.csproj");
             var testSurface = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
 
-            Assert.Contains("Editor/SourceGenerators/src/**/*.cs", runtimeProject.Replace('\\', '/'), StringComparison.Ordinal);
+            var runtimeProjectDoc = XDocument.Parse(runtimeProject);
+            Assert.True(runtimeProjectDoc.Descendants().Attributes()
+                .Any(a => a.Value.Replace('\\', '/').EndsWith("Editor/SourceGenerators/src/**/*.cs", StringComparison.Ordinal)));
             Assert.Contains("Editor/SourceGenerators/src/**/*.cs", testSurface.Replace('\\', '/'), StringComparison.Ordinal);
         }
 
@@ -68,17 +74,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                          "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared",
                      })
             {
-                var validator = TestSources.Text(root + "/FoxRunGenerationModelValidator.cs");
-                var model = TestSources.Text(root + "/FoxRunGenerationModel.cs");
+                var validatorRoot = CSharpSyntaxTree.ParseText(TestSources.Text(root + "/FoxRunGenerationModelValidator.cs")).GetRoot();
+                var modelRoot = CSharpSyntaxTree.ParseText(TestSources.Text(root + "/FoxRunGenerationModel.cs")).GetRoot();
 
-                Assert.Contains(
-                    "AddError(diagnostics, \"FOXRUN008\", member, \"FoxRun topic is required.\");",
-                    validator,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "=> !IsNonFinite(value) && value > 0f ? value : 10f;",
-                    model,
-                    StringComparison.Ordinal);
+                Assert.True(validatorRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(
+                        c,
+                        SyntaxFactory.ParseExpression("AddError(diagnostics, \"FOXRUN008\", member, \"FoxRun topic is required.\")"))));
+                Assert.True(modelRoot.DescendantNodes().OfType<ArrowExpressionClauseSyntax>()
+                    .Any(arrow => SyntaxFactory.AreEquivalent(
+                        arrow.Expression,
+                        SyntaxFactory.ParseExpression("!IsNonFinite(value) && value > 0f ? value : 10f"))));
             }
         }
 

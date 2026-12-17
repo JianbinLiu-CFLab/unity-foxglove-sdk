@@ -8,6 +8,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -103,6 +105,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void CoreProjectsDoNotReferenceConcreteRos2Assemblies()
         {
+            var forbidden = new[]
+            {
+                "ros2cs_common",
+                "ros2cs_core",
+                "_msgs_assembly",
+                "Unity2Foxglove.Ros2ForUnity"
+            };
             foreach (var path in new[]
                      {
                          "Packages/dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef",
@@ -110,11 +119,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                          "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"
                      })
             {
-                var source = Text(path);
-                Assert.DoesNotContain("ros2cs_common", source, StringComparison.OrdinalIgnoreCase);
-                Assert.DoesNotContain("ros2cs_core", source, StringComparison.OrdinalIgnoreCase);
-                Assert.DoesNotContain("_msgs_assembly", source, StringComparison.OrdinalIgnoreCase);
-                Assert.DoesNotContain("Unity2Foxglove.Ros2ForUnity", source, StringComparison.OrdinalIgnoreCase);
+                var values = path.EndsWith(".asmdef", StringComparison.OrdinalIgnoreCase)
+                    ? CollectJsonStringValues(Text(path))
+                    : CollectXmlTextAndAttributeValues(Text(path));
+                foreach (var value in values)
+                {
+                    foreach (var token in forbidden)
+                    {
+                        Assert.False(HasSubstringOrdinalIgnoreCase(value, token),
+                            $"Core project {path} must not reference '{token}' (found in '{value}').");
+                    }
+                }
             }
         }
 
@@ -149,158 +164,208 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void PlayModeGuardDoesNotLockAfterAnEarlierEntryHandlerCancelsPlay()
         {
-            var source = Text(
+            var root = ParseR2fuEditorCSharp(Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/"
-                + "Ros2ForUnityRuntimePlayModeGuard.cs");
-            const string methodMarker = "private static void OnExitingEditMode()";
-            var methodStart = source.IndexOf(methodMarker, StringComparison.Ordinal);
-            var methodEnd = source.IndexOf(
-                "private static bool TryGetMissingZenohRouterDiagnostic(",
-                methodStart,
-                StringComparison.Ordinal);
+                + "Ros2ForUnityRuntimePlayModeGuard.cs"));
+            var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "OnExitingEditMode");
+            var canceledGuard = method.DescendantNodes().OfType<IfStatementSyntax>()
+                .FirstOrDefault(branch => SyntaxFactory.AreEquivalent(
+                    branch.Condition,
+                    SyntaxFactory.ParseExpression("!EditorApplication.isPlayingOrWillChangePlaymode")));
+            var nativeDemandScan = method.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .FirstOrDefault(call => SyntaxFactory.AreEquivalent(
+                    call,
+                    SyntaxFactory.ParseExpression("InvalidateNativeDemandCache()")));
+            var unlockCall = method.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .FirstOrDefault(call => SyntaxFactory.AreEquivalent(
+                    call,
+                    SyntaxFactory.ParseExpression("ScheduleReloadAssembliesUnlock()")));
 
-            Assert.True(methodStart >= 0 && methodEnd > methodStart);
-            var method = source.Substring(methodStart, methodEnd - methodStart);
-            var canceledGuard = method.IndexOf(
-                "if (!EditorApplication.isPlayingOrWillChangePlaymode)",
-                StringComparison.Ordinal);
-            var nativeDemandScan = method.IndexOf(
-                "InvalidateNativeDemandCache();",
-                StringComparison.Ordinal);
-
-            Assert.True(canceledGuard >= 0 && canceledGuard < nativeDemandScan);
-            Assert.Contains("ScheduleReloadAssembliesUnlock();", method, StringComparison.Ordinal);
+            Assert.NotNull(canceledGuard);
+            Assert.NotNull(nativeDemandScan);
+            Assert.True(canceledGuard.SpanStart < nativeDemandScan.SpanStart);
+            Assert.NotNull(unlockCall);
         }
 
         [Fact]
         public void PlayModeGuardStopsFoxRunEndpointsBeforeSharedRosShutdown()
         {
-            var source = Text(
+            var root = ParseR2fuEditorCSharp(Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/"
-                + "Ros2ForUnityRuntimePlayModeGuard.cs");
-            const string methodMarker =
-                "private static void RequestNativeRuntimeShutdownBeforeReload(string reason)";
-            var methodStart = source.IndexOf(methodMarker, StringComparison.Ordinal);
-            var methodEnd = source.IndexOf(
-                "private static bool TryInvokeStatic(",
-                methodStart,
-                StringComparison.Ordinal);
+                + "Ros2ForUnityRuntimePlayModeGuard.cs"));
+            var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "RequestNativeRuntimeShutdownBeforeReload");
+            var identifiers = method.DescendantNodes().OfType<IdentifierNameSyntax>().ToArray();
+            var literals = method.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))
+                .ToArray();
 
-            Assert.True(methodStart >= 0 && methodEnd > methodStart);
-            var method = source.Substring(methodStart, methodEnd - methodStart);
-            var subscriptionStop = method.IndexOf(
-                "FoxRunRos2SubscriptionHubTypeName",
-                StringComparison.Ordinal);
-            var publisherStop = method.IndexOf(
-                "FoxRunRos2CustomPublisherHubTypeName",
-                StringComparison.Ordinal);
-            var executorStop = method.IndexOf(
-                "\"StopAllExecutorsForRosShutdown\"",
-                StringComparison.Ordinal);
-            var sharedShutdown = method.IndexOf(
-                "\"ShutdownShared\"",
-                StringComparison.Ordinal);
+            var subscriptionStop = identifiers.FirstOrDefault(id => id.Identifier.ValueText == "FoxRunRos2SubscriptionHubTypeName");
+            var publisherStop = identifiers.FirstOrDefault(id => id.Identifier.ValueText == "FoxRunRos2CustomPublisherHubTypeName");
+            var executorStop = literals.FirstOrDefault(lit => lit.Token.ValueText == "StopAllExecutorsForRosShutdown");
+            var sharedShutdown = literals.FirstOrDefault(lit => lit.Token.ValueText == "ShutdownShared");
 
-            Assert.True(subscriptionStop >= 0);
-            Assert.True(publisherStop > subscriptionStop);
-            Assert.True(executorStop > publisherStop);
-            Assert.True(sharedShutdown > executorStop);
-            Assert.Contains(
-                "\"StopForNativeRuntimeShutdown\"",
-                method,
-                StringComparison.Ordinal);
+            Assert.NotNull(subscriptionStop);
+            Assert.NotNull(publisherStop);
+            Assert.NotNull(executorStop);
+            Assert.NotNull(sharedShutdown);
+            Assert.True(publisherStop.SpanStart > subscriptionStop.SpanStart);
+            Assert.True(executorStop.SpanStart > publisherStop.SpanStart);
+            Assert.True(sharedShutdown.SpanStart > executorStop.SpanStart);
+            Assert.True(literals.Any(lit => lit.Token.ValueText == "StopForNativeRuntimeShutdown"));
         }
 
         [Fact]
         public void CustomPublisherHubStopsOnSynchronousPublishSessionEnd()
         {
-            var hub = PhaseValidationSourceHelpers.ReadFoxRunRos2CustomPublisherHubSources();
-            var updateStart = hub.IndexOf(
-                "private void Update()",
-                StringComparison.Ordinal);
-            var lifecycleRead = updateStart < 0
-                ? -1
-                : hub.IndexOf(
-                    "IsShuttingDownForBridge(",
-                    updateStart,
-                    StringComparison.Ordinal);
-            var lifecycleRefresh = lifecycleRead < 0
-                ? -1
-                : hub.IndexOf(
-                    "CanInitializeNativeRuntimeForBridge(",
-                    lifecycleRead,
-                    StringComparison.Ordinal);
-            var publishStop = lifecycleRead < 0
-                ? -1
-                : hub.IndexOf(
-                    "ShouldStopFoxRunPublishing(",
-                    lifecycleRead,
-                    StringComparison.Ordinal);
+            var root = ParseR2fuEditorCSharp(PhaseValidationSourceHelpers.ReadFoxRunRos2CustomPublisherHubSources());
+            var update = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "Update" && m.ParameterList.Parameters.Count == 0);
+            var updateInvocations = update.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
 
-            Assert.Contains(
-                "_manager.FoxRunPublishSessionChanged += OnPublishSessionChanged;",
-                hub,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "_manager.FoxRunPublishSessionChanged -= OnPublishSessionChanged;",
-                hub,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "=> ApplyPublishSessionPolicy(policy);",
-                hub,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "ShouldStopFoxRunPublishing(",
-                hub,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "_publishSessionTracker.AllowsPublishing,",
-                hub,
-                StringComparison.Ordinal);
+            var lifecycleRead = updateInvocations.FirstOrDefault(c => GetOptionalCompileInvokedName(c) == "IsShuttingDownForBridge");
+            var lifecycleRefresh = updateInvocations.FirstOrDefault(c =>
+                lifecycleRead != null && c.SpanStart > lifecycleRead.SpanStart && GetOptionalCompileInvokedName(c) == "CanInitializeNativeRuntimeForBridge");
+            var publishStop = updateInvocations.FirstOrDefault(c =>
+                lifecycleRead != null && c.SpanStart > lifecycleRead.SpanStart && GetOptionalCompileInvokedName(c) == "ShouldStopFoxRunPublishing");
+
+            var assignments = root.DescendantNodes().OfType<AssignmentExpressionSyntax>().ToArray();
+            Assert.True(assignments.Any(a => a.IsKind(SyntaxKind.AddAssignmentExpression)
+                && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("_manager.FoxRunPublishSessionChanged"))
+                && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("OnPublishSessionChanged"))));
+            Assert.True(assignments.Any(a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
+                && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("_manager.FoxRunPublishSessionChanged"))
+                && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("OnPublishSessionChanged"))));
+            Assert.True(root.DescendantNodes().OfType<ArrowExpressionClauseSyntax>()
+                .Any(arrow => SyntaxFactory.AreEquivalent(arrow.Expression, SyntaxFactory.ParseExpression("ApplyPublishSessionPolicy(policy)"))));
+            Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => GetOptionalCompileInvokedName(c) == "ShouldStopFoxRunPublishing"));
+            Assert.True(root.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("_publishSessionTracker.AllowsPublishing"))));
             Assert.True(
-                lifecycleRead >= 0
-                && lifecycleRefresh > lifecycleRead
-                && publishStop > lifecycleRefresh,
+                lifecycleRead != null
+                && lifecycleRefresh != null
+                && publishStop != null
+                && lifecycleRefresh.SpanStart > lifecycleRead.SpanStart
+                && publishStop.SpanStart > lifecycleRefresh.SpanStart,
                 "The custom publisher Hub must refresh a dirty lifecycle cache before treating its cached shutdown state as permanent.");
         }
 
         [Fact]
         public void FoxRunAddOnDiscoveryDelegatesNativePathRegistrationToR2fu()
         {
-            var bootstrap = Text(
+            var bootstrapRoot = ParseR2fuEditorCSharp(Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/"
-                + "FoxRunRos2CustomTypesupportNativePluginBootstrap.cs");
+                + "FoxRunRos2CustomTypesupportNativePluginBootstrap.cs"));
 
-            Assert.Contains("PackageInfo.FindForAssembly", bootstrap, StringComparison.Ordinal);
-            Assert.Contains(
-                "Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath)",
-                bootstrap,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain("GlobalVariables.RegisterNativeLibraryDirectory", bootstrap, StringComparison.Ordinal);
-            Assert.DoesNotContain("NativePluginRelativeDirectory", bootstrap, StringComparison.Ordinal);
+            Assert.True(bootstrapRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c.Expression, SyntaxFactory.ParseExpression("PackageInfo.FindForAssembly"))));
+            Assert.True(bootstrapRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(
+                    c,
+                    SyntaxFactory.ParseExpression("Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath)"))));
+            Assert.False(bootstrapRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("GlobalVariables.RegisterNativeLibraryDirectory"))));
+            Assert.False(bootstrapRoot.DescendantNodes().OfType<IdentifierNameSyntax>()
+                .Any(id => id.Identifier.ValueText == "NativePluginRelativeDirectory"));
 
             foreach (var distro in new[] { "humble", "jazzy", "lyrical" })
             {
-                var runtimeBootstrap = Text(
+                var runtimeRoot = ParseR2fuEditorCSharp(Text(
                     "Packages/dev.unity2foxglove.ros2forunity.runtime."
                     + distro
-                    + ".win64/Runtime/Ros2ForUnity/Scripts/Ros2ForUnityNativePluginBootstrap.cs");
-                Assert.Contains("RegisterEditorPackagePluginDirectory", runtimeBootstrap, StringComparison.Ordinal);
+                    + ".win64/Runtime/Ros2ForUnity/Scripts/Ros2ForUnityNativePluginBootstrap.cs"));
+                Assert.True(runtimeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.Identifier.ValueText == "RegisterEditorPackagePluginDirectory"));
             }
         }
 
         [Fact]
         public void FoxRunAddOnDiscoveryAlsoMakesSiblingNativeDependenciesDiscoverable()
         {
-            var bootstrap = Text(
+            var bootstrapRoot = ParseR2fuEditorCSharp(Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/"
-                + "FoxRunRos2CustomTypesupportNativePluginBootstrap.cs");
+                + "FoxRunRos2CustomTypesupportNativePluginBootstrap.cs"));
 
-            Assert.Contains(
-                "Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath)",
-                bootstrap,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain("GlobalVariables.RegisterNativeLibraryDirectory", bootstrap, StringComparison.Ordinal);
+            Assert.True(bootstrapRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(
+                    c,
+                    SyntaxFactory.ParseExpression("Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath)"))));
+            Assert.False(bootstrapRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("GlobalVariables.RegisterNativeLibraryDirectory"))));
+        }
+
+        private static SyntaxNode ParseR2fuEditorCSharp(string source)
+            => CSharpSyntaxTree.ParseText(
+                source,
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY_EDITOR",
+                    "UNITY_EDITOR_WIN",
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetRoot();
+
+        private static string GetOptionalCompileInvokedName(InvocationExpressionSyntax call)
+            => call.Expression switch
+            {
+                SimpleNameSyntax simple => simple.Identifier.ValueText,
+                MemberAccessExpressionSyntax member => member.Name.Identifier.ValueText,
+                MemberBindingExpressionSyntax binding => binding.Name.Identifier.ValueText,
+                _ => string.Empty
+            };
+
+        private static List<string> CollectJsonStringValues(string json)
+        {
+            var results = new List<string>();
+            using var doc = JsonDocument.Parse(json);
+            WalkJsonElement(doc.RootElement, results);
+            return results;
+        }
+
+        private static void WalkJsonElement(JsonElement element, List<string> results)
+        {
+            switch (element.ValueKind)
+            {
+                case JsonValueKind.String:
+                    results.Add(element.GetString() ?? string.Empty);
+                    break;
+                case JsonValueKind.Array:
+                    foreach (var item in element.EnumerateArray())
+                        WalkJsonElement(item, results);
+                    break;
+                case JsonValueKind.Object:
+                    foreach (var prop in element.EnumerateObject())
+                    {
+                        results.Add(prop.Name);
+                        WalkJsonElement(prop.Value, results);
+                    }
+                    break;
+            }
+        }
+
+        private static List<string> CollectXmlTextAndAttributeValues(string xml)
+        {
+            var doc = XDocument.Parse(xml);
+            var results = new List<string>();
+            foreach (var elem in doc.Descendants())
+            {
+                if (!elem.HasElements && !string.IsNullOrEmpty(elem.Value))
+                    results.Add(elem.Value);
+                foreach (var attr in elem.Attributes())
+                    results.Add(attr.Value);
+            }
+            return results;
+        }
+
+        private static bool HasSubstringOrdinalIgnoreCase(string haystack, string needle)
+        {
+            if (string.IsNullOrEmpty(needle) || haystack.Length < needle.Length)
+                return false;
+            for (var i = 0; i <= haystack.Length - needle.Length; i++)
+            {
+                if (string.Compare(haystack, i, needle, 0, needle.Length, StringComparison.OrdinalIgnoreCase) == 0)
+                    return true;
+            }
+            return false;
         }
 
         [Fact]

@@ -6,6 +6,10 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Util;
 using Xunit;
@@ -278,13 +282,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                          "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs"
                      })
             {
-                var sidecar = Text(relativePath).Replace("\r\n", "\n", StringComparison.Ordinal);
-                Assert.DoesNotContain(
-                    "while (_outputCount >= _maxOutputQueue && _outputAccessUnits.TryDequeue(out _))",
-                    sidecar,
-                    StringComparison.Ordinal);
-                Assert.Contains("OutputQueueDepth", sidecar, StringComparison.Ordinal);
-                Assert.Contains("MaxOutputQueue", sidecar, StringComparison.Ordinal);
+                var sidecarRoot = CSharpSyntaxTree.ParseText(Text(relativePath)).GetRoot();
+                Assert.False(sidecarRoot.DescendantNodes().OfType<WhileStatementSyntax>()
+                    .Any(w => SyntaxFactory.AreEquivalent(
+                        w.Condition,
+                        SyntaxFactory.ParseExpression("_outputCount >= _maxOutputQueue && _outputAccessUnits.TryDequeue(out _)"))));
+                Assert.True(sidecarRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>()
+                    .Any(p => p.Identifier.ValueText == "OutputQueueDepth"));
+                Assert.True(sidecarRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>()
+                    .Any(p => p.Identifier.ValueText == "MaxOutputQueue"));
             }
 
             var openH264Protocol = Text(
@@ -316,11 +322,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                          "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs"
                      })
             {
-                var sidecar = Text(relativePath);
-                Assert.Contains("DateTime.UtcNow.AddMilliseconds(ShutdownTimeoutMs)", sidecar, StringComparison.Ordinal);
-                Assert.Contains("process.WaitForExit(RemainingMilliseconds(deadlineUtc))", sidecar, StringComparison.Ordinal);
-                Assert.Contains("task.Wait(RemainingMilliseconds(deadlineUtc))", sidecar, StringComparison.Ordinal);
-                Assert.DoesNotContain("task.Wait(ShutdownTimeoutMs)", sidecar, StringComparison.Ordinal);
+                var sidecarRoot = CSharpSyntaxTree.ParseText(Text(relativePath)).GetRoot();
+                var invocations = sidecarRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+                Assert.True(invocations.Any(c => SyntaxFactory.AreEquivalent(
+                    c,
+                    SyntaxFactory.ParseExpression("DateTime.UtcNow.AddMilliseconds(ShutdownTimeoutMs)"))));
+                Assert.True(invocations.Any(c => SyntaxFactory.AreEquivalent(
+                    c,
+                    SyntaxFactory.ParseExpression("process.WaitForExit(RemainingMilliseconds(deadlineUtc))"))));
+                Assert.True(invocations.Any(c => SyntaxFactory.AreEquivalent(
+                    c,
+                    SyntaxFactory.ParseExpression("task.Wait(RemainingMilliseconds(deadlineUtc))"))));
+                Assert.False(invocations.Any(c => SyntaxFactory.AreEquivalent(
+                    c,
+                    SyntaxFactory.ParseExpression("task.Wait(ShutdownTimeoutMs)"))));
             }
         }
 

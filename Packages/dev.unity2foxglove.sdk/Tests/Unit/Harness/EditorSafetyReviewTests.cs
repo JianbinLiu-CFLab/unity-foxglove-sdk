@@ -24,14 +24,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var method = Method(
                 "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264ExecutableCheck.cs",
                 "Check");
-            var source = method.ToFullString();
-            var kill = source.IndexOf("TryKill(process);", StringComparison.Ordinal);
-            var wait = source.IndexOf("process.WaitForExit(500);", StringComparison.Ordinal);
-            var drain = source.IndexOf("WaitForStreamDrain(stdoutTask, stderrTask, 500)", StringComparison.Ordinal);
+            var invocations = method.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var kill = invocations.FirstOrDefault(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("TryKill(process)")));
+            var wait = invocations.FirstOrDefault(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("process.WaitForExit(500)")));
+            var drain = invocations.FirstOrDefault(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("WaitForStreamDrain(stdoutTask, stderrTask, 500)")));
 
-            Assert.True(kill >= 0);
-            Assert.True(wait > kill);
-            Assert.True(drain > wait);
+            Assert.NotNull(kill);
+            Assert.NotNull(wait);
+            Assert.NotNull(drain);
+            Assert.True(wait.SpanStart > kill.SpanStart);
+            Assert.True(drain.SpanStart > wait.SpanStart);
         }
 
         [Fact]

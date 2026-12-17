@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
@@ -113,17 +114,33 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Schemas.Proto
 
         private static void AssertReplayGuardPrecedesOutput(string method, params string[] outputCalls)
         {
-            var guardIndex = method.IndexOf("if (IsReplaySuppressed", StringComparison.Ordinal);
-            Assert.True(guardIndex >= 0, "Missing replay suppression guard.");
+            var parsed = SyntaxFactory.ParseMemberDeclaration(method) as MethodDeclarationSyntax;
+            Assert.NotNull(parsed);
+            var guardIf = parsed.DescendantNodes().OfType<IfStatementSyntax>()
+                .FirstOrDefault(branch => branch.Condition.DescendantNodesAndSelf()
+                    .OfType<IdentifierNameSyntax>()
+                    .Any(id => id.Identifier.ValueText == "IsReplaySuppressed"));
+            Assert.NotNull(guardIf);
 
-            var firstOutputIndex = outputCalls
-                .Select(call => method.IndexOf(call, StringComparison.Ordinal))
-                .Where(index => index >= 0)
+            var expectedNames = outputCalls.Select(call => call.TrimEnd('(')).ToArray();
+            var firstOutputSpan = parsed.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Where(c =>
+                {
+                    var name = c.Expression switch
+                    {
+                        SimpleNameSyntax simple => simple.Identifier.ValueText,
+                        MemberAccessExpressionSyntax member => member.Name.Identifier.ValueText,
+                        MemberBindingExpressionSyntax binding => binding.Name.Identifier.ValueText,
+                        _ => string.Empty
+                    };
+                    return expectedNames.Any(expected => string.Equals(name, expected, StringComparison.Ordinal));
+                })
+                .Select(c => c.SpanStart)
                 .DefaultIfEmpty(-1)
                 .Min();
-            Assert.True(firstOutputIndex >= 0, "Missing camera output call.");
+            Assert.True(firstOutputSpan >= 0, "Missing camera output call.");
             Assert.True(
-                guardIndex < firstOutputIndex,
+                guardIf.SpanStart < firstOutputSpan,
                 "Replay suppression must be checked before the first output call.");
         }
 

@@ -6,6 +6,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -42,7 +43,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("public bool UnregisterService(", manager, StringComparison.Ordinal);
 
             Assert.True(HasValidUnityGuid(meta), servicesMetaPath + " should have a valid Unity GUID.");
-            Assert.Contains("MonoImporter:", meta, StringComparison.Ordinal);
+            Assert.True(HasTopLevelYamlKey(meta, "MonoImporter:"), servicesMetaPath + " should use MonoImporter.");
         }
 
         [Fact]
@@ -85,8 +86,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("internal readonly struct ClientEvent", manager, StringComparison.Ordinal);
 
             Assert.True(HasValidUnityGuid(meta), clientEventsMetaPath + " should have a valid Unity GUID.");
-            Assert.Contains("MonoImporter:", meta, StringComparison.Ordinal);
+            Assert.True(HasTopLevelYamlKey(meta, "MonoImporter:"), clientEventsMetaPath + " should use MonoImporter.");
         }
+
+        private static bool HasTopLevelYamlKey(string yaml, string key)
+            => yaml.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Any(line => string.Equals(line, key, StringComparison.Ordinal));
 
         private static string Text(string relativePath)
         {

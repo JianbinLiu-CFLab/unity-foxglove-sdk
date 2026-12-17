@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
@@ -46,16 +50,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         private static void AssertSuppressionGate(string method)
         {
-            const string gate = "_manager == null || _manager.SuppressLivePublishersForReplay";
-
-            Assert.Contains(gate, method, StringComparison.Ordinal);
-            Assert.DoesNotContain("Runtime?.ReplayEnabled", method, StringComparison.Ordinal);
-            Assert.True(
-                method.IndexOf("ResolveManager()", StringComparison.Ordinal)
-                    < method.IndexOf(gate, StringComparison.Ordinal));
-            Assert.True(
-                method.IndexOf(gate, StringComparison.Ordinal)
-                    < method.IndexOf("VirtualLidarPointSnapshotPool.Return", StringComparison.Ordinal));
+            var parsed = SyntaxFactory.ParseMemberDeclaration(method) as MethodDeclarationSyntax;
+            Assert.NotNull(parsed);
+            var gateExpr = SyntaxFactory.ParseExpression("_manager == null || _manager.SuppressLivePublishersForReplay");
+            var gateNode = parsed.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                .FirstOrDefault(b => SyntaxFactory.AreEquivalent(b, gateExpr));
+            Assert.NotNull(gateNode);
+            Assert.False(parsed.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("Runtime?.ReplayEnabled"))));
+            var resolveCall = parsed.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .FirstOrDefault(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("ResolveManager()")));
+            var returnCall = parsed.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .FirstOrDefault(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("VirtualLidarPointSnapshotPool.Return")));
+            Assert.NotNull(resolveCall);
+            Assert.NotNull(returnCall);
+            Assert.True(resolveCall.SpanStart < gateNode.SpanStart);
+            Assert.True(gateNode.SpanStart < returnCall.SpanStart);
         }
     }
 }

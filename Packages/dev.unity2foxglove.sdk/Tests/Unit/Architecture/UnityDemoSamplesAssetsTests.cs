@@ -7,6 +7,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 using Xunit.Sdk;
 
@@ -74,18 +77,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         [Fact]
         public void FullDemoDefaultVolumeProfilesContainOnlyPortableUrpComponents()
         {
+            var forbiddenTypes = new[]
+            {
+                "TestAnimationCurveVolumeComponent",
+                "TestVolume",
+                "OutlineVolumeComponent",
+                "OasisFogVolumeComponent"
+            };
+            var forbiddenGuids = new[]
+            {
+                "0fd9ee276a1023e439cf7a9c393195fa",
+                "74955a4b0b4243bc87231e8b59ed9140",
+                "60f3b30c03e6ba64d9a27dc9dba8f28d",
+                "5a00a63fdd6bd2a45ab1f2d869305ffd"
+            };
             foreach (var relativePath in VolumeProfilePaths)
             {
-                var profile = Text(relativePath);
-
-                Assert.DoesNotContain("TestAnimationCurveVolumeComponent", profile, StringComparison.Ordinal);
-                Assert.DoesNotContain("TestVolume", profile, StringComparison.Ordinal);
-                Assert.DoesNotContain("OutlineVolumeComponent", profile, StringComparison.Ordinal);
-                Assert.DoesNotContain("OasisFogVolumeComponent", profile, StringComparison.Ordinal);
-                Assert.DoesNotContain("guid: 0fd9ee276a1023e439cf7a9c393195fa", profile, StringComparison.Ordinal);
-                Assert.DoesNotContain("guid: 74955a4b0b4243bc87231e8b59ed9140", profile, StringComparison.Ordinal);
-                Assert.DoesNotContain("guid: 60f3b30c03e6ba64d9a27dc9dba8f28d", profile, StringComparison.Ordinal);
-                Assert.DoesNotContain("guid: 5a00a63fdd6bd2a45ab1f2d869305ffd", profile, StringComparison.Ordinal);
+                var lines = SplitYamlLines(Text(relativePath));
+                foreach (var line in lines)
+                {
+                    var trimmed = line.Trim();
+                    var tokens = trimmed.Split(new[] { ' ', ':', ',', '{', '}', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                    Assert.False(tokens.Any(tok => forbiddenTypes.Any(f => string.Equals(tok, f, StringComparison.Ordinal))),
+                        $"Forbidden volume component found in {relativePath}: {trimmed}");
+                    Assert.False(tokens.Any(tok => forbiddenGuids.Any(g => string.Equals(tok, g, StringComparison.OrdinalIgnoreCase))),
+                        $"Forbidden volume GUID found in {relativePath}: {trimmed}");
+                }
             }
         }
 
@@ -93,14 +110,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void PcRenderPipelineAssetsDisableAdaptivePerformance()
         {
             foreach (var relativePath in PcRenderPipelineAssetPaths)
-                Assert.Contains("m_UseAdaptivePerformance: 0", Text(relativePath), StringComparison.Ordinal);
+            {
+                var lines = SplitYamlLines(Text(relativePath));
+                Assert.True(lines.Any(line => string.Equals(line.Trim(), "m_UseAdaptivePerformance: 0", StringComparison.Ordinal)),
+                    $"Expected m_UseAdaptivePerformance: 0 in {relativePath}");
+            }
         }
 
         [Fact]
         public void UrpGlobalSettingsEnableNamedRenderingLayers()
         {
             foreach (var relativePath in UrpGlobalSettingsPaths)
-                Assert.DoesNotContain("m_ValidRenderingLayers: 0", Text(relativePath), StringComparison.Ordinal);
+            {
+                var lines = SplitYamlLines(Text(relativePath));
+                Assert.False(lines.Any(line => string.Equals(line.Trim(), "m_ValidRenderingLayers: 0", StringComparison.Ordinal)),
+                    $"Unexpected m_ValidRenderingLayers: 0 in {relativePath}");
+            }
         }
 
         [Fact]
@@ -108,17 +133,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             foreach (var root in MazeDemoRoots)
             {
-                var source = Text($"{root}/Phase138MazeBuilder.cs");
+                var syntax = ParseUnityDemoCSharp(Text($"{root}/Phase138MazeBuilder.cs"));
+                var invocations = syntax.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+                var binaryExprs = syntax.DescendantNodes().OfType<BinaryExpressionSyntax>().ToArray();
 
-                Assert.Contains("Store each internal wall once", source, StringComparison.Ordinal);
-                Assert.Contains("walls.Add((x, z, 0))", source, StringComparison.Ordinal);
-                Assert.Contains("walls.Add((x, z, 2))", source, StringComparison.Ordinal);
-                Assert.DoesNotContain("walls.Add((x, z, 1))", source, StringComparison.Ordinal);
-                Assert.DoesNotContain("walls.Add((x, z, 3))", source, StringComparison.Ordinal);
-                Assert.Contains("walls.Remove((nx2, nz2, 0))", source, StringComparison.Ordinal);
-                Assert.Contains("walls.Remove((nx2, nz2, 2))", source, StringComparison.Ordinal);
-                Assert.DoesNotContain("cellWorldX - cellSize * 0.5f", source, StringComparison.Ordinal);
-                Assert.DoesNotContain("cellWorldZ - cellSize * 0.5f", source, StringComparison.Ordinal);
+                Assert.True(syntax.DescendantTrivia().Any(t =>
+                    t.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                    && t.ToString().TrimEnd().EndsWith("Store each internal wall once:", StringComparison.Ordinal)));
+                Assert.True(HasEquivalentInvocation(invocations, "walls.Add((x, z, 0))"));
+                Assert.True(HasEquivalentInvocation(invocations, "walls.Add((x, z, 2))"));
+                Assert.False(HasEquivalentInvocation(invocations, "walls.Add((x, z, 1))"));
+                Assert.False(HasEquivalentInvocation(invocations, "walls.Add((x, z, 3))"));
+                Assert.True(HasEquivalentInvocation(invocations, "walls.Remove((nx2, nz2, 0))"));
+                Assert.True(HasEquivalentInvocation(invocations, "walls.Remove((nx2, nz2, 2))"));
+                Assert.False(binaryExprs.Any(b => SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("cellWorldX - cellSize * 0.5f"))));
+                Assert.False(binaryExprs.Any(b => SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("cellWorldZ - cellSize * 0.5f"))));
             }
         }
 
@@ -129,11 +158,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             {
                 foreach (var fileName in new[] { "Phase138MazeBuilder.cs", "Phase138LidarVehicleController.cs" })
                 {
-                    var source = Text($"{root}/{fileName}");
+                    var syntax = ParseUnityDemoCSharp(Text($"{root}/{fileName}"));
+                    var creations = syntax.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().ToArray();
+                    var assignments = syntax.DescendantNodes().OfType<AssignmentExpressionSyntax>().ToArray();
 
-                    Assert.Contains("new MaterialPropertyBlock()", source, StringComparison.Ordinal);
-                    Assert.DoesNotContain("new Material(renderer.sharedMaterial)", source, StringComparison.Ordinal);
-                    Assert.DoesNotContain("renderer.sharedMaterial = ", source, StringComparison.Ordinal);
+                    Assert.True(creations.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("new MaterialPropertyBlock()"))));
+                    Assert.False(creations.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("new Material(renderer.sharedMaterial)"))));
+                    Assert.False(assignments.Any(a => SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("renderer.sharedMaterial"))));
                 }
             }
         }
@@ -143,12 +174,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             foreach (var root in MazeDemoRoots)
             {
-                var source = Text($"{root}/Phase138LidarVehicleController.cs");
+                var syntax = ParseUnityDemoCSharp(Text($"{root}/Phase138LidarVehicleController.cs"));
 
-                Assert.Contains("Physics.DefaultRaycastLayers", source, StringComparison.Ordinal);
-                Assert.DoesNotContain("~0, QueryTriggerInteraction.Ignore", source, StringComparison.Ordinal);
-                Assert.Contains("_suppressJitterUntil", source, StringComparison.Ordinal);
-                Assert.Contains("SetWanderDirection(Quaternion.Euler", source, StringComparison.Ordinal);
+                Assert.True(syntax.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                    .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("Physics.DefaultRaycastLayers"))));
+                Assert.False(syntax.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(call => call.ArgumentList.Arguments.Any(a => SyntaxFactory.AreEquivalent(a.Expression, SyntaxFactory.ParseExpression("~0")))
+                        && call.ArgumentList.Arguments.Any(a => SyntaxFactory.AreEquivalent(a.Expression, SyntaxFactory.ParseExpression("QueryTriggerInteraction.Ignore")))));
+                Assert.True(syntax.DescendantNodes().OfType<IdentifierNameSyntax>()
+                    .Any(id => id.Identifier.ValueText == "_suppressJitterUntil"));
+                Assert.True(syntax.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(call => call.Expression is SimpleNameSyntax name
+                        && name.Identifier.ValueText == "SetWanderDirection"
+                        && call.ArgumentList.Arguments.Any(arg => arg.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                            .Any(inner => SyntaxFactory.AreEquivalent(inner.Expression, SyntaxFactory.ParseExpression("Quaternion.Euler"))))));
             }
         }
 
@@ -157,11 +196,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             foreach (var root in MazeDemoRoots)
             {
-                var bootstrap = Text($"{root}/Phase138MazeDemoBootstrap.cs");
-                Assert.Contains("SetPrivateField(demoCameraPublisher, \"_manager\", manager);", bootstrap, StringComparison.Ordinal);
+                var bootstrap = ParseUnityDemoCSharp(Text($"{root}/Phase138MazeDemoBootstrap.cs"));
+                Assert.True(HasFieldSetterInvocation(bootstrap, "SetPrivateField", "demoCameraPublisher", "_manager", "manager"));
 
-                var sceneBuilder = Text($"{root}/Editor/Phase138MazeDemoSceneBuilder.cs");
-                Assert.Contains("SetField(demoCameraPublisher, \"_manager\", manager);", sceneBuilder, StringComparison.Ordinal);
+                var sceneBuilder = ParseUnityDemoCSharp(Text($"{root}/Editor/Phase138MazeDemoSceneBuilder.cs"));
+                Assert.True(HasFieldSetterInvocation(sceneBuilder, "SetField", "demoCameraPublisher", "_manager", "manager"));
             }
         }
 
@@ -197,19 +236,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             foreach (var root in MazeDemoRoots)
             {
-                var bootstrap = Text($"{root}/Phase138MazeDemoBootstrap.cs");
-                var sceneBuilder = Text($"{root}/Editor/Phase138MazeDemoSceneBuilder.cs");
+                var bootstrap = ParseUnityDemoCSharp(Text($"{root}/Phase138MazeDemoBootstrap.cs"));
+                var sceneBuilder = ParseUnityDemoCSharp(Text($"{root}/Editor/Phase138MazeDemoSceneBuilder.cs"));
 
                 foreach (var field in lidarFields)
                 {
-                    Assert.Contains($"SetPrivateField(lidar, \"{field}\"", bootstrap, StringComparison.Ordinal);
-                    Assert.Contains($"SetField(lidar, \"{field}\"", sceneBuilder, StringComparison.Ordinal);
+                    Assert.True(HasFieldSetterInvocation(bootstrap, "SetPrivateField", "lidar", field),
+                        $"Missing SetPrivateField(lidar, \"{field}\") in {root}");
+                    Assert.True(HasFieldSetterInvocation(sceneBuilder, "SetField", "lidar", field),
+                        $"Missing SetField(lidar, \"{field}\") in {root}");
                 }
 
                 foreach (var field in imuFields)
                 {
-                    Assert.Contains($"SetPrivateField(imu, \"{field}\"", bootstrap, StringComparison.Ordinal);
-                    Assert.Contains($"SetField(imu, \"{field}\"", sceneBuilder, StringComparison.Ordinal);
+                    Assert.True(HasFieldSetterInvocation(bootstrap, "SetPrivateField", "imu", field),
+                        $"Missing SetPrivateField(imu, \"{field}\") in {root}");
+                    Assert.True(HasFieldSetterInvocation(sceneBuilder, "SetField", "imu", field),
+                        $"Missing SetField(imu, \"{field}\") in {root}");
                 }
             }
         }
@@ -221,12 +264,52 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             {
                 foreach (var fileName in new[] { "Phase138MazeDemoBootstrap.cs", "Editor/Phase138MazeDemoSceneBuilder.cs" })
                 {
-                    var source = Text($"{root}/{fileName}");
+                    var syntax = ParseUnityDemoCSharp(Text($"{root}/{fileName}"));
 
-                    Assert.Contains("throw new System.MissingFieldException", source, StringComparison.Ordinal);
-                    Assert.DoesNotContain("Failed to set private field", source, StringComparison.Ordinal);
+                    Assert.True(syntax.DescendantNodes().OfType<ThrowStatementSyntax>()
+                        .Any(t => t.Expression is ObjectCreationExpressionSyntax creation
+                            && (creation.Type.ToString() == "System.MissingFieldException"
+                                || creation.Type.ToString() == "MissingFieldException")));
+                    Assert.False(syntax.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                        .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
+                            && lit.Token.ValueText.StartsWith("Failed to set private field", StringComparison.Ordinal)));
                 }
             }
+        }
+
+        private static string[] SplitYamlLines(string text)
+            => text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+
+        private static SyntaxNode ParseUnityDemoCSharp(string source)
+            => CSharpSyntaxTree.ParseText(
+                source,
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR")).GetRoot();
+
+        private static bool HasEquivalentInvocation(InvocationExpressionSyntax[] invocations, string expectedExpression)
+        {
+            var expected = SyntaxFactory.ParseExpression(expectedExpression);
+            return invocations.Any(call => SyntaxFactory.AreEquivalent(call, expected));
+        }
+
+        private static bool HasFieldSetterInvocation(
+            SyntaxNode root,
+            string helperName,
+            string targetIdentifier,
+            string fieldName,
+            string expectedValueIdentifier = null)
+        {
+            return root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(call => call.Expression is SimpleNameSyntax name
+                    && name.Identifier.ValueText == helperName
+                    && call.ArgumentList.Arguments.Count >= 3
+                    && call.ArgumentList.Arguments[0].Expression is IdentifierNameSyntax target
+                    && target.Identifier.ValueText == targetIdentifier
+                    && call.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax fieldLit
+                    && fieldLit.IsKind(SyntaxKind.StringLiteralExpression)
+                    && fieldLit.Token.ValueText == fieldName
+                    && (expectedValueIdentifier == null
+                        || (call.ArgumentList.Arguments[2].Expression is IdentifierNameSyntax val
+                            && val.Identifier.ValueText == expectedValueIdentifier)));
         }
 
         private static string Text(string relativePath)
