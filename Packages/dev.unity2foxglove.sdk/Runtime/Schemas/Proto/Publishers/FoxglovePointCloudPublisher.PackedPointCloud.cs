@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.Components
             if (!TryGetPreparedPublishDemand(out var publishWebSocket, out var publishProvider))
             {
                 publishWebSocket = ShouldPreparePublishPayload();
-                publishProvider = ShouldPrepareOrdinaryTransportPayload();
+                publishProvider = HasPointCloudProviderDemand();
             }
 
             var publishNativeFrame = ShouldPreparePackedPointCloudFrame();

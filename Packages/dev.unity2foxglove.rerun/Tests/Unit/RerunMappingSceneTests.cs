@@ -198,6 +198,32 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             finally { File.Delete(output.RecordingPath); }
         }
 
+        [Fact]
+        public void SensorDiagnosticClearsOnlyWhenTheSameValueTypeIsAccepted()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    string Diagnostic() => output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic?.Message;
+                    var scene = new Msg.SceneUpdate { Entities = { SceneFixture() } };
+                    Assert.False(output.HasOrdinaryDemand(typeof(Msg.CompressedVideo)));
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 1).Accepted);
+                    Assert.Contains("H.264", Diagnostic());
+
+                    scene.Entities[0].FrameLocked = false;
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 2).Rejected);
+                    Assert.Contains("frame_locked", Diagnostic());
+                    scene.Entities[0].FrameLocked = true;
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 3).Accepted);
+                    Assert.Null(Diagnostic());
+                }
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
         private static void VerifyReplacement(RecordBatch row, string path, string component, int tick, int count)
         {
             Assert.Equal("frames/base/scene/front/arm_2F1/" + path, row.Schema.Metadata["rerun:entity_path"]);

@@ -20,8 +20,20 @@ namespace Unity.FoxgloveSDK.Rerun
         IFoxRunPointCloudIngressAdmission,
         IFoxRunOrdinaryValueSession
     {
+        private sealed class SensorRejection
+        {
+            internal SensorRejection(Type valueType, string reason)
+            {
+                ValueType = valueType;
+                Reason = reason;
+            }
+
+            internal readonly Type ValueType;
+            internal readonly string Reason;
+        }
+
         private readonly RerunSensorMapper _sensors = new RerunSensorMapper();
-        private volatile string _sensorRejection;
+        private volatile SensorRejection _sensorRejection;
         private readonly Func<bool> _ingressEnabled;
         private readonly RerunMappingRegistry _mappings;
         private readonly long _queueBudget;
@@ -133,7 +145,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 : new FoxRunTransportDiagnostic(
                     "RERUN_OUTPUT",
                     diagnostics.LastError);
-            var rejection = _sensorRejection;
+            var rejection = _sensorRejection?.Reason;
             if (!diagnostic.HasValue && rejection != null)
                 diagnostic = new FoxRunTransportDiagnostic("RERUN_SENSOR", rejection);
             var publishSelected =
@@ -227,7 +239,7 @@ namespace Unity.FoxgloveSDK.Rerun
             var reason = RerunSensorMapper.UnsupportedMode(valueType);
             if (reason == null)
                 return true;
-            _sensorRejection = reason;
+            _sensorRejection = new SensorRejection(valueType, reason);
             return false;
         }
 
@@ -248,8 +260,12 @@ namespace Unity.FoxgloveSDK.Rerun
                 result = FoxRunTransportPublishResult.Rejected(reason);
             else
                 result = _sensors.Write(output, in request, time, _queueBudget);
+            var valueType = request.Value.GetType();
             if (result.State == FoxRunTransportRouteResultState.Rejected)
-                _sensorRejection = result.Reason;
+                _sensorRejection = new SensorRejection(valueType, result.Reason);
+            else if (result.State == FoxRunTransportRouteResultState.Accepted
+                && _sensorRejection?.ValueType == valueType)
+                _sensorRejection = null;
             return true;
         }
 
