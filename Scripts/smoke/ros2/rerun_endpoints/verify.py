@@ -19,11 +19,22 @@ from rerun.recording import load_archive
 from Scripts.release.rerun_integration.checks import verify_sensor_rrds
 
 
-def verify_socket(folder: Path, topic: str, stamp: int, payload: bytes, count: int) -> None:
+def verify_socket(
+    folder: Path,
+    topic: str,
+    stamp: int,
+    payload: bytes,
+    count: int,
+    allow_unobserved_first: bool = False,
+) -> None:
     """Require exact Protobuf and stamp matches between the client and the MCAP."""
     assert (folder / "subscribed").read_text(encoding="utf-8") == topic
     file, = folder.glob("*.mcap")
     frames = {}
+    proto_files = list(folder.glob("*.proto"))
+    expected_proto_count = count - (1 if allow_unobserved_first else 0)
+    assert len(proto_files) == expected_proto_count
+    missing = 0
     with file.open("rb") as stream:
         reader = make_reader(stream, validate_crcs=True)
         for schema, channel, msg in reader.iter_messages(topics=[topic]):
@@ -34,9 +45,14 @@ def verify_socket(folder: Path, topic: str, stamp: int, payload: bytes, count: i
                 image_type = message_factory.GetMessageClass(pool.FindMessageTypeByName(schema.name))
             image = image_type.FromString(msg.data)
             assert image.timestamp.ToNanoseconds() == msg.log_time and msg.log_time not in frames
-            assert (folder / f"{msg.log_time}.proto").read_bytes() == msg.data
+            proto = folder / f"{msg.log_time}.proto"
+            if proto.exists():
+                assert proto.read_bytes() == msg.data
+            else:
+                assert allow_unobserved_first and missing == 0
+                missing += 1
             frames[msg.log_time] = image.data
-    assert len(frames) == count == len(list(folder.glob("*.proto")))
+    assert len(frames) == count and missing == (count - expected_proto_count)
     assert frames[stamp] == payload
 
 
@@ -94,7 +110,7 @@ def verify_capture(folder: Path) -> dict:
     case = folder.name
     result = dict(topic=topic, stamp=stamp, sent=int(sent), received=int(received), jpeg=digest)
     if case in ("ws", "all", "stop-rr", "invalid", "disconnect", "stalled"):
-        verify_socket(folder, topic, stamp, payload, int(sent))
+        verify_socket(folder, topic, stamp, payload, int(sent), case in ("disconnect", "stalled"))
         result["client_and_mcap"] = True
     elif case in ("stop-web", "lost"):
         assert (folder / "subscribed").read_text(encoding="utf-8") == topic

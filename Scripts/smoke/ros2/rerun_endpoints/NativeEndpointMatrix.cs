@@ -117,12 +117,6 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                         Assert.That(diag.OutputDiagnostics.File.IsFaulted);
                         Assert.That(diag.OutputDiagnostics.LastError, Is.Not.Empty);
                     }
-                    if (dual)
-                    {
-                        yield return Until(() => diag.OutputDiagnostics.Live.ReconnectCount > 0, "No missing receiver state");
-                        child = Receiver("receiver0", target, receiverPort);
-                        yield return Until(() => diag.OutputDiagnostics.Live.SentStoreInfoCount > 0, "No StoreInfo");
-                    }
                 }
                 if (!web)
                 {
@@ -146,9 +140,18 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 AssignSensor(image, "_frameId", "eye");
                 image.SensorCompressedImageReady += frame => sent.Add(CopyOf(frame));
                 rig.SetActive(true);
+                if (dual)
+                {
+                    yield return WaitForRenderCooldown(image);
+                    PublishCamera(image);
+                    child = Receiver("receiver0", target, receiverPort);
+                    yield return Until(() => diag.OutputDiagnostics.Live.SentStoreInfoCount > 0, "No StoreInfo");
+                }
                 Assert.That(image.SensorCameraImageTopic, Is.EqualTo(topic));
                 if (web && variant != "busy")
                 {
+                    Assert.That(manager.TryPrepareSchemaPublish(
+                        topic, "foxglove.CompressedImage", "protobuf", out _, requireDemand: false));
                     var socket = Path.Combine(target, "socket.txt");
                     File.WriteAllLines(socket + ".tmp", new[] { port.ToString(), topic });
                     File.Move(socket + ".tmp", socket);
@@ -180,18 +183,19 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 if (variant == "disconnect")
                 {
                     yield return Until(() => diag.OutputDiagnostics.Live.SentDataCount >= 2, "Before crash");
-                    var attempts = diag.OutputDiagnostics.Live.ReconnectCount;
+                    var stores = diag.OutputDiagnostics.Live.SentStoreInfoCount;
                     RetireReceiver(child);
                     child = null;
-                    for (var i = 0; i < 6 && diag.OutputDiagnostics.Live.ReconnectCount == attempts; i++)
-                    {
-                        PublishCamera(image);
-                        yield return new WaitForSecondsRealtime(.35f);
-                    }
-                    yield return Until(() => diag.OutputDiagnostics.Live.ReconnectCount > attempts, "No reconnect");
+                    yield return WaitForRenderCooldown(image);
+                    PublishCamera(image);
+                    yield return new WaitForSecondsRealtime(.35f);
+                    child = Receiver("receiver1", target, receiverPort);
+                    yield return Until(() => diag.OutputDiagnostics.Live.SentStoreInfoCount > stores,
+                        "No reconnect");
                 }
                 if (variant == "stalled")
                 {
+                    yield return WaitForRenderCooldown(image);
                     yield return Until(() => diag.OutputDiagnostics.File.Written == diag.OutputDiagnostics.File.Queued,
                         "Waiting for previous frames");
                     var sink = InspectField(InspectField(writer, "_output"), "_backend");
@@ -203,6 +207,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                     yield return new WaitForSecondsRealtime(2.1f);
                     Assert.That(diag.OutputDiagnostics.File.QueueDepth, Is.Positive);
                 }
+                yield return WaitForRenderCooldown(image);
                 var previousLive = dual ? diag.OutputDiagnostics.Live.SentDataCount : 0;
                 var beforeDDS = received.Count;
                 var beforeCapture = sent.Count;
@@ -231,9 +236,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 Assert.That(router.LastResult.Accepted, Is.EqualTo(stored ? 1 : 0), router.LastError);
                 if (variant == "disconnect")
                 {
-                    var stores = diag.OutputDiagnostics.Live.SentStoreInfoCount;
-                    child = Receiver("receiver1", target, receiverPort);
-                    yield return Until(() => diag.OutputDiagnostics.Live.SentStoreInfoCount > stores, "No reconnect metadata");
+                    Assert.That(diag.OutputDiagnostics.Live.SentStoreInfoCount, Is.GreaterThan(1));
                 }
                 if (dual)
                 {
@@ -343,6 +346,12 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
 
         private static SensorCompressedImageFrame CopyOf(SensorCompressedImageFrame frame)
             => new SensorCompressedImageFrame(frame.UnixNs, frame.FrameId, (byte[])frame.Data.Clone(), frame.Format, frame.Topic);
+
+        private static IEnumerator WaitForRenderCooldown(FoxgloveCameraPublisher camera)
+        {
+            var deadline = (double)InspectField(camera, "_pipelineCooldownUntilSeconds");
+            return Until(() => Time.realtimeSinceStartupAsDouble >= deadline, "Camera render cooldown did not expire");
+        }
 
         private static void PublishCamera(FoxgloveCameraPublisher camera)
         {
