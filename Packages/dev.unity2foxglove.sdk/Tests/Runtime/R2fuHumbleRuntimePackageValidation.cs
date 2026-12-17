@@ -188,15 +188,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "160-B-plugin-count: Humble Win64 native DLL metas are present");
 
             var invalidImporterMetas = dllMetas
-                .Where(path =>
-                {
-                    var meta = File.ReadAllText(path);
-                    return !meta.Contains("PluginImporter:", StringComparison.Ordinal)
-                           || meta.Contains("TextScriptImporter:", StringComparison.Ordinal)
-                           || !meta.Contains("CPU: x86_64", StringComparison.Ordinal)
-                           || !meta.Contains("OS: Windows", StringComparison.Ordinal)
-                           || !meta.Contains("Standalone: Win64", StringComparison.Ordinal);
-                })
+                .Where(path => !R2fuJazzyRuntimeRefreshValidation.NativePluginSupportsWin64(File.ReadAllText(path)))
                 .Select(Path.GetFileName)
                 .ToArray();
             Check(invalidImporterMetas.Length == 0,

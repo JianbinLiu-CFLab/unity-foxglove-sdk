@@ -36,13 +36,13 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
         public IEnumerator SourceDrivenPackedLidarNeedsNoNativeSubscriber()
             => CaptureSensors(false, true, true, true);
 
-        private static IEnumerator CaptureSensors(bool paired, bool selected, bool packed = false,
-            bool providerOnly = false)
+        internal static IEnumerator CaptureSensors(bool paired, bool selected, bool packed = false,
+            bool providerOnly = false, bool replace = false)
         {
             Assert.That(SystemInfo.supportsAsyncGPUReadback, Is.True, "A graphics device with GPU readback is required.");
             var destination = Environment.GetEnvironmentVariable("RERUN_SENSOR_CAPTURE_DIR");
             var root = Path.Combine(destination ?? Application.temporaryCachePath,
-                (providerOnly ? "source-" : packed ? "packed-" : paired ? "paired-" : selected ? "solo-" : "idle-") + Guid.NewGuid().ToString("N"));
+                (replace ? (providerOnly ? "replace-" : "shared-") : providerOnly ? "source-" : packed ? "packed-" : paired ? "paired-" : selected ? "solo-" : "idle-") + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
             var host = new GameObject("sensor-manager");
             var rig = new GameObject("rig");
@@ -110,15 +110,23 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 AssignSensor(scan, "_frameId", "eye");
                 var cloud = AttachPublisher<FoxglovePointCloudPublisher>(rig, manager, "/points");
                 AssignSensor(cloud, "_outputMode", packed ? PointCloudOutputMode.PackedPointCloud : PointCloudOutputMode.Raw);
+                if (replace)
+                {
+                    AssignSensor(cloud, "_enableMotionCompensation", true);
+                    AssignSensor(cloud, "_motionCompensationOutputPolicy", PointCloudMotionCompensationOutputPolicy.ReplaceOutput);
+                    AssignSensor(cloud, "_motionCompensationReferenceTime", PointCloudMotionCompensationReferenceTime.ScanEnd);
+                }
                 var nativeCloud = new List<float>();
                 var nativeFrames = 0;
                 ulong nativeCloudTime = 0;
+                bool nativeDeskewed = false;
                 if (packed && !providerOnly)
                 {
                     cloud.PackedPointCloudFrameReady += frame =>
                     {
                         nativeFrames++;
                         nativeCloudTime = frame.UnixNs;
+                        nativeDeskewed = frame.IsMotionCompensatedVisualization;
                         nativeCloud.AddRange(CloudPositions(frame.Data, checked((int)frame.PointStep)));
                     };
                 }
@@ -186,7 +194,11 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                     Assert.That(nativeFrames, Is.EqualTo(providerOnly ? 0 : 1));
                     if (!providerOnly)
                     {
-                        Assert.That(nativeCloudTime, Is.EqualTo(lidar.LastFrame.UnixNs));
+                        Assert.That(nativeDeskewed, Is.EqualTo(replace));
+                        if (replace)
+                            Assert.That(nativeCloudTime, Is.GreaterThan(lidar.LastFrame.UnixNs));
+                        else
+                            Assert.That(nativeCloudTime, Is.EqualTo(lidar.LastFrame.UnixNs));
                         Assert.That(nativeCloud.Count, Is.Positive);
                     }
                 }
@@ -221,7 +233,8 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 host.SetActive(false);
                 if (selected)
                     RerunSensorRecordings.Verify(root, paired, images.SingleOrDefault(), nativeImu.SingleOrDefault(),
-                        packed && !providerOnly ? nativeCloud.ToArray() : null, nativeCloudTime, unityFrame);
+                        packed && !providerOnly ? nativeCloud.ToArray() : null, nativeCloudTime, unityFrame,
+                        replace ? lidar.LastFrame.UnixNs : 0);
                 else
                     Assert.That(Directory.GetFiles(root), Is.Empty);
             }

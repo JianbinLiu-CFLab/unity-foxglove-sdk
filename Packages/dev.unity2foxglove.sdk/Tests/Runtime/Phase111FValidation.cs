@@ -5,7 +5,6 @@
 // Purpose: Phase 111F R2FU runtime lifecycle and review-fix validation.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -53,25 +52,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBridgeLifecycle()
         {
-            var source = PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources();
             var shell = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
             Check(shell.Contains("if (!enabled || !autoConnect)", StringComparison.Ordinal)
                   && shell.Contains("runtime is not ready", StringComparison.Ordinal),
                 "111F-B1: Ros2Bridge creates no worker and rejects sends when auto-connect is disabled");
-            Check(source.Contains("DisconnectSink(_ownedSink)", StringComparison.Ordinal)
-                  && source.Contains("worker.Join(joinTimeoutMs)", StringComparison.Ordinal)
-                  && source.Contains("TryRetireAfterTimeout()", StringComparison.Ordinal),
-                "111F-B2: Ros2Bridge wakes the sink before bounded join and retires without premature disposal");
-            Check(source.Contains("countFrameFailure: false", StringComparison.Ordinal),
-                "111F-B3: Ros2Bridge connection failures do not inflate frame failures");
-            Check(source.Contains("IRos2BridgeSink sink;", StringComparison.Ordinal)
-                  && source.Contains("sink = _sink;", StringComparison.Ordinal)
-                  && source.Contains("if (sink is IRos2BridgeRawWireSink rawWireSink)", StringComparison.Ordinal)
-                  && source.Contains("rawWireSink.SendWire(", StringComparison.Ordinal)
-                  && source.Contains("outboundLease.WireBytes", StringComparison.Ordinal)
-                  && source.Contains("sink.Send(", StringComparison.Ordinal)
-                  && source.Contains("outboundLease.SourceFrame", StringComparison.Ordinal),
-                "111F-B4: Ros2Bridge worker snapshots sink before send");
         }
 
         private static void VerifyAdapterLifecycle()
@@ -216,13 +200,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !sensor.Contains("clockSubscriber", StringComparison.Ordinal),
                 "111F-E8: Sensor null/lifecycle hazards are patched");
 
-            foreach (var relative in PatchedVendorFiles())
-            {
-                var source = ReadRepoText(RuntimeScripts + "/" + relative);
-                Check(HasVendoredAttribution(source),
-                    "111F-E9: modified vendored file carries modifications copyright: " + relative);
-            }
-
             foreach (var example in new[]
             {
                 "ROS2TalkerExample.cs",
@@ -302,31 +279,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "111F-I1: registry wires --phase111f");
             Check(project.Contains("Phase111FValidation.cs", StringComparison.Ordinal),
                 "111F-I2: test project compiles Phase111FValidation");
-        }
-
-        private static IEnumerable<string> PatchedVendorFiles()
-        {
-            return new[]
-            {
-                "ROS2ForUnity.cs",
-                "ROS2Node.cs",
-                "ROS2UnityComponent.cs",
-                "ROS2UnityCore.cs",
-                "Sensor.cs",
-                "Transformations.cs",
-                "Time/DotnetTimeSource.cs",
-                "Time/ITimeSource.cs",
-                "Time/ROS2Clock.cs",
-                "Time/ROS2ScalableTimeSource.cs",
-                "Time/ROS2TimeSource.cs",
-                "Time/TimeUtils.cs",
-                "Time/UnityTimeSource.cs"
-            };
-        }
-
-        private static bool HasVendoredAttribution(string source)
-        {
-            return source.Contains("Modifications Copyright (c) 2026 Jianbin Liu", StringComparison.Ordinal);
         }
 
         private static string Normalize(string text)

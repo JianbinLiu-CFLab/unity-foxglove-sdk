@@ -251,13 +251,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 "Phase184AcceptanceRoute.cs",
                 "Phase184AcceptanceText.cs",
-                "Phase184DegradedTargetRoute.cs",
+                "Phase184DegradedTargetRoute.Implementation.cs",
                 "Phase184FoxRunProfileAcceptance.Context.cs",
                 "Phase184FoxRunProfileAcceptance.Lifecycle.cs",
-                "Phase184FoxgloveProfileRoute.cs",
-                "Phase184MultiTargetRoute.cs",
-                "Phase184QosContractRoute.cs",
-                "Phase184StreamRoute.cs",
+                "Phase184FoxgloveProfileRoute.Implementation.cs",
+                "Phase184MultiTargetRoute.Implementation.cs",
+                "Phase184QosContractRoute.Implementation.cs",
+                "Phase184StreamRoute.Implementation.cs",
                 "Phase184TransportClientMarkerState.cs",
             };
             var actualSources = Directory.GetFiles(sectionDirectory, "*.cs", SearchOption.AllDirectories)

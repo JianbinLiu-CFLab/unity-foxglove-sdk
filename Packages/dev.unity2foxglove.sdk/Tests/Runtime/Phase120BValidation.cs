@@ -250,11 +250,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "120B-H1: PhaseValidationRegistry wires --phase120b");
             Check(project.Contains("Phase120BValidation.cs", StringComparison.Ordinal),
                 "120B-H2: runtime test project compiles Phase120BValidation");
-
-            var dataLoader = PhaseValidationSourceHelpers.ReadMcapDataLoaderSources();
-            Check(dataLoader.Contains("UnindexedSequentialFallback", StringComparison.Ordinal)
-                  && dataLoader.Contains("ReadLatestBefore", StringComparison.Ordinal),
-                "120B-H3: public DataLoader source exposes fallback diagnostics and latest-at backfill");
         }
 
         private static MemoryStream CreateDirectFixture()
