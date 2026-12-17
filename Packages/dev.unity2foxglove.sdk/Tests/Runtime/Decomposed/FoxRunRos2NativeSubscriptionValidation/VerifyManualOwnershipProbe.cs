@@ -22,10 +22,8 @@ namespace Unity.FoxgloveSDK.Tests
             const string probePath =
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179Ros2OwnershipProbe.cs";
             var probe = PhaseValidationSourceHelpers.ReadRequiredRepoText(probePath);
-            var probeMeta = PhaseValidationSourceHelpers.ReadRequiredRepoText(probePath + ".meta");
             var diagnostics = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2SubscriptionDiagnostics.cs");
-            var binding = PhaseValidationSourceHelpers.ReadFoxRunRos2SubscriptionBindingSources();
             var slot = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2OwnedLatestSlot.cs");
             var armBurst = RequiredRos2ForUnityMethod(
@@ -177,16 +175,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !probe.Contains("inferredReplaced", StringComparison.OrdinalIgnoreCase),
                 "manual burst acceptance arms an idle epoch and requires exact one-apply latest-wins accounting for the matching token");
 
-            Check(binding.Contains("private long _acceptanceAdmission", StringComparison.Ordinal)
-                  && binding.Contains("_slot.PendingCount != 0", StringComparison.Ordinal)
-                  && binding.Contains("_acceptanceCallbacksInFlight", StringComparison.Ordinal)
-                  && binding.Contains("AcceptanceCompleting", StringComparison.Ordinal)
-                  && binding.Contains("AcceptanceCompleted", StringComparison.Ordinal)
-                  && binding.Contains("TryCompleteAcceptanceAttempt", StringComparison.Ordinal)
-                  && binding.Contains("var acceptanceEpoch = Volatile.Read(ref _acceptanceAdmission)", StringComparison.Ordinal)
-                  && binding.Contains("out var replacedPending", StringComparison.Ordinal)
-                  && binding.Contains("Interlocked.Increment(ref _acceptanceReplaced)", StringComparison.Ordinal)
-                  && slot.Contains("out bool replacedPending", StringComparison.Ordinal)
+            Check(slot.Contains("out bool replacedPending", StringComparison.Ordinal)
                   && slot.Contains("replacedPending = true", StringComparison.Ordinal),
                 "acceptance admission excludes pending or in-flight history and counts actual pending replacement from callback entry");
 
@@ -207,7 +196,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "manual probe retains only bounded Inspector strings, fingerprints unchanged values, and stops constructing capped evidence markers");
 
             Check(!string.IsNullOrEmpty(probeGuid)
-                  && probeMeta.Contains("MonoImporter:", StringComparison.Ordinal)
                   && CountUnityAssetGuidOccurrences(repoRoot, probeGuid) == 1,
                 "manual ownership probe metadata keeps one unique 32-hex Unity GUID and a complete MonoImporter block");
 

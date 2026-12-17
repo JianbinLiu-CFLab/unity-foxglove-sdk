@@ -28,6 +28,7 @@ namespace Unity.FoxgloveSDK.Components
         private Thread _orphanedWorker;
         private volatile bool _workerStopping;
         private int _workerGeneration;
+        private int _workerEncodeCount;
         private int _encodeCapacity = 1;
         private int _completedCapacity = 1;
         private int _droppedCompletedCount;
@@ -318,6 +319,7 @@ namespace Unity.FoxgloveSDK.Components
                         if (request.JpegWorkerGeneration != workerGeneration)
                             continue;
 
+                        Interlocked.Increment(ref _workerEncodeCount);
                         var result = CameraJpegWorkerEncoder.EncodeJpegRequest(request);
                         if (!_workerStopping
                             && workerGeneration == WorkerGeneration

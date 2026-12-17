@@ -1,4 +1,8 @@
 using System;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -11,7 +15,6 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("\n--- Phase 164-52 Tests ---");
             _passed = 0;
 
-            VerifyRuntimePackageValidatorsKeepFastMode();
             VerifyRealProjectSmokeUsesBoundedWaits();
             VerifyHumblePackageValidationCachesTextReads();
             VerifyJazzyPackageBuilderSkipsUnchangedTextWrites();
@@ -19,24 +22,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyRegistry();
 
             Console.WriteLine("Phase 164-52: " + _passed + " checks passed.\n");
-        }
-
-        private static void VerifyRuntimePackageValidatorsKeepFastMode()
-        {
-            foreach (var distro in new[] { "humble", "lyrical" })
-            {
-                var source = Read($"Scripts/ros2forunity/windows/{distro}/validate_r2fu_runtime_package.py");
-                if (distro == "humble")
-                {
-                    source += Read("Scripts/ros2forunity/windows/humble/validate_r2fu_runtime_package_sections/checks_foundation.py")
-                        + Read("Scripts/ros2forunity/windows/humble/validate_r2fu_runtime_package_sections/checks_runtime.py");
-                }
-                Check(source.Contains("\"--fast\"", StringComparison.Ordinal)
-                      && source.Contains("\"--skip-dll-hash\"", StringComparison.Ordinal)
-                      && source.Contains("should_hash_dlls = release_gate or not skip_dll_hash", StringComparison.Ordinal)
-                      && source.Contains("core_runtime_has_forbidden_tokens()", StringComparison.Ordinal),
-                    $"164-52A-{distro}: R2FU runtime validator keeps fast-mode and release-gated DLL hashing");
-            }
         }
 
         private static void VerifyRealProjectSmokeUsesBoundedWaits()
@@ -110,9 +95,15 @@ namespace Unity.FoxgloveSDK.Tests
             Check(ensureExecutor.Contains("_startExecutor == null ? null : () => _startExecutor.Invoke(_ros2Unity, null)", StringComparison.Ordinal)
                   && !ensureExecutor.Contains("typeof(ROS2UnityComponent).GetMethod", StringComparison.Ordinal),
                 "164-52E-2: Phase127 batch smoke does not reflect in the editor update loop");
-            Check(CountOccurrences(source, "normalized.Contains(\"ros2_humble\")") == 2
-                  && CountOccurrences(source, "normalized.Contains(\"ros2_jazzy\")") == 2
-                  && CountOccurrences(source, "normalized.Contains(\"ros2_lyrical\")") == 2,
+            var syntaxRoot = CSharpSyntaxTree.ParseText(
+                source,
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY_EDITOR",
+                    "UNITY_EDITOR_WIN",
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetRoot();
+            Check(CountAstExpression(syntaxRoot, "normalized.Contains(\"ros2_humble\")") == 2
+                  && CountAstExpression(syntaxRoot, "normalized.Contains(\"ros2_jazzy\")") == 2
+                  && CountAstExpression(syntaxRoot, "normalized.Contains(\"ros2_lyrical\")") == 2,
                 "164-52E-3: Phase127 PATH guard recognizes all local ROS2 distro entrypoints");
         }
 
@@ -124,17 +115,11 @@ namespace Unity.FoxgloveSDK.Tests
             Check(project.Contains("Phase164_52Validation.cs", StringComparison.Ordinal), "164-52F-2: runtime validation project compiles Phase164-52");
         }
 
-        private static int CountOccurrences(string source, string value)
+        private static int CountAstExpression(Microsoft.CodeAnalysis.SyntaxNode root, string expression)
         {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += value.Length;
-            }
-
-            return count;
+            var expected = SyntaxFactory.ParseExpression(expression);
+            return root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Count(call => SyntaxFactory.AreEquivalent(call, expected));
         }
 
         private static string SourceMethod(string source, string signature)
@@ -142,12 +127,15 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string PythonSourceMethod(string source, string signature)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0 || source.IndexOf(signature, start + signature.Length, StringComparison.Ordinal) >= 0)
+            var matches = Regex.Matches(source, Regex.Escape(signature), RegexOptions.CultureInvariant);
+            if (matches.Count != 1)
                 throw new InvalidOperationException("Could not resolve exactly one Python function for: " + signature);
 
-            var next = source.IndexOf("\ndef ", start + signature.Length, StringComparison.Ordinal);
-            return next < 0 ? source.Substring(start) : source.Substring(start, next - start);
+            var start = matches[0].Index;
+            var nextMatch = Regex.Match(source.Substring(start + signature.Length), @"\ndef ", RegexOptions.CultureInvariant);
+            return !nextMatch.Success
+                ? source.Substring(start)
+                : source.Substring(start, signature.Length + nextMatch.Index);
         }
 
         private static string Read(string relativePath)

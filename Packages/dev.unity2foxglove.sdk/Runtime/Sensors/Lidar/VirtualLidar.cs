@@ -216,6 +216,7 @@ namespace Unity.FoxgloveSDK.Components
         private double _prevFixedTime;
         private double _scanColumnProgress;
         private double _activeScanStartPhysSeconds;
+        private bool _pausedForDemand;
         private int _scanColumnCursor;
         private int _scanColumnRayCursor;
         private PointCloudFrame _activeScanFrame;
@@ -408,6 +409,21 @@ namespace Unity.FoxgloveSDK.Components
                         ResetSensorGenerationState);
                 }
 
+                if (!FoxRunOrdinaryTransportFanout.SelectsFoxglove(_manager?.ActiveFoxRunTransportSession)
+                    && _pointCloudPublisher != null && !_drawDebugRays && !_pointCloudPublisher.HasLidarDemand())
+                {
+                    if (!_pausedForDemand)
+                    {
+                        ScanScheduler.DrainPendingScan();
+                        _pausedForDemand = true;
+                    }
+                    return;
+                }
+                if (_pausedForDemand)
+                {
+                    ResetSensorGenerationState();
+                    _pausedForDemand = false;
+                }
                 EnsureScanClock(Time.fixedTimeAsDouble);
 
                 ScanScheduler.ConsumePendingScan(

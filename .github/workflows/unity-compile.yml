@@ -573,7 +573,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: JianbinLiu-CFLab/unity-rerun-sdk
-          ref: 15b45af02d4a437dd620584dfa583db2fc5c0d17
+          ref: 24885ec0414a5c12588266a389cb53d55df0c406
           path: build/external/unity-rerun-sdk
           persist-credentials: false
 
@@ -599,8 +599,10 @@ jobs:
             build/226b/rerun-integration/summary.json
             build/226b/rerun-integration/*/*.log
             build/226b/rerun-integration/*/editmode-results.xml
+            build/226b/rerun-integration/*/sensors-*/playmode-results.xml
             build/226b/rerun-integration/**/*.rrd
             build/226b/rerun-integration/**/*.mcap
+            build/226b/rerun-integration/**/*.cdr
           if-no-files-found: warn
 
       - name: Clean temporary Rerun integration artifacts

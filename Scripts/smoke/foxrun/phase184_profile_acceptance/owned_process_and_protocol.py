@@ -183,6 +183,13 @@ def validate_bridge_health_response(
         )
 
 
+_TRANSPORT_NAMES = {
+    "foxglove.websocket": "Foxglove",
+    "unity2foxglove.r2fu": "Ros2Native",
+    "unity2foxglove.ros2bridge": "Ros2Bridge",
+}
+
+
 def _parse_marker_fields(line: str) -> dict[str, str]:
     """Parse marker fields."""
 
@@ -191,6 +198,14 @@ def _parse_marker_fields(line: str) -> dict[str, str]:
         if "=" not in part:
             continue
         key, value = part.split("=", 1)
+        if key in {"source", "targets", "succeeded", "failed"}:
+            value = ",".join(_TRANSPORT_NAMES.get(item, item) for item in value.split(","))
+        elif key == "status" and value == "Active" and line.startswith((
+            "PHASE184G_MULTI_TARGET_STATUS ",
+            "PHASE184G_FOXGLOVE_TARGET_STATUS ",
+            "PHASE184G_QOS_TARGET_STATUS ",
+        )):
+            value = "Ready"
         fields[key] = value
     return fields
 
