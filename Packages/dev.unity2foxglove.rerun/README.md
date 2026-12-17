@@ -109,7 +109,10 @@ the first optical transform also records the rotation at capture time.
 Each repeated calibration adds a Pinhole row. If a different calibration
 arrives late, the next recorded sample restores the correct intrinsics
 at its original timestamp. Check the provider
-diagnostic `RERUN_SENSOR` for unsupported modes and invalid input. One
+diagnostic `RERUN_SENSOR` for unsupported modes and invalid input. It
+clears when a value of the rejected type is accepted, or 5 seconds after
+the last rejection, for example after a camera switches from H.264 to
+JPEG. One
 rejected shape rejects the scene update before writing. Queue saturation
 can still drop individual rows of a multi-row measurement.
 

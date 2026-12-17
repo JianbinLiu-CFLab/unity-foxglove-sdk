@@ -225,6 +225,34 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
         }
 
         [Fact]
+        public void SensorDiagnosticExpiresOnceTheRejectedModeStopsReporting()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    var now = 0L;
+                    output.Clock = () => now;
+                    string Diagnostic() => output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic?.Message;
+                    Assert.False(output.HasOrdinaryDemand(typeof(Msg.CompressedVideo)));
+                    now += RerunTransportSession.SensorRejectionLifetime;
+                    Assert.Contains("H.264", Diagnostic());
+
+                    Assert.False(output.HasOrdinaryDemand(typeof(Msg.CompressedVideo)));
+                    now += RerunTransportSession.SensorRejectionLifetime;
+                    Assert.Contains("H.264", Diagnostic());
+
+                    Assert.True(output.HasOrdinaryDemand(typeof(Msg.CompressedImage)));
+                    now += 1;
+                    Assert.Null(Diagnostic());
+                }
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
+        [Fact]
         public void StaleClearKeepsANewerRejectionOfTheSameType()
         {
             var output = SceneSession();
