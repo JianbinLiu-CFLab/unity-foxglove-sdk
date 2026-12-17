@@ -15,7 +15,7 @@ with the core version before publishing a release.
 {
   "dependencies": {
     "dev.unity2foxglove.sdk": "file:../../Packages/dev.unity2foxglove.sdk",
-    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#24885ec0414a5c12588266a389cb53d55df0c406",
+    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#1c184e88b1e0797452071c12855a1bf3417ee296",
     "dev.unity2foxglove.rerun": "file:../../Packages/dev.unity2foxglove.rerun"
   }
 }
