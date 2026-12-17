@@ -18,6 +18,7 @@ namespace Unity.FoxgloveSDK.Rerun
     internal sealed class RerunSensorMapper
     {
         private readonly Dictionary<string, ulong> _firstOpticalTime = new Dictionary<string, ulong>();
+        private readonly Dictionary<string, string> _sceneEntityFrames = new Dictionary<string, string>(StringComparer.Ordinal);
 
         internal static string UnsupportedMode(Type type)
         {
@@ -43,7 +44,8 @@ namespace Unity.FoxgloveSDK.Rerun
             switch (request.Value)
             {
                 case Msg.SceneUpdate scene:
-                    return RerunScenePrimitiveMapper.Write(output, scene, request.Topic, time, queueBudget, request.UnityLeftHanded);
+                    return RerunScenePrimitiveMapper.Write(output, scene, request.Topic, time, queueBudget,
+                        request.UnityLeftHanded, _sceneEntityFrames);
                 case Msg.PointCloud cloud:
                     return RerunRangeSensorMapper.Cloud(output, cloud, request.Topic, time, queueBudget, request.UnityLeftHanded);
                 case PackedPointCloudFrame packed:

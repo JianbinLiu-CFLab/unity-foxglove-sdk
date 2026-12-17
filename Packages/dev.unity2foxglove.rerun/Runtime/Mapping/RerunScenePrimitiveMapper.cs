@@ -20,12 +20,14 @@ namespace Unity.FoxgloveSDK.Rerun
         }
 
         internal static Result Write(RerunOutputSession output, Msg.SceneUpdate scene,
-            string topic, RerunTimelineSnapshot time, long budget, bool unityLeftHanded)
+            string topic, RerunTimelineSnapshot time, long budget, bool unityLeftHanded,
+            Dictionary<string, string> entityFrames)
         {
             if (scene.Deletions.Count != 0 || scene.Entities.Count == 0)
                 return Result.Rejected("SceneUpdate requires geometry and does not support deletions.");
 
             var shapes = new Dictionary<string, Geometry>();
+            var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (var entity in scene.Entities)
             {
                 if (string.IsNullOrWhiteSpace(entity.Id) || string.IsNullOrWhiteSpace(entity.FrameId)
@@ -38,10 +40,10 @@ namespace Unity.FoxgloveSDK.Rerun
                 if (!entity.FrameLocked)
                     return Result.Rejected("Rerun scene geometry requires frame_locked=true to follow its frame.");
 
+                if (!ids.Add(entity.Id))
+                    return Result.Rejected("Duplicate scene entity in one update.");
                 var path = RerunSensorMapper.SensorPath(entity.FrameId, "scene", topic)
                     + "/" + RerunIngressMapper.FrameSegment(entity.Id);
-                if (shapes.ContainsKey(path))
-                    return Result.Rejected("Duplicate scene entity in one update.");
                 var geometry = new Geometry();
                 shapes.Add(path, geometry);
                 budget -= 64L * entity.Cubes.Count;
@@ -80,6 +82,19 @@ namespace Unity.FoxgloveSDK.Rerun
                     }
                     geometry.Lines.Add(new RerunLineStrip3D(vertices, rgba));
                 }
+            }
+
+            lock (entityFrames)
+            {
+                foreach (var entity in scene.Entities)
+                {
+                    if (entityFrames.TryGetValue(topic + "\n" + entity.Id, out var frame)
+                        && !string.Equals(frame, entity.FrameId, StringComparison.Ordinal))
+                        return Result.Rejected("Scene entity " + entity.Id + " must keep frame " + frame
+                            + " on this topic. Use a new entity ID for another frame.");
+                }
+                foreach (var entity in scene.Entities)
+                    entityFrames[topic + "\n" + entity.Id] = entity.FrameId;
             }
 
             foreach (var pair in shapes)

@@ -135,6 +135,47 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             finally { File.Delete(output.RecordingPath); }
         }
 
+        [Fact]
+        public void SceneEntityKeepsItsFirstFrameAndRejectedUpdatesBindNoFrames()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    var moved = SceneFixture();
+                    moved.FrameId = "map";
+                    var twice = new Msg.SceneUpdate { Entities = { SceneFixture(), moved } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, twice, 1).Rejected);
+                    Assert.Contains("Duplicate", output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic.Value.Message);
+
+                    var first = new Msg.SceneUpdate { Entities = { SceneFixture() } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, first, 2).Accepted);
+                    var fresh = SceneFixture();
+                    fresh.Id = "fresh";
+                    fresh.FrameId = "map";
+                    var mixed = new Msg.SceneUpdate { Entities = { fresh, moved } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, mixed, 3).Rejected);
+                    Assert.Contains("must keep frame base", output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic.Value.Message);
+
+                    fresh.FrameId = "odom";
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output,
+                        new Msg.SceneUpdate { Entities = { fresh } }, 4).Accepted);
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, first, 5).Accepted);
+                }
+                var rows = RerunIngressRecording.Decode(output.RecordingPath);
+                Assert.Equal(new[]
+                {
+                    "frames/base/scene/front/arm_2F1/boxes", "frames/base/scene/front/arm_2F1/lines",
+                    "frames/odom/scene/front/fresh/boxes", "frames/odom/scene/front/fresh/lines",
+                    "frames/base/scene/front/arm_2F1/boxes", "frames/base/scene/front/arm_2F1/lines"
+                }, rows.ConvertAll(row => row.Entity));
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
         private static void VerifyReplacement(RecordBatch row, string path, string component, int tick, int count)
         {
             Assert.Equal("frames/base/scene/front/arm_2F1/" + path, row.Schema.Metadata["rerun:entity_path"]);
