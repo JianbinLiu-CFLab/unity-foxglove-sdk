@@ -224,6 +224,37 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             finally { File.Delete(output.RecordingPath); }
         }
 
+        [Fact]
+        public void StaleClearKeepsANewerRejectionOfTheSameType()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    string Diagnostic() => output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic?.Message;
+                    var entity = SceneFixture();
+                    entity.FrameLocked = false;
+                    var scene = new Msg.SceneUpdate { Entities = { entity } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 1).Rejected);
+                    var stale = output.CurrentSensorRejection;
+
+                    entity.FrameLocked = true;
+                    entity.Spheres.Add(new Msg.SpherePrimitive());
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 2).Rejected);
+                    output.ClearSensorRejection(stale, typeof(Msg.SceneUpdate));
+                    Assert.Contains("primitive", Diagnostic());
+
+                    output.ClearSensorRejection(output.CurrentSensorRejection, typeof(Msg.CompressedVideo));
+                    Assert.Contains("primitive", Diagnostic());
+                    output.ClearSensorRejection(output.CurrentSensorRejection, typeof(Msg.SceneUpdate));
+                    Assert.Null(Diagnostic());
+                }
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
         private static void VerifyReplacement(RecordBatch row, string path, string component, int tick, int count)
         {
             Assert.Equal("frames/base/scene/front/arm_2F1/" + path, row.Schema.Metadata["rerun:entity_path"]);

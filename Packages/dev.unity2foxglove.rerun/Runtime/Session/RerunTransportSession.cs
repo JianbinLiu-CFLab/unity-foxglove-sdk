@@ -7,6 +7,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Unity.RerunSDK.Core;
 
@@ -20,7 +21,7 @@ namespace Unity.FoxgloveSDK.Rerun
         IFoxRunPointCloudIngressAdmission,
         IFoxRunOrdinaryValueSession
     {
-        private sealed class SensorRejection
+        internal sealed class SensorRejection
         {
             internal SensorRejection(Type valueType, string reason)
             {
@@ -33,7 +34,7 @@ namespace Unity.FoxgloveSDK.Rerun
         }
 
         private readonly RerunSensorMapper _sensors = new RerunSensorMapper();
-        private volatile SensorRejection _sensorRejection;
+        private SensorRejection _sensorRejection;
         private readonly Func<bool> _ingressEnabled;
         private readonly RerunMappingRegistry _mappings;
         private readonly long _queueBudget;
@@ -145,7 +146,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 : new FoxRunTransportDiagnostic(
                     "RERUN_OUTPUT",
                     diagnostics.LastError);
-            var rejection = _sensorRejection?.Reason;
+            var rejection = CurrentSensorRejection?.Reason;
             if (!diagnostic.HasValue && rejection != null)
                 diagnostic = new FoxRunTransportDiagnostic("RERUN_SENSOR", rejection);
             var publishSelected =
@@ -239,7 +240,7 @@ namespace Unity.FoxgloveSDK.Rerun
             var reason = RerunSensorMapper.UnsupportedMode(valueType);
             if (reason == null)
                 return true;
-            _sensorRejection = new SensorRejection(valueType, reason);
+            Volatile.Write(ref _sensorRejection, new SensorRejection(valueType, reason));
             return false;
         }
 
@@ -262,11 +263,19 @@ namespace Unity.FoxgloveSDK.Rerun
                 result = _sensors.Write(output, in request, time, _queueBudget);
             var valueType = request.Value.GetType();
             if (result.State == FoxRunTransportRouteResultState.Rejected)
-                _sensorRejection = new SensorRejection(valueType, result.Reason);
-            else if (result.State == FoxRunTransportRouteResultState.Accepted
-                && _sensorRejection?.ValueType == valueType)
-                _sensorRejection = null;
+                Volatile.Write(ref _sensorRejection, new SensorRejection(valueType, result.Reason));
+            else if (result.State == FoxRunTransportRouteResultState.Accepted)
+                ClearSensorRejection(CurrentSensorRejection, valueType);
             return true;
+        }
+
+        internal SensorRejection CurrentSensorRejection => Volatile.Read(ref _sensorRejection);
+
+        /// <summary>Clears <paramref name="observed"/> only if it is still current, so a newer rejection survives.</summary>
+        internal void ClearSensorRejection(SensorRejection observed, Type valueType)
+        {
+            if (observed != null && observed.ValueType == valueType)
+                Interlocked.CompareExchange(ref _sensorRejection, null, observed);
         }
 
         public bool TryMap(
