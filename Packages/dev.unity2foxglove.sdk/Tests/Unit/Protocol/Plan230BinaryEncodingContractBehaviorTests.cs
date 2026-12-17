@@ -2,7 +2,7 @@ using System;
 using Unity.FoxgloveSDK.Protocol;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Protocol
+namespace Unity.FoxgloveSDK.UnitTests.Plan230
 {
     public sealed class Plan230BinaryEncodingContractBehaviorTests
     {
