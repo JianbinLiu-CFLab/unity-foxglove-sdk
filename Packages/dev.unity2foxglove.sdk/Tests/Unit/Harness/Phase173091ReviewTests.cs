@@ -76,6 +76,24 @@ namespace Unity.FoxgloveSDK.UnitTests
 
             var (exitCode, output) = RunR2fuBuilderDepsHashPythonTests();
             Assert.True(exitCode == 0, "R2FU builder deps.json sha512 regression tests failed:\n" + output);
+
+            var outputLines = output
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Select(l => l.Trim())
+                .Where(l => l.Length > 0)
+                .ToArray();
+            Assert.True(
+                outputLines.Any(l => l.StartsWith("Ran 3 tests in ", StringComparison.Ordinal)),
+                "Expected exactly 3 distro deps.json sha512 tests to execute:\n" + output);
+            Assert.Equal("OK", outputLines[outputLines.Length - 1]);
+            Assert.Equal(3, outputLines.Count(l => l.EndsWith(" ... ok", StringComparison.Ordinal)));
+            foreach (var distro in new[] { "humble", "jazzy", "lyrical" })
+            {
+                var expectedPrefix = "test_patch_deps_json_sha512_updates_inventory_hash (Scripts.ros2forunity.windows." + distro + ".";
+                Assert.True(
+                    outputLines.Any(l => l.StartsWith(expectedPrefix, StringComparison.Ordinal)),
+                    "Expected verbose execution output for distro " + distro + ":\n" + output);
+            }
         }
 
         private static (int ExitCode, string Output) RunR2fuBuilderDepsHashPythonTests()
@@ -99,11 +117,9 @@ namespace Unity.FoxgloveSDK.UnitTests
                     psi.ArgumentList.Add("-B");
                     psi.ArgumentList.Add("-m");
                     psi.ArgumentList.Add("unittest");
-                    psi.ArgumentList.Add("Scripts.ros2forunity.windows.humble.regression_checks.test_build_r2fu_runtime_package");
-                    psi.ArgumentList.Add("Scripts.ros2forunity.windows.jazzy.regression_checks.test_build_r2fu_runtime_package");
-                    psi.ArgumentList.Add("Scripts.ros2forunity.windows.lyrical.regression_checks.test_build_r2fu_runtime_package");
-                    psi.ArgumentList.Add("-k");
-                    psi.ArgumentList.Add("test_patch_deps_json_sha512_updates_inventory_hash");
+                    psi.ArgumentList.Add("Scripts.ros2forunity.windows.humble.regression_checks.test_build_r2fu_runtime_package.RuntimePackageExtractionTests.test_patch_deps_json_sha512_updates_inventory_hash");
+                    psi.ArgumentList.Add("Scripts.ros2forunity.windows.jazzy.regression_checks.test_build_r2fu_runtime_package.RuntimePackageExtractionTests.test_patch_deps_json_sha512_updates_inventory_hash");
+                    psi.ArgumentList.Add("Scripts.ros2forunity.windows.lyrical.regression_checks.test_build_r2fu_runtime_package.RuntimePackageExtractionTests.test_patch_deps_json_sha512_updates_inventory_hash");
                     psi.ArgumentList.Add("-v");
 
                     using var process = Process.Start(psi);
