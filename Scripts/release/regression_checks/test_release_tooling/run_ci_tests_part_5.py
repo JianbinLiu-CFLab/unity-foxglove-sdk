@@ -35,7 +35,7 @@ class _RunCiTestsPart5:
                                 self.assertEqual(0, self.run_ci.main())
 
                 restore.assert_called_once_with(project, restore_label, props, fatal=False)
-                run.assert_called_once_with(command, run_label)
+                run.assert_called_once_with(command, run_label, **self._native_run_kwargs(selector))
                 fallback.assert_not_called()
                 self.assertIn("--no-restore", command)
                 isolated_roots = [
@@ -98,9 +98,34 @@ class _RunCiTestsPart5:
                                 self.assertEqual(1, self.run_ci.main())
 
                 restore.assert_called_once_with(project, restore_label, props, fatal=False)
-                run.assert_called_once_with(command, run_label)
+                run.assert_called_once_with(command, run_label, **self._native_run_kwargs(selector))
                 self.assertIn("--no-restore", command)
                 fallback.assert_not_called()
+
+    def _native_run_kwargs(self, selector: str) -> dict[str, object]:
+        """Return the extra run() arguments one flat selector passes."""
+        return {"env": self.run_ci.native_xunit_environment()} if selector == "xunit-native" else {}
+
+    def test_native_xunit_environment_matches_the_windows_native_lane_path(self) -> None:
+        """Native xUnit should find rcl.dll the way windows-ros2-native.yml puts it on PATH."""
+        self.assertIsNone(self.run_ci.native_xunit_environment({"PATH": "base"}, windows=False))
+        plugins = (
+            self.run_ci.REPO_ROOT
+            / "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64"
+        )
+        self.assertTrue((plugins / "rcl.dll").is_file())
+        ros_root = Path("ros2-jazzy")
+        env = self.run_ci.native_xunit_environment(
+            {"PATH": "base", "PHASE186_ROS2_JAZZY_ROOT": str(ros_root)}, windows=True
+        )
+        self.assertEqual(
+            os.pathsep.join([str(plugins), str(ros_root / "bin"), str(ros_root / "Scripts"), "base"]),
+            env["PATH"],
+        )
+        self.assertEqual(
+            os.pathsep.join([str(plugins), "base"]),
+            self.run_ci.native_xunit_environment({"PATH": "base"}, windows=True)["PATH"],
+        )
 
     def test_flat_dotnet_lane_restore_failure_skips_the_no_restore_command(self) -> None:
         """Every failed explicit restore should fail its lane without running its test command."""

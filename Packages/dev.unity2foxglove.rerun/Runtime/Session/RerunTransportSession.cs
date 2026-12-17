@@ -10,6 +10,7 @@ using System.IO;
 using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Unity.RerunSDK.Core;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Unity.FoxgloveSDK.Rerun
 {
@@ -23,15 +24,22 @@ namespace Unity.FoxgloveSDK.Rerun
     {
         internal sealed class SensorRejection
         {
-            internal SensorRejection(Type valueType, string reason)
+            internal SensorRejection(Type valueType, string reason, long timestamp)
             {
                 ValueType = valueType;
                 Reason = reason;
+                Timestamp = timestamp;
             }
 
             internal readonly Type ValueType;
             internal readonly string Reason;
+            internal readonly long Timestamp;
         }
+
+        /// <summary>How long a sensor rejection stays reported after it was last seen, in Stopwatch ticks.</summary>
+        internal static readonly long SensorRejectionLifetime = Stopwatch.Frequency * 5;
+
+        internal Func<long> Clock = Stopwatch.GetTimestamp;
 
         private readonly RerunSensorMapper _sensors = new RerunSensorMapper();
         private SensorRejection _sensorRejection;
@@ -146,7 +154,10 @@ namespace Unity.FoxgloveSDK.Rerun
                 : new FoxRunTransportDiagnostic(
                     "RERUN_OUTPUT",
                     diagnostics.LastError);
-            var rejection = CurrentSensorRejection?.Reason;
+            var current = CurrentSensorRejection;
+            var rejection = current != null && Clock() - current.Timestamp <= SensorRejectionLifetime
+                ? current.Reason
+                : null;
             if (!diagnostic.HasValue && rejection != null)
                 diagnostic = new FoxRunTransportDiagnostic("RERUN_SENSOR", rejection);
             var publishSelected =
@@ -240,7 +251,7 @@ namespace Unity.FoxgloveSDK.Rerun
             var reason = RerunSensorMapper.UnsupportedMode(valueType);
             if (reason == null)
                 return true;
-            Volatile.Write(ref _sensorRejection, new SensorRejection(valueType, reason));
+            Volatile.Write(ref _sensorRejection, new SensorRejection(valueType, reason, Clock()));
             return false;
         }
 
@@ -263,7 +274,7 @@ namespace Unity.FoxgloveSDK.Rerun
                 result = _sensors.Write(output, in request, time, _queueBudget);
             var valueType = request.Value.GetType();
             if (result.State == FoxRunTransportRouteResultState.Rejected)
-                Volatile.Write(ref _sensorRejection, new SensorRejection(valueType, result.Reason));
+                Volatile.Write(ref _sensorRejection, new SensorRejection(valueType, result.Reason, Clock()));
             else if (result.State == FoxRunTransportRouteResultState.Accepted)
                 ClearSensorRejection(CurrentSensorRejection, valueType);
             return true;
