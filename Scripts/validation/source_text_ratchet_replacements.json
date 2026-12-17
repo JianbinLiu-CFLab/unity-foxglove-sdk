@@ -8993,6 +8993,33 @@
           "lane": "sdk-xunit"
         }
       ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_13Validation.cs",
+      "validation_flag": "--phase164-13",
+      "class": "HARNESS",
+      "base_signature": "5169e735dfbf0cd8f96614babfe525ee6afbf901b1728bfd256d222b6e15b17a",
+      "head_signature": "41e5b844832ebac66ff6761838cf81121e44d42d76c9941a268fc73a6c547218",
+      "reason": "Bind the exact Phase164-13 harness after retiring the reviewed binary encoding Class C predicates.",
+      "replacement": "Plan230 Core.Transport behavior migration harness."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_13Validation.cs",
+      "validation_flag": "--phase164-13",
+      "class": "HARNESS",
+      "base_signature": "5169e735dfbf0cd8f96614babfe525ee6afbf901b1728bfd256d222b6e15b17a",
+      "head_signature": "41e5b844832ebac66ff6761838cf81121e44d42d76c9941a268fc73a6c547218",
+      "reason": "Bind the exact Phase164-13 harness after retiring the reviewed binary encoding Class C predicates.",
+      "replacement": "Plan230 Core.Transport behavior migration harness."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_13Validation.cs",
+      "validation_flag": "--phase164-13",
+      "class": "HARNESS",
+      "base_signature": "5169e735dfbf0cd8f96614babfe525ee6afbf901b1728bfd256d222b6e15b17a",
+      "head_signature": "41e5b844832ebac66ff6761838cf81121e44d42d76c9941a268fc73a6c547218",
+      "reason": "Bind the exact Phase164-13 harness after retiring the reviewed binary encoding Class C predicates.",
+      "replacement": "Plan230 Core.Transport behavior migration harness."
     }
   ],
   "required_behavior_runs": {
