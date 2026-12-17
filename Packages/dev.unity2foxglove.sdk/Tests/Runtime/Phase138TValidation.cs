@@ -221,6 +221,15 @@ namespace Unity.FoxgloveSDK.Tests
             return end < start ? registry.Substring(start) : registry.Substring(start, end - start + 2);
         }
 
+        private static string ReadCameraPublisherSources()
+        {
+            var dir = RepoPath("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers");
+            var output = new StringBuilder();
+            foreach (var file in Directory.GetFiles(dir, "FoxgloveCameraPublisher*.cs"))
+                output.AppendLine(File.ReadAllText(file));
+            return output.ToString();
+        }
+
         private static void Check(bool condition, string label)
         {
             if (!condition)

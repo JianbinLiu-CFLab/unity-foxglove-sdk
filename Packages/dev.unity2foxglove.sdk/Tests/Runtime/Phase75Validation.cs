@@ -214,6 +214,35 @@ namespace Unity.FoxgloveSDK.Tests
             return value is bool b && b;
         }
 
+        private static string ReadCameraPublisherSources()
+        {
+            var root = FindRepoRoot();
+            if (root == null)
+                throw new DirectoryNotFoundException("Could not find repository root.");
+
+            var dir = Path.Combine(
+                root,
+                "Packages",
+                "dev.unity2foxglove.sdk",
+                "Runtime",
+                "Schemas",
+                "Proto",
+                "Publishers");
+            if (!Directory.Exists(dir))
+                throw new DirectoryNotFoundException("Camera publisher directory was not found.");
+
+            var files = new[]
+            {
+                Path.Combine(dir, "FoxgloveCameraPublisher.cs"),
+                Path.Combine(dir, "FoxgloveCameraPublisher.Video.cs")
+            };
+            foreach (var file in files)
+                if (!File.Exists(file))
+                    throw new FileNotFoundException("Required camera publisher source file was not found.", file);
+
+            return string.Join(Environment.NewLine, files.Select(File.ReadAllText));
+        }
+
         private static string ReadRepoText(string relativePath)
         {
             var root = FindRepoRoot();

@@ -327,6 +327,21 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string Read(string path) => PhaseValidationSourceHelpers.ReadRequiredRepoText(path);
 
+        private static string ReadCameraPublisherSources()
+        {
+            const string cacheKey = "FoxgloveCameraPublisher*.cs";
+            if (SourceCache.TryGetValue(cacheKey, out var cached))
+                return cached;
+
+            var dir = RepoPath("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers");
+            var output = new StringBuilder();
+            foreach (var file in Directory.GetFiles(dir, "FoxgloveCameraPublisher*.cs"))
+                output.AppendLine(File.ReadAllText(file));
+            var text = output.ToString();
+            SourceCache[cacheKey] = text;
+            return text;
+        }
+
         private static string RepoPath(string relativePath)
         {
             var root = Phase16Validation.FindRepoRoot()

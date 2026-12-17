@@ -356,5 +356,14 @@ namespace Unity.FoxgloveSDK.Tests
             using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 4096);
             return new SourceHygieneFile(hasUtf8Bom, reader.ReadToEnd());
         }
+
+        private static string ReadCameraPublisherSources()
+        {
+            const string dir = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers";
+            var output = new StringBuilder();
+            foreach (var file in Directory.GetFiles(dir, "FoxgloveCameraPublisher*.cs"))
+                output.AppendLine(File.ReadAllText(file));
+            return output.ToString();
+        }
 }
 }

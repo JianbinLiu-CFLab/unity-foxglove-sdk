@@ -127,7 +127,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             var path = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(path))
-                throw new FileNotFoundException("Required validation fixture is missing: " + relativePath, path);
+                throw new FileNotFoundException("[FAIL] missing source marker: " + relativePath, path);
 
             return File.ReadAllText(path);
         }
