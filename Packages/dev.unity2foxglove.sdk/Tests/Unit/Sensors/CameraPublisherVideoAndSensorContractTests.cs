@@ -184,7 +184,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains(rawOnlyBranch.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("PublishRawFrame(frameBytes, identity, takeOwnership: true)")));
 
-            var forbiddenRosTokens = new HashSet<string>(StringComparer.Ordinal) { "Ros2Cdr", "sensor_msgs", "tf2_msgs" };
+            var forbiddenRosFragments = new[] { "Ros2Cdr", "sensor_msgs", "tf2_msgs" };
             var coreCameraRoots = roots
                 .Concat(new[]
                 {
@@ -193,7 +193,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 });
             foreach (var root in coreCameraRoots)
             {
-                Assert.DoesNotContain(root.DescendantTokens(), token => forbiddenRosTokens.Contains(token.ValueText));
+                Assert.DoesNotContain(
+                    root.DescendantTokens().Where(token =>
+                        token.IsKind(SyntaxKind.IdentifierToken)
+                        || token.IsKind(SyntaxKind.StringLiteralToken)
+                        || token.IsKind(SyntaxKind.InterpolatedStringTextToken)
+                        || token.IsKind(SyntaxKind.SingleLineRawStringLiteralToken)
+                        || token.IsKind(SyntaxKind.MultiLineRawStringLiteralToken)),
+                    token => forbiddenRosFragments.Any(fragment =>
+                        token.ValueText.IndexOf(fragment, StringComparison.Ordinal) >= 0));
             }
         }
 

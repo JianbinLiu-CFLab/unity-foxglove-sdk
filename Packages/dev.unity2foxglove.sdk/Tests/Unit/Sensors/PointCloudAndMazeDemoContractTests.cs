@@ -85,30 +85,87 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains(partials.SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()),
                 call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_diagnostics.RecordPrepared(_logPerformanceDiagnostics, pointCount)")));
 
-            // Native Draco visualization publish rate cap.
+            var allMethods = partials.SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>()).ToArray();
+
+            // Native Draco visualization publish rate cap and caller wiring.
             var defaultCap = Assert.Single(declarators, v => v.Identifier.ValueText == "DefaultNativeDracoMaxPublishRateHz");
             Assert.True(SyntaxFactory.AreEquivalent(defaultCap.Initializer.Value, SyntaxFactory.ParseExpression("6f")));
             var rateCapField = Assert.Single(declarators, v => v.Identifier.ValueText == "_nativeDracoMaxPublishRateHz");
             Assert.True(SyntaxFactory.AreEquivalent(rateCapField.Initializer.Value, SyntaxFactory.ParseExpression("DefaultNativeDracoMaxPublishRateHz")));
             Assert.Contains("_lastNativeDracoPublishUnixNs", fieldNames);
-            Assert.Contains("ShouldQueueVirtualLidarDracoFrame", methodNames);
-            Assert.Contains(partials.SelectMany(r => r.DescendantNodes().OfType<BinaryExpressionSyntax>()),
-                bin => SyntaxFactory.AreEquivalent(bin, SyntaxFactory.ParseExpression("rateHz <= 0f")));
-            Assert.Contains(partials.SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()),
-                call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_diagnostics.RecordDracoRateSkip(_logPerformanceDiagnostics)")));
 
-            // Transform fallback suppression after source-driven frames.
+            var tryQueueDraco = Assert.Single(allMethods, m => m.Identifier.ValueText == "TryQueueVirtualLidarDracoFrame");
+            var rateGateGuard = Assert.Single(tryQueueDraco.DescendantNodes().OfType<IfStatementSyntax>(),
+                branch => SyntaxFactory.AreEquivalent(branch.Condition, SyntaxFactory.ParseExpression("!ShouldQueueVirtualLidarDracoFrame(unixNs)")));
+            Assert.Null(rateGateGuard.Else);
+            var rateGuardReturnPool = Assert.Single(rateGateGuard.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("VirtualLidarPointSnapshotPool.Return(points)")));
+            var rateGuardEarlyReturn = Assert.Single(rateGateGuard.Statement.DescendantNodes().OfType<ReturnStatementSyntax>(),
+                ret => ret.Expression != null && ret.Expression.IsKind(SyntaxKind.TrueLiteralExpression));
+            Assert.True(rateGuardReturnPool.Span.End < rateGuardEarlyReturn.SpanStart);
+            Assert.DoesNotContain(rateGateGuard.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                call => call.Expression is SimpleNameSyntax name && name.Identifier.ValueText == "QueueVirtualLidarDracoEncode");
+            var queueDracoCall = Assert.Single(tryQueueDraco.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                call => call.Expression is SimpleNameSyntax name && name.Identifier.ValueText == "QueueVirtualLidarDracoEncode");
+            Assert.True(rateGateGuard.Span.End < queueDracoCall.SpanStart);
+
+            var shouldQueueDraco = Assert.Single(allMethods, m => m.Identifier.ValueText == "ShouldQueueVirtualLidarDracoFrame");
+            var nonPositiveRateGuard = Assert.Single(shouldQueueDraco.DescendantNodes().OfType<IfStatementSyntax>(),
+                branch => SyntaxFactory.AreEquivalent(branch.Condition, SyntaxFactory.ParseExpression("rateHz <= 0f")));
+            Assert.Contains(nonPositiveRateGuard.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
+                ret => ret.Expression != null && ret.Expression.IsKind(SyntaxKind.TrueLiteralExpression));
+            var rateGateDecision = Assert.Single(shouldQueueDraco.DescendantNodes().OfType<IfStatementSyntax>(),
+                branch => SyntaxFactory.AreEquivalent(
+                    branch.Condition,
+                    SyntaxFactory.ParseExpression("!PointCloudPublishRateGate.ShouldPublish(ref _lastNativeDracoPublishUnixNs, timestampNs, intervalNs)")));
+            Assert.Contains(rateGateDecision.Statement.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>(),
+                call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_diagnostics.RecordDracoRateSkip(_logPerformanceDiagnostics)")));
+            Assert.Contains(rateGateDecision.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
+                ret => ret.Expression != null && ret.Expression.IsKind(SyntaxKind.FalseLiteralExpression));
+
+            // Transform fallback suppression after source-driven frames and caller wiring.
             Assert.Contains("_suppressTransformFallbackAfterSourceFrames", fieldNames);
-            Assert.Contains("MarkSourceDrivenPointCloud", methodNames);
-            Assert.Contains("ShouldSuppressTransformFallback", methodNames);
+            var markSourceDriven = Assert.Single(allMethods, m => m.Identifier.ValueText == "MarkSourceDrivenPointCloud");
+            Assert.Contains(markSourceDriven.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_publishState.MarkSourceDriven()")));
+            var shouldSuppressFallback = Assert.Single(allMethods, m => m.Identifier.ValueText == "ShouldSuppressTransformFallback");
+            Assert.NotNull(shouldSuppressFallback.ExpressionBody);
+            Assert.True(SyntaxFactory.AreEquivalent(
+                shouldSuppressFallback.ExpressionBody.Expression,
+                SyntaxFactory.ParseExpression("_publishState.ShouldSuppressTransformFallback(_suppressTransformFallbackAfterSourceFrames)")));
+
+            foreach (var sourceEntryName in new[] { "SetFrame", "PublishFrame" })
+            {
+                var entryMethod = Assert.Single(allMethods, m => m.Identifier.ValueText == sourceEntryName);
+                var markBranch = Assert.Single(entryMethod.DescendantNodes().OfType<IfStatementSyntax>(),
+                    branch => SyntaxFactory.AreEquivalent(branch.Condition, SyntaxFactory.ParseExpression("frame != null")));
+                Assert.Contains(markBranch.Statement.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>(),
+                    call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("MarkSourceDrivenPointCloud()")));
+            }
+            foreach (var lidarEntryName in new[] { "TryQueueVirtualLidarDracoFrame", "TryQueueVirtualLidarPackedPointCloudFrame" })
+            {
+                var entryMethod = Assert.Single(allMethods, m => m.Identifier.ValueText == lidarEntryName);
+                var markBranch = Assert.Single(entryMethod.DescendantNodes().OfType<IfStatementSyntax>(),
+                    branch => SyntaxFactory.AreEquivalent(branch.Condition, SyntaxFactory.ParseExpression("points != null && pointCount > 0")));
+                Assert.Contains(markBranch.Statement.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>(),
+                    call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("MarkSourceDrivenPointCloud()")));
+            }
+
             Assert.Contains(fields, f =>
                 f.Declaration.Type.ToString() == "TransformPointCloudSource"
                 && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_transformPointCloudSource"));
-            Assert.Contains(partials.SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()),
-                call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("_transformPointCloudSource.CreateFrameFromTransforms")));
-            Assert.Contains(partials.SelectMany(r => r.DescendantNodes().OfType<LiteralExpressionSyntax>())
+            var updateMethod = Assert.Single(allMethods, m => m.Identifier.ValueText == "Update");
+            var suppressFallbackGuard = Assert.Single(updateMethod.DescendantNodes().OfType<IfStatementSyntax>(),
+                branch => SyntaxFactory.AreEquivalent(branch.Condition, SyntaxFactory.ParseExpression("pendingFrame == null && ShouldSuppressTransformFallback()")));
+            Assert.Null(suppressFallbackGuard.Else);
+            Assert.Contains(suppressFallbackGuard.Statement.DescendantNodes().OfType<LiteralExpressionSyntax>()
                     .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression)),
                 lit => lit.Token.ValueText.IndexOf("PointCloud transform fallback suppressed", StringComparison.Ordinal) >= 0);
+            Assert.Contains(suppressFallbackGuard.Statement.DescendantNodes().OfType<ReturnStatementSyntax>(),
+                ret => ret.Expression == null);
+            var createTransformFallbackCall = Assert.Single(updateMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("_transformPointCloudSource.CreateFrameFromTransforms")));
+            Assert.True(suppressFallbackGuard.Span.End < createTransformFallbackCall.SpanStart);
 
             // Opt-in diagnostics are never auto-enabled in publisher code.
             Assert.DoesNotContain(partials.SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()),
