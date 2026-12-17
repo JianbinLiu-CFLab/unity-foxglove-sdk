@@ -392,6 +392,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(Regex.IsMatch(error.Message, Regex.Escape("subdir/unexpected.test.ts"), RegexOptions.CultureInvariant), error.Message);
         }
 
+        [Fact]
+        public void ConsolePhaseRemovalCheckRejectsLingeringSourceFileOnDisk()
+        {
+            using var temporary = new TemporaryFixtureDirectory();
+            var lingeringFile = Path.Combine(temporary.Path, "LingeringRetiredValidation.cs");
+            File.WriteAllText(lingeringFile, "// lingering retired validation fixture");
+
+            var error = Assert.Throws<Xunit.Sdk.XunitException>(
+                () => TestSources.AssertConsolePhaseRemoved(
+                    lingeringFile,
+                    "--nonexistent-retired-phase-flag",
+                    "NonExistentRetiredValidation.Validate"));
+
+            Assert.StartsWith("Migrated console validation source still exists:", error.Message, StringComparison.Ordinal);
+        }
+
         private sealed class TemporaryFixtureDirectory : IDisposable
         {
             public TemporaryFixtureDirectory()

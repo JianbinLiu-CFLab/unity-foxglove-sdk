@@ -10,6 +10,9 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit.Sdk;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -147,10 +150,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     "Retired console validation still compiled in FoxgloveSdk.Tests.csproj: " + validationFile);
             }
 
-            var registry = Runtime("PhaseValidationRegistry.cs");
-            if (Regex.IsMatch(registry, "\"" + Regex.Escape(flag) + "\"", RegexOptions.CultureInvariant))
+            var removedPath = Path.Combine(
+                CachedRepoRoot,
+                "Packages",
+                "dev.unity2foxglove.sdk",
+                "Tests",
+                "Runtime",
+                validationFile);
+            if (File.Exists(removedPath))
+            {
+                throw new XunitException(
+                    "Migrated console validation source still exists: " + removedPath);
+            }
+
+            var registryRoot = CSharpSyntaxTree.ParseText(Runtime("PhaseValidationRegistry.cs")).GetRoot();
+            var hasFlag = registryRoot.DescendantNodes()
+                .OfType<LiteralExpressionSyntax>()
+                .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
+                    && string.Equals(lit.Token.ValueText, flag, StringComparison.Ordinal));
+            if (hasFlag)
                 throw new XunitException("Retired console validation flag still registered: " + flag);
-            if (Regex.IsMatch(registry, Regex.Escape(entryPoint), RegexOptions.CultureInvariant))
+
+            var expectedEntry = SyntaxFactory.ParseExpression(entryPoint);
+            var hasEntry = registryRoot.DescendantNodes()
+                .OfType<ExpressionSyntax>()
+                .Any(expr => SyntaxFactory.AreEquivalent(expr, expectedEntry));
+            if (hasEntry)
                 throw new XunitException("Retired console validation entry point still registered: " + entryPoint);
         }
 

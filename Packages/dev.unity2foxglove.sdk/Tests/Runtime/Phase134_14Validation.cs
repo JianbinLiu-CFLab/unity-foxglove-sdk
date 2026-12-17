@@ -82,22 +82,27 @@ namespace Unity.FoxgloveSDK.Tests
                     string.Equals(m.Identifier.ValueText, "TryEncode", StringComparison.Ordinal)
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword)));
-            var invocations = tryEncode?.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray()
-                ?? Array.Empty<InvocationExpressionSyntax>();
-            var validateCalls = invocations
-                .Where(inv => IsCallNamed(inv, "ValidateInputBudget") && inv.ArgumentList.Arguments.Count > 0)
-                .Select(inv => inv.SpanStart)
-                .ToArray();
-            var buildCalls = invocations
-                .Where(inv =>
-                    SyntaxFactory.AreEquivalent(inv.Expression, SyntaxFactory.ParseExpression("ArrayPool<float>.Shared.Rent"))
-                    || IsCallNamed(inv, "FillXyzArray"))
-                .Select(inv => inv.SpanStart)
-                .ToArray();
-            var validatePos = validateCalls.Length > 0 ? validateCalls.Max() : -1;
-            var buildPos = buildCalls.Length > 0 ? buildCalls.Min() : int.MaxValue;
+            var tryEncodeIndex = tryEncode != null ? tryEncode.SpanStart : -1;
+            var validateIndex = -1;
+            var buildIndex = int.MaxValue;
+            if (tryEncodeIndex >= 0)
+            {
+                var invocations = tryEncode.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+                var validateCalls = invocations
+                    .Where(inv => IsCallNamed(inv, "ValidateInputBudget") && inv.ArgumentList.Arguments.Count > 0)
+                    .Select(inv => inv.SpanStart)
+                    .ToArray();
+                var buildCalls = invocations
+                    .Where(inv =>
+                        SyntaxFactory.AreEquivalent(inv.Expression, SyntaxFactory.ParseExpression("ArrayPool<float>.Shared.Rent"))
+                        || IsCallNamed(inv, "FillXyzArray"))
+                    .Select(inv => inv.SpanStart)
+                    .ToArray();
+                validateIndex = validateCalls.Length > 0 ? validateCalls.Max() : -1;
+                buildIndex = buildCalls.Length > 0 ? buildCalls.Min() : int.MaxValue;
+            }
 
-            Check(tryEncode != null && validatePos >= 0 && buildPos != int.MaxValue && buildPos > validatePos,
+            Check(tryEncodeIndex >= 0 && validateIndex >= 0 && buildIndex != int.MaxValue && buildIndex > validateIndex,
                 "134-14C-1: TryEncode validates input budget before allocating XYZ scratch");
             Check(HasEquivalentExpression(root, "PointCloudPackedDataBuilder.MaxPackedDataBytes"),
                 "134-14C-2: native Draco source reuses packed point-cloud byte boundary");

@@ -7,8 +7,11 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
-using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
@@ -175,11 +178,72 @@ namespace Unity.FoxgloveSDK.Tests
             var model = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/"
                 + "SchemaManifest/Unity2FoxgloveSchemaManifestModel.cs");
+
+            var builderRoot = CSharpSyntaxTree.ParseText(builder).GetRoot();
+            var modelRoot = CSharpSyntaxTree.ParseText(model).GetRoot();
+
+            var builderHasRos2 = HasRoslynSyntaxTokenMatching(builderRoot, "Ros2", StringComparison.Ordinal);
+            var modelHasRos2 = HasRoslynSyntaxTokenMatching(modelRoot, "Ros2", StringComparison.Ordinal);
+            var builderHasCdr = HasRoslynSyntaxTokenMatching(builderRoot, "cdr", StringComparison.OrdinalIgnoreCase);
+
+            var memberFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            var reflectedMembers = typeof(Unity2FoxgloveSchemaManifestBuilder).GetMembers(memberFlags)
+                .Concat(typeof(Unity2FoxgloveSchemaManifest).GetMembers(memberFlags))
+                .Concat(typeof(Unity2FoxgloveSchemaManifestSections).GetMembers(memberFlags))
+                .Concat(typeof(Unity2FoxgloveSchemaManifestSectionHashes).GetMembers(memberFlags))
+                .Select(member => member.Name)
+                .ToArray();
+            var reflectedHasRos2 = reflectedMembers.Any(name => HasSubsequence(name, "Ros2", StringComparison.Ordinal));
+            var reflectedHasCdr = typeof(Unity2FoxgloveSchemaManifestBuilder).GetMembers(memberFlags)
+                .Any(member => HasSubsequence(member.Name, "cdr", StringComparison.OrdinalIgnoreCase));
+
             Check(
-                !Regex.IsMatch(builder, "Ros2", RegexOptions.CultureInvariant)
-                && !Regex.IsMatch(model, "Ros2", RegexOptions.CultureInvariant)
-                && !Regex.IsMatch(builder, "cdr", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+                !builderHasRos2
+                && !modelHasRos2
+                && !builderHasCdr
+                && !reflectedHasRos2
+                && !reflectedHasCdr,
                 "115-E1: core aggregate model and builder own no ROS/CDR section");
+        }
+
+        private static bool HasRoslynSyntaxTokenMatching(
+            SyntaxNode root,
+            string fragment,
+            StringComparison comparison)
+        {
+            if (root.DescendantNodes()
+                .OfType<UsingDirectiveSyntax>()
+                .Any(u => HasSubsequence(u.Name?.ToString() ?? string.Empty, fragment, comparison)))
+            {
+                return true;
+            }
+
+            foreach (var token in root.DescendantTokens())
+            {
+                if (token.IsKind(SyntaxKind.IdentifierToken)
+                    || token.IsKind(SyntaxKind.StringLiteralToken)
+                    || token.IsKind(SyntaxKind.InterpolatedStringTextToken))
+                {
+                    if (HasSubsequence(token.ValueText, fragment, comparison))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool HasSubsequence(string text, string value, StringComparison comparison)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(value) || value.Length > text.Length)
+                return false;
+            var limit = text.Length - value.Length;
+            for (var i = 0; i <= limit; i++)
+            {
+                if (string.Compare(text, i, value, 0, value.Length, comparison) == 0)
+                    return true;
+            }
+
+            return false;
         }
 
         private static FoxRunCanonicalManifest FixtureManifest()

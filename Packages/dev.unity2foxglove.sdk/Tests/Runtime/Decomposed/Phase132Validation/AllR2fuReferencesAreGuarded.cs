@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -78,19 +77,45 @@ namespace Unity.FoxgloveSDK.Tests
                                || file.EndsWith(".md", StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>
+        /// Multi-format token presence helper retained for Phase132Validation's mixed
+        /// JSON, Markdown, Python, and smoke-source checks.
+        /// </summary>
         private static bool AllTokens(string text, params string[] tokens)
         {
-            return tokens.All(token => Regex.IsMatch(text, Regex.Escape(token), RegexOptions.CultureInvariant));
+            return tokens.All(token => HasFragment(text, token, StringComparison.Ordinal));
         }
 
+        /// <summary>
+        /// Multi-format token presence helper retained for Phase132Validation's mixed
+        /// JSON, Markdown, Python, and smoke-source checks.
+        /// </summary>
         private static bool AllTokens(string text, IEnumerable<string> tokens)
         {
-            return tokens.All(token => Regex.IsMatch(text, Regex.Escape(token), RegexOptions.CultureInvariant));
+            return tokens.All(token => HasFragment(text, token, StringComparison.Ordinal));
         }
 
+        /// <summary>
+        /// Multi-format forbidden-token helper retained for Phase132Validation's mixed
+        /// JSON, Markdown, Python, and smoke-source checks.
+        /// </summary>
         private static bool ContainsAny(string text, IEnumerable<string> tokens)
         {
-            return tokens.Any(token => Regex.IsMatch(text, Regex.Escape(token), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+            return tokens.Any(token => HasFragment(text, token, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool HasFragment(string text, string value, StringComparison comparison)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(value) || value.Length > text.Length)
+                return false;
+            var limit = text.Length - value.Length;
+            for (var i = 0; i <= limit; i++)
+            {
+                if (string.Compare(text, i, value, 0, value.Length, comparison) == 0)
+                    return true;
+            }
+
+            return false;
         }
 
         private static bool RepoFileExists(string relativePath)
