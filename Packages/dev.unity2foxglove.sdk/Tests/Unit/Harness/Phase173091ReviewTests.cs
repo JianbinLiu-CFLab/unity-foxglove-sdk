@@ -5,7 +5,10 @@
 // Purpose: Phase 173-091 review regressions for DTO, profiler, R2FU, and Phase172 validation findings.
 
 using System;
+using System.Diagnostics;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
@@ -63,35 +66,68 @@ namespace Unity.FoxgloveSDK.UnitTests
         {
             foreach (var distro in new[] { "humble", "jazzy", "lyrical" })
             {
-                var test = TestSources.Text("Scripts/ros2forunity/windows/" + distro + "/regression_checks/test_build_r2fu_runtime_package.py");
-                if (distro == "lyrical")
-                {
-                    test += TestSources.Text("Scripts/ros2forunity/windows/lyrical/regression_checks/test_build_r2fu_runtime_package/foundation.py");
-                    test += TestSources.Text("Scripts/ros2forunity/windows/lyrical/regression_checks/test_build_r2fu_runtime_package/dependency_description_tests.py");
-                }
                 var builder = TestSources.Text("Scripts/ros2forunity/windows/" + distro + "/build_r2fu_runtime_package.py");
-
-                var testLines = test.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
                 var builderLines = builder.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
 
-                Assert.True(HasOrdinalPythonText(test, "Repo root resolution failed"));
-                Assert.True(testLines.Any(l => l.TrimStart().StartsWith("def test_patch_deps_json_sha512_updates_inventory_hash(", StringComparison.Ordinal)));
                 Assert.True(builderLines.Any(l => string.Equals(l.Trim(), "def sha512_file(path: Path) -> str:", StringComparison.Ordinal)));
                 Assert.True(builderLines.Any(l => string.Equals(l.Trim(), "def patch_deps_json_sha512(package: Path) -> None:", StringComparison.Ordinal)));
                 Assert.True(builderLines.Any(l => string.Equals(l.Trim(), "patch_deps_json_sha512(paths.package)", StringComparison.Ordinal)));
             }
+
+            var (exitCode, output) = RunR2fuBuilderDepsHashPythonTests();
+            Assert.True(exitCode == 0, "R2FU builder deps.json sha512 regression tests failed:\n" + output);
         }
 
-        private static bool HasOrdinalPythonText(string text, string expected)
+        private static (int ExitCode, string Output) RunR2fuBuilderDepsHashPythonTests()
         {
-            if (string.IsNullOrEmpty(expected) || text.Length < expected.Length)
-                return false;
-            for (var i = 0; i <= text.Length - expected.Length; i++)
+            var candidates = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+                ? new[] { "python", "python3" }
+                : new[] { "python3", "python" };
+            Exception lastError = null;
+            foreach (var executable in candidates)
             {
-                if (string.Compare(text, i, expected, 0, expected.Length, StringComparison.Ordinal) == 0)
-                    return true;
+                try
+                {
+                    var psi = new ProcessStartInfo(executable)
+                    {
+                        WorkingDirectory = TestSources.RepoRoot,
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        CreateNoWindow = true,
+                    };
+                    psi.ArgumentList.Add("-B");
+                    psi.ArgumentList.Add("-m");
+                    psi.ArgumentList.Add("unittest");
+                    psi.ArgumentList.Add("Scripts.ros2forunity.windows.humble.regression_checks.test_build_r2fu_runtime_package");
+                    psi.ArgumentList.Add("Scripts.ros2forunity.windows.jazzy.regression_checks.test_build_r2fu_runtime_package");
+                    psi.ArgumentList.Add("Scripts.ros2forunity.windows.lyrical.regression_checks.test_build_r2fu_runtime_package");
+                    psi.ArgumentList.Add("-k");
+                    psi.ArgumentList.Add("test_patch_deps_json_sha512_updates_inventory_hash");
+                    psi.ArgumentList.Add("-v");
+
+                    using var process = Process.Start(psi);
+                    if (process == null)
+                        continue;
+
+                    var stdoutTask = process.StandardOutput.ReadToEndAsync();
+                    var stderrTask = process.StandardError.ReadToEndAsync();
+                    if (!process.WaitForExit(30000))
+                    {
+                        try { process.Kill(entireProcessTree: true); } catch { }
+                        return (-1, "Timed out running R2FU builder deps.json sha512 Python tests.");
+                    }
+
+                    Task.WaitAll(new Task[] { stdoutTask, stderrTask }, 5000);
+                    return (process.ExitCode, stdoutTask.Result + "\n" + stderrTask.Result);
+                }
+                catch (Exception ex)
+                {
+                    lastError = ex;
+                }
             }
-            return false;
+
+            throw new InvalidOperationException("Could not launch python/python3 for R2FU builder regression tests.", lastError);
         }
     }
 }

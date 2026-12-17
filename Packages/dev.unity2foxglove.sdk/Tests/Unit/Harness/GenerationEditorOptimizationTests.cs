@@ -136,11 +136,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var exception = Assert.Throws<InvalidOperationException>(
                 () => FoxRunGenerationDescriptorJsonWriter.Write(model));
 
-            Assert.True(
-                HasOrdinalMessageText(
-                    exception.Message,
-                    "descriptor v" + FoxRunGenerationDescriptorConstants.DescriptorVersion),
-                "Unexpected exception message: " + exception.Message);
+            Assert.StartsWith(
+                "FoxRun descriptor v" + FoxRunGenerationDescriptorConstants.DescriptorVersion,
+                exception.Message,
+                StringComparison.Ordinal);
         }
 
         [Fact]
@@ -215,23 +214,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var error = Assert.ThrowsAny<Xunit.Sdk.XunitException>(
                 () => TestSources.Slice("alpha\nbeta", "alpha", "missing"));
 
-            Assert.True(
-                HasOrdinalMessageText(
-                    error.Message,
-                    "Could not locate source slice end: missing"),
-                "Unexpected slice error message: " + error.Message);
-        }
-
-        private static bool HasOrdinalMessageText(string message, string expected)
-        {
-            if (string.IsNullOrEmpty(expected) || message.Length < expected.Length)
-                return false;
-            for (var i = 0; i <= message.Length - expected.Length; i++)
-            {
-                if (string.Compare(message, i, expected, 0, expected.Length, StringComparison.Ordinal) == 0)
-                    return true;
-            }
-            return false;
+            Assert.StartsWith(
+                "Could not locate source slice end: missing",
+                error.Message,
+                StringComparison.Ordinal);
         }
     }
 

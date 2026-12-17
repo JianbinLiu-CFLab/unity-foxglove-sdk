@@ -132,7 +132,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && p.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword))
                         && p.Type.ToString() == "INode"
                         && p.AccessorList != null
-                        && p.AccessorList.Accessors.Any(a => a.IsKind(SyntaxKind.GetAccessorDeclaration))));
+                        && p.AccessorList.Accessors.Count == 1
+                        && p.AccessorList.Accessors[0].IsKind(SyntaxKind.GetAccessorDeclaration)));
                 Assert.True(nodeRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                     .Any(a => SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("NativeNode"))
                         && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("node"))));

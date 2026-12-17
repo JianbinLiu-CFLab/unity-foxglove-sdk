@@ -86,7 +86,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var update = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Update" && m.ParameterList.Parameters.Count == 0);
             var parameterChanged = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText.StartsWith("OnParameterChanged", StringComparison.Ordinal));
+                .Single(m => m.Identifier.ValueText == "OnParameterChangedForRuntime"
+                    && m.ParameterList.Parameters.Count == 5
+                    && m.ParameterList.Parameters[0].Type?.ToString() == "FoxgloveRuntime"
+                    && m.ParameterList.Parameters[1].Type?.ToString() == "int"
+                    && m.ParameterList.Parameters[2].Type?.ToString() == "string"
+                    && m.ParameterList.Parameters[3].Type?.ToString() == "JToken"
+                    && m.ParameterList.Parameters[4].Type?.ToString() == "string");
+
+            Assert.True(initialize.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Any(a => a.IsKind(SyntaxKind.AddAssignmentExpression)
+                    && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("rt.Parameters.OnParameterChanged"))
+                    && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("parameterChangedHandler"))));
+            Assert.True(initialize.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Any(a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
+                    && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("rt.Parameters.OnParameterChanged"))
+                    && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("parameterChangedHandler"))));
+            Assert.True(initialize.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(
+                    c,
+                    SyntaxFactory.ParseExpression("OnParameterChangedForRuntime(rt, wiringGeneration, name, value, type)"))));
 
             Assert.True(initialize.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Any(v => v.Identifier.ValueText == "initialScale"
