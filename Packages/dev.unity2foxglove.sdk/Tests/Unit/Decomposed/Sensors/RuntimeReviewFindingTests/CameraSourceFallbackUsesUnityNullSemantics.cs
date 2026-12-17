@@ -7,8 +7,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Numerics;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Foxglove.Schemas;
 using Foxglove.Schemas.Video;
 using Unity.FoxgloveSDK.Components;
@@ -40,14 +44,17 @@ public sealed partial class RuntimeReviewFindingTests
                          "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs"
                      })
             {
-                var publisher = Text(relativePath);
-                var callback = publisher.IndexOf("private void OnReadbackComplete(", StringComparison.Ordinal);
-                Assert.True(callback >= 0, relativePath);
-                var destroyed = publisher.IndexOf("_destroyed", callback, StringComparison.Ordinal);
-                var active = publisher.IndexOf("isActiveAndEnabled", callback, StringComparison.Ordinal);
-
-                Assert.True(destroyed > callback && destroyed < active, relativePath);
-                Assert.Matches(@"^\s*\|\|", publisher.Substring(destroyed + "_destroyed".Length));
+                var root = CSharpSyntaxTree.ParseText(Text(relativePath)).GetRoot();
+                var callback = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == "OnReadbackComplete");
+                var guardIf = callback.DescendantNodes().OfType<IfStatementSyntax>()
+                    .FirstOrDefault(branch =>
+                        branch.Condition.DescendantNodesAndSelf().OfType<BinaryExpressionSyntax>()
+                            .Any(orExpr => orExpr.IsKind(SyntaxKind.LogicalOrExpression)
+                                && SyntaxFactory.AreEquivalent(orExpr.Left, SyntaxFactory.ParseExpression("_destroyed"))
+                                && orExpr.Right.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()
+                                    .Any(id => id.Identifier.ValueText == "isActiveAndEnabled")));
+                Assert.NotNull(guardIf);
             }
         }
 

@@ -138,16 +138,7 @@ public sealed partial class PointCloudHotPathAllocationTests
             => File.ReadAllText(Path.Combine(RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar)));
 
         private static int CountOccurrences(string source, string value)
-        {
-            var count = 0;
-            var offset = 0;
-            while ((offset = source.IndexOf(value, offset, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                offset += value.Length;
-            }
-            return count;
-        }
+            => string.IsNullOrEmpty(value) ? 0 : source.Split(new[] { value }, StringSplitOptions.None).Length - 1;
 
 
 

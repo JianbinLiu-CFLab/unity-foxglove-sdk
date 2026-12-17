@@ -30,9 +30,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             [InlineData("R2fuLyricalRuntimePackageValidation.cs", "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke.py", "def wait_for_marker(")]
             public void SplitPythonScannersUseDeclaredSourceSections(string validator, string facade, string signature)
             {
-                Assert.Contains("PhaseValidationSourceHelpers.ReadSplitPythonSource", TestSources.Runtime(validator), StringComparison.Ordinal);
-                var source = PhaseValidationSourceHelpers.ReadSplitPythonSource(facade);
-                Assert.Contains(signature, source, StringComparison.Ordinal);
+                var validatorRoot = CSharpSyntaxTree.ParseText(TestSources.Runtime(validator)).GetRoot();
+                Assert.True(validatorRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                    .Any(m => m.Expression is IdentifierNameSyntax id
+                        && id.Identifier.ValueText == "PhaseValidationSourceHelpers"
+                        && m.Name.Identifier.ValueText.StartsWith("ReadSplitPythonSource", StringComparison.Ordinal)));
+                var sourceLines = PhaseValidationSourceHelpers.ReadSplitPythonSource(facade)
+                    .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+                Assert.True(sourceLines.Any(line => line.TrimStart().StartsWith(signature, StringComparison.Ordinal)));
             }
 
             [Fact]
@@ -57,13 +62,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             [Fact]
             public void SchemaGeneratorFacadeDoesNotHideSectionMarkers()
             {
-                var facade = File.ReadAllText(Path.Combine(
+                var facadeLines = File.ReadAllText(Path.Combine(
                     PhaseValidationSourceHelpers.FindRequiredRepoRoot(),
-                    "Scripts/schema/generate_ros2_cdr_serializers.py"));
-                Assert.DoesNotContain("_SOURCE_READER_MARKERS", facade, StringComparison.Ordinal);
-                Assert.DoesNotContain("def capacity_hint_for_schema", facade, StringComparison.Ordinal);
-                Assert.DoesNotContain("def writer_for_field", facade, StringComparison.Ordinal);
-                Assert.DoesNotContain("def generate_serializers", facade, StringComparison.Ordinal);
+                    "Scripts/schema/generate_ros2_cdr_serializers.py"))
+                    .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+                Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("_SOURCE_READER_MARKERS", StringComparison.Ordinal)));
+                Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("def capacity_hint_for_schema", StringComparison.Ordinal)));
+                Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("def writer_for_field", StringComparison.Ordinal)));
+                Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("def generate_serializers", StringComparison.Ordinal)));
 
                 var source = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/schema/generate_ros2_cdr_serializers.py");
                 Assert.Contains("def capacity_hint_for_schema", source, StringComparison.Ordinal);
@@ -152,20 +158,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             private static HashSet<string> FindSplitAwareReaderMethods(string source)
             {
                 var names = new HashSet<string>(StringComparer.Ordinal);
-                foreach (Match match in Regex.Matches(
-                             source,
-                             "(?ms)(?:public|private|internal|protected|static|sealed|async|\\s)+string\\s+(?<name>[A-Za-z_]\\w*)\\s*\\([^)]*\\)\\s*(?:=>\\s*(?<expression>[^;]+);|\\{(?<body>.*?)\\})",
-                             RegexOptions.CultureInvariant))
+                var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+                var splitHelperCalls = new[]
                 {
-                    var body = match.Groups["expression"].Value + match.Groups["body"].Value;
-                    if (body.Contains("PhaseValidationSourceHelpers.ReadRequiredRepoText", StringComparison.Ordinal)
-                        || body.Contains("PhaseValidationSourceHelpers.ReadSplitPythonSource", StringComparison.Ordinal)
-                        || body.Contains("PhaseValidationSourceHelpers.ReadSplitPythonSourcePath", StringComparison.Ordinal))
-                        names.Add(match.Groups["name"].Value);
+                    SyntaxFactory.ParseExpression("PhaseValidationSourceHelpers.ReadRequiredRepoText"),
+                    SyntaxFactory.ParseExpression("PhaseValidationSourceHelpers.ReadSplitPythonSource"),
+                    SyntaxFactory.ParseExpression("PhaseValidationSourceHelpers.ReadSplitPythonSourcePath"),
+                };
+                foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
+                {
+                    if (method.ReturnType.ToString() != "string")
+                        continue;
+                    var callsSplitHelper = method.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                        .Any(m => splitHelperCalls.Any(expected => SyntaxFactory.AreEquivalent(m, expected)));
+                    if (callsSplitHelper)
+                        names.Add(method.Identifier.ValueText);
                 }
 
-                if (source.Contains("string ReadRepoText", StringComparison.Ordinal)
-                    && source.Contains("PhaseValidationSourceHelpers.ReadSplitPythonSourcePath", StringComparison.Ordinal))
+                var hasReadRepoText = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.ReturnType.ToString() == "string" && m.Identifier.ValueText == "ReadRepoText");
+                var usesSplitPath = root.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                    .Any(m => SyntaxFactory.AreEquivalent(m, splitHelperCalls[2]));
+                if (hasReadRepoText && usesSplitPath)
                     names.Add("ReadRepoText");
                 return names;
             }
@@ -285,15 +299,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             [Fact]
             public void FoxgloveRuntimeCompositionFailsClosedAndPreservesTrailingGateOrder()
             {
-                var helper = TestSources.ExtractMethod(
-                    TestSources.Runtime("PhaseValidationSourceHelpers.cs"),
-                    "public static string ReadFoxgloveRuntimeSources()");
-                Assert.Contains(
-                    "var fileNames = FoxgloveRuntimeSourceFileNames",
-                    helper,
-                    StringComparison.Ordinal);
-                Assert.Contains("expected.SetEquals(actual)", helper, StringComparison.Ordinal);
-                Assert.Contains("fileNames", helper, StringComparison.Ordinal);
+                var helperMethod = CSharpSyntaxTree.ParseText(TestSources.Runtime("PhaseValidationSourceHelpers.cs"))
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == "ReadFoxgloveRuntimeSources" && m.ParameterList.Parameters.Count == 0);
+                Assert.True(helperMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                    .Any(v => v.Identifier.ValueText == "fileNames"
+                        && v.Initializer != null
+                        && v.Initializer.Value.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()
+                            .Any(id => id.Identifier.ValueText == "FoxgloveRuntimeSourceFileNames")));
+                Assert.True(helperMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("expected.SetEquals(actual)"))));
+                Assert.True(helperMethod.DescendantNodes().OfType<IdentifierNameSyntax>()
+                    .Any(id => id.Identifier.ValueText == "fileNames"));
 
                 var source = TestSources.Text(
                     "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
@@ -462,57 +481,50 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             [Fact]
             public void SharedRos2ForUnitySubscriptionHubHelperReadsMonolithicFacade()
             {
-                var helper = TestSources.Runtime("Ros2ForUnitySubscriptionHubSourceComposer.cs");
-                Assert.Contains(
-                    "SourceFileNames",
-                    helper,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "TrimWrapperEnd",
-                    helper,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "TrimFragment",
-                    helper,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "Decomposed",
-                    helper,
-                    StringComparison.Ordinal);
-                var validation = TestSources.Runtime("R2fuNativeBridgeHotPathLifecycleValidation.cs");
-                Assert.Contains("WithPreprocessorSymbols(", validation, StringComparison.Ordinal);
-                Assert.Contains("\"UNITY2FOXGLOVE_ROS2_FOR_UNITY\"", validation, StringComparison.Ordinal);
-                Assert.Contains("\"UNITY_EDITOR_WIN\"", validation, StringComparison.Ordinal);
+                var helperRoot = CSharpSyntaxTree.ParseText(TestSources.Runtime("Ros2ForUnitySubscriptionHubSourceComposer.cs")).GetRoot();
+                Assert.True(helperRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                    .Any(v => v.Identifier.ValueText == "SourceFileNames"));
+                Assert.True(helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.Identifier.ValueText == "TrimWrapperEnd"));
+                Assert.True(helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.Identifier.ValueText == "TrimFragment"));
+                Assert.True(helperRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                    .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && lit.Token.ValueText == "Decomposed"));
+
+                var validationRoot = CSharpSyntaxTree.ParseText(TestSources.Runtime("R2fuNativeBridgeHotPathLifecycleValidation.cs")).GetRoot();
+                var preprocessorCall = validationRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .FirstOrDefault(c => c.Expression is MemberAccessExpressionSyntax m && m.Name.Identifier.ValueText == "WithPreprocessorSymbols");
+                Assert.NotNull(preprocessorCall);
+                var symbols = preprocessorCall.ArgumentList.Arguments
+                    .Select(a => a.Expression)
+                    .OfType<LiteralExpressionSyntax>()
+                    .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))
+                    .Select(lit => lit.Token.ValueText)
+                    .ToArray();
+                Assert.True(symbols.Any(s => s == "UNITY2FOXGLOVE_ROS2_FOR_UNITY"));
+                Assert.True(symbols.Any(s => s == "UNITY_EDITOR_WIN"));
             }
 
             [Fact]
             public void Ros2CustomCdrEmitterCompositionIgnoresTrailingBlankLines()
             {
-                var helper = TestSources.Runtime("PhaseValidationSourceHelpers.cs");
-                var method = TestSources.ExtractMethod(
-                    helper,
-                    "private static int FindRos2CustomCdrEmitterBodyEnd");
+                var helperRoot = CSharpSyntaxTree.ParseText(TestSources.Runtime("PhaseValidationSourceHelpers.cs")).GetRoot();
+                var method = helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == "FindRos2CustomCdrEmitterBodyEnd");
 
-                Assert.Contains(
-                    "string.IsNullOrWhiteSpace(lines[end - 1])",
-                    method,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "for (var brace = 0; brace < 2; brace++)",
-                    method,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "ReadRos2CustomCdrEmitterFacadeBody",
-                    helper,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "ReadRos2CustomCdrEmitterFragmentBody",
-                    helper,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "SearchOption.AllDirectories",
-                    helper,
-                    StringComparison.Ordinal);
+                Assert.True(method.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("string.IsNullOrWhiteSpace(lines[end - 1])"))));
+                Assert.True(method.DescendantNodes().OfType<ForStatementSyntax>()
+                    .Any(f => f.Declaration != null
+                        && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "brace")
+                        && f.Condition != null
+                        && SyntaxFactory.AreEquivalent(f.Condition, SyntaxFactory.ParseExpression("brace < 2"))));
+                Assert.True(helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.Identifier.ValueText == "ReadRos2CustomCdrEmitterFacadeBody"));
+                Assert.True(helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.Identifier.ValueText == "ReadRos2CustomCdrEmitterFragmentBody"));
+                Assert.True(helperRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                    .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("SearchOption.AllDirectories"))));
             }
 
             [Fact]
@@ -891,9 +903,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     ("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeHarnessTests.cs", "FoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethods"),
                 })
                 {
-                    var standalone = TestSources.Text(path);
-                    Assert.Contains("public ", standalone, StringComparison.Ordinal);
-                    Assert.Contains(methodName, standalone, StringComparison.Ordinal);
+                    var standaloneRoot = CSharpSyntaxTree.ParseText(TestSources.Text(path)).GetRoot();
+                    Assert.True(standaloneRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                        .Any(m => m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))
+                            && m.Identifier.ValueText == methodName));
                 }
             }
 

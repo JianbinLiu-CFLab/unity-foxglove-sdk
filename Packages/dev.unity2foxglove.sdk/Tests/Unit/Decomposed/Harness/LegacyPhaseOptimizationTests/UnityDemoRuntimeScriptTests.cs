@@ -7,6 +7,9 @@
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
@@ -42,9 +45,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("private Camera _camera;", mouseDrag, StringComparison.Ordinal);
             Assert.Contains("_camera = Camera.main;", mouseDrag, StringComparison.Ordinal);
             Assert.Contains("var cam = _camera;", mouseDrag, StringComparison.Ordinal);
-            Assert.Contains("#if ENABLE_INPUT_SYSTEM", status, StringComparison.Ordinal);
-            Assert.Contains("#elif ENABLE_LEGACY_INPUT_MANAGER", status, StringComparison.Ordinal);
-            Assert.Contains("WasKeyPressed", status, StringComparison.Ordinal);
+            var statusRoot = CSharpSyntaxTree.ParseText(
+                status,
+                CSharpParseOptions.Default.WithPreprocessorSymbols("ENABLE_INPUT_SYSTEM")).GetRoot();
+            var statusLegacyRoot = CSharpSyntaxTree.ParseText(
+                status,
+                CSharpParseOptions.Default.WithPreprocessorSymbols("ENABLE_LEGACY_INPUT_MANAGER")).GetRoot();
+            Assert.True(statusRoot.DescendantTrivia(descendIntoTrivia: true)
+                .Select(t => t.GetStructure())
+                .OfType<IfDirectiveTriviaSyntax>()
+                .Any(d => SyntaxFactory.AreEquivalent(d.Condition, SyntaxFactory.ParseExpression("ENABLE_INPUT_SYSTEM"))));
+            Assert.True(statusRoot.DescendantTrivia(descendIntoTrivia: true)
+                .Select(t => t.GetStructure())
+                .OfType<ElifDirectiveTriviaSyntax>()
+                .Any(d => SyntaxFactory.AreEquivalent(d.Condition, SyntaxFactory.ParseExpression("ENABLE_LEGACY_INPUT_MANAGER"))));
+            Assert.True(statusRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Concat(statusLegacyRoot.DescendantNodes().OfType<MethodDeclarationSyntax>())
+                .Any(m => m.Identifier.ValueText == "WasKeyPressed"));
             Assert.Contains("private Vector3 _position2;", testLog, StringComparison.Ordinal);
             Assert.DoesNotContain("public Vector3 position;", testLog, StringComparison.Ordinal);
             Assert.DoesNotContain("m_EditorClassIdentifier: Assembly-CSharp::FoxgloveDemoSetup\r\n  _manager: {fileID: 0}\r\n  _cube: {fileID: 0}", scene, StringComparison.Ordinal);
@@ -233,12 +250,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void VerifyRunInBackgroundRestore(string path)
         {
-            var source = TestSources.Text(path);
-            Assert.Contains("using Unity.FoxgloveSDK.Utilities;", source, StringComparison.Ordinal);
-            Assert.Contains("private RunInBackgroundLease _runInBackgroundLease;", source, StringComparison.Ordinal);
-            Assert.Contains("RunInBackgroundLease.Acquire(", source, StringComparison.Ordinal);
-            Assert.Contains("_runInBackgroundLease.Release()", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("_previousRunInBackground", source, StringComparison.Ordinal);
+            var root = CSharpSyntaxTree.ParseText(
+                TestSources.Text(path),
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY_EDITOR",
+                    "UNITY_EDITOR_WIN",
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetRoot();
+            Assert.True(root.DescendantNodes().OfType<UsingDirectiveSyntax>()
+                .Any(u => u.Name?.ToString() == "Unity.FoxgloveSDK.Utilities"));
+            Assert.True(root.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                .Any(f => f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
+                    && f.Declaration.Type.ToString() == "RunInBackgroundLease"
+                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_runInBackgroundLease")));
+            Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c.Expression, SyntaxFactory.ParseExpression("RunInBackgroundLease.Acquire"))));
+            Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("_runInBackgroundLease.Release()"))));
+            Assert.False(root.DescendantNodes().OfType<IdentifierNameSyntax>()
+                .Any(id => id.Identifier.ValueText == "_previousRunInBackground"));
         }
     }
 }

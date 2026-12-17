@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -14,78 +18,85 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ReplayEngineDocumentsOwnedTickBufferAndReaderOwnership()
         {
             var source = McapReplaySources();
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
             var reader = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
 
-            Assert.Contains("The returned list is owned and reused by this engine", source, StringComparison.Ordinal);
-            Assert.Contains("Consume it", source, StringComparison.Ordinal);
-            Assert.Contains("McapReader borrows the stream", source, StringComparison.Ordinal);
+            var comments = root.DescendantTrivia()
+                .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                    || t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                    || t.IsKind(SyntaxKind.MultiLineCommentTrivia))
+                .Select(t => t.ToFullString())
+                .ToArray();
+            Assert.True(comments.Any(c => HasOrdinalSubstring(c, "The returned list is owned and reused by this engine")));
+            Assert.True(comments.Any(c => HasOrdinalSubstring(c, "Consume it")));
+            Assert.True(comments.Any(c => HasOrdinalSubstring(c, "McapReader borrows the stream")));
             Assert.Contains("reader borrows the supplied stream", reader, StringComparison.Ordinal);
             Assert.Contains("public class McapReader : IDisposable", reader, StringComparison.Ordinal);
-            Assert.Contains("_reader?.Dispose();", source, StringComparison.Ordinal);
+
+            var conditionalCalls = root.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>().ToArray();
+            var readerDispose = conditionalCalls.FirstOrDefault(c =>
+                SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("_reader?.Dispose()")));
+            var streamDispose = conditionalCalls.FirstOrDefault(c =>
+                SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("_stream?.Dispose()")));
+            Assert.NotNull(readerDispose);
+            Assert.NotNull(streamDispose);
             Assert.True(
-                source.IndexOf("_reader?.Dispose();", StringComparison.Ordinal)
-                < source.IndexOf("_stream?.Dispose();", StringComparison.Ordinal),
+                readerDispose.SpanStart < streamDispose.SpanStart,
                 "McapReplayEngine should release reader-owned buffers before closing the borrowed stream.");
         }
 
         [Fact]
         public void ReplayHistoryUsesSortThenTrimInsteadOfPerMessageInsert()
         {
-            var source = McapReplaySources();
-            var history = SourceMethod(source, "public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages)");
+            var root = CSharpSyntaxTree.ParseText(McapReplaySources()).GetRoot();
+            var history = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "History" && m.ParameterList.Parameters.Count == 5);
 
-            Assert.Contains("result.Add(new McapMessage", history, StringComparison.Ordinal);
-            Assert.Contains("result.Sort(CompareMessages)", history, StringComparison.Ordinal);
-            Assert.Contains("TrimHistoryToLatestMessages(result, maxMessages)", history, StringComparison.Ordinal);
-            Assert.DoesNotContain("result.Insert(", history, StringComparison.Ordinal);
-            Assert.DoesNotContain("FindHistoryInsertIndex", source, StringComparison.Ordinal);
+            Assert.True(history.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c.Expression, SyntaxFactory.ParseExpression("result.Add"))
+                    && c.ArgumentList.Arguments.Any(a => a.Expression is ObjectCreationExpressionSyntax creation
+                        && creation.Type.ToString() == "McapMessage")));
+            Assert.True(history.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("result.Sort(CompareMessages)"))));
+            Assert.True(history.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("TrimHistoryToLatestMessages(result, maxMessages)"))));
+            Assert.False(history.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c.Expression, SyntaxFactory.ParseExpression("result.Insert"))));
+            Assert.False(root.DescendantNodes().OfType<IdentifierNameSyntax>()
+                .Any(id => id.Identifier.ValueText == "FindHistoryInsertIndex"));
+            Assert.False(root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "FindHistoryInsertIndex"));
         }
 
         [Fact]
         public void ReplaySourceCompositionPreservesOriginalMemberOrder()
         {
-            var source = McapReplaySources();
-            var markers = new[]
+            var root = CSharpSyntaxTree.ParseText(McapReplaySources()).GetRoot();
+            var members = root.DescendantNodes().OfType<MemberDeclarationSyntax>().ToArray();
+            var spans = new[]
             {
-                "public void Load(string filePath)",
-                "public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result)",
-                "private bool TryReadIndexedBoundedHistory(",
-                "private sealed class HistoryCandidate",
-                "private void SortPending()",
-                "private List<McapMessage> FinishTickResult(List<McapMessage> result)",
+                members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == "Load" && m.ParameterList.Parameters.Count == 1).SpanStart,
+                members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == "History" && m.ParameterList.Parameters.Count == 3).SpanStart,
+                members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == "TryReadIndexedBoundedHistory").SpanStart,
+                members.OfType<ClassDeclarationSyntax>().Single(c => c.Identifier.ValueText == "HistoryCandidate").SpanStart,
+                members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == "SortPending").SpanStart,
+                members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == "FinishTickResult").SpanStart,
             };
 
-            var prior = -1;
-            foreach (var marker in markers)
-            {
-                var current = source.IndexOf(marker, StringComparison.Ordinal);
-                Assert.True(current > prior, "Replay source order changed before: " + marker);
-                prior = current;
-            }
+            for (var i = 1; i < spans.Length; i++)
+                Assert.True(spans[i] > spans[i - 1], $"Replay member order changed at index {i}.");
         }
 
-        private static string SourceMethod(string source, string signature)
+        private static bool HasOrdinalSubstring(string haystack, string needle)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(start >= 0, "Missing method: " + signature);
-
-            var brace = source.IndexOf('{', start);
-            Assert.True(brace >= 0, "Missing method body: " + signature);
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
+            if (string.IsNullOrEmpty(needle) || haystack.Length < needle.Length)
+                return false;
+            for (var i = 0; i <= haystack.Length - needle.Length; i++)
             {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
+                if (string.Compare(haystack, i, needle, 0, needle.Length, StringComparison.Ordinal) == 0)
+                    return true;
             }
-
-            throw new InvalidOperationException("Unterminated method: " + signature);
+            return false;
         }
 
         private static string McapReplaySources()

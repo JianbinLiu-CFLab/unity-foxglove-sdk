@@ -6,7 +6,11 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
@@ -28,12 +32,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Ros2ForUnityTransformNativeBridge.cs"
             })
             {
-                var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + file);
-                Assert.Contains("readonly HashSet<int>", source, StringComparison.Ordinal);
-                Assert.Contains("readonly List<int>", source, StringComparison.Ordinal);
-                Assert.Contains(".Clear();", source, StringComparison.Ordinal);
-                Assert.DoesNotContain("var seen = new HashSet<int>();", source, StringComparison.Ordinal);
-                Assert.DoesNotContain("var stale = new List<int>();", source, StringComparison.Ordinal);
+                var root = CSharpSyntaxTree.ParseText(
+                    TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + file),
+                    CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetRoot();
+                var fields = root.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
+                var locals = root.DescendantNodes().OfType<VariableDeclaratorSyntax>().ToArray();
+                Assert.True(fields.Any(f =>
+                    f.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword))
+                    && f.Declaration.Type.ToString() == "HashSet<int>"));
+                Assert.True(fields.Any(f =>
+                    f.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword))
+                    && f.Declaration.Type.ToString() == "List<int>"));
+                Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => c.Expression is MemberAccessExpressionSyntax m
+                        && m.Name.Identifier.ValueText == "Clear"
+                        && c.ArgumentList.Arguments.Count == 0));
+                Assert.False(locals.Any(v => v.Identifier.ValueText == "seen"
+                    && v.Initializer != null
+                    && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("new HashSet<int>()"))));
+                Assert.False(locals.Any(v => v.Identifier.ValueText == "stale"
+                    && v.Initializer != null
+                    && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("new List<int>()"))));
             }
         }
 
