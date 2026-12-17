@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 // Phase16 validates generated-source provenance, so the runtime test project
 // links the Editor/Shared emitter source in FoxgloveSdk.Tests.csproj.
@@ -45,11 +46,14 @@ namespace Unity.FoxgloveSDK.Tests
             Assert(File.Exists(pkgJson), $"package.json exists at {pkgJson}");
 
             var json = File.ReadAllText(pkgJson);
-            Assert(json.Contains("\"name\": \"dev.unity2foxglove.sdk\""), "package.json name correct");
-            var packageVersion = ExtractPackageJsonString(json, "version");
-            Assert(packageVersion != null && PackageVersionRegex.IsMatch(packageVersion), "package.json version is valid semver");
-            Assert(json.Contains("\"displayName\": \"Unity2Foxglove SDK\""), "package.json displayName correct");
-            Assert(json.Contains("\"license\": \"Apache-2.0\""), "package.json license is Apache-2.0");
+            using (var pkgDoc = JsonDocument.Parse(json))
+            {
+                Assert(pkgDoc.RootElement.TryGetProperty("name", out var nameProp) && string.Equals(nameProp.GetString(), "dev.unity2foxglove.sdk", StringComparison.Ordinal), "package.json name correct");
+                var packageVersion = pkgDoc.RootElement.TryGetProperty("version", out var verProp) ? verProp.GetString() : null;
+                Assert(packageVersion != null && PackageVersionRegex.IsMatch(packageVersion), "package.json version is valid semver");
+                Assert(pkgDoc.RootElement.TryGetProperty("displayName", out var dispProp) && string.Equals(dispProp.GetString(), "Unity2Foxglove SDK", StringComparison.Ordinal), "package.json displayName correct");
+                Assert(pkgDoc.RootElement.TryGetProperty("license", out var licProp) && string.Equals(licProp.GetString(), "Apache-2.0", StringComparison.Ordinal), "package.json license is Apache-2.0");
+            }
 
             // --- 16A: LICENSE files ---
             var pkgLicense = Path.Combine(pkgDir, "LICENSE");
@@ -60,10 +64,10 @@ namespace Unity.FoxgloveSDK.Tests
             // --- 16C: .gitignore covers build artifacts ---
             var gitignorePath = Path.Combine(repoRoot, ".gitignore");
             Assert(File.Exists(gitignorePath), ".gitignore exists");
-            var gitignore = File.ReadAllText(gitignorePath);
-            Assert(gitignore.Contains("bin/") || gitignore.Contains("**/bin/"), ".gitignore covers bin/");
-            Assert(gitignore.Contains("obj/") || gitignore.Contains("**/obj/"), ".gitignore covers obj/");
-            Assert(gitignore.Contains("build/"), ".gitignore covers build/");
+            var gitignoreLines = File.ReadAllLines(gitignorePath).Select(l => l.Trim()).ToArray();
+            Assert(gitignoreLines.Any(l => string.Equals(l, "bin/", StringComparison.Ordinal) || string.Equals(l, "**/bin/", StringComparison.Ordinal) || Regex.IsMatch(l, @"(^|/)bin/$")), ".gitignore covers bin/");
+            Assert(gitignoreLines.Any(l => string.Equals(l, "obj/", StringComparison.Ordinal) || string.Equals(l, "**/obj/", StringComparison.Ordinal) || Regex.IsMatch(l, @"(^|/)obj/$")), ".gitignore covers obj/");
+            Assert(gitignoreLines.Any(l => string.Equals(l, "build/", StringComparison.Ordinal) || Regex.IsMatch(l, @"(^|/)build/$")), ".gitignore covers build/");
             ValidatePackageBuildOutputsAbsent(repoRoot);
 
             // --- 16D: CI workflows ---
@@ -75,8 +79,10 @@ namespace Unity.FoxgloveSDK.Tests
             // --- asmdef consistency ---
             var asmdefPath = Path.Combine(pkgDir, "Runtime", "Unity.FoxgloveSDK.asmdef");
             Assert(File.Exists(asmdefPath), "Runtime asmdef exists");
-            var asmdef = File.ReadAllText(asmdefPath);
-            Assert(asmdef.Contains("\"name\": \"Unity.FoxgloveSDK\""), "asmdef name matches namespace");
+            using (var asmdefDoc = JsonDocument.Parse(File.ReadAllText(asmdefPath)))
+            {
+                Assert(asmdefDoc.RootElement.TryGetProperty("name", out var asmName) && string.Equals(asmName.GetString(), "Unity.FoxgloveSDK", StringComparison.Ordinal), "asmdef name matches namespace");
+            }
 
             ValidateRepositoryHeaders(repoRoot);
             ValidateWorkflowScriptReferences(repoRoot);
@@ -136,17 +142,17 @@ namespace Unity.FoxgloveSDK.Tests
                 var path = Path.Combine(repoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
                 Assert(File.Exists(path), $"{relativePath} exists");
                 var text = PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
-                Assert(text.Contains("Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors."),
+                Assert(Regex.IsMatch(text, Regex.Escape("Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors."), RegexOptions.CultureInvariant),
                     $"{relativePath} has Unity2Foxglove copyright header");
-                Assert(text.Contains("SPDX-License-Identifier: Apache-2.0"),
+                Assert(Regex.IsMatch(text, Regex.Escape("SPDX-License-Identifier: Apache-2.0"), RegexOptions.CultureInvariant),
                     $"{relativePath} has Apache-2.0 SPDX header");
 
                 if (relativePath.EndsWith(".py", StringComparison.Ordinal))
                 {
-                    Assert(text.Contains("# Purpose:"), $"{relativePath} has purpose header");
-                    Assert(text.Contains("# Usage:"), $"{relativePath} has usage header");
-                    Assert(text.Contains("# Inputs:"), $"{relativePath} has inputs header");
-                    Assert(text.Contains("# Outputs:"), $"{relativePath} has outputs header");
+                    Assert(Regex.IsMatch(text, Regex.Escape("# Purpose:"), RegexOptions.CultureInvariant), $"{relativePath} has purpose header");
+                    Assert(Regex.IsMatch(text, Regex.Escape("# Usage:"), RegexOptions.CultureInvariant), $"{relativePath} has usage header");
+                    Assert(Regex.IsMatch(text, Regex.Escape("# Inputs:"), RegexOptions.CultureInvariant), $"{relativePath} has inputs header");
+                    Assert(Regex.IsMatch(text, Regex.Escape("# Outputs:"), RegexOptions.CultureInvariant), $"{relativePath} has outputs header");
                 }
             }
 

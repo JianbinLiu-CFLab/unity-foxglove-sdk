@@ -7,10 +7,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
@@ -243,25 +247,63 @@ namespace Unity.FoxgloveSDK.Tests
         {
             if (!TryReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs", out var source))
                 return;
-            Assert(source.Contains("OnReplayMessage(ReplayMessageContext context)", StringComparison.Ordinal)
-                && source.Contains("ResolveBehavior(context", StringComparison.Ordinal),
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var hasOnReplayMessage = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
+                string.Equals(m.Identifier.ValueText, "OnReplayMessage", StringComparison.Ordinal)
+                && m.ParameterList.Parameters.Count == 1
+                && string.Equals(m.ParameterList.Parameters[0].Type?.ToString(), "ReplayMessageContext", StringComparison.Ordinal)
+                && string.Equals(m.ParameterList.Parameters[0].Identifier.ValueText, "context", StringComparison.Ordinal));
+            var invocations = root.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var hasResolveBehavior = invocations.Any(inv =>
+                inv.Expression is IdentifierNameSyntax id
+                && string.Equals(id.Identifier.ValueText, "ResolveBehavior", StringComparison.Ordinal)
+                && inv.ArgumentList.Arguments.Count >= 1
+                && SyntaxFactory.AreEquivalent(inv.ArgumentList.Arguments[0].Expression, SyntaxFactory.ParseExpression("context")));
+            var memberAccesses = root.DescendantNodes().OfType<MemberAccessExpressionSyntax>().ToArray();
+            var hasFrameTransformPose = memberAccesses.Any(m =>
+                SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("ReplayChannelBehavior.FrameTransformPose")));
+            var hasScenePrimitivePose = memberAccesses.Any(m =>
+                SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("ReplayChannelBehavior.ScenePrimitivePose")));
+            var hasFrameTransformParse = invocations.Any(inv =>
+                inv.Expression is IdentifierNameSyntax id
+                && string.Equals(id.Identifier.ValueText, "ParseProtobuf", StringComparison.Ordinal)
+                && inv.ArgumentList.Arguments.Count >= 1
+                && inv.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax inner
+                && inner.Expression is IdentifierNameSyntax innerId
+                && string.Equals(innerId.Identifier.ValueText, "GetFrameTransformProtoTypeName", StringComparison.Ordinal));
+            var hasSceneUpdateParse = invocations.Any(inv =>
+                inv.Expression is IdentifierNameSyntax id
+                && string.Equals(id.Identifier.ValueText, "ParseProtobuf", StringComparison.Ordinal)
+                && inv.ArgumentList.Arguments.Count >= 1
+                && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
+                && string.Equals(lit.Token.ValueText, "Foxglove.SceneUpdate", StringComparison.Ordinal));
+            var hasGlobalFoxglove = root.DescendantNodes().OfType<AliasQualifiedNameSyntax>().Any(a =>
+                string.Equals(a.Alias.Identifier.ValueText, "global", StringComparison.Ordinal)
+                && string.Equals(a.Name.Identifier.ValueText, "Foxglove", StringComparison.Ordinal));
+
+            Assert(hasOnReplayMessage && hasResolveBehavior,
                 "Replay adapter routes by replay message context and behavior before protobuf parsing");
-            Assert(source.Contains("ReplayChannelBehavior.FrameTransformPose", StringComparison.Ordinal)
-                && source.Contains("ReplayChannelBehavior.ScenePrimitivePose", StringComparison.Ordinal),
+            Assert(hasFrameTransformPose && hasScenePrimitivePose,
                 "Replay adapter ignores non-pose replay messages through behavior classification");
-            Assert(source.Contains("ParseProtobuf(GetFrameTransformProtoTypeName", StringComparison.Ordinal),
+            Assert(hasFrameTransformParse,
                 "Replay adapter supports frame-transform protobuf payloads through optional assembly reflection");
-            Assert(source.Contains("ParseProtobuf(\"Foxglove.SceneUpdate\"", StringComparison.Ordinal),
+            Assert(hasSceneUpdateParse,
                 "Replay adapter supports scene-update protobuf payloads through optional assembly reflection");
-            Assert(!source.Contains("global::Foxglove.", StringComparison.Ordinal),
+            Assert(!hasGlobalFoxglove,
                 "Replay adapter does not directly reference the optional protobuf assembly");
         }
 
         static void TestReplayControllerSerializesReplayCursorAccess()
         {
             var source = PhaseValidationSourceHelpers.ReadReplayControllerSources();
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var hasLockField = root.DescendantNodes().OfType<FieldDeclarationSyntax>().Any(f =>
+                f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
+                && f.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword))
+                && SyntaxFactory.AreEquivalent(f.Declaration.Type, SyntaxFactory.ParseTypeName("object"))
+                && f.Declaration.Variables.Any(v => string.Equals(v.Identifier.ValueText, "_replayEngineLock", StringComparison.Ordinal)));
 
-            Assert(source.Contains("private readonly object _replayEngineLock", StringComparison.Ordinal),
+            Assert(hasLockField,
                 "Replay controller has a dedicated replay cursor synchronization lock");
             Assert(CountOccurrences(source, "lock (_replayEngineLock)") >= 5,
                 "Replay controller serializes Tick/Snapshot/Seek/Play/Pause access to the MCAP cursor");
@@ -275,13 +317,27 @@ namespace Unity.FoxgloveSDK.Tests
                 || !TryReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs", out var tickSource))
                 return;
 
-            Assert(playbackHandlerSource.Contains("_pendingPlaybackControls.Enqueue", StringComparison.Ordinal)
-                && playbackHandlerSource.Contains("public void Drain()", StringComparison.Ordinal)
-                && sessionSource.Contains("_playback.Drain()", StringComparison.Ordinal),
+            var handlerRoot = CSharpSyntaxTree.ParseText(playbackHandlerSource).GetRoot();
+            var sessionRoot = CSharpSyntaxTree.ParseText(sessionSource).GetRoot();
+            var tickRoot = CSharpSyntaxTree.ParseText(tickSource).GetRoot();
+            var hasEnqueue = handlerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv.Expression, SyntaxFactory.ParseExpression("_pendingPlaybackControls.Enqueue")));
+            var hasDrainMethod = handlerRoot.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
+                m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))
+                && string.Equals(m.Identifier.ValueText, "Drain", StringComparison.Ordinal)
+                && m.ParameterList.Parameters.Count == 0);
+            var hasSessionDrain = sessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("_playback.Drain()")));
+            var tickInvocations = tickRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var drainCall = tickInvocations.FirstOrDefault(inv =>
+                inv.Expression is IdentifierNameSyntax id && string.Equals(id.Identifier.ValueText, "DrainPlaybackControls", StringComparison.Ordinal)
+                || inv.Expression is MemberAccessExpressionSyntax ma && string.Equals(ma.Name.Identifier.ValueText, "DrainPlaybackControls", StringComparison.Ordinal));
+            var clockTickCall = tickInvocations.FirstOrDefault(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("playbackClock.Tick()")));
+
+            Assert(hasEnqueue && hasDrainMethod && hasSessionDrain,
                 "Playback control requests are queued by the transport thread and drained by runtime Tick");
-            var drainIndex = tickSource.IndexOf("DrainPlaybackControls()", StringComparison.Ordinal);
-            var clockTickIndex = tickSource.IndexOf("playbackClock.Tick()", StringComparison.Ordinal);
-            Assert(drainIndex >= 0 && clockTickIndex > drainIndex,
+            Assert(drainCall != null && clockTickCall != null && clockTickCall.SpanStart > drainCall.SpanStart,
                 "Runtime drains playback controls before advancing replay time");
         }
 

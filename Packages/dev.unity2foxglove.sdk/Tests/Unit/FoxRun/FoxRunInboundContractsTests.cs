@@ -1,26 +1,20 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/FoxRun
+// Purpose: FoxRun inbound JSON decoding, routing, and Roslyn AST token reader depth contracts.
 
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Reflection;
-using System.Runtime.Loader;
 using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
-using Unity.FoxgloveSDK.Core;
-using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Schemas;
-using Unity.FoxgloveSDK.SourceGenerators;
-using Unity.FoxgloveSDK.Transport;
-using Unity.FoxgloveSDK.UnitTests.Harness;
 using UnityEngine;
 using Xunit;
 
@@ -46,27 +40,13 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 Assert.True((bool)response["subscriptionsEnabled"]);
                 Assert.Empty(response["contracts"]);
                 Assert.Equal(1, router.Dispatch(topic, new byte[] { 49 }, "json", 0).StagedCount);
-                Assert.Contains("manifest", (string)response["catalogUnavailableReason"] ?? "", StringComparison.OrdinalIgnoreCase);
+                Assert.True(Regex.IsMatch((string)response["catalogUnavailableReason"] ?? string.Empty, "manifest", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
             }
             finally
             {
                 router.Unregister(input);
             }
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         [Fact]
         public void JsonDecoderReadsDeclaredVectorShape()
@@ -99,7 +79,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 
             Assert.False(ok);
             Assert.Equal(0, value);
-            Assert.Contains("unknown field", error, StringComparison.OrdinalIgnoreCase);
+            Assert.True(Regex.IsMatch(error ?? string.Empty, "unknown field", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
         }
 
         [Fact]
@@ -116,7 +96,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 
             Assert.False(ok);
             Assert.Equal(0f, value.z);
-            Assert.Contains("finite", error, StringComparison.OrdinalIgnoreCase);
+            Assert.True(Regex.IsMatch(error ?? string.Empty, "finite", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
         }
 
         [Fact]
@@ -158,7 +138,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 out var error);
 
             Assert.False(ok);
-            Assert.Contains("forbidden $type hint", error, StringComparison.Ordinal);
+            Assert.True(Regex.IsMatch(error ?? string.Empty, Regex.Escape("forbidden $type hint"), RegexOptions.CultureInvariant));
         }
 
         [Fact]
@@ -184,7 +164,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 
             Assert.False(ok);
             Assert.Null(value);
-            Assert.Contains("UTF-8", error, StringComparison.OrdinalIgnoreCase);
+            Assert.True(Regex.IsMatch(error ?? string.Empty, "UTF-8", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
         }
 
         [Fact]
@@ -210,7 +190,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 out var error);
 
             Assert.True(ok, error);
-            Assert.DoesNotContain("$type", encoded, StringComparison.Ordinal);
+            Assert.False(Regex.IsMatch(encoded, Regex.Escape("$type"), RegexOptions.CultureInvariant));
             Assert.NotNull(actual);
             Assert.Equal(expected.Count, actual.Count);
             Assert.Equal(expected.Kind, actual.Kind);
@@ -233,7 +213,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 out var error);
 
             Assert.False(ok);
-            Assert.Contains("$type", error, StringComparison.Ordinal);
+            Assert.True(Regex.IsMatch(error ?? string.Empty, Regex.Escape("$type"), RegexOptions.CultureInvariant));
         }
 
         [Fact]
@@ -254,7 +234,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 out var error);
 
             Assert.False(ok);
-            Assert.Contains("nesting", error, StringComparison.OrdinalIgnoreCase);
+            Assert.True(Regex.IsMatch(error ?? string.Empty, "nesting", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
         }
 
         [Fact]
@@ -264,16 +244,21 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/"
                 + "FoxRunInboundJson.cs");
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
 
-            Assert.Contains("new JsonTextReader", source, StringComparison.Ordinal);
-            Assert.Contains(
-                "MaxDepth = MaxTypeHintScanDepth",
-                source,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "JToken.Parse(json, LoadSettings)",
-                source,
-                StringComparison.Ordinal);
+            var readerCreations = root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
+                .Where(obj => string.Equals(obj.Type.ToString(), "JsonTextReader", StringComparison.Ordinal))
+                .ToArray();
+            Assert.NotEmpty(readerCreations);
+            Assert.True(root.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
+                SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("MaxDepth"))
+                && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("MaxTypeHintScanDepth")))
+                || root.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
+                    a.Left is MemberAccessExpressionSyntax ma
+                    && string.Equals(ma.Name.Identifier.ValueText, "MaxDepth", StringComparison.Ordinal)
+                    && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("MaxTypeHintScanDepth"))));
+            Assert.False(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("JToken.Parse(json, LoadSettings)"))));
         }
 
         [Fact]
@@ -297,7 +282,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var ok = FoxRunInboundJson.TryRead(payload, "key", out char _, out var error);
 
             Assert.False(ok);
-            Assert.Contains("single character", error, StringComparison.Ordinal);
+            Assert.True(Regex.IsMatch(error ?? string.Empty, Regex.Escape("single character"), RegexOptions.CultureInvariant));
         }
 
         [Fact]
@@ -340,6 +325,5 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             Assert.Equal(2, input.LastAppliedValue);
             Assert.Equal(0, router.Flush(nowSeconds: 3, inheritedSubscribeRateHz: 60));
         }
-
     }
 }

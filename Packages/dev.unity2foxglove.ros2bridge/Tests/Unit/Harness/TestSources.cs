@@ -9,11 +9,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Xunit;
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Xunit.Sdk;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
-    internal static class TestSources
+    internal static partial class TestSources
     {
         private static readonly string CachedRepoRoot = FindRepoRoot();
 
@@ -31,9 +35,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var path = Path.Combine(
                 CachedRepoRoot,
                 relativePath.Replace('/', Path.DirectorySeparatorChar));
-            Assert.True(
-                File.Exists(path),
-                "Source file not found: " + relativePath + " (" + path + ")");
+            if (!File.Exists(path))
+                throw new FileNotFoundException("Source file not found: " + relativePath + " (" + path + ")", path);
             var source = File.ReadAllText(path);
             var sectionDirectory = Path.Combine(
                 Path.GetDirectoryName(path)!,
@@ -82,7 +85,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var path = Path.Combine(
                 CachedRepoRoot,
                 relativePath.Replace('/', Path.DirectorySeparatorChar));
-            Assert.True(File.Exists(path), "Source file not found: " + relativePath + " (" + path + ")");
+            if (!File.Exists(path))
+                throw new FileNotFoundException("Source file not found: " + relativePath + " (" + path + ")", path);
 
             var sections = new List<string>();
             foreach (var line in File.ReadAllLines(path))
@@ -97,9 +101,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     var fragmentPath = Path.Combine(
                         Path.GetDirectoryName(path)!,
                         include.Replace('/', Path.DirectorySeparatorChar));
-                    Assert.True(
-                        File.Exists(fragmentPath),
-                        "Source fragment not found: " + fragmentPath);
+                    if (!File.Exists(fragmentPath))
+                        throw new FileNotFoundException("Source fragment not found: " + fragmentPath, fragmentPath);
                     sections.Add(File.ReadAllText(fragmentPath).TrimEnd('\r', '\n'));
                 }
                 else
@@ -116,13 +119,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var normalized = NormalizeLineEndings(source);
             var normalizedStart = NormalizeLineEndings(startText);
             var normalizedEnd = NormalizeLineEndings(endText);
-            var start = normalized.IndexOf(normalizedStart, StringComparison.Ordinal);
-            Assert.True(start >= 0, "Could not locate source slice start: " + startText);
+            var start = FindOrdinalOffset(normalized, normalizedStart, 0);
+            if (start < 0)
+                throw new XunitException("Could not locate source slice start: " + startText);
 
-            var end = normalized.IndexOf(
-                normalizedEnd,
-                start + normalizedStart.Length,
-                StringComparison.Ordinal);
+            var end = FindOrdinalOffset(normalized, normalizedEnd, start + normalizedStart.Length);
             if (end < 0)
                 end = normalized.Length;
 
@@ -134,13 +135,62 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             string flag,
             string entryPoint)
         {
-            Assert.DoesNotContain(
-                validationFile,
-                Runtime("FoxgloveSdk.Tests.csproj"),
-                StringComparison.Ordinal);
-            var registry = Runtime("PhaseValidationRegistry.cs");
-            Assert.DoesNotContain("\"" + flag + "\"", registry, StringComparison.Ordinal);
-            Assert.DoesNotContain(entryPoint, registry, StringComparison.Ordinal);
+            var csprojDoc = XDocument.Parse(Runtime("FoxgloveSdk.Tests.csproj"));
+            var compileIncludes = csprojDoc
+                .Descendants()
+                .Where(element => string.Equals(element.Name.LocalName, "Compile", StringComparison.Ordinal))
+                .Select(element => (element.Attribute("Include")?.Value ?? string.Empty).Replace('\\', '/'))
+                .ToArray();
+            var normalizedFile = validationFile.Replace('\\', '/');
+            if (compileIncludes.Any(include =>
+                    string.Equals(include, normalizedFile, StringComparison.Ordinal)
+                    || include.EndsWith("/" + normalizedFile, StringComparison.Ordinal)))
+            {
+                throw new XunitException(
+                    "Retired console validation still compiled in FoxgloveSdk.Tests.csproj: " + validationFile);
+            }
+
+            var removedPath = Path.Combine(
+                CachedRepoRoot,
+                "Packages",
+                "dev.unity2foxglove.sdk",
+                "Tests",
+                "Runtime",
+                validationFile);
+            if (File.Exists(removedPath))
+            {
+                throw new XunitException(
+                    "Migrated console validation source still exists: " + removedPath);
+            }
+
+            var registryRoot = CSharpSyntaxTree.ParseText(Runtime("PhaseValidationRegistry.cs")).GetRoot();
+            var hasFlag = registryRoot.DescendantNodes()
+                .OfType<LiteralExpressionSyntax>()
+                .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
+                    && string.Equals(lit.Token.ValueText, flag, StringComparison.Ordinal));
+            if (hasFlag)
+                throw new XunitException("Retired console validation flag still registered: " + flag);
+
+            var expectedEntry = SyntaxFactory.ParseExpression(entryPoint);
+            var hasEntry = registryRoot.DescendantNodes()
+                .OfType<ExpressionSyntax>()
+                .Any(expr => SyntaxFactory.AreEquivalent(expr, expectedEntry));
+            if (hasEntry)
+                throw new XunitException("Retired console validation entry point still registered: " + entryPoint);
+        }
+
+        private static int FindOrdinalOffset(string text, string value, int startIndex)
+        {
+            if (string.IsNullOrEmpty(value))
+                return startIndex;
+            var limit = text.Length - value.Length;
+            for (var i = startIndex; i <= limit; i++)
+            {
+                if (string.CompareOrdinal(text, i, value, 0, value.Length) == 0)
+                    return i;
+            }
+
+            return -1;
         }
 
         private static string NormalizeLineEndings(string text)

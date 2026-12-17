@@ -35,10 +35,10 @@ namespace Unity.FoxgloveSDK.Tests
             })
             {
                 var doc = ReadRepoText(path);
-                Check(doc.Contains(FoxRunSchemaMcapMetadata.MetadataName, StringComparison.Ordinal)
-                      && doc.Contains("globalManifestHash", StringComparison.Ordinal)
-                      && doc.Contains("mismatch", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("replay", StringComparison.OrdinalIgnoreCase),
+                Check(Regex.IsMatch(doc, Regex.Escape(FoxRunSchemaMcapMetadata.MetadataName), RegexOptions.CultureInvariant)
+                      && Regex.IsMatch(doc, Regex.Escape("globalManifestHash"), RegexOptions.CultureInvariant)
+                      && Regex.IsMatch(doc, "mismatch", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
+                      && Regex.IsMatch(doc, "replay", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
                     "114-G1: docs describe MCAP FoxRun schema metadata and replay mismatch guard: " + path);
             }
         }
