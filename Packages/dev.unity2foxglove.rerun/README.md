@@ -21,9 +21,10 @@ with the core version before publishing a release.
 }
 ```
 
-No published SDK release includes `IFoxRunOrdinaryValueSession` yet. Once one
-does, replace the local SDK path with that release version, as maintained by
-`Scripts/release/bump_version.py`.
+The adapter's `package.json` declares `"dev.unity2foxglove.sdk": "1.9.7"`,
+kept in step with the core version by `Scripts/release/bump_version.py`. It is
+not an install target: published v1.9.7 predates `IFoxRunOrdinaryValueSession`.
+Keep the local SDK path until a release that includes it is published.
 
 When `dev.unity2foxglove.sdk` and `dev.unity2rerun.sdk` are installed in the same Unity project, add the following scripting define symbol in **Project Settings -> Player -> Scripting Define Symbols** for your target platform:
 

@@ -15,18 +15,28 @@ namespace Unity.FoxgloveSDK.Rerun
     {
         private sealed class Geometry
         {
+            internal Geometry(string id, string frameId, string path)
+            {
+                Id = id;
+                FrameId = frameId;
+                Path = path;
+            }
+
+            internal readonly string Id;
+            internal readonly string FrameId;
+            internal readonly string Path;
             internal readonly List<RerunBox3D> Boxes = new List<RerunBox3D>();
             internal readonly List<RerunLineStrip3D> Lines = new List<RerunLineStrip3D>();
         }
 
         internal static Result Write(RerunOutputSession output, Msg.SceneUpdate scene,
             string topic, RerunTimelineSnapshot time, long budget, bool unityLeftHanded,
-            Dictionary<string, string> entityFrames)
+            Dictionary<(string Topic, string EntityId), string> entityFrames)
         {
             if (scene.Deletions.Count != 0 || scene.Entities.Count == 0)
                 return Result.Rejected("SceneUpdate requires geometry and does not support deletions.");
 
-            var shapes = new Dictionary<string, Geometry>();
+            var shapes = new List<Geometry>();
             var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (var entity in scene.Entities)
             {
@@ -44,8 +54,8 @@ namespace Unity.FoxgloveSDK.Rerun
                     return Result.Rejected("Duplicate scene entity in one update.");
                 var path = RerunSensorMapper.SensorPath(entity.FrameId, "scene", topic)
                     + "/" + RerunIngressMapper.FrameSegment(entity.Id);
-                var geometry = new Geometry();
-                shapes.Add(path, geometry);
+                var geometry = new Geometry(entity.Id, entity.FrameId, path);
+                shapes.Add(geometry);
                 budget -= 64L * entity.Cubes.Count;
                 if (budget < 0)
                     return Result.Rejected("Scene boxes exceed the Rerun queue budget.");
@@ -86,24 +96,21 @@ namespace Unity.FoxgloveSDK.Rerun
 
             lock (entityFrames)
             {
-                foreach (var entity in scene.Entities)
+                foreach (var g in shapes)
                 {
-                    if (entityFrames.TryGetValue(topic + "\n" + entity.Id, out var frame)
-                        && !string.Equals(frame, entity.FrameId, StringComparison.Ordinal))
-                        return Result.Rejected("Scene entity " + entity.Id + " must keep frame " + frame
+                    if (entityFrames.TryGetValue((topic, g.Id), out var frame)
+                        && !string.Equals(frame, g.FrameId, StringComparison.Ordinal))
+                        return Result.Rejected("Scene entity " + g.Id + " must keep frame " + frame
                             + " on this topic. Use a new entity ID for another frame.");
                 }
-                foreach (var entity in scene.Entities)
-                    entityFrames[topic + "\n" + entity.Id] = entity.FrameId;
-            }
-
-            foreach (var pair in shapes)
-            {
-                var g = pair.Value;
-                if (!output.WriteBoxes3D(pair.Key + "/boxes", g.Boxes, time))
-                    return RerunSensorMapper.Enqueued(output, false);
-                if (!output.WriteLineStrips3D(pair.Key + "/lines", g.Lines, time))
-                    return RerunSensorMapper.Enqueued(output, false);
+                foreach (var g in shapes)
+                {
+                    var boxes = output.WriteBoxes3D(g.Path + "/boxes", g.Boxes, time);
+                    if (boxes)
+                        entityFrames[(topic, g.Id)] = g.FrameId;
+                    if (!boxes || !output.WriteLineStrips3D(g.Path + "/lines", g.Lines, time))
+                        return RerunSensorMapper.Enqueued(output, false);
+                }
             }
             return Result.Accepted();
         }

@@ -18,7 +18,8 @@ namespace Unity.FoxgloveSDK.Rerun
     internal sealed class RerunSensorMapper
     {
         private readonly Dictionary<string, ulong> _firstOpticalTime = new Dictionary<string, ulong>();
-        private readonly Dictionary<string, string> _sceneEntityFrames = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<(string Topic, string EntityId), string> _sceneEntityFrames =
+            new Dictionary<(string Topic, string EntityId), string>();
 
         internal static string UnsupportedMode(Type type)
         {

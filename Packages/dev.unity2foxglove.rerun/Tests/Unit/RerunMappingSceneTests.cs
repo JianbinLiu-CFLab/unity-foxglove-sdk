@@ -176,6 +176,28 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             finally { File.Delete(output.RecordingPath); }
         }
 
+        [Fact]
+        public void SceneEntityThatNeverReachedTheQueueKeepsNoFrame()
+        {
+            var output = new RerunTransportSession(7, "shapes",
+                Path.Combine(Path.GetTempPath(), "shapes-full.rrd"), 32, 512L, 5000);
+            try
+            {
+                using (output)
+                {
+                    var entity = SceneFixture();
+                    var scene = new Msg.SceneUpdate { Entities = { entity } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 1).Failed);
+                    entity.FrameId = "map";
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 2).Failed);
+                    Assert.Contains("capacity", output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic.Value.Message);
+                    Assert.Equal(0, output.Diagnostics.Written);
+                }
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
         private static void VerifyReplacement(RecordBatch row, string path, string component, int tick, int count)
         {
             Assert.Equal("frames/base/scene/front/arm_2F1/" + path, row.Schema.Metadata["rerun:entity_path"]);
