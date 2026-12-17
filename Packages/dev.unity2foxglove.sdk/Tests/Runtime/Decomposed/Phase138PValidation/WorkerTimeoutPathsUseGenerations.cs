@@ -61,9 +61,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CameraReadbackAndWorkerSignalsHaveExplicitLifecycleBoundaries()
         {
             var camera = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+            var cameraJpeg = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
             var cameraPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
-            var readback = ExtractMethod(camera, "private void OnReadbackComplete");
-            var completeCount = CountOccurrences(readback, "CompletePendingReadback(identity.Generation)");
+            var readback = PhaseValidationSourceHelpers.SourceMethod(camera, "private void OnReadbackComplete");
+            var completeCount = PhaseValidationSourceHelpers.InvocationCountInMethod(camera, "OnReadbackComplete", "CompletePendingReadback");
             var completeIndex = readback.IndexOf("CompletePendingReadback(identity.Generation)", StringComparison.Ordinal);
             var finallyIndex = readback.IndexOf("finally", StringComparison.Ordinal);
             var submitIndex = readback.IndexOf("SubmitVideoFrame", StringComparison.Ordinal);
@@ -77,9 +78,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && completeIndex > publishIndex,
                 "138P-15C: camera readback drains pending count after request data is consumed");
 
-            var ensureWorker = ExtractMethod(cameraPipeline, "public bool Start");
-            var stopWorker = ExtractMethod(camera, "private void StopJpegWorker");
-            var loop = ExtractMethod(cameraPipeline, "private void EncodeJpegWorkerLoop");
+            var ensureWorker = PhaseValidationSourceHelpers.SourceMethod(cameraPipeline, "public bool Start");
+            var stopWorker = PhaseValidationSourceHelpers.SourceMethod(cameraJpeg, "private void StopJpegWorker");
+            var loop = PhaseValidationSourceHelpers.SourceMethod(cameraPipeline, "private void EncodeJpegWorkerLoop");
             Check(ensureWorker.Contains("new AutoResetEvent(false)", StringComparison.Ordinal)
                   && ensureWorker.Contains("EncodeJpegWorkerLoop(workerGeneration, workerSignal)", StringComparison.Ordinal)
                   && loop.Contains("AutoResetEvent workerSignal", StringComparison.Ordinal)
@@ -294,19 +295,6 @@ namespace Unity.FoxgloveSDK.Tests
             return result;
         }
 
-        private static int CountOccurrences(string source, string value)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += value.Length;
-            }
-
-            return count;
-        }
-
         private static float ReadSingle(byte[] data, int offset)
             => BitConverter.ToSingle(data, offset);
 
@@ -366,32 +354,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool NearlyIdentity(System.Numerics.Quaternion value)
             => Math.Abs(Math.Abs(System.Numerics.Quaternion.Dot(value, System.Numerics.Quaternion.Identity)) - 1f) < 1e-4f;
-
-        private static string ExtractMethod(string source, string signatureStart)
-        {
-            var start = source.IndexOf(signatureStart, StringComparison.Ordinal);
-            if (start < 0)
-                return "";
-
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                return "";
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            return string.Empty;
-        }
 
         private static string Read(string path)
             => PhaseValidationSourceHelpers.ReadRequiredRepoText(path);

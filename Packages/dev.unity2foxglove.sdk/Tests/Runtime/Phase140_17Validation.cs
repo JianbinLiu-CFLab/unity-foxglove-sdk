@@ -48,8 +48,8 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var lidar = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
             var clock = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanClock.cs");
-            var start = Slice(lidar, "private void Start()", "private SensorUnitProfile ResolveSensorUnitProfile()");
-            var configuration = Slice(lidar, "private void RebuildScanConfiguration()", "private void AllocateScanBuffers()");
+            var start = PhaseValidationSourceHelpers.SourceMethod(lidar, "private void Start()");
+            var configuration = PhaseValidationSourceHelpers.SourceMethod(lidar, "private void RebuildScanConfiguration()");
             var resetIndex = start.IndexOf("_scanClock.Reset()", StringComparison.Ordinal);
             var resetStateIndex = start.IndexOf("ResetScanState(Time.fixedTimeAsDouble)", StringComparison.Ordinal);
             if (resetIndex < 0 || resetStateIndex < 0)
@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VirtualImuReenableResetsState()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var onEnable = Slice(source, "private void OnEnable()", "private void OnDisable()");
+            var onEnable = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnEnable()");
             Check(onEnable.Contains("_hasLastVelocity = false", StringComparison.Ordinal)
                   && onEnable.Contains("_hasEpoch = false", StringComparison.Ordinal)
                   && onEnable.Contains("_nextSampleIndex = 0", StringComparison.Ordinal),
@@ -189,7 +189,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VirtualLidarSchedulesBatchedJobsImmediately()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
-            var schedule = Slice(source, "public void SchedulePendingScan(", "public void ConsumePendingScan(");
+            var schedule = PhaseValidationSourceHelpers.SourceMethod(source, "public void SchedulePendingScan(");
             Check(schedule.Contains("JobHandle.ScheduleBatchedJobs();", StringComparison.Ordinal)
                   && schedule.IndexOf("_pendingScanHandle = buildJob.Schedule", StringComparison.Ordinal) < schedule.IndexOf("JobHandle.ScheduleBatchedJobs();", StringComparison.Ordinal)
                   && schedule.IndexOf("JobHandle.ScheduleBatchedJobs();", StringComparison.Ordinal) < schedule.IndexOf("_pendingScanState = PendingScanState.Scheduled;", StringComparison.Ordinal),
@@ -224,19 +224,6 @@ namespace Unity.FoxgloveSDK.Tests
             => File.ReadAllText(Path.Combine(
                 Phase16Validation.FindRepoRoot(),
                 path.Replace('/', Path.DirectorySeparatorChar)));
-
-        private static string Slice(string source, string startToken, string endToken)
-        {
-            var start = source.IndexOf(startToken, StringComparison.Ordinal);
-            if (start < 0)
-                throw new Exception("[FAIL] Missing start token: " + startToken);
-
-            var end = source.IndexOf(endToken, start + startToken.Length, StringComparison.Ordinal);
-            if (end < 0)
-                end = source.Length;
-
-            return source.Substring(start, end - start);
-        }
 
         private static void Check(bool condition, string label)
         {

@@ -160,48 +160,48 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VirtualLidarWarnsWhenOwnLayerIsIncluded()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            var start = ExtractMethod(source, "private void Start");
-            var warning = ExtractMethod(source, "private void WarnIfOwnLayerIncludedInRaycastMask");
+            var start = PhaseValidationSourceHelpers.SourceMethod(source, "private void Start");
+            var warning = PhaseValidationSourceHelpers.SourceMethod(source, "private void WarnIfOwnLayerIncludedInRaycastMask");
 
             Check(source.Contains("Physics layers included in LiDAR raycasts", StringComparison.Ordinal)
                   && source.Contains("own layer to avoid self-collision returns", StringComparison.Ordinal),
-                "163-18G-1: VirtualLidar Inspector tooltip documents self-hit risk");
+                "architecture guard: 163-18G-1: VirtualLidar Inspector tooltip documents self-hit risk");
             Check(start.Contains("WarnIfOwnLayerIncludedInRaycastMask();", StringComparison.Ordinal),
-                "163-18G-2: VirtualLidar checks the self-layer mask during startup");
+                "architecture guard: 163-18G-2: VirtualLidar checks the self-layer mask during startup");
             Check(warning.Contains("1 << gameObject.layer", StringComparison.Ordinal)
                   && warning.Contains("includes this GameObject's layer", StringComparison.Ordinal),
-                "163-18G-3: VirtualLidar emits a contextual warning when its own layer is included");
+                "architecture guard: 163-18G-3: VirtualLidar emits a contextual warning when its own layer is included");
         }
 
         private static void VirtualLidarSchedulerDoesNotConsumePartialColumns()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
-            var schedule = ExtractMethod(source, "public void SchedulePendingScan");
+            var schedule = PhaseValidationSourceHelpers.SourceMethod(source, "public void SchedulePendingScan");
 
             Check(schedule.Contains("var commandBudget = Math.Max(1, maxRaycastCommandsPerFixedUpdate);", StringComparison.Ordinal)
                   && schedule.Contains("batchCount < commandBudget", StringComparison.Ordinal)
                   && schedule.Contains("scanColumnCursor++;", StringComparison.Ordinal),
-                "163-18H-1: VirtualLidar scheduler caps commands without advancing a partial column");
+                "architecture guard: 163-18H-1: VirtualLidar scheduler caps commands without advancing a partial column");
             Check(source.Contains("profileInvalidation: true", StringComparison.Ordinal)
                   && source.Contains("timingOverrun={8} profileInvalidation={9}", StringComparison.Ordinal),
-                "163-18H-2: VirtualLidar scheduler reports profile invalidations separately from timing overruns");
+                "architecture guard: 163-18H-2: VirtualLidar scheduler reports profile invalidations separately from timing overruns");
         }
 
         private static void VirtualImuGuardsConflictingPhysicsOverrides()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var fixedUpdate = ExtractMethod(source, "private void FixedUpdate");
-            var update = ExtractMethod(source, "private void Update");
+            var fixedUpdate = PhaseValidationSourceHelpers.SourceMethod(source, "private void FixedUpdate");
+            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update");
 
             Check(source.Contains("NormalizeRateHz(_globalPhysicsRateHzOverride)", StringComparison.Ordinal)
                   && !source.Contains("_fixedDeltaOverrideTargetHz", StringComparison.Ordinal)
                   && !source.Contains("Time.fixedDeltaTime =", StringComparison.Ordinal),
-                "163-18I-1: VirtualImu treats the configured rate as local sampling state without global conflict ownership");
+                "architecture guard: 163-18I-1: VirtualImu treats the configured rate as local sampling state without global conflict ownership");
             Check(fixedUpdate.Contains("initializedEpochThisTick ? linearBody : _lastBodyAcceleration", StringComparison.Ordinal),
-                "163-18I-4: VirtualImu first sub-step starts from the current tick sample instead of zero");
+                "architecture guard: 163-18I-4: VirtualImu first sub-step starts from the current tick sample instead of zero");
             Check(update.Contains("LogDroppedSamplesIfNeeded();", StringComparison.Ordinal)
                   && source.Contains("_queue.DroppedCount", StringComparison.Ordinal),
-                "163-18I-5: VirtualImu surfaces bounded-queue drops during publish drain");
+                "architecture guard: 163-18I-5: VirtualImu surfaces bounded-queue drops during publish drain");
         }
 
         private static void PhaseWiringIsPresent()
@@ -214,41 +214,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("--phase163-18", StringComparison.Ordinal)
                   && registry.Contains("Phase163_18Validation.Validate", StringComparison.Ordinal),
                 "163-18J-2: validation registry exposes --phase163-18");
-        }
-
-        private static string ExtractMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Check(start >= 0, "Phase 163-18 validation helper found method: " + signature);
-            return ExtractBlock(source, start);
-        }
-
-        private static string ExtractBlock(string source, int start)
-        {
-            var brace = source.IndexOf('{', start);
-            Check(brace >= 0, "Phase 163-18 validation helper found opening brace");
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unable to extract source block.");
-        }
-
-        private static bool CheckOrdered(string source, string first, string second)
-        {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
         }
 
         private static string ReadRepoText(string relativePath)

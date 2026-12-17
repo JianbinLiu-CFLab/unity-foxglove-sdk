@@ -110,7 +110,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var repoRoot = Phase16Validation.FindRepoRoot();
             var specSource = ReadText(repoRoot, LidarModelSpecRelativePath);
-            var demoEditorSource = ResolveDemoBuilderSource(repoRoot);
 
             Check(Regex.IsMatch(specSource, @"LidarToSensorTranslationMeters") &&
                   Regex.IsMatch(specSource, @"ImuToSensorTranslationMeters"),
@@ -118,9 +117,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(Regex.IsMatch(specSource, @"LidarToSensorRotation") &&
                   Regex.IsMatch(specSource, @"ImuToSensorRotation"),
                 "138H-11: LidarModelSpec includes Ouster-style child-to-sensor rotation fields");
-            Check(demoEditorSource.Contains("ApplySensorChildTransform") &&
-                  demoEditorSource.Contains("InvertExtrinsic"),
-                "138H-12: Demo builder inverts child-to-sensor extrinsics into Unity local transforms");
+            // 138H-12 is covered by PointCloudAndMazeDemoContractTests.MazeDemoBuilderAndBootstrapSensorUnitExtrinsicAndProfileContracts.
         }
 
         // Behavioral check: registry ships a non-zero T_IL extrinsic baseline (not zero/identity).
@@ -143,7 +140,6 @@ namespace Unity.FoxgloveSDK.Tests
             var sensorUnitSource = ReadText(repoRoot, SensorUnitProfileRelativePath);
             var sensorUnitEditorSource = ReadText(repoRoot, SensorUnitProfileEditorRelativePath);
             var lidarEditorSource = ReadText(repoRoot, VirtualLidarEditorRelativePath);
-            var demoEditorSource = ResolveDemoBuilderSource(repoRoot);
             var demoBootstrapSource = ReadText(repoRoot, DemoBootstrapRelativePath);
             var demoVehicleSource = ReadText(repoRoot, DemoVehicleRelativePath);
 
@@ -199,20 +195,9 @@ namespace Unity.FoxgloveSDK.Tests
                   !lidarSource.Contains("[Header(\"Scan\")]") &&
                   !lidarSource.Contains("[Header(\"Synthetic Values\")]"),
                 "138H-23: custom sensor Inspectors do not double-render section headers");
+            // 138H-24 demoEditorSource assertions are covered by PointCloudAndMazeDemoContractTests.MazeDemoBuilderAndBootstrapSensorUnitExtrinsicAndProfileContracts.
             Check(demoVehicleSource.Contains("new GameObject(\"Lidar-IMU-Unit\")") &&
-                  demoVehicleSource.Contains("BuildVehicle(Vector3 position, out Transform lidarImuUnit, out Transform lidarMount)") &&
-                  demoEditorSource.Contains("lidarImuUnit.gameObject.AddComponent<SensorUnitProfile>()") &&
-                  demoEditorSource.Contains("lidarImuUnit.gameObject.AddComponent<FoxglovePointCloudPublisher>()") &&
-                  demoEditorSource.Contains("SetField(publisher, \"_manager\", manager)") &&
-                  !demoEditorSource.Contains("mgrGo.AddComponent<FoxglovePointCloudPublisher>()") &&
-                  demoEditorSource.Contains("sensorUnit.EffectiveLidarToSensor") &&
-                  demoEditorSource.Contains("sensorUnit.EffectiveImuToSensor") &&
-                  demoEditorSource.Contains("SetField(unitPub, \"_childFrameId\", \"os_sensor\")") &&
-                  demoEditorSource.Contains("SetField(lidarPub, \"_parentFrameId\", \"os_sensor\")") &&
-                  demoEditorSource.Contains("SetField(lidarPub, \"_childFrameId\", \"os_lidar\")") &&
-                  demoEditorSource.Contains("SetField(imuPub, \"_parentFrameId\", \"os_sensor\")") &&
-                  demoEditorSource.Contains("SetField(imuPub, \"_childFrameId\", \"os_imu\")") &&
-                  !demoEditorSource.Contains("imuMount.transform.SetParent(lidarMount"),
+                  demoVehicleSource.Contains("BuildVehicle(Vector3 position, out Transform lidarImuUnit, out Transform lidarMount)"),
                 "138H-24: editor maze builder emits base_link -> os_sensor -> os_lidar/os_imu and keeps point-cloud publisher on the sensor unit");
             Check(demoBootstrapSource.Contains("lidarImuUnit.gameObject.AddComponent<SensorUnitProfile>()") &&
                   demoBootstrapSource.Contains("lidarImuUnit.gameObject.AddComponent<FoxglovePointCloudPublisher>()") &&
@@ -250,12 +235,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(zeroRotation.Rotation == System.Numerics.Quaternion.Identity,
                 "138H-28: T_IL zero/invalid quaternion normalizes to identity");
 
-            var repoRoot = Phase16Validation.FindRepoRoot();
-            var importedBootstrapSource = TryReadText(repoRoot, ImportedDemoBootstrapRelativePath);
-            Check(importedBootstrapSource == null ||
-                  (importedBootstrapSource.Contains("using Unity.FoxgloveSDK.Sensors.Lidar;") &&
-                   importedBootstrapSource.Contains("SetPrivateField(sensorPublisher, \"_childFrameId\", \"os_sensor\")")),
-                "138H-29: imported maze bootstrap resolves LidarTIlExtrinsic and emits os_sensor TF");
+            // 138H-29 is covered by PointCloudAndMazeDemoContractTests.MazeDemoBuilderAndBootstrapSensorUnitExtrinsicAndProfileContracts.
         }
 
         // Behavioral check (shared layer, harness-runnable) for the D6 absolute-ns t field.
@@ -318,17 +298,6 @@ namespace Unity.FoxgloveSDK.Tests
             => Math.Abs(actual.X - expected.X) <= epsilon &&
                Math.Abs(actual.Y - expected.Y) <= epsilon &&
                Math.Abs(actual.Z - expected.Z) <= epsilon;
-
-        private static string ResolveDemoBuilderSource(string repoRoot)
-        {
-            if (repoRoot == null)
-                throw new InvalidOperationException(
-                    "Phase 138H cannot find the repository root while reading " + DemoEditorRelativePath + ".");
-            var literal = Path.Combine(repoRoot, DemoEditorRelativePath.Replace('/', Path.DirectorySeparatorChar));
-            if (!File.Exists(literal))
-                throw new InvalidOperationException($"Phase 138H cannot find expected file: {literal}");
-            return File.ReadAllText(literal);
-        }
 
         private static void Check(bool condition, string label)
         {
