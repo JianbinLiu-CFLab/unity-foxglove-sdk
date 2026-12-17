@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
@@ -175,9 +176,9 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/"
                 + "SchemaManifest/Unity2FoxgloveSchemaManifestModel.cs");
             Check(
-                !builder.Contains("Ros2", StringComparison.Ordinal)
-                && !model.Contains("Ros2", StringComparison.Ordinal)
-                && !builder.Contains("cdr", StringComparison.OrdinalIgnoreCase),
+                !Regex.IsMatch(builder, "Ros2", RegexOptions.CultureInvariant)
+                && !Regex.IsMatch(model, "Ros2", RegexOptions.CultureInvariant)
+                && !Regex.IsMatch(builder, "cdr", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
                 "115-E1: core aggregate model and builder own no ROS/CDR section");
         }
 

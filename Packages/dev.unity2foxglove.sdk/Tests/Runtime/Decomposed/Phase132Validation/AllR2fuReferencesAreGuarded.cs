@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -79,17 +80,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool AllTokens(string text, params string[] tokens)
         {
-            return tokens.All(token => text.Contains(token, StringComparison.Ordinal));
+            return tokens.All(token => Regex.IsMatch(text, Regex.Escape(token), RegexOptions.CultureInvariant));
         }
 
         private static bool AllTokens(string text, IEnumerable<string> tokens)
         {
-            return tokens.All(token => text.Contains(token, StringComparison.Ordinal));
+            return tokens.All(token => Regex.IsMatch(text, Regex.Escape(token), RegexOptions.CultureInvariant));
         }
 
         private static bool ContainsAny(string text, IEnumerable<string> tokens)
         {
-            return tokens.Any(token => text.Contains(token, StringComparison.OrdinalIgnoreCase));
+            return tokens.Any(token => Regex.IsMatch(text, Regex.Escape(token), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
         }
 
         private static bool RepoFileExists(string relativePath)

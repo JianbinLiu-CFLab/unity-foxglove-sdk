@@ -14,7 +14,7 @@
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Editor|FoxgloveManagerEditor": 2761,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Editor|FoxrunCodeGenerator": 2209,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.IO|McapReplayEngine": 2521,
-    "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Tests.Unit.FoxRun|FoxRunDeclarationModelTests": 4913,
+    "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Tests.Unit.FoxRun|FoxRunDeclarationModelTests": 3359,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Tests|PhaseValidationSourceHelpers": 2381,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.UnitTests.FoxRun|FoxRunTypeShapeTests": 2376,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.UnitTests.Ros2ForUnity|FoxRunRos2NativeSubscriptionAdapterTests": 2480
@@ -314,9 +314,6 @@
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase97Validation.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase99Validation.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunDeclarationModelTests/Phase184AcceptanceThrottlesStableTransportClientEvidence.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunDeclarationModelTests/Phase184BatchExitQuiescesFoxRunSourcesBeforePlayModeShutdown.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunDeclarationModelTests/Phase184NativePreflightPrecedesManagerMutation.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests/RepositoryScenesExceptProtectedPhase179HaveNoRemovedRosFields.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/Fixtures/Phase181CustomInterfaceFixture.cs",

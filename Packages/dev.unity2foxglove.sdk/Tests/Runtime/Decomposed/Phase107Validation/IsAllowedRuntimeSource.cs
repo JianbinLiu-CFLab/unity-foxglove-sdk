@@ -8,6 +8,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
@@ -36,7 +39,7 @@ namespace Unity.FoxgloveSDK.Tests
                 return false;
 
             var text = File.ReadAllText(path);
-            return OptionalEditorForbiddenTokens().Any(token => text.Contains(token, StringComparison.Ordinal));
+            return OptionalEditorForbiddenTokens().Any(token => Regex.IsMatch(text, Regex.Escape(token), RegexOptions.CultureInvariant));
         }
 
         private static bool IsAllowedRuntimeTokenSource(string path)
@@ -88,17 +91,30 @@ namespace Unity.FoxgloveSDK.Tests
                 "Decomposed",
                 "Ros2ForUnityCustomTypesupportSelectionTransaction");
             var normalizedPath = Path.GetFullPath(path);
-            return (String.Equals(normalizedPath, Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase)
-                    || normalizedPath.StartsWith(
-                        Path.GetFullPath(transactionDirectory) + Path.DirectorySeparatorChar,
-                        StringComparison.OrdinalIgnoreCase))
-                   && text.Contains("Ros2csCommonRelativePath", StringComparison.Ordinal)
-                   && text.Contains("TryReadAssemblyMvid(baseAssembly", StringComparison.Ordinal)
-                   && text.Contains("FileSha256(baseAssembly)", StringComparison.Ordinal)
-                   && !text.Contains("using ROS2;", StringComparison.Ordinal)
-                   && !text.Contains("ROS2UnityComponent", StringComparison.Ordinal)
-                   && !text.Contains("ROS2Node", StringComparison.Ordinal)
-                   && !text.Contains("Assembly.Load", StringComparison.Ordinal);
+            if (!(String.Equals(normalizedPath, Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase)
+                  || normalizedPath.StartsWith(
+                      Path.GetFullPath(transactionDirectory) + Path.DirectorySeparatorChar,
+                      StringComparison.OrdinalIgnoreCase)))
+                return false;
+
+            var root = CSharpSyntaxTree.ParseText(text).GetRoot();
+            var hasRos2csPath = root.DescendantNodes().OfType<IdentifierNameSyntax>()
+                .Any(id => string.Equals(id.Identifier.ValueText, "Ros2csCommonRelativePath", StringComparison.Ordinal))
+                || root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                    .Any(v => string.Equals(v.Identifier.ValueText, "Ros2csCommonRelativePath", StringComparison.Ordinal));
+            var invocations = root.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var hasMvidRead = invocations.Any(inv =>
+                inv.Expression is IdentifierNameSyntax id
+                && string.Equals(id.Identifier.ValueText, "TryReadAssemblyMvid", StringComparison.Ordinal)
+                && inv.ArgumentList.Arguments.Count > 0
+                && SyntaxFactory.AreEquivalent(inv.ArgumentList.Arguments[0].Expression, SyntaxFactory.ParseExpression("baseAssembly")));
+            var hasSha256 = invocations.Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("FileSha256(baseAssembly)")));
+            var hasUsingRos2 = root.DescendantNodes().OfType<UsingDirectiveSyntax>()
+                .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+            var hasForbidden = Regex.IsMatch(text, @"using ROS2;|ROS2UnityComponent|ROS2Node|Assembly\.Load", RegexOptions.CultureInvariant);
+
+            return hasRos2csPath && hasMvidRead && hasSha256 && !hasUsingRos2 && !hasForbidden;
         }
 
         private static bool IsForbiddenR2fuArtifact(string path)
