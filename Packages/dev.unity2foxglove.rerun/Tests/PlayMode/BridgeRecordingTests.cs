@@ -33,18 +33,33 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 var manager = host.AddComponent<FoxgloveManager>();
                 typeof(FoxgloveManager).GetField("_foxgloveOutputEnabled",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(manager, false);
+                manager.enabled = false;
                 var provider = host.AddComponent<RerunTransportProvider>();
+                provider.enabled = false;
                 provider.ConfigureFileOnly("bridge", Path.Combine(root, "bridge.rrd"), shutdownTimeoutMilliseconds: 5000);
                 var bridge = new RerunSensorBridgeProbe(host.transform);
-                manager.RegisterFoxRunTransportProvider(bridge);
-                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value, bridge.Id.Value }, false, null);
                 host.SetActive(true);
                 yield return null;
-                Assert.That(manager.IsRunning, Is.False);
+                Assert.That(manager.RegisterFoxRunTransportProvider(bridge),
+                    Is.EqualTo(FoxRunTransportRegistrationResult.Added));
+                provider.enabled = true;
+                yield return null;
+                Assert.That(provider.isActiveAndEnabled, Is.True);
+                manager.RegisterFoxRunTransportProvider(provider);
+                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value, bridge.Id.Value }, false, null);
+                manager.enabled = true;
+                yield return null;
+                Assert.That(manager.ActiveFoxRunTransportSession, Is.Not.Null);
+                Assert.That(manager.ActiveFoxRunTransportSession.PublishTransportIds.Count, Is.EqualTo(2));
                 var cloud = new Msg.PointCloud
                 {
                     FrameId = "eye",
                     Timestamp = new Google.Protobuf.WellKnownTypes.Timestamp { Seconds = 17, Nanos = 23 },
+                    Pose = new Msg.Pose
+                    {
+                        Position = new Msg.Vector3(),
+                        Orientation = new Msg.Quaternion { W = 1 }
+                    },
                     PointStride = 12,
                     Data = ByteString.CopyFrom(new[] { 2f, 3f, 4f }.SelectMany(BitConverter.GetBytes).ToArray())
                 };
@@ -57,7 +72,10 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                 const ulong captureTime = 17000000023;
                 var request = new FoxRunOrdinaryPayloadRequest("lidar", "/points", cloud.GetType().FullName,
                     cloud, captureTime, 1, FoxRunDeliveryPolicy.ProviderDefault);
-                Assert.That(manager.PublishOrdinaryTransports(in request).Accepted, Is.EqualTo(2));
+                var result = manager.PublishOrdinaryTransports(in request);
+                Assert.That(result.Matched, Is.EqualTo(2));
+                Assert.That(result.Accepted, Is.EqualTo(2));
+                Assert.That(result.Rejected, Is.Zero);
                 bridge.VerifyBridgeCloud(root, captureTime);
                 host.SetActive(false);
                 Assert.That(Directory.GetFiles(root, "*.mcap"), Is.Empty);
