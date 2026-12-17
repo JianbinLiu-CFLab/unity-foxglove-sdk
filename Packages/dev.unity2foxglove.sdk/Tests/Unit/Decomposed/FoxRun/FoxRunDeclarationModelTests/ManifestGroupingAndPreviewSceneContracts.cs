@@ -1,20 +1,21 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/FoxRun
+// Purpose: Manifest grouping, reflection lowerer helpers, and Roslyn AST preview-scene contracts.
 
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Reflection.Emit;
-using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
-using Unity.FoxgloveSDK.Util;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
@@ -34,8 +35,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var contracts = manifest.Sections.FoxRun.Types[0].Contracts;
 
             Assert.Equal(2, contracts.Count);
-            Assert.Contains(contracts, contract => contract.Topic == "/phase157/state" && contract.Fields.Count == 2);
-            Assert.Contains(contracts, contract => contract.Topic == "/phase157/State" && contract.Fields.Count == 1);
+            Assert.True(contracts.Any(contract => contract.Topic == "/phase157/state" && contract.Fields.Count == 2));
+            Assert.True(contracts.Any(contract => contract.Topic == "/phase157/State" && contract.Fields.Count == 1));
         }
 
         [Fact]
@@ -46,11 +47,11 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 float.NaN,
                 float.PositiveInfinity));
 
-            Assert.Contains("\"hz\":0", hashInput, StringComparison.Ordinal);
-            Assert.Contains("\"tolerance\":0", hashInput, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"rateHz\"", hashInput, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"changeEpsilon\"", hashInput, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"forceIntervalSeconds\"", hashInput, StringComparison.Ordinal);
+            Assert.True(Regex.IsMatch(hashInput, Regex.Escape("\"hz\":0"), RegexOptions.CultureInvariant));
+            Assert.True(Regex.IsMatch(hashInput, Regex.Escape("\"tolerance\":0"), RegexOptions.CultureInvariant));
+            Assert.False(Regex.IsMatch(hashInput, Regex.Escape("\"rateHz\""), RegexOptions.CultureInvariant));
+            Assert.False(Regex.IsMatch(hashInput, Regex.Escape("\"changeEpsilon\""), RegexOptions.CultureInvariant));
+            Assert.False(Regex.IsMatch(hashInput, Regex.Escape("\"forceIntervalSeconds\""), RegexOptions.CultureInvariant));
         }
 
         [Fact]
@@ -67,8 +68,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 
             var diagnostics = FoxRunGenerationModelValidator.Validate(model);
 
-            Assert.Contains(diagnostics, diagnostic => diagnostic.Id == "FOXRUN200" && diagnostic.Severity == "Error");
-            Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Id == "FOXRUN201");
+            Assert.True(diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN200" && diagnostic.Severity == "Error"));
+            Assert.False(diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN201"));
         }
 
         [Fact]
@@ -87,8 +88,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 
             var diagnostics = FoxRunGenerationModelValidator.Validate(model);
 
-            Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Id == "FOXRUN200" && diagnostic.Severity == "Error");
-            Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Id == "FOXRUN201");
+            Assert.False(diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN200" && diagnostic.Severity == "Error"));
+            Assert.False(diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN201"));
         }
 
         [Fact]
@@ -122,9 +123,7 @@ namespace Demo
     }
 }");
 
-            Assert.DoesNotContain(
-                output.GetDiagnostics(),
-                diagnostic => diagnostic.Id == "CS1001" || diagnostic.Id == "CS1503");
+            Assert.False(output.GetDiagnostics().Any(diagnostic => diagnostic.Id == "CS1001" || diagnostic.Id == "CS1503"));
         }
 
         [Fact]
@@ -142,7 +141,7 @@ namespace Demo
     }
 }");
 
-            Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Id == "FOXRUN203");
+            Assert.True(result.Diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN203"));
         }
 
         [Fact]
@@ -162,7 +161,7 @@ namespace Demo
 
             var ex = Assert.Throws<ArgumentException>(() => FoxgloveSourceEmitter.EmitClass(type));
 
-            Assert.Contains("TopicMember has empty MemberName", ex.Message, StringComparison.Ordinal);
+            Assert.True(Regex.IsMatch(ex.Message, Regex.Escape("TopicMember has empty MemberName"), RegexOptions.CultureInvariant));
         }
 
         private static FoxRunGenerationModel ModelWithMode(FoxRunFlow mode)
@@ -185,8 +184,7 @@ namespace Demo
                 methods,
                 candidate => candidate.Identifier.ValueText == methodName);
 
-            Assert.Contains(method.Modifiers, modifier =>
-                modifier.IsKind(SyntaxKind.PublicKeyword));
+            Assert.True(method.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PublicKeyword)));
             Assert.Equal("bool", method.ReturnType.ToString());
             Assert.Empty(method.ParameterList.Parameters);
         }
@@ -313,8 +311,6 @@ namespace Demo
                 .ToArray();
         }
 
-
-
         [Fact]
         [Trait("Phase", "184-E")]
         public void RoslynCompilesTwoInitializedSubscribeStreamsInOneType()
@@ -340,12 +336,8 @@ namespace Demo
 
             var output = RunGeneratorAndUpdateCompilation(source);
 
-            Assert.DoesNotContain(
-                output.GetDiagnostics(),
-                diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+            Assert.False(output.GetDiagnostics().Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
         }
-
-
 
         [Fact]
         [Trait("Phase", "184-H")]
@@ -363,9 +355,9 @@ namespace Demo
                      })
             {
                 var formatted = diagnostic.Format(reason, isManual: true);
-                Assert.Contains(reason, formatted, StringComparison.Ordinal);
-                Assert.Contains("Start a fresh Phase184 helper", formatted, StringComparison.Ordinal);
-                Assert.Contains("exactly one Play", formatted, StringComparison.Ordinal);
+                Assert.True(Regex.IsMatch(formatted, Regex.Escape(reason), RegexOptions.CultureInvariant));
+                Assert.True(Regex.IsMatch(formatted, Regex.Escape("Start a fresh Phase184 helper"), RegexOptions.CultureInvariant));
+                Assert.True(Regex.IsMatch(formatted, Regex.Escape("exactly one Play"), RegexOptions.CultureInvariant));
             }
 
             const string batchReason =
@@ -377,87 +369,107 @@ namespace Demo
                 blankBatchReason,
                 diagnostic.Format(blankBatchReason, isManual: false));
 
-            Assert.Contains(
-                "Phase184ContextDiagnostic.Format(",
-                acceptanceSource,
-                StringComparison.Ordinal);
-            Assert.Contains("isManual: !isBatchContext", acceptanceSource, StringComparison.Ordinal);
-            Assert.Contains("Application.isBatchMode", acceptanceSource, StringComparison.Ordinal);
-            Assert.Contains("TryReadCommandLineValue", acceptanceSource, StringComparison.Ordinal);
-            Assert.Contains(
-                "The Batch Phase184 run config argument is missing or blank.",
-                acceptanceSource,
-                StringComparison.Ordinal);
-            Assert.Contains("isManual: false", acceptanceSource, StringComparison.Ordinal);
+            var acceptanceRoot = CSharpSyntaxTree.ParseText(acceptanceSource).GetRoot();
+            var acceptanceInvocations = acceptanceRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var formatCalls = acceptanceInvocations.Where(inv =>
+                SyntaxFactory.AreEquivalent(inv.Expression, SyntaxFactory.ParseExpression("Phase184ContextDiagnostic.Format"))).ToArray();
+            Assert.NotEmpty(formatCalls);
+            Assert.True(formatCalls.Any(inv => inv.ArgumentList.Arguments.Any(arg =>
+                arg.NameColon != null
+                && string.Equals(arg.NameColon.Name.Identifier.ValueText, "isManual", StringComparison.Ordinal)
+                && SyntaxFactory.AreEquivalent(arg.Expression, SyntaxFactory.ParseExpression("!isBatchContext")))));
+            Assert.True(formatCalls.Any(inv => inv.ArgumentList.Arguments.Any(arg =>
+                arg.NameColon != null
+                && string.Equals(arg.NameColon.Name.Identifier.ValueText, "isManual", StringComparison.Ordinal)
+                && arg.Expression.IsKind(SyntaxKind.FalseLiteralExpression))));
+            Assert.True(acceptanceRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
+                SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("Application.isBatchMode"))));
+            Assert.True(acceptanceRoot.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
+                string.Equals(m.Identifier.ValueText, "TryReadCommandLineValue", StringComparison.Ordinal))
+                || acceptanceInvocations.Any(inv =>
+                    inv.Expression is IdentifierNameSyntax id && string.Equals(id.Identifier.ValueText, "TryReadCommandLineValue", StringComparison.Ordinal)));
+            Assert.True(acceptanceRoot.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
+                lit.IsKind(SyntaxKind.StringLiteralExpression)
+                && string.Equals(lit.Token.ValueText, blankBatchReason, StringComparison.Ordinal)));
+
             var builderSource = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
                 + "Phase184FoxRunProfileAcceptanceBuilder.cs");
-            foreach (var contract in new[]
+            var builderRoot = CSharpSyntaxTree.ParseText(
+                builderSource,
+                new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" }))
+                .GetRoot();
+            foreach (var methodName in new[]
                      {
                          "CreateFreshRouteSet",
                          "NormalizeHelperOwnedRoute",
                          "ValidateFreshRouteSetInMemory",
                          "RequireHelperOwnedRoute",
-                         "HideFlags.NotEditable",
                      })
             {
-                Assert.Contains(contract, builderSource, StringComparison.Ordinal);
+                Assert.True(builderRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => string.Equals(m.Identifier.ValueText, methodName, StringComparison.Ordinal)),
+                    "Missing builder method " + methodName);
             }
-            var builderRoot = CSharpSyntaxTree.ParseText(
-                builderSource,
-                new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" }))
-                .GetRoot();
+            Assert.True(builderRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
+                SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("HideFlags.NotEditable"))));
+
             var previewValidation = builderRoot.DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
-                .Single(method => method.Identifier.ValueText == "ValidateFreshRouteSetInMemory")
-                .ToFullString();
+                .Single(method => method.Identifier.ValueText == "ValidateFreshRouteSetInMemory");
             var newObject = builderRoot.DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
-                .Single(method => method.Identifier.ValueText == "NewObject")
-                .ToFullString();
-            Assert.Contains("try", newObject, StringComparison.Ordinal);
-            Assert.Contains(
-                "SceneManager.MoveGameObjectToScene(value, scene)",
-                newObject,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "UnityEngine.Object.DestroyImmediate(value)",
-                newObject,
-                StringComparison.Ordinal);
-            Assert.True(
-                newObject.IndexOf("UnityEngine.Object.DestroyImmediate(value)", StringComparison.Ordinal)
-                > newObject.IndexOf("SceneManager.MoveGameObjectToScene(value, scene)", StringComparison.Ordinal));
-            Assert.Contains("EditorSceneManager.NewPreviewScene()", previewValidation, StringComparison.Ordinal);
-            Assert.Contains("ClosePreviewSceneWithFallback(scene)", previewValidation, StringComparison.Ordinal);
-            Assert.Contains("AggregateException", previewValidation, StringComparison.Ordinal);
-            Assert.Contains("ExceptionDispatchInfo.Capture", previewValidation, StringComparison.Ordinal);
-            Assert.Contains("catch (Exception", previewValidation, StringComparison.Ordinal);
-            Assert.DoesNotContain("NewScene(", previewValidation, StringComparison.Ordinal);
+                .Single(method => method.Identifier.ValueText == "NewObject");
+            Assert.True(newObject.DescendantNodes().OfType<TryStatementSyntax>().Any());
+            var moveCall = newObject.DescendantNodes().OfType<InvocationExpressionSyntax>().FirstOrDefault(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("SceneManager.MoveGameObjectToScene(value, scene)")));
+            var destroyCall = newObject.DescendantNodes().OfType<InvocationExpressionSyntax>().FirstOrDefault(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("UnityEngine.Object.DestroyImmediate(value)")));
+            Assert.NotNull(moveCall);
+            Assert.NotNull(destroyCall);
+            Assert.True(destroyCall!.SpanStart > moveCall!.SpanStart);
+
+            Assert.True(previewValidation.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("EditorSceneManager.NewPreviewScene()"))));
+            Assert.True(previewValidation.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("ClosePreviewSceneWithFallback(scene)"))));
+            Assert.True(previewValidation.DescendantNodes().OfType<IdentifierNameSyntax>().Any(id =>
+                string.Equals(id.Identifier.ValueText, "AggregateException", StringComparison.Ordinal)));
+            Assert.True(previewValidation.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
+                SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("ExceptionDispatchInfo.Capture"))));
+            Assert.True(previewValidation.DescendantNodes().OfType<CatchClauseSyntax>().Any(c =>
+                c.Declaration != null && string.Equals(c.Declaration.Type.ToString(), "Exception", StringComparison.Ordinal)));
+            Assert.False(previewValidation.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                inv.Expression is MemberAccessExpressionSyntax ma && string.Equals(ma.Name.Identifier.ValueText, "NewScene", StringComparison.Ordinal)
+                || inv.Expression is IdentifierNameSyntax id && string.Equals(id.Identifier.ValueText, "NewScene", StringComparison.Ordinal)));
+
             var previewCleanup = builderRoot.DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
-                .Where(method => method.Identifier.ValueText == "ClosePreviewSceneWithFallback")
-                .Select(method => method.ToFullString())
-                .SingleOrDefault() ?? string.Empty;
-            Assert.Contains("scene.GetRootGameObjects()", previewCleanup, StringComparison.Ordinal);
-            Assert.Contains(
-                "UnityEngine.Object.DestroyImmediate(root)",
-                previewCleanup,
-                StringComparison.Ordinal);
-            Assert.Contains("AggregateException", previewCleanup, StringComparison.Ordinal);
+                .Single(method => method.Identifier.ValueText == "ClosePreviewSceneWithFallback");
+            Assert.True(previewCleanup.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("scene.GetRootGameObjects()"))));
+            Assert.True(previewCleanup.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("UnityEngine.Object.DestroyImmediate(root)"))));
+            Assert.True(previewCleanup.DescendantNodes().OfType<IdentifierNameSyntax>().Any(id =>
+                string.Equals(id.Identifier.ValueText, "AggregateException", StringComparison.Ordinal)));
             Assert.True(
-                previewCleanup.Split(
-                    "EditorSceneManager.ClosePreviewScene(scene)",
-                    StringSplitOptions.None).Length >= 3,
+                previewCleanup.DescendantNodes().OfType<InvocationExpressionSyntax>().Count(inv =>
+                    SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("EditorSceneManager.ClosePreviewScene(scene)"))) >= 2,
                 "Preview cleanup must make one initial close attempt and one bounded retry.");
-            var existingStart = builderSource.IndexOf("if (sceneExists)", StringComparison.Ordinal);
-            var existingEnd = builderSource.IndexOf("            else", existingStart, StringComparison.Ordinal);
-            Assert.True(existingStart >= 0 && existingEnd > existingStart);
-            var existingBranch = builderSource.Substring(existingStart, existingEnd - existingStart);
-            Assert.DoesNotContain("requireInactive: true", existingBranch, StringComparison.Ordinal);
-            Assert.True(
-                builderSource.IndexOf("NormalizeHelperOwnedRoute(profile", StringComparison.Ordinal)
-                > existingEnd);
-        }
 
+            var sceneExistsIf = builderRoot.DescendantNodes().OfType<IfStatementSyntax>()
+                .Single(ifStmt => SyntaxFactory.AreEquivalent(ifStmt.Condition, SyntaxFactory.ParseExpression("sceneExists"))
+                    && ifStmt.Else != null);
+            Assert.False(sceneExistsIf.Statement.DescendantNodes().OfType<ArgumentSyntax>().Any(arg =>
+                arg.NameColon != null
+                && string.Equals(arg.NameColon.Name.Identifier.ValueText, "requireInactive", StringComparison.Ordinal)
+                && arg.Expression.IsKind(SyntaxKind.TrueLiteralExpression)));
+            var normalizeProfileCalls = builderRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(inv =>
+                inv.Expression is IdentifierNameSyntax id
+                && string.Equals(id.Identifier.ValueText, "NormalizeHelperOwnedRoute", StringComparison.Ordinal)
+                && inv.ArgumentList.Arguments.Count >= 1
+                && SyntaxFactory.AreEquivalent(inv.ArgumentList.Arguments[0].Expression, SyntaxFactory.ParseExpression("profile"))).ToArray();
+            Assert.True(normalizeProfileCalls.Any(inv => inv.SpanStart > sceneExistsIf.Else!.SpanStart));
+        }
     }
 }

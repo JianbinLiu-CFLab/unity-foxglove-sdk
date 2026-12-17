@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -150,18 +151,11 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(calls.SequenceEqual(expected),
                 "180A-1: Manager keeps one Data Transport workflow between Connection and sibling MCAP");
-            Check(!topLevel.ToFullString().Contains(
-                      "DrawSection(\"Publish Data\"",
-                      StringComparison.Ordinal)
-                  && !topLevel.ToFullString().Contains(
-                      "DrawSection(\"Subscribe Data\"",
-                      StringComparison.Ordinal)
-                  && !topLevel.ToFullString().Contains(
-                      "DrawRos2BridgeSection",
-                      StringComparison.Ordinal)
-                  && !topLevel.ToFullString().Contains(
-                      "DrawR2fuRuntimeSection",
-                      StringComparison.Ordinal),
+            Check(!InvocationsNamed(topLevel, "DrawSection").Any(inv =>
+                      string.Equals(StringArgument(inv, 0), "Publish Data", StringComparison.Ordinal)
+                      || string.Equals(StringArgument(inv, 0), "Subscribe Data", StringComparison.Ordinal))
+                  && !InvocationsNamed(topLevel, "DrawRos2BridgeSection").Any()
+                  && !InvocationsNamed(topLevel, "DrawR2fuRuntimeSection").Any(),
                 "180A-2: Provider-specific and directional controls are not separate top-level Manager sections");
         }
 
@@ -195,34 +189,26 @@ namespace Unity.FoxgloveSDK.Tests
                       childSections[1],
                       "DrawSubscribeDataSection"),
                 "180B-1: Data Transport contains exactly one Publish Data and one Subscribe Data subsection");
+            var dataTransportText = dataTransport.ToFullString();
             Check(providerExtensions.Length == 1
                   && providerExtensions[0].SpanStart
                   > childSections[1].SpanStart
-                  && !dataTransport.ToFullString().Contains(
-                      "ROS 2",
-                      StringComparison.Ordinal)
-                  && !dataTransport.ToFullString().Contains(
-                      "R2FU",
-                      StringComparison.Ordinal),
+                  && !Regex.IsMatch(dataTransportText, "ROS 2|R2FU", RegexOptions.CultureInvariant),
                 "180B-2: optional Provider drawers extend the neutral workflow after both selections without ROS-specific core UI");
 
             var subsectionText = subsection.ToFullString();
-            Check(subsectionText.Contains(
-                      "FoxgloveManagerInspectorLayout.WorkflowSubsection",
-                      StringComparison.Ordinal)
-                  && subsectionText.Contains(
-                      "EditorStyles.foldoutHeader",
-                      StringComparison.Ordinal)
+            Check(Regex.IsMatch(subsectionText, Regex.Escape("FoxgloveManagerInspectorLayout.WorkflowSubsection"), RegexOptions.CultureInvariant)
+                  && Regex.IsMatch(subsectionText, Regex.Escape("EditorStyles.foldoutHeader"), RegexOptions.CultureInvariant)
                   && subsection.DescendantNodes()
                       .OfType<TryStatementSyntax>()
                       .Any(statement =>
                           statement.Finally != null)
-                  && subsectionText.Contains(
-                      "EditorGUI.indentLevel++",
-                      StringComparison.Ordinal)
-                  && subsectionText.Contains(
-                      "EditorGUI.indentLevel--",
-                      StringComparison.Ordinal),
+                  && subsection.DescendantNodes().OfType<PostfixUnaryExpressionSyntax>().Any(u =>
+                      u.IsKind(SyntaxKind.PostIncrementExpression)
+                      && SyntaxFactory.AreEquivalent(u.Operand, SyntaxFactory.ParseExpression("EditorGUI.indentLevel")))
+                  && subsection.DescendantNodes().OfType<PostfixUnaryExpressionSyntax>().Any(u =>
+                      u.IsKind(SyntaxKind.PostDecrementExpression)
+                      && SyntaxFactory.AreEquivalent(u.Operand, SyntaxFactory.ParseExpression("EditorGUI.indentLevel"))),
                 "180B-3: both neutral subsections retain persistent bold foldouts and exception-safe indentation");
         }
 
@@ -253,36 +239,22 @@ namespace Unity.FoxgloveSDK.Tests
                     .FirstOrDefault())
                 .SingleOrDefault();
             var text = publishDataSource;
+            var publishRoot = CSharpSyntaxTree.ParseText(publishDataSource).GetRoot();
 
             Check(headings.Length == 1
                   && destinationDraws.Length == 1
-                  && text.Contains(
-                      "FindCachedProperty(\"_foxRunPublishTransportIds\")",
-                      StringComparison.Ordinal)
-                  && text.Contains(
-                      "EditorGUILayout.ToggleLeft",
-                      StringComparison.Ordinal)
-                  && text.Contains(
-                      "Unavailable Provider",
-                      StringComparison.Ordinal),
+                  && InvocationsNamed(publishRoot, "FindCachedProperty").Any(inv => HasStringArgument(inv, "_foxRunPublishTransportIds"))
+                  && publishRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
+                      SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("EditorGUILayout.ToggleLeft")))
+                  && Regex.IsMatch(text, Regex.Escape("Unavailable Provider"), RegexOptions.CultureInvariant),
                 "180C-1: Publish exposes one authoritative selectable destination collection and retains unavailable IDs visibly");
             Check(encoding.Length == 1
                   && encodingGuard != null
-                  && encodingGuard.Condition.ToFullString().Contains(
-                      "SerializedStringArrayContains",
-                      StringComparison.Ordinal)
-                  && encodingGuard.Condition.ToFullString().Contains(
-                      "FoxgloveWebSocketTransport.Id",
-                      StringComparison.Ordinal),
+                  && InvocationsNamed(encodingGuard.Condition, "SerializedStringArrayContains").Any()
+                  && encodingGuard.Condition.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
+                      SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("FoxgloveWebSocketTransport.Id"))),
                 "180C-2: FoxRunEncoding remains a WebSocket-only control guarded by the built-in transport ID");
-            Check(!text.Contains("_ros2NativeEnabled", StringComparison.Ordinal)
-                  && !text.Contains("_ros2BridgeEnabled", StringComparison.Ordinal)
-                  && !text.Contains(
-                      "ROS 2 Native",
-                      StringComparison.Ordinal)
-                  && !text.Contains(
-                      "ROS 2 Bridge",
-                      StringComparison.Ordinal),
+            Check(!Regex.IsMatch(text, @"_ros2NativeEnabled|_ros2BridgeEnabled|ROS 2 Native|ROS 2 Bridge", RegexOptions.CultureInvariant),
                 "180C-3: core Publish UI contains no retired ROS destination fields or Provider-specific labels");
         }
 
@@ -320,31 +292,19 @@ namespace Unity.FoxgloveSDK.Tests
                           HasStringArgument(
                               invocation,
                               "_enableFoxRunInbound")) == 1
-                  && text.Contains("\"Source\"", StringComparison.Ordinal)
-                  && text.Contains(
-                      "Configured Provider is unavailable",
-                      StringComparison.Ordinal),
+                  && subscribeData.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
+                      lit.IsKind(SyntaxKind.StringLiteralExpression)
+                      && string.Equals(lit.Token.ValueText, "Source", StringComparison.Ordinal))
+                  && Regex.IsMatch(text, Regex.Escape("Configured Provider is unavailable"), RegexOptions.CultureInvariant),
                 "180D-1: Subscribe exposes one enabled-state control and exactly one fail-closed Source selector");
             Check(encoding.Length == 1
                   && encodingGuard != null
-                  && encodingGuard.Condition.ToFullString().Contains(
-                      "FoxgloveWebSocketTransport.Id",
-                      StringComparison.Ordinal)
-                  && text.Contains(
-                      "Default Subscribe Rate Hz",
-                      StringComparison.Ordinal)
-                  && text.Contains(
-                      "Maximum Subscribe Rate Hz (per Topic)",
-                      StringComparison.Ordinal),
+                  && encodingGuard.Condition.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
+                      SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("FoxgloveWebSocketTransport.Id")))
+                  && Regex.IsMatch(text, Regex.Escape("Default Subscribe Rate Hz"), RegexOptions.CultureInvariant)
+                  && Regex.IsMatch(text, Regex.Escape("Maximum Subscribe Rate Hz (per Topic)"), RegexOptions.CultureInvariant),
                 "180D-2: WebSocket-only encoding/security is source-guarded while neutral rate bounds remain shared");
-            Check(!text.Contains("_ros2NativeEnabled", StringComparison.Ordinal)
-                  && !text.Contains("_ros2BridgeEnabled", StringComparison.Ordinal)
-                  && !text.Contains(
-                      "ROS 2 Native",
-                      StringComparison.Ordinal)
-                  && !text.Contains(
-                      "ROS 2 Bridge",
-                      StringComparison.Ordinal),
+            Check(!Regex.IsMatch(text, @"_ros2NativeEnabled|_ros2BridgeEnabled|ROS 2 Native|ROS 2 Bridge", RegexOptions.CultureInvariant),
                 "180D-3: core Subscribe UI contains no retired ROS source fields or Provider-specific labels");
         }
     }

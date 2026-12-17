@@ -1,20 +1,19 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/FoxRun
+// Purpose: Roslyn AST contracts for batch exit quiescing, stream declaration validation, and transport marker probe.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Reflection.Emit;
-using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
-using Unity.FoxgloveSDK.Util;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
@@ -28,32 +27,30 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
                 + "Phase184BatchModeProfileProbe.cs");
-            var scheduleExit =
-                Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
-                    source,
-                    "private static void SchedulePlayModeExit()");
+            var root = CSharpSyntaxTree.ParseText(
+                source,
+                new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" })).GetRoot();
+            var scheduleExit = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => string.Equals(m.Identifier.ValueText, "SchedulePlayModeExit", StringComparison.Ordinal));
 
-            Assert.Contains(
-                "PHASE184G_BATCH_SOURCES_QUIESCED",
-                source,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "route.isActiveAndEnabled",
-                source,
-                StringComparison.Ordinal);
-            var exitScheduleIndex = scheduleExit.IndexOf(
-                "EditorApplication.delayCall += ExitPlayModeNow;",
-                StringComparison.Ordinal);
-            var quiesceIndex = scheduleExit.IndexOf(
-                "QuiesceAcceptanceSources();",
-                StringComparison.Ordinal);
-            Assert.True(exitScheduleIndex >= 0);
-            Assert.True(quiesceIndex >= 0);
-            Assert.True(exitScheduleIndex < quiesceIndex);
-            Assert.Contains(
-                "catch (Exception exception)",
-                scheduleExit,
-                StringComparison.Ordinal);
+            Assert.True(root.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
+                lit.IsKind(SyntaxKind.StringLiteralExpression)
+                && lit.Token.ValueText.StartsWith("PHASE184G_BATCH_SOURCES_QUIESCED", StringComparison.Ordinal)));
+            Assert.True(root.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
+                SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("route.isActiveAndEnabled"))));
+            var exitSchedule = scheduleExit.DescendantNodes().OfType<AssignmentExpressionSyntax>().FirstOrDefault(a =>
+                a.IsKind(SyntaxKind.AddAssignmentExpression)
+                && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("EditorApplication.delayCall"))
+                && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("ExitPlayModeNow")));
+            var quiesceCall = scheduleExit.DescendantNodes().OfType<InvocationExpressionSyntax>().FirstOrDefault(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("QuiesceAcceptanceSources()")));
+            Assert.NotNull(exitSchedule);
+            Assert.NotNull(quiesceCall);
+            Assert.True(exitSchedule!.SpanStart < quiesceCall!.SpanStart);
+            Assert.True(scheduleExit.DescendantNodes().OfType<CatchClauseSyntax>().Any(c =>
+                c.Declaration != null
+                && string.Equals(c.Declaration.Type.ToString(), "Exception", StringComparison.Ordinal)
+                && string.Equals(c.Declaration.Identifier.ValueText, "exception", StringComparison.Ordinal)));
         }
 
         [Fact]
@@ -63,63 +60,41 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
                 + "Phase184BatchModeProfileProbe.cs");
-            var attach =
-                Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
-                    source,
-                    "private static void AttachHandlers()");
-            var open =
-                Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
-                    source,
-                    "private static void OpenSceneAndEnterPlayMode()");
-            var retry =
-                Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
-                    source,
-                    "private static void RetryCanceledPlayEntry()");
-            var requestEditorExit =
-                Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
-                    source,
-                    "private static void RequestEditorExit(int exitCode, string outcome)");
-            var queueRetry =
-                Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
-                    source,
-                    "private static void QueuePlayEntryRetry(string reason)");
-            var workerResults =
-                Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
-                    source,
-                    "private static bool AllRequiredWorkerResultsReady()");
+            var root = CSharpSyntaxTree.ParseText(
+                source,
+                new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" })).GetRoot();
+            var methods = root.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();
+            var attach = methods.Single(m => string.Equals(m.Identifier.ValueText, "AttachHandlers", StringComparison.Ordinal));
+            var open = methods.Single(m => string.Equals(m.Identifier.ValueText, "OpenSceneAndEnterPlayMode", StringComparison.Ordinal));
+            var retry = methods.Single(m => string.Equals(m.Identifier.ValueText, "RetryCanceledPlayEntry", StringComparison.Ordinal));
+            var requestEditorExit = methods.Single(m => string.Equals(m.Identifier.ValueText, "RequestEditorExit", StringComparison.Ordinal));
+            var queueRetry = methods.Single(m => string.Equals(m.Identifier.ValueText, "QueuePlayEntryRetry", StringComparison.Ordinal));
+            var workerResults = methods.Single(m => string.Equals(m.Identifier.ValueText, "AllRequiredWorkerResultsReady", StringComparison.Ordinal));
 
-            Assert.Contains("RestoreRunState();", attach, StringComparison.Ordinal);
-            Assert.Contains(
-                "PersistTime(\"started-at\", value);",
-                source,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "SessionState.SetBool(SessionKey(\"terminal-pass-observed\")",
-                source,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "SessionState.GetBool(SessionKey(\"exit-requested\"), false)",
-                open,
-                StringComparison.Ordinal);
-            Assert.Contains("StartupDeadlineExpired()", open, StringComparison.Ordinal);
-            Assert.Contains("StartupDeadlineExpired()", retry, StringComparison.Ordinal);
-            Assert.Contains("_editorExitQueued", requestEditorExit, StringComparison.Ordinal);
-            Assert.Contains(
-                "SessionKey(\"exit-code\")",
-                requestEditorExit,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "SessionState.SetBool(SessionKey(\"play-entry-retry-queued\"), true);",
-                queueRetry,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "SchedulePlayEntryAttempt();",
-                queueRetry,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "_requiredWorkerResultPaths.Length == 0",
-                workerResults,
-                StringComparison.Ordinal);
+            Assert.True(attach.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("RestoreRunState()"))));
+            Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("PersistTime(\"started-at\", value)"))));
+            Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv.Expression, SyntaxFactory.ParseExpression("SessionState.SetBool"))
+                && inv.ArgumentList.Arguments.Count >= 1
+                && SyntaxFactory.AreEquivalent(inv.ArgumentList.Arguments[0].Expression, SyntaxFactory.ParseExpression("SessionKey(\"terminal-pass-observed\")"))));
+            Assert.True(open.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("SessionState.GetBool(SessionKey(\"exit-requested\"), false)"))));
+            Assert.True(open.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("StartupDeadlineExpired()"))));
+            Assert.True(retry.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("StartupDeadlineExpired()"))));
+            Assert.True(requestEditorExit.DescendantNodes().OfType<IdentifierNameSyntax>().Any(id =>
+                string.Equals(id.Identifier.ValueText, "_editorExitQueued", StringComparison.Ordinal)));
+            Assert.True(requestEditorExit.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("SessionKey(\"exit-code\")"))));
+            Assert.False(queueRetry.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("SessionState.SetBool(SessionKey(\"play-entry-retry-queued\"), true)"))));
+            Assert.True(queueRetry.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("SchedulePlayEntryAttempt()"))));
+            Assert.True(workerResults.DescendantNodes().OfType<BinaryExpressionSyntax>().Any(b =>
+                SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("_requiredWorkerResultPaths.Length == 0"))));
         }
 
         [Fact]
@@ -129,19 +104,16 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
                 + "Phase184BatchModeProfileProbe.cs");
-            var matcher =
-                Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
-                    source,
-                    "private static bool HasExactRunToken(string condition)");
+            var root = CSharpSyntaxTree.ParseText(
+                source,
+                new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" })).GetRoot();
+            var matcher = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => string.Equals(m.Identifier.ValueText, "HasExactRunToken", StringComparison.Ordinal));
 
-            Assert.Contains(
-                "index > 0 && !char.IsWhiteSpace(condition[index - 1])",
-                matcher,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "end == condition.Length || char.IsWhiteSpace(condition[end])",
-                matcher,
-                StringComparison.Ordinal);
+            Assert.True(matcher.DescendantNodes().OfType<BinaryExpressionSyntax>().Any(b =>
+                SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("index > 0 && !char.IsWhiteSpace(condition[index - 1])"))));
+            Assert.True(matcher.DescendantNodes().OfType<BinaryExpressionSyntax>().Any(b =>
+                SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("end == condition.Length || char.IsWhiteSpace(condition[end])"))));
         }
 
         [Fact]
@@ -156,23 +128,17 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                          + "Phase184BatchModeProfileProbe.cs",
                      })
             {
-                var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(path);
-                Assert.Contains(
-                    "SessionState.SetBool(SessionKey(\"play-entry-pending\"), true);",
-                    source,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "RetryCanceledPlayEntry",
-                    source,
-                    StringComparison.Ordinal);
-                Assert.Contains(
-                    "SessionState.GetBool(SessionKey(\"play-entry-pending\"), false)",
-                    source,
-                    StringComparison.Ordinal);
+                var root = CSharpSyntaxTree.ParseText(
+                    Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(path),
+                    new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" })).GetRoot();
+                Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                    SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("SessionState.SetBool(SessionKey(\"play-entry-pending\"), true)"))));
+                Assert.True(root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
+                    string.Equals(m.Identifier.ValueText, "RetryCanceledPlayEntry", StringComparison.Ordinal)));
+                Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                    SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("SessionState.GetBool(SessionKey(\"play-entry-pending\"), false)"))));
             }
         }
-
-
 
         [Theory]
         [Trait("Phase", "184-E")]
@@ -217,9 +183,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                     isStream: true)
             });
 
-            Assert.Contains(
-                FoxRunGenerationModelValidator.Validate(model),
-                diagnostic => diagnostic.Id == "FOXRUN215");
+            Assert.True(FoxRunGenerationModelValidator.Validate(model).Any(diagnostic => diagnostic.Id == "FOXRUN215"));
         }
 
         [Fact]
@@ -249,9 +213,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                     isStream: true)
             });
 
-            Assert.DoesNotContain(
-                FoxRunGenerationModelValidator.Validate(model),
-                diagnostic => diagnostic.Id == "FOXRUN215");
+            Assert.False(FoxRunGenerationModelValidator.Validate(model).Any(diagnostic => diagnostic.Id == "FOXRUN215"));
         }
 
         [Fact]
@@ -304,7 +266,7 @@ namespace Demo
     }}
 }}");
 
-            Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Id == "FOXRUN216");
+            Assert.True(result.Diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN216"));
         }
 
         [Fact]
@@ -323,7 +285,7 @@ namespace Demo
     }
 }");
 
-            Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Id == "FOXRUN215");
+            Assert.True(result.Diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN215"));
         }
 
         private sealed class Phase184TransportClientMarkerStateProbe
@@ -448,6 +410,5 @@ namespace Demo
                 return property;
             }
         }
-
     }
 }

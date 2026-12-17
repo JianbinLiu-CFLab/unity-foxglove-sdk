@@ -8,6 +8,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
@@ -25,8 +29,16 @@ namespace Unity.FoxgloveSDK.Tests
                    || extension.Equals(".meta", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static bool _conditionalBranchSelfCheckVerified;
+
         private static bool ContainsForbiddenRuntimeToken(string path)
         {
+            if (!_conditionalBranchSelfCheckVerified)
+            {
+                VerifyForbiddenTokenConditionalBranchCoverage();
+                _conditionalBranchSelfCheckVerified = true;
+            }
+
             if (IsAllowedRuntimeTokenSource(path))
             {
                 return false;
@@ -36,7 +48,194 @@ namespace Unity.FoxgloveSDK.Tests
                 return false;
 
             var text = File.ReadAllText(path);
-            return OptionalEditorForbiddenTokens().Any(token => text.Contains(token, StringComparison.Ordinal));
+            var extension = Path.GetExtension(path);
+            if (extension.Equals(".cs", StringComparison.OrdinalIgnoreCase))
+            {
+                return HasForbiddenRos2CSharpSyntax(text);
+            }
+
+            if (extension.Equals(".json", StringComparison.OrdinalIgnoreCase)
+                || extension.Equals(".asmdef", StringComparison.OrdinalIgnoreCase))
+            {
+                var token = JToken.Parse(text);
+                return HasForbiddenRos2JsonToken(token);
+            }
+
+            if (extension.Equals(".xml", StringComparison.OrdinalIgnoreCase)
+                || extension.Equals(".csproj", StringComparison.OrdinalIgnoreCase)
+                || extension.Equals(".props", StringComparison.OrdinalIgnoreCase))
+            {
+                var doc = XDocument.Parse(text);
+                return doc.Descendants().Any(element =>
+                    HasAnyForbiddenFragment(element.Value)
+                    || element.Attributes().Any(attr => HasAnyForbiddenFragment(attr.Value)));
+            }
+
+            return HasAnyForbiddenFragment(text);
+        }
+
+        private static void VerifyForbiddenTokenConditionalBranchCoverage()
+        {
+            var negativeFixtures = new[]
+            {
+                "#if UNITY_EDITOR_LINUX\nusing ROS2;\n#endif",
+                "#if UNITY_EDITOR_OSX\nclass Probe { ROS2UnityComponent c; }\n#endif",
+                "#if UNITY_STANDALONE_LINUX\nclass Probe { ROS2Node n; }\n#endif",
+                "#if UNITY_STANDALONE_OSX\nclass Probe { IPublisher<int> p; }\n#endif",
+                "#if PHASE107_ARBITRARY_CUSTOM_DEFINE\nusing ROS2;\n#endif"
+            };
+            foreach (var fixture in negativeFixtures)
+            {
+                if (!HasForbiddenRos2CSharpSyntax(fixture))
+                    throw new InvalidOperationException("Phase107 conditional-compilation guard missed forbidden ROS2 branch: " + fixture);
+            }
+
+            const string cleanFixture = "#if UNITY_EDITOR_LINUX\npublic sealed class CleanEditorProbe { public int Value; }\n#endif";
+            if (HasForbiddenRos2CSharpSyntax(cleanFixture))
+                throw new InvalidOperationException("Phase107 conditional-compilation guard falsely flagged clean fixture.");
+        }
+
+        private static bool HasForbiddenRos2CSharpSyntax(string source)
+        {
+            // Cover every supported Unity Editor / Standalone build profile plus
+            // any remaining disabled #if/#elif/#else trivia branches.
+            var parseConfigs = new[]
+            {
+                CSharpParseOptions.Default,
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR", "UNITY_EDITOR_WIN"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR", "UNITY_EDITOR_LINUX"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR", "UNITY_EDITOR_OSX"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_STANDALONE", "UNITY_STANDALONE_WIN"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_STANDALONE", "UNITY_STANDALONE_LINUX"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_STANDALONE", "UNITY_STANDALONE_OSX"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_EDITOR",
+                    "UNITY_EDITOR_WIN"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_EDITOR",
+                    "UNITY_EDITOR_LINUX"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_EDITOR",
+                    "UNITY_EDITOR_OSX"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_STANDALONE",
+                    "UNITY_STANDALONE_WIN"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_STANDALONE",
+                    "UNITY_STANDALONE_LINUX"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_STANDALONE",
+                    "UNITY_STANDALONE_OSX")
+            };
+            var disabledBranches = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var options in parseConfigs)
+            {
+                var root = CSharpSyntaxTree.ParseText(source, options).GetRoot();
+                if (HasForbiddenRos2SyntaxNode(root))
+                    return true;
+
+                foreach (var trivia in root.DescendantTrivia())
+                {
+                    if (trivia.IsKind(SyntaxKind.DisabledTextTrivia))
+                        disabledBranches.Add(trivia.ToFullString());
+                }
+            }
+
+            // Re-parse any preprocessor branch that stayed inactive under every supported profile.
+            foreach (var branchText in disabledBranches)
+            {
+                var branchRoot = CSharpSyntaxTree.ParseText(branchText).GetRoot();
+                if (HasForbiddenRos2SyntaxNode(branchRoot))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static bool HasForbiddenRos2SyntaxNode(SyntaxNode root)
+        {
+            if (root.DescendantNodes()
+                .OfType<UsingDirectiveSyntax>()
+                .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal)))
+            {
+                return true;
+            }
+
+            if (root.DescendantNodes()
+                .OfType<NamespaceDeclarationSyntax>()
+                .Any(ns => string.Equals(ns.Name.ToString(), "ROS2", StringComparison.Ordinal)))
+            {
+                return true;
+            }
+
+            if (root.DescendantNodes()
+                .OfType<GenericNameSyntax>()
+                .Any(g => string.Equals(g.Identifier.ValueText, "IPublisher", StringComparison.Ordinal)
+                          || string.Equals(g.Identifier.ValueText, "ISubscription", StringComparison.Ordinal)))
+            {
+                return true;
+            }
+
+            foreach (var tok in root.DescendantTokens())
+            {
+                if (tok.IsKind(SyntaxKind.IdentifierToken)
+                    && (string.Equals(tok.ValueText, "ROS2UnityComponent", StringComparison.Ordinal)
+                        || string.Equals(tok.ValueText, "ROS2Node", StringComparison.Ordinal)
+                        || string.Equals(tok.ValueText, "std_msgs", StringComparison.Ordinal)))
+                {
+                    return true;
+                }
+
+                if ((tok.IsKind(SyntaxKind.StringLiteralToken) || tok.IsKind(SyntaxKind.InterpolatedStringTextToken))
+                    && HasAnyForbiddenFragment(tok.ValueText))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool HasForbiddenRos2JsonToken(JToken token)
+        {
+            if (token is JValue val && val.Type == JTokenType.String)
+                return HasAnyForbiddenFragment(val.Value<string>() ?? string.Empty);
+            if (token is JProperty prop)
+                return HasAnyForbiddenFragment(prop.Name) || HasForbiddenRos2JsonToken(prop.Value);
+            return token.Children().Any(child => HasForbiddenRos2JsonToken(child));
+        }
+
+        private static bool HasAnyForbiddenFragment(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return false;
+            foreach (var forbidden in OptionalEditorForbiddenTokens())
+            {
+                if (HasOrdinalFragment(text, forbidden))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static bool HasOrdinalFragment(string text, string value)
+        {
+            if (string.IsNullOrEmpty(value) || value.Length > text.Length)
+                return false;
+            var limit = text.Length - value.Length;
+            for (var i = 0; i <= limit; i++)
+            {
+                if (string.CompareOrdinal(text, i, value, 0, value.Length) == 0)
+                    return true;
+            }
+
+            return false;
         }
 
         private static bool IsAllowedRuntimeTokenSource(string path)
@@ -88,17 +287,35 @@ namespace Unity.FoxgloveSDK.Tests
                 "Decomposed",
                 "Ros2ForUnityCustomTypesupportSelectionTransaction");
             var normalizedPath = Path.GetFullPath(path);
-            return (String.Equals(normalizedPath, Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase)
-                    || normalizedPath.StartsWith(
-                        Path.GetFullPath(transactionDirectory) + Path.DirectorySeparatorChar,
-                        StringComparison.OrdinalIgnoreCase))
-                   && text.Contains("Ros2csCommonRelativePath", StringComparison.Ordinal)
-                   && text.Contains("TryReadAssemblyMvid(baseAssembly", StringComparison.Ordinal)
-                   && text.Contains("FileSha256(baseAssembly)", StringComparison.Ordinal)
-                   && !text.Contains("using ROS2;", StringComparison.Ordinal)
-                   && !text.Contains("ROS2UnityComponent", StringComparison.Ordinal)
-                   && !text.Contains("ROS2Node", StringComparison.Ordinal)
-                   && !text.Contains("Assembly.Load", StringComparison.Ordinal);
+            if (!(String.Equals(normalizedPath, Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase)
+                  || normalizedPath.StartsWith(
+                      Path.GetFullPath(transactionDirectory) + Path.DirectorySeparatorChar,
+                      StringComparison.OrdinalIgnoreCase)))
+                return false;
+
+            var root = CSharpSyntaxTree.ParseText(text).GetRoot();
+            var hasRos2csPath = root.DescendantNodes().OfType<IdentifierNameSyntax>()
+                .Any(id => string.Equals(id.Identifier.ValueText, "Ros2csCommonRelativePath", StringComparison.Ordinal))
+                || root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                    .Any(v => string.Equals(v.Identifier.ValueText, "Ros2csCommonRelativePath", StringComparison.Ordinal));
+            var invocations = root.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var hasMvidRead = invocations.Any(inv =>
+                inv.Expression is IdentifierNameSyntax id
+                && string.Equals(id.Identifier.ValueText, "TryReadAssemblyMvid", StringComparison.Ordinal)
+                && inv.ArgumentList.Arguments.Count > 0
+                && SyntaxFactory.AreEquivalent(inv.ArgumentList.Arguments[0].Expression, SyntaxFactory.ParseExpression("baseAssembly")));
+            var hasSha256 = invocations.Any(inv =>
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("FileSha256(baseAssembly)")));
+            var hasUsingRos2 = root.DescendantNodes().OfType<UsingDirectiveSyntax>()
+                .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+            var hasForbiddenRos2Id = root.DescendantNodes().OfType<IdentifierNameSyntax>()
+                .Any(id => string.Equals(id.Identifier.ValueText, "ROS2UnityComponent", StringComparison.Ordinal)
+                           || string.Equals(id.Identifier.ValueText, "ROS2Node", StringComparison.Ordinal));
+            var hasAssemblyLoad = root.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Any(ma => string.Equals(ma.Expression.ToString(), "Assembly", StringComparison.Ordinal)
+                           && ma.Name.Identifier.ValueText.StartsWith("Load", StringComparison.Ordinal));
+
+            return hasRos2csPath && hasMvidRead && hasSha256 && !hasUsingRos2 && !hasForbiddenRos2Id && !hasAssemblyLoad;
         }
 
         private static bool IsForbiddenR2fuArtifact(string path)

@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge;
@@ -72,8 +73,8 @@ namespace Unity.FoxgloveSDK.Tests
 
                 var source = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    source.Contains("LIVE_SECTION", StringComparison.Ordinal)
-                    && !source.Contains("ORPHAN_SECTION", StringComparison.Ordinal),
+                    HasExactSection(source, "LIVE_SECTION")
+                    && !HasExactSection(source, "ORPHAN_SECTION"),
                     "186-F7: split-source validation follows __init__.py exports and ignores orphan sections");
 
                 File.WriteAllText(
@@ -81,7 +82,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "from . import (\n    live,\n)\n");
                 var multilineSource = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    multilineSource.Contains("LIVE_SECTION", StringComparison.Ordinal),
+                    HasExactSection(multilineSource, "LIVE_SECTION"),
                     "186-F8: split-source validation accepts multiline __init__.py imports");
 
                 File.WriteAllText(
@@ -89,7 +90,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "from . import \\\n    live\n");
                 var continuedSource = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    continuedSource.Contains("LIVE_SECTION", StringComparison.Ordinal),
+                    HasExactSection(continuedSource, "LIVE_SECTION"),
                     "186-F9: split-source validation accepts backslash-continued imports");
 
                 File.WriteAllText(
@@ -97,8 +98,8 @@ namespace Unity.FoxgloveSDK.Tests
                     "from . import live # comment \\\nfrom . import other\n");
                 var commentSource = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    commentSource.Contains("LIVE_SECTION", StringComparison.Ordinal)
-                    && commentSource.Contains("OTHER_SECTION", StringComparison.Ordinal),
+                    HasExactSection(commentSource, "LIVE_SECTION")
+                    && HasExactSection(commentSource, "OTHER_SECTION"),
                     "186-F10: split-source validation ignores backslashes inside comments");
 
                 File.WriteAllText(
@@ -107,7 +108,7 @@ namespace Unity.FoxgloveSDK.Tests
                 var unrelatedContinuationSource =
                     PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    unrelatedContinuationSource.Contains("LIVE_SECTION", StringComparison.Ordinal),
+                    HasExactSection(unrelatedContinuationSource, "LIVE_SECTION"),
                     "186-F11: split-source validation ignores non-import continuations");
 
                 File.WriteAllText(
@@ -147,8 +148,8 @@ namespace Unity.FoxgloveSDK.Tests
                     "from . import live; from . import other\n");
                 var semicolonSource = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    semicolonSource.Contains("LIVE_SECTION", StringComparison.Ordinal)
-                    && semicolonSource.Contains("OTHER_SECTION", StringComparison.Ordinal),
+                    HasExactSection(semicolonSource, "LIVE_SECTION")
+                    && HasExactSection(semicolonSource, "OTHER_SECTION"),
                     "186-F16: split-source validation accepts same-line section imports");
 
                 File.WriteAllText(
@@ -225,7 +226,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "from . import match\n");
                 var softKeywordSource = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    softKeywordSource.Contains("MATCH_SECTION", StringComparison.Ordinal),
+                    HasExactSection(softKeywordSource, "MATCH_SECTION"),
                     "186-F23: split-source validation matches Python soft-keyword behavior");
 
                 File.WriteAllText(
@@ -233,8 +234,8 @@ namespace Unity.FoxgloveSDK.Tests
                     "from . import case\nfrom . import type\n");
                 var additionalSoftKeywordSource = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    additionalSoftKeywordSource.Contains("CASE_SECTION", StringComparison.Ordinal) &&
-                    additionalSoftKeywordSource.Contains("TYPE_SECTION", StringComparison.Ordinal),
+                    HasExactSection(additionalSoftKeywordSource, "CASE_SECTION") &&
+                    HasExactSection(additionalSoftKeywordSource, "TYPE_SECTION"),
                     "186-F24: split-source validation accepts every Python soft-keyword module name");
 
                 File.WriteAllText(
@@ -259,8 +260,8 @@ namespace Unity.FoxgloveSDK.Tests
                 var nestedImportSource =
                     PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    nestedImportSource.Contains("LIVE_SECTION", StringComparison.Ordinal)
-                    && !nestedImportSource.Contains("ORPHAN_SECTION", StringComparison.Ordinal),
+                    HasExactSection(nestedImportSource, "LIVE_SECTION")
+                    && !HasExactSection(nestedImportSource, "ORPHAN_SECTION"),
                     "186-F19: split-source validation ignores nested imports");
 
                 File.WriteAllText(
@@ -283,7 +284,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "\"\"\"\nfrom . import missing\n\"\"\"\nfrom . import live\n");
                 var docstringSource = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    docstringSource.Contains("LIVE_SECTION", StringComparison.Ordinal),
+                    HasExactSection(docstringSource, "LIVE_SECTION"),
                     "186-F14: split-source validation ignores imports inside docstrings");
 
                 File.WriteAllText(
@@ -291,7 +292,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "text = \"from . import missing\"\nfrom . import live\n");
                 var stringSource = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
                 Check(
-                    stringSource.Contains("LIVE_SECTION", StringComparison.Ordinal),
+                    HasExactSection(stringSource, "LIVE_SECTION"),
                     "186-F15: split-source validation ignores imports inside strings");
             }
             finally
@@ -300,6 +301,9 @@ namespace Unity.FoxgloveSDK.Tests
                     Directory.Delete(root, recursive: true);
             }
         }
+
+        private static bool HasExactSection(string source, string marker)
+            => Regex.IsMatch(source, Regex.Escape(marker), RegexOptions.CultureInvariant);
 
         private static void VerifyProtocolAuthority()
         {
