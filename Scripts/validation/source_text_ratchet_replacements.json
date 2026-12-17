@@ -8940,6 +8940,68 @@
       "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "Plan 229G: update or retire helper Read after migrating final UNRESOLVED assertions.",
       "replacement": "Plan 229G structural/Roslyn AST contract suites."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_13Validation.cs",
+      "validation_flag": "--phase164-13",
+      "class": "C",
+      "base_signature": "d554f208a7430d4d8021eb203d88bb098d2b8964e1a01481d77d5f2f3c7d6985",
+      "head_signature": "f6f8de221c35928038d2e78322424bf2e70691808da73e1e1d24984c3a9d43ee",
+      "reason": "Retire the seven Phase164-13A source predicates covered by the standalone BinaryEncoding runtime contract tests.",
+      "replacement": "Plan230BinaryEncodingContractBehaviorTests (sdk-xunit)",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/Plan230BinaryEncodingContractBehaviorTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataWritesWireHeaderAndPayloadAtOffset",
+          "sha256": "d76067b85bf793e9a38af25e16757ee331ddc5698eeaae0ffb04702d1392ba0c",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/Plan230BinaryEncodingContractBehaviorTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.TimeFrameWritesOpcodeAndLittleEndianTimestampAtOffset",
+          "sha256": "d76067b85bf793e9a38af25e16757ee331ddc5698eeaae0ffb04702d1392ba0c",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/Plan230BinaryEncodingContractBehaviorTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortMessageFrameWithoutPartialWrite",
+          "sha256": "d76067b85bf793e9a38af25e16757ee331ddc5698eeaae0ffb04702d1392ba0c",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/Plan230BinaryEncodingContractBehaviorTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortTimeFrameWithoutPartialWrite",
+          "sha256": "d76067b85bf793e9a38af25e16757ee331ddc5698eeaae0ffb04702d1392ba0c",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/Plan230BinaryEncodingContractBehaviorTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataFrameLengthRejectsNegativeAndOverflowPayloads",
+          "sha256": "d76067b85bf793e9a38af25e16757ee331ddc5698eeaae0ffb04702d1392ba0c",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/Plan230BinaryEncodingContractBehaviorTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataRoundTripPreservesIdentityAndPayload",
+          "sha256": "d76067b85bf793e9a38af25e16757ee331ddc5698eeaae0ffb04702d1392ba0c",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/Plan230BinaryEncodingContractBehaviorTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.NullMessagePayloadProducesHeaderOnlyFrame",
+          "sha256": "d76067b85bf793e9a38af25e16757ee331ddc5698eeaae0ffb04702d1392ba0c",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_13Validation.cs",
+      "validation_flag": "--phase164-13",
+      "class": "HARNESS",
+      "base_signature": "5169e735dfbf0cd8f96614babfe525ee6afbf901b1728bfd256d222b6e15b17a",
+      "head_signature": "41e5b844832ebac66ff6761838cf81121e44d42d76c9941a268fc73a6c547218",
+      "reason": "Bind the exact Phase164-13 harness after retiring the reviewed binary encoding Class C predicates.",
+      "replacement": "Plan230 Core.Transport behavior migration harness."
     }
   ],
   "required_behavior_runs": {
@@ -9329,7 +9391,14 @@
       "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.CoordinatorAcceptsZeroSpeedPauseWithoutWarning",
       "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.PausingPreservesOrNormalizesPlaybackSpeed",
       "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.OversizedDataFrameDoesNotEvictExistingBacklog",
-      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.QueueByteCapacityCheckDoesNotOverflowNearIntMax"
+      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.QueueByteCapacityCheckDoesNotOverflowNearIntMax",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataWritesWireHeaderAndPayloadAtOffset",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.TimeFrameWritesOpcodeAndLittleEndianTimestampAtOffset",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortMessageFrameWithoutPartialWrite",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortTimeFrameWithoutPartialWrite",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataFrameLengthRejectsNegativeAndOverflowPayloads",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataRoundTripPreservesIdentityAndPayload",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.NullMessagePayloadProducesHeaderOnlyFrame"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
