@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -117,6 +118,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY")
             };
 
+            var r2fuNamespacePattern = new Regex(@"Unity2Foxglove\.Ros2ForUnity", RegexOptions.CultureInvariant);
             foreach (var file in csFiles)
             {
                 var source = File.ReadAllText(file);
@@ -130,7 +132,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             or "Ros2BridgeHealthDrawer");
                     Assert.DoesNotContain(root.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                         literal => literal.IsKind(SyntaxKind.StringLiteralExpression)
-                            && string.Equals(literal.Token.ValueText, "Unity2Foxglove.Ros2ForUnity", StringComparison.Ordinal));
+                            && r2fuNamespacePattern.IsMatch(literal.Token.ValueText));
+                    Assert.DoesNotContain(root.DescendantNodes().OfType<InterpolatedStringTextSyntax>(),
+                        text => r2fuNamespacePattern.IsMatch(text.TextToken.ValueText));
                 }
             }
         }

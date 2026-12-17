@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -322,13 +323,18 @@ print('OK')
                     using var proc = Process.Start(psi);
                     if (proc == null)
                         continue;
-                    var stdout = proc.StandardOutput.ReadToEnd();
-                    var stderr = proc.StandardError.ReadToEnd();
+                    var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                    var stderrTask = proc.StandardError.ReadToEndAsync();
                     if (!proc.WaitForExit(30000))
                     {
-                        proc.Kill(entireProcessTree: true);
-                        return (-1, stdout, "Timed out waiting for " + candidate);
+                        try { proc.Kill(entireProcessTree: true); } catch { }
+                        Task.WaitAll(new Task[] { stdoutTask, stderrTask }, 5000);
+                        var timedOutStdout = stdoutTask.IsCompletedSuccessfully ? stdoutTask.Result : string.Empty;
+                        return (-1, timedOutStdout, "Timed out waiting for " + candidate);
                     }
+                    Task.WaitAll(new Task[] { stdoutTask, stderrTask }, 5000);
+                    var stdout = stdoutTask.IsCompletedSuccessfully ? stdoutTask.Result : string.Empty;
+                    var stderr = stderrTask.IsCompletedSuccessfully ? stderrTask.Result : string.Empty;
                     if (proc.ExitCode == 9009)
                     {
                         lastResult = (proc.ExitCode, stdout, stderr);
