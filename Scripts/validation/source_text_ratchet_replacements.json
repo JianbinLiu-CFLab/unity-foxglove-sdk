@@ -8433,7 +8433,7 @@
       "validation_flag": "--phase138k",
       "class": "HARNESS",
       "base_signature": "39d32a05dcb3a9301893539b1db9be9250ae43ef68d02127e69b60fa4ece1c3e",
-      "head_signature": "e395bc29d7fcd538ab6751e8be1306d69002218a414a36f2358c2e77981e3496",
+      "head_signature": "84d1fe21c22c842e634c63462dc01fd7f5e769f51d121ef42b73f89ab4d24a7a",
       "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
       "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
     },
@@ -8460,7 +8460,7 @@
       "validation_flag": "--phase164-23",
       "class": "HARNESS",
       "base_signature": "12de4be23cf3c53bb8277ed0c0ec1ff09306aaecf81ab401926449110d52da94",
-      "head_signature": "3ed992b831d77d3aca4ae2ae4baa290ceba1082de92402ab6f8d871fb2d706e0",
+      "head_signature": "f0fcf56643ea5142501b264e34949ae41c3212d6da3eb580dce5932d3dc48bb8",
       "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
       "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
     },
@@ -8523,7 +8523,7 @@
       "validation_flag": "--phase164-50",
       "class": "HARNESS",
       "base_signature": "2e99d08040ba966d3ef41f0694ba2404928079ed58d82bcb9dff1645b0afae05",
-      "head_signature": "469a09188cdf6e41bf6ba2245271f4ca29f362b988bdc2c5d8f47e4056d9c39c",
+      "head_signature": "d85e868c2b19c432bbc090d120b7b64126d6457b14d141d9557e7a6018a52dd8",
       "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
       "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
     },
