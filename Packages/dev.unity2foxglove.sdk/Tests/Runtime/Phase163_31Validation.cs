@@ -6,6 +6,9 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -180,55 +183,56 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string ExtractMethod(string source, string methodName)
         {
-            var signature = -1;
-            foreach (var prefix in new[]
-                     {
-                         "public void ",
-                         "private void ",
-                         "internal void ",
-                         "internal ",
-                         "private static void ",
-                         "public static void ",
-                         "public ",
-                         "private ",
-                     })
+            var symbolSets = new[]
             {
-                signature = source.IndexOf(prefix + methodName + "(", StringComparison.Ordinal);
-                if (signature >= 0)
-                    break;
+                new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+                new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+                Array.Empty<string>(),
+            };
+            foreach (var symbols in symbolSets)
+            {
+                var root = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default.WithPreprocessorSymbols(symbols))
+                    .GetRoot();
+                var member = root.DescendantNodes()
+                    .OfType<BaseMethodDeclarationSyntax>()
+                    .FirstOrDefault(m =>
+                        (m is MethodDeclarationSyntax method && string.Equals(method.Identifier.ValueText, methodName, StringComparison.Ordinal))
+                        || (m is ConstructorDeclarationSyntax ctor && string.Equals(ctor.Identifier.ValueText, methodName, StringComparison.Ordinal)));
+                if (member != null)
+                    return member.Body?.ToString() ?? member.ExpressionBody?.ToString() ?? string.Empty;
             }
 
-            if (signature < 0)
-                return string.Empty;
-
-            var bodyStart = source.IndexOf('{', signature);
-            if (bodyStart < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = bodyStart; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(bodyStart, i - bodyStart + 1);
-                }
-            }
-
-            return source.Substring(bodyStart);
+            return string.Empty;
         }
 
         private static string ExtractPythonFunction(string source, string functionName)
         {
-            var signature = source.IndexOf("def " + functionName + "(", StringComparison.Ordinal);
-            if (signature < 0)
+            var lines = source.Replace("\r\n", "\n").Split('\n');
+            var prefix = "def " + functionName + "(";
+            var startLine = -1;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    startLine = i;
+                    break;
+                }
+            }
+
+            if (startLine < 0)
                 return string.Empty;
 
-            var next = source.IndexOf("\ndef ", signature + 1, StringComparison.Ordinal);
-            return next < 0 ? source.Substring(signature) : source.Substring(signature, next - signature);
+            var endLine = lines.Length;
+            for (var i = startLine + 1; i < lines.Length; i++)
+            {
+                if (lines[i].StartsWith("def ", StringComparison.Ordinal))
+                {
+                    endLine = i;
+                    break;
+                }
+            }
+
+            return string.Join("\n", lines.Skip(startLine).Take(endLine - startLine));
         }
 
         private static string ReadRepoText(string relativePath)

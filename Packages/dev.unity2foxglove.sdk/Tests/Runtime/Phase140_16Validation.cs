@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void PointCloudPublishFrameDocumentsMainThreadContract()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var method = Slice(source, "public void PublishFrame(PointCloudFrame frame, ulong logTimeNs)", "/// <summary>\r\n        /// Queues a source VirtualLidar");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public void PublishFrame(PointCloudFrame frame, ulong logTimeNs)");
             Check(method.Contains("PublishFrame must run on the Unity main thread", StringComparison.Ordinal),
                 "140-16C-1: PointCloud PublishFrame public API states and enforces its Unity main-thread contract");
         }
@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void LaserScanDrainsQueuedBookkeepingBeforeManagerGate()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
-            var update = Slice(source, "private void Update()", "private bool TryPublishScan");
+            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update()");
             var drainIndex = update.IndexOf("DrainQueuedPublishFrames(", StringComparison.Ordinal);
             var managerGateIndex = update.IndexOf("if (_manager == null)", StringComparison.Ordinal);
             Check(drainIndex >= 0 && managerGateIndex >= 0 && drainIndex < managerGateIndex,
@@ -85,13 +85,13 @@ namespace Unity.FoxgloveSDK.Tests
         private static void LaserScanDisableClearsQueuedFramesAndWarnings()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
-            var onDisable = Slice(source, "protected override void OnDisable()", "private void Update()");
+            var onDisable = PhaseValidationSourceHelpers.SourceMethod(source, "protected override void OnDisable()");
             Check(onDisable.Contains("_warnedOffMainThreadPublishFrame = false", StringComparison.Ordinal)
                   && onDisable.Contains("ClearQueuedPublishFrames()", StringComparison.Ordinal)
                   && onDisable.Contains("base.OnDisable()", StringComparison.Ordinal),
                 "140-16E-1: LaserScan OnDisable clears worker queue state and resets off-thread warning");
 
-            var clearMethod = Slice(source, "private void ClearQueuedPublishFrames()", "private void DrainQueuedPublishFrames()");
+            var clearMethod = PhaseValidationSourceHelpers.SourceMethod(source, "private void ClearQueuedPublishFrames()");
             Check(clearMethod.Contains("_queuedPublishFrames.TryDequeue", StringComparison.Ordinal)
                   && clearMethod.Contains("Interlocked.Exchange(ref _queuedPublishFrameCount, 0)", StringComparison.Ordinal)
                   && clearMethod.Contains("Interlocked.Exchange(ref _queuedOffMainThreadPublishFrameCount, 0)", StringComparison.Ordinal)
@@ -102,10 +102,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void DracoSidecarClosesStandardErrorBeforeWaitingForReader()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
-            var stop = Slice(source, "public void Stop()", "/// <summary>Stop and dispose");
+            var stop = PhaseValidationSourceHelpers.SourceMethod(source, "public void Stop()");
             var closeIndex = stop.IndexOf("CloseProcessStreams(process)", StringComparison.Ordinal);
             var reapIndex = stop.IndexOf("Task.Run(() => ReapProcess(process, stderrTask, stop))", StringComparison.Ordinal);
-            var closeHelper = Slice(source, "private static void CloseProcessStreams", "private static void TryCloseProcessStream");
+            var closeHelper = PhaseValidationSourceHelpers.SourceMethod(source, "private static void CloseProcessStreams");
             Check(closeIndex >= 0
                   && reapIndex >= 0
                   && closeIndex < reapIndex
@@ -140,7 +140,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void PointCloudMotionCompensationWarningCounterIsCapped()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
-            var method = Slice(source, "private void WarnMotionCompensation", "    }\r\n}");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "private void WarnMotionCompensation");
             Check(method.Contains("if (_motionCompensationWarningCount < int.MaxValue)", StringComparison.Ordinal),
                 "140-16I-1: PointCloud motion-compensation warning counter is capped before int overflow");
         }
@@ -148,7 +148,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void DracoBackwardClockRateResetIsDocumented()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
-            var method = Slice(source, "private bool ShouldQueueVirtualLidarDracoFrame", "private ulong ResolveNativeDracoPublishIntervalNs");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "private bool ShouldQueueVirtualLidarDracoFrame");
             Check(method.Contains("backward clock", StringComparison.Ordinal)
                   && method.Contains("replay seek", StringComparison.Ordinal),
                 "140-16J-1: native Draco rate limiter documents backward-clock reset behavior");
@@ -167,19 +167,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string Read(string path)
             => File.ReadAllText(path);
-
-        private static string Slice(string source, string startToken, string endToken)
-        {
-            var start = source.IndexOf(startToken, StringComparison.Ordinal);
-            if (start < 0)
-                throw new Exception("[FAIL] Missing start token: " + startToken);
-
-            var end = source.IndexOf(endToken, start + startToken.Length, StringComparison.Ordinal);
-            if (end < 0)
-                end = source.Length;
-
-            return source.Substring(start, end - start);
-        }
 
         private static void CheckThrows<TException>(Action action, string label)
             where TException : Exception

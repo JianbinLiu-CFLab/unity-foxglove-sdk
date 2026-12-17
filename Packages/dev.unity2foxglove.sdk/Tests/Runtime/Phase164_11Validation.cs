@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -48,17 +51,36 @@ namespace Unity.FoxgloveSDK.Tests
             var createContext = PhaseValidationSourceHelpers.SourceMethod(source, "private ReplayMessageContext CreateReplayMessageContext");
             var channelContext = PhaseValidationSourceHelpers.SourceType(source, "private readonly struct ReplayChannelContext");
 
-            Check(source.Contains("private Dictionary<ushort, ReplayChannelContext> _channelContextMap", StringComparison.Ordinal)
-                  && source.Contains("_channelContextMap = new Dictionary<ushort, ReplayChannelContext>()", StringComparison.Ordinal)
-                  && source.Contains("_channelContextMap[c.Id] = new ReplayChannelContext(c, s)", StringComparison.Ordinal),
+            var sourceRoot = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var createContextNode = SyntaxFactory.ParseMemberDeclaration(createContext) as MethodDeclarationSyntax;
+            var channelContextNode = SyntaxFactory.ParseMemberDeclaration(channelContext) as StructDeclarationSyntax;
+
+            Check(sourceRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                      .Any(f => f.Declaration.Type.ToString() == "Dictionary<ushort, ReplayChannelContext>"
+                          && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_channelContextMap"))
+                  && sourceRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                      .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_channelContextMap = new Dictionary<ushort, ReplayChannelContext>()")))
+                  && sourceRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                      .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_channelContextMap[c.Id] = new ReplayChannelContext(c, s)"))),
                 "164-11C-1: replay enable builds a combined channel/schema context cache");
-            Check(createContext.Contains("_channelContextMap.TryGetValue(message.ChannelId, out channelContext)", StringComparison.Ordinal)
-                  && !createContext.Contains("_channelMap?.TryGetValue", StringComparison.Ordinal)
-                  && !createContext.Contains("_summarySchemas.TryGetValue", StringComparison.Ordinal),
+            Check(createContextNode != null
+                  && createContextNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_channelContextMap.TryGetValue(message.ChannelId, out channelContext)")))
+                  && !createContextNode.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>()
+                      .Any(c => SyntaxFactory.AreEquivalent(c.Expression, SyntaxFactory.ParseExpression("_channelMap")))
+                  && !createContextNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("_summarySchemas.TryGetValue"))),
                 "164-11C-3: scene replay context creation no longer performs two dictionaries lookups per message");
-            Check(channelContext.Contains("public ReplayChannelContext(McapChannel channel, McapSchema schema)", StringComparison.Ordinal)
-                  && channelContext.Contains("Topic = channel?.Topic ?? string.Empty", StringComparison.Ordinal)
-                  && channelContext.Contains("SchemaEncoding = schema?.Encoding ?? string.Empty", StringComparison.Ordinal),
+            Check(channelContextNode != null
+                  && channelContextNode.DescendantNodes().OfType<ConstructorDeclarationSyntax>()
+                      .Any(ctor => ctor.Identifier.ValueText == "ReplayChannelContext"
+                          && ctor.ParameterList.Parameters.Count == 2
+                          && ctor.ParameterList.Parameters[0].Type.ToString() == "McapChannel"
+                          && ctor.ParameterList.Parameters[1].Type.ToString() == "McapSchema")
+                  && channelContextNode.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                      .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("Topic = channel?.Topic ?? string.Empty")))
+                  && channelContextNode.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                      .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("SchemaEncoding = schema?.Encoding ?? string.Empty"))),
                 "164-11C-4: combined replay context preserves empty-string fallback semantics");
         }
 

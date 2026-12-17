@@ -46,11 +46,11 @@ namespace Unity.FoxgloveSDK.Tests
                 "140H2-1A: VirtualImu exposes an explicit WebSocket visualization cap");
             Check(!virtualImu.Contains("_maxWebSocketSamplesPerFrame = 1", StringComparison.Ordinal),
                 "140H2-1B: default WebSocket cap does not clamp IMU to render-frame cadence");
-            Check(MethodContains(virtualImu, "private void NormalizeSerializedConfiguration()", "_maxWebSocketSamplesPerFrame = 0;"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(virtualImu, "private void NormalizeSerializedConfiguration()", "_maxWebSocketSamplesPerFrame = 0;"),
                 "140H2-1C: VirtualImu normalizes negative WebSocket cap values");
-            Check(MethodContains(virtualImu, "private int ResolveWebSocketSamplesPerFrame", "_maxWebSocketSamplesPerFrame <= 0")
-                  && MethodContains(virtualImu, "private int ResolveWebSocketSamplesPerFrame", "return queuedAtFrameStart;")
-                  && MethodContains(virtualImu, "private int ResolveWebSocketSamplesPerFrame", "Math.Min(_maxWebSocketSamplesPerFrame, queuedAtFrameStart)"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(virtualImu, "private int ResolveWebSocketSamplesPerFrame", "_maxWebSocketSamplesPerFrame <= 0")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(virtualImu, "private int ResolveWebSocketSamplesPerFrame", "return queuedAtFrameStart;")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(virtualImu, "private int ResolveWebSocketSamplesPerFrame", "Math.Min(_maxWebSocketSamplesPerFrame, queuedAtFrameStart)"),
                 "140H2-1D: zero cap preserves legacy unlimited WebSocket draining");
         }
 
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VirtualImuKeepsNativeHandoffOutsideWebSocketCap()
         {
             var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var update = ExtractMethod(virtualImu, "private void Update()");
+            var update = PhaseValidationSourceHelpers.SourceMethod(virtualImu, "private void Update()");
             var nativeInvoke = update.IndexOf("_nativeFrameDispatch.Invoke(", StringComparison.Ordinal);
             var publish = update.IndexOf("PublishWebSocketSample(sample);", StringComparison.Ordinal);
             Check(nativeInvoke > publish && publish >= 0,
@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VirtualImuCoalescesToLatestWebSocketSamples()
         {
             var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var update = ExtractMethod(virtualImu, "private void Update()");
+            var update = PhaseValidationSourceHelpers.SourceMethod(virtualImu, "private void Update()");
             Check(update.Contains("var queuedAtFrameStart = _queue.Count;", StringComparison.Ordinal)
                   && update.Contains("var webSocketSkipCount = queuedAtFrameStart - webSocketBudget;", StringComparison.Ordinal),
                 "140H2-3A: WebSocket cap is computed from the frame-start backlog");
@@ -91,15 +91,15 @@ namespace Unity.FoxgloveSDK.Tests
                   && update.Contains("webSocketSkipCount--;", StringComparison.Ordinal)
                   && update.Contains("else if (webSocketPublished < webSocketBudget)", StringComparison.Ordinal),
                 "140H2-3B: older WebSocket visualization samples are skipped before latest samples publish");
-            Check(MethodContains(virtualImu, "private void PublishWebSocketSample", "ImuMessageBuilder.Serialize")
-                  && MethodContains(virtualImu, "private void PublishWebSocketSample", "_manager.PublishProtoFromVirtualImu(_topic, ImuSchema.SchemaName, bytes, sample.TimestampNs);"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(virtualImu, "private void PublishWebSocketSample", "ImuMessageBuilder.Serialize")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(virtualImu, "private void PublishWebSocketSample", "_manager.PublishProtoFromVirtualImu(_topic, ImuSchema.SchemaName, bytes, sample.TimestampNs);"),
                 "140H2-3C: WebSocket serialization/publish is isolated in a helper");
         }
 
         private static void VirtualImuDropDiagnosticsAreNonWarningAndThrottled()
         {
             var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var dropLog = ExtractMethod(virtualImu, "private void LogDroppedSamplesIfNeeded()");
+            var dropLog = PhaseValidationSourceHelpers.SourceMethod(virtualImu, "private void LogDroppedSamplesIfNeeded()");
             Check(dropLog.Contains("Debug.LogFormat(", StringComparison.Ordinal)
                   && dropLog.Contains("LogOption.NoStacktrace", StringComparison.Ordinal)
                   && !dropLog.Contains("Debug.Log(", StringComparison.Ordinal)
@@ -133,61 +133,61 @@ namespace Unity.FoxgloveSDK.Tests
                   && diagnostics.Contains("_frameStallDiagnosticsThresholdMs = 200f", StringComparison.Ordinal)
                   && diagnostics.Contains("Frame stall diagnostics", StringComparison.Ordinal),
                 "140H2-5A: manager has opt-in frame stall diagnostics");
-            Check(MethodContains(manager, "private void Update()", "RecordFrameStallDiagnosticsIfNeeded();")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.realtimeSinceStartupAsDouble")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "GC.GetTotalMemory")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.frameCount")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.deltaTime")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.unscaledDeltaTime")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.fixedDeltaTime")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.timeScale")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "GC.CollectionCount")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Profiler.GetMonoUsedSizeLong")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Profiler.GetTotalAllocatedMemoryLong"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(manager, "private void Update()", "RecordFrameStallDiagnosticsIfNeeded();")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.realtimeSinceStartupAsDouble")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "GC.GetTotalMemory")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.frameCount")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.deltaTime")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.unscaledDeltaTime")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.fixedDeltaTime")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Time.timeScale")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "GC.CollectionCount")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Profiler.GetMonoUsedSizeLong")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "Profiler.GetTotalAllocatedMemoryLong"),
                 "140H2-5B: manager samples frame stalls once per main-thread Update");
-            Check(MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "UnityEditor.EditorApplication.isCompiling")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "UnityEditor.EditorApplication.isUpdating")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "Application.isFocused")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "Application.isPlaying")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "frameCount")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "deltaTimeMs")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "unscaledDeltaTimeMs")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "fixedDeltaTimeMs")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "timeScale")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "gcBytesDelta")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "gcCount0Delta")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "gcCount1Delta")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "gcCount2Delta")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "monoUsedBytes")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "monoUsedBytesDelta")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "totalAllocatedBytes")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "totalAllocatedBytesDelta"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "UnityEditor.EditorApplication.isCompiling")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "UnityEditor.EditorApplication.isUpdating")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "Application.isFocused")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "Application.isPlaying")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "frameCount")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "deltaTimeMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "unscaledDeltaTimeMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "fixedDeltaTimeMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "timeScale")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "gcBytesDelta")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "gcCount0Delta")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "gcCount1Delta")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "gcCount2Delta")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "monoUsedBytes")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "monoUsedBytesDelta")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "totalAllocatedBytes")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "totalAllocatedBytesDelta"),
                 "140H2-5C: frame stall log includes frame timing, editor, focus, play, GC, and memory state");
             Check(diagnostics.Contains("FrameStallEditorAssetRefreshProbe", StringComparison.Ordinal)
                   && diagnostics.Contains("OnPostprocessAllAssets", StringComparison.Ordinal)
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "editorAssetRefreshRecent")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "editorAssetRefreshAgeMs"),
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "editorAssetRefreshRecent")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "editorAssetRefreshAgeMs"),
                 "140H2-5C2: frame stall log identifies stalls near Editor asset refreshes");
             Check(editor.Contains("DrawFrameStallDiagnostics", StringComparison.Ordinal)
                   && editor.Contains("Frame Stall Diagnostics", StringComparison.Ordinal)
                   && editor.Contains("Stall Threshold Ms", StringComparison.Ordinal),
                 "140H2-5D: manager Inspector exposes frame stall diagnostics under Diagnostics");
-            Check(MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "GetTransportStatsSnapshot()")
-                  && MethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "transportDroppedDelta")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "transportDroppedDelta")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "transportDroppedTotal")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "transportQueuedFrames")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "transportQueuedBytes"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "GetTransportStatsSnapshot()")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private void RecordFrameStallDiagnosticsIfNeeded()", "transportDroppedDelta")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "transportDroppedDelta")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "transportDroppedTotal")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "transportQueuedFrames")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "transportQueuedBytes"),
                 "140H2-5E: frame stall log records transport queue and dropped-frame deltas");
             Check(diagnostics.Contains("_frameStallStageTimingDiagnosticsEnabled", StringComparison.Ordinal)
-                  && MethodContains(manager, "private void Update()", "BeginFrameStallStageTiming()")
-                  && MethodContains(manager, "private void Update()", "RecordFrameStallStageTiming(ref frameStallStageStart, FrameStallStage.RuntimeTick)")
-                  && MethodContains(manager, "private void Update()", "RecordFrameStallStageTiming(ref frameStallStageStart, FrameStallStage.ClientLifecycleDrain)")
-                  && MethodContains(manager, "private void Update()", "RecordFrameStallStageTiming(ref frameStallStageStart, FrameStallStage.ClientMessageDrain)")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "stageRuntimeTickMs")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "stageClientLifecycleDrainMs")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "stageClientMessageDrainMs")
-                  && MethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "stageTotalMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(manager, "private void Update()", "BeginFrameStallStageTiming()")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(manager, "private void Update()", "RecordFrameStallStageTiming(ref frameStallStageStart, FrameStallStage.RuntimeTick)")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(manager, "private void Update()", "RecordFrameStallStageTiming(ref frameStallStageStart, FrameStallStage.ClientLifecycleDrain)")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(manager, "private void Update()", "RecordFrameStallStageTiming(ref frameStallStageStart, FrameStallStage.ClientMessageDrain)")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "stageRuntimeTickMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "stageClientLifecycleDrainMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "stageClientMessageDrainMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(diagnostics, "private static void LogFrameStallDiagnostics", "stageTotalMs")
                   && editor.Contains("Stage Timing Diagnostics", StringComparison.Ordinal),
                 "140H2-5F: frame stall diagnostics can include manager Update sub-stage timings");
         }
@@ -206,12 +206,12 @@ namespace Unity.FoxgloveSDK.Tests
                   && editor.Contains("serializedObject.FindProperty(\"_logPerformanceDiagnostics\")", StringComparison.Ordinal)
                   && editor.Contains("Log Performance Diagnostics", StringComparison.Ordinal),
                 "140H2-5G: point-cloud publisher exposes opt-in PackedPointCloud native timing diagnostics");
-            Check(MethodContains(publisher, "protected virtual void Update()", "var packedPointCloudDrainStart = BeginPackedPointCloudTiming();")
-                  && MethodContains(publisher, "protected virtual void Update()", "LogPackedPointCloudTiming(packedPointCloudDrainStart, \"pipelineDrain\""),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(publisher, "protected virtual void Update()", "var packedPointCloudDrainStart = BeginPackedPointCloudTiming();")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(publisher, "protected virtual void Update()", "LogPackedPointCloudTiming(packedPointCloudDrainStart, \"pipelineDrain\""),
                 "140H2-5H: PointCloud2 native pipeline drain timing is recorded around main-thread result processing");
-            Check(MethodContains(nativePublisher, "private void PublishCompletedPackedPointCloudPayload", "\"rawNativeFrameReady\"")
-                  && MethodContains(nativePublisher, "private void PublishCompletedPackedPointCloudPayload", "\"deskewedNativeFrameReady\"")
-                  && MethodContains(nativePublisher, "private void PublishPackedPointCloudFrameReady", "LogPackedPointCloudTiming"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(nativePublisher, "private void PublishCompletedPackedPointCloudPayload", "\"rawNativeFrameReady\"")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(nativePublisher, "private void PublishCompletedPackedPointCloudPayload", "\"deskewedNativeFrameReady\"")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(nativePublisher, "private void PublishPackedPointCloudFrameReady(PackedPointCloudFrame frame, string stage)", "LogPackedPointCloudTiming"),
                 "140H2-5I: raw and deskewed PointCloud2 native handoffs record separate timing stages");
             Check(nativePublisher.Contains("Debug.LogException(ex)", StringComparison.Ordinal)
                   && !nativePublisher.Contains("PointCloud2 native frame subscriber failed: \" + ex.Message", StringComparison.Ordinal),
@@ -222,8 +222,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && bridge.Contains("stageBuildMessageMs", StringComparison.Ordinal)
                   && bridge.Contains("stagePublishMs", StringComparison.Ordinal)
                   && bridge.Contains("stageTotalMs", StringComparison.Ordinal)
-                  && MethodContains(bridge, "private void OnPackedPointCloudFrameReady", "Ros2ForUnityPointCloud2MessageBuilder.Build(frame)")
-                  && MethodContains(bridge, "private void OnPackedPointCloudFrameReady", "publisher.Publish"),
+                  && PhaseValidationSourceHelpers.SourceMethodContains("#define UNITY2FOXGLOVE_ROS2_FOR_UNITY\n#define UNITY_EDITOR_WIN\n" + bridge, "private void OnPackedPointCloudFrameReady", "Ros2ForUnityPointCloud2MessageBuilder.Build(frame)")
+                  && PhaseValidationSourceHelpers.SourceMethodContains("#define UNITY2FOXGLOVE_ROS2_FOR_UNITY\n#define UNITY_EDITOR_WIN\n" + bridge, "private void OnPackedPointCloudFrameReady", "publisher.Publish"),
                 "140H2-5J: R2FU PointCloud2 native bridge publish path records sub-stage timings");
         }
 
@@ -240,26 +240,26 @@ namespace Unity.FoxgloveSDK.Tests
             var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Diagnostics.cs");
             var nativeFrame = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudFrame.cs");
             var packedBuilder = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            Check(MethodContains(lidar, "private void FixedUpdate()", "BeginLidarFixedUpdateTiming()")
-                  && MethodContains(lidar, "private void FixedUpdate()", "LogLidarFixedUpdateTiming")
-                  && MethodContains(lidar, "private static void LogLidarFixedUpdateTiming", "[LidarDiag] fixed-update timing:")
-                  && MethodContains(lidar, "private static void LogLidarFixedUpdateTiming", "columnsToEmit")
-                  && MethodContains(lidar, "private static void LogLidarFixedUpdateTiming", "scheduleMs"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(lidar, "private void FixedUpdate()", "BeginLidarFixedUpdateTiming()")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(lidar, "private void FixedUpdate()", "LogLidarFixedUpdateTiming")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(lidar, "private static void LogLidarFixedUpdateTiming", "[LidarDiag] fixed-update timing:")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(lidar, "private static void LogLidarFixedUpdateTiming", "columnsToEmit")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(lidar, "private static void LogLidarFixedUpdateTiming", "scheduleMs"),
                 "140H2-5K: VirtualLidar emits immediate FixedUpdate schedule timing diagnostics");
             Check(lidarEditor.Contains("serializedObject.FindProperty(\"_logPerformanceDiagnostics\")", StringComparison.Ordinal)
                   && lidarEditor.Contains("Log Performance Diagnostics", StringComparison.Ordinal),
                 "140H2-5P: VirtualLidar Inspector exposes the performance diagnostics toggle");
             Check(scheduler.Contains("[LidarDiag] batch timing:", StringComparison.Ordinal)
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "completeMs")
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "appendMs")
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "copyMs")
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "boundaryPublishMs")
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "publishActiveScanMs")
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "motionRequestMs")
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "enqueueMs")
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "startNewScanMs")
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "nativeSnapshot")
-                  && MethodContains(scheduler, "private void LogLidarBatchTiming", "crossings"),
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "completeMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "appendMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "copyMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "boundaryPublishMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "publishActiveScanMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "motionRequestMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "enqueueMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "startNewScanMs")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "nativeSnapshot")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(scheduler, "private void LogLidarBatchTiming", "crossings"),
                 "140H2-5L: VirtualLidar scan scheduler emits immediate pending-batch timing diagnostics");
             Check(payloads.Contains("RawPackMs", StringComparison.Ordinal)
                   && payloads.Contains("RawPayloadBuildMs", StringComparison.Ordinal)
@@ -281,14 +281,14 @@ namespace Unity.FoxgloveSDK.Tests
             Check(publisher.Contains("MaxCompletedPackedPointCloudResults = 1", StringComparison.Ordinal)
                   && publisher.Contains("latest completed", StringComparison.Ordinal),
                 "140H2-5Q: PointCloud2 native completed queue keeps latest result only to avoid main-thread drain bursts");
-            Check(!MethodContains(motionPublisher, "private PointCloudMotionCompensationRequest TryCreateMotionCompensationRequest", "TryGetPointTimeRange(")
+            Check(!PhaseValidationSourceHelpers.SourceMethodContains(motionPublisher, "private PointCloudMotionCompensationRequest TryCreateMotionCompensationRequest", "TryGetPointTimeRange(")
                   && encoders.Contains("TryCompensateVirtualLidarInto", StringComparison.Ordinal),
                 "140H2-5R: PointCloud2 native scan-boundary queueing leaves point time-range scans to the worker");
-            Check(MethodContains(encoders, "public static PackedPointCloudResult EncodePackedPointCloudRequest", "BuildScanReferenceDeskewedPackedPointCloudFrame")
-                  && !MethodContains(encoders, "private static PackedPointCloudFrame BuildScanReferenceDeskewedPackedPointCloudFrame", "compensatedScratch"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(encoders, "public static PackedPointCloudResult EncodePackedPointCloudRequest", "BuildScanReferenceDeskewedPackedPointCloudFrame")
+                  && !PhaseValidationSourceHelpers.SourceMethodContains(encoders, "private static PackedPointCloudFrame BuildScanReferenceDeskewedPackedPointCloudFrame", "compensatedScratch"),
                 "140H2-5S: PointCloud2 native scan-reference deskew packs directly without a second point snapshot");
-            Check(MethodContains(encoders, "public static PackedPointCloudResult EncodePackedPointCloudRequest", "preserveSourcePointCount: true")
-                  && MethodContains(encoders, "private static PackedPointCloudFrame BuildScanReferenceDeskewedPackedPointCloudFrame", "preserveSourcePointCount: true")
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(encoders, "public static PackedPointCloudResult EncodePackedPointCloudRequest", "preserveSourcePointCount: true")
+                  && PhaseValidationSourceHelpers.SourceMethodContains(encoders, "private static PackedPointCloudFrame BuildScanReferenceDeskewedPackedPointCloudFrame", "preserveSourcePointCount: true")
                   && nativeFrame.Contains("validCount = -1", StringComparison.Ordinal),
                 "140H2-5T: raw and deskew packing retain source width and the frame allows an unspecified valid count");
             Check(packedBuilder.Contains("EvictNonPreferredBuffersFor", StringComparison.Ordinal)
@@ -335,37 +335,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             return false;
-        }
-
-        private static bool MethodContains(string source, string signature, string expected)
-        {
-            return ExtractMethod(source, signature).Contains(expected, StringComparison.Ordinal);
-        }
-
-        private static string ExtractMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                return string.Empty;
-
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            return string.Empty;
         }
 
         private static string Read(string relativePath)

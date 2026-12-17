@@ -1,5 +1,8 @@
 using System;
 using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -29,16 +32,35 @@ namespace Unity.FoxgloveSDK.Tests
             var serviceCandidate = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsServiceCandidate(SyntaxNode node)");
             var extractMember = PhaseValidationSourceHelpers.SourceMethod(source, "private static MemberData ExtractMember(");
 
-            Check(isCandidate.Contains("AttributeLists.Count > 0", StringComparison.Ordinal)
-                  && isCandidate.Contains("FieldDeclarationSyntax", StringComparison.Ordinal)
-                  && isCandidate.Contains("PropertyDeclarationSyntax", StringComparison.Ordinal)
-                  && serviceCandidate.Contains("MethodDeclarationSyntax", StringComparison.Ordinal)
-                  && serviceCandidate.Contains("AttributeLists.Count > 0", StringComparison.Ordinal),
+            var isCandidateNode = SyntaxFactory.ParseMemberDeclaration(isCandidate) as MethodDeclarationSyntax;
+            var serviceCandidateNode = SyntaxFactory.ParseMemberDeclaration(serviceCandidate) as MethodDeclarationSyntax;
+            var extractMemberNode = SyntaxFactory.ParseMemberDeclaration(extractMember) as MethodDeclarationSyntax;
+
+            var wrongEqualZero = SyntaxFactory.ParseMemberDeclaration(
+                "private static bool WrongEqualZero(SyntaxNode node) => node is MethodDeclarationSyntax method && method.AttributeLists.Count == 0;")
+                as MethodDeclarationSyntax;
+            var wrongGreaterOrEqualZero = SyntaxFactory.ParseMemberDeclaration(
+                "private static bool WrongGreaterOrEqualZero(SyntaxNode node) => node is FieldDeclarationSyntax field && field.AttributeLists.Count >= 0;")
+                as MethodDeclarationSyntax;
+
+            Check(isCandidateNode != null && serviceCandidateNode != null
+                  && wrongEqualZero != null && wrongGreaterOrEqualZero != null
+                  && MatchesAttributedCandidateConjunction(isCandidateNode, "FieldDeclarationSyntax")
+                  && MatchesAttributedCandidateConjunction(isCandidateNode, "PropertyDeclarationSyntax")
+                  && MatchesAttributedCandidateConjunction(serviceCandidateNode, "MethodDeclarationSyntax")
+                  && !MatchesAttributedCandidateConjunction(wrongEqualZero, "MethodDeclarationSyntax")
+                  && !MatchesAttributedCandidateConjunction(wrongGreaterOrEqualZero, "FieldDeclarationSyntax"),
                 "164-23A-1: Roslyn candidate predicates admit attributed fields, properties, and service methods");
-            Check(extractMember.Contains("AttributeClass?.ToDisplayString()", StringComparison.Ordinal)
-                  && extractMember.Contains("AttrFullName", StringComparison.Ordinal)
-                  && extractMember.Contains("MessageAttrFullName", StringComparison.Ordinal)
-                  && extractMember.Contains("FieldAttrFullName", StringComparison.Ordinal),
+            Check(extractMemberNode != null
+                  && extractMemberNode.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>()
+                      .Any(c => c.Expression.ToString().EndsWith("AttributeClass", StringComparison.Ordinal)
+                          && c.WhenNotNull.ToString().StartsWith(".ToDisplayString()", StringComparison.Ordinal))
+                  && extractMemberNode.DescendantNodes().OfType<IdentifierNameSyntax>()
+                      .Any(id => id.Identifier.ValueText == "AttrFullName")
+                  && extractMemberNode.DescendantNodes().OfType<IdentifierNameSyntax>()
+                      .Any(id => id.Identifier.ValueText == "MessageAttrFullName")
+                  && extractMemberNode.DescendantNodes().OfType<IdentifierNameSyntax>()
+                      .Any(id => id.Identifier.ValueText == "FieldAttrFullName"),
                 "164-23A-2: semantic extraction resolves canonical FoxRun and aggregate attribute metadata");
         }
 
@@ -136,6 +158,33 @@ namespace Unity.FoxgloveSDK.Tests
                       .Any(item => item.Flag == "--phase164-23"),
                 "164-23E-1: validation registry executes Phase164-23 in the default lane");
             Check(project.Contains("Phase164_23Validation.cs", StringComparison.Ordinal), "164-23E-2: runtime validation project compiles Phase164-23");
+        }
+
+        private static bool MatchesAttributedCandidateConjunction(MethodDeclarationSyntax method, string declarationTypeName)
+        {
+            foreach (var conjunction in method.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                         .Where(bin => bin.IsKind(SyntaxKind.LogicalAndExpression)))
+            {
+                if (conjunction.Left is not IsPatternExpressionSyntax isPattern
+                    || isPattern.Pattern is not DeclarationPatternSyntax declPattern
+                    || declPattern.Type.ToString() != declarationTypeName
+                    || declPattern.Designation is not SingleVariableDesignationSyntax variable)
+                {
+                    continue;
+                }
+
+                if (conjunction.Right is BinaryExpressionSyntax comparison
+                    && comparison.IsKind(SyntaxKind.GreaterThanExpression)
+                    && SyntaxFactory.AreEquivalent(
+                        comparison.Left,
+                        SyntaxFactory.ParseExpression(variable.Identifier.ValueText + ".AttributeLists.Count"))
+                    && SyntaxFactory.AreEquivalent(comparison.Right, SyntaxFactory.ParseExpression("0")))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static int Count(string haystack, string needle)

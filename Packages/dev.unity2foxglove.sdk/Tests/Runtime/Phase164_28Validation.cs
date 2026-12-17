@@ -1,5 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -34,21 +38,35 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var package in RuntimePackages)
             {
-                var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
-                var ok = PhaseValidationSourceHelpers.SourceMethod(source, "public bool Ok");
-                var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "private ROS2ExecutorSnapshot CaptureSnapshot");
-                var shutdownMarkers = SourceSlices(source, "private void MarkRuntimeShutdown", "private bool StopExecutor", "private void StopExecutor", "private bool TryDetachRuntimeState", "private void Shutdown");
+                var root = ParseR2fuSource(Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs"));
+                var methods = root.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();
+                var ok = methods.Single(m => m.Identifier.ValueText == "Ok");
+                var snapshot = methods.Single(m => m.Identifier.ValueText == "CaptureSnapshot");
+                var shutdownNames = new[] { "MarkRuntimeShutdown", "StopExecutor", "TryDetachRuntimeState", "Shutdown" };
+                var shutdownMethods = methods.Where(m => shutdownNames.Any(n => string.Equals(n, m.Identifier.ValueText, StringComparison.Ordinal))).ToArray();
 
-                Check(source.Contains("private volatile bool cachedOk = false;", StringComparison.Ordinal),
+                Check(root.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                    .Any(f => f.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
+                        && f.Modifiers.Any(mod => mod.IsKind(SyntaxKind.VolatileKeyword))
+                        && f.Declaration.Type.ToString() == "bool"
+                        && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "cachedOk"
+                            && v.Initializer != null
+                            && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("false")))),
                     Label(package, "164-28A-1: ROS2UnityComponent owns a cached Ok flag"));
-                Check(ok.Contains("initialized && cachedOk", StringComparison.Ordinal)
-                      && ok.Contains("return true;", StringComparison.Ordinal)
-                      && ok.Contains("cachedOk = ros2forUnity.Ok();", StringComparison.Ordinal),
+                Check(ok.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                          .Any(b => SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("initialized && cachedOk")))
+                      && ok.DescendantNodes().OfType<ReturnStatementSyntax>()
+                          .Any(r => r.Expression != null && r.Expression.IsKind(SyntaxKind.TrueLiteralExpression))
+                      && ok.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                          .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("cachedOk = ros2forUnity.Ok()"))),
                     Label(package, "164-28A-2: ROS2UnityComponent.Ok uses cached runtime state in the steady path"));
-                Check(snapshot.Contains("cachedOk = canRun;", StringComparison.Ordinal)
-                      && snapshot.Contains("if (!canRun)", StringComparison.Ordinal),
+                Check(snapshot.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                          .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("cachedOk = canRun")))
+                      && snapshot.DescendantNodes().OfType<IfStatementSyntax>()
+                          .Any(b => SyntaxFactory.AreEquivalent(b.Condition, SyntaxFactory.ParseExpression("!canRun"))),
                     Label(package, "164-28A-3: executor snapshot refreshes cached Ok state before a loop"));
-                Check(shutdownMarkers.Contains("cachedOk = false;", StringComparison.Ordinal),
+                Check(shutdownMethods.SelectMany(m => m.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+                    .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("cachedOk = false"))),
                     Label(package, "164-28A-4: shutdown paths invalidate cached Ok state"));
             }
         }
@@ -57,18 +75,23 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var package in RuntimePackages)
             {
-                var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
-                var update = PhaseValidationSourceHelpers.SourceMethod(source, "void Update");
-                var startExecutor = PhaseValidationSourceHelpers.SourceMethod(source, "private void StartExecutor");
-                var stopExecutor = SourceSlices(source, "private bool StopExecutor", "private void StopExecutor");
+                var root = ParseR2fuSource(Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs"));
+                var methods = root.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();
+                var update = methods.Single(m => m.Identifier.ValueText == "Update");
+                var startExecutor = methods.Single(m => m.Identifier.ValueText == "StartExecutor");
+                var stopExecutors = methods.Where(m => m.Identifier.ValueText == "StopExecutor").ToArray();
 
-                Check(update.Contains("if (executor == null || executor.IsRunning)", StringComparison.Ordinal),
+                Check(update.DescendantNodes().OfType<IfStatementSyntax>()
+                    .Any(b => SyntaxFactory.AreEquivalent(b.Condition, SyntaxFactory.ParseExpression("executor == null || executor.IsRunning"))),
                     Label(package, "164-28B-1: Update avoids restarting an already-running executor"));
-                Check(update.Contains("StartExecutor();", StringComparison.Ordinal),
+                Check(update.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("StartExecutor()"))),
                     Label(package, "164-28B-2: Update starts the executor through the lifecycle boundary"));
-                Check(startExecutor.Contains("executor.Start();", StringComparison.Ordinal),
+                Check(startExecutor.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("executor.Start()"))),
                     Label(package, "164-28B-3: StartExecutor publishes the executor start"));
-                Check(stopExecutor.Contains("executor.Stop()", StringComparison.Ordinal),
+                Check(stopExecutors.SelectMany(m => m.DescendantNodes().OfType<InvocationExpressionSyntax>())
+                    .Any(c => SyntaxFactory.AreEquivalent(c.Expression, SyntaxFactory.ParseExpression("executor.Stop"))),
                     Label(package, "164-28B-4: StopExecutor uses the bounded lifecycle stop"));
             }
         }
@@ -77,18 +100,29 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var package in RuntimePackages)
             {
-                var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs");
-                var ok = PhaseValidationSourceHelpers.SourceMethod(source, "public bool Ok");
-                var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "private ROS2ExecutorSnapshot CaptureSnapshot");
+                var root = ParseR2fuSource(Read(package + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs"));
+                var methods = root.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();
+                var ok = methods.Single(m => m.Identifier.ValueText == "Ok");
+                var snapshot = methods.Single(m => m.Identifier.ValueText == "CaptureSnapshot");
 
-                Check(source.Contains("private bool cachedOk = false;", StringComparison.Ordinal),
+                Check(root.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                    .Any(f => f.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
+                        && f.Declaration.Type.ToString() == "bool"
+                        && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "cachedOk"
+                            && v.Initializer != null
+                            && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("false")))),
                     Label(package, "164-28C-1: ROS2UnityCore owns a cached Ok flag"));
-                Check(ok.Contains("if (cachedOk)", StringComparison.Ordinal)
-                      && ok.Contains("return true;", StringComparison.Ordinal)
-                      && ok.Contains("cachedOk = ros2forUnity.Ok();", StringComparison.Ordinal),
+                Check(ok.DescendantNodes().OfType<IfStatementSyntax>()
+                          .Any(b => SyntaxFactory.AreEquivalent(b.Condition, SyntaxFactory.ParseExpression("cachedOk")))
+                      && ok.DescendantNodes().OfType<ReturnStatementSyntax>()
+                          .Any(r => r.Expression != null && r.Expression.IsKind(SyntaxKind.TrueLiteralExpression))
+                      && ok.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                          .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("cachedOk = ros2forUnity.Ok()"))),
                     Label(package, "164-28C-2: ROS2UnityCore.Ok avoids repeated native Ok checks after a cached good tick"));
-                Check(snapshot.Contains("cachedOk = canRun;", StringComparison.Ordinal)
-                      && snapshot.Contains("if (!canRun)", StringComparison.Ordinal),
+                Check(snapshot.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                          .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("cachedOk = canRun")))
+                      && snapshot.DescendantNodes().OfType<IfStatementSyntax>()
+                          .Any(b => SyntaxFactory.AreEquivalent(b.Condition, SyntaxFactory.ParseExpression("!canRun"))),
                     Label(package, "164-28C-3: ROS2UnityCore snapshot refreshes cached Ok state"));
             }
         }
@@ -97,14 +131,19 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var package in RuntimePackages)
             {
-                var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/Sensor.cs");
-                var create = PhaseValidationSourceHelpers.SourceMethod(source, "public override void CreateROSParticipants");
-                var executor = PhaseValidationSourceHelpers.SourceMethod(source, "internal void ExecutorThreadSensorPublishAction");
+                var root = ParseR2fuSource(Read(package + "/Runtime/Ros2ForUnity/Scripts/Sensor.cs"));
+                var methods = root.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();
+                var create = methods.Single(m => m.Identifier.ValueText == "CreateROSParticipants"
+                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.OverrideKeyword)));
+                var executor = methods.Single(m => m.Identifier.ValueText == "ExecutorThreadSensorPublishAction");
 
-                Check(create.Contains("if (!ros2Unity.Ok())", StringComparison.Ordinal),
+                Check(create.DescendantNodes().OfType<IfStatementSyntax>()
+                    .Any(b => SyntaxFactory.AreEquivalent(b.Condition, SyntaxFactory.ParseExpression("!ros2Unity.Ok()"))),
                     Label(package, "164-28D-1: sensor creation still validates the ROS2 runtime before registering"));
-                Check(executor.Contains("componentToUse != null && componentToUse.Ok()", StringComparison.Ordinal)
-                      && executor.Contains("ownershipToUse.Publisher.Publish", StringComparison.Ordinal),
+                Check(executor.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                          .Any(b => SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("componentToUse != null && componentToUse.Ok()")))
+                      && executor.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                          .Any(c => SyntaxFactory.AreEquivalent(c.Expression, SyntaxFactory.ParseExpression("ownershipToUse.Publisher.Publish"))),
                     Label(package, "164-28D-2: executor-thread sensor publish path validates the component before publishing"));
             }
         }
@@ -113,14 +152,23 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var package in RuntimePackages)
             {
-                var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/Sensor.cs");
-                var frameName = PhaseValidationSourceHelpers.SourceMethod(source, "public override string frameName");
-                var create = PhaseValidationSourceHelpers.SourceMethod(source, "public override void CreateROSParticipants");
+                var root = ParseR2fuSource(Read(package + "/Runtime/Ros2ForUnity/Scripts/Sensor.cs"));
+                var create = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == "CreateROSParticipants"
+                        && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.OverrideKeyword)));
+                var frameName = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == "frameName"
+                        && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.OverrideKeyword)));
 
-                Check(create.Contains("cachedFrameName = String.IsNullOrEmpty(ownerAgentName) ? frameID : ownerAgentName + \"/\" + frameID;", StringComparison.Ordinal),
+                Check(create.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                    .Any(a => SyntaxFactory.AreEquivalent(
+                        a,
+                        SyntaxFactory.ParseExpression("cachedFrameName = String.IsNullOrEmpty(ownerAgentName) ? frameID : ownerAgentName + \"/\" + frameID"))),
                     Label(package, "164-28E-1: sensor frame names are cached when ROS participants are created"));
-                Check(frameName.Contains("String.Equals(cachedOwnerAgentName, ownerAgentName, StringComparison.Ordinal)", StringComparison.Ordinal)
-                      && frameName.Contains("String.Equals(cachedFrameID, frameID, StringComparison.Ordinal)", StringComparison.Ordinal),
+                Check(frameName.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                          .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("String.Equals(cachedOwnerAgentName, ownerAgentName, StringComparison.Ordinal)")))
+                      && frameName.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                          .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("String.Equals(cachedFrameID, frameID, StringComparison.Ordinal)"))),
                     Label(package, "164-28E-2: frameName refreshes its cache when owner or frame identity changes"));
             }
         }
@@ -131,14 +179,20 @@ namespace Unity.FoxgloveSDK.Tests
             {
                 foreach (var owner in new[] { "ROS2UnityComponent", "ROS2UnityCore" })
                 {
-                    var source = Read(package + "/Runtime/Ros2ForUnity/Scripts/" + owner + ".cs");
-                    var capture = PhaseValidationSourceHelpers.SourceMethod(source, "private ROS2ExecutorSnapshot CaptureSnapshot");
-                    Check(capture.Contains("snapshotVersion != collectionVersion", StringComparison.Ordinal)
-                          && capture.Contains("executableActions.ToArray()", StringComparison.Ordinal)
-                          && capture.Contains("new List<INode>(ros2csNodes)", StringComparison.Ordinal)
-                          && capture.Contains("return cachedSnapshot;", StringComparison.Ordinal),
+                    var root = ParseR2fuSource(Read(package + "/Runtime/Ros2ForUnity/Scripts/" + owner + ".cs"));
+                    var capture = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                        .Single(m => m.Identifier.ValueText == "CaptureSnapshot");
+                    Check(capture.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                              .Any(b => SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("snapshotVersion != collectionVersion")))
+                          && capture.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                              .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("executableActions.ToArray()")))
+                          && capture.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
+                              .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("new List<INode>(ros2csNodes)")))
+                          && capture.DescendantNodes().OfType<ReturnStatementSyntax>()
+                              .Any(r => SyntaxFactory.AreEquivalent(r.Expression, SyntaxFactory.ParseExpression("cachedSnapshot"))),
                         Label(package, "164-28F-1: " + owner + " retains versioned action and node snapshots"));
-                    Check(source.Contains("may run once more", StringComparison.Ordinal),
+                    var hasUnregisterNote = root.DescendantTrivia().Any(trivia => HasWordSequence(trivia.ToString(), "may", "run", "once", "more"));
+                    Check(hasUnregisterNote,
                         Label(package, "164-28F-2: " + owner + " documents unregister semantics for an in-flight snapshot"));
                 }
             }
@@ -152,25 +206,32 @@ namespace Unity.FoxgloveSDK.Tests
             Check(project.Contains("Phase164_28Validation.cs", StringComparison.Ordinal), "164-28G-2: runtime validation project compiles Phase164-28");
         }
 
-        private static string SourceSlices(string source, params string[] methodSignatures)
+        private static SyntaxNode ParseR2fuSource(string source)
+            => CSharpSyntaxTree.ParseText(
+                source,
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetRoot();
+
+        private static bool HasWordSequence(string text, params string[] expectedWords)
         {
-            var slices = new List<string>();
-            foreach (var signature in methodSignatures)
+            var words = text.Split(
+                new[] { ' ', '\t', '\r', '\n', '/', '*', '.', ',', ';', ':', '(', ')' },
+                StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 0; i <= words.Length - expectedWords.Length; i++)
             {
-                var slice = SourceMethodOrEmpty(source, signature);
-                if (!string.IsNullOrEmpty(slice))
-                    slices.Add(slice);
+                var match = true;
+                for (var j = 0; j < expectedWords.Length; j++)
+                {
+                    if (!string.Equals(words[i + j], expectedWords[j], StringComparison.Ordinal))
+                    {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match)
+                    return true;
             }
 
-            return string.Join("\n", slices);
-        }
-
-        private static string SourceMethodOrEmpty(string source, string signature)
-        {
-            if (!source.Contains(signature, StringComparison.Ordinal))
-                return string.Empty;
-
-            return PhaseValidationSourceHelpers.SourceMethod(source, signature);
+            return false;
         }
 
         private static string Label(string package, string label)

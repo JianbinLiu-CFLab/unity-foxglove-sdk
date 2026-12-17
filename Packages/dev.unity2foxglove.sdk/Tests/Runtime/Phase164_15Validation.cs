@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -74,8 +77,19 @@ namespace Unity.FoxgloveSDK.Tests
                   && submit.Contains("var ownedFrameBytes = _rgbScratch;", StringComparison.Ordinal)
                   && !submit.Contains("frameBytes.ToArray()", StringComparison.Ordinal),
                 "architecture guard: 164-15C-2: video submit path copies readback bytes into reusable scratch without per-frame array allocation");
-            Check(source.Contains("NativeArray<byte>.Copy(_data, 0, destination, 0, _data.Length)", StringComparison.Ordinal)
-                  && source.Contains("destination.Length < _data.Length", StringComparison.Ordinal)
+            var copyMethod = SyntaxFactory.ParseMemberDeclaration(source) as MethodDeclarationSyntax;
+            var hasNativeCopy = copyMethod != null && copyMethod.DescendantNodes()
+                .OfType<InvocationExpressionSyntax>()
+                .Any(call => SyntaxFactory.AreEquivalent(
+                    call,
+                    SyntaxFactory.ParseExpression("NativeArray<byte>.Copy(_data, 0, destination, 0, _data.Length)")));
+            var hasLengthCheck = copyMethod != null && copyMethod.DescendantNodes()
+                .OfType<BinaryExpressionSyntax>()
+                .Any(bin => SyntaxFactory.AreEquivalent(
+                    bin,
+                    SyntaxFactory.ParseExpression("destination.Length < _data.Length")));
+            Check(hasNativeCopy
+                  && hasLengthCheck
                   && publisherVideo.Contains("private readonly NativeArray<byte> _data;", StringComparison.Ordinal),
                 "architecture guard: 164-15C-3: camera video readback source copies directly from AsyncGPUReadback data");
         }

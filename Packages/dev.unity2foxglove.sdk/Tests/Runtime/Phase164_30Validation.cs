@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -116,12 +118,32 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string Slice(string source, string startMarker, string endMarker)
         {
-            var start = source.IndexOf(startMarker, StringComparison.Ordinal);
-            if (start < 0)
+            var lines = source.Replace("\r\n", "\n").Split('\n');
+            var startLine = -1;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].StartsWith(startMarker, StringComparison.Ordinal))
+                {
+                    startLine = i;
+                    break;
+                }
+            }
+
+            if (startLine < 0)
                 return string.Empty;
 
-            var end = source.IndexOf(endMarker, start + startMarker.Length, StringComparison.Ordinal);
-            return end < 0 ? source.Substring(start) : source.Substring(start, end - start);
+            var endPrefix = endMarker.TrimStart('\n');
+            var endLine = lines.Length;
+            for (var i = startLine + 1; i < lines.Length; i++)
+            {
+                if (lines[i].StartsWith(endPrefix, StringComparison.Ordinal))
+                {
+                    endLine = i;
+                    break;
+                }
+            }
+
+            return string.Join("\n", lines.Skip(startLine).Take(endLine - startLine));
         }
 
         private static string Read(string relativePath)

@@ -24,8 +24,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyAssetRegistryAvoidsFetchAllocations()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
-            var tryResolve = SourceMethod(source, "private bool TryResolve(");
-            var tryRead = SourceMethod(source, "private static bool TryReadResolvedFile(");
+            var tryResolve = PhaseValidationSourceHelpers.SourceMethod(source, "private bool TryResolve(");
+            var tryRead = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool TryReadResolvedFile(");
 
             Check(tryResolve.Contains("out string registeredRoot", StringComparison.Ordinal)
                   && !tryResolve.Contains("private static bool TryReadResolvedFile(", StringComparison.Ordinal)
@@ -46,9 +46,9 @@ namespace Unity.FoxgloveSDK.Tests
             var store = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/FoxgloveParameterStore.cs");
             var parameters = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Parameters.cs");
             var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
-            var normalize = SourceMethod(store, "public static bool TryNormalizeValueForType(string type, JToken value, out JToken normalized)");
-            var setParameters = SourceMethod(parameters, "private void HandleSetParameters(uint clientId, string json)");
-            var broadcast = SourceMethod(parameters, "public void BroadcastParameterValues(IEnumerable<string> parameterNames)");
+            var normalize = PhaseValidationSourceHelpers.SourceMethod(store, "public static bool TryNormalizeValueForType(string type, JToken value, out JToken normalized)");
+            var setParameters = PhaseValidationSourceHelpers.SourceMethod(parameters, "private void HandleSetParameters(uint clientId, string json)");
+            var broadcast = PhaseValidationSourceHelpers.SourceMethod(parameters, "public void BroadcastParameterValues(IEnumerable<string> parameterNames)");
 
             Check(normalize.Contains("normalized = value.DeepClone();", StringComparison.Ordinal)
                   && normalize.Contains("copy.Add(item.DeepClone())", StringComparison.Ordinal),
@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && setParameters.Contains("requestedNames", StringComparison.Ordinal),
                 "164-4B-2: setParameters reuses explicit requested/changed name lists instead of LINQ chains");
             Check(store.Contains("GetWireParameters(IReadOnlyList<string> names)", StringComparison.Ordinal)
-                  && !SourceMethod(store, "public List<Parameter> GetWireParameters(IReadOnlyList<string> names)").Contains("requestedNames", StringComparison.Ordinal),
+                  && !PhaseValidationSourceHelpers.SourceMethod(store, "public List<Parameter> GetWireParameters(IReadOnlyList<string> names)").Contains("requestedNames", StringComparison.Ordinal),
                 "164-4B-3: parameter store has a no-copy IReadOnlyList wire lookup path");
             Check(session.Contains("_parameterBroadcastSeen", StringComparison.Ordinal)
                   && session.Contains("_parameterBroadcastNames", StringComparison.Ordinal)
@@ -72,8 +72,8 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ConnectionGraphRegistry.cs");
             var handler = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
-            var copySubscribers = SourceMethod(registry, "public void CopySubscribersTo(List<uint> destination)");
-            var broadcast = SourceMethod(handler, "public void BroadcastUpdate()");
+            var copySubscribers = PhaseValidationSourceHelpers.SourceMethod(registry, "public void CopySubscribersTo(List<uint> destination)");
+            var broadcast = PhaseValidationSourceHelpers.SourceMethod(handler, "public void BroadcastUpdate()");
 
             Check(copySubscribers.Contains("destination.Clear()", StringComparison.Ordinal)
                   && !broadcast.Contains("_graph.GetSubscribers()", StringComparison.Ordinal)
@@ -100,37 +100,11 @@ namespace Unity.FoxgloveSDK.Tests
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var validation = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_4Validation.cs");
-            Check(validation.Contains("var tryResolve = SourceMethod(source, \"private bool TryResolve(\")", StringComparison.Ordinal)
-                  && validation.Contains("var tryRead = SourceMethod(source, \"private static bool TryReadResolvedFile(\")", StringComparison.Ordinal),
+            Check(validation.Contains("var tryResolve = PhaseValidationSourceHelpers.SourceMethod(source, \"private bool TryResolve(\")", StringComparison.Ordinal)
+                  && validation.Contains("var tryRead = PhaseValidationSourceHelpers.SourceMethod(source, \"private static bool TryReadResolvedFile(\")", StringComparison.Ordinal),
                 "164-4A-0: asset checks use brace-bounded method extraction rather than file-tail substrings");
             Check(registry.Contains("\"--phase164-4\"", StringComparison.Ordinal), "164-4E-1: validation registry exposes Phase164-4");
             Check(project.Contains("Phase164_4Validation.cs", StringComparison.Ordinal), "164-4E-2: runtime validation project compiles Phase164-4");
-        }
-
-        private static string SourceMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                throw new InvalidOperationException("Missing method: " + signature);
-
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                throw new InvalidOperationException("Missing method body: " + signature);
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unterminated method: " + signature);
         }
 
         private static string ReadRepoText(string relativePath)

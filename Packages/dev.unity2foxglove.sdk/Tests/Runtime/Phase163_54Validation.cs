@@ -6,6 +6,10 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -62,9 +66,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138QValidation.cs",
             })
             {
-                var source = ReadRepoText(relativePath);
-                Check(source.Contains("Phase16Validation.FindRepoRoot()", StringComparison.Ordinal)
-                      && source.Contains("relativePath.Replace('/', Path.DirectorySeparatorChar)", StringComparison.Ordinal),
+                var root = CSharpSyntaxTree.ParseText(ReadRepoText(relativePath)).GetRoot();
+                var callsFindRepoRoot = root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("Phase16Validation.FindRepoRoot()")));
+                var normalizesSlashes = root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("relativePath.Replace('/', Path.DirectorySeparatorChar)")));
+                Check(callsFindRepoRoot && normalizesSlashes,
                     "163-54B-1: source reads are repository-root anchored in " + Path.GetFileName(relativePath));
             }
 
@@ -103,15 +110,20 @@ namespace Unity.FoxgloveSDK.Tests
                 "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Virtual LiDAR PointCloud2 Digital Twin/Phase138VirtualLidarPointCloud2Smoke.cs",
             })
             {
-                var source = ReadRepoText(relativePath);
-                Check(source.Contains("RecordCleanupFailure(\"removing PointCloud2 publisher\", ex)", StringComparison.Ordinal)
-                      && source.Contains("RecordCleanupFailure(\"removing ROS2 node\", ex)", StringComparison.Ordinal)
-                       && !source.Contains("RecordCleanupFailure(\"removing TF publisher\", ex)", StringComparison.Ordinal)
-                       && !source.Contains("tf2_msgs", StringComparison.Ordinal)
-                       && !source.Contains("TransformStamped", StringComparison.Ordinal)
-                       && !source.Contains("TF publisher", StringComparison.Ordinal)
-                      && source.Contains("Debug.LogWarning(LogPrefix + \" \" + message)", StringComparison.Ordinal)
-                      && !source.Contains("catch (Exception) { }", StringComparison.Ordinal),
+                var r2fuOptions = CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER");
+                var root = CSharpSyntaxTree.ParseText(ReadRepoText(relativePath), r2fuOptions).GetRoot();
+                var calls = root.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+                var tokens = root.DescendantTokens().ToArray();
+                var hasEmptyExceptionCatch = root.DescendantNodes().OfType<CatchClauseSyntax>()
+                    .Any(c => c.Declaration?.Type.ToString() == "Exception" && c.Block.Statements.Count == 0);
+                Check(calls.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("RecordCleanupFailure(\"removing PointCloud2 publisher\", ex)")))
+                      && calls.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("RecordCleanupFailure(\"removing ROS2 node\", ex)")))
+                      && !calls.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("RecordCleanupFailure(\"removing TF publisher\", ex)")))
+                      && !tokens.Any(t => t.IsKind(SyntaxKind.IdentifierToken) && (t.ValueText == "tf2_msgs" || t.ValueText == "TransformStamped"))
+                      && !tokens.Any(t => t.IsKind(SyntaxKind.StringLiteralToken) && t.ValueText.IndexOf("TF publisher", StringComparison.Ordinal) >= 0)
+                      && calls.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("Debug.LogWarning(LogPrefix + \" \" + message)")))
+                      && !hasEmptyExceptionCatch,
                     "163-54E-1: ROS2 sample cleanup failures are logged in " + Path.GetFileName(relativePath));
             }
         }
@@ -124,9 +136,19 @@ namespace Unity.FoxgloveSDK.Tests
                 "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Virtual LiDAR PointCloud2 Digital Twin/Phase138CPointCloud2MessageBuilder.cs",
             })
             {
-                var source = ReadRepoText(relativePath);
-                Check(source.Contains("public static class Phase138CPointCloud2MessageBuilder", StringComparison.Ordinal)
-                      && source.Contains("Build(PackedPointCloudFrame frame", StringComparison.Ordinal),
+                var r2fuOptions = CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER");
+                var root = CSharpSyntaxTree.ParseText(ReadRepoText(relativePath), r2fuOptions).GetRoot();
+                var builderClass = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
+                    .FirstOrDefault(c => c.Identifier.ValueText == "Phase138CPointCloud2MessageBuilder"
+                        && c.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
+                        && c.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
+                var hasBuildMethod = builderClass != null && builderClass.Members.OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.Identifier.ValueText == "Build"
+                        && m.ParameterList.Parameters.Count > 0
+                        && m.ParameterList.Parameters[0].Type?.ToString() == "PackedPointCloudFrame"
+                        && m.ParameterList.Parameters[0].Identifier.ValueText == "frame");
+                Check(builderClass != null && hasBuildMethod,
                     "163-54F-1: Phase138C PointCloud2 smoke builder exists: " + Path.GetFileName(relativePath));
             }
         }

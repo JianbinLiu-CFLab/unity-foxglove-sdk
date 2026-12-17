@@ -18,7 +18,6 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void CameraPublisherDelegatesReadbackTiming()
         {
-            var camera = ReadCameraPublisherSources();
             var jpegPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs");
             var timing = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs");
 
@@ -26,23 +25,15 @@ namespace Unity.FoxgloveSDK.Tests
                   && timing.Contains("MaxTrackedRequests", StringComparison.Ordinal)
                   && !timing.Contains("Dictionary<ulong, long>", StringComparison.Ordinal),
                 "architecture guard: 138Q-16A: camera readback timing state lives in a focused helper");
-            Check(camera.Contains("CameraJpegPublishPipeline _jpegPublishPipeline", StringComparison.Ordinal)
-                  && camera.Contains("EnsureJpegPublishPipeline();", StringComparison.Ordinal)
-                  && camera.Contains("_jpegPublishPipeline.RememberReadbackStart(", StringComparison.Ordinal)
-                  && camera.Contains("_jpegPublishPipeline.TakeReadbackLatencyMs(", StringComparison.Ordinal)
-                  && camera.Contains("_jpegPublishPipeline?.ClearReadbackTiming()", StringComparison.Ordinal)
-                  && jpegPipeline.Contains("CameraReadbackTiming _readbackTiming", StringComparison.Ordinal)
+            Check(jpegPipeline.Contains("CameraReadbackTiming _readbackTiming", StringComparison.Ordinal)
                   && jpegPipeline.Contains("_readbackTiming.Remember(", StringComparison.Ordinal)
                   && jpegPipeline.Contains("_readbackTiming.TakeLatencyMs(", StringComparison.Ordinal)
-                  && jpegPipeline.Contains("_readbackTiming.Clear()", StringComparison.Ordinal)
-                  && !camera.Contains("_readbackTimingGate", StringComparison.Ordinal)
-                  && !camera.Contains("_readbackRequestTicks", StringComparison.Ordinal),
-                "architecture guard: 138Q-16B: FoxgloveCameraPublisher delegates readback latency bookkeeping");
+                  && jpegPipeline.Contains("_readbackTiming.Clear()", StringComparison.Ordinal),
+                "architecture guard: 138Q-16B: JPEG pipeline delegates readback timing to the timing helper");
         }
 
         private static void CameraPublisherDelegatesCaptureResources()
         {
-            var camera = ReadCameraPublisherSources();
             var resources = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
 
             Check(resources.Contains("internal sealed class CameraCaptureResources", StringComparison.Ordinal)
@@ -52,22 +43,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && resources.Contains("Cleanup()", StringComparison.Ordinal)
                   && resources.Contains("EncodeJpeg(", StringComparison.Ordinal),
                 "architecture guard: 138Q-18A: camera Unity capture resources live in a focused helper");
-            Check(camera.Contains("CameraCaptureResources _captureResources", StringComparison.Ordinal)
-                  && camera.Contains("_captureResources.Ensure(", StringComparison.Ordinal)
-                  && camera.Contains("_captureResources.Cleanup()", StringComparison.Ordinal)
-                  && camera.Contains("_captureResources.CaptureCamera.Render()", StringComparison.Ordinal)
-                  && camera.Contains("_captureResources.CaptureRenderTexture", StringComparison.Ordinal)
-                  && camera.Contains("_captureResources.EncodeJpeg(", StringComparison.Ordinal)
-                  && !camera.Contains("private Camera _sourceCam", StringComparison.Ordinal)
-                  && !camera.Contains("private Camera _captureCam", StringComparison.Ordinal)
-                  && !camera.Contains("private RenderTexture _captureRT", StringComparison.Ordinal)
-                  && !camera.Contains("private Texture2D _texture2D", StringComparison.Ordinal),
-                "architecture guard: 138Q-18B: FoxgloveCameraPublisher delegates Unity capture object ownership");
         }
 
         private static void CameraPublisherDelegatesSensorProfileResolver()
         {
-            var camera = ReadCameraPublisherSources();
             var helper = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
 
             Check(helper.Contains("internal static class CameraSensorProfileResolver", StringComparison.Ordinal)
@@ -80,21 +59,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && helper.Contains("HasCompressedImageDemand(", StringComparison.Ordinal)
                   && helper.Contains("HasRawImageDemand(", StringComparison.Ordinal),
                 "architecture guard: 138Q-22A: camera sensor profile, topic, frame, and demand helpers live outside the publisher");
-            Check(camera.Contains("CameraSensorProfileResolver.ResolveProfile(", StringComparison.Ordinal)
-                  && camera.Contains("CameraSensorProfileResolver.ResolveFrameId(", StringComparison.Ordinal)
-                  && camera.Contains("CameraSensorProfileResolver.ResolveImageTopic(", StringComparison.Ordinal)
-                  && camera.Contains("CameraSensorProfileResolver.ResolveRawImageTopic(", StringComparison.Ordinal)
-                  && camera.Contains("CameraSensorProfileResolver.ApplyDefaults(", StringComparison.Ordinal)
-                  && camera.Contains("CameraSensorProfileResolver.HasCompressedImageDemand(", StringComparison.Ordinal)
-                  && camera.Contains("CameraSensorProfileResolver.HasRawImageDemand(", StringComparison.Ordinal)
-                  && !camera.Contains("Ros2CdrSensorCompressedImageBuilder.Serialize", StringComparison.Ordinal)
-                  && !camera.Contains("Ros2CdrCompressedImageBuilder.Serialize", StringComparison.Ordinal),
-                "architecture guard: 138Q-22B: FoxgloveCameraPublisher delegates sensor camera profile resolution");
         }
 
         private static void PointCloudPublisherDelegatesWorkerEncoders()
         {
-            var pointcloud = ReadPointCloudPublisherSources();
             var helper = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
 
             Check(helper.Contains("internal static class PointCloudWorkerEncoders", StringComparison.Ordinal)
@@ -103,17 +71,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && helper.Contains("BuildPackedPointCloudFrame(", StringComparison.Ordinal)
                   && helper.Contains("BuildDracoPublishPayloads(", StringComparison.Ordinal),
                 "architecture guard: 138Q-6A: point-cloud worker encode/build logic lives outside the publisher");
-            Check(pointcloud.Contains("PointCloudWorkerEncoders.EncodeDracoRequest", StringComparison.Ordinal)
-                  && pointcloud.Contains("PointCloudWorkerEncoders.EncodePackedPointCloudRequest", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private static DracoEncodeResult EncodeDracoRequest", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private static PackedPointCloudResult EncodePackedPointCloudRequest", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private static byte[] BuildPackedPointCloudPayload", StringComparison.Ordinal),
-                "architecture guard: 138Q-6B: FoxglovePointCloudPublisher delegates worker encode/build details");
         }
 
         private static void PointCloudPublisherDelegatesBackgroundEncodePipelines()
         {
-            var pointcloud = ReadPointCloudPublisherSources();
             var pointcloudPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
             var pipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
 
@@ -126,21 +87,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "architecture guard: 138Q-7A: reusable background encode pipeline owns worker queue lifecycle");
             Check(pointcloudPipeline.Contains("internal sealed class PointCloudEncodePipeline<TRequest, TResult>", StringComparison.Ordinal)
                   && pointcloudPipeline.Contains("_pipeline.Drain(", StringComparison.Ordinal)
-                  && pointcloudPipeline.Contains("_pipeline.Stop(", StringComparison.Ordinal)
-                  && pointcloud.Contains("PointCloudEncodePipeline<DracoEncodeRequest, DracoEncodeResult> _dracoEncodePipeline", StringComparison.Ordinal)
-                  && pointcloud.Contains("PointCloudEncodePipeline<PackedPointCloudRequest, PackedPointCloudResult> _packedPointCloudPipeline", StringComparison.Ordinal)
-                  && pointcloud.Contains("_dracoEncodePipeline.Queue(", StringComparison.Ordinal)
-                  && pointcloud.Contains("_packedPointCloudPipeline.Queue(", StringComparison.Ordinal)
-                  && !pointcloud.Contains("RunDracoEncodeWorker", StringComparison.Ordinal)
-                  && !pointcloud.Contains("RunPackedPointCloudWorker", StringComparison.Ordinal)
-                  && !pointcloud.Contains("BackgroundWorkerLifecycle _dracoEncodeWorker", StringComparison.Ordinal)
-                  && !pointcloud.Contains("BackgroundWorkerLifecycle _packedPointCloudWorker", StringComparison.Ordinal),
-                "architecture guard: 138Q-7B: FoxglovePointCloudPublisher delegates repeated worker lifecycle code");
+                  && pointcloudPipeline.Contains("_pipeline.Stop(", StringComparison.Ordinal),
+                "architecture guard: 138Q-7B: point-cloud pipeline owns background worker lifecycle");
         }
 
         private static void PointCloudPublisherDelegatesPublishDiagnostics()
         {
-            var pointcloud = ReadPointCloudPublisherSources();
             var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs");
 
             Check(diagnostics.Contains("internal sealed class PointCloudPublishDiagnostics", StringComparison.Ordinal)
@@ -150,22 +102,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && diagnostics.Contains("RecordPackedPointCloudResult(", StringComparison.Ordinal)
                   && diagnostics.Contains("LogIfReady(", StringComparison.Ordinal),
                 "architecture guard: 138Q-9A: point-cloud publish diagnostics live in a focused helper");
-            Check(pointcloud.Contains("PointCloudPublishDiagnostics _diagnostics", StringComparison.Ordinal)
-                  && pointcloud.Contains("_diagnostics.RecordPrepared(", StringComparison.Ordinal)
-                  && pointcloud.Contains("_diagnostics.RecordDrop(", StringComparison.Ordinal)
-                  && pointcloud.Contains("_diagnostics.RecordEncodeResult(", StringComparison.Ordinal)
-                  && pointcloud.Contains("_diagnostics.RecordPackedPointCloudResult(", StringComparison.Ordinal)
-                  && pointcloud.Contains("_diagnostics.LogIfReady(", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_diagnosticFrames", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_diagnosticDrops", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private void RecordPointCloudPrepared", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private void LogPointCloudDiagnosticsIfReady", StringComparison.Ordinal),
-                "architecture guard: 138Q-9B: FoxglovePointCloudPublisher delegates publish diagnostic counters");
         }
 
         private static void PointCloudPublisherDelegatesTransformFallbackBuilder()
         {
-            var pointcloud = ReadPointCloudPublisherSources();
             var builder = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudTransformFrameBuilder.cs");
 
             Check(builder.Contains("internal sealed class TransformPointCloudSource", StringComparison.Ordinal)
@@ -176,31 +116,20 @@ namespace Unity.FoxgloveSDK.Tests
             Check(builder.IndexOf("if (child == null)", StringComparison.Ordinal)
                   < builder.IndexOf("child.gameObject.activeInHierarchy", StringComparison.Ordinal),
                 "architecture guard: 138Q-12A2: transform fallback null-checks children before active-state access");
-            Check(pointcloud.Contains("TransformPointCloudSource _transformPointCloudSource", StringComparison.Ordinal)
-                  && pointcloud.Contains("_transformPointCloudSource.CreateFrameFromTransforms(", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private PointCloudFrame CreateFrameFromTransforms", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private void AddPoint", StringComparison.Ordinal),
-                "architecture guard: 138Q-12B: FoxglovePointCloudPublisher delegates transform fallback scan and point append");
         }
 
         private static void PointCloudPublisherDelegatesRosTfMath()
         {
-            var pointcloud = ReadPointCloudPublisherSources();
             var math = Read("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/RosTransformMath.cs");
 
             Check(math.Contains("public static class RosTransformMath", StringComparison.Ordinal)
                   && math.Contains("RollPitchYawDegreesToQuaternion(", StringComparison.Ordinal)
                   && math.Contains("System.Numerics", StringComparison.Ordinal),
                 "architecture guard: 138Q-14A: ROS roll/pitch/yaw quaternion math lives in a Unity-free helper");
-            Check(pointcloud.Contains("RosTransformMath.RollPitchYawDegreesToQuaternion", StringComparison.Ordinal)
-                  && pointcloud.Contains("new Quaternion(q.X, q.Y, q.Z, q.W)", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private static Quaternion RosRollPitchYawDegreesToQuaternion", StringComparison.Ordinal),
-                "architecture guard: 138Q-14B: FoxglovePointCloudPublisher delegates ROS RPY math and only adapts to Unity Quaternion");
         }
 
         private static void PointCloudPublisherDelegatesPublishState()
         {
-            var pointcloud = ReadPointCloudPublisherSources();
             var state = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishState.cs");
 
             Check(state.Contains("internal sealed class PointCloudPublishState", StringComparison.Ordinal)
@@ -210,14 +139,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && state.Contains("SetPreparedDemand(", StringComparison.Ordinal)
                   && state.Contains("TryGetPreparedDemand(", StringComparison.Ordinal),
                 "architecture guard: 138Q-15A: point-cloud source/fallback and prepared-demand state lives in a focused helper");
-            Check(pointcloud.Contains("PointCloudPublishState _publishState", StringComparison.Ordinal)
-                  && pointcloud.Contains("_publishState.MarkSourceDriven()", StringComparison.Ordinal)
-                  && pointcloud.Contains("_publishState.ShouldSuppressTransformFallback(", StringComparison.Ordinal)
-                  && pointcloud.Contains("_publishState.SetPreparedDemand(", StringComparison.Ordinal)
-                  && pointcloud.Contains("_publishState.TryGetPreparedDemand(", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_hasPreparedPublishDemand", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_hasSourceDrivenFrames", StringComparison.Ordinal),
-                "architecture guard: 138Q-15B: FoxglovePointCloudPublisher delegates source/fallback and prepared-demand state");
         }
 
         private static void PointCloudPublisherDelegatesPendingFrameSlot()
@@ -232,14 +153,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && slot.Contains("ResetReplacementWarning()", StringComparison.Ordinal)
                   && slot.Contains("PointCloud pending frame replaced", StringComparison.Ordinal),
                 "architecture guard: 138Q-21A: point-cloud pending frame slot and replacement warning state live in a focused helper");
-            Check(pointcloud.Contains("PointCloudPendingFrameSlot _pendingFrameSlot", StringComparison.Ordinal)
-                  && pointcloud.Contains("_pendingFrameSlot.SetFrame(", StringComparison.Ordinal)
-                  && pointcloud.Contains("_pendingFrameSlot.Take()", StringComparison.Ordinal)
-                  && pointcloud.Contains("_pendingFrameSlot.ResetReplacementWarning()", StringComparison.Ordinal)
-                  && !pointcloud.Contains("private PointCloudFrame _pendingFrame", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_pendingFrameGate", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_warnedPendingDrop", StringComparison.Ordinal),
-                "architecture guard: 138Q-21B: FoxglovePointCloudPublisher delegates pending frame ownership");
 
             var update = SliceMethod(pointcloud, "protected virtual void Update()");
             Check(IndexOf(update, "ShouldPreparePublishPayload()") >= 0

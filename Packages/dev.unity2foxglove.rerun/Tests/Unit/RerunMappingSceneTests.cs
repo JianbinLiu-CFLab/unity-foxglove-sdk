@@ -135,6 +135,154 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             finally { File.Delete(output.RecordingPath); }
         }
 
+        [Fact]
+        public void SceneEntityKeepsItsFirstFrameAndRejectedUpdatesBindNoFrames()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    var moved = SceneFixture();
+                    moved.FrameId = "map";
+                    var twice = new Msg.SceneUpdate { Entities = { SceneFixture(), moved } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, twice, 1).Rejected);
+                    Assert.Contains("Duplicate", output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic.Value.Message);
+
+                    var first = new Msg.SceneUpdate { Entities = { SceneFixture() } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, first, 2).Accepted);
+                    var fresh = SceneFixture();
+                    fresh.Id = "fresh";
+                    fresh.FrameId = "map";
+                    var mixed = new Msg.SceneUpdate { Entities = { fresh, moved } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, mixed, 3).Rejected);
+                    Assert.Contains("must keep frame base", output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic.Value.Message);
+
+                    fresh.FrameId = "odom";
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output,
+                        new Msg.SceneUpdate { Entities = { fresh } }, 4).Accepted);
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, first, 5).Accepted);
+                }
+                var rows = RerunIngressRecording.Decode(output.RecordingPath);
+                Assert.Equal(new[]
+                {
+                    "frames/base/scene/front/arm_2F1/boxes", "frames/base/scene/front/arm_2F1/lines",
+                    "frames/odom/scene/front/fresh/boxes", "frames/odom/scene/front/fresh/lines",
+                    "frames/base/scene/front/arm_2F1/boxes", "frames/base/scene/front/arm_2F1/lines"
+                }, rows.ConvertAll(row => row.Entity));
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
+        [Fact]
+        public void SceneEntityThatNeverReachedTheQueueKeepsNoFrame()
+        {
+            var output = new RerunTransportSession(7, "shapes",
+                Path.Combine(Path.GetTempPath(), "shapes-full.rrd"), 32, 512L, 5000);
+            try
+            {
+                using (output)
+                {
+                    var entity = SceneFixture();
+                    var scene = new Msg.SceneUpdate { Entities = { entity } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 1).Failed);
+                    entity.FrameId = "map";
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 2).Failed);
+                    Assert.Contains("capacity", output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic.Value.Message);
+                    Assert.Equal(0, output.Diagnostics.Written);
+                }
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
+        [Fact]
+        public void SensorDiagnosticClearsOnlyWhenTheSameValueTypeIsAccepted()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    string Diagnostic() => output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic?.Message;
+                    var scene = new Msg.SceneUpdate { Entities = { SceneFixture() } };
+                    Assert.False(output.HasOrdinaryDemand(typeof(Msg.CompressedVideo)));
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 1).Accepted);
+                    Assert.Contains("H.264", Diagnostic());
+
+                    scene.Entities[0].FrameLocked = false;
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 2).Rejected);
+                    Assert.Contains("frame_locked", Diagnostic());
+                    scene.Entities[0].FrameLocked = true;
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 3).Accepted);
+                    Assert.Null(Diagnostic());
+                }
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
+        [Fact]
+        public void SensorDiagnosticExpiresOnceTheRejectedModeStopsReporting()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    var now = 0L;
+                    output.Clock = () => now;
+                    string Diagnostic() => output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic?.Message;
+                    Assert.False(output.HasOrdinaryDemand(typeof(Msg.CompressedVideo)));
+                    now += RerunTransportSession.SensorRejectionLifetime;
+                    Assert.Contains("H.264", Diagnostic());
+
+                    Assert.False(output.HasOrdinaryDemand(typeof(Msg.CompressedVideo)));
+                    now += RerunTransportSession.SensorRejectionLifetime;
+                    Assert.Contains("H.264", Diagnostic());
+
+                    Assert.True(output.HasOrdinaryDemand(typeof(Msg.CompressedImage)));
+                    now += 1;
+                    Assert.Null(Diagnostic());
+                }
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
+        [Fact]
+        public void StaleClearKeepsANewerRejectionOfTheSameType()
+        {
+            var output = SceneSession();
+            try
+            {
+                using (output)
+                {
+                    string Diagnostic() => output.CaptureStatus(FoxRunTransportCapabilities.Publish)
+                        .Publish.Diagnostic?.Message;
+                    var entity = SceneFixture();
+                    entity.FrameLocked = false;
+                    var scene = new Msg.SceneUpdate { Entities = { entity } };
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 1).Rejected);
+                    var stale = output.CurrentSensorRejection;
+
+                    entity.FrameLocked = true;
+                    entity.Spheres.Add(new Msg.SpherePrimitive());
+                    Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(output, scene, 2).Rejected);
+                    output.ClearSensorRejection(stale, typeof(Msg.SceneUpdate));
+                    Assert.Contains("primitive", Diagnostic());
+
+                    output.ClearSensorRejection(output.CurrentSensorRejection, typeof(Msg.CompressedVideo));
+                    Assert.Contains("primitive", Diagnostic());
+                    output.ClearSensorRejection(output.CurrentSensorRejection, typeof(Msg.SceneUpdate));
+                    Assert.Null(Diagnostic());
+                }
+            }
+            finally { File.Delete(output.RecordingPath); }
+        }
+
         private static void VerifyReplacement(RecordBatch row, string path, string component, int tick, int count)
         {
             Assert.Equal("frames/base/scene/front/arm_2F1/" + path, row.Schema.Metadata["rerun:entity_path"]);

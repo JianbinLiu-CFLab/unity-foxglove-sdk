@@ -8,6 +8,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -36,9 +38,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void OpenH264RuntimeTreatsZeroLengthAsSkipSentinel()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
-            var stdoutReader = ExtractMethod(source, "private async Task RunStdoutReader");
-            var skip = ExtractMethod(source, "internal void AcceptHelperSkippedAccessUnit");
-            var enqueue = ExtractMethod(source, "private void EnqueueAccessUnit");
+            var stdoutReader = PhaseValidationSourceHelpers.SourceMethod(source, "RunStdoutReaderForSession");
+            var skip = PhaseValidationSourceHelpers.SourceMethod(source, "internal void AcceptHelperSkippedAccessUnit");
+            var enqueue = PhaseValidationSourceHelpers.SourceMethod(source, "private void EnqueueAccessUnit(byte[] accessUnit)");
 
             Check(stdoutReader.Contains("if (length == 0)", StringComparison.Ordinal)
                   && stdoutReader.Contains("AcceptHelperSkippedAccessUnit();", StringComparison.Ordinal)
@@ -57,11 +59,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void OpenH264ExecutableCheckValidatesRealAccessUnits()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264ExecutableCheck.cs");
-            var check = ExtractMethod(source, "public static OpenH264ExecutableCheckResult Check");
-            var wait = ExtractMethod(source, "private static string WaitForStreamDrain");
-            var output = ExtractMethod(source, "private static byte[] GetCompletedOutput");
-            var validator = ExtractMethod(source, "private static bool TryValidateLengthPrefixedAccessUnit");
-            var compatibility = ExtractMethod(source, "private static string BuildCompatibilityError");
+            var check = PhaseValidationSourceHelpers.SourceMethod(source, "public static OpenH264ExecutableCheckResult Check(");
+            var wait = PhaseValidationSourceHelpers.SourceMethod(source, "private static string WaitForStreamDrain");
+            var output = PhaseValidationSourceHelpers.SourceMethod(source, "private static byte[] GetCompletedOutput");
+            var validator = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool TryValidateLengthPrefixedAccessUnit");
+            var compatibility = PhaseValidationSourceHelpers.SourceMethod(source, "private static string BuildCompatibilityError");
 
             Check(check.Contains("TryValidateLengthPrefixedAccessUnit(stdout, protocolV2, out var stdoutError)", StringComparison.Ordinal)
                   && source.Contains("OPENH264_PROBE_PROTOCOL", StringComparison.Ordinal)
@@ -89,12 +91,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void OpenH264InstallerUsesTemporaryDownloadsBeforeFinalPaths()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
-            var install = ExtractMethod(source, "internal static OpenH264InstallResult Install");
-            var download = ExtractMethod(source, "private static void DownloadFile");
+            var install = PhaseValidationSourceHelpers.SourceMethod(source, "internal static OpenH264InstallResult Install");
+            var download = PhaseValidationSourceHelpers.SourceMethod(source, "private static void DownloadFile");
 
             Check(install.Contains("OpenH264OfficialBinaryManifest.AssetName + \".download\"", StringComparison.Ordinal)
-                  && CheckOrdered(install, "OpenH264OfficialBinaryManifest.DownloadUrl,", "TryVerifySha256(")
-                  && CheckOrdered(install, "TryVerifySha256(", "TryCreateProtectedFile(tempDllName"),
+                  && VerifiesDownloadedArchiveBeforeCreatingDll(install),
                 "163-16C-1: OpenH264 installer verifies downloaded archive before moving it to the final path");
             Check(download.Contains("OpenH264WindowsSafeFile destination", StringComparison.Ordinal)
                   && download.Contains("CancellationTokenSource(DownloadBodyTimeoutMs)", StringComparison.Ordinal)
@@ -119,8 +120,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void MediaFoundationTimestampTrackingRemovesResolvedEntries()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            var resolve = ExtractMethod(source, "private ulong ResolveOutputTimestamp");
-            var evict = ExtractMethod(source, "private void EvictOldestSampleTimestamp");
+            var resolve = PhaseValidationSourceHelpers.SourceMethod(source, "private ulong ResolveOutputTimestamp");
+            var evict = PhaseValidationSourceHelpers.SourceMethod(source, "private void EvictOldestSampleTimestamp");
 
             Check(source.Contains("Dictionary<long, LinkedListNode<long>> _sampleTimestampNodesByTime", StringComparison.Ordinal)
                   && source.Contains("LinkedList<long> _sampleTimestampOrder", StringComparison.Ordinal),
@@ -145,7 +146,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void FfmpegTimestampUnderflowIsObservable()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs");
-            var enqueue = ExtractMethod(source, "private void EnqueueAccessUnit");
+            var enqueue = PhaseValidationSourceHelpers.SourceMethod(source, "private void EnqueueAccessUnit(byte[] accessUnit)");
 
             Check(source.Contains("private long _timestampQueueUnderflows", StringComparison.Ordinal)
                   && source.Contains("public long TimestampQueueUnderflows", StringComparison.Ordinal),
@@ -159,10 +160,10 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var sidecar = ReadRepoText("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs");
             var publisher = ReadRepoText("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbePublisher.cs");
-            var startInfo = ExtractMethod(sidecar, "private static ProcessStartInfo CreateStartInfo");
-            var stop = ExtractMethod(sidecar, "public void Stop");
-            var cleanup = ExtractMethod(sidecar, "private static void CleanupWorkers");
-            var validate = ExtractMethod(sidecar, "public bool Validate");
+            var startInfo = PhaseValidationSourceHelpers.SourceMethod(sidecar, "private static ProcessStartInfo CreateStartInfo");
+            var stop = PhaseValidationSourceHelpers.SourceMethod(sidecar, "public void Stop");
+            var cleanup = PhaseValidationSourceHelpers.SourceMethod(sidecar, "private static void CleanupWorkers");
+            var validate = PhaseValidationSourceHelpers.SourceMethod(sidecar, "public bool Validate");
 
             Check(sidecar.Contains("public string OpenH264DllPath { get; set; }", StringComparison.Ordinal)
                   && startInfo.Contains("--openh264-dll ", StringComparison.Ordinal)
@@ -195,39 +196,30 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-16H-2: validation registry exposes --phase163-16");
         }
 
-        private static string ExtractMethod(string source, string signature)
+        private static bool VerifiesDownloadedArchiveBeforeCreatingDll(string install)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Check(start >= 0, "Phase 163-16 validation helper found method: " + signature);
-            return ExtractBlock(source, start);
-        }
-
-        private static string ExtractBlock(string source, int start)
-        {
-            var brace = source.IndexOf('{', start);
-            Check(brace >= 0, "Phase 163-16 validation helper found opening brace");
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unable to extract source block.");
-        }
-
-        private static bool CheckOrdered(string source, string first, string second)
-        {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
+            var calls = SyntaxFactory.ParseMemberDeclaration(install).DescendantNodes()
+                .OfType<InvocationExpressionSyntax>().ToArray();
+            var download = calls.FirstOrDefault(call => call.Expression is IdentifierNameSyntax name
+                && name.Identifier.ValueText == "DownloadFile"
+                && call.ArgumentList.Arguments.Count >= 2
+                && SyntaxFactory.AreEquivalent(call.ArgumentList.Arguments[0].Expression,
+                    SyntaxFactory.ParseExpression("OpenH264OfficialBinaryManifest.DownloadUrl"))
+                && call.ArgumentList.Arguments[1].Expression is IdentifierNameSyntax destination
+                && destination.Identifier.ValueText == "safeCompressedDownload");
+            var verify = calls.FirstOrDefault(call => SyntaxFactory.AreEquivalent(call.Expression,
+                    SyntaxFactory.ParseExpression("OpenH264ArtifactHashVerifier.TryVerifySha256"))
+                && call.ArgumentList.Arguments.Count >= 2
+                && call.ArgumentList.Arguments[0].Expression is IdentifierNameSyntax input
+                && input.Identifier.ValueText == "safeCompressedDownload"
+                && SyntaxFactory.AreEquivalent(call.ArgumentList.Arguments[1].Expression,
+                    SyntaxFactory.ParseExpression("OpenH264OfficialBinaryManifest.CompressedAssetSha256")));
+            var create = calls.FirstOrDefault(call => call.Expression is MemberAccessExpressionSyntax member
+                && member.Name.Identifier.ValueText == "TryCreateProtectedFile"
+                && call.ArgumentList.Arguments.FirstOrDefault()?.Expression is IdentifierNameSyntax file
+                && file.Identifier.ValueText == "tempDllName");
+            return download != null && verify != null && create != null
+                && download.Span.End < verify.SpanStart && verify.Span.End < create.SpanStart;
         }
 
         private static byte[] ReadRepoBytes(string relativePath)

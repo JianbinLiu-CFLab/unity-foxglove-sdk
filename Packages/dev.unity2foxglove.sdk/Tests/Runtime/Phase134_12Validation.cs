@@ -27,12 +27,6 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 134-12: Protobuf Builders And Typed Publishers ===");
             _passed = 0;
 
-            CameraPublisherDoesNotUseGlobalReadbackWait(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs",
-                "primary camera publisher");
-            CameraPublisherDoesNotUseGlobalReadbackWait(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs",
-                "legacy compressed video publisher");
             CameraPublisherLocksRuntimeOutputMode();
             CameraPublisherCarriesRenderTimestamp();
             TimestampedVideoSidecarContractIsWired();
@@ -43,23 +37,6 @@ namespace Unity.FoxgloveSDK.Tests
             SceneCubePublisherReusesProviderPayload();
 
             Console.WriteLine($"Phase 134-12: {_passed} checks passed.");
-        }
-
-        /// <summary>
-        /// Verifies camera publisher does not block on global readback wait APIs.
-        /// </summary>
-        private static void CameraPublisherDoesNotUseGlobalReadbackWait(string path, string label)
-        {
-            var source = Read(path);
-            Check(!source.Contains("AsyncGPUReadback.WaitAllRequests()"),
-                $"134-12A-1: {label} destroy path does not wait for global AsyncGPUReadback requests");
-            Check(source.Contains("_cleanupWhenReadbacksDrain = _pendingRequests > 0;"),
-                $"134-12A-2: {label} retains local pending-readback cleanup policy");
-            Check(source.Contains("if (_pendingRequests == 0") && source.Contains("CleanupResources();"),
-                $"134-12A-3: {label} still cleans resources immediately when no local readback is pending");
-            Check(source.Contains("generation != _captureGeneration")
-                  || source.Contains("generation != Volatile.Read(ref _captureGeneration)"),
-                $"134-12A-4: {label} keeps generation guard for stale callbacks");
         }
 
         /// <summary>

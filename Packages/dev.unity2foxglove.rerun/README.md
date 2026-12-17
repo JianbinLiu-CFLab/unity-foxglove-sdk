@@ -29,10 +29,10 @@ with the core version before publishing a release.
 }
 ```
 
-For a published release that includes `IFoxRunOrdinaryValueSession` (published
-v1.9.7 predates it), replace the local SDK path with the matching release
-version maintained by `Scripts/release/bump_version.py`, e.g.
-`"dev.unity2foxglove.sdk": "1.9.7"`.
+The adapter's `package.json` declares `"dev.unity2foxglove.sdk": "1.9.7"`,
+kept in step with the core version by `Scripts/release/bump_version.py`. It is
+not an install target: published v1.9.7 predates `IFoxRunOrdinaryValueSession`.
+Keep the local SDK path until a release that includes it is published.
 
 When `dev.unity2foxglove.sdk` and `dev.unity2rerun.sdk` are installed in the same Unity project, add the following scripting define symbol in **Project Settings -> Player -> Scripting Define Symbols** for your target platform:
 
@@ -162,7 +162,7 @@ outputs. The adapter reads typed values before wire serialization.
 | Raw and packed point clouds | Points3D with the same XYZ and color rules as Native PointCloud2 below | Identity pose for raw clouds. VirtualLidar uses forward-left-up data. Packed scans skip declared missing rays with NaN in all three coordinates. A sparse scan with all slots missing clears earlier points. A count mismatch rejects the scan. Draco is unsupported. |
 | LaserScan | Points3D in the scan frame | Identity pose. The projection ignores invalid and nonpositive ranges while preserving beam angles. A nonempty scan with no usable ranges clears earlier points. |
 | VirtualImu | Angular velocity and linear acceleration as scalar axes, plus valid orientation as Transform3D | The absolute world orientation is recorded under `sensors/imu/<frame>/<topic>/orientation` outside the moving frame hierarchy. Components use the shared sensor clock and enter the queue separately. |
-| SceneUpdate | Boxes3D with half sizes and LineStrips3D with transformed vertices | Named, permanent entities with `frame_locked=true`. Enable **Frame Locked** on the cube publisher to follow its frame. The default is off. Rerun rejects the whole update if any entity needs a fixed pose at its capture time. Keep the same frame for an entity ID on a topic. Built-in cubes keep Unity XYZ sizes. Canonical forward-left-up sizes map to YZX. Each replacement writes both child paths, using empty batches to clear removed boxes or lines. Use unindexed line strips with a single color. No deletion, expiry, indexed geometry, line width or other primitives. |
+| SceneUpdate | Boxes3D with half sizes and LineStrips3D with transformed vertices | Named, permanent entities with `frame_locked=true`. Enable **Frame Locked** on the cube publisher to follow its frame. The default is off. Rerun rejects the whole update if any entity needs a fixed pose at its capture time. An entity ID keeps its first frame on a topic; Rerun rejects a later update that moves it to another frame, and rejects an update that repeats an entity ID. Built-in cubes keep Unity XYZ sizes. Canonical forward-left-up sizes map to YZX. Each replacement writes both child paths, using empty batches to clear removed boxes or lines. Use unindexed line strips with a single color. No deletion, expiry, indexed geometry, line width or other primitives. |
 
 For a packed VirtualLidar scan, `ReplaceOutput` sends the deskewed frame
 to the selected providers at its reference time, even without a Native
@@ -180,7 +180,10 @@ the first optical transform also records the rotation at capture time.
 Each repeated calibration adds a Pinhole row. If a different calibration
 arrives late, the next recorded sample restores the correct intrinsics
 at its original timestamp. Check the provider
-diagnostic `RERUN_SENSOR` for unsupported modes and invalid input. One
+diagnostic `RERUN_SENSOR` for unsupported modes and invalid input. It
+clears when a value of the rejected type is accepted, or 5 seconds after
+the last rejection, for example after a camera switches from H.264 to
+JPEG. One
 rejected shape rejects the scene update before writing. Queue saturation
 can still drop individual rows of a multi-row measurement.
 

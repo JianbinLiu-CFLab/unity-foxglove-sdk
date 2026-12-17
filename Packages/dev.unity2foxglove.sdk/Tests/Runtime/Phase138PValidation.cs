@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var converter = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Utilities/CoordinateConverter.cs");
             var imu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var createSample = ExtractMethod(imu, "private static ImuSample CreateSample");
+            var createSample = PhaseValidationSourceHelpers.SourceMethod(imu, "private static ImuSample CreateSample");
 
             Check(converter.Contains("UnityToFoxgloveAngularVelocity", StringComparison.Ordinal)
                   && converter.Contains("new UnityEngine.Vector3(-angular.z, angular.x, -angular.y)", StringComparison.Ordinal),
@@ -95,12 +95,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraVideoAccessUnitsUseResolvedFrameId()
         {
-            var camera = ReadCameraPublisherSources();
-            var publishVideo = ExtractMethod(camera, "private void PublishVideoAccessUnit");
-
-            Check(publishVideo.Contains("ResolveFrameId()", StringComparison.Ordinal)
-                  && !publishVideo.Contains("_frameId,", StringComparison.Ordinal),
-                "138P-5: compressed video access units use resolved sensor frame id");
+            // 138P-5 is covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherDemandPreflightAndVideoFailureOrderContracts.
         }
 
         private static void LidarScanTimingConvertsNormalizedOffsetsToSeconds()
@@ -177,7 +172,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(ReadUInt32(packed.Data, 56) == ExpectedNanoseconds(0.075f), "138P-8E: compacted second row absolute t is derived from seconds");
 
             var packedBuilder = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            var nsMethod = ExtractMethod(packedBuilder, "internal static uint TimeOffsetSecondsToNanoseconds");
+            var nsMethod = PhaseValidationSourceHelpers.SourceMethod(packedBuilder, "internal static uint TimeOffsetSecondsToNanoseconds");
             Check(!nsMethod.Contains("decimal", StringComparison.Ordinal),
                 "138P-8F: hot-path time-offset nanosecond conversion avoids decimal arithmetic");
 

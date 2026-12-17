@@ -5,6 +5,8 @@
 // Purpose: Phase 164-57 optimization guards for unit, conformance, and performance tests.
 
 using System;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.IO;
 
 namespace Unity.FoxgloveSDK.Tests
@@ -33,13 +35,13 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPerformanceRunnerOptimizations()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
-            var timedScenario = ExtractMethodBody(source, "private static PerformanceScenarioResult TimedScenario(");
+            var timedScenario = ExtractMethodBody(source, "internal static PerformanceScenarioResult TimedScenario(");
             var indexedFixture = ExtractMethodBody(source, "private static DataLoaderFixture CreateDataLoaderIndexedFixture(");
             var directFixture = ExtractMethodBody(source, "private static DataLoaderFixture CreateDataLoaderDirectFixture(");
             var recordScenario = ExtractMethodBody(source, "private static PerformanceScenarioResult RunMcapRecord(");
 
             Check(!timedScenario.Contains("// GC before warmup", StringComparison.Ordinal)
-                  && Count(timedScenario, "GC.Collect();") == 0,
+                  && !InvokesForcedCollection(timedScenario),
                 "164-57A-1: performance scenarios avoid forced GC before warmup");
             Check(indexedFixture.Contains("phase118_dataloader_indexed_v1_", StringComparison.Ordinal)
                   && indexedFixture.Contains("if (!IsValidDataLoaderFixture(path, topics, topics))", StringComparison.Ordinal)
@@ -109,40 +111,23 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string ExtractMethodBody(string source, string signature)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                return string.Empty;
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(brace, i - brace + 1);
-                }
-            }
-
-            return string.Empty;
+            var declaration = PhaseValidationSourceHelpers.SourceMethod(source, signature);
+            var method = SyntaxFactory.ParseMemberDeclaration(declaration)
+                as MethodDeclarationSyntax;
+            return method?.Body?.ToString() ?? throw new InvalidOperationException("Expected a block body: " + signature);
         }
 
-        private static int Count(string source, string value)
+        private static bool InvokesForcedCollection(string body)
         {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
+            var block = SyntaxFactory.ParseStatement(body);
+            foreach (var node in block.DescendantNodes())
             {
-                count++;
-                index += value.Length;
+                if (node is InvocationExpressionSyntax call
+                    && SyntaxFactory.AreEquivalent(call.Expression,
+                        SyntaxFactory.ParseExpression("GC.Collect")))
+                    return true;
             }
-
-            return count;
+            return false;
         }
 
         private static string ReadRepoText(string relativePath)

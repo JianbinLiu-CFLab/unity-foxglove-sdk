@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -26,12 +29,26 @@ namespace Unity.FoxgloveSDK.Tests
             var broadcastBinary = SourceMethod(backend, "public void BroadcastBinary(byte[] data)");
             var stats = SourceMethod(backend, "public TransportStatsSnapshot GetStatsSnapshot()");
 
-            Check(broadcastText.Contains("SnapshotAnnouncedClients(", StringComparison.Ordinal)
-                  && broadcastBinary.Contains("SnapshotAnnouncedClients(", StringComparison.Ordinal)
-                  && backend.Contains("return clients.ToArray();", StringComparison.Ordinal),
+            var backendRoot = CSharpSyntaxTree.ParseText(backend).GetRoot();
+            var broadcastTextNode = SyntaxFactory.ParseMemberDeclaration(broadcastText) as MethodDeclarationSyntax;
+            var broadcastBinaryNode = SyntaxFactory.ParseMemberDeclaration(broadcastBinary) as MethodDeclarationSyntax;
+            var statsNode = SyntaxFactory.ParseMemberDeclaration(stats) as MethodDeclarationSyntax;
+
+            Check(broadcastTextNode != null
+                  && broadcastTextNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => call.Expression is SimpleNameSyntax name && name.Identifier.ValueText == "SnapshotAnnouncedClients")
+                  && broadcastBinaryNode != null
+                  && broadcastBinaryNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => call.Expression is SimpleNameSyntax name && name.Identifier.ValueText == "SnapshotAnnouncedClients")
+                  && backendRoot.DescendantNodes().OfType<ReturnStatementSyntax>()
+                      .Any(ret => SyntaxFactory.AreEquivalent(ret.Expression, SyntaxFactory.ParseExpression("clients.ToArray()"))),
                 "164-48A-1: control broadcast paths snapshot admitted clients under the admission gate");
-            Check(!stats.Contains("_clients.ToArray()", StringComparison.Ordinal)
-                  && stats.Contains("foreach (var kv in _clients)", StringComparison.Ordinal),
+            Check(statsNode != null
+                  && !statsNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_clients.ToArray()")))
+                  && statsNode.DescendantNodes().OfType<ForEachStatementSyntax>()
+                      .Any(loop => loop.Identifier.ValueText == "kv"
+                          && SyntaxFactory.AreEquivalent(loop.Expression, SyntaxFactory.ParseExpression("_clients"))),
                 "164-48A-2: transport stats iterate clients without array snapshots");
         }
 

@@ -280,6 +280,7 @@ def main() -> int:
                     str(UNIT_NATIVE_TEST_RESULTS_DIR),
                 ],
                 "xUnit Native ROS2 compilation unit tests",
+                env=native_xunit_environment(),
             )
             if results["xunit-native-restore"]
             else False
