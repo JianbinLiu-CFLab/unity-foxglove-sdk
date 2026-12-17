@@ -3,6 +3,7 @@
   "rootNamespace": "Unity.FoxgloveSDK.Rerun",
   "references": [
     "Unity.FoxgloveSDK",
+    "Unity.FoxgloveSDK.Proto.Generated",
     "Unity.RerunSDK"
   ],
   "includePlatforms": [],

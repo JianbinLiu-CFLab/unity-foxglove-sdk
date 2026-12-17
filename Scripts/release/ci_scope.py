@@ -119,9 +119,14 @@ _GRAPHICS_ACCEPTANCE_PATTERNS = (
     re.compile(r"^Scripts/release/run_(?:unity_tests|unity_batch_compile)\.py$"),
 )
 _RERUN_EDITOR_PATTERN = re.compile(
+    r"^Packages/dev\.unity2foxglove\.ros2bridge/(?:Runtime/|package\.json$)|"
     r"^Packages/dev\.unity2foxglove\.rerun/|"
+    r"^Packages/dev\.unity2foxglove\.sdk/Runtime/(?:Sensors/(?:Imu|Lidar)/|"
+    r"Schemas/(?:Camera|Imu|PointCloud|Proto/(?:Publishers|Builders))/|"
+    r"Components/Publishing/FoxglovePublisherBase\.cs$)|"
     r"^Scripts/release/regression_checks/"
-    r"(?:test_rerun_dependency_gates|test_release_tooling/rerun_dependency_uniqueness_tests)\.py$"
+    r"(?:test_rerun_dependency_gates|test_rerun_sensor_evidence|"
+    r"test_release_tooling/rerun_dependency_uniqueness_tests)\.py$"
 )
 _RERUN_COMBINED_IL2CPP_PATTERN = re.compile(
     r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|package\.json$)|"

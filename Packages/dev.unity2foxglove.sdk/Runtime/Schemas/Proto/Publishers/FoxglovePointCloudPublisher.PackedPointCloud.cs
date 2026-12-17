@@ -41,18 +41,16 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             var publishWebSocket = ShouldPreparePublishPayload();
-            var publishProvider = ShouldPrepareOrdinaryTransportPayload();
+            var publishProvider = HasPointCloudProviderDemand();
             var publishNativeFrame = ShouldPreparePackedPointCloudFrame();
             var motionRequestStart = boundaryTimings.Start();
             var motionSettings = ResolveMotionCompensationSettings();
             var publishRaw = motionSettings.PreserveRawOutput;
             var queueDeskewedOutput = motionSettings.EmitDeskewedOutput
-                                      && publishNativeFrame
+                                      && (publishNativeFrame || (!publishRaw && publishProvider))
                                       && ShouldQueueDeskewedPackedPointCloudFrame(unixNs);
             var motionCompensation = queueDeskewedOutput
-                ? TryCreateMotionCompensationRequest(
-                    motionSettings,
-                    publishNativeFrame)
+                ? TryCreateMotionCompensationRequest(motionSettings)
                 : null;
             boundaryTimings.MotionRequestMs += boundaryTimings.ElapsedMs(motionRequestStart);
 
@@ -76,8 +74,9 @@ namespace Unity.FoxgloveSDK.Components
                 frameId,
                 emitAbsoluteTimeNs,
                 publishRaw && publishWebSocket,
-                publishRaw && publishProvider,
-                publishRaw && publishNativeFrame,
+                publishProvider,
+                publishNativeFrame,
+                !publishRaw,
                 EffectiveEncoding,
                 publishRaw ? PackedPointCloudTopic : null,
                 motionCompensation);
@@ -159,6 +158,7 @@ namespace Unity.FoxgloveSDK.Components
             bool publishWebSocket,
             bool publishProvider,
             bool publishNativeFrame,
+            bool replaceOutput,
             PublisherEffectiveEncoding webSocketEncoding,
             string nativeTopic = null,
             PointCloudMotionCompensationRequest motionCompensation = null)
@@ -179,7 +179,8 @@ namespace Unity.FoxgloveSDK.Components
                 webSocketEncoding,
                 _logPerformanceDiagnostics,
                 nativeTopic,
-                motionCompensation);
+                motionCompensation,
+                replaceOutput);
             EnqueuePackedPointCloudRequest(request);
         }
 
@@ -196,20 +197,20 @@ namespace Unity.FoxgloveSDK.Components
         {
             _diagnostics.RecordPackedPointCloudResult(_logPerformanceDiagnostics, result);
             LogPackedPointCloudWorkerTiming(result);
-            if (result.Request.PublishProvider && result.NativeFrame != null)
+            var request = result.Request;
+            var deskewed = result.MotionCompensatedNativeFrame;
+            var primary = request.ReplaceOutput ? deskewed : result.NativeFrame;
+            if (request.PublishProvider && primary != null)
+                PublishOrdinaryTransport(primary, typeof(PackedPointCloudFrame).FullName, primary.UnixNs);
+
+            if (request.PublishNativeFrame)
             {
-                PublishOrdinaryTransport(
-                    result.NativeFrame,
-                    typeof(PackedPointCloudFrame).FullName,
-                    result.Request.UnixNs);
+                if (!request.ReplaceOutput && result.NativeFrame != null)
+                    PublishPackedPointCloudFrameReady(result.NativeFrame, "rawNativeFrameReady");
+                if (deskewed != null)
+                    PublishPackedPointCloudFrameReady(deskewed, "deskewedNativeFrameReady");
             }
-
-            if (result.Request.PublishNativeFrame && result.NativeFrame != null)
-                PublishPackedPointCloudFrameReady(result.NativeFrame, "rawNativeFrameReady");
-
-            if (result.MotionCompensatedNativeFrame != null)
-                PublishPackedPointCloudFrameReady(result.MotionCompensatedNativeFrame, "deskewedNativeFrameReady");
-            else if (result.Request.HasMotionCompensation && !string.IsNullOrWhiteSpace(result.Error))
+            if (request.HasMotionCompensation && deskewed == null && !string.IsNullOrWhiteSpace(result.Error))
                 WarnMotionCompensation("skipped: " + result.Error);
         }
 

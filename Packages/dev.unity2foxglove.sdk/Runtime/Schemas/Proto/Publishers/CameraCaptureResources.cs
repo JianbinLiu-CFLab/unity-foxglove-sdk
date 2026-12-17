@@ -19,6 +19,8 @@ namespace Unity.FoxgloveSDK.Components
     internal sealed class CameraCaptureResources
     {
         private Camera _sourceCamera;
+        private int _readbackCount;
+        private int _synchronousEncodeCount;
         private Camera _captureCamera;
         private RenderTexture _captureRenderTexture;
         private readonly List<RetiredRenderTexture> _retiredRenderTextures = new List<RetiredRenderTexture>();
@@ -99,6 +101,7 @@ namespace Unity.FoxgloveSDK.Components
             Rgb24Orientation.FlipRowsInPlace(flipped, width, height, ref _rowScratch);
             _texture2D.LoadRawTextureData(flipped);
             _texture2D.Apply(false);
+            _synchronousEncodeCount++;
             return _texture2D.EncodeToJPG(quality);
         }
 
@@ -115,6 +118,7 @@ namespace Unity.FoxgloveSDK.Components
             Rgb24Orientation.FlipRowsInPlace(flipped, width, height, ref _rowScratch);
             _texture2D.LoadRawTextureData(flipped);
             _texture2D.Apply(false);
+            _synchronousEncodeCount++;
             return _texture2D.EncodeToJPG(quality);
         }
 
@@ -263,7 +267,10 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         public void RegisterReadback(int generation)
-            => _readbackGenerations.Register(generation);
+        {
+            _readbackGenerations.Register(generation);
+            _readbackCount++;
+        }
 
         public void CompleteReadback(int generation)
         {

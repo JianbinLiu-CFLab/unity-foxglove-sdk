@@ -395,6 +395,19 @@ class _Phase181CustomRos2PeerTests_support:
 
         self.assertFalse(args.unity_batch)
         self.assertEqual(900.0, args.ready_timeout_seconds)
+    def test_standalone_editor_leaves_distro_ownership_to_the_runtime(self):
+        """Keep transport selection while letting standalone Unity set its own ROS_DISTRO."""
+        peer = load_peer_module()
+        source = peer.build_player_environment(
+            {}, distro="jazzy", rmw="rmw_fastrtps_cpp", domain_id=17,
+            interface_revision=1, interface_digest="a" * 64,
+        )
+        environment = peer.build_editor_batch_environment(source, pathlib.Path("runtime"))
+        self.assertNotIn("ROS_DISTRO", environment)
+        self.assertEqual("jazzy", source["ROS_DISTRO"])
+        self.assertEqual("17", environment["ROS_DOMAIN_ID"])
+        self.assertEqual("rmw_fastrtps_cpp", environment["RMW_IMPLEMENTATION"])
+
     def test_editor_batch_environment_prioritizes_the_runtime_plugins(self):
         """Check that the selected runtime plugin directory precedes the inherited ROS paths."""
         peer = load_peer_module()

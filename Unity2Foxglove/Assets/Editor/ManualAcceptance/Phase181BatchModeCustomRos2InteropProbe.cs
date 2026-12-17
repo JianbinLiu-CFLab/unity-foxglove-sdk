@@ -370,6 +370,10 @@ public static class Phase181BatchModeCustomRos2InteropProbe
     {
         try
         {
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && UNITY_EDITOR_WIN
+            Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2CustomTypesupportNativePluginBootstrap.Register(
+                Assembly.Load("Unity2Foxglove.FoxRun.CustomRos2Typesupport"));
+#endif
             var assembly = Assembly.Load(GeneratedAssemblyName);
             var messageType = assembly.GetType(EnvelopeTypeName, throwOnError: true);
             Debug.Log(
