@@ -125,8 +125,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var editorPath = Path.Combine("Packages", "dev.unity2foxglove.sdk", "Samples~", "Virtual LiDAR Maze Demo", "Editor", "Phase138MazeDemoSceneBuilder.cs");
             var bootstrapPath = Path.Combine("Packages", "dev.unity2foxglove.sdk", "Samples~", "Virtual LiDAR Maze Demo", "Phase138MazeDemoBootstrap.cs");
             var vehiclePath = Path.Combine("Packages", "dev.unity2foxglove.sdk", "Samples~", "Virtual LiDAR Maze Demo", "Phase138LidarVehicleController.cs");
-            var importedEditorPath = Path.Combine("Unity2Foxglove", "Assets", "Samples", "Unity2Foxglove SDK", "1.9.7", "Virtual LiDAR Maze Demo", "Editor", "Phase138MazeDemoSceneBuilder.cs");
-            var importedBootstrapPath = Path.Combine("Unity2Foxglove", "Assets", "Samples", "Unity2Foxglove SDK", "1.9.7", "Virtual LiDAR Maze Demo", "Phase138MazeDemoBootstrap.cs");
+            var importedSamplesRoot = Path.Combine(TestSources.RepoRoot, "Unity2Foxglove", "Assets", "Samples", "Unity2Foxglove SDK");
+            var importedVersionDir = Assert.Single(
+                Directory.GetDirectories(importedSamplesRoot),
+                dir => File.Exists(Path.Combine(dir, "Virtual LiDAR Maze Demo", "Phase138MazeDemoBootstrap.cs")));
+            var importedEditorPath = Path.GetRelativePath(TestSources.RepoRoot, Path.Combine(importedVersionDir, "Virtual LiDAR Maze Demo", "Editor", "Phase138MazeDemoSceneBuilder.cs"));
+            var importedBootstrapPath = Path.GetRelativePath(TestSources.RepoRoot, Path.Combine(importedVersionDir, "Virtual LiDAR Maze Demo", "Phase138MazeDemoBootstrap.cs"));
 
             var editorRoot = ParsePointCloudSourceFile(editorPath);
             var bootstrapRoot = ParsePointCloudSourceFile(bootstrapPath);
