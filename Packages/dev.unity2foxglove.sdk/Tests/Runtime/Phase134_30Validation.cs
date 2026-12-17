@@ -6,6 +6,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -71,20 +72,22 @@ namespace Unity.FoxgloveSDK.Tests
                          "Scripts/smoke/ros2/phase127_r2fu_real_project_acceptance.py",
                      })
             {
-                var source = ReadRepoText(script);
-                Check(source.Contains("import _ros2_windows_env as ros2env", StringComparison.Ordinal)
-                      && source.Contains("ros2env.build_ros_env(ros2_root, args.rmw, args.discovery_range, args.domain_id, ros_distro=\"jazzy\")", StringComparison.Ordinal)
-                      && source.Contains("ros2env.validate_ros2_root(ros2_root)", StringComparison.Ordinal)
-                      && source.Contains("ros2env.run_ros2(", StringComparison.Ordinal),
+                var pyLines = ReadRepoText(script).Replace("\r\n", "\n").Split('\n')
+                    .Select(line => line.Trim())
+                    .ToArray();
+                Check(pyLines.Any(line => string.Equals(line, "import _ros2_windows_env as ros2env", StringComparison.Ordinal))
+                      && pyLines.Any(line => line.EndsWith("= ros2env.build_ros_env(ros2_root, args.rmw, args.discovery_range, args.domain_id, ros_distro=\"jazzy\")", StringComparison.Ordinal))
+                      && pyLines.Any(line => line.EndsWith("= ros2env.validate_ros2_root(ros2_root)", StringComparison.Ordinal))
+                      && pyLines.Any(line => line.EndsWith("= ros2env.run_ros2(", StringComparison.Ordinal)),
                     $"134-30C shared ROS2 env: {script}");
-                Check(!source.Contains("def build_ros_env(", StringComparison.Ordinal)
-                      && !source.Contains("def validate_ros2_root(", StringComparison.Ordinal)
-                      && !source.Contains("def run_ros2(", StringComparison.Ordinal)
-                      && !source.Contains("ROS_AUTOMATIC_DISCOVERY_RANGE\"] = \"SUBNET\"", StringComparison.Ordinal),
+                Check(!pyLines.Any(line => line.StartsWith("def build_ros_env(", StringComparison.Ordinal))
+                      && !pyLines.Any(line => line.StartsWith("def validate_ros2_root(", StringComparison.Ordinal))
+                      && !pyLines.Any(line => line.StartsWith("def run_ros2(", StringComparison.Ordinal))
+                      && !pyLines.Any(line => line.EndsWith("ROS_AUTOMATIC_DISCOVERY_RANGE\"] = \"SUBNET\"", StringComparison.Ordinal)),
                     $"134-30D no local env duplication or forced SUBNET: {script}");
-                Check(source.Contains("has_positive_subscription_count", StringComparison.Ordinal)
-                      && source.Contains("Subscription count:\\s*([1-9][0-9]*)", StringComparison.Ordinal)
-                      && !source.Contains("Subscription count: 1", StringComparison.Ordinal),
+                Check(pyLines.Any(line => line.StartsWith("def has_positive_subscription_count(", StringComparison.Ordinal))
+                      && pyLines.Any(line => string.Equals(line, "match = re.search(r\"(?m)^Subscription count:\\s*([1-9][0-9]*)\\s*$\", output)", StringComparison.Ordinal))
+                      && !pyLines.Any(line => line.Split(new[] { '"', '\'' }).Any(seg => string.Equals(seg, "Subscription count: 1", StringComparison.Ordinal))),
                     $"134-30E accepts positive subscription counts: {script}");
             }
         }

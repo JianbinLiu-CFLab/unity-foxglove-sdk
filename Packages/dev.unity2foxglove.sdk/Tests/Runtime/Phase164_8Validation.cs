@@ -1,7 +1,9 @@
 using System;
+using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using System.IO;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -76,9 +78,13 @@ namespace Unity.FoxgloveSDK.Tests
             var queue = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
             var replay = PhaseValidationSourceHelpers.ReadReplayControllerSources();
 
+            var hasTimeFrameBuffer = CSharpSyntaxTree.ParseText(replay).GetRoot()
+                .DescendantTokens()
+                .Any(token => token.IsKind(SyntaxKind.IdentifierToken)
+                    && string.Equals(token.ValueText, "_timeFrameBuffer", StringComparison.Ordinal));
             Check(queue.Contains("Payload = payload ?? Array.Empty<byte>()", StringComparison.Ordinal)
                   && session.Contains("BroadcastReplayBinary(byte[] data)", StringComparison.Ordinal)
-                  && !replay.Contains("_timeFrameBuffer", StringComparison.Ordinal),
+                  && !hasTimeFrameBuffer,
                 "164-8C: replay time frames do not reuse a mutable buffer while transport queues retain payload references");
         }
 

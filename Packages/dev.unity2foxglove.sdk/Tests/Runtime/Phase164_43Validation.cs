@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -51,11 +52,31 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string PythonFunction(string source, string signature)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
+            var lines = source.Replace("\r\n", "\n").Split('\n');
+            var startLine = -1;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].StartsWith(signature, StringComparison.Ordinal))
+                {
+                    startLine = i;
+                    break;
+                }
+            }
+
+            if (startLine < 0)
                 throw new Exception("[FAIL] missing Python function: " + signature);
-            var next = source.IndexOf("\ndef ", start + signature.Length, StringComparison.Ordinal);
-            return next < 0 ? source.Substring(start) : source.Substring(start, next - start);
+
+            var endLine = lines.Length;
+            for (var i = startLine + 1; i < lines.Length; i++)
+            {
+                if (lines[i].StartsWith("def ", StringComparison.Ordinal))
+                {
+                    endLine = i;
+                    break;
+                }
+            }
+
+            return string.Join("\n", lines.Skip(startLine).Take(endLine - startLine));
         }
 
         private static string Read(string relativePath)

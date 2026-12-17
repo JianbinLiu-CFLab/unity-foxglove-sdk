@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -30,11 +33,21 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoGraphWalkerConvergenceValidation.cs"
             })
             {
-                var source = Read(path);
-                Check(source.Contains("private static readonly Lazy<MetadataReference[]> CachedReferences", StringComparison.Ordinal)
-                      && source.Contains("private static MetadataReference[] References()", StringComparison.Ordinal)
-                      && source.Contains("=> CachedReferences.Value", StringComparison.Ordinal)
-                      && source.Contains("private static MetadataReference[] CreateReferences()", StringComparison.Ordinal),
+                var root = CSharpSyntaxTree.ParseText(Read(path)).GetRoot();
+                var hasCachedField = root.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                    .Any(f => f.Declaration.Type.ToString() == "Lazy<MetadataReference[]>"
+                        && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "CachedReferences"));
+                var referencesMethod = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .FirstOrDefault(m => m.Identifier.ValueText == "References" && m.ParameterList.Parameters.Count == 0);
+                var hasReferencesForward = referencesMethod != null
+                    && referencesMethod.ReturnType.ToString() == "MetadataReference[]"
+                    && referencesMethod.ExpressionBody != null
+                    && SyntaxFactory.AreEquivalent(referencesMethod.ExpressionBody.Expression, SyntaxFactory.ParseExpression("CachedReferences.Value"));
+                var hasCreateReferences = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.Identifier.ValueText == "CreateReferences"
+                        && m.ReturnType.ToString() == "MetadataReference[]"
+                        && m.ParameterList.Parameters.Count == 0);
+                Check(hasCachedField && hasReferencesForward && hasCreateReferences,
                     "164-50A-1: " + path + " caches Roslyn metadata references");
             }
         }
@@ -65,7 +78,10 @@ namespace Unity.FoxgloveSDK.Tests
             Check(ignored.Contains("foreach (var attribute in member.GetCustomAttributes(false))", StringComparison.Ordinal)
                   && !ignored.Contains(".Any(", StringComparison.Ordinal),
                 "164-50C-2: ignored-member detection scans attributes without LINQ closures");
-            Check(members.Contains("foreach (var attribute in member.GetCustomAttributes(false))", StringComparison.Ordinal),
+            var membersRoot = CSharpSyntaxTree.ParseText(members).GetRoot();
+            Check(membersRoot.DescendantNodes().OfType<ForEachStatementSyntax>()
+                .Any(loop => loop.Identifier.ValueText == "attribute"
+                    && SyntaxFactory.AreEquivalent(loop.Expression, SyntaxFactory.ParseExpression("member.GetCustomAttributes(false)"))),
                 "164-50C-3: DTO member attribute reads use non-inherited custom attributes");
         }
 

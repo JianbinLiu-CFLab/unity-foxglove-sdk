@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -71,14 +73,31 @@ namespace Unity.FoxgloveSDK.Tests
                 var source = Read(path);
                 var write = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool WriteIfChanged");
 
-                Check(source.Contains("if (manifestChanged || hashChanged || !File.Exists(reportPath))", StringComparison.Ordinal)
-                      && source.IndexOf("WriteReport", StringComparison.Ordinal) >
-                      source.IndexOf("if (manifestChanged || hashChanged || !File.Exists(reportPath))", StringComparison.Ordinal),
+                var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+                var reportGuard = root.DescendantNodes().OfType<IfStatementSyntax>()
+                    .FirstOrDefault(branch => SyntaxFactory.AreEquivalent(
+                        branch.Condition,
+                        SyntaxFactory.ParseExpression("manifestChanged || hashChanged || !File.Exists(reportPath)")));
+                var writeReportCall = reportGuard?.Statement.DescendantNodesAndSelf()
+                    .OfType<InvocationExpressionSyntax>()
+                    .FirstOrDefault(call =>
+                        (call.Expression is SimpleNameSyntax name && name.Identifier.ValueText == "WriteReport")
+                        || (call.Expression is MemberAccessExpressionSyntax access && access.Name.Identifier.ValueText == "WriteReport"));
+                var writeNode = SyntaxFactory.ParseMemberDeclaration(write) as MethodDeclarationSyntax;
+
+                Check(reportGuard != null && writeReportCall != null && writeReportCall.SpanStart > reportGuard.SpanStart,
                     "164-24C-1: manifest report serialization is deferred until a write is needed: " + path);
-                Check(write.Contains("var existing = new FileInfo(path);", StringComparison.Ordinal)
-                      && write.Contains("existing.Length == bytes.Length", StringComparison.Ordinal)
-                      && write.Contains("FileContentEquals(path, bytes)", StringComparison.Ordinal)
-                      && !write.Contains("ReadAllBytes", StringComparison.Ordinal),
+                Check(writeNode != null
+                      && writeNode.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                          .Any(v => v.Identifier.ValueText == "existing"
+                              && v.Initializer != null
+                              && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("new FileInfo(path)")))
+                      && writeNode.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                          .Any(bin => SyntaxFactory.AreEquivalent(bin, SyntaxFactory.ParseExpression("existing.Length == bytes.Length")))
+                      && writeNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                          .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("FileContentEquals(path, bytes)")))
+                      && !writeNode.DescendantNodes().OfType<SimpleNameSyntax>()
+                          .Any(name => name.Identifier.ValueText == "ReadAllBytes"),
                     "164-24C-2: manifest writer uses length-first streaming equality: " + path);
             }
 

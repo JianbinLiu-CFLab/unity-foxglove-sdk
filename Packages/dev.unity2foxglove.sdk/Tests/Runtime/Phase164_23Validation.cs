@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -29,16 +31,34 @@ namespace Unity.FoxgloveSDK.Tests
             var serviceCandidate = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsServiceCandidate(SyntaxNode node)");
             var extractMember = PhaseValidationSourceHelpers.SourceMethod(source, "private static MemberData ExtractMember(");
 
-            Check(isCandidate.Contains("AttributeLists.Count > 0", StringComparison.Ordinal)
-                  && isCandidate.Contains("FieldDeclarationSyntax", StringComparison.Ordinal)
-                  && isCandidate.Contains("PropertyDeclarationSyntax", StringComparison.Ordinal)
-                  && serviceCandidate.Contains("MethodDeclarationSyntax", StringComparison.Ordinal)
-                  && serviceCandidate.Contains("AttributeLists.Count > 0", StringComparison.Ordinal),
+            var isCandidateNode = SyntaxFactory.ParseMemberDeclaration(isCandidate) as MethodDeclarationSyntax;
+            var serviceCandidateNode = SyntaxFactory.ParseMemberDeclaration(serviceCandidate) as MethodDeclarationSyntax;
+            var extractMemberNode = SyntaxFactory.ParseMemberDeclaration(extractMember) as MethodDeclarationSyntax;
+
+            Check(isCandidateNode != null && serviceCandidateNode != null
+                  && isCandidateNode.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                      .Any(bin => SyntaxFactory.AreEquivalent(bin.Right, SyntaxFactory.ParseExpression("0"))
+                          && bin.Left.ToString().EndsWith("AttributeLists.Count", StringComparison.Ordinal))
+                  && isCandidateNode.DescendantNodes().OfType<IdentifierNameSyntax>()
+                      .Any(id => id.Identifier.ValueText == "FieldDeclarationSyntax")
+                  && isCandidateNode.DescendantNodes().OfType<IdentifierNameSyntax>()
+                      .Any(id => id.Identifier.ValueText == "PropertyDeclarationSyntax")
+                  && serviceCandidateNode.DescendantNodes().OfType<IdentifierNameSyntax>()
+                      .Any(id => id.Identifier.ValueText == "MethodDeclarationSyntax")
+                  && serviceCandidateNode.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                      .Any(bin => SyntaxFactory.AreEquivalent(bin.Right, SyntaxFactory.ParseExpression("0"))
+                          && bin.Left.ToString().EndsWith("AttributeLists.Count", StringComparison.Ordinal)),
                 "164-23A-1: Roslyn candidate predicates admit attributed fields, properties, and service methods");
-            Check(extractMember.Contains("AttributeClass?.ToDisplayString()", StringComparison.Ordinal)
-                  && extractMember.Contains("AttrFullName", StringComparison.Ordinal)
-                  && extractMember.Contains("MessageAttrFullName", StringComparison.Ordinal)
-                  && extractMember.Contains("FieldAttrFullName", StringComparison.Ordinal),
+            Check(extractMemberNode != null
+                  && extractMemberNode.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>()
+                      .Any(c => c.Expression.ToString().EndsWith("AttributeClass", StringComparison.Ordinal)
+                          && c.WhenNotNull.ToString().StartsWith(".ToDisplayString()", StringComparison.Ordinal))
+                  && extractMemberNode.DescendantNodes().OfType<IdentifierNameSyntax>()
+                      .Any(id => id.Identifier.ValueText == "AttrFullName")
+                  && extractMemberNode.DescendantNodes().OfType<IdentifierNameSyntax>()
+                      .Any(id => id.Identifier.ValueText == "MessageAttrFullName")
+                  && extractMemberNode.DescendantNodes().OfType<IdentifierNameSyntax>()
+                      .Any(id => id.Identifier.ValueText == "FieldAttrFullName"),
                 "164-23A-2: semantic extraction resolves canonical FoxRun and aggregate attribute metadata");
         }
 

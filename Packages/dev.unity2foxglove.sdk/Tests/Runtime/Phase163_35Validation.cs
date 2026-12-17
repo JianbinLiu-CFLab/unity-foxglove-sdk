@@ -73,9 +73,16 @@ namespace Unity.FoxgloveSDK.Tests
                 "Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs"
             })
             {
-                var source = ReadRepoText(script);
-                Check(!source.Contains("using UnityEditor", StringComparison.Ordinal)
-                      && !source.Contains("UnityEditor.", StringComparison.Ordinal),
+                var root = CSharpSyntaxTree.ParseText(ReadRepoText(script)).GetRoot();
+                var hasUnityEditorUsing = root.DescendantNodes()
+                    .OfType<UsingDirectiveSyntax>()
+                    .Any(u => u.Name != null
+                        && (string.Equals(u.Name.ToString(), "UnityEditor", StringComparison.Ordinal)
+                            || u.Name.ToString().StartsWith("UnityEditor.", StringComparison.Ordinal)));
+                var hasUnityEditorIdent = root.DescendantNodes()
+                    .OfType<IdentifierNameSyntax>()
+                    .Any(id => string.Equals(id.Identifier.ValueText, "UnityEditor", StringComparison.Ordinal));
+                Check(!hasUnityEditorUsing && !hasUnityEditorIdent,
                     "163-35C: " + script + " has no runtime UnityEditor dependency");
             }
 

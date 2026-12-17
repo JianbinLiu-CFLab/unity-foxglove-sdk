@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -30,10 +33,14 @@ namespace Unity.FoxgloveSDK.Tests
                 var source = Read(relativePath);
                 var append = PhaseValidationSourceHelpers.SourceMethod(source, "public void Append(byte[] data, int offset, int count)");
 
-                Check(append.Contains("_buffer.AddRange(new ArraySegment<byte>(data, offset, count));", StringComparison.Ordinal),
+                var appendNode = SyntaxFactory.ParseMemberDeclaration(append) as MethodDeclarationSyntax;
+                Check(appendNode != null && appendNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_buffer.AddRange(new ArraySegment<byte>(data, offset, count))"))),
                     "164-16A-1: " + relativePath + " appends read chunks with a bulk copy");
-                Check(!append.Contains("for (var i = 0; i < count; i++)", StringComparison.Ordinal)
-                      && !append.Contains("_buffer.Add(data[offset + i])", StringComparison.Ordinal),
+                Check(appendNode != null
+                      && !appendNode.DescendantNodes().OfType<ForStatementSyntax>().Any()
+                      && !appendNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                          .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_buffer.Add(data[offset + i])"))),
                     "164-16A-2: " + relativePath + " avoids per-byte List.Add in Append");
             }
         }
@@ -50,11 +57,21 @@ namespace Unity.FoxgloveSDK.Tests
                 var source = Read(relativePath);
                 var publish = PhaseValidationSourceHelpers.SourceMethod(source, "private static void PublishDiagnosticLine");
 
-                Check(source.Contains("var retained = new byte[lineLimit];", StringComparison.Ordinal)
-                      && source.Contains("retained[retainedCount++] = value;", StringComparison.Ordinal),
+                var sourceRoot = CSharpSyntaxTree.ParseText(source).GetRoot();
+                var publishNode = SyntaxFactory.ParseMemberDeclaration(publish) as MethodDeclarationSyntax;
+
+                Check(sourceRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                          .Any(v => v.Identifier.ValueText == "retained"
+                              && v.Initializer != null
+                              && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("new byte[lineLimit]")))
+                      && sourceRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                          .Any(assign => SyntaxFactory.AreEquivalent(assign, SyntaxFactory.ParseExpression("retained[retainedCount++] = value"))),
                     "164-16B-1: " + relativePath + " reuses a bounded byte buffer for stderr lines");
-                Check(publish.Contains("Encoding.UTF8.GetString(retained, 0, retainedCount)", StringComparison.Ordinal)
-                      && !publish.Contains("retained.ToArray()", StringComparison.Ordinal),
+                Check(publishNode != null
+                      && publishNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                          .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("Encoding.UTF8.GetString(retained, 0, retainedCount)")))
+                      && !publishNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                          .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("retained.ToArray()"))),
                     "164-16B-2: " + relativePath + " decodes stderr lines without a temporary ToArray allocation");
             }
         }

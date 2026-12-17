@@ -5,7 +5,12 @@
 // Purpose: Phase 70 validation for FoxgloveManager Inspector workflow UX.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -138,6 +143,13 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySerializedFieldCoverage()
         {
             var source = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
+            var editorLiterals = new HashSet<string>(
+                CSharpSyntaxTree.ParseText(source).GetRoot()
+                    .DescendantNodes()
+                    .OfType<LiteralExpressionSyntax>()
+                    .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
+                    .Select(l => l.Token.ValueText),
+                StringComparer.Ordinal);
             var fields = new[]
             {
                 "_serverName",
@@ -177,7 +189,7 @@ namespace Unity.FoxgloveSDK.Tests
             };
 
             for (var i = 0; i < fields.Length; i++)
-                Check(source.Contains(fields[i]), $"70B-{i + 1}: Inspector still references {fields[i]}");
+                Check(editorLiterals.Any(s => string.Equals(s, fields[i], StringComparison.Ordinal)), $"70B-{i + 1}: Inspector still references {fields[i]}");
         }
 
         private static void VerifyConnectionSecurityAdjacency()
@@ -197,9 +209,16 @@ namespace Unity.FoxgloveSDK.Tests
                   && !transportDrawer.Contains("\"None\""),
                 "70C-1c: transport mode Inspector hides the internal None sentinel");
             var secureFields = PhaseValidationSourceHelpers.SourceMethod(editorSources, "private void DrawSecureWebSocketFields");
-            Check(secureFields.Contains("_certificatePfxPath"),
+            var secureFieldLiterals = new HashSet<string>(
+                SyntaxFactory.ParseMemberDeclaration(secureFields)
+                    .DescendantNodes()
+                    .OfType<LiteralExpressionSyntax>()
+                    .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
+                    .Select(l => l.Token.ValueText),
+                StringComparer.Ordinal);
+            Check(secureFieldLiterals.Any(s => string.Equals(s, "_certificatePfxPath", StringComparison.Ordinal)),
                 "70C-2: Connection & Security contains WSS certificate path");
-            Check(secureFields.Contains("_sharedToken"),
+            Check(secureFieldLiterals.Any(s => string.Equals(s, "_sharedToken", StringComparison.Ordinal)),
                 "70C-3: Connection & Security contains shared token");
             Check(section.Contains("_allowedBrowserOrigins"),
                 "70C-4: Connection & Security contains browser Origin settings");
@@ -213,7 +232,11 @@ namespace Unity.FoxgloveSDK.Tests
                   && inspectorGui.Contains("EnsureSecureSettingsVisible();"),
                 "70C-7: secure settings auto-expand Connection & Security");
             var certificateButtons = PhaseValidationSourceHelpers.SourceMethod(editorSources, "private void DrawCertificateUtilityButtons");
-            Check(CountOccurrences(certificateButtons, "new EditorGUILayout.HorizontalScope()") >= 2,
+            var horizontalScopeCount = SyntaxFactory.ParseMemberDeclaration(certificateButtons)
+                .DescendantNodes()
+                .OfType<ObjectCreationExpressionSyntax>()
+                .Count(ctor => SyntaxFactory.AreEquivalent(ctor.Type, SyntaxFactory.ParseTypeName("EditorGUILayout.HorizontalScope")));
+            Check(horizontalScopeCount >= 2,
                 "70C-8: certificate utility actions are split into rows with at most two buttons");
         }
 
@@ -221,8 +244,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var mainSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             var mcapSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
-            var source = mainSource + "\n" + mcapSource;
-            var section = Slice(mcapSource, "private void DrawMcapSection()", "private void DrawSchemaEvidenceSection");
+            var section = PhaseValidationSourceHelpers.SourceMethod(mcapSource, "private void DrawMcapSection()");
             Check(section.Contains("_enablePlaybackControl"),
                 "70D-1: MCAP section contains Playback Control");
             Check(section.Contains("_enableRecording"),
@@ -231,16 +253,20 @@ namespace Unity.FoxgloveSDK.Tests
                 "70D-3: MCAP section contains Replay");
             Check(section.Contains("_mcapReplayPreflight.Draw(serializedObject, target, replayPath)"),
                 "70D-4: MCAP section contains indexed reader preflight");
-            Check(IndexOf(section, "_enablePlaybackControl") < IndexOf(section, "_enableRecording")
-                  && IndexOf(section, "_enableRecording") < IndexOf(section, "_enableReplay")
-                  && IndexOf(section, "_enableReplay") < IndexOf(section, "_mcapReplayPreflight.Draw"),
+            Check(SyntaxSpanStart(section, "_enablePlaybackControl") < SyntaxSpanStart(section, "_enableRecording")
+                  && SyntaxSpanStart(section, "_enableRecording") < SyntaxSpanStart(section, "_enableReplay")
+                  && SyntaxSpanStart(section, "_enableReplay") < SyntaxSpanStart(section, "_mcapReplayPreflight.Draw"),
                 "70D-5: MCAP workflow order is Playback Control -> Recording -> Replay -> Preflight");
-            Check(source.Contains("_mcapExpanded"),
+            var hasMcapExpanded = new[] { mainSource, mcapSource }
+                .SelectMany(src => CSharpSyntaxTree.ParseText(src).GetRoot().DescendantTokens())
+                .Any(token => token.IsKind(SyntaxKind.IdentifierToken)
+                    && string.Equals(token.ValueText, "_mcapExpanded", StringComparison.Ordinal));
+            Check(hasMcapExpanded,
                 "70D-6: MCAP Record & Replay has a dedicated foldout state");
-            Check(IndexOf(section, "_enableReplay") < IndexOf(section, "DrawReplayAutoPlayControl()")
-                  && IndexOf(section, "DrawReplayAutoPlayControl()") < IndexOf(section, "_disableLivePublishers")
-                  && IndexOf(section, "_disableLivePublishers") < IndexOf(section, "_replayFilePath")
-                  && IndexOf(section, "_replayFilePath") < IndexOf(section, "_mcapReplayPreflight.Draw"),
+            Check(SyntaxSpanStart(section, "_enableReplay") < SyntaxSpanStart(section, "DrawReplayAutoPlayControl()")
+                  && SyntaxSpanStart(section, "DrawReplayAutoPlayControl()") < SyntaxSpanStart(section, "_disableLivePublishers")
+                  && SyntaxSpanStart(section, "_disableLivePublishers") < SyntaxSpanStart(section, "_replayFilePath")
+                  && SyntaxSpanStart(section, "_replayFilePath") < SyntaxSpanStart(section, "_mcapReplayPreflight.Draw"),
                 "70D-7: replay workflow order is Enable -> Auto Play -> Disable Live Publishers -> File Path -> Preflight");
             Check(section.Contains("DrawStackedPathBrowse(replayPath"),
                 "70D-8: replay file path uses stacked two-control browse layout");
@@ -292,40 +318,31 @@ namespace Unity.FoxgloveSDK.Tests
         }
 
         private static int IndexOf(string text, string pattern)
+            => SyntaxSpanStart(text, pattern);
+
+        private static int SyntaxSpanStart(string text, string pattern)
         {
-            return text.IndexOf(pattern, StringComparison.Ordinal);
+            var root = CSharpSyntaxTree.ParseText(text).GetRoot();
+            var matchedNode = root.DescendantNodes()
+                .FirstOrDefault(node =>
+                    (node is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.StringLiteralExpression)
+                        && string.Equals(lit.Token.ValueText, pattern, StringComparison.Ordinal))
+                    || (node is VariableDeclaratorSyntax v
+                        && string.Equals(v.Identifier.ValueText, pattern, StringComparison.Ordinal))
+                    || (node is AttributeListSyntax attrList
+                        && string.Equals(attrList.ToString(), pattern, StringComparison.Ordinal))
+                    || (node is InvocationExpressionSyntax inv
+                        && (inv.ToString().StartsWith(pattern, StringComparison.Ordinal)
+                            || inv.ToString().EndsWith(pattern, StringComparison.Ordinal)
+                            || string.Equals(inv.Expression.ToString(), pattern, StringComparison.Ordinal))));
+            return matchedNode != null ? matchedNode.SpanStart : -1;
         }
 
         private static void CheckOrdered(string text, string before, string after, string name)
         {
-            Check(IndexOf(text, before) >= 0 && IndexOf(text, after) >= 0 && IndexOf(text, before) < IndexOf(text, after), name);
-        }
-
-        private static int CountOccurrences(string text, string pattern)
-        {
-            var count = 0;
-            var index = 0;
-            while (true)
-            {
-                index = text.IndexOf(pattern, index, StringComparison.Ordinal);
-                if (index < 0)
-                    return count;
-
-                count++;
-                index += pattern.Length;
-            }
-        }
-
-        private static string Slice(string text, string start, string end)
-        {
-            var startIndex = text.IndexOf(start, StringComparison.Ordinal);
-            if (startIndex < 0)
-                return string.Empty;
-
-            var endIndex = text.IndexOf(end, startIndex + start.Length, StringComparison.Ordinal);
-            return endIndex < 0
-                ? text.Substring(startIndex)
-                : text.Substring(startIndex, endIndex - startIndex);
+            var beforePos = SyntaxSpanStart(text, before);
+            var afterPos = SyntaxSpanStart(text, after);
+            Check(beforePos >= 0 && afterPos >= 0 && beforePos < afterPos, name);
         }
 
         private static void Check(bool condition, string name)

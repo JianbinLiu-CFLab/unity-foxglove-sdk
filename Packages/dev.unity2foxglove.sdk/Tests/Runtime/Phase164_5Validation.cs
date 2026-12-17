@@ -1,7 +1,8 @@
 using System;
+using System.IO;
+using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using System.IO;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -29,11 +30,20 @@ namespace Unity.FoxgloveSDK.Tests
             var broadcastText = PhaseValidationSourceHelpers.SourceMethod(backend, "public void BroadcastText(string json)");
             var broadcastBinary = PhaseValidationSourceHelpers.SourceMethod(backend, "public void BroadcastBinary(byte[] data)");
 
-            Check(broadcastText.Contains("Encoding.UTF8.GetBytes(json ?? string.Empty)", StringComparison.Ordinal)
-                  && broadcastText.Contains("conn.SendTextEncoded", StringComparison.Ordinal),
+            var broadcastTextNode = SyntaxFactory.ParseMemberDeclaration(broadcastText) as MethodDeclarationSyntax;
+            var broadcastBinaryNode = SyntaxFactory.ParseMemberDeclaration(broadcastBinary) as MethodDeclarationSyntax;
+
+            Check(broadcastTextNode != null
+                  && broadcastTextNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("Encoding.UTF8.GetBytes(json ?? string.Empty)")))
+                  && broadcastTextNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("conn.SendTextEncoded"))),
                 "164-5A-1: text broadcasts encode once and enqueue pre-encoded frames");
-            Check(!broadcastText.Contains("_clients.ToArray()", StringComparison.Ordinal)
-                  && !broadcastBinary.Contains("_clients.ToArray()", StringComparison.Ordinal),
+            Check(broadcastTextNode != null && broadcastBinaryNode != null
+                  && !broadcastTextNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_clients.ToArray()")))
+                  && !broadcastBinaryNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_clients.ToArray()"))),
                 "164-5A-2: broadcast text/binary paths avoid client snapshot arrays");
         }
 
@@ -80,8 +90,13 @@ namespace Unity.FoxgloveSDK.Tests
             var stats = PhaseValidationSourceHelpers.SourceMethod(backend, "public TransportStatsSnapshot GetStatsSnapshot()");
             var monotonic = PhaseValidationSourceHelpers.SourceMethod(connection, "private static long MonotonicMilliseconds()");
 
-            Check(!stats.Contains("_clients.ToArray()", StringComparison.Ordinal)
-                  && stats.Contains("foreach (var kv in _clients)", StringComparison.Ordinal),
+            var statsNode = SyntaxFactory.ParseMemberDeclaration(stats) as MethodDeclarationSyntax;
+            Check(statsNode != null
+                  && !statsNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_clients.ToArray()")))
+                  && statsNode.DescendantNodes().OfType<ForEachStatementSyntax>()
+                      .Any(loop => loop.Identifier.ValueText == "kv"
+                          && SyntaxFactory.AreEquivalent(loop.Expression, SyntaxFactory.ParseExpression("_clients"))),
                 "164-5D-1: stats snapshot iterates connected clients without array snapshots");
             Check(connection.Contains("StopwatchTicksPerMillisecond", StringComparison.Ordinal)
                   && !monotonic.Contains("Stopwatch.Frequency", StringComparison.Ordinal)
