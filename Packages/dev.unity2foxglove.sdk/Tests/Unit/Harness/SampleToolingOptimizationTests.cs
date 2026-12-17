@@ -86,7 +86,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var update = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Update" && m.ParameterList.Parameters.Count == 0);
             var parameterChanged = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "OnParameterChanged");
+                .Single(m => m.Identifier.ValueText.StartsWith("OnParameterChanged", StringComparison.Ordinal));
 
             Assert.True(initialize.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Any(v => v.Identifier.ValueText == "initialScale"

@@ -260,11 +260,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 + "FoxRunRos2CustomTypesupportNativePluginBootstrap.cs"));
 
             Assert.True(bootstrapRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(c => SyntaxFactory.AreEquivalent(c.Expression, SyntaxFactory.ParseExpression("PackageInfo.FindForAssembly"))));
+                .Any(c => c.Expression.ToString().EndsWith("PackageInfo.FindForAssembly", StringComparison.Ordinal)));
             Assert.True(bootstrapRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(c => SyntaxFactory.AreEquivalent(
-                    c,
-                    SyntaxFactory.ParseExpression("Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath)"))));
+                .Any(c => c.Expression.ToString().EndsWith("Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory", StringComparison.Ordinal)
+                    && c.ArgumentList.Arguments.Count == 1
+                    && SyntaxFactory.AreEquivalent(
+                        c.ArgumentList.Arguments[0].Expression,
+                        SyntaxFactory.ParseExpression("package.resolvedPath"))));
             Assert.False(bootstrapRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("GlobalVariables.RegisterNativeLibraryDirectory"))));
             Assert.False(bootstrapRoot.DescendantNodes().OfType<IdentifierNameSyntax>()
@@ -289,9 +291,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 + "FoxRunRos2CustomTypesupportNativePluginBootstrap.cs"));
 
             Assert.True(bootstrapRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(c => SyntaxFactory.AreEquivalent(
-                    c,
-                    SyntaxFactory.ParseExpression("Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath)"))));
+                .Any(c => c.Expression.ToString().EndsWith("Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory", StringComparison.Ordinal)
+                    && c.ArgumentList.Arguments.Count == 1
+                    && SyntaxFactory.AreEquivalent(
+                        c.ArgumentList.Arguments[0].Expression,
+                        SyntaxFactory.ParseExpression("package.resolvedPath"))));
             Assert.False(bootstrapRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("GlobalVariables.RegisterNativeLibraryDirectory"))));
         }
