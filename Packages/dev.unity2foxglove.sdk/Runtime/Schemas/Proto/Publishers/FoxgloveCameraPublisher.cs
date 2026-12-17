@@ -220,8 +220,6 @@ namespace Unity.FoxgloveSDK.Components
             var publishProvider = ShouldPrepareOrdinaryTransportPayload();
             var publishNativeFrame = HasSensorCompressedImageDemand(profile);
             var publishRawFrame = HasSensorRawImageDemand();
-            if (publishProvider && publishRawFrame)
-                FoxRunOrdinaryTransportFanout.HasDemand(_manager.ActiveFoxRunTransportSession, typeof(Foxglove.RawImage));
             if (publishProvider && !profile.IsVideo)
                 publishProvider = FoxRunOrdinaryTransportFanout.HasDemand(
                     _manager.ActiveFoxRunTransportSession, typeof(Foxglove.CompressedImage));
