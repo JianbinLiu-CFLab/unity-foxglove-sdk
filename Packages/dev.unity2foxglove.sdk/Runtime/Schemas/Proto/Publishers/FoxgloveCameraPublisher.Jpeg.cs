@@ -270,7 +270,9 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             var publishWebSocket = ShouldPreparePublishPayload();
-            var publishProvider = ShouldPrepareOrdinaryTransportPayload();
+            var publishProvider = ShouldPrepareOrdinaryTransportPayload()
+                && FoxRunOrdinaryTransportFanout.HasDemand(
+                    _manager.ActiveFoxRunTransportSession, typeof(Foxglove.CompressedImage));
             var publishNativeFrame = HasSensorCompressedImageDemand();
             var frameId = ResolveFrameId();
             Foxglove.CompressedImage protobufMessage = null;
