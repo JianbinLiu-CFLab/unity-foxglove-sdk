@@ -11,6 +11,9 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using Foxglove.Schemas.Video;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -175,7 +178,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void MediaFoundationCreateSampleReleasesPartialSamples()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            var method = Slice(source, "private IMFSample CreateSample", "private void DrainEncoderOutput");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "private IMFSample CreateSample");
             Check(method.Contains("var sampleReturned = false", StringComparison.Ordinal)
                   && method.Contains("sampleReturned = true", StringComparison.Ordinal)
                   && method.Contains("if (!sampleReturned)", StringComparison.Ordinal)
@@ -195,14 +198,21 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool FlushBlockDrainsTail(string source)
         {
-            var flushIndex = source.IndexOf("_packetizer.FlushPendingEvents()", StringComparison.Ordinal);
-            if (flushIndex < 0)
-                flushIndex = source.IndexOf("_packetizer.Flush(out var finalUnit)", StringComparison.Ordinal);
-
-            if (flushIndex < 0)
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var reader = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .FirstOrDefault(m => m.Identifier.ValueText == "RunStdoutReaderForSession");
+            if (reader == null)
                 return false;
-            var drainIndex = source.IndexOf("DrainPacketizer()", flushIndex, StringComparison.Ordinal);
-            return drainIndex > flushIndex;
+            var invocations = reader.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var flush = invocations.FirstOrDefault(call =>
+                SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("_packetizer.FlushPendingEvents"))
+                || SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("_packetizer.Flush")));
+            if (flush == null)
+                return false;
+            return invocations.Any(call =>
+                call.Expression is SimpleNameSyntax name
+                && name.Identifier.ValueText == "DrainPacketizer"
+                && call.SpanStart > flush.SpanStart);
         }
 
         private static void MediaFoundationStreamChangeIsBoundedAndRenegotiated()
@@ -241,17 +251,30 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool OutputQueueBlockUsesPlainCounter(string source)
         {
-            var method = Slice(source, "private void EnqueueAccessUnit", "private int RemainingMilliseconds");
-            var dropsOldOutput = method.Contains("while (_outputCount >= capacity", StringComparison.Ordinal)
-                                 || method.Contains("while (_outputCount >= _maxOutputQueue", StringComparison.Ordinal);
-            var rejectsNewOutput = method.Contains("if (_outputCount >= _maxOutputQueue)", StringComparison.Ordinal);
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .FirstOrDefault(m => m.Identifier.ValueText == "EnqueueAccessUnit" && m.ParameterList.Parameters.Count == 1);
+            if (method == null)
+                return false;
+            var dropsOldOutput = method.DescendantNodes().OfType<WhileStatementSyntax>().Any(w =>
+                w.Condition.DescendantNodesAndSelf().OfType<BinaryExpressionSyntax>().Any(b =>
+                    SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("_outputCount >= capacity"))
+                    || SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("_outputCount >= _maxOutputQueue"))));
+            var rejectsNewOutput = method.DescendantNodes().OfType<IfStatementSyntax>().Any(i =>
+                SyntaxFactory.AreEquivalent(i.Condition, SyntaxFactory.ParseExpression("_outputCount >= _maxOutputQueue")));
+            var unary = method.DescendantNodes().OfType<PostfixUnaryExpressionSyntax>().ToArray();
+            var hasDec = unary.Any(u => SyntaxFactory.AreEquivalent(u, SyntaxFactory.ParseExpression("_outputCount--")));
+            var hasInc = unary.Any(u => SyntaxFactory.AreEquivalent(u, SyntaxFactory.ParseExpression("_outputCount++")));
+            var usesAtomic = method.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call =>
+                call.Expression is MemberAccessExpressionSyntax ma
+                && ma.Expression is IdentifierNameSyntax target
+                && target.Identifier.ValueText is "Interlocked" or "Volatile"
+                && call.ArgumentList.Arguments.Any(arg =>
+                    arg.DescendantTokens().Any(t => t.ValueText == "_outputCount")));
             return (dropsOldOutput || rejectsNewOutput)
-                   && (rejectsNewOutput || method.Contains("_outputCount--", StringComparison.Ordinal))
-                   && method.Contains("_outputCount++", StringComparison.Ordinal)
-                   && !method.Contains("Interlocked.Decrement(ref _outputCount)", StringComparison.Ordinal)
-                   && !method.Contains("Interlocked.Increment(ref _outputCount)", StringComparison.Ordinal)
-                   && !method.Contains("Volatile.Read(ref _outputCount)", StringComparison.Ordinal)
-                   && !method.Contains("Volatile.Write(ref _outputCount", StringComparison.Ordinal);
+                   && (rejectsNewOutput || hasDec)
+                   && hasInc
+                   && !usesAtomic;
         }
 
         private static void VideoTimestampPairingUsesPtsBearingMpegTs()
@@ -268,18 +291,27 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool PtsBearingMpegTsPath(string sidecar, string options)
         {
-            return sidecar.Contains("MpegTsVideoDemuxer", StringComparison.Ordinal)
-                   && sidecar.Contains("FfmpegTimestampMatcher", StringComparison.Ordinal)
-                   && sidecar.Contains("accessUnit.Pts90k", StringComparison.Ordinal)
-                   && options.Contains("-fps_mode passthrough", StringComparison.Ordinal)
-                   && options.Contains("-f mpegts", StringComparison.Ordinal)
-                   && options.Contains("-mpegts_copyts 1", StringComparison.Ordinal);
+            var sidecarRoot = CSharpSyntaxTree.ParseText(sidecar).GetRoot();
+            var sidecarTokens = sidecarRoot.DescendantTokens().Select(t => t.ValueText).ToHashSet(StringComparer.Ordinal);
+            var hasPtsAccess = sidecarRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Any(ma => SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("accessUnit.Pts90k")));
+            var optionsRoot = CSharpSyntaxTree.ParseText(options).GetRoot();
+            var optionLiterals = optionsRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
+                .Select(l => l.Token.ValueText)
+                .ToArray();
+            return sidecarTokens.Contains("MpegTsVideoDemuxer")
+                   && sidecarTokens.Contains("FfmpegTimestampMatcher")
+                   && hasPtsAccess
+                   && optionLiterals.Any(s => s.IndexOf("-fps_mode passthrough", StringComparison.Ordinal) >= 0)
+                   && optionLiterals.Any(s => s.IndexOf("-f mpegts", StringComparison.Ordinal) >= 0)
+                   && optionLiterals.Any(s => s.IndexOf("-mpegts_copyts 1", StringComparison.Ordinal) >= 0);
         }
 
         private static void CameraVideoSubmitUsesFrameByteSourceContract()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            var method = Slice(source, "public CameraVideoSubmitResult SubmitVideoFrame", "private static double ElapsedMs");
+            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public CameraVideoSubmitResult SubmitVideoFrame<TFrameBytes>");
             Check(method.Contains("where TFrameBytes : struct, ICameraVideoFrameBytesSource", StringComparison.Ordinal)
                   && method.Contains("if (frameBytes.Length <= 0)", StringComparison.Ordinal)
                   && method.Contains("if (_rgbScratch == null || _rgbScratch.Length != frameBytes.Length)", StringComparison.Ordinal)
@@ -316,10 +348,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool FfmpegReaderAppendsRanges(string source)
         {
-            var method = Slice(source, "private async Task RunStdoutReader", "private async Task RunStderrReader");
-            return method.Contains("_packetizer.Append(buffer, 0, read)", StringComparison.Ordinal)
-                   && !method.Contains("new byte[read]", StringComparison.Ordinal)
-                   && !method.Contains("Buffer.BlockCopy(buffer, 0, chunk, 0, read)", StringComparison.Ordinal);
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .FirstOrDefault(m => m.Identifier.ValueText == "RunStdoutReaderForSession");
+            if (method == null)
+                return false;
+            var calls = method.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var appendsRange = calls.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("_packetizer.Append(buffer, 0, read)")));
+            var allocsChunk = method.DescendantNodes().OfType<ArrayCreationExpressionSyntax>()
+                .Any(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("new byte[read]")));
+            var copiesChunk = calls.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("Buffer.BlockCopy(buffer, 0, chunk, 0, read)")));
+            return appendsRange && !allocsChunk && !copiesChunk;
         }
 
         private static void PacketizersCopyRangesWithoutManualByteLoop()
@@ -334,17 +373,24 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool PacketizerUsesRangeAppendAndCopyTo(string source)
         {
-            var copyMethod = Slice(source, "private byte[] CopyBufferRange", "private void CompactBufferIfNeeded");
-            return source.Contains("public void Append(byte[] data, int offset, int count)", StringComparison.Ordinal)
-                   && copyMethod.Contains("_buffer.CopyTo(offset, copy, 0, copy.Length)", StringComparison.Ordinal)
-                   && !copyMethod.Contains("copy[i] = _buffer[offset + i]", StringComparison.Ordinal);
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var hasRangeAppend = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "Append" && m.ParameterList.Parameters.Count == 3);
+            var copyMethod = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .FirstOrDefault(m => m.Identifier.ValueText == "CopyBufferRange");
+            if (!hasRangeAppend || copyMethod == null)
+                return false;
+            var usesCopyTo = copyMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("_buffer.CopyTo(offset, copy, 0, copy.Length)")));
+            var hasManualLoop = copyMethod.DescendantNodes().OfType<ForStatementSyntax>().Any();
+            return usesCopyTo && !hasManualLoop;
         }
 
         private static void H264NormalizerAvoidsLinqHotPathPasses()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/H264AccessUnitNormalizer.cs");
-            var normalize = Slice(source, "public bool TryNormalizeSample", "private void CacheParameterSets");
-            var build = Slice(source, "private static byte[] BuildAnnexB", "private static byte NalType");
+            var normalize = PhaseValidationSourceHelpers.SourceMethod(source, "public bool TryNormalizeSample");
+            var build = PhaseValidationSourceHelpers.SourceMethod(source, "private static byte[] BuildAnnexB");
             Check(!source.Contains("using System.Linq;", StringComparison.Ordinal)
                   && !normalize.Contains(".Any(", StringComparison.Ordinal)
                   && !build.Contains(".Sum(", StringComparison.Ordinal)
@@ -356,8 +402,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void OpenH264StdoutReaderReusesLengthHeader()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
-            var reader = Slice(source, "private async Task RunStdoutReader", "private async Task RunStderrReader");
-            var lengthReader = Slice(source, "private static async Task<LengthReadResult> ReadLittleEndianLength", "private static async Task<bool> ReadExact");
+            var reader = PhaseValidationSourceHelpers.SourceMethod(source, "private async Task RunStdoutReaderForSession");
+            var lengthReader = PhaseValidationSourceHelpers.SourceMethod(source, "private static async Task<LengthReadResult> ReadLittleEndianLength");
             Check(reader.Contains("var header = new byte[4]", StringComparison.Ordinal)
                   && reader.Contains("ReadLittleEndianLength(stream, header, token)", StringComparison.Ordinal)
                   && !lengthReader.Contains("new byte[4]", StringComparison.Ordinal),
@@ -413,29 +459,29 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static bool SidecarCachesQueueCapacities(string source)
         {
-            return source.Contains("private int _maxInputQueue = 2", StringComparison.Ordinal)
-                   && source.Contains("private int _maxOutputQueue = 4", StringComparison.Ordinal)
-                   && source.Contains("_maxInputQueue = Math.Max(1, _options.MaxInputQueue)", StringComparison.Ordinal)
-                   && source.Contains("_maxOutputQueue = Math.Max(1, _options.MaxOutputQueue)", StringComparison.Ordinal)
-                   && source.Contains("while (_inputCount >= _maxInputQueue", StringComparison.Ordinal)
-                   && source.Contains("_maxOutputQueue", StringComparison.Ordinal);
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var fields = root.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                .SelectMany(f => f.Declaration.Variables)
+                .ToArray();
+            var hasMaxInField = fields.Any(v => v.Identifier.ValueText == "_maxInputQueue"
+                && v.Initializer != null
+                && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("2")));
+            var hasMaxOutField = fields.Any(v => v.Identifier.ValueText == "_maxOutputQueue"
+                && v.Initializer != null
+                && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("4")));
+            var assignments = root.DescendantNodes().OfType<AssignmentExpressionSyntax>().ToArray();
+            var cachesIn = assignments.Any(a =>
+                SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_maxInputQueue = Math.Max(1, _options.MaxInputQueue)")));
+            var cachesOut = assignments.Any(a =>
+                SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_maxOutputQueue = Math.Max(1, _options.MaxOutputQueue)")));
+            var boundsIn = root.DescendantNodes().OfType<WhileStatementSyntax>().Any(w =>
+                w.Condition.DescendantNodesAndSelf().OfType<BinaryExpressionSyntax>().Any(b =>
+                    SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("_inputCount >= _maxInputQueue"))));
+            return hasMaxInField && hasMaxOutField && cachesIn && cachesOut && boundsIn;
         }
 
         private static string Read(string path)
             => PhaseValidationSourceHelpers.ReadRequiredRepoText(path);
-
-        private static string Slice(string source, string startToken, string endToken)
-        {
-            var start = source.IndexOf(startToken, StringComparison.Ordinal);
-            if (start < 0)
-                throw new Exception("[FAIL] Missing start token: " + startToken);
-
-            var end = source.IndexOf(endToken, start + startToken.Length, StringComparison.Ordinal);
-            if (end < 0)
-                end = source.Length;
-
-            return source.Substring(start, end - start);
-        }
 
         private static void Check(bool condition, string label)
         {

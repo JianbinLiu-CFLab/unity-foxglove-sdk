@@ -75,39 +75,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCameraPublisherSource()
         {
-            var source = ReadCameraPublisherSources();
+            // 75B-1..11, 75B-14..21 are covered by CameraPublisherVideoAndSensorContractTests.
             var factorySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarOptionsFactory.cs");
             var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
-            Check(!string.IsNullOrEmpty(source), "75B-1: FoxgloveCameraPublisher source exists");
-            Check(source.Contains("_outputMode = CameraOutputMode.Jpeg"), "75B-2: camera defaults to JPEG mode");
-            Check(source.Contains("CameraVideoOutputProfile.ForMode"), "75B-3: camera resolves schema through profile");
-            Check(source.Contains("SchemaName =>"), "75B-4: camera exposes mode-aware SchemaName");
-            Check(source.Contains("SupportsJsonEncoding =>"), "75B-5: camera exposes mode-aware JSON support");
-            Check(source.Contains("SupportsProtobufEncoding =>"), "75B-6: camera exposes protobuf support");
-            Check(source.Contains("_videoBitrateKbps"), "75B-7: camera uses codec-neutral video bitrate field");
-            Check(source.Contains("_videoKeyframeInterval"), "75B-8: camera uses codec-neutral keyframe field");
-            Check(source.Contains("_videoMaxOutputQueue"), "75B-9: camera uses codec-neutral output queue field");
-            Check(!source.Contains("_h264BitrateKbps"), "75B-10: camera does not use H.264-specific bitrate field");
-            Check(!source.Contains("_h264MaxOutputQueue"), "75B-11: camera does not use H.264-specific queue field");
 
             Check(sessionSource.Contains("FfmpegH264EncoderSidecar"), "75B-12: camera integrates H.264 FFmpeg sidecar");
             Check(sessionSource.Contains("CameraVideoSidecarOptionsFactory.CreateH264Options(")
                   && factorySource.Contains("FfmpegH264EncoderOptions"),
                 "75B-13: camera creates H.264 FFmpeg options through factory");
-            Check(source.Contains("CameraCompressedVideoBuilder.Serialize"), "75B-14: camera serializes CompressedVideo in H.264 mode");
-            Check(source.Contains("StopVideoSidecar") || source.Contains("StopSidecar"),
-                "75B-16: camera can stop the video sidecar");
-            Check(source.Contains("_ffmpegPath = \"\"") && !source.Contains("_ffmpegPath = \"ffmpeg\""),
-                "75B-17: camera leaves FFmpeg path empty by default");
-
-            var lateUpdate = Slice(source, "private void LateUpdate()", "private void OnReadbackComplete");
-            CheckOrdered(lateUpdate, "ShouldPublishNow()", "ShouldPreparePublishPayload()", "75B-18: demand preflight happens after cadence");
-            CheckOrdered(lateUpdate, "ShouldPreparePublishPayload()", "_captureResources.CaptureCamera.Render()", "75B-19: demand preflight happens before render");
-            CheckOrdered(lateUpdate, "ShouldPreparePublishPayload()", "AsyncGPUReadback.Request", "75B-20: demand preflight happens before GPU readback");
-
-            var h264FailurePath = Slice(source, "private bool EnsureVideoSidecarStarted", "private void DrainEncodedAccessUnits");
-            Check(!h264FailurePath.Contains("EncodeToJPG") && !h264FailurePath.Contains("CameraCompressedImageBuilder"),
-                "75B-21: H.264 failure path does not fall back to JPEG");
         }
 
         private static void VerifyFfmpegExecutableCheck()
@@ -266,22 +241,6 @@ namespace Unity.FoxgloveSDK.Tests
                     throw new FileNotFoundException("Required camera publisher source file was not found.", file);
 
             return string.Join(Environment.NewLine, files.Select(File.ReadAllText));
-        }
-
-        private static void CheckOrdered(string text, string first, string second, string name)
-        {
-            var firstIdx = text.IndexOf(first, StringComparison.Ordinal);
-            var secondIdx = text.IndexOf(second, StringComparison.Ordinal);
-            Check(firstIdx >= 0 && secondIdx >= 0 && firstIdx < secondIdx, name);
-        }
-
-        private static string Slice(string text, string start, string end)
-        {
-            if (string.IsNullOrEmpty(text)) return "";
-            var startIdx = text.IndexOf(start, StringComparison.Ordinal);
-            if (startIdx < 0) return "";
-            var endIdx = text.IndexOf(end, startIdx + start.Length, StringComparison.Ordinal);
-            return endIdx < 0 ? text.Substring(startIdx) : text.Substring(startIdx, endIdx - startIdx);
         }
 
         private static string ReadRepoText(string relativePath)

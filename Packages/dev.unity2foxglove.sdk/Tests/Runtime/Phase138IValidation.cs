@@ -102,31 +102,13 @@ namespace Unity.FoxgloveSDK.Tests
             var editor = ReadRepoText(DemoEditorRelativePath);
             var bootstrap = ReadRepoText(DemoBootstrapRelativePath);
             var importedEditor = ReadRepoText(ImportedDemoEditorRelativePath);
-            var importedBootstrap = ReadRepoText(ImportedDemoBootstrapRelativePath);
-
-            Check(ContainsDefaultMazeProfile(editor) && ContainsDefaultMazeProfile(importedEditor),
-                "138I-5: editor maze builder defaults to the healthy OS-1-32 1024x10 demo profile");
-            Check(ContainsDefaultMazeProfile(bootstrap) && ContainsDefaultMazeProfile(importedBootstrap),
-                "138I-6: runtime maze bootstrap defaults to the same healthy OS-1-32 1024x10 demo profile");
+            // 138I-5 and 138I-6 are covered by PointCloudAndMazeDemoContractTests.MazeDemoBuilderAndBootstrapSensorUnitExtrinsicAndProfileContracts.
             Check(editor.Contains("EditorApplication.isPlayingOrWillChangePlaymode", StringComparison.Ordinal),
                 "138I-7: editor maze builder refuses to rebuild/dirty the scene during Play Mode");
             Check(bootstrap.Contains("SetPrivateField(publisher, \"_publishRateHz\", 10f)", StringComparison.Ordinal),
                 "138I-8: runtime bootstrap pins point-cloud publish rate to 10Hz");
             Check(editor.Contains("SetField(publisher, \"_publishRateHz\", 10f)", StringComparison.Ordinal),
                 "138I-9: editor builder pins point-cloud publish rate to 10Hz");
-        }
-
-        private static bool ContainsDefaultMazeProfile(string source)
-        {
-            return source.Contains("OS-1-32", StringComparison.Ordinal)
-                   && source.Contains("1024x10", StringComparison.Ordinal)
-                   && Regex.IsMatch(source, @"Set(?:Private)?Field\(lidar,\s*""_columnStep"",\s*1\)")
-                   && Regex.IsMatch(source, @"Set(?:Private)?Field\(lidar,\s*""_maxRaysPerScan"",\s*0\)")
-                   && Regex.IsMatch(source, @"Set(?:Private)?Field\(publisher,\s*""_maxPoints"",\s*(?:DefaultLidarPointCount|32768)\)")
-                   && Regex.IsMatch(source, @"Set(?:Private)?Field\(publisher,\s*""_maxPackedBytes"",\s*0\)")
-                   && Regex.IsMatch(source, @"Set(?:Private)?Field\(lidar,\s*""_maxRaycastCommandsPerFixedUpdate"",\s*\d+\)")
-                   && (source.Contains("PointCloudOutputMode.Draco", StringComparison.Ordinal)
-                       || source.Contains("PointCloudOutputMode.PackedPointCloud", StringComparison.Ordinal));
         }
 
         private static void VerifyVirtualLidarIgnoresDemoVehicleSelfHits()
@@ -173,7 +155,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var lidar = ReadRepoText(VirtualLidarRelativePath);
             var lidarScheduler = ReadRepoText(VirtualLidarScanSchedulerRelativePath);
-            var publisher = ReadPointCloudPublisherSources();
             var pointCloudDiagnostics = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs");
 
             Check(lidar.Contains("_logPerformanceDiagnostics", StringComparison.Ordinal)
@@ -182,15 +163,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && lidarScheduler.Contains("completeMs", StringComparison.Ordinal)
                   && lidarScheduler.Contains("timingOverrun", StringComparison.Ordinal),
                 "138I-12: VirtualLidar exposes opt-in no-stacktrace throughput diagnostics");
-            Check(publisher.Contains("_logPerformanceDiagnostics", StringComparison.Ordinal)
-                  && publisher.Contains("PointCloudPublishDiagnostics _diagnostics", StringComparison.Ordinal)
-                  && pointCloudDiagnostics.Contains("[PointCloudDiag]", StringComparison.Ordinal)
+            // PointCloudPublisher partial checks for 138I-13/14 are covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts.
+            Check(pointCloudDiagnostics.Contains("[PointCloudDiag]", StringComparison.Ordinal)
                   && pointCloudDiagnostics.Contains("cloneMs", StringComparison.Ordinal)
                   && pointCloudDiagnostics.Contains("encodeMs", StringComparison.Ordinal)
                   && pointCloudDiagnostics.Contains("drop", StringComparison.Ordinal),
                 "138I-13: point-cloud publisher exposes opt-in clone/encode/drop diagnostics");
-            Check(!lidar.Contains("SetField(lidar, \"_logPerformanceDiagnostics\", true", StringComparison.Ordinal)
-                  && !publisher.Contains("SetPrivateField(publisher, \"_logPerformanceDiagnostics\", true", StringComparison.Ordinal),
+            Check(!lidar.Contains("SetField(lidar, \"_logPerformanceDiagnostics\", true", StringComparison.Ordinal),
                 "138I-14: diagnostics remain opt-in and are not auto-enabled by demo scaffolding");
         }
 
@@ -244,22 +223,18 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyUnityDebugAliases()
         {
             var lidar = ReadRepoText(VirtualLidarRelativePath);
-            var publisher = ReadPointCloudPublisherSources();
             var diagnostics = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/LidarScanDiagnostics.cs");
             var pointCloudDiagnostics = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs");
             var encoders = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
             var pointCloudPipeline = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
-            var pipeline = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
 
+            // PointCloudPublisher partial checks for 138I-23 are covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts.
             Check(!lidar.Contains("using System.Diagnostics;", StringComparison.Ordinal)
-                  && !publisher.Contains("using System.Diagnostics;", StringComparison.Ordinal)
                   && !diagnostics.Contains("using System.Diagnostics;", StringComparison.Ordinal)
                   && !pointCloudDiagnostics.Contains("using System.Diagnostics;", StringComparison.Ordinal)
                   && !encoders.Contains("using System.Diagnostics;", StringComparison.Ordinal)
                   && diagnostics.Contains("using Stopwatch = System.Diagnostics.Stopwatch;", StringComparison.Ordinal)
-                  && publisher.Contains("using Stopwatch = System.Diagnostics.Stopwatch;", StringComparison.Ordinal)
                   && encoders.Contains("using Stopwatch = System.Diagnostics.Stopwatch;", StringComparison.Ordinal)
-                  && publisher.Contains("PointCloudEncodePipeline<DracoEncodeRequest, DracoEncodeResult> _dracoEncodePipeline", StringComparison.Ordinal)
                   && pointCloudPipeline.Contains("BackgroundEncodePipeline<TRequest, TResult>", StringComparison.Ordinal),
                 "138I-23: Stopwatch and Draco thread priority references avoid ambiguous UnityEngine names");
         }
@@ -318,18 +293,14 @@ namespace Unity.FoxgloveSDK.Tests
             var lidar = ReadRepoText(VirtualLidarRelativePath);
             var lidarScheduler = ReadRepoText(VirtualLidarScanSchedulerRelativePath);
             var lidarFramePublisher = ReadRepoText(VirtualLidarScanFramePublisherRelativePath);
-            var publisher = ReadPointCloudPublisherSources();
             var encoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
             var workerEncoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
 
+            // PointCloudPublisher partial checks for 138I-26 are covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts.
             Check(lidar.Contains("VirtualLidarPointData[] _activeScanPointSnapshot", StringComparison.Ordinal)
                   && lidarScheduler.Contains("CopyPendingPointDataSegment", StringComparison.Ordinal)
                   && lidarFramePublisher.Contains("TryPublishNativeDracoScan", StringComparison.Ordinal)
                   && lidarFramePublisher.Contains("TryQueueVirtualLidarDracoFrame", StringComparison.Ordinal)
-                  && publisher.Contains("TryQueueVirtualLidarDracoFrame", StringComparison.Ordinal)
-                  && publisher.Contains("QueueVirtualLidarDracoEncode", StringComparison.Ordinal)
-                  && publisher.Contains("VirtualLidarPointData[]", StringComparison.Ordinal)
-                  && publisher.Contains("_diagnostics.RecordPrepared(_logPerformanceDiagnostics, pointCount)", StringComparison.Ordinal)
                   && workerEncoder.Contains("CompressedPointCloudMessageBuilder.CreateProtobuf", StringComparison.Ordinal)
                   && encoder.Contains("TryEncodeVirtualLidarPoints", StringComparison.Ordinal)
                   && encoder.Contains("VirtualLidarPointData[]", StringComparison.Ordinal),
@@ -338,14 +309,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyVirtualLidarPointSnapshotAsmdefBoundary()
         {
-            var publisher = ReadPointCloudPublisherSources();
             var encoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
             var sharedPoint = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/VirtualLidarPointData.cs");
             var assemblyInfo = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/AssemblyInfo.cs");
             var protoAssemblyInfo = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/AssemblyInfo.cs");
 
-            Check(!publisher.Contains("using Unity.FoxgloveSDK.Sensors.Lidar;", StringComparison.Ordinal)
-                  && !encoder.Contains("using Unity.FoxgloveSDK.Sensors.Lidar;", StringComparison.Ordinal)
+            // PointCloudPublisher partial check for 138I-27 is covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts.
+            Check(!encoder.Contains("using Unity.FoxgloveSDK.Sensors.Lidar;", StringComparison.Ordinal)
                   && sharedPoint.Contains("namespace Unity.FoxgloveSDK.Schemas.PointCloud", StringComparison.Ordinal)
                   && sharedPoint.Contains("internal struct VirtualLidarPointData", StringComparison.Ordinal)
                   && assemblyInfo.Contains("InternalsVisibleTo(\"Unity.FoxgloveSDK.Proto\")", StringComparison.Ordinal)
@@ -372,21 +342,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyVirtualLidarNativeDracoPublishRateCap()
         {
-            var publisher = ReadPointCloudPublisherSources();
             var editor = ReadRepoText(DemoEditorRelativePath);
             var bootstrap = ReadRepoText(DemoBootstrapRelativePath);
             var importedEditor = ReadRepoText(ImportedDemoEditorRelativePath);
             var importedBootstrap = ReadRepoText(ImportedDemoBootstrapRelativePath);
             var smokeScene = ReadRepoText(SmokeSceneRelativePath);
 
-            Check(publisher.Contains("_nativeDracoMaxPublishRateHz", StringComparison.Ordinal)
-                  && publisher.Contains("DefaultNativeDracoMaxPublishRateHz = 6f", StringComparison.Ordinal)
-                  && publisher.Contains("_nativeDracoMaxPublishRateHz = DefaultNativeDracoMaxPublishRateHz", StringComparison.Ordinal)
-                  && publisher.Contains("_lastNativeDracoPublishUnixNs", StringComparison.Ordinal)
-                  && publisher.Contains("rateHz <= 0f", StringComparison.Ordinal)
-                  && publisher.Contains("ShouldQueueVirtualLidarDracoFrame(unixNs)", StringComparison.Ordinal)
-                  && publisher.Contains("_diagnostics.RecordDracoRateSkip(_logPerformanceDiagnostics)", StringComparison.Ordinal),
-                "138I-29: VirtualLidar native Draco path has a default source-side visualization cap and records rate skips separately from drops");
+            // 138I-29 and 138I-31 are covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts.
             Check(Regex.IsMatch(editor, @"SetField\(publisher,\s*""_nativeDracoMaxPublishRateHz"",\s*6f\)")
                   && Regex.IsMatch(bootstrap, @"SetPrivateField\(publisher,\s*""_nativeDracoMaxPublishRateHz"",\s*6f\)")
                   && Regex.IsMatch(importedEditor, @"SetField\(publisher,\s*""_nativeDracoMaxPublishRateHz"",\s*6f\)")
@@ -399,13 +361,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !importedBootstrap.Contains("_nativeDracoPublishRateHz", StringComparison.Ordinal)
                   && !smokeScene.Contains("_nativeDracoPublishRateHz", StringComparison.Ordinal),
                 "138I-30: maze demo and imported Unity project cap native Draco visualization cadence by default");
-            Check(publisher.Contains("_suppressTransformFallbackAfterSourceFrames", StringComparison.Ordinal)
-                  && publisher.Contains("MarkSourceDrivenPointCloud", StringComparison.Ordinal)
-                  && publisher.Contains("ShouldSuppressTransformFallback()", StringComparison.Ordinal)
-                  && publisher.Contains("TransformPointCloudSource _transformPointCloudSource", StringComparison.Ordinal)
-                  && publisher.Contains("_transformPointCloudSource.CreateFrameFromTransforms(", StringComparison.Ordinal)
-                  && publisher.Contains("PointCloud transform fallback suppressed", StringComparison.Ordinal),
-                "138I-31: source-driven point clouds suppress sparse transform fallback frames that would overwrite LiDAR data");
         }
 
         private static void VerifyManagedDracoRejectsMetadataOnlyFramesBeforePinning()
