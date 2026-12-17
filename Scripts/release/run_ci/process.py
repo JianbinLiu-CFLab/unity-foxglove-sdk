@@ -7,9 +7,10 @@ def _run_owned_command(
     *,
     capture_output: bool,
     timeout_seconds: int | None,
+    env: dict[str, str] | None = None,
 ) -> OwnedCommandResult:
     """Run a command and own every descendant until it is quiescent."""
-    popen_kwargs = {}
+    popen_kwargs = {} if env is None else {"env": env}
     if capture_output:
         popen_kwargs.update(
             stdout=subprocess.PIPE,
@@ -64,6 +65,7 @@ def run(
     fatal: bool = False,
     timeout_seconds: int | None = None,
     disable_timeout: bool = False,
+    env: dict[str, str] | None = None,
 ) -> bool:
     """Run a subprocess command and return True on success."""
     print(f"\n{cyan('--- ' + label + ' ---')}")
@@ -77,6 +79,7 @@ def run(
         cmd,
         capture_output=False,
         timeout_seconds=effective_timeout,
+        env=env,
     )
     if result.timed_out:
         elapsed = time.monotonic() - start
