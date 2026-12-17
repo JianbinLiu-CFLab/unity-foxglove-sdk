@@ -54,14 +54,14 @@ namespace Unity.FoxgloveSDK.UnitTests
             {
                 using var depsDoc = JsonDocument.Parse(
                     TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Plugins/" + name + ".deps.json"));
-                AssertDepsJsonClean(depsDoc.RootElement, name);
+                VerifyDepsJsonClean(depsDoc.RootElement, name);
             }
 
             var validator = TestSources.Text("Scripts/ros2forunity/windows/lyrical/validate_r2fu_runtime_package.py");
             Assert.Contains("check_managed_deps_consistency(results)", validator, StringComparison.Ordinal);
         }
 
-        private static void AssertDepsJsonClean(JsonElement element, string packageName)
+        private static void VerifyDepsJsonClean(JsonElement element, string packageName)
         {
             switch (element.ValueKind)
             {
@@ -72,12 +72,12 @@ namespace Unity.FoxgloveSDK.UnitTests
                         Assert.False(string.Equals(prop.Name, "service_msgs_assembly/0.0.0.0", StringComparison.Ordinal), packageName);
                         if (string.Equals(prop.Name, "sha512", StringComparison.Ordinal) && prop.Value.ValueKind == JsonValueKind.String)
                             Assert.False(string.IsNullOrEmpty(prop.Value.GetString()), $"{packageName} has empty sha512");
-                        AssertDepsJsonClean(prop.Value, packageName);
+                        VerifyDepsJsonClean(prop.Value, packageName);
                     }
                     break;
                 case JsonValueKind.Array:
                     foreach (var item in element.EnumerateArray())
-                        AssertDepsJsonClean(item, packageName);
+                        VerifyDepsJsonClean(item, packageName);
                     break;
             }
         }

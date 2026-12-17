@@ -259,7 +259,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/"
                 + "FoxRunRos2CustomTypesupportNativePluginBootstrap.cs"));
 
-            AssertBootstrapDelegatesNativePathRegistration(bootstrapRoot, requirePackageDiscovery: true);
+            VerifyBootstrapDelegatesNativePathRegistration(bootstrapRoot, requirePackageDiscovery: true);
 
             foreach (var distro in new[] { "humble", "jazzy", "lyrical" })
             {
@@ -279,10 +279,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/"
                 + "FoxRunRos2CustomTypesupportNativePluginBootstrap.cs"));
 
-            AssertBootstrapDelegatesNativePathRegistration(bootstrapRoot, requirePackageDiscovery: false);
+            VerifyBootstrapDelegatesNativePathRegistration(bootstrapRoot, requirePackageDiscovery: false);
         }
 
-        private static void AssertBootstrapDelegatesNativePathRegistration(SyntaxNode bootstrapRoot, bool requirePackageDiscovery)
+        private static void VerifyBootstrapDelegatesNativePathRegistration(SyntaxNode bootstrapRoot, bool requirePackageDiscovery)
         {
             var invocations = bootstrapRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
             if (requirePackageDiscovery)

@@ -100,14 +100,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var ros2TypedFactoryMeta = Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/McapRos2CdrTypedDecoderFactory.cs.meta");
             var ros2BridgePublisherMeta = Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs.meta");
 
-            AssertAsmdefNameAndReferences(
+            VerifyAsmdefNameAndReferences(
                 protoGeneratedAsmdef,
                 "Unity.FoxgloveSDK.Proto.Generated",
                 requiredReferences: Array.Empty<string>(),
                 forbiddenReferences: Array.Empty<string>(),
                 requireEmptyReferences: true);
             Assert.True(HasTopLevelYamlKey(protoGeneratedAsmdefMeta, "AssemblyDefinitionImporter:"));
-            AssertAsmdefNameAndReferences(
+            VerifyAsmdefNameAndReferences(
                 generatedAsmdef,
                 "Unity2Foxglove.Ros2Bridge.Generated",
                 requiredReferences: new[] { "Unity.FoxgloveSDK", "Unity.FoxgloveSDK.Proto.Generated" },
@@ -180,7 +180,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             => yaml.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
                 .Any(line => string.Equals(line, key, StringComparison.Ordinal));
 
-        private static void AssertAsmdefNameAndReferences(
+        private static void VerifyAsmdefNameAndReferences(
             string json,
             string expectedName,
             string[] requiredReferences,
