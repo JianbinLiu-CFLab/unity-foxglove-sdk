@@ -8543,7 +8543,19 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.InvalidFrameSizesRejectSubmissionsWithoutQueueing",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.OverflowingGeometryFailsBeforeEncoderLaunch",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoFrameGeometryContractTests.SidecarsUseTheByteCountOfTheirRawInputAndConversionFormats",
-      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraIntrinsicFallbackTests.FallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect"
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraIntrinsicFallbackTests.FallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraPublisherVideoAndSensorContractTests.CameraPublisherOutputModeAndVideoFieldContracts",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraPublisherVideoAndSensorContractTests.CameraPublisherDemandPreflightAndVideoFailureOrderContracts",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraPublisherVideoAndSensorContractTests.MediaFoundationComInteropLayoutAndMarshalingContracts",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.PacketizersSupportRangeAppendAndDrainTailOnFlush",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.FfmpegSidecarsDrainTailUseLockOnlyOutputCountersAndAppendRanges",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.SidecarsCacheBoundedQueueCapacitiesOnStart",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.OptionalProtobufSchemaShapeDiagnosisAndRos2ClockAtomicDisposeContracts",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.SmokeModuleLoaderRestoresOnlyInsertedSysPathsBehaviorally",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudAndMazeDemoContractTests.PointCloudPublisherQosOrderAndDemandPreflightContracts",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudAndMazeDemoContractTests.MazeDemoBuilderAndBootstrapSensorUnitExtrinsicAndProfileContracts"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
