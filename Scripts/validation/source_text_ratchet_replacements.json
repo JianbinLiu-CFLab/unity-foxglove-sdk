@@ -8198,20 +8198,26 @@
       "class": "C",
       "base_signature": "cc6c375ff1b7fd10dfde729a113352a93b81f64134c0638dd93a5ab63e74b8e3",
       "head_signature": "cd137dc68370a3155b650093b04950589fc91c383f69d1b291c3840845ee365d",
-      "reason": "Plan 229D: replace sensor/video source-text checks (26 to 23 Class C records) with standalone behavioral and Roslyn AST contract tests.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit).",
+      "reason": "Plan 229D: replace Phase163_15 CameraInfo/CameraCalibration intrinsic fallback and CameraBackpressureGate unsupported-stats Class C checks (26 to 23) with Unity EditMode runtime behavioral tests.",
+      "replacement": "CameraIntrinsicsAndBackpressureEditModeTests (unity-editmode).",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraIntrinsicFallbackTests.cs",
-          "sha256": "5a02ede191752ffcb4e83f8d57adb9a8be4949e227d9f2d0f0e320684accd919",
-          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraIntrinsicFallbackTests.FallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect",
-          "lane": "sdk-xunit"
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/Plan229Contracts/CameraIntrinsicsAndBackpressureEditModeTests.cs",
+          "sha256": "6ed337ff0c7df586c34fb3fec8d0f33895076326cb7d8750f1be5e4a3a61b20e",
+          "test": "Unity2Foxglove.Tests.EditMode.Plan229Contracts.CameraIntrinsicsAndBackpressureEditModeTests.CameraBackpressureGateAllowsCaptureAndWarnsOnceWhenStatsUnsupported",
+          "lane": "unity-editmode"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraReadbackRetirementTests.cs",
-          "sha256": "0880d27613df0d365fae2fc2eda776be95a5b111b2391799faeb5664c162db3a",
-          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraReadbackRetirementTests.CameraTeardownDefersOnlyItsOwnPendingReadbacks",
-          "lane": "sdk-xunit"
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/Plan229Contracts/CameraIntrinsicsAndBackpressureEditModeTests.cs",
+          "sha256": "6ed337ff0c7df586c34fb3fec8d0f33895076326cb7d8750f1be5e4a3a61b20e",
+          "test": "Unity2Foxglove.Tests.EditMode.Plan229Contracts.CameraIntrinsicsAndBackpressureEditModeTests.CameraCalibrationFallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect",
+          "lane": "unity-editmode"
+        },
+        {
+          "file": "Unity2Foxglove/Assets/Tests/EditMode/Plan229Contracts/CameraIntrinsicsAndBackpressureEditModeTests.cs",
+          "sha256": "6ed337ff0c7df586c34fb3fec8d0f33895076326cb7d8750f1be5e4a3a61b20e",
+          "test": "Unity2Foxglove.Tests.EditMode.Plan229Contracts.CameraIntrinsicsAndBackpressureEditModeTests.CameraInfoFallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect",
+          "lane": "unity-editmode"
         }
       ]
     },
@@ -8733,6 +8739,9 @@
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.InspectorInstancesRestoreTheirOwnFoldoutState",
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.UnitySelectsTheSdkEditorForFoxgloveManager",
+      "Unity2Foxglove.Tests.EditMode.Plan229Contracts.CameraIntrinsicsAndBackpressureEditModeTests.CameraBackpressureGateAllowsCaptureAndWarnsOnceWhenStatsUnsupported",
+      "Unity2Foxglove.Tests.EditMode.Plan229Contracts.CameraIntrinsicsAndBackpressureEditModeTests.CameraCalibrationFallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect",
+      "Unity2Foxglove.Tests.EditMode.Plan229Contracts.CameraIntrinsicsAndBackpressureEditModeTests.CameraInfoFallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect",
       "Unity2Foxglove.Tests.EditMode.Plan229Contracts.FoxServiceHubAndInspectorEditModeTests.LogHubDispatchesLivePublishBeforeTopicSinksOnlyWhenRouterHasSinks",
       "Unity2Foxglove.Tests.EditMode.Plan229Contracts.FoxServiceHubAndInspectorEditModeTests.ServiceHubCallLocalAndManagerEditorBuildServiceListTextEnforceContracts",
       "Unity2Foxglove.Tests.EditMode.Plan229Contracts.FoxServiceHubAndInspectorEditModeTests.ServiceHubRegistersJsonEncodingRejectsDuplicatesParksDisabledAndRestartsCleanly",
