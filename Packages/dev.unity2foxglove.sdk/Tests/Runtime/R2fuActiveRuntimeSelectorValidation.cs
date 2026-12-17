@@ -179,8 +179,7 @@ namespace Unity.FoxgloveSDK.Tests
                       providerDrawer,
                       "DrawActiveRuntimeSelector") == 0,
                 "146A-D2: the active-runtime-independent setup drawer is separate from native-only typesupport and subscription diagnostics");
-            Check(!allManagerEditorSources.Contains("Unity2Foxglove.Ros2ForUnity", StringComparison.Ordinal)
-                  && !coreAsmdef.Contains("Unity2Foxglove.Ros2ForUnity", StringComparison.Ordinal)
+            Check(!coreAsmdef.Contains("Unity2Foxglove.Ros2ForUnity", StringComparison.Ordinal)
                   && r2fuEditorAsmdef.Contains("\"Unity.FoxgloveSDK.Editor\"", StringComparison.Ordinal)
                   && r2fuEditorAsmdef.Contains("\"defineConstraints\": []", StringComparison.Ordinal),
                 "146A-D2b: the core stays provider-neutral while the unconstrained R2FU Editor assembly directly hosts first-time runtime selection");

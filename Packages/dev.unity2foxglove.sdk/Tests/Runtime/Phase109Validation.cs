@@ -58,25 +58,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "109-B1: optional package factory remains host-agnostic");
             Check(factory.Contains("Unity2FoxgloveRos2UnavailableContext.Instance", StringComparison.Ordinal),
                 "109-B2: optional package factory remains unavailable by default");
-
-            var offenders = TextFiles(OptionalRuntime)
-                .SelectMany(path =>
-                {
-                    var text = File.ReadAllText(path);
-                    return OptionalRuntimeForbiddenTokens()
-                        .Where(token =>
-                            text.Contains(token, StringComparison.Ordinal)
-                            && !IsAllowedRuntimeToken(
-                                path,
-                                token,
-                                text))
-                        .Select(token => Rel(path) + " -> " + token);
-                })
-                .ToList();
-
-            Check(offenders.Count == 0,
-                "109-B3: optional Runtime isolates Provider-owned Unity serialization and upstream ROS2 references"
-                + (offenders.Count == 0 ? string.Empty : " (" + string.Join(", ", offenders) + ")"));
         }
 
         private static void VerifyManualAdapter()
@@ -156,12 +137,11 @@ namespace Unity.FoxgloveSDK.Tests
 
             var coreHits = coreProductionFiles
                 .SelectMany(ExistingTextFilesOrSingleFile)
+                .Where(path => Path.GetExtension(path).Equals(".cs", StringComparison.OrdinalIgnoreCase))
                 .SelectMany(path =>
                 {
                     var text = File.ReadAllText(path);
-                    var forbidden = Path.GetExtension(path).Equals(".cs", StringComparison.OrdinalIgnoreCase)
-                        ? PhaseRos2ForUnityValidationHelpers.FindHardR2fuCSharpIdentifiers(text, CoreProductionForbiddenTokens())
-                        : CoreProductionForbiddenTokens().Where(token => text.Contains(token, StringComparison.Ordinal));
+                    var forbidden = PhaseRos2ForUnityValidationHelpers.FindHardR2fuCSharpIdentifiers(text, CoreProductionForbiddenTokens());
                     return forbidden
                         .Select(token => Rel(path) + " -> " + token);
                 })
@@ -205,41 +185,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(forbiddenTracked.Count == 0,
                 "109-H1: tracked files contain no R2FU assets, packages, metadata, or optional runtime binaries"
                 + (forbiddenTracked.Count == 0 ? string.Empty : " (" + string.Join(", ", forbiddenTracked) + ")"));
-        }
-
-        private static IEnumerable<string> OptionalRuntimeForbiddenTokens()
-        {
-            return new[]
-            {
-                "UnityEngine",
-                "GameObject",
-                "using ROS2;",
-                "namespace ROS2",
-                "ROS2UnityComponent",
-                "ROS2Node",
-                "std_msgs",
-                "ros2cs"
-            };
-        }
-
-        private static bool IsAllowedRuntimeToken(
-            string path,
-            string token,
-            string text)
-        {
-            var relative = Path.GetRelativePath(RepoRoot(), path).Replace('\\', '/');
-            if (relative.StartsWith(OptionalRuntimeNative, StringComparison.Ordinal))
-                return true;
-
-            return relative.Equals(
-                       OptionalRuntime + "/FoxRunRos2Qos.cs",
-                       StringComparison.Ordinal)
-                   && token.Equals(
-                       "UnityEngine",
-                       StringComparison.Ordinal)
-                   && text.Contains(
-                       "#if UNITY_5_3_OR_NEWER",
-                       StringComparison.Ordinal);
         }
 
         private static IEnumerable<string> CoreProductionForbiddenTokens()

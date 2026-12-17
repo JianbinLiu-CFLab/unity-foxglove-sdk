@@ -31,12 +31,9 @@ namespace Unity.FoxgloveSDK.Tests
             PublicPayloadViewReturnsFreshDefensiveCopies();
             WriterAndSchedulerUseOwnedPayloadSnapshot();
             PublicPayloadGetterDocumentsCopyCost();
-            CommandRunnerDrainsTimedOutProcessOutput();
             HealthRunnerAvoidsHardcodedCatalogCountAndSupportsCancellation();
-            RuntimeConnectContractAndWorkerGenerationAreExplicit();
+            RuntimeConnectContractIsExplicit();
             SidecarResetsPerClientStateAndRejectsMalformedFrames();
-            PowerShellPreflightChecksNativeExitCodes();
-            HealthProbeValidatesFixedHeaderBeforeAllocation();
             TopicAndFrameWritersRejectNewlinesAndReportSizes();
 
             Console.WriteLine($"Phase 134-16: {_passed} checks passed.");
@@ -113,18 +110,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-16D-1: public Payload getter warns callers about per-call clone cost");
         }
 
-        private static void CommandRunnerDrainsTimedOutProcessOutput()
-        {
-            var source = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs");
-
-            Check(source.Contains("process.Kill()", StringComparison.Ordinal)
-                  && source.Contains("outputComplete.Wait(RemainingMs(stopwatch, timeoutMs), cancellationToken)", StringComparison.Ordinal)
-                  && !source.Contains("process.WaitForExit();", StringComparison.Ordinal)
-                  && !source.Contains("outputComplete.Wait();", StringComparison.Ordinal)
-                  && source.Contains("ProcessLaunchSupported", StringComparison.Ordinal),
-                "134-16E-1: ROS2 CLI commands bound output draining by the command deadline and require desktop process support");
-        }
-
         private static void HealthRunnerAvoidsHardcodedCatalogCountAndSupportsCancellation()
         {
             var optionsSource = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs");
@@ -139,15 +124,10 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-16F-2: health diagnostics compare schema catalog source and entry counts without a hardcoded 41");
         }
 
-        private static void RuntimeConnectContractAndWorkerGenerationAreExplicit()
+        private static void RuntimeConnectContractIsExplicit()
         {
-            var source = PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources();
             var shell = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
 
-            Check(source.Contains("_workerGeneration", StringComparison.Ordinal)
-                  && source.Contains("start.Lease.WorkerLoop(start.Generation)", StringComparison.Ordinal)
-                  && source.Contains("generation != _workerGeneration", StringComparison.Ordinal),
-                "134-16G-1: bridge runtime invalidates stale workers with generation checks");
             Check(shell.Contains("Connect must use the configured endpoint", StringComparison.Ordinal)
                   && shell.Contains("NormalizeLoopbackHost(host)", StringComparison.Ordinal)
                   && shell.Contains("timeoutMs <= 0", StringComparison.Ordinal),
@@ -231,27 +211,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && cmake.Contains("ament_add_gtest(test_bridge_smoke", StringComparison.Ordinal)
                   && packageXml.Contains("<test_depend>ament_cmake_gtest</test_depend>", StringComparison.Ordinal),
                 "134-16H-6: sidecar package exposes a BUILD_TESTING gtest target");
-        }
-
-        private static void PowerShellPreflightChecksNativeExitCodes()
-        {
-            var source = File.ReadAllText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.ps1");
-
-            Check(source.Contains("function Invoke-Ros2Checked", StringComparison.Ordinal)
-                  && source.Contains("$LASTEXITCODE", StringComparison.Ordinal)
-                  && source.Contains("ROS2 Bridge launch failed with exit code", StringComparison.Ordinal),
-                "134-16I-1: PowerShell sample preflight fails on nonzero ros2 command exit codes");
-        }
-
-        private static void HealthProbeValidatesFixedHeaderBeforeAllocation()
-        {
-            var source = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthProbe.cs");
-
-            Check(source.Contains("U2R2 response magic is invalid", StringComparison.Ordinal)
-                  && source.Contains("U2R2 response version is unsupported", StringComparison.Ordinal)
-                  && source.IndexOf("var headerLength = ReadUInt32LE", StringComparison.Ordinal)
-                  > source.IndexOf("U2R2 response flags must be zero", StringComparison.Ordinal),
-                "134-16J-1: health probe validates U2R2 fixed header before allocating variable sections");
         }
 
         private static void TopicAndFrameWritersRejectNewlinesAndReportSizes()

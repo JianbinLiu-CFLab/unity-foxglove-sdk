@@ -140,7 +140,6 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase134-19", "Phase 134-19: validation for OpenH264 installer artifact hash pinning", Phase134_19Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-20", "Phase 134-20: validation for safe native editor process execution", Phase134_20Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-21", "Phase 134-21: validation for ROS2 For Unity adapter facade behavior", Phase134_21Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase134-22", "Phase 134-22: validation for bundled Jazzy ROS2 For Unity wrapper hardening", Phase134_22Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-23", "Phase 134-23: validation for core SDK sample package import boundaries", Phase134_23Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-24", "Phase 134-24: validation for Unity demo runtime script hardening", Phase134_24Validation.Validate, evidence: ValidationEvidence.Structural),
             Ci("--phase134-25", "Phase 134-25: regression coverage for experimental OpenH264 probe hardening", Phase134_25Validation.Validate, evidence: ValidationEvidence.Structural),

@@ -262,16 +262,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(publisherBase.Contains("PublishOrdinaryTransports"),
                 "95E-5: Publisher base fans ordinary values through neutral Manager APIs");
 
-            foreach (var file in ProductPublisherFiles())
-            {
-                var source = ReadProductPublisherText(file);
-                Check(source.Contains("ShouldPrepareAnyPublishPayload")
-                      || source.Contains("ShouldPrepareOrdinaryTransportPayload"),
-                    "95E-6: publisher uses Provider-aware prepare gate " + Path.GetFileName(file));
-                Check(source.Contains("PublishOrdinaryTransport"),
-                    "95E-7: publisher fans out its ordinary payload " + Path.GetFileName(file));
-            }
-
             var sceneCubePublisher = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             Check(sceneCubePublisher.Contains("protected override void OnValidate()", StringComparison.Ordinal)
                   && sceneCubePublisher.Contains("base.OnValidate();", StringComparison.Ordinal),

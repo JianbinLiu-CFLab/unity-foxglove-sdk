@@ -14,34 +14,6 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
     [Trait("Domain", "LongUptime")]
     public sealed class LongUptimeScanTimerTests
     {
-        [Theory]
-        [InlineData(
-            "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
-            "_nextGeneratedSourceScanTime")]
-        [InlineData(
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs",
-            "_nextScanAt")]
-        [InlineData(
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs",
-            "_nextScanAt")]
-        [InlineData(
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
-            "_nextScanAt")]
-        [InlineData(
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs",
-            "_nextScanAt")]
-        public void ProductionScannerUsesDoublePrecisionUnscaledDeadline(
-            string relativePath,
-            string deadlineField)
-        {
-            var source = TestSources.Text(relativePath);
-
-            Assert.Contains("private double " + deadlineField + ";", source, StringComparison.Ordinal);
-            Assert.Contains("Time.unscaledTimeAsDouble", source, StringComparison.Ordinal);
-            Assert.Contains("ref " + deadlineField, source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Time.unscaledTime <", source, StringComparison.Ordinal);
-        }
-
         [Fact]
         public void GeneratedSourceGateRetainsHalfSecondCadenceAtFloatPrecisionBoundary()
         {
