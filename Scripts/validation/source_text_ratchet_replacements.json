@@ -667,28 +667,28 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "3a0864f6b298adbb9b91dfac8e87e442f2d65fd568f2d793dccb664005f0cf64",
-      "head_signature": "09999929e63cc314b3c8995db1efcb1ca115356d568d56196a8f7a39555db1f4",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "09999929e63cc314b3c8995db1efcb1ca115356d568d56196a8f7a39555db1f4",
+      "head_signature": "bd33cbdc08ec8884e99febda364e6551a771575c364eed80a793bf0b299e37bc",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "4dce63fdfeb99520f3f4ede81ea9aa7171d45201e24c76e76dd65b328ba472e5",
-      "head_signature": "5fc96a2a5c8342298fa4c64d70d3980275f4b703eea6d3d93507144eb9283f6a",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "5fc96a2a5c8342298fa4c64d70d3980275f4b703eea6d3d93507144eb9283f6a",
+      "head_signature": "1d5dd1fd7038599761225b3ee4ee821790622d857cc1746f24440513c908108a",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/RuntimeNodeDisposalCommitsOnlyAfterNativeRemoval.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "d59a69deaf78230878bfa5f678356da04e119945a56fecd7cc2ec4dfa824758a",
-      "head_signature": "21dc5038908df354bef143a1d54713582eb10fefe13c4609a38b23453fed48dc",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "21dc5038908df354bef143a1d54713582eb10fefe13c4609a38b23453fed48dc",
+      "head_signature": "fcbf32902cff134a75caa9849a3696420b867cb3de46a543bc3c27baf04d9bf1",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",
@@ -797,10 +797,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2OptionalCompilationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "reason": "Retire unresolved source checks tied to the removed add-on PATH lease and retain exact package registration checks.",
-      "replacement": "SelectedFoxRunAddOnCreatesEndpointsInPlayMode",
-      "base_signature": "ce571de6d2a6e5a6855a66cbe072f5a67ee914c82035f8ef9f59b6dd759c0674",
-      "head_signature": "a6a1b9d8f7315d483b01fdc23d7c564851b336c0617fadb7224923a2497f361c"
+      "base_signature": "a6a1b9d8f7315d483b01fdc23d7c564851b336c0617fadb7224923a2497f361c",
+      "head_signature": "3d0c81c99531df9d9ab9f7f864132ab594665a45f8a643dc428755e2c503813b",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
@@ -2529,10 +2529,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "01f1fd2897ebd7acbccfdc0e592a9fa058496dc6202de8c164b5e17186bf6db6",
-      "head_signature": "3001fad12443c20838a1a74114708d30081b9c0d30e6cdd45e7f8e79b3cd659f",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "3001fad12443c20838a1a74114708d30081b9c0d30e6cdd45e7f8e79b3cd659f",
+      "head_signature": "aa0a8d834e897461c8e8d24e6035c1a200e98158b30acda85c1c4d0b594376ec",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
@@ -3583,10 +3583,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/RuntimeReviewFindingTests/CameraSourceFallbackUsesUnityNullSemantics.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "efa111423d40e86f08429931e278228c0fa2f23cd0fad88f011feb8aa48bada5",
-      "head_signature": "047c74e9000e288584a2fe1702b5352e0c10c06e35abd8f81da3a90ece941532",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "047c74e9000e288584a2fe1702b5352e0c10c06e35abd8f81da3a90ece941532",
+      "head_signature": "3f2aff7172408099cbecb6ae57970506dfc372112439ccad43dfd38c62e74b5b",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/RuntimeReviewFindingTests/VideoDrainUsesAStablePerTickBudget.cs",
@@ -3611,10 +3611,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/RuntimeReviewFindingTests/VideoDrainUsesAStablePerTickBudget.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "c3e4428547ac8a716bc656bfe7f7a9bad487049a0e3c3e4cb965b968f994a2ae",
-      "head_signature": "175c8bdb22a2b5a29d7cd56b4ab5f7d12700fd4a1ce7dede05ee23cc4df4ee5d",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "175c8bdb22a2b5a29d7cd56b4ab5f7d12700fd4a1ce7dede05ee23cc4df4ee5d",
+      "head_signature": "e6673c602c2838116edfbf1330301a552335206f340edbd2db5cb5daba878a9b",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunInboundTests.cs",
@@ -3644,10 +3644,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSafetyReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "0eb524ce9bafd0f06ff08f264035a75320800d9184a4048dd2da802f5199f4e9",
-      "head_signature": "718bf099b9e1d1162832e8afacaa0a556f95886cacaf0a7d16893b9d76ab2f96",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "718bf099b9e1d1162832e8afacaa0a556f95886cacaf0a7d16893b9d76ab2f96",
+      "head_signature": "ef7d853ad4539fdaa0f9cd7bcec3be34238552782cc47b32a0cc65af55cf6e56",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173088ReviewTests.cs",
@@ -3711,10 +3711,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherBaseReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "98a8f10ac7d7c7b19df718df35f3b4c151f69abb95326996282facf521f9af7b",
-      "head_signature": "00f7482110c8283518859f6be215cf1b735864485a6df4cab6b0ebea1661ed5f",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "00f7482110c8283518859f6be215cf1b735864485a6df4cab6b0ebea1661ed5f",
+      "head_signature": "257a4aaf5c8b6e015edc47bdae24370bcf957b9de0d224291659c4bab8ab3156",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAttributionTests.cs",
@@ -3776,10 +3776,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/RuntimeReviewFindingTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "e75b1a47e6c76c06463788bbf5a9ad937689970d35c7201271c72b27b7681ceb",
-      "head_signature": "d076329379e7825f2a8519b5d17d6af62b87b255a3810565617c687d301d8cb1",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "d076329379e7825f2a8519b5d17d6af62b87b255a3810565617c687d301d8cb1",
+      "head_signature": "daf54bc0bac36db3ecbf5167a655a8c963e2eb4e2530e4028d48b27781a76d10",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_6Validation.cs",
@@ -3794,10 +3794,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "b8397835b2202ea9c5dc81208c1513bbc71763f397e6c54e129e7aa602753c9b",
-      "head_signature": "f784e73f84feb11b18b18b88b6aa7651638567f4fcc5a6c93470d9970d80578b",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "f784e73f84feb11b18b18b88b6aa7651638567f4fcc5a6c93470d9970d80578b",
+      "head_signature": "ac4c6eb71589aa3cef0ecd13dab60b0681f5cc4af5f079ff658c8a0bf2e387d9",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_6Validation.cs",
@@ -6024,19 +6024,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "998c3642728a05b80131746a0d095222f471a640036d4be32472ed074bb55158",
-      "head_signature": "0197f7415464dd5f8985d71f853cb51b3b7359245878a6befb07f038b46293c7",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "0197f7415464dd5f8985d71f853cb51b3b7359245878a6befb07f038b46293c7",
+      "head_signature": "306abe4a3ad7151d7392db32fea48dcda0052d5659b97c46457a77003b654691",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeStateReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "b1f846eac6336a7106d9e872fac106ddb3975ff9433766a0de5019e921bc95ae",
-      "head_signature": "9faac957489594ce2c0dc086fdff365a09cd7aca8aaf0a227c5545b06e5e0301",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "9faac957489594ce2c0dc086fdff365a09cd7aca8aaf0a227c5545b06e5e0301",
+      "head_signature": "562d240d5bc8fa370cfb328b30db0b69d430710e5e6dedc4a5b320979ec228e4",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
@@ -6094,10 +6094,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "e6bbbbb4c50afcbc26cca0ac4ae39b9af67f24f149c916838324163b8c96d4b4",
-      "head_signature": "862e53d7ccbbdf5f87b8a34a45e41288a857056bbbe96da2d824b883e7c7baba",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "862e53d7ccbbdf5f87b8a34a45e41288a857056bbbe96da2d824b883e7c7baba",
+      "head_signature": "e3df338b82889485affd70991a44fa0d7831e0da7c7882d39dcb0fadfd7ff74a",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunProtobufContractTests.cs",
@@ -6585,10 +6585,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PackedPointCloudFrameTracksValidCountSeparatelyFromPublishedPointSlots.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "73dcdac51495a904cc5e5cfd704f4bc40caeadeac72e29848248ea59709693d1",
-      "head_signature": "86ee84e3c797bde798c27feeb5859bc13fa25d4d258d760e4e569b9750279cbc",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "86ee84e3c797bde798c27feeb5859bc13fa25d4d258d760e4e569b9750279cbc",
+      "head_signature": "c443caf0e662a484c6df772d0660cf7a15ba8d89a4fa19bc4461bb897953c691",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PointCloudPackedByteBufferPoolRemovesEmptyExactSizeBuckets.cs",
@@ -6611,10 +6611,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PointCloudPackedByteBufferPoolRemovesEmptyExactSizeBuckets.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "ca59b18cde3d3a07a9c6bcaa3450ca4f0e43755e885ef5ef33ef8857c6b8ee32",
-      "head_signature": "3ac26e54fccd14f767cadae62601230b8ff6f2ad22e2948b6ee53e959909cd4a",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "3ac26e54fccd14f767cadae62601230b8ff6f2ad22e2948b6ee53e959909cd4a",
+      "head_signature": "dfb64ae25cce4966676ce6fb48f5b372d35a593524369562724617d18ef7dc8d",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunProtobufContractTests.cs",
@@ -6686,10 +6686,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyPhaseOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "b16d26287a8d2186f38a5ef98694409a80d87d57220c504f976f28ed6fd6bb6d",
-      "head_signature": "e76188c6570c5779ee53f762dc2d0627f798182b546493790b57048cc4137b4e",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "e76188c6570c5779ee53f762dc2d0627f798182b546493790b57048cc4137b4e",
+      "head_signature": "ac5ea8f61aab8d30c641da04d5c0ec660e66a264bbe031283c2522387ba3471c",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173086ReviewTests.cs",
@@ -6738,10 +6738,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173094ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "e3506e5948c6aaf2bd6e1b95c01fe840b24e8d0642ffb735fb9c5230117124c7",
-      "head_signature": "076eace96bbbe8522ce1cbb3569793d66f7890f9d90bcc7c74f7665553660631",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "076eace96bbbe8522ce1cbb3569793d66f7890f9d90bcc7c74f7665553660631",
+      "head_signature": "10b0755e486b6388d5ab46caccbfe57b2662ca019bae95cbd6f8e77e7af7828b",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
@@ -6764,10 +6764,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "706ccecfb69e01f90d82edfe989e0b523b2c7e8e59ed3fb1b4b4b13d62e7b31e",
-      "head_signature": "92e20e9eca6e7ddd9fb2e8a1ddc21b9abdecfb8dc92bdb8edfb7d6018973f1bb",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "92e20e9eca6e7ddd9fb2e8a1ddc21b9abdecfb8dc92bdb8edfb7d6018973f1bb",
+      "head_signature": "29c9d74aa87aad6dffd45279c30bd09eb121d9bf220ae620b7842b30f6cac17a",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/VideoTimestampIntegrityTests.cs",
@@ -7299,10 +7299,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/GeneratedProtoScriptMetaTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "fd4279962732d92a4707b9283ab6c2e13b0de6624e88c7a2d217756c641fd5ca",
-      "head_signature": "60b4224928bb1cd877b5a14470da195c172a1924fe895b4bad2b35d170a67aa8",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "60b4224928bb1cd877b5a14470da195c172a1924fe895b4bad2b35d170a67aa8",
+      "head_signature": "822624e413d0175651fc776bffc95c3fe7df517b6fd9e4917e91ad1abacec5ea",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Certificates/FoxgloveCertificatePairTransactionTests.cs",
@@ -7362,10 +7362,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/Ros2ForUnityAdapterOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "ae93233f0d61df7f7a0c876ece63db28ae38905b77af99810fccf8f79c34a3ca",
-      "head_signature": "81565324e8051921d40b41432f0d16155f3946015d9ce086e2875976610cad36",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "81565324e8051921d40b41432f0d16155f3946015d9ce086e2875976610cad36",
+      "head_signature": "25d7ae6d62fa35b31a6cdb4ed61143dcce1ea2d1ae0d6b917ee0f996455310d1",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/NativeEditorSchemaEvidenceHardeningTests.cs",
@@ -7380,10 +7380,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "a9d949e46fb89850a94cf75eb9666d55496d0c94997f28d6b151875c411e710c",
-      "head_signature": "2fe774092604b73b964d58e42fac477cc8cd55dae2dbd9875364154011489200",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "2fe774092604b73b964d58e42fac477cc8cd55dae2dbd9875364154011489200",
+      "head_signature": "dad0fd1b8f69068087f170711bdd0f3793f4e778b93ee9eceedb325f8cb3219a",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/OptionalRos2ValidationOptimizationTests.cs",
@@ -7452,10 +7452,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "f6a3713fc1ea82f93fb79d0174535af068040165875de62d25e7b688e4471628",
-      "head_signature": "ff800b052755c1ddc83f554b57971c6f5b4385e987ce8e44ed463f773a75d850",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "ff800b052755c1ddc83f554b57971c6f5b4385e987ce8e44ed463f773a75d850",
+      "head_signature": "6f0171ae5a3f832fec7461103851c6120cf713dbdca64d4d989fea3e14d40f0e",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxgloveManagerStateDecompositionTests.cs",
@@ -7479,10 +7479,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/GenerationEditorOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "01d2e4205b490bab50417b82dbec3cdf0d1c451789117a77fdbdb7bbaba12217",
-      "head_signature": "a6efe352423ef47904e2aaec6a08e7fc89fa1fc5a27e9e57ec15ba6018b62840",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "a6efe352423ef47904e2aaec6a08e7fc89fa1fc5a27e9e57ec15ba6018b62840",
+      "head_signature": "ebfc6cddb210c58f9fafa868c4a302d8d3581aa324c824c2e554fef2e50eb15b",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapReaderDecompositionTests.cs",
@@ -7497,28 +7497,28 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapReplayEngineReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "d7dd34742cbe94dd2ab32d4dc4c8ca05f4899cd72c6b3793df38a55bfab35846",
-      "head_signature": "c2ddeb025d55a2a93dfc349d41bdb2c33ca538a7d890d29c38c82514cc40a2d5",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "c2ddeb025d55a2a93dfc349d41bdb2c33ca538a7d890d29c38c82514cc40a2d5",
+      "head_signature": "11969c0e87bdbc9a8654a247a795d2215c15615973321bed61e419418ccbefac",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173091ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "28b9af84d8b6ced4694a4e904ee4080ceea467980758d297a7acd147cd6dee33",
-      "head_signature": "b653c3f900e2d7e230d4215035d7a97d707f33e62ef849d694e5e89a870f4575",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "b653c3f900e2d7e230d4215035d7a97d707f33e62ef849d694e5e89a870f4575",
+      "head_signature": "b50c471f5125f6dcd54a2df534523df4c405d0733b355cb26bc3a24add1733d7",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173092ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "a8b00d1456ca2f3fff6e976ed1086989feb29deafdd1d9ad7679ac1a3d589804",
-      "head_signature": "d69189948f0b5bb016e202745eca64e0f7aab04ef943b277afd5a07c9d6f33aa",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "d69189948f0b5bb016e202745eca64e0f7aab04ef943b277afd5a07c9d6f33aa",
+      "head_signature": "4be478660bed9cedff5c2afc7961748d11e68acf7b33b79fc6e22faaa84583ec",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173101ReviewTests.cs",
@@ -7587,10 +7587,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173109ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "3d9a1a5bada04744edfbdbcda7224a18ca2de060a247669873477c50b3aeab78",
-      "head_signature": "9b67e80b8c7d4586b1285711cd56e09bd3fa6ef985d17bc000583a8ce2033688",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "9b67e80b8c7d4586b1285711cd56e09bd3fa6ef985d17bc000583a8ce2033688",
+      "head_signature": "960d6866037bedf5c989cbb2e37d3dbe050d95e10b3d85835c4c856d8d4cdab8",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeValidationOptimizationTests.cs",
@@ -7605,10 +7605,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SourceGeneratorDecompositionTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "56c95295adbd3bf6130baf96324ac255a5cedadadf5efacb1b1fb705dcda9e4a",
-      "head_signature": "66774233b24bf6ca0e57e3c8927bb376016cc2bea8cbba260c21fa9a39766aed",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "66774233b24bf6ca0e57e3c8927bb376016cc2bea8cbba260c21fa9a39766aed",
+      "head_signature": "2a00a942fad8d20e1d515745c55e4c1a7050d172efeb67a247831ab4853a3b7b",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ValidationEvidenceOutputTests.cs",
@@ -7623,10 +7623,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamFClosureTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "3c1844ffcaa1d0dc759ac657a193299e30256e7d1f8995fb9cb7cacf26204ce8",
-      "head_signature": "481ead76e086dd0ae2b3207e385b24e1b8497fbca3107d94dc58dae57bcb0514",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "481ead76e086dd0ae2b3207e385b24e1b8497fbca3107d94dc58dae57bcb0514",
+      "head_signature": "a5b86cd0dda3993733e25d52bf2b8edfc0e31810814eb24016d5f8bc2d1a5177",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Manager/ClientEventDispatchStateTests.cs",
@@ -7668,19 +7668,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/Proto/CameraJpegWorkerPayloadTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "3e06cd63deaf593199293cfc23f168023415cfb13577f35cc0b4edfaaec06c28",
-      "head_signature": "36b5421726b04f220af23d6406e0b8d838db4529eb063e80fe02a07302218f56",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "36b5421726b04f220af23d6406e0b8d838db4529eb063e80fe02a07302218f56",
+      "head_signature": "1766f10df0113cf65c71d68d05e33e0760e3f0659fced034bfff3e5e2b5f9839",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraPipelineHealthPolicyTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "6869b6076bcf4d75c3234f110cf2e4862d19cc626a5c17cee80d7d4d08a7f36e",
-      "head_signature": "719b8ece066f354614d3b4c40dfff06e521b25e31f3dacfb8b372164f2501e43",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "719b8ece066f354614d3b4c40dfff06e521b25e31f3dacfb8b372164f2501e43",
+      "head_signature": "a26d50ae7922abaa5f92e64aaf2606aa305059e5cbee35534df9bd60894be351",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03ImuBuilderTests.cs",
@@ -7704,10 +7704,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03PointCloudReplayPolicyTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "933b659998d59dfe7c07add1d3b26c228eba21d68ce00fd9340030f03ce9bd2b",
-      "head_signature": "574bed7ad94991336026c6f2bb24980011be01d214a9916f2ebbac62284e744c",
-      "reason": "The Phase184 route file rename changes the shared TestSources reader signature.",
-      "replacement": "Bind the exact harness transition for #970. All inventory fields except the harness signature are unchanged."
+      "base_signature": "574bed7ad94991336026c6f2bb24980011be01d214a9916f2ebbac62284e744c",
+      "head_signature": "0113fde98714d8353a707688dda052385543fe497c562daa9b3c9acacc232e25",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/ImuSampleQueueTests.cs",
@@ -8589,6 +8589,150 @@
       "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "Plan 229E: update or retire local helper SourceMethod after migrating UNRESOLVED assertions.",
       "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxgloveManagerStructureTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "ea755f2410a2abe0dd22ef165037cb524b6a7fe999524e47602c7d1467fff40d",
+      "head_signature": "15e6a6d272a4e28b6dd28bea98fab76bc3e159bee85c5ece8287d6980e230a2f",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPublisherStructureTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "bbd2865cf96bde782d5be6df1047e4074e993223f5cab4cffd104d6f8c54638d",
+      "head_signature": "7aa9731b4e86ce7234f20c00ffcf734672aa6a29abe533a58bb8f52929a403e9",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RemoteTimelineOptimizationTests.cs",
+      "validation_flag": "<unit>",
+      "class": "HARNESS",
+      "base_signature": "a0fa521c9da1a5eab530db60a07d1263e09135a7b628150b677f3c10163904e0",
+      "head_signature": "f06a9722ae5c680fc7550db88b9137f3e090c5626b8c46a7092ce5bc11a735ff",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS",
+      "base_signature": "61df6624fd74e7588304c449a157ab6bf598110dfeb859a4540f9dc432251fb7",
+      "head_signature": "97c2e9325f330a76d83f9b9984417eaa7cb4bba4ffcbf22230c8cf57f839f2a7",
+      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
+      "validation_flag": "AssertCleanupClearsPublisherAfterNativeRemoval",
+      "class": "READER",
+      "base_signature": "d900a27a51a7fbe8c1ddd1e19db8a5a984b655348c45c924b95079e09382f5d4",
+      "head_signature": "bc817ebb1c72a15311580b53bdbdec5e26cec9b1f81318238e8b734e3e455c97",
+      "reason": "Plan 229F: update or retire local helper AssertCleanupClearsPublisherAfterNativeRemoval after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
+      "validation_flag": "AssertTimeoutRetainsOwner",
+      "class": "READER",
+      "base_signature": "d523ca1fec948c616a4afe3888e121fb62ef3d908e529fcb6e48b10417e40f65",
+      "head_signature": "7ecd7cd962642ae5a38f6d971077c5ec151ec0eea9840e84802646760499d49c",
+      "reason": "Plan 229F: update or retire local helper AssertTimeoutRetainsOwner after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
+      "validation_flag": "SourceMethod",
+      "class": "READER",
+      "base_signature": "85d7d3ec9bb65b86c68417b68304306501deb9234ff99da3308e1ea1bc41f707",
+      "head_signature": "38f0c7f3dc0bcf125e2b82e2a4524b420da4060aa259b491fc8e759138ca998b",
+      "reason": "Plan 229F: update or retire local helper SourceMethod after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapReplayEngineReviewTests.cs",
+      "validation_flag": "SourceMethod",
+      "class": "READER",
+      "base_signature": "6446f4278c3945ea99eeec3491c4ffbcd9a8c7b9dbf38d90781e117bd67f0be5",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Plan 229F: update or retire local helper SourceMethod after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173109ReviewTests.cs",
+      "validation_flag": "SourceReadingUnitTestsSupportGitWorktreesWithoutLocalBootstrapFiles",
+      "class": "READER",
+      "base_signature": "1df7db45330645bc52afefc1cfecc149978570df14a879a7aa687c0450e94c0a",
+      "head_signature": "cb4540b10bd8a91a5328e6cfe860a0199c820c8b2957e67a23befc747ef98e6a",
+      "reason": "Plan 229F: update or retire local helper SourceReadingUnitTestsSupportGitWorktreesWithoutLocalBootstrapFiles after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherBaseReviewTests.cs",
+      "validation_flag": "SourceBlock",
+      "class": "READER",
+      "base_signature": "1c0ca328a326133c1fe405bf6f73c411c7e585184edb61d6c5577b434d47c758",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Plan 229F: update or retire local helper SourceBlock after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherBaseReviewTests.cs",
+      "validation_flag": "SourceMethod",
+      "class": "READER",
+      "base_signature": "141bc251c640b84b1050738b579ade67e815a465b248b458fc9b5a28e32b49fc",
+      "head_signature": "38f0c7f3dc0bcf125e2b82e2a4524b420da4060aa259b491fc8e759138ca998b",
+      "reason": "Plan 229F: update or retire local helper SourceMethod after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherBaseReviewTests.cs",
+      "validation_flag": "SourceProperty",
+      "class": "READER",
+      "base_signature": "6a7ae366e9ed07bd9150ee3bb34554f6e1f43272eea1fe2e23a9e90eeb5663bb",
+      "head_signature": "92d05b2425e53d05943c67e99f7d56250ee72dd724cd1118d529d9da0c9167f9",
+      "reason": "Plan 229F: update or retire local helper SourceProperty after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
+      "validation_flag": "AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader",
+      "class": "READER",
+      "base_signature": "13c22175c66b9d8c483ced304d2756ef79b81270c6aa90d5832b8b269d263118",
+      "head_signature": "1430f97028dc3d94dd5dabbae327a812002b753e88bf300d14afed193f2573d0",
+      "reason": "Plan 229F: update or retire local helper AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SourceGeneratorDecompositionTests.cs",
+      "validation_flag": "SourceGeneratorCompileSurfacesIncludeSplitFiles",
+      "class": "READER",
+      "base_signature": "4aa9c3f1d7a1457a772aee546308af8aa3bf50cdf89546818c447ac5995694a2",
+      "head_signature": "3f04d3b09b382f9cc85cac58d97e8e7bff62dfe1fe2f39a4e628d65b5b1fdf0d",
+      "reason": "Plan 229F: update or retire local helper SourceGeneratorCompileSurfacesIncludeSplitFiles after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/Proto/CameraJpegWorkerPayloadTests.cs",
+      "validation_flag": "AssertReplayGuardPrecedesOutput",
+      "class": "READER",
+      "base_signature": "4b650399bc5efe27b490af14aa94b3f49e8329692a04c8f740ccbde634e8c39d",
+      "head_signature": "0263991ff29409b21b5ca329ff0c116f2184647bb1cd47716f045c2c289d2869",
+      "reason": "Plan 229F: update or retire local helper AssertReplayGuardPrecedesOutput after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03PointCloudReplayPolicyTests.cs",
+      "validation_flag": "AssertSuppressionGate",
+      "class": "READER",
+      "base_signature": "59fb3859bee0dd9e528c79c04085eca9583fb8f281a9866524e2026140a7a16f",
+      "head_signature": "b016449c4ea3a7d72f17f49501224a3b0d9b6675385a9af5c2cdaa7a46463faa",
+      "reason": "Plan 229F: update or retire local helper AssertSuppressionGate after migrating UNRESOLVED assertions.",
+      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
     }
   ],
   "required_behavior_runs": {
