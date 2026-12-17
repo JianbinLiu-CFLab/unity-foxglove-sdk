@@ -185,11 +185,23 @@ public sealed partial class Phase173087ReviewTests
 
         private static void AssertCleanupClearsPublisherAfterNativeRemoval(string source)
         {
-            var remove = source.IndexOf("RemovePublisher", StringComparison.Ordinal);
-            var clear = source.IndexOf("_publisher = null", remove, StringComparison.Ordinal);
-            var guard = source.LastIndexOf("if (!", remove, StringComparison.Ordinal);
-            var retry = source.IndexOf("return;", remove, StringComparison.Ordinal);
-            Assert.True(remove >= 0 && guard >= 0 && guard < remove && retry > remove && retry < clear);
+            var root = ParseR2fuRuntimeSource(source);
+            var removeBranch = root.DescendantNodes().OfType<IfStatementSyntax>()
+                .FirstOrDefault(branch =>
+                    branch.Condition is PrefixUnaryExpressionSyntax neg
+                    && neg.IsKind(SyntaxKind.LogicalNotExpression)
+                    && neg.Operand.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>()
+                        .Any(c => GetReviewInvokedMethodName(c) == "RemovePublisher"));
+            Assert.NotNull(removeBranch);
+            var earlyReturn = removeBranch.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>()
+                .FirstOrDefault(r => r.Expression == null);
+            Assert.NotNull(earlyReturn);
+            var clearPublisher = root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .FirstOrDefault(a =>
+                    a.SpanStart > earlyReturn.SpanStart
+                    && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("_publisher"))
+                    && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("null")));
+            Assert.NotNull(clearPublisher);
         }
 
         private static readonly string[] RuntimeDistros = { "humble", "jazzy", "lyrical" };
@@ -201,20 +213,33 @@ public sealed partial class Phase173087ReviewTests
 
         private static void AssertTimeoutRetainsOwner(string source, string shutdownSignature)
         {
-            var shutdown = TestSources.ExtractMethod(source, shutdownSignature);
-            var failure = shutdown.IndexOf("if (!executorStopped)", StringComparison.Ordinal);
-            Assert.True(failure >= 0);
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var shutdownName = shutdownSignature.Split('(')[0].Split(' ').Last();
+            var shutdown = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == shutdownName && m.ParameterList.Parameters.Count == 0);
+            var failureBranch = shutdown.DescendantNodes().OfType<IfStatementSyntax>()
+                .FirstOrDefault(branch => SyntaxFactory.AreEquivalent(
+                    branch.Condition,
+                    SyntaxFactory.ParseExpression("!executorStopped")));
+            Assert.NotNull(failureBranch);
 
-            var retained = shutdown.IndexOf("native ownership remains active", StringComparison.Ordinal);
-            var earlyReturn = shutdown.IndexOf("return;", failure, StringComparison.Ordinal);
-            var detach = shutdown.IndexOf("TryDetachRuntimeState", StringComparison.Ordinal);
-            var quarantine = TestSources.ExtractMethod(source, "private void QuarantineNodesAfterExecutorTimeout()");
+            var retainedLiteral = failureBranch.Statement.DescendantNodesAndSelf().OfType<LiteralExpressionSyntax>()
+                .FirstOrDefault(lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
+                    && HasReadmeSubstring(lit.Token.ValueText, "native ownership remains active", StringComparison.Ordinal));
+            var earlyReturn = failureBranch.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>()
+                .FirstOrDefault(r => retainedLiteral != null && r.SpanStart > retainedLiteral.SpanStart);
+            var detach = shutdown.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .FirstOrDefault(c => GetReviewInvokedMethodName(c) == "TryDetachRuntimeState");
+            Assert.NotNull(retainedLiteral);
+            Assert.NotNull(earlyReturn);
+            Assert.True(detach == null || earlyReturn.SpanStart < detach.SpanStart);
 
-            Assert.True(retained > failure);
-            Assert.True(earlyReturn > retained);
-            Assert.True(detach < 0 || earlyReturn < detach);
-            Assert.DoesNotContain("nodes.Clear();", quarantine, StringComparison.Ordinal);
-            Assert.DoesNotContain("ros2csNodes.Clear();", quarantine, StringComparison.Ordinal);
+            var quarantine = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "QuarantineNodesAfterExecutorTimeout");
+            Assert.False(quarantine.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("nodes.Clear()"))));
+            Assert.False(quarantine.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("ros2csNodes.Clear()"))));
         }
     }
 }

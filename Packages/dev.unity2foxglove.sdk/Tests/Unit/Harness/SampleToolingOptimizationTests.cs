@@ -5,6 +5,10 @@
 // Purpose: Phase 140-74/75/76/78/79/80/81/82 sample and tooling optimization checks.
 
 using System;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -76,18 +80,72 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void VerifyScaleEventShape(string source)
         {
-            var initialize = TestSources.Slice(source, "private bool TryInitializeDemo()", "    /// <summary>\r\n    /// Unsubscribes");
-            var update = TestSources.Slice(source, "private void Update()", "    private GameObject FindCube()");
-            var parameterChanged = TestSources.Slice(source, "private void OnParameterChanged", "    /// <summary>\r\n    /// When the scene cube color changes");
+            var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var initialize = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "TryInitializeDemo" && m.ParameterList.Parameters.Count == 0);
+            var update = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "Update" && m.ParameterList.Parameters.Count == 0);
+            var parameterChanged = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "OnParameterChangedForRuntime"
+                    && m.ParameterList.Parameters.Count == 5
+                    && m.ParameterList.Parameters[0].Type?.ToString() == "FoxgloveRuntime"
+                    && m.ParameterList.Parameters[1].Type?.ToString() == "int"
+                    && m.ParameterList.Parameters[2].Type?.ToString() == "string"
+                    && m.ParameterList.Parameters[3].Type?.ToString() == "JToken"
+                    && m.ParameterList.Parameters[4].Type?.ToString() == "string");
 
-            Assert.Contains("var initialScale = rt.Parameters.GetWireParameter(\"/cube/scale\")?.Value;", initialize, StringComparison.Ordinal);
-            Assert.Contains("ApplyScaleFromParameter(initialScale);", initialize, StringComparison.Ordinal);
-            Assert.Contains("name == \"/cube/scale\"", parameterChanged, StringComparison.Ordinal);
-            Assert.Contains("ApplyScaleFromParameter(scaleValue)", parameterChanged, StringComparison.Ordinal);
-            Assert.Contains("private void ApplyScaleFromParameter(JToken value)", source, StringComparison.Ordinal);
-            Assert.Contains("private static bool TryReadScale(JToken value, out float clamped, out string reason)", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("GetWireParameter(\"/cube/scale\")", update, StringComparison.Ordinal);
-            Assert.DoesNotContain("ApplyScaleFromParameter", update, StringComparison.Ordinal);
+            Assert.True(initialize.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Any(a => a.IsKind(SyntaxKind.AddAssignmentExpression)
+                    && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("rt.Parameters.OnParameterChanged"))
+                    && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("parameterChangedHandler"))));
+            Assert.True(initialize.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Any(a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
+                    && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("rt.Parameters.OnParameterChanged"))
+                    && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("parameterChangedHandler"))));
+            Assert.True(initialize.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(
+                    c,
+                    SyntaxFactory.ParseExpression("OnParameterChangedForRuntime(rt, wiringGeneration, name, value, type)"))));
+
+            Assert.True(initialize.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Any(v => v.Identifier.ValueText == "initialScale"
+                    && v.Initializer != null
+                    && SyntaxFactory.AreEquivalent(
+                        v.Initializer.Value,
+                        SyntaxFactory.ParseExpression("rt.Parameters.GetWireParameter(\"/cube/scale\")?.Value"))));
+            Assert.True(initialize.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("ApplyScaleFromParameter(initialScale)"))));
+            Assert.True(parameterChanged.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                .Any(b => b.IsKind(SyntaxKind.EqualsExpression)
+                    && SyntaxFactory.AreEquivalent(b.Left, SyntaxFactory.ParseExpression("name"))
+                    && SyntaxFactory.AreEquivalent(b.Right, SyntaxFactory.ParseExpression("\"/cube/scale\""))));
+            Assert.True(parameterChanged.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("ApplyScaleFromParameter(scaleValue)"))));
+            Assert.True(root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "ApplyScaleFromParameter"
+                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
+                    && m.ReturnType.ToString() == "void"
+                    && m.ParameterList.Parameters.Count == 1
+                    && m.ParameterList.Parameters[0].Type?.ToString() == "JToken"
+                    && m.ParameterList.Parameters[0].Identifier.ValueText == "value"));
+            Assert.True(root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "TryReadScale"
+                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
+                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
+                    && m.ReturnType.ToString() == "bool"
+                    && m.ParameterList.Parameters.Count == 3
+                    && m.ParameterList.Parameters[0].Type?.ToString() == "JToken"
+                    && m.ParameterList.Parameters[1].Modifiers.Any(mod => mod.IsKind(SyntaxKind.OutKeyword))
+                    && m.ParameterList.Parameters[1].Type?.ToString() == "float"
+                    && m.ParameterList.Parameters[2].Modifiers.Any(mod => mod.IsKind(SyntaxKind.OutKeyword))
+                    && m.ParameterList.Parameters[2].Type?.ToString() == "string"));
+            Assert.False(update.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => c.Expression is MemberAccessExpressionSyntax m
+                    && m.Name.Identifier.ValueText == "GetWireParameter"
+                    && c.ArgumentList.Arguments.Any(a => a.Expression is LiteralExpressionSyntax lit
+                        && lit.Token.ValueText == "/cube/scale")));
+            Assert.False(update.DescendantNodes().OfType<IdentifierNameSyntax>()
+                .Any(id => id.Identifier.ValueText == "ApplyScaleFromParameter"));
         }
     }
 
@@ -278,15 +336,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void VerifyProbe(string relativePath, bool removePayloadLengthSlice)
         {
-            var source = TestSources.Text(relativePath);
-            Assert.Contains("struct.unpack_from(\"<I\", frame, SUBSCRIPTION_ID_START)", source, StringComparison.Ordinal);
-            Assert.Contains("struct.unpack_from(\"<Q\", frame, LOG_TIME_START)", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("struct.unpack(\"<I\", frame[SUBSCRIPTION_ID_START:SUBSCRIPTION_ID_END])", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("struct.unpack(\"<Q\", frame[LOG_TIME_START:LOG_TIME_END])", source, StringComparison.Ordinal);
+            var lines = TestSources.Text(relativePath)
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Select(line => line.Trim())
+                .ToArray();
+            Assert.True(lines.Any(line => line.EndsWith("struct.unpack_from(\"<I\", frame, SUBSCRIPTION_ID_START)[0]", StringComparison.Ordinal)));
+            Assert.True(lines.Any(line => line.EndsWith("struct.unpack_from(\"<Q\", frame, LOG_TIME_START)[0]", StringComparison.Ordinal)));
+            Assert.False(lines.Any(line => line.EndsWith("struct.unpack(\"<I\", frame[SUBSCRIPTION_ID_START:SUBSCRIPTION_ID_END])[0]", StringComparison.Ordinal)));
+            Assert.False(lines.Any(line => line.EndsWith("struct.unpack(\"<Q\", frame[LOG_TIME_START:LOG_TIME_END])[0]", StringComparison.Ordinal)));
             if (removePayloadLengthSlice)
             {
-                Assert.Contains("total_payload_bytes += max(len(frame) - MESSAGE_PAYLOAD_START, 0)", source, StringComparison.Ordinal);
-                Assert.DoesNotContain("payload = frame[MESSAGE_PAYLOAD_START:]", source, StringComparison.Ordinal);
+                Assert.True(lines.Any(line => string.Equals(line, "total_payload_bytes += max(len(frame) - MESSAGE_PAYLOAD_START, 0)", StringComparison.Ordinal)));
+                Assert.False(lines.Any(line => string.Equals(line, "payload = frame[MESSAGE_PAYLOAD_START:]", StringComparison.Ordinal)));
             }
         }
     }
@@ -351,8 +412,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader(string source)
         {
-            var nomInMax = source.IndexOf("#define NOMINMAX", StringComparison.Ordinal);
-            var windows = source.IndexOf("#include <windows.h>", StringComparison.Ordinal);
+            var lines = source.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+            var nomInMax = Array.FindIndex(lines, line => string.Equals(line.Trim(), "#define NOMINMAX", StringComparison.Ordinal));
+            var windows = Array.FindIndex(lines, line => string.Equals(line.Trim(), "#include <windows.h>", StringComparison.Ordinal));
 
             Assert.True(nomInMax >= 0, "OpenH264 helper sources must define NOMINMAX before including windows.h.");
             Assert.True(windows >= 0, "OpenH264 helper sources must include windows.h through the guarded Windows block.");

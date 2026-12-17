@@ -98,9 +98,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var json = FoxRunGenerationDescriptorJsonWriter.Write(model);
             var comparison = FoxRunGenerationDescriptorComparer.Compare(model, model);
 
-            Assert.Contains("\"descriptorVersion\":6", json, StringComparison.Ordinal);
-            Assert.Contains("\"elementTypeName\":\"float\"", json, StringComparison.Ordinal);
-            Assert.Contains("\"topic\":\"/vehicle/samples\"", json, StringComparison.Ordinal);
+            using (var doc = JsonDocument.Parse(json))
+            {
+                Assert.Equal(6, doc.RootElement.GetProperty("descriptorVersion").GetInt32());
+                var emittedMember = doc.RootElement.GetProperty("types")[0].GetProperty("members")[0];
+                Assert.Equal("float", emittedMember.GetProperty("elementTypeName").GetString());
+                Assert.Equal("/vehicle/samples", emittedMember.GetProperty("topic").GetString());
+            }
             Assert.True(comparison.IsSemanticEqual);
             Assert.True(comparison.IsProvenanceEqual);
         }
@@ -132,8 +136,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var exception = Assert.Throws<InvalidOperationException>(
                 () => FoxRunGenerationDescriptorJsonWriter.Write(model));
 
-            Assert.Contains(
-                "descriptor v" + FoxRunGenerationDescriptorConstants.DescriptorVersion,
+            Assert.StartsWith(
+                "FoxRun descriptor v" + FoxRunGenerationDescriptorConstants.DescriptorVersion,
                 exception.Message,
                 StringComparison.Ordinal);
         }
@@ -210,7 +214,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var error = Assert.ThrowsAny<Xunit.Sdk.XunitException>(
                 () => TestSources.Slice("alpha\nbeta", "alpha", "missing"));
 
-            Assert.Contains(
+            Assert.StartsWith(
                 "Could not locate source slice end: missing",
                 error.Message,
                 StringComparison.Ordinal);

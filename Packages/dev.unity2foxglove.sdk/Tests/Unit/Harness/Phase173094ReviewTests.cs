@@ -5,6 +5,7 @@
 // Purpose: Phase 173-094 review regression guards.
 
 using System;
+using System.Text.Json;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
@@ -51,15 +52,34 @@ namespace Unity.FoxgloveSDK.UnitTests
         {
             foreach (var name in new[] { "stereo_msgs_assembly", "visualization_msgs_assembly" })
             {
-                var deps = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Plugins/" + name + ".deps.json");
-
-                Assert.DoesNotContain("\"service_msgs_assembly\"", deps, StringComparison.Ordinal);
-                Assert.DoesNotContain("\"service_msgs_assembly/0.0.0.0\"", deps, StringComparison.Ordinal);
-                Assert.DoesNotContain("\"sha512\": \"\"", deps, StringComparison.Ordinal);
+                using var depsDoc = JsonDocument.Parse(
+                    TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Plugins/" + name + ".deps.json"));
+                VerifyDepsJsonClean(depsDoc.RootElement, name);
             }
 
             var validator = TestSources.Text("Scripts/ros2forunity/windows/lyrical/validate_r2fu_runtime_package.py");
             Assert.Contains("check_managed_deps_consistency(results)", validator, StringComparison.Ordinal);
+        }
+
+        private static void VerifyDepsJsonClean(JsonElement element, string packageName)
+        {
+            switch (element.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    foreach (var prop in element.EnumerateObject())
+                    {
+                        Assert.False(string.Equals(prop.Name, "service_msgs_assembly", StringComparison.Ordinal), packageName);
+                        Assert.False(string.Equals(prop.Name, "service_msgs_assembly/0.0.0.0", StringComparison.Ordinal), packageName);
+                        if (string.Equals(prop.Name, "sha512", StringComparison.Ordinal) && prop.Value.ValueKind == JsonValueKind.String)
+                            Assert.False(string.IsNullOrEmpty(prop.Value.GetString()), $"{packageName} has empty sha512");
+                        VerifyDepsJsonClean(prop.Value, packageName);
+                    }
+                    break;
+                case JsonValueKind.Array:
+                    foreach (var item in element.EnumerateArray())
+                        VerifyDepsJsonClean(item, packageName);
+                    break;
+            }
         }
 
         [Fact]

@@ -84,9 +84,14 @@ namespace Probe
 
             foreach (var path in paths)
             {
-                var source = TestSources.Text(path);
-                Assert.DoesNotContain("GameObject.Find(rootName)", source, StringComparison.Ordinal);
-                Assert.Contains("GetRootGameObjects()", source, StringComparison.Ordinal);
+                var root = CSharpSyntaxTree.ParseText(
+                    TestSources.Text(path),
+                    CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR")).GetRoot();
+                var invocations = root.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+                Assert.False(invocations.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("GameObject.Find(rootName)"))));
+                Assert.True(invocations.Any(c => c.Expression is MemberAccessExpressionSyntax m
+                    && m.Name.Identifier.ValueText == "GetRootGameObjects"
+                    && c.ArgumentList.Arguments.Count == 0));
             }
         }
 

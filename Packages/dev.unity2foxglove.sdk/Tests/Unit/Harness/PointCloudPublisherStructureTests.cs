@@ -6,6 +6,10 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -34,9 +38,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var relativePath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/" + file;
                 Assert.True(File.Exists(PathOf(relativePath)), relativePath + " should exist.");
                 var source = Text(relativePath);
-                Assert.Contains("partial class FoxglovePointCloudPublisher", source, StringComparison.Ordinal);
-                Assert.Contains("// Module: Runtime/Schemas/Proto/Publishers", source, StringComparison.Ordinal);
-                Assert.Contains("// Purpose:", source, StringComparison.Ordinal);
+                var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+                Assert.True(root.DescendantNodes().OfType<ClassDeclarationSyntax>()
+                    .Any(c => c.Identifier.ValueText == "FoxglovePointCloudPublisher"
+                        && c.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword))));
+                var headerLines = source.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None).Take(12).ToArray();
+                Assert.True(headerLines.Any(l => string.Equals(l.Trim(), "// Module: Runtime/Schemas/Proto/Publishers", StringComparison.Ordinal)));
+                Assert.True(headerLines.Any(l => l.Trim().StartsWith("// Purpose:", StringComparison.Ordinal)));
             }
 
             Assert.Contains("TryQueueVirtualLidarDracoFrame", Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs"), StringComparison.Ordinal);

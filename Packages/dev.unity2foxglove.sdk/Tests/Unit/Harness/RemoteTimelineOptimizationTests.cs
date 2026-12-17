@@ -6,7 +6,12 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -28,24 +33,48 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Phase139DValidation.cs"
             })
             {
-                var source = RuntimeText(file);
-                Assert.Contains("private static readonly string CachedRepoRoot", source, StringComparison.Ordinal);
-                Assert.Contains("private static readonly Dictionary<string, string> SourceCache", source, StringComparison.Ordinal);
-                Assert.Contains("SourceCache.TryGetValue", source, StringComparison.Ordinal);
+                var root = CSharpSyntaxTree.ParseText(RuntimeText(file)).GetRoot();
+                var fields = root.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
+                Assert.True(fields.Any(f =>
+                    f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
+                    && f.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
+                    && f.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword))
+                    && f.Declaration.Type.ToString() == "string"
+                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "CachedRepoRoot")));
+                Assert.True(fields.Any(f =>
+                    f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
+                    && f.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
+                    && f.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword))
+                    && f.Declaration.Type.ToString() == "Dictionary<string, string>"
+                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "SourceCache")));
+                Assert.True(root.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                    .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("SourceCache.TryGetValue"))));
             }
         }
 
         [Fact]
         public void Phase139DReadsAllServerPartialsThroughOneCachedAggregator()
         {
-            var source = RuntimeText("Phase139DValidation.cs");
+            var root = CSharpSyntaxTree.ParseText(RuntimeText("Phase139DValidation.cs")).GetRoot();
+            var stringLiterals = root.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))
+                .Select(lit => lit.Token.ValueText)
+                .ToArray();
 
-            Assert.Contains("FoxgloveManager.Server.cs", source, StringComparison.Ordinal);
-            Assert.Contains("FoxgloveManager.Server.RemoteMcap.cs", source, StringComparison.Ordinal);
-            Assert.Contains("FoxgloveManager.Server.ReplayCursor.cs", source, StringComparison.Ordinal);
-            Assert.Contains("FoxgloveManager.Server.Secrets.cs", source, StringComparison.Ordinal);
-            Assert.Equal(1, Count(source, "private static string ReadManagerServerSources()"));
-            Assert.DoesNotContain("const string ManagerServerSourcePath =", source, StringComparison.Ordinal);
+            Assert.True(stringLiterals.Any(s => s.EndsWith("FoxgloveManager.Server.cs", StringComparison.Ordinal)));
+            Assert.True(stringLiterals.Any(s => s.EndsWith("FoxgloveManager.Server.RemoteMcap.cs", StringComparison.Ordinal)));
+            Assert.True(stringLiterals.Any(s => s.EndsWith("FoxgloveManager.Server.ReplayCursor.cs", StringComparison.Ordinal)));
+            Assert.True(stringLiterals.Any(s => s.EndsWith("FoxgloveManager.Server.Secrets.cs", StringComparison.Ordinal)));
+            var aggregators = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Count(m => m.Identifier.ValueText == "ReadManagerServerSources"
+                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
+                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
+                    && m.ReturnType.ToString() == "string"
+                    && m.ParameterList.Parameters.Count == 0);
+            Assert.Equal(1, aggregators);
+            Assert.False(root.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                .Any(f => f.Modifiers.Any(m => m.IsKind(SyntaxKind.ConstKeyword))
+                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "ManagerServerSourcePath")));
         }
 
         [Fact]
@@ -91,10 +120,13 @@ context.onRender = () => {
 };
 function later() { dropMe(); }";
 
-            var render = ExtractFunction(source, "context.onRender =");
+            var renderLines = ExtractFunction(source, "context.onRender =")
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Select(line => line.Trim())
+                .ToArray();
 
-            Assert.Contains("keepMe()", render, StringComparison.Ordinal);
-            Assert.DoesNotContain("dropMe()", render, StringComparison.Ordinal);
+            Assert.True(renderLines.Any(line => string.Equals(line, "keepMe();", StringComparison.Ordinal)));
+            Assert.False(renderLines.Any(line => line.StartsWith("function later()", StringComparison.Ordinal)));
         }
 
         [Fact]
@@ -107,21 +139,27 @@ context.onRender = () => {
 };
 function later() { dropMe(); }";
 
-            var render = ExtractFunction(source, "context.onRender =");
+            var renderLines = ExtractFunction(source, "context.onRender =")
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Select(line => line.Trim())
+                .ToArray();
 
-            Assert.Contains("keepMe()", render, StringComparison.Ordinal);
-            Assert.DoesNotContain("dropMe()", render, StringComparison.Ordinal);
+            Assert.True(renderLines.Any(line => string.Equals(line, "keepMe();", StringComparison.Ordinal)));
+            Assert.False(renderLines.Any(line => line.StartsWith("function later()", StringComparison.Ordinal)));
         }
 
         [Fact]
         public void Phase14095MigratedConsolePhaseIsRemoved()
         {
-            var registry = RuntimeText("PhaseValidationRegistry.cs");
-            Assert.DoesNotContain("\"--phase140-95\"", registry, StringComparison.Ordinal);
-            Assert.DoesNotContain("Phase140_95Validation.Validate", registry, StringComparison.Ordinal);
+            var registryRoot = CSharpSyntaxTree.ParseText(RuntimeText("PhaseValidationRegistry.cs")).GetRoot();
+            Assert.False(registryRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && lit.Token.ValueText == "--phase140-95"));
+            Assert.False(registryRoot.DescendantNodes().OfType<IdentifierNameSyntax>()
+                .Any(id => id.Identifier.ValueText == "Phase140_95Validation"));
 
-            var project = RuntimeText("FoxgloveSdk.Tests.csproj");
-            Assert.DoesNotContain("Phase140_95Validation.cs", project, StringComparison.Ordinal);
+            var projectDoc = XDocument.Parse(RuntimeText("FoxgloveSdk.Tests.csproj"));
+            Assert.False(projectDoc.Descendants().Attributes()
+                .Any(attr => attr.Value.Replace('\\', '/').EndsWith("Phase140_95Validation.cs", StringComparison.Ordinal)));
         }
 
         private static string RuntimeText(string fileName)
