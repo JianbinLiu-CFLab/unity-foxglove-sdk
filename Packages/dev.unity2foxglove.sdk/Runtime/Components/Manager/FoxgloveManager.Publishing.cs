@@ -90,20 +90,20 @@ namespace Unity.FoxgloveSDK.Components
             out uint channelId, bool requireDemand = true)
         {
             channelId = 0;
-            if (!CanPrepareSchemaPublish(topic))
-                return false;
-
+            if (!CanPrepareSchemaPublish(topic)) return false;
             var messageEncoding = string.IsNullOrEmpty(encoding) ? JsonEncoding : encoding;
             channelId = string.IsNullOrEmpty(schemaName)
                 ? GetOrRegisterChannel(topic, messageEncoding, null, null, "component")
                 : GetOrRegisterSchemaChannelCore(topic, schemaName, messageEncoding, "component");
-
             return !requireDemand || _runtime.HasChannelDemand(channelId);
         }
 
         private bool CanPrepareSchemaPublish(string topic)
-            => !SuppressLivePublishersForReplay && IsRunning
-                && TryValidatePublishTopic(topic, "prepare schema publish");
+        {
+            if (SuppressLivePublishersForReplay || !IsRunning) return false;
+            if (!TryValidatePublishTopic(topic, "prepare schema publish")) return false;
+            return true;
+        }
 
         internal bool HasVirtualImuChannelDemand(string topic, string schemaName)
         {

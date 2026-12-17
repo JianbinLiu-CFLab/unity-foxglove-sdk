@@ -232,19 +232,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static bool HasCdrHeader(byte[] payload)
             => payload != null && payload.Length >= 4 && payload[0] == 0 && payload[1] == 1 && payload[2] == 0 && payload[3] == 0;
 
-        private static bool ClaimsNativeRos2VisualizationSupport(string text, string token)
-        {
-            var index = text.IndexOf(token, StringComparison.Ordinal);
-            if (index < 0)
-                return false;
-
-            var windowStart = Math.Max(0, index - 80);
-            var windowLength = Math.Min(text.Length - windowStart, 180);
-            var window = text.Substring(windowStart, windowLength);
-            return !(window.Contains("outside", StringComparison.OrdinalIgnoreCase)
-                     || window.Contains("defer", StringComparison.OrdinalIgnoreCase));
-        }
-
         private static IEnumerable<string> SampleFiles()
         {
             yield return "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md";

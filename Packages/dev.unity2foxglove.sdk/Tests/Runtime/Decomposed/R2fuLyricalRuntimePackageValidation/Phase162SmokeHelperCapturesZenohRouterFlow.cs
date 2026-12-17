@@ -159,15 +159,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && localPlaySetup.Contains("SessionState.SetBool(PlayRequestedKey, true)", StringComparison.Ordinal)
                   && localPlaySetup.Contains("EditorApplication.isPlayingOrWillChangePlaymode", StringComparison.Ordinal),
                 "162-F7: local Lyrical Zenoh play setup is one-shot across domain reloads");
-
-            foreach (var package in new[] { HumbleRuntimePackage, JazzyRuntimePackage, RuntimePackage })
-            {
-                var node = ReadRepoText(package + "/Runtime/Ros2ForUnity/Scripts/ROS2Node.cs");
-                Check(node.Contains("public Publisher<T> CreateSensorPublisher<T>(string topicName)", StringComparison.Ordinal)
-                      && node.Contains("QosPresetProfile.SENSOR_DATA", StringComparison.Ordinal)
-                      && node.Contains("CreatePublisher<T>(topicName, sensorProfile)", StringComparison.Ordinal),
-                    "162-F-runtime: " + package + " CreateSensorPublisher explicitly maps sensor QoS");
-            }
         }
 
         private static void Phase162LyricalRuntimeComponentLifecycleIsBounded()

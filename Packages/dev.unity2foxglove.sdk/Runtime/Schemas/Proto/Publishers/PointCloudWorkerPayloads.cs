@@ -166,7 +166,8 @@ namespace Unity.FoxgloveSDK.Components
             PublisherEffectiveEncoding webSocketEncoding,
             bool logPerformanceDiagnostics,
             string nativeTopic = null,
-            PointCloudMotionCompensationRequest motionCompensation = null)
+            PointCloudMotionCompensationRequest motionCompensation = null,
+            bool replaceOutput = false)
         {
             _lidarPoints = lidarPoints;
             _lidarPointCount = lidarPointCount;
@@ -180,6 +181,7 @@ namespace Unity.FoxgloveSDK.Components
             LogPerformanceDiagnostics = logPerformanceDiagnostics;
             NativeTopic = nativeTopic;
             MotionCompensation = motionCompensation;
+            ReplaceOutput = replaceOutput;
         }
 
         /// <summary>Native LiDAR points cloned for worker-side PackedPointCloud packing.</summary>
@@ -220,6 +222,8 @@ namespace Unity.FoxgloveSDK.Components
 
         /// <summary>True when this request includes motion-compensation work.</summary>
         public bool HasMotionCompensation => MotionCompensation != null;
+
+        public bool ReplaceOutput { get; }
 
         /// <summary>Worker lifecycle generation used to orphan stale completed work.</summary>
         public int Generation { get; set; }

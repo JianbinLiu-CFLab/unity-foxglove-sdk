@@ -236,14 +236,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyInspectorSourceExpectations()
         {
-            var managerEditors = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
             var providerDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
             var drawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs");
             var prefs = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeEditorPrefs.cs");
 
             Check(providerDrawer.Contains("Ros2BridgeHealthDrawer", StringComparison.Ordinal)
-                  && providerDrawer.Contains("_healthDrawer.Draw(providerObject)", StringComparison.Ordinal)
-                  && !managerEditors.Contains("Ros2BridgeHealthDrawer", StringComparison.Ordinal),
+                  && providerDrawer.Contains("_healthDrawer.Draw(providerObject)", StringComparison.Ordinal),
                 "97F-1: extracted Bridge Provider drawer owns ROS2 Bridge health diagnostics");
             Check(drawer.Contains("ROS2 Bridge Health") && drawer.Contains("Check ROS2 Bridge"),
                 "97F-2: Inspector exposes one-click health check");

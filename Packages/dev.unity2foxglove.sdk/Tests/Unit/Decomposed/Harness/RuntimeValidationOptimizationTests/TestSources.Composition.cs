@@ -59,11 +59,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 "Phase184TransportClientMarkerState.cs",
                 "Phase184AcceptanceRoute.cs",
-                "Phase184FoxgloveProfileRoute.cs",
-                "Phase184MultiTargetRoute.cs",
-                "Phase184DegradedTargetRoute.cs",
-                "Phase184QosContractRoute.cs",
-                "Phase184StreamRoute.cs",
+                "Phase184FoxgloveProfileRoute.Implementation.cs",
+                "Phase184MultiTargetRoute.Implementation.cs",
+                "Phase184DegradedTargetRoute.Implementation.cs",
+                "Phase184QosContractRoute.Implementation.cs",
+                "Phase184StreamRoute.Implementation.cs",
                 "Phase184AcceptanceText.cs",
             };
             foreach (var name in remaining)

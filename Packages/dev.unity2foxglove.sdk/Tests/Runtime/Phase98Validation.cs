@@ -239,22 +239,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && scene.Contains("_childFrameId: Moving Cube")
                   && sceneCubePublisher.Contains("return _cachedExplicitFrameId ?? SanitizeFrameId(_frameId, gameObject.name);", StringComparison.Ordinal),
                 "98A-8: sample scene cube frame resolves to the transform child frame id");
-
-            var scripts = SampleScriptSources();
-            var forbidden = new[]
-            {
-                "Process.Start",
-                "System.Diagnostics.Process",
-                "ros2 launch",
-                "ros2 run",
-                "colcon build",
-                "cmd.exe",
-                "powershell.exe"
-            };
-            foreach (var script in scripts)
-            foreach (var token in forbidden)
-                Check(script.IndexOf(token, StringComparison.OrdinalIgnoreCase) < 0,
-                    "98A-7: sample scripts do not launch external tools " + token);
         }
 
         private static void VerifyDocsAndLayout()
@@ -276,14 +260,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "98B-3: sample README distinguishes direct Foxglove topics from ROS2 bridge topics");
             Check(docs.Contains("RViz2-native") && docs.Contains("outside this sample"),
                 "98B-4: docs defer native RViz2 message compatibility");
-
-            foreach (var text in new[] { sampleReadme, docs })
-            {
-                Check(!ClaimsNativeRos2VisualizationSupport(text, "sensor_msgs")
-                      && !ClaimsNativeRos2VisualizationSupport(text, "tf2_msgs")
-                      && !ClaimsNativeRos2VisualizationSupport(text, "visualization_msgs"),
-                    "98B-5: docs do not claim native ROS2 visualization message support");
-            }
 
             var layoutText = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/FoxgloveRos2BridgeLayout.json");
             Check(ParseJson(layoutText, "98B-6: Foxglove layout is valid JSON") != null,

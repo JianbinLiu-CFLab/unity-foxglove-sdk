@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
         };
 
         internal static void Verify(string root, bool paired, byte[] nativeImage, ulong nativeImu,
-            float[] nativeCloud, ulong nativeCloudTime, bool unityFrame)
+            float[] nativeCloud, ulong nativeCloudTime, bool unityFrame, ulong replacedScanStart)
         {
             var files = Directory.GetFiles(root, "*.mcap");
             Assert.That(files.Length, Is.EqualTo(paired ? 1 : 0));
@@ -111,6 +111,8 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
                     case "/scan":
                         var points = SensorFloats(row, "Points3D:positions");
                         Assert.That(points.Length, Is.Positive);
+                        if (Topics[path] == "/points" && replacedScanStart != 0)
+                            Assert.That((ulong)source, Is.GreaterThan(replacedScanStart));
                         if (Topics[path] == "/points" && nativeCloud != null)
                         {
                             Assert.That((ulong)source, Is.EqualTo(nativeCloudTime));

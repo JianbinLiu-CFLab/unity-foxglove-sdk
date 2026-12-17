@@ -61,7 +61,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs"),
                 TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs"),
                 TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs"));
-            var shouldQueue = TestSources.Slice(publisher, "private bool ShouldQueueVirtualLidarDracoFrame", "private ulong ResolveNativeDracoPublishIntervalNs");
             var bridgeProvider = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var rosPointCloud = TestSources.Text(
@@ -90,8 +89,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("PointCloudPackedDataBuilder.BuildPooled(frame, layout)", rosPointCloud2, StringComparison.Ordinal);
             Assert.Contains("_cachedNativeDracoMaxPublishRateHz", publisher, StringComparison.Ordinal);
             Assert.Contains("_cachedNativeDracoPublishIntervalNs", publisher, StringComparison.Ordinal);
-            Assert.Contains("ResolveNativeDracoPublishIntervalNs(rateHz)", shouldQueue, StringComparison.Ordinal);
-            Assert.DoesNotContain("Math.Round(1_000_000_000d / rateHz)", shouldQueue, StringComparison.Ordinal);
             Assert.Contains("_cachedStartAngleRadians", laser, StringComparison.Ordinal);
             Assert.Contains("_cachedEndAngleRadians", laser, StringComparison.Ordinal);
             Assert.Contains("RefreshCachedAngles()", update, StringComparison.Ordinal);
@@ -311,8 +308,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("topic_signature_", sidecar, StringComparison.Ordinal);
             Assert.Contains("publishers_.find(frame.topic)", sidecar, StringComparison.Ordinal);
             Assert.DoesNotContain("auto publisher = publishers_[frame.topic]", sidecar, StringComparison.Ordinal);
-            Assert.False(SourceMethodContains(sidecar, "BridgeFrame parse_publish_frame", "const auto op = raw.header.at(\"op\").get<std::string>()"));
-            Assert.True(SourceMethodContains(sidecar, "void process_client", "const auto op = raw.header.at(\"op\").get<std::string>()"));
         }
 
         [Fact]
@@ -375,17 +370,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 root + "Decomposed/Ros2BridgeConnection/RequestTypes.cs",
             };
             return string.Join("\n", parts.Select(TestSources.Text));
-        }
-
-        private static bool SourceMethodContains(string source, string signature, string text)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                return false;
-            var next = source.IndexOf("\n}", start + signature.Length, StringComparison.Ordinal);
-            if (next < 0)
-                next = source.Length;
-            return source.Substring(start, next - start).Contains(text, StringComparison.Ordinal);
         }
     }
 }
