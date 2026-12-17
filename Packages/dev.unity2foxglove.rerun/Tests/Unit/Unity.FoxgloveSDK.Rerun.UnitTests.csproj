@@ -45,11 +45,13 @@
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/PointCloudFrameExtensions.cs" LinkBase="Core" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs" LinkBase="Core" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudFrame.cs" LinkBase="Core" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/Camera/SensorCameraInfoFrame.cs" LinkBase="Core" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/Camera/SensorCompressedImageFrame.cs" LinkBase="Core" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/Imu/ImuNativeFrame.cs" LinkBase="Core" />
     <Compile Include="RerunAdapterUnityCompileStubs.cs" />
     <Compile Include="RerunAdapterUnitTests.cs" />
     <Compile Include="RerunMapping*.cs" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Generated/Messages/*.cs" LinkBase="FoxgloveMessages" />
     <Compile Include="../../../dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrReader.cs" Link="Bridge/Ros2CdrReader.cs" />
     <Compile Include="../../../dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs" Link="Bridge/Ros2CdrWriter.cs" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Runtime/Core/Abstractions/IFoxgloveProfiler.cs" Link="Core/IFoxgloveProfiler.cs" />

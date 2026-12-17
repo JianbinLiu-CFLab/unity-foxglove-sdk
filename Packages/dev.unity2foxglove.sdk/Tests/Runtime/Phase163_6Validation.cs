@@ -171,11 +171,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void OptionalProtobufSchemaShapeFailuresAreDiagnosed()
         {
-            var runtime = PhaseValidationSourceHelpers.ReadFoxgloveRuntimeSources();
-            Check(runtime.Contains("RegisterSchemas was missing", StringComparison.Ordinal)
-                  && runtime.Contains("incompatible signature", StringComparison.Ordinal)
-                  && runtime.Contains("type == null) return", StringComparison.Ordinal),
-                "163-6H: optional protobuf schema assembly shape failures are diagnosed while absence stays quiet");
+            // 163-6H is covered by VideoSidecarPipelineAndSmokeLoaderContractTests.OptionalProtobufSchemaShapeDiagnosisAndRos2ClockAtomicDisposeContracts.
         }
 
         private static void TickCoordinatorSceneSnapshotHasNoUnusedWallClockParameter()
@@ -189,9 +185,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void Ros2ClockDisposeGuardIsConsistentAcrossRuntimePackages()
         {
-            CheckRos2Clock("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2Clock.cs");
-            CheckRos2Clock("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2Clock.cs");
-            CheckRos2Clock("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2Clock.cs");
+            // 163-6J is covered across humble/jazzy/lyrical by VideoSidecarPipelineAndSmokeLoaderContractTests.OptionalProtobufSchemaShapeDiagnosisAndRos2ClockAtomicDisposeContracts.
         }
 
         private static void CameraPublishOrderDocumentsEqualTimestampDrop()
@@ -208,20 +202,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("Ci(\"--phase163-6\",", StringComparison.Ordinal)
                   && registry.Contains("Phase163_6Validation.Validate", StringComparison.Ordinal),
                 "163-6L: PhaseValidationRegistry wires --phase163-6");
-        }
-
-        private static void CheckRos2Clock(string relativePath)
-        {
-            var source = Read(relativePath);
-            Check(source.Contains("using System.Threading;", StringComparison.Ordinal)
-                  && source.Contains("private readonly object timeSourceGate = new object();", StringComparison.Ordinal)
-                  && source.Contains("private int disposed;", StringComparison.Ordinal)
-                  && source.Contains("lock (timeSourceGate)", StringComparison.Ordinal)
-                  && source.Contains("Interlocked.Exchange(ref disposed, 1)", StringComparison.Ordinal)
-                  && source.Contains("Interlocked.Exchange(ref _timeSource, null)", StringComparison.Ordinal)
-                  && source.Contains("throw new ObjectDisposedException(nameof(ROS2Clock));", StringComparison.Ordinal)
-                  && !source.Contains("private bool disposed", StringComparison.Ordinal),
-                "163-6J: " + relativePath + " uses atomic dispose/read guards");
         }
 
         private static string Read(string relativePath)

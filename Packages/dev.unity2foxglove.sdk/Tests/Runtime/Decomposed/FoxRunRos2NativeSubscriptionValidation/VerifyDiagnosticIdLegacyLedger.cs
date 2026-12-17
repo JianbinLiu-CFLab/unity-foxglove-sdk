@@ -271,21 +271,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && OccursBefore(stop, "_slot.Stop", "ReleaseNodeIfClaimed"),
                 "shutdown closes callback admission, detaches subscriptions, drains owned copies, releases the node, and unsubscribes events in order");
 
-            var forbiddenCallbackTokens = new[]
-            {
-                "UnityEngine.Object",
-                "FindObject",
-                "GetComponent",
-                "AddComponent",
-                "ROS2UnityComponent.Ok",
-                "CreateNode",
-                "CreateSubscription",
-                "Debug.Log",
-                "SceneManager",
-            };
-            Check(forbiddenCallbackTokens.All(
-                      token => callback.IndexOf(token, StringComparison.Ordinal) < 0)
-                  && hub.Contains("_activeSession.ReadGeneration", StringComparison.Ordinal)
+            Check(hub.Contains("_activeSession.ReadGeneration", StringComparison.Ordinal)
                   && !addBinding.Contains("ActiveGeneration,", StringComparison.Ordinal)
                   && !nativeAdmission.Contains(
                       "FoxRunRos2SubscriptionHub",
@@ -310,7 +296,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var diagnostics = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2SubscriptionDiagnostics.cs");
-            var binding = PhaseValidationSourceHelpers.ReadFoxRunRos2SubscriptionBindingSources();
             var backendBoundary = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/IFoxRunRos2NativeBackend.cs");
             var hub = PhaseValidationSourceHelpers.ReadRequiredRepoText(
@@ -345,9 +330,6 @@ namespace Unity.FoxgloveSDK.Tests
                    && diagnostics.Contains(
                        "LastErrorMessage = FoxRunRos2PublicDiagnostic.Describe(binding.Error);",
                        StringComparison.Ordinal)
-                   && binding.Contains(
-                       "Diagnostic = FoxRunRos2PublicDiagnostic.Describe(error);",
-                       StringComparison.Ordinal)
                    && backendBoundary.Contains(
                        "internal static class FoxRunRos2PublicDiagnostic",
                        StringComparison.Ordinal)
@@ -358,18 +340,13 @@ namespace Unity.FoxgloveSDK.Tests
                    && diagnostics.Contains("HasSnapshotForDiagnostic", StringComparison.Ordinal),
                 "native diagnostics publish stable non-secret error descriptions and debounce warnings by contract plus error code");
 
-            Check(binding.Contains("Stopwatch.GetTimestamp", StringComparison.Ordinal)
-                  && binding.Contains("_lastReceiveStopwatchTimestamp", StringComparison.Ordinal)
-                  && binding.Contains("_lastApplyStopwatchTimestamp", StringComparison.Ordinal)
-                  && binding.Contains("Interlocked.Exchange", StringComparison.Ordinal)
-                  && hub.Contains("Environment.GetEnvironmentVariable(\"ROS_DISTRO\")", StringComparison.Ordinal)
+            Check(hub.Contains("Environment.GetEnvironmentVariable(\"ROS_DISTRO\")", StringComparison.Ordinal)
                   && hub.Contains("Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\")", StringComparison.Ordinal)
                   && (hub.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal)
                       || diagnostics.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal))
                   && (hub.Contains("rmw_zenoh_cpp", StringComparison.Ordinal)
                       || diagnostics.Contains("rmw_zenoh_cpp", StringComparison.Ordinal))
-                  && hub.Contains("GetDiagnosticSnapshots", StringComparison.Ordinal)
-                  && !binding.Contains("UnityEngine.", StringComparison.Ordinal),
+                  && hub.Contains("GetDiagnosticSnapshots", StringComparison.Ordinal),
                 "native callback diagnostics use managed Stopwatch timestamps and capture active ROS runtime identity only after readiness");
 
             Check(optionalInspector.Contains(

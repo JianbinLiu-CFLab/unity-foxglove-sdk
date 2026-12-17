@@ -60,6 +60,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 member => SyntaxFactory.AreEquivalent(member, SyntaxFactory.ParseExpression("Time.unscaledTime")));
             Assert.DoesNotContain(type.DescendantTokens(), token => token.ValueText is
                 "Ros2ForUnityNativeBridgeSceneGate" or "InitializeEditorPlayModeGate" or "IsEditorPlayModeTransition" or "IsBackupScene");
+            Assert.DoesNotContain(type.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                member => SyntaxFactory.AreEquivalent(member, SyntaxFactory.ParseExpression("EditorApplication.timeSinceStartup")));
             AssertNoBridgeSceneQuery(update);
             AssertNoBridgeSceneQuery(ensure);
             AssertNoBridgeSceneQuery(NativeBridgeMethod(type, "TryGetRos2Unity"));

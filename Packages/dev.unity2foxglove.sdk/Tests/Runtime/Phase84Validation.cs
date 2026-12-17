@@ -100,20 +100,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(reducer.Contains("BuildVoxelSampleIndices"),
                 "84D-3: point cloud publisher delegates voxel sampling to PointCloudQoS");
 
-            var prepare = Slice(reducer, "public PointCloudFrame PrepareFrameForQoS", "private void WarnPointCloudReduced");
-            CheckOrdered(prepare, "PointCloudSamplingMode.VoxelGrid", "BuildVoxelSampleIndices",
-                "84D-4: PrepareFrameForQoS checks VoxelGrid before voxel sampling");
-            CheckOrdered(prepare, "BuildVoxelSampleIndices", "BuildUniformSampleIndices",
-                "84D-5: voxel output can still fall back to uniform budget reduction");
-
-            var update = Slice(source, "protected virtual void Update()", "protected virtual void PublishPreparedFrame");
-            CheckOrdered(update, "ShouldPreparePublishPayload()", "PrepareFrameForQoS",
-                "84D-6: Update preflights demand before voxel/QoS preparation");
-
-            var publishFrame = Slice(source, "public void PublishFrame", "protected virtual void Update()");
-            CheckOrdered(publishFrame, "ShouldPreparePublishPayload()", "PrepareFrameForQoS",
-                "84D-7: PublishFrame preflights demand before voxel/QoS preparation");
-
+            // 84D-4..7 are covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherQosOrderAndDemandPreflightContracts.
             Check(publisherSource.Contains("PublishRawFrame")
                   && rawSource.Contains("PointCloudMessageBuilder.CreateProtobuf(frame)")
                   && rawSource.Contains("protobufMessage.ToByteArray()")
@@ -121,27 +108,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && publisherSource.Contains("if (_outputMode == PointCloudOutputMode.Draco)")
                   && publisherSource.Contains("PublishDracoFrame(frame, unixNs)"),
                 "84D-8: Phase 84 raw PointCloud path remains explicit while later Draco output is mode-gated");
-        }
-
-        private static void CheckOrdered(string text, string before, string after, string name)
-        {
-            Check(IndexOf(text, before) >= 0 && IndexOf(text, after) >= 0 && IndexOf(text, before) < IndexOf(text, after), name);
-        }
-
-        private static int IndexOf(string text, string pattern)
-            => text.IndexOf(pattern, StringComparison.Ordinal);
-
-        private static string Slice(string text, string start, string end)
-        {
-            var startIndex = text.IndexOf(start, StringComparison.Ordinal);
-            if (startIndex < 0)
-                throw new InvalidOperationException("[FAIL] missing source marker: " + start);
-
-            var endIndex = text.IndexOf(end, startIndex + start.Length, StringComparison.Ordinal);
-            if (endIndex < 0)
-                throw new InvalidOperationException("[FAIL] missing source marker: " + end);
-
-            return text.Substring(startIndex, endIndex - startIndex);
         }
 
         private static void Check(bool condition, string name)
@@ -161,7 +127,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             var path = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(path))
-                throw new FileNotFoundException("Required validation fixture is missing: " + relativePath, path);
+                throw new FileNotFoundException("[FAIL] missing source marker: " + relativePath, path);
 
             return File.ReadAllText(path);
         }

@@ -30,12 +30,8 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         private PointCloudMotionCompensationRequest TryCreateMotionCompensationRequest(
-            PointCloudMotionCompensationSettings settings,
-            bool publishNativeFrame)
+            PointCloudMotionCompensationSettings settings)
         {
-            if (!settings.EmitDeskewedOutput || !publishNativeFrame)
-                return null;
-
             if (settings.IsLikelySlamReplacementTopic(PackedPointCloudTopic))
             {
                 WarnMotionCompensation(

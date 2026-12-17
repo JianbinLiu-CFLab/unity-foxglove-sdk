@@ -25,7 +25,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Select(name => SyntaxFactory.ParseCompilationUnit(TestSources.Text(PackagedClockPath(distro, name))))
                 .ToArray();
             var combined = SyntaxFactory.CompilationUnit()
-                .AddUsings(units.SelectMany(unit => unit.Usings).ToArray())
+                .AddUsings(units.SelectMany(unit => unit.Usings)
+                    .Append(SyntaxFactory.ParseCompilationUnit("using Debug = UnityEngine.Debug;\n").Usings.Single())
+                    .ToArray())
                 .AddMembers(units.SelectMany(unit => unit.Members).ToArray());
             var assembly = CompileInstalledClock(path, combined.ToFullString());
             var api = assembly.GetType("ROS2.ITimeSource", true);

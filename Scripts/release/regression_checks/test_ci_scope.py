@@ -339,9 +339,9 @@ class CiScopeTests(unittest.TestCase):
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
                 ),
                 (
-                    "camera runtime triggers graphics",
+                    "camera runtime triggers graphics and rerun",
                     {f"{sdk}/Runtime/Schemas/Camera/CameraModel.cs": "x"},
-                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_integration=True, rerun_il2cpp="none"),
                 ),
                 (
                     "video runtime triggers graphics",

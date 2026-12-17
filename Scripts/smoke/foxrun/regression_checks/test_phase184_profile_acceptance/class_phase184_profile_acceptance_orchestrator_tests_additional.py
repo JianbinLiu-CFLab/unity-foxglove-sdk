@@ -23,6 +23,57 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
 
         self.assertNotEqual(-2.0, third._PROCESS_IMPORTED_UNIX_SECONDS)
 
+    def test_current_transport_ids_preserve_multi_target_evidence(self):
+        """Map live transport identifiers without inferring missing delivery or readiness."""
+        module = load_module()
+        token = "p184g_A1b2C3d4E5f6"
+        ids = "foxglove.websocket,unity2foxglove.r2fu,unity2foxglove.ros2bridge"
+        correlation = f"case=multi-target token={token}"
+        TEST_ROOT.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="transports-", dir=TEST_ROOT) as raw:
+            path = pathlib.Path(raw) / "unity.log"
+            config = {"case": "multi-target", "token": token, "unityLog": str(path)}
+            terminal = module.TerminalMarker("PASS", "PHASE184G_CASE_PASS", {})
+            path.write_text(
+                f"PHASE184G_PROFILE_EVIDENCE {correlation} source=unity2foxglove.r2fu "
+                f"targets={ids} publishEncoding=protobuf subscribeEncoding=protobuf\n"
+                f"PHASE184G_MULTI_TARGET_STATUS {correlation} status=Active "
+                f"succeeded={ids} failed=None bridgeRuntimeFailures=0\n",
+                encoding="utf-8",
+            )
+            profile = module._observed_profile_evidence(config)
+            self.assertEqual("Ros2Native", profile["source"])
+            self.assertEqual(["Foxglove", "Ros2Native", "Ros2Bridge"], profile["targets"])
+            observed = module._observed_target_evidence(config, terminal)
+            self.assertEqual("Ready", observed["statusEvidence"]["aggregate"])
+            self.assertEqual("Foxglove,Ros2Native,Ros2Bridge", observed["statusEvidence"]["succeeded"])
+            path.write_text(
+                f"PHASE184G_MULTI_TARGET_STATUS {correlation} status=Waiting "
+                "succeeded=foxglove.websocket failed=unity2foxglove.r2fu bridgeRuntimeFailures=1\n",
+                encoding="utf-8",
+            )
+            waiting = module._observed_target_evidence(config, terminal)
+            self.assertEqual("Waiting", waiting["statusEvidence"]["aggregate"])
+            self.assertEqual({"foxglove": "Ready", "ros2Native": "Unavailable"}, waiting["states"])
+            for invalid in ("unity2foxglove.r2fu.extra", "foxglove.websocket,Foxglove"):
+                with self.subTest(invalid=invalid):
+                    path.write_text(
+                        f"PHASE184G_MULTI_TARGET_STATUS {correlation} status=Active "
+                        f"succeeded={invalid} failed=None bridgeRuntimeFailures=0\n",
+                        encoding="utf-8",
+                    )
+                    with self.assertRaisesRegex(module.AcceptanceFailure, "FAIL_FANOUT"):
+                        module._observed_target_evidence(config, terminal)
+
+    def test_scene_route_scripts_have_unique_filenames(self):
+        """Keep one matching MonoScript filename for each scene route."""
+        directory = ROOT / "Unity2Foxglove" / "Assets" / "Scripts" / "ManualAcceptance"
+        routes = sorted(directory.glob("Phase184*Route.cs"))
+        self.assertEqual(5, len(routes))
+        for route in routes:
+            with self.subTest(route=route.name):
+                self.assertEqual([route], list(directory.rglob(route.name)))
+
     def test_unity_routes_emit_native_gate_before_full_bridge_readiness(self):
         """Verify unity routes emit native gate before full bridge readiness."""
 
@@ -40,11 +91,11 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
             "Phase184FoxRunProfileAcceptance.Context.cs",
             "Phase184TransportClientMarkerState.cs",
             "Phase184AcceptanceRoute.cs",
-            "Phase184FoxgloveProfileRoute.cs",
-            "Phase184MultiTargetRoute.cs",
-            "Phase184DegradedTargetRoute.cs",
-            "Phase184QosContractRoute.cs",
-            "Phase184StreamRoute.cs",
+            "Phase184FoxgloveProfileRoute.Implementation.cs",
+            "Phase184MultiTargetRoute.Implementation.cs",
+            "Phase184DegradedTargetRoute.Implementation.cs",
+            "Phase184QosContractRoute.Implementation.cs",
+            "Phase184StreamRoute.Implementation.cs",
             "Phase184AcceptanceText.cs",
         )
         source = facade.read_text(encoding="utf-8") + "\n" + "\n".join(

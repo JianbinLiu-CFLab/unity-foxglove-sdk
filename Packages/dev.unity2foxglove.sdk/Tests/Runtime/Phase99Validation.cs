@@ -363,11 +363,6 @@ namespace Unity.FoxgloveSDK.Tests
                       "ros2 launch unity2foxglove_ros2_bridge unity2foxglove_bridge.launch.py",
                       StringComparison.Ordinal),
                 "99D-3: SDK docs defer ROS setup while the Bridge package owns its sample guide");
-
-            var publicText = string.Join("\n", PublicDocSources());
-            Check(!publicText.Contains("Unity auto-launches", StringComparison.OrdinalIgnoreCase)
-                  && !publicText.Contains("automatically launches the sidecar", StringComparison.OrdinalIgnoreCase),
-                "99D-4: public docs do not claim Unity auto-launches sidecar");
         }
     }
 

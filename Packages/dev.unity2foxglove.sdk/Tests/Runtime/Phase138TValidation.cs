@@ -121,29 +121,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraPublisherApiSurface()
         {
-            var source = ReadCameraPublisherSources();
-            Check(!string.IsNullOrWhiteSpace(source), "138T-3A: Camera publisher source file exists");
-            if (string.IsNullOrWhiteSpace(source))
-                return;
-
-            Check(source.Contains("public event Action<SensorRawImageFrame> SensorRawImageReady;", StringComparison.Ordinal),
-                "138T-3B: FoxgloveCameraPublisher exposes SensorRawImageReady event");
-            Check(source.Contains("public string SensorCameraRawImageTopic => ResolveSensorCameraRawImageTopic();", StringComparison.Ordinal),
-                "138T-3C: FoxgloveCameraPublisher exposes the ROS-free raw Provider topic");
-            Check(source.Contains("private bool HasSensorRawImageDemand()", StringComparison.Ordinal),
-                "138T-3D: FoxgloveCameraPublisher checks raw demand with event presence");
-            Check(source.Contains("private string ResolveSensorCameraRawImageTopic()", StringComparison.Ordinal),
-                "138T-3E: FoxgloveCameraPublisher resolves raw topic");
-            Check(!source.Contains("_publishStandardRos2RawImage", StringComparison.Ordinal)
-                  && source.Contains("SensorRawImageReady != null", StringComparison.Ordinal),
-                "138T-3F: raw output demand is owned by the neutral event rather than a ROS flag");
-            Check(source.Contains("_sensorCameraRawImageTopic", StringComparison.Ordinal),
-                "138T-3G: FoxgloveCameraPublisher stores raw topic override");
-            Check(source.Contains("PublishRawFrame(", StringComparison.Ordinal),
-                "138T-3H: FoxgloveCameraPublisher builds and emits raw DTO");
-            Check(source.Contains("LogRawBandwidthWarningIfNeeded();", StringComparison.Ordinal),
-                "138T-3I: FoxgloveCameraPublisher logs raw bandwidth warning when raw output is active");
-
+            // 138T-3A..3I are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
             var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             Check(editor.Contains("\"Provider Payload\"", StringComparison.Ordinal)
                   && !editor.Contains("Publish Raw Image DDS", StringComparison.Ordinal)
@@ -168,14 +146,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RawOnlyWiringDoesNotForceJpegOrCompressedDefaults()
         {
-            var source = ReadCameraPublisherSources();
+            // 138T-4A and 138T-4B are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
             var resolverSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
 
-            Check(source.Contains("var publishJpegFrame = publishWebSocket || publishProvider || publishNativeFrame;", StringComparison.Ordinal),
-                "138T-4A: camera publisher tracks JPEG demand separately from raw demand");
-            Check(source.Contains("if (!publishJpegFrame)", StringComparison.Ordinal)
-                  && source.Contains("PublishRawFrame(frameBytes, identity, takeOwnership: true);", StringComparison.Ordinal),
-                "138T-4B: raw-only camera readbacks publish raw frames without forcing JPEG encode");
             Check(resolverSource.Contains("if (string.IsNullOrWhiteSpace(topic) || topic == activeDefaultTopic)", StringComparison.Ordinal)
                   && resolverSource.Contains("topic = ResolveCompressedImageTopic(profile, activeDefaultTopic);", StringComparison.Ordinal),
                 "138T-4C: raw-only profile defaults do not rewrite the compressed/WebSocket topic");
