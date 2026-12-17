@@ -6,6 +6,10 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
@@ -36,10 +40,15 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var path = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/SessionFactory.cs";
             Check(File.Exists(path), "137F-1: SessionFactory.cs exists");
-            var content = PhaseValidationSourceHelpers.ReadRequiredRepoText(path);
-            Check(content.Contains("internal static class SessionFactory"),
+            var root = CSharpSyntaxTree.ParseText(PhaseValidationSourceHelpers.ReadRequiredRepoText(path)).GetRoot();
+            var cls = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
+                .FirstOrDefault(c => c.Identifier.ValueText == "SessionFactory");
+            Check(cls != null
+                  && cls.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword))
+                  && cls.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)),
                 "137F-2: SessionFactory is internal static class");
-            Check(content.Contains("FoxgloveSession Create("),
+            Check(cls != null && cls.Members.OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "Create" && m.ReturnType.ToString() == "FoxgloveSession"),
                 "137F-3: SessionFactory.Create method exists");
         }
 
@@ -47,30 +56,47 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var path = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayOrchestrator.cs";
             Check(File.Exists(path), "137F-4: ReplayOrchestrator.cs exists");
-            var content = PhaseValidationSourceHelpers.ReadRequiredRepoText(path);
-            Check(content.Contains("internal class ReplayOrchestrator"),
+            var root = CSharpSyntaxTree.ParseText(PhaseValidationSourceHelpers.ReadRequiredRepoText(path)).GetRoot();
+            var cls = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
+                .FirstOrDefault(c => c.Identifier.ValueText == "ReplayOrchestrator");
+            Check(cls != null && cls.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword)),
                 "137F-5: ReplayOrchestrator is internal class");
-            Check(content.Contains("void Attach("), "137F-6: Attach method exists");
-            Check(content.Contains("void Detach("), "137F-7: Detach method exists");
+            Check(cls != null && cls.Members.OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "Attach" && m.ReturnType.ToString() == "void"),
+                "137F-6: Attach method exists");
+            Check(cls != null && cls.Members.OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "Detach" && m.ReturnType.ToString() == "void"),
+                "137F-7: Detach method exists");
         }
 
         private static void VerifyTickCoordinatorExists()
         {
             var path = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs";
             Check(File.Exists(path), "137F-8: TickCoordinator.cs exists");
-            var content = PhaseValidationSourceHelpers.ReadRequiredRepoText(path);
-            Check(content.Contains("internal class TickCoordinator"),
+            var root = CSharpSyntaxTree.ParseText(PhaseValidationSourceHelpers.ReadRequiredRepoText(path)).GetRoot();
+            var cls = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
+                .FirstOrDefault(c => c.Identifier.ValueText == "TickCoordinator");
+            Check(cls != null && cls.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword)),
                 "137F-9: TickCoordinator is internal class");
-            Check(content.Contains("void Tick("), "137F-10: Tick method exists");
+            Check(cls != null && cls.Members.OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "Tick" && m.ReturnType.ToString() == "void"),
+                "137F-10: Tick method exists");
         }
 
         private static void VerifyFoxgloveRuntimeDelegates()
         {
             var path = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs";
-            var content = PhaseValidationSourceHelpers.ReadRequiredRepoText(path);
-            Check(content.Contains("_replayOrchestrator"), "137F-11: FoxgloveRuntime uses ReplayOrchestrator");
-            Check(content.Contains("_tickCoordinator"), "137F-12: FoxgloveRuntime uses TickCoordinator");
-            Check(content.Contains("SessionFactory.Create("), "137F-13: Start() delegates to SessionFactory");
+            var root = CSharpSyntaxTree.ParseText(PhaseValidationSourceHelpers.ReadRequiredRepoText(path)).GetRoot();
+            var fieldNames = root.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                .SelectMany(f => f.Declaration.Variables.Select(v => v.Identifier.ValueText))
+                .ToArray();
+            Check(fieldNames.Any(n => string.Equals(n, "_replayOrchestrator", StringComparison.Ordinal)),
+                "137F-11: FoxgloveRuntime uses ReplayOrchestrator");
+            Check(fieldNames.Any(n => string.Equals(n, "_tickCoordinator", StringComparison.Ordinal)),
+                "137F-12: FoxgloveRuntime uses TickCoordinator");
+            Check(root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("SessionFactory.Create"))),
+                "137F-13: Start() delegates to SessionFactory");
         }
 
         private static void VerifyNoCircularDependency()
@@ -122,25 +148,32 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var orchestratorPath =
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayOrchestrator.cs";
-            var content = PhaseValidationSourceHelpers.ReadRequiredRepoText(orchestratorPath);
+            var attachMethod = CSharpSyntaxTree.ParseText(PhaseValidationSourceHelpers.ReadRequiredRepoText(orchestratorPath))
+                .GetRoot()
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "Attach");
 
-            // Verify field writes happen before event subscriptions
-            var forwardsIndex = content.IndexOf("_replayForwarder = replayForwarder;", StringComparison.Ordinal);
-            var subscribeIndex = content.IndexOf("replay.OnReplayMessage += replayForwarder;", StringComparison.Ordinal);
-            Check(forwardsIndex >= 0 && subscribeIndex >= 0 && forwardsIndex < subscribeIndex,
+            var forwarderWrite = attachMethod.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .FirstOrDefault(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_replayForwarder = replayForwarder")));
+            var subscribeEvent = attachMethod.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .FirstOrDefault(a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("replay.OnReplayMessage += replayForwarder")));
+            Check(forwarderWrite != null && subscribeEvent != null && forwarderWrite.SpanStart < subscribeEvent.SpanStart,
                 "137F-20: field writes before event subscription in Attach");
 
-            // Verify try/catch with Detach rollback
-            var catchIndex = content.IndexOf("catch", subscribeIndex, StringComparison.Ordinal);
+            var catchClause = attachMethod.DescendantNodes().OfType<CatchClauseSyntax>()
+                .FirstOrDefault(c => subscribeEvent != null && c.SpanStart > subscribeEvent.SpanStart);
+            var catchIndex = catchClause?.SpanStart ?? -1;
             var detachRollback = catchIndex >= 0
-                ? content.IndexOf("Detach(replay);", catchIndex, StringComparison.Ordinal)
+                ? (catchClause.Block.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .FirstOrDefault(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("Detach(replay)")))?.SpanStart ?? -1)
                 : -1;
             Check(catchIndex >= 0 && detachRollback >= 0,
                 "137F-21: Attach rolls back with Detach on subscription failure");
 
-            // Verify RegisterChannels before event wiring
-            var channelsIndex = content.IndexOf("RegisterChannels(session);", StringComparison.Ordinal);
-            Check(channelsIndex >= 0 && channelsIndex < forwardsIndex,
+            var registerChannels = attachMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .FirstOrDefault(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("replay.RegisterChannels(session)")));
+            Check(registerChannels != null && forwarderWrite != null && registerChannels.SpanStart < forwarderWrite.SpanStart,
                 "137F-22: RegisterChannels before event wiring in Attach");
         }
 

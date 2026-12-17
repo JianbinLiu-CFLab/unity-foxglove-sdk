@@ -7,6 +7,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -98,8 +100,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs"
             };
 
+            var forbiddenDropCondition = SyntaxFactory.ParseExpression(
+                "_outputCount >= _maxOutputQueue && _outputAccessUnits.TryDequeue(out _)");
             Check(sidecarFiles.All(path =>
-                !ReadRepoText(path).Contains("while (_outputCount >= _maxOutputQueue && _outputAccessUnits.TryDequeue(out _))", StringComparison.Ordinal)),
+                !CSharpSyntaxTree.ParseText(ReadRepoText(path)).GetRoot()
+                    .DescendantNodes()
+                    .OfType<WhileStatementSyntax>()
+                    .Any(loop => SyntaxFactory.AreEquivalent(loop.Condition, forbiddenDropCondition))),
                 "172-7: encoded video output queues do not silently drop old completed access units");
 
             var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");

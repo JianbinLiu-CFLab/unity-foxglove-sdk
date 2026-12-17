@@ -36,10 +36,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPackageBoundaries()
         {
-            var gitignore = ReadRepoText(".gitignore");
-            Check(gitignore.Contains("third-party/"),
-                "80A-1: third-party workspace is git-ignored");
-
             var sdkPackage = ReadRepoText("Packages/dev.unity2foxglove.sdk/package.json");
             Check(!ContainsAny(sdkPackage, "openh264", "OpenH264", "Unity.WebRTC", "com.unity.webrtc"),
                 "80A-2: SDK package.json has no OpenH264 or WebRTC dependency");

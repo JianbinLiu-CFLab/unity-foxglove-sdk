@@ -6,6 +6,9 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -70,13 +73,21 @@ namespace Unity.FoxgloveSDK.Tests
             var source = PhaseValidationSourceHelpers.ReadRemoteMcapHttpRouterSources();
             var parse = ExtractMethodBody(source, "private static bool TryParseIsoUtcNs(string value, out ulong nanoseconds)");
 
-            Check(parse.Contains("value.AsSpan(0, value.Length - 1)", StringComparison.Ordinal)
-                  && parse.Contains("withoutZone.Slice(0, dot)", StringComparison.Ordinal)
-                  && parse.Contains("ReadOnlySpan<char>.Empty", StringComparison.Ordinal),
+            var parseNode = CSharpSyntaxTree.ParseText(source).GetRoot()
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "TryParseIsoUtcNs");
+            var parseCalls = parseNode.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var parseMemberNames = parseNode.DescendantNodes().OfType<SimpleNameSyntax>().Select(n => n.Identifier.ValueText).ToArray();
+
+            Check(parseCalls.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("value.AsSpan(0, value.Length - 1)")))
+                  && parseCalls.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("withoutZone.Slice(0, dot)")))
+                  && parseNode.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                      .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("ReadOnlySpan<char>.Empty"))),
                 "164-55D-1: ISO timestamp parser uses span slices instead of Substring");
-            Check(!parse.Contains("Substring", StringComparison.Ordinal)
-                  && !parse.Contains("PadRight", StringComparison.Ordinal)
-                  && !parse.Contains("ulong.Parse", StringComparison.Ordinal),
+            Check(!parseMemberNames.Any(s => string.Equals(s, "Substring", StringComparison.Ordinal))
+                  && !parseMemberNames.Any(s => string.Equals(s, "PadRight", StringComparison.Ordinal))
+                  && !parseCalls.Any(c => SyntaxFactory.AreEquivalent(c.Expression, SyntaxFactory.ParseExpression("ulong.Parse"))),
                 "164-55D-2: ISO timestamp parser avoids intermediate fraction strings");
         }
 

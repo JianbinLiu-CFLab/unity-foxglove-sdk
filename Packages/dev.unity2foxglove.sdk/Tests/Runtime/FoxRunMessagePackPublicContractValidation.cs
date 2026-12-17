@@ -6,6 +6,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using Unity.FoxgloveSDK.Components;
 
 namespace Unity.FoxgloveSDK.Tests
@@ -57,8 +58,11 @@ namespace Unity.FoxgloveSDK.Tests
             };
             foreach (var path in documentationPaths)
             {
+                var docWords = Read(path).Split(
+                    new[] { ' ', '\t', '\r', '\n', '`', '*', '_', '(', ')', '[', ']', '{', '}', '.', ',', ':', ';', '/', '\\', '"', '\'', '-', '#', '<', '>' },
+                    StringSplitOptions.RemoveEmptyEntries);
                 Check(
-                    Read(path).Contains("MessagePack", StringComparison.OrdinalIgnoreCase),
+                    docWords.Any(word => string.Equals(word, "MessagePack", StringComparison.OrdinalIgnoreCase)),
                     "185A-doc: " + path + " includes MessagePack in its maintained FoxRun surface");
             }
 

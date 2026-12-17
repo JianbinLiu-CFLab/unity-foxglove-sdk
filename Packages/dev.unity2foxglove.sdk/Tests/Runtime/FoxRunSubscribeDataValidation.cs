@@ -5,6 +5,7 @@
 // Purpose: Public regression guards for Phase176 Subscribe Data and FoxRun Publish panel contracts.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -242,15 +243,27 @@ namespace Unity.FoxgloveSDK.Tests
             var services = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.FoxServices.cs");
             var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
 
+            var editorRoot = CSharpSyntaxTree.ParseText(editorSources).GetRoot();
+            var editorHasDataTransportSubsection = editorRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Any(m => string.Equals(m.Identifier.ValueText, "DrawDataTransportSubsection", StringComparison.Ordinal));
+            var editorLiterals = new HashSet<string>(
+                editorRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                    .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
+                    .Select(l => l.Token.ValueText),
+                StringComparer.Ordinal);
+            var editorTokens = new HashSet<string>(
+                editorRoot.DescendantTokens().Select(t => t.ValueText),
+                StringComparer.Ordinal);
+
             Check(main.Contains("DrawSection(\"Data Transport\"", StringComparison.Ordinal)
                   && !main.Contains("DrawSection(\"Subscribe Data\"", StringComparison.Ordinal)
                   && main.IndexOf("DrawSection(\"Data Transport\"", StringComparison.Ordinal)
                      < main.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal)
                   && main.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal)
                      < main.IndexOf("DrawSection(\"FoxServices\"", StringComparison.Ordinal)
-                  && editorSources.Contains("DrawDataTransportSubsection", StringComparison.Ordinal)
-                  && editorSources.Contains("\"Publish Data\"", StringComparison.Ordinal)
-                  && editorSources.Contains("\"Subscribe Data\"", StringComparison.Ordinal)
+                  && editorHasDataTransportSubsection
+                  && editorLiterals.Any(s => string.Equals(s, "Publish Data", StringComparison.Ordinal))
+                  && editorLiterals.Any(s => string.Equals(s, "Subscribe Data", StringComparison.Ordinal))
                   && !main.Contains("DrawSection(\"FoxRun\"", StringComparison.Ordinal)
                   && subscribe.Contains("\"_foxRunSubscribeTransportId\"", StringComparison.Ordinal)
                   && subscribe.Contains("DrawSubscribeTransportSelection(source, \"Source\")", StringComparison.Ordinal)
@@ -277,9 +290,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && bridgeDrawer.Contains("\"ROS 2 Bridge\"", StringComparison.Ordinal)
                   && bridgeDrawer.Contains("FoxRunTransportCapabilities.Publish", StringComparison.Ordinal)
                   && bridgeDrawer.Contains("FoxRunTransportCapabilities.Subscribe", StringComparison.Ordinal)
-                  && !editorSources.Contains("FoxRunEndpointEditorLabels", StringComparison.Ordinal)
-                  && !editorSources.Contains("_ros2NativeEnabled", StringComparison.Ordinal)
-                  && !editorSources.Contains("_ros2BridgeEnabled", StringComparison.Ordinal),
+                  && !editorTokens.Any(s => string.Equals(s, "FoxRunEndpointEditorLabels", StringComparison.Ordinal))
+                  && !editorTokens.Any(s => string.Equals(s, "_ros2NativeEnabled", StringComparison.Ordinal))
+                  && !editorTokens.Any(s => string.Equals(s, "_ros2BridgeEnabled", StringComparison.Ordinal)),
                 "176C-1: Inspector exposes one neutral publish-ID collection and one neutral subscribe-ID source while Provider drawers own display names and directional capabilities");
             Check(services.Contains("FoxRun Runtime Topics", StringComparison.Ordinal)
                   && services.Contains("DrawFoxRunTopicSummaryHeader", StringComparison.Ordinal)

@@ -372,14 +372,25 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.sdk/Samples~"
             };
 
+            var coreForbiddenTokens = CoreProductionForbiddenTokens().ToArray();
             var coreHits = coreProductionRoots
                 .SelectMany(ExistingTextFilesOrSingleFile)
                 .SelectMany(path =>
                 {
                     var text = File.ReadAllText(path);
-                    var forbidden = Path.GetExtension(path).Equals(".cs", StringComparison.OrdinalIgnoreCase)
-                        ? PhaseRos2ForUnityValidationHelpers.FindHardR2fuCSharpIdentifiers(text, CoreProductionForbiddenTokens())
-                        : CoreProductionForbiddenTokens().Where(token => text.Contains(token, StringComparison.Ordinal));
+                    IEnumerable<string> forbidden;
+                    if (Path.GetExtension(path).Equals(".cs", StringComparison.OrdinalIgnoreCase))
+                    {
+                        forbidden = PhaseRos2ForUnityValidationHelpers.FindHardR2fuCSharpIdentifiers(text, coreForbiddenTokens);
+                    }
+                    else
+                    {
+                        forbidden = PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(
+                                text, "__CORE_PRODUCTION_NO_R2FU_DEFINE__", coreForbiddenTokens, out var violation)
+                            ? Array.Empty<string>()
+                            : new[] { violation };
+                    }
+
                     return forbidden
                         .Select(token => Rel(path) + " -> " + token);
                 })
@@ -389,12 +400,14 @@ namespace Unity.FoxgloveSDK.Tests
                 "132G-1: core SDK production surface has no hard R2FU or standard ROS2 message references"
                 + (coreHits.Count == 0 ? string.Empty : " (" + string.Join(", ", coreHits) + ")"));
 
+            var optionalForbiddenTokens = OptionalRuntimeForbiddenTokens().ToArray();
             var optionalRuntimeHits = ExistingTextFilesOrSingleFile(OptionalPackage + "/Runtime")
                 .Where(path =>
                 {
                     var text = File.ReadAllText(path);
-                    return OptionalRuntimeForbiddenTokens().Any(token => text.Contains(token, StringComparison.Ordinal))
-                           && !AllR2fuReferencesAreGuarded(text);
+                    return !PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(
+                               text, R2fuDefine, optionalForbiddenTokens, out _)
+                           || !AllR2fuReferencesAreGuarded(text);
                 })
                 .Select(Rel)
                 .ToList();

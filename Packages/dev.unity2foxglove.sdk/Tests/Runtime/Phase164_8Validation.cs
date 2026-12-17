@@ -1,5 +1,9 @@
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -23,15 +27,19 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyReplayEngineSnapshotAndHistoryReuse()
         {
             var engine = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var snapshot = SourceMethod(engine, "public List<McapMessage> Snapshot");
-            var history = SourceMethod(engine, "public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages)");
+            var snapshot = PhaseValidationSourceHelpers.SourceMethod(engine, "public List<McapMessage> Snapshot");
+            var entry = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
+                PhaseValidationSourceHelpers.SourceMethod(engine, "public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages)"));
+            var history = PhaseValidationSourceHelpers.SourceMethod(engine, "public List<McapMessage> History( ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages, ISet<ushort> channelFilter)");
 
             Check(engine.Contains("_snapshotLatestByChannel", StringComparison.Ordinal)
                   && snapshot.Contains("var latestByChannel = _snapshotLatestByChannel", StringComparison.Ordinal)
                   && snapshot.Contains("latestByChannel.Clear()", StringComparison.Ordinal)
                   && !snapshot.Contains("new Dictionary<ushort, McapMessage>", StringComparison.Ordinal),
                 "164-8A-1: replay snapshots reuse the latest-by-channel dictionary");
-            Check(history.Contains("result.Add(new McapMessage", StringComparison.Ordinal)
+            Check(SyntaxFactory.AreEquivalent(entry.ExpressionBody?.Expression,
+                      SyntaxFactory.ParseExpression("History(fromTimeNs, toTimeNs, result, maxMessages, null)"))
+                  && history.Contains("result.Add(new McapMessage", StringComparison.Ordinal)
                   && history.Contains("result.Sort(CompareMessages)", StringComparison.Ordinal)
                   && history.Contains("TrimHistoryToLatestMessages(result, maxMessages)", StringComparison.Ordinal)
                   && !history.Contains("result.Insert(", StringComparison.Ordinal)
@@ -42,9 +50,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCursorEndpointHotPostPathAvoidsTransientBuffers()
         {
             var endpoint = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var readBody = SourceMethod(endpoint, "private string ReadBody");
-            var handle = SourceMethod(endpoint, "private void Handle");
-            var tryWriteBytes = SourceMethod(endpoint, "private void TryWrite(HttpListenerContext context, int statusCode, byte[] bytes, CorsDecision cors)");
+            var readBody = PhaseValidationSourceHelpers.SourceMethod(endpoint, "private string ReadBody");
+            var handle = PhaseValidationSourceHelpers.SourceMethod(endpoint, "private void Handle");
+            var tryWriteBytes = PhaseValidationSourceHelpers.SourceMethod(endpoint, "private void TryWrite(HttpListenerContext context, int statusCode, byte[] bytes, CorsDecision cors)");
 
             Check(endpoint.Contains("AcceptedCursorResponseBytes", StringComparison.Ordinal)
                   && handle.Contains("result.Success && string.Equals(result.Message, \"Cursor accepted.\"", StringComparison.Ordinal)
@@ -70,9 +78,13 @@ namespace Unity.FoxgloveSDK.Tests
             var queue = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
             var replay = PhaseValidationSourceHelpers.ReadReplayControllerSources();
 
+            var hasTimeFrameBuffer = CSharpSyntaxTree.ParseText(replay).GetRoot()
+                .DescendantTokens()
+                .Any(token => token.IsKind(SyntaxKind.IdentifierToken)
+                    && string.Equals(token.ValueText, "_timeFrameBuffer", StringComparison.Ordinal));
             Check(queue.Contains("Payload = payload ?? Array.Empty<byte>()", StringComparison.Ordinal)
                   && session.Contains("BroadcastReplayBinary(byte[] data)", StringComparison.Ordinal)
-                  && !replay.Contains("_timeFrameBuffer", StringComparison.Ordinal),
+                  && !hasTimeFrameBuffer,
                 "164-8C: replay time frames do not reuse a mutable buffer while transport queues retain payload references");
         }
 
@@ -82,32 +94,6 @@ namespace Unity.FoxgloveSDK.Tests
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-8\"", StringComparison.Ordinal), "164-8D-1: validation registry exposes Phase164-8");
             Check(project.Contains("Phase164_8Validation.cs", StringComparison.Ordinal), "164-8D-2: runtime validation project compiles Phase164-8");
-        }
-
-        private static string SourceMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                throw new InvalidOperationException("Missing method: " + signature);
-
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                throw new InvalidOperationException("Missing method body: " + signature);
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unterminated method: " + signature);
         }
 
         private static string ReadRepoText(string relativePath)

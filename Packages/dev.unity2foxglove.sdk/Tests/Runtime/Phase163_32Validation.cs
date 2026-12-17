@@ -213,13 +213,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/StreamingAssets/Ros2ForUnity/share/rmw_zenoh_cpp/config/DEFAULT_RMW_ZENOH_SESSION_CONFIG.json5",
             })
             {
-                var config = ReadRepoText(relativePath);
-                var adminspace = config.Substring(config.IndexOf("adminspace:", StringComparison.Ordinal));
-                Check(config.Contains("exit_on_failure: false", StringComparison.Ordinal)
-                      && config.Contains("max_message_size: 134217728", StringComparison.Ordinal)
-                      && !config.Contains("max_message_size: 1073741824", StringComparison.Ordinal)
-                      && adminspace.Contains("enabled: false", StringComparison.Ordinal)
-                      && adminspace.Contains("read: false", StringComparison.Ordinal),
+                Check(R2fuLyricalRuntimePackageValidation.ZenohSessionDefaultsMatch(ReadRepoText(relativePath)),
                     "163-32G-session: Lyrical Zenoh session defaults are non-fatal, bounded, and adminspace-off for " + relativePath);
             }
         }

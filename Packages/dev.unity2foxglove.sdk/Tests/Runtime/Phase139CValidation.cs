@@ -7,6 +7,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -69,9 +72,17 @@ namespace Unity.FoxgloveSDK.Tests
             Check(manager.Contains("_enableRemoteMcapFileServer", StringComparison.Ordinal)
                   && manager.Contains("_remoteMcapFileServerPort = 8891", StringComparison.Ordinal),
                 "139C-3A: manager owns built-in Remote files server settings");
-            Check(server.Contains("RemoteMcapHttpServer.Start", StringComparison.Ordinal)
-                  && server.Contains("StopRemoteMcapFileServer", StringComparison.Ordinal)
-                  && server.Contains("BuildRemoteMcapFileUrl", StringComparison.Ordinal),
+            var serverRoot = CSharpSyntaxTree.ParseText(server).GetRoot();
+            var startsRemoteServer = serverRoot.DescendantNodes()
+                .OfType<MemberAccessExpressionSyntax>()
+                .Any(access => SyntaxFactory.AreEquivalent(access, SyntaxFactory.ParseExpression("RemoteMcapHttpServer.Start")));
+            var hasStopRemoteServer = serverRoot.DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Any(m => string.Equals(m.Identifier.ValueText, "StopRemoteMcapFileServer", StringComparison.Ordinal));
+            var hasBuildRemoteUrl = serverRoot.DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Any(m => string.Equals(m.Identifier.ValueText, "BuildRemoteMcapFileUrl", StringComparison.Ordinal));
+            Check(startsRemoteServer && hasStopRemoteServer && hasBuildRemoteUrl,
                 "139C-3B: manager lifecycle starts and stops the Remote files server");
             Check(editor.Contains("Foxglove Timeline Replay", StringComparison.Ordinal)
                   && editor.Contains("Foxglove as Replay Timeline", StringComparison.Ordinal)

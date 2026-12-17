@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -48,12 +49,14 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var scenePath in SmokeScenePaths)
             {
-                var scene = Read(scenePath);
-                Check(scene.Contains("m_AmbientMode: 3", StringComparison.Ordinal),
+                var sceneLines = Read(scenePath).Replace("\r\n", "\n").Split('\n')
+                    .Select(line => line.Trim())
+                    .ToArray();
+                Check(sceneLines.Any(line => string.Equals(line, "m_AmbientMode: 3", StringComparison.Ordinal)),
                     "164-36D-1: " + scenePath + " uses color ambient instead of skybox ambient");
-                Check(scene.Contains("m_EnableBakedLightmaps: 0", StringComparison.Ordinal),
+                Check(sceneLines.Any(line => string.Equals(line, "m_EnableBakedLightmaps: 0", StringComparison.Ordinal)),
                     "164-36D-2: " + scenePath + " disables baked lightmaps without lighting data");
-                Check(scene.Contains("m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}", StringComparison.Ordinal),
+                Check(sceneLines.Any(line => string.Equals(line, "m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}", StringComparison.Ordinal)),
                     "164-36D-3: " + scenePath + " still has no baked lighting data asset");
             }
         }

@@ -8,6 +8,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -139,28 +141,34 @@ namespace Unity.FoxgloveSDK.Tests
             var evidenceRoot = Environment.GetEnvironmentVariable("PHASE185_EVIDENCE_ROOT");
             if (string.IsNullOrWhiteSpace(evidenceRoot))
             {
-                var ignore = Read(".gitignore").Replace('\\', '/');
-                var descriptorConstants = Read(
+                var ignoreLines = Read(".gitignore").Replace('\\', '/').Replace("\r\n", "\n").Split('\n')
+                    .Select(line => line.Trim())
+                    .ToArray();
+                var descriptorRoot = CSharpSyntaxTree.ParseText(Read(
                     "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/"
-                    + "FoxRunGenerationDescriptorConstants.cs");
+                    + "FoxRunGenerationDescriptorConstants.cs")).GetRoot();
+                var hasDescriptorFileName = descriptorRoot.DescendantNodes()
+                    .OfType<VariableDeclaratorSyntax>()
+                    .Any(v => string.Equals(v.Identifier.ValueText, "DescriptorFileName", StringComparison.Ordinal)
+                        && v.Initializer?.Value is LiteralExpressionSyntax lit
+                        && string.Equals(lit.Token.ValueText, "foxrun.generation-descriptor.json", StringComparison.Ordinal));
                 var manifestWriter = Read(
                     "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs");
-                var batchCommand = Read(
-                    "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/"
-                    + "FoxRunMessagePackArtifactBatchCommand.cs");
+                var batchRoot = CSharpSyntaxTree.ParseText(
+                    Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunMessagePackArtifactBatchCommand.cs"),
+                    CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR")).GetRoot();
+                var invokesGenerator = batchRoot.DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Any(call => SyntaxFactory.AreEquivalent(
+                        call.Expression,
+                        SyntaxFactory.ParseExpression("FoxrunCodeGenerator.GenerateSourceFiles")));
                 Check(
-                    ignore.Contains(
-                        "Unity2Foxglove/Assets/Generated/FoxRun/",
-                        StringComparison.Ordinal)
-                    && descriptorConstants.Contains(
-                        "DescriptorFileName = \"foxrun.generation-descriptor.json\"",
-                        StringComparison.Ordinal)
+                    ignoreLines.Any(line => string.Equals(line, "Unity2Foxglove/Assets/Generated/FoxRun/", StringComparison.Ordinal))
+                    && hasDescriptorFileName
                     && manifestWriter.Contains(
                         "ManifestJsonFileName = \"foxrun.manifest.json\"",
                         StringComparison.Ordinal)
-                    && batchCommand.Contains(
-                        "FoxrunCodeGenerator.GenerateSourceFiles",
-                        StringComparison.Ordinal),
+                    && invokesGenerator,
                     "185E-6: clean checkout delegates ignored descriptor and manifest proof to the required Unity batch gate");
                 return;
             }
@@ -273,14 +281,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static int Count(string source, string value)
         {
-            var count = 0;
-            var offset = 0;
-            while ((offset = source.IndexOf(value, offset, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                offset += value.Length;
-            }
-            return count;
+            if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(value))
+                return 0;
+
+            return source.Split(new[] { value }, StringSplitOptions.None).Length - 1;
         }
 
         private static bool FileBytesEqual(string left, string right)

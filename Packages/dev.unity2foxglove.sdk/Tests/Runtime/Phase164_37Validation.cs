@@ -1,4 +1,6 @@
 using System;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -71,27 +73,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string MethodBody(string source, string signature)
         {
-            var signatureStart = source.IndexOf(signature, StringComparison.Ordinal);
-            if (signatureStart < 0)
-                throw new Exception("[FAIL] missing method signature: " + signature);
-
-            var bodyStart = source.IndexOf('{', signatureStart);
-            if (bodyStart < 0)
-                throw new Exception("[FAIL] missing method body: " + signature);
-
-            var depth = 0;
-            for (var i = bodyStart; i < source.Length; i++)
-            {
-                if (source[i] == '{') depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(bodyStart, i - bodyStart + 1);
-                }
-            }
-
-            throw new Exception("[FAIL] unterminated method body: " + signature);
+            var declaration = PhaseValidationSourceHelpers.SourceMethod(source, signature);
+            var method = SyntaxFactory.ParseMemberDeclaration(declaration)
+                as MethodDeclarationSyntax;
+            return method?.Body?.ToString() ?? throw new InvalidOperationException("Expected a block body: " + signature);
         }
 
         private static string Read(string relativePath)

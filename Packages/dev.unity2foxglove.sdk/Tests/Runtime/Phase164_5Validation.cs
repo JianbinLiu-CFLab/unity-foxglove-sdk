@@ -1,5 +1,8 @@
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -24,14 +27,23 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyBroadcastPathsAvoidPerClientEncodingAndSnapshots()
         {
             var backend = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            var broadcastText = SourceMethod(backend, "public void BroadcastText(string json)");
-            var broadcastBinary = SourceMethod(backend, "public void BroadcastBinary(byte[] data)");
+            var broadcastText = PhaseValidationSourceHelpers.SourceMethod(backend, "public void BroadcastText(string json)");
+            var broadcastBinary = PhaseValidationSourceHelpers.SourceMethod(backend, "public void BroadcastBinary(byte[] data)");
 
-            Check(broadcastText.Contains("Encoding.UTF8.GetBytes(json ?? string.Empty)", StringComparison.Ordinal)
-                  && broadcastText.Contains("conn.SendTextEncoded", StringComparison.Ordinal),
+            var broadcastTextNode = SyntaxFactory.ParseMemberDeclaration(broadcastText) as MethodDeclarationSyntax;
+            var broadcastBinaryNode = SyntaxFactory.ParseMemberDeclaration(broadcastBinary) as MethodDeclarationSyntax;
+
+            Check(broadcastTextNode != null
+                  && broadcastTextNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("Encoding.UTF8.GetBytes(json ?? string.Empty)")))
+                  && broadcastTextNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("conn.SendTextEncoded"))),
                 "164-5A-1: text broadcasts encode once and enqueue pre-encoded frames");
-            Check(!broadcastText.Contains("_clients.ToArray()", StringComparison.Ordinal)
-                  && !broadcastBinary.Contains("_clients.ToArray()", StringComparison.Ordinal),
+            Check(broadcastTextNode != null && broadcastBinaryNode != null
+                  && !broadcastTextNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_clients.ToArray()")))
+                  && !broadcastBinaryNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_clients.ToArray()"))),
                 "164-5A-2: broadcast text/binary paths avoid client snapshot arrays");
         }
 
@@ -39,16 +51,20 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var connection = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
             var codec = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsFrameCodec.cs");
-            var sendLoop = SourceMethod(connection, "private void SendLoop(Action onSendFailed, CancellationToken ct)");
-            var writeBatch = SourceMethod(connection, "private void WriteFrameBatch(List<QueuedFrame> frames)");
-            var writeFrame = SourceMethod(codec, "internal static void WriteFrame(Stream stream, byte opcode, byte[] payload, bool flush)");
+            var sendLoop = PhaseValidationSourceHelpers.SourceMethod(connection, "private void SendLoop(Action onSendFailed, CancellationToken ct)");
+            var writeBatch = PhaseValidationSourceHelpers.SourceMethod(connection, "private void WriteFrameBatch(List<QueuedFrame> frames)");
+            var entry = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
+                PhaseValidationSourceHelpers.SourceMethod(codec, "internal static void WriteFrame(Stream stream, byte opcode, byte[] payload, bool flush)"));
+            var writeFrame = PhaseValidationSourceHelpers.SourceMethod(codec, "internal static void WriteFrame( Stream stream, byte opcode, byte[] prefix, byte[] payload, bool flush)");
 
             Check(connection.Contains("private const int MaxSendBatchFrames", StringComparison.Ordinal)
                   && connection.Contains("private readonly List<QueuedFrame> _sendBatch", StringComparison.Ordinal)
                   && sendLoop.Contains("_sendQueue.TryDequeue(out var nextFrame)", StringComparison.Ordinal)
                   && sendLoop.Contains("WriteFrameBatch(_sendBatch)", StringComparison.Ordinal),
                 "164-5B-1: send loop drains immediately available frames into a bounded batch");
-            Check(writeBatch.Contains("_stream.Flush()", StringComparison.Ordinal)
+            Check(SyntaxFactory.AreEquivalent(entry.ExpressionBody?.Expression,
+                      SyntaxFactory.ParseExpression("WriteFrame(stream, opcode, Array.Empty<byte>(), payload, flush)"))
+                  && writeBatch.Contains("_stream.Flush()", StringComparison.Ordinal)
                   && writeBatch.Contains("WsFrameCodec.WriteFrame(_stream, frame.Opcode, frame.Payload, flush: false)", StringComparison.Ordinal)
                   && writeFrame.Contains("if (flush)", StringComparison.Ordinal),
                 "164-5B-2: send batches write frames without per-frame flush and flush once per batch");
@@ -57,7 +73,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyDataQueueClearUsesDataByteCounter()
         {
             var queue = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
-            var clear = SourceMethod(queue, "public int ClearDataFrames()");
+            var clear = PhaseValidationSourceHelpers.SourceMethod(queue, "public int ClearDataFrames()");
 
             Check(queue.Contains("private int _dataQueuedBytes;", StringComparison.Ordinal)
                   && clear.Contains("_queuedBytes -= _dataQueuedBytes;", StringComparison.Ordinal)
@@ -71,11 +87,16 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var backend = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
             var connection = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
-            var stats = SourceMethod(backend, "public TransportStatsSnapshot GetStatsSnapshot()");
-            var monotonic = SourceMethod(connection, "private static long MonotonicMilliseconds()");
+            var stats = PhaseValidationSourceHelpers.SourceMethod(backend, "public TransportStatsSnapshot GetStatsSnapshot()");
+            var monotonic = PhaseValidationSourceHelpers.SourceMethod(connection, "private static long MonotonicMilliseconds()");
 
-            Check(!stats.Contains("_clients.ToArray()", StringComparison.Ordinal)
-                  && stats.Contains("foreach (var kv in _clients)", StringComparison.Ordinal),
+            var statsNode = SyntaxFactory.ParseMemberDeclaration(stats) as MethodDeclarationSyntax;
+            Check(statsNode != null
+                  && !statsNode.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                      .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_clients.ToArray()")))
+                  && statsNode.DescendantNodes().OfType<ForEachStatementSyntax>()
+                      .Any(loop => loop.Identifier.ValueText == "kv"
+                          && SyntaxFactory.AreEquivalent(loop.Expression, SyntaxFactory.ParseExpression("_clients"))),
                 "164-5D-1: stats snapshot iterates connected clients without array snapshots");
             Check(connection.Contains("StopwatchTicksPerMillisecond", StringComparison.Ordinal)
                   && !monotonic.Contains("Stopwatch.Frequency", StringComparison.Ordinal)
@@ -90,32 +111,6 @@ namespace Unity.FoxgloveSDK.Tests
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-5\"", StringComparison.Ordinal), "164-5E-1: validation registry exposes Phase164-5");
             Check(project.Contains("Phase164_5Validation.cs", StringComparison.Ordinal), "164-5E-2: runtime validation project compiles Phase164-5");
-        }
-
-        private static string SourceMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                throw new InvalidOperationException("Missing method: " + signature);
-
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                throw new InvalidOperationException("Missing method body: " + signature);
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unterminated method: " + signature);
         }
 
         private static string ReadRepoText(string relativePath)

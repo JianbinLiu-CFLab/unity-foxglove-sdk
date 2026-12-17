@@ -7,6 +7,10 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -44,7 +48,10 @@ namespace Unity.FoxgloveSDK.Tests
             Check(generator.Contains("RelativeCertificateDirectory = \"UserSettings/Unity2Foxglove/Certificates\"", StringComparison.Ordinal)
                   && generator.Contains("Path.Combine(ProjectRoot, RelativeCertificateDirectory)", StringComparison.Ordinal),
                 "163-26A-1: local certificate generator writes under project UserSettings, not Assets or StreamingAssets");
-            Check(gitignore.Contains("UserSettings/", StringComparison.Ordinal),
+            var gitignoreLines = gitignore.Replace('\\', '/').Replace("\r\n", "\n").Split('\n')
+                .Select(line => line.Trim())
+                .ToArray();
+            Check(gitignoreLines.Any(line => line.EndsWith("UserSettings/", StringComparison.Ordinal)),
                 "163-26A-2: generated local certificate material is covered by repository gitignore");
             Check(generator.Contains("TryDelete(keyPath);", StringComparison.Ordinal)
                   && generator.Contains("TryDelete(configPath);", StringComparison.Ordinal),
@@ -162,8 +169,12 @@ namespace Unity.FoxgloveSDK.Tests
             var diagnostics = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
             var editor = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
 
+            var editorRoot = CSharpSyntaxTree.ParseText(editor).GetRoot();
+            var hasStatsSnapshotCall = editorRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("manager.GetTransportStatsSnapshot()")));
+
             Check(diagnostics.Contains("GetTransportStatsForRepaint()", StringComparison.Ordinal)
-                  && editor.Contains("manager.GetTransportStatsSnapshot()", StringComparison.Ordinal)
+                  && hasStatsSnapshotCall
                   && diagnostics.Contains("EditorGUILayout.LongField(\"Queued Bytes\"", StringComparison.Ordinal)
                   && diagnostics.Contains("EditorGUILayout.LabelField(", StringComparison.Ordinal)
                   && !diagnostics.Contains("string.Format", StringComparison.Ordinal),
@@ -200,11 +211,17 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var inspector = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
 
-            Check(inspector.Contains("Copy Web URL (with token)", StringComparison.Ordinal)
-                  && inspector.Contains("shared token query parameter", StringComparison.Ordinal),
+            var inspectorLiterals = CSharpSyntaxTree.ParseText(inspector).GetRoot()
+                .DescendantNodes().OfType<LiteralExpressionSyntax>()
+                .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
+                .Select(l => l.Token.ValueText)
+                .ToArray();
+
+            Check(inspectorLiterals.Any(s => s.IndexOf("Copy Web URL (with token)", StringComparison.Ordinal) >= 0)
+                  && inspectorLiterals.Any(s => s.IndexOf("shared token query parameter", StringComparison.Ordinal) >= 0),
                 "163-26J-1: manager Inspector labels clipboard URL copies that include the shared token");
-            Check(inspector.Contains("Certificate passwords and shared tokens entered here are serialized", StringComparison.Ordinal)
-                  && inspector.Contains("credentials that must not be committed", StringComparison.Ordinal),
+            Check(inspectorLiterals.Any(s => s.IndexOf("Certificate passwords and shared tokens entered here are serialized", StringComparison.Ordinal) >= 0)
+                  && inspectorLiterals.Any(s => s.IndexOf("credentials that must not be committed", StringComparison.Ordinal) >= 0),
                 "163-26J-2: manager Inspector warns that certificate passwords and shared tokens serialize into assets");
         }
 
