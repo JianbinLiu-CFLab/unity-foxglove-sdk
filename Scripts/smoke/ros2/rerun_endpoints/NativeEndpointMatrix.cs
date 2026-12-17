@@ -305,7 +305,17 @@ namespace Unity.FoxgloveSDK.Rerun.PlayModeTests
             if (child == null) return;
             try
             {
-                if (!child.HasExited) child.Kill();
+                if (!child.HasExited)
+                {
+                    using var tree = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "taskkill.exe",
+                        Arguments = $"/PID {child.Id} /T /F",
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                    });
+                    tree.WaitForExit(5000);
+                }
                 Assert.That(child.WaitForExit(12000));
             }
             finally { child.Dispose(); }
