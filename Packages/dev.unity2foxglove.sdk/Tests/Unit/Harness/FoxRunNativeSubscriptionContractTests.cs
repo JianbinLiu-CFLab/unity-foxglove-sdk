@@ -133,6 +133,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var forbiddenCallbackIdentifiers = new HashSet<string>(StringComparer.Ordinal)
             {
                 "FindObject",
+                "FindObjectOfType",
+                "FindObjectsOfType",
                 "FindFirstObjectByType",
                 "FindObjectsByType",
                 "GetComponent",
@@ -141,8 +143,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "CreateSubscription",
                 "SceneManager"
             };
-            Assert.DoesNotContain(onBorrowed.DescendantNodes().OfType<IdentifierNameSyntax>(), id =>
-                forbiddenCallbackIdentifiers.Contains(id.Identifier.ValueText));
+            Assert.DoesNotContain(onBorrowed.DescendantNodes().OfType<SimpleNameSyntax>(), name =>
+                forbiddenCallbackIdentifiers.Contains(name.Identifier.ValueText));
             Assert.DoesNotContain(onBorrowed.DescendantNodes().OfType<MemberAccessExpressionSyntax>(), access =>
                 SyntaxFactory.AreEquivalent(access, SyntaxFactory.ParseExpression("Debug.Log"))
                 || SyntaxFactory.AreEquivalent(access, SyntaxFactory.ParseExpression("ROS2UnityComponent.Ok")));
