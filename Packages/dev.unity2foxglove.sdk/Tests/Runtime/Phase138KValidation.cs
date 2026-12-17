@@ -92,10 +92,19 @@ namespace Unity.FoxgloveSDK.Tests
                   && videoIf.Span.End < jpegIf.SpanStart
                   && videoIf.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>().Any(r => r.Expression == null),
                 "138K-3A: video branch returns before JPEG publish preparation");
+            var qualifiedJpegCall = SyntaxFactory.ParseStatement("this.QueueJpegFrame();")
+                .DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().Single();
+            var conditionalJpegCall = SyntaxFactory.ParseStatement("pipeline?.PublishJpegFrame();")
+                .DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().Single();
             Check(videoIf != null
+                  && GetInvokedMethodName(qualifiedJpegCall) == "QueueJpegFrame"
+                  && GetInvokedMethodName(conditionalJpegCall) == "PublishJpegFrame"
                   && !videoIf.Statement.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>()
-                      .Any(call => call.Expression is SimpleNameSyntax name
-                          && (name.Identifier.ValueText == "QueueJpegFrame" || name.Identifier.ValueText == "PublishJpegFrame")),
+                      .Any(call =>
+                      {
+                          var invoked = GetInvokedMethodName(call);
+                          return invoked == "QueueJpegFrame" || invoked == "PublishJpegFrame";
+                      }),
                 "138K-3B: video failure does not invoke JPEG fallback in the same tick");
         }
 
@@ -162,6 +171,15 @@ namespace Unity.FoxgloveSDK.Tests
 
             return source.Substring(start);
         }
+
+        private static string GetInvokedMethodName(InvocationExpressionSyntax call)
+            => call.Expression switch
+            {
+                SimpleNameSyntax simple => simple.Identifier.ValueText,
+                MemberAccessExpressionSyntax member => member.Name.Identifier.ValueText,
+                MemberBindingExpressionSyntax binding => binding.Name.Identifier.ValueText,
+                _ => string.Empty
+            };
 
         private static string Read(string path) => PhaseValidationSourceHelpers.ReadRequiredRepoText(path);
 

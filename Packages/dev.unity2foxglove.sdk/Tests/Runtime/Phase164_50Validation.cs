@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -35,16 +36,24 @@ namespace Unity.FoxgloveSDK.Tests
             {
                 var root = CSharpSyntaxTree.ParseText(Read(path)).GetRoot();
                 var hasCachedField = root.DescendantNodes().OfType<FieldDeclarationSyntax>()
-                    .Any(f => f.Declaration.Type.ToString() == "Lazy<MetadataReference[]>"
+                    .Any(f => f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
+                        && f.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
+                        && f.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword))
+                        && f.Declaration.Type.ToString() == "Lazy<MetadataReference[]>"
                         && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "CachedReferences"));
                 var referencesMethod = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                    .FirstOrDefault(m => m.Identifier.ValueText == "References" && m.ParameterList.Parameters.Count == 0);
+                    .FirstOrDefault(m => m.Identifier.ValueText == "References"
+                        && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
+                        && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
+                        && m.ParameterList.Parameters.Count == 0);
                 var hasReferencesForward = referencesMethod != null
                     && referencesMethod.ReturnType.ToString() == "MetadataReference[]"
                     && referencesMethod.ExpressionBody != null
                     && SyntaxFactory.AreEquivalent(referencesMethod.ExpressionBody.Expression, SyntaxFactory.ParseExpression("CachedReferences.Value"));
                 var hasCreateReferences = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                     .Any(m => m.Identifier.ValueText == "CreateReferences"
+                        && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
+                        && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
                         && m.ReturnType.ToString() == "MetadataReference[]"
                         && m.ParameterList.Parameters.Count == 0);
                 Check(hasCachedField && hasReferencesForward && hasCreateReferences,

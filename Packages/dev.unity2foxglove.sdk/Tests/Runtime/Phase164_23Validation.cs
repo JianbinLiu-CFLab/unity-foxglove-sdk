@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -35,19 +36,20 @@ namespace Unity.FoxgloveSDK.Tests
             var serviceCandidateNode = SyntaxFactory.ParseMemberDeclaration(serviceCandidate) as MethodDeclarationSyntax;
             var extractMemberNode = SyntaxFactory.ParseMemberDeclaration(extractMember) as MethodDeclarationSyntax;
 
+            var wrongEqualZero = SyntaxFactory.ParseMemberDeclaration(
+                "private static bool WrongEqualZero(SyntaxNode node) => node is MethodDeclarationSyntax method && method.AttributeLists.Count == 0;")
+                as MethodDeclarationSyntax;
+            var wrongGreaterOrEqualZero = SyntaxFactory.ParseMemberDeclaration(
+                "private static bool WrongGreaterOrEqualZero(SyntaxNode node) => node is FieldDeclarationSyntax field && field.AttributeLists.Count >= 0;")
+                as MethodDeclarationSyntax;
+
             Check(isCandidateNode != null && serviceCandidateNode != null
-                  && isCandidateNode.DescendantNodes().OfType<BinaryExpressionSyntax>()
-                      .Any(bin => SyntaxFactory.AreEquivalent(bin.Right, SyntaxFactory.ParseExpression("0"))
-                          && bin.Left.ToString().EndsWith("AttributeLists.Count", StringComparison.Ordinal))
-                  && isCandidateNode.DescendantNodes().OfType<IdentifierNameSyntax>()
-                      .Any(id => id.Identifier.ValueText == "FieldDeclarationSyntax")
-                  && isCandidateNode.DescendantNodes().OfType<IdentifierNameSyntax>()
-                      .Any(id => id.Identifier.ValueText == "PropertyDeclarationSyntax")
-                  && serviceCandidateNode.DescendantNodes().OfType<IdentifierNameSyntax>()
-                      .Any(id => id.Identifier.ValueText == "MethodDeclarationSyntax")
-                  && serviceCandidateNode.DescendantNodes().OfType<BinaryExpressionSyntax>()
-                      .Any(bin => SyntaxFactory.AreEquivalent(bin.Right, SyntaxFactory.ParseExpression("0"))
-                          && bin.Left.ToString().EndsWith("AttributeLists.Count", StringComparison.Ordinal)),
+                  && wrongEqualZero != null && wrongGreaterOrEqualZero != null
+                  && MatchesAttributedCandidateConjunction(isCandidateNode, "FieldDeclarationSyntax")
+                  && MatchesAttributedCandidateConjunction(isCandidateNode, "PropertyDeclarationSyntax")
+                  && MatchesAttributedCandidateConjunction(serviceCandidateNode, "MethodDeclarationSyntax")
+                  && !MatchesAttributedCandidateConjunction(wrongEqualZero, "MethodDeclarationSyntax")
+                  && !MatchesAttributedCandidateConjunction(wrongGreaterOrEqualZero, "FieldDeclarationSyntax"),
                 "164-23A-1: Roslyn candidate predicates admit attributed fields, properties, and service methods");
             Check(extractMemberNode != null
                   && extractMemberNode.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>()
@@ -156,6 +158,33 @@ namespace Unity.FoxgloveSDK.Tests
                       .Any(item => item.Flag == "--phase164-23"),
                 "164-23E-1: validation registry executes Phase164-23 in the default lane");
             Check(project.Contains("Phase164_23Validation.cs", StringComparison.Ordinal), "164-23E-2: runtime validation project compiles Phase164-23");
+        }
+
+        private static bool MatchesAttributedCandidateConjunction(MethodDeclarationSyntax method, string declarationTypeName)
+        {
+            foreach (var conjunction in method.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                         .Where(bin => bin.IsKind(SyntaxKind.LogicalAndExpression)))
+            {
+                if (conjunction.Left is not IsPatternExpressionSyntax isPattern
+                    || isPattern.Pattern is not DeclarationPatternSyntax declPattern
+                    || declPattern.Type.ToString() != declarationTypeName
+                    || declPattern.Designation is not SingleVariableDesignationSyntax variable)
+                {
+                    continue;
+                }
+
+                if (conjunction.Right is BinaryExpressionSyntax comparison
+                    && comparison.IsKind(SyntaxKind.GreaterThanExpression)
+                    && SyntaxFactory.AreEquivalent(
+                        comparison.Left,
+                        SyntaxFactory.ParseExpression(variable.Identifier.ValueText + ".AttributeLists.Count"))
+                    && SyntaxFactory.AreEquivalent(comparison.Right, SyntaxFactory.ParseExpression("0")))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static int Count(string haystack, string needle)
