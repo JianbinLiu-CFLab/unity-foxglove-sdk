@@ -17,11 +17,14 @@ on:
       - "THIRD_PARTY_NOTICES.md"
       - "Packages/dev.unity2foxglove.sdk/README.md"
       - "Packages/dev.unity2foxglove.ros2forunity/README.md"
+      - "Packages/dev.unity2foxglove.rerun/README.md"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/README.md"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/en/**"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/zh/**"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/deu/**"
       - "Packages/dev.unity2foxglove.sdk/Samples~/**/README.md"
+      - "Packages/dev.unity2foxglove.rerun/Documentation~/en/**"
+      - "Packages/dev.unity2foxglove.rerun/Samples~/MultiEndpointTelemetry/README.md"
       - "Unity2Foxglove/README.md"
       - "Unity2Foxglove/Docs/**"
       - "Tools/foxglove-extensions/foxrun-publish-panel/README.md"
@@ -43,11 +46,14 @@ on:
       - "THIRD_PARTY_NOTICES.md"
       - "Packages/dev.unity2foxglove.sdk/README.md"
       - "Packages/dev.unity2foxglove.ros2forunity/README.md"
+      - "Packages/dev.unity2foxglove.rerun/README.md"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/README.md"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/en/**"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/zh/**"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/deu/**"
       - "Packages/dev.unity2foxglove.sdk/Samples~/**/README.md"
+      - "Packages/dev.unity2foxglove.rerun/Documentation~/en/**"
+      - "Packages/dev.unity2foxglove.rerun/Samples~/MultiEndpointTelemetry/README.md"
       - "Unity2Foxglove/README.md"
       - "Unity2Foxglove/Docs/**"
       - "Tools/foxglove-extensions/foxrun-publish-panel/README.md"
@@ -79,11 +85,14 @@ jobs:
             docs
             THIRD_PARTY_NOTICES.md
             "Packages/dev.unity2foxglove.sdk/README.md"
+            "Packages/dev.unity2foxglove.rerun/README.md"
             "Packages/dev.unity2foxglove.sdk/Documentation~/README.md"
             "Packages/dev.unity2foxglove.sdk/Documentation~/en"
             "Packages/dev.unity2foxglove.sdk/Documentation~/zh"
             "Packages/dev.unity2foxglove.sdk/Documentation~/deu"
             "Packages/dev.unity2foxglove.sdk/Samples~"
+            "Packages/dev.unity2foxglove.rerun/Documentation~/en"
+            "Packages/dev.unity2foxglove.rerun/Samples~/MultiEndpointTelemetry"
             "Unity2Foxglove/README.md"
             "Unity2Foxglove/Docs"
           )
@@ -129,11 +138,14 @@ jobs:
               Path("THIRD_PARTY_NOTICES.md"),
               Path("Packages/dev.unity2foxglove.sdk/README.md"),
               Path("Packages/dev.unity2foxglove.ros2forunity/README.md"),
+              Path("Packages/dev.unity2foxglove.rerun/README.md"),
               Path("Packages/dev.unity2foxglove.sdk/Documentation~/README.md"),
               Path("Packages/dev.unity2foxglove.sdk/Documentation~/en"),
               Path("Packages/dev.unity2foxglove.sdk/Documentation~/zh"),
               Path("Packages/dev.unity2foxglove.sdk/Documentation~/deu"),
               Path("Packages/dev.unity2foxglove.sdk/Samples~"),
+              Path("Packages/dev.unity2foxglove.rerun/Documentation~/en"),
+              Path("Packages/dev.unity2foxglove.rerun/Samples~/MultiEndpointTelemetry"),
               Path("Unity2Foxglove/README.md"),
               Path("Unity2Foxglove/Docs"),
               Path("Scripts"),
