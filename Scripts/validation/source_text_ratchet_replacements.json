@@ -8960,7 +8960,7 @@
       "class": "HARNESS",
       "base_signature": "7e2e7946c1947be9fcf3dd38489165df9fb4b2fa0aa8a505725b5ee0d97f9743",
       "head_signature": "65a0786e520287af6005e43d4b25a45f6b4bc6164b2e1796cf04ea072926cc1f",
-      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed pilot Class C predicates.",
+      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed Plan 230 pilot Class C predicates.",
       "replacement": "Plan230 FoxRun behavior migration harness."
     },
     {
