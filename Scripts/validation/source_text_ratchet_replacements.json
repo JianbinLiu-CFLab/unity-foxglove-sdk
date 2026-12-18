@@ -9523,7 +9523,13 @@
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataFrameLengthRejectsNegativeAndOverflowPayloads",
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataRoundTripPreservesIdentityAndPayload",
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.NullMessagePayloadProducesHeaderOnlyFrame",
-      "Unity.FoxgloveSDK.UnitTests.Mcap.Plan230McapParameterFailureContractBehaviorTests.ClockFailureDuringParameterMetadataWriteIsIsolatedAndLaterUpdateIsRecorded"
+      "Unity.FoxgloveSDK.UnitTests.Mcap.Plan230McapParameterFailureContractBehaviorTests.ClockFailureDuringParameterMetadataWriteIsIsolatedAndLaterUpdateIsRecorded",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.ExceptionPolicyKeepsRecoverableFailuresSeparateFromFatalRuntimeFailures",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.SchemaContractNormalizesInvalidRateWithoutChangingTolerance",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderEmitsAggregateShapesAndRequiredFields",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderSupportsQuaternionComponentsAndRejectsUnknownType",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.LocalServiceCallReturnsHandlerFailureAndMissingServiceStatuses"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
