@@ -8996,6 +8996,136 @@
       "head_signature": "04a5dd30e04b174bd2d526d11bee101323c74163cc76abcd5a7316517635ccb5",
       "reason": "Bind the exact Phase134-3 harness after retiring the reviewed parameter metadata Class C predicates.",
       "replacement": "Plan230 MCAP.Replay behavior migration harness."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
+      "validation_flag": "--phase134-5",
+      "class": "C",
+      "base_signature": "2411dc9f66c2e41acd1aba48d1d1d2715d30832bb3e0b252cbdef91fd6198437",
+      "head_signature": "98af6a66b9038151439370a3d41882c79138be6ebb7f4306ad73523f16990824",
+      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/Plan230FoxRunContractBehaviorTests.cs",
+          "sha256": "631d36c88cf9a9530a6c60aa8083bd0caabe1b2ab98bd172cca43a6b6b2d5646",
+          "test": "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.ExceptionPolicyKeepsRecoverableFailuresSeparateFromFatalRuntimeFailures",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
+      "validation_flag": "--phase153",
+      "class": "C",
+      "base_signature": "0f24c1877ef6f8b8a65ea49570fa22b4955e24dcc189d35f49131bd85c59d51e",
+      "head_signature": "40cea2e766abd765a0aad7690d5d3d658af5ae9f689a0586091cb8bd42ba1ee6",
+      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/Plan230FoxRunContractBehaviorTests.cs",
+          "sha256": "631d36c88cf9a9530a6c60aa8083bd0caabe1b2ab98bd172cca43a6b6b2d5646",
+          "test": "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase154Validation.cs",
+      "validation_flag": "--phase154",
+      "class": "C",
+      "base_signature": "b1327bad94542a12b9d8986230b974b9857da85f4694a3f70ab8b97d856bb79e",
+      "head_signature": "0c09389d305e1c557d9bfadadb62390f63381ea72fa4bd4532717e829f00809e",
+      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/Plan230FoxRunContractBehaviorTests.cs",
+          "sha256": "631d36c88cf9a9530a6c60aa8083bd0caabe1b2ab98bd172cca43a6b6b2d5646",
+          "test": "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderEmitsAggregateShapesAndRequiredFields",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
+      "validation_flag": "--phase155",
+      "class": "C",
+      "base_signature": "3c34fe980076e7873045fc79a6777e55e3bedea1b86db4884af3d41cc24db659",
+      "head_signature": "e3ce8fc2a973ed45b85fb0da704afa2c43f9df7b0162be4b870ce55e78f8d158",
+      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
+      "validation_flag": "--phase157",
+      "class": "C",
+      "base_signature": "5cf412b6affd16ecda5782affb62a4974fcd37124c65dbe0f44ee924ccff4451",
+      "head_signature": "b9eb08e2585d84ed3da0432e052d3048686c9614f42c1c385933c30795905ab6",
+      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/Plan230FoxRunContractBehaviorTests.cs",
+          "sha256": "631d36c88cf9a9530a6c60aa8083bd0caabe1b2ab98bd172cca43a6b6b2d5646",
+          "test": "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.LocalServiceCallReturnsHandlerFailureAndMissingServiceStatuses",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
+      "validation_flag": "--phase134-5",
+      "class": "HARNESS",
+      "base_signature": "7e2e7946c1947be9fcf3dd38489165df9fb4b2fa0aa8a505725b5ee0d97f9743",
+      "head_signature": "65a0786e520287af6005e43d4b25a45f6b4bc6164b2e1796cf04ea072926cc1f",
+      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed pilot Class C predicates.",
+      "replacement": "Plan230 FoxRun behavior migration harness."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
+      "validation_flag": "--phase153",
+      "class": "HARNESS",
+      "base_signature": "8a5a95639ee3315a2aa315d502825bdcf1a516a900feace4004130fc73cb8e20",
+      "head_signature": "3c841b3f2df2c136b8f9eb03a925fa7b2f36fe9501247d3f555907f934eb4eac",
+      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed pilot Class C predicates.",
+      "replacement": "Plan230 FoxRun behavior migration harness."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase154Validation.cs",
+      "validation_flag": "--phase154",
+      "class": "HARNESS",
+      "base_signature": "8ced41ed4a23ff17fe073447063535b93c4623c5d0c45eb20a7d1e306e311b33",
+      "head_signature": "e46ab63eabda1b9bab5fb723962ceb039fd37e5d658556cc805d6d0bc30951a1",
+      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed pilot Class C predicates.",
+      "replacement": "Plan230 FoxRun behavior migration harness."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
+      "validation_flag": "--phase155",
+      "class": "HARNESS",
+      "base_signature": "9cd30ce1c3f41c0eb6a8d9ced6df393e52bedaa65f0c141a23de1489d9fb8c42",
+      "head_signature": "0d7c735034fb8f8a506e74d3790f2575f18a10ca7cabfab909cd37e714dc584d",
+      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed pilot Class C predicates.",
+      "replacement": "Plan230 FoxRun behavior migration harness."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
+      "validation_flag": "--phase157",
+      "class": "HARNESS",
+      "base_signature": "8bd9d1e2d6e5d7e889fedc02e6715f703eb16d623bf97c6f6d73e9d1016701c6",
+      "head_signature": "b06dcac9e49b6ec56b2fcca342847899179302f36b14ed9f5745dd5bf5ffaa81",
+      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed pilot Class C predicates.",
+      "replacement": "Plan230 FoxRun behavior migration harness."
     }
   ],
   "required_behavior_runs": {
