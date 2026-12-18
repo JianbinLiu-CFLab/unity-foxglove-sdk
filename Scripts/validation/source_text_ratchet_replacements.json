@@ -2993,19 +2993,19 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
-          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "sha256": "000fc7b267b5aeb58103f38b62b82784442bdbdf1b8a232eb5bc03ccd1a441db",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
-          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "sha256": "000fc7b267b5aeb58103f38b62b82784442bdbdf1b8a232eb5bc03ccd1a441db",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
-          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "sha256": "000fc7b267b5aeb58103f38b62b82784442bdbdf1b8a232eb5bc03ccd1a441db",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.NativeLaneCompilesAllowlistedNativeSurfaceJazzyReferencesAndSymbols",
           "lane": "sdk-xunit"
         }
@@ -9020,13 +9020,13 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
-          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "sha256": "000fc7b267b5aeb58103f38b62b82784442bdbdf1b8a232eb5bc03ccd1a441db",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
-          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "sha256": "000fc7b267b5aeb58103f38b62b82784442bdbdf1b8a232eb5bc03ccd1a441db",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
           "lane": "sdk-xunit"
         }

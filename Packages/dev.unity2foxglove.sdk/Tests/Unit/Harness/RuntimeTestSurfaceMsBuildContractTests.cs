@@ -27,6 +27,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/";
         private const string AdapterAllowedNativeRoutePath =
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2Route.cs";
+        private const string JazzyPluginsPrefix =
+            "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/";
         private const int MsBuildEvaluationTimeoutMilliseconds = 60_000;
 
         private static readonly string[] JazzyReferenceNames =
@@ -39,16 +41,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "sensor_msgs_assembly"
         };
 
-        private static readonly HashSet<string> NativeAllowlistedNonFoxRunPaths =
-            new HashSet<string>(StringComparer.Ordinal)
-            {
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeRuntimeIdentity.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeRecovery.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2InboundBridge.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs"
-            };
+        private static readonly string[] NativeAllowlistedNonFoxRunPaths =
+        {
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs",
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs",
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeRecovery.cs",
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeRuntimeIdentity.cs",
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2InboundBridge.cs"
+        };
 
         [Fact]
         public void DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences()
@@ -73,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Empty(r2fuSources);
 
             foreach (var referenceName in JazzyReferenceNames)
-                Assert.DoesNotContain(referenceName, evaluation.ReferenceNames);
+                Assert.False(evaluation.ReferenceHintPaths.ContainsKey(referenceName));
         }
 
         [Fact]
@@ -86,12 +87,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("UNITY2FOXGLOVE_R2FU_VALIDATION", evaluation.DefineConstants);
             Assert.DoesNotContain("UNITY2FOXGLOVE_ROS2_FOR_UNITY", evaluation.DefineConstants);
 
-            Assert.Contains(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2ContextFactory.cs",
-                evaluation.CompilePaths);
-            Assert.Contains(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/IUnity2FoxgloveRos2Context.cs",
-                evaluation.CompilePaths);
+            var expectedFacadeSources = EnumerateRepoCSharpFiles(evaluation.RepoRoot, R2fuRuntimePrefix)
+                .Where(path => !path.StartsWith(R2fuNativePrefix, StringComparison.Ordinal))
+                .ToList();
+            Assert.NotEmpty(expectedFacadeSources);
+
+            var actualFacadeSources = evaluation.CompilePaths
+                .Where(path => path.StartsWith(R2fuRuntimePrefix, StringComparison.Ordinal)
+                    && !path.StartsWith(R2fuNativePrefix, StringComparison.Ordinal))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToList();
+            Assert.Equal(expectedFacadeSources, actualFacadeSources);
 
             var adapterNativeSources = evaluation.CompilePaths
                 .Where(path => path.StartsWith(R2fuNativePrefix, StringComparison.Ordinal))
@@ -100,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(new[] { AdapterAllowedNativeRoutePath }, adapterNativeSources);
 
             foreach (var referenceName in JazzyReferenceNames)
-                Assert.DoesNotContain(referenceName, evaluation.ReferenceNames);
+                Assert.False(evaluation.ReferenceHintPaths.ContainsKey(referenceName));
         }
 
         [Fact]
@@ -114,28 +120,45 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("UNITY_EDITOR_WIN", evaluation.DefineConstants);
             Assert.Contains("UNITY2FOXGLOVE_R2FU_VALIDATION", evaluation.DefineConstants);
 
-            Assert.Contains(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2ContextFactory.cs",
-                evaluation.CompilePaths);
-            Assert.Contains(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2SubscriptionHub.cs",
-                evaluation.CompilePaths);
-            Assert.Contains(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/Ros2ForUnityFoxRunInboundBackend.cs",
-                evaluation.CompilePaths);
-
-            foreach (var requiredNativePath in NativeAllowlistedNonFoxRunPaths)
-                Assert.Contains(requiredNativePath, evaluation.CompilePaths);
-
-            var unexpectedNativeSources = evaluation.CompilePaths
-                .Where(path => path.StartsWith(R2fuNativePrefix, StringComparison.Ordinal)
-                    && !path.StartsWith(R2fuNativeFoxRunPrefix, StringComparison.Ordinal)
-                    && !NativeAllowlistedNonFoxRunPaths.Contains(path))
+            var expectedFacadeSources = EnumerateRepoCSharpFiles(evaluation.RepoRoot, R2fuRuntimePrefix)
+                .Where(path => !path.StartsWith(R2fuNativePrefix, StringComparison.Ordinal))
                 .ToList();
-            Assert.Empty(unexpectedNativeSources);
+            Assert.NotEmpty(expectedFacadeSources);
+
+            var actualFacadeSources = evaluation.CompilePaths
+                .Where(path => path.StartsWith(R2fuRuntimePrefix, StringComparison.Ordinal)
+                    && !path.StartsWith(R2fuNativePrefix, StringComparison.Ordinal))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToList();
+            Assert.Equal(expectedFacadeSources, actualFacadeSources);
+
+            var expectedFoxRunSources = EnumerateRepoCSharpFiles(evaluation.RepoRoot, R2fuNativeFoxRunPrefix);
+            Assert.NotEmpty(expectedFoxRunSources);
+
+            var actualFoxRunSources = evaluation.CompilePaths
+                .Where(path => path.StartsWith(R2fuNativeFoxRunPrefix, StringComparison.Ordinal))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToList();
+            Assert.Equal(expectedFoxRunSources, actualFoxRunSources);
+
+            var actualNonFoxRunNativeSources = evaluation.CompilePaths
+                .Where(path => path.StartsWith(R2fuNativePrefix, StringComparison.Ordinal)
+                    && !path.StartsWith(R2fuNativeFoxRunPrefix, StringComparison.Ordinal))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToList();
+            Assert.Equal(NativeAllowlistedNonFoxRunPaths, actualNonFoxRunNativeSources);
 
             foreach (var referenceName in JazzyReferenceNames)
-                Assert.Contains(referenceName, evaluation.ReferenceNames);
+            {
+                Assert.True(
+                    evaluation.ReferenceHintPaths.TryGetValue(referenceName, out var resolvedHintPath),
+                    "Missing Jazzy reference: " + referenceName);
+                var expectedHintPath = JazzyPluginsPrefix + referenceName + ".dll";
+                Assert.Equal(expectedHintPath, resolvedHintPath);
+                Assert.True(
+                    File.Exists(Path.Combine(evaluation.RepoRoot, expectedHintPath)),
+                    "Expected Jazzy reference DLL on disk: " + expectedHintPath);
+            }
         }
 
         private static RuntimeProjectSurfaceEvaluation EvaluateRuntimeProjectSurface(params string[] extraArguments)
@@ -189,7 +212,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static RuntimeProjectSurfaceEvaluation ParseRuntimeProjectEvaluationJson(string repoRoot, string json)
         {
-            var normalizedRoot = Path.GetFullPath(repoRoot).Replace('\\', '/').TrimEnd('/') + "/";
+            var normalizedRoot = NormalizeRootPrefix(repoRoot);
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
             var properties = root.GetProperty("Properties");
@@ -206,27 +229,55 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var item in items.GetProperty("Compile").EnumerateArray())
             {
                 var fullPath = (item.GetProperty("FullPath").GetString() ?? string.Empty).Replace('\\', '/');
-                if (fullPath.StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase))
-                    compilePaths.Add(fullPath.Substring(normalizedRoot.Length));
-                else
-                    compilePaths.Add(fullPath);
+                compilePaths.Add(ToRepoRelativePath(normalizedRoot, fullPath));
             }
 
-            var referenceNames = new HashSet<string>(StringComparer.Ordinal);
+            var referenceHintPaths = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var item in items.GetProperty("Reference").EnumerateArray())
             {
                 var identity = (item.GetProperty("Identity").GetString() ?? string.Empty).Trim();
-                if (!string.IsNullOrEmpty(identity))
-                    referenceNames.Add(identity);
+                if (string.IsNullOrEmpty(identity))
+                    continue;
+                var hintPath = item.TryGetProperty("HintPath", out var hintElement)
+                    ? (hintElement.GetString() ?? string.Empty).Trim()
+                    : string.Empty;
+                var definingDir = item.TryGetProperty("DefiningProjectDirectory", out var dirElement)
+                    ? (dirElement.GetString() ?? string.Empty).Trim()
+                    : Path.Combine(repoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime");
+                var resolvedHint = string.IsNullOrEmpty(hintPath)
+                    ? string.Empty
+                    : ToRepoRelativePath(
+                        normalizedRoot,
+                        Path.GetFullPath(Path.Combine(definingDir, hintPath)).Replace('\\', '/'));
+                referenceHintPaths[identity] = resolvedHint;
             }
 
             return new RuntimeProjectSurfaceEvaluation(
+                repoRoot,
                 includeAdapter,
                 includeNative,
                 defineConstants,
                 compilePaths,
-                referenceNames);
+                referenceHintPaths);
         }
+
+        private static List<string> EnumerateRepoCSharpFiles(string repoRoot, string relativeDirectory)
+        {
+            var normalizedRoot = NormalizeRootPrefix(repoRoot);
+            var fullDirectory = Path.Combine(repoRoot, relativeDirectory);
+            return Directory.GetFiles(fullDirectory, "*.cs", SearchOption.AllDirectories)
+                .Select(path => ToRepoRelativePath(normalizedRoot, Path.GetFullPath(path).Replace('\\', '/')))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private static string NormalizeRootPrefix(string repoRoot)
+            => Path.GetFullPath(repoRoot).Replace('\\', '/').TrimEnd('/') + "/";
+
+        private static string ToRepoRelativePath(string normalizedRootPrefix, string normalizedFullPath)
+            => normalizedFullPath.StartsWith(normalizedRootPrefix, StringComparison.OrdinalIgnoreCase)
+                ? normalizedFullPath.Substring(normalizedRootPrefix.Length)
+                : normalizedFullPath;
 
         private static string ResolveDotnetHostExecutable()
         {
@@ -256,24 +307,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private sealed class RuntimeProjectSurfaceEvaluation
         {
             public RuntimeProjectSurfaceEvaluation(
+                string repoRoot,
                 string includeAdapter,
                 string includeNative,
                 HashSet<string> defineConstants,
                 HashSet<string> compilePaths,
-                HashSet<string> referenceNames)
+                Dictionary<string, string> referenceHintPaths)
             {
+                RepoRoot = repoRoot;
                 IncludeAdapter = includeAdapter;
                 IncludeNative = includeNative;
                 DefineConstants = defineConstants;
                 CompilePaths = compilePaths;
-                ReferenceNames = referenceNames;
+                ReferenceHintPaths = referenceHintPaths;
             }
 
+            public string RepoRoot { get; }
             public string IncludeAdapter { get; }
             public string IncludeNative { get; }
             public HashSet<string> DefineConstants { get; }
             public HashSet<string> CompilePaths { get; }
-            public HashSet<string> ReferenceNames { get; }
+            public Dictionary<string, string> ReferenceHintPaths { get; }
         }
     }
 }
