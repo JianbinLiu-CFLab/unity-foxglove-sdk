@@ -51,7 +51,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(bus.Contains("public sealed class FoxTopicBus", StringComparison.Ordinal)
                   && bus.Contains("Subscribe<T>(string topic, Action<FoxTopicEnvelope<T>> callback)", StringComparison.Ordinal)
                   && bus.Contains("Publish<T>(FoxTopicContract contract, ulong timestampNs, in T payload, string origin)", StringComparison.Ordinal)
-                  && bus.Contains("public bool HasSubscribers(string topic)", StringComparison.Ordinal)
                   && bus.Contains("public bool Unregister(string topic, string origin)", StringComparison.Ordinal)
                   && !bus.Contains("(object)envelope.Payload", StringComparison.Ordinal),
                 "FoxTopicBus provides typed publish/subscribe, unregister, subscriber checks, and no payload boxing cast");

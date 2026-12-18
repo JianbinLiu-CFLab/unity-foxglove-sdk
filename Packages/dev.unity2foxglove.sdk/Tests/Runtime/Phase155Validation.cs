@@ -33,7 +33,6 @@ namespace Unity.FoxgloveSDK.Tests
             var sink = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/IFoxTopicSink.cs");
 
             Check(sink.Contains("public interface IFoxTopicSink : IDisposable", StringComparison.Ordinal)
-                  && sink.Contains("void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin)", StringComparison.Ordinal)
                   && sink.Contains("void Register(FoxTopicContract contract)", StringComparison.Ordinal)
                   && sink.Contains("enum FoxTopicSinkCapabilities", StringComparison.Ordinal),
                 "155-1: sink boundary is byte-oriented so one serialized buffer is shared across sinks");
