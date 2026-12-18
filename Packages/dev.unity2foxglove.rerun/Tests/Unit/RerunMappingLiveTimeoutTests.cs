@@ -56,6 +56,10 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 session.CaptureStatus(FoxRunTransportCapabilities.Publish).Publish.IsReady, 30000));
             var timeline = new RerunTimelineSnapshot();
             Assert.False(output.WritePoints3D("cloud", new BrokenPoints(), timeline));
+            Assert.False(output.Diagnostics.IsFaulted);
+            Assert.Equal(0, output.Diagnostics.Faulted);
+            Assert.Equal(1, output.Diagnostics.EncodingFaulted);
+            Assert.Contains("Point copy failed", output.Diagnostics.LastEncodingError);
             Assert.Equal(1, output.LiveDiagnostics.DroppedCount);
             Assert.True(output.WriteScalar("value", 1, timeline));
             Assert.True(SpinWait.SpinUntil(() => output.LiveDiagnostics.SentDataCount == 1, 30000));
@@ -102,7 +106,11 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 var timeline = new RerunTimelineSnapshot();
                 Assert.False(output.WritePoints3D("cloud", new BrokenPoints(), timeline));
                 Assert.True(output.Diagnostics.IsRunning);
-                Assert.True(output.Diagnostics.Faulted >= 1);
+                Assert.False(output.Diagnostics.IsFaulted);
+                Assert.Equal(0, output.Diagnostics.Faulted);
+                Assert.Equal(1, output.Diagnostics.EncodingFaulted);
+                Assert.Contains("Point copy failed", output.Diagnostics.LastEncodingError);
+                Assert.False(session.OutputDiagnostics.File.IsFaulted);
                 Assert.Equal(1, output.LiveDiagnostics.DroppedCount);
 
                 var afterFault = session.CaptureStatus(FoxRunTransportCapabilities.Publish).Publish;
