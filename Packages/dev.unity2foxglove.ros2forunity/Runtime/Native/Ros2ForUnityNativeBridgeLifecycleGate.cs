@@ -33,7 +33,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private static volatile bool _editorAssemblyReloading;
         private static volatile bool _editorCompiling;
         private static volatile bool _editorPlayModeTransition;
-        private static Action _pendingBootstrap;
+        private static volatile bool _bootstrapRetryPending;
         private static Action _registeredBootstraps;
 #endif
 
@@ -51,7 +51,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                        && IsActiveSceneCacheCurrent;
 #if UNITY_EDITOR
                 if (!canBootstrap && _registeredBootstraps != null)
-                    RetryWhenPlayModeIsStable(_registeredBootstraps);
+                    RetryWhenPlayModeIsStable();
 #endif
                 return canBootstrap;
             }
@@ -188,7 +188,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         private static void ResetEditorState()
         {
-            _pendingBootstrap = null;
+            _bootstrapRetryPending = false;
             _editorEnteredPlayMode = false;
             _editorQuitting = false;
             _editorAssemblyReloading = false;
@@ -257,7 +257,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 case PlayModeStateChange.ExitingEditMode:
                 case PlayModeStateChange.ExitingPlayMode:
                 case PlayModeStateChange.EnteredEditMode:
-                    _pendingBootstrap = null;
+                    _bootstrapRetryPending = false;
                     _editorEnteredPlayMode = false;
                     _editorPlayModeTransition = true;
                     _isStablePlayModeScene = false;
@@ -268,10 +268,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             RefreshSceneState();
         }
 
-        internal static void RetryWhenPlayModeIsStable(Action bootstrap)
+        internal static void RetryWhenPlayModeIsStable()
         {
             if (!_applicationQuitting && !IsHardEditorShutdownWindow && (!_editorEnteredPlayMode || _editorPlayModeTransition))
-                _pendingBootstrap += bootstrap;
+                _bootstrapRetryPending = true;
         }
 
         private static void OnEditorUpdateUntilPlayModeStable()
@@ -290,9 +290,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             EditorApplication.update -= OnEditorUpdateUntilPlayModeStable;
             RefreshNativeReloadWindow();
             RefreshSceneState();
-            var pending = _pendingBootstrap;
-            _pendingBootstrap = null;
-            pending?.Invoke();
+            var retryBootstrap = _bootstrapRetryPending;
+            _bootstrapRetryPending = false;
+            if (retryBootstrap)
+                _registeredBootstraps?.Invoke();
         }
 #endif
 
