@@ -20,17 +20,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     /// </summary>
     public static class Ros2NativeOutputPolicy
     {
-        private static FoxgloveManager _manager;
-        private static FoxRunRos2TransportProvider _provider;
-
-        [RuntimeInitializeOnLoadMethod(
-            RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStaticState()
-        {
-            _manager = null;
-            _provider = null;
-        }
-
         /// <summary>
         /// True for standalone R2FU scenes, or when the Manager's local R2FU
         /// Provider companion is present and active.
@@ -39,25 +28,27 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         {
             get
             {
-                if (_manager == null)
-                {
-                    _manager =
-                        Object.FindFirstObjectByType<FoxgloveManager>();
-                    _provider = null;
-                }
-
+                var _manager = Object.FindFirstObjectByType<FoxgloveManager>();
                 if (_manager == null)
                     return true;
 
-                if (_provider == null)
+                var _provider = _manager.GetComponent<
+                    FoxRunRos2TransportProvider>();
+                if (_provider != null && _provider.isActiveAndEnabled)
+                    return true;
+
+                var managers = Object.FindObjectsByType<FoxgloveManager>(
+                    FindObjectsInactive.Exclude,
+                    FindObjectsSortMode.None);
+                for (var index = 0; index < managers.Length; index++)
                 {
-                    _provider =
-                        _manager.GetComponent<
-                            FoxRunRos2TransportProvider>();
+                    _provider = managers[index].GetComponent<
+                        FoxRunRos2TransportProvider>();
+                    if (_provider != null && _provider.isActiveAndEnabled)
+                        return true;
                 }
 
-                return _provider != null
-                       && _provider.isActiveAndEnabled;
+                return false;
             }
         }
     }
