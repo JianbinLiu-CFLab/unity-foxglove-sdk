@@ -21,18 +21,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             var logger = new RecordingLogger();
             var clock = new SequencedClock();
             var parameters = new FoxgloveParameterStore(logger);
-            using var session = new FoxgloveSession("plan230", new NoopTransport(), clock, logger: logger);
-            using var controller = new RecordingController(logger, clock);
 
             try
             {
-                parameters.Register("/plan230/gain", 1, "number", writable: true);
-                controller.Enable(path);
-                controller.AttachToSession(parameters, session);
+                using (var session = new FoxgloveSession("plan230", new NoopTransport(), clock, logger: logger))
+                using (var controller = new RecordingController(logger, clock))
+                {
+                    parameters.Register("/plan230/gain", 1, "number", writable: true);
+                    controller.Enable(path);
+                    controller.AttachToSession(parameters, session);
 
-                Assert.True(parameters.TrySetFromClient("/plan230/gain", new JValue(7)));
-                Assert.True(parameters.TrySetFromClient("/plan230/gain", new JValue(8)));
-                controller.DetachFromSession();
+                    Assert.True(parameters.TrySetFromClient("/plan230/gain", new JValue(7)));
+                    Assert.True(parameters.TrySetFromClient("/plan230/gain", new JValue(8)));
+                    controller.DetachFromSession();
+                }
 
                 Assert.Contains(logger.Warnings, warning => warning.Contains("parameter metadata write failed", StringComparison.Ordinal));
                 using var reader = McapIndexedReader.OpenRead(path, McapSequentialReadLimits.UnlimitedForTests);
