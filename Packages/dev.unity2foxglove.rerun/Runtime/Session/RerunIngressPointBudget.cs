@@ -31,6 +31,9 @@ namespace Unity.FoxgloveSDK.Rerun
             _last = _clock();
         }
 
+        internal int Capacity => _capacity;
+        internal int PointsPerSecond => _pointsPerSecond;
+
         internal FoxRunTransportPublishResult TryConsume(int pointCount, int byteCount)
         {
             var cost = Math.Max(pointCount, ((long)byteCount + BytesPerPoint - 1) / BytesPerPoint);

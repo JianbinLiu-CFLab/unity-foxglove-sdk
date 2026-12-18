@@ -41,6 +41,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private static void ResetStatics()
         {
             _instance = null;
+#if UNITY_EDITOR
+            Ros2ForUnityNativeBridgeLifecycleGate.RegisterBootstrap(Bootstrap);
+#endif
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

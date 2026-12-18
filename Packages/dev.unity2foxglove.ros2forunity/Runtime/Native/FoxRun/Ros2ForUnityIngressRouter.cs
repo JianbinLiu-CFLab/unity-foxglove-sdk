@@ -23,14 +23,17 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private Ros2ForUnityCompressedImageInboundBridge _boundImages;
         private Ros2ForUnityImuInboundBridge _boundImu;
 
-        private readonly FoxRunIngressRouter _router = new FoxRunIngressRouter(
-            new FoxRunTransportId("ros2.native"), new FoxRunTransportId(FoxRunRos2TransportProvider.IdValue));
+        [SerializeField] private FoxRunIngressTimeDomain _timeDomain;
+        private FoxRunIngressRouter _router;
 
         public FoxRunOrdinaryTransportFanoutResult LastResult { get; private set; }
-        public string LastError => _router.LastError;
+        public string LastError => _router?.LastError;
 
         private void OnEnable()
         {
+            _router ??= new FoxRunIngressRouter(
+                new FoxRunTransportId("ros2.native"), new FoxRunTransportId(FoxRunRos2TransportProvider.IdValue));
+            _router.SetTimeDomain(_timeDomain);
             if (_manager == null) _manager = GetComponent<FoxgloveManager>();
             _boundPoints = _points != null ? _points : GetComponent<Ros2ForUnityPointCloud2InboundBridge>();
             _boundImages = _images != null ? _images : GetComponent<Ros2ForUnityCompressedImageInboundBridge>();

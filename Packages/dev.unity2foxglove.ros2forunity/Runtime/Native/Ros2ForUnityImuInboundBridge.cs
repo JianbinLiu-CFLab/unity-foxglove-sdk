@@ -414,24 +414,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             int seconds,
             uint nanoseconds,
             out ulong unixNanoseconds)
-        {
-            unixNanoseconds = 0;
-            if (nanoseconds >= 1_000_000_000U)
-                return false;
-            if (seconds < 0)
-                return true;
-
-            try
-            {
-                unixNanoseconds = checked(
-                    (ulong)seconds * 1_000_000_000UL + nanoseconds);
-                return true;
-            }
-            catch (OverflowException)
-            {
-                return false;
-            }
-        }
+            => Ros2ForUnityInboundTimestamp.TryCreateUnixNanoseconds(
+                seconds, nanoseconds, out unixNanoseconds);
     }
 
     public sealed class Ros2ForUnityGuardedImuMessage : sensor_msgs.msg.Imu, MessageInternals

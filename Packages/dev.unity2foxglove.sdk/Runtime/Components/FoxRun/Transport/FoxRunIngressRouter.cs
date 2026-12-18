@@ -21,15 +21,17 @@ namespace Unity.FoxgloveSDK.Components
 
     public enum FoxRunIngressTimeDomain
     {
-        RosHeader
+        RosHeader,
+        RosSimulation
     }
 
     public readonly struct FoxRunIngressFrame
     {
         internal FoxRunIngressFrame(FoxRunTransportId source, FoxRunTransportId origin,
             ulong generation, ulong sequence, string topic, PackedPointCloudFrame cloud,
-            SensorCompressedImageFrame image, ImuNativeFrame imu)
+            SensorCompressedImageFrame image, ImuNativeFrame imu, FoxRunIngressTimeDomain timeDomain)
         {
+            TimeDomain = timeDomain;
             SourceTransportId = source;
             OriginProviderId = origin;
             Generation = generation;
@@ -45,7 +47,7 @@ namespace Unity.FoxgloveSDK.Components
         public ulong Generation { get; }
         public ulong Sequence { get; }
         public string Topic { get; }
-        public FoxRunIngressTimeDomain TimeDomain => FoxRunIngressTimeDomain.RosHeader;
+        public FoxRunIngressTimeDomain TimeDomain { get; }
         public string FrameId => Cloud?.FrameId ?? Image?.FrameId ?? Imu?.FrameId;
         public ulong SourceTimeNs => Cloud?.UnixNs ?? Image?.UnixNs ?? Imu?.UnixNs ?? 0;
         public PackedPointCloudFrame Cloud { get; }
@@ -57,16 +59,31 @@ namespace Unity.FoxgloveSDK.Components
     {
         private readonly FoxRunTransportId _source;
         private readonly FoxRunTransportId _origin;
+        private FoxRunIngressTimeDomain _domain;
         private ulong _generation;
         private ulong _sequence;
 
         public FoxRunIngressRouter(FoxRunTransportId sourceTransportId, FoxRunTransportId originProviderId)
+            : this(sourceTransportId, originProviderId, FoxRunIngressTimeDomain.RosHeader)
         {
+        }
+
+        public FoxRunIngressRouter(FoxRunTransportId sourceTransportId, FoxRunTransportId originProviderId,
+            FoxRunIngressTimeDomain domain)
+        {
+            SetTimeDomain(domain);
             _source = new FoxRunTransportId(sourceTransportId.Value);
             _origin = new FoxRunTransportId(originProviderId.Value);
         }
 
         public string LastError { get; private set; }
+
+        public void SetTimeDomain(FoxRunIngressTimeDomain domain)
+        {
+            if (domain != FoxRunIngressTimeDomain.RosHeader && domain != FoxRunIngressTimeDomain.RosSimulation)
+                throw new ArgumentOutOfRangeException(nameof(domain));
+            _domain = domain;
+        }
 
         public FoxRunOrdinaryTransportFanoutResult Publish(FoxRunTransportSessionSnapshot session,
             PackedPointCloudFrame cloud, long maxFrameBytes)
@@ -175,7 +192,7 @@ namespace Unity.FoxgloveSDK.Components
             else if (image != null)
                 image = new SensorCompressedImageFrame(image.UnixNs, image.FrameId,
                     (byte[])image.Data.Clone(), image.Format, topic);
-            return new FoxRunIngressFrame(_source, _origin, generation, _sequence++, topic, cloud, image, imu);
+            return new FoxRunIngressFrame(_source, _origin, generation, _sequence++, topic, cloud, image, imu, _domain);
         }
     }
 }

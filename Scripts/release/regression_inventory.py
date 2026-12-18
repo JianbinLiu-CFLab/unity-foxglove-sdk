@@ -133,6 +133,7 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
         "Scripts.package.regression_checks.test_validate_phase186_package_matrix",
         "Scripts.package.regression_checks.test_compose_unity_manifest",
         "Scripts.package.regression_checks.test_validate_unity_package",
+        "Scripts.package.regression_checks.test_validate_rerun_package",
         "Scripts.schema.regression_checks.test_schema_tooling",
         "Scripts.smoke.test_core_smoke_scripts",
         "Scripts.smoke.ros2.regression_checks.test_phase162_lyrical_zenoh_player_smoke",

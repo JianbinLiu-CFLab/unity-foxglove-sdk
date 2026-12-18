@@ -9,6 +9,13 @@ using Unity.RerunSDK.Core;
 
 namespace Unity.FoxgloveSDK.Rerun
 {
+    public enum RerunTimeDomain
+    {
+        UnixEpoch,
+        RosSimulation,
+        UnityMonotonic
+    }
+
     public static class RerunTimelineBuilder
     {
         public static bool TryBuild(
@@ -16,6 +23,11 @@ namespace Unity.FoxgloveSDK.Rerun
             ulong sequence,
             out RerunTimelineSnapshot snapshot,
             out string reason)
+            => TryBuild(sourceTimeNs, sequence, RerunTimeDomain.UnixEpoch, out snapshot, out reason);
+
+        public static bool TryBuild(
+            ulong sourceTimeNs, ulong sequence, RerunTimeDomain domain,
+            out RerunTimelineSnapshot snapshot, out string reason)
         {
             snapshot = null;
             reason = string.Empty;
@@ -29,13 +41,24 @@ namespace Unity.FoxgloveSDK.Rerun
                 reason = "Rerun log_tick exceeds signed sequence range.";
                 return false;
             }
-            snapshot = sequence == 0
-                ? new RerunTimelineSnapshot(new[]
-                {
-                    new RerunTimelineEntry("source_time", (long)sourceTimeNs, RerunTimelineKind.TimestampNs),
-                    new RerunTimelineEntry("log_tick", 0, RerunTimelineKind.Sequence)
-                })
-                : RerunTimelineSnapshot.Create((long)sourceTimeNs, (long)sequence);
+            string name;
+            switch (domain)
+            {
+                case RerunTimeDomain.UnixEpoch: name = "source_time"; break;
+                case RerunTimeDomain.RosSimulation: name = "sim_time"; break;
+                case RerunTimeDomain.UnityMonotonic: name = "unity_time"; break;
+                default:
+                    reason = "Unknown Rerun time domain.";
+                    return false;
+            }
+            var kind = domain == RerunTimeDomain.UnixEpoch ? RerunTimelineKind.TimestampNs : RerunTimelineKind.DurationNs;
+            var ingestion = (DateTime.UtcNow.Ticks - DateTime.UnixEpoch.Ticks) * 100L;
+            snapshot = new RerunTimelineSnapshot(new[]
+            {
+                new RerunTimelineEntry(name, (long)sourceTimeNs, kind),
+                new RerunTimelineEntry("log_tick", (long)sequence, RerunTimelineKind.Sequence),
+                new RerunTimelineEntry("log_time", ingestion, RerunTimelineKind.TimestampNs)
+            });
             return true;
         }
     }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "rerun_repository": {
     "url": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git",
-    "commit": "24885ec0414a5c12588266a389cb53d55df0c406"
+    "commit": "2f302f1a567fd9a4068ea9dc3a479c2c1f09079f"
   },
   "shared_assemblies": [
     {

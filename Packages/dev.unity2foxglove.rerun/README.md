@@ -1,6 +1,14 @@
 # Unity2Foxglove Rerun Adapter (`dev.unity2foxglove.rerun`)
 
-Optional FileOnly Rerun telemetry output Provider (`unity2foxglove.rerun`) for `dev.unity2foxglove.sdk`.
+Optional Rerun telemetry output Provider (`unity2foxglove.rerun`) for `dev.unity2foxglove.sdk`.
+
+## Manual
+
+- [Installation and Dependencies](Documentation~/en/01_Installation_and_Dependencies.md)
+- [Multi Endpoint and Rerun Only Workflow](Documentation~/en/02_Multi_Endpoint_and_Rerun_Only_Workflow.md)
+- [Time Coordinates and Custom Mappers](Documentation~/en/03_Time_Coordinates_and_Custom_Mappers.md)
+- [Troubleshooting and Limitations](Documentation~/en/04_Troubleshooting_and_Limitations.md)
+- [Multi-Endpoint Telemetry sample](Samples~/MultiEndpointTelemetry/README.md)
 
 ## Host Project Installation (Route A)
 
@@ -15,7 +23,7 @@ with the core version before publishing a release.
 {
   "dependencies": {
     "dev.unity2foxglove.sdk": "file:../../Packages/dev.unity2foxglove.sdk",
-    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#24885ec0414a5c12588266a389cb53d55df0c406",
+    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#2f302f1a567fd9a4068ea9dc3a479c2c1f09079f",
     "dev.unity2foxglove.rerun": "file:../../Packages/dev.unity2foxglove.rerun"
   }
 }
@@ -34,7 +42,7 @@ UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS
 
 This disables the duplicate copies of `Google.Protobuf` (`3.29.3`), `K4os.Compression.LZ4` (`1.3.8`), and `K4os.Hash.xxHash` (`1.0.8`) bundled inside `dev.unity2rerun.sdk` so `dev.unity2foxglove.sdk` remains the sole active owner across Editor, Win64, and Linux64 targets.
 
-## FoxRun and FileOnly output
+## FoxRun output
 
 Add the Rerun Transport Provider to the Manager GameObject. Select
 `unity2foxglove.rerun` in the Manager publish list, or select it on a topic.
@@ -73,6 +81,69 @@ counter that restarts with each Manager transport session. Ordinary sensor
 publishers supply their own sequence starting at one. MCAP assigns a separate
 per-channel sequence on recording. Drops and suppressed outputs can make
 recorded message counts differ.
+
+## Clocks and replay
+
+| Clock | Recording contract |
+| --- | --- |
+| ROS header with an epoch stamp | RosHeader writes the sensor stamp to `source_time` as a timestamp. |
+| ROS simulation or a bag with relative stamps | RosSimulation writes a duration to `sim_time`. A seek can move it backwards. |
+| Unity elapsed time | Pass nanoseconds and `RerunTimeDomain.UnityMonotonic` to `RerunTimelineBuilder.TryBuild` for the `unity_time` duration. |
+| Manager UTC | Ordinary and generated captures use `source_time` in Unix nanoseconds. |
+| Rerun diagnostics | `log_time` records UTC when the adapter builds the snapshot. `log_tick` is the capture sequence described above. |
+| MCAP | Compare message LogTime to `source_time` only for the same event in the same clock domain. |
+
+The Native router uses the configured clock for its lifetime. Use separate
+routers for different clocks. The adapter does not infer an epoch from a
+value or subscribe to `/clock`. Matching recording timestamps establish
+fidelity of the captured event, without measuring hardware synchronization.
+
+Manual `PublishJson`, `PublishProto` and `PublishMsgPack` calls stay on the
+Manager's existing channels, MCAP recorder and optional `IFoxgloveMirrorSink`.
+The adapter leaves an installed mirror in place. Use a typed publisher or
+generated source for Rerun. With **Disable Live Publishers** active during
+MCAP replay, the Manager suppresses manual writes, ordinary and generated
+fanout, and Native ingress. A selected recorder may create an empty stream.
+Stopping only WebSocket leaves the other selected providers running.
+Disable the Manager to retire all outputs before changing the selection.
+
+## Live streaming and independent recording
+
+`FileOnly` is the default. To send data to a Viewer, install the native
+dependencies for Cysharp YetAnotherHttpHandler 1.11.5 in the host project
+as described in the Rerun SDK prerequisites. Start the Viewer manually.
+Configure the provider before starting the Manager. The provider never
+launches or closes a Viewer process.
+
+```csharp
+provider.ConfigureOutput(
+    Unity.RerunSDK.Core.RerunOutputMode.FileAndLive,
+    "robot", "Captures/robot.rrd", viewerEndpoint,
+    reconnect: true, maximumQueueMessages: 256,
+    maximumQueueMegabytes: 16, shutdownTimeoutMilliseconds: 1000);
+```
+
+Use `rerun+http://127.0.0.1:<port>/proxy` with the port of the running
+Viewer. Remote endpoints require HTTPS. Use `LiveOnly` with a null path
+to omit local recording. File paths are unique per generation. Viewer
+startup and reconnect run in the background. Each new connection receives
+StoreInfo for the same recording. A disconnected Viewer can miss data.
+
+Each sink has its own count and byte budget. If only one has capacity,
+the other can drop the sample. The live sink also limits a single message
+to 4 MiB. In LiveOnly, the ingress router checks the estimated size of the
+point cloud against this limit before copying it. FileAndLive can still
+record a larger cloud when the file budget permits. The queue budgets
+exclude encoder scratch space and in-flight I/O.
+The Manager reports a degraded session when only one output is ready.
+Read `IRerunProviderDiagnosticsSource.OutputDiagnostics` from the captured
+session for each sink. `File.Written` counts completed backend writes.
+`LiveAccepted` counts admission, `Live.SentDataCount` counts completed
+local stream writes and `LiveUnsent` counts failed in-flight writes.
+`Live.DroppedCount` includes rejected and discarded queued data.
+Only the receiver can confirm what arrived. Check `File.StopTimedOut`
+and `LiveStopTimedOut` after stop. A blocked filesystem call can finish
+after the shutdown budget expires.
 
 ## Unity sensor output
 
@@ -152,8 +223,10 @@ ROS forward-left-up becomes right-up-back `(-y, z, -x)` once, including
 the vector part of an IMU quaternion. Entities use
 `ros2/<topic>/<points|image|imu>/frame_<frame_id>`. Non-alphanumeric UTF-8
 bytes in the frame ID use `_HH` hex escapes. The ingress limit is 256
-UTF-8 bytes. `source_time` keeps the ROS header nanoseconds delivered by
-the bridge, including zero. `log_tick` counts input captures per router
+UTF-8 bytes. With the default RosHeader setting, `source_time` keeps the
+ROS header nanoseconds delivered by the bridge, including zero. Select
+RosSimulation before the router first starts for a simulated clock.
+`log_tick` counts input captures per router
 and session generation. Measurements from the same sample share a tick.
 
 The router copies cloud and image bytes inside the bridge callback under

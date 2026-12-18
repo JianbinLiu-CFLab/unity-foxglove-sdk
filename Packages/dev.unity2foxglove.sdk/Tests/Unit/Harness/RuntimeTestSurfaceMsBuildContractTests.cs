@@ -45,6 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs",
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityInboundTimestamp.cs",
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs",
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeRecovery.cs",
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeRuntimeIdentity.cs",

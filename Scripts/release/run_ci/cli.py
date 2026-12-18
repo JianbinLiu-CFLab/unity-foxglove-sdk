@@ -545,6 +545,7 @@ def main() -> int:
                 [sys.executable, "Scripts/release/maintained_name_path_guard.py"],
             ),
             ("validate_unity_package.py", [sys.executable, "Scripts/package/validate_unity_package.py"]),
+            ("validate_rerun_package.py", [sys.executable, "Scripts/package/validate_rerun_package.py"]),
             ("validate_local_entrypoints.py", [sys.executable, "Scripts/package/validate_local_entrypoints.py"]),
             ("sync_full_demo.py", [sys.executable, "Scripts/samples/sync_full_demo.py", "--mode", "validate"]),
             (

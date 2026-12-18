@@ -140,6 +140,7 @@ namespace Unity.FoxgloveSDK.Components
 
             if (!_enableRecording)
             {
+                _runtime.DisableRecording();
                 return true;
             }
 
@@ -233,15 +234,10 @@ namespace Unity.FoxgloveSDK.Components
         /// </summary>
         private bool SetupReplay()
         {
-            if (!_enableReplay)
+            if (!_enableReplay || string.IsNullOrEmpty(_replayFilePath))
             {
-                _runtime.SetReplayLiveSuppression(false);
-                return true;
-            }
-
-            if (string.IsNullOrEmpty(_replayFilePath))
-            {
-                _runtime.SetReplayLiveSuppression(false);
+                if (_runtime.ReplayEnabled)
+                    _runtime.DisableReplay();
                 RestoreLivePublishers();
                 return true;
             }

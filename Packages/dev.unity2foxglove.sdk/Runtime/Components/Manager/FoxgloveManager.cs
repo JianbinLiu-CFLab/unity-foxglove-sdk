@@ -290,7 +290,7 @@ namespace Unity.FoxgloveSDK.Components
         /// True when replay is active and live publisher output should be suppressed to avoid duplicate topic advertisements.
         /// </summary>
         public bool SuppressLivePublishersForReplay =>
-            _disableLivePublishers && (_runtime?.ReplayEnabled ?? false);
+            _runtime?.ReplaySuppressesLivePublishing == true;
 
         /// <summary>
         /// Creates the runtime and resolves mutually exclusive recording and replay settings.

@@ -54,6 +54,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             var originalScene = SceneManager.GetActiveScene();
             Scene fixtureScene = default;
             var createdBridges = new List<GameObject>();
+            var activeBridges = new List<GameObject>();
             var suppressedManagers = new List<(
                 FoxgloveManager Manager,
                 bool ComponentEnabled,
@@ -124,8 +125,8 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     yield return null;
                 Assert.That((bool)canBootstrap.GetValue(null), Is.True, fixtureScene.path);
 
-                StartNativeBridge("Ros2ForUnityCameraNativeBridge", createdBridges);
-                StartNativeBridge("Ros2ForUnityTransformNativeBridge", createdBridges);
+                StartNativeBridge("Ros2ForUnityCameraNativeBridge", createdBridges, activeBridges);
+                StartNativeBridge("Ros2ForUnityTransformNativeBridge", createdBridges, activeBridges);
 
                 executor = Object.FindFirstObjectByType<ROS2UnityComponent>();
                 if (executor == null)
@@ -134,7 +135,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 while (!executor.Ok() && Time.realtimeSinceStartupAsDouble < startupDeadline)
                     yield return null;
                 Assert.That(executor.Ok(), Is.True, "The native R2FU executor did not initialize.");
-                foreach (var bridge in createdBridges)
+                foreach (var bridge in activeBridges)
                     PrepareNativeBridge(bridge);
                 Assert.That(CameraFrameHandler<SensorCompressedImageFrame>(
                     camera,
@@ -254,7 +255,10 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             }
         }
 
-        private static void StartNativeBridge(string name, ICollection<GameObject> created)
+        private static void StartNativeBridge(
+            string name,
+            ICollection<GameObject> created,
+            ICollection<GameObject> activeBridges)
         {
             var type = typeof(Ros2NativeOutputPolicy).Assembly.GetType(
                 "Unity2Foxglove.Ros2ForUnity.Native." + name, throwOnError: true);
@@ -264,6 +268,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             type.GetMethod("Bootstrap", flags).Invoke(null, null);
             var active = (Component)instance.GetValue(null);
             Assert.That(active != null && active.gameObject.activeInHierarchy, Is.True, name);
+            activeBridges.Add(active.gameObject);
             if (existing == null)
                 created.Add(active.gameObject);
         }
