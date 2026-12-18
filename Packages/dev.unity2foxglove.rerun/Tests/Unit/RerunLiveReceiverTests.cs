@@ -74,11 +74,11 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             var final = output.OutputDiagnostics;
             File.WriteAllText(Path.Combine(root, "stats.json"), System.Text.Json.JsonSerializer.Serialize(final));
             Assert.False(final.LiveStopTimedOut);
-            var queuedOrInFlightLoss = final.LiveAccepted
-                - final.Live.SentDataCount
-                - final.LiveUnsent;
-            Assert.True(queuedOrInFlightLoss >= 0);
-            Assert.True(final.Live.DroppedCount >= queuedOrInFlightLoss);
+            Assert.Equal((long)tick, final.LiveAccepted);
+            Assert.Equal(
+                final.LiveAccepted,
+                final.Live.SentDataCount + final.LiveUnsent + final.Live.DroppedCount);
+            Assert.True(final.Live.DroppedCount <= final.LiveAccepted);
             Assert.True(final.Live.SentStoreInfoCount >= 2);
             if (mode == RerunOutputMode.FileAndLive)
             {

@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.rerun"
 SAMPLE = PACKAGE / "Samples~" / "MultiEndpointTelemetry"
+LOCK_PATH = ROOT / "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json"
 GUID_RE = re.compile(r"(?m)^guid:\s*([0-9a-f]{32})\s*$")
 FILE_FORMAT_RE = re.compile(r"(?m)^fileFormatVersion:\s*2\s*$")
 FOLDER_ASSET_RE = re.compile(r"(?m)^folderAsset:\s*yes\s*$")
@@ -34,6 +35,7 @@ REQUIRED_FILES = (
     "Samples~/MultiEndpointTelemetry/README.md", "Samples~/MultiEndpointTelemetry/README.md.meta",
 )
 NOTICE_TOKENS = ("Unity2Rerun SDK", "Apache.Arrow", "Grpc.Core.Api", "Google.Protobuf", "K4os.Compression.LZ4", "Cysharp YetAnotherHttpHandler")
+RERUN_COMMIT_RE = re.compile(r"unity-rerun-sdk(?:\.git)?(?:/tree/|[^\s#]*#)([0-9a-f]{7,40})", re.IGNORECASE)
 
 
 def _result(name: str, ok: bool, detail: str) -> tuple[str, bool, str]:
@@ -134,6 +136,31 @@ def _check_notice(results: list[tuple[str, bool, str]]) -> None:
     results.append(_result("third-party notices", not missing, ", ".join(missing) or str(path)))
 
 
+def _check_dependency_revision(results: list[tuple[str, bool, str]]) -> None:
+    """Require public Rerun commit references to match the dependency lock."""
+    try:
+        lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
+        expected = lock["rerun_repository"]["commit"].lower()
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        results.append(_result("Rerun dependency revision", False, f"{LOCK_PATH}: {error}"))
+        return
+    references: list[tuple[str, str]] = []
+    public_files = [PACKAGE / "README.md", PACKAGE / "THIRD_PARTY_NOTICES.md", *PACKAGE.joinpath("Documentation~").rglob("*.md"), SAMPLE / "README.md"]
+    for path in public_files:
+        if path.is_file():
+            for match in RERUN_COMMIT_RE.finditer(path.read_text(encoding="utf-8", errors="replace")):
+                try:
+                    display_path = str(path.relative_to(ROOT))
+                except ValueError:
+                    display_path = str(path)
+                references.append((display_path, match.group(1).lower()))
+    invalid = [f"{path}={commit}" for path, commit in references if commit != expected]
+    results.append(_result(
+        "Rerun dependency revision",
+        bool(references) and not invalid,
+        ", ".join(invalid) if invalid else f"{len(references)} references match {expected}"))
+
+
 def validate() -> list[tuple[str, bool, str]]:
     """Run all Rerun package release checks."""
     results: list[tuple[str, bool, str]] = []
@@ -144,6 +171,7 @@ def validate() -> list[tuple[str, bool, str]]:
     _check_meta_files(results)
     _check_content(results)
     _check_notice(results)
+    _check_dependency_revision(results)
     return results
 
 

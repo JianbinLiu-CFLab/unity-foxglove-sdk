@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -65,6 +66,29 @@ class ValidateRerunPackageTests(unittest.TestCase):
         validator.PACKAGE = original
         self.assertFalse(results[-1][1])
         self.assertIn("Probe.cs", results[-1][2])
+
+    def test_public_rerun_revision_must_match_dependency_lock(self) -> None:
+        """Public installation references cannot drift from the checked lock."""
+        validator = load_validator()
+        original_package = validator.PACKAGE
+        original_lock = validator.LOCK_PATH
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            package = root / "dev.unity2foxglove.rerun"
+            package.mkdir()
+            (package / "README.md").write_text(
+                "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#deadbeef",
+                encoding="utf-8")
+            (package / "THIRD_PARTY_NOTICES.md").write_text("Unity2Rerun SDK", encoding="utf-8")
+            lock = root / "lock.json"
+            lock.write_text(json.dumps({"rerun_repository": {"commit": "0123456789abcdef0123456789abcdef01234567"}}), encoding="utf-8")
+            validator.PACKAGE = package
+            validator.LOCK_PATH = lock
+            results: list[tuple[str, bool, str]] = []
+            validator._check_dependency_revision(results)
+        validator.PACKAGE = original_package
+        validator.LOCK_PATH = original_lock
+        self.assertFalse(results[-1][1])
 
 
 if __name__ == "__main__":

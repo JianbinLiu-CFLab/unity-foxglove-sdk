@@ -2,7 +2,7 @@
 
 Copyright 2026 Jianbin Liu and Unity2Foxglove contributors. The adapter is distributed under the [Apache License, Version 2.0](LICENSE.md).
 
-The host resolves [Unity2Rerun SDK 0.4.0](https://github.com/JianbinLiu-CFLab/unity-rerun-sdk/tree/24885ec0414a5c12588266a389cb53d55df0c406/Packages/dev.unity2rerun.sdk) separately. The adapter contains no copies of its runtime binaries. The tested revision and dependency versions are tracked in the repository's Rerun dependency lock. Retain the licenses and notices distributed with each installed package.
+The host resolves [Unity2Rerun SDK 0.4.0](https://github.com/JianbinLiu-CFLab/unity-rerun-sdk/tree/1c184e88b1e0797452071c12855a1bf3417ee296/Packages/dev.unity2rerun.sdk) separately. The adapter contains no copies of its runtime binaries. The tested revision and dependency versions are tracked in the repository's Rerun dependency lock. Retain the licenses and notices distributed with each installed package.
 
 | Component | License | Use |
 | --- | --- | --- |
