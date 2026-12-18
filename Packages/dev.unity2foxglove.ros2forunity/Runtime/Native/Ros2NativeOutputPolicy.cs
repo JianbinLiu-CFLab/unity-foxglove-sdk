@@ -20,8 +20,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     /// </summary>
     public static class Ros2NativeOutputPolicy
     {
-        private static FoxgloveManager _cachedManager;
-        private static FoxRunRos2TransportProvider _cachedProvider;
+        private static FoxgloveManager _manager;
+        private static FoxRunRos2TransportProvider _provider;
         private static bool _cacheValid;
 
         [RuntimeInitializeOnLoadMethod(
@@ -33,8 +33,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         internal static void Invalidate()
         {
-            _cachedManager = null;
-            _cachedProvider = null;
+            _manager = null;
+            _provider = null;
             _cacheValid = false;
         }
 
@@ -48,14 +48,14 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             {
                 if (_cacheValid)
                 {
-                    if (_cachedProvider != null)
+                    if (_provider != null)
                     {
-                        if (_cachedProvider.isActiveAndEnabled)
+                        if (_provider.isActiveAndEnabled)
                             return true;
                         Invalidate();
                     }
-                    else if (_cachedManager == null
-                             || !_cachedManager.isActiveAndEnabled)
+                    else if (_manager == null
+                             || !_manager.isActiveAndEnabled)
                     {
                         Invalidate();
                     }
@@ -75,15 +75,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     return true;
                 }
 
-                _cachedManager = managers[0];
+                _manager = managers[0];
                 for (var index = 0; index < managers.Length; index++)
                 {
                     var provider = managers[index].GetComponent<
                         FoxRunRos2TransportProvider>();
                     if (provider != null && provider.isActiveAndEnabled)
                     {
-                        _cachedManager = managers[index];
-                        _cachedProvider = provider;
+                        _manager = managers[index];
+                        _provider = provider;
                         _cacheValid = true;
                         return true;
                     }

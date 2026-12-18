@@ -139,17 +139,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             ResumeActiveSessionIfPresent();
         }
 
-        private void OnDisable()
-        {
-            InvalidateNativeOutputPolicy();
-            Detach();
-        }
+        private void OnDisable() => Detach();
 
-        private void OnDestroy()
-        {
-            InvalidateNativeOutputPolicy();
-            Detach();
-        }
+        private void OnDestroy() => Detach();
 
         private bool EnsureAttached()
         {
@@ -312,6 +304,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         private void Detach()
         {
+            InvalidateNativeOutputPolicy();
             lock (_lifecycleGate)
             {
                 DetachUnderLifecycleLock();
