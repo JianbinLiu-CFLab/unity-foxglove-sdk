@@ -72,24 +72,45 @@ def read_images(recording) -> Counter:
     return rows
 
 
-def verify_live(folder: Path, recording, expected: Counter) -> dict:
+def verify_live(
+    folder: Path,
+    recording,
+    expected: Counter,
+    target_stamp: int,
+    target_digest: str,
+) -> dict:
     """Compare both receiver epochs to the local file and account for in-flight loss."""
     restart = folder.name == "disconnect"
     receivers = sorted(folder.glob("receiver*.rrd"))
     assert len(receivers) == (2 if restart else 1)
     counts = Counter()
+    receiver_rows = {}
     for path in receivers:
         archive = load_archive(str(path))
         streamed, = archive.all_recordings()
         assert streamed.recording_id() == recording.recording_id()
         rows = read_images(streamed)
         assert rows
+        receiver_rows[path.name] = rows
         counts.update(rows)
     diagnostics = (folder / "sinks.txt").read_text(encoding="utf-8-sig")
     stats = {k: int(v) for k, v in (pair.split("=") for pair in diagnostics.split())}
     assert stats["written"] == sum(expected.values()) + 1
     assert stats["live"] + stats["unsent"] == stats["written"]
     assert not (counts - expected)
+    if restart:
+        target_entities = {
+            entity
+            for entity, stamp, _, digest in expected
+            if stamp == target_stamp and digest == target_digest
+        }
+        second_receiver = receiver_rows[receivers[-1].name]
+        assert target_entities, "The local recording has no final target frame."
+        assert target_entities <= {
+            entity
+            for entity, stamp, _, digest in second_receiver
+            if stamp == target_stamp and digest == target_digest
+        }, "The receiver after reconnect did not receive the final target frame."
     if restart:
         assert stats["stores"] >= 2 and stats["unsent"] > 0
     else:
@@ -137,5 +158,5 @@ def verify_capture(folder: Path) -> dict:
     assert Counter(key[0] for key in rows) == {outbound: int(sent) - previous, inbound: int(received) - previous}
     result["recorded_images"] = len(rows)
     if case in ("disconnect", "stalled"):
-        result["live"] = verify_live(folder, rec, rows)
+        result["live"] = verify_live(folder, rec, rows, stamp, digest)
     return result

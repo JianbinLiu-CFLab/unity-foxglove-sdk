@@ -246,15 +246,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             var header = message.Header;
             var stamp = header?.Stamp;
             ulong unixNs;
-            try
+            if (stamp == null)
+                unixNs = 0UL;
+            else if (!Ros2ForUnityInboundTimestamp.TryCreateUnixNanoseconds(
+                         stamp.Sec, stamp.Nanosec, out unixNs))
             {
-                unixNs = stamp == null || stamp.Sec < 0
-                    ? 0UL
-                    : checked((ulong)stamp.Sec * 1_000_000_000UL + stamp.Nanosec);
-            }
-            catch (OverflowException)
-            {
-                _slot.RecordRejected("CompressedImage header timestamp exceeds the supported range");
+                _slot.RecordRejected("CompressedImage header timestamp is outside the supported range");
                 return;
             }
 
