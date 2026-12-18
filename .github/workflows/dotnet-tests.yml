@@ -397,15 +397,15 @@ jobs:
             "reason": "User approved this exact legacy-to-v2 parser migration through the reviewed workflow on 2026-11-10."
           }
           MIGRATION_APPROVAL
-          elif [ "$trusted_revision" = "939b3f82c189032856fd13f7151b3575dcd3c3ed" ] &&
+          elif [ "$trusted_revision" = "253c3c538f039cd54ce1eb1a4d2c9365aa574c5d" ] &&
                [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
-            "base_revision": "939b3f82c189032856fd13f7151b3575dcd3c3ed",
+            "base_revision": "253c3c538f039cd54ce1eb1a4d2c9365aa574c5d",
             "checker_sha256": "f8465eb28f8a6fbb3731a587fe65a55b52a47fbe01c477211e2c1ee447c466dd",
-            "base_inventory_sha256": "a80e7a06b2574f449d3993106378d4787ecb14fe49360708ea29bd03bf7bb369",
-            "current_inventory_sha256": "a80e7a06b2574f449d3993106378d4787ecb14fe49360708ea29bd03bf7bb369",
+            "base_inventory_sha256": "0211950b45645974ad8afcbde96a515cfa0979df95013498cc3e9c3541e8df0f",
+            "current_inventory_sha256": "0211950b45645974ad8afcbde96a515cfa0979df95013498cc3e9c3541e8df0f",
             "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "scope": "versioned-parser-maintenance",
             "reason": "Maintainer approved registering the runtime-native delegate-target manifest variant without changing parser inventory rows."
@@ -692,6 +692,12 @@ jobs:
 
       - name: Run Phase165 R2FU native bridge hot-path lifecycle validation on Native lane
         run: dotnet run --no-build --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityNative=true -- --phase165
+
+      - name: Run Phase179 R2FU subscription Provider boundary validation on Native lane
+        run: dotnet run --no-build --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityNative=true -- --phase179
+
+      - name: Run Phase181 custom R2FU interface interop release gate validation on Native lane
+        run: dotnet run --no-build --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityNative=true -- --phase181
 
   u2r2-native:
     name: "Linux: U2R2 C++ native gtest"
