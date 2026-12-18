@@ -7,12 +7,92 @@ import json
 import subprocess
 import tempfile
 import unittest
+from collections import Counter
+from pathlib import Path
 
 from .test_source_text_inventory_semantics import _FixtureSupport
 
 
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _catalog_keys(path: Path, collection: str) -> list[tuple[str, str, str]]:
+    """Return catalog identity keys using the ratchet path normalizer."""
+    from Scripts.validation.source_text_inventory_ratchet_helpers import _ratchet_path
+
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    entries = payload[collection]
+    if collection == "replacements":
+        return [
+            (
+                _ratchet_path(entry["file"]),
+                str(entry["validation_flag"]).strip(),
+                str(entry["class"]),
+            )
+            for entry in entries
+        ]
+    return [
+        (
+            _ratchet_path(entry["file"]),
+            str(entry["validation_flag"]).strip(),
+            str(entry["class"]).strip(),
+        )
+        for entry in entries
+    ]
+
+
 class SourceTextDeduplicationTests(_FixtureSupport, unittest.TestCase):
     """Verify retained source assertions through the trusted inventory gate."""
+
+    def test_replacements_catalog_has_unique_keys(self):
+        """Reject duplicate replacement identities before the trusted catalog is merged."""
+        path = ROOT / "Scripts/validation/source_text_ratchet_replacements.json"
+        keys = _catalog_keys(path, "replacements")
+        duplicates = sorted(key for key, count in Counter(keys).items() if count > 1)
+        self.assertEqual([], duplicates, f"duplicate replacement keys: {duplicates}")
+
+    def test_approvals_catalog_has_unique_keys(self):
+        """Reject duplicate count-approval identities before the trusted catalog is merged."""
+        path = ROOT / "Scripts/validation/source_text_ratchet_approvals.json"
+        keys = _catalog_keys(path, "approvals")
+        duplicates = sorted(key for key, count in Counter(keys).items() if count > 1)
+        self.assertEqual([], duplicates, f"duplicate approval keys: {duplicates}")
+
+    def test_catalog_keys_follow_ratchet_path_normalization(self):
+        """Treat path separators, case, repeated relative prefixes, and whitespace like the checker."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            replacement = {
+                "file": " ./Packages\\Fixture\\Validation.cs",
+                "validation_flag": " --phase-fixture ",
+                "class": "C",
+            }
+            replacement_variant = {
+                **replacement,
+                "file": "././packages/fixture/validation.cs",
+            }
+            approvals = {
+                "file": " ./Packages\\Fixture\\Validation.cs",
+                "validation_flag": " --phase-fixture ",
+                "class": " B ",
+            }
+            approval_variant = {
+                **approvals,
+                "file": "././packages/fixture/validation.cs",
+            }
+            replacements_path = root / "replacements.json"
+            approvals_path = root / "approvals.json"
+            replacements_path.write_text(
+                json.dumps({"replacements": [replacement, replacement_variant]}), encoding="utf-8"
+            )
+            approvals_path.write_text(
+                json.dumps({"approvals": [approvals, approval_variant]}), encoding="utf-8"
+            )
+
+            replacement_keys = _catalog_keys(replacements_path, "replacements")
+            approval_keys = _catalog_keys(approvals_path, "approvals")
+            self.assertEqual(replacement_keys[0], replacement_keys[1])
+            self.assertEqual(approval_keys[0], approval_keys[1])
 
     def _source_deduplication_fixture(self, directory, introduce_predicate=False, stored_predicate=False):
         """Build exact before and after proofs for a deduplication fixture."""
