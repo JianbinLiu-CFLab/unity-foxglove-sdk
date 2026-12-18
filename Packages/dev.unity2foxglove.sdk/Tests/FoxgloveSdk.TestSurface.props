@@ -4,14 +4,16 @@
     with $(MSBuildThisFileDirectory) so they resolve from this file's location
     regardless of the importing project's directory.
 
-    Currently imported by the xUnit project (Tests/Unit) only. The console
-    runner (Tests/Runtime/FoxgloveSdk.Tests.csproj) still keeps its own inline
-    copy of this surface; consolidating it onto this props is deferred to the
-    Phase 4 cleanup, because several console source-text checks assert on the
-    csproj's literal Compile/PackageReference entries and will be migrated to
-    Roslyn at the same time.
+    Currently imported in full by the xUnit project (Tests/Unit), and in
+    focused ROS2-native-only mode (`FoxgloveSdkTestSurfaceRos2NativeOnly=true`)
+    by the console runner (Tests/Runtime/FoxgloveSdk.Tests.csproj) so both test
+    projects share one single source of truth for the focused R2FU native
+    allowlist, Jazzy managed references, and Phase179/Phase181 compile-surface
+    validation targets. Consolidating the remaining non-ROS2 console items onto
+    this props is deferred because several console source-text checks assert on
+    the csproj's literal Compile/PackageReference entries.
   -->
-  <ItemGroup>
+  <ItemGroup Condition="'$(FoxgloveSdkTestSurfaceRos2NativeOnly)' != 'true'">
     <PackageReference Include="K4os.Compression.LZ4.Streams" Version="1.3.8" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="ZstdSharp.Port" Version="0.8.4" />
@@ -20,7 +22,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.2.0" PrivateAssets="all" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(FoxgloveSdkTestSurfaceRos2NativeOnly)' != 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Attributes/*.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Publishing/Session/**/*.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/FoxRun*.cs" />
@@ -64,7 +66,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Schemas/Proto/**/*.cs" Exclude="$(MSBuildThisFileDirectory)../Runtime/Schemas/Proto/**/*Publisher.cs;$(MSBuildThisFileDirectory)../Runtime/Schemas/Proto/**/Channels/**/*.cs;$(MSBuildThisFileDirectory)../Runtime/Schemas/Proto/**/FoxgloveCameraPublisher.*.cs;$(MSBuildThisFileDirectory)../Runtime/Schemas/Proto/**/FoxglovePointCloudPublisher.*.cs;$(MSBuildThisFileDirectory)../Runtime/Schemas/Proto/**/ImuMessageBuilder.cs;$(MSBuildThisFileDirectory)../Runtime/Schemas/Proto/**/PointCloudTransformFrameBuilder.cs;$(MSBuildThisFileDirectory)../Runtime/Schemas/Proto/**/CameraCaptureResources.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Utilities/*.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Runtime/Ros2ForUnitySubscriptionHubSourceComposer.cs" Link="TestHelpers/Ros2ForUnitySubscriptionHubSourceComposer.cs" />
+  </ItemGroup>
 
+  <!-- Focused ROS2 For Unity runtime/editor compile surface shared by unit and console runtime test projects. -->
+  <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/**/*.cs" LinkBase="Ros2ForUnityRuntime" Condition="('$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true') and Exists('$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime')" />
     <Compile Remove="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/**/*.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/**/*.cs" LinkBase="Ros2ForUnityRuntime/Native/FoxRun" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
@@ -76,6 +81,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs" Link="Ros2ForUnityRuntime/Native/Ros2ForUnityCompressedImageInboundBridge.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs" Link="Ros2ForUnityRuntime/Native/Ros2ForUnityImuInboundBridge.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
     <!-- Phase181's named custom catalog files remain inside the focused native FoxRun allowlist above. -->
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(FoxgloveSdkTestSurfaceRos2NativeOnly)' != 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/FoxgloveSourceEmitter/**/*.cs" LinkBase="Shared/FoxgloveSourceEmitter" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TypedMessagePack/**/*.cs" LinkBase="Shared/TypedMessagePack" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/FoxServiceSourceEmitter/**/*.cs" LinkBase="Shared/FoxServiceSourceEmitter" />
@@ -134,5 +142,38 @@
       <Private>true</Private>
     </Reference>
   </ItemGroup>
+
+  <Target Name="_ValidatePhase179NativeCompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'">
+    <ItemGroup>
+      <_Phase179Contract Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2GeneratedContract'" />
+      <_Phase179Registrar Include="@(Compile)" Condition="'%(Compile.Filename)' == 'IFoxRunRos2SubscriptionRegistrar'" />
+      <_Phase179LifecycleGate Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2ForUnityNativeBridgeLifecycleGate'" />
+      <_Phase179InboundHub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2SubscriptionHub'" />
+      <_Phase179InboundBackend Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2ForUnityFoxRunInboundBackend'" />
+      <_Phase179InboundDiagnostics Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2SubscriptionDiagnostics'" />
+      <_Phase179CompileStub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2ForUnityNativeCompileStubs'" />
+      <_Phase179UnrelatedNative Include="@(Compile)" Condition="$([System.String]::Copy('%(Compile.Identity)').Replace('\\','/').Contains('/Runtime/Native/')) and '%(Compile.Filename)' != 'Ros2ForUnityNativeBridgeLifecycleGate' and '%(Compile.Filename)' != 'Ros2ForUnityNativeRuntimeIdentity' and '%(Compile.Filename)' != 'Ros2ForUnityNativeBridgeRecovery' and '%(Compile.Filename)' != 'Ros2ForUnityPointCloud2InboundBridge' and '%(Compile.Filename)' != 'Ros2ForUnityCompressedImageInboundBridge' and '%(Compile.Filename)' != 'Ros2ForUnityImuInboundBridge' and !$([System.String]::Copy('%(Compile.Identity)').Replace('\\','/').Contains('/Runtime/Native/FoxRun/'))" />
+    </ItemGroup>
+    <Error Condition="!$([System.String]::Copy('$(DefineConstants)').Contains('UNITY2FOXGLOVE_ROS2_FOR_UNITY'))" Text="Phase179 Native lane must define UNITY2FOXGLOVE_ROS2_FOR_UNITY." />
+    <Error Condition="'@(_Phase179Contract)' == '' or '@(_Phase179Registrar)' == '' or '@(_Phase179LifecycleGate)' == '' or '@(_Phase179InboundHub)' == '' or '@(_Phase179InboundBackend)' == '' or '@(_Phase179InboundDiagnostics)' == '' or '@(_Phase179CompileStub)' == ''" Text="Phase179 Native lane compiled no named host/binding/lifecycle/stub surface (vacuous green)." />
+    <Error Condition="'@(_Phase179UnrelatedNative)' != ''" Text="Phase179 focused Native lane included unrelated native bridge sources: @(_Phase179UnrelatedNative)." />
+  </Target>
+
+  <Target Name="_ValidatePhase181CustomRos2CompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'">
+    <ItemGroup>
+      <_Phase181CustomInterfaceStub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunCustomRos2InterfaceCompileStubs'" />
+      <_Phase181CustomCatalogContract Include="@(Compile)" Condition="'%(Compile.Filename)' == 'IFoxRunRos2CustomTypesupportCatalog'" />
+      <_Phase181CustomCatalogRegistry Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomTypesupportCatalogRegistry'" />
+      <_Phase181CustomCatalogReadiness Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomTypesupportReadiness'" />
+      <_Phase181CustomTransportHost Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomNativeTransportHost'" />
+      <_Phase181CustomPublisherHub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomPublisherHub'" />
+      <_Phase181CustomPublisherBinding Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomPublisherBinding'" />
+      <_Phase181CustomPublisherSource Include="@(Compile)" Condition="'%(Compile.Filename)' == 'IFoxRunRos2CustomPublisherSource'" />
+      <_Phase181CustomSubscriptionSource Include="@(Compile)" Condition="'%(Compile.Filename)' == 'IFoxRunRos2CustomSubscriptionSource'" />
+      <_Phase181CustomMapperEmitter Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2CustomDtoMapperEmitter'" />
+      <_Phase181CustomPublishEmitter Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2CustomPublishEmitter'" />
+    </ItemGroup>
+    <Error Condition="'@(_Phase181CustomInterfaceStub)' == '' or '@(_Phase181CustomCatalogContract)' == '' or '@(_Phase181CustomCatalogRegistry)' == '' or '@(_Phase181CustomCatalogReadiness)' == '' or '@(_Phase181CustomTransportHost)' == '' or '@(_Phase181CustomPublisherHub)' == '' or '@(_Phase181CustomPublisherBinding)' == '' or '@(_Phase181CustomPublisherSource)' == '' or '@(_Phase181CustomSubscriptionSource)' == '' or '@(_Phase181CustomMapperEmitter)' == '' or '@(_Phase181CustomPublishEmitter)' == ''" Text="Phase181 Native lane compiled no named custom interface/catalog/transport/generator surface (vacuous green)." />
+  </Target>
 </Project>
 

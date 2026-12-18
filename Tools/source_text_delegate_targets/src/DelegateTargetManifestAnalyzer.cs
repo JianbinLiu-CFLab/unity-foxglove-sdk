@@ -264,7 +264,7 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
     {
         public static readonly ImmutableHashSet<string> Variants = ImmutableHashSet.Create(
             StringComparer.Ordinal,
-            "runtime", "runtime-adapter", "unit", "unit-adapter", "unit-native", "unit-manager", "bridge-unit");
+            "runtime", "runtime-adapter", "runtime-native", "unit", "unit-adapter", "unit-native", "unit-manager", "bridge-unit");
 
         private static readonly Regex Scope = new Regex(@"^Packages/[^/]+/Tests/(Runtime|Unit)/.+\.cs$", RegexOptions.CultureInvariant);
         private static readonly Regex ScopeAnywhere = new Regex(@"/Packages/[^/]+/Tests/(Runtime|Unit)/.+\.cs$", RegexOptions.CultureInvariant);

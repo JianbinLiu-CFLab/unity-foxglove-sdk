@@ -58,10 +58,10 @@ EMPTY_HARNESS_SOURCES = frozenset({
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/CertificateDistributorLifecycleTests.cs",
 })
 DELEGATE_VARIANTS = frozenset(
-    {"runtime", "runtime-adapter", "unit", "unit-adapter", "unit-native", "unit-manager", "bridge-unit"}
+    {"runtime", "runtime-adapter", "runtime-native", "unit", "unit-adapter", "unit-native", "unit-manager", "bridge-unit"}
 )
 DELEGATE_REPLACEMENT_FLAG = re.compile(
-    r"(runtime|runtime-adapter|unit|unit-adapter|unit-native|unit-manager|bridge-unit)\|[A-Z]:\S+"
+    r"(runtime|runtime-adapter|runtime-native|unit|unit-adapter|unit-native|unit-manager|bridge-unit)\|[A-Z]:\S+"
 )
 
 def _ratchet_path(value: object) -> str:

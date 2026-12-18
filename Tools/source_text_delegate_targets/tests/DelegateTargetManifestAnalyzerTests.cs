@@ -158,7 +158,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var source = Fixture("public static void Validate() { }");
             var outside = Path.Combine(Path.GetTempPath(), "elsewhere", "Packages", "fixture", "Tests", "Unit", "Fixture.cs");
             Assert.Contains(Run(new[] { (FixturePath, source) }, "", root: null), d => d.Id == "FOXDT002");
-            Assert.Contains(Run(new[] { (FixturePath, source) }, "", variant: "runtime-native"), d => d.Id == "FOXDT002");
+            Assert.Contains(Run(new[] { (FixturePath, source) }, "", variant: "runtime-unknown"), d => d.Id == "FOXDT002");
+            Assert.DoesNotContain(Run(new[] { (FixturePath, source) }, "", variant: "runtime-native"), d => d.Id == "FOXDT002");
             Assert.Contains(Run(new[] { (FixturePath, source) }, "", variant: null), d => d.Id == "FOXDT002");
             Assert.Contains(Run(new[] { (FixturePath, source), (FixturePath, source) }, ""), d => d.Id == "FOXDT002");
             Assert.Contains(RunAbsolute(new[] { (outside, source) }, ""), d => d.Id == "FOXDT002");
@@ -200,7 +201,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 ["negative count"] = good.Replace("\t1", "\t-1") + "\n",
                 ["leading zero count"] = good.Replace("\t1", "\t01") + "\n",
                 ["non-numeric count"] = good.Replace("\t1", "\tx") + "\n",
-                ["unknown variant"] = good.Replace("unit\t", "runtime-native\t") + "\n",
+                ["unknown variant"] = good.Replace("unit\t", "runtime-unknown\t") + "\n",
                 ["malformed member"] = good.Replace("\tM:Fixture.FixtureValidation.Validate", "\tValidate") + "\n",
                 ["malformed target"] = good.Replace("\tM:Fixture.FixtureValidation.Used", "\tUsed") + "\n",
                 ["duplicate key"] = good + "\n" + good + "\n",
