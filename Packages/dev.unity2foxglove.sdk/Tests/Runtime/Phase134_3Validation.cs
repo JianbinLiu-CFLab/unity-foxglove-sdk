@@ -39,7 +39,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyControllerDirectReplayEventsAreExceptionIsolated();
             VerifyReplayCallbackQueueIsBounded();
             VerifyReplayTestHooksUseQueuedDrainPath();
-            VerifyParameterMetadataWriteIsExceptionIsolated();
             VerifyReplayEngineGetterUsesLock();
             VerifyReplayTraceBudgetAndThreadVisibility();
             VerifyPoseArbiterSnapshotsAndContentionBound();
@@ -137,12 +136,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyReplayTestHooksUseQueuedDrainPath()
         {
             // Covered behaviorally by ReplayCallbackAndSessionContractTests.
-        }
-
-        private static void VerifyParameterMetadataWriteIsExceptionIsolated()
-        {
-            var recordingSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
-
         }
 
         private static void VerifyReplayEngineGetterUsesLock()

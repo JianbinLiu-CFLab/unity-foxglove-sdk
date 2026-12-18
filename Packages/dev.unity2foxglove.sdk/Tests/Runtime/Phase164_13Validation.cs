@@ -12,21 +12,12 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("\n--- Phase 164-13 Tests ---");
             _passed = 0;
 
-            VerifyProtocolHotPathOptimizationsRemainInPlace();
             VerifyRos1ServiceEncodingIsCached();
             VerifyPointCloudBuildersRemainDeferredToPointCloudPhase();
             VerifyTimeUtilityAvoidsPerCallUtcNow();
             VerifyRegistry();
 
             Console.WriteLine("Phase 164-13: " + _passed + " checks passed.\n");
-        }
-
-        private static void VerifyProtocolHotPathOptimizationsRemainInPlace()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
-            var message = PhaseValidationSourceHelpers.SourceMethod(source, "public static void EncodeServerMessageData");
-            var time = PhaseValidationSourceHelpers.SourceMethod(source, "public static void EncodeTime(byte[] destination");
-
         }
 
         private static void VerifyRos1ServiceEncodingIsCached()
