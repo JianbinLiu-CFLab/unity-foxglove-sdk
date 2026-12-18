@@ -175,7 +175,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("if (_enableFallbackSceneScan)", StringComparison.Ordinal)
                   && source.Contains("Scan();", StringComparison.Ordinal),
                 "134-5B-8: FoxRun fallback scene scan can be disabled when self-registration is reliable");
-            Check(source.Contains(".IsRecoverable(exception)", StringComparison.Ordinal),
+            Check(source.Contains(".IsRecoverable(exception)", StringComparison.Ordinal)
+                  && exceptionPolicy.Contains("!(exception is OutOfMemoryException)", StringComparison.Ordinal)
+                  && exceptionPolicy.Contains("!(exception is AccessViolationException)", StringComparison.Ordinal),
                 "134-5B-9: FoxRun source isolation delegates to the shared fatal-exception policy");
 
             var overlay = ReadRepoText(DebugOverlayPath);
@@ -233,7 +235,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyContractPolicyNormalization()
         {
             var source = ReadRepoText(SchemaContractInfoPath);
-            Check(source.Contains("NormalizeNonNegative(hz)", StringComparison.Ordinal),
+            Check(source.Contains("NormalizeNonNegative(hz)", StringComparison.Ordinal)
+                  && source.Contains("NormalizeNonNegative(tolerance)", StringComparison.Ordinal),
                 "134-5D-1: FoxRun contract policy metadata normalizes non-negative values");
 
             var contract = new FoxRunSchemaContractInfo(
