@@ -82,7 +82,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 {
                     var provider = managers[index].GetComponent<
                         FoxRunRos2TransportProvider>();
-                    if (provider != null && provider.isActiveAndEnabled)
+                    if (managers[index].isActiveAndEnabled
+                        && provider != null
+                        && provider.isActiveAndEnabled)
                     {
                         _manager = managers[index];
                         _provider = provider;
