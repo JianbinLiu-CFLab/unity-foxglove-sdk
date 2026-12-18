@@ -8838,10 +8838,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_13Validation.cs",
       "validation_flag": "--phase164-13",
       "class": "HARNESS",
-      "base_signature": "5169e735dfbf0cd8f96614babfe525ee6afbf901b1728bfd256d222b6e15b17a",
-      "head_signature": "41e5b844832ebac66ff6761838cf81121e44d42d76c9941a268fc73a6c547218",
-      "reason": "Bind the exact Phase164-13 harness after retiring the reviewed binary encoding Class C predicates.",
-      "replacement": "Plan230 Core.Transport behavior migration harness."
+      "base_signature": "41e5b844832ebac66ff6761838cf81121e44d42d76c9941a268fc73a6c547218",
+      "head_signature": "750a7ddc65cee619f51a03774817955bfa76ea5aba9e5d8a04f206927cf562fc",
+      "reason": "Plan 230 P3 cleanup: bind exact Phase164-13 harness after removing dead assertionless VerifyProtocolHotPathOptimizationsRemainInPlace shell.",
+      "replacement": "Retain all remaining Phase164-13 checks unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_3Validation.cs",
@@ -8855,7 +8855,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/Plan230McapParameterFailureContractBehaviorTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Mcap.Plan230McapParameterFailureContractBehaviorTests.ClockFailureDuringParameterMetadataWriteIsIsolatedAndLaterUpdateIsRecorded",
-          "sha256": "65b00ac0f36b27ef518322f37a44c018451c417b9a0d72c1de3a49222ad1666a",
+          "sha256": "5cea07fd83b198fac28a10e97a43ead4ab36832e4f35e56c0e5d97f59ef496c9",
           "lane": "sdk-xunit"
         }
       ]
@@ -8864,10 +8864,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_3Validation.cs",
       "validation_flag": "--phase134-3",
       "class": "HARNESS",
-      "base_signature": "ae89fcead7ec6d3b78691167a0c0ba77b9ff1c50731d5980e162c39c77ad9247",
-      "head_signature": "04a5dd30e04b174bd2d526d11bee101323c74163cc76abcd5a7316517635ccb5",
-      "reason": "Bind the exact Phase134-3 harness after retiring the reviewed parameter metadata Class C predicates.",
-      "replacement": "Plan230 MCAP.Replay behavior migration harness."
+      "base_signature": "04a5dd30e04b174bd2d526d11bee101323c74163cc76abcd5a7316517635ccb5",
+      "head_signature": "0a065a24062cd90125e3353b398cd3fcf64417cc9d30b3b0489a45c5ab38b9a6",
+      "reason": "Plan 230 P3 cleanup: bind exact Phase134-3 harness after removing dead assertionless VerifyParameterMetadataWriteIsExceptionIsolated shell.",
+      "replacement": "Retain all remaining Phase134-3 checks unchanged."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
