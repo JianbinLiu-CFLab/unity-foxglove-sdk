@@ -31,8 +31,8 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
             var schemaText = FoxRunJsonSchemaBuilder.Build(contract);
             var root = JObject.Parse(schemaText);
 
-            Assert.Equal("object", root.Value<string>("type"));
-            Assert.False(root.Value<bool>("additionalProperties"));
+            AssertStringProperty(root, "type", "object");
+            AssertBooleanProperty(root, "additionalProperties", false);
             Assert.Equal(
                 new[] { "speed", "count", "active", "label", "position", "rotation", "tint", "uv" },
                 ReadStringArray(root["required"]));
@@ -88,11 +88,27 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
             return array.Select(item => item.Value<string>()).ToArray();
         }
 
+        private static void AssertBooleanProperty(JObject obj, string propertyName, bool expected)
+        {
+            Assert.True(obj.TryGetValue(propertyName, out var raw), $"Missing property '{propertyName}'.");
+            var value = Assert.IsType<JValue>(raw);
+            Assert.Equal(JTokenType.Boolean, value.Type);
+            Assert.Equal(expected, value.Value<bool>());
+        }
+
+        private static void AssertStringProperty(JObject obj, string propertyName, string expected)
+        {
+            Assert.True(obj.TryGetValue(propertyName, out var raw), $"Missing property '{propertyName}'.");
+            var value = Assert.IsType<JValue>(raw);
+            Assert.Equal(JTokenType.String, value.Type);
+            Assert.Equal(expected, value.Value<string>());
+        }
+
         private static void AssertSimpleScalarType(JToken token, string expectedType)
         {
             var obj = Assert.IsType<JObject>(token);
             Assert.Single(obj.Properties());
-            Assert.Equal(expectedType, obj.Value<string>("type"));
+            AssertStringProperty(obj, "type", expectedType);
         }
 
         private static void AssertNullableNumberSchema(JToken token)
@@ -111,8 +127,8 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
         private static void AssertNumberVectorObjectSchema(JToken token, params string[] expectedComponents)
         {
             var obj = Assert.IsType<JObject>(token);
-            Assert.Equal("object", obj.Value<string>("type"));
-            Assert.False(obj.Value<bool>("additionalProperties"));
+            AssertStringProperty(obj, "type", "object");
+            AssertBooleanProperty(obj, "additionalProperties", false);
             Assert.Equal(expectedComponents, ReadStringArray(obj["required"]));
 
             var props = Assert.IsType<JObject>(obj["properties"]);

@@ -41,10 +41,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             Assert.True(faultStream.WriteCalls > 0);
             Assert.Equal(0, faultStream.FailedWriteAttempts);
 
+            var lengthBeforeFailedWrite = faultStream.Length;
+            var positionBeforeFailedWrite = faultStream.Position;
+            faultStream.PartialBytesBeforeFailure = 4;
             faultStream.FailWrites = true;
             Assert.True(parameters.TrySetFromClient("/plan230/gain", new JValue(7)));
 
             Assert.Equal(1, faultStream.FailedWriteAttempts);
+            Assert.True(faultStream.PartialBytesWrittenDuringFailure > 0);
+            Assert.Equal(lengthBeforeFailedWrite, faultStream.Length);
+            Assert.Equal(positionBeforeFailedWrite, faultStream.Position);
             Assert.Equal(7, ReadRecordedParameterInt(parameters, "/plan230/gain"));
             Assert.Contains(
                 logger.Errors,
@@ -69,14 +75,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             Assert.True(faultStream.IsDisposed);
 
             var mcapBytes = faultStream.SnapshotBytes();
-            using var verifyStream = new MemoryStream(mcapBytes, writable: false);
-            using var reader = new McapIndexedReader(verifyStream, leaveOpen: false);
-            Assert.Contains(
-                reader.MetadataIndexes,
-                index => index.Name == "foxglove.parameters.snapshot");
-            Assert.DoesNotContain(
-                reader.MetadataIndexes,
-                index => index.Name == "foxglove.parameters");
+            using (var streamingVerifyStream = new MemoryStream(mcapBytes, writable: false))
+            using (var streamingReader = new McapStreamingReader(
+                streamingVerifyStream,
+                leaveOpen: false,
+                McapSequentialReadLimits.UnlimitedForTests))
+            {
+                var scan = streamingReader.Read();
+                var snapshotRecord = Assert.Single(scan.Metadata);
+                Assert.Equal("foxglove.parameters.snapshot", snapshotRecord.Name);
+                Assert.Empty(scan.Messages);
+                Assert.DoesNotContain(
+                    scan.Metadata,
+                    metadata => metadata.Name == "foxglove.parameters");
+            }
+
+            using (var verifyStream = new MemoryStream(mcapBytes, writable: false))
+            using (var reader = new McapIndexedReader(verifyStream, leaveOpen: false))
+            {
+                Assert.Contains(
+                    reader.MetadataIndexes,
+                    index => index.Name == "foxglove.parameters.snapshot");
+                Assert.DoesNotContain(
+                    reader.MetadataIndexes,
+                    index => index.Name == "foxglove.parameters");
+            }
         }
 
         [Fact]
@@ -153,8 +176,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         private sealed class FaultInjectingMemoryStream : MemoryStream
         {
             public bool FailWrites { get; set; }
+            public int PartialBytesBeforeFailure { get; set; }
             public int WriteCalls { get; private set; }
             public int FailedWriteAttempts { get; private set; }
+            public int PartialBytesWrittenDuringFailure { get; private set; }
             public bool IsDisposed { get; private set; }
 
             public byte[] SnapshotBytes() => ToArray();
@@ -165,6 +190,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 if (FailWrites)
                 {
                     FailedWriteAttempts++;
+                    if (PartialBytesBeforeFailure > 0 && count > 0)
+                    {
+                        var partialCount = Math.Min(count, PartialBytesBeforeFailure);
+                        base.Write(buffer, offset, partialCount);
+                        PartialBytesWrittenDuringFailure += partialCount;
+                    }
+
                     throw new IOException("simulated MCAP metadata I/O failure");
                 }
 
