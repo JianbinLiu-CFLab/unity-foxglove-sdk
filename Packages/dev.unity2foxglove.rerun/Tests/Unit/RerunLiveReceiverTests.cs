@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -32,6 +33,8 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             Assert.True(provider.TryCaptureSession(17, out var session, out var reason), reason);
             var output = Assert.IsType<RerunTransportSession>(session);
             ulong tick = 0;
+            var receiverPaths = new List<string>();
+            var roundStartTicks = new List<ulong>();
             using (output)
             {
                 PublishPair(output, ref tick);
@@ -39,6 +42,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 for (int round = 0; round < 2; round++)
                 {
                     var receiverPath = Path.Combine(root, $"receiver-{round}.rrd");
+                    receiverPaths.Add(receiverPath);
                     var previous = output.OutputDiagnostics.Live;
                     var start = new ProcessStartInfo(executable)
                     {
@@ -53,6 +57,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                         WaitForReceiver(output, () => !receiver.HasExited &&
                             output.OutputDiagnostics.Live.SentStoreInfoCount > previous.SentStoreInfoCount);
                         var sent = output.OutputDiagnostics.Live.SentDataCount;
+                        roundStartTicks.Add(tick + 1);
                         PublishPair(output, ref tick);
                         WaitForReceiver(output, () => output.OutputDiagnostics.Live.SentDataCount >= sent + 2);
                         WaitForReceiver(output, () => File.Exists(receiverPath) && new FileInfo(receiverPath).Length > 256);
@@ -80,12 +85,21 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 final.Live.SentDataCount + final.LiveUnsent + final.Live.DroppedCount);
             Assert.True(final.Live.DroppedCount <= final.LiveAccepted);
             Assert.True(final.Live.SentStoreInfoCount >= 2);
+            var firstReceiver = RerunMappingLiveReconnectTests.ReadRrdStoreAndRows(receiverPaths[0], requireFooter: false);
+            var secondReceiver = RerunMappingLiveReconnectTests.ReadRrdStoreAndRows(receiverPaths[1], requireFooter: false);
+            Assert.False(string.IsNullOrWhiteSpace(firstReceiver.RecordingId));
+            Assert.Equal(firstReceiver.RecordingId, secondReceiver.RecordingId);
+            Assert.NotEmpty(firstReceiver.Rows);
+            Assert.NotEmpty(secondReceiver.Rows);
+            Assert.Contains(secondReceiver.Rows, row => row.Tick >= (long)roundStartTicks[1] && Math.Abs(row.Scalar - 4.5d) < 1e-6);
             if (mode == RerunOutputMode.FileAndLive)
             {
                 Assert.Equal((long)tick, final.File.Written);
                 Assert.Equal(0, final.File.Dropped);
                 Assert.False(final.File.IsFaulted);
-                Assert.Equal((int)tick, RerunIngressRecording.Decode(output.RecordingPath).Count);
+                var localArchive = RerunMappingLiveReconnectTests.ReadRrdStoreAndRows(output.RecordingPath, requireFooter: true);
+                Assert.Equal(firstReceiver.RecordingId, localArchive.RecordingId);
+                Assert.Equal((int)tick, localArchive.Rows.Count);
             }
             else Assert.Empty(output.RecordingPath);
         }

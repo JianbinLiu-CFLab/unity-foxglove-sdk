@@ -69,6 +69,72 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
         }
 
         [Fact]
+        public void FileAndLiveEncodingFailureKeepsFileSinkReadyAndContinuesRecording()
+        {
+            var rrdPath = Path.Combine(
+                Path.GetTempPath(),
+                "rerun-file-and-live-encode-fault-" + Guid.NewGuid().ToString("N") + ".rrd");
+            using var stream = new SlowCompletion();
+            stream.ReleaseStream.TrySetResult(true);
+            var client = new RerunGrpcClient(RerunGrpcEndpoint.Default)
+            {
+                CustomStreamFactory = (_, _) => Task.FromResult<RerunGrpcClient.IWriteStreamAdapter>(stream)
+            };
+            using var session = new RerunTransportSession(7, "fault-dual", rrdPath, 4, 65536L, 5000,
+                deferStart: true, mode: RerunOutputMode.FileAndLive);
+            using var output = new RerunOutputSession(new RerunOutputSessionOptions
+            {
+                ApplicationId = "fault-dual",
+                OutputMode = RerunOutputMode.FileAndLive,
+                RrdPath = session.RecordingPath,
+                ShutdownTimeoutMilliseconds = 5000
+            }, null, client);
+            typeof(RerunTransportSession).GetField("_output", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(session, output);
+            try
+            {
+                Assert.True(SpinWait.SpinUntil(() =>
+                {
+                    var current = session.CaptureStatus(FoxRunTransportCapabilities.Publish).Publish;
+                    return current.IsReady && current.ReadyContractCount == 2;
+                }, 30000), session.OutputDiagnostics.LastError);
+
+                var timeline = new RerunTimelineSnapshot();
+                Assert.False(output.WritePoints3D("cloud", new BrokenPoints(), timeline));
+                Assert.True(output.Diagnostics.IsRunning);
+                Assert.True(output.Diagnostics.Faulted >= 1);
+                Assert.Equal(1, output.LiveDiagnostics.DroppedCount);
+
+                var afterFault = session.CaptureStatus(FoxRunTransportCapabilities.Publish).Publish;
+                Assert.True(afterFault.IsReady);
+                Assert.Equal(2, afterFault.ObservedContractCount);
+                Assert.Equal(2, afterFault.ReadyContractCount);
+                Assert.Equal(0, afterFault.FailedContractCount);
+                Assert.Equal("RERUN_OUTPUT", afterFault.Diagnostic.Value.Code);
+                Assert.Contains("Point copy failed", afterFault.Diagnostic.Value.Message);
+
+                Assert.Equal(1, RerunMappingRangeSensorTests.RouteMeasurement(session, 4.5d, 1).Accepted);
+                Assert.True(SpinWait.SpinUntil(() =>
+                    output.Diagnostics.Written == 1 && output.LiveDiagnostics.SentDataCount == 1, 15000),
+                    session.OutputDiagnostics.LastError);
+
+                session.Dispose();
+                var stopped = session.CaptureStatus(FoxRunTransportCapabilities.Publish).Publish;
+                Assert.Equal(FoxRunTransportObservedState.Stopped, stopped.State);
+                Assert.Equal(0, stopped.FailedContractCount);
+                var recorded = Assert.Single(RerunIngressRecording.Decode(session.RecordingPath));
+                Assert.Equal(4.5d, recorded.Scalar, 6);
+                Assert.Equal(1L, recorded.Tick);
+            }
+            finally
+            {
+                session.Dispose();
+                if (!session.Diagnostics.StopTimedOut && File.Exists(session.RecordingPath))
+                    File.Delete(session.RecordingPath);
+            }
+        }
+
+        [Fact]
         public void RetiredLiveStreamCannotBeReadyAndFailedDuringCompletionTimeout()
         {
             using var stream = new SlowCompletion();

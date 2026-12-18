@@ -42,6 +42,18 @@ namespace Unity.FoxgloveSDK.Rerun
 
         internal Func<long> Clock = Stopwatch.GetTimestamp;
 
+        private sealed class RetiredFileBaseline
+        {
+            internal RetiredFileBaseline(bool healthy, long faulted)
+            {
+                Healthy = healthy;
+                Faulted = faulted;
+            }
+
+            internal readonly bool Healthy;
+            internal readonly long Faulted;
+        }
+
         private readonly RerunSensorMapper _sensors = new RerunSensorMapper();
         private SensorRejection _sensorRejection;
         private readonly Func<bool> _ingressEnabled;
@@ -51,6 +63,7 @@ namespace Unity.FoxgloveSDK.Rerun
         private RerunOutputSessionOptions _pending;
         private RerunOutputSession _output;
         private RerunOutputSession _retired;
+        private RetiredFileBaseline _retiredFileBaseline;
         private readonly RerunOutputSessionOptions _settings;
         private readonly object _lifecycleGate = new object();
 
@@ -161,12 +174,17 @@ namespace Unity.FoxgloveSDK.Rerun
             FoxRunTransportCapabilities selectedDirections)
         {
             var sinks = OutputDiagnostics;
+            var retiredFile = Volatile.Read(ref _retiredFileBaseline);
             var file = sinks.File;
             var live = sinks.Live;
             int observed = sinks.Mode == RerunOutputMode.FileAndLive ? 2 : 1;
             bool hasFile = sinks.Mode != RerunOutputMode.LiveOnly;
-            int ready = hasFile && file.IsRunning && !file.IsFaulted ? 1 : 0;
-            int failed = hasFile && file.IsFaulted ? 1 : 0;
+            bool fileFailed = hasFile && (file.StopTimedOut
+                || (retiredFile == null
+                    ? !file.IsRunning && file.IsFaulted
+                    : (!retiredFile.Healthy && file.IsFaulted) || file.Faulted > retiredFile.Faulted));
+            int ready = hasFile && file.IsRunning ? 1 : 0;
+            int failed = fileFailed ? 1 : 0;
             if (live.LiveState == RerunLiveState.Failed || sinks.LiveStopTimedOut) failed++;
             else if (live.LiveState == RerunLiveState.Connected && live.SentStoreInfoCount > 0) ready++;
             var state = failed == observed ? FoxRunTransportObservedState.Failed
@@ -342,6 +360,10 @@ namespace Unity.FoxgloveSDK.Rerun
                 var output = _output;
                 if (output == null)
                     return;
+                var before = output.Diagnostics;
+                Volatile.Write(
+                    ref _retiredFileBaseline,
+                    new RetiredFileBaseline(before.IsRunning && !before.StopTimedOut, before.Faulted));
                 _retired = output;
                 _output = null;
                 output.Dispose();
