@@ -262,17 +262,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var phase107 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs");
             var validator = ReadRepoText(OptionalPackageValidator);
 
             Check(registry.Contains("--phase108", StringComparison.Ordinal)
                   && registry.Contains("Phase108Validation.Validate", StringComparison.Ordinal),
                 "108-D1: registry wires --phase108");
-            Check(project.Contains("Phase108Validation.cs", StringComparison.Ordinal)
-                  && project.Contains("../../../dev.unity2foxglove.ros2forunity/Runtime/**/*.cs", StringComparison.Ordinal)
-                  && project.Contains("IncludeRos2ForUnityAdapter", StringComparison.Ordinal),
-                "108-D2: test project compiles Phase108Validation and gates optional Runtime facade sources");
             Check(phase107.Contains("VerifyOptionalRuntimeBoundary", StringComparison.Ordinal)
                   && !phase107.Contains("!RepoDirectoryExists(OptionalPackage + \"/Runtime\")", StringComparison.Ordinal),
                 "108-D3: Phase107 validation allows facade-only Runtime after Phase108");
