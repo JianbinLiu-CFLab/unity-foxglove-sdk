@@ -140,7 +140,7 @@ class DelegateTargetsGeneratorTests(unittest.TestCase):
     def test_unknown_variant_is_rejected(self):
         """Selecting a variant outside the CI matrix is an error."""
         with tempfile.TemporaryDirectory() as directory:
-            code, output = self._run(Path(directory), ["--check", "--variants", "runtime-native"], _FakeBuilds({}))
+            code, output = self._run(Path(directory), ["--check", "--variants", "runtime-unknown"], _FakeBuilds({}))
         self.assertEqual(2, code, output)
 
 

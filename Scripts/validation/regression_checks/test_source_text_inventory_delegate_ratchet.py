@@ -69,7 +69,7 @@ INVALID_MANIFESTS = {
     "count-negative": "runtime\tA.cs\tM:A.B\tM:A.C\t-1\n",
     "count-leading-zero": "runtime\tA.cs\tM:A.B\tM:A.C\t01\n",
     "count-text": "runtime\tA.cs\tM:A.B\tM:A.C\tx\n",
-    "variant": "runtime-native\tA.cs\tM:A.B\tM:A.C\t1\n",
+    "variant": "runtime-unknown\tA.cs\tM:A.B\tM:A.C\t1\n",
     "member": "runtime\tA.cs\tA.B\tM:A.C\t1\n",
     "target": "runtime\tA.cs\tM:A.B\tT:A.C\t1\n",
     "duplicate": "runtime\tA.cs\tM:A.B\tM:A.C\t1\nruntime\tA.cs\tM:A.B\tM:A.C\t2\n",
@@ -353,7 +353,7 @@ class DelegateReplacementSchemaTests(unittest.TestCase):
         """Reject malformed flags, signatures, duplicates and short reasons."""
         cases = {
             "flag-without-variant": _replacement(VALIDATE, "a" * 64, "b" * 64, validation_flag="--phase-fixture"),
-            "flag-unknown-variant": _replacement(VALIDATE, "a" * 64, "b" * 64, variant="runtime-native"),
+            "flag-unknown-variant": _replacement(VALIDATE, "a" * 64, "b" * 64, variant="runtime-unknown"),
             "flag-bad-member": _replacement("FixtureValidation.Validate", "a" * 64, "b" * 64),
             "flag-not-string": _replacement(VALIDATE, "a" * 64, "b" * 64, validation_flag=7),
             "equal-signatures": _replacement(VALIDATE, "a" * 64, "a" * 64),

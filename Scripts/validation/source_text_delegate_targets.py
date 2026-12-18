@@ -17,6 +17,7 @@ BRIDGE = "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Unity2Foxglove.Ros2B
 VARIANTS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("runtime", RUNTIME, ()),
     ("runtime-adapter", RUNTIME, ("-p:IncludeRos2ForUnityAdapter=true",)),
+    ("runtime-native", RUNTIME, ("-p:IncludeRos2ForUnityNative=true",)),
     ("unit", UNIT, ()),
     ("unit-adapter", UNIT, ("-p:IncludeRos2ForUnityAdapter=true",)),
     ("unit-native", UNIT, ("-p:IncludeRos2ForUnityNative=true",)),
