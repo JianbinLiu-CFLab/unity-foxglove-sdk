@@ -1337,63 +1337,11 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
       "validation_flag": "--phase153",
-      "class": "C",
-      "base_signature": "601eb23758a0e5570b358e2f6c84521ac43f0f176b5d928978fb38621589c87a",
-      "head_signature": "0f24c1877ef6f8b8a65ea49570fa22b4955e24dcc189d35f49131bd85c59d51e",
-      "reason": "Retire 1 covered source predicates (42 to 41 Class C records).",
-      "replacement": "Existing SDK behavior tests verify FailingSinkIsIsolatedAndReportedOnce.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
-          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
-          "lane": "sdk-xunit"
-        }
-      ]
-    },
-    {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
-      "validation_flag": "--phase153",
-      "class": "HARNESS",
-      "base_signature": "4e9da041c19041250297d21f765a38600958012a09a727e011d7890034f6847a",
-      "head_signature": "8a5a95639ee3315a2aa315d502825bdcf1a516a900feace4004130fc73cb8e20",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
-    },
-    {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
-      "validation_flag": "--phase153",
       "class": "A",
       "base_signature": "1df4a635992c6eaf1cdebf035627bc03cf59f23ca06d8c1bd855b0f2b6858764",
       "head_signature": "70a10179fb5e0ea8ea8be19ad02174d7ad0826b8d3688c587ceaf406fe37424b",
       "reason": "Phase 219 preserves the structural assertions while removing proven redundant predicates from their context.",
       "replacement": "Keep the same structural predicates, source targets and polarity."
-    },
-    {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
-      "validation_flag": "--phase155",
-      "class": "C",
-      "base_signature": "5732d88f42f19be769b9881debbec61f5170718c696dc4065036702d51566252",
-      "head_signature": "3c34fe980076e7873045fc79a6777e55e3bedea1b86db4884af3d41cc24db659",
-      "reason": "Retire 2 covered source predicates (25 to 23 Class C records).",
-      "replacement": "The registered FoxRun behavior tests verify UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxTopicSinkRouterTests/RegisteredWireEncodingMismatchFailsClosedWithoutDelivery.cs",
-          "sha256": "0fb7e115eff13542190fbfab95c59c6ba21d8d3c225a77cd3951fee8df0b269d",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure",
-          "lane": "sdk-xunit"
-        }
-      ]
-    },
-    {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
-      "validation_flag": "--phase155",
-      "class": "HARNESS",
-      "base_signature": "abf6f590a9705d9c7ee798fb7fddaee1a2c101f3a0ff792a89847d97befa0db6",
-      "head_signature": "9cd30ce1c3f41c0eb6a8d9ced6df393e52bedaa65f0c141a23de1489d9fb8c42",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
@@ -1888,24 +1836,6 @@
       "head_signature": "ee19d59097579bbdd5935cf291c166b24114b1fe96380bbbf3af3093147d767d",
       "reason": "Bind the exact validation harness after the covered predicates are removed.",
       "replacement": "Only the reviewed candidate harness and retained checks are approved."
-    },
-    {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
-      "validation_flag": "--phase134-5",
-      "class": "C",
-      "base_signature": "9bb76302d3394cc0ef66582d267938ebf0326cc0fbb10f57d63a6e3a70ceff10",
-      "head_signature": "2411dc9f66c2e41acd1aba48d1d1d2715d30832bb3e0b252cbdef91fd6198437",
-      "reason": "Plan 229B: retain all 67 Class C assertions unchanged while binding updated enclosing-method locals/context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
-    },
-    {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
-      "validation_flag": "--phase134-5",
-      "class": "HARNESS",
-      "base_signature": "df4f135a3bda80dcc18097a0382829ac026c401cf72a59727379600c54d48369",
-      "head_signature": "7e2e7946c1947be9fcf3dd38489165df9fb4b2fa0aa8a505725b5ee0d97f9743",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
@@ -5411,32 +5341,6 @@
       "replacement": "Keep the remaining reviewed predicates and bind their exact semantics."
     },
     {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
-      "validation_flag": "--phase157",
-      "class": "C",
-      "base_signature": "08f924f54934618620221ecce5f5caa53681a0b462ede67495ed29f672576517",
-      "head_signature": "5cf412b6affd16ecda5782affb62a4974fcd37124c65dbe0f44ee924ccff4451",
-      "reason": "Retire 1 covered source predicates (14 to 13 Class C records).",
-      "replacement": "Behavior coverage is provided by GeneratedInputOnlyDispatchesWebSocketMembers.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunGenerationBoundaryTests.cs",
-          "sha256": "fbe8503af0980afae99fa45fedf8478162cd49ac79aba6a70eac0952e8c18a04",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunGenerationBoundaryTests.GeneratedInputOnlyDispatchesWebSocketMembers",
-          "lane": "sdk-xunit"
-        }
-      ]
-    },
-    {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
-      "validation_flag": "--phase157",
-      "class": "HARNESS",
-      "base_signature": "c0658acce5685a88f8ce547a2e8f058a26d474a7e4c38bba7e31be99b3eeb784",
-      "head_signature": "8bd9d1e2d6e5d7e889fedc02e6715f703eb16d623bf97c6f6d73e9d1016701c6",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
-    },
-    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/MsgPackWriterTests.cs",
       "validation_flag": "",
       "class": "C",
@@ -6455,38 +6359,6 @@
       "head_signature": "b502f6a962f3c483c87252bdb7312bc64aa509c34f0766f2571bbc298f3ae1a3",
       "reason": "Retain the reviewed structure checks and bind the updated expression or reader context.",
       "replacement": "Keep the remaining reviewed predicates and bind their exact semantics."
-    },
-    {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase154Validation.cs",
-      "validation_flag": "--phase154",
-      "class": "C",
-      "base_signature": "2eb955386c463dec667b714e5ea29e74f64ad11e9ea75024c87d1b63c1d57808",
-      "head_signature": "b1327bad94542a12b9d8986230b974b9857da85f4694a3f70ab8b97d856bb79e",
-      "reason": "Retire 3 covered source predicates (23 to 20 Class C records).",
-      "replacement": "Behavior coverage is provided by CompiledPublishersDeliverTypedWirePayloads, ReflectionScannerIdentifiesAggregateFields.",
-      "behavior_tests": [
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunMessagePackEmitterTests.cs",
-          "sha256": "1fa2a2a779c436abb08ce2e984a3ab70123864dfa851453027a747a7b10f039e",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackEmitterTests.CompiledPublishersDeliverTypedWirePayloads",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxrunAssemblyScannerTests.cs",
-          "sha256": "166ba7b9abf26dcc36cb492fe31429265b9f560d5173a596505ac4c264b5ae62",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionScannerIdentifiesAggregateFields",
-          "lane": "sdk-xunit"
-        }
-      ]
-    },
-    {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase154Validation.cs",
-      "validation_flag": "--phase154",
-      "class": "HARNESS",
-      "base_signature": "7f281298afb9209bb4284cda941840867c9aae7f5b9d323253110aaa64b8433d",
-      "head_signature": "8ced41ed4a23ff17fe073447063535b93c4623c5d0c45eb20a7d1e306e311b33",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase71Validation.cs",
@@ -9003,7 +8875,7 @@
       "class": "C",
       "base_signature": "2411dc9f66c2e41acd1aba48d1d1d2715d30832bb3e0b252cbdef91fd6198437",
       "head_signature": "98af6a66b9038151439370a3d41882c79138be6ebb7f4306ad73523f16990824",
-      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "reason": "Plan 230 FoxRun pilot exact ratchet approval after executable runtime behavior coverage.",
       "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
       "behavior_tests": [
         {
@@ -9020,7 +8892,7 @@
       "class": "C",
       "base_signature": "0f24c1877ef6f8b8a65ea49570fa22b4955e24dcc189d35f49131bd85c59d51e",
       "head_signature": "40cea2e766abd765a0aad7690d5d3d658af5ae9f689a0586091cb8bd42ba1ee6",
-      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "reason": "Plan 230 FoxRun pilot exact ratchet approval after executable runtime behavior coverage.",
       "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
       "behavior_tests": [
         {
@@ -9037,7 +8909,7 @@
       "class": "C",
       "base_signature": "b1327bad94542a12b9d8986230b974b9857da85f4694a3f70ab8b97d856bb79e",
       "head_signature": "0c09389d305e1c557d9bfadadb62390f63381ea72fa4bd4532717e829f00809e",
-      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "reason": "Plan 230 FoxRun pilot exact ratchet approval after executable runtime behavior coverage.",
       "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
       "behavior_tests": [
         {
@@ -9054,12 +8926,12 @@
       "class": "C",
       "base_signature": "3c34fe980076e7873045fc79a6777e55e3bedea1b86db4884af3d41cc24db659",
       "head_signature": "e3ce8fc2a973ed45b85fb0da704afa2c43f9df7b0162be4b870ce55e78f8d158",
-      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "reason": "Plan 230 FoxRun pilot exact ratchet approval after executable runtime behavior coverage.",
       "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
-          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "sha256": "631d36c88cf9a9530a6c60aa8083bd0caabe1b2ab98bd172cca43a6b6b2d5646",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
           "lane": "sdk-xunit"
         }
@@ -9071,7 +8943,7 @@
       "class": "C",
       "base_signature": "5cf412b6affd16ecda5782affb62a4974fcd37124c65dbe0f44ee924ccff4451",
       "head_signature": "b9eb08e2585d84ed3da0432e052d3048686c9614f42c1c385933c30795905ab6",
-      "reason": "Plan 230 FoxRun pilot retires reviewed Class C source predicates after executable runtime behavior coverage.",
+      "reason": "Plan 230 FoxRun pilot exact ratchet approval after executable runtime behavior coverage.",
       "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
       "behavior_tests": [
         {
@@ -9088,7 +8960,7 @@
       "class": "HARNESS",
       "base_signature": "7e2e7946c1947be9fcf3dd38489165df9fb4b2fa0aa8a505725b5ee0d97f9743",
       "head_signature": "65a0786e520287af6005e43d4b25a45f6b4bc6164b2e1796cf04ea072926cc1f",
-      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed pilot Class C predicates.",
+      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed Plan 230 pilot Class C predicates.",
       "replacement": "Plan230 FoxRun behavior migration harness."
     },
     {
