@@ -1,0 +1,86 @@
+#if UNITY_EDITOR_WIN
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using Unity.FoxgloveSDK.Components;
+using Unity2Foxglove.Ros2ForUnity.Native;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
+{
+    [Category("DirectoryValidationMigration")]
+    public sealed class NativeOutputPolicySelectionTests
+    {
+        [UnityTest]
+        [Category("NativeBridgeDelivery")]
+        public IEnumerator NativeOutputPolicyRechecksManagersAfterNegativeSelection()
+        {
+            var suppressed = new List<(
+                FoxgloveManager Manager,
+                bool ComponentEnabled,
+                bool GameObjectActive)>();
+            var managerWithoutProvider = new GameObject(
+                "NativeOutputPolicyManagerWithoutProvider");
+            var managerWithProvider = new GameObject(
+                "NativeOutputPolicyManagerWithProvider");
+
+            try
+            {
+                managerWithoutProvider.SetActive(false);
+                managerWithProvider.SetActive(false);
+                foreach (var existingManager in Object.FindObjectsByType<FoxgloveManager>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None))
+                {
+                    suppressed.Add((
+                        existingManager,
+                        existingManager.enabled,
+                        existingManager.gameObject.activeSelf));
+                    existingManager.enabled = false;
+                    existingManager.gameObject.SetActive(false);
+                }
+
+                var firstManager = managerWithoutProvider.AddComponent<FoxgloveManager>();
+                ConfigureManagerStartup(firstManager);
+                managerWithoutProvider.SetActive(true);
+
+                var secondManager = managerWithProvider.AddComponent<FoxgloveManager>();
+                ConfigureManagerStartup(secondManager);
+                secondManager.enabled = false;
+                managerWithProvider.AddComponent<FoxRunRos2TransportProvider>();
+                managerWithProvider.SetActive(true);
+
+                Assert.That(Ros2NativeOutputPolicy.Enabled, Is.False);
+
+                secondManager.enabled = true;
+                Assert.That(Ros2NativeOutputPolicy.Enabled, Is.True);
+            }
+            finally
+            {
+                Object.Destroy(managerWithoutProvider);
+                Object.Destroy(managerWithProvider);
+                foreach (var item in suppressed)
+                {
+                    if (item.Manager == null)
+                        continue;
+                    item.Manager.gameObject.SetActive(item.GameObjectActive);
+                    item.Manager.enabled = item.ComponentEnabled;
+                }
+            }
+
+            yield return null;
+        }
+
+        private static void ConfigureManagerStartup(FoxgloveManager manager)
+        {
+            var field = typeof(FoxgloveManager).GetField(
+                "_startOnEnable",
+                System.Reflection.BindingFlags.Instance
+                | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, "_startOnEnable");
+            field.SetValue(manager, false);
+        }
+    }
+}
+#endif

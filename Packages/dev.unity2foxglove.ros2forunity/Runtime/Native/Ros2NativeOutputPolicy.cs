@@ -56,14 +56,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                             return true;
                         Invalidate();
                     }
-                    else if (_manager == null
-                             || !_manager.isActiveAndEnabled)
-                    {
-                        Invalidate();
-                    }
                     else
                     {
-                        return false;
+                        Invalidate();
                     }
                 }
 
@@ -77,7 +72,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     return true;
                 }
 
-                _manager = managers[0];
                 for (var index = 0; index < managers.Length; index++)
                 {
                     var provider = managers[index].GetComponent<
@@ -93,7 +87,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     }
                 }
 
-                _cacheValid = true;
+                Invalidate();
                 return false;
             }
         }
