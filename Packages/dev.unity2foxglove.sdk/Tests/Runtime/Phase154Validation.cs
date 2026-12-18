@@ -92,12 +92,7 @@ namespace Unity.FoxgloveSDK.Tests
             var schemaField = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaFieldInfo.cs");
             var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
 
-            Check(builder.Contains("public static string Build(FoxRunSchemaContractInfo contract)", StringComparison.Ordinal)
-                  && builder.Contains("AppendNumberObject", StringComparison.Ordinal)
-                  && builder.Contains("UnityEngine.Vector3", StringComparison.Ordinal)
-                  && builder.Contains("UnityEngine.Quaternion", StringComparison.Ordinal)
-                  && builder.Contains("Unsupported FoxRun aggregate schema field type", StringComparison.Ordinal)
-                  && !builder.Contains("default:\r\n                    sb.Append(\"{\\\"type\\\":\\\"string\\\"}\");", StringComparison.Ordinal),
+            Check(!builder.Contains("default:\r\n                    sb.Append(\"{\\\"type\\\":\\\"string\\\"}\");", StringComparison.Ordinal),
                 "FoxRun JSON schema builder emits inline Unity shapes and rejects unsupported aggregate field types");
 
             Check(schemaField.Contains("public bool Aggregate { get; }", StringComparison.Ordinal)

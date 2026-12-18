@@ -39,7 +39,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && contract.Contains("SingleWriter = 0", StringComparison.Ordinal),
                 "FoxTopicContract exposes stable topic identity with single-writer policy");
 
-            Check(envelope.Contains("public readonly struct FoxTopicEnvelope<T>", StringComparison.Ordinal),
+            Check(envelope.Contains("public readonly struct FoxTopicEnvelope<T>", StringComparison.Ordinal)
+                  && envelope.Contains("public T Payload { get; }", StringComparison.Ordinal),
                 "FoxTopicEnvelope is generic and does not carry object payloads");
         }
 
