@@ -22,6 +22,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     {
         private static FoxgloveManager _manager;
         private static FoxRunRos2TransportProvider _provider;
+        private static FoxgloveManager[] _managers;
         private static bool _cacheValid;
 
         [RuntimeInitializeOnLoadMethod(
@@ -35,6 +36,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         {
             _manager = null;
             _provider = null;
+            _managers = null;
             _cacheValid = false;
         }
 
@@ -48,32 +50,64 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             {
                 if (_cacheValid)
                 {
-                    if (_provider != null)
+                    if (_manager != null
+                        && _manager.isActiveAndEnabled
+                        && _provider != null
+                        && _provider.isActiveAndEnabled)
+                        return true;
+
+                    if (_managers != null)
                     {
-                        if (_manager != null
-                            && _manager.isActiveAndEnabled
-                            && _provider.isActiveAndEnabled)
-                            return true;
-                        Invalidate();
+                        var cachedActiveManagerFound = false;
+                        for (var index = 0; index < _managers.Length; index++)
+                        {
+                            var manager = _managers[index];
+                            if (manager == null)
+                            {
+                                Invalidate();
+                                break;
+                            }
+
+                            if (!manager.isActiveAndEnabled)
+                                continue;
+
+                            cachedActiveManagerFound = true;
+                            var provider = manager.GetComponent<
+                                FoxRunRos2TransportProvider>();
+                            if (provider != null && provider.isActiveAndEnabled)
+                            {
+                                _manager = manager;
+                                _provider = provider;
+                                return true;
+                            }
+                        }
+
+                        if (_cacheValid)
+                            return !cachedActiveManagerFound;
                     }
-                    else
-                    {
-                        Invalidate();
-                    }
+
+                    Invalidate();
                 }
 
                 var managers = Object.FindObjectsByType<FoxgloveManager>(
-                    FindObjectsInactive.Exclude,
+                    FindObjectsInactive.Include,
                     FindObjectsSortMode.None);
 
                 if (managers.Length == 0)
                 {
-                    _cacheValid = false;
+                    Invalidate();
                     return true;
                 }
 
+                _managers = managers;
+
+                var activeManagerFound = false;
                 for (var index = 0; index < managers.Length; index++)
                 {
+                    if (!managers[index].isActiveAndEnabled)
+                        continue;
+
+                    activeManagerFound = true;
                     var provider = managers[index].GetComponent<
                         FoxRunRos2TransportProvider>();
                     if (managers[index].isActiveAndEnabled
@@ -87,8 +121,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     }
                 }
 
-                Invalidate();
-                return false;
+                _cacheValid = true;
+                return !activeManagerFound;
             }
         }
     }

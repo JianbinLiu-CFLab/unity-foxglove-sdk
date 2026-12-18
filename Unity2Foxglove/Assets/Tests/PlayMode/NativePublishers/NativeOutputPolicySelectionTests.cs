@@ -14,6 +14,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
     {
         [UnityTest]
         [Category("NativeBridgeDelivery")]
+        [Category("NativeOutputPolicySelection")]
         public IEnumerator NativeOutputPolicyRechecksManagersAfterNegativeSelection()
         {
             var suppressed = new List<(
