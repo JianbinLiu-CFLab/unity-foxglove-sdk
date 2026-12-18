@@ -22,7 +22,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     {
         private static FoxgloveManager _manager;
         private static FoxRunRos2TransportProvider _provider;
+        private static FoxgloveManager[] _managers;
         private static bool _cacheValid;
+        private static int _negativeCacheFrame = -1;
 
         [RuntimeInitializeOnLoadMethod(
             RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -35,7 +37,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         {
             _manager = null;
             _provider = null;
+            _managers = null;
             _cacheValid = false;
+            _negativeCacheFrame = -1;
         }
 
         /// <summary>
@@ -56,6 +60,36 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     Invalidate();
                 }
 
+                if (_managers != null)
+                {
+                    var managerStateChanged = false;
+                    for (var index = 0; index < _managers.Length; index++)
+                    {
+                        var manager = _managers[index];
+                        if (manager == null || !manager.isActiveAndEnabled)
+                        {
+                            managerStateChanged = true;
+                            break;
+                        }
+
+                        var provider = manager.GetComponent<
+                            FoxRunRos2TransportProvider>();
+                        if (provider != null && provider.isActiveAndEnabled)
+                        {
+                            _manager = manager;
+                            _provider = provider;
+                            _cacheValid = true;
+                            return true;
+                        }
+                    }
+
+                    if (!managerStateChanged
+                        && _negativeCacheFrame == Time.frameCount)
+                        return false;
+
+                    Invalidate();
+                }
+
                 var managers = Object.FindObjectsByType<FoxgloveManager>(
                     FindObjectsInactive.Include,
                     FindObjectsSortMode.None);
@@ -66,6 +100,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     return true;
                 }
 
+                _managers = managers;
                 for (var index = 0; index < managers.Length; index++)
                 {
                     if (!managers[index].isActiveAndEnabled)
@@ -83,6 +118,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     }
                 }
 
+                _negativeCacheFrame = Time.frameCount;
                 return false;
             }
         }
