@@ -20,6 +20,24 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     /// </summary>
     public static class Ros2NativeOutputPolicy
     {
+        private static FoxgloveManager _cachedManager;
+        private static FoxRunRos2TransportProvider _cachedProvider;
+        private static bool _cacheValid;
+
+        [RuntimeInitializeOnLoadMethod(
+            RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            Invalidate();
+        }
+
+        internal static void Invalidate()
+        {
+            _cachedManager = null;
+            _cachedProvider = null;
+            _cacheValid = false;
+        }
+
         /// <summary>
         /// True for standalone R2FU scenes, or when the Manager's local R2FU
         /// Provider companion is present and active.
@@ -28,26 +46,50 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         {
             get
             {
-                var _manager = Object.FindFirstObjectByType<FoxgloveManager>();
-                if (_manager == null)
-                    return true;
-
-                var _provider = _manager.GetComponent<
-                    FoxRunRos2TransportProvider>();
-                if (_provider != null && _provider.isActiveAndEnabled)
-                    return true;
+                if (_cacheValid)
+                {
+                    if (_cachedProvider != null)
+                    {
+                        if (_cachedProvider.isActiveAndEnabled)
+                            return true;
+                        Invalidate();
+                    }
+                    else if (_cachedManager == null
+                             || !_cachedManager.isActiveAndEnabled)
+                    {
+                        Invalidate();
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
 
                 var managers = Object.FindObjectsByType<FoxgloveManager>(
                     FindObjectsInactive.Exclude,
                     FindObjectsSortMode.None);
-                for (var index = 0; index < managers.Length; index++)
+
+                if (managers.Length == 0)
                 {
-                    _provider = managers[index].GetComponent<
-                        FoxRunRos2TransportProvider>();
-                    if (_provider != null && _provider.isActiveAndEnabled)
-                        return true;
+                    _cacheValid = false;
+                    return true;
                 }
 
+                _cachedManager = managers[0];
+                for (var index = 0; index < managers.Length; index++)
+                {
+                    var provider = managers[index].GetComponent<
+                        FoxRunRos2TransportProvider>();
+                    if (provider != null && provider.isActiveAndEnabled)
+                    {
+                        _cachedManager = managers[index];
+                        _cachedProvider = provider;
+                        _cacheValid = true;
+                        return true;
+                    }
+                }
+
+                _cacheValid = true;
                 return false;
             }
         }
