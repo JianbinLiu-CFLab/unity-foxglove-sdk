@@ -50,7 +50,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 {
                     if (_provider != null)
                     {
-                        if (_provider.isActiveAndEnabled)
+                        if (_manager != null
+                            && _manager.isActiveAndEnabled
+                            && _provider.isActiveAndEnabled)
                             return true;
                         Invalidate();
                     }
