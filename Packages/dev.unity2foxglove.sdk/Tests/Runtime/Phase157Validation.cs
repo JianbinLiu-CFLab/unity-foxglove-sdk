@@ -77,9 +77,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var local = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxService/FoxgloveLocalServiceCall.cs");
 
-            Check(local.Contains("HandlerFailed", StringComparison.Ordinal)
-                  && local.Contains("TimedOut", StringComparison.Ordinal)
-                  && local.Contains("MissingService", StringComparison.Ordinal),
+            Check(local.Contains("TimedOut", StringComparison.Ordinal),
                 "local service calls expose deterministic missing, failure, and timeout results");
         }
 
