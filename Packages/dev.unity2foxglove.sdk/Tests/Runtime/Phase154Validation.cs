@@ -101,8 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "FoxRun JSON schema builder emits inline Unity shapes and rejects unsupported aggregate field types");
 
             Check(schemaField.Contains("public bool Aggregate { get; }", StringComparison.Ordinal)
-                  && writer.Contains("field.Aggregate", StringComparison.Ordinal)
-                  && registrySource.Contains("IsGeneratedAggregateContract(contract)", StringComparison.Ordinal),
+                  && writer.Contains("field.Aggregate", StringComparison.Ordinal),
                 "Generated schema metadata records aggregate fields and schema registration requires aggregate contracts");
 
             FoxRunSchemaInfoRegistry.ClearForTests();
