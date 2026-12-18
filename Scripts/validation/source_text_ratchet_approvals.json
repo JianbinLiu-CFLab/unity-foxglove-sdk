@@ -323,6 +323,15 @@
       "head_count": 3,
       "reason": "Plan 229D: migrate negative source-text guards (5 to 3 Class A records) to standalone behavioral and Roslyn AST contract tests.",
       "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
+      "validation_flag": "--phase134-32",
+      "class": "A",
+      "reason": "Replace csproj string check 134-32A-3 with executable MSBuild evaluation covering Default, Adapter, and Native compile surfaces.",
+      "replacement": "RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences, RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
+      "base_count": 14,
+      "head_count": 13
     }
   ]
 }
