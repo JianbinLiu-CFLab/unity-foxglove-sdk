@@ -55,7 +55,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     if (_manager != null
                         && _manager.isActiveAndEnabled
                         && _provider != null
-                        && _provider.isActiveAndEnabled)
+                        && _provider.isActiveAndEnabled
+                        && _provider.LifecycleState
+                            != FoxRunTransportLifecycleState.Unavailable)
                         return true;
                     Invalidate();
                 }
@@ -74,7 +76,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
                         var provider = manager.GetComponent<
                             FoxRunRos2TransportProvider>();
-                        if (provider != null && provider.isActiveAndEnabled)
+                        if (provider != null
+                            && provider.isActiveAndEnabled
+                            && provider.LifecycleState
+                                != FoxRunTransportLifecycleState.Unavailable)
                         {
                             _manager = manager;
                             _provider = provider;
@@ -109,7 +114,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     var provider = managers[index].GetComponent<
                         FoxRunRos2TransportProvider>();
                     if (provider != null
-                        && provider.isActiveAndEnabled)
+                        && provider.isActiveAndEnabled
+                        && provider.LifecycleState
+                            != FoxRunTransportLifecycleState.Unavailable)
                     {
                         _manager = managers[index];
                         _provider = provider;

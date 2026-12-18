@@ -108,6 +108,51 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             yield return null;
         }
 
+        [UnityTest]
+        [Category("NativeBridgeDelivery")]
+        [Category("NativeOutputPolicySelection")]
+        public IEnumerator NativeOutputPolicyRejectsUnattachedProvider()
+        {
+            var suppressed = new List<(
+                FoxgloveManager Manager,
+                bool ComponentEnabled,
+                bool GameObjectActive)>();
+            var host = new GameObject("NativeOutputPolicyUnattachedProvider");
+
+            try
+            {
+                foreach (var existingManager in Object.FindObjectsByType<FoxgloveManager>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None))
+                {
+                    suppressed.Add((
+                        existingManager,
+                        existingManager.enabled,
+                        existingManager.gameObject.activeSelf));
+                    existingManager.enabled = false;
+                    existingManager.gameObject.SetActive(false);
+                }
+
+                host.AddComponent<FoxRunRos2TransportProvider>();
+                var manager = host.AddComponent<FoxgloveManager>();
+                ConfigureManagerStartup(manager);
+                Assert.That(Ros2NativeOutputPolicy.Enabled, Is.False);
+            }
+            finally
+            {
+                Object.Destroy(host);
+                foreach (var item in suppressed)
+                {
+                    if (item.Manager == null)
+                        continue;
+                    item.Manager.gameObject.SetActive(item.GameObjectActive);
+                    item.Manager.enabled = item.ComponentEnabled;
+                }
+            }
+
+            yield return null;
+        }
+
         private static void ConfigureManagerStartup(FoxgloveManager manager)
         {
             var field = typeof(FoxgloveManager).GetField(
