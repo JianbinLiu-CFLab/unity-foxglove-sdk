@@ -1338,10 +1338,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
       "validation_flag": "--phase153",
       "class": "A",
-      "base_signature": "1df4a635992c6eaf1cdebf035627bc03cf59f23ca06d8c1bd855b0f2b6858764",
-      "head_signature": "70a10179fb5e0ea8ea8be19ad02174d7ad0826b8d3688c587ceaf406fe37424b",
-      "reason": "Phase 219 preserves the structural assertions while removing proven redundant predicates from their context.",
-      "replacement": "Keep the same structural predicates, source targets and polarity."
+      "base_signature": "70a10179fb5e0ea8ea8be19ad02174d7ad0826b8d3688c587ceaf406fe37424b",
+      "head_signature": "719ee73b8f84592a6c60ced8da3fdc36419d8e11088bf96ed9601cc4ff294e05",
+      "reason": "Plan 230 FoxRun delivery preserves reviewed Class A semantics after pilot Class C predicate retirement.",
+      "replacement": "Keep the reviewed structural predicates with the updated enclosing expression context."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
@@ -6355,10 +6355,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase154Validation.cs",
       "validation_flag": "--phase154",
       "class": "A",
-      "base_signature": "fbace7fc20658b646b17e887c025b0fffa349c0ef4d3e9ba07dd210e2c7e0f62",
-      "head_signature": "b502f6a962f3c483c87252bdb7312bc64aa509c34f0766f2571bbc298f3ae1a3",
-      "reason": "Retain the reviewed structure checks and bind the updated expression or reader context.",
-      "replacement": "Keep the remaining reviewed predicates and bind their exact semantics."
+      "base_signature": "b502f6a962f3c483c87252bdb7312bc64aa509c34f0766f2571bbc298f3ae1a3",
+      "head_signature": "66d7a424584df915bfab8f44da9d8107d194fe32ea8b6876c4fad6d7aaf17594",
+      "reason": "Plan 230 FoxRun delivery preserves reviewed Class A semantics after pilot Class C predicate retirement.",
+      "replacement": "Keep the reviewed structural predicates with the updated enclosing expression context."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase71Validation.cs",
