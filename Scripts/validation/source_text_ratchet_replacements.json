@@ -8931,7 +8931,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
-          "sha256": "631d36c88cf9a9530a6c60aa8083bd0caabe1b2ab98bd172cca43a6b6b2d5646",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
           "lane": "sdk-xunit"
         }
@@ -9099,6 +9099,7 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.UnregisterReleasesSingleWriterTopicForReplacementOrigin",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.LocalOnlyContractIsNeverExported",
@@ -9395,7 +9396,13 @@
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataFrameLengthRejectsNegativeAndOverflowPayloads",
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataRoundTripPreservesIdentityAndPayload",
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.NullMessagePayloadProducesHeaderOnlyFrame",
-      "Unity.FoxgloveSDK.UnitTests.Mcap.Plan230McapParameterFailureContractBehaviorTests.ClockFailureDuringParameterMetadataWriteIsIsolatedAndLaterUpdateIsRecorded"
+      "Unity.FoxgloveSDK.UnitTests.Mcap.Plan230McapParameterFailureContractBehaviorTests.ClockFailureDuringParameterMetadataWriteIsIsolatedAndLaterUpdateIsRecorded",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.ExceptionPolicyKeepsRecoverableFailuresSeparateFromFatalRuntimeFailures",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.SchemaContractNormalizesInvalidRateWithoutChangingTolerance",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderEmitsAggregateShapesAndRequiredFields",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderSupportsQuaternionComponentsAndRejectsUnknownType",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.LocalServiceCallReturnsHandlerFailureAndMissingServiceStatuses"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
