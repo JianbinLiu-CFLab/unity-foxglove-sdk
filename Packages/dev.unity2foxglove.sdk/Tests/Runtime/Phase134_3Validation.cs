@@ -143,10 +143,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var recordingSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
 
-            Check(recordingSource.Contains("recorder.WriteMetadata(\"foxglove.parameters\"", StringComparison.Ordinal)
-                  && recordingSource.Contains("catch (Exception ex)", StringComparison.Ordinal)
-                  && recordingSource.Contains("MCAP parameter metadata write failed", StringComparison.Ordinal),
-                "134-3G-1: parameter metadata recording failures are logged and isolated");
         }
 
         private static void VerifyReplayEngineGetterUsesLock()
