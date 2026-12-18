@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             var logger = new RecordingLogger();
             var clock = new FixedIncrementClock();
             var parameters = new FoxgloveParameterStore(logger);
-            FaultInjectingWrapperStream wrappedFileStream = null;
+            FaultInjectingFileStream wrappedFileStream = null;
 
             try
             {
@@ -101,8 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                     schemaRegistry: null,
                     openRecordingStream: targetPath =>
                     {
-                        wrappedFileStream = new FaultInjectingWrapperStream(
-                            new FileStream(targetPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None));
+                        wrappedFileStream = new FaultInjectingFileStream(targetPath);
                         return wrappedFileStream;
                     }))
                 {
@@ -151,38 +150,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             public void LogError(string message) => Errors.Add(message ?? string.Empty);
         }
 
-        private sealed class FaultInjectingMemoryStream : Stream
+        private sealed class FaultInjectingMemoryStream : MemoryStream
         {
-            private readonly MemoryStream _inner = new MemoryStream();
-
             public bool FailWrites { get; set; }
             public int WriteCalls { get; private set; }
             public int FailedWriteAttempts { get; private set; }
             public bool IsDisposed { get; private set; }
 
-            public byte[] SnapshotBytes() => _inner.ToArray();
-
-            public override bool CanRead => _inner.CanRead;
-            public override bool CanSeek => _inner.CanSeek;
-            public override bool CanWrite => _inner.CanWrite;
-            public override long Length => _inner.Length;
-
-            public override long Position
-            {
-                get => _inner.Position;
-                set => _inner.Position = value;
-            }
-
-            public override void Flush() => _inner.Flush();
-
-            public override int Read(byte[] buffer, int offset, int count)
-                => _inner.Read(buffer, offset, count);
-
-            public override long Seek(long offset, SeekOrigin origin)
-                => _inner.Seek(offset, origin);
-
-            public override void SetLength(long value)
-                => _inner.SetLength(value);
+            public byte[] SnapshotBytes() => ToArray();
 
             public override void Write(byte[] buffer, int offset, int count)
             {
@@ -193,55 +168,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                     throw new IOException("simulated MCAP metadata I/O failure");
                 }
 
-                _inner.Write(buffer, offset, count);
+                base.Write(buffer, offset, count);
             }
 
             protected override void Dispose(bool disposing)
             {
                 if (disposing)
-                {
                     IsDisposed = true;
-                    _inner.Dispose();
-                }
 
                 base.Dispose(disposing);
             }
         }
 
-        private sealed class FaultInjectingWrapperStream : Stream
+        private sealed class FaultInjectingFileStream : FileStream
         {
-            private readonly Stream _inner;
-
-            public FaultInjectingWrapperStream(Stream inner)
+            public FaultInjectingFileStream(string path)
+                : base(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None)
             {
-                _inner = inner ?? throw new ArgumentNullException(nameof(inner));
             }
 
             public bool FailWrites { get; set; }
             public int FailedWriteAttempts { get; private set; }
             public bool IsDisposed { get; private set; }
-
-            public override bool CanRead => _inner.CanRead;
-            public override bool CanSeek => _inner.CanSeek;
-            public override bool CanWrite => _inner.CanWrite;
-            public override long Length => _inner.Length;
-
-            public override long Position
-            {
-                get => _inner.Position;
-                set => _inner.Position = value;
-            }
-
-            public override void Flush() => _inner.Flush();
-
-            public override int Read(byte[] buffer, int offset, int count)
-                => _inner.Read(buffer, offset, count);
-
-            public override long Seek(long offset, SeekOrigin origin)
-                => _inner.Seek(offset, origin);
-
-            public override void SetLength(long value)
-                => _inner.SetLength(value);
 
             public override void Write(byte[] buffer, int offset, int count)
             {
@@ -251,16 +199,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                     throw new IOException("simulated MCAP file metadata I/O failure");
                 }
 
-                _inner.Write(buffer, offset, count);
+                base.Write(buffer, offset, count);
             }
 
             protected override void Dispose(bool disposing)
             {
                 if (disposing)
-                {
                     IsDisposed = true;
-                    _inner.Dispose();
-                }
 
                 base.Dispose(disposing);
             }
