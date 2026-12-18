@@ -13,10 +13,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
       "validation_flag": "--phase108",
       "class": "HARNESS",
-      "base_signature": "975b6b9f2a73c1a2bd09eb5874760c8f47a10343fdeb850fc1db3c2bf0e7ec92",
-      "head_signature": "4b83fb6e617fb768d7575e143a45a0168bdb95a27f584b0d8238d296d705196b",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "4b83fb6e617fb768d7575e143a45a0168bdb95a27f584b0d8238d296d705196b",
+      "head_signature": "0436fe4b04f37a3a17fd4e778f85ed8cac420b7e8457d4806f3589383ff5301a",
+      "reason": "Bind exact Phase108Validation harness after migrating 108-D2 csproj string assertions to MSBuild evaluation tests.",
+      "replacement": "RuntimeTestSurfaceMsBuildContractTests (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
@@ -2986,18 +2986,28 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
       "validation_flag": "--phase134-32",
       "class": "C",
-      "base_signature": "433b836a2b6f524d984336871b5ba43a5a2dafcdc6db7f031f7b81d7381793dc",
-      "head_signature": "8d949364266ac28bd8da530e8578450fd848af1124ad38b9ccde76aeb9169d6c",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
+      "base_signature": "8d949364266ac28bd8da530e8578450fd848af1124ad38b9ccde76aeb9169d6c",
+      "head_signature": "a4603d1d680856069695aac1fc67f2fbd21cd62a2be2407957e22ee0961751b2",
+      "reason": "Replace FoxgloveSdk.Tests.csproj string checks in 134-32A with executable MSBuild compile-surface evaluation.",
+      "replacement": "RuntimeTestSurfaceMsBuildContractTests (sdk-xunit).",
+      "behavior_tests": [
         {
-          "base_signature": "197abed8768cf23dd3f3fda6ebf1b9e8c345a608d52e5dde2c2eee657feba0a7",
-          "head_signature": "3d094d3d011f676254fd0c0b17d16f680d615053dd195739ae79cfc2bb585b18"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
+          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences",
+          "lane": "sdk-xunit"
         },
         {
-          "base_signature": "6d95ba9bf34c4fe54a7af5854e4a33dbcef8118fbab13ece04c8211f58b39a2c",
-          "head_signature": "6d95ba9bf34c4fe54a7af5854e4a33dbcef8118fbab13ece04c8211f58b39a2c"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
+          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
+          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.NativeLaneCompilesAllowlistedNativeSurfaceJazzyReferencesAndSymbols",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -3005,10 +3015,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
       "validation_flag": "--phase134-32",
       "class": "HARNESS",
-      "base_signature": "0c1f0b76a2e77f7bc81608eb3c73e787a5c047e851f33c4e6a460df5bef1113f",
-      "head_signature": "926d5c51da05ffa95e6c1661941d6394c7006aec0a6f6d4afaa4b42f67d540c0",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "926d5c51da05ffa95e6c1661941d6394c7006aec0a6f6d4afaa4b42f67d540c0",
+      "head_signature": "3e47fffa5d3072683fb94980ebf65bb550ce455312c2e2be429d78f13847d942",
+      "reason": "Bind exact Phase134_32Validation harness after migrating 134-32A csproj string assertions to MSBuild evaluation tests.",
+      "replacement": "RuntimeTestSurfaceMsBuildContractTests (sdk-xunit)."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_4Validation.cs",
@@ -8998,6 +9008,38 @@
       "head_signature": "b06dcac9e49b6ec56b2fcca342847899179302f36b14ed9f5745dd5bf5ffaa81",
       "reason": "Bind the exact FoxRun validation harness after retiring the reviewed pilot Class C predicates.",
       "replacement": "Plan230 FoxRun behavior migration harness."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
+      "validation_flag": "--phase108",
+      "class": "C",
+      "base_signature": "49aa078b60881293507288be3e219b8ddd51eefbfe7800f81799baa9766e1ad6",
+      "head_signature": "cfce98fabaa69830bc6f29f6fcf45e43e46848229a4b1e0841158446b438a43e",
+      "reason": "Replace FoxgloveSdk.Tests.csproj string checks in 108-D2 with executable MSBuild compile-surface evaluation.",
+      "replacement": "RuntimeTestSurfaceMsBuildContractTests (sdk-xunit).",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
+          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeTestSurfaceMsBuildContractTests.cs",
+          "sha256": "849ac56440a4c64aab493aa3fd56cd0564dab088ec6cf6a8b4080f06bffb28ef",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
+      "validation_flag": "--phase134-32",
+      "class": "A",
+      "base_signature": "8843287a57638fd0b9c68b93908347d38305e4a1a6092cf480766ec1fa600dc1",
+      "head_signature": "c5ca0f0e3ed182d270cc60662899f878114790214f1944c82ec9f723857fa2db",
+      "reason": "Replace negative csproj string check 134-32A-3 with executable MSBuild evaluation of Default and Adapter lanes.",
+      "replacement": "RuntimeTestSurfaceMsBuildContractTests (sdk-xunit)."
     }
   ],
   "required_behavior_runs": {
@@ -9402,7 +9444,10 @@
       "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderEmitsAggregateShapesAndRequiredFields",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderSupportsQuaternionComponentsAndRejectsUnknownType",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe",
-      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.LocalServiceCallReturnsHandlerFailureAndMissingServiceStatuses"
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.LocalServiceCallReturnsHandlerFailureAndMissingServiceStatuses",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.NativeLaneCompilesAllowlistedNativeSurfaceJazzyReferencesAndSymbols"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
