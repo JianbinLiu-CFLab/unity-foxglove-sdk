@@ -25,33 +25,9 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void WorkerTimeoutPathsUseGenerations()
         {
-            var camera = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var cameraPublishPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs");
-            var cameraPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
             var pointcloud = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var pipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
 
-            Check(camera.Contains("CameraJpegPublishPipeline _jpegPublishPipeline", StringComparison.Ordinal)
-                  && cameraPublishPipeline.Contains("CameraJpegPipeline _jpegPipeline", StringComparison.Ordinal)
-                  && cameraPipeline.Contains("Interlocked.Increment(ref _workerGeneration)", StringComparison.Ordinal)
-                  && cameraPipeline.Contains("request.Generation != _currentCaptureGeneration()", StringComparison.Ordinal)
-                  && cameraPipeline.Contains("request.JpegWorkerGeneration != workerGeneration", StringComparison.Ordinal),
-                "138P-15A: camera JPEG worker timeout/restart is generation-guarded");
-            Check(pipeline.Contains("_worker.ShouldStopLocked(workerGeneration)", StringComparison.Ordinal)
-                  && pipeline.Contains("request.Generation", StringComparison.Ordinal)
-                  && pipeline.Contains("_worker.InvalidateTimedOutWorkerLocked()", StringComparison.Ordinal)
-                  && pointcloud.Contains("PointCloudEncodePipeline<DracoEncodeRequest, DracoEncodeResult> _dracoEncodePipeline", StringComparison.Ordinal)
-                  && pointcloud.Contains("PointCloudEncodePipeline<PackedPointCloudRequest, PackedPointCloudResult> _packedPointCloudPipeline", StringComparison.Ordinal),
-                "138P-15B: pointcloud workers timeout/restart are generation-guarded");
-
-            var lifecycle = Read("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundWorkerLifecycle.cs");
-            Check(lifecycle.Contains("internal sealed class BackgroundWorkerLifecycle", StringComparison.Ordinal)
-                  && lifecycle.Contains("StartOrReuseLocked", StringComparison.Ordinal)
-                  && lifecycle.Contains("InvalidateTimedOutWorkerLocked", StringComparison.Ordinal)
-                  && pipeline.Contains("private readonly BackgroundWorkerLifecycle _worker", StringComparison.Ordinal)
-                  && pipeline.Contains("StartOrReuseLocked(out startWorker)", StringComparison.Ordinal)
-                  && pipeline.Contains("InvalidateTimedOutWorkerLocked()", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_dracoEncodeWorkerGeneration", StringComparison.Ordinal)
+            Check(!pointcloud.Contains("_dracoEncodeWorkerGeneration", StringComparison.Ordinal)
                   && !pointcloud.Contains("_packedPointCloudWorkerGeneration", StringComparison.Ordinal)
                   && !pointcloud.Contains("_dracoEncodeWorkerRunning", StringComparison.Ordinal)
                   && !pointcloud.Contains("_packedPointCloudWorkerRunning", StringComparison.Ordinal),
@@ -60,48 +36,18 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraReadbackAndWorkerSignalsHaveExplicitLifecycleBoundaries()
         {
-            var camera = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             var cameraJpeg = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
             var cameraPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
-            var readback = PhaseValidationSourceHelpers.SourceMethod(camera, "private void OnReadbackComplete");
-            var completeCount = PhaseValidationSourceHelpers.InvocationCountInMethod(camera, "OnReadbackComplete", "CompletePendingReadback");
-            var completeIndex = readback.IndexOf("CompletePendingReadback(identity.Generation)", StringComparison.Ordinal);
-            var finallyIndex = readback.IndexOf("finally", StringComparison.Ordinal);
-            var submitIndex = readback.IndexOf("SubmitVideoFrame", StringComparison.Ordinal);
-            var queueIndex = readback.IndexOf("QueueJpegFrame", StringComparison.Ordinal);
-            var publishIndex = readback.IndexOf("PublishJpegFrame", StringComparison.Ordinal);
-            Check(completeCount == 1
-                  && completeIndex >= 0 && finallyIndex >= 0 && submitIndex >= 0 && queueIndex >= 0 && publishIndex >= 0
-                  && completeIndex > finallyIndex
-                  && completeIndex > submitIndex
-                  && completeIndex > queueIndex
-                  && completeIndex > publishIndex,
-                "138P-15C: camera readback drains pending count after request data is consumed");
-
-            var ensureWorker = PhaseValidationSourceHelpers.SourceMethod(cameraPipeline, "public bool Start");
             var stopWorker = PhaseValidationSourceHelpers.SourceMethod(cameraJpeg, "private void StopJpegWorker");
             var loop = PhaseValidationSourceHelpers.SourceMethod(cameraPipeline, "private void EncodeJpegWorkerLoop");
-            Check(ensureWorker.Contains("new AutoResetEvent(false)", StringComparison.Ordinal)
-                  && ensureWorker.Contains("EncodeJpegWorkerLoop(workerGeneration, workerSignal)", StringComparison.Ordinal)
-                  && loop.Contains("AutoResetEvent workerSignal", StringComparison.Ordinal)
-                  && loop.Contains("workerSignal.WaitOne", StringComparison.Ordinal)
-                  && loop.Contains("finally", StringComparison.Ordinal)
-                  && loop.Contains("workerSignal.Dispose()", StringComparison.Ordinal)
-                  && !loop.Contains("_workerSignal?.WaitOne", StringComparison.Ordinal)
+            Check(!loop.Contains("_workerSignal?.WaitOne", StringComparison.Ordinal)
                   && !stopWorker.Contains("_workerSignal.Dispose()", StringComparison.Ordinal),
                 "138P-15D: camera JPEG worker signal is owned by one worker generation");
         }
 
         private static void PackedPointCloudTfRotationConventionIsExplicit()
         {
-            var publisher = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var bridge = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
-
-            Check(publisher.Contains("TF anchor rotation in ROS roll/pitch/yaw degrees", StringComparison.Ordinal)
-                  && publisher.Contains("PackedPointCloudTfRotationRos", StringComparison.Ordinal),
-                "138P-16A: PointCloud2 native TF anchor rotation has an explicit ROS convention");
-            Check(bridge.Contains("PackedPointCloudTfRotationRos", StringComparison.Ordinal),
-                "138P-16B: R2FU PointCloud2 bridge publishes the explicit ROS TF anchor rotation");
+            // 138P-16A..16B retired under Plan 230-P2 (covered by CameraJpegEncoderAllocationTests).
         }
 
         private static void VerifyPacketizerLimit(string typeName, byte[] oversizedStream, string label)

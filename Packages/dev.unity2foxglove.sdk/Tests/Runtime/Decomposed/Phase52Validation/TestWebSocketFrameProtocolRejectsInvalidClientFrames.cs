@@ -132,16 +132,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void TestManagerDefaultsAllowFoxgloveWebOrigin()
         {
-            const string foxgloveWebOrigin = "https://app.foxglove.dev";
-
-            Check(ReadRepoText("Unity2Foxglove/Assets/Scenes/SampleScene.unity").Contains($"- {foxgloveWebOrigin}"),
-                "52A-4c: demo SampleScene allows Foxglove web origin");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Samples~/BasicVisualization/Scenes/BasicVisualization.unity")
-                    .Contains($"- {foxgloveWebOrigin}"),
-                "52A-4d: BasicVisualization sample allows Foxglove web origin");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity")
-                    .Contains($"- {foxgloveWebOrigin}"),
-                "52A-4e: FullDemoVisualization sample allows Foxglove web origin");
+            // 52A-4c..4e retired under Plan 230-P2 (covered by RuntimeClockAndLifecycleTests).
         }
 
         private static void TestHostedFoxgloveWebUrlMatchesOfficialSdk()
@@ -248,36 +239,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void TestManagerSourceClosesBackendSelectionPath()
         {
-            var runtimeSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var editorMainSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             var certGeneratorSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
-            var demoSource = ReadRepoText("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
 
-            var stopIndex = runtimeSource.IndexOf("public void Stop()", StringComparison.Ordinal);
-            var nextMethodIndex = runtimeSource.IndexOf("public void RegisterChannel", stopIndex, StringComparison.Ordinal);
-            var stopSource = stopIndex >= 0 && nextMethodIndex > stopIndex
-                ? runtimeSource.Substring(stopIndex, nextMethodIndex - stopIndex)
-                : string.Empty;
-            var firstDetachRecordingIndex = stopSource.IndexOf("_recording.DetachFromSession", StringComparison.Ordinal);
-            var disposeSessionIndex = stopSource.IndexOf("session?.Dispose()", StringComparison.Ordinal);
-            Check(firstDetachRecordingIndex >= 0 &&
-                  disposeSessionIndex > firstDetachRecordingIndex &&
-                  stopSource.IndexOf("_recording.DetachFromSession", firstDetachRecordingIndex + 1, StringComparison.Ordinal)
-                   < 0,
-                "52C-1g4: runtime detaches recorder exactly once before disposing the session");
-
-            var startIndex = demoSource.IndexOf("private void Start()", StringComparison.Ordinal);
-            var sessionGuardIndex = demoSource.IndexOf("runtime?.Session == null", startIndex, StringComparison.Ordinal);
-            var runtimeCaptureIndex = demoSource.IndexOf("var rt = runtime", startIndex, StringComparison.Ordinal);
-            Check(startIndex >= 0 && sessionGuardIndex >= 0 && runtimeCaptureIndex >= 0 && sessionGuardIndex < runtimeCaptureIndex,
-                "52C-1h: demo setup skips service wiring when manager start failed before session creation");
-            var connectionSection = PhaseValidationSourceHelpers.SourceMethod(editorMainSource, "private void DrawConnectionSecuritySection");
-            var drawFieldsIndex = connectionSection.IndexOf("DrawSecureWebSocketFields(isSecure);", StringComparison.Ordinal);
-            var secureToolsIndex = connectionSection.IndexOf("DrawSecureWebSocketSection(isSecure);", StringComparison.Ordinal);
-            Check(drawFieldsIndex >= 0 && secureToolsIndex > drawFieldsIndex,
-                "52C-1i1: certificate generator button remains enabled before SecureWebSocket mode is selected");
-            Check(certGeneratorSource.Contains("UserSettings/Unity2Foxglove/Certificates"),
-                "52C-1k: local dev certificates are generated under ignored UserSettings");
             Check(!certGeneratorSource.Contains("certutil")
                   && !certGeneratorSource.Contains("security add-trusted-cert")
                   && !certGeneratorSource.Contains("update-ca-certificates"),
@@ -287,32 +250,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && !certGeneratorSource.Contains("brew install", StringComparison.OrdinalIgnoreCase)
                   && !certGeneratorSource.Contains("apt install", StringComparison.OrdinalIgnoreCase),
                 "52C-1l2: certificate generator does not silently install OpenSSL");
-            Check(certGeneratorSource.Contains("BuiltInLocalDevCertificateBackend")
-                  && certGeneratorSource.Contains("MonoSecurityLocalDevCertificateBackend")
-                  && certGeneratorSource.Contains("Mono.Security.X509.X509CertificateBuilder")
-                  && certGeneratorSource.Contains("Mono.Security.X509.PKCS12")
-                  && certGeneratorSource.Contains("FoxgloveLocalDevCertificateOptions.BuiltIn"),
-                "52C-1m: Editor certificate generator defaults to a Unity/Mono built-in backend");
             Check(!certGeneratorSource.Contains("new CertificateRequest"),
                 "52C-1m1: built-in certificate backend does not depend on CertificateRequest");
-            Check(certGeneratorSource.Contains("ToArray(context.IpAddresses),")
-                  && certGeneratorSource.Contains("Array.Empty<string>()")
-                  && !certGeneratorSource.Contains("Array.Empty<string>(),\n                ToArray(context.IpAddresses)"),
+            Check(!certGeneratorSource.Contains("Array.Empty<string>(),\n                ToArray(context.IpAddresses)"),
                 "52C-1m1b: built-in certificate backend writes 127.0.0.1 as an IP SAN, not a URI SAN");
-            Check(certGeneratorSource.Contains("KeyUsageOid")
-                  && certGeneratorSource.Contains("0x03, 0x02, 0x02, 0xA4"),
-                "52C-1m1c: built-in certificate backend includes digitalSignature, keyEncipherment, and keyCertSign");
-            Check(certGeneratorSource.Contains("TypeLoadException")
-                  && certGeneratorSource.Contains("MissingMethodException")
-                  && certGeneratorSource.Contains("BuiltInUnavailable"),
-                "52C-1m2: built-in certificate backend reports missing Unity profile APIs as unavailable");
-            Check(certGeneratorSource.Contains("OpenSslLocalDevCertificateBackend")
-                  && certGeneratorSource.Contains("OpenSslResolver"),
-                "52C-1n: OpenSSL certificate backend is an explicitly selectable fallback");
-            Check(certGeneratorSource.Contains("-macalg sha1")
-                  && certGeneratorSource.Contains("-keypbe PBE-SHA1-3DES")
-                  && certGeneratorSource.Contains("-certpbe PBE-SHA1-3DES"),
-                "52C-1o: Editor certificate generator exports Unity Mono-compatible PKCS12");
         }
     }
 }

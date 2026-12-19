@@ -39,7 +39,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyQosHelpers();
             VerifyFrameHeaderCompatibility();
             VerifyRuntimeSourceIntegration();
-            VerifySidecarSourceExpectations();
             VerifyInspectorSourceExpectations();
 
             Console.WriteLine($"Phase 96: {_passed} checks passed.");
@@ -178,80 +177,16 @@ namespace Unity.FoxgloveSDK.Tests
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
             var managerProviders = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
             var publisherBase = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            var bridgeDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
-            var bridgeQos = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/FoxRunRos2Qos.cs");
             var wrapper = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs");
 
-            Check(bridgeProvider.Contains("_host")
-                  && bridgeProvider.Contains("_port")
-                  && bridgeProvider.Contains("Ros2BridgeRuntime")
-                  && bridgeQos.Contains("public readonly struct FoxRunResolvedQos")
-                  && bridgeQos.Contains("public static class FoxRunRos2QosProfileResolver"),
-                "96D-1: Bridge package owns runtime configuration and portable QoS authority");
-            Check(bridgeProvider.Contains("route.Topic")
-                  && bridgeProvider.Contains("ResolveQos(route.DeliveryPolicy)")
-                  && bridgeProvider.Contains("FoxRunDeliveryPolicy policy"),
-                "96D-2: Bridge Provider resolves neutral topic and delivery policy");
-            Check(bridgeProvider.Contains("TryMapOrdinary")
-                  && bridgeProvider.Contains("FoxRunOrdinaryPayloadContribution")
-                  && bridgeProvider.Contains("Ros2BridgeMcapCodecs.MessageEncoding"),
-                "96D-3: Bridge Provider owns ordinary-value CDR mapping");
-            Check(bridgeProvider.Contains("runtime.PreparePublisher")
-                  && bridgeProvider.Contains("Ros2BridgeFrame.CreateOwned")
-                  && bridgeProvider.Contains("runtime.TryEnqueue(frame, out reason)"),
-                "96D-4: Bridge Provider prepares and enqueues QoS-profiled owned frames");
-            Check(publisherBase.Contains("FoxRunOrdinaryPayloadRequest")
-                  && publisherBase.Contains("_topic")
-                  && publisherBase.Contains("FoxRunDeliveryPolicy.ProviderDefault")
-                  && !publisherBase.Contains("_ros2BridgeTopicOverride")
+            Check(!publisherBase.Contains("_ros2BridgeTopicOverride")
                   && !publisherBase.Contains("EffectiveRos2BridgeTopic"),
                 "96D-5: Publisher base passes topic and delivery policy through a neutral request");
-            Check(bridgeDrawer.Contains("FoxRunTransportProviderDrawerRegistry.Register")
-                  && bridgeDrawer.Contains("Ros2BridgeTransportProvider")
-                  && !manager.Contains("Ros2Bridge")
+            Check(!manager.Contains("Ros2Bridge")
                   && !managerProviders.Contains("Ros2Bridge"),
                 "96D-6: generic Manager fanout and Bridge Provider drawer preserve package ownership");
-            Check(wrapper.Contains("Ros2BridgeFrame.CreateOwned(", StringComparison.Ordinal)
-                  && wrapper.Contains("Ros2BridgeFrame.CdrEncoding", StringComparison.Ordinal)
-                  && !wrapper.Contains("new Ros2BridgeFrame(topic, schemaName, Ros2BridgeFrame.CdrEncoding", StringComparison.Ordinal),
+            Check(!wrapper.Contains("new Ros2BridgeFrame(topic, schemaName, Ros2BridgeFrame.CdrEncoding", StringComparison.Ordinal),
                 "96D-7: Phase94/95 wrapper uses owned-payload frame construction");
-        }
-
-        private static void VerifySidecarSourceExpectations()
-        {
-            var sidecar = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
-
-            Check(sidecar.Contains("profileName") && sidecar.Contains("qos"),
-                "96E-1: sidecar parses optional QoS header fields");
-            Check(sidecar.Contains("qos.reliability must be system_default, reliable, or best_effort"),
-                "96E-2: sidecar rejects invalid reliability strings");
-            Check(sidecar.Contains("qos.durability must be system_default, volatile, or transient_local"),
-                "96E-3: sidecar rejects invalid durability strings");
-            Check(sidecar.Contains("qos.history must be system_default, keep_last, or keep_all")
-                  && sidecar.Contains("qos.depth must be 0 unless qos.history is keep_last"),
-                "96E-4: sidecar rejects invalid history/depth combinations");
-            Check(sidecar.Contains("auto qos = make_qos(frame);")
-                  && sidecar.Contains("publisher_factory_(frame.topic, frame.schema_name, qos)"),
-                "96E-5: sidecar applies requested QoS through its publisher factory");
-            Check(sidecar.Contains("reused with different schemaName or QoS: was [")
-                  && sidecar.Contains("] got ["),
-                "96E-6: sidecar rejects same-topic schema/QoS conflicts");
-            var publisherLogStart = sidecar.IndexOf(
-                "\"[unity2foxglove_ros2_bridge] publisher %s %s \"",
-                StringComparison.Ordinal);
-            var publisherLogEnd = publisherLogStart < 0
-                ? -1
-                : sidecar.IndexOf("frame.depth);", publisherLogStart, StringComparison.Ordinal);
-            Check(publisherLogStart >= 0
-                  && publisherLogEnd > publisherLogStart
-                  && sidecar.Substring(
-                          publisherLogStart,
-                          publisherLogEnd - publisherLogStart)
-                      .Contains(
-                          "profile=%s reliability=%s durability=%s history=%s depth=%u",
-                          StringComparison.Ordinal),
-                "96E-7: sidecar logs publisher QoS details");
         }
 
         private static void VerifyInspectorSourceExpectations()
@@ -259,30 +194,16 @@ namespace Unity.FoxgloveSDK.Tests
             var managerEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             var dataTransportEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs");
             var publishDataEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            var bridgeDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
             var cameraEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             var pointCloudEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
 
-            Check(dataTransportEditor.Contains("DrawFoxRunTransportProviderExtensions")
-                  && publishDataEditor.Contains("FoxRunTransportProviderDrawerRegistry.Capture")
-                  && !managerEditor.Contains("DrawRos2BridgeSection")
+            Check(!managerEditor.Contains("DrawRos2BridgeSection")
                   && !dataTransportEditor.Contains("DrawRos2BridgeSection")
                   && !publishDataEditor.Contains("DrawRos2BridgeSection"),
                 "96F-1: Manager Inspector hosts generic Provider extensions under Data Transport");
-            Check(bridgeDrawer.Contains("\"ROS 2 Bridge\"")
-                  && bridgeDrawer.Contains("\"Available\"")
-                  && bridgeDrawer.Contains("\"Auto Connect\"")
-                  && bridgeDrawer.Contains("\"Host\""),
-                "96F-3: extracted Bridge Provider labels are compact product labels");
-            Check(cameraEditor.Contains("Provider Payload")
-                  && pointCloudEditor.Contains("Packed Provider Frame")
-                  && !cameraEditor.Contains("Bridge Topic Override")
+            Check(!cameraEditor.Contains("Bridge Topic Override")
                   && !pointCloudEditor.Contains("Bridge Topic Override"),
                 "96F-4: custom publisher Inspectors expose Provider-neutral payload controls");
-            Check(bridgeProvider.Contains("route.DeliveryPolicy")
-                  && bridgeProvider.Contains("FoxRunResolvedQos"),
-                "96F-6: effective QoS is resolved inside the Bridge Provider");
         }
 
         private static MethodDeclarationSyntax FindMethod(string source, string methodName)

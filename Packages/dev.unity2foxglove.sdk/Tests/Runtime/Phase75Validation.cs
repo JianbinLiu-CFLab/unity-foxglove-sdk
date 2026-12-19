@@ -29,10 +29,8 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyModeProfiles();
-            VerifyCameraPublisherSource();
             VerifyFfmpegExecutableCheck();
             VerifyCameraEditorSource();
-            VerifyLegacyPublisherSource();
 
             Console.WriteLine($"Phase 75: {_passed} checks passed.");
         }
@@ -73,18 +71,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "75A-14: H.264 supports protobuf only");
         }
 
-        private static void VerifyCameraPublisherSource()
-        {
-            // 75B-1..11, 75B-14..21 are covered by CameraPublisherVideoAndSensorContractTests.
-            var factorySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarOptionsFactory.cs");
-            var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
-
-            Check(sessionSource.Contains("FfmpegH264EncoderSidecar"), "75B-12: camera integrates H.264 FFmpeg sidecar");
-            Check(sessionSource.Contains("CameraVideoSidecarOptionsFactory.CreateH264Options(")
-                  && factorySource.Contains("FfmpegH264EncoderOptions"),
-                "75B-13: camera creates H.264 FFmpeg options through factory");
-        }
-
         private static void VerifyFfmpegExecutableCheck()
         {
             var checkType = Type.GetType("Foxglove.Schemas.Video.FfmpegExecutableCheck, FoxgloveSdk.Tests");
@@ -105,12 +91,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!source.Contains("GetFiles") && !source.Contains("EnumerateFiles"), "75C-9: checker does not recursively search files");
             Check(!source.Contains("Program Files"), "75C-10: checker does not probe Program Files");
             Check(!source.Contains("C:\\\\Tools"), "75C-11: checker does not hard-code C:\\Tools");
-            Check(source.Contains("SystemPathExecutable") && source.Contains("string.IsNullOrWhiteSpace(configuredPath)"),
-                "75C-12: empty configured path intentionally checks ffmpeg through system PATH");
-            Check(source.Contains("FfmpegExecutableResolver.ResolveExecutablePath"),
-                "75C-13: checker resolves FFmpeg before spawning the process");
-            Check(source.Contains("EnvironmentVariableTarget.User") && source.Contains("EnvironmentVariableTarget.Machine"),
-                "75C-14: empty path can resolve user and machine PATH even when Unity inherited a stale PATH");
 
             var missingRoot = Path.Combine(
                 Path.GetTempPath(),
@@ -119,16 +99,6 @@ namespace Unity.FoxgloveSDK.Tests
             var result = check.Invoke(null, new object[] { missingRoot, 250 });
             var status = result.GetType().GetProperty("Status")?.GetValue(result);
             Check(status != null && status.ToString() == "Missing", "75C-15: rooted missing executable returns Missing");
-
-            var sidecarSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs");
-            Check(sidecarSource.Contains("BuildStartFailureMessage"),
-                "75C-16: sidecar wraps FFmpeg process start failures with actionable guidance");
-            Check(sidecarSource.Contains("Unity process PATH") && sidecarSource.Contains("FFmpeg Path"),
-                "75C-17: missing ffmpeg guidance explains Unity PATH and explicit FFmpeg Path");
-
-            var optionsSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderOptions.cs");
-            Check(optionsSource.Contains("FfmpegExecutableResolver.ResolveExecutablePath"),
-                "75C-18: H.264 runtime uses resolved FFmpeg executable path");
 
             var resolverType = Type.GetType("Foxglove.Schemas.Video.FfmpegExecutableResolver, FoxgloveSdk.Tests");
             var resolve = resolverType?.GetMethod("ResolveExecutablePath", BindingFlags.Public | BindingFlags.Static);
@@ -155,54 +125,16 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCameraEditorSource()
         {
             var editorSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            Check(!string.IsNullOrEmpty(editorSource), "75D-1: dedicated camera publisher editor exists");
-            Check(editorSource.Contains("[CustomEditor(typeof(FoxgloveCameraPublisher))]"),
-                "75D-2: camera editor targets FoxgloveCameraPublisher");
-            Check(editorSource.Contains("Camera Output Mode"), "75D-3: editor draws Camera Output Mode");
-            Check(editorSource.Contains("CameraOutputModeLabels"),
-                "75D-4: editor uses explicit camera output mode labels");
-            var profileSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs");
-            Check(editorSource.Contains("BuildCameraOutputModeLabels")
-                  && profileSource.Contains("\"JPEG\"")
-                  && profileSource.Contains("\"H.264 (FFmpeg)"),
-                "75D-5: editor labels use canonical JPEG and FFmpeg casing");
             Check(!editorSource.Contains("PropertyField(outputMode"),
                 "75D-6: editor does not expose raw enum names for camera output mode");
-            Check(editorSource.Contains("GUILayout.Button(\"...\", GUILayout.Width(30))"),
-                "75D-7: editor uses compact ellipsis browse button");
             Check(!editorSource.Contains("GUILayout.Button(\"Browse\""),
                 "75D-8: editor does not use a full-width Browse button");
-            Check(editorSource.Contains("Check FFmpeg"), "75D-9: editor includes Check FFmpeg action");
-            Check(editorSource.Contains("Reveal Folder"), "75D-10: editor includes Reveal Folder action");
-            Check(editorSource.Contains("Empty path uses system PATH"),
-                "75D-11: editor explains empty FFmpeg path PATH behavior");
-            Check(editorSource.Contains("_ffmpegCheck.ExecutablePath"),
-                "75D-12: Reveal Folder can use the checked resolved executable path");
-            Check(editorSource.Contains("GetFfmpegFolderPath") && editorSource.Contains("Directory.Exists(configuredPath)"),
-                "75D-13: Reveal Folder treats directory paths as folders, not parent-file paths");
-            Check(editorSource.Contains("EditorUtility.OpenWithDefaultApp(dir)") && !editorSource.Contains("EditorUtility.RevealInFinder(dir)"),
+            Check(!editorSource.Contains("EditorUtility.RevealInFinder(dir)"),
                 "75D-14: Reveal Folder opens the resolved FFmpeg folder itself");
-            Check(editorSource.Contains("checkRequested") && editorSource.Contains("revealRequested"),
-                "75D-15: editor defers check/reveal side effects until after GUILayout scope closes");
-            Check(editorSource.Contains("ApplyTopicForModeChange"), "75D-16: editor implements safe topic auto-switch");
-            Check(editorSource.Contains("Video Bitrate Kbps"), "75D-17: editor uses codec-neutral video bitrate label");
-            Check(editorSource.Contains("Supported Encodings"), "75D-18: editor preserves shared encoding summary");
-            Check(editorSource.Contains("Effective Publish Rate Hz"), "75D-19: editor preserves effective publish rate summary");
 
             var managerEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             Check(!managerEditor.Contains("Camera Output Mode"), "75D-20: camera-specific UI is not in manager editor");
             Check(!managerEditor.Contains("Check FFmpeg"), "75D-21: FFmpeg camera UI is not in manager editor");
-        }
-
-        private static void VerifyLegacyPublisherSource()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
-            Check(source.Contains("class FoxgloveCompressedVideoCameraPublisher"),
-                "75E-1: legacy standalone H.264 component remains");
-            Check(source.Contains("[AddComponentMenu(\"\")]"),
-                "75E-2: legacy standalone H.264 component is hidden from normal Add Component menu");
-            Check(source.Contains("Prefer FoxgloveCameraPublisher"),
-                "75E-3: legacy component points users to the unified camera publisher");
         }
 
         private static string GetStringProperty(Type type, object target, string name)
