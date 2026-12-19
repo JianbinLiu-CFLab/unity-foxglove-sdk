@@ -2708,7 +2708,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/Plan230McapReplayContractBehaviorTests.cs",
-          "sha256": "ecc15f10d7491afc49645c977c7e4f242b4ea17a50a3f4740b39f01fbfda0248",
+          "sha256": "96f3a1de32c59356a9730b9c93ad05dad07e03ce261e30575a65550542e56572",
           "test": "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.PendingQueueSortTracksNewMessagesWithoutRedundantComparison",
           "lane": "sdk-xunit"
         }
@@ -9448,7 +9448,8 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences",
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.NativeLaneCompilesAllowlistedNativeSurfaceJazzyReferencesAndSymbols",
-      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.PendingQueueSortTracksNewMessagesWithoutRedundantComparison"
+      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.PendingQueueSortTracksNewMessagesWithoutRedundantComparison",
+      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.ReplayEngineAdmitsAndSortsMessagesThroughPendingQueueAcrossTicks"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
