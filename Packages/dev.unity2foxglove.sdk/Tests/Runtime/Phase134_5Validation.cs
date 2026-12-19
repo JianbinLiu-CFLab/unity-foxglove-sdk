@@ -81,21 +81,21 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyReplayAdapterNullSafeMappings()
         {
             var source = ReadRepoText(ReplayAdapterPath);
-            Check(true
-                  && true,
+            Check(source.Contains("FrameMapping[] _frameOverrides = Array.Empty<FrameMapping>()", StringComparison.Ordinal)
+                  && source.Contains("EntityMapping[] _entityOverrides = Array.Empty<EntityMapping>()", StringComparison.Ordinal),
                 "134-5A-1: replay adapter initializes optional mapping arrays to empty arrays");
-            Check(true
-                  && true
-                  && true,
+            Check(source.Contains("private void EnsureMappingArrays()", StringComparison.Ordinal)
+                  && source.Contains("if (_frameOverrides == null)", StringComparison.Ordinal)
+                  && source.Contains("if (_entityOverrides == null)", StringComparison.Ordinal),
                 "134-5A-2: replay adapter repairs null serialized mapping arrays");
-            Check(true
-                  && true,
+            Check(source.Contains("private void OnValidate()", StringComparison.Ordinal)
+                  && source.Contains("EnsureMappingArrays();", StringComparison.Ordinal),
                 "134-5A-3: replay adapter normalizes mapping arrays during Inspector validation");
 
             var start = PhaseValidationSourceHelpers.SourceMethod(source, "private void Start()");
-            var ensureIndex = 0;
-            var frameIndex = 0;
-            var entityIndex = 0;
+            var ensureIndex = start.IndexOf("EnsureMappingArrays();", StringComparison.Ordinal);
+            var frameIndex = start.IndexOf("foreach (var fm in _frameOverrides)", StringComparison.Ordinal);
+            var entityIndex = start.IndexOf("foreach (var em in _entityOverrides)", StringComparison.Ordinal);
             Check(ensureIndex >= 0 && frameIndex >= 0 && entityIndex >= 0
                   && ensureIndex < frameIndex
                   && ensureIndex < entityIndex,
@@ -105,21 +105,21 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyReplayAdapterRuntimeGuards()
         {
             var source = ReadRepoText(ReplayAdapterPath);
-            var payloadGuardIndex = 0;
-            var utf8Index = 0;
-            Check(true
+            var payloadGuardIndex = source.IndexOf("payload.Length > MaxReplayJsonPayloadBytes", StringComparison.Ordinal);
+            var utf8Index = source.IndexOf("Encoding.UTF8.GetString(payload)", StringComparison.Ordinal);
+            Check(source.Contains("MaxReplayJsonPayloadBytes = 4 * 1024 * 1024", StringComparison.Ordinal)
                   && payloadGuardIndex >= 0 && utf8Index >= 0
                   && payloadGuardIndex < utf8Index,
                 "134-5A-5: replay adapter bounds JSON payloads before UTF-8 string allocation");
-            Check(true
-                  && true
-                  && true,
+            Check(source.Contains("catch (Exception ex) when (IsRecoverableReplayException(ex))", StringComparison.Ordinal)
+                  && source.Contains("!(ex is OutOfMemoryException)", StringComparison.Ordinal)
+                  && source.Contains("!(ex is AccessViolationException)", StringComparison.Ordinal),
                 "134-5A-6: replay adapter does not swallow fatal-like exceptions");
 
             var reset = PhaseValidationSourceHelpers.SourceMethod(source, "private void ResetPoseOwnershipSession()");
-            Check(true
-                  && true
-                  && true
+            Check(reset.Contains("_warnedFrames.Clear();", StringComparison.Ordinal)
+                  && reset.Contains("_warnedEntities.Clear();", StringComparison.Ordinal)
+                  && reset.Contains("_warnedTopics.Clear();", StringComparison.Ordinal)
                   && !source.Contains("_warnedAuto", StringComparison.Ordinal),
                 "134-5A-7: replay adapter warning de-dup sets reset with each replay session");
         }
@@ -127,29 +127,29 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyFoxRunHubIsolatesSourceFailures()
         {
             var source = ReadRepoText(FoxRunHubPath);
-            Check(true
-                  && true
-                  && true
-                  && true
-                  && true
-                  && true,
+            Check(source.Contains("private readonly HashSet<string> _reportedFailures", StringComparison.Ordinal)
+                  && source.Contains("private readonly Queue<string> _reportedFailureOrder", StringComparison.Ordinal)
+                  && source.Contains("MaximumReportedFailures = 256", StringComparison.Ordinal)
+                  && source.Contains("private void WarnOnce(", StringComparison.Ordinal)
+                  && source.Contains("!_reportedFailures.Add(key)", StringComparison.Ordinal)
+                  && source.Contains("_reportedFailureOrder.Dequeue()", StringComparison.Ordinal),
                 "134-5B-1: FoxRun hub tracks stable, bounded one-time source failure warnings");
-            Check(true
-                  && true
-                  && true
-                  && true
-                  && true,
+            Check(source.Contains("private void TryPublishScheduled(", StringComparison.Ordinal)
+                  && source.Contains("private bool TryPublish(", StringComparison.Ordinal)
+                  && source.Contains("catch (Exception exception)", StringComparison.Ordinal)
+                  && source.Contains("when (FoxRunExceptionPolicy", StringComparison.Ordinal)
+                  && source.Contains("return false;", StringComparison.Ordinal),
                 "134-5B-3: FoxRun scheduled source exceptions are contained and reported");
-            Check(true
-                  && true
-                  && true,
+            Check(source.Contains("public static bool Trigger(", StringComparison.Ordinal)
+                  && source.Contains("return instance.TryPublish(", StringComparison.Ordinal)
+                  && source.Contains("explicitTrigger: true", StringComparison.Ordinal),
                 "134-5B-4: FoxRun trigger publishes return false instead of throwing on generated source failure");
-            Check(true
-                  && true
-                  && true
-                  && true
-                  && true
-                  && true,
+            Check(source.Contains("source?.GetType().FullName", StringComparison.Ordinal)
+                  && source.Contains("+ topicIndex", StringComparison.Ordinal)
+                  && source.Contains("var exceptionType = exception?.GetType().FullName", StringComparison.Ordinal)
+                  && source.Contains("var key = sourceType", StringComparison.Ordinal)
+                  && source.Contains("var message = key + \"|\"", StringComparison.Ordinal)
+                  && source.Contains("Debug.LogWarning(\"[FoxRun] \" + message)", StringComparison.Ordinal),
                 "134-5B-5: FoxRun source failure warnings use stable identity and retain detail in the first message");
 
             var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update()");
@@ -164,47 +164,47 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText(FoxRunHubPath);
             var exceptionPolicy = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunExceptionPolicy.cs");
-            Check(true
-                  && true
-                  && true
-                  && true
-                  && true,
+            Check(source.Contains("private static readonly List<IFoxgloveLogSource> Pending", StringComparison.Ordinal)
+                  && source.Contains("private static readonly HashSet<IFoxgloveLogSource> PendingSet", StringComparison.Ordinal)
+                  && source.Contains("private static readonly object PendingGate", StringComparison.Ordinal)
+                  && source.Contains("lock (PendingGate)", StringComparison.Ordinal)
+                  && source.Contains("DrainPending();", StringComparison.Ordinal),
                 "134-5B-7: FoxRun hub preserves early source registrations behind a locked pending list until singleton creation");
-            Check(true
-                  && true
-                  && true
-                  && true,
+            Check(source.Contains("[SerializeField]", StringComparison.Ordinal)
+                  && source.Contains("private bool _enableFallbackSceneScan = true;", StringComparison.Ordinal)
+                  && source.Contains("if (_enableFallbackSceneScan)", StringComparison.Ordinal)
+                  && source.Contains("Scan();", StringComparison.Ordinal),
                 "134-5B-8: FoxRun fallback scene scan can be disabled when self-registration is reliable");
-            Check(true,
+            Check(source.Contains(".IsRecoverable(exception)", StringComparison.Ordinal),
                 "134-5B-9: FoxRun source isolation delegates to the shared fatal-exception policy");
 
             var overlay = ReadRepoText(DebugOverlayPath);
             var publish = PhaseValidationSourceHelpers.SourceMethod(overlay, "public static bool Publish(");
-            var suppressIndex = 0;
-            var envelopeIndex = 0;
+            var suppressIndex = publish.IndexOf("manager.SuppressLivePublishersForReplay", StringComparison.Ordinal);
+            var envelopeIndex = publish.IndexOf("FoxgloveDebugOverlayEnvelope.TryCreate", StringComparison.Ordinal);
             Check(suppressIndex >= 0 && envelopeIndex >= 0 && suppressIndex < envelopeIndex,
                 "134-5B-10: debug overlay checks manager state before building envelopes");
-            Check(true
-                  && true,
+            Check(overlay.Contains("catch (Exception ex) when (IsRecoverablePublishException(ex))", StringComparison.Ordinal)
+                  && overlay.Contains("!(ex is OutOfMemoryException)", StringComparison.Ordinal),
                 "134-5B-11: debug overlay does not swallow fatal-like exceptions");
         }
 
         private static void VerifySchemaRegistryAndMetadataGuards()
         {
             var registry = ReadRepoText(SchemaInfoRegistryPath);
-            Check(true
-                  && true,
+            Check(registry.Contains("private static readonly object Sync = new();", StringComparison.Ordinal)
+                  && registry.Contains("lock (Sync)", StringComparison.Ordinal),
                 "134-5C-1: FoxRun schema info registry serializes static reads and writes");
-            Check(true
+            Check(registry.Contains("internal static void ClearForTests()", StringComparison.Ordinal)
                   && !registry.Contains("public static void ClearForTests()", StringComparison.Ordinal),
                 "134-5C-2: schema registry test clear hook is no longer public runtime API");
             Check(!RuntimeOrEditorCodeCallsClearForTests(),
                 "134-5C-3: no runtime/editor code depends on the internal schema registry test clear hook");
             var getOrBuild = PhaseValidationSourceHelpers.SourceMethod(registry, "private static string GetOrBuildGeneratedSchema");
-            var buildIndex = 0;
-            var lockIndex = 0;
+            var buildIndex = getOrBuild.IndexOf("var built = FoxRunJsonSchemaBuilder.Build(contract);", StringComparison.Ordinal);
+            var lockIndex = getOrBuild.IndexOf("lock (Sync)", StringComparison.Ordinal);
             Check(buildIndex >= 0 && lockIndex >= 0 && buildIndex > lockIndex
-                  && true,
+                  && getOrBuild.Contains("GeneratedSchemaCache[key] = built", StringComparison.Ordinal),
                 "134-5C-3B: generated schema JSON is built outside the registry lock");
 
             var first = CreateManifest("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
@@ -223,17 +223,17 @@ namespace Unity.FoxgloveSDK.Tests
             FoxRunSchemaInfoRegistry.ClearForTests();
 
             var metadata = ReadRepoText(SchemaMcapMetadataPath);
-            Check(true
-                  && true
-                  && true
-                  && true,
+            Check(metadata.Contains("IsRecoverableJsonParseException", StringComparison.Ordinal)
+                  && metadata.Contains("ex is FormatException", StringComparison.Ordinal)
+                  && metadata.Contains("ex is OverflowException", StringComparison.Ordinal)
+                  && metadata.Contains("ex is InvalidCastException", StringComparison.Ordinal),
                 "134-5C-5: FoxRun schema metadata parse failures cover non-fatal conversion errors");
         }
 
         private static void VerifyContractPolicyNormalization()
         {
             var source = ReadRepoText(SchemaContractInfoPath);
-            Check(true,
+            Check(source.Contains("NormalizeNonNegative(hz)", StringComparison.Ordinal),
                 "134-5D-1: FoxRun contract policy metadata normalizes non-negative values");
 
             var contract = new FoxRunSchemaContractInfo(

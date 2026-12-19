@@ -73,10 +73,10 @@ namespace Unity.FoxgloveSDK.Tests
             var clockSource = ReadText(repoRoot,
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
 
-            Check(true,
+            Check(managerSource.Contains("GetSharedSensorClockUnixTime"),
                 "138H-1: FoxgloveManager exposes shared sensor clock API");
-            Check(true
-                  && true
+            Check(managerSource.Contains("FoxgloveSharedSensorClock")
+                  && managerSource.Contains("_sharedSensorClock.GetUnixTime(physicsTimeSeconds, NowNs)")
                   && Regex.IsMatch(clockSource,
                       @"_initialized|_epochUnixNs|_epochPhysSeconds"),
                 "138H-2: shared clock epoch state lives behind FoxgloveManager API");
@@ -89,20 +89,20 @@ namespace Unity.FoxgloveSDK.Tests
             var schedulerSource = ReadText(repoRoot, VirtualLidarScanSchedulerRelativePath);
             var framePublisherSource = ReadText(repoRoot, VirtualLidarScanFramePublisherRelativePath);
 
-            Check(true,
+            Check(source.Contains("_maxRaycastCommandsPerFixedUpdate"),
                 "138H-3: VirtualLidar exposes the per-FixedUpdate raycast budget that replaced inert scan substeps");
-            Check(true,
+            Check(source.Contains("_activeScanStartPhysSeconds"),
                 "138H-4: VirtualLidar tracks each scan's physical-start epoch for shared timing");
-            Check(true && true,
+            Check(source.Contains("_scanColumnProgress") && source.Contains("columnsToEmit"),
                 "138H-5: VirtualLidar advances the streaming scan by columns per tick");
-            Check(true,
+            Check(source.Contains("StartNewScan(Time.fixedTimeAsDouble)"),
                 "138H-6: VirtualLidar restarts each completed scan from the actual physics time (steady, non-superseding scan timestamps)");
-            Check(true && true,
+            Check(schedulerSource.Contains("_scanCrossings") && schedulerSource.Contains("GetSubArray"),
                 "138H-7: per-tick batch casts one ScheduleBatch slice and publishes at revolution crossings");
-            Check(true,
+            Check(schedulerSource.Contains("scanBuffers.ColumnRays"),
                 "138H-8: VirtualLidar buckets rays by column (removes the per-column O(N) scan)");
-            Check(true &&
-                  true,
+            Check(schedulerSource.Contains("RaycastCommand.ScheduleBatch") &&
+                  framePublisherSource.Contains("pointCloudPublisher.SetFrame(activeScanFrame)"),
                 "138H-9: streaming worker writes managed frame buffer and publishes via publisher SetFrame");
         }
 
@@ -143,44 +143,44 @@ namespace Unity.FoxgloveSDK.Tests
             var demoBootstrapSource = ReadText(repoRoot, DemoBootstrapRelativePath);
             var demoVehicleSource = ReadText(repoRoot, DemoVehicleRelativePath);
 
-            Check(true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
+            Check(sensorUnitSource.Contains("class SensorUnitProfile") &&
+                  sensorUnitSource.Contains("_profileSource") &&
+                  sensorUnitSource.Contains("_pointCloudPublisher") &&
+                  sensorUnitSource.Contains("_useLidarToSensorExtrinsic") &&
+                  sensorUnitSource.Contains("_useImuToSensorExtrinsic") &&
+                  sensorUnitSource.Contains("_useLidarToImuExtrinsic") &&
+                  sensorUnitSource.Contains("NormalizeExtrinsicSelection") &&
                   !sensorUnitSource.Contains("ExtrinsicAuthoringMode") &&
-                  true &&
-                  true &&
-                  true &&
-                  true,
+                  sensorUnitSource.Contains("ModelLidarToSensor") &&
+                  sensorUnitSource.Contains("EffectiveLidarToSensor") &&
+                  sensorUnitSource.Contains("EffectiveImuToSensor") &&
+                  sensorUnitSource.Contains("EffectiveLidarToImu"),
                 "138H-19: SensorUnitProfile owns profile selection, publisher reference, and unit extrinsics");
-            Check(true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
+            Check(lidarSource.Contains("GetComponentInParent<SensorUnitProfile>()") &&
+                  lidarSource.Contains("CreateScanPattern(_columnStep)") &&
+                  lidarEditorSource.Contains("Sensor Unit Profile") &&
+                  lidarEditorSource.Contains("Profile Source") &&
+                  lidarEditorSource.Contains("T_IL Override") &&
                   !lidarEditorSource.Contains("IMU -> Sensor Extrinsic"),
                 "138H-20: VirtualLidar consumes SensorUnitProfile while exposing explicit LiDAR profile and T_IL override UI");
             Check(!lidarSource.Contains("ApplyEffectiveTIlToImuMount") &&
                   !lidarSource.Contains("FindGeneratedImuMount"),
                 "138H-21: VirtualLidar does not mutate scene hierarchy to apply T_IL");
-            Check(true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
+            Check(sensorUnitEditorSource.Contains("Override Model LiDAR->Sensor") &&
+                  sensorUnitEditorSource.Contains("Override Model IMU->Sensor") &&
+                  sensorUnitEditorSource.Contains("Override Model LiDAR->IMU") &&
+                  sensorUnitEditorSource.Contains("Use LiDAR -> Sensor") &&
+                  sensorUnitEditorSource.Contains("Use IMU -> Sensor") &&
+                  sensorUnitEditorSource.Contains("Use LiDAR -> IMU") &&
+                  sensorUnitEditorSource.Contains("Model Defaults") &&
+                  sensorUnitEditorSource.Contains("DrawModelDefaults") &&
+                  sensorUnitEditorSource.Contains("DrawExtrinsicUsageToggle") &&
+                  sensorUnitEditorSource.Contains("DrawExtrinsicsHelp") &&
+                  sensorUnitEditorSource.Contains("DrawDerivedExtrinsicPreview") &&
+                  sensorUnitEditorSource.Contains("LiDAR->IMU") &&
+                  sensorUnitEditorSource.Contains("Rotation Input") &&
+                  sensorUnitEditorSource.Contains("3x3 Rotation Matrix") &&
+                  sensorUnitEditorSource.Contains("Derived") &&
                   !sensorUnitEditorSource.Contains("Extrinsic Authoring Mode") &&
                   !sensorUnitEditorSource.Contains("Ouster Metadata") &&
                   !sensorUnitEditorSource.Contains("SLAM Friendly") &&
@@ -196,20 +196,20 @@ namespace Unity.FoxgloveSDK.Tests
                   !lidarSource.Contains("[Header(\"Synthetic Values\")]"),
                 "138H-23: custom sensor Inspectors do not double-render section headers");
             // 138H-24 demoEditorSource assertions are covered by PointCloudAndMazeDemoContractTests.MazeDemoBuilderAndBootstrapSensorUnitExtrinsicAndProfileContracts.
-            Check(true &&
-                  true,
+            Check(demoVehicleSource.Contains("new GameObject(\"Lidar-IMU-Unit\")") &&
+                  demoVehicleSource.Contains("BuildVehicle(Vector3 position, out Transform lidarImuUnit, out Transform lidarMount)"),
                 "138H-24: editor maze builder emits base_link -> os_sensor -> os_lidar/os_imu and keeps point-cloud publisher on the sensor unit");
-            Check(true &&
-                  true &&
-                  true &&
+            Check(demoBootstrapSource.Contains("lidarImuUnit.gameObject.AddComponent<SensorUnitProfile>()") &&
+                  demoBootstrapSource.Contains("lidarImuUnit.gameObject.AddComponent<FoxglovePointCloudPublisher>()") &&
+                  demoBootstrapSource.Contains("SetPrivateField(publisher, \"_manager\", manager)") &&
                   !demoBootstrapSource.Contains("mgrGo.AddComponent<FoxglovePointCloudPublisher>()") &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
-                  true &&
+                  demoBootstrapSource.Contains("sensorUnit.EffectiveLidarToSensor") &&
+                  demoBootstrapSource.Contains("sensorUnit.EffectiveImuToSensor") &&
+                  demoBootstrapSource.Contains("SetPrivateField(sensorPublisher, \"_childFrameId\", \"os_sensor\")") &&
+                  demoBootstrapSource.Contains("SetPrivateField(lidarPublisher, \"_parentFrameId\", \"os_sensor\")") &&
+                  demoBootstrapSource.Contains("SetPrivateField(lidarPublisher, \"_childFrameId\", \"os_lidar\")") &&
+                  demoBootstrapSource.Contains("SetPrivateField(imuPublisher, \"_parentFrameId\", \"os_sensor\")") &&
+                  demoBootstrapSource.Contains("SetPrivateField(imuPublisher, \"_childFrameId\", \"os_imu\")") &&
                   !demoBootstrapSource.Contains("imuMount.SetParent(lidarMount"),
                 "138H-25: runtime maze bootstrap emits base_link -> os_sensor -> os_lidar/os_imu and keeps point-cloud publisher on the sensor unit");
         }
