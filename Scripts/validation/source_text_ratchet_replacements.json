@@ -2708,13 +2708,13 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/Plan230McapReplayContractBehaviorTests.cs",
-          "sha256": "96f3a1de32c59356a9730b9c93ad05dad07e03ce261e30575a65550542e56572",
+          "sha256": "685edb370d7d3a25a4ba2328660fcb2fb0a60b87631b9d60b38b86edb2ec3880",
           "test": "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.PendingQueueSortTracksNewMessagesWithoutRedundantComparison",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/Plan230McapReplayContractBehaviorTests.cs",
-          "sha256": "96f3a1de32c59356a9730b9c93ad05dad07e03ce261e30575a65550542e56572",
+          "sha256": "685edb370d7d3a25a4ba2328660fcb2fb0a60b87631b9d60b38b86edb2ec3880",
           "test": "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.ReplayEngineAdmitsAndSortsMessagesThroughPendingQueueAcrossTicks",
           "lane": "sdk-xunit"
         }

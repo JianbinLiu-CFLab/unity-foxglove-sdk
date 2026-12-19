@@ -49,6 +49,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 using (var recorder = new McapRecorder(stream))
                 {
                     recorder.AddChannel(1, "/plan230/replay", "json", "", "", "");
+                    recorder.WriteMessage(1, 40, new byte[] { 40 });
                     recorder.WriteMessage(1, 30, new byte[] { 30 });
                     recorder.WriteMessage(1, 10, new byte[] { 10 });
                     recorder.WriteMessage(1, 20, new byte[] { 20 });
@@ -60,9 +61,11 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 engine.MaxMessagesPerTick = 1;
                 engine.Play();
 
-                Assert.Equal(10UL, Assert.Single(engine.Tick(30)).LogTime);
-                Assert.Equal(20UL, Assert.Single(engine.Tick(30)).LogTime);
-                Assert.Equal(30UL, Assert.Single(engine.Tick(30)).LogTime);
+                Assert.Equal(10UL, Assert.Single(engine.Tick(40)).LogTime);
+                Assert.Equal(McapReplayEngine.Status.Buffering, engine.CurrentStatus);
+                Assert.Equal(20UL, Assert.Single(engine.Tick(40)).LogTime);
+                Assert.Equal(30UL, Assert.Single(engine.Tick(40)).LogTime);
+                Assert.Equal(40UL, Assert.Single(engine.Tick(40)).LogTime);
             }
             finally
             {
