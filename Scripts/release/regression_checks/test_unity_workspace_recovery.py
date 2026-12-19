@@ -306,6 +306,63 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         finally:
             temporary.cleanup()
 
+    def test_skipped_forward_status_that_contradicts_the_layout_is_quarantined(self) -> None:
+        """Completed moves relabeled as skipped never leave a distro cache in the canonical Library."""
+        for status in ("pending", "reversed"):
+            for activated in (False, True):
+                with self.subTest(status=status, activated=activated):
+                    temporary, workspace = self._workspace()
+                    try:
+                        prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "relabeled")
+                        self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
+                        project = workspace / "Unity2Foxglove"
+                        state_path = project / ".u2f-distro-swap/humble.state.json"
+                        state = json.loads(state_path.read_text(encoding="utf-8"))
+                        if not activated:
+                            state["activation_started"] = False
+                            state["phase"] = "prepared"
+                        for operation in state["operations"]:
+                            operation["status"] = status
+                        state_path.write_text(json.dumps(state), encoding="utf-8")
+
+                        restored = self._run(workspace)
+                        self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+                        self.assertIn("humble.state.json", restored.stderr)
+                        self.assertEqual([], list(project.glob("Library*")))
+                        self.assertFalse(state_path.exists())
+                        quarantined = (workspace / "build").glob("unity-workspace-recovery-*/*/marker.txt")
+                        self.assertEqual(
+                            ["canonical", "humble", "jazzy"],
+                            sorted(path.read_text(encoding="utf-8") for path in quarantined),
+                        )
+                    finally:
+                        temporary.cleanup()
+
+    def test_skipped_forward_status_with_an_occupied_target_is_quarantined(self) -> None:
+        """A pending move whose target already exists is not accepted as never started."""
+        temporary, workspace = self._workspace(with_caches=False)
+        try:
+            project = workspace / "Unity2Foxglove"
+            (project / "Library").mkdir()
+            (project / "Library/marker.txt").write_text("canonical", encoding="utf-8")
+            prepared = self._run(workspace, "--prepare", "--distro", "humble", "--run-id", "occupied")
+            self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
+            state_path = project / ".u2f-distro-swap/humble.state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["activation_started"] = False
+            state["phase"] = "prepared"
+            state["operations"][0]["status"] = "pending"
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            (project / "Library").mkdir()
+            (project / "Library/marker.txt").write_text("generated-humble", encoding="utf-8")
+
+            restored = self._run(workspace)
+            self.assertEqual(0, restored.returncode, restored.stdout + restored.stderr)
+            self.assertIn("humble.state.json", restored.stderr)
+            self.assertEqual([], list(project.glob("Library*")))
+        finally:
+            temporary.cleanup()
+
     def test_corrupt_journal_and_corrupt_marker_are_retryable(self) -> None:
         """Corrupt markers are scanned until their caches are safely quarantined."""
         temporary, workspace = self._workspace()
@@ -555,7 +612,7 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
                 temporary.cleanup()
 
     def test_self_hosted_clean_steps_preserve_recovery_state(self) -> None:
-        """Every shared self-hosted cleanup keeps the persistent distro recovery state."""
+        """Every shared self-hosted cleanup keeps the recovery state and the distro caches."""
         workflows = (
             ROOT / ".github/workflows/unity-compile.yml",
             ROOT / ".github/workflows/windows-ros2-native.yml",
@@ -568,6 +625,7 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
             self.assertTrue(clean_steps, workflow_path)
             for step in clean_steps:
                 self.assertIn("Unity2Foxglove/.u2f-distro-swap/", step, workflow_path)
+                self.assertIn("Unity2Foxglove/Library-*/", step, workflow_path)
             self.assertIn("restore_unity_distro_workspace.py", workflow, workflow_path)
 
 
