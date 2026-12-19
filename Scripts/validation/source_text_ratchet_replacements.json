@@ -1230,19 +1230,47 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138QValidation/CameraPublisherDelegatesReadbackTiming.cs",
       "validation_flag": "--phase138q",
       "class": "C",
-      "base_signature": "7913c0d6b92a67782038ce134c4a114e8c777dd4147fd4bbda3e80472402e87a",
-      "head_signature": "a39a2dc1a12fc9764caeee9dd092f48decaef1c93f77ff149a6a70a83b7b76d0",
-      "reason": "Plan 229E: retain all 107 Class C assertions unchanged while migrating sibling UNRESOLVED checks to Roslyn AST, YamlDotNet, and Unity EditMode reflection contracts.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "a39a2dc1a12fc9764caeee9dd092f48decaef1c93f77ff149a6a70a83b7b76d0",
+      "head_signature": "686366a96996ddb6181418fdb110cbe86e8304bbde95d79c478953576a2f0b1f",
+      "reason": "Plan 230-P2: retire 104 Class C checks (107 to 3) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem, CameraReadbackTimingTracksConfiguredPendingRequestCapacity.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.CameraReadbackTimingTracksConfiguredPendingRequestCapacity",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138QValidation.cs",
       "validation_flag": "--phase138q",
       "class": "C",
-      "base_signature": "6a2a67dfbb7ea3654fcb8e6aa86035745e5d04093a8920ea2ed188ea80640dc7",
-      "head_signature": "3dfad7c0188f5291e7b71fa92491a00a3c35a0d3b2c362fa251431eaa112c82e",
-      "reason": "Plan 229E: retain all 83 Class C assertions unchanged while migrating sibling UNRESOLVED checks to Roslyn AST, YamlDotNet, and Unity EditMode reflection contracts.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "3dfad7c0188f5291e7b71fa92491a00a3c35a0d3b2c362fa251431eaa112c82e",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P2: retire 83 Class C checks (83 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: ZeroCooldownRecordsPressureWithoutSkippingCapture, JpegQueueAdmitsNewestFrameAndReportsReplacedFrame.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraBackpressurePolicyTests.cs",
+          "sha256": "ec14ee7ab6333b2b2b63afab5295b40d7a4e0a911b3eba887a646ca51f45c790",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraBackpressurePolicyTests.ZeroCooldownRecordsPressureWithoutSkippingCapture",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.JpegQueueAdmitsNewestFrameAndReportsReplacedFrame",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_13Validation.cs",
@@ -1300,10 +1328,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138QValidation/CameraPublisherDelegatesReadbackTiming.cs",
       "validation_flag": "--phase138q",
       "class": "A",
-      "base_signature": "f05a9bfc4c18eff9bd11f0207ac039c9e8061e0c07754c60c804dd5bfa69ffeb",
-      "head_signature": "85dfa1f0a4a4f67d00f993e783dbed2bf60ff5bd4861064405a158f8bb1eeac2",
-      "reason": "Preserve the existing video wiring predicates in the migrated mixed checks.",
-      "replacement": "Unchanged structural predicates with the precise candidate assertion signature."
+      "base_signature": "85dfa1f0a4a4f67d00f993e783dbed2bf60ff5bd4861064405a158f8bb1eeac2",
+      "head_signature": "0d4a14bc16f18971c60ff77be9e738604093bc1ed4dff76ce04017a21350db4c",
+      "reason": "Plan 230-P2: retain all 14 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_16Validation.cs",
@@ -1318,19 +1346,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138QValidation/CameraPublisherDelegatesReadbackTiming.cs",
       "validation_flag": "--phase138q",
       "class": "HARNESS",
-      "base_signature": "f4ba76b6004e64d73dede5de0f7d41b59862147e5dee7c0beae9038bb9e5b69c",
-      "head_signature": "0579bd5d919f6cf772d925407f126f3eb4623440ff556ba8d9ea5e356171f1fb",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "0579bd5d919f6cf772d925407f126f3eb4623440ff556ba8d9ea5e356171f1fb",
+      "head_signature": "0ef4673ce8f41617476d8730d21738e4cb25567983bda4ecb3cd6d631af116e0",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 104 Class C checks in place while preserving all 14 Class A and 0 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem, CameraReadbackTimingTracksConfiguredPendingRequestCapacity."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138QValidation.cs",
       "validation_flag": "--phase138q",
       "class": "HARNESS",
-      "base_signature": "0abdcc8dd30e4644832d7fbb6b850570a8bd12d2352e86426da5035a2777e9a4",
-      "head_signature": "7b9693f477f9081e1373e0b1e767af50a8554d72a4f0b5e7960d0dc40c302de6",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "7b9693f477f9081e1373e0b1e767af50a8554d72a4f0b5e7960d0dc40c302de6",
+      "head_signature": "ce17907b739e2df30ceea94e8f109a83e1c5a9b43795825b2336e014cf694599",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 83 Class C checks in place while preserving all 7 Class A and 0 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: ZeroCooldownRecordsPressureWithoutSkippingCapture, JpegQueueAdmitsNewestFrameAndReportsReplacedFrame."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_13Validation.cs",
@@ -1561,28 +1589,36 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138PValidation/WorkerTimeoutPathsUseGenerations.cs",
       "validation_flag": "--phase138p",
       "class": "C",
-      "base_signature": "b7c36f71b7b05e5c1793a74d6197364fc08306b70a2c9a4d46043c49c0ca2229",
-      "head_signature": "601674268dec615ff8e1ce281329b5ae25649b020ac34a9b1515e1facf8ebfcd",
-      "reason": "Plan 229D: retain all 30 Class C assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "601674268dec615ff8e1ce281329b5ae25649b020ac34a9b1515e1facf8ebfcd",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: LiveOrphanedWorkerBlocksPipelineRestart.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.LiveOrphanedWorkerBlocksPipelineRestart",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138PValidation/WorkerTimeoutPathsUseGenerations.cs",
       "validation_flag": "--phase138p",
       "class": "HARNESS",
-      "base_signature": "e69b16cb2689380df8277efde59642e94fb06fb70573aa0d0e5a5f4e8dd3bb13",
-      "head_signature": "c2db536378acf0f0ade162d470714d750b3392dbba708b21c4a4036cf1ce7942",
-      "reason": "Plan 229D: bind exact validation harness after migrating sensor, camera, point-cloud, and video UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "c2db536378acf0f0ade162d470714d750b3392dbba708b21c4a4036cf1ce7942",
+      "head_signature": "cd44cabe96cbab55bc94a1be7b84f2ebeed5a0c50598d625c94afa7ff07101f4",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 30 Class C checks in place while preserving all 6 Class A and 0 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: LiveOrphanedWorkerBlocksPipelineRestart."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
       "validation_flag": "--phase51",
       "class": "HARNESS",
-      "base_signature": "20431677696b7249a3ee9823a0fca135283d395aee65780f96352c7677705057",
-      "head_signature": "c1b7e9cfe6bb8bc3f8fba05b3edc4331923bd7bd28f3d8c23795bc12d636970e",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+      "base_signature": "c1b7e9cfe6bb8bc3f8fba05b3edc4331923bd7bd28f3d8c23795bc12d636970e",
+      "head_signature": "3109917eda05d837442d08373fe56b21906b414d76064032f04e8eedd9ffa7e4",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 35 Class C checks in place while preserving all 15 Class A and 0 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: RuntimeStopStartReusesTransport."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/R2fuActiveRuntimeSelectorValidation/RuntimeSwitchRequiresEditorRestart.cs",
@@ -1960,14 +1996,16 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
       "validation_flag": "--phase138s",
       "class": "C",
-      "base_signature": "b3beb7b3527a9cfc10de98a0c4fb0cbff611621c9ea63e76d0b205a1809dcbda",
-      "head_signature": "dd958f4ff5b06dad203f849f8653d80d31b6d5210f4a3b87aa0e9e495278c67b",
-      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 5267.",
-      "replacement": "Continue enforcing the retained predicates at base inventory records 5567.",
-      "retained_assertions": [
+      "base_signature": "dd958f4ff5b06dad203f849f8653d80d31b6d5210f4a3b87aa0e9e495278c67b",
+      "head_signature": "ce5360018dbcb286de09995b01893dd675dcc73aadbbb8183967e5bbdbb3c05d",
+      "reason": "Plan 230-P2: retire 54 Class C checks (60 to 6) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: TickPlansProduceUniformSampleSpacing.",
+      "behavior_tests": [
         {
-          "base_signature": "ca53978645d54454541b37d2ef5f43a80350f23edd39a58f4cd5b6336a915822",
-          "head_signature": "ca53978645d54454541b37d2ef5f43a80350f23edd39a58f4cd5b6336a915822"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/ImuSamplingGridTests.cs",
+          "sha256": "c7f784a41dca2e87d95ade17cdd06b54143e9a44c20a777e01f11f18e75d2b0c",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.ImuSamplingGridTests.TickPlansProduceUniformSampleSpacing",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -1975,10 +2013,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
       "validation_flag": "--phase138s",
       "class": "HARNESS",
-      "base_signature": "bafb258cd00a824b032639b771c65eb85cd0a25513270fe8b4f179dc49add710",
-      "head_signature": "412a7b40b06d5a7fdbd3409508e8bb3aa448de73bf4c3d5eddce7554d7410aa5",
-      "reason": "The entry drops its directory-wide predicates and keeps every other scoped check.",
-      "replacement": "Plan 224 Unity behavior tests and the retained checks in the same validation entry."
+      "base_signature": "412a7b40b06d5a7fdbd3409508e8bb3aa448de73bf4c3d5eddce7554d7410aa5",
+      "head_signature": "95f95742df9d7a30b29dbe165cb6fca56ce051eb1350b2917942c8514e3de2a2",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 54 Class C checks in place while preserving all 11 Class A and 4 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: TickPlansProduceUniformSampleSpacing."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_16Validation.cs",
@@ -2309,22 +2347,16 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase89Validation.cs",
       "validation_flag": "--phase89",
       "class": "C",
-      "base_signature": "eddedbe8c566f8a2cdfc532ef098c84897b064ec668d53938f20bfe2719c0e0f",
-      "head_signature": "1d3059971ef75a867cbce9e16cbf1f016f6e72282fa3c8a88f202706b799473c",
-      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 9671, 9689, 9690.",
-      "replacement": "Continue enforcing the retained predicates at base inventory records 917, 9513, 9515.",
-      "retained_assertions": [
+      "base_signature": "1d3059971ef75a867cbce9e16cbf1f016f6e72282fa3c8a88f202706b799473c",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P2: retire 79 Class C checks (79 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: DracoMsgPackFailureNeverPublishesProtobufFallback.",
+      "behavior_tests": [
         {
-          "base_signature": "99b9fc82e4c2462408a687c48cab3fc06def7f43fbc60abfc8a1170558f65963",
-          "head_signature": "40b683241ffc23365e2f0becf94c74d594d19b394e3142898f10b75561192175"
-        },
-        {
-          "base_signature": "1bb839a3329a51fb57a4587988c4001cb8c4ec600408c14b965e7250d2ecd2fe",
-          "head_signature": "73f1d7f4058302d4eec26b40ef3522d268d6dd9c050f9562f469bd7b21a39f16"
-        },
-        {
-          "base_signature": "1b5a2ba77bac3e484f6645a1dd8090d619e0719f3d92f39f8466f94b4540d500",
-          "head_signature": "ccb13e375eab71e3a4f5a09bb4feff232523ad1a2a23ddcdaa58ef802ff9c193"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
+          "sha256": "873dcbbf330189f9701eacb79db65459850b8ebd7ad3c042cef25bd74d433587",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoMsgPackFailureNeverPublishesProtobufFallback",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -2332,10 +2364,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase89Validation.cs",
       "validation_flag": "--phase89",
       "class": "HARNESS",
-      "base_signature": "d20c4f5814b6f9b26ba3206869533850659c76357350fa1e9de99d24bb79ff53",
-      "head_signature": "57ac904d4044725d5279bee0c82803f07e4538de323a26b08f88cab2d4d64897",
-      "reason": "Bind the exact validation harness after the reviewed duplicate or obsolete predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "57ac904d4044725d5279bee0c82803f07e4538de323a26b08f88cab2d4d64897",
+      "head_signature": "a8fb41d8779b6359ea62cd4348bc4ec655369508223a60c609bfb4263dc6c579",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 79 Class C checks in place while preserving all 14 Class A and 12 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: DracoMsgPackFailureNeverPublishesProtobufFallback."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase95Validation.cs",
@@ -2365,14 +2397,16 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
       "validation_flag": "--phase96",
       "class": "C",
-      "base_signature": "739afc84fa7670d7a0f5bbdac96f7b980e7c599912b841f6c732cc5545485f8b",
-      "head_signature": "feec889a668ae768805c8da80a7caaf60c39a483dc68c1022144f7633111bf8f",
-      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 9918.",
-      "replacement": "Continue enforcing the retained predicates at base inventory records 9781.",
-      "retained_assertions": [
+      "base_signature": "feec889a668ae768805c8da80a7caaf60c39a483dc68c1022144f7633111bf8f",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P2: retire 44 Class C checks (44 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: GeneratedPublisherCarriesDefaultQosForV2Preparation.",
+      "behavior_tests": [
         {
-          "base_signature": "d590bb2888a2ea49305469d8f9049319ec4f0d4490e7f8ef1ddac5e2dbf248ab",
-          "head_signature": "d590bb2888a2ea49305469d8f9049319ec4f0d4490e7f8ef1ddac5e2dbf248ab"
+          "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/FoxRun/Ros2BridgePublisherPreparationTests.cs",
+          "sha256": "18cd899296b8ca3e4c64f864b26409f16bba92e5e38c4c74d66c88d46adc4174",
+          "test": "Unity.FoxgloveSDK.UnitTests.FoxRun.Ros2BridgePublisherPreparationTests.GeneratedPublisherCarriesDefaultQosForV2Preparation",
+          "lane": "bridge-xunit"
         }
       ]
     },
@@ -2380,10 +2414,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
       "validation_flag": "--phase96",
       "class": "HARNESS",
-      "base_signature": "5d2e15b2f1b34c1ec04e40b6bf7be655d3cca877a834d5927a3b43ce7c19cf11",
-      "head_signature": "9a5c731c07d3e6b8d4023a48b7b6aebabff4ae5ec05a1c5bc5d484273c6b3330",
-      "reason": "Bind the exact validation harness after the reviewed duplicate or obsolete predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "9a5c731c07d3e6b8d4023a48b7b6aebabff4ae5ec05a1c5bc5d484273c6b3330",
+      "head_signature": "5a19a5734618ff9cc071f0df2e16250240a382cf88546b161450d3714bd35d0f",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 44 Class C checks in place while preserving all 10 Class A and 0 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: GeneratedPublisherCarriesDefaultQosForV2Preparation."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuActiveRuntimeSelectorValidation.cs",
@@ -2836,10 +2870,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
       "validation_flag": "--phase51",
       "class": "C",
-      "base_signature": "d1c1515a72fffca6e70882a4b30a5f2b26a03dae5ed55e5e6f649f597c8957b0",
-      "head_signature": "a01b024a9e2a49f240b29ab9ddc8b8bcf5c231d4d93cab4f441fe1833f8f9146",
-      "reason": "Plan 229B: retain all 35 Class C assertions unchanged while binding updated enclosing-method locals/context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+      "base_signature": "a01b024a9e2a49f240b29ab9ddc8b8bcf5c231d4d93cab4f441fe1833f8f9146",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: RuntimeStopStartReusesTransport.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/RuntimeClockAndLifecycleTests.cs",
+          "sha256": "c1c5722da62c371028e42fefaa43fcf34866104da2ec4e774be021273814cdb2",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.RuntimeClockAndLifecycleTests.RuntimeStopStartReusesTransport",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase98Validation/VerifyAllSchemaFrameGeneration.cs",
@@ -3079,28 +3121,36 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
       "validation_flag": "--phase138i",
       "class": "A",
-      "base_signature": "a9ecce12dcf99f46cabea11bad783701e3f327d5c932b8e8fd781bda383755f0",
-      "head_signature": "63fd3cd8aeeb8336e27f5aa63a96d57f842dc254be82e466bc81ae9fb3cc196f",
-      "reason": "Plan 229D: retain all 23 Class A assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "63fd3cd8aeeb8336e27f5aa63a96d57f842dc254be82e466bc81ae9fb3cc196f",
+      "head_signature": "7a29d9ced342ea96454d4ac0d51e64721861b4bb18606febc7b5e3b1da27cc40",
+      "reason": "Plan 230-P2: retain all 23 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
       "validation_flag": "--phase138i",
       "class": "C",
-      "base_signature": "51090f38386a32e44800754c197cc04adaa6228287706259e1a5d6a6cb62d3c7",
-      "head_signature": "73a76e7a96315a3444c95abb6b455aad21fcc2634407501de1fb7caef8571e62",
-      "reason": "Plan 229D: retain all 66 Class C assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "73a76e7a96315a3444c95abb6b455aad21fcc2634407501de1fb7caef8571e62",
+      "head_signature": "56f329778f8752a43acc83f0b8f033ef259393fe3a2792c829a4696f19da55ca",
+      "reason": "Plan 230-P2: retire 64 Class C checks (66 to 2) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: ScanStartUsesScanStartWhenLeadingSlotsAreInvalid.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudMotionCompensationTimestampTests.cs",
+          "sha256": "575553a253664fb1948ca66bd88eedebce94ace1303c0a1645e731337f58e2d9",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudMotionCompensationTimestampTests.ScanStartUsesScanStartWhenLeadingSlotsAreInvalid",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
       "validation_flag": "--phase138i",
       "class": "HARNESS",
-      "base_signature": "0dcfb0657fa89bedf08c1bfd495dbcb7ac677e486b11ff2887a539518b15592a",
-      "head_signature": "aab10c4d40c13e181b72da363bca9f1832751d925595dfafec1af12b798df528",
-      "reason": "Plan 229D: bind exact validation harness after migrating sensor, camera, point-cloud, and video UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "aab10c4d40c13e181b72da363bca9f1832751d925595dfafec1af12b798df528",
+      "head_signature": "a7e4bd2a95310e92465cef0793310a006a3aa1181dfc73322d2bdd554d9122c1",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 64 Class C checks in place while preserving all 23 Class A and 5 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: ScanStartUsesScanStartWhenLeadingSlotsAreInvalid."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
@@ -3420,19 +3470,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase89Validation.cs",
       "validation_flag": "--phase89",
       "class": "A",
-      "base_signature": "3ded089238c77b959372b8b55fae2d5cc39f9a2a7ffcd105327e8cafdf0fb73d",
-      "head_signature": "14caf1aae388a4233fff5d763028c4ff0d5cd9ff7c22159cfea9b20000aeb25e",
-      "reason": "Retained predicates share a compound check with the reviewed removals.",
-      "replacement": "Preserve the remaining predicates and their exact assertion semantics."
+      "base_signature": "14caf1aae388a4233fff5d763028c4ff0d5cd9ff7c22159cfea9b20000aeb25e",
+      "head_signature": "f235a480334168ab46a695a6665c09c3b87734f0edd85d714c72fd8cdb3cb9fa",
+      "reason": "Plan 230-P2: retain all 14 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
       "validation_flag": "--phase96",
       "class": "A",
-      "base_signature": "e883bbf75b8311f1ab10dba6f96c226bb10845a5b699298fdd68f185664ac502",
-      "head_signature": "758e0a8f34a596529d655825080819c85881701656568d8f66a80fc77c69814e",
-      "reason": "Retain the existing Class A tokens when removing redundant Class C comparisons.",
-      "replacement": "Unchanged structural predicates in the reviewed validation."
+      "base_signature": "758e0a8f34a596529d655825080819c85881701656568d8f66a80fc77c69814e",
+      "head_signature": "e56beca3c0352f180bce651c879f316b8c9cc439f8834489a3b0aa35f85ceb53",
+      "reason": "Plan 230-P2: retain all 10 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs",
@@ -5490,19 +5540,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase52Validation/TestWebSocketFrameProtocolRejectsInvalidClientFrames.cs",
       "validation_flag": "--phase52",
       "class": "C",
-      "base_signature": "12e0f864394b6e5cc89654429c66b82f6476d6605a8441546804ee5e58b38eda",
-      "head_signature": "c1384dfa422c9a943ecf0c72c84e2c79d2ebe041aef2aa7f9372b6e570d4d932",
-      "reason": "Plan 229B: retain all 31 Class C assertions unchanged while binding updated enclosing-method locals/context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+      "base_signature": "c1384dfa422c9a943ecf0c72c84e2c79d2ebe041aef2aa7f9372b6e570d4d932",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: RuntimeStopStartReusesTransport.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/RuntimeClockAndLifecycleTests.cs",
+          "sha256": "c1c5722da62c371028e42fefaa43fcf34866104da2ec4e774be021273814cdb2",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.RuntimeClockAndLifecycleTests.RuntimeStopStartReusesTransport",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase52Validation/TestWebSocketFrameProtocolRejectsInvalidClientFrames.cs",
       "validation_flag": "--phase52",
       "class": "HARNESS",
-      "base_signature": "b65187576af99096b074af1a072c6dd517a65c22f6945290b7aa5b08d83d5b7a",
-      "head_signature": "11ed53bd9cc98ef1c312ef872a8a1d5b9d531fe4a8e3c8f3515dfe6827d7b013",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+      "base_signature": "11ed53bd9cc98ef1c312ef872a8a1d5b9d531fe4a8e3c8f3515dfe6827d7b013",
+      "head_signature": "8cb9ec9c45216663024bdcf8a9bd2e9dc6e0fd43e92069c37e3cdf3c3d0d8c5d",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 31 Class C checks in place while preserving all 9 Class A and 2 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: RuntimeStopStartReusesTransport."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase82Validation/VerifyCameraIntegrationSource.cs",
@@ -5645,14 +5703,16 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs",
       "validation_flag": "--phase75",
       "class": "C",
-      "base_signature": "c5b7a624c53fc58a7f28f53eadaa04bcb36192ff6d15b6e834d0e45de4e55c83",
-      "head_signature": "6a1ac941085d83c40c86995e707332fa900c15b8cb05113b6d2e0723f34d4666",
-      "reason": "Remove reviewed duplicate predicates or obsolete fallback alternatives at inventory records 9234.",
-      "replacement": "Continue enforcing the retained predicates at base inventory records 9399.",
-      "retained_assertions": [
+      "base_signature": "6a1ac941085d83c40c86995e707332fa900c15b8cb05113b6d2e0723f34d4666",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: VideoDrainUsesAStablePerTickBudget.",
+      "behavior_tests": [
         {
-          "base_signature": "14c3467e9767cb82ea76c41734938d3febd6bee6ccd3503b7e416e2ee6a48595",
-          "head_signature": "43c80aa3316a42801887b992640f76023770abec7bf3310319b58b39ea56a33c"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/RuntimeReviewFindingTests/VideoDrainUsesAStablePerTickBudget.cs",
+          "sha256": "e30a8158de84ab1700d38401fb5bae345482536b2643e633d160301e99c583ce",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainUsesAStablePerTickBudget",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -5660,10 +5720,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs",
       "validation_flag": "--phase75",
       "class": "HARNESS",
-      "base_signature": "f595f87f2187cf44cc7cd7a3baff34761497cb4ea09859f6981c3615084202c1",
-      "head_signature": "0d4a5ec3cfe5416b7eaf859e35567a000442dbe8ff348840fa6bd9b416fa2bda",
-      "reason": "Plan 229D: bind exact validation harness after migrating sensor, camera, point-cloud, and video UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "0d4a5ec3cfe5416b7eaf859e35567a000442dbe8ff348840fa6bd9b416fa2bda",
+      "head_signature": "020e798e644a0b4d60dd982ad1c82154ee4f02d18a0802091c8c6e37954ac321",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 35 Class C checks in place while preserving all 10 Class A and 0 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: VideoDrainUsesAStablePerTickBudget."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase82Validation.cs",
@@ -5766,10 +5826,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
       "validation_flag": "--phase51",
       "class": "A",
-      "base_signature": "d9f4e0256c0830200c93d721c863317eb124b8fe7239a54b32d03e4c82cb9d4e",
-      "head_signature": "16a6e11cec1717db84dae00b5432de7f77dfe9c385eb00f21be7c2b526852009",
-      "reason": "Plan 229B: retain all 15 Class A assertions unchanged while binding updated enclosing-method locals/context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+      "base_signature": "16a6e11cec1717db84dae00b5432de7f77dfe9c385eb00f21be7c2b526852009",
+      "head_signature": "7566807d3463efeb5716aa2b6c1f30f8c2b8658c937fe7c96f178b5b961de78e",
+      "reason": "Plan 230-P2: retain all 15 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase92Validation/VerifyDocsAndBoundaries.cs",
@@ -6732,10 +6792,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_5Validation.cs",
       "validation_flag": "--phase140-5",
       "class": "HARNESS",
-      "base_signature": "4b8162f95c55539c562e82ed2ecffb8a43415d9a7cc149f97db849334d1f34c5",
-      "head_signature": "071596fd175beedf7c0ae025f48f76f58a72e97f1ae45af2f163c0ebe7363636",
-      "reason": "Plan 228 Wave 1: bind exact validation harness after migrating UNRESOLVED assertions (-4 U, 0 Class C/A/B delta).",
-      "replacement": "ReplayCallbackAndSessionContractTests (sdk-xunit)"
+      "base_signature": "071596fd175beedf7c0ae025f48f76f58a72e97f1ae45af2f163c0ebe7363636",
+      "head_signature": "c9c469fd60a8419c8a227499d47e2c8d70d948d336a97e9ae02a843069942692",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 26 Class C checks in place while preserving all 7 Class A and 0 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: ReplayProtobufParserCachesUnsupportedTypeFailures."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_8Validation.cs",
@@ -7951,10 +8011,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138PValidation/WorkerTimeoutPathsUseGenerations.cs",
       "validation_flag": "--phase138p",
       "class": "A",
-      "base_signature": "b8d709b243ee37bc84bc1faa7f78ef22801758350e78abf1832c6bdb6695c16f",
-      "head_signature": "427b6488248b5c2e5121eb3815ad8be8f3535b8e01f2a4d5edba4d812fe849ac",
-      "reason": "Plan 229D: retain all 6 Class A assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "427b6488248b5c2e5121eb3815ad8be8f3535b8e01f2a4d5edba4d812fe849ac",
+      "head_signature": "6f80cabaf16161771d419d03faf656c1151e933d92196e79e80a43bf910981e2",
+      "reason": "Plan 230-P2: retain all 6 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs",
@@ -8087,19 +8147,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_17Validation.cs",
       "validation_flag": "--phase163-17",
       "class": "A",
-      "base_signature": "5ec0705312e3ab5893570ad70ce8a72a8506387cb977e7bb45ce5f505d9429a0",
-      "head_signature": "790f922d233f47ac2ca9d86060049b58b967501d67cdad78a4d544fa7684ade8",
-      "reason": "Plan 229D: retain all 4 Class A assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "790f922d233f47ac2ca9d86060049b58b967501d67cdad78a4d544fa7684ade8",
+      "head_signature": "4c0344d537505c1448c8448dfef2d40e63affb4417e89407d4e237d20707cd42",
+      "reason": "Plan 230-P2: retain all 4 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_17Validation.cs",
       "validation_flag": "--phase163-17",
       "class": "C",
-      "base_signature": "b468eb6b84835c8091aaa754010fbe7cce6a5088b84c9f09be9677779ddb04e5",
-      "head_signature": "ecce5d3e5bcaa20534bcd7f98e48f39e85b2f77e15e7f50712691a234db9f8d1",
-      "reason": "Plan 229D: retain all 30 Class C assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "ecce5d3e5bcaa20534bcd7f98e48f39e85b2f77e15e7f50712691a234db9f8d1",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: OrdinaryBridgeCdrVectorsMatchPreMoveAuthority.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/PreMoveBridgeAndMcapAuthorityTests.cs",
+          "sha256": "2f79e4adfe44360091e9514dd874233d1c8c5c55024f95b30ac87ba4f6d445d4",
+          "test": "Unity.FoxgloveSDK.UnitTests.Phase186.PreMoveBridgeAndMcapAuthorityTests.OrdinaryBridgeCdrVectorsMatchPreMoveAuthority",
+          "lane": "bridge-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_35Validation.cs",
@@ -8176,10 +8244,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_17Validation.cs",
       "validation_flag": "--phase163-17",
       "class": "HARNESS",
-      "base_signature": "da02d974421a22ec8fa815329acd97b8223e8f82b0d89a5c16b7278e0596651a",
-      "head_signature": "dd3e944f21c65a971bcb8cf2cac214f9172718cb676a0e81663b041b7ad25e7c",
-      "reason": "Plan 229D: bind exact validation harness after migrating sensor, camera, point-cloud, and video UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "dd3e944f21c65a971bcb8cf2cac214f9172718cb676a0e81663b041b7ad25e7c",
+      "head_signature": "9936e6282391973b67583661357dd58ab73ab9f8f1020ce058dbe1bfdfea23b3",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 30 Class C checks in place while preserving all 4 Class A and 2 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: OrdinaryBridgeCdrVectorsMatchPreMoveAuthority."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_35Validation.cs",
@@ -9155,6 +9223,103 @@
       "head_signature": "439fac871d8b18e64937b5d03c7013f63ddded4d71c82d26389bc50b1fdaad86",
       "reason": "Plan 230-P1: retain all 9 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
       "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138QValidation.cs",
+      "validation_flag": "--phase138q",
+      "class": "A",
+      "base_signature": "5e54229016186945d4e647decfa8b58d8994cabb180c940b2605c71bf6539e74",
+      "head_signature": "7e36c04c787053997d280b0b3da6e85262068613a3fee0f3ee6ec9b18f45a3c2",
+      "reason": "Plan 230-P2: retain all 7 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
+      "validation_flag": "--phase138s",
+      "class": "A",
+      "base_signature": "c1fffbd246a8c7629b8d3090b5718cd9ce00a03dd78df5532c1e045c44c542bd",
+      "head_signature": "6d203cfb217542b05834ddfed55fe5ccf76ff74d85332fc33ced01229bd9296c",
+      "reason": "Plan 230-P2: retain all 11 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs",
+      "validation_flag": "--phase75",
+      "class": "A",
+      "base_signature": "6804444cd8e203678af1b51e6b961ade53c86316ebd3bb5e53958ab26e06a0ab",
+      "head_signature": "47d28aa51f286c98dd088422067ffb87952c960b36c14272196762d7e9104371",
+      "reason": "Plan 230-P2: retain all 10 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase87Validation.cs",
+      "validation_flag": "--phase87",
+      "class": "C",
+      "base_signature": "ed1a14c00109f070ccbdadcaa534fa45f97c70ac12951592d3fb3dcc5dbd9961",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: DracoMsgPackFailureNeverPublishesProtobufFallback.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
+          "sha256": "873dcbbf330189f9701eacb79db65459850b8ebd7ad3c042cef25bd74d433587",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoMsgPackFailureNeverPublishesProtobufFallback",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase87Validation.cs",
+      "validation_flag": "--phase87",
+      "class": "A",
+      "base_signature": "82fd152c7b55fa14c2d604c1592c0606e9521d38f52636aa8611bf8c6f9f41f0",
+      "head_signature": "0c9855e77a7f276a1cf6d32c0df04561b26a474e89eb523de7611d12b937de11",
+      "reason": "Plan 230-P2: retain all 2 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase87Validation.cs",
+      "validation_flag": "--phase87",
+      "class": "HARNESS",
+      "base_signature": "5bb398cc8cdf686d45a26274278c5010eacbcad299d32932965305347b64caa3",
+      "head_signature": "b917eacfd2385691ac9ca3903f49c99e68af9589c1d77e5726193aec4316061b",
+      "reason": "Plan 230-P2: bind exact validation harness after retiring 31 Class C checks in place while preserving all 2 Class A and 9 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: DracoMsgPackFailureNeverPublishesProtobufFallback."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase52Validation/TestWebSocketFrameProtocolRejectsInvalidClientFrames.cs",
+      "validation_flag": "--phase52",
+      "class": "A",
+      "base_signature": "decfcf58b5963e75d7ab8a2103510abbd7ee6cbee7700dca822d129d80e2f43f",
+      "head_signature": "8e2ea45f45c9a4c80156a1293e44814c6e4d5574f837e1a3b8868394eebddd75",
+      "reason": "Plan 230-P2: retain all 9 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_5Validation.cs",
+      "validation_flag": "--phase140-5",
+      "class": "C",
+      "base_signature": "095ab53e7432ec76ef74e48b65c4400e8a1bf961f979dd9673642f4d84608fad",
+      "head_signature": "e172ad430a253ac7d0e82aea2776a53d95210e11c3ed2bc8a01c177a881faecb",
+      "reason": "Plan 230-P2: retire 26 Class C checks (30 to 4) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: ReplayProtobufParserCachesUnsupportedTypeFailures.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayObjectAdapterProtobufTests.cs",
+          "sha256": "dc12249d053b06f0344532b7d1f4615ecceac96c72ecebb7c2f05ce34256318d",
+          "test": "Unity.FoxgloveSDK.UnitTests.Replay.ReplayObjectAdapterProtobufTests.ReplayProtobufParserCachesUnsupportedTypeFailures",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_5Validation.cs",
+      "validation_flag": "--phase140-5",
+      "class": "A",
+      "base_signature": "efbb4143d157cb4a871367d0154b9352de00ece853ae6fe788804c43b0d107d3",
+      "head_signature": "d62b71b751ea281f2fcf5439e755881ff257977af7e2cb8e20b428e90d8f7f36",
+      "reason": "Plan 230-P2: retain all 7 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     }
   ],
   "required_behavior_runs": {
@@ -9190,6 +9355,8 @@
       "Unity.FoxgloveSDK.Tests.Replay.ExternalReplayCursorProgressTests.RecoverableSceneReadFailureReturnsToTheHostAndKeepsCursorScope",
       "Unity.FoxgloveSDK.Tests.Replay.McapReplayHelperExtractionTests.PendingQueueSortsAgainAfterSortedQueueReceivesMoreMessages",
       "Unity.FoxgloveSDK.Tests.Replay.McapReplayHelperExtractionTests.TickThrottlerPreservesBoundaryLogTimeGroup",
+      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.PendingQueueSortTracksNewMessagesWithoutRedundantComparison",
+      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.ReplayEngineAdmitsAndSortsMessagesThroughPendingQueueAcrossTicks",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayCallbackQueueOverflowDropsAtomicBatchAndLogsWarning",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayCallbacksExecuteOutsideReplayEngineLockForConcurrentThreads",
       "Unity.FoxgloveSDK.Tests.Replay.ReplayCallbackAndSessionContractTests.ReplayCallbacksMayReenterSeekEngineAndDisableWithoutDeadlock",
@@ -9268,6 +9435,7 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionGenerationModelIsCachedUntilDiscoveryIsInvalidated",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionRejectsInitOnlyInputTargets",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.ReflectionScannerIdentifiesAggregateFields",
+      "Unity.FoxgloveSDK.Tests.Unit.SecurityReviewHardCapAndOriginTests.ReplayHardCapPreservesOverflowingEarlierBurstsAndCrossChunkOverlap",
       "Unity.FoxgloveSDK.UnitTests.Architecture.CommentAndCopyrightGovernanceContractTests.Phase105CSharpDiagnosticsProtocolDefaultsAndEditorTargetsCarryRequiredXmlSummariesAndGroupComments",
       "Unity.FoxgloveSDK.UnitTests.Architecture.CommentAndCopyrightGovernanceContractTests.Phase115HVendoredFilesAndSchemaReplayFacadeDeclarationsCarryRequiredCommentGovernance",
       "Unity.FoxgloveSDK.UnitTests.Architecture.ManagerInspectorStructureAstContractTests.ManagerInspectorOnInspectorGuiOrdersDataTransportMcapFoxServicesAndDiagnostics",
@@ -9285,6 +9453,7 @@
       "Unity.FoxgloveSDK.UnitTests.Architecture.SchemaEvidenceManifestWriterContractTests.AggregateSchemaManifestWriterSkipsReportRewriteOnTimestampOnlyRefreshAndRewritesOnChangeOrDeletion",
       "Unity.FoxgloveSDK.UnitTests.Architecture.SchemaEvidenceManifestWriterContractTests.FoxrunManifestWriterSkipsReportRewriteOnTimestampOnlyRefreshAndRewritesOnChangeOrDeletion",
       "Unity.FoxgloveSDK.UnitTests.ConnectionGraphAndClientPublishTests.DisconnectCleansGraphSubscribedTopics",
+      "Unity.FoxgloveSDK.UnitTests.Core.RuntimeClockAndLifecycleTests.RuntimeStopStartReusesTransport",
       "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.CompressedImageChannelUsesTheRegisteredCoreSchema",
       "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.FetchAssetFailurePreservesRequestIdAndErrorPayload",
       "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.MalformedJsonLeavesTheClientUsable",
@@ -9319,6 +9488,12 @@
       "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunGeneratorDiagnosticsAndChunkingTests.RoslynGeneratorPreservesNamespaceNamesHzToleranceMixedPolicyAndUnsupportedNestedTypeErrors",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunGeneratorDiagnosticsAndChunkingTests.RoslynGeneratorValidatesOnlyIfConditionMemberAndRequiresBool",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunGeneratorDiagnosticsAndChunkingTests.SharedDiagnosticMapCoversValidatorErrorIdsAndFallsBackWithoutThrowingOnUnknownIds",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.ExceptionPolicyKeepsRecoverableFailuresSeparateFromFatalRuntimeFailures",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderEmitsAggregateShapesAndRequiredFields",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderSupportsQuaternionComponentsAndRejectsUnknownType",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.LocalServiceCallReturnsHandlerFailureAndMissingServiceStatuses",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.SchemaContractNormalizesInvalidRateWithoutChangingTolerance",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe",
       "Unity.FoxgloveSDK.UnitTests.FoxService.FoxServiceHubAndDtoMemoizationContractTests.FoxgloveServiceHubSourcesDoNotUseMethodInfoReflectionInvoke",
       "Unity.FoxgloveSDK.UnitTests.FoxService.FoxServiceHubAndDtoMemoizationContractTests.ReflectionDtoValidatorMemoizesValidatedSubtypesAndEmitsSingleWarningForSharedSubDto",
       "Unity.FoxgloveSDK.UnitTests.FoxService.FoxServiceHubAndDtoMemoizationContractTests.RoslynDtoValidatorMemoizesCleanValidatedSubtypesInDiamondDagAndShortCircuitsVisitedTypes",
@@ -9368,6 +9543,9 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.RuntimeStartFailureDisposesPartiallyStartedSessionBeforeRethrowing",
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.RuntimeStopDoesNotRetryBestEffortReplayHistoryAfterRequiredCleanup",
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.SetupFailureDetachesRecordingBeforeRetryableSessionCleanup",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.NativeLaneCompilesAllowlistedNativeSurfaceJazzyReferencesAndSymbols",
       "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.ConnectionAdvertisesAndSeedsOneSnapshotDespiteReentrantRegistryChanges",
       "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.LateRuntimeMirrorAloneDrivesDemandAndReceivesLiveFrames",
       "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.ConditionalDeclarationsUseOnlyTheRequestedSymbolSet",
@@ -9412,6 +9590,7 @@
       "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.Lz4CompressionReturnsAnOwnedCompactSegment",
       "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.RawRecordWriterRejectsReservedOpcodesAndAcceptsPrivateOnes",
       "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterRecordEncodingTests.StringMapsAreEncodedInOrdinalKeyOrder",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.Plan230McapParameterFailureContractBehaviorTests.ClockFailureDuringParameterMetadataWriteIsIsolatedAndLaterUpdateIsRecorded",
       "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.LatestEnableReplacesBothCoordinateModes",
       "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.LatestEnableSuppliesPathOptionsAndCoordinateModesTogether",
       "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.ParameterChangesAreRecordedWithTheStableMetadataFields",
@@ -9446,12 +9625,20 @@
       "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ServiceCallEnqueueComplete",
       "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ServiceHandlerExceptionIsDetailedLocallyAndRedactedRemotely",
       "Unity.FoxgloveSDK.UnitTests.Phase173095ReviewTests.FoxServiceSchemaRejectsEmptyJsonTypes",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortMessageFrameWithoutPartialWrite",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortTimeFrameWithoutPartialWrite",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataFrameLengthRejectsNegativeAndOverflowPayloads",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataRoundTripPreservesIdentityAndPayload",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataWritesWireHeaderAndPayloadAtOffset",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.NullMessagePayloadProducesHeaderOnlyFrame",
+      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.TimeFrameWritesOpcodeAndLittleEndianTimestampAtOffset",
       "Unity.FoxgloveSDK.UnitTests.ProtoSchemaCatalogTests.TryGetByClrTypeResolvesBundledFoxgloveMessage",
       "Unity.FoxgloveSDK.UnitTests.Replay.McapDataLoaderQueryBudgetTests.ReplayChunkCrcPolicyEmitsWarningsAndThrows",
       "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorProgressEndpointTests.AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
       "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.IdleSnapshotDrainReturnsWhileAnAppliedCallbackOwnsTheGate",
       "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.SnapshotDrainKeepsLeaseLessDuplicateDetectionUntilDisabled",
       "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.SnapshotDrainSelectsTheCurrentPendingRequestAfterWaitingForLease",
+      "Unity.FoxgloveSDK.UnitTests.Replay.ReplayObjectAdapterProtobufTests.ReplayProtobufParserCachesUnsupportedTypeFailures",
       "Unity.FoxgloveSDK.UnitTests.Replay.UnityReplayCursorEndpointGenerationTests.RestartDoesNotPublishTheNextListenerBeforeTheOldWorkerRetires",
       "Unity.FoxgloveSDK.UnitTests.RuntimeHarnessTests.DemoAndDemo3dCannotRunTogether",
       "Unity.FoxgloveSDK.UnitTests.RuntimeHarnessTests.DemoFlagsRequireServe",
@@ -9484,7 +9671,9 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudAndMazeDemoContractTests.MazeDemoBuilderAndBootstrapSensorUnitExtrinsicAndProfileContracts",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudAndMazeDemoContractTests.PointCloudPublisherQosOrderAndDemandPreflightContracts",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoMsgPackFailureNeverPublishesProtobufFallback",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudMotionCompensationTimestampTests.ScanStartUsesScanStartWhenLeadingSlotsAreInvalid",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.CameraDelegatesVideoAndJpegWorkToTheirOwnPipelines",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.CameraRoutesOutputPolicyDiagnosticsAndBackpressure",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.CameraUsesCaptureResourcesAndSensorProfileResolver",
@@ -9494,6 +9683,7 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.InvalidInputsReturnFalseWithError",
       "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.SharedSensorClockResetReanchorsAndAdvancesGeneration",
       "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainCountsTimestampedUnitsWithoutTimestampsAgainstBudget",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainUsesAStablePerTickBudget",
       "Unity.FoxgloveSDK.UnitTests.Sensors.SensorMessageBuilderTests.LaserScanJsonAndProtobuf",
       "Unity.FoxgloveSDK.UnitTests.Sensors.SensorPublisherAndVideoContractTests.CameraAndPointCloudPublisherSourcesExposeProtectedSignatureReadbackBoundsAndGenerationTracking",
       "Unity.FoxgloveSDK.UnitTests.Sensors.SensorPublisherAndVideoContractTests.CameraCaptureGenerationPolicyRejectsDestroyedInactiveAndStaleGenerationCallbacks",
@@ -9545,27 +9735,7 @@
       "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.CoordinatorAcceptsZeroSpeedPauseWithoutWarning",
       "Unity.FoxgloveSDK.UnitTests.Transport.PlaybackClockContractTests.PausingPreservesOrNormalizesPlaybackSpeed",
       "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.OversizedDataFrameDoesNotEvictExistingBacklog",
-      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.QueueByteCapacityCheckDoesNotOverflowNearIntMax",
-      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataWritesWireHeaderAndPayloadAtOffset",
-      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.TimeFrameWritesOpcodeAndLittleEndianTimestampAtOffset",
-      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortMessageFrameWithoutPartialWrite",
-      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortTimeFrameWithoutPartialWrite",
-      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataFrameLengthRejectsNegativeAndOverflowPayloads",
-      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.MessageDataRoundTripPreservesIdentityAndPayload",
-      "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.NullMessagePayloadProducesHeaderOnlyFrame",
-      "Unity.FoxgloveSDK.UnitTests.Mcap.Plan230McapParameterFailureContractBehaviorTests.ClockFailureDuringParameterMetadataWriteIsIsolatedAndLaterUpdateIsRecorded",
-      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.ExceptionPolicyKeepsRecoverableFailuresSeparateFromFatalRuntimeFailures",
-      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.SchemaContractNormalizesInvalidRateWithoutChangingTolerance",
-      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderEmitsAggregateShapesAndRequiredFields",
-      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.JsonSchemaBuilderSupportsQuaternionComponentsAndRejectsUnknownType",
-      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe",
-      "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.LocalServiceCallReturnsHandlerFailureAndMissingServiceStatuses",
-      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences",
-      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
-      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.NativeLaneCompilesAllowlistedNativeSurfaceJazzyReferencesAndSymbols",
-      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.PendingQueueSortTracksNewMessagesWithoutRedundantComparison",
-      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.ReplayEngineAdmitsAndSortsMessagesThroughPendingQueueAcrossTicks",
-      "Unity.FoxgloveSDK.Tests.Unit.SecurityReviewHardCapAndOriginTests.ReplayHardCapPreservesOverflowingEarlierBurstsAndCrossChunkOverlap"
+      "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.QueueByteCapacityCheckDoesNotOverflowNearIntMax"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
@@ -9651,15 +9821,15 @@
       "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent"
     ],
     "bridge-xunit": [
-      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopAbandonsLateConnectCleanlyOnStopWithoutFrameFailure",
-      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopRetainsFilteredObjectDisposedShutdownClause",
-      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopTopLevelFailureGuardRecordsConnectSendAndOuterLoopFailuresCleanly",
       "Unity.FoxgloveSDK.UnitTests.FoxRun.Ros2BridgePublisherPreparationTests.FirstProbeIsPendingUntilCorrelatedExactContractAck",
+      "Unity.FoxgloveSDK.UnitTests.FoxRun.Ros2BridgePublisherPreparationTests.GeneratedPublisherCarriesDefaultQosForV2Preparation",
+      "Unity.FoxgloveSDK.UnitTests.Phase186.PreMoveBridgeAndMcapAuthorityTests.OrdinaryBridgeCdrVectorsMatchPreMoveAuthority",
       "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.CommandLaunchFollowsDesktopPlatformSupport",
       "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.DracoQueueUsesCachedRateInsteadOfRoundingEachSample",
       "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.OrdinaryProtobufUsesRegistrySerializerAfterLogicalSchemaValidation",
       "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.ProductionScannersPassDoubleUnscaledTimeAndDeadlineByReference",
       "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.PublisherQueuesTheFirstFrameUnlessPreparationWasRejected",
+      "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame",
       "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.WorkerEntryForwardsTheLeaseGenerationAndUsesBoundedAutoResetWaits",
       "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.WorkerSnapshotsItsDestinationUnderLockBeforeSending",
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeCommandOutputTests.MissingEndOfOutputAtDeadlineIsReported",
@@ -9669,7 +9839,9 @@
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeContractBehaviorTests.SamplePreflightPropagatesRos2ExitCodes",
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeContractBehaviorTests.WorkerUsesTheCurrentSinkAndConfiguredTimeoutAcrossRestarts",
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeRetirementLifecycleTests.JoinTimeoutConvertsOriginalReservationWithoutDisposingLiveResources",
-      "Unity2Foxglove.Ros2Bridge.Tests.BridgeProviderWiringContractTests.SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame"
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopAbandonsLateConnectCleanlyOnStopWithoutFrameFailure",
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopRetainsFilteredObjectDisposedShutdownClause",
+      "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopTopLevelFailureGuardRecordsConnectSendAndOuterLoopFailuresCleanly"
     ]
   }
 }
