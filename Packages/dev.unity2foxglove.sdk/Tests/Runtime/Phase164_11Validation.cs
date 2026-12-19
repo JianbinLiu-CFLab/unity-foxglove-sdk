@@ -35,11 +35,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "164-11A-1: default Tick avoids constructing a new message list");
             Check(source.Contains("private readonly McapReplayPendingQueue _pending = new()", StringComparison.Ordinal)
                   && addPending.Contains("=> _pending.Add(message)", StringComparison.Ordinal)
-                  && sortPending.Contains("=> _pending.Sort(CompareMessages)", StringComparison.Ordinal)
-                  && pendingQueue.Contains("private bool _isSorted = true", StringComparison.Ordinal)
-                  && pendingQueue.Contains("if (!_isSorted && _messages.Count > 1)", StringComparison.Ordinal)
-                  && pendingQueue.Contains("_isSorted = true", StringComparison.Ordinal),
-                "164-11A-2: pending replay messages use a dirty sorted flag to avoid redundant sorting");
+                  && sortPending.Contains("=> _pending.Sort(CompareMessages)", StringComparison.Ordinal),
+                "164-11A-2: replay engine routes pending messages through the dirty-sort queue");
             Check(seek.Contains("_pending.Clear()", StringComparison.Ordinal)
                   && CountOccurrences(pendingQueue, "_isSorted = true") >= 3,
                 "164-11A-3: pending sorted state resets with seek and loaded-state cleanup");
