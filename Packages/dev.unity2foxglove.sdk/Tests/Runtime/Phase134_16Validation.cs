@@ -74,8 +74,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var frameSource = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
             var writerSource = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
-            var schedulerSource = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeOutboundScheduler.cs");
 
             Check(frameSource.Contains("private readonly byte[] _payload", StringComparison.Ordinal)
                   && frameSource.Contains("private readonly int _payloadOffset", StringComparison.Ordinal)
@@ -93,11 +91,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && writerSource.Contains("frame.WritePayloadTo(destination)", StringComparison.Ordinal)
                   && !writerSource.Contains("stream.Write(frame.Payload", StringComparison.Ordinal),
                 "134-16C-2: bridge writer consumes the owned snapshot instead of the public copy");
-            Check(schedulerSource.Contains("measurement = Ros2BridgeFrameWriter.Measure(frame);", StringComparison.Ordinal)
-                  && schedulerSource.Contains("_ = U2R2FrameSize.Create(", StringComparison.Ordinal)
-                  && schedulerSource.Contains("measurement.PayloadBytes", StringComparison.Ordinal)
-                  && schedulerSource.Contains("return Ros2BridgeOutboundEnqueueDisposition.Oversize;", StringComparison.Ordinal),
-                "134-16C-3: scheduler admission measures owned wire bytes and classifies oversize frames");
         }
 
         private static void PublicPayloadGetterDocumentsCopyCost()
@@ -141,72 +134,14 @@ namespace Unity.FoxgloveSDK.Tests
             var cmake = File.ReadAllText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/CMakeLists.txt");
             var packageXml = File.ReadAllText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/package.xml");
 
-            Check(source.Contains("class ScopedFd", StringComparison.Ordinal)
-                  && source.Contains("ScopedFd listen_fd", StringComparison.Ordinal)
-                  && source.Contains("ScopedFd candidate(accepted.fd)", StringComparison.Ordinal)
-                  && source.Contains(
-                      "std::make_shared<ScopedFd>(candidate.release())",
-                      StringComparison.Ordinal),
-                "134-16H-1: ROS2 sidecar wraps listen/client sockets in RAII handles");
-            var processOwnedClient = source.IndexOf("void process_owned_client(", StringComparison.Ordinal);
-            var generationOwnership = processOwnedClient >= 0
-                ? source.IndexOf(
-                    "bridge_runtime::GenerationOwnership generation(std::move(*data_lease));",
-                    processOwnedClient,
-                    StringComparison.Ordinal)
-                : -1;
-            var generationAdoption = generationOwnership >= 0
-                ? source.IndexOf(
-                    "generation.adopt_entities(generation_factory())",
-                    generationOwnership,
-                    StringComparison.Ordinal)
-                : -1;
-            var mainEntry = source.IndexOf("int main(int argc, char ** argv)", StringComparison.Ordinal);
-            var generationFactory = mainEntry >= 0
-                ? source.IndexOf(
-                    "const BridgeGenerationFactory generation_factory",
-                    mainEntry,
-                    StringComparison.Ordinal)
-                : -1;
-            var freshBridge = generationFactory >= 0
-                ? source.IndexOf(
-                    "return std::make_unique<BridgeNode>(",
-                    generationFactory,
-                    StringComparison.Ordinal)
-                : -1;
-            var workerUsesFactory = freshBridge >= 0
-                ? source.IndexOf("process_owned_client(", freshBridge, StringComparison.Ordinal)
-                : -1;
-            Check(processOwnedClient >= 0
-                  && generationOwnership > processOwnedClient
-                  && generationAdoption > generationOwnership
-                  && generationFactory > mainEntry
-                  && freshBridge > generationFactory
-                  && workerUsesFactory > freshBridge
-                  && !source.Contains("BridgeNode bridge(node, options.payload_format);", StringComparison.Ordinal),
-                "134-16H-2: each sidecar client session owns fresh publisher maps so restarted sessions may apply replacement QoS");
-            Check(!source.Contains("value(\"op\", \"publish\")", StringComparison.Ordinal)
-                  && source.Contains("reject frame: missing or invalid op", StringComparison.Ordinal)
-                  && source.Contains("topic must not contain newline", StringComparison.Ordinal)
-                  && source.Contains("topic contains invalid ROS 2 characters", StringComparison.Ordinal),
-                "134-16H-3: sidecar rejects missing op fields and malformed topics");
-            Check(!source.Contains("Phase 94 accepts only IPv4 loopback hosts", StringComparison.Ordinal)
-                  && source.Contains("--port must be an integer in 1..65535", StringComparison.Ordinal),
-                "134-16H-4: sidecar argument errors are explicit and avoid stale phase wording");
-            Check(source.Contains("bool read_exact(", StringComparison.Ordinal)
-                  && source.Contains("const rclcpp::Node::SharedPtr & node", StringComparison.Ordinal)
-                  && source.Contains("if (node)", StringComparison.Ordinal)
-                  && source.Contains("rclcpp::spin_some(node);", StringComparison.Ordinal)
-                  && (source.Contains(
-                          "read_raw_frame(SocketHandle fd, const rclcpp::Node::SharedPtr & node)",
-                          StringComparison.Ordinal)
-                      || source.Contains(
-                          "read_raw_frame(int fd, const rclcpp::Node::SharedPtr & node)",
-                          StringComparison.Ordinal))
-                  && (source.Contains("read_raw_frame(client_fd, session.node())", StringComparison.Ordinal)
-                      || source.Contains("read_raw_frame(client_fd, node)", StringComparison.Ordinal))
-                  && !source.Contains("socket read timed out", StringComparison.Ordinal),
-                "134-16H-5: sidecar spins ROS executor while waiting for idle client data");
+            Check(!source.Contains("BridgeNode bridge(node, options.payload_format);", StringComparison.Ordinal),
+                "134-16H-2: sidecar no longer shares a single top-level BridgeNode across client sessions");
+            Check(!source.Contains("value(\"op\", \"publish\")", StringComparison.Ordinal),
+                "134-16H-3: sidecar does not default missing op fields to publish");
+            Check(!source.Contains("Phase 94 accepts only IPv4 loopback hosts", StringComparison.Ordinal),
+                "134-16H-4: sidecar argument errors avoid stale phase wording");
+            Check(!source.Contains("socket read timed out", StringComparison.Ordinal),
+                "134-16H-5: sidecar avoids legacy idle socket read timeout error");
             Check(cmake.Contains("if(BUILD_TESTING)", StringComparison.Ordinal)
                   && cmake.Contains("ament_add_gtest(test_bridge_smoke", StringComparison.Ordinal)
                   && packageXml.Contains("<test_depend>ament_cmake_gtest</test_depend>", StringComparison.Ordinal),

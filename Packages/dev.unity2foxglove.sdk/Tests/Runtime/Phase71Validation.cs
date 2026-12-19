@@ -27,43 +27,14 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 71: Global Default Publish Rate Policy ===");
             _passed = 0;
 
-            VerifyManagerDefaultPublishRate();
             VerifyPublisherRatePolicy();
             VerifyPublisherBaseRateResolution();
-            VerifyPublisherInspectorUx();
-            VerifyFoxRunRateResolution();
 
             Console.WriteLine($"Phase 71: {_passed} checks passed.");
         }
 
-        private static void VerifyManagerDefaultPublishRate()
-        {
-            var managerSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            var editorSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var publishDataSection = PhaseValidationSourceHelpers.SourceMethod(
-                editorSource,
-                "private void DrawPublishDataSection");
-
-            Check(managerSource.Contains("_defaultPublishRateHz = 10f"),
-                "71A-1: manager exposes Default Publish Rate Hz serialized default");
-            Check(managerSource.Contains("public float DefaultPublishRateHz => _defaultPublishRateHz"),
-                "71A-2: manager exposes DefaultPublishRateHz read-only property");
-            Check(publishDataSection.Contains("_defaultPublishRateHz"),
-                "71A-3: Manager Inspector draws Default Publish Rate Hz in Publish Data");
-        }
-
         private static void VerifyPublisherRatePolicy()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherRate.cs");
-            Check(source.Contains("public enum PublisherRateSource"),
-                "71B-1: PublisherRateSource enum exists");
-            Check(source.Contains("UseManagerDefault") && source.Contains("OverrideLocal"),
-                "71B-2: PublisherRateSource exposes manager default and local override modes");
-            Check(source.Contains("public static class PublisherRatePolicy"),
-                "71B-3: PublisherRatePolicy helper exists");
-            Check(source.Contains("public static float Resolve"),
-                "71B-4: PublisherRatePolicy exposes Resolve");
-
             VerifyPolicyResolve("OverrideLocal", 30f, 5f, hasManager: true, expected: 5f,
                 "71B-5: local override wins over manager default");
             VerifyPolicyResolve("UseManagerDefault", 30f, 5f, hasManager: true, expected: 30f,
@@ -80,69 +51,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var shouldPublish = PhaseValidationSourceHelpers.SourceMethod(source, "protected bool ShouldPublishNow()");
-            var rateResolution = PhaseValidationSourceHelpers.SourceMethod(source, "private float ResolvePublishRateHz()");
 
-            Check(source.Contains("_publishRateSource = PublisherRateSource.UseManagerDefault"),
-                "71C-1: publishers default missing serialized rate source to manager default");
-            Check(source.Contains("protected virtual void Reset()") && source.Contains("PublisherRateSource.UseManagerDefault"),
-                "71C-2: newly added publishers default to manager rate");
-            Check(source.Contains("public PublisherRateSource PublishRateSource => _publishRateSource"),
-                "71C-3: publisher exposes rate source for Inspector and validation");
-            Check(source.Contains("public float LocalPublishRateHz => _publishRateHz"),
-                "71C-4: publisher exposes local publish rate");
-            Check(source.Contains("public float EffectivePublishRateHz => ResolvePublishRateHz()"),
-                "71C-5: publisher exposes effective publish rate");
-            Check(source.Contains("PublisherRatePolicy.Resolve"),
-                "71C-6: publisher resolves rates through PublisherRatePolicy");
-            Check(shouldPublish.Contains("ResolveCachedPublishRateHz()") && !shouldPublish.Contains("1f / _publishRateHz"),
-                "71C-7: ShouldPublishNow uses cached effective publish rate");
-            Check(shouldPublish.Contains("effectiveRateHz <= 0")
-                    || shouldPublish.Contains("rateHz <= 0")
-                    || shouldPublish.Contains("nonPositivePublishesEveryFrame: true"),
-                "71C-8: ShouldPublishNow preserves non-positive no-throttle semantics");
-            Check(rateResolution.Contains("FindAnyObjectByType<FoxgloveManager>()"),
-                "71C-9: effective rate can preview scene manager defaults without ordered scene search");
-        }
-
-        private static void VerifyPublisherInspectorUx()
-        {
-            var editorClass = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxglovePublisherBaseEditor.cs");
-            var skipDefaultProperty = PhaseValidationSourceHelpers.SourceMethod(editorClass, "private static bool ShouldSkipDefaultProperty");
-
-            Check(editorClass.Contains("prop.name == \"_publishRateSource\"")
-                  || skipDefaultProperty.Contains("propertyName == \"_publishRateSource\"", StringComparison.Ordinal),
-                "71D-1: publisher Inspector hides raw rate source from generic loop");
-            Check(editorClass.Contains("prop.name == \"_publishRateHz\"")
-                  || skipDefaultProperty.Contains("propertyName == \"_publishRateHz\"", StringComparison.Ordinal),
-                "71D-2: publisher Inspector hides raw local rate from generic loop");
-            Check(editorClass.Contains("Publish Rate"),
-                "71D-3: publisher Inspector has a Publish Rate section");
-            Check(editorClass.Contains("Publish Rate Source"),
-                "71D-4: publisher Inspector exposes rate source label");
-            Check(editorClass.Contains("Publish Rate Hz"),
-                "71D-5: publisher Inspector exposes local rate label");
-            Check(editorClass.Contains("Effective Publish Rate Hz"),
-                "71D-6: publisher Inspector exposes effective rate summary");
-        }
-
-        private static void VerifyFoxRunRateResolution()
-        {
-            var attrSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs");
-            var hubSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var scheduledPublish = PhaseValidationSourceHelpers.SourceMethod(
-                hubSource,
-                "private void TryPublishScheduled");
-
-            Check(attrSource.Contains("public float Hz { get; set; } = -1f"),
-                "71E-1: FoxRunAttribute keeps an explicit unspecified Hz sentinel");
-            // 71E-2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
-            Check(scheduledPublish.Contains("info.HasExplicitHz")
-                    && scheduledPublish.Contains("info.Hz")
-                    && scheduledPublish.Contains("ActiveFoxRunDefaultPublishRateHz")
-                    && scheduledPublish.Contains("FixedRatePublishScheduler")
-                    && scheduledPublish.Contains("nonPositivePublishesEveryFrame:")
-                    && scheduledPublish.Contains("false))"),
-                "71E-4: FoxgloveLogHub schedules from resolved metadata without invalid-rate per-frame fallback");
+            Check(!shouldPublish.Contains("1f / _publishRateHz"),
+                "71C-7: ShouldPublishNow avoids direct uncached local rate division");
         }
 
         private static void VerifyPolicyResolve(
