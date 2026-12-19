@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
@@ -34,6 +35,40 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             Assert.Equal(20UL, queue.Pop().LogTime);
             Assert.Equal(30UL, queue.Pop().LogTime);
             Assert.Equal(0, queue.Count);
+        }
+
+        [Fact]
+        public void ReplayEngineAdmitsAndSortsMessagesThroughPendingQueueAcrossTicks()
+        {
+            var path = Path.Combine(
+                Path.GetTempPath(),
+                "plan230-replay-pending-" + Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using (var stream = File.Create(path))
+                using (var recorder = new McapRecorder(stream))
+                {
+                    recorder.AddChannel(1, "/plan230/replay", "json", "", "", "");
+                    recorder.WriteMessage(1, 30, new byte[] { 30 });
+                    recorder.WriteMessage(1, 10, new byte[] { 10 });
+                    recorder.WriteMessage(1, 20, new byte[] { 20 });
+                    recorder.Close();
+                }
+
+                using var engine = new McapReplayEngine();
+                engine.Load(path);
+                engine.MaxMessagesPerTick = 1;
+                engine.Play();
+
+                Assert.Equal(10UL, Assert.Single(engine.Tick(30)).LogTime);
+                Assert.Equal(20UL, Assert.Single(engine.Tick(30)).LogTime);
+                Assert.Equal(30UL, Assert.Single(engine.Tick(30)).LogTime);
+            }
+            finally
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
         }
     }
 }
