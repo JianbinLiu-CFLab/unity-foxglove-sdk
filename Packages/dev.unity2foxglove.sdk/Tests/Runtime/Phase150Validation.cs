@@ -36,8 +36,25 @@ namespace Unity.FoxgloveSDK.Tests
             var raw = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/Channels/FoxgloveRawChannel.cs");
             var proto = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
 
+            Check(json.Contains("public sealed class FoxgloveJsonChannel", StringComparison.Ordinal)
+                  && json.Contains("public void Log(object message)", StringComparison.Ordinal)
+                  && json.Contains("public void Log(object message, ulong timestampNs)", StringComparison.Ordinal)
+                  && json.Contains("PublishJsonChannel(_generation", StringComparison.Ordinal),
+                "150-1: JSON channel exposes SDK-style Log overloads");
 
+            Check(raw.Contains("public sealed class FoxgloveRawChannel", StringComparison.Ordinal)
+                  && raw.Contains("public void Log(byte[] payload)", StringComparison.Ordinal)
+                  && raw.Contains("public void Log(byte[] payload, ulong timestampNs)", StringComparison.Ordinal)
+                  && raw.Contains("PublishRawChannel(_generation", StringComparison.Ordinal)
+                  && !raw.Contains("ReadOnlyMemory", StringComparison.Ordinal),
+                "150-2: raw channel exposes byte-array Log overloads without ReadOnlyMemory");
 
+            Check(proto.Contains("public sealed class FoxgloveProtoChannel<T>", StringComparison.Ordinal)
+                  && proto.Contains("where T : class, Google.Protobuf.IMessage", StringComparison.Ordinal)
+                  && proto.Contains("message.ToByteArray()", StringComparison.Ordinal)
+                  && proto.Contains("public static class FoxgloveProtoChannelExtensions", StringComparison.Ordinal)
+                  && proto.Contains("CreateProtoChannel<T>(this FoxgloveManager manager", StringComparison.Ordinal),
+                "150-3: the generic protobuf wrapper and its factory expose the typed message API");
         }
 
         private static void VerifyManagerFactoriesAndGenerationGuardShape()
@@ -46,9 +63,35 @@ namespace Unity.FoxgloveSDK.Tests
             var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var state = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ConnectionRuntimeState.cs");
 
+            Check(manager.Contains("public FoxgloveJsonChannel CreateJsonChannel", StringComparison.Ordinal)
+                  && manager.Contains("public FoxgloveRawChannel CreateRawChannel", StringComparison.Ordinal),
+                "150-4: manager exposes JSON and raw channel factories without depending on the proto assembly");
 
+            Check(state.Contains("internal ulong ChannelSessionGeneration;", StringComparison.Ordinal)
+                  && manager.Contains("_connectionState.ChannelSessionGeneration", StringComparison.Ordinal)
+                  && manager.Contains("CurrentChannelSessionGeneration", StringComparison.Ordinal)
+                  && manager.Contains("ValidateChannelSessionGeneration", StringComparison.Ordinal)
+                  && manager.Contains("_connectionState.AdvanceChannelSessionGeneration();", StringComparison.Ordinal)
+                  && manager.Contains("ulong generation, uint channelId", StringComparison.Ordinal)
+                  && manager.Contains("InvalidOperationException", StringComparison.Ordinal),
+                "150-5: manager publish helpers validate captured channel session generation");
 
             var clientEvents = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
+            var stopServer = server.IndexOf("private void StopServer(bool restoreLivePublishers)", StringComparison.Ordinal);
+            var retireIngress = stopServer >= 0
+                ? server.IndexOf("RetireClientEventIngress();", stopServer, StringComparison.Ordinal)
+                : -1;
+            var recycleIds = retireIngress >= 0
+                ? server.IndexOf("_connectionState.ResetChannelIds(FirstAutoChannelId)", retireIngress, StringComparison.Ordinal)
+                : -1;
+            Check(retireIngress > stopServer
+                  && recycleIds > retireIngress
+                  && PhaseValidationSourceHelpers.SourceMethod(clientEvents, "private void RetireClientEventIngress")
+                      .Contains("AdvanceChannelSessionGeneration();", StringComparison.Ordinal)
+                  && server.Contains("_channelCache.Clear()", StringComparison.Ordinal)
+                  && state.Contains("internal void ResetChannelIds(int firstAutoChannelId)", StringComparison.Ordinal)
+                  && server.Contains("_connectionState.ResetChannelIds(FirstAutoChannelId)", StringComparison.Ordinal),
+                "150-6: StopServer invalidates channel generation before channel ids are recycled");
         }
 
         private static void VerifyRawChannelPublishesExactBytes()
@@ -56,6 +99,10 @@ namespace Unity.FoxgloveSDK.Tests
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Channels.cs");
             var rawHelper = PhaseValidationSourceHelpers.SourceMethod(manager, "PublishRawChannel");
 
+            Check(rawHelper.Contains("_runtime.Publish(channelId, payload ?? System.Array.Empty<byte>(), timestampNs)", StringComparison.Ordinal)
+                  && !rawHelper.Contains("PublishJson", StringComparison.Ordinal)
+                  && !rawHelper.Contains("PublishProto", StringComparison.Ordinal),
+                "150-7: raw channel helper publishes caller bytes by channel id without serialization");
         }
 
         private static void VerifyProtoChannelUsesGenerationGuard()
@@ -67,12 +114,18 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!proto.Contains("_manager.PublishProto(Topic, SchemaName", StringComparison.Ordinal),
                 "150-8: protobuf channel Log avoids legacy topic publish");
 
+            Check(protoHelper.Contains("TryPrepareChannelLog(generation, topic, \"publish protobuf channel\")", StringComparison.Ordinal)
+                  && protoHelper.Contains("_runtime.Publish(channelId, payload ?? System.Array.Empty<byte>(), timestampNs)", StringComparison.Ordinal)
+                  && protoHelper.Contains("RecordPublishCadence(topic, ProtobufEncoding)", StringComparison.Ordinal),
+                "150-9: protobuf channel helper validates generation and publishes by captured channel id");
         }
 
         private static void VerifyProtobufCatalogClrTypeLookupShape()
         {
             var catalog = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/FoxgloveProtoSchemaCatalog.cs");
 
+            Check(catalog.Contains("EntriesByClrType", StringComparison.Ordinal),
+                "150-10: protobuf catalog maintains a CLR type index");
         }
 
         private static void VerifyValidationRegistryEntry()
@@ -88,6 +141,12 @@ namespace Unity.FoxgloveSDK.Tests
             var unitProject = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
             var unitTest = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/ProtoChannelSessionGuardTests.cs");
 
+            Check(runtimeProject.Contains("Runtime/Schemas/Proto/**/Channels/**/*.cs", StringComparison.Ordinal)
+                  && testSurface.Contains("Runtime/Schemas/Proto/**/Channels/**/*.cs", StringComparison.Ordinal)
+                  && !unitProject.Contains("Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs", StringComparison.Ordinal)
+                  && unitTest.Contains("CSharpCompilation.Create", StringComparison.Ordinal)
+                  && unitTest.Contains("FakeManagerSource", StringComparison.Ordinal),
+                "150-11: unit tests compile the proto wrapper in an isolated harness");
         }
 
         private static string ReadRepoText(string relativePath)

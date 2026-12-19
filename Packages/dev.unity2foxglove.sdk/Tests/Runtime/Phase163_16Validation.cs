@@ -42,6 +42,18 @@ namespace Unity.FoxgloveSDK.Tests
             var skip = PhaseValidationSourceHelpers.SourceMethod(source, "internal void AcceptHelperSkippedAccessUnit");
             var enqueue = PhaseValidationSourceHelpers.SourceMethod(source, "private void EnqueueAccessUnit(byte[] accessUnit)");
 
+            Check(stdoutReader.Contains("if (length == 0)", StringComparison.Ordinal)
+                  && stdoutReader.Contains("AcceptHelperSkippedAccessUnit();", StringComparison.Ordinal)
+                  && stdoutReader.Contains("continue;", StringComparison.Ordinal),
+                "163-16A-1: OpenH264 stdout reader treats zero length as a skip sentinel");
+            Check(stdoutReader.Contains("length < 0 || length > MaxAccessUnitBytes", StringComparison.Ordinal)
+                  && !stdoutReader.Contains("length <= 0 || length > MaxAccessUnitBytes", StringComparison.Ordinal),
+                "163-16A-2: OpenH264 stdout reader rejects negative and oversized lengths without rejecting skip sentinels");
+            Check(skip.Contains("Interlocked.Increment(ref _skippedAccessUnits)", StringComparison.Ordinal),
+                "163-16A-3: OpenH264 skip sentinel increments the skip counter atomically");
+            Check(enqueue.Contains("Interlocked.Increment(ref _droppedOutputFrames)", StringComparison.Ordinal)
+                  && !enqueue.Contains("Volatile.Read(ref _outputCount)", StringComparison.Ordinal),
+                "163-16A-4: OpenH264 output pressure counts drops at admission");
         }
 
         private static void OpenH264ExecutableCheckValidatesRealAccessUnits()
@@ -53,6 +65,27 @@ namespace Unity.FoxgloveSDK.Tests
             var validator = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool TryValidateLengthPrefixedAccessUnit");
             var compatibility = PhaseValidationSourceHelpers.SourceMethod(source, "private static string BuildCompatibilityError");
 
+            Check(check.Contains("TryValidateLengthPrefixedAccessUnit(stdout, protocolV2, out var stdoutError)", StringComparison.Ordinal)
+                  && source.Contains("OPENH264_PROBE_PROTOCOL", StringComparison.Ordinal)
+                  && check.Contains("process.ExitCode == 0 && hasAccessUnit", StringComparison.Ordinal),
+                "163-16B-1: OpenH264 executable check requires a validated access unit before reporting Found");
+            Check(validator.Contains("var headerBytes = protocolV2 ? 12 : 4", StringComparison.Ordinal)
+                  && validator.Contains("var lengthOffset = protocolV2 ? 8 : 0", StringComparison.Ordinal)
+                  && validator.Contains("length <= 0", StringComparison.Ordinal)
+                  && validator.Contains("stdout.Length < headerBytes + length", StringComparison.Ordinal)
+                  && validator.Contains("LooksLikeDecodableH264AccessUnit(payload)", StringComparison.Ordinal),
+                "163-16B-2: OpenH264 executable check rejects sentinels, truncation, and non-decodable payloads");
+            Check(compatibility.Contains("stderr:", StringComparison.Ordinal)
+                  && compatibility.Contains("OpenH264 helper reported stderr during validation", StringComparison.Ordinal),
+                "163-16B-3: OpenH264 executable check surfaces helper stderr instead of hiding non-outdated failures");
+            Check(check.Contains("var streamError = WaitForStreamDrain(stdoutTask, stderrTask, 500)", StringComparison.Ordinal)
+                  && check.Contains("FirstNonEmpty(streamError, stdoutReadError, stderrError)", StringComparison.Ordinal)
+                  && wait.Contains("OpenH264 helper stream read failed", StringComparison.Ordinal)
+                  && output.Contains("OpenH264 helper stdout read failed", StringComparison.Ordinal),
+                "163-16B-4: OpenH264 executable check surfaces stream-drain failures distinctly");
+            Check(compatibility.Contains("trimmed.IndexOf(\"Usage: openh264_probe_encoder\"", StringComparison.Ordinal)
+                  && compatibility.Contains("trimmed.IndexOf(\"--openh264-dll\"", StringComparison.Ordinal),
+                "163-16B-5: OpenH264 compatibility check uses trimmed stderr consistently");
         }
 
         private static void OpenH264InstallerUsesTemporaryDownloadsBeforeFinalPaths()
@@ -61,6 +94,19 @@ namespace Unity.FoxgloveSDK.Tests
             var install = PhaseValidationSourceHelpers.SourceMethod(source, "internal static OpenH264InstallResult Install");
             var download = PhaseValidationSourceHelpers.SourceMethod(source, "private static void DownloadFile");
 
+            Check(install.Contains("OpenH264OfficialBinaryManifest.AssetName + \".download\"", StringComparison.Ordinal)
+                  && VerifiesDownloadedArchiveBeforeCreatingDll(install),
+                "163-16C-1: OpenH264 installer verifies downloaded archive before moving it to the final path");
+            Check(download.Contains("OpenH264WindowsSafeFile destination", StringComparison.Ordinal)
+                  && download.Contains("CancellationTokenSource(DownloadBodyTimeoutMs)", StringComparison.Ordinal)
+                  && download.Contains("destination.WriteFromStream(", StringComparison.Ordinal)
+                  && download.Contains("MaxCompressedAssetBytes", StringComparison.Ordinal)
+                  && download.Contains("cts.Token", StringComparison.Ordinal),
+                "163-16C-2: OpenH264 downloader bounds body copy and avoids leaving partial bytes at the requested destination");
+            Check(source.Contains("CombineDecompressErrors(bzip2Error, pythonError)", StringComparison.Ordinal)
+                  && source.Contains("bzip2 failed: ", StringComparison.Ordinal)
+                  && source.Contains("Python bz2 failed: ", StringComparison.Ordinal),
+                "163-16C-3: OpenH264 decompressor preserves bzip2 and Python fallback diagnostics");
         }
 
         private static void OpenH264HelperSourcesStayByteIdentical()
@@ -77,6 +123,24 @@ namespace Unity.FoxgloveSDK.Tests
             var resolve = PhaseValidationSourceHelpers.SourceMethod(source, "private ulong ResolveOutputTimestamp");
             var evict = PhaseValidationSourceHelpers.SourceMethod(source, "private void EvictOldestSampleTimestamp");
 
+            Check(source.Contains("Dictionary<long, LinkedListNode<long>> _sampleTimestampNodesByTime", StringComparison.Ordinal)
+                  && source.Contains("LinkedList<long> _sampleTimestampOrder", StringComparison.Ordinal),
+                "163-16E-1: MediaFoundation timestamp order supports direct node removal");
+            Check(resolve.Contains("_sampleTimestampNsByTime.Remove(sampleTime)", StringComparison.Ordinal)
+                  && resolve.Contains("_sampleTimestampOrder.Remove(node)", StringComparison.Ordinal)
+                  && resolve.Contains("_sampleTimestampNodesByTime.Remove(sampleTime)", StringComparison.Ordinal),
+                "163-16E-3: MediaFoundation timestamp resolution removes both map and order entries");
+            Check(evict.Contains("_sampleTimestampOrder.RemoveFirst()", StringComparison.Ordinal)
+                  && evict.Contains("Interlocked.Increment(ref _evictedTimestampCount)", StringComparison.Ordinal),
+                "163-16E-4: timestamp eviction removes the first node and atomically counts evictions");
+            Check(source.Contains("s_mftOutputDataBufferSize", StringComparison.Ordinal)
+                  && source.Contains("GetCachedOutputStreamInfo()", StringComparison.Ordinal)
+                  && source.Contains("RefreshOutputStreamInfo();", StringComparison.Ordinal),
+                "163-16E-5: MediaFoundation output loop caches stream info and output buffer size");
+            Check(source.Contains("Volatile.Read(ref _isRunning)", StringComparison.Ordinal)
+                  && source.Contains("Volatile.Read(ref _lastDiagnosticLine)", StringComparison.Ordinal)
+                  && source.Contains("Volatile.Read(ref _lastError)", StringComparison.Ordinal),
+                "163-16E-6: MediaFoundation public state uses memory-barrier accessors");
         }
 
         private static void FfmpegTimestampUnderflowIsObservable()
@@ -84,6 +148,12 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs");
             var enqueue = PhaseValidationSourceHelpers.SourceMethod(source, "private void EnqueueAccessUnit(byte[] accessUnit)");
 
+            Check(source.Contains("private long _timestampQueueUnderflows", StringComparison.Ordinal)
+                  && source.Contains("public long TimestampQueueUnderflows", StringComparison.Ordinal),
+                "163-16F-1: FFmpeg timestamp queue underflows are exposed as diagnostics");
+            Check(enqueue.Contains("Interlocked.Increment(ref _timestampQueueUnderflows)", StringComparison.Ordinal)
+                  && enqueue.Contains("FFmpeg H.264 access unit had no queued timestamp", StringComparison.Ordinal),
+                "163-16F-2: FFmpeg records a visible diagnostic when output lacks an input timestamp");
         }
 
         private static void ExperimentalOpenH264ProbeCarriesDllPathAndSynchronousCleanup()
@@ -95,6 +165,23 @@ namespace Unity.FoxgloveSDK.Tests
             var cleanup = PhaseValidationSourceHelpers.SourceMethod(sidecar, "private static void CleanupWorkers");
             var validate = PhaseValidationSourceHelpers.SourceMethod(sidecar, "public bool Validate");
 
+            Check(sidecar.Contains("public string OpenH264DllPath { get; set; }", StringComparison.Ordinal)
+                  && startInfo.Contains("--openh264-dll ", StringComparison.Ordinal)
+                  && startInfo.Contains("Path.GetFullPath(options.OpenH264DllPath)", StringComparison.Ordinal)
+                  && startInfo.Contains("QuoteArgument(openH264DllPath)", StringComparison.Ordinal),
+                "163-16G-1: experimental OpenH264 probe passes the DLL path required by the Windows helper");
+            Check(validate.Contains("RequiresExplicitOpenH264Dll", StringComparison.Ordinal)
+                  && validate.Contains("OpenH264 DLL path is empty", StringComparison.Ordinal)
+                  && validate.Contains("OpenH264 DLL does not exist", StringComparison.Ordinal),
+                "163-16G-2: experimental OpenH264 probe validates the DLL path on Windows");
+            Check(publisher.Contains("[SerializeField] private string _openH264DllPath", StringComparison.Ordinal)
+                  && publisher.Contains("OpenH264DllPath = _openH264DllPath", StringComparison.Ordinal),
+                "163-16G-3: experimental OpenH264 publisher exposes and forwards the DLL path");
+            Check(stop.Contains("CleanupWorkers(process, stop, stdinTask, stdoutTask, stderrTask);", StringComparison.Ordinal)
+                  && cleanup.Contains("WaitForWorkerTasks(tasks)", StringComparison.Ordinal)
+                  && cleanup.Contains("process.WaitForExit(200)", StringComparison.Ordinal)
+                  && !sidecar.Contains("ScheduleWorkerCleanup", StringComparison.Ordinal),
+                "163-16G-4: experimental OpenH264 stop waits for captured workers before allowing restart");
         }
 
         private static void PhaseWiringIsPresent()
@@ -102,6 +189,8 @@ namespace Unity.FoxgloveSDK.Tests
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
+            Check(project.Contains("Phase163_16Validation.cs", StringComparison.Ordinal),
+                "163-16H-1: runtime test project compiles Phase163_16Validation");
             Check(registry.Contains("--phase163-16", StringComparison.Ordinal)
                   && registry.Contains("Phase163_16Validation.Validate", StringComparison.Ordinal),
                 "163-16H-2: validation registry exposes --phase163-16");

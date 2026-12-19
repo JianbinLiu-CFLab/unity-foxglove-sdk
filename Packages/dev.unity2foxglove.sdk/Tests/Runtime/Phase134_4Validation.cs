@@ -56,6 +56,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyTopicPredicate()
         {
             var source = ReadRepoText(PublisherBasePath);
+            Check(source.Contains("public static bool HasValidPublisherTopic(string topic)", StringComparison.Ordinal),
+                "134-4A-1: publisher base exposes a reusable topic validator");
+            Check(source.Contains("!string.IsNullOrWhiteSpace(topic)", StringComparison.Ordinal),
+                "134-4A-2: publisher topic validator rejects null, empty, and whitespace topics");
+            Check(source.Contains("public bool HasValidTopic => HasValidPublisherTopic(_topic)", StringComparison.Ordinal),
+                "134-4A-3: publisher instances expose configured topic validity");
+            Check(source.Contains("public string Topic => _topic", StringComparison.Ordinal),
+                "134-4A-4: publisher instances expose their configured topic");
         }
 
         private static void VerifyPublisherBaseRejectsInvalidTopics()
@@ -67,6 +75,20 @@ namespace Unity.FoxgloveSDK.Tests
             var providerPublish = PhaseValidationSourceHelpers.SourceMethod(
                 source,
                 "PublishOrdinaryTransport");
+            Check(source.Contains("ValidateConfiguredTopic(\"publish\")", StringComparison.Ordinal)
+                  && source.Contains("ValidateConfiguredTopic(\"Provider publish\")", StringComparison.Ordinal),
+                "134-4B-2: publisher base validates topic before WebSocket and ordinary Provider preparation");
+            Check(source.Contains("if (!ValidateConfiguredTopic(\"publish\")) return;", StringComparison.Ordinal)
+                  && source.Contains("|| !ValidateConfiguredTopic(\"Provider publish\")", StringComparison.Ordinal)
+                  && source.Contains("return default;", StringComparison.Ordinal),
+                "134-4B-3: publisher base validates topic before WebSocket and Provider publish helpers");
+            Check(validateTopic.Contains("Configure a non-empty topic before publishing", StringComparison.Ordinal)
+                  && validateTopic.Contains("var key = \"invalid-topic\";", StringComparison.Ordinal)
+                  && validateTopic.Contains("_lastPublishTopicWarningKey", StringComparison.Ordinal)
+                  && !validateTopic.Contains("+ operation", StringComparison.Ordinal)
+                  && providerPublish.Contains("_lastOrdinaryTransportWarningKey", StringComparison.Ordinal)
+                  && providerPublish.Contains("Provider fanout rejected", StringComparison.Ordinal),
+                "134-4B-4: invalid topic and Provider failures are actionable and de-duplicated per publisher");
         }
 
         private static void VerifyManagerRejectsInvalidTopicsBeforeRegistration()
@@ -74,11 +96,39 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText(ManagerPublishingPath);
             var transportContributions = ReadRepoText(TransportContributionsPath);
             var warningState = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/WarningDebounceState.cs");
+            Check(warningState.Contains("LastInvalidPublishTopicWarningKey", StringComparison.Ordinal)
+                  && source.Contains("_warningDebounceState.LastInvalidPublishTopicWarningKey", StringComparison.Ordinal),
+                "134-4C-1: manager tracks repeated invalid topic warnings");
+            Check(source.Contains("private static bool IsValidPublishTopic(string topic)", StringComparison.Ordinal)
+                  && source.Contains("TopicNameNormalizer.IsValidPublishTopic(topic)", StringComparison.Ordinal),
+                "134-4C-2: manager has a whitespace-aware topic predicate");
+            Check(source.Contains("if (!TryValidatePublishTopic(topic, \"prepare schema publish\"))", StringComparison.Ordinal)
+                  && source.Contains("if (!TryValidatePublishTopic(topic, \"prepare MsgPack publish\"))", StringComparison.Ordinal)
+                  && transportContributions.Contains("if (string.IsNullOrWhiteSpace(topic))", StringComparison.Ordinal)
+                  && transportContributions.Contains("throw new ArgumentException(\"Topic cannot be empty.\"", StringComparison.Ordinal),
+                "134-4C-3: WebSocket preflight and neutral Provider requests reject invalid topics before routing");
+            Check(source.Contains("if (!TryValidatePublishTopic(topic, \"publish JSON\"))", StringComparison.Ordinal)
+                  && source.Contains("if (!TryValidatePublishTopic(topic, \"publish Protobuf\"))", StringComparison.Ordinal)
+                  && source.Contains("if (!TryValidatePublishTopic(topic, \"publish MsgPack\"))", StringComparison.Ordinal)
+                  && !source.Contains("publish ROS2", StringComparison.Ordinal),
+                "134-4C-4: core direct publish APIs reject invalid topics without ROS-specific paths");
+            Check(source.Contains("throw new System.InvalidOperationException(\"Foxglove publisher topic must be non-empty.\")", StringComparison.Ordinal)
+                  && source.Contains("private uint GetOrRegisterChannel(string topic, string encoding)", StringComparison.Ordinal)
+                  && source.Contains("public uint GetOrRegisterSchemaChannel(string topic", StringComparison.Ordinal)
+                  && !source.Contains("GetOrRegisterRos2MsgSchemaChannel", StringComparison.Ordinal),
+                "134-4C-5: low-level WebSocket registration and neutral Provider requests fail closed for invalid topics");
         }
 
         private static void VerifyInspectorWarnsForInvalidTopics()
         {
             var editor = ReadRepoText(PublisherEditorPath);
+            Check(editor.Contains("serializedObject.FindProperty(\"_topic\")", StringComparison.Ordinal),
+                "134-4D-1: publisher Inspector reads the serialized topic field");
+            Check((editor.Contains("HasValidPublisherTopic(topic.stringValue)", StringComparison.Ordinal)
+                   || editor.Contains("HasValidPublisherTopic(_topic.stringValue)", StringComparison.Ordinal))
+                  && editor.Contains("Blank publisher topics are not advertised or published.", StringComparison.Ordinal)
+                  && editor.Contains("MessageType.Error", StringComparison.Ordinal),
+                "134-4D-2: publisher Inspector surfaces blank topics as an error");
         }
 
         private static void VerifyParameterLifecycleFacadesAndComponentUnregister()
@@ -87,12 +137,28 @@ namespace Unity.FoxgloveSDK.Tests
             var managerServices = ReadRepoText(ManagerServicesPath);
             var component = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Parameters/FoxgloveParameterComponent.cs");
 
+            Check(runtime.Contains("public bool UnregisterParameter(string name)", StringComparison.Ordinal)
+                  && runtime.Contains("_parameters.Unregister(name)", StringComparison.Ordinal),
+                "134-4E-1: runtime exposes parameter unregister facade");
+            Check(managerServices.Contains("public bool UnregisterParameter(string name)", StringComparison.Ordinal)
+                  && managerServices.Contains("_runtime?.UnregisterParameter(name) ?? false", StringComparison.Ordinal),
+                "134-4E-2: manager exposes parameter unregister facade");
+            Check(component.Contains("private void OnDisable()", StringComparison.Ordinal)
+                  && component.Contains("private void OnDestroy()", StringComparison.Ordinal)
+                  && component.Contains("UnregisterRegisteredParameters()", StringComparison.Ordinal)
+                  && component.Contains("FoxgloveParameterStore.ParameterRegistration", StringComparison.Ordinal)
+                  && component.Contains("manager.RegisterParameterOwned(", StringComparison.Ordinal)
+                  && component.Contains("registration?.Dispose()", StringComparison.Ordinal),
+                "134-4E-3: parameter component unregisters names on disable and destroy");
         }
 
         private static void VerifyParameterTypeDefaultsAndValidation()
         {
             var component = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Parameters/FoxgloveParameterComponent.cs");
             var storeSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/FoxgloveParameterStore.cs");
+            Check(component.Contains("FoxgloveParameterStore.DefaultValueForType(p.Type)", StringComparison.Ordinal)
+                  && component.Contains("TryNormalizeValueForType(p.Type", StringComparison.Ordinal),
+                "134-4F-1: parameter component derives empty defaults from declared type and validates parsed values");
 
             var store = new FoxgloveParameterStore();
             store.Register("/n", null, "number", writable: true);
@@ -128,11 +194,17 @@ namespace Unity.FoxgloveSDK.Tests
                   && logger.LastWarning.Contains("boolean", StringComparison.Ordinal)
                   && warningStore.GetWireParameter("/bad").Value.Type == JTokenType.Boolean,
                 "134-4F-9: mismatched registered parameter values warn before falling back to the type default");
+            Check(storeSource.Contains("public FoxgloveParameterStore(IFoxgloveLogger logger = null)", StringComparison.Ordinal)
+                  && storeSource.Contains("_logger?.LogWarning", StringComparison.Ordinal),
+                "134-4F-10: parameter store exposes optional logger-backed normalization warnings");
         }
 
         private static void VerifyQuaternionCoordinateRoundTrip()
         {
             var converter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Utilities/CoordinateConverter.cs");
+            Check(converter.Contains("new UnityEngine.Quaternion(-q.z, q.x, -q.y, q.w)", StringComparison.Ordinal)
+                  && converter.Contains("new UnityEngine.Quaternion(q.y, -q.z, -q.x, q.w)", StringComparison.Ordinal),
+                "134-4G-1: coordinate converter keeps the reviewed quaternion mapping formulas");
 
             AssertQuaternionRoundTrip(Normalize(new TestQuaternion(0.2f, -0.3f, 0.4f, 0.8f)), "134-4G-2: arbitrary quaternion round-trips");
             AssertQuaternionRoundTrip(AxisAngle(1, 0, 0, 90), "134-4G-3: X-axis basis rotation round-trips");
@@ -145,12 +217,23 @@ namespace Unity.FoxgloveSDK.Tests
             var publisher = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisher.cs");
             var publisherBase = ReadRepoText(PublisherBasePath);
 
+            Check(publisherBase.Contains("protected bool TryPreparePublishPayload(out PublisherEncodingResolution resolution)", StringComparison.Ordinal)
+                  && publisherBase.Contains("protected void Publish(object message, ulong logTimeNs, PublisherEncodingResolution resolution)", StringComparison.Ordinal),
+                "134-4H-1: publisher base can reuse a preflight encoding resolution for publish");
+            Check(publisher.Contains("TryPreparePublishPayload(out var resolution)", StringComparison.Ordinal)
+                  && publisher.Contains("Publish(message, unixNs, resolution)", StringComparison.Ordinal),
+                "134-4H-2: generic publisher update path avoids resolving encoding twice on successful publish");
         }
 
         private static void VerifyPublisherInspectorHelpersAvoidHotPathAllocations()
         {
             var publisherBase = ReadRepoText(PublisherBasePath);
 
+            Check(publisherBase.Contains("_warnedManagerMissing = false;", StringComparison.Ordinal),
+                "134-4I-1: publisher manager-missing warning latch resets on enable");
+            Check(publisherBase.Contains("get { return _supportedEncodingSummaryCache ??= BuildSupportedEncodingSummary(); }", StringComparison.Ordinal)
+                  && publisherBase.Contains("InvalidateSupportedEncodingSummaryCache();", StringComparison.Ordinal),
+                "134-4I-2: supported encoding summary is cached and invalidated with publisher validation");
         }
 
         private static void AssertQuaternionRoundTrip(TestQuaternion unity, string message)
