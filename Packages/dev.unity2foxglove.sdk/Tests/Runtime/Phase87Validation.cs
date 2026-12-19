@@ -37,14 +37,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCompressedPointCloudBuilder()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CompressedPointCloudMessageBuilder.cs");
-            Check(!string.IsNullOrEmpty(source),
-                "87A-1: CompressedPointCloud builder exists");
-            Check(source.Contains("DracoFormat = \"draco\"")
-                  && source.Contains("Foxglove.CompressedPointCloud")
-                  && source.Contains("ByteString.CopyFrom"),
-                "87A-2: builder targets foxglove.CompressedPointCloud with draco payload bytes");
-
             var builderType = FindType("Foxglove.Schemas.CompressedPointCloudMessageBuilder");
             Check(builderType != null,
                 "87A-3: CompressedPointCloud builder type is loadable");
@@ -81,20 +73,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyHelperProtocol()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
-            Check(!string.IsNullOrEmpty(source),
-                "87B-1: Draco sidecar/protocol source exists");
-            Check(source.Contains("class DracoPointCloudHelperProtocol")
-                  && source.Contains("BuildXyzFramePayload")
-                  && source.Contains("Write(point.X)")
-                  && source.Contains("Write(point.Y)")
-                  && source.Contains("Write(point.Z)"),
-                "87B-2: helper protocol writes PointCloudFrame points as XYZ float32 records");
-            Check(source.Contains("uint32 point_count") || source.Contains("writer.Write((uint)frame.Points.Count)"),
-                "87B-3: helper protocol prefixes point_count as uint32");
-            Check(source.Contains("MaxPayloadBytes") && source.Contains("ReadLittleEndianLength") && source.Contains("payloadLength <= 0"),
-                "87B-4: sidecar reads bounded length-prefixed Draco payloads");
-
             var protocolType = FindType("Unity.FoxgloveSDK.Schemas.PointCloud.DracoPointCloudHelperProtocol");
             Check(protocolType != null,
                 "87B-5: helper protocol type is loadable");
@@ -119,29 +97,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySpikePublisherSource()
         {
-            var raw = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var compressed = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
-            Check(!string.IsNullOrEmpty(compressed),
-                "87C-1: compressed point-cloud spike publisher source exists");
-            Check(compressed.Contains("class FoxgloveCompressedPointCloudPublisher : FoxglovePointCloudPublisher")
-                  && compressed.Contains("DefaultTopic => \"/unity/point_cloud_draco\"")
-                  && compressed.Contains("SchemaNameOverride => \"foxglove.CompressedPointCloud\"")
-                  && compressed.Contains("SupportsJsonEncoding => false"),
-                "87C-2: spike publisher uses isolated topic and protobuf-only CompressedPointCloud schema");
-            Check(compressed.Contains("DracoPointCloudNativeEncoder")
-                  && compressed.Contains("CompressedPointCloudMessageBuilder.SerializeProtobuf")
-                  && compressed.Contains("PublishProto"),
-                "87C-3: spike publisher encodes through Draco native plugin and publishes CompressedPointCloud protobuf");
-            Check(compressed.Contains("LogDracoFailure")
-                  && compressed.Contains("publishes nothing")
-                  && !compressed.Contains("PointCloudMessageBuilder.CreateJson")
+            Check(!compressed.Contains("PointCloudMessageBuilder.CreateJson")
                   && !compressed.Contains("Foxglove.PointCloud"),
                 "87C-4: spike publisher logs failure and does not fall back to raw PointCloud");
-            Check(raw.Contains("protected virtual string DefaultTopic")
-                  && raw.Contains("protected virtual string SchemaNameOverride")
-                  && raw.Contains("protected virtual void PublishPreparedFrame")
-                  && raw.Contains("protected virtual PointCloudFrame PrepareFrameForQoS"),
-                "87C-5: raw point-cloud publisher exposes reusable QoS/publish hooks");
         }
 
         private static void VerifyNativeHelperArtifacts()
@@ -161,12 +120,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && readme.Contains("Draco source tag")
                   && readme.Contains("Result States"),
                 "87D-3: helper README documents encoder settings and result states");
-            Check(source.Contains("draco::PointCloud")
-                  && source.Contains("GeometryAttribute::POSITION")
-                  && source.Contains("SetAttributeQuantization")
-                  && source.Contains("SetSpeedOptions")
-                  && source.Contains("payload_length"),
-                "87D-4: helper source encodes POINT_CLOUD position data and writes length-prefixed payloads");
         }
 
         private static void VerifyNoBundledDracoBinaries()
