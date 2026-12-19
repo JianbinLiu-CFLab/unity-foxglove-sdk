@@ -125,7 +125,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
                         var provider = manager.GetComponent<
                             FoxRunRos2TransportProvider>();
-                        if (provider != null
+                        if (manager.isActiveAndEnabled
+                            && provider != null
                             && provider.isActiveAndEnabled
                             && provider.LifecycleState
                                 != FoxRunTransportLifecycleState.Unavailable)
