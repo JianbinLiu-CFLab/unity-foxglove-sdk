@@ -25,6 +25,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private static FoxgloveManager[] _managers;
         private static bool _cacheValid;
         private static int _negativeCacheFrame = -1;
+        private static int _negativeCacheRescanFrame = -1;
+        private static FoxgloveManager[] _negativeCacheManagers;
+        private static bool[] _negativeCacheManagerStates;
 
         [RuntimeInitializeOnLoadMethod(
             RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -40,6 +43,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             _managers = null;
             _cacheValid = false;
             _negativeCacheFrame = -1;
+            _negativeCacheRescanFrame = -1;
+            _negativeCacheManagers = null;
+            _negativeCacheManagerStates = null;
         }
 
         /// <summary>
@@ -88,6 +94,52 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     }
 
                     return false;
+                }
+
+                if (_negativeCacheRescanFrame > Time.frameCount
+                    && _negativeCacheManagerStates != null
+                    && _negativeCacheManagers != null
+                    && _managers != null
+                    && _negativeCacheManagerStates.Length == _managers.Length
+                    && _negativeCacheManagers.Length == _managers.Length)
+                {
+                    var managerStateChanged = false;
+                    for (var index = 0; index < _managers.Length; index++)
+                    {
+                        var manager = _managers[index];
+                        if (!ReferenceEquals(
+                                manager,
+                                _negativeCacheManagers[index])
+                            || manager == null)
+                        {
+                            managerStateChanged = true;
+                            break;
+                        }
+
+                        if (manager.isActiveAndEnabled
+                            != _negativeCacheManagerStates[index])
+                        {
+                            managerStateChanged = true;
+                            break;
+                        }
+
+                        var provider = manager.GetComponent<
+                            FoxRunRos2TransportProvider>();
+                        if (manager.isActiveAndEnabled
+                            && provider != null
+                            && provider.isActiveAndEnabled
+                            && provider.LifecycleState
+                                != FoxRunTransportLifecycleState.Unavailable)
+                        {
+                            _manager = manager;
+                            _provider = provider;
+                            _cacheValid = true;
+                            return true;
+                        }
+                    }
+
+                    if (!managerStateChanged)
+                        return false;
                 }
 
                 if (_managers != null)
@@ -144,6 +196,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 }
 
                 _negativeCacheFrame = Time.frameCount;
+                _negativeCacheRescanFrame = Time.frameCount + 30;
+                _negativeCacheManagers = (FoxgloveManager[])managers.Clone();
+                _negativeCacheManagerStates = new bool[managers.Length];
+                for (var index = 0; index < managers.Length; index++)
+                    _negativeCacheManagerStates[index] =
+                        managers[index].isActiveAndEnabled;
                 return false;
             }
         }
