@@ -59,11 +59,16 @@ namespace Unity2Foxglove.Tests.PlayMode
             try
             {
                 DeliverJson("foxglove.FrameTransform", "/tf", "{\"child_frame_id\":\"plan230_missing_frame\",\"translation\":{\"x\":3}}", 1, 10);
+                DeliverJson("foxglove.SceneUpdate", "/scene", "{\"entities\":[{\"id\":\"plan230_missing_entity\",\"cubes\":[{\"size\":{\"x\":3,\"y\":3,\"z\":3}}]}]}", 2, 10);
+
+                Assert.That(frame.transform.localPosition, Is.EqualTo(Vector3.zero));
+                Assert.That(entity.transform.localScale, Is.EqualTo(Vector3.one));
+
                 DeliverJson("foxglove.FrameTransform", "/tf", "{\"child_frame_id\":\"plan230_missing_frame\",\"translation\":{\"x\":4}}", 1, 11);
-                DeliverJson("foxglove.SceneUpdate", "/scene", "{\"entities\":[{\"id\":\"plan230_missing_entity\",\"cubes\":[{\"size\":{\"x\":3,\"y\":3,\"z\":3}}]}]}", 2, 11);
+                DeliverJson("foxglove.SceneUpdate", "/scene", "{\"entities\":[{\"id\":\"plan230_missing_entity\",\"cubes\":[{\"size\":{\"x\":4,\"y\":4,\"z\":4}}]}]}", 2, 11);
 
                 Assert.That(frame.transform.localPosition.x, Is.EqualTo(4f));
-                Assert.That(entity.transform.localScale, Is.EqualTo(new Vector3(3f, 3f, 3f)));
+                Assert.That(entity.transform.localScale, Is.EqualTo(new Vector3(4f, 4f, 4f)));
             }
             finally
             {
@@ -76,17 +81,21 @@ namespace Unity2Foxglove.Tests.PlayMode
         public void DestroyedHeldSceneTargetIsDroppedAtBatchBoundary()
         {
             var target = new GameObject("plan230_held_entity");
+            var liveTarget = new GameObject("plan230_held_entity_live");
             try
             {
-                DeliverJson("foxglove.SceneUpdate", "/scene", "{\"entities\":[{\"id\":\"plan230_held_entity\",\"cubes\":[{\"pose\":{\"position\":{\"x\":2}}}]}]}", 7, 20);
+                DeliverJson("foxglove.SceneUpdate", "/scene", "{\"entities\":[{\"id\":\"plan230_held_entity\",\"cubes\":[{\"pose\":{\"position\":{\"x\":2}}}]},{\"id\":\"plan230_held_entity_live\",\"cubes\":[{\"pose\":{\"position\":{\"x\":2}}}]}]}", 7, 20);
                 Object.DestroyImmediate(target);
                 _complete(new ReplayBatchContext(20, 0, 1, "Snapshot", 20));
+                Assert.That(liveTarget.transform.localPosition.x, Is.EqualTo(2f));
                 Assert.That(CountWarnings("held_entity"), Is.EqualTo(0));
             }
             finally
             {
                 if (target != null)
                     Object.DestroyImmediate(target);
+                if (liveTarget != null)
+                    Object.DestroyImmediate(liveTarget);
             }
         }
 
@@ -100,6 +109,8 @@ namespace Unity2Foxglove.Tests.PlayMode
                 DeliverJson("foxglove.SceneUpdate", "/scene", "{\"entities\":[{\"id\":\"plan230_contention_frame\",\"cubes\":[{\"pose\":{\"position\":{\"x\":2}}}]}]}", 2, 30);
 
                 Assert.That(CountLogs("Pose ownership contention skipped"), Is.EqualTo(1));
+                Assert.That(CountLogs("Pose ownership contention skipped", LogType.Log), Is.EqualTo(1));
+                Assert.That(CountLogs("Pose ownership contention skipped", LogType.Warning), Is.EqualTo(0));
                 Assert.That(CountLogs("topic='/scene'"), Is.EqualTo(1));
                 Assert.That(CountLogs("schema='foxglove.SceneUpdate'"), Is.EqualTo(1));
                 Assert.That(CountLogs("[Foxglove Replay Pose Trace]"), Is.EqualTo(0));
@@ -122,13 +133,6 @@ namespace Unity2Foxglove.Tests.PlayMode
                 1,
                 Encoding.UTF8.GetBytes(json),
                 sessionId));
-        }
-
-        private static void AssignSerializedValue(object target, string name, object value)
-        {
-            var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, "Missing field " + name);
-            field.SetValue(target, value);
         }
 
         private int CountWarnings(string text)
