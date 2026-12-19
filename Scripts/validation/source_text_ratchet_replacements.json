@@ -2701,15 +2701,15 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_11Validation.cs",
       "validation_flag": "--phase164-11",
       "class": "C",
-      "base_signature": "dfb59663fd2b0ccfd7487d83353c9587c37b1745c411f8a8e90660641ebbafb7",
-      "head_signature": "938af463d0b1fad1f815dc18d1c1fa5a12c5feb974b135a57aa6e8d8437293f6",
-      "reason": "Retire 2 covered source predicates (16 to 14 Class C records).",
-      "replacement": "Behavior coverage is provided by ReplayEngineTick.",
+      "base_signature": "938af463d0b1fad1f815dc18d1c1fa5a12c5feb974b135a57aa6e8d8437293f6",
+      "head_signature": "a22f3f947c2c42cae414a5f2cc570296bd8f66827603a7df0f328b8729227af0",
+      "reason": "Plan 230 R1 retires six pending-queue source predicates after direct runtime behavior coverage.",
+      "replacement": "Plan230McapReplayContractBehaviorTests pending queue sort behavior.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapReaderAndReplayLoadTests.cs",
-          "sha256": "4aa5374fa7cb4c0a07b7569b5f1e41a682f56ffd4376a2ac476c402ba0c21ec4",
-          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.McapReaderAndReplayLoadTests.ReplayEngineTick",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/Plan230McapReplayContractBehaviorTests.cs",
+          "sha256": "ecc15f10d7491afc49645c977c7e4f242b4ea17a50a3f4740b39f01fbfda0248",
+          "test": "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.PendingQueueSortTracksNewMessagesWithoutRedundantComparison",
           "lane": "sdk-xunit"
         }
       ]
@@ -2718,10 +2718,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_11Validation.cs",
       "validation_flag": "--phase164-11",
       "class": "HARNESS",
-      "base_signature": "800d72b934dc50f144bac695a7329136e72c868add42878acd1db7f60caebf14",
-      "head_signature": "3ef01ef250196f3b948d159687e99f970f77fff52e05f76e32a09759928c45b3",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "3ef01ef250196f3b948d159687e99f970f77fff52e05f76e32a09759928c45b3",
+      "head_signature": "ebc1aedc69a7e96491ab80cee34dd861788ea1e67af11903217633a15421e855",
+      "reason": "Plan 230 R1 binds the updated Phase164-11 validation harness after retiring pending-queue source readers.",
+      "replacement": "Retained Phase164-11 validation harness with direct pending queue contract coverage."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs",
