@@ -135,12 +135,18 @@ namespace Unity.FoxgloveSDK.Editor
 
             if (!VerifyOpenedObject(handle, "directory", out identity, out reason))
                 return false;
-            if (TryGetFinalPath(handle, out finalPath))
+            if (!GetVolumeInformationByHandleW(
+                    handle, IntPtr.Zero, 0, IntPtr.Zero, IntPtr.Zero, out var volumeFlags, IntPtr.Zero, 0)
+                || (volumeFlags & FilePersistentAcls) == 0)
+                reason = "The temporary path is on a file system without access permissions.";
+            else if (TryGetFinalPath(handle, out finalPath))
                 return true;
+            else
+                reason = "The private directory path could not be resolved.";
 
             handle.Dispose();
             handle = null;
-            reason = "The private directory path could not be resolved.";
+            RemoveDirectoryW(fullPath);
             return false;
         }
 

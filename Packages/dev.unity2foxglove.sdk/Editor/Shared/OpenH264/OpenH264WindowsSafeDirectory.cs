@@ -66,6 +66,29 @@ namespace Unity.FoxgloveSDK.Editor
             return true;
         }
 
+        /// <summary>Empties this held private directory, then releases and removes it.</summary>
+        /// <remarks>The removal after the release is not recursive, so a replacement directory keeps its contents.</remarks>
+        internal void DeletePrivate(string finalPath, Action afterRelease = null)
+        {
+            try
+            {
+                foreach (var entry in new DirectoryInfo(finalPath).GetFileSystemInfos())
+                {
+                    if (entry is DirectoryInfo child)
+                        child.Delete(recursive: true);
+                    else
+                        entry.Delete();
+                }
+            }
+            finally
+            {
+                Dispose();
+            }
+
+            afterRelease?.Invoke();
+            Directory.Delete(finalPath);
+        }
+
         /// <summary>Creates a verified child directory.</summary>
         internal bool TryCreateDirectory(
             string name,

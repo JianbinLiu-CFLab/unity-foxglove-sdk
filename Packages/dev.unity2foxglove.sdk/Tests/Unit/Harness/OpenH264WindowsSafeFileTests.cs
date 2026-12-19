@@ -424,6 +424,63 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        [WindowsSafeFileFact]
+        /// <summary>Cleanup removes the private directory with its contents.</summary>
+        public void DeletePrivateRemovesDirectoryAndContents()
+        {
+            var fixture = CreateFixture("private-delete");
+            try
+            {
+                var path = CreatePrivateWithContents(fixture, out var directory);
+
+                directory.DeletePrivate(path);
+
+                Assert.False(Directory.Exists(path));
+            }
+            finally
+            {
+                fixture.Dispose();
+            }
+        }
+
+        [WindowsSafeFileFact]
+        /// <summary>Cleanup never deletes the contents of a directory that replaced the private one.</summary>
+        public void DeletePrivateKeepsContentsOfReplacementDirectory()
+        {
+            var fixture = CreateFixture("private-swap");
+            try
+            {
+                var path = CreatePrivateWithContents(fixture, out var directory);
+                var kept = Path.Combine(path, "kept.txt");
+
+                Assert.Throws<IOException>(() => directory.DeletePrivate(path, () =>
+                {
+                    Directory.Move(path, path + ".moved");
+                    Directory.CreateDirectory(path);
+                    File.WriteAllText(kept, "kept");
+                }));
+
+                Assert.Equal("kept", File.ReadAllText(kept));
+            }
+            finally
+            {
+                fixture.Dispose();
+            }
+        }
+
+        /// <summary>Creates a held private directory that contains a file and a nested file.</summary>
+        private static string CreatePrivateWithContents(Fixture fixture, out OpenH264WindowsSafeDirectory directory)
+        {
+            Assert.True(
+                OpenH264WindowsSafeDirectory.TryCreatePrivate(
+                    Path.Combine(fixture.Root, "private"), out directory, out var path, out var reason),
+                reason);
+            File.WriteAllText(Path.Combine(path, "build.cmd"), "probe");
+            Directory.CreateDirectory(Path.Combine(path, "nested"));
+            File.WriteAllText(Path.Combine(path, "nested", "file.obj"), "probe");
+            return path;
+        }
+
         /// <summary>Asserts that access is granted to the owner and SYSTEM and to nobody else.</summary>
         private static void AssertOwnerAndSystemOnly(FileSystemSecurity security, bool expectProtected)
         {

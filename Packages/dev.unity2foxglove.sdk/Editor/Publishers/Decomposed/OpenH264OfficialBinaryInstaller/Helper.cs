@@ -129,18 +129,16 @@ namespace Unity.FoxgloveSDK.Editor
             }
             finally
             {
-                lockedBuildDirectory.Dispose();
-                DeleteBuildDirectory(buildDirectory);
+                DeleteBuildDirectory(lockedBuildDirectory, buildDirectory);
             }
         }
 
         /// <summary>Deletes the private build directory; a failure is only a warning.</summary>
-        private static void DeleteBuildDirectory(string path)
+        private static void DeleteBuildDirectory(OpenH264WindowsSafeDirectory directory, string path)
         {
             try
             {
-                if (Directory.Exists(path))
-                    Directory.Delete(path, recursive: true);
+                directory.DeletePrivate(path);
             }
             catch (Exception ex)
             {
