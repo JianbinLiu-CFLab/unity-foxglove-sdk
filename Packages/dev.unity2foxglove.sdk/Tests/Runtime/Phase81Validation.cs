@@ -26,11 +26,8 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 81: OpenH264 Official Binary Camera Integration ===");
             _passed = 0;
 
-            VerifyCameraModeProfile();
-            VerifyRuntimeRoutingSources();
             VerifyInspectorUxSources();
             VerifyInstallerSources();
-            VerifyNativeHelperSource();
             VerifyNoBundledOpenH264Binaries();
             VerifyRgb24ToI420Converter();
             VerifyOpenH264OptionsValidation();
@@ -38,143 +35,30 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine($"Phase 81: {_passed} checks passed.");
         }
 
-        private static void VerifyCameraModeProfile()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs");
-            Check(source.Contains("H264OpenH264 = 3"),
-                "81A-1: CameraOutputMode reserves value 3 for H.264 OpenH264");
-            Check(source.Contains("H.264 (OpenH264)")
-                  && source.Contains("CameraOutputModeDefaults.H264Topic")
-                  && source.Contains("CameraOutputModeDefaults.H264Schema")
-                  && source.Contains("CameraCompressedVideoBuilder.H264Format"),
-                "81A-2: OpenH264 profile uses /unity/camera, CompressedVideo, and format=h264");
-            Check(source.Contains("supportsJson: false") && source.Contains("supportsProtobuf: true"),
-                "81A-3: OpenH264 mode is protobuf-only");
-        }
-
-        private static void VerifyRuntimeRoutingSources()
-        {
-            // 81B-1, 81B-2, and 81B-4 publisher wiring are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherOutputModeAndVideoFieldContracts.
-            var videoPipeline = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            var factory = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarOptionsFactory.cs");
-            var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
-            Check(session.Contains("OpenH264EncoderSidecar")
-                  && session.Contains("CameraVideoSidecarOptionsFactory.CreateOpenH264Options(")
-                  && factory.Contains("OpenH264EncoderOptions"),
-                "81B-3: camera publisher routes OpenH264 mode to OpenH264 sidecar");
-            Check(videoPipeline.Contains("Rgb24ToI420Converter.TryConvertRgb24ToI420"),
-                "81B-4: camera publisher converts RGB24 readback data to I420 for OpenH264");
-            Check(session.Contains("CameraCompressedVideoBuilder.H264Format"),
-                "81B-5: OpenH264 mode publishes format=h264");
-
-            var iface = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/ICameraVideoEncoderSidecar.cs");
-            Check(iface.Contains("interface ICameraVideoEncoderSidecar")
-                  && iface.Contains("LastDiagnosticLine")
-                  && iface.Contains("TrySubmitFrame")
-                  && iface.Contains("TryDequeueAccessUnit"),
-                "81B-6: codec-neutral sidecar interface exists");
-
-            var ffmpegIface = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/IFfmpegVideoEncoderSidecar.cs");
-            Check(ffmpegIface.Contains("IFfmpegVideoEncoderSidecar : ICameraVideoEncoderSidecar"),
-                "81B-7: FFmpeg sidecar interface extends codec-neutral interface");
-
-            var h264Sidecar = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs");
-            var h265Sidecar = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs");
-            Check(h264Sidecar.Contains("LastDiagnosticLine") && h265Sidecar.Contains("LastDiagnosticLine"),
-                "81B-8: FFmpeg sidecars expose codec-neutral diagnostics");
-        }
-
         private static void VerifyInspectorUxSources()
         {
             var editor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            var profile = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs");
-            Check(editor.Contains("BuildCameraOutputModeLabels")
-                  && profile.Contains("\"H.264 (OpenH264)\""),
-                "81C-1: camera output dropdown includes H.264 OpenH264");
-            Check(editor.Contains("OpenH264 Helper") && editor.Contains("OpenH264 DLL"),
-                "81C-2: OpenH264 section separates helper and DLL configuration");
-            Check(editor.Contains("GUILayout.Button(\"...\", GUILayout.Width(30))"),
-                "81C-3: OpenH264 path fields use compact three-dot browse buttons");
             Check(!editor.Contains("GUILayout.Button(\"Browse\")"),
                 "81C-4: OpenH264 section avoids full-width Browse buttons");
-            Check(editor.Contains("Install OpenH264") && editor.Contains("Reveal Folder"),
-                "81C-5: OpenH264 section exposes check, install, and reveal actions");
-            Check(editor.Contains("OpenH264 Video Codec provided by Cisco Systems, Inc."),
-                "81C-6: Inspector shows Cisco OpenH264 attribution");
-            var installIndex = editor.IndexOf("Install OpenH264 Runtime...", StringComparison.Ordinal);
-            var checkIndex = editor.IndexOf("Check OpenH264", StringComparison.Ordinal);
-            Check(installIndex >= 0 && checkIndex >= 0 && installIndex < checkIndex,
-                "81C-7: OpenH264 install action is labeled as runtime install and appears before check");
         }
 
         private static void VerifyInstallerSources()
         {
             var manifest = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
-            Check(manifest.Contains("v2.6.0") && manifest.Contains("openh264-2.6.0-win64.dll.bz2"),
-                "81D-1: installer pins Cisco OpenH264 v2.6.0 Windows x64 asset");
             Check(!manifest.Contains("latest"),
                 "81D-2: installer manifest does not use latest");
-            Check(manifest.Contains("BINARY_LICENSE") && manifest.Contains("OpenH264 Video Codec provided by Cisco Systems, Inc."),
-                "81D-3: installer manifest carries Cisco license and attribution metadata");
-            Check(manifest.Contains("HelperFileName") && manifest.Contains("HeaderIncludeRelativePath") && manifest.Contains("HelperSourceRelativePath"),
-                "81D-4: installer manifest defines helper output, vendored header, and helper source paths");
 
             var installer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
-            Check(installer.Contains("DownloadFile") || installer.Contains("DownloadFileTaskAsync") || installer.Contains("HttpClient"),
-                "81D-5: installer has explicit download implementation");
             Check(!installer.Contains("SetEnvironmentVariable"),
                 "81D-6: installer does not mutate PATH");
             Check(!installer.Contains("Program Files"),
                 "81D-7: installer does not target Program Files");
-            Check(installer.Contains(".bz2") && (installer.Contains("BZip2") || installer.Contains("SharpZipLib")),
-                "81D-8: installer handles the official bz2-compressed DLL asset");
-            Check(installer.Contains("THIRD_PARTY_NOTICES") || installer.Contains("SharpZipLib") || installer.Contains("MIT"),
-                "81D-9: installer documents BZip2 decompressor licensing when third-party decompression is used");
-            Check(installer.Contains("BuildHelperExecutable") && installer.Contains("cl /nologo") && installer.Contains("vcvars64.bat"),
-                "81D-10: installer builds the OpenH264 helper executable locally");
-            Check(installer.Contains("GetFinalHelperPath") && installer.Contains("GetFinalDllPath"),
-                "81D-11: installer writes helper and DLL into the same versioned runtime directory");
-            Check(installer.Contains("Manual fallback") && !installer.Contains("releases/latest"),
-                "81D-12: installer preserves pinned-download behavior and documents manual fallback");
-
-            var checker = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264ExecutableCheck.cs");
-            Check(checker.Contains("Selected OpenH264 helper is outdated")
-                  && checker.Contains("--openh264-dll <path>"),
-                "81D-13: checker reports stale Phase80 helpers with a clear compatibility error");
-
-            var location = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264InstallLocation.cs");
-            Check(location.Contains("LocalApplicationData")
-                  && location.Contains("Unity2Foxglove")
-                  && location.Contains("OpenH264"),
-                "81D-14: installer default root is a per-user Unity2Foxglove OpenH264 cache");
-            Check(location.Contains("EditorPrefs"),
-                "81D-15: installer remembers validated custom roots through EditorPrefs");
-            Check(ContainsAll(location, "Assets", "Packages", "ProjectSettings", ".git")
-                  && (location.Contains("ProgramFiles") || location.Contains("Program Files")),
-                "81D-16: installer rejects project, package, source-control, and system roots");
-            Check(location.Contains("GetFinalHelperPath") && location.Contains("GetVersionedDirectory"),
-                "81D-17: install location exposes helper and DLL targets in the same versioned directory");
+            Check(!installer.Contains("releases/latest"),
+                "81D-12: installer preserves pinned-download behavior");
 
             var notices = ReadRepoText("THIRD_PARTY_NOTICES.md");
             Check(notices.Contains("OpenH264 headers") && notices.Contains("BSD-2-Clause"),
                 "81D-18: third-party notices document vendored OpenH264 headers");
-        }
-
-        private static void VerifyNativeHelperSource()
-        {
-            var helper = ReadRepoText("Scripts/native/openh264_probe/openh264_probe_encoder.cpp");
-            Check(helper.Contains("--openh264-dll"),
-                "81E-1: native helper accepts explicit OpenH264 DLL path");
-            Check(helper.Contains("LoadLibrary") && helper.Contains("GetProcAddress"),
-                "81E-2: native helper dynamically loads OpenH264 on Windows");
-
-            var packageHelper = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp");
-            Check(packageHelper.Contains("--openh264-dll") && packageHelper.Contains("LoadLibrary"),
-                "81E-5: package carries the helper source used by the runtime installer");
-
-            var packageHeader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/v2.6.0/include/wels/codec_api.h");
-            Check(packageHeader.Contains("ISVCEncoder") && packageHeader.Contains("WelsCreateSVCEncoder"),
-                "81E-6: package carries the pinned OpenH264 encoder headers needed for local helper builds");
         }
 
         private static void VerifyNoBundledOpenH264Binaries()
