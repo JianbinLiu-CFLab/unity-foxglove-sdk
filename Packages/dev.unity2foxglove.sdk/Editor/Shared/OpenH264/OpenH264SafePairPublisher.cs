@@ -15,14 +15,14 @@ namespace Unity.FoxgloveSDK.Editor
 
         /// <summary>Publishes a verified staged DLL and a staged helper through journaled renames inside one directory.</summary>
         /// <remarks>
-        /// Takes ownership of <paramref name="stagedDll"/>. Any failure runs <see cref="TryRecover"/>, which restores the
-        /// old pair before commit and finishes the new pair after it. Consumers may observe an intermediate pair between
-        /// the DLL and helper renames.
+        /// Takes ownership of <paramref name="stagedDll"/> and <paramref name="stagedHelper"/>. Any failure runs
+        /// <see cref="TryRecover"/>, which restores the old pair before commit and finishes the new pair after it.
+        /// Consumers may observe an intermediate pair between the DLL and helper renames.
         /// </remarks>
         internal static void Publish(
             OpenH264WindowsSafeDirectory directory,
             OpenH264WindowsSafeFile stagedDll,
-            string stagedHelperName,
+            OpenH264WindowsSafeFile stagedHelper,
             string dllName,
             string helperName,
             string[] stagingNames,
@@ -45,14 +45,15 @@ namespace Unity.FoxgloveSDK.Editor
                 stagedDll.Dispose();
 
                 Record(directory, OpenH264InstallJournalState.HelperPublished, dllOriginal, helperOriginal, afterJournal);
-                using (var stagedHelper = Open(directory, stagedHelperName))
-                    Require(stagedHelper.RenameTo(directory, helperName, replaceExisting: false, out var helperReason), helperReason);
+                Require(stagedHelper.RenameTo(directory, helperName, replaceExisting: false, out var helperReason), helperReason);
+                stagedHelper.Dispose();
 
                 Record(directory, OpenH264InstallJournalState.Committed, dllOriginal, helperOriginal, afterJournal);
             }
             catch
             {
                 stagedDll.Dispose();
+                stagedHelper.Dispose();
                 TryRecover(directory, dllName, helperName, stagingNames, out _);
                 throw;
             }

@@ -46,6 +46,49 @@ namespace Unity.FoxgloveSDK.Editor
             return true;
         }
 
+        /// <summary>Creates a locked directory that other accounts cannot access and returns its resolved path.</summary>
+        internal static bool TryCreatePrivate(
+            string path,
+            out OpenH264WindowsSafeDirectory directory,
+            out string finalPath,
+            out string reason)
+        {
+            directory = null;
+            if (!OpenH264WindowsNativeApi.TryCreatePrivateDirectory(
+                    path,
+                    out var handle,
+                    out var identity,
+                    out finalPath,
+                    out reason))
+                return false;
+
+            directory = new OpenH264WindowsSafeDirectory(handle, identity);
+            return true;
+        }
+
+        /// <summary>Empties this held private directory, then releases and removes it.</summary>
+        /// <remarks>The removal after the release is not recursive, so a replacement directory keeps its contents.</remarks>
+        internal void DeletePrivate(string finalPath, Action afterRelease = null)
+        {
+            try
+            {
+                foreach (var entry in new DirectoryInfo(finalPath).GetFileSystemInfos())
+                {
+                    if (entry is DirectoryInfo child)
+                        child.Delete(recursive: true);
+                    else
+                        entry.Delete();
+                }
+            }
+            finally
+            {
+                Dispose();
+            }
+
+            afterRelease?.Invoke();
+            Directory.Delete(finalPath);
+        }
+
         /// <summary>Creates a verified child directory.</summary>
         internal bool TryCreateDirectory(
             string name,
