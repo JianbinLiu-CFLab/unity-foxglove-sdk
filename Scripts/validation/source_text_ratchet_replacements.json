@@ -2702,9 +2702,9 @@
       "validation_flag": "--phase164-11",
       "class": "C",
       "base_signature": "938af463d0b1fad1f815dc18d1c1fa5a12c5feb974b135a57aa6e8d8437293f6",
-      "head_signature": "a22f3f947c2c42cae414a5f2cc570296bd8f66827603a7df0f328b8729227af0",
-      "reason": "Plan 230 R1 retires six pending-queue source predicates after direct runtime behavior coverage.",
-      "replacement": "Plan230McapReplayContractBehaviorTests pending queue sort behavior.",
+      "head_signature": "761f4727ab73779f78252adf1e3435a7721b128dde9e6a5c10b09f38d06cb606",
+      "reason": "Plan 230 R1 retires four pending-queue source predicates after preserving engine wiring and direct queue behavior coverage.",
+      "replacement": "Plan230McapReplayContractBehaviorTests pending queue sort behavior with retained engine wiring guard.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/Plan230McapReplayContractBehaviorTests.cs",
@@ -2719,8 +2719,8 @@
       "validation_flag": "--phase164-11",
       "class": "HARNESS",
       "base_signature": "3ef01ef250196f3b948d159687e99f970f77fff52e05f76e32a09759928c45b3",
-      "head_signature": "ebc1aedc69a7e96491ab80cee34dd861788ea1e67af11903217633a15421e855",
-      "reason": "Plan 230 R1 binds the updated Phase164-11 validation harness after retiring pending-queue source readers.",
+      "head_signature": "c3cff6fba9a1a795712c73867f6902140b26b375198d00d061d74410c9b736c8",
+      "reason": "Plan 230 R1 binds the Phase164-11 harness after retaining the replay engine wiring guard.",
       "replacement": "Retained Phase164-11 validation harness with direct pending queue contract coverage."
     },
     {
