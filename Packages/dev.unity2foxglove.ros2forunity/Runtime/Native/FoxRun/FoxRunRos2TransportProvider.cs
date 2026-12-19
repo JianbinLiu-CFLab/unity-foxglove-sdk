@@ -125,10 +125,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             return true;
         }
 
-        private void Awake() => EnsureAttached();
+        private void Awake()
+        {
+            InvalidateNativeOutputPolicy();
+            EnsureAttached();
+        }
 
         private void OnEnable()
         {
+            InvalidateNativeOutputPolicy();
             if (!EnsureAttached())
                 return;
             ResumeActiveSessionIfPresent();
@@ -148,6 +153,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             {
                 if (!ReferenceEquals(_manager, manager))
                 {
+                    InvalidateNativeOutputPolicy();
                     if (!DetachUnderLifecycleLock())
                         return false;
                     _manager = manager;
@@ -178,6 +184,13 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     _manager.RegisterFoxRunTransportProvider(this);
                 return true;
             }
+        }
+
+        private static void InvalidateNativeOutputPolicy()
+        {
+#if UNITY_5_3_OR_NEWER
+            Ros2NativeOutputPolicy.Invalidate();
+#endif
         }
 
         private void ResumeActiveSessionIfPresent()
@@ -291,6 +304,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         private void Detach()
         {
+            InvalidateNativeOutputPolicy();
             lock (_lifecycleGate)
             {
                 DetachUnderLifecycleLock();

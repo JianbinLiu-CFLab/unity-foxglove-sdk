@@ -22,13 +22,24 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     {
         private static FoxgloveManager _manager;
         private static FoxRunRos2TransportProvider _provider;
+        private static FoxgloveManager[] _managers;
+        private static bool _cacheValid;
+        private static int _negativeCacheFrame = -1;
 
         [RuntimeInitializeOnLoadMethod(
             RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
         {
+            Invalidate();
+        }
+
+        internal static void Invalidate()
+        {
             _manager = null;
             _provider = null;
+            _managers = null;
+            _cacheValid = false;
+            _negativeCacheFrame = -1;
         }
 
         /// <summary>
@@ -39,25 +50,101 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         {
             get
             {
-                if (_manager == null)
+                if (_cacheValid)
                 {
-                    _manager =
-                        Object.FindFirstObjectByType<FoxgloveManager>();
-                    _provider = null;
+                    if (_manager != null
+                        && _manager.isActiveAndEnabled
+                        && _provider != null
+                        && _provider.isActiveAndEnabled
+                        && _provider.LifecycleState
+                            != FoxRunTransportLifecycleState.Unavailable)
+                        return true;
+                    Invalidate();
                 }
 
-                if (_manager == null)
-                    return true;
-
-                if (_provider == null)
+                if (_negativeCacheFrame == Time.frameCount)
                 {
-                    _provider =
-                        _manager.GetComponent<
+                    if (_managers != null)
+                    {
+                        for (var index = 0; index < _managers.Length; index++)
+                        {
+                            var manager = _managers[index];
+                            if (manager == null || !manager.isActiveAndEnabled)
+                                continue;
+
+                            var provider = manager.GetComponent<
+                                FoxRunRos2TransportProvider>();
+                            if (provider != null
+                                && provider.isActiveAndEnabled
+                                && provider.LifecycleState
+                                    != FoxRunTransportLifecycleState.Unavailable)
+                            {
+                                _manager = manager;
+                                _provider = provider;
+                                _cacheValid = true;
+                                return true;
+                            }
+                        }
+                    }
+
+                    return false;
+                }
+
+                if (_managers != null)
+                {
+                    for (var index = 0; index < _managers.Length; index++)
+                    {
+                        var manager = _managers[index];
+                        if (manager == null || !manager.isActiveAndEnabled)
+                            break;
+
+                        var provider = manager.GetComponent<
                             FoxRunRos2TransportProvider>();
+                        if (provider != null
+                            && provider.isActiveAndEnabled
+                            && provider.LifecycleState
+                                != FoxRunTransportLifecycleState.Unavailable)
+                        {
+                            _manager = manager;
+                            _provider = provider;
+                            _cacheValid = true;
+                            return true;
+                        }
+                    }
                 }
 
-                return _provider != null
-                       && _provider.isActiveAndEnabled;
+                var managers = Object.FindObjectsByType<FoxgloveManager>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None);
+
+                if (managers.Length == 0)
+                {
+                    Invalidate();
+                    return true;
+                }
+
+                _managers = managers;
+                for (var index = 0; index < managers.Length; index++)
+                {
+                    if (!managers[index].isActiveAndEnabled)
+                        continue;
+
+                    var provider = managers[index].GetComponent<
+                        FoxRunRos2TransportProvider>();
+                    if (provider != null
+                        && provider.isActiveAndEnabled
+                        && provider.LifecycleState
+                            != FoxRunTransportLifecycleState.Unavailable)
+                    {
+                        _manager = managers[index];
+                        _provider = provider;
+                        _cacheValid = true;
+                        return true;
+                    }
+                }
+
+                _negativeCacheFrame = Time.frameCount;
+                return false;
             }
         }
     }
