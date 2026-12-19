@@ -117,15 +117,22 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
                 return configured;
 
             var path = Path.GetFullPath(configured);
+            if (!OperatingSystem.IsWindows() ||
+                !string.Equals(Path.GetFileName(path), "rerun.exe", StringComparison.OrdinalIgnoreCase))
+                return path;
+
             var directory = Directory.GetParent(path);
             if (directory != null && string.Equals(directory.Name, "Scripts", StringComparison.OrdinalIgnoreCase))
             {
                 var environmentRoot = directory.Parent;
-                if (environmentRoot != null)
+                if (environmentRoot != null && File.Exists(Path.Combine(environmentRoot.FullName, "python.exe")))
                 {
                     var native = Path.Combine(environmentRoot.FullName, "Lib", "site-packages", "rerun_sdk", "rerun_cli", Path.GetFileName(path));
                     if (File.Exists(native))
+                    {
+                        Console.WriteLine($"RERUN_TEST_CLI_RESOLVED={native}");
                         return native;
+                    }
                 }
             }
 
