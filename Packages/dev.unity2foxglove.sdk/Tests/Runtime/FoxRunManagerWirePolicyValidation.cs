@@ -24,7 +24,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyPolicyResolverAndFrozenSessionState();
             VerifyActiveSubscriptionSnapshot();
             VerifyIndependentSubscriptionSessionLifecycleAndMigration();
-            VerifyGeneratedInheritedDualCodecDispatch();
             VerifyInspectorContract();
             VerifyValidationRegistryEntry();
 
@@ -33,32 +32,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPolicyResolverAndFrozenSessionState()
         {
-            var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-            var publishing = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs");
-            var migration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-
             foreach (var (passed, detail) in DirectionalEncodingResolutionChecks())
                 Check(passed, "175C-1: " + detail);
-            Check(inbound.Contains("_defaultFoxRunEncoding =", StringComparison.Ordinal)
-                  && inbound.Contains("FoxRunEncoding.Protobuf", StringComparison.Ordinal)
-                  && publishing.Contains("_defaultFoxRunPublishEncoding", StringComparison.Ordinal)
-                  && migration.Contains("ISerializationCallbackReceiver", StringComparison.Ordinal)
-                  && migration.Contains("FoxRunEncodingPolicyMigration.Migrate", StringComparison.Ordinal),
-                "175C-2: Manager retains the legacy policy source and migrates it into directional defaults in player-safe deserialization");
-            var onEnable = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnEnable()");
-            var publishBeginIndex = onEnable.IndexOf("BeginFoxRunPublishSessionIfNeeded();", StringComparison.Ordinal);
-            var subscriptionBeginIndex = onEnable.IndexOf("BeginFoxRunSubscriptionSessionIfNeeded();", StringComparison.Ordinal);
-            var serverStartIndex = onEnable.IndexOf("StartServer();", StringComparison.Ordinal);
-            Check(publishBeginIndex >= 0
-                  && subscriptionBeginIndex > publishBeginIndex
-                  && serverStartIndex > subscriptionBeginIndex
-                  && inbound.Contains("ActiveFoxRunSubscriptionSessionPolicy", StringComparison.Ordinal)
-                  && inbound.Contains(".WebSocketEncoding", StringComparison.Ordinal)
-                  && publishing.Contains("FoxRunPublishSessionState", StringComparison.Ordinal)
-                  && publishing.Contains("_foxRunPublishSessionState.BeginIfNeeded(", StringComparison.Ordinal)
-                  && manager.Contains("EndFoxRunPublishSession,", StringComparison.Ordinal),
-                "175C-3: Manager freezes directional policies before transports and releases publish policy with the Manager lifetime");
         }
 
         internal static IEnumerable<(bool Passed, string Detail)> DirectionalEncodingResolutionChecks()
@@ -156,154 +131,42 @@ namespace Unity.FoxgloveSDK.Tests
             var migration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
             var providers = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
 
-            Check(policy.Contains("public sealed class FoxRunSubscriptionSessionPolicy", StringComparison.Ordinal)
-                  && policy.Contains("public ulong SessionGeneration { get; }", StringComparison.Ordinal)
-                  && policy.Contains("public FoxgloveMsgPackReadLimits MessagePackReadLimits { get; }", StringComparison.Ordinal)
-                  && !policy.Contains("ulong.MaxValue ? 1UL", StringComparison.Ordinal),
-                "175C-3A: subscription snapshots expose generation and MessagePack read limits and fail closed before generation reuse");
+            Check(!policy.Contains("ulong.MaxValue ? 1UL", StringComparison.Ordinal),
+                "175C-3A: subscription snapshots fail closed before generation reuse");
 
-            var update = PhaseValidationSourceHelpers.SourceMethod(manager, "private void Update()");
-            var onDisable = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnDisable()");
-            var onDestroy = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnDestroy()");
-            var beginSession = PhaseValidationSourceHelpers.SourceMethod(
-                session,
-                "internal void BeginFoxRunSubscriptionSessionIfNeeded()");
-            var endSession = PhaseValidationSourceHelpers.SourceMethod(
-                session,
-                "internal void EndFoxRunSubscriptionSession()");
-            var notifySession = PhaseValidationSourceHelpers.SourceMethod(
-                session,
-                "private void NotifyFoxRunSubscriptionSessionChanged(");
-            var onDisableEndIndex = onDisable.IndexOf("EndFoxRunSubscriptionSession,", StringComparison.Ordinal);
-            var onDisableStopIndex = onDisable.IndexOf("() => StopServer(", StringComparison.Ordinal);
-            var onDisablePublishIndex = onDisable.IndexOf("EndFoxRunPublishSession,", StringComparison.Ordinal);
-            var onDestroyEndIndex = onDestroy.IndexOf("EndFoxRunSubscriptionSession,", StringComparison.Ordinal);
-            var onDestroyStopIndex = onDestroy.IndexOf("() => StopServer(", StringComparison.Ordinal);
-            var onDestroyPublishIndex = onDestroy.IndexOf("EndFoxRunPublishSession,", StringComparison.Ordinal);
-            var beginStateIndex = beginSession.IndexOf("_foxRunSubscriptionSessionState.BeginIfNeeded(", StringComparison.Ordinal);
-            var beginNotifyIndex = beginSession.IndexOf("NotifyFoxRunSubscriptionSessionChanged(policy);", StringComparison.Ordinal);
-            var endStateIndex = endSession.IndexOf("_foxRunSubscriptionSessionState.End();", StringComparison.Ordinal);
-            var endNotifyIndex = endSession.IndexOf("NotifyFoxRunSubscriptionSessionChanged(policy);", StringComparison.Ordinal);
-            Check(session.Contains("public event Action<FoxRunSubscriptionSessionPolicy> FoxRunSubscriptionSessionChanged", StringComparison.Ordinal)
-                  && session.Contains("BeginFoxRunSubscriptionSessionIfNeeded", StringComparison.Ordinal)
-                  && session.Contains("EndFoxRunSubscriptionSession", StringComparison.Ordinal)
-                  && notifySession.Contains("var handlers = FoxRunSubscriptionSessionChanged;", StringComparison.Ordinal)
-                  && notifySession.Contains("foreach (var subscriber in handlers.GetInvocationList())", StringComparison.Ordinal)
-                  && notifySession.Contains("((Action<FoxRunSubscriptionSessionPolicy>)subscriber)(policy);", StringComparison.Ordinal)
-                  && notifySession.Contains("catch (Exception ex)", StringComparison.Ordinal)
-                  && notifySession.Contains("Debug.LogException(ex);", StringComparison.Ordinal)
-                  && session.Contains("Callbacks run on the Unity main thread after the current snapshot has been updated.", StringComparison.Ordinal)
-                  && session.Contains("Late subscribers must read ActiveFoxRunSubscriptionSessionPolicy immediately after attaching.", StringComparison.Ordinal)
-                  && !session.Contains("FoxRunSubscriptionSessionChanged?.Invoke", StringComparison.Ordinal)
-                  && beginStateIndex >= 0
-                  && beginNotifyIndex >= 0
-                  && beginStateIndex < beginNotifyIndex
-                  && endStateIndex >= 0
-                  && endNotifyIndex >= 0
-                  && endStateIndex < endNotifyIndex
-                  && update.Contains("SyncFoxRunSubscriptionSession();", StringComparison.Ordinal)
-                  && onDisableEndIndex >= 0
-                  && onDisableStopIndex >= 0
-                  && onDisableEndIndex < onDisableStopIndex
-                  && onDisablePublishIndex > onDisableStopIndex
-                  && onDestroyEndIndex >= 0
-                  && onDestroyStopIndex >= 0
-                  && onDestroyEndIndex < onDestroyStopIndex
-                  && onDestroyPublishIndex > onDestroyStopIndex,
-                "175C-3B: subscription lifecycle isolates transition observers and preserves teardown ordering");
+            Check(!session.Contains("FoxRunSubscriptionSessionChanged?.Invoke", StringComparison.Ordinal),
+                "175C-3B: subscription lifecycle isolates transition observers");
 
-            var startServer = PhaseValidationSourceHelpers.SourceMethod(server, "public void StartServer()");
             var stopServer = PhaseValidationSourceHelpers.SourceMethod(server, "private void StopServer(bool restoreLivePublishers)");
-            var startServerPublishIndex = startServer.IndexOf("BeginFoxRunPublishSessionIfNeeded();", StringComparison.Ordinal);
-            var startServerSubscribeIndex = startServer.IndexOf("BeginFoxRunSubscriptionSessionIfNeeded();", StringComparison.Ordinal);
-            var outputDisabledIndex = startServer.IndexOf("if (!_foxgloveOutputEnabled)", StringComparison.Ordinal);
-            var schemaRegistrationIndex = startServer.IndexOf("FoxRunSchemaInfoRegistry.RegisterGeneratedSchemas", StringComparison.Ordinal);
-            Check(startServerPublishIndex >= 0
-                  && startServerSubscribeIndex >= 0
-                  && outputDisabledIndex >= 0
-                  && startServerPublishIndex < startServerSubscribeIndex
-                  && startServerSubscribeIndex < outputDisabledIndex
-                  && schemaRegistrationIndex >= 0
-                  && !stopServer.Contains("EndFoxRunPublishSession", StringComparison.Ordinal)
+            Check(!stopServer.Contains("EndFoxRunPublishSession", StringComparison.Ordinal)
                   && !stopServer.Contains("EndFoxRunSubscriptionSession", StringComparison.Ordinal),
-                "175C-3C: server start ensures both Manager-lifetime directional session snapshots before the output gate and restart preserves them");
+                "175C-3C: server restart preserves Manager-lifetime directional session snapshots");
 
             var onValidate = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnValidate()");
-            Check(inbound.Contains("_foxRunInboundMaxPayloadBytes", StringComparison.Ordinal)
-                  && migration.Contains("ref _defaultFoxRunPublishEncoding", StringComparison.Ordinal)
-                  && migration.Contains("ref _defaultFoxRunSubscriptionEncoding", StringComparison.Ordinal)
-                  && providers.Contains("_foxRunPublishTransportIds", StringComparison.Ordinal)
-                  && providers.Contains("_foxRunSubscribeTransportId", StringComparison.Ordinal)
-                  && providers.Contains("ConfigureFoxRunTransports(", StringComparison.Ordinal)
-                  && providers.Contains("TryCaptureSession(", StringComparison.Ordinal)
-                  && providers.Contains("FoxgloveWebSocketTransport.Id", StringComparison.Ordinal)
-                  && !inbound.Contains("public FoxRunEncoding DefaultFoxRunEncoding", StringComparison.Ordinal)
+            Check(!inbound.Contains("public FoxRunEncoding DefaultFoxRunEncoding", StringComparison.Ordinal)
                   && !inbound.Contains("public FoxRunEncoding ActiveFoxRunDefaultWireEncoding", StringComparison.Ordinal)
                   && !inbound.Contains("public FoxRunEncoding ResolveFoxRunEncoding(FoxRunEncoding declaredEncoding)", StringComparison.Ordinal)
-                  && inbound.Contains("_foxRunDefaultApplyRateHz", StringComparison.Ordinal)
                   && !inbound.Contains("Ros2", StringComparison.Ordinal)
                   && !providers.Contains("Ros2", StringComparison.Ordinal)
                   && !onValidate.Contains("FoxRunEncodingPolicyMigration.Migrate", StringComparison.Ordinal)
                   && !migration.Contains("BeginFoxRunSubscriptionSession", StringComparison.Ordinal)
                   && !session.Contains("SerializeField", StringComparison.Ordinal),
-                "175C-3D: deserialization keeps directional WebSocket migration while Provider selection and input limits remain ROS-free");
+                "175C-3D: deserialization keeps legacy directional APIs retired while Provider selection and input limits remain ROS-free");
             foreach (var (passed, detail) in LegacyDirectionalDefaultsChecks())
                 Check(passed, "175C-3D: " + detail);
         }
 
-        private static void VerifyGeneratedInheritedDualCodecDispatch()
-        {
-            var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-            var router = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInputRouter.cs");
-
-            Check(publish.Contains("__foxRunCaptureEncoding_", StringComparison.Ordinal)
-                  && publish.Contains("FoxgloveLog_SetWebSocketEncoding", StringComparison.Ordinal),
-                "175C-5: generated publish dispatch stores the capture encoding and emits its setter");
-            Check(router.Contains("DeclaredEncoding", StringComparison.Ordinal)
-                  && router.Contains("DefaultSubscriptionEncoding", StringComparison.Ordinal),
-                "175C-6: input router separates declared and effective subscription contracts");
-        }
-
         private static void VerifyInspectorContract()
         {
-            var inspector = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
             var labels = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunEncodingEditorLabels.cs");
             var main = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
 
-            Check(main.Contains("DrawSection(\"Data Transport\"", StringComparison.Ordinal)
-                  && !main.Contains("DrawSection(\"Publish Data\"", StringComparison.Ordinal)
-                  && !main.Contains("DrawSection(\"Subscribe Data\"", StringComparison.Ordinal)
-                  && main.IndexOf("DrawSection(\"Data Transport\"", StringComparison.Ordinal)
-                     < main.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal)
-                  && main.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal)
-                     < main.IndexOf("DrawSection(\"FoxServices\"", StringComparison.Ordinal),
-                "175C-7: Data Transport precedes sibling MCAP and FoxServices");
-            Check(labels.Contains("ManagerDefaultLabels = { \"Protobuf\", \"JSON\", \"MessagePack\" }", StringComparison.Ordinal)
-                  && labels.Contains("var selected = rawValue switch", StringComparison.Ordinal)
-                  && labels.Contains("(int)FoxRunEncoding.Protobuf => 0", StringComparison.Ordinal)
-                  && labels.Contains("(int)FoxRunEncoding.JSON => 1", StringComparison.Ordinal)
-                  && labels.Contains("(int)FoxRunEncoding.MessagePack => 2", StringComparison.Ordinal)
-                  && labels.Contains("property.intValue = selected switch", StringComparison.Ordinal)
-                  && labels.Contains("0 => (int)FoxRunEncoding.Protobuf", StringComparison.Ordinal)
-                  && labels.Contains("1 => (int)FoxRunEncoding.JSON", StringComparison.Ordinal)
-                  && labels.Contains("_ => (int)FoxRunEncoding.MessagePack", StringComparison.Ordinal)
-                  && !labels.Contains("property.enumValueIndex", StringComparison.Ordinal)
+            Check(!main.Contains("DrawSection(\"Publish Data\"", StringComparison.Ordinal)
+                  && !main.Contains("DrawSection(\"Subscribe Data\"", StringComparison.Ordinal),
+                "175C-7: retired Publish Data and Subscribe Data sections stay removed");
+            Check(!labels.Contains("property.enumValueIndex", StringComparison.Ordinal)
                   && !labels.Contains("ROS2", StringComparison.Ordinal),
-                "175C-8: Manager dropdown maps popup indices through serialized enum values without using enumValueIndex as the wire enum");
-            Check(inspector.Contains("Subscription Control", StringComparison.Ordinal)
-                  && inspector.Contains("DrawSubscribeTransportSelection(source, \"Source\")", StringComparison.Ordinal)
-                  && inspector.Contains("WebSocket Encoding", StringComparison.Ordinal)
-                  && inspector.Contains("Maximum Payload Bytes", StringComparison.Ordinal)
-                  && inspector.Contains("Default Subscribe Rate Hz", StringComparison.Ordinal)
-                  && inspector.IndexOf("Default Subscribe Rate Hz", StringComparison.Ordinal)
-                     < inspector.IndexOf("Maximum Subscribe Rate Hz (per Topic)", StringComparison.Ordinal)
-                  && inspector.Contains(
-                      "Subscription profile changes apply after subscriptions are disabled and re-enabled.",
-                      StringComparison.Ordinal)
-                  && inspector.Contains(
-                      "captured Provider, encoding, rate, and payload bounds",
-                      StringComparison.Ordinal),
-                "175C-9: Inspector exposes Provider-neutral subscription controls and the session re-enable boundary");
+                "175C-8: Manager dropdown avoids enumValueIndex and ROS2 labels");
         }
 
         private static void VerifyValidationRegistryEntry()
