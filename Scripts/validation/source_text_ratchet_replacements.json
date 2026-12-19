@@ -9454,7 +9454,8 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences",
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.NativeLaneCompilesAllowlistedNativeSurfaceJazzyReferencesAndSymbols",
-      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.PendingQueueSortTracksNewMessagesWithoutRedundantComparison"
+      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.PendingQueueSortTracksNewMessagesWithoutRedundantComparison",
+      "Unity.FoxgloveSDK.Tests.Replay.Plan230McapReplayContractBehaviorTests.ReplayEngineAdmitsAndSortsMessagesThroughPendingQueueAcrossTicks"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
