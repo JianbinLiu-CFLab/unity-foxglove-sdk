@@ -130,4 +130,3 @@ namespace Unity.FoxgloveSDK.Tests
         }
     }
 }
-
