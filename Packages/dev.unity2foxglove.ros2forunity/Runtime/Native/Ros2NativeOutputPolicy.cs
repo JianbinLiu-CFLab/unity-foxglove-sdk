@@ -24,6 +24,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private static FoxRunRos2TransportProvider _provider;
         private static FoxgloveManager[] _managers;
         private static bool _cacheValid;
+        private static int _standaloneCacheFrame = -1;
         private static int _negativeCacheFrame = -1;
         private static int _negativeCacheRescanFrame = -1;
         private static FoxgloveManager[] _negativeCacheManagers;
@@ -42,6 +43,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             _provider = null;
             _managers = null;
             _cacheValid = false;
+            _standaloneCacheFrame = -1;
             _negativeCacheFrame = -1;
             _negativeCacheRescanFrame = -1;
             _negativeCacheManagers = null;
@@ -67,6 +69,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                         return true;
                     Invalidate();
                 }
+
+                if (_standaloneCacheFrame == Time.frameCount)
+                    return true;
 
                 if (_negativeCacheFrame == Time.frameCount)
                 {
@@ -172,6 +177,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 if (managers.Length == 0)
                 {
                     Invalidate();
+                    _standaloneCacheFrame = Time.frameCount;
                     return true;
                 }
 

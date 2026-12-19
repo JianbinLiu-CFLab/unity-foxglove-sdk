@@ -530,19 +530,23 @@ def _recover_forward_operations(project: Path, state_path: Path, state: dict[str
     operations = state.get(FORWARD_OPERATIONS)
     if not isinstance(operations, list):
         raise RuntimeError("Distro recovery journal has no forward operation list")
+    sources = {operation["source"] for operation in operations if isinstance(operation, dict)}
     for index in range(len(operations) - 1, -1, -1):
         operation = operations[index]
         if not isinstance(operation, dict):
             raise RuntimeError("Distro recovery journal contains an invalid forward operation")
         status = operation.get("status")
-        if status == "reversed" or status == "pending":
-            continue
-        if status not in {"moving", "done", "reversing"}:
+        if status not in VALID_FORWARD_STATUSES:
             raise RuntimeError(f"Unknown forward operation status: {status}")
         source = _absolute(project, str(operation["target"]))
         destination = _absolute(project, str(operation["source"]))
         source_exists = source.exists()
         destination_exists = destination.exists()
+        if status in {"pending", "reversed"}:
+            # A target that is also another move's source may legitimately hold that move's cache.
+            if not destination_exists or (source_exists and operation["target"] not in sources):
+                raise RuntimeError(f"Journal status {status} contradicts the layout: {destination} and {source}")
+            continue
         if source_exists and not destination_exists:
             _set_operation_status(state_path, state, FORWARD_OPERATIONS, index, "reversing")
             _move_once(source, destination)

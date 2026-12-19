@@ -84,6 +84,7 @@ class SourceTextDeduplicationTests(_FixtureSupport, unittest.TestCase):
             replacement_variant = {
                 **replacement,
                 "file": "././packages/fixture/validation.cs",
+                "validation_flag": "--phase-fixture",
             }
             approvals = {
                 "file": " ./Packages\\Fixture\\Validation.cs",
@@ -93,6 +94,8 @@ class SourceTextDeduplicationTests(_FixtureSupport, unittest.TestCase):
             approval_variant = {
                 **approvals,
                 "file": "././packages/fixture/validation.cs",
+                "validation_flag": "--phase-fixture",
+                "class": "B",
             }
             replacements_path = root / "replacements.json"
             approvals_path = root / "approvals.json"

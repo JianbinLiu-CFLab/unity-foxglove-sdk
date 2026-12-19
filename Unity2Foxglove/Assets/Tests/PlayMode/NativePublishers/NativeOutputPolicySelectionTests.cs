@@ -153,6 +153,40 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             yield return null;
         }
 
+        [UnityTest]
+        [Category("NativeBridgeDelivery")]
+        [Category("NativeOutputPolicySelection")]
+        public IEnumerator NativeOutputPolicyReusesStandaloneResultWithinOneFrame()
+        {
+            yield return null;
+            Assume.That(
+                Object.FindObjectsByType<FoxgloveManager>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None),
+                Is.Empty);
+            var host = new GameObject("NativeOutputPolicyLateManager");
+
+            try
+            {
+                host.SetActive(false);
+                Assert.That(Ros2NativeOutputPolicy.Enabled, Is.True);
+
+                var manager = host.AddComponent<FoxgloveManager>();
+                ConfigureManagerStartup(manager);
+                host.SetActive(true);
+                Assert.That(Ros2NativeOutputPolicy.Enabled, Is.True);
+
+                yield return null;
+                Assert.That(Ros2NativeOutputPolicy.Enabled, Is.False);
+            }
+            finally
+            {
+                Object.Destroy(host);
+            }
+
+            yield return null;
+        }
+
         private static void ConfigureManagerStartup(FoxgloveManager manager)
         {
             var field = typeof(FoxgloveManager).GetField(
