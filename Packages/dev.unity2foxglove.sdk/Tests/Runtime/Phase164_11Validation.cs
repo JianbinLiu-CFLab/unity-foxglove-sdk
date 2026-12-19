@@ -27,8 +27,6 @@ namespace Unity.FoxgloveSDK.Tests
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
             var pendingQueue = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayPendingQueue.cs");
             var tick = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Tick(ulong nowNs)");
-            var sortPending = PhaseValidationSourceHelpers.SourceMethod(source, "private void SortPending");
-            var addPending = PhaseValidationSourceHelpers.SourceMethod(source, "private void AddPending");
             var seek = PhaseValidationSourceHelpers.SourceMethod(source, "public void Seek");
 
             Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
