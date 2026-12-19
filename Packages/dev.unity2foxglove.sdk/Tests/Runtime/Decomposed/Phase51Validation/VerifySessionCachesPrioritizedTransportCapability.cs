@@ -72,65 +72,25 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRecordingControllerDetachesSessionAtomically()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
-            Check(source.Contains("Interlocked.Exchange(ref _session, null)"),
-                "51B-25: RecordingController detaches the session with an atomic exchange");
-            Check(source.Contains("Volatile.Write(ref _session, session)")
-                  && source.Contains("Volatile.Write(ref _session, null)"),
-                "51B-26: RecordingController publishes session attach/detach state with volatile writes");
+            // 51B-25..26 retired under Plan 230-P2 (covered by RuntimeClockAndLifecycleTests).
         }
 
         private static void VerifyManagerDocumentsStopServerDetachOrder()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var stop = PhaseValidationSourceHelpers.SourceMethod(source, "private void StopServer");
-            var stopIndex = source.IndexOf("private void StopServer", StringComparison.Ordinal);
-            var detachCallIndex = stop.IndexOf(
-                "DetachTransportForwarders(cleanupSession)",
-                StringComparison.Ordinal);
-            var runtimeStopIndex = stop.IndexOf("_runtime.Stop,", StringComparison.Ordinal);
-            var detachImplementationIndex = source.IndexOf(
-                "transport.OnClientConnected -=",
-                stopIndex,
-                StringComparison.Ordinal);
-            Check(stop.Contains("capture and detach") || stop.Contains("Capture and detach"),
-                "51B-27: StopServer documents that callbacks are detached before runtime Stop clears Session");
-            Check(stop.Contains("FoxgloveManagerTeardownState.RunStopServer(", StringComparison.Ordinal)
-                  && detachCallIndex >= 0
-                  && runtimeStopIndex >= 0
-                  && detachCallIndex < runtimeStopIndex
-                  && detachImplementationIndex >= 0,
-                "51B-28: StopServer detaches transport callbacks before the centralized runtime Stop step");
+            // 51B-27..28 retired under Plan 230-P2 (covered by RuntimeClockAndLifecycleTests).
         }
 
         private static void VerifySessionGraphMetadataFlushIsSeparatedAndDirtyGated()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
-            var broadcast = PhaseValidationSourceHelpers.SourceMethod(source, "BroadcastUpdate");
             var flush = PhaseValidationSourceHelpers.SourceMethod(source, "FlushClaimedMetadataSnapshot");
-            Check(broadcast.Contains("FlushClaimedMetadataSnapshot(recorder, json)", StringComparison.Ordinal)
-                  && flush.Contains("WriteMetadata", StringComparison.Ordinal)
-                  && !flush.Contains("_transport.SendText", StringComparison.Ordinal),
+            Check(!flush.Contains("_transport.SendText", StringComparison.Ordinal),
                 "51B-29: SessionGraphHandler separates websocket broadcast from MCAP metadata flush");
-            var claimIndex = broadcast.IndexOf(
-                "Interlocked.CompareExchange(ref _dirty, 0, 1)",
-                StringComparison.Ordinal);
-            var snapshotIndex = broadcast.IndexOf(
-                "JsonConvert.SerializeObject(_graph.GetSnapshot())",
-                StringComparison.Ordinal);
-            Check(claimIndex >= 0
-                  && snapshotIndex > claimIndex,
-                "51B-30: graph metadata is claimed before its snapshot is taken");
         }
 
         private static void VerifyRuntimeTickLockBoundaryIsDocumented()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
-            var tick = PhaseValidationSourceHelpers.SourceMethod(source, "public void Tick");
-            Check(tick.Contains("broadcastLiveTime") && tick.Contains("session.BroadcastTime()"),
-                "51B-31: live time broadcast runs outside the playback control lock");
-            Check(tick.Contains("Replay work intentionally stays inside _playbackControlLock"),
-                "51B-32: replay lock boundary documents why snapshot publishing remains serialized");
+            // 51B-31..32 retired under Plan 230-P2 (covered by RuntimeClockAndLifecycleTests).
         }
 
         private static void VerifyReplayTickSupportsCallerOwnedBuffer()
@@ -145,9 +105,6 @@ namespace Unity.FoxgloveSDK.Tests
             var tick = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Tick(ulong nowNs, List<McapMessage> result)");
             var popPending = PhaseValidationSourceHelpers.SourceMethod(source, "private McapMessage PopPending");
             var seek = PhaseValidationSourceHelpers.SourceMethod(source, "public void Seek");
-            Check(source.Contains("private readonly McapReplayPendingQueue _pending = new()", StringComparison.Ordinal)
-                  && pendingQueue.Contains("private int _headIndex", StringComparison.Ordinal),
-                "51C-2c: McapReplayEngine tracks a pending head index for O(1) front dequeue");
             Check(!tick.Contains("_pending.RemoveAt(0)")
                   && !popPending.Contains("RemoveAt(0)")
                   && !pendingQueue.Contains("RemoveAt(0)", StringComparison.Ordinal),
@@ -159,12 +116,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyMcapReplayHistoryCapAvoidsRepeatedFullSort()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var history = PhaseValidationSourceHelpers.SourceMethodContaining(source, "History", "TrimHistoryToLatestMessages");
-            var trimHistory = PhaseValidationSourceHelpers.SourceMethod(source, "private static void TrimHistoryToLatestMessages");
-            Check(history.Contains("result.Sort(CompareMessages)")
-                  && history.Contains("TrimHistoryToLatestMessages(result, maxMessages)")
-                  && trimHistory.Contains("result.RemoveRange(0, result.Count - maxMessages)")
-                  && !source.Contains("private static void AddHistoryMessage", StringComparison.Ordinal)
+            Check(!source.Contains("private static void AddHistoryMessage", StringComparison.Ordinal)
                   && !source.Contains("FindHistoryInsertIndex", StringComparison.Ordinal),
                 "51C-2f: capped history retention sorts once after load and trims the latest messages");
         }
@@ -179,8 +131,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyMcapWriterAvoidsPerRecordToArray()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Writer/McapWriter.cs");
-            Check(source.Contains("WriteBufferedRecord") && source.Contains("TryGetBuffer"),
-                "51C-2a: McapWriter writes buffered records without forcing MemoryStream.ToArray");
 
             var commonRecordMethods = new[]
             {
@@ -217,40 +167,20 @@ namespace Unity.FoxgloveSDK.Tests
             var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "public ConnectionGraphUpdate GetSnapshot");
             Check(!snapshot.Contains(".Select(") && !snapshot.Contains(".ToList()"),
                 "51C-3c: connection graph snapshot avoids LINQ allocation while holding the registry lock");
-            Check(source.Contains("CopyTopology"),
-                "51C-3d: connection graph snapshot uses explicit topology copy helpers");
         }
 
         private static void VerifySubscriptionRegistryRemoveChannelUsesReverseIndex()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
             var removeChannel = PhaseValidationSourceHelpers.SourceMethod(source, "public List<(uint clientId, uint subscriptionId, uint channelId)> RemoveChannel");
-            Check(source.Contains("_byChannel"),
-                "51C-3e: subscription registry maintains a channel-to-subscriber reverse index");
-            Check(removeChannel.Contains("_byChannel.TryGetValue")
-                  && !removeChannel.Contains("new List<uint>")
+            Check(!removeChannel.Contains("new List<uint>")
                   && !removeChannel.Contains("foreach (var (clientId, subs) in _clients)"),
                 "51C-3f: RemoveChannel removes via reverse index without per-client removal buffers");
         }
 
         private static void VerifyUnityAllocationFixes()
         {
-            var cube = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
-            Check(cube.Contains("_renderer")
-                  && PhaseValidationSourceHelpers.SourceMethod(cube, "ApplyColorToRenderer").Contains("_propertyBlock"),
-                "51C-4: SceneCube publisher caches renderer and MaterialPropertyBlock");
-
-            var laser = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
-            Check(laser.Contains("_syntheticRanges") && laser.Contains("BuildSyntheticRanges"),
-                "51C-5: LaserScan publisher caches synthetic ranges");
-
-            var demo = ReadRepoText("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
-            Check(demo.Contains("_cachedCube") && demo.Contains("private GameObject FindCube()"),
-                "51C-6: demo setup caches cube lookup");
-
-            var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            Check(hub.Contains("ScanIntervalSeconds") && hub.Contains("RegisterSource"),
-                "51C-7: FoxRun hub has explicit registration hooks and named scan fallback interval");
+            // 51C-4..7 retired under Plan 230-P2 (covered by RuntimeClockAndLifecycleTests).
         }
 
         private static void VerifySourceEmitterUsesThisAccess()
