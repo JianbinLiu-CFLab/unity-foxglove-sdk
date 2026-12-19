@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             using var reader = new McapIndexedReader(stream, leaveOpen: true);
 
             Assert.Equal(2, reader.Channels.Count);
-            Assert.Equal(1, reader.Schemas.Count);
+            Assert.Single(reader.Schemas);
             Assert.Equal(new ulong[] { 10, 20, 30 }, reader.ReadMessages().Select(message => message.LogTime));
             Assert.Equal(
                 new ulong[] { 10, 30 },
