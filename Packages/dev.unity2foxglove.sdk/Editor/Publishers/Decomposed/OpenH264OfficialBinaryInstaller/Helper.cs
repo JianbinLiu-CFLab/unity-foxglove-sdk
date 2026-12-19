@@ -58,10 +58,18 @@ namespace Unity.FoxgloveSDK.Editor
                 return false;
             }
 
-            var buildDirectory = Path.Combine(Path.GetTempPath(), "u2f-openh264-" + Guid.NewGuid().ToString("N"));
+            if (!OpenH264WindowsSafeDirectory.TryCreatePrivate(
+                    Path.Combine(Path.GetTempPath(), "u2f-openh264-" + Guid.NewGuid().ToString("N")),
+                    out var lockedBuildDirectory,
+                    out var buildDirectory,
+                    out var directoryError))
+            {
+                error = "OpenH264 helper build directory could not be created: " + directoryError;
+                return false;
+            }
+
             try
             {
-                Directory.CreateDirectory(buildDirectory);
                 var outputPath = Path.Combine(buildDirectory, OpenH264OfficialBinaryManifest.HelperFileName);
                 const string buildScriptName = "build_openh264_helper.cmd";
                 File.WriteAllLines(
@@ -69,6 +77,8 @@ namespace Unity.FoxgloveSDK.Editor
                     new[]
                     {
                         "@echo off",
+                        "set \"TEMP=%CD%\"",
+                        "set \"TMP=%CD%\"",
                         "call " + QuoteBatchPath(vcvars),
                         "if errorlevel 1 exit /b %errorlevel%",
                         "cd /d \"%~dp0\"",
@@ -119,6 +129,7 @@ namespace Unity.FoxgloveSDK.Editor
             }
             finally
             {
+                lockedBuildDirectory.Dispose();
                 DeleteBuildDirectory(buildDirectory);
             }
         }

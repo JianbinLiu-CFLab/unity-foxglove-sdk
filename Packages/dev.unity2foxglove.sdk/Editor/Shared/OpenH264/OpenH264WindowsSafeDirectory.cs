@@ -46,6 +46,26 @@ namespace Unity.FoxgloveSDK.Editor
             return true;
         }
 
+        /// <summary>Creates a locked directory that other accounts cannot access and returns its resolved path.</summary>
+        internal static bool TryCreatePrivate(
+            string path,
+            out OpenH264WindowsSafeDirectory directory,
+            out string finalPath,
+            out string reason)
+        {
+            directory = null;
+            if (!OpenH264WindowsNativeApi.TryCreatePrivateDirectory(
+                    path,
+                    out var handle,
+                    out var identity,
+                    out finalPath,
+                    out reason))
+                return false;
+
+            directory = new OpenH264WindowsSafeDirectory(handle, identity);
+            return true;
+        }
+
         /// <summary>Creates a verified child directory.</summary>
         internal bool TryCreateDirectory(
             string name,

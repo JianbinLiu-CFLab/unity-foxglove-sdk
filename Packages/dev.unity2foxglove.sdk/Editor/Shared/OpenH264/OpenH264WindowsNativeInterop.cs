@@ -36,6 +36,8 @@ namespace Unity.FoxgloveSDK.Editor
         private const uint ShareAll = 0x00000007;
         private const uint FileAttributeReparsePoint = 0x0400;
         private const uint FileBegin = 0;
+        private const uint SddlRevision1 = 1;
+        private const string OwnerAndSystemOnly = "D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)";
 
         [StructLayout(LayoutKind.Sequential)]
         private struct UnicodeString
@@ -110,6 +112,17 @@ namespace Unity.FoxgloveSDK.Editor
                 Marshal.FreeHGlobal(_text);
             }
         }
+
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            string text,
+            uint revision,
+            out IntPtr securityDescriptor,
+            IntPtr securityDescriptorSize);
+
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr LocalFree(IntPtr memory);
 
         [DllImport("ntdll.dll")]
         private static extern int NtCreateFile(
