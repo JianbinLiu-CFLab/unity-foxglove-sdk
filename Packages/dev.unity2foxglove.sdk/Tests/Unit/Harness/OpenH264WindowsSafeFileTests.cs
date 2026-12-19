@@ -6,7 +6,10 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
@@ -23,6 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
     }
 
+#pragma warning disable CA1416
     /// <summary>Exercises the Windows handle-based OpenH264 safe-file layer.</summary>
     public sealed class OpenH264WindowsSafeFileTests
     {
@@ -390,6 +394,103 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var target = Path.Combine(root, "target");
             Directory.CreateDirectory(target);
             return new Fixture(root, target);
+        }
+
+        [WindowsSafeFileFact]
+        /// <summary>A private directory denies other accounts, refuses an existing path and cannot be moved while held.</summary>
+        public void PrivateDirectoryAllowsOnlyOwnerAndSystemAndBlocksReplacement()
+        {
+            var fixture = CreateFixture("private");
+            try
+            {
+                var path = Path.Combine(fixture.Root, "private");
+                Assert.True(
+                    OpenH264WindowsSafeDirectory.TryCreatePrivate(path, out var directory, out var finalPath, out var reason),
+                    reason);
+                using (directory)
+                {
+                    Assert.Equal(path, finalPath, ignoreCase: true);
+                    var file = Path.Combine(finalPath, "build.cmd");
+                    File.WriteAllText(file, "probe");
+                    AssertOwnerAndSystemOnly(new DirectoryInfo(finalPath).GetAccessControl(), expectProtected: true);
+                    AssertOwnerAndSystemOnly(new FileInfo(file).GetAccessControl(), expectProtected: false);
+                    Assert.Throws<IOException>(() => Directory.Move(finalPath, finalPath + ".moved"));
+                    Assert.False(OpenH264WindowsSafeDirectory.TryCreatePrivate(path, out _, out _, out _));
+                }
+            }
+            finally
+            {
+                fixture.Dispose();
+            }
+        }
+
+        [WindowsSafeFileFact]
+        /// <summary>Cleanup removes the private directory with its contents.</summary>
+        public void DeletePrivateRemovesDirectoryAndContents()
+        {
+            var fixture = CreateFixture("private-delete");
+            try
+            {
+                var path = CreatePrivateWithContents(fixture, out var directory);
+
+                directory.DeletePrivate(path);
+
+                Assert.False(Directory.Exists(path));
+            }
+            finally
+            {
+                fixture.Dispose();
+            }
+        }
+
+        [WindowsSafeFileFact]
+        /// <summary>Cleanup never deletes the contents of a directory that replaced the private one.</summary>
+        public void DeletePrivateKeepsContentsOfReplacementDirectory()
+        {
+            var fixture = CreateFixture("private-swap");
+            try
+            {
+                var path = CreatePrivateWithContents(fixture, out var directory);
+                var kept = Path.Combine(path, "kept.txt");
+
+                Assert.Throws<IOException>(() => directory.DeletePrivate(path, () =>
+                {
+                    Directory.Move(path, path + ".moved");
+                    Directory.CreateDirectory(path);
+                    File.WriteAllText(kept, "kept");
+                }));
+
+                Assert.Equal("kept", File.ReadAllText(kept));
+            }
+            finally
+            {
+                fixture.Dispose();
+            }
+        }
+
+        /// <summary>Creates a held private directory that contains a file and a nested file.</summary>
+        private static string CreatePrivateWithContents(Fixture fixture, out OpenH264WindowsSafeDirectory directory)
+        {
+            Assert.True(
+                OpenH264WindowsSafeDirectory.TryCreatePrivate(
+                    Path.Combine(fixture.Root, "private"), out directory, out var path, out var reason),
+                reason);
+            File.WriteAllText(Path.Combine(path, "build.cmd"), "probe");
+            Directory.CreateDirectory(Path.Combine(path, "nested"));
+            File.WriteAllText(Path.Combine(path, "nested", "file.obj"), "probe");
+            return path;
+        }
+
+        /// <summary>Asserts that access is granted to the owner and SYSTEM and to nobody else.</summary>
+        private static void AssertOwnerAndSystemOnly(FileSystemSecurity security, bool expectProtected)
+        {
+            Assert.Equal(expectProtected, security.AreAccessRulesProtected);
+            var accounts = security.GetAccessRules(true, true, typeof(SecurityIdentifier))
+                .Cast<FileSystemAccessRule>()
+                .Select(rule => rule.AccessControlType + " " + rule.IdentityReference.Value)
+                .Distinct()
+                .OrderBy(value => value, StringComparer.Ordinal);
+            Assert.Equal(new[] { "Allow S-1-3-4", "Allow S-1-5-18" }, accounts);
         }
 
         /// <summary>Creates the directory symlink required by the reparse-point fixture.</summary>

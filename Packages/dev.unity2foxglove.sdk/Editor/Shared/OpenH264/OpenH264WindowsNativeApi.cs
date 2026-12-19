@@ -86,6 +86,70 @@ namespace Unity.FoxgloveSDK.Editor
             return true;
         }
 
+        /// <summary>Creates a directory that only its owner and SYSTEM can access and keeps it locked against replacement.</summary>
+        internal static bool TryCreatePrivateDirectory(
+            string path,
+            out SafeFileHandle handle,
+            out OpenH264WindowsFileIdentity identity,
+            out string finalPath,
+            out string reason)
+        {
+            handle = null;
+            identity = default;
+            finalPath = "";
+            var fullPath = Path.GetFullPath(path);
+            if (IsNetworkOrDevicePath(fullPath))
+            {
+                reason = "A private directory is unsupported on a network path.";
+                return false;
+            }
+
+            if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                    OwnerAndSystemOnly,
+                    SddlRevision1,
+                    out var security,
+                    IntPtr.Zero))
+            {
+                reason = "Could not build directory permissions. Win32 error " + Marshal.GetLastWin32Error() + ".";
+                return false;
+            }
+
+            try
+            {
+                if (!TryOpen(
+                        ToNtPath(fullPath),
+                        IntPtr.Zero,
+                        GenericRead | Synchronize | FileListDirectory | FileAddFile | FileAddSubdirectory,
+                        FileDirectoryFile | FileOpenReparsePoint | FileOpenForBackupIntent | FileSynchronousIoNonAlert,
+                        FileCreate,
+                        ShareReadWrite,
+                        out handle,
+                        out reason,
+                        security))
+                    return false;
+            }
+            finally
+            {
+                LocalFree(security);
+            }
+
+            if (!VerifyOpenedObject(handle, "directory", out identity, out reason))
+                return false;
+            if (!GetVolumeInformationByHandleW(
+                    handle, IntPtr.Zero, 0, IntPtr.Zero, IntPtr.Zero, out var volumeFlags, IntPtr.Zero, 0)
+                || (volumeFlags & FilePersistentAcls) == 0)
+                reason = "The temporary path is on a file system without access permissions.";
+            else if (TryGetFinalPath(handle, out finalPath))
+                return true;
+            else
+                reason = "The private directory path could not be resolved.";
+
+            handle.Dispose();
+            handle = null;
+            RemoveDirectoryW(fullPath);
+            return false;
+        }
+
         /// <summary>Creates or opens a child directory relative to an already opened directory.</summary>
         internal static bool TryOpenRelativeDirectory(
             SafeFileHandle parent,
@@ -293,7 +357,8 @@ namespace Unity.FoxgloveSDK.Editor
             uint disposition,
             uint shareMode,
             out SafeFileHandle handle,
-            out string reason)
+            out string reason,
+            IntPtr securityDescriptor = default)
         {
             handle = null;
             reason = "";
@@ -303,7 +368,8 @@ namespace Unity.FoxgloveSDK.Editor
                 Length = (uint)Marshal.SizeOf<ObjectAttributes>(),
                 RootDirectory = rootDirectory,
                 ObjectName = nativeName.Structure,
-                Attributes = 0x00000040
+                Attributes = 0x00000040,
+                SecurityDescriptor = securityDescriptor
             };
             var status = NtCreateFile(
                 out var rawHandle,
