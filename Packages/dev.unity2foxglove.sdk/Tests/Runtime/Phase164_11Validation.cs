@@ -34,6 +34,9 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
                 "164-11A-1: default Tick avoids constructing a new message list");
             // Pending queue behavior is covered by Plan230McapReplayContractBehaviorTests.
+            Check(seek.Contains("_pending.Clear()", StringComparison.Ordinal)
+                  && CountOccurrences(pendingQueue, "_isSorted = true") >= 3,
+                "164-11A-3: pending sorted state resets with seek and loaded-state cleanup");
         }
 
         private static void VerifyReplayControllerChannelContextCache()
