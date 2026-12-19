@@ -27,11 +27,15 @@ namespace Unity.FoxgloveSDK.Tests
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
             var pendingQueue = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayPendingQueue.cs");
             var tick = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Tick(ulong nowNs)");
+            var sortPending = PhaseValidationSourceHelpers.SourceMethod(source, "private void SortPending");
+            var addPending = PhaseValidationSourceHelpers.SourceMethod(source, "private void AddPending");
             var seek = PhaseValidationSourceHelpers.SourceMethod(source, "public void Seek");
 
             Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
                 "164-11A-1: default Tick avoids constructing a new message list");
-            // Pending queue behavior is covered by Plan230McapReplayContractBehaviorTests.
+            Check(addPending.Contains("=> _pending.Add(message)", StringComparison.Ordinal)
+                  && sortPending.Contains("=> _pending.Sort(CompareMessages)", StringComparison.Ordinal),
+                "164-11A-2: replay engine routes pending messages through the dirty-sort queue");
             Check(seek.Contains("_pending.Clear()", StringComparison.Ordinal)
                   && CountOccurrences(pendingQueue, "_isSorted = true") >= 3,
                 "164-11A-3: pending sorted state resets with seek and loaded-state cleanup");
