@@ -33,7 +33,8 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
                 "164-11A-1: default Tick avoids constructing a new message list");
-            Check(addPending.Contains("=> _pending.Add(message)", StringComparison.Ordinal)
+            Check(source.Contains("private readonly McapReplayPendingQueue _pending = new()", StringComparison.Ordinal)
+                  && addPending.Contains("=> _pending.Add(message)", StringComparison.Ordinal)
                   && sortPending.Contains("=> _pending.Sort(CompareMessages)", StringComparison.Ordinal),
                 "164-11A-2: replay engine routes pending messages through the dirty-sort queue");
             Check(seek.Contains("_pending.Clear()", StringComparison.Ordinal)
