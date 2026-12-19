@@ -59,7 +59,8 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
         [Fact]
         public void SnapshotCombinesDirectionsAndBoundsUniqueDiagnostics()
         {
-            var repeated = new FoxRunTransportDiagnostic("REPEAT", "first");
+            var publishDiagnostic = new FoxRunTransportDiagnostic("REPEAT", "publish");
+            var subscribeDiagnostic = new FoxRunTransportDiagnostic("REPEAT", "subscribe");
             var publish = new FoxRunTransportDirectionStatus(
                 FoxRunTransportDirection.Publish,
                 selected: true,
@@ -67,7 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
                 observedContractCount: 1,
                 readyContractCount: 1,
                 failedContractCount: 0,
-                repeated);
+                publishDiagnostic);
             var subscribe = new FoxRunTransportDirectionStatus(
                 FoxRunTransportDirection.Subscribe,
                 selected: true,
@@ -75,7 +76,7 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
                 observedContractCount: 2,
                 readyContractCount: 1,
                 failedContractCount: 0,
-                repeated);
+                subscribeDiagnostic);
             var extras = Enumerable.Range(0, 12)
                 .Select(index => new FoxRunTransportDiagnostic("EXTRA" + index, "detail"))
                 .ToArray();
