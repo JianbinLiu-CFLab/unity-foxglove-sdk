@@ -75,7 +75,7 @@ jobs:
 
       - name: Clean runner workspace while preserving Unity Library
         shell: pwsh
-        run: git clean -ffdx -e Unity2Foxglove/Library/ -e Unity2Foxglove/.u2f-distro-swap/
+        run: git clean -ffdx -e Unity2Foxglove/Library/ -e Unity2Foxglove/Library-*/ -e Unity2Foxglove/.u2f-distro-swap/
 
       - name: Checkout pinned official Foxglove schema reference
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
