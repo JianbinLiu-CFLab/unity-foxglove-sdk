@@ -74,6 +74,7 @@ namespace Unity.FoxgloveSDK.Editor
             OpenH264WindowsSafeDirectory safeRoot = null;
             OpenH264WindowsSafeDirectory safeVersion = null;
             OpenH264WindowsSafeFile safeTempDll = null;
+            OpenH264WindowsSafeFile safeTempHelper = null;
             var ownsStaging = false;
             bool TryDelete(string path) => OpenH264OfficialBinaryInstaller.TryDelete(safeVersion, path);
             try
@@ -163,14 +164,16 @@ namespace Unity.FoxgloveSDK.Editor
 
                 RecordInstallState(safeVersion, OpenH264InstallJournalState.Decompressed);
                 EnsureInstallRootStillAllowed(installRoot, InstallPhase.BuildHelper);
+                if (!safeVersion.TryCreateProtectedFile(tempHelperName, out safeTempHelper, out var safeHelperError))
+                    return Fail(safeHelperError);
                 if (!BuildHelperExecutable(
-                        versionDir,
-                        tempHelper,
+                        safeTempHelper,
                         packageRoot,
                         validateDestination,
                         out var buildError))
                 {
                     TryDelete(tempDll);
+                    safeTempHelper.Dispose();
                     TryDelete(tempHelper);
                     return Fail(buildError);
                 }
@@ -180,7 +183,7 @@ namespace Unity.FoxgloveSDK.Editor
                 OpenH264ArtifactPairPublisher.Publish(
                     safeVersion,
                     safeTempDll,
-                    tempHelperName,
+                    safeTempHelper,
                     dllName,
                     helperName,
                     stagingNames);
@@ -190,6 +193,7 @@ namespace Unity.FoxgloveSDK.Editor
             catch (Exception ex)
             {
                 safeTempDll?.Dispose();
+                safeTempHelper?.Dispose();
                 var recoveryFailure = "";
                 if (ownsStaging
                     && !OpenH264ArtifactPairPublisher.TryRecover(safeVersion, dllName, helperName, stagingNames, out var failedRecoveryError))
@@ -209,6 +213,7 @@ namespace Unity.FoxgloveSDK.Editor
             finally
             {
                 safeTempDll?.Dispose();
+                safeTempHelper?.Dispose();
                 if (ownsStaging)
                 {
                     safeVersion.TryDeleteFile(compressedDownloadName, out _);

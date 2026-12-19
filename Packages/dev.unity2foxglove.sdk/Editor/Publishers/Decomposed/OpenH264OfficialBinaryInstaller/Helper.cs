@@ -11,10 +11,11 @@ namespace Unity.FoxgloveSDK.Editor
 {
     public static partial class OpenH264OfficialBinaryInstaller
     {
-        /// <summary>Builds the local OpenH264 helper executable in the private staging directory.</summary>
+        private const long MaxHelperExecutableBytes = 64L * 1024 * 1024;
+
+        /// <summary>Builds the helper in a private temporary directory and copies it into the protected staging file.</summary>
         private static bool BuildHelperExecutable(
-            string workingDirectory,
-            string outputPath,
+            OpenH264WindowsSafeFile stagedHelper,
             string packageRoot,
             Func<bool> validateDestination,
             out string error)
@@ -57,42 +58,36 @@ namespace Unity.FoxgloveSDK.Editor
                 return false;
             }
 
+            var buildDirectory = Path.Combine(Path.GetTempPath(), "u2f-openh264-" + Guid.NewGuid().ToString("N"));
             try
             {
-                EnsureDestinationAllowed(validateDestination);
-                if (File.Exists(outputPath))
-                {
-                    EnsureDestinationAllowed(validateDestination);
-                    File.Delete(outputPath);
-                }
-
-                var buildScript = Path.Combine(workingDirectory, "build_openh264_helper.cmd");
-                EnsureDestinationAllowed(validateDestination);
+                Directory.CreateDirectory(buildDirectory);
+                var outputPath = Path.Combine(buildDirectory, OpenH264OfficialBinaryManifest.HelperFileName);
+                const string buildScriptName = "build_openh264_helper.cmd";
                 File.WriteAllLines(
-                    buildScript,
+                    Path.Combine(buildDirectory, buildScriptName),
                     new[]
                     {
                         "@echo off",
                         "call " + QuoteBatchPath(vcvars),
                         "if errorlevel 1 exit /b %errorlevel%",
+                        "cd /d \"%~dp0\"",
                         "cl /nologo /EHsc /std:c++17 /O2 /I "
                             + QuoteBatchPath(headerInclude)
                             + " "
                             + QuoteBatchPath(helperSource)
                             + " /Fe:"
-                            + QuoteBatchPath(outputPath),
+                            + QuoteBatchPath(OpenH264OfficialBinaryManifest.HelperFileName),
                         "exit /b %errorlevel%"
                     });
 
-                EnsureDestinationAllowed(validateDestination);
                 var result = RunProcess(
                     "cmd.exe",
-                    "/c " + QuoteArgument(buildScript),
-                    workingDirectory,
+                    "/c .\\" + buildScriptName,
+                    buildDirectory,
                     120000,
                     out var stdout,
                     out var stderr);
-                EnsureDestinationAllowed(validateDestination);
                 if (!result || !File.Exists(outputPath))
                 {
                     error = "OpenH264 helper build failed."
@@ -105,6 +100,16 @@ namespace Unity.FoxgloveSDK.Editor
                     return false;
                 }
 
+                EnsureDestinationAllowed(validateDestination);
+                using (var output = new FileStream(outputPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    if (!stagedHelper.WriteFromStream(output, MaxHelperExecutableBytes, out _, out var copyError))
+                    {
+                        error = "OpenH264 helper could not be staged: " + copyError;
+                        return false;
+                    }
+                }
+
                 return true;
             }
             catch (Exception ex)
@@ -112,7 +117,26 @@ namespace Unity.FoxgloveSDK.Editor
                 error = ex.Message;
                 return false;
             }
+            finally
+            {
+                DeleteBuildDirectory(buildDirectory);
+            }
         }
+
+        /// <summary>Deletes the private build directory; a failure is only a warning.</summary>
+        private static void DeleteBuildDirectory(string path)
+        {
+            try
+            {
+                if (Directory.Exists(path))
+                    Directory.Delete(path, recursive: true);
+            }
+            catch (Exception ex)
+            {
+                UnityEngine.Debug.LogWarning("[Foxglove] Could not delete OpenH264 build directory '" + path + "': " + ex.Message);
+            }
+        }
+
         /// <summary>Finds a Visual Studio x64 developer environment for helper compilation.</summary>
         private static string FindVcVars64(out string error)
         {

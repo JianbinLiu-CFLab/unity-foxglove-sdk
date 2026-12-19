@@ -75,6 +75,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [WindowsSafeFileFact]
+        /// <summary>A staged helper cannot be rewritten or removed while publication is in progress.</summary>
+        public void StagedHelperCannotBeReplacedDuringPublication()
+        {
+            using (var fixture = new Fixture(withOriginals: true))
+            {
+                fixture.Publish(state =>
+                {
+                    if (state != OpenH264InstallJournalState.HelperPublished)
+                        return;
+
+                    Assert.Throws<IOException>(() => fixture.WriteArtifact(StagedHelper, "bad"));
+                    Assert.Throws<IOException>(() => File.Delete(fixture.PathOf(StagedHelper)));
+                });
+
+                fixture.AssertPair("new");
+                fixture.AssertClean();
+            }
+        }
+
+        [WindowsSafeFileFact]
         /// <summary>A failed fresh install removes the partially published DLL.</summary>
         public void InterruptedFreshInstallLeavesNoPair()
         {
@@ -296,11 +316,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             internal void Publish(Action<OpenH264InstallJournalState> afterJournal = null)
             {
-                WriteArtifact(StagedHelper, "new");
-                Assert.True(_version.TryCreateProtectedFile(StagedDll, out var stagedDll, out var reason), reason);
-                Assert.True(stagedDll.WriteAllBytes(new byte[] { (byte)'n', (byte)'e', (byte)'w' }, out reason), reason);
-                using (stagedDll)
-                    OpenH264ArtifactPairPublisher.Publish(_version, stagedDll, StagedHelper, Dll, Helper, Staging, afterJournal);
+                using (var stagedDll = Stage(StagedDll))
+                using (var stagedHelper = Stage(StagedHelper))
+                    OpenH264ArtifactPairPublisher.Publish(_version, stagedDll, stagedHelper, Dll, Helper, Staging, afterJournal);
+            }
+
+            private OpenH264WindowsSafeFile Stage(string name)
+            {
+                Assert.True(_version.TryCreateProtectedFile(name, out var file, out var reason), reason);
+                Assert.True(file.WriteAllBytes(new byte[] { (byte)'n', (byte)'e', (byte)'w' }, out reason), reason);
+                return file;
             }
 
             internal bool Recover(out string reason)
