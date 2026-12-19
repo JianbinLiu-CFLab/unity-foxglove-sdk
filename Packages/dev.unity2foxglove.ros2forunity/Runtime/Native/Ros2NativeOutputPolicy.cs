@@ -62,17 +62,41 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     Invalidate();
                 }
 
+                if (_negativeCacheFrame == Time.frameCount)
+                {
+                    if (_managers != null)
+                    {
+                        for (var index = 0; index < _managers.Length; index++)
+                        {
+                            var manager = _managers[index];
+                            if (manager == null || !manager.isActiveAndEnabled)
+                                continue;
+
+                            var provider = manager.GetComponent<
+                                FoxRunRos2TransportProvider>();
+                            if (provider != null
+                                && provider.isActiveAndEnabled
+                                && provider.LifecycleState
+                                    != FoxRunTransportLifecycleState.Unavailable)
+                            {
+                                _manager = manager;
+                                _provider = provider;
+                                _cacheValid = true;
+                                return true;
+                            }
+                        }
+                    }
+
+                    return false;
+                }
+
                 if (_managers != null)
                 {
-                    var managerStateChanged = false;
                     for (var index = 0; index < _managers.Length; index++)
                     {
                         var manager = _managers[index];
                         if (manager == null || !manager.isActiveAndEnabled)
-                        {
-                            managerStateChanged = true;
                             break;
-                        }
 
                         var provider = manager.GetComponent<
                             FoxRunRos2TransportProvider>();
@@ -87,12 +111,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                             return true;
                         }
                     }
-
-                    if (!managerStateChanged
-                        && _negativeCacheFrame == Time.frameCount)
-                        return false;
-
-                    Invalidate();
                 }
 
                 var managers = Object.FindObjectsByType<FoxgloveManager>(
