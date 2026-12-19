@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
         [InlineData(RerunOutputMode.FileAndLive)]
         public void RestartReceiverAndPreserveCapture(RerunOutputMode mode)
         {
-            var executable = Environment.GetEnvironmentVariable("RERUN_TEST_CLI");
+            var executable = ResolveReceiverExecutable(Environment.GetEnvironmentVariable("RERUN_TEST_CLI"));
             Assert.True(File.Exists(executable), "Set RERUN_TEST_CLI to the Rerun CLI executable.");
             var root = Path.Combine(Environment.GetEnvironmentVariable("RERUN_TEST_OUTPUT"), mode.ToString());
             Directory.CreateDirectory(root);
@@ -109,6 +109,27 @@ namespace Unity.FoxgloveSDK.Rerun.UnitTests
             using var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
             return ((IPEndPoint)listener.LocalEndpoint).Port;
+        }
+
+        private static string ResolveReceiverExecutable(string configured)
+        {
+            if (string.IsNullOrWhiteSpace(configured))
+                return configured;
+
+            var path = Path.GetFullPath(configured);
+            var directory = Directory.GetParent(path);
+            if (directory != null && string.Equals(directory.Name, "Scripts", StringComparison.OrdinalIgnoreCase))
+            {
+                var environmentRoot = directory.Parent;
+                if (environmentRoot != null)
+                {
+                    var native = Path.Combine(environmentRoot.FullName, "Lib", "site-packages", "rerun_sdk", "rerun_cli", Path.GetFileName(path));
+                    if (File.Exists(native))
+                        return native;
+                }
+            }
+
+            return path;
         }
 
         private static void PublishPair(RerunTransportSession output, ref ulong tick)
