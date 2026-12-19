@@ -1987,10 +1987,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138PValidation.cs",
       "validation_flag": "--phase138p",
       "class": "HARNESS",
-      "base_signature": "de7bb7a369c6c78ad89f24fd4c52238951c6945bfb72dceb274491c2494f33b3",
-      "head_signature": "fe5fbb26facddf6149febfffbb9712d8d8fa39af78240fa84761a979664fd899",
-      "reason": "Plan 229D: bind exact validation harness after migrating sensor, camera, point-cloud, and video UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "fe5fbb26facddf6149febfffbb9712d8d8fa39af78240fa84761a979664fd899",
+      "head_signature": "f37ff00f168512f2ce7cb0cc2efe6f5c9c698c54def6ceccbc84c1cf962bfeb1",
+      "reason": "Plan 230-P2: sibling partial file harness signature updated after retiring Class C checks in its decomposed partial.",
+      "replacement": "No assertions changed in this sibling partial; updated harness hash mirrors decomposed partial Class C retirement."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
@@ -2296,10 +2296,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase51Validation.cs",
       "validation_flag": "--phase51",
       "class": "HARNESS",
-      "base_signature": "39f0676113a8e69179696b7ef91cda81aebd6100483f3c68d02ef610a269154c",
-      "head_signature": "4a284c0b4d5118cc997fc93247054d1be078122d68234425c1e97030ec731b0a",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+      "base_signature": "4a284c0b4d5118cc997fc93247054d1be078122d68234425c1e97030ec731b0a",
+      "head_signature": "4c63796ed27bad21850cdda812049800db69c1a4ea57d88c7233fc5d41a2838c",
+      "reason": "Plan 230-P2: sibling partial file harness signature updated after retiring Class C checks in its decomposed partial.",
+      "replacement": "No assertions changed in this sibling partial; updated harness hash mirrors decomposed partial Class C retirement."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase57Validation.cs",
@@ -5670,10 +5670,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase52Validation.cs",
       "validation_flag": "--phase52",
       "class": "HARNESS",
-      "base_signature": "cc7000eaa56c5005a8de981d02822e4131cb7e33a4b00f2b8f179e13306fd28c",
-      "head_signature": "1032455f98a6acbb378035a12c25e5b20209e5be353c965fd228907239830ab7",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+      "base_signature": "1032455f98a6acbb378035a12c25e5b20209e5be353c965fd228907239830ab7",
+      "head_signature": "98ec3ea1ae6d9070a302976764b777bdccbd8e23ced56d6d605db364514c075c",
+      "reason": "Plan 230-P2: sibling partial file harness signature updated after retiring Class C checks in its decomposed partial.",
+      "replacement": "No assertions changed in this sibling partial; updated harness hash mirrors decomposed partial Class C retirement."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase74Validation.cs",
