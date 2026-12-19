@@ -35,6 +35,5 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             Assert.Equal(30UL, queue.Pop().LogTime);
             Assert.Equal(0, queue.Count);
         }
-
     }
 }
