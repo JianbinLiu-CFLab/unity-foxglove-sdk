@@ -36,6 +36,9 @@ namespace Unity.FoxgloveSDK.Editor
         private const uint ShareAll = 0x00000007;
         private const uint FileAttributeReparsePoint = 0x0400;
         private const uint FileBegin = 0;
+        private const uint SddlRevision1 = 1;
+        private const uint FilePersistentAcls = 0x00000008;
+        private const string OwnerAndSystemOnly = "D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)";
 
         [StructLayout(LayoutKind.Sequential)]
         private struct UnicodeString
@@ -110,6 +113,33 @@ namespace Unity.FoxgloveSDK.Editor
                 Marshal.FreeHGlobal(_text);
             }
         }
+
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            string text,
+            uint revision,
+            out IntPtr securityDescriptor,
+            IntPtr securityDescriptorSize);
+
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr LocalFree(IntPtr memory);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetVolumeInformationByHandleW(
+            SafeFileHandle file,
+            IntPtr volumeName,
+            uint volumeNameSize,
+            IntPtr volumeSerialNumber,
+            IntPtr maximumComponentLength,
+            out uint fileSystemFlags,
+            IntPtr fileSystemName,
+            uint fileSystemNameSize);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool RemoveDirectoryW(string path);
 
         [DllImport("ntdll.dll")]
         private static extern int NtCreateFile(
