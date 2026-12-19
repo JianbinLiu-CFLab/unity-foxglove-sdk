@@ -44,6 +44,20 @@ def _catalog_keys(path: Path, collection: str) -> list[tuple[str, str, str]]:
 class SourceTextDeduplicationTests(_FixtureSupport, unittest.TestCase):
     """Verify retained source assertions through the trusted inventory gate."""
 
+    def test_head_ratchet_catalogs_load_without_errors(self):
+        """Load both HEAD ratchet catalogs through the production validators without errors."""
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _load_ratchet_approvals, _load_ratchet_catalog,
+        )
+
+        replacements, runs, replacement_errors = _load_ratchet_catalog(ROOT)
+        approvals, approval_errors = _load_ratchet_approvals(ROOT)
+        self.assertTrue(replacements)
+        self.assertTrue(runs)
+        self.assertTrue(approvals)
+        self.assertEqual([], replacement_errors)
+        self.assertEqual([], approval_errors)
+
     def test_replacements_catalog_has_unique_keys(self):
         """Reject duplicate replacement identities before the trusted catalog is merged."""
         path = ROOT / "Scripts/validation/source_text_ratchet_replacements.json"
