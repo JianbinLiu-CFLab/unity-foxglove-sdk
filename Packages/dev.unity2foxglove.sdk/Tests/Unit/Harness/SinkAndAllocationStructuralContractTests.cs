@@ -110,8 +110,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(onValidate.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => StructuralInvokedName(i) == "InvalidatePublishRateCache");
 
             var fields = pubBase.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
-            Assert.Contains(fields, f => f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lastEncodingFallbackWarningKey"));
-            Assert.Contains(fields, f => f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lastEncodingMismatchWarningKey"));
+            Assert.Contains(fields, f => f.Modifiers.Any(SyntaxKind.PrivateKeyword) && f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lastEncodingFallbackWarningKey"));
+            Assert.Contains(fields, f => f.Modifiers.Any(SyntaxKind.PrivateKeyword) && f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lastEncodingMismatchWarningKey"));
             var warnFallback = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "WarnIfEncodingFallback");
             Assert.Contains(warnFallback.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => StructuralInvokedName(i) == "EncodingWarningKey"
@@ -220,8 +220,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(toTopicMember.DescendantNodes().OfType<ArgumentSyntax>(), a => a.Expression.ToString() == "CanonicalType");
 
             var emitterRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs");
-            Assert.Contains(emitterRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
-                f => f.Declaration.Type.ToString() == "string" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "CanonicalType"));
+            var topicMemberClass = Assert.Single(emitterRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "TopicMember");
+            var canonicalField = Assert.Single(
+                topicMemberClass.Members.OfType<FieldDeclarationSyntax>(),
+                f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "CanonicalType"));
+            Assert.Equal("string", canonicalField.Declaration.Type.ToString());
+            Assert.True(canonicalField.Modifiers.Any(SyntaxKind.PublicKeyword), "TopicMember.CanonicalType must be public.");
+            Assert.True(canonicalField.Modifiers.Any(SyntaxKind.ReadOnlyKeyword), "TopicMember.CanonicalType must be readonly.");
+            Assert.False(canonicalField.Modifiers.Any(SyntaxKind.StaticKeyword), "TopicMember.CanonicalType must be an instance field.");
 
             var codegenRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
             var writeIfChanged = Assert.Single(codegenRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "WriteSourceFileIfChanged");
@@ -275,7 +281,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(broadcastParams.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_parameterBroadcastSeen.Clear");
 
             var graphRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ConnectionGraphRegistry.cs");
-            var copySubs = Assert.Single(graphRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CopySubscribersTo");
+            var copySubs = Assert.Single(graphRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "CopySubscribersTo"
+                     && m.Modifiers.Any(SyntaxKind.PublicKeyword)
+                     && m.ReturnType.ToString() == "void"
+                     && m.ParameterList.Parameters.Count == 1
+                     && m.ParameterList.Parameters[0].Type?.ToString() == "List<uint>");
             Assert.Contains(copySubs.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "destination.Clear");
             var graphHandler = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
             Assert.Contains(graphHandler.DescendantNodes().OfType<FieldDeclarationSyntax>(),
@@ -286,9 +297,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var svcRegistry = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             Assert.Contains(svcRegistry.DescendantNodes().OfType<MethodDeclarationSyntax>(),
-                m => m.Identifier.ValueText == "CopyPendingCallsTo" && m.ParameterList.Parameters.Count == 1 && m.ParameterList.Parameters[0].Type?.ToString() == "List<FoxgloveServiceCall>");
+                m => m.Identifier.ValueText == "CopyPendingCallsTo"
+                     && m.Modifiers.Any(SyntaxKind.PublicKeyword)
+                     && m.ReturnType.ToString() == "void"
+                     && m.ParameterList.Parameters.Count == 1
+                     && m.ParameterList.Parameters[0].Type?.ToString() == "List<FoxgloveServiceCall>");
             Assert.Contains(svcRegistry.DescendantNodes().OfType<MethodDeclarationSyntax>(),
-                m => m.Identifier.ValueText == "DrainCompletedTo" && m.ParameterList.Parameters.Count == 1 && m.ParameterList.Parameters[0].Type?.ToString() == "List<FoxgloveServiceCall>");
+                m => m.Identifier.ValueText == "DrainCompletedTo"
+                     && m.Modifiers.Any(SyntaxKind.PublicKeyword)
+                     && m.ReturnType.ToString() == "void"
+                     && m.ParameterList.Parameters.Count == 1
+                     && m.ParameterList.Parameters[0].Type?.ToString() == "List<FoxgloveServiceCall>");
             var svcSession = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
             Assert.Contains(svcSession.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_services.CopyPendingCallsToInternal" && i.ArgumentList.Arguments[0].ToString() == "_pendingServiceCallsScratch");
