@@ -1256,7 +1256,7 @@
       "base_signature": "3dfad7c0188f5291e7b71fa92491a00a3c35a0d3b2c362fa251431eaa112c82e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P2: retire 83 Class C checks (83 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: ZeroCooldownRecordsPressureWithoutSkippingCapture, JpegQueueAdmitsNewestFrameAndReportsReplacedFrame.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): ZeroCooldownRecordsPressureWithoutSkippingCapture, JpegQueueAdmitsNewestFrameAndReportsReplacedFrame, AdditionalDropsExtendCameraCooldown, LiveOrphanedWorkerBlocksPipelineRestart, CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem, RetiredReadbackTrackerReleasesEachGenerationAfterItsOwnDrain, CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraBackpressurePolicyTests.cs",
@@ -1268,6 +1268,36 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
           "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.JpegQueueAdmitsNewestFrameAndReportsReplacedFrame",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraBackpressurePolicyTests.cs",
+          "sha256": "ec14ee7ab6333b2b2b63afab5295b40d7a4e0a911b3eba887a646ca51f45c790",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraBackpressurePolicyTests.AdditionalDropsExtendCameraCooldown",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.LiveOrphanedWorkerBlocksPipelineRestart",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraJpegEncoderAllocationTests.cs",
+          "sha256": "dc5faa63f48d27d90c83601fbe0f3c58a22c3baf3ec805c4ce5bdc1d60eaaf5a",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/RuntimeReviewFindingTests.cs",
+          "sha256": "ea9ee1b8851e9ef0ea47ada818cac008f2c2de785d4930037eeba933fe0ffc22",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.RetiredReadbackTrackerReleasesEachGenerationAfterItsOwnDrain",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds",
           "lane": "sdk-xunit"
         }
       ]
@@ -2350,12 +2380,24 @@
       "base_signature": "1d3059971ef75a867cbce9e16cbf1f016f6e72282fa3c8a88f202706b799473c",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P2: retire 79 Class C checks (79 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: DracoMsgPackFailureNeverPublishesProtobufFallback.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): DracoMsgPackFailureNeverPublishesProtobufFallback, CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
           "sha256": "873dcbbf330189f9701eacb79db65459850b8ebd7ad3c042cef25bd74d433587",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoMsgPackFailureNeverPublishesProtobufFallback",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
+          "sha256": "873dcbbf330189f9701eacb79db65459850b8ebd7ad3c042cef25bd74d433587",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength",
           "lane": "sdk-xunit"
         }
       ]
@@ -2873,12 +2915,54 @@
       "base_signature": "a01b024a9e2a49f240b29ab9ddc8b8bcf5c231d4d93cab4f441fe1833f8f9146",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: RuntimeStopStartReusesTransport.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): RuntimeStopStartReusesTransport, RecordingControllerDetachClearsSessionAtomicallyAndIsIdempotent, McapReplayEngineHistoryCapRetainsLatestMessagesAndTickReusesCallerBuffer, McapWriterWritesBufferedRecordsReadableByIndexedReader, SubscriptionRegistryRemoveChannelRemovesAcrossClientsViaReverseIndex, ConnectionGraphRegistryGetSnapshotReturnsIsolatedTopologyCopy, GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot, DisableRetiresAnAttachThatWasAlreadyInFlight.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/RuntimeClockAndLifecycleTests.cs",
           "sha256": "c1c5722da62c371028e42fefaa43fcf34866104da2ec4e774be021273814cdb2",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.RuntimeClockAndLifecycleTests.RuntimeStopStartReusesTransport",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.RecordingControllerDetachClearsSessionAtomicallyAndIsIdempotent",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.McapReplayEngineHistoryCapRetainsLatestMessagesAndTickReusesCallerBuffer",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.McapWriterWritesBufferedRecordsReadableByIndexedReader",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.SubscriptionRegistryRemoveChannelRemovesAcrossClientsViaReverseIndex",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.ConnectionGraphRegistryGetSnapshotReturnsIsolatedTopologyCopy",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeStateReviewTests.cs",
+          "sha256": "298a05dec42eb172263c672cf1121465f9b520c2a6e0cb5953f866e1b6f82ec6",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests.GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/RecordingControllerLifecycleTests.cs",
+          "sha256": "307b0f4be84bfb4897a030f8b4484d0a99d6f1016ab2b7a66e655621266c6dba",
+          "test": "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingControllerLifecycleTests.DisableRetiresAnAttachThatWasAlreadyInFlight",
           "lane": "sdk-xunit"
         }
       ]
@@ -3133,12 +3217,30 @@
       "base_signature": "73a76e7a96315a3444c95abb6b455aad21fcc2634407501de1fb7caef8571e62",
       "head_signature": "56f329778f8752a43acc83f0b8f033ef259393fe3a2792c829a4696f19da55ca",
       "reason": "Plan 230-P2: retire 64 Class C checks (66 to 2) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: ScanStartUsesScanStartWhenLeadingSlotsAreInvalid.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): ScanStartUsesScanStartWhenLeadingSlotsAreInvalid, DistinctPoseHistoryTransformsAcquisitionPointAndClearsTimingMetadata, LidarDeskewBindsMotionCompensationToSensorTransform, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudMotionCompensationTimestampTests.cs",
           "sha256": "575553a253664fb1948ca66bd88eedebce94ace1303c0a1645e731337f58e2d9",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudMotionCompensationTimestampTests.ScanStartUsesScanStartWhenLeadingSlotsAreInvalid",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudMotionCompensationTimestampTests.cs",
+          "sha256": "575553a253664fb1948ca66bd88eedebce94ace1303c0a1645e731337f58e2d9",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudMotionCompensationTimestampTests.DistinctPoseHistoryTransformsAcquisitionPointAndClearsTimingMetadata",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/RuntimeReviewFindingTests.cs",
+          "sha256": "ea9ee1b8851e9ef0ea47ada818cac008f2c2de785d4930037eeba933fe0ffc22",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.LidarDeskewBindsMotionCompensationToSensorTransform",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
+          "sha256": "873dcbbf330189f9701eacb79db65459850b8ebd7ad3c042cef25bd74d433587",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength",
           "lane": "sdk-xunit"
         }
       ]
@@ -5543,12 +5645,48 @@
       "base_signature": "c1384dfa422c9a943ecf0c72c84e2c79d2ebe041aef2aa7f9372b6e570d4d932",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: RuntimeStopStartReusesTransport.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): WsFrameCodecRejectsUnmaskedClientFrames, WsFrameCodecRejectsNonZeroRsvBits, WsFrameCodecRejectsReservedOpcodes, WsFrameCodecRejectsFragmentedControlFrames, WsFrameCodecRejectsOversizedControlFrames, RuntimeStopDetachesRecorderExactlyOnceBeforeSessionDispose, DeclaredOversizedFrameIsRejectedBeforePayloadRead.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/RuntimeClockAndLifecycleTests.cs",
-          "sha256": "c1c5722da62c371028e42fefaa43fcf34866104da2ec4e774be021273814cdb2",
-          "test": "Unity.FoxgloveSDK.UnitTests.Core.RuntimeClockAndLifecycleTests.RuntimeStopStartReusesTransport",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsUnmaskedClientFrames",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsNonZeroRsvBits",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsReservedOpcodes",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsFragmentedControlFrames",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsOversizedControlFrames",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.RuntimeStopDetachesRecorderExactlyOnceBeforeSessionDispose",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/WebSocketProtocolBehaviorTests.cs",
+          "sha256": "e44f17cf352b73c8dba974c5f45334635431e74b3a7cb4553fce6a89839b902f",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.WebSocketProtocolBehaviorTests.DeclaredOversizedFrameIsRejectedBeforePayloadRead",
           "lane": "sdk-xunit"
         }
       ]
@@ -5706,12 +5844,18 @@
       "base_signature": "6a1ac941085d83c40c86995e707332fa900c15b8cb05113b6d2e0723f34d4666",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: VideoDrainUsesAStablePerTickBudget.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): VideoDrainUsesAStablePerTickBudget, CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/RuntimeReviewFindingTests/VideoDrainUsesAStablePerTickBudget.cs",
           "sha256": "e30a8158de84ab1700d38401fb5bae345482536b2643e633d160301e99c583ce",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainUsesAStablePerTickBudget",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds",
           "lane": "sdk-xunit"
         }
       ]
@@ -9258,12 +9402,36 @@
       "base_signature": "ed1a14c00109f070ccbdadcaa534fa45f97c70ac12951592d3fb3dcc5dbd9961",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: DracoMsgPackFailureNeverPublishesProtobufFallback.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): DracoMsgPackFailureNeverPublishesProtobufFallback, CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload, DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout, DracoSidecarLengthReaderDecodesLittleEndianHeaders, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
           "sha256": "873dcbbf330189f9701eacb79db65459850b8ebd7ad3c042cef25bd74d433587",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoMsgPackFailureNeverPublishesProtobufFallback",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoSidecarLengthReaderDecodesLittleEndianHeaders",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
+          "sha256": "873dcbbf330189f9701eacb79db65459850b8ebd7ad3c042cef25bd74d433587",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength",
           "lane": "sdk-xunit"
         }
       ]
@@ -9302,12 +9470,18 @@
       "base_signature": "095ab53e7432ec76ef74e48b65c4400e8a1bf961f979dd9673642f4d84608fad",
       "head_signature": "e172ad430a253ac7d0e82aea2776a53d95210e11c3ed2bc8a01c177a881faecb",
       "reason": "Plan 230-P2: retire 26 Class C checks (30 to 4) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: ReplayProtobufParserCachesUnsupportedTypeFailures.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): ReplayProtobufParserCachesUnsupportedTypeFailures, ReplayContextCarriesSessionIdDistinctFromStartTime.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayObjectAdapterProtobufTests.cs",
           "sha256": "dc12249d053b06f0344532b7d1f4615ecceac96c72ecebb7c2f05ce34256318d",
           "test": "Unity.FoxgloveSDK.UnitTests.Replay.ReplayObjectAdapterProtobufTests.ReplayProtobufParserCachesUnsupportedTypeFailures",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.ReplayContextCarriesSessionIdDistinctFromStartTime",
           "lane": "sdk-xunit"
         }
       ]
@@ -9453,6 +9627,17 @@
       "Unity.FoxgloveSDK.UnitTests.Architecture.SchemaEvidenceManifestWriterContractTests.AggregateSchemaManifestWriterSkipsReportRewriteOnTimestampOnlyRefreshAndRewritesOnChangeOrDeletion",
       "Unity.FoxgloveSDK.UnitTests.Architecture.SchemaEvidenceManifestWriterContractTests.FoxrunManifestWriterSkipsReportRewriteOnTimestampOnlyRefreshAndRewritesOnChangeOrDeletion",
       "Unity.FoxgloveSDK.UnitTests.ConnectionGraphAndClientPublishTests.DisconnectCleansGraphSubscribedTopics",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.ConnectionGraphRegistryGetSnapshotReturnsIsolatedTopologyCopy",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.McapReplayEngineHistoryCapRetainsLatestMessagesAndTickReusesCallerBuffer",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.McapWriterWritesBufferedRecordsReadableByIndexedReader",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.RecordingControllerDetachClearsSessionAtomicallyAndIsIdempotent",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.RuntimeStopDetachesRecorderExactlyOnceBeforeSessionDispose",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.SubscriptionRegistryRemoveChannelRemovesAcrossClientsViaReverseIndex",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsFragmentedControlFrames",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsNonZeroRsvBits",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsOversizedControlFrames",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsReservedOpcodes",
+      "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsUnmaskedClientFrames",
       "Unity.FoxgloveSDK.UnitTests.Core.RuntimeClockAndLifecycleTests.RuntimeStopStartReusesTransport",
       "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.CompressedImageChannelUsesTheRegisteredCoreSchema",
       "Unity.FoxgloveSDK.UnitTests.Core.Session.FoxgloveSessionWireTests.FetchAssetFailurePreservesRequestIdAndErrorPayload",
@@ -9551,6 +9736,7 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.ConditionalDeclarationsUseOnlyTheRequestedSymbolSet",
       "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.OverloadsAndExpressionBodiesResolveOnlyTheirOwnDeclaration",
       "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.ThirdPartyWorkspaceIsIgnoredWithoutHidingSiblingSources",
+      "Unity.FoxgloveSDK.UnitTests.Harness.WebSocketProtocolBehaviorTests.DeclaredOversizedFrameIsRejectedBeforePayloadRead",
       "Unity.FoxgloveSDK.UnitTests.Harness.WebSocketProtocolBehaviorTests.NullOriginRequiresExplicitOptInAndValidToken",
       "Unity.FoxgloveSDK.UnitTests.Mcap.McapAmendmentWriterBackupTests.AmendmentAttachmentsFollowTheCrcPolicy",
       "Unity.FoxgloveSDK.UnitTests.Mcap.McapAmendmentWriterBackupTests.AmendmentKeepsAnExistingFixedBackupAndWritesAUniqueOne",
@@ -9595,6 +9781,7 @@
       "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.LatestEnableSuppliesPathOptionsAndCoordinateModesTogether",
       "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.ParameterChangesAreRecordedWithTheStableMetadataFields",
       "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingConfigurationSnapshotTests.RuntimeStopFinalizesTheActiveRecording",
+      "Unity.FoxgloveSDK.UnitTests.Mcap.RecordingControllerLifecycleTests.DisableRetiresAnAttachThatWasAlreadyInFlight",
       "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.AuthorizedDataBytesRoundTripThroughLocalReaders",
       "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.AuthorizedMultiSourceManifestReportsUnsupportedCapability",
       "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.InMemoryResponseEnforcesExactByteCap",
@@ -9646,6 +9833,7 @@
       "Unity.FoxgloveSDK.UnitTests.RuntimeHarnessTests.ServeIsDisabledInCiEnvironment",
       "Unity.FoxgloveSDK.UnitTests.SchemaDescriptorImmutabilityTests.ProtobufDescriptorLookupReturnsCopies",
       "Unity.FoxgloveSDK.UnitTests.SchemaDescriptorImmutabilityTests.ProtobufRegisterAllReusesCachedBase64Content",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraBackpressurePolicyTests.AdditionalDropsExtendCameraCooldown",
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraBackpressurePolicyTests.ZeroCooldownRecordsPressureWithoutSkippingCapture",
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraIntrinsicFallbackTests.FallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect",
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem",
@@ -9657,6 +9845,11 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraPublisherVideoAndSensorContractTests.CameraPublisherOutputModeAndVideoFieldContracts",
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraPublisherVideoAndSensorContractTests.MediaFoundationComInteropLayoutAndMarshalingContracts",
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraReadbackRetirementTests.CameraTeardownDefersOnlyItsOwnPendingReadbacks",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoSidecarLengthReaderDecodesLittleEndianHeaders",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.ReplayContextCarriesSessionIdDistinctFromStartTime",
       "Unity.FoxgloveSDK.UnitTests.Sensors.ImuSamplingGridTests.TickPlansProduceUniformSampleSpacing",
       "Unity.FoxgloveSDK.UnitTests.Sensors.MediaFoundationOutputTimestampContractTests.MediaFoundationExtractOutputSamplePropagatesRegisteredTimestampsToEncodedAccessUnits",
       "Unity.FoxgloveSDK.UnitTests.Sensors.NeutralProviderWiringTests.AllProductPublishersUseNeutralPrepareGateAndOrdinaryTransportFanout",
@@ -9671,8 +9864,10 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudAndMazeDemoContractTests.MazeDemoBuilderAndBootstrapSensorUnitExtrinsicAndProfileContracts",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudAndMazeDemoContractTests.PointCloudPublisherQosOrderAndDemandPreflightContracts",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.DracoMsgPackFailureNeverPublishesProtobufFallback",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudMotionCompensationTimestampTests.DistinctPoseHistoryTransformsAcquisitionPointAndClearsTimingMetadata",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudMotionCompensationTimestampTests.ScanStartUsesScanStartWhenLeadingSlotsAreInvalid",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.CameraDelegatesVideoAndJpegWorkToTheirOwnPipelines",
       "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.CameraRoutesOutputPolicyDiagnosticsAndBackpressure",
@@ -9681,6 +9876,8 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.PublisherDelegationContractTests.PointCloudUsesPreparedDemandFrameSlotAndTransformFallback",
       "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.ConversionMatchesLegacyOutputForRepresentativeFrames",
       "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.InvalidInputsReturnFalseWithError",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.LidarDeskewBindsMotionCompensationToSensorTransform",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.RetiredReadbackTrackerReleasesEachGenerationAfterItsOwnDrain",
       "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.SharedSensorClockResetReanchorsAndAdvancesGeneration",
       "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainCountsTimestampedUnitsWithoutTimestampsAgainstBudget",
       "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainUsesAStablePerTickBudget",
@@ -9775,8 +9972,7 @@
       "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkRuntimeCompilesWithoutOptionalRosAssemblies"
     ],
     "unity-playmode": [
-      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
-      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.SelectedFoxRunAddOnCreatesEndpointsInPlayMode",
+      "Unity2Foxglove.Tests.PlayMode.ManagerOrdinaryBridgePublishTests.ManagerSendsNeutralCameraFrameToTheSelectedBridge",
       "Unity2Foxglove.Tests.PlayMode.ReplayPublisherRecoveryTests.ReplayExitInsideUpdateReleasesPublisherSuppression",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitJsonRecoversAfterMalformedMessage",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitProtobufFrameTransformsWithJsonLikePrefixSetLocalPose",
@@ -9787,33 +9983,34 @@
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ModelWithoutOverrideLeavesCubeColorOnTheSameTarget",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesApplyExplicitZeroDimensions",
       "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesPreserveScaleWhenDimensionsAreMissing",
-      "Unity2Foxglove.Tests.PlayMode.ManagerOrdinaryBridgePublishTests.ManagerSendsNeutralCameraFrameToTheSelectedBridge",
-      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.NativePublisherDeliveryTests.OptionalProviderDeliversCameraAndTransformFrames"
+      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.NativePublisherDeliveryTests.OptionalProviderDeliversCameraAndTransformFrames",
+      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
+      "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.SelectedFoxRunAddOnCreatesEndpointsInPlayMode"
     ],
     "windows-ros2-native": [
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
+      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderProducesDeterministicSupportedDtoShape",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsReservedAndLossyDtoMembers",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsUnsupportedDtoShapes",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.SameSimpleNameAcrossNamespacesGetsDistinctCaseInsensitivePayloadIdentities",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.LockedCurrentSourceIsReadyForSeparateTypesupportBuild",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.MissingMessageAndTamperedDigestAreDistinguished",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.MissingSourceAndMissingLockFailWithTypedActions",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.NoCustomContractIsExplicitlyNotRequired",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.SchemaChangeRequiresAnExplicitRevisionRatherThanStaleOverwrite",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackageWriterTests.RendererAndCheckedInStaticPackageMatchTheExactGoldenUtf8LfFiles",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackageWriterTests.SchemaChangeRequiresExplicitMonotonicRevisionBeforeAnyReplacement",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.HiddenRecordingCannotConsumeUnavailableSelectedProvider",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.InheritedPublishUsesFrozenWebSocketSelection",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.ProviderlessDeclarationMayReportRecordingOnlySuccess",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.ReentrantTriggerDefersRegistrationUntilSourceEnumerationCompletes",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubProviderSessionTests.RosOnlyInheritedPublishRegistersAdditiveSinkAsSelectedEncoding",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.UnregisterDuringEnumerationDefersRemoval",
-      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
-      "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackageWriterTests.RendererAndCheckedInStaticPackageMatchTheExactGoldenUtf8LfFiles",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackageWriterTests.SchemaChangeRequiresExplicitMonotonicRevisionBeforeAnyReplacement",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.NoCustomContractIsExplicitlyNotRequired",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.LockedCurrentSourceIsReadyForSeparateTypesupportBuild",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.MissingSourceAndMissingLockFailWithTypedActions",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.MissingMessageAndTamperedDigestAreDistinguished",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2InterfacePackagePreflightTests.SchemaChangeRequiresAnExplicitRevisionRatherThanStaleOverwrite",
-      "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.FoxRunRos2CustomContractTests.FixedOutboundBudgetDoesNotExposeTheInboundCopyBudget",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderProducesDeterministicSupportedDtoShape",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.SameSimpleNameAcrossNamespacesGetsDistinctCaseInsensitivePayloadIdentities",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsUnsupportedDtoShapes",
-      "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.ReflectionBuilderRejectsReservedAndLossyDtoMembers",
-      "Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity.FoxRunR2fuTransportProviderTests.ProviderExposesTheLockedIdAndDuplexCapabilities",
       "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.TriggerPublishesOnlyTriggerTopicsAndBypassesCadence",
+      "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.UnregisterDuringEnumerationDefersRemoval",
+      "Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity.FoxRunR2fuTransportProviderTests.ProviderExposesTheLockedIdAndDuplexCapabilities",
+      "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.FoxRunRos2CustomContractTests.FixedOutboundBudgetDoesNotExposeTheInboundCopyBudget",
       "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.FoxRunRos2NativeSubscriptionAdapterTests.OneApplyAfterRealReplacementBurstPassesAttemptAccounting",
       "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.FoxRunRos2NativeSubscriptionAdapterTests.TwoMainThreadAppliesFailTheSingleApplyAttemptGate",
       "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.ExplicitCommunicationModesTakePrecedenceAndKeepManifestLabels",
