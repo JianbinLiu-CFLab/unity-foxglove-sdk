@@ -60,19 +60,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(whileLoops, w => w.Condition.DescendantNodes().OfType<BinaryExpressionSyntax>().Any(b => b.IsKind(SyntaxKind.EqualsExpression) && b.Right is LiteralExpressionSyntax lit && lit.Token.ValueText == "/"));
 
             var helpersTokens = TokenizeTypeScriptFile("Tools/foxglove-extensions/unity-cursor-bridge/src/helpers.ts");
-            Assert.True(ContainsTokenSequence(helpersTokens, new[] { "const", "NO_TOKEN_HEADERS", ":" }), "helpers.ts must define NO_TOKEN_HEADERS.");
+            Assert.True(ContainsTokenSequence(helpersTokens, "const", "NO_TOKEN_HEADERS", ":"), "helpers.ts must define NO_TOKEN_HEADERS.");
             var sendCursorTokens = ExtractTsFunctionTokens(helpersTokens, "sendCursor");
-            Assert.True(ContainsTokenSequence(sendCursorTokens, new[] { ":", "NO_TOKEN_HEADERS" }), "sendCursor must reuse NO_TOKEN_HEADERS.");
+            Assert.True(ContainsTokenSequence(sendCursorTokens, ":", "NO_TOKEN_HEADERS"), "sendCursor must reuse NO_TOKEN_HEADERS.");
             var followTokens = ExtractTsFunctionTokens(helpersTokens, "buildFollowPayload");
-            Assert.True(ContainsTokenSequence(followTokens, new[] { "startTime", "," }), "buildFollowPayload must return startTime shorthand.");
-            Assert.True(ContainsTokenSequence(followTokens, new[] { "endTime", "," }), "buildFollowPayload must return endTime shorthand.");
-            Assert.False(ContainsTokenSequence(followTokens, new[] { "...", "startTime" }), "buildFollowPayload must not spread startTime.");
-            Assert.False(ContainsTokenSequence(followTokens, new[] { "...", "endTime" }), "buildFollowPayload must not spread endTime.");
+            Assert.True(ContainsTokenSequence(followTokens, "startTime", ","), "buildFollowPayload must return startTime shorthand.");
+            Assert.True(ContainsTokenSequence(followTokens, "endTime", ","), "buildFollowPayload must return endTime shorthand.");
+            Assert.False(ContainsTokenSequence(followTokens, "...", "startTime"), "buildFollowPayload must not spread startTime.");
+            Assert.False(ContainsTokenSequence(followTokens, "...", "endTime"), "buildFollowPayload must not spread endTime.");
 
             var panelTokens = TokenizeTypeScriptFile("Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts");
-            Assert.True(ContainsTokenSequence(panelTokens, new[] { "let", "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz" }), "panel.ts must hoist let minIntervalMs.");
-            var maxHzCallbackTokens = ExtractTsListenerCallbackTokens(panelTokens, new[] { "panel", ".", "maxHzInput", ".", "addEventListener" });
-            Assert.True(ContainsTokenSequence(maxHzCallbackTokens, new[] { "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz" }), "maxHzInput listener must recompute minIntervalMs.");
+            Assert.True(ContainsTokenSequence(panelTokens, "let", "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz"), "panel.ts must hoist let minIntervalMs.");
+            var maxHzCallbackTokens = ExtractTsListenerCallbackTokens(panelTokens, "panel", ".", "maxHzInput", ".", "addEventListener");
+            Assert.True(ContainsTokenSequence(maxHzCallbackTokens, "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz"), "maxHzInput listener must recompute minIntervalMs.");
         }
 
         [Fact]
@@ -345,12 +345,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return Assert.Single(field.Declaration.Variables, v => v.Identifier.ValueText == fieldName);
         }
 
-        private static string[] TokenizeTypeScriptFile(string relativePath)
+        private readonly struct TsToken
+        {
+            public TsToken(string value) => Value = value;
+            public string Value { get; }
+        }
+
+        private static TsToken[] TokenizeTypeScriptFile(string relativePath)
         {
             var fullPath = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
             Assert.True(File.Exists(fullPath), "Missing expected file: " + relativePath);
             var src = File.ReadAllText(fullPath);
-            var tokens = new List<string>();
+            var tokens = new List<TsToken>();
             for (var i = 0; i < src.Length;)
             {
                 var ch = src[i];
@@ -370,7 +376,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         else if (rc == '/' && !inClass) break;
                     }
                     while (i < src.Length && char.IsLetter(src[i])) i++;
-                    tokens.Add(src.Substring(start, i - start));
+                    tokens.Add(new TsToken(src.Substring(start, i - start)));
                     continue;
                 }
                 if (ch == '"' || ch == '\'' || ch == '`')
@@ -382,54 +388,54 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         if (src[i] == '\\') { i += 2; continue; }
                         if (src[i++] == quote) break;
                     }
-                    tokens.Add(src.Substring(start, i - start));
+                    tokens.Add(new TsToken(src.Substring(start, i - start)));
                     continue;
                 }
                 if (char.IsLetterOrDigit(ch) || ch == '_' || ch == '$')
                 {
                     var start = i++;
                     while (i < src.Length && (char.IsLetterOrDigit(src[i]) || src[i] == '_' || src[i] == '$')) i++;
-                    tokens.Add(src.Substring(start, i - start));
+                    tokens.Add(new TsToken(src.Substring(start, i - start)));
                     continue;
                 }
                 if (src.AsSpan(i).StartsWith("...".AsSpan(), StringComparison.Ordinal))
                 {
-                    tokens.Add("...");
+                    tokens.Add(new TsToken("..."));
                     i += 3;
                     continue;
                 }
-                tokens.Add(ch.ToString());
+                tokens.Add(new TsToken(ch.ToString()));
                 i++;
             }
             return tokens.ToArray();
         }
 
-        private static bool IsRegexStart(List<string> tokens)
+        private static bool IsRegexStart(List<TsToken> tokens)
         {
             if (tokens.Count == 0) return true;
-            var prev = tokens[tokens.Count - 1];
+            var prev = tokens[tokens.Count - 1].Value;
             return prev is "(" or "," or "=" or ":" or "[" or "{" or ";" or "!" or "&" or "|" or "?" or "return" or "case" or "throw";
         }
 
-        private static string[] ExtractTsFunctionTokens(string[] tokens, string functionName)
+        private static TsToken[] ExtractTsFunctionTokens(TsToken[] tokens, string functionName)
         {
-            var sigIdx = FindTokenSequence(tokens, new[] { "function", functionName, "(" });
+            var sigIdx = FindTokenSequence(tokens, "function", functionName, "(");
             Assert.True(sigIdx >= 0, "Missing TypeScript function: " + functionName);
             var parenIdx = sigIdx + 2;
             var parenDepth = 0;
             var afterParams = parenIdx;
             for (var i = parenIdx; i < tokens.Length; i++)
             {
-                if (tokens[i] == "(") parenDepth++;
-                else if (tokens[i] == ")" && --parenDepth == 0) { afterParams = i + 1; break; }
+                if (tokens[i].Value == "(") parenDepth++;
+                else if (tokens[i].Value == ")" && --parenDepth == 0) { afterParams = i + 1; break; }
             }
             var braceIdx = -1;
             var typeBraceDepth = 0;
             for (var i = afterParams; i < tokens.Length; i++)
             {
-                if (tokens[i] == "{")
+                if (tokens[i].Value == "{")
                 {
-                    var prev = tokens[i - 1];
+                    var prev = tokens[i - 1].Value;
                     if (typeBraceDepth == 0 && prev != ":" && prev != "&" && prev != "|" && prev != "<" && prev != "," && prev != "=")
                     {
                         braceIdx = i;
@@ -437,7 +443,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     }
                     typeBraceDepth++;
                 }
-                else if (tokens[i] == "}" && typeBraceDepth > 0)
+                else if (tokens[i].Value == "}" && typeBraceDepth > 0)
                 {
                     typeBraceDepth--;
                 }
@@ -446,52 +452,52 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var depth = 0;
             for (var i = braceIdx; i < tokens.Length; i++)
             {
-                if (tokens[i] == "{") depth++;
-                else if (tokens[i] == "}" && --depth == 0)
+                if (tokens[i].Value == "{") depth++;
+                else if (tokens[i].Value == "}" && --depth == 0)
                     return tokens.Skip(braceIdx).Take(i - braceIdx + 1).ToArray();
             }
             throw new InvalidOperationException("Unterminated TypeScript function: " + functionName);
         }
 
-        private static string[] ExtractTsListenerCallbackTokens(string[] tokens, string[] listenerPrefix)
+        private static TsToken[] ExtractTsListenerCallbackTokens(TsToken[] tokens, params string[] listenerPrefix)
         {
             var start = FindTokenSequence(tokens, listenerPrefix);
             Assert.True(start >= 0, "Missing TypeScript listener: " + string.Join("", listenerPrefix));
             var openParen = start + listenerPrefix.Length;
-            Assert.True(openParen < tokens.Length && tokens[openParen] == "(", "Missing listener call parenthesis.");
+            Assert.True(openParen < tokens.Length && tokens[openParen].Value == "(", "Missing listener call parenthesis.");
             var parenDepth = 0;
             var closeParen = -1;
             for (var i = openParen; i < tokens.Length; i++)
             {
-                if (tokens[i] == "(") parenDepth++;
-                else if (tokens[i] == ")" && --parenDepth == 0) { closeParen = i; break; }
+                if (tokens[i].Value == "(") parenDepth++;
+                else if (tokens[i].Value == ")" && --parenDepth == 0) { closeParen = i; break; }
             }
             Assert.True(closeParen > openParen, "Unterminated TypeScript listener call.");
             var callTokens = tokens.Skip(openParen).Take(closeParen - openParen + 1).ToArray();
-            var arrowIdx = FindTokenSequence(callTokens, new[] { "=", ">" });
-            Assert.True(arrowIdx >= 0 && arrowIdx + 2 < callTokens.Length && callTokens[arrowIdx + 2] == "{", "Missing TypeScript listener arrow callback body.");
+            var arrowIdx = FindTokenSequence(callTokens, "=", ">");
+            Assert.True(arrowIdx >= 0 && arrowIdx + 2 < callTokens.Length && callTokens[arrowIdx + 2].Value == "{", "Missing TypeScript listener arrow callback body.");
             var braceIdx = arrowIdx + 2;
             var braceDepth = 0;
             for (var i = braceIdx; i < callTokens.Length; i++)
             {
-                if (callTokens[i] == "{") braceDepth++;
-                else if (callTokens[i] == "}" && --braceDepth == 0)
+                if (callTokens[i].Value == "{") braceDepth++;
+                else if (callTokens[i].Value == "}" && --braceDepth == 0)
                     return callTokens.Skip(braceIdx).Take(i - braceIdx + 1).ToArray();
             }
             throw new InvalidOperationException("Unterminated TypeScript listener callback body.");
         }
 
-        private static bool ContainsTokenSequence(string[] tokens, string[] pattern)
+        private static bool ContainsTokenSequence(TsToken[] tokens, params string[] pattern)
             => FindTokenSequence(tokens, pattern) >= 0;
 
-        private static int FindTokenSequence(string[] tokens, string[] pattern)
+        private static int FindTokenSequence(TsToken[] tokens, params string[] pattern)
         {
             for (var i = 0; i <= tokens.Length - pattern.Length; i++)
             {
                 var matched = true;
                 for (var j = 0; j < pattern.Length; j++)
                 {
-                    if (!string.Equals(tokens[i + j], pattern[j], StringComparison.Ordinal))
+                    if (!string.Equals(tokens[i + j].Value, pattern[j], StringComparison.Ordinal))
                     {
                         matched = false;
                         break;
