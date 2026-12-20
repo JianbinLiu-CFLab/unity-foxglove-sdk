@@ -148,6 +148,7 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
             'Check(@$"C:\\{HasClass(source)}" == "x");',
             'Check($$"""{"a": "b;"} {{HasClass(source)}}""" == "x");',
             'Check($"{$"{HasClass(source)}"}" == "True");',
+            'Check($"{{ {HasClass(source)}" == "x");',
             "Check($\"{Pad('\"')}{HasClass(source)}\" == \"x\");",
         )
         for use in uses:
