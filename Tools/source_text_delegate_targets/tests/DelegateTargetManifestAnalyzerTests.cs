@@ -110,6 +110,103 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
+        public void DelegateFactoriesAreRecordedWhereTheyAreRead()
+        {
+            const string make = "private static Action Make() => null;\n";
+            var cases = new (string Members, string[] Targets)[]
+            {
+                (make + "public static void Validate() { Action run = Make(); run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action!call" }),
+                (make + "public static void Validate() { var run = Make(); Make()(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action!call" }),
+                (make + "public static void Validate() { Action run = () => Make()(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action!call" }),
+                ("public static void Validate() { Action Make() => null; Action run = Make(); }", new[] { "L:M:Fixture.FixtureValidation.Validate|Make!call" }),
+                ("private static Action Selected => null;\npublic static void Validate() { Action run = Selected; run(); }", new[] { "M:Fixture.FixtureValidation.get_Selected~System.Action!call" }),
+                ("private static ValidationDelegate Make() => null;\npublic static void Validate() { var run = Make(); }", new[] { "M:Fixture.FixtureValidation.Make~Fixture.ValidationDelegate!call" }),
+                ("private static Action[] Make() => null;\npublic static void Validate() { foreach (var run in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action[]!call" }),
+                ("private static IEnumerable<(string, Action)> Make() => null;\npublic static void Validate() { foreach (var (_, run) in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.Action}}!call" }),
+                ("public static void Validate(Action value) { var run = Id(value); }", new[] { "M:Fixture.FixtureValidation.Id``1(``0)~``0{System.Action}!call" }),
+                ("private static class Box<TItem> { public sealed class Inner { } }\nprivate static Box<Action>.Inner Make() => null;\npublic static void Validate() { var value = Make(); }", new[] { "M:Fixture.FixtureValidation.Make~Fixture.FixtureValidation.Box{System.Action}.Inner!call" }),
+                ("private static T Make<T>() where T : class, IComparable<T>, IEnumerable<Action> => null;\npublic static void Validate<T>() where T : class, IComparable<T>, IEnumerable<Action> { var value = Make<T>(); }", new[] { "M:Fixture.FixtureValidation.Make``1~``0{M:Fixture.FixtureValidation.Validate``1:``0}!call" }),
+            };
+            foreach (var (members, targets) in cases)
+            {
+                var lines = EntryLines(members);
+                Assert.Equal(targets, lines.Select(line => line.Split('\t')[3]).ToArray());
+                Assert.All(lines, line => Assert.StartsWith("unit\t" + FixturePath + "\tM:Fixture.FixtureValidation.Validate", line));
+            }
+        }
+
+        [Theory]
+        [InlineData("private static Action Make() => null;", "Make()", "Action run = Noop; run();")]
+        [InlineData("private static Action Make() => null;", "Make()", "Noop();")]
+        [InlineData("private static Action Make() => null;", "Make()", "Action run = () => { }; run();")]
+        [InlineData("private static Action Make() => null;", "Make()", "Func<Action> ignored = Make; Action run = () => { }; run();")]
+        [InlineData("private static Action Selected => null;", "Selected", "_ = nameof(Selected); Action run = () => { }; run();")]
+        [InlineData("private static Delegate Make() => null;", "(Action)Make()", "Action run = () => { }; run();")]
+        [InlineData("private static MulticastDelegate Make() => null;", "(Action)Make()", "Action run = () => { }; run();")]
+        [InlineData("private static T Make<T>() where T : Delegate => null;", "(Action)(Delegate)Make<T>()", "Action run = () => { }; run();")]
+        public void ReplacingADelegateFactoryBreaksTheManifest(string factory, string read, string replacement)
+        {
+            var generic = factory.Contains("<T>", StringComparison.Ordinal) ? "<T>() " + factory.Substring(factory.IndexOf("where", StringComparison.Ordinal)).Split('=')[0] : "() ";
+            string Members(string body) =>
+                factory + "\npublic static void Validate" + generic + "{ " + body + " }";
+            var original = Members("Action run = " + read + "; run();");
+            var manifest = Manifest(EntryLines(original));
+            Assert.DoesNotContain(Run(new[] { (FixturePath, Fixture(original)) }, manifest), IsError);
+            Assert.Contains(Run(new[] { (FixturePath, Fixture(Members(replacement))) }, manifest), d => d.Id == "FOXDT001");
+        }
+
+        [Theory]
+        [InlineData("Fixture.Parts.Make()", "M:Fixture.Parts.Make~System.Action!call")]
+        [InlineData("\"x\".Bind()", "M:Fixture.Parts.Bind(System.String)~System.Action!call")]
+        public void PartialFactoriesImplementedInValidationSourcesAreRecorded(string read, string target)
+        {
+            const string definition =
+                "namespace Fixture { public static partial class Parts {\n" +
+                "    public static partial System.Action Make();\n    public static partial System.Action Bind(this string value); } }";
+            const string implementation =
+                "namespace Fixture { public static partial class Parts {\n" +
+                "    public static partial System.Action Make() => null;\n    public static partial System.Action Bind(this string value) => null; } }";
+            string[] Targets(string implementationPath) =>
+                Run(
+                    new[]
+                    {
+                        ("Packages/fixture/Runtime/Parts.cs", definition),
+                        (implementationPath, implementation),
+                        (FixturePath, Fixture("public static void Validate() { Action run = " + read + "; }")),
+                    },
+                    manifest: null,
+                    emit: true)
+                .Where(d => d.Id == "FOXDT900")
+                .Select(d => d.GetMessage().Split('\t')[3])
+                .ToArray();
+            Assert.Equal(new[] { target }, Targets("Packages/fixture/Tests/Unit/Parts.cs"));
+            Assert.Empty(Targets("Packages/fixture/Runtime/Parts.Implementation.cs"));
+        }
+
+        [Fact]
+        public void StoredDelegatePropertiesAndForeignFactoriesProduceNoEntry()
+        {
+            Assert.Empty(EntryLines(
+                "private static Action Stored { get; set; }\n" +
+                "private static Action Computed { get => null; set { } }\n" +
+                "private sealed class Case<T> { public Func<T> Run { get; set; } }\n" +
+                "public static void Validate(Action value) {\n" +
+                "    Stored = value; Computed = value; Stored();\n" +
+                "    var stored = new Case<int> { Run = null }.Run;\n" +
+                "    var bound = Delegate.CreateDelegate(typeof(Action), typeof(FixtureValidation).GetMethod(\"Noop\")); }"));
+            const string product = "namespace Product { public static class Source { public static System.Action Make() => null; } }";
+            var result = Run(
+                new[]
+                {
+                    ("Packages/fixture/Runtime/Source.cs", product),
+                    (FixturePath, Fixture("public static void Validate() { Action run = Product.Source.Make(); }")),
+                },
+                manifest: null,
+                emit: true);
+            Assert.DoesNotContain(result, diagnostic => diagnostic.Id == "FOXDT900");
+        }
+
+        [Fact]
         public void FilesOutsideTheValidationScopeAreIgnored()
         {
             var result = Run(new[] { ("Packages/fixture/Runtime/Product.cs", Fixture("public static void Validate() { Action a = Used; }")) }, manifest: "", emit: true);
