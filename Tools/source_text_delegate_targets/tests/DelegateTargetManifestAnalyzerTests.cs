@@ -115,15 +115,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             const string make = "private static Action Make() => null;\n";
             var cases = new (string Members, string[] Targets)[]
             {
-                (make + "public static void Validate() { Action run = Make(); run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action" }),
-                (make + "public static void Validate() { var run = Make(); Make()(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action" }),
-                (make + "public static void Validate() { Action run = () => Make()(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action" }),
-                ("public static void Validate() { Action Make() => null; Action run = Make(); }", new[] { "L:M:Fixture.FixtureValidation.Validate|Make" }),
-                ("private static Action Selected => null;\npublic static void Validate() { Action run = Selected; run(); }", new[] { "M:Fixture.FixtureValidation.get_Selected~System.Action" }),
-                ("private static ValidationDelegate Make() => null;\npublic static void Validate() { var run = Make(); }", new[] { "M:Fixture.FixtureValidation.Make~Fixture.ValidationDelegate" }),
-                ("private static Action[] Make() => null;\npublic static void Validate() { foreach (var run in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action[]" }),
-                ("private static IEnumerable<(string, Action)> Make() => null;\npublic static void Validate() { foreach (var (_, run) in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.Action}}" }),
-                ("public static void Validate(Action value) { var run = Id(value); }", new[] { "M:Fixture.FixtureValidation.Id``1(``0)~``0{System.Action}" }),
+                (make + "public static void Validate() { Action run = Make(); run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action!call" }),
+                (make + "public static void Validate() { var run = Make(); Make()(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action!call" }),
+                (make + "public static void Validate() { Action run = () => Make()(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action!call" }),
+                ("public static void Validate() { Action Make() => null; Action run = Make(); }", new[] { "L:M:Fixture.FixtureValidation.Validate|Make!call" }),
+                ("private static Action Selected => null;\npublic static void Validate() { Action run = Selected; run(); }", new[] { "M:Fixture.FixtureValidation.get_Selected~System.Action!call" }),
+                ("private static ValidationDelegate Make() => null;\npublic static void Validate() { var run = Make(); }", new[] { "M:Fixture.FixtureValidation.Make~Fixture.ValidationDelegate!call" }),
+                ("private static Action[] Make() => null;\npublic static void Validate() { foreach (var run in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action[]!call" }),
+                ("private static IEnumerable<(string, Action)> Make() => null;\npublic static void Validate() { foreach (var (_, run) in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.Action}}!call" }),
+                ("public static void Validate(Action value) { var run = Id(value); }", new[] { "M:Fixture.FixtureValidation.Id``1(``0)~``0{System.Action}!call" }),
             };
             foreach (var (members, targets) in cases)
             {
@@ -133,17 +133,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        [Fact]
-        public void ReplacingADelegateFactoryWithANoopBreaksTheManifest()
+        [Theory]
+        [InlineData("private static Action Make() => null;", "Make()", "Action run = Noop; run();")]
+        [InlineData("private static Action Make() => null;", "Make()", "Noop();")]
+        [InlineData("private static Action Make() => null;", "Make()", "Action run = () => { }; run();")]
+        [InlineData("private static Action Make() => null;", "Make()", "Func<Action> ignored = Make; Action run = () => { }; run();")]
+        [InlineData("private static Action Selected => null;", "Selected", "_ = nameof(Selected); Action run = () => { }; run();")]
+        [InlineData("private static Delegate Make() => null;", "(Action)Make()", "Action run = () => { }; run();")]
+        [InlineData("private static MulticastDelegate Make() => null;", "(Action)Make()", "Action run = () => { }; run();")]
+        [InlineData("private static T Make<T>() where T : Delegate => null;", "(Action)(Delegate)Make<T>()", "Action run = () => { }; run();")]
+        [InlineData("private static T Make<T>() where T : class, IComparable<T>, IEnumerable<Action> => null;", "First(Make<T>())", "Action run = () => { }; run();")]
+        public void ReplacingADelegateFactoryBreaksTheManifest(string factory, string read, string replacement)
         {
-            const string members = "private static Action Make() => null;\npublic static void Validate() { Action run = Make(); run(); }";
-            var manifest = Manifest(EntryLines(members));
-            Assert.DoesNotContain(Run(new[] { (FixturePath, Fixture(members)) }, manifest), IsError);
-            foreach (var replacement in new[] { "Action run = Noop; run();", "Noop();", "Action run = () => { }; run();" })
-            {
-                var changed = members.Replace("Action run = Make(); run();", replacement);
-                Assert.True(Run(new[] { (FixturePath, Fixture(changed)) }, manifest).Any(d => d.Id == "FOXDT001"), replacement);
-            }
+            var generic = factory.Contains("<T>", StringComparison.Ordinal) ? "<T>() " + factory.Substring(factory.IndexOf("where", StringComparison.Ordinal)).Split('=')[0] : "() ";
+            string Members(string body) =>
+                factory + "\nprivate static Action First(object value) => null;\npublic static void Validate" + generic + "{ " + body + " }";
+            var original = Members("Action run = " + read + "; run();");
+            var manifest = Manifest(EntryLines(original));
+            Assert.DoesNotContain(Run(new[] { (FixturePath, Fixture(original)) }, manifest), IsError);
+            Assert.Contains(Run(new[] { (FixturePath, Fixture(Members(replacement))) }, manifest), d => d.Id == "FOXDT001");
         }
 
         [Fact]

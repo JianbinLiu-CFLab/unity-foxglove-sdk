@@ -76,8 +76,8 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
 
             public void Record(OperationAnalysisContext context)
             {
-                var method = _root == null ? null : BoundMethod(context.Operation);
-                if (method == null)
+                var target = _root == null ? null : BoundTarget(context.Operation);
+                if (target == null)
                 {
                     return;
                 }
@@ -87,31 +87,39 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
                     return;
                 }
                 var member = SymbolIds.MemberId(context.ContainingSymbol);
-                var target = SymbolIds.TargetId(method);
-                if (member == null || target == null)
+                if (member == null)
                 {
                     return;
                 }
                 _entries.AddOrUpdate((file, member, target), 1, (_, count) => count + 1);
             }
 
-            /// <summary>Returns the converted method group, or the validation-source factory whose delegate result is read.</summary>
-            private IMethodSymbol BoundMethod(IOperation operation)
+            /// <summary>Returns the converted method group, or the evaluated validation-source factory whose result carries a delegate.</summary>
+            private string BoundTarget(IOperation operation)
             {
                 switch (operation)
                 {
                     case IDelegateCreationOperation creation:
-                        return (creation.Target as IMethodReferenceOperation)?.Method;
+                        return creation.Target is IMethodReferenceOperation reference ? SymbolIds.TargetId(reference.Method) : null;
                     case IInvocationOperation invocation:
-                        return IsFactory(invocation.TargetMethod, invocation.Type) ? invocation.TargetMethod : null;
+                        return IsFactory(invocation.TargetMethod, invocation.Type) ? SymbolIds.EvaluationId(invocation.TargetMethod) : null;
                     case IPropertyReferenceOperation property:
                         var written = property.Parent is ISimpleAssignmentOperation assignment && assignment.Target == property;
-                        return !written && !IsStored(property.Property) && IsFactory(property.Property, property.Type)
-                            ? property.Property.GetMethod
+                        return !written && !IsInNameOf(property) && !IsStored(property.Property) && IsFactory(property.Property, property.Type)
+                            ? SymbolIds.EvaluationId(property.Property.GetMethod)
                             : null;
                     default:
                         return null;
                 }
+            }
+
+            private static bool IsInNameOf(IOperation operation)
+            {
+                while (operation != null && !(operation is INameOfOperation))
+                {
+                    operation = operation.Parent;
+                }
+                return operation != null;
             }
 
             /// <summary>An auto-property only holds a value that was recorded where it was assigned.</summary>
@@ -120,15 +128,32 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
                     SymbolEqualityComparer.Default.Equals(field.AssociatedSymbol, property.OriginalDefinition));
 
             private bool IsFactory(ISymbol symbol, ITypeSymbol type) =>
-                CarriesDelegate(type)
+                CarriesDelegate(type, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default))
                 && symbol.OriginalDefinition.DeclaringSyntaxReferences.Any(reference =>
                     ManifestRules.RelativeTo(_root, reference.SyntaxTree.FilePath) is string file && ManifestRules.IsInScope(file));
 
-            private static bool CarriesDelegate(ITypeSymbol type) =>
-                type is IArrayTypeSymbol array
-                    ? CarriesDelegate(array.ElementType)
-                    : type?.TypeKind == TypeKind.Delegate
-                      || type is INamedTypeSymbol named && named.TypeArguments.Any(CarriesDelegate);
+            /// <summary>Follows array elements, type arguments and constraints; the visited set ends self-referencing constraints.</summary>
+            private static bool CarriesDelegate(ITypeSymbol type, HashSet<ITypeSymbol> visited)
+            {
+                if (type == null || !visited.Add(type))
+                {
+                    return false;
+                }
+                switch (type)
+                {
+                    case IArrayTypeSymbol array:
+                        return CarriesDelegate(array.ElementType, visited);
+                    case ITypeParameterSymbol parameter:
+                        return parameter.ConstraintTypes.Any(constraint => CarriesDelegate(constraint, visited));
+                    case INamedTypeSymbol named:
+                        return named.TypeKind == TypeKind.Delegate
+                            || named.SpecialType == SpecialType.System_Delegate
+                            || named.SpecialType == SpecialType.System_MulticastDelegate
+                            || named.TypeArguments.Any(argument => CarriesDelegate(argument, visited));
+                    default:
+                        return false;
+                }
+            }
 
             public void Finish(CompilationAnalysisContext context, bool emit, bool emitAuthorized)
             {
@@ -284,6 +309,13 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
             }
             arguments.AddRange(target.TypeArguments);
             return id + "{" + string.Join(",", arguments.Select(TypeId)) + "}";
+        }
+
+        /// <summary>Marks an evaluated factory apart from a method-group conversion of the same method.</summary>
+        public static string EvaluationId(IMethodSymbol method)
+        {
+            var id = method == null ? null : TargetId(method);
+            return id == null ? null : id + "!call";
         }
 
         private static string TypeId(ITypeSymbol type)
