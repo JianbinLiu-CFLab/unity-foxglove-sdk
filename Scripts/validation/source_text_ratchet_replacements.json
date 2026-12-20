@@ -2139,8 +2139,14 @@
       "base_signature": "22ed7f9b781137a6fbf3ebcefedf883f9da5918937387e22bde13117d4c0c610",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion, DracoSidecarLengthReaderDecodesLittleEndianHeaders.",
+      "replacement": "Mutation-verified behavior coverage: Phase140_16PointCloudLaserScanAndDracoContracts, SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion, DracoSidecarLengthReaderDecodesLittleEndianHeaders.",
       "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SidecarVideoAndBridgeStructuralContractTests.cs",
+          "sha256": "c63e10287dafc337cd1bf6b72f3b368ef06388b3349b6fb535cdded48f3d779c",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SidecarVideoAndBridgeStructuralContractTests.Phase140_16PointCloudLaserScanAndDracoContracts",
+          "lane": "sdk-xunit"
+        },
         {
           "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Schemas/Ros2CdrSchemaHelperTests.cs",
           "sha256": "fb8008055abf9660b521131609cfa2eb5c4e82e157d2d115fcf61866f479c050",
@@ -2162,7 +2168,7 @@
       "base_signature": "a711a4c3af8fef465bdec1ecb3fc9ca0d0fb71d50eed9646b093e0b0315ec0b3",
       "head_signature": "d473efbfb55369d4d5abadd17d00819cfa0c983855a88f013d44d71420c971f8",
       "reason": "Plan 230-P3C: bind exact validation harness after retiring 21 Class C checks in place while preserving all 0 Class A and 2 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion, DracoSidecarLengthReaderDecodesLittleEndianHeaders."
+      "replacement": "Mutation-verified behavior coverage: Phase140_16PointCloudLaserScanAndDracoContracts, SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion, DracoSidecarLengthReaderDecodesLittleEndianHeaders."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140JValidation.cs",
@@ -5253,7 +5259,7 @@
       "base_signature": "a5864044d6887ee87a699faaff66ec31375062018cade5972d74645086cd203a",
       "head_signature": "644dd817fb5ea2037be5f1357e379b5d0d6722a59cc7a749292f7adb00e25db0",
       "reason": "Plan 230-P3C: bind exact validation harness after retiring 27 Class C checks in place while preserving all 4 Class A and 0 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: OversizeAndTerminalFaultAreFailClosedAndExactlyCounted, SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame."
+      "replacement": "Mutation-verified behavior coverage: Phase134_16BridgeSchedulerAndSidecarContracts, OversizeAndTerminalFaultAreFailClosedAndExactlyCounted, SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/FoxRunGenerationHostOptimizationTests.cs",
@@ -6006,7 +6012,7 @@
       "base_signature": "3a2f10fd6e3eb7bc718213c8d979c507ca0a0e56b3e4636ef55a5bc424f4f238",
       "head_signature": "a60b34357a55711e6412e7446a46e13631c5af0051ee82e93406945191c2774b",
       "reason": "Plan 230-P3C: bind exact validation harness after retiring 20 Class C checks in place while preserving all 2 Class A and 0 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: ConversionMatchesLegacyMediaFoundationOutput, MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys."
+      "replacement": "Mutation-verified behavior coverage: Phase82MediaFoundationSidecarContracts, ConversionMatchesLegacyMediaFoundationOutput, MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase83Validation.cs",
@@ -7074,7 +7080,7 @@
       "base_signature": "cdf16c8ab374d4745e2ee474e95f7440aed5d6c2803efe0de01804bd58449a1f",
       "head_signature": "0a30a9c7cce75033a38faf25bfb2bfa32254259f624e7453f2bb4b5b44942240",
       "reason": "Plan 230-P3C: bind exact validation harness after retiring 21 Class C checks in place while preserving all 2 Class A and 2 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: InitialAutoConnectDisabledFreezesEnabledIdleStateWithoutCreatingSink, PointCloudPublishStateCachesPreparedDemandAndResetsCleanly, AllVideoEncoderSidecarsImplementTimestampedContractAndExposeStderrCapOptions."
+      "replacement": "Mutation-verified behavior coverage: Phase100RuntimeHardeningContracts, InitialAutoConnectDisabledFreezesEnabledIdleStateWithoutCreatingSink, PointCloudPublishStateCachesPreparedDemandAndResetsCleanly, AllVideoEncoderSidecarsImplementTimestampedContractAndExposeStderrCapOptions."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_5Validation.cs",
@@ -7146,8 +7152,14 @@
       "base_signature": "ad40126834e1d16d2d97676269a3b71c5e35b80dea6ed75d8bf86c10d3913521",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: InitialAutoConnectDisabledFreezesEnabledIdleStateWithoutCreatingSink, PointCloudPublishStateCachesPreparedDemandAndResetsCleanly, AllVideoEncoderSidecarsImplementTimestampedContractAndExposeStderrCapOptions.",
+      "replacement": "Mutation-verified behavior coverage: Phase100RuntimeHardeningContracts, InitialAutoConnectDisabledFreezesEnabledIdleStateWithoutCreatingSink, PointCloudPublishStateCachesPreparedDemandAndResetsCleanly, AllVideoEncoderSidecarsImplementTimestampedContractAndExposeStderrCapOptions.",
       "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SidecarVideoAndBridgeStructuralContractTests.cs",
+          "sha256": "c63e10287dafc337cd1bf6b72f3b368ef06388b3349b6fb535cdded48f3d779c",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SidecarVideoAndBridgeStructuralContractTests.Phase100RuntimeHardeningContracts",
+          "lane": "sdk-xunit"
+        },
         {
           "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Ros2BridgeRetirementLifecycleTests.cs",
           "sha256": "0f5d4d11d6ad79deaceb9b6e76dbdba1477664cb34b51612b202062e8f27f065",
@@ -9856,8 +9868,14 @@
       "base_signature": "6ba97a93b5ff2fd919355d36e4156ca53da583b03d6e5e2473737561ee9f8631",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P3C: retire 27 Class C checks (27 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: OversizeAndTerminalFaultAreFailClosedAndExactlyCounted, SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame.",
+      "replacement": "Mutation-verified behavior coverage: Phase134_16BridgeSchedulerAndSidecarContracts, OversizeAndTerminalFaultAreFailClosedAndExactlyCounted, SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame.",
       "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SidecarVideoAndBridgeStructuralContractTests.cs",
+          "sha256": "c63e10287dafc337cd1bf6b72f3b368ef06388b3349b6fb535cdded48f3d779c",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SidecarVideoAndBridgeStructuralContractTests.Phase134_16BridgeSchedulerAndSidecarContracts",
+          "lane": "sdk-xunit"
+        },
         {
           "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Decomposed/Ros2BridgeOutboundSchedulerTests/OutboundSchedulerBudgetTests.cs",
           "sha256": "795c28263b44c51a32dee78edd299b08f00d8969079b6ba1314104377008a148",
@@ -9888,8 +9906,14 @@
       "base_signature": "221835c8987da05c0052a689d312bddf50d907bdc354a55046cdd7a3c6d0fb02",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P3C: retire 20 Class C checks (20 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: ConversionMatchesLegacyMediaFoundationOutput, MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys.",
+      "replacement": "Mutation-verified behavior coverage: Phase82MediaFoundationSidecarContracts, ConversionMatchesLegacyMediaFoundationOutput, MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys.",
       "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SidecarVideoAndBridgeStructuralContractTests.cs",
+          "sha256": "c63e10287dafc337cd1bf6b72f3b368ef06388b3349b6fb535cdded48f3d779c",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SidecarVideoAndBridgeStructuralContractTests.Phase82MediaFoundationSidecarContracts",
+          "lane": "sdk-xunit"
+        },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/Rgb24ToNv12ConverterTests.cs",
           "sha256": "4a564ba3923470021998eb3ee205a0d669a4c728e6355841f4ded14845f2cdc1",
@@ -10170,6 +10194,10 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeTestSurfaceMsBuildContractTests.NativeLaneCompilesAllowlistedNativeSurfaceJazzyReferencesAndSymbols",
       "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.ConnectionAdvertisesAndSeedsOneSnapshotDespiteReentrantRegistryChanges",
       "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.LateRuntimeMirrorAloneDrivesDemandAndReceivesLiveFrames",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SidecarVideoAndBridgeStructuralContractTests.Phase100RuntimeHardeningContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SidecarVideoAndBridgeStructuralContractTests.Phase134_16BridgeSchedulerAndSidecarContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SidecarVideoAndBridgeStructuralContractTests.Phase140_16PointCloudLaserScanAndDracoContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SidecarVideoAndBridgeStructuralContractTests.Phase82MediaFoundationSidecarContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.SinkAndAllocationStructuralContractTests.Phase155SinkBoundaryHubOwnershipAndEmitterContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.SinkAndAllocationStructuralContractTests.Phase164_14PublisherRateCacheWarningKeysAndHubMetadataContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.SinkAndAllocationStructuralContractTests.Phase164_22HasherReuseCanonicalTypeAndLengthFirstWriteContracts",
