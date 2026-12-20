@@ -22,6 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var sinkRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/IFoxTopicSink.cs");
             var sinkIface = Assert.Single(sinkRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>(), i => i.Identifier.ValueText == "IFoxTopicSink");
+            Assert.True(sinkIface.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.Contains(sinkIface.BaseList?.Types ?? default, t => t.Type.ToString() == "IDisposable");
             Assert.Contains(sinkIface.Members.OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "Register"
@@ -32,15 +33,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var routerRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxTopicSinkRouter.cs");
             var routerClass = Assert.Single(routerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "FoxTopicSinkRouter");
+            Assert.True(routerClass.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.True(routerClass.Modifiers.Any(SyntaxKind.SealedKeyword));
             Assert.Contains(routerClass.BaseList?.Types ?? default, t => t.Type.ToString() == "IDisposable");
             var unregister = Assert.Single(routerClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Unregister");
+            Assert.True(unregister.Modifiers.Any(SyntaxKind.PublicKeyword));
+            Assert.Equal("bool", unregister.ReturnType.ToString());
+            var unregisterParam = Assert.Single(unregister.ParameterList.Parameters);
+            Assert.Equal("string", unregisterParam.Type?.ToString());
             Assert.Contains(unregister.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_contracts.Remove" && i.ArgumentList.Arguments[0].ToString() == "topic");
 
             var hubRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
             Assert.Contains(hubRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
-                p => p.Identifier.ValueText == "TopicSinkRouter" && p.ExpressionBody?.Expression.ToString() == "_sinkRouter");
+                p => p.Identifier.ValueText == "TopicSinkRouter"
+                     && p.Modifiers.Any(SyntaxKind.PublicKeyword)
+                     && p.ExpressionBody?.Expression.ToString() == "_sinkRouter");
 
             var hubLifecycle = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
             Assert.Contains(hubLifecycle.DescendantNodes().OfType<MethodDeclarationSyntax>(),
@@ -90,10 +98,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(method.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => StructuralInvokedName(i) == "ResolveCachedPublishRateHz");
             }
             var cachedMethod = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ResolveCachedPublishRateHz");
-            var cachedText = NormalizeWs(cachedMethod.ToString());
-            Assert.Contains("_cachedManagerPublishRateHz != managerRateHz", cachedText, StringComparison.Ordinal);
-            Assert.Contains("_cachedLocalPublishRateHz != _publishRateHz", cachedText, StringComparison.Ordinal);
-            Assert.Contains("_cachedPublishRateSource != _publishRateSource", cachedText, StringComparison.Ordinal);
+            var notEqualsChecks = cachedMethod.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                .Where(b => b.IsKind(SyntaxKind.NotEqualsExpression))
+                .ToArray();
+            AssertHasNotEqualsComparison(notEqualsChecks, "_cachedManagerPublishRateHz", "managerRateHz");
+            AssertHasNotEqualsComparison(notEqualsChecks, "_cachedLocalPublishRateHz", "_publishRateHz");
+            AssertHasNotEqualsComparison(notEqualsChecks, "_cachedPublishRateSource", "_publishRateSource");
             Assert.Contains(cachedMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "PublisherRatePolicy.Resolve");
 
             var onValidate = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "OnValidate");
@@ -152,8 +162,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var metaRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
             var metaFields = metaRoot.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
-            Assert.Contains(metaFields, f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "Sha256Gate"));
-            Assert.Contains(metaFields, f => f.Declaration.Type.ToString() == "SHA256" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "SharedSha256"));
+            var gateField = AssertPrivateStaticReadOnlyField(metaFields, "Sha256Gate", "object");
+            Assert.True(
+                gateField.Initializer?.Value is ImplicitObjectCreationExpressionSyntax
+                || (gateField.Initializer?.Value is ObjectCreationExpressionSyntax gateCreate
+                    && gateCreate.Type.ToString() == "object"
+                    && (gateCreate.ArgumentList?.Arguments.Count ?? 0) == 0),
+                "Sha256Gate must be initialized with a new object().");
+            var sharedShaField = AssertPrivateStaticReadOnlyField(metaFields, "SharedSha256", "SHA256");
+            Assert.True(
+                sharedShaField.Initializer?.Value is InvocationExpressionSyntax shaInit
+                && shaInit.Expression.ToString() == "SHA256.Create"
+                && shaInit.ArgumentList.Arguments.Count == 0,
+                "SharedSha256 must be initialized via SHA256.Create().");
             var shaMethod = Assert.Single(metaRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Sha256Hex");
             var lockStmt = Assert.Single(shaMethod.DescendantNodes().OfType<LockStatementSyntax>(), l => l.Expression.ToString() == "Sha256Gate");
             Assert.Contains(lockStmt.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "SharedSha256.ComputeHash");
@@ -173,19 +194,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 r => r.Expression?.ToString() == "new FoxRunGenerationModel(types)");
             var copyTypes = Assert.Single(modelRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CopyTypes");
             Assert.Contains(copyTypes.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => StructuralInvokedName(i) == "OrderBy" && NormalizeWs(i.ArgumentList.ToString()).Contains("type.DeclaringType", StringComparison.Ordinal));
+                i => IsOrderedMemberSelectorCall(i, "OrderBy", "DeclaringType", "StringComparer.Ordinal"));
             Assert.Contains(copyTypes.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "FoxRunGenerationType");
             Assert.Contains(copyTypes.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => StructuralInvokedName(i) == "AsReadOnly");
 
             var typeRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModel/GenerationType.cs");
             var typeCtor = Assert.Single(typeRoot.DescendantNodes().OfType<ConstructorDeclarationSyntax>(), c => c.Identifier.ValueText == "FoxRunGenerationType");
-            var typeCtorText = NormalizeWs(typeCtor.ToString());
-            Assert.Contains(".OrderBy(member => member.Topic, StringComparer.Ordinal)", typeCtorText, StringComparison.Ordinal);
-            Assert.Contains(".ThenBy(member => member.MemberName, StringComparer.Ordinal)", typeCtorText, StringComparison.Ordinal);
-            Assert.Contains(".ThenBy(member => member.SchemaName, StringComparer.Ordinal)", typeCtorText, StringComparison.Ordinal);
-            Assert.Contains(".ThenBy(member => member.CanonicalType, StringComparer.Ordinal)", typeCtorText, StringComparison.Ordinal);
-            Assert.Contains(typeCtor.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => StructuralInvokedName(i) == "AsReadOnly");
+            var membersAssign = Assert.Single(typeCtor.DescendantNodes().OfType<AssignmentExpressionSyntax>(), a => a.Left.ToString() == "Members");
+            var asReadOnlyCall = Assert.IsType<InvocationExpressionSyntax>(membersAssign.Right);
+            Assert.Equal("AsReadOnly", StructuralInvokedName(asReadOnlyCall));
+            var toListCall = Assert.IsType<InvocationExpressionSyntax>(Assert.IsType<MemberAccessExpressionSyntax>(asReadOnlyCall.Expression).Expression);
+            Assert.Equal("ToList", StructuralInvokedName(toListCall));
+            var thenByCanonical = Assert.IsType<InvocationExpressionSyntax>(Assert.IsType<MemberAccessExpressionSyntax>(toListCall.Expression).Expression);
+            Assert.True(IsOrderedMemberSelectorCall(thenByCanonical, "ThenBy", "CanonicalType", "StringComparer.Ordinal"));
+            var thenBySchema = Assert.IsType<InvocationExpressionSyntax>(Assert.IsType<MemberAccessExpressionSyntax>(thenByCanonical.Expression).Expression);
+            Assert.True(IsOrderedMemberSelectorCall(thenBySchema, "ThenBy", "SchemaName", "StringComparer.Ordinal"));
+            var thenByMember = Assert.IsType<InvocationExpressionSyntax>(Assert.IsType<MemberAccessExpressionSyntax>(thenBySchema.Expression).Expression);
+            Assert.True(IsOrderedMemberSelectorCall(thenByMember, "ThenBy", "MemberName", "StringComparer.Ordinal"));
+            var orderByTopic = Assert.IsType<InvocationExpressionSyntax>(Assert.IsType<MemberAccessExpressionSyntax>(thenByMember.Expression).Expression);
+            Assert.True(IsOrderedMemberSelectorCall(orderByTopic, "OrderBy", "Topic", "StringComparer.Ordinal"));
 
             var memberRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModel/GenerationMember.cs");
             var toTopicMember = Assert.Single(memberRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ToTopicMember");
@@ -197,8 +225,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var codegenRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
             var writeIfChanged = Assert.Single(codegenRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "WriteSourceFileIfChanged");
-            Assert.Contains(writeIfChanged.DescendantNodes().OfType<LocalDeclarationStatementSyntax>(),
-                l => NormalizeWs(l.ToString()) == "var existing = new FileInfo(path);");
+            Assert.Contains(writeIfChanged.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "existing"
+                     && v.Initializer?.Value is ObjectCreationExpressionSyntax fileInfoCreate
+                     && fileInfoCreate.Type.ToString() == "FileInfo"
+                     && fileInfoCreate.ArgumentList?.Arguments.Count == 1
+                     && fileInfoCreate.ArgumentList.Arguments[0].Expression.ToString() == "path");
             var lenAndEq = Assert.Single(writeIfChanged.DescendantNodes().OfType<IfStatementSyntax>(),
                 ifs => ifs.Condition is BinaryExpressionSyntax b
                        && b.IsKind(SyntaxKind.LogicalAndExpression)
@@ -276,6 +308,47 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY"
             });
             return CSharpSyntaxTree.ParseText(File.ReadAllText(fullPath), options).GetCompilationUnitRoot();
+        }
+
+        private static VariableDeclaratorSyntax AssertPrivateStaticReadOnlyField(
+            FieldDeclarationSyntax[] fields,
+            string fieldName,
+            string expectedType)
+        {
+            var field = Assert.Single(
+                fields,
+                f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == fieldName));
+            Assert.True(field.Modifiers.Any(SyntaxKind.PrivateKeyword), fieldName + " must be private.");
+            Assert.True(field.Modifiers.Any(SyntaxKind.StaticKeyword), fieldName + " must be static.");
+            Assert.True(field.Modifiers.Any(SyntaxKind.ReadOnlyKeyword), fieldName + " must be readonly.");
+            Assert.Equal(expectedType, field.Declaration.Type.ToString());
+            return Assert.Single(field.Declaration.Variables, v => v.Identifier.ValueText == fieldName);
+        }
+
+        private static void AssertHasNotEqualsComparison(
+            BinaryExpressionSyntax[] expressions,
+            string expectedLeft,
+            string expectedRight)
+        {
+            Assert.Contains(
+                expressions,
+                b => b.Left.ToString() == expectedLeft && b.Right.ToString() == expectedRight);
+        }
+
+        private static bool IsOrderedMemberSelectorCall(
+            InvocationExpressionSyntax call,
+            string expectedMethod,
+            string expectedMember,
+            string expectedComparer)
+        {
+            return StructuralInvokedName(call) == expectedMethod
+                   && call.ArgumentList.Arguments.Count == 2
+                   && call.ArgumentList.Arguments[0].Expression is SimpleLambdaExpressionSyntax lambda
+                   && lambda.ExpressionBody is MemberAccessExpressionSyntax access
+                   && access.Expression is IdentifierNameSyntax target
+                   && target.Identifier.ValueText == lambda.Parameter.Identifier.ValueText
+                   && access.Name.Identifier.ValueText == expectedMember
+                   && call.ArgumentList.Arguments[1].Expression.ToString() == expectedComparer;
         }
 
         private static string StructuralInvokedName(InvocationExpressionSyntax call)
