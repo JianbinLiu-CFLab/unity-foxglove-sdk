@@ -39,8 +39,15 @@ _LEXICAL_TOKEN = re.compile(
 _DECLARATION_NAME = re.compile(r"\b(?P<name>[^\W\d]\w*)\s*(?:<[\w\s,.\[\]]*>\s*)?\(")
 _DECLARATION_BODY = re.compile(r"\s*(?:where\b[^;{}]*?)?(?:\{|=>)")
 _CONSTRUCTOR_CALL = re.compile(r"\s*:\s*(?:base|this)\s*\(")
-_NOT_DECLARED = _flow_module.CONTROL_KEYWORDS | set(
-    "and as async await base case checked default delegate do in is not or out ref sizeof static this typeof unchecked when yield".split()
+_TYPE_SCOPE = re.compile(
+    r"\b(?:class|struct|interface|record|namespace)\s+(?:(?:class|struct)\s+)?(?!where\b)(?P<name>[\w.]+(?:\s*<[\w\s,\[\]]*>)?)[^;{}]*\{"
+)
+_NOT_DECLARED = frozenset(
+    "abstract and as async await base bool break byte case catch char checked class const continue decimal default delegate do "
+    "double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is "
+    "lock long nameof namespace new not null object operator or out override params private protected public readonly ref return "
+    "sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe "
+    "ushort using virtual void volatile when while with yield".split()
 )
 
 
@@ -244,13 +251,16 @@ def _mask_literals(text: str) -> tuple[str, str]:
             interpolated.append(literal)
     return "".join([*masked, text[end:]]), "\n".join(interpolated)
 
-def _string_taking_methods(masked: str) -> list[tuple[str, int, int, int]]:
-    """Return the name, declaration start, name offset and end of every method body whose parameters mention string."""
+def _string_taking_methods(masked: str) -> list[tuple[str, int, int, int, str]]:
+    """Return the name, declaration start, name offset, end and enclosing scopes of methods whose parameters mention string."""
     methods: list[tuple[str, int, int, int]] = []
+    textual: set[int] = set()
     for match in _DECLARATION_NAME.finditer(masked):
         close = _readers_module._text_module._balanced_call_end(masked, match.end() - 1)
-        if close is None or match["name"] in _NOT_DECLARED or not re.search(r"\b[Ss]tring\b", masked[match.end() : close]):
+        if close is None or match["name"] in _NOT_DECLARED:
             continue
+        if re.search(r"\b[Ss]tring\b", masked[match.end() : close]):
+            textual.add(match.start())
         chained = _CONSTRUCTOR_CALL.match(masked, close + 1)
         if chained:
             close = _readers_module._text_module._balanced_call_end(masked, chained.end() - 1) or close
@@ -266,7 +276,16 @@ def _string_taking_methods(masked: str) -> list[tuple[str, int, int, int]]:
                 break
             end += 1
         methods.append((match["name"], start, match.start(), end))
-    return methods
+    scopes = [(name_start, end, name) for name, _, name_start, end in methods]
+    for match in _TYPE_SCOPE.finditer(masked):
+        end = _readers_module._text_module._balanced_brace_end(masked, match.end() - 1) or len(masked)
+        scopes.append((match.start(), end, re.sub(r"\s+", "", match["name"])))
+    scopes.sort()
+    return [
+        (name, start, name_start, end, "/".join(label for first, last, label in scopes if first < name_start < last))
+        for name, start, name_start, end in methods
+        if name_start in textual
+    ]
 
 def _unbound_text_helpers(text: str) -> tuple[dict[str, str], set[str]]:
     """Hash the string-taking methods the harness signature skips, and return every identifier the code mentions."""
@@ -278,15 +297,25 @@ def _unbound_text_helpers(text: str) -> tuple[dict[str, str], set[str]]:
     }
     masked, interpolated = _mask_literals(text)
     declarations: dict[str, list[str]] = {}
-    for name, start, name_start, end in _string_taking_methods(masked):
+    for name, start, name_start, end, scope in _string_taking_methods(masked):
         if name_start not in bound:
-            declaration = (text[start:name_start], text[name_start : end + 1])
+            declaration = (scope, text[start:name_start], text[name_start : end + 1])
             declarations.setdefault(name, []).append(" ".join(map(_flow_module._normalize_csharp_expression, declaration)))
     digests = {
-        name: hashlib.sha256("\n".join(sorted(bodies)).encode("utf-8")).hexdigest()
+        name: hashlib.sha256("\n".join(bodies).encode("utf-8")).hexdigest()
         for name, bodies in declarations.items()
     }
     return digests, set(re.findall(r"[^\W\d]\w*", masked + "\n" + interpolated))
+
+def _text_helper_changes(base_text: str, head_text: str) -> list[tuple[str, str, str]]:
+    """Return the name and digests of every differing helper whose name both versions of the code mention."""
+    base_helpers, base_names = _unbound_text_helpers(base_text)
+    head_helpers, head_names = _unbound_text_helpers(head_text)
+    digests = [
+        (name, base_helpers.get(name, _MISSING_READER_SIGNATURE), head_helpers.get(name, _MISSING_READER_SIGNATURE))
+        for name in sorted((base_helpers.keys() | head_helpers.keys()) & base_names & head_names)
+    ]
+    return [change for change in digests if change[1] != change[2]]
 
 def _text_helper_failures(
     root: Path,
@@ -295,10 +324,11 @@ def _text_helper_failures(
     head_rows: list[dict[str, object]],
     reader_hashed: Collection[tuple[str, str]] = (),
 ) -> list[str]:
-    """Fail text helpers of row files that change, or vanish while still mentioned, unless another rule binds them or they are approved."""
+    """Fail changed text helpers of row files unless another rule hashes them or the trusted base approves the exact digests."""
     readers = _discovered_readers(root)[1] | _reader_replacement_context(root, revision)[1]
     base_files, head_files = (
-        {str(row.get("file", "")).replace("\\", "/") for row in rows} for rows in (base_rows, head_rows)
+        {_ratchet_path(row.get("file", "")): str(row.get("file", "")).replace("\\", "/") for row in rows}
+        for rows in (base_rows, head_rows)
     )
     approved = {
         (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), entry["base_signature"], entry["head_signature"])
@@ -306,21 +336,19 @@ def _text_helper_failures(
         if entry["class"] == "HELPER"
     }
     failures: list[str] = []
-    for file in sorted(base_files & head_files):
-        base = subprocess.run(["git", "show", f"{revision}:{file}"], cwd=root, check=False, capture_output=True)
+    for path in sorted(base_files.keys() & head_files.keys()):
+        file = head_files[path]
+        base = subprocess.run(["git", "show", f"{revision}:{base_files[path]}"], cwd=root, check=False, capture_output=True)
         if base.returncode != 0 or not (root / file).is_file():
             continue
         base_text = base.stdout.decode("utf-8", errors="replace").replace("\r\n", "\n")
         head_text = (root / file).read_text(encoding="utf-8", errors="replace")
         if base_text == head_text:
             continue
-        base_helpers, _ = _unbound_text_helpers(base_text)
-        head_helpers, mentioned = _unbound_text_helpers(head_text)
-        for helper, base_digest in sorted(base_helpers.items()):
-            head_digest = head_helpers.get(helper, _MISSING_READER_SIGNATURE)
-            if helper not in mentioned or base_digest == head_digest or (helper in readers and (file, helper) in reader_hashed):
+        for helper, base_digest, head_digest in _text_helper_changes(base_text, head_text):
+            if helper in readers and (base_files[path], helper) in reader_hashed:
                 continue
-            verdict = "APPROVED" if (_ratchet_path(file), helper, base_digest, head_digest) in approved else "CHANGED"
+            verdict = "APPROVED" if (path, helper, base_digest, head_digest) in approved else "CHANGED"
             message = f"SOURCE_TEXT_RATCHET_TEXT_HELPER_{verdict} file={file} helper={helper} base={base_digest} head={head_digest}"
             if verdict == "APPROVED":
                 print(message)

@@ -80,6 +80,21 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
                 )
                 for body in ('Regex.IsMatch(source, "class")', "true")
             ),
+            "swapped between types": tuple(
+                _validation(
+                    f"private static class Strict {{ internal static bool Has(string source) => Regex.IsMatch(source, {first}); }} "
+                    f"private static class Loose {{ internal static bool Has(string source) => Regex.IsMatch(source, {second}); }}",
+                    "Check(Strict.Has(source));",
+                )
+                for first, second in (('"class"', '".*"'), ('".*"', '"class"'))
+            ),
+            "added generic overload": tuple(
+                _validation(
+                    'private static void AssertThing(string source) { Check(source.Contains("class")); }' + overload,
+                    "AssertThing<int>(source);" if overload else "AssertThing(source);",
+                )
+                for overload in ("", " private static void AssertThing<T>(string source) { }")
+            ),
             "interpolated call": tuple(
                 _validation(block % body, 'Check($"{HasClass(source)}" == "True");')
                 for body in ('Regex.IsMatch(source, "class")', "true")
@@ -90,7 +105,7 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
                 root = self._fixture(directory, base, base)
                 code, output = self._run_fixture_gate(root)
                 self.assertEqual(0, code, output)
-                self.assertIn("head_rows=1", output)
+                self.assertRegex(output, r"head_rows=[12]\b")
                 (root / ROW_FILE).write_text(head, encoding="utf-8")
                 code, output = self._run_fixture_gate(root)
                 self.assertEqual(1, code, output)
@@ -205,6 +220,46 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         self.assertEqual(1, len(self._failures(base, head)))
         self.assertEqual([], self._failures(base, _validation("", "")))
 
+    def test_helpers_of_one_name_cannot_trade_places(self):
+        """Bind each declaration to its enclosing types and methods and to its order in the file."""
+        local = "bool Has(string text) => Regex.IsMatch(text, \"%s\");"
+        strict, loose = local % "class", local % ".*"
+        shapes = {
+            "renamed types": "private class %s { internal static " + strict + " } private class %s { internal static " + loose + " }",
+            "generic arity": "private class Box%s { internal static " + strict + " } private class Box%s { internal static " + loose + " }",
+            "renamed methods": "private static void %s(object value) { " + strict + " } private static void %s(object value) { " + loose + " }",
+            "nested path": "private class %s { private class In { " + strict + " } } private class %s { private class In { " + loose + " } }",
+        }
+        for name, shape in shapes.items():
+            with self.subTest(name):
+                names = ("", "<T>") if name == "generic arity" else ("First", "Second")
+                base, head = (_validation(shape % pair, "") for pair in (names, names[::-1]))
+                self.assertEqual([], self._failures(base, base))
+                self.assertEqual(1, len(self._failures(base, head)))
+        with self.subTest("blocks of one method"):
+            blocks = "private static void Run(object value) { { %s } { %s } }"
+            base, head = (_validation(blocks % pair, "") for pair in ((strict, loose), (loose, strict)))
+            self.assertEqual(1, len(self._failures(base, head)))
+
+    def test_a_new_helper_cannot_take_over_an_existing_name(self):
+        """Report an added helper only when the base code already mentions its name."""
+        base = _validation("", "Check(Has((object)source));")
+        added = " private static bool Has(string source) => true;"
+        self.assertEqual(1, len(self._failures(base, _validation(added, "Check(Has((object)source));"))))
+        self.assertEqual([], self._failures(_validation("", ""), _validation(added, "Check(Has(source));")))
+
+    def test_a_case_only_rename_is_compared(self):
+        """Pair files by the same normalized path as the inventory rows."""
+        base, head = (_validation(REGEX_HELPER.replace('"class"', value)) for value in ('"class"', '".*"'))
+        renamed = ROW_FILE.replace("FixtureValidation", "fixturevalidation")
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._fixture(directory, base, base)
+            (root / ROW_FILE).unlink()
+            (root / renamed).write_text(head, encoding="utf-8")
+            failures = _text_helper_failures(root, "HEAD", [{"file": ROW_FILE}], [{"file": renamed}])
+            self.assertEqual(1, len(failures))
+            self.assertIn(f"file={renamed} ", failures[0])
+
     def test_one_weakened_overload_fails(self):
         """Compare every overload of one helper name."""
         overload = "private static bool HasClass(string source, int count) => count > %d;"
@@ -225,6 +280,9 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         with self.subTest("exception filter"):
             handler = 'try { Run(); } catch (System.Exception) when (string.IsNullOrEmpty("%s")) { }'
             self.assertEqual([], self._failures(*(_validation("", handler % value) for value in ("a", "b"))))
+        with self.subTest("target-typed creation"):
+            created = 'Holder holder = new(typeof(string)) { Name = "%s" };'
+            self.assertEqual([], self._failures(*(_validation("", created % value) for value in ("a", "b"))))
         with self.subTest("no string parameter"):
             fixture = "private static string CreateFixture() => \"%s\";"
             self.assertEqual([], self._failures(*(_validation(fixture % value, "Use(CreateFixture());") for value in ("a", "b"))))
