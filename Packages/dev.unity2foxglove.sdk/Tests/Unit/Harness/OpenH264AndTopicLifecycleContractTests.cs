@@ -27,10 +27,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("\"v2.6.0\"", manifestConsts["Version"]);
             Assert.Equal("\"openh264-2.6.0-win64.dll.bz2\"", manifestConsts["AssetName"]);
             Assert.Equal("\"openh264-2.6.0-win64.dll\"", manifestConsts["DllFileName"]);
+            Assert.Equal("\"https://ciscobinary.openh264.org/openh264-2.6.0-win64.dll.bz2\"", manifestConsts["DownloadUrl"]);
             Assert.Equal("\"https://www.openh264.org/BINARY_LICENSE.txt\"", manifestConsts["BinaryLicenseUrl"]);
             Assert.Equal("\"OpenH264 Video Codec provided by Cisco Systems, Inc.\"", manifestConsts["Attribution"]);
-            Assert.True(manifestConsts["CompressedAssetSha256"].Trim('"').Length == 64);
-            Assert.True(manifestConsts["DllSha256"].Trim('"').Length == 64);
+            Assert.Equal("\"DAB5F2A872777F9A58B69BFA9FBCF20D9F82F2D6EC91383FD70BFF49BD34AC9F\"", manifestConsts["CompressedAssetSha256"]);
+            Assert.Equal("\"2076CB5675EC6C1A4C70E7A2A322552F547B6EEED649D6DFCD9E02A543B24691\"", manifestConsts["DllSha256"]);
+            Assert.Matches("^[0-9A-Fa-f]{64}$", manifestConsts["CompressedAssetSha256"].Trim('"'));
+            Assert.Matches("^[0-9A-Fa-f]{64}$", manifestConsts["DllSha256"].Trim('"'));
             Assert.DoesNotContain(
                 manifestRoot.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText.Contains("releases/latest", StringComparison.OrdinalIgnoreCase));
@@ -79,31 +82,62 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 v => v.Identifier.ValueText == "headerBytes" && v.Initializer?.Value.ToString() == "protocolV2 ? 12 : 4");
             Assert.Contains(validateAu.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "lengthOffset" && v.Initializer?.Value.ToString() == "protocolV2 ? 8 : 0");
-            Assert.Contains(validateAu.DescendantNodes().OfType<IfStatementSyntax>(),
-                ifs => ifs.Condition.ToString() == "length <= 0");
-            Assert.Contains(validateAu.DescendantNodes().OfType<IfStatementSyntax>(),
-                ifs => ifs.Condition.ToString() == "length > MaxProbeAccessUnitBytes");
-            Assert.Contains(validateAu.DescendantNodes().OfType<IfStatementSyntax>(),
-                ifs => ifs.Condition.ToString() == "stdout.Length < headerBytes + length");
-            Assert.Contains(validateAu.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "H264AnnexBAccessUnitPacketizer.LooksLikeDecodableH264AccessUnit");
+            var lengthDecl = Assert.Single(
+                validateAu.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "length");
+            Assert.Equal(
+                "stdout[lengthOffset] | (stdout[lengthOffset + 1] << 8) | (stdout[lengthOffset + 2] << 16) | (stdout[lengthOffset + 3] << 24)",
+                System.Text.RegularExpressions.Regex.Replace(lengthDecl.Initializer?.Value.ToString() ?? "", @"\s+", " ").Trim());
+            foreach (var guardCond in new[]
+            {
+                "length <= 0",
+                "length > MaxProbeAccessUnitBytes",
+                "stdout.Length < headerBytes + length",
+                "!H264AnnexBAccessUnitPacketizer.LooksLikeDecodableH264AccessUnit(payload)",
+            })
+            {
+                var guardIf = Assert.Single(
+                    validateAu.DescendantNodes().OfType<IfStatementSyntax>(),
+                    ifs => ifs.Condition.ToString() == guardCond);
+                Assert.Contains(
+                    guardIf.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
+                    r => r.Expression?.IsKind(SyntaxKind.FalseLiteralExpression) == true);
+            }
+            var copyCall = Assert.Single(
+                validateAu.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "Buffer.BlockCopy");
+            Assert.Equal("stdout", copyCall.ArgumentList.Arguments[0].ToString());
+            Assert.Equal("headerBytes", copyCall.ArgumentList.Arguments[1].ToString());
+            Assert.Equal("payload", copyCall.ArgumentList.Arguments[2].ToString());
+            Assert.Equal("0", copyCall.ArgumentList.Arguments[3].ToString());
+            Assert.Equal("length", copyCall.ArgumentList.Arguments[4].ToString());
 
-            // OpenH264EncoderSidecar stdout reader treats length == 0 as skip sentinel and rejects < 0 || > MaxAccessUnitBytes.
+            // OpenH264EncoderSidecar stdout reader handles skip sentinel and bounds check inside BOTH v2 and legacy branches.
             var workerRoot = ParseOpenH264ContractCSharp(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs");
-            var skipIfs = workerRoot.DescendantNodes().OfType<IfStatementSyntax>()
-                .Where(ifs => ifs.Condition.ToString() == "length == 0").ToArray();
-            Assert.True(skipIfs.Length >= 2, "Both v2 and legacy stdout reader branches must treat length == 0 as skip sentinel.");
-            foreach (var skipIf in skipIfs)
+            var protoBranchIf = Assert.Single(
+                workerRoot.DescendantNodes().OfType<IfStatementSyntax>(),
+                ifs => ifs.Condition.ToString() == "Volatile.Read(ref _helperProtocolVersion) >= 2");
+            Assert.NotNull(protoBranchIf.Else);
+            foreach (var branch in new[] { protoBranchIf.Statement, protoBranchIf.Else.Statement })
             {
+                var skipIf = Assert.Single(
+                    branch.DescendantNodes().OfType<IfStatementSyntax>(),
+                    ifs => ifs.Condition.ToString() == "length == 0");
                 Assert.Contains(skipIf.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                     i => OpenH264ContractInvokedName(i) == "AcceptHelperSkippedAccessUnit");
                 Assert.Contains(skipIf.Statement.DescendantNodes().OfType<ContinueStatementSyntax>(), _ => true);
+                var boundIf = Assert.Single(
+                    branch.DescendantNodes().OfType<IfStatementSyntax>(),
+                    ifs => ifs.Condition.ToString() == "length < 0 || length > MaxAccessUnitBytes");
+                Assert.Contains(boundIf.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    i => OpenH264ContractInvokedName(i) == "RetireFailedProcess");
+                Assert.Contains(boundIf.Statement.DescendantNodes().OfType<ReturnStatementSyntax>(), _ => true);
+                var alloc = Assert.Single(
+                    branch.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(),
+                    a => a.Type.ElementType.ToString() == "byte" && a.Type.RankSpecifiers.ToString() == "[length]");
+                Assert.True(boundIf.Span.End <= alloc.SpanStart, "Bounds check must precede byte[length] allocation in both reader branches.");
             }
-            Assert.Contains(workerRoot.DescendantNodes().OfType<IfStatementSyntax>(),
-                ifs => ifs.Condition.ToString() == "length < 0 || length > MaxAccessUnitBytes");
-            Assert.DoesNotContain(workerRoot.DescendantNodes().OfType<IfStatementSyntax>(),
-                ifs => ifs.Condition.ToString() == "length <= 0 || length > MaxAccessUnitBytes");
         }
 
         [Fact]
@@ -133,6 +167,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     guardIfs,
                     ifs => ((InvocationExpressionSyntax)((PrefixUnaryExpressionSyntax)ifs.Condition).Operand)
                            .ArgumentList.Arguments[1].ToString() == opLiteral);
+                var validateCall = (InvocationExpressionSyntax)((PrefixUnaryExpressionSyntax)matchingIf.Condition).Operand;
+                Assert.Equal("topic", validateCall.ArgumentList.Arguments[0].ToString());
                 Assert.Contains(matchingIf.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(), _ => true);
             }
 
@@ -165,19 +201,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(unregisterMethod.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>(),
                 c => c.ToString() == "registration?.Dispose()");
 
-            // Publisher reuses resolved encoding from TryPreparePublishPayload(out var resolution) in Publish(...).
+            // Publisher gates both PublishMsgPack and Publish on !TryPreparePublishPayload(out var resolution) and reuses resolution.
             var pubClassRoot = ParseOpenH264ContractCSharp(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisher.cs");
-            var tryPrepCall = Assert.Single(
-                pubClassRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => OpenH264ContractInvokedName(i) == "TryPreparePublishPayload");
+            var updateMethod = Assert.Single(
+                pubClassRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "Update");
+            var prepIf = Assert.Single(
+                updateMethod.DescendantNodes().OfType<IfStatementSyntax>(),
+                ifs => ifs.Condition.ToString() == "!TryPreparePublishPayload(out var resolution)");
+            Assert.Contains(prepIf.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(), _ => true);
+            var publishMsgPackCall = Assert.Single(
+                updateMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => OpenH264ContractInvokedName(i) == "PublishMsgPack"
+                     && i.ArgumentList.Arguments.Count == 3
+                     && i.ArgumentList.Arguments[2].ToString() == "resolution");
             var publishCall = Assert.Single(
-                pubClassRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                updateMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => OpenH264ContractInvokedName(i) == "Publish"
                      && i.ArgumentList.Arguments.Count == 3
                      && i.ArgumentList.Arguments[2].ToString() == "resolution");
-            Assert.True(tryPrepCall.Span.End <= publishCall.SpanStart,
-                "FoxglovePublisher must prepare encoding resolution before calling Publish(..., resolution).");
+            Assert.True(prepIf.Span.End <= publishMsgPackCall.SpanStart && prepIf.Span.End <= publishCall.SpanStart,
+                "FoxglovePublisher.Update must gate both PublishMsgPack and Publish on TryPreparePublishPayload(out var resolution).");
         }
 
         private static CompilationUnitSyntax ParseOpenH264ContractCSharp(string relativePath)

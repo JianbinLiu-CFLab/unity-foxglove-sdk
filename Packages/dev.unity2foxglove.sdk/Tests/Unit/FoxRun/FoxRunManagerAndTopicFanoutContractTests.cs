@@ -83,7 +83,15 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                      && v.Initializer?.Value.ToString() == "FoxRunSubscriptionSessionChanged");
             var foreachLoop = Assert.Single(notifyMethod.DescendantNodes().OfType<ForEachStatementSyntax>());
             Assert.Equal("handlers.GetInvocationList()", foreachLoop.Expression.ToString());
-            var catchClause = Assert.Single(foreachLoop.DescendantNodes().OfType<CatchClauseSyntax>());
+            var tryStmt = Assert.Single(foreachLoop.DescendantNodes().OfType<TryStatementSyntax>());
+            Assert.Contains(
+                tryStmt.Block.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "((Action<FoxRunSubscriptionSessionPolicy>)subscriber)"
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].ToString() == "policy");
+            var catchClause = Assert.Single(tryStmt.Catches);
+            Assert.Null(catchClause.Filter);
+            Assert.Equal("Exception", catchClause.Declaration?.Type.ToString());
             Assert.Contains(
                 catchClause.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Debug.LogException");
@@ -116,6 +124,21 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var busPublish = Assert.Single(
                 hubPubRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => FoxRunContractInvokedName(i) == "FoxgloveLog_PublishToBus");
+            var demandDecl = Assert.Single(
+                hubPubRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "demanded");
+            var demandOr = Assert.IsType<BinaryExpressionSyntax>(demandDecl.Initializer?.Value);
+            Assert.True(demandOr.IsKind(SyntaxKind.LogicalOrExpression));
+            Assert.Equal(
+                "!(source is IFoxgloveTopicBusDemandSource demand)",
+                System.Text.RegularExpressions.Regex.Replace(demandOr.Left.ToString(), @"\s+", " ").Trim());
+            var demandCall = Assert.IsType<InvocationExpressionSyntax>(demandOr.Right);
+            Assert.Equal(
+                "demand.FoxgloveLog_HasBusSubscribers",
+                System.Text.RegularExpressions.Regex.Replace(demandCall.Expression.ToString(), @"\s+", "").Trim());
+            Assert.Equal(2, demandCall.ArgumentList.Arguments.Count);
+            Assert.Equal("topicIndex", demandCall.ArgumentList.Arguments[0].ToString());
+            Assert.Equal("_topicBus", demandCall.ArgumentList.Arguments[1].ToString());
             Assert.True(transportPublish.Span.End <= demandCheck.SpanStart,
                 "FoxgloveLogHub must publish generated transports before checking bus subscriber demand.");
             Assert.True(demandCheck.Span.End <= busPublish.SpanStart,

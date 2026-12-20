@@ -26,6 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.False(H264AnnexBAccessUnitPacketizer.LooksLikeDecodableH264AccessUnit(Concat(sps, pps)));
             Assert.False(H264AnnexBAccessUnitPacketizer.LooksLikeDecodableH264AccessUnit(idr));
             Assert.False(H264AnnexBAccessUnitPacketizer.LooksLikeDecodableH264AccessUnit(Concat(sps, idr)));
+            Assert.False(H264AnnexBAccessUnitPacketizer.LooksLikeDecodableH264AccessUnit(Concat(pps, idr)));
             Assert.False(H264AnnexBAccessUnitPacketizer.LooksLikeDecodableH264AccessUnit(new byte[] { 0x11, 0x22, 0x33, 0x44 }));
         }
 
