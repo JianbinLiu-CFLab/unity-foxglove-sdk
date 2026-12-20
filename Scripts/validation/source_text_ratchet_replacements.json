@@ -1493,16 +1493,22 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
       "validation_flag": "--phase164-14",
       "class": "C",
-      "base_signature": "287c718a31f3aeb022690da2b06075d519a5c6a36c4505433b39599cd894cc8c",
-      "head_signature": "1a837ac26f920e7c67475cd1415c4443ade6bd28878d0cda76a345b5215772e0",
-      "reason": "Retire 3 covered source predicates (28 to 25 Class C records).",
-      "replacement": "Behavior coverage is provided by ExplicitHzOverridesInheritedDefaultRate.",
+      "base_signature": "1a837ac26f920e7c67475cd1415c4443ade6bd28878d0cda76a345b5215772e0",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: FixedRatePublishSchedulerPublishesOnFirstUseAndRespectsDueBoundary, PublisherRatePolicyResolvesManagerDefaultAndLocalOverride.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubSchedulingTests.cs",
-          "sha256": "601e1f0f63a68b6ca22fe5cd47aa8b6e6ea6ab6bd8c77a07cc799c1bd684be81",
-          "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
-          "lane": "windows-ros2-native"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ParameterGraphAndCadenceBehaviorTests.cs",
+          "sha256": "641f3f7d809c761bab1d5ab524af1f1685ab0642d457d7e80221fa97a4ef59ff",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ParameterGraphAndCadenceBehaviorTests.FixedRatePublishSchedulerPublishesOnFirstUseAndRespectsDueBoundary",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ParameterGraphAndCadenceBehaviorTests.cs",
+          "sha256": "641f3f7d809c761bab1d5ab524af1f1685ab0642d457d7e80221fa97a4ef59ff",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ParameterGraphAndCadenceBehaviorTests.PublisherRatePolicyResolvesManagerDefaultAndLocalOverride",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -1510,10 +1516,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
       "validation_flag": "--phase164-14",
       "class": "HARNESS",
-      "base_signature": "c158edae25169a80b7786144b608809676811b6cda31e667056e21e0ee611516",
-      "head_signature": "b6daaf0a5657eac7fcd55b37181d6221670b369c29f3210936fccdb51d1a4db1",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "b6daaf0a5657eac7fcd55b37181d6221670b369c29f3210936fccdb51d1a4db1",
+      "head_signature": "f592ce799d1a135f528654649d7af6b92a2abb8952a5a11de350fe2ae83b33d6",
+      "reason": "Plan 230-P3A: bind exact validation harness after retiring 25 Class C checks in place while preserving all 3 Class A and 1 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: FixedRatePublishSchedulerPublishesOnFirstUseAndRespectsDueBoundary, PublisherRatePolicyResolvesManagerDefaultAndLocalOverride."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_21Validation.cs",
@@ -2368,28 +2374,54 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_4Validation.cs",
       "validation_flag": "--phase164-4",
       "class": "A",
-      "base_signature": "476256943f6582d37e98732ba2c237265e14d2e1c505bf1f8d8ef0a5c7921a3d",
-      "head_signature": "a27cf38424ec2f17e78a6247ee4cd3dc9b34a79bfb93ebc026322d9d84b51754",
-      "reason": "Plan 229E: retain all 12 Class A assertions unchanged while migrating sibling UNRESOLVED checks to Roslyn AST, YamlDotNet, and Unity EditMode reflection contracts.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "a27cf38424ec2f17e78a6247ee4cd3dc9b34a79bfb93ebc026322d9d84b51754",
+      "head_signature": "c05ddd56b6dd5f47cc73a4576787c0e38cd639b68cf4ca5c31cae78291fec220",
+      "reason": "Plan 230-P3A: retain all 12 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_4Validation.cs",
       "validation_flag": "--phase164-4",
       "class": "C",
-      "base_signature": "dcf183bd0e53f078189d85c388efc071c0c2f7f430576add1715c04ebfc14154",
-      "head_signature": "0357c583c674d1dac5a1aa8678f574f8ac392d862fda16619ce68306297a80af",
-      "reason": "Plan 229E: retain all 22 Class C assertions unchanged while migrating sibling UNRESOLVED checks to Roslyn AST, YamlDotNet, and Unity EditMode reflection contracts.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "0357c583c674d1dac5a1aa8678f574f8ac392d862fda16619ce68306297a80af",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: ParameterStoreTryNormalizeValueForTypeClonesScalarAndArrayTokens, ParameterStoreGetWireParametersByReadOnlyListReturnsMatchingEntries, ConnectionGraphRegistryCopySubscribersToClearsAndReusesCallerList, DrainCompletedToTransfersSnapshotsAndRemovesPending.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ParameterGraphAndCadenceBehaviorTests.cs",
+          "sha256": "641f3f7d809c761bab1d5ab524af1f1685ab0642d457d7e80221fa97a4ef59ff",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ParameterGraphAndCadenceBehaviorTests.ParameterStoreTryNormalizeValueForTypeClonesScalarAndArrayTokens",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ParameterGraphAndCadenceBehaviorTests.cs",
+          "sha256": "641f3f7d809c761bab1d5ab524af1f1685ab0642d457d7e80221fa97a4ef59ff",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ParameterGraphAndCadenceBehaviorTests.ParameterStoreGetWireParametersByReadOnlyListReturnsMatchingEntries",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ParameterGraphAndCadenceBehaviorTests.cs",
+          "sha256": "641f3f7d809c761bab1d5ab524af1f1685ab0642d457d7e80221fa97a4ef59ff",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ParameterGraphAndCadenceBehaviorTests.ConnectionGraphRegistryCopySubscribersToClearsAndReusesCallerList",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ServiceAndCapabilityTests.cs",
+          "sha256": "9c0ffcb3ffdaddc918fb442e64d50a47dbef1d265975ba4e81d9e3324076d4f5",
+          "test": "Unity.FoxgloveSDK.UnitTests.ServiceAndCapabilityTests.DrainCompletedToTransfersSnapshotsAndRemovesPending",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_4Validation.cs",
       "validation_flag": "--phase164-4",
       "class": "HARNESS",
-      "base_signature": "f38cf5fd5019810510b2a5524fb4366388d18603691b59bf53146fbcae1f7ec5",
-      "head_signature": "02f575cc83269f1a25a96720e6628eb97a9c96ae14313a0de45db7d6581a0c3f",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "02f575cc83269f1a25a96720e6628eb97a9c96ae14313a0de45db7d6581a0c3f",
+      "head_signature": "fb1d544d08758c3635a8adea648226242860339db814bd16cae99297cad2798e",
+      "reason": "Plan 230-P3A: bind exact validation harness after retiring 22 Class C checks in place while preserving all 12 Class A and 1 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: ParameterStoreTryNormalizeValueForTypeClonesScalarAndArrayTokens, ParameterStoreGetWireParametersByReadOnlyListReturnsMatchingEntries, ConnectionGraphRegistryCopySubscribersToClearsAndReusesCallerList, DrainCompletedToTransfersSnapshotsAndRemovesPending."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase51Validation.cs",
@@ -9342,15 +9374,57 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
       "validation_flag": "--phase155",
       "class": "C",
-      "base_signature": "3c34fe980076e7873045fc79a6777e55e3bedea1b86db4884af3d41cc24db659",
-      "head_signature": "e3ce8fc2a973ed45b85fb0da704afa2c43f9df7b0162be4b870ce55e78f8d158",
-      "reason": "Plan 230 FoxRun pilot exact ratchet approval after executable runtime behavior coverage.",
-      "replacement": "Plan230 FoxRun standalone behavior contract tests (sdk-xunit).",
+      "base_signature": "e3ce8fc2a973ed45b85fb0da704afa2c43f9df7b0162be4b870ce55e78f8d158",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: FanoutDeliversToEverySinkInRegistrationOrder, EverySinkSharesOneSerializedPayloadBuffer, FailingSinkIsIsolatedAndReportedOnce, RemoveSinkUnregistersOwnedContractsBeforeDetaching, ProtobufLogicalContractRegistersAndPublishesOneJsonWireView, InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks, UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure, DisposeDisposesEverySinkAndClearsRouter.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
           "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FanoutDeliversToEverySinkInRegistrationOrder",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.RemoveSinkUnregistersOwnedContractsBeforeDetaching",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.ProtobufLogicalContractRegistersAndPublishesOneJsonWireView",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicSinkRouterTests.cs",
+          "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxTopicSinkRouterTests/RegisteredWireEncodingMismatchFailsClosedWithoutDelivery.cs",
+          "sha256": "0fb7e115eff13542190fbfab95c59c6ba21d8d3c225a77cd3951fee8df0b269d",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxTopicSinkRouterTests/RegisteredWireEncodingMismatchFailsClosedWithoutDelivery.cs",
+          "sha256": "0fb7e115eff13542190fbfab95c59c6ba21d8d3c225a77cd3951fee8df0b269d",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.DisposeDisposesEverySinkAndClearsRouter",
           "lane": "sdk-xunit"
         }
       ]
@@ -9403,10 +9477,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
       "validation_flag": "--phase155",
       "class": "HARNESS",
-      "base_signature": "9cd30ce1c3f41c0eb6a8d9ced6df393e52bedaa65f0c141a23de1489d9fb8c42",
-      "head_signature": "0d7c735034fb8f8a506e74d3790f2575f18a10ca7cabfab909cd37e714dc584d",
-      "reason": "Bind the exact FoxRun validation harness after retiring the reviewed pilot Class C predicates.",
-      "replacement": "Plan230 FoxRun behavior migration harness."
+      "base_signature": "0d7c735034fb8f8a506e74d3790f2575f18a10ca7cabfab909cd37e714dc584d",
+      "head_signature": "2d8a11d02928c1185ec5631335a21d637f003340208685d3bcdeb577c616a6e4",
+      "reason": "Plan 230-P3A: bind exact validation harness after retiring 22 Class C checks in place while preserving all 3 Class A and 0 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: FanoutDeliversToEverySinkInRegistrationOrder, EverySinkSharesOneSerializedPayloadBuffer, FailingSinkIsIsolatedAndReportedOnce, RemoveSinkUnregistersOwnedContractsBeforeDetaching, ProtobufLogicalContractRegistersAndPublishesOneJsonWireView, InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks, UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure, DisposeDisposesEverySinkAndClearsRouter."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
@@ -9602,6 +9676,59 @@
       "head_signature": "d62b71b751ea281f2fcf5439e755881ff257977af7e2cb8e20b428e90d8f7f36",
       "reason": "Plan 230-P2: retain all 7 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
       "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
+      "validation_flag": "--phase155",
+      "class": "A",
+      "base_signature": "97b03a838cae8e594be7205f5baaa6576edba5af97a3052749c89e96fc53287e",
+      "head_signature": "1f328ddd425597b900d61ad66f2d6ceaf8dd79148e410db9d0fe44383aa13531",
+      "reason": "Plan 230-P3A: retain all 3 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
+      "validation_flag": "--phase164-14",
+      "class": "A",
+      "base_signature": "e151cfa60e71e6a33894cdc5a5255a778f9af7966baa936f83867c9ebde8e2e0",
+      "head_signature": "e7e46075b701461b1162ef966823b014449fde8a4849d8f02fcaa22587db6810",
+      "reason": "Plan 230-P3A: retain all 3 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_22Validation.cs",
+      "validation_flag": "--phase164-22",
+      "class": "C",
+      "base_signature": "1987a48599383016e6c7e02a4319d62e969a1663661d51848d678f7eff4f8b03",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: TopicMetadataEmitterSha256HexMatchesKnownVectorAndHandlesRepeatedCalls.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ParameterGraphAndCadenceBehaviorTests.cs",
+          "sha256": "641f3f7d809c761bab1d5ab524af1f1685ab0642d457d7e80221fa97a4ef59ff",
+          "test": "Unity.FoxgloveSDK.UnitTests.Core.ParameterGraphAndCadenceBehaviorTests.TopicMetadataEmitterSha256HexMatchesKnownVectorAndHandlesRepeatedCalls",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_22Validation.cs",
+      "validation_flag": "--phase164-22",
+      "class": "A",
+      "base_signature": "231da9deff66cb9794798f9eab94158bae7eb8277a894bcd63073587dc0da23e",
+      "head_signature": "8c38d480967271ff947f171e081d71dcb03c677ae5374616e95a5b62b89ade08",
+      "reason": "Plan 230-P3A: retain all 3 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_22Validation.cs",
+      "validation_flag": "--phase164-22",
+      "class": "HARNESS",
+      "base_signature": "3d41185ffd09018e3d30b71ab62de0cd41b220ac977f307703901eed1f10c6ba",
+      "head_signature": "a9bbfb4bf2b6c25d103a7facd23ee00f3abd650f94f09960d4acd5e53f260b44",
+      "reason": "Plan 230-P3A: bind exact validation harness after retiring 25 Class C checks in place while preserving all 3 Class A and 1 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: TopicMetadataEmitterSha256HexMatchesKnownVectorAndHandlesRepeatedCalls."
     }
   ],
   "required_behavior_runs": {
@@ -9713,10 +9840,14 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.TransportResultsAndOrdinaryObserversUseIndependentPublishPaths",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.UnregisterReleasesSingleWriterTopicForReplacementOrigin",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.DisposeDisposesEverySinkAndClearsRouter",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FanoutDeliversToEverySinkInRegistrationOrder",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.LocalOnlyContractIsNeverExported",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.ProtobufLogicalContractRegistersAndPublishesOneJsonWireView",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.RemoveSinkUnregistersOwnedContractsBeforeDetaching",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.GeneratedLinkXmlIsWellFormedAndOwnsOneMarker",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.IncompleteCanonicalArtifactGateNeverInvokesWriter",
@@ -10026,6 +10157,7 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.PacketizersSupportRangeAppendAndDrainTailOnFlush",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.SidecarsCacheBoundedQueueCapacitiesOnStart",
       "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.SmokeModuleLoaderRestoresOnlyInsertedSysPathsBehaviorally",
+      "Unity.FoxgloveSDK.UnitTests.ServiceAndCapabilityTests.DrainCompletedToTransfersSnapshotsAndRemovesPending",
       "Unity.FoxgloveSDK.UnitTests.SinkChannelFilterTests.HasChannelDemandCountsOnlySinksThatAllowTheChannel",
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketAndRuntimeContractTests.FoxgloveRuntimeReplayLiveSuppressionIsExplicitPolicyIndependentOfReplayAvailability",
       "Unity.FoxgloveSDK.UnitTests.Transport.ManagedWebSocketAndRuntimeContractTests.ManagedWebSocketAcceptsLocalhostAliasAndResolvesViaSharedHostResolver",
