@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Reflection;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Schemas.Camera;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -143,6 +144,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         {
             var disabledManager = CreateManager();
             var destroyedManager = CreateManager();
+            using var replayEndpoint = new UnityReplayCursorEndpoint();
             try
             {
                 SetField(disabledManager, "_port", GetFreeLoopbackPort());
@@ -156,7 +158,17 @@ namespace Unity2Foxglove.Tests.PlayMode
                 Assert.That(destroyedManager.IsRunning, Is.True);
                 var destroyedRuntime = destroyedManager.Runtime;
                 Assert.That(destroyedRuntime, Is.Not.Null);
-                SetField(destroyedManager, "_replayCursorEndpoint", new Unity.FoxgloveSDK.Core.UnityReplayCursorEndpoint());
+                SetField(destroyedManager, "_replayCursorEndpoint", replayEndpoint);
+                replayEndpoint.Start(
+                    new UnityReplayCursorEndpointOptions(
+                        enabled: true,
+                        host: "127.0.0.1",
+                        port: GetFreeLoopbackPort(),
+                        path: "/v1/replay-cursor",
+                        bearerToken: "",
+                        maxBodyBytes: 2048),
+                    _ => new UnityReplayCursorEndpointQueueResult(true, ""));
+                Assert.That(replayEndpoint.IsRunning, Is.True);
                 var onDestroy = typeof(FoxgloveManager).GetMethod(
                     "OnDestroy",
                     PrivateInstance);
@@ -166,6 +178,7 @@ namespace Unity2Foxglove.Tests.PlayMode
                 Assert.That(GetField(destroyedManager, "_runtime").GetValue(destroyedManager), Is.Null);
                 Assert.Throws<ObjectDisposedException>(
                     () => destroyedRuntime.Start("destroyed-runtime-probe", "127.0.0.1", GetFreeLoopbackPort()));
+                Assert.That(replayEndpoint.IsRunning, Is.False);
                 Assert.That(GetField(destroyedManager, "_replayCursorEndpoint").GetValue(destroyedManager), Is.Null);
             }
             finally
