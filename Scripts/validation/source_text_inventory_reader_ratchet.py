@@ -274,14 +274,15 @@ def _string_taking_methods(masked: str) -> list[tuple[str, int, int, int]]:
     methods: list[tuple[str, int, int, int]] = []
     for match in _DECLARATION_NAME.finditer(masked):
         close = _readers_module._text_module._balanced_call_end(masked, match.end() - 1)
-        if close is None or match["name"] in _NOT_DECLARED or not re.search(r"\b[Ss]tring\b", masked[match.end() : close]):
+        keyword = match["name"] in _NOT_DECLARED and masked[match.start() - 1 : match.start()] != "@"
+        if close is None or keyword or not re.search(r"\b[Ss]tring\b", masked[match.end() : close]):
             continue
         chained = _CONSTRUCTOR_CALL.match(masked, close + 1)
         if chained:
             close = _readers_module._text_module._balanced_call_end(masked, chained.end() - 1) or close
         body = _DECLARATION_BODY.match(masked, close + 1)
         start = max(masked.rfind(boundary, 0, match.start()) for boundary in ";{}") + 1
-        if not body or re.search(r"\bnew\s+(?:[\w:]+\s*\.\s*)*$", masked[start : match.start()]):
+        if not body or re.search(r"\bnew\s+(?:[\w:]+\s*\.\s*)*@?$", masked[start : match.start()]):
             continue
         block = body[0].endswith("{")
         end, depth = body.end() - block, 0
@@ -316,12 +317,16 @@ def _unbound_text_helpers(text: str) -> tuple[dict[str, str], set[str]]:
     return digests, set(re.findall(r"[^\W\d]\w*", masked + "\n" + interpolated))
 
 def _text_helper_changes(base_text: str, head_text: str) -> list[tuple[str, str, str]]:
-    """Return the name and digests of every differing helper whose name both versions of the code mention."""
+    """Return the name and digests of every differing helper that keeps its name or may have been replaced by another one."""
     base_helpers, base_names = _unbound_text_helpers(base_text)
     head_helpers, head_names = _unbound_text_helpers(head_text)
+    compared = base_names & head_names
+    lost, gained = base_helpers.keys() - head_names, head_helpers.keys() - base_names
+    if lost and gained:
+        compared |= lost | gained
     digests = [
         (name, base_helpers.get(name, _MISSING_READER_SIGNATURE), head_helpers.get(name, _MISSING_READER_SIGNATURE))
-        for name in sorted((base_helpers.keys() | head_helpers.keys()) & base_names & head_names)
+        for name in sorted((base_helpers.keys() | head_helpers.keys()) & compared)
     ]
     return [change for change in digests if change[1] != change[2]]
 
@@ -332,7 +337,12 @@ def _text_helper_failures(
     head_rows: list[dict[str, object]],
     reader_hashed: Collection[tuple[str, str]] = (),
 ) -> list[str]:
-    """Fail changed text helpers of row files unless another rule hashes them or the trusted base approves the exact digests."""
+    """Fail changed string-taking helpers of row-bearing files unless another rule hashes them or the trusted base approves the exact digests.
+
+    This rule guards against weakening helpers in files that retain inventory rows; it is not a full C# semantic analyzer.
+    Out of scope: helpers without `string` in their parameter list or wrappers, helpers in other files (including partial siblings),
+    field or property values, indexers and operators, and files without inventory rows.
+    """
     readers = _discovered_readers(root)[1] | _reader_replacement_context(root, revision)[1]
     base_files, head_files = (
         {_ratchet_path(row.get("file", "")): str(row.get("file", "")).replace("\\", "/") for row in rows}

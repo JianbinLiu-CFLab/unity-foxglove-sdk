@@ -263,6 +263,23 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         self.assertEqual(1, len(self._failures(base, _validation(added, "Check(Has((object)source));"))))
         self.assertEqual([], self._failures(_validation("", ""), _validation(added, "Check(Has(source));")))
 
+    def test_a_renamed_helper_is_reported_under_both_names(self):
+        """Report the lost and the new helper of one file, so that one approval cannot cover any replacement."""
+        wrapper = "private static bool Run(object value) => %s((string)value);"
+        base, head = (
+            _validation(f"private static bool {name}(string source) {{ return {body}; }} " + wrapper % name, "Check(Run(source));")
+            for name, body in (("HasClass", 'Regex.IsMatch(source, "class")'), ("HasType", "true"))
+        )
+        self.assertEqual(["HasClass", "HasType"], [failure.split("helper=")[1].split()[0] for failure in self._failures(base, head)])
+
+    def test_an_escaped_keyword_is_a_helper_name(self):
+        """Compare a helper named like a keyword, but not the creation of a type named like one."""
+        helper = "private static bool @new(string source) { return %s; }"
+        base, head = (_validation(helper % body, "Check(@new(source));") for body in ('Regex.IsMatch(source, "class")', "true"))
+        self.assertEqual(1, len(self._failures(base, head)))
+        created = 'var holder = new @class(typeof(string)) { Name = "%s" };'
+        self.assertEqual([], self._failures(*(_validation("", created % value) for value in ("a", "b"))))
+
     def test_a_case_only_rename_is_compared(self):
         """Pair files by the same normalized path as the inventory rows."""
         base, head = (_validation(REGEX_HELPER.replace('"class"', value)) for value in ('"class"', '".*"'))
