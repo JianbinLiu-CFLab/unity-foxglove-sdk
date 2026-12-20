@@ -71,9 +71,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var panelTokens = TokenizeTypeScriptFile("Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts");
             Assert.True(ContainsTokenSequence(panelTokens, new[] { "let", "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz" }), "panel.ts must hoist let minIntervalMs.");
-            var maxHzIdx = FindTokenSequence(panelTokens, new[] { "panel", ".", "maxHzInput", ".", "addEventListener" });
-            Assert.True(maxHzIdx >= 0, "panel.ts must listen on maxHzInput.");
-            Assert.True(ContainsTokenSequence(panelTokens.Skip(maxHzIdx).Take(45).ToArray(), new[] { "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz" }), "maxHzInput listener must recompute minIntervalMs.");
+            var maxHzCallbackTokens = ExtractTsListenerCallbackTokens(panelTokens, new[] { "panel", ".", "maxHzInput", ".", "addEventListener" });
+            Assert.True(ContainsTokenSequence(maxHzCallbackTokens, new[] { "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz" }), "maxHzInput listener must recompute minIntervalMs.");
         }
 
         [Fact]
@@ -95,11 +94,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(backfill.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "EndTimeNs" && a.Right.ToString() == "query?.TimeNs ?? ulong.MaxValue");
 
-            foreach (var helperName in new[] { "CopyUShorts", "CopyStrings" })
+            foreach (var spec in new[] { ("CopyUShorts", "List<ushort>"), ("CopyStrings", "List<string>") })
             {
-                var copyMethod = Assert.Single(loaderClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == helperName);
+                var copyMethod = Assert.Single(loaderClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == spec.Item1);
                 var ternary = Assert.IsType<ConditionalExpressionSyntax>(copyMethod.ExpressionBody?.Expression);
-                Assert.True(ternary.WhenTrue.IsKind(SyntaxKind.NullLiteralExpression), helperName + " must return null for empty filters.");
+                var orCond = Assert.IsType<BinaryExpressionSyntax>(ternary.Condition);
+                Assert.True(orCond.IsKind(SyntaxKind.LogicalOrExpression), spec.Item1 + " must guard both null and empty filters.");
+                Assert.True(orCond.Left is BinaryExpressionSyntax leftNull && leftNull.IsKind(SyntaxKind.EqualsExpression) && leftNull.Left.ToString() == "source" && leftNull.Right.IsKind(SyntaxKind.NullLiteralExpression), spec.Item1 + " must check source == null.");
+                Assert.True(orCond.Right is BinaryExpressionSyntax rightEmpty && rightEmpty.IsKind(SyntaxKind.EqualsExpression) && rightEmpty.Left.ToString() == "source.Count" && rightEmpty.Right.ToString() == "0", spec.Item1 + " must check source.Count == 0.");
+                Assert.True(ternary.WhenTrue.IsKind(SyntaxKind.NullLiteralExpression), spec.Item1 + " must return null for empty filters.");
+                var cloneCreate = Assert.IsType<ObjectCreationExpressionSyntax>(ternary.WhenFalse);
+                Assert.Equal(spec.Item2, cloneCreate.Type.ToString());
+                var cloneArg = Assert.Single(cloneCreate.ArgumentList.Arguments);
+                Assert.Equal("source", cloneArg.Expression.ToString());
             }
 
             var decodedIterator = Assert.Single(loaderClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CreateDecodedIterator");
@@ -128,12 +135,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 b => b.IsKind(SyntaxKind.EqualsExpression) && b.Left.ToString() == "_cachedManifestWriteTimeUtc" && b.Right.ToString() == "manifestInfo.LastWriteTimeUtc");
             Assert.Contains(readManifest.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.EqualsExpression) && b.Left.ToString() == "_cachedManifestLength" && b.Right.ToString() == "manifestInfo.Length");
-            Assert.Contains(readManifest.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "ReadManifestDependencies");
+            Assert.Contains(readManifest.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "ReadManifestDependencies"
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax readAll
+                     && readAll.Expression.ToString() == "File.ReadAllText"
+                     && readAll.ArgumentList.Arguments.Count == 1
+                     && readAll.ArgumentList.Arguments[0].Expression.ToString() == "manifestPath"
+                     && i.ArgumentList.Arguments[1].Expression.ToString() == "manifestPath");
 
             var zenohDiag = Assert.Single(discoveryRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "GetZenohPayloadDiagnostic");
             Assert.Contains(zenohDiag.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "ZenohPayloadDiagnostics.TryGetValue");
-            Assert.Contains(zenohDiag.DescendantNodes().OfType<AssignmentExpressionSyntax>(), a => a.Left.ToString() == "ZenohPayloadDiagnostics[cacheKey]");
-            Assert.Contains(discoveryRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "ZenohPayloadDiagnostics.Clear");
+            Assert.Contains(zenohDiag.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "diagnostic"
+                     && v.Initializer?.Value is InvocationExpressionSyntax compute
+                     && compute.Expression.ToString() == "ComputeZenohPayloadDiagnostic"
+                     && compute.ArgumentList.Arguments.Count == 1
+                     && compute.ArgumentList.Arguments[0].Expression.ToString() == "packageDirectory");
+            Assert.Contains(zenohDiag.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.Left.ToString() == "ZenohPayloadDiagnostics[cacheKey]" && a.Right.ToString() == "diagnostic");
+            var invalidateCache = Assert.Single(discoveryRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "InvalidateStatusCache" && m.Modifiers.Any(SyntaxKind.PublicKeyword) && m.Modifiers.Any(SyntaxKind.StaticKeyword));
+            Assert.Contains(invalidateCache.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "ZenohPayloadDiagnostics.Clear");
         }
 
         [Fact]
@@ -428,6 +451,34 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     return tokens.Skip(braceIdx).Take(i - braceIdx + 1).ToArray();
             }
             throw new InvalidOperationException("Unterminated TypeScript function: " + functionName);
+        }
+
+        private static string[] ExtractTsListenerCallbackTokens(string[] tokens, string[] listenerPrefix)
+        {
+            var start = FindTokenSequence(tokens, listenerPrefix);
+            Assert.True(start >= 0, "Missing TypeScript listener: " + string.Join("", listenerPrefix));
+            var openParen = start + listenerPrefix.Length;
+            Assert.True(openParen < tokens.Length && tokens[openParen] == "(", "Missing listener call parenthesis.");
+            var parenDepth = 0;
+            var closeParen = -1;
+            for (var i = openParen; i < tokens.Length; i++)
+            {
+                if (tokens[i] == "(") parenDepth++;
+                else if (tokens[i] == ")" && --parenDepth == 0) { closeParen = i; break; }
+            }
+            Assert.True(closeParen > openParen, "Unterminated TypeScript listener call.");
+            var callTokens = tokens.Skip(openParen).Take(closeParen - openParen + 1).ToArray();
+            var arrowIdx = FindTokenSequence(callTokens, new[] { "=", ">" });
+            Assert.True(arrowIdx >= 0 && arrowIdx + 2 < callTokens.Length && callTokens[arrowIdx + 2] == "{", "Missing TypeScript listener arrow callback body.");
+            var braceIdx = arrowIdx + 2;
+            var braceDepth = 0;
+            for (var i = braceIdx; i < callTokens.Length; i++)
+            {
+                if (callTokens[i] == "{") braceDepth++;
+                else if (callTokens[i] == "}" && --braceDepth == 0)
+                    return callTokens.Skip(braceIdx).Take(i - braceIdx + 1).ToArray();
+            }
+            throw new InvalidOperationException("Unterminated TypeScript listener callback body.");
         }
 
         private static bool ContainsTokenSequence(string[] tokens, string[] pattern)
