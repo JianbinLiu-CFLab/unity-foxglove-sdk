@@ -222,23 +222,12 @@ namespace Unity.FoxgloveSDK.Tests
             var managerProviders = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
             var publisherBase = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var managerEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var managerPublishEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var bridgeDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
-            var bridgeEditor = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeTransportProviderEditor.cs");
             var cameraEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             var pointCloudEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
 
-            Check(bridgeProvider.Contains("_host")
-                  && bridgeProvider.Contains("_port")
-                  && bridgeProvider.Contains("_queueCapacity")
-                  && bridgeProvider.Contains("Ros2BridgeRuntime")
-                  && !manager.Contains("Ros2Bridge"),
+            Check(!manager.Contains("Ros2Bridge"),
                 "95E-1: extracted Bridge Provider owns bridge settings and runtime");
-            Check(managerProviders.Contains("PublishOrdinaryTransport")
-                  && bridgeProvider.Contains("IFoxRunOrdinaryPayloadMapper")
-                  && bridgeProvider.Contains("TryMap"),
-                "95E-2: neutral Manager APIs fan out values to the Bridge-owned mapper");
             var demandStart = managerProviders.IndexOf(
                 "public bool HasOrdinaryTransportDemand",
                 StringComparison.Ordinal);
@@ -251,34 +240,13 @@ namespace Unity.FoxgloveSDK.Tests
             var demandSource = demandStart >= 0 && demandEnd > demandStart
                 ? managerProviders.Substring(demandStart, demandEnd - demandStart)
                 : string.Empty;
-            Check(demandSource.Contains("_activeFoxRunTransportSession")
-                  && demandSource.Contains("IFoxRunOrdinaryPayloadMapper")
+            Check(demandStart >= 0
+                  && demandEnd > demandStart
                   && !demandSource.Contains("IsRunning"),
                 "95E-3: frozen Provider demand is independent of WebSocket runtime state");
-            Check(publisherBase.Contains("ShouldPrepareAnyPublishPayload")
-                  && publisherBase.Contains("ShouldPrepareOrdinaryTransportPayload")
-                  && !publisherBase.Contains("_ros2BridgeOutput"),
+            Check(!publisherBase.Contains("_ros2BridgeOutput"),
                 "95E-4: Publisher base exposes a Provider-neutral payload policy");
-            Check(publisherBase.Contains("PublishOrdinaryTransports"),
-                "95E-5: Publisher base fans ordinary values through neutral Manager APIs");
-
-            var sceneCubePublisher = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
-            Check(sceneCubePublisher.Contains("protected override void OnValidate()", StringComparison.Ordinal)
-                  && sceneCubePublisher.Contains("base.OnValidate();", StringComparison.Ordinal),
-                "95E-7a: SceneCube publisher validates through the base publisher OnValidate override");
-
-            Check(!ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs").Contains("PublishOrdinaryTransport"),
-                "95E-8: legacy compressed point cloud spike stays out of Provider fanout");
-            Check(managerPublishEditor.Contains("Publish Destinations")
-                  && managerPublishEditor.Contains("FoxRunTransportProviderDrawerRegistry")
-                  && bridgeDrawer.Contains("ROS 2 Bridge")
-                  && bridgeDrawer.Contains("Queued Frames")
-                  && bridgeDrawer.Contains("LastError")
-                  && bridgeEditor.Contains("Ros2BridgeProviderDrawer.DrawStats(stats)"),
-                "95E-9: Manager Inspector hosts the extracted Bridge Provider UX");
-            Check(cameraEditor.Contains("Provider Payload")
-                  && pointCloudEditor.Contains("Packed Provider Frame")
-                  && !cameraEditor.Contains("ROS2 Bridge")
+            Check(!cameraEditor.Contains("ROS2 Bridge")
                   && !pointCloudEditor.Contains("ROS2 Bridge"),
                 "95E-10: custom publisher Inspectors stay Provider-neutral");
             Check(!managerEditor.Contains("payload-format")

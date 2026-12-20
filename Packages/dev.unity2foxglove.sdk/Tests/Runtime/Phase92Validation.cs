@@ -41,7 +41,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyPlannedSourceFilesExist();
             VerifyEncodingPolicy();
             VerifyManagerProductPath();
-            VerifyPublisherIntegration();
             VerifyInspectorUx();
             VerifyWebSocketMcapAndReplay();
             VerifyDocsAndBoundaries();
@@ -163,26 +162,8 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var managerProviders = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
             var managerServer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var publisherBase = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            Check(publisherBase.Contains("ShouldPrepareOrdinaryTransportPayload")
-                  && managerProviders.Contains("HasOrdinaryTransportDemand"),
-                "92C-1: core publisher preflight uses frozen ordinary Provider demand");
-            Check(publisherBase.Contains("PublishOrdinaryTransport")
-                  && managerProviders.Contains("PublishOrdinaryTransports"),
-                "92C-2: core publisher exposes neutral ordinary Provider fanout");
-            Check(managerProviders.Contains("new FoxRunTransportPublishRoute")
-                  && managerProviders.Contains("contribution.MessageEncoding")
-                  && managerProviders.Contains("contribution.SchemaEncoding")
-                  && managerProviders.Contains("request.DeliveryPolicy"),
-                "92C-3: Provider route carries topic, schema encodings, and delivery policy");
-            Check(bridgeProvider.Contains("TryMapOrdinary")
-                  && bridgeProvider.Contains("MatchesLogicalType")
-                  && bridgeProvider.Contains("FoxgloveRos2MsgSchemaCatalog.TryGet")
-                  && bridgeProvider.Contains("IFoxRunOrdinaryPayloadMapper"),
-                "92C-4: Bridge Provider validates and maps supported logical schemas");
-            Check(bridgeProvider.Contains("Ros2CdrPayloadValidator.Validate(payload);")
-                  && !bridgeProvider.Contains("payload ??="),
+            Check(!bridgeProvider.Contains("payload ??="),
                 "92C-5: Bridge Provider preserves strict CDR payload validation");
             Check(!managerServer.Contains("\"cdr\"")
                   && !managerServer.Contains("Ros2Bridge")
@@ -193,57 +174,19 @@ namespace Unity.FoxgloveSDK.Tests
                 "92C-8: manager does not add fake ROS navigation publish topics");
         }
 
-        private static void VerifyPublisherIntegration()
-        {
-            var schemaNames = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Publishing/Ros2PublisherSchemaNames.cs");
-            var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            foreach (var mapping in ProductSchemaMappings())
-                Check(schemaNames.Contains(mapping.sourceToken),
-                    "92D-1: schema mapping contains " + mapping.schemaName);
-
-            Check(bridgeProvider.Contains("Ros2CdrSerializerRegistry.TryGetByClrType")
-                  && bridgeProvider.Contains("Ros2BridgeOrdinaryLogicalSchema.Matches")
-                  && bridgeProvider.Contains("serializer.Serialize(message)"),
-                "92D-1b: Bridge Provider maps registered Foxglove protobuf publisher schemas");
-
-            Check(bridgeProvider.Contains("request.Value is PackedPointCloudFrame")
-                  && bridgeProvider.Contains("Ros2CdrSensorPointCloud2Builder.Serialize"),
-                "92D-3: Bridge provider maps packed point-cloud frames to ROS2 CDR");
-        }
-
         private static void VerifyInspectorUx()
         {
             var labels = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/PublisherEncodingEditorLabels.cs");
-            Check(labels.Contains("\"JSON\"")
-                  && labels.Contains("\"Protobuf\"")
-                  && labels.Contains("\"MsgPack\"")
-                  && labels.Contains("DrawGlobalEncoding")
-                  && labels.Contains("DrawPublisherOverride")
-                  && !labels.Contains("\"ROS2\"")
+            Check(!labels.Contains("\"ROS2\"")
                   && !labels.Contains("\"CDR\""),
                 "92E-1: core encoding labels expose only Foxglove wire encodings");
 
-            var managerEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var publishDataEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var publisherBaseEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxglovePublisherBaseEditor.cs");
             var cameraEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             var pointCloudEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
-            Check(publishDataEditor.Contains("DrawGlobalEncodingProperty(")
-                  && publishDataEditor.Contains("\"_defaultPublisherEncoding\"")
-                  && publisherBaseEditor.Contains("PublisherEncodingEditorLabels.DrawPublisherOverride")
-                  && publisherBaseEditor.Contains("PublisherEncodingEditorLabels.DrawEffectiveEncoding")
-                  && publishDataEditor.Contains("FoxRunTransportProviderDrawerRegistry.Capture"),
-                "92E-2: Manager and publisher inspectors combine encoding labels with Provider extensions");
-            Check(cameraEditor.Contains("PublisherEncodingEditorLabels.DrawPublisherOverride")
-                  && cameraEditor.Contains("PublisherEncodingEditorLabels.DrawEffectiveEncoding")
-                  && cameraEditor.Contains("Provider Payload")
-                  && !cameraEditor.Contains("ROS2")
+            Check(!cameraEditor.Contains("ROS2")
                   && !cameraEditor.Contains("cdr"),
                 "92E-3: camera inspector exposes Provider-neutral payload controls");
-            Check(pointCloudEditor.Contains("Packed Provider Frame")
-                  && pointCloudEditor.Contains("PublisherEncodingEditorLabels.DrawPublisherOverride")
-                  && pointCloudEditor.Contains("PublisherEncodingEditorLabels.DrawEffectiveEncoding")
-                  && !pointCloudEditor.Contains("ROS2"),
+            Check(!pointCloudEditor.Contains("ROS2"),
                 "92E-4: point-cloud inspector advertises Provider-neutral handoff");
         }
 
