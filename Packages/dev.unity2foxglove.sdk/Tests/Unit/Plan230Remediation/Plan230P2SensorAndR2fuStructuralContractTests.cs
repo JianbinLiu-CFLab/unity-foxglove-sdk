@@ -80,7 +80,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
 
             var asmdefJson = JObject.Parse(Plan230P2SensorReadFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"));
             var references = Assert.IsType<JArray>(asmdefJson["references"]).Select(token => token.Value<string>()).ToArray();
-            Assert.Contains("Unity.FoxgloveSDK.Sensors", references);
+            Assert.Single(references, item => string.Equals(item, "Unity.FoxgloveSDK.Sensors", StringComparison.Ordinal));
         }
 
         [Fact]
