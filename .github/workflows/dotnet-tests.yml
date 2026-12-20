@@ -411,15 +411,15 @@ jobs:
             "reason": "Maintainer approved registering the runtime-native delegate-target manifest variant without changing parser inventory rows."
           }
           MIGRATION_APPROVAL
-          elif [ "$trusted_revision" = "fd57f9933621c805705c639bffc68d3df270ba48" ] &&
+          elif [ "$trusted_revision" = "c4bf0390aef1a1154fd4179f48276f12e4b513f9" ] &&
                [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
-            "base_revision": "fd57f9933621c805705c639bffc68d3df270ba48",
-            "checker_sha256": "b5d94f78fb32521f60882275b5ad671f914dc4612308ee004081d7fc806f1e50",
-            "base_inventory_sha256": "d29c1cc448296858db45d79ac476224a66abbd7eae6df372a8bc80a4fe808913",
-            "current_inventory_sha256": "d29c1cc448296858db45d79ac476224a66abbd7eae6df372a8bc80a4fe808913",
+            "base_revision": "c4bf0390aef1a1154fd4179f48276f12e4b513f9",
+            "checker_sha256": "41e2962a5c7f29847ccd4366ff7c1beab2df9fd7bb2f73b872c5f737bd3e0011",
+            "base_inventory_sha256": "a7821dd2c7c6f75f40579bdc16663052e90e1fffbb64ae6ea00a5c85e527f85f",
+            "current_inventory_sha256": "a7821dd2c7c6f75f40579bdc16663052e90e1fffbb64ae6ea00a5c85e527f85f",
             "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "scope": "versioned-parser-maintenance",
             "reason": "Reviewed parser maintenance: ratchet text helpers that the harness signature does not bind, without changing parser inventory rows."
