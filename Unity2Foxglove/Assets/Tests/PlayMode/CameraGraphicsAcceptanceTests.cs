@@ -144,6 +144,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         {
             var disabledManager = CreateManager();
             var destroyedManager = CreateManager();
+            using var replayEndpoint = new UnityReplayCursorEndpoint();
             try
             {
                 SetField(disabledManager, "_port", GetFreeLoopbackPort());
@@ -157,7 +158,6 @@ namespace Unity2Foxglove.Tests.PlayMode
                 Assert.That(destroyedManager.IsRunning, Is.True);
                 var destroyedRuntime = destroyedManager.Runtime;
                 Assert.That(destroyedRuntime, Is.Not.Null);
-                var replayEndpoint = new UnityReplayCursorEndpoint();
                 SetField(destroyedManager, "_replayCursorEndpoint", replayEndpoint);
                 replayEndpoint.Start(
                     new UnityReplayCursorEndpointOptions(
