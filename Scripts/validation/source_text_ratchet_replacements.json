@@ -1983,25 +1983,25 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ParameterAndServiceTests.cs",
           "sha256": "6dfed54f77bd23b4016b7aab49d18bc3769c3ab9a1a315bb54bf2d0cce6426b2",
-          "test": "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterOwnedRegistrationCannotRemoveReplacement",
+          "test": "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ParameterOwnedRegistrationCannotRemoveReplacement",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ParameterAndServiceTests.cs",
           "sha256": "6dfed54f77bd23b4016b7aab49d18bc3769c3ab9a1a315bb54bf2d0cce6426b2",
-          "test": "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterOwnedReleaseClearsClientUnsetMarker",
+          "test": "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ParameterOwnedReleaseClearsClientUnsetMarker",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ParameterAndServiceTests.cs",
           "sha256": "6dfed54f77bd23b4016b7aab49d18bc3769c3ab9a1a315bb54bf2d0cce6426b2",
-          "test": "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.StaleOwnedReleaseDoesNotClearReplacementClientUnsetMarker",
+          "test": "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.StaleOwnedReleaseDoesNotClearReplacementClientUnsetMarker",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ParameterAndServiceTests.cs",
           "sha256": "6dfed54f77bd23b4016b7aab49d18bc3769c3ab9a1a315bb54bf2d0cce6426b2",
-          "test": "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterRegistrationSnapshotsScalarValues",
+          "test": "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ParameterRegistrationSnapshotsScalarValues",
           "lane": "sdk-xunit"
         }
       ]
@@ -9925,8 +9925,12 @@
       "Unity.FoxgloveSDK.UnitTests.MsgPackWriterTests.WriterRejectsLoneLowSurrogateBeforeRetainingHeaderOrPayload",
       "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.BinaryServiceCodec",
       "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.DirectlyEnqueuedJsonServiceCallIsParsedDuringDrain",
+      "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ParameterOwnedRegistrationCannotRemoveReplacement",
+      "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ParameterOwnedReleaseClearsClientUnsetMarker",
+      "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ParameterRegistrationSnapshotsScalarValues",
       "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ServiceCallEnqueueComplete",
       "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.ServiceHandlerExceptionIsDetailedLocallyAndRedactedRemotely",
+      "Unity.FoxgloveSDK.UnitTests.ParameterAndServiceTests.StaleOwnedReleaseDoesNotClearReplacementClientUnsetMarker",
       "Unity.FoxgloveSDK.UnitTests.Phase173095ReviewTests.FoxServiceSchemaRejectsEmptyJsonTypes",
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortMessageFrameWithoutPartialWrite",
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.BufferBoundsRejectShortTimeFrameWithoutPartialWrite",
@@ -9936,10 +9940,6 @@
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.NullMessagePayloadProducesHeaderOnlyFrame",
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.TimeFrameWritesOpcodeAndLittleEndianTimestampAtOffset",
       "Unity.FoxgloveSDK.UnitTests.ProtoSchemaCatalogTests.TryGetByClrTypeResolvesBundledFoxgloveMessage",
-      "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterOwnedRegistrationCannotRemoveReplacement",
-      "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterOwnedReleaseClearsClientUnsetMarker",
-      "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterRegistrationSnapshotsScalarValues",
-      "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.StaleOwnedReleaseDoesNotClearReplacementClientUnsetMarker",
       "Unity.FoxgloveSDK.UnitTests.Replay.McapDataLoaderQueryBudgetTests.ReplayChunkCrcPolicyEmitsWarningsAndThrows",
       "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorProgressEndpointTests.AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
       "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.IdleSnapshotDrainReturnsWhileAnAppliedCallbackOwnsTheGate",
