@@ -259,12 +259,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(validateCallIdx >= 0 && baseProfileIdx > validateCallIdx,
                 "make_qos must invoke validate_qos_contract(frame) before constructing rclcpp::QoS.");
 
-            var publisherTokens = TokenizeCppContractSource(File.ReadAllText(publisherPath));
-            var makeQosIdx = FindCppContractTokenSequence(publisherTokens, "auto", "qos", "=", "make_qos", "(", "frame", ")", ";");
-            var factoryIdx = FindCppContractTokenSequence(publisherTokens, "publisher_factory_", "(", "frame", ".", "topic", ",", "frame", ".", "schema_name", ",", "qos", ")");
-            var logIdx = FindCppContractTokenSequence(publisherTokens, "\"profile=%s reliability=%s durability=%s history=%s depth=%u\"");
+            var prepareTokens = ExtractCppContractFunctionTokens(publisherPath, "PublisherContractDisposition", "prepare", "(");
+            var makeQosIdx = FindCppContractTokenSequence(prepareTokens, "auto", "qos", "=", "make_qos", "(", "frame", ")", ";");
+            var factoryIdx = FindCppContractTokenSequence(prepareTokens, "publisher_factory_", "(", "frame", ".", "topic", ",", "frame", ".", "schema_name", ",", "qos", ")");
+            var logIdx = FindCppContractTokenSequence(prepareTokens, "\"profile=%s reliability=%s durability=%s history=%s depth=%u\"");
             Assert.True(makeQosIdx >= 0 && factoryIdx > makeQosIdx && logIdx > factoryIdx,
-                "PublisherRuntime.inl must construct QoS, invoke publisher_factory_, and log full QoS details in order.");
+                "PublisherRuntime.inl prepare() must construct QoS, invoke publisher_factory_, and log full QoS details in order.");
 
             // Verify matching real C++ gtests remain registered in U2R2 C++ native gtest suite.
             var protoTestPath = Path.Combine(TestSources.RepoRoot, "Tools", "ros2_bridge", "unity2foxglove_ros2_bridge", "test", "test_bridge_smoke", "ProtocolContractTests.inl");
