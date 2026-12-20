@@ -42,10 +42,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(certRoot.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "KeyUsageOid");
             Assert.Contains(certRoot.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "OpenSslResolver");
 
-            // KeyUsage byte array literal: 0x03, 0x02, 0x02, 0xA4
-            var keyUsageInit = certRoot.DescendantNodes().OfType<InitializerExpressionSyntax>()
-                .FirstOrDefault(init => init.Expressions.Select(e => e.ToString()).SequenceEqual(new[] { "0x03", "0x02", "0x02", "0xA4" }));
-            Assert.NotNull(keyUsageInit);
+            // KeyUsage OID, DER byte literal, and BuildRawExtension argument binding.
+            var keyUsageOidField = Assert.Single(
+                certRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "KeyUsageOid");
+            Assert.Equal("\"2.5.29.15\"", keyUsageOidField.Initializer?.Value.ToString());
+            var keyUsageDerField = Assert.Single(
+                certRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "LocalDevKeyUsageDer");
+            var keyUsageInit = Assert.IsType<InitializerExpressionSyntax>(keyUsageDerField.Initializer?.Value);
+            Assert.Equal(new[] { "0x03", "0x02", "0x02", "0xA4" }, keyUsageInit.Expressions.Select(e => e.ToString()).ToArray());
+            var buildKeyUsage = Assert.Single(
+                certRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "BuildKeyUsageExtension");
+            var buildRawCall = FindContractInvocation(buildKeyUsage, "BuildRawExtension");
+            Assert.Equal(3, buildRawCall.ArgumentList.Arguments.Count);
+            Assert.Equal("KeyUsageOid", buildRawCall.ArgumentList.Arguments[0].Expression.ToString());
+            Assert.Equal("true", buildRawCall.ArgumentList.Arguments[1].Expression.ToString());
+            Assert.Equal("LocalDevKeyUsageDer", buildRawCall.ArgumentList.Arguments[2].Expression.ToString());
 
             // Unity Mono-compatible PKCS12 OpenSSL export flags (inside interpolated command strings)
             var certAllStrings = certStrings.Concat(
@@ -66,15 +80,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var demoStart = Assert.Single(demoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Start");
             Assert.Contains(demoStart.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "TryInitializeDemo");
             var demoInit = Assert.Single(demoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryInitializeDemo");
-            var sessionNullCheck = demoInit.DescendantNodes().OfType<BinaryExpressionSyntax>()
-                .FirstOrDefault(b => b.IsKind(SyntaxKind.EqualsExpression)
-                    && SyntaxFactory.AreEquivalent(b.Left, SyntaxFactory.ParseExpression("runtime?.Session"))
-                    && b.Right.IsKind(SyntaxKind.NullLiteralExpression));
-            var runtimeCapture = demoInit.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                .FirstOrDefault(v => v.Identifier.ValueText == "rt");
-            Assert.NotNull(sessionNullCheck);
-            Assert.NotNull(runtimeCapture);
-            Assert.True(sessionNullCheck.SpanStart < runtimeCapture.SpanStart, "FoxgloveDemoSetup.TryInitializeDemo must guard runtime?.Session == null before capturing runtime.");
+            var sessionNullIf = Assert.Single(
+                demoInit.DescendantNodes().OfType<IfStatementSyntax>(),
+                ifs => ifs.Condition is BinaryExpressionSyntax b
+                       && b.IsKind(SyntaxKind.EqualsExpression)
+                       && SyntaxFactory.AreEquivalent(b.Left, SyntaxFactory.ParseExpression("runtime?.Session"))
+                       && b.Right.IsKind(SyntaxKind.NullLiteralExpression));
+            Assert.Contains(
+                sessionNullIf.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
+                r => r.Expression?.IsKind(SyntaxKind.FalseLiteralExpression) == true);
+            var runtimeCapture = Assert.Single(
+                demoInit.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "rt");
+            Assert.True(sessionNullIf.Span.End <= runtimeCapture.SpanStart,
+                "FoxgloveDemoSetup.TryInitializeDemo must return false when runtime?.Session == null before capturing runtime.");
 
             // Scene YAML defaults allow Foxglove web origin (structured line match on YAML list items).
             foreach (var sceneRel in new[]
@@ -107,12 +126,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var call in broadcastTimeCalls)
             {
                 Assert.True(call.SpanStart >= lockStmt.Span.End, "session.BroadcastTime() must execute outside lock (_playbackControlLock).");
+                var liveTimeGuard = call.Ancestors().OfType<IfStatementSyntax>()
+                    .FirstOrDefault(ifs => ifs.Condition.ToString() == "broadcastLiveTime");
+                Assert.NotNull(liveTimeGuard);
+                Assert.Contains(call, liveTimeGuard.Statement.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>());
             }
 
-            // SessionGraphHandler: Interlocked.CompareExchange claims _dirty BEFORE serializing GetSnapshot().
+            // SessionGraphHandler: Interlocked.CompareExchange(ref _dirty, 0, 1) claims _dirty BEFORE serializing GetSnapshot().
             var graphRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
             var broadcast = Assert.Single(graphRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "BroadcastUpdate");
             var claimCall = FindContractInvocation(broadcast, "CompareExchange");
+            Assert.Equal("Interlocked.CompareExchange", claimCall.Expression.ToString());
+            Assert.Equal(3, claimCall.ArgumentList.Arguments.Count);
+            Assert.Equal("ref _dirty", claimCall.ArgumentList.Arguments[0].ToString());
+            Assert.Equal("0", claimCall.ArgumentList.Arguments[1].ToString());
+            Assert.Equal("1", claimCall.ArgumentList.Arguments[2].ToString());
             var snapshotCall = FindContractInvocation(broadcast, "GetSnapshot");
             Assert.True(claimCall.SpanStart < snapshotCall.SpanStart, "SessionGraphHandler must claim _dirty before snapshotting the graph.");
 

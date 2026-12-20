@@ -206,7 +206,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
 
                 using var stream = File.OpenRead(mcapPath);
                 using var reader = new McapIndexedReader(stream, leaveOpen: true);
-                Assert.NotEmpty(reader.MetadataIndexes);
+                var metadataRecords = reader.MetadataIndexes
+                    .Select(index => reader.ReadMetadata(index))
+                    .Where(record => record != null)
+                    .ToList();
+                var recordedParamNames = metadataRecords
+                    .Where(record => string.Equals(record.Name, "foxglove.parameters", StringComparison.Ordinal))
+                    .Select(record => JObject.Parse(record.Metadata["value"]))
+                    .Select(obj => obj.Property("name", StringComparison.OrdinalIgnoreCase)?.Value?.Value<string>())
+                    .Where(name => !string.IsNullOrEmpty(name))
+                    .ToList();
+                Assert.Contains("gain2", recordedParamNames);
+                Assert.DoesNotContain("after_detach", recordedParamNames);
+
+                var snapshotJson = metadataRecords
+                    .Where(record => string.Equals(record.Name, "foxglove.parameters.snapshot", StringComparison.Ordinal))
+                    .Select(record => record.Metadata["value"])
+                    .ToList();
+                Assert.All(snapshotJson, json => Assert.DoesNotContain("after_detach", json, StringComparison.Ordinal));
             }
             finally
             {

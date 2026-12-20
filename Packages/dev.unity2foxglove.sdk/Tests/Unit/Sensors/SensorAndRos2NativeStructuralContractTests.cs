@@ -29,6 +29,30 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains(spikeRoot.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "DracoPointCloudNativeEncoder");
             Assert.Contains(spikeRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "SerializeProtobuf");
 
+            // Structural guard moved out of behavior_tests: DracoPointCloudEncoderSidecar.TryEncode rejects invalid lengths before allocating payload buffer.
+            var sidecarRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
+            var tryEncode = Assert.Single(sidecarRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryEncode");
+            var boundsIf = Assert.Single(
+                tryEncode.DescendantNodes().OfType<IfStatementSyntax>(),
+                ifs => ifs.Condition is BinaryExpressionSyntax orExpr
+                       && orExpr.IsKind(SyntaxKind.LogicalOrExpression)
+                       && orExpr.Left is BinaryExpressionSyntax leExpr
+                       && leExpr.IsKind(SyntaxKind.LessThanOrEqualExpression)
+                       && leExpr.Left.ToString() == "payloadLength"
+                       && leExpr.Right.ToString() == "0"
+                       && orExpr.Right is BinaryExpressionSyntax gtExpr
+                       && gtExpr.IsKind(SyntaxKind.GreaterThanExpression)
+                       && gtExpr.Left.ToString() == "payloadLength"
+                       && gtExpr.Right.ToString() == "MaxPayloadBytes");
+            var returnFail = Assert.IsType<ReturnStatementSyntax>(boundsIf.Statement);
+            var failCall = Assert.IsType<InvocationExpressionSyntax>(returnFail.Expression);
+            Assert.Equal("FailAndStop", failCall.Expression.ToString());
+            var payloadAlloc = Assert.Single(
+                tryEncode.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(),
+                a => a.Type.ElementType.ToString() == "byte" && a.Type.RankSpecifiers.ToString() == "[payloadLength]");
+            Assert.True(boundsIf.Span.End <= payloadAlloc.SpanStart,
+                "TryEncode must reject non-positive and > MaxPayloadBytes lengths before allocating payload buffer.");
+
             // Phase89: DracoPointCloudNativeEncoder P/Invoke exact library, entry point names, CallingConvention.Cdecl, ExactSpelling=true, and catch clauses.
             var nativeRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
             var nativeLibField = Assert.Single(
@@ -110,10 +134,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var buildTfMsg = Assert.Single(bridgeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "BuildTfAnchorMessage");
             Assert.Contains(buildTfMsg.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => SensorContractInvokedName(i) == "ResolveDynamicTfAnchor");
-            Assert.Contains(buildTfMsg.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.Left.ToString() == "_tfAnchorTransform.Transform.Rotation.W" && a.Right.ToString() == "rotation.w");
+            var tfAssignments = buildTfMsg.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Where(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression))
+                .ToArray();
+            Assert.Contains(tfAssignments, a => a.Left.ToString() == "_tfAnchorTransform.Transform.Rotation.X" && a.Right.ToString() == "rotation.x");
+            Assert.Contains(tfAssignments, a => a.Left.ToString() == "_tfAnchorTransform.Transform.Rotation.Y" && a.Right.ToString() == "rotation.y");
+            Assert.Contains(tfAssignments, a => a.Left.ToString() == "_tfAnchorTransform.Transform.Rotation.Z" && a.Right.ToString() == "rotation.z");
+            Assert.Contains(tfAssignments, a => a.Left.ToString() == "_tfAnchorTransform.Transform.Rotation.W" && a.Right.ToString() == "rotation.w");
 
-            // PointCloud worker generation wiring: PointCloudEncodePipeline wraps BackgroundEncodePipeline and publisher wires both Draco & packed pipelines.
+            // PointCloud worker generation wiring: EnsureEncodePipelines initializes both pipelines and callers invoke it before Queue/Drain.
             var encodePipelineRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
             Assert.Contains(encodePipelineRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString().StartsWith("BackgroundEncodePipeline<", StringComparison.Ordinal));
@@ -121,6 +150,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var pcFields = pcRoot.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
             Assert.Contains(pcFields, f => f.Declaration.Type.ToString() == "PointCloudEncodePipeline<DracoEncodeRequest, DracoEncodeResult>");
             Assert.Contains(pcFields, f => f.Declaration.Type.ToString() == "PointCloudEncodePipeline<PackedPointCloudRequest, PackedPointCloudResult>");
+
+            var ensurePipelines = Assert.Single(pcRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "EnsureEncodePipelines");
+            Assert.Contains(ensurePipelines.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
+                o => o.Type.ToString() == "PointCloudEncodePipeline<DracoEncodeRequest, DracoEncodeResult>");
+            Assert.Contains(ensurePipelines.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
+                o => o.Type.ToString() == "PointCloudEncodePipeline<PackedPointCloudRequest, PackedPointCloudResult>");
+
+            var pcAwake = Assert.Single(pcRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Awake");
+            Assert.Contains(pcAwake.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "EnsureEncodePipelines");
+
+            var pcUpdate = Assert.Single(pcRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Update");
+            var updateEnsure = Assert.Single(pcUpdate.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "EnsureEncodePipelines");
+            var dracoDrain = Assert.Single(pcUpdate.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_dracoEncodePipeline.Drain");
+            var packedDrain = Assert.Single(pcUpdate.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_packedPointCloudPipeline.Drain");
+            Assert.True(updateEnsure.Span.End <= dracoDrain.SpanStart && updateEnsure.Span.End <= packedDrain.SpanStart,
+                "Update must invoke EnsureEncodePipelines before draining either pipeline.");
+
+            var dracoRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
+            var enqueueDraco = Assert.Single(dracoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "EnqueueDracoEncodeRequest");
+            var dracoEnsure = Assert.Single(enqueueDraco.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "EnsureEncodePipelines");
+            var dracoQueue = Assert.Single(enqueueDraco.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_dracoEncodePipeline.Queue");
+            Assert.True(dracoEnsure.Span.End <= dracoQueue.SpanStart,
+                "EnqueueDracoEncodeRequest must invoke EnsureEncodePipelines before queueing.");
+
+            var packedRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
+            var enqueuePacked = Assert.Single(packedRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "EnqueuePackedPointCloudRequest");
+            var packedEnsure = Assert.Single(enqueuePacked.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "EnsureEncodePipelines");
+            var packedQueue = Assert.Single(enqueuePacked.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_packedPointCloudPipeline.Queue");
+            Assert.True(packedEnsure.Span.End <= packedQueue.SpanStart,
+                "EnqueuePackedPointCloudRequest must invoke EnsureEncodePipelines before queueing.");
         }
 
         [Fact]
@@ -314,7 +373,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var tryNativeDraco = Assert.Single(framePubRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryPublishNativeDracoScan");
             var queueIf = Assert.Single(
                 tryNativeDraco.DescendantNodes().OfType<IfStatementSyntax>(),
-                ifs => ifs.Condition.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => SensorContractInvokedName(i) == "TryQueueVirtualLidarDracoFrame"));
+                ifs => ifs.Condition is PrefixUnaryExpressionSyntax notExpr
+                       && notExpr.IsKind(SyntaxKind.LogicalNotExpression)
+                       && notExpr.Operand is InvocationExpressionSyntax queueCall
+                       && SensorContractInvokedName(queueCall) == "TryQueueVirtualLidarDracoFrame");
             Assert.Contains(queueIf.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(), r => r.Expression?.ToString() == "false");
             var clearSnapshot = Assert.Single(tryNativeDraco.DescendantNodes().OfType<AssignmentExpressionSyntax>(), a => a.Left.ToString() == "snapshot" && a.Right.IsKind(SyntaxKind.NullLiteralExpression));
             Assert.True(queueIf.Span.End <= clearSnapshot.SpanStart, "TryPublishNativeDracoScan must transfer snapshot ownership only after successful queueing.");

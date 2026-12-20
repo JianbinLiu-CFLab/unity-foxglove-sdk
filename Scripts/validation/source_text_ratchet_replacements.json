@@ -1296,7 +1296,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
-          "sha256": "af1345e8b586d0a43a866a4f5ba75983cc6527196bebb36b2f0f6750edf5055f",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds",
           "lane": "sdk-xunit"
         }
@@ -2390,7 +2390,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
-          "sha256": "af1345e8b586d0a43a866a4f5ba75983cc6527196bebb36b2f0f6750edf5055f",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload",
           "lane": "sdk-xunit"
         },
@@ -2925,31 +2925,31 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.RecordingControllerDetachClearsSessionAtomicallyAndIsIdempotent",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.McapReplayEngineHistoryCapRetainsLatestMessagesAndTickReusesCallerBuffer",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.McapWriterWritesBufferedRecordsReadableByIndexedReader",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.SubscriptionRegistryRemoveChannelRemovesAcrossClientsViaReverseIndex",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.ConnectionGraphRegistryGetSnapshotReturnsIsolatedTopologyCopy",
           "lane": "sdk-xunit"
         },
@@ -5649,37 +5649,37 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsUnmaskedClientFrames",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsNonZeroRsvBits",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsReservedOpcodes",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsFragmentedControlFrames",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsOversizedControlFrames",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "8de181f8e48b52cc5345f32aaf6cf2aec277ff16b7f48831f32b8d3b88872eee",
+          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.RuntimeStopDetachesRecorderExactlyOnceBeforeSessionDispose",
           "lane": "sdk-xunit"
         },
@@ -5854,7 +5854,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
-          "sha256": "af1345e8b586d0a43a866a4f5ba75983cc6527196bebb36b2f0f6750edf5055f",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds",
           "lane": "sdk-xunit"
         }
@@ -9402,7 +9402,7 @@
       "base_signature": "ed1a14c00109f070ccbdadcaa534fa45f97c70ac12951592d3fb3dcc5dbd9961",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): DracoMsgPackFailureNeverPublishesProtobufFallback, CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload, DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout, DracoSidecarLengthReaderDecodesLittleEndianAndEnforcesBounds, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): DracoMsgPackFailureNeverPublishesProtobufFallback, CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload, DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout, DracoSidecarLengthReaderDecodesLittleEndianHeaders, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
@@ -9412,20 +9412,20 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
-          "sha256": "af1345e8b586d0a43a866a4f5ba75983cc6527196bebb36b2f0f6750edf5055f",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
-          "sha256": "af1345e8b586d0a43a866a4f5ba75983cc6527196bebb36b2f0f6750edf5055f",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
-          "sha256": "af1345e8b586d0a43a866a4f5ba75983cc6527196bebb36b2f0f6750edf5055f",
-          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoSidecarLengthReaderDecodesLittleEndianAndEnforcesBounds",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoSidecarLengthReaderDecodesLittleEndianHeaders",
           "lane": "sdk-xunit"
         },
         {
@@ -9480,7 +9480,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/DracoSidecarAndCompressedCloudBehaviorTests.cs",
-          "sha256": "af1345e8b586d0a43a866a4f5ba75983cc6527196bebb36b2f0f6750edf5055f",
+          "sha256": "7b47497c94e5a0a38f07398f1255bdd09e929bdc21a424e44cb89af61cf5a301",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.ReplayContextCarriesSessionIdDistinctFromStartTime",
           "lane": "sdk-xunit"
         }
@@ -9848,7 +9848,7 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds",
       "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload",
       "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout",
-      "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoSidecarLengthReaderDecodesLittleEndianAndEnforcesBounds",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoSidecarLengthReaderDecodesLittleEndianHeaders",
       "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.ReplayContextCarriesSessionIdDistinctFromStartTime",
       "Unity.FoxgloveSDK.UnitTests.Sensors.ImuSamplingGridTests.TickPlansProduceUniformSampleSpacing",
       "Unity.FoxgloveSDK.UnitTests.Sensors.MediaFoundationOutputTimestampContractTests.MediaFoundationExtractOutputSamplePropagatesRegisteredTimestampsToEncodedAccessUnits",
