@@ -125,6 +125,12 @@
           "sha256": "fd10e9a3afbfd1175edcb010eef2e8fffde418c4ef739956f6baa9ff621d7148",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.OpenH264EncoderSidecarTests.FullOutputQueueConsumesDroppedTimestamp",
           "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/H264AccessUnitValidationBehaviorTests.cs",
+          "sha256": "7490da296daba7d9fba408442cbc9164db733565b9dbe6dd929e2a5f485e48cf",
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.H264AccessUnitValidationBehaviorTests.AcceptsKeyFrameWithSpsPpsAndIdrAndRejectsIncompleteOrNonVclPayloads",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -1057,6 +1063,54 @@
           "sha256": "36fc7b1a16bb9af3743f5efea709ccafa292b0a1c091b258f6eb6e4a9d735fe3",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunEncodingResolverTests.LegacyJsonPolicyMigratesBothDirectionalDefaultsExactlyOnce",
           "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionSessionPolicyTests.cs",
+          "sha256": "d3f3c27f8375c043b9d98d2bab06b020a7550a236156f9030ec5d9e010480292",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.InitialStateExposesANonNullDisabledSnapshot",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionSessionPolicyTests.cs",
+          "sha256": "d3f3c27f8375c043b9d98d2bab06b020a7550a236156f9030ec5d9e010480292",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionSessionPolicyTests.cs",
+          "sha256": "d3f3c27f8375c043b9d98d2bab06b020a7550a236156f9030ec5d9e010480292",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.RepeatedBeginFreezesThenEndRecapturesAndNormalizesBounds",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunSubscriptionSessionPolicyTests.cs",
+          "sha256": "d3f3c27f8375c043b9d98d2bab06b020a7550a236156f9030ec5d9e010480292",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.BeginningAfterMaxGenerationFailsClosed",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunPublishSessionPolicyTests.cs",
+          "sha256": "ccdf4b1f5ec111874a20012ba1ee6b4749c7034249880e5985f8ccde149c107e",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunPublishSessionPolicyTests.InitialStateIsAnInertNonNullSnapshot",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunPublishSessionPolicyTests.cs",
+          "sha256": "ccdf4b1f5ec111874a20012ba1ee6b4749c7034249880e5985f8ccde149c107e",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunPublishSessionPolicyTests.BeginCapturesCanonicalProviderOrderAndDirectionalDefaults",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunPublishSessionPolicyTests.cs",
+          "sha256": "ccdf4b1f5ec111874a20012ba1ee6b4749c7034249880e5985f8ccde149c107e",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunPublishSessionPolicyTests.RepeatedBeginFreezesUntilEndThenRecaptures",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunPublishSessionPolicyTests.cs",
+          "sha256": "ccdf4b1f5ec111874a20012ba1ee6b4749c7034249880e5985f8ccde149c107e",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunPublishSessionPolicyTests.BeginningAfterMaxGenerationFailsClosed",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -1924,6 +1978,30 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxgloveManagerPureHelperTests.cs",
           "sha256": "171b534d98fa041321b5319089f1563de536f1de4cd0eb3fbdd4e03334baaacd",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxgloveManagerPureHelperTests.TopicNameNormalizerPreservesManagerPublishTopicValidity",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ParameterAndServiceTests.cs",
+          "sha256": "6dfed54f77bd23b4016b7aab49d18bc3769c3ab9a1a315bb54bf2d0cce6426b2",
+          "test": "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterOwnedRegistrationCannotRemoveReplacement",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ParameterAndServiceTests.cs",
+          "sha256": "6dfed54f77bd23b4016b7aab49d18bc3769c3ab9a1a315bb54bf2d0cce6426b2",
+          "test": "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterOwnedReleaseClearsClientUnsetMarker",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ParameterAndServiceTests.cs",
+          "sha256": "6dfed54f77bd23b4016b7aab49d18bc3769c3ab9a1a315bb54bf2d0cce6426b2",
+          "test": "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.StaleOwnedReleaseDoesNotClearReplacementClientUnsetMarker",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/ParameterAndServiceTests.cs",
+          "sha256": "6dfed54f77bd23b4016b7aab49d18bc3769c3ab9a1a315bb54bf2d0cce6426b2",
+          "test": "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterRegistrationSnapshotsScalarValues",
           "lane": "sdk-xunit"
         }
       ]
@@ -9210,6 +9288,36 @@
           "sha256": "631d36c88cf9a9530a6c60aa8083bd0caabe1b2ab98bd172cca43a6b6b2d5646",
           "test": "Unity.FoxgloveSDK.UnitTests.FoxRun.Plan230FoxRunContractBehaviorTests.TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe",
           "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.PublishUsesTheStartingSubscriberSnapshotDuringSelfUnsubscribe",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+          "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.TransportResultsAndOrdinaryObserversUseIndependentPublishPaths",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxTopicBusTests/RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver.cs",
+          "sha256": "0058a53b0bc98d57646ff1502e201186df5039936645fe4b2bf59583cbaef81d",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -9581,6 +9689,10 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.DeclarationResetJsonAndProtobufContractsKeepCanonicalGoldenIdentity",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.SchemaInfoRegistryRegistersGeneratedProtobufDescriptorBySchemaName",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.SchemaInfoWriterEmbedsNestedDtoDescriptorFromManifestShape",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunPublishSessionPolicyTests.BeginCapturesCanonicalProviderOrderAndDirectionalDefaults",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunPublishSessionPolicyTests.BeginningAfterMaxGenerationFailsClosed",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunPublishSessionPolicyTests.InitialStateIsAnInertNonNullSnapshot",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunPublishSessionPolicyTests.RepeatedBeginFreezesUntilEndThenRecaptures",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogExcludesRos2CdrAndUnknownVariantsInsteadOfRelabelingThemAsJson",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogIgnoresNativeOnlyBindingsWhenProjectingWebSocketContracts",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.CatalogProjectsOnlyOneEffectiveWebSocketProviderAndPreservesWireIds",
@@ -9590,12 +9702,16 @@
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionCatalogTests.ProtobufCatalogDescriptorRequiresRequestedTopicAndOptIn",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.ActiveSnapshotCapturesProviderEncodingDeliveryAndBounds",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.BeginningAfterMaxGenerationFailsClosed",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.InitialStateExposesANonNullDisabledSnapshot",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunSubscriptionSessionPolicyTests.RepeatedBeginFreezesThenEndRecapturesAndNormalizesBounds",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.ContractNormalizesEmptyAndWhitespaceEncodingToJson",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.ContractNormalizesNullInputsAndRejectsMissingTopic",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.PublishUsesTheStartingSubscriberSnapshotDuringSelfUnsubscribe",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers",
+      "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.TransportResultsAndOrdinaryObserversUseIndependentPublishPaths",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicBusTests.UnregisterReleasesSingleWriterTopicForReplacementOrigin",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
       "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
@@ -9820,6 +9936,10 @@
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.NullMessagePayloadProducesHeaderOnlyFrame",
       "Unity.FoxgloveSDK.UnitTests.Plan230.Plan230BinaryEncodingContractBehaviorTests.TimeFrameWritesOpcodeAndLittleEndianTimestampAtOffset",
       "Unity.FoxgloveSDK.UnitTests.ProtoSchemaCatalogTests.TryGetByClrTypeResolvesBundledFoxgloveMessage",
+      "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterOwnedRegistrationCannotRemoveReplacement",
+      "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterOwnedReleaseClearsClientUnsetMarker",
+      "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.ParameterRegistrationSnapshotsScalarValues",
+      "Unity.FoxgloveSDK.UnitTests.Protocol.ParameterAndServiceTests.StaleOwnedReleaseDoesNotClearReplacementClientUnsetMarker",
       "Unity.FoxgloveSDK.UnitTests.Replay.McapDataLoaderQueryBudgetTests.ReplayChunkCrcPolicyEmitsWarningsAndThrows",
       "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorProgressEndpointTests.AuthenticatedGetDistinguishesAdmissionFromReturnedSceneDispatch",
       "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.IdleSnapshotDrainReturnsWhileAnAppliedCallbackOwnsTheGate",
@@ -9850,6 +9970,7 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout",
       "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoSidecarLengthReaderDecodesLittleEndianHeaders",
       "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.ReplayContextCarriesSessionIdDistinctFromStartTime",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.H264AccessUnitValidationBehaviorTests.AcceptsKeyFrameWithSpsPpsAndIdrAndRejectsIncompleteOrNonVclPayloads",
       "Unity.FoxgloveSDK.UnitTests.Sensors.ImuSamplingGridTests.TickPlansProduceUniformSampleSpacing",
       "Unity.FoxgloveSDK.UnitTests.Sensors.MediaFoundationOutputTimestampContractTests.MediaFoundationExtractOutputSamplePropagatesRegisteredTimestampsToEncodedAccessUnits",
       "Unity.FoxgloveSDK.UnitTests.Sensors.NeutralProviderWiringTests.AllProductPublishersUseNeutralPrepareGateAndOrdinaryTransportFanout",
