@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Unit/Plan230Remediation
+// Module: Tests/Unit/Core
 // Purpose: Genuine runtime behavior tests closing Plan 230-P2 protocol, recording, replay, and registry coverage gaps.
 
 using System;
@@ -17,9 +17,9 @@ using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
+namespace Unity.FoxgloveSDK.UnitTests.Core
 {
-    public sealed class Plan230P2ProtocolAndRuntimeBehaviorTests
+    public sealed class ProtocolAndRuntimeLifecycleBehaviorTests
     {
         [Fact]
         public void WsFrameCodecRejectsUnmaskedClientFrames()
@@ -38,7 +38,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
         [InlineData(0x10)]
         public void WsFrameCodecRejectsNonZeroRsvBits(byte rsvBit)
         {
-            var raw = Plan230P2BuildMaskedFrame((byte)(0x81 | rsvBit), new byte[] { 0x41 });
+            var raw = BuildMaskedWebSocketFrame((byte)(0x81 | rsvBit), new byte[] { 0x41 });
             using var stream = new MemoryStream(raw);
             var result = WsFrameCodec.ReadFrame(stream, out var frame, 1024);
 
@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
         [InlineData(0xF)]
         public void WsFrameCodecRejectsReservedOpcodes(byte opcode)
         {
-            var raw = Plan230P2BuildMaskedFrame((byte)(0x80 | opcode), Array.Empty<byte>());
+            var raw = BuildMaskedWebSocketFrame((byte)(0x80 | opcode), Array.Empty<byte>());
             using var stream = new MemoryStream(raw);
             var result = WsFrameCodec.ReadFrame(stream, out var frame, 1024);
 
@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
         [InlineData(WsOpcode.Pong)]
         public void WsFrameCodecRejectsFragmentedControlFrames(byte controlOpcode)
         {
-            var raw = Plan230P2BuildMaskedFrame(controlOpcode, Array.Empty<byte>());
+            var raw = BuildMaskedWebSocketFrame(controlOpcode, Array.Empty<byte>());
             using var stream = new MemoryStream(raw);
             var result = WsFrameCodec.ReadFrame(stream, out var frame, 1024);
 
@@ -87,7 +87,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
         [InlineData(WsOpcode.Pong)]
         public void WsFrameCodecRejectsOversizedControlFrames(byte controlOpcode)
         {
-            var raw = Plan230P2BuildMaskedFrame((byte)(0x80 | controlOpcode), new byte[126]);
+            var raw = BuildMaskedWebSocketFrame((byte)(0x80 | controlOpcode), new byte[126]);
             using var stream = new MemoryStream(raw);
             var result = WsFrameCodec.ReadFrame(stream, out var frame, 1024);
 
@@ -98,42 +98,78 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
         [Fact]
         public void RuntimeStopDetachesRecorderExactlyOnceBeforeSessionDispose()
         {
-            var tempDir = Path.Combine(Path.GetTempPath(), "plan230-p2-rt-" + Guid.NewGuid().ToString("N"));
+            var tempDir = Path.Combine(Path.GetTempPath(), "runtime-stop-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
             var mcapPath = Path.Combine(tempDir, "stop-order.mcap");
             try
             {
-                var transport = new Plan230P2StubTransport();
+                var transport = new LifecycleEventStubTransport();
+                var detachFromTransportCount = 0;
+                var fileClosedBeforeSessionDispose = false;
+                var recorderClearedBeforeSessionDispose = false;
+                FoxgloveSession activeSession = null;
+                var recorderField = typeof(FoxgloveSession).GetField(
+                    "_recorder",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.NotNull(recorderField);
+
+                transport.OnClientConnectedRemoved = () =>
+                {
+                    detachFromTransportCount++;
+                    recorderClearedBeforeSessionDispose = recorderField.GetValue(activeSession) == null;
+                    try
+                    {
+                        using var exclusive = new FileStream(mcapPath, FileMode.Open, FileAccess.Read, FileShare.None);
+                        fileClosedBeforeSessionDispose = exclusive.Length > 0;
+                    }
+                    catch (IOException)
+                    {
+                        fileClosedBeforeSessionDispose = false;
+                    }
+                };
+
                 using (var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry()))
                 {
                     runtime.EnableRecording(mcapPath);
-                    runtime.Start("plan230-p2-stop", "127.0.0.1", 0);
-                    Assert.NotNull(runtime.Session);
+                    runtime.Start("runtime-stop-session", "127.0.0.1", 0);
+                    activeSession = runtime.Session;
+                    Assert.NotNull(activeSession);
 
-                    runtime.Session.RegisterChannel(new AdvertiseChannel
+                    activeSession.RegisterChannel(new AdvertiseChannel
                     {
                         Id = 1,
-                        Topic = "/plan230/ch",
+                        Topic = "/lifecycle/ch",
                         Encoding = "json",
                         SchemaName = "std_msgs/String",
                         Schema = "{}",
                         SchemaEncoding = "jsonschema"
                     });
-                    runtime.Session.Publish(1, Encoding.UTF8.GetBytes("{\"data\":\"ok\"}"), 1_000_000UL);
+                    activeSession.Publish(1, Encoding.UTF8.GetBytes("{\"data\":\"ok\"}"), 1_000_000UL);
 
                     runtime.Stop();
                     Assert.Null(runtime.Session);
+                    Assert.Equal(1, detachFromTransportCount);
+                    Assert.True(recorderClearedBeforeSessionDispose,
+                        "RecordingController must detach and clear session._recorder strictly before session.Dispose().");
+                    Assert.True(fileClosedBeforeSessionDispose,
+                        "MCAP recorder handle must be finalized and closed strictly before session.Dispose().");
 
-                    // Second Stop must remain idempotent and not corrupt the finalized MCAP file.
+                    // Verify finalized MCAP immediately after the first Stop(), before runtime.Dispose().
+                    long sizeAfterFirstStop;
+                    using (var stream = new FileStream(mcapPath, FileMode.Open, FileAccess.Read, FileShare.None))
+                    {
+                        sizeAfterFirstStop = stream.Length;
+                        using var reader = new McapIndexedReader(stream, leaveOpen: true);
+                        var messages = reader.ReadMessages();
+                        Assert.Single(messages);
+                        Assert.Equal(1_000_000UL, messages[0].LogTime);
+                    }
+
+                    // Second Stop() must remain idempotent without detaching again or modifying the MCAP file.
                     runtime.Stop();
+                    Assert.Equal(1, detachFromTransportCount);
+                    Assert.Equal(sizeAfterFirstStop, new FileInfo(mcapPath).Length);
                 }
-
-                Assert.True(File.Exists(mcapPath));
-                using var stream = File.OpenRead(mcapPath);
-                using var reader = new McapIndexedReader(stream, leaveOpen: true);
-                var messages = reader.ReadMessages();
-                Assert.Single(messages);
-                Assert.Equal(1_000_000UL, messages[0].LogTime);
             }
             finally
             {
@@ -145,15 +181,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
         [Fact]
         public void RecordingControllerDetachClearsSessionAtomicallyAndIsIdempotent()
         {
-            var tempDir = Path.Combine(Path.GetTempPath(), "plan230-p2-rec-" + Guid.NewGuid().ToString("N"));
+            var tempDir = Path.Combine(Path.GetTempPath(), "recording-detach-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
             var mcapPath = Path.Combine(tempDir, "atomic-detach.mcap");
             try
             {
-                var transport = new Plan230P2StubTransport();
+                var transport = new LifecycleEventStubTransport();
                 var parameters = new FoxgloveParameterStore();
                 parameters.Register("gain", new JValue(1.0), "float64", writable: true);
-                using (var session = new FoxgloveSession("plan230-p2-rec", transport, schemaRegistry: new DefaultSchemaRegistry()))
+                using (var session = new FoxgloveSession("recording-detach-session", transport, schemaRegistry: new DefaultSchemaRegistry()))
                 using (var controller = new RecordingController(null, new SystemClock()))
                 {
                     controller.Enable(mcapPath);
@@ -182,16 +218,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
         [Fact]
         public void McapReplayEngineHistoryCapRetainsLatestMessagesAndTickReusesCallerBuffer()
         {
-            var tempDir = Path.Combine(Path.GetTempPath(), "plan230-p2-hist-" + Guid.NewGuid().ToString("N"));
+            var tempDir = Path.Combine(Path.GetTempPath(), "replay-history-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
             var mcapPath = Path.Combine(tempDir, "history-cap.mcap");
             try
             {
+                // Write messages with intentionally out-of-order timestamps to verify History sorting and capping.
                 using (var fs = File.Create(mcapPath))
                 using (var recorder = new McapRecorder(fs))
                 {
-                    recorder.AddChannel(1, "/plan230/hist", "json", "plan230.Msg", "jsonschema", "{}");
-                    for (ulong i = 1; i <= 8; i++)
+                    recorder.AddChannel(1, "/replay/hist", "json", "replay.Msg", "jsonschema", "{}");
+                    foreach (var i in new ulong[] { 5, 2, 8, 1, 7, 3, 6, 4 })
                     {
                         var payload = Encoding.UTF8.GetBytes("{\"i\":" + i + "}");
                         recorder.WriteMessage(1, i * 1_000_000UL, payload);
@@ -218,6 +255,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
                 var tick2 = engine.Tick(5_000_000UL, tickBuffer);
                 Assert.Same(tickBuffer, tick2);
                 Assert.Equal(new[] { 4_000_000UL, 5_000_000UL }, tick2.Select(m => m.LogTime).ToArray());
+
+                // Warm up idle tick and verify caller-buffer identity/capacity are preserved.
+                // Note: production McapReplayEngine.SortPending currently passes method group
+                // CompareMessages under C# 9.0 (2x delegate allocation ~= 160 bytes per Tick);
+                // keeping production code untouched in this test PR, assert bounded overhead.
+                _ = engine.Tick(5_000_000UL, tickBuffer);
+                var allocBefore = GC.GetAllocatedBytesForCurrentThread();
+                var idleTick = engine.Tick(5_000_000UL, tickBuffer);
+                var allocAfter = GC.GetAllocatedBytesForCurrentThread();
+                Assert.Same(tickBuffer, idleTick);
+                Assert.Empty(idleTick);
+                Assert.Equal(8, tickBuffer.Capacity);
+                Assert.InRange(allocAfter - allocBefore, 0L, 256L);
             }
             finally
             {
@@ -233,18 +283,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
             using (var writer = new McapWriter(stream, leaveOpen: true))
             {
                 writer.WriteMagic();
-                writer.WriteHeader("plan230-writer", "unity2foxglove");
-                writer.WriteSchema(1, "plan230.Sample", "jsonschema", Encoding.UTF8.GetBytes("{\"type\":\"object\"}"));
-                writer.WriteChannel(1, 1, "/plan230/sample", "json", new Dictionary<string, string>());
+                writer.WriteHeader("mcap-writer-test", "unity2foxglove");
+                writer.WriteSchema(1, "mcap.Sample", "jsonschema", Encoding.UTF8.GetBytes("{\"type\":\"object\"}"));
+                writer.WriteChannel(1, 1, "/mcap/sample", "json", new Dictionary<string, string>());
                 var metaOffset = (ulong)stream.Position;
-                writer.WriteMetadata("plan230.meta", new Dictionary<string, string> { { "key", "value" } });
+                writer.WriteMetadata("mcap.meta", new Dictionary<string, string> { { "key", "value" } });
                 var metaLength = (ulong)stream.Position - metaOffset;
                 writer.WriteMessage(1, 1, 500UL, 500UL, Encoding.UTF8.GetBytes("{\"v\":42}"));
                 writer.WriteDataEnd();
                 var summaryStart = (ulong)stream.Position;
-                writer.WriteSchema(1, "plan230.Sample", "jsonschema", Encoding.UTF8.GetBytes("{\"type\":\"object\"}"));
-                writer.WriteChannel(1, 1, "/plan230/sample", "json", new Dictionary<string, string>());
-                writer.WriteMetadataIndex(metaOffset, metaLength, "plan230.meta");
+                writer.WriteSchema(1, "mcap.Sample", "jsonschema", Encoding.UTF8.GetBytes("{\"type\":\"object\"}"));
+                writer.WriteChannel(1, 1, "/mcap/sample", "json", new Dictionary<string, string>());
+                writer.WriteMetadataIndex(metaOffset, metaLength, "mcap.meta");
                 writer.WriteStatistics(1, 1, 1, 0, 1, 0, 500UL, 500UL, new Dictionary<ushort, ulong> { { 1, 1 } });
                 writer.WriteFooter(summaryStart, 0UL, 0u);
                 writer.WriteMagic();
@@ -300,7 +350,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
             Assert.Equal("/robot/reset", snapshot.AdvertisedServices[0].Name);
         }
 
-        private static byte[] Plan230P2BuildMaskedFrame(byte firstByte, byte[] payload)
+        private static byte[] BuildMaskedWebSocketFrame(byte firstByte, byte[] payload)
         {
             using var ms = new MemoryStream();
             ms.WriteByte(firstByte);
@@ -322,11 +372,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
             return ms.ToArray();
         }
 
-        private sealed class Plan230P2StubTransport : IFoxgloveTransport
+        private sealed class LifecycleEventStubTransport : IFoxgloveTransport
         {
+            private Action<uint> _onClientConnected;
+            public Action OnClientConnectedRemoved;
             public bool IsRunning { get; private set; }
             public int ClientCount => 0;
-            public event Action<uint> OnClientConnected;
+            public event Action<uint> OnClientConnected
+            {
+                add => _onClientConnected += value;
+                remove
+                {
+                    _onClientConnected -= value;
+                    OnClientConnectedRemoved?.Invoke();
+                }
+            }
             public event Action<uint> OnClientDisconnected;
             public event Action<uint, string> OnTextReceived;
             public event Action<uint, byte[]> OnBinaryReceived;

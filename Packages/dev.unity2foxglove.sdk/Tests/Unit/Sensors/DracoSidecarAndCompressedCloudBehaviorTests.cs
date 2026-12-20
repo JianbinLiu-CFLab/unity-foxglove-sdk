@@ -1,22 +1,27 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Unit/Plan230Remediation
+// Module: Tests/Unit/Sensors
 // Purpose: Genuine runtime behavior tests closing Plan 230-P2 Draco protocol, video options, and replay context coverage gaps.
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using Foxglove.Schemas;
 using Foxglove.Schemas.Video;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    public sealed class Plan230P2DracoAndSensorBehaviorTests
+    public sealed class DracoSidecarAndCompressedCloudBehaviorTests
     {
         [Fact]
         public void CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload()
@@ -73,14 +78,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
             var maxPayloadBytes = (int)maxField.GetRawConstantValue();
             Assert.Equal(64 * 1024 * 1024, maxPayloadBytes);
 
-            using (var validStream = new MemoryStream(BitConverter.GetBytes(1234)))
+            // Execute production little-endian length decoder across valid, exact-limit, over-limit, uint.MaxValue, and zero wire headers without allocating payload buffers.
+            foreach (var testCase in new[]
             {
-                var args = new object[] { validStream, DateTime.UtcNow.AddSeconds(2), null };
+                (raw: BitConverter.GetBytes(0), expectedLength: 0, expectedAccepted: false),
+                (raw: BitConverter.GetBytes(1234), expectedLength: 1234, expectedAccepted: true),
+                (raw: BitConverter.GetBytes(maxPayloadBytes), expectedLength: maxPayloadBytes, expectedAccepted: true),
+                (raw: BitConverter.GetBytes(maxPayloadBytes + 1), expectedLength: maxPayloadBytes + 1, expectedAccepted: false),
+                (raw: BitConverter.GetBytes(uint.MaxValue), expectedLength: unchecked((int)uint.MaxValue), expectedAccepted: false),
+            })
+            {
+                using var stream = new MemoryStream(testCase.raw);
+                var args = new object[] { stream, DateTime.UtcNow.AddSeconds(2), null };
                 var result = readMethod.Invoke(null, args);
                 var success = (bool)result.GetType().GetProperty("Success").GetValue(result);
                 var length = (int)result.GetType().GetProperty("Length").GetValue(result);
                 Assert.True(success);
-                Assert.Equal(1234, length);
+                Assert.Equal(testCase.expectedLength, length);
+                Assert.Equal(testCase.expectedAccepted, length > 0 && length <= maxPayloadBytes);
             }
 
             using (var truncatedStream = new MemoryStream(new byte[] { 0x01, 0x02 }))
@@ -90,6 +105,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
                 var success = (bool)result.GetType().GetProperty("Success").GetValue(result);
                 Assert.False(success);
             }
+
+            // Confirm TryEncode enforces payloadLength <= 0 || payloadLength > MaxPayloadBytes with FailAndStop strictly before allocating new byte[payloadLength].
+            var sidecarPath = Path.Combine(
+                TestSources.RepoRoot,
+                "Packages", "dev.unity2foxglove.sdk", "Runtime", "Schemas", "Proto", "PointCloud", "DracoPointCloudEncoderSidecar.cs");
+            var sidecarRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(sidecarPath)).GetCompilationUnitRoot();
+            var tryEncode = Assert.Single(
+                sidecarRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "TryEncode");
+            var boundsIf = tryEncode.DescendantNodes().OfType<IfStatementSyntax>()
+                .FirstOrDefault(ifs =>
+                    ifs.Condition is BinaryExpressionSyntax orExpr
+                    && orExpr.IsKind(SyntaxKind.LogicalOrExpression)
+                    && orExpr.Left is BinaryExpressionSyntax leExpr
+                    && leExpr.IsKind(SyntaxKind.LessThanOrEqualExpression)
+                    && leExpr.Left.ToString() == "payloadLength"
+                    && leExpr.Right.ToString() == "0"
+                    && orExpr.Right is BinaryExpressionSyntax gtExpr
+                    && gtExpr.IsKind(SyntaxKind.GreaterThanExpression)
+                    && gtExpr.Left.ToString() == "payloadLength"
+                    && gtExpr.Right.ToString() == "MaxPayloadBytes");
+            Assert.NotNull(boundsIf);
+            var returnFail = Assert.IsType<ReturnStatementSyntax>(boundsIf.Statement);
+            var failCall = Assert.IsType<InvocationExpressionSyntax>(returnFail.Expression);
+            Assert.Equal("FailAndStop", failCall.Expression.ToString());
+            var payloadAlloc = tryEncode.DescendantNodes().OfType<ArrayCreationExpressionSyntax>()
+                .FirstOrDefault(a => a.Type.ElementType.ToString() == "byte" && a.Type.RankSpecifiers.ToString() == "[payloadLength]");
+            Assert.NotNull(payloadAlloc);
+            Assert.True(boundsIf.Span.End <= payloadAlloc.SpanStart,
+                "TryEncode must reject non-positive and > MaxPayloadBytes lengths before allocating payload buffer.");
 
             using var sidecar = new DracoPointCloudEncoderSidecar();
             Assert.False(sidecar.TryEncode(null, 500, out var outPayload));
