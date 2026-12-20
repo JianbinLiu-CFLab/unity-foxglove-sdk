@@ -36,11 +36,9 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifySidecarSafety();
             VerifyCanonicalAndWriterHardening();
-            VerifyRecordingCleanupSource();
             VerifyDebugOverlayNoThrowBoundary();
             VerifyProviderRegistryBoundary();
             VerifyInspectorAndSettingsSyncSource();
-            VerifyReplayIdentityPreflightSource();
 
             Console.WriteLine($"Phase 115C: {_passed} checks passed.");
         }
@@ -99,12 +97,12 @@ namespace Unity.FoxgloveSDK.Tests
                     "115C-A4: staged sidecar publishes into final location after explicit commit");
 
                 var setup = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
-                var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
                 var setupRecordingEnd = setup.IndexOf("private bool PublishPendingRecordingSidecar", StringComparison.Ordinal);
                 var foundSetupRecordingBoundary = setupRecordingEnd >= 0;
                 var setupRecordingSource = foundSetupRecordingBoundary ? setup.Substring(0, setupRecordingEnd) : string.Empty;
-                Check(!setupRecordingSource.Contains("SchemaEvidenceSidecarWriter.PublishStagedSidecar", StringComparison.Ordinal),
-                    "115C-A5: recording sidecar publishes only after runtime recording startup succeeds");
+                Check(foundSetupRecordingBoundary
+                      && !setupRecordingSource.Contains("SchemaEvidenceSidecarWriter.PublishStagedSidecar", StringComparison.Ordinal),
+                    "115C-A5: recording sidecar setup does not publish staged sidecar before startup");
             }
             finally
             {
@@ -120,15 +118,11 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!manifestWriter.Contains("ToString(\"R\"", StringComparison.Ordinal)
                   && !schemaInfoWriter.Contains("ToString(\"R\"", StringComparison.Ordinal)
                   && !typeExprEmitter.Contains("ToString(\"R\"", StringComparison.Ordinal),
-                "115C-B1: canonical writers and generated constants avoid R formatting and schema info uses G9");
+                "115C-B1: canonical writers and generated constants avoid R formatting");
 
             var manifest = FoxRunManifestBuilder.Build(Phase115BFixtureMembers());
             Check(manifest.GlobalManifestHash == ExpectedGlobalFixtureHash,
                 "115C-B2: updated FoxRun fixture hash reflects G9 canonical text");
-        }
-
-        private static void VerifyRecordingCleanupSource()
-        {
         }
 
         private static void VerifyDebugOverlayNoThrowBoundary()
@@ -185,10 +179,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(!manager.Contains("[Header(\"Schema Evidence\")]", StringComparison.Ordinal),
                 "115C-F5: runtime Manager no longer emits a duplicate Schema Evidence header");
-        }
-
-        private static void VerifyReplayIdentityPreflightSource()
-        {
         }
 
         private static IReadOnlyList<FoxRunManifestMember> Phase115BFixtureMembers()

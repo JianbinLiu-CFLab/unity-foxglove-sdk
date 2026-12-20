@@ -41,7 +41,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyPlannedSourceFilesExist();
             VerifyEncodingPolicy();
             VerifyManagerProductPath();
-            VerifyPublisherIntegration();
             VerifyInspectorUx();
             VerifyWebSocketMcapAndReplay();
             VerifyDocsAndBoundaries();
@@ -173,10 +172,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!managerServer.Contains("RegisterRos2InteractivePublishTargetChannels")
                   && !managerProviders.Contains("Ros2InteractivePublishSchemas"),
                 "92C-8: manager does not add fake ROS navigation publish topics");
-        }
-
-        private static void VerifyPublisherIntegration()
-        {
         }
 
         private static void VerifyInspectorUx()

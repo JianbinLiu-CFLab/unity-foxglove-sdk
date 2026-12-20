@@ -240,7 +240,9 @@ namespace Unity.FoxgloveSDK.Tests
             var demandSource = demandStart >= 0 && demandEnd > demandStart
                 ? managerProviders.Substring(demandStart, demandEnd - demandStart)
                 : string.Empty;
-            Check(!demandSource.Contains("IsRunning"),
+            Check(demandStart >= 0
+                  && demandEnd > demandStart
+                  && !demandSource.Contains("IsRunning"),
                 "95E-3: frozen Provider demand is independent of WebSocket runtime state");
             Check(!publisherBase.Contains("_ros2BridgeOutput"),
                 "95E-4: Publisher base exposes a Provider-neutral payload policy");
