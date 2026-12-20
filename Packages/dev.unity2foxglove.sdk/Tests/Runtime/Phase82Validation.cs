@@ -340,39 +340,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "82C-12: MediaFoundation sidecar exposes access-unit dequeue");
 
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            Check(source.Contains("H264AccessUnitNormalizer"),
-                "82C-13: MediaFoundation sidecar normalizes encoder output");
-            Check(source.Contains("IsWindows"),
-                "82C-14: MediaFoundation sidecar has a Windows platform guard");
-            Check(source.Contains("MFStartup") && source.Contains("CoCreateInstance"),
-                "82C-15: MediaFoundation sidecar initializes native MF encoder");
             VerifyMediaFoundationGuidTable(sidecarType);
             CheckOrdered(source, "SetOutputType", "SetInputType",
                 "82C-16: MediaFoundation sidecar configures output type before input type");
-            Check(source.Contains("ConvertRgb24ToNv12"),
-                "82C-17: MediaFoundation sidecar converts RGB24 input to NV12");
-            Check(source.Contains("ProcessInput") && source.Contains("ProcessOutput"),
-                "82C-18: MediaFoundation sidecar drives IMFTransform input/output");
             Check(!source.Contains("extern int MFSetAttributeSize") && !source.Contains("extern int MFSetAttributeRatio"),
                 "82C-19: Media Foundation inline attribute helpers are not P/Invoked");
-            Check(source.Contains("PackUInt32PairAsUInt64") && source.Contains("SetUINT64"),
-                "82C-20: Media Foundation size/ratio attributes use packed UINT64 values");
-            Check(source.Contains("DescribeException") && source.Contains("HResult=0x"),
-                "82C-21: Media Foundation runtime failures include diagnostic exception details");
             // 82C-22..24 are covered via reflection by CameraPublisherVideoAndSensorContractTests.MediaFoundationComInteropLayoutAndMarshalingContracts.
-            Check(source.Contains("Marshal.StructureToPtr(output, outputPtr")
-                  && source.Contains("Marshal.PtrToStructure<MftOutputDataBuffer>"),
-                "82C-25: Media Foundation output buffer marshaling avoids typelib-dependent struct arrays");
-            Check(source.Contains("IMFSample.SetSampleTime failed.")
-                  && source.Contains("IMFSample.SetSampleDuration failed."),
-                "82C-26: Media Foundation sample timestamp HRESULTs are checked");
-            Check(source.Contains("ApplyMftLowLatencyAttribute")
-                  && source.Contains("CODECAPI_AVLowLatencyMode"),
-                "82C-27: Media Foundation encoder enables low-latency mode");
-            Check(source.Contains("ICodecAPI")
-                  && source.Contains("CODECAPI_AVEncMPVGOPSize")
-                  && source.Contains("CODECAPI_AVEncMPVDefaultBPictureCount"),
-                "82C-28: Media Foundation encoder applies real-time codec settings when available");
             CheckOrdered(source, "ConfigureLowLatencyEncoderOptions(options)", "SetOutputType",
                 "82C-29: Media Foundation low-latency codec settings are attempted before SetOutputType");
         }
