@@ -29,10 +29,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var readBody = Assert.Single(endpointClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ReadBody");
             Assert.Contains(readBody.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "maxBodyBytes" && v.Initializer?.Value.ToString() == "generation.Options.MaxBodyBytes");
-            Assert.Contains(readBody.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "ArrayPool<byte>.Shared.Rent" && i.ArgumentList.Arguments[0].ToString() == "maxBodyBytes + 1");
+            var rentedBuffer = Assert.Single(
+                readBody.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Initializer?.Value is InvocationExpressionSyntax inv
+                     && inv.Expression.ToString() == "ArrayPool<byte>.Shared.Rent"
+                     && inv.ArgumentList.Arguments.Count == 1
+                     && inv.ArgumentList.Arguments[0].ToString() == "maxBodyBytes + 1");
             Assert.Contains(readBody.DescendantNodes().OfType<FinallyClauseSyntax>(),
-                fin => fin.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression.ToString() == "ArrayPool<byte>.Shared.Return"));
+                fin => fin.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(i => i.Expression.ToString() == "ArrayPool<byte>.Shared.Return"
+                              && i.ArgumentList.Arguments.Count >= 1
+                              && i.ArgumentList.Arguments.Count <= 2
+                              && (i.ArgumentList.Arguments[0].NameColon == null
+                                  || i.ArgumentList.Arguments[0].NameColon.Name.Identifier.ValueText == "array")
+                              && i.ArgumentList.Arguments[0].Expression is IdentifierNameSyntax argId
+                              && argId.Identifier.ValueText == rentedBuffer.Identifier.ValueText));
 
             var handleMethod = Assert.Single(endpointClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Handle");
             Assert.Contains(handleMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
