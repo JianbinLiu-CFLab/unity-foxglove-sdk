@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tools/source_text_delegate_targets
-// Purpose: Record method-group delegate conversions in validation sources and enforce the committed manifest.
+// Purpose: Record method-group delegate conversions and delegate factory reads in validation sources and enforce the committed manifest.
 
 using System;
 using System.Collections.Concurrent;
@@ -52,7 +52,7 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
                 options.TryGetValue("build_property.FoxDelegateTargetsEmit", out var emit);
                 options.TryGetValue("build_property.FoxDelegateTargetsEmitAuthorized", out var emitAuthorized);
                 var state = new CompilationState(root, variant);
-                start.RegisterOperationAction(state.Record, OperationKind.DelegateCreation);
+                start.RegisterOperationAction(state.Record, OperationKind.DelegateCreation, OperationKind.Invocation, OperationKind.PropertyReference);
                 start.RegisterCompilationEndAction(end => state.Finish(
                     end,
                     string.Equals((emit ?? string.Empty).Trim(), "true", StringComparison.OrdinalIgnoreCase),
@@ -76,7 +76,8 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
 
             public void Record(OperationAnalysisContext context)
             {
-                if (_root == null || !(((IDelegateCreationOperation)context.Operation).Target is IMethodReferenceOperation reference))
+                var target = _root == null ? null : BoundTarget(context.Operation);
+                if (target == null)
                 {
                     return;
                 }
@@ -86,12 +87,83 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
                     return;
                 }
                 var member = SymbolIds.MemberId(context.ContainingSymbol);
-                var target = SymbolIds.TargetId(reference.Method);
-                if (member == null || target == null)
+                if (member == null)
                 {
                     return;
                 }
                 _entries.AddOrUpdate((file, member, target), 1, (_, count) => count + 1);
+            }
+
+            /// <summary>Returns the converted method group, or the evaluated validation-source factory whose result carries a delegate.</summary>
+            private string BoundTarget(IOperation operation)
+            {
+                switch (operation)
+                {
+                    case IDelegateCreationOperation creation:
+                        return creation.Target is IMethodReferenceOperation reference ? SymbolIds.TargetId(reference.Method) : null;
+                    case IInvocationOperation invocation:
+                        return IsFactory(invocation.TargetMethod, invocation.Type) ? SymbolIds.EvaluationId(invocation.TargetMethod) : null;
+                    case IPropertyReferenceOperation property:
+                        var written = property.Parent is ISimpleAssignmentOperation assignment && assignment.Target == property;
+                        return !written && !IsInNameOf(property) && !IsStored(property.Property) && IsFactory(property.Property, property.Type)
+                            ? SymbolIds.EvaluationId(property.Property.GetMethod)
+                            : null;
+                    default:
+                        return null;
+                }
+            }
+
+            private static bool IsInNameOf(IOperation operation)
+            {
+                while (operation != null && !(operation is INameOfOperation))
+                {
+                    operation = operation.Parent;
+                }
+                return operation != null;
+            }
+
+            /// <summary>An auto-property only holds a value that was recorded where it was assigned.</summary>
+            private static bool IsStored(IPropertySymbol property) =>
+                property.OriginalDefinition.ContainingType.GetMembers().OfType<IFieldSymbol>().Any(field =>
+                    SymbolEqualityComparer.Default.Equals(field.AssociatedSymbol, property.OriginalDefinition));
+
+            private bool IsFactory(ISymbol symbol, ITypeSymbol type) =>
+                CarriesDelegate(type, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default))
+                && Declarations(symbol).Any(reference =>
+                    ManifestRules.RelativeTo(_root, reference.SyntaxTree.FilePath) is string file && ManifestRules.IsInScope(file));
+
+            /// <summary>A call binds to the defining part of a partial method, so the implementing part is added.</summary>
+            private static IEnumerable<SyntaxReference> Declarations(ISymbol symbol)
+            {
+                var definition = symbol.OriginalDefinition;
+                var implementation = (definition as IMethodSymbol)?.PartialImplementationPart;
+                return implementation == null
+                    ? definition.DeclaringSyntaxReferences
+                    : definition.DeclaringSyntaxReferences.Concat(implementation.DeclaringSyntaxReferences);
+            }
+
+            /// <summary>Follows array elements, type arguments (including those of containing types) and constraints; the visited set ends self-referencing constraints.</summary>
+            private static bool CarriesDelegate(ITypeSymbol type, HashSet<ITypeSymbol> visited)
+            {
+                if (type == null || !visited.Add(type))
+                {
+                    return false;
+                }
+                switch (type)
+                {
+                    case IArrayTypeSymbol array:
+                        return CarriesDelegate(array.ElementType, visited);
+                    case ITypeParameterSymbol parameter:
+                        return parameter.ConstraintTypes.Any(constraint => CarriesDelegate(constraint, visited));
+                    case INamedTypeSymbol named:
+                        return named.TypeKind == TypeKind.Delegate
+                            || named.SpecialType == SpecialType.System_Delegate
+                            || named.SpecialType == SpecialType.System_MulticastDelegate
+                            || named.TypeArguments.Any(argument => CarriesDelegate(argument, visited))
+                            || CarriesDelegate(named.ContainingType, visited);
+                    default:
+                        return false;
+                }
             }
 
             public void Finish(CompilationAnalysisContext context, bool emit, bool emitAuthorized)
@@ -248,6 +320,13 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
             }
             arguments.AddRange(target.TypeArguments);
             return id + "{" + string.Join(",", arguments.Select(TypeId)) + "}";
+        }
+
+        /// <summary>Marks an evaluated factory apart from a method-group conversion of the same method.</summary>
+        public static string EvaluationId(IMethodSymbol method)
+        {
+            var id = method == null ? null : TargetId(method);
+            return id == null ? null : id + "!call";
         }
 
         private static string TypeId(ITypeSymbol type)
