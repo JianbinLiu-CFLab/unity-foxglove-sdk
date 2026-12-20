@@ -188,6 +188,61 @@ def _approved_reader_change_isolated(
             return False
     return True
 
+def _unbound_text_helpers(text: str) -> tuple[dict[str, str], set[str]]:
+    """Hash the string-taking methods the harness signature skips, and return every identifier used outside declarations."""
+    masked = _flow_module._strip_csharp_comments_and_strings(text)
+    generic = _readers_module._generic_method_infos(masked)
+    methods = [method for method in _flow_module._method_infos(text, masked) if not _flow_module._is_harness_method(method, masked)]
+    declarations: dict[str, list[str]] = {}
+    for method in [*methods, *generic]:
+        parameters = _readers_module._text_module._method_parameter_types(masked, method.start, method.body_start)
+        if re.search(r"\b[Ss]tring\b", " ".join(parameters)):
+            declaration = text[method.start : method.body_end + 1]
+            declarations.setdefault(method.name, []).append(_flow_module._normalize_csharp_expression(declaration))
+    used = Counter(re.findall(r"[A-Za-z_]\w*", masked))
+    used.subtract(method.name for method in [*_flow_module._method_infos(text, masked), *generic])
+    digests = {
+        name: hashlib.sha256("\n".join(sorted(bodies)).encode("utf-8")).hexdigest()
+        for name, bodies in declarations.items()
+    }
+    return digests, {name for name, count in used.items() if count > 0}
+
+def _text_helper_failures(
+    root: Path, revision: str, base_rows: list[dict[str, object]], head_rows: list[dict[str, object]]
+) -> list[str]:
+    """Fail changed text helpers of row files that no harness or reader rule binds, unless exactly approved."""
+    readers = _discovered_readers(root)[1] | _reader_replacement_context(root, revision)[1]
+    base_files, head_files = (
+        {str(row.get("file", "")).replace("\\", "/") for row in rows} for rows in (base_rows, head_rows)
+    )
+    approved = {
+        (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), entry["base_signature"], entry["head_signature"])
+        for entry in _load_ratchet_replacements(root, revision)[0]
+        if entry["class"] == "HELPER"
+    }
+    failures: list[str] = []
+    for file in sorted(base_files & head_files):
+        base = subprocess.run(["git", "show", f"{revision}:{file}"], cwd=root, check=False, capture_output=True)
+        if base.returncode != 0 or not (root / file).is_file():
+            continue
+        base_text = base.stdout.decode("utf-8", errors="replace").replace("\r\n", "\n")
+        head_text = (root / file).read_text(encoding="utf-8", errors="replace")
+        if base_text == head_text:
+            continue
+        base_helpers, _ = _unbound_text_helpers(base_text)
+        head_helpers, head_used = _unbound_text_helpers(head_text)
+        for helper, base_digest in sorted(base_helpers.items()):
+            head_digest = head_helpers.get(helper, _MISSING_READER_SIGNATURE)
+            if helper in readers or helper not in head_used or base_digest == head_digest:
+                continue
+            verdict = "APPROVED" if (_ratchet_path(file), helper, base_digest, head_digest) in approved else "CHANGED"
+            message = f"SOURCE_TEXT_RATCHET_TEXT_HELPER_{verdict} file={file} helper={helper} base={base_digest} head={head_digest}"
+            if verdict == "APPROVED":
+                print(message)
+            else:
+                failures.append(message)
+    return failures
+
 def _harness_change_failures(
     root: Path,
     revision: str,
@@ -240,5 +295,6 @@ def _harness_change_failures(
         },
         retired_paths | {RETIREMENT_REGISTRY} if retired_paths else set(),
     )
+    failures.extend(_text_helper_failures(root, revision, base_rows, head_rows))
     return failures, approval_errors
 
