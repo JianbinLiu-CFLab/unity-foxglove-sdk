@@ -2925,31 +2925,31 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.RecordingControllerDetachClearsSessionAtomicallyAndIsIdempotent",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.McapReplayEngineHistoryCapRetainsLatestMessagesAndTickReusesCallerBuffer",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.McapWriterWritesBufferedRecordsReadableByIndexedReader",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.SubscriptionRegistryRemoveChannelRemovesAcrossClientsViaReverseIndex",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.ConnectionGraphRegistryGetSnapshotReturnsIsolatedTopologyCopy",
           "lane": "sdk-xunit"
         },
@@ -5649,37 +5649,37 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsUnmaskedClientFrames",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsNonZeroRsvBits",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsReservedOpcodes",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsFragmentedControlFrames",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.WsFrameCodecRejectsOversizedControlFrames",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/ProtocolAndRuntimeLifecycleBehaviorTests.cs",
-          "sha256": "6877455b15e6c7ba9e286b4febb54820ac65aa44cdc8e8845b22e205d5d264c8",
+          "sha256": "042a6b635b95131b920bc4a0afcfb0f6f260a21865bb1a304ee5fcc46f684d44",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.ProtocolAndRuntimeLifecycleBehaviorTests.RuntimeStopDetachesRecorderExactlyOnceBeforeSessionDispose",
           "lane": "sdk-xunit"
         },

@@ -27,7 +27,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains("/unity/point_cloud_draco", spikeStrings);
             Assert.Contains("foxglove.CompressedPointCloud", spikeStrings);
             Assert.Contains(spikeRoot.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "DracoPointCloudNativeEncoder");
-            Assert.Contains(spikeRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "SerializeProtobuf");
+            var spikePublish = Assert.Single(
+                spikeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "PublishPreparedFrame" && m.ParameterList.Parameters.Count == 2);
+            var payloadDecl = Assert.Single(
+                spikePublish.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "payload"
+                     && v.Initializer?.Value is InvocationExpressionSyntax inv
+                     && inv.Expression.ToString() == "CompressedPointCloudMessageBuilder.SerializeProtobuf");
+            var publishProtoCall = Assert.Single(
+                spikePublish.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => SensorContractInvokedName(i) == "PublishProto"
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[0].ToString() == "payload"
+                     && i.ArgumentList.Arguments[1].ToString() == "unixNs");
+            Assert.True(payloadDecl.Span.End <= publishProtoCall.SpanStart,
+                "FoxgloveCompressedPointCloudPublisher.PublishPreparedFrame must pass serialized payload to PublishProto.");
 
             // Structural guard moved out of behavior_tests: DracoPointCloudEncoderSidecar.TryEncode rejects invalid lengths before allocating payload buffer.
             var sidecarRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
@@ -243,20 +258,39 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void Phase163_17CrossThreadStateLaserScanFrameIdAndPointCloudTeardownContracts()
         {
-            // PointCloudPublishState._hasSourceDrivenFrames uses Interlocked.Exchange + Volatile.Read.
+            // PointCloudPublishState._hasSourceDrivenFrames uses exact Interlocked.Exchange transitions and Volatile.Read.
             var stateRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishState.cs");
             Assert.Contains(stateRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_hasSourceDrivenFrames"));
-            var stateInvocations = stateRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
-            Assert.Contains(stateInvocations, i => SensorContractInvokedName(i) == "Exchange" && i.ArgumentList.ToString().Contains("_hasSourceDrivenFrames", StringComparison.Ordinal));
-            Assert.Contains(stateInvocations, i => SensorContractInvokedName(i) == "Read" && i.ArgumentList.ToString().Contains("_hasSourceDrivenFrames", StringComparison.Ordinal));
+            var markDriven = Assert.Single(stateRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "MarkSourceDriven");
+            Assert.Contains(markDriven.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "Interlocked.Exchange"
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[0].ToString() == "ref _hasSourceDrivenFrames"
+                     && i.ArgumentList.Arguments[1].ToString() == "1");
+            var resetDriven = Assert.Single(stateRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ResetSourceDriven");
+            Assert.Contains(resetDriven.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "Interlocked.Exchange"
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[0].ToString() == "ref _hasSourceDrivenFrames"
+                     && i.ArgumentList.Arguments[1].ToString() == "0");
+            var shouldSuppress = Assert.Single(stateRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ShouldSuppressTransformFallback");
+            Assert.Contains(shouldSuppress.DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                b => b.IsKind(SyntaxKind.NotEqualsExpression)
+                     && b.Left is InvocationExpressionSyntax inv
+                     && inv.Expression.ToString() == "Volatile.Read"
+                     && inv.ArgumentList.Arguments.Count == 1
+                     && inv.ArgumentList.Arguments[0].ToString() == "ref _hasSourceDrivenFrames"
+                     && b.Right.ToString() == "0");
 
-            // FoxgloveLaserScanPublisher calls SanitizeNonEmptyFrameId in BOTH event-driven and cadence-driven paths.
+            // FoxgloveLaserScanPublisher passes SanitizeNonEmptyFrameId(...) directly as the frameId argument to TryPublishScan.
             var laserRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
             var eventPath = Assert.Single(laserRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PublishFrameOnMainThread");
+            var eventPublish = Assert.Single(eventPath.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "TryPublishScan");
+            Assert.Equal("SanitizeNonEmptyFrameId(frameId, \"laser\")", eventPublish.ArgumentList.Arguments[1].ToString());
             var cadencePath = Assert.Single(laserRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Update");
-            Assert.Contains(eventPath.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "SanitizeNonEmptyFrameId");
-            Assert.Contains(cadencePath.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "SanitizeNonEmptyFrameId");
+            var cadencePublish = Assert.Single(cadencePath.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "TryPublishScan");
+            Assert.Equal("SanitizeNonEmptyFrameId(_frameId, \"laser\")", cadencePublish.ArgumentList.Arguments[1].ToString());
 
             // FoxglovePointCloudPublisher.OnDisable clears pending frame BEFORE stopping Draco & packed pipelines.
             var pcRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");

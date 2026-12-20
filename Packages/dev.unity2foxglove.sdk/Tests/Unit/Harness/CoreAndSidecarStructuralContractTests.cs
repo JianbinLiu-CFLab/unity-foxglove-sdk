@@ -42,6 +42,35 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(certRoot.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "KeyUsageOid");
             Assert.Contains(certRoot.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "OpenSslResolver");
 
+            // Bind default BuiltIn backend option, Generate switch, and GenerateWithBuiltIn return paths.
+            var optionsType = Assert.Single(certRoot.DescendantNodes().OfType<StructDeclarationSyntax>(), s => s.Identifier.ValueText == "FoxgloveLocalDevCertificateOptions");
+            var builtInProp = Assert.Single(optionsType.Members.OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "BuiltIn");
+            Assert.Equal("new FoxgloveLocalDevCertificateOptions(FoxgloveLocalDevCertificateBackend.BuiltIn)", builtInProp.ExpressionBody?.Expression.ToString());
+            var backendEnum = Assert.Single(certRoot.DescendantNodes().OfType<EnumDeclarationSyntax>(), e => e.Identifier.ValueText == "FoxgloveLocalDevCertificateBackend");
+            var builtInMember = Assert.Single(backendEnum.Members, m => m.Identifier.ValueText == "BuiltIn");
+            Assert.Equal("0", builtInMember.EqualsValue?.Value.ToString());
+            var generateMethod = Assert.Single(
+                certRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "Generate" && m.ParameterList.Parameters.Count == 2);
+            var generateSwitch = Assert.Single(generateMethod.DescendantNodes().OfType<SwitchStatementSyntax>());
+            var builtInCase = Assert.Single(
+                generateSwitch.Sections,
+                s => s.Labels.OfType<CaseSwitchLabelSyntax>().Any(l => l.Value.ToString() == "FoxgloveLocalDevCertificateBackend.BuiltIn"));
+            Assert.Contains(builtInCase.Statements.OfType<ReturnStatementSyntax>(),
+                r => r.Expression?.ToString() == "GenerateWithBuiltIn(context)");
+            var openSslCase = Assert.Single(
+                generateSwitch.Sections,
+                s => s.Labels.OfType<CaseSwitchLabelSyntax>().Any(l => l.Value.ToString() == "FoxgloveLocalDevCertificateBackend.OpenSsl"));
+            Assert.Contains(openSslCase.Statements.OfType<ReturnStatementSyntax>(),
+                r => r.Expression?.ToString() == "new OpenSslLocalDevCertificateBackend(options.OpenSslPath).Generate(context)");
+            var generateWithBuiltIn = Assert.Single(
+                certRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "GenerateWithBuiltIn");
+            Assert.Contains(generateWithBuiltIn.DescendantNodes().OfType<ReturnStatementSyntax>(),
+                r => r.Expression?.ToString() == "new BuiltInLocalDevCertificateBackend().Generate(context)");
+            Assert.Contains(generateWithBuiltIn.DescendantNodes().OfType<CatchFilterClauseSyntax>(),
+                f => f.FilterExpression.ToString() == "IsBuiltInUnavailableException(ex)");
+
             // KeyUsage OID, DER byte literal, and BuildRawExtension argument binding.
             var keyUsageOidField = Assert.Single(
                 certRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -176,7 +205,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var cubeRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             Assert.Contains(ContractFieldNames(cubeRoot), f => f == "_renderer");
             var applyColor = Assert.Single(cubeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ApplyColorToRenderer");
-            Assert.Contains(applyColor.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "_propertyBlock");
+            var ensureCacheCall = FindContractInvocation(applyColor, "EnsureRendererCache");
+            var getPropBlockCall = Assert.Single(
+                applyColor.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "_renderer.GetPropertyBlock"
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].ToString() == "_propertyBlock");
+            Assert.True(ensureCacheCall.Span.End <= getPropBlockCall.SpanStart,
+                "ApplyColorToRenderer must call EnsureRendererCache before accessing _renderer.GetPropertyBlock.");
+            Assert.DoesNotContain(applyColor.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => ContractInvokedName(i) == "GetComponent");
 
             var laserRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
             Assert.Contains(ContractFieldNames(laserRoot), f => f == "_syntheticRanges");
@@ -214,6 +252,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(FindCppContractTokenSequence(validateQosTokens, "frame", ".", "history", "==", "\"keep_last\"") >= 0
                 && FindCppContractTokenSequence(validateQosTokens, "frame", ".", "depth", "<", "1U") >= 0
                 && FindCppContractTokenSequence(validateQosTokens, "frame", ".", "depth", "!=", "0") >= 0);
+
+            var makeQosTokens = ExtractCppContractFunctionTokens(modelsPath, "rclcpp", "::", "QoS", "make_qos", "(");
+            var validateCallIdx = FindCppContractTokenSequence(makeQosTokens, "validate_qos_contract", "(", "frame", ")", ";");
+            var baseProfileIdx = FindCppContractTokenSequence(makeQosTokens, "qos_profile_for", "(", "frame", ")");
+            Assert.True(validateCallIdx >= 0 && baseProfileIdx > validateCallIdx,
+                "make_qos must invoke validate_qos_contract(frame) before constructing rclcpp::QoS.");
 
             var publisherTokens = TokenizeCppContractSource(File.ReadAllText(publisherPath));
             var makeQosIdx = FindCppContractTokenSequence(publisherTokens, "auto", "qos", "=", "make_qos", "(", "frame", ")", ";");
@@ -261,8 +305,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase75FfmpegIntegrationAndPhase140_5ReplayAdapterContracts()
         {
             var videoSessionRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
-            Assert.Contains(videoSessionRoot.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "FfmpegH264EncoderSidecar");
-            Assert.Contains(videoSessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "CreateH264Options");
+            var ffmpegSection = Assert.Single(
+                videoSessionRoot.DescendantNodes().OfType<SwitchSectionSyntax>(),
+                s => s.Labels.OfType<CasePatternSwitchLabelSyntax>().Any(l =>
+                    l.Pattern.ToString() == "CameraVideoCodec.H264"
+                    && l.WhenClause?.Condition.ToString() == "profile.Mode == CameraOutputMode.H264Ffmpeg"));
+            var h264Decl = Assert.Single(
+                ffmpegSection.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "h264"
+                     && v.Initializer?.Value is ObjectCreationExpressionSyntax oc
+                     && oc.Type.ToString() == "FfmpegH264EncoderSidecar");
+            var sidecarAssign = Assert.Single(
+                ffmpegSection.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.Left.ToString() == "_sidecar" && a.Right.ToString() == "h264");
+            var startCall = Assert.Single(
+                ffmpegSection.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "h264.Start"
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax optCall
+                     && optCall.Expression.ToString() == "CameraVideoSidecarOptionsFactory.CreateH264Options");
+            Assert.True(h264Decl.Span.End <= sidecarAssign.SpanStart && sidecarAssign.Span.End <= startCall.SpanStart,
+                "H264Ffmpeg branch must construct FfmpegH264EncoderSidecar, store it in _sidecar, and pass CreateH264Options to Start.");
 
             var ffmpegCheckRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegExecutableCheck.cs");
             Assert.Contains(ffmpegCheckRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "ResolveExecutablePath");

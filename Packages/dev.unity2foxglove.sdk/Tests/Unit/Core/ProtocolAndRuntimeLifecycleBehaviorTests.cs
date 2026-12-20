@@ -357,14 +357,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
 
             var snapshot = graph.GetSnapshot();
             graph.AddPublishedTopic("/robot/late", "pub-2");
+            graph.AddPublishedTopic("/robot/odom", "pub-extra");
             graph.RemovePublishedTopic("/robot/odom", "pub-1");
+            graph.AddSubscribedTopic("/robot/cmd", "sub-extra");
+            graph.AddAdvertisedService("/robot/reset", "srv-extra");
 
             Assert.Single(snapshot.PublishedTopics);
             Assert.Equal("/robot/odom", snapshot.PublishedTopics[0].Name);
+            Assert.Equal(new[] { "pub-1" }, snapshot.PublishedTopics[0].PublisherIds);
             Assert.Single(snapshot.SubscribedTopics);
             Assert.Equal("/robot/cmd", snapshot.SubscribedTopics[0].Name);
+            Assert.Equal(new[] { "sub-1" }, snapshot.SubscribedTopics[0].SubscriberIds);
             Assert.Single(snapshot.AdvertisedServices);
             Assert.Equal("/robot/reset", snapshot.AdvertisedServices[0].Name);
+            Assert.Equal(new[] { "srv-1" }, snapshot.AdvertisedServices[0].ProviderIds);
         }
 
         private static byte[] BuildMaskedWebSocketFrame(byte firstByte, byte[] payload)
