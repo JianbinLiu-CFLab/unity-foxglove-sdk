@@ -411,13 +411,13 @@ jobs:
             "reason": "Maintainer approved registering the runtime-native delegate-target manifest variant without changing parser inventory rows."
           }
           MIGRATION_APPROVAL
-          elif [ "$trusted_revision" = "f771c3ea95f5356a1b630592c4f950dc569e74ed" ] &&
+          elif [ "$trusted_revision" = "fd57f9933621c805705c639bffc68d3df270ba48" ] &&
                [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
-            "base_revision": "f771c3ea95f5356a1b630592c4f950dc569e74ed",
-            "checker_sha256": "5eba9758678cc6c24ef0a519470a15cd3b9b5f523969cbb49ddcee404c739667",
+            "base_revision": "fd57f9933621c805705c639bffc68d3df270ba48",
+            "checker_sha256": "b5d94f78fb32521f60882275b5ad671f914dc4612308ee004081d7fc806f1e50",
             "base_inventory_sha256": "d29c1cc448296858db45d79ac476224a66abbd7eae6df372a8bc80a4fe808913",
             "current_inventory_sha256": "d29c1cc448296858db45d79ac476224a66abbd7eae6df372a8bc80a4fe808913",
             "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
