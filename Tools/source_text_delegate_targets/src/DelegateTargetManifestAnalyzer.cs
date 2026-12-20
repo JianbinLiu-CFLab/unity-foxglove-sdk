@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tools/source_text_delegate_targets
-// Purpose: Record method-group delegate conversions in validation sources and enforce the committed manifest.
+// Purpose: Record method-group delegate conversions and delegate factory reads in validation sources and enforce the committed manifest.
 
 using System;
 using System.Collections.Concurrent;
@@ -52,7 +52,7 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
                 options.TryGetValue("build_property.FoxDelegateTargetsEmit", out var emit);
                 options.TryGetValue("build_property.FoxDelegateTargetsEmitAuthorized", out var emitAuthorized);
                 var state = new CompilationState(root, variant);
-                start.RegisterOperationAction(state.Record, OperationKind.DelegateCreation);
+                start.RegisterOperationAction(state.Record, OperationKind.DelegateCreation, OperationKind.Invocation, OperationKind.PropertyReference);
                 start.RegisterCompilationEndAction(end => state.Finish(
                     end,
                     string.Equals((emit ?? string.Empty).Trim(), "true", StringComparison.OrdinalIgnoreCase),
@@ -76,7 +76,8 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
 
             public void Record(OperationAnalysisContext context)
             {
-                if (_root == null || !(((IDelegateCreationOperation)context.Operation).Target is IMethodReferenceOperation reference))
+                var method = _root == null ? null : BoundMethod(context.Operation);
+                if (method == null)
                 {
                     return;
                 }
@@ -86,13 +87,48 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
                     return;
                 }
                 var member = SymbolIds.MemberId(context.ContainingSymbol);
-                var target = SymbolIds.TargetId(reference.Method);
+                var target = SymbolIds.TargetId(method);
                 if (member == null || target == null)
                 {
                     return;
                 }
                 _entries.AddOrUpdate((file, member, target), 1, (_, count) => count + 1);
             }
+
+            /// <summary>Returns the converted method group, or the validation-source factory whose delegate result is read.</summary>
+            private IMethodSymbol BoundMethod(IOperation operation)
+            {
+                switch (operation)
+                {
+                    case IDelegateCreationOperation creation:
+                        return (creation.Target as IMethodReferenceOperation)?.Method;
+                    case IInvocationOperation invocation:
+                        return IsFactory(invocation.TargetMethod, invocation.Type) ? invocation.TargetMethod : null;
+                    case IPropertyReferenceOperation property:
+                        var written = property.Parent is ISimpleAssignmentOperation assignment && assignment.Target == property;
+                        return !written && !IsStored(property.Property) && IsFactory(property.Property, property.Type)
+                            ? property.Property.GetMethod
+                            : null;
+                    default:
+                        return null;
+                }
+            }
+
+            /// <summary>An auto-property only holds a value that was recorded where it was assigned.</summary>
+            private static bool IsStored(IPropertySymbol property) =>
+                property.OriginalDefinition.ContainingType.GetMembers().OfType<IFieldSymbol>().Any(field =>
+                    SymbolEqualityComparer.Default.Equals(field.AssociatedSymbol, property.OriginalDefinition));
+
+            private bool IsFactory(ISymbol symbol, ITypeSymbol type) =>
+                CarriesDelegate(type)
+                && symbol.OriginalDefinition.DeclaringSyntaxReferences.Any(reference =>
+                    ManifestRules.RelativeTo(_root, reference.SyntaxTree.FilePath) is string file && ManifestRules.IsInScope(file));
+
+            private static bool CarriesDelegate(ITypeSymbol type) =>
+                type is IArrayTypeSymbol array
+                    ? CarriesDelegate(array.ElementType)
+                    : type?.TypeKind == TypeKind.Delegate
+                      || type is INamedTypeSymbol named && named.TypeArguments.Any(CarriesDelegate);
 
             public void Finish(CompilationAnalysisContext context, bool emit, bool emitAuthorized)
             {

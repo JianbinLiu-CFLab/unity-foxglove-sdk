@@ -110,6 +110,66 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
+        public void DelegateFactoriesAreRecordedWhereTheyAreRead()
+        {
+            const string make = "private static Action Make() => null;\n";
+            var cases = new (string Members, string[] Targets)[]
+            {
+                (make + "public static void Validate() { Action run = Make(); run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action" }),
+                (make + "public static void Validate() { var run = Make(); Make()(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action" }),
+                (make + "public static void Validate() { Action run = () => Make()(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action" }),
+                ("public static void Validate() { Action Make() => null; Action run = Make(); }", new[] { "L:M:Fixture.FixtureValidation.Validate|Make" }),
+                ("private static Action Selected => null;\npublic static void Validate() { Action run = Selected; run(); }", new[] { "M:Fixture.FixtureValidation.get_Selected~System.Action" }),
+                ("private static ValidationDelegate Make() => null;\npublic static void Validate() { var run = Make(); }", new[] { "M:Fixture.FixtureValidation.Make~Fixture.ValidationDelegate" }),
+                ("private static Action[] Make() => null;\npublic static void Validate() { foreach (var run in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action[]" }),
+                ("private static IEnumerable<(string, Action)> Make() => null;\npublic static void Validate() { foreach (var (_, run) in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.Action}}" }),
+                ("public static void Validate(Action value) { var run = Id(value); }", new[] { "M:Fixture.FixtureValidation.Id``1(``0)~``0{System.Action}" }),
+            };
+            foreach (var (members, targets) in cases)
+            {
+                var lines = EntryLines(members);
+                Assert.Equal(targets, lines.Select(line => line.Split('\t')[3]).ToArray());
+                Assert.All(lines, line => Assert.StartsWith("unit\t" + FixturePath + "\tM:Fixture.FixtureValidation.Validate", line));
+            }
+        }
+
+        [Fact]
+        public void ReplacingADelegateFactoryWithANoopBreaksTheManifest()
+        {
+            const string members = "private static Action Make() => null;\npublic static void Validate() { Action run = Make(); run(); }";
+            var manifest = Manifest(EntryLines(members));
+            Assert.DoesNotContain(Run(new[] { (FixturePath, Fixture(members)) }, manifest), IsError);
+            foreach (var replacement in new[] { "Action run = Noop; run();", "Noop();", "Action run = () => { }; run();" })
+            {
+                var changed = members.Replace("Action run = Make(); run();", replacement);
+                Assert.True(Run(new[] { (FixturePath, Fixture(changed)) }, manifest).Any(d => d.Id == "FOXDT001"), replacement);
+            }
+        }
+
+        [Fact]
+        public void StoredDelegatePropertiesAndForeignFactoriesProduceNoEntry()
+        {
+            Assert.Empty(EntryLines(
+                "private static Action Stored { get; set; }\n" +
+                "private static Action Computed { get => null; set { } }\n" +
+                "private sealed class Case<T> { public Func<T> Run { get; set; } }\n" +
+                "public static void Validate(Action value) {\n" +
+                "    Stored = value; Computed = value; Stored();\n" +
+                "    var stored = new Case<int> { Run = null }.Run;\n" +
+                "    var bound = Delegate.CreateDelegate(typeof(Action), typeof(FixtureValidation).GetMethod(\"Noop\")); }"));
+            const string product = "namespace Product { public static class Source { public static System.Action Make() => null; } }";
+            var result = Run(
+                new[]
+                {
+                    ("Packages/fixture/Runtime/Source.cs", product),
+                    (FixturePath, Fixture("public static void Validate() { Action run = Product.Source.Make(); }")),
+                },
+                manifest: null,
+                emit: true);
+            Assert.DoesNotContain(result, diagnostic => diagnostic.Id == "FOXDT900");
+        }
+
+        [Fact]
         public void FilesOutsideTheValidationScopeAreIgnored()
         {
             var result = Run(new[] { ("Packages/fixture/Runtime/Product.cs", Fixture("public static void Validate() { Action a = Used; }")) }, manifest: "", emit: true);
