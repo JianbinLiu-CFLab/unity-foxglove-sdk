@@ -88,6 +88,16 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
                 )
                 for first, second in (('"class"', '".*"'), ('".*"', '"class"'))
             ),
+            "swapped between overloads": tuple(
+                _validation(
+                    "".join(
+                        f"private static bool Run(object value, {kind} mode) {{ bool Has(string text) {{ return {body}; }} return Has((string)value); }} "
+                        for kind, body in zip(kinds, ('Regex.IsMatch(text, "class")', "true"))
+                    ),
+                    "Check(Run(source, 0));",
+                )
+                for kinds in (("int", "bool"), ("bool", "int"))
+            ),
             "added generic overload": tuple(
                 _validation(
                     'private static void AssertThing(string source) { Check(source.Contains("class")); }' + overload,
@@ -221,7 +231,7 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         self.assertEqual([], self._failures(base, _validation("", "")))
 
     def test_helpers_of_one_name_cannot_trade_places(self):
-        """Bind each declaration to its enclosing types and methods and to its order in the file."""
+        """Bind each declaration to the headers of its enclosing blocks and to its order in the file."""
         local = "bool Has(string text) => Regex.IsMatch(text, \"%s\");"
         strict, loose = local % "class", local % ".*"
         shapes = {
@@ -229,10 +239,15 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
             "generic arity": "private class Box%s { internal static " + strict + " } private class Box%s { internal static " + loose + " }",
             "renamed methods": "private static void %s(object value) { " + strict + " } private static void %s(object value) { " + loose + " }",
             "nested path": "private class %s { private class In { " + strict + " } } private class %s { private class In { " + loose + " } }",
+            "overloads": "private static void Run(object value, %s mode) { " + strict + " } private static void Run(object value, %s mode) { " + loose + " }",
+            "properties": "private static bool %s { get { " + strict + " return true; } } private static bool %s { get { " + loose + " return true; } }",
+            "loops": "private static void Run(object value) { for (%s(); Go(); ) { " + strict + " } for (%s(); Go(); ) { " + loose + " } }",
+            "constructors": "private class In { In(%s value) : base(new Box { }) { " + strict + " } In(%s value) : base(new Box { }) { " + loose + " } }",
         }
+        pairs = {"generic arity": ("", "<T>"), "overloads": ("int", "bool"), "constructors": ("int", "bool")}
         for name, shape in shapes.items():
             with self.subTest(name):
-                names = ("", "<T>") if name == "generic arity" else ("First", "Second")
+                names = pairs.get(name, ("First", "Second"))
                 base, head = (_validation(shape % pair, "") for pair in (names, names[::-1]))
                 self.assertEqual([], self._failures(base, base))
                 self.assertEqual(1, len(self._failures(base, head)))

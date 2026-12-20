@@ -39,9 +39,6 @@ _LEXICAL_TOKEN = re.compile(
 _DECLARATION_NAME = re.compile(r"\b(?P<name>[^\W\d]\w*)\s*(?:<[\w\s,.\[\]]*>\s*)?\(")
 _DECLARATION_BODY = re.compile(r"\s*(?:where\b[^;{}]*?)?(?:\{|=>)")
 _CONSTRUCTOR_CALL = re.compile(r"\s*:\s*(?:base|this)\s*\(")
-_TYPE_SCOPE = re.compile(
-    r"\b(?:class|struct|interface|record|namespace)\s+(?:(?:class|struct)\s+)?(?!where\b)(?P<name>[\w.]+(?:\s*<[\w\s,\[\]]*>)?)[^;{}]*\{"
-)
 _NOT_DECLARED = frozenset(
     "abstract and as async await base bool break byte case catch char checked class const continue decimal default delegate do "
     "double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is "
@@ -251,16 +248,34 @@ def _mask_literals(text: str) -> tuple[str, str]:
             interpolated.append(literal)
     return "".join([*masked, text[end:]]), "\n".join(interpolated)
 
-def _string_taking_methods(masked: str) -> list[tuple[str, int, int, int, str]]:
-    """Return the name, declaration start, name offset, end and enclosing scopes of methods whose parameters mention string."""
+def _brace_blocks(masked: str) -> list[tuple[int, int, int]]:
+    """Return the header start, opening and closing offset of every brace block, outermost first."""
+    blocks: list[tuple[int, int, int]] = []
+    header_starts = [0]
+    opened: list[tuple[int, int]] = []
+    for match in re.finditer(r"[;()\[\]{}]", masked):
+        offset = match.start()
+        if match[0] in "([{":
+            opened.append((header_starts[-1], offset))
+            header_starts.append(offset + 1)
+        elif match[0] == ";":
+            header_starts[-1] = offset + 1
+        elif opened:
+            header_start, opening = opened.pop()
+            header_starts.pop()
+            if masked[opening] == "{":
+                blocks.append((header_start, opening, offset))
+                header_starts[-1] = offset + 1
+    blocks.extend((start, opening, len(masked)) for start, opening in opened if masked[opening] == "{")
+    return sorted(blocks, key=lambda block: block[1])
+
+def _string_taking_methods(masked: str) -> list[tuple[str, int, int, int]]:
+    """Return the name, declaration start, name offset and end of every method body whose parameters mention string."""
     methods: list[tuple[str, int, int, int]] = []
-    textual: set[int] = set()
     for match in _DECLARATION_NAME.finditer(masked):
         close = _readers_module._text_module._balanced_call_end(masked, match.end() - 1)
-        if close is None or match["name"] in _NOT_DECLARED:
+        if close is None or match["name"] in _NOT_DECLARED or not re.search(r"\b[Ss]tring\b", masked[match.end() : close]):
             continue
-        if re.search(r"\b[Ss]tring\b", masked[match.end() : close]):
-            textual.add(match.start())
         chained = _CONSTRUCTOR_CALL.match(masked, close + 1)
         if chained:
             close = _readers_module._text_module._balanced_call_end(masked, chained.end() - 1) or close
@@ -276,16 +291,7 @@ def _string_taking_methods(masked: str) -> list[tuple[str, int, int, int, str]]:
                 break
             end += 1
         methods.append((match["name"], start, match.start(), end))
-    scopes = [(name_start, end, name) for name, _, name_start, end in methods]
-    for match in _TYPE_SCOPE.finditer(masked):
-        end = _readers_module._text_module._balanced_brace_end(masked, match.end() - 1) or len(masked)
-        scopes.append((match.start(), end, re.sub(r"\s+", "", match["name"])))
-    scopes.sort()
-    return [
-        (name, start, name_start, end, "/".join(label for first, last, label in scopes if first < name_start < last))
-        for name, start, name_start, end in methods
-        if name_start in textual
-    ]
+    return methods
 
 def _unbound_text_helpers(text: str) -> tuple[dict[str, str], set[str]]:
     """Hash the string-taking methods the harness signature skips, and return every identifier the code mentions."""
@@ -297,9 +303,11 @@ def _unbound_text_helpers(text: str) -> tuple[dict[str, str], set[str]]:
     }
     masked, interpolated = _mask_literals(text)
     declarations: dict[str, list[str]] = {}
-    for name, start, name_start, end, scope in _string_taking_methods(masked):
+    blocks = _brace_blocks(masked)
+    for name, start, name_start, end in _string_taking_methods(masked):
         if name_start not in bound:
-            declaration = (scope, text[start:name_start], text[name_start : end + 1])
+            headers = [text[first : opening + 1] for first, opening, closing in blocks if opening < name_start < closing]
+            declaration = (*headers, text[start:name_start], text[name_start : end + 1])
             declarations.setdefault(name, []).append(" ".join(map(_flow_module._normalize_csharp_expression, declaration)))
     digests = {
         name: hashlib.sha256("\n".join(bodies).encode("utf-8")).hexdigest()
