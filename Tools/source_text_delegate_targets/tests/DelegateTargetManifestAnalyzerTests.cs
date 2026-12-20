@@ -124,6 +124,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 ("private static Action[] Make() => null;\npublic static void Validate() { foreach (var run in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Action[]!call" }),
                 ("private static IEnumerable<(string, Action)> Make() => null;\npublic static void Validate() { foreach (var (_, run) in Make()) run(); }", new[] { "M:Fixture.FixtureValidation.Make~System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.Action}}!call" }),
                 ("public static void Validate(Action value) { var run = Id(value); }", new[] { "M:Fixture.FixtureValidation.Id``1(``0)~``0{System.Action}!call" }),
+                ("private static class Box<TItem> { public sealed class Inner { } }\nprivate static Box<Action>.Inner Make() => null;\npublic static void Validate() { var value = Make(); }", new[] { "M:Fixture.FixtureValidation.Make~Fixture.FixtureValidation.Box{System.Action}.Inner!call" }),
+                ("private static T Make<T>() where T : class, IComparable<T>, IEnumerable<Action> => null;\npublic static void Validate<T>() where T : class, IComparable<T>, IEnumerable<Action> { var value = Make<T>(); }", new[] { "M:Fixture.FixtureValidation.Make``1~``0{M:Fixture.FixtureValidation.Validate``1:``0}!call" }),
             };
             foreach (var (members, targets) in cases)
             {
@@ -142,16 +144,43 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("private static Delegate Make() => null;", "(Action)Make()", "Action run = () => { }; run();")]
         [InlineData("private static MulticastDelegate Make() => null;", "(Action)Make()", "Action run = () => { }; run();")]
         [InlineData("private static T Make<T>() where T : Delegate => null;", "(Action)(Delegate)Make<T>()", "Action run = () => { }; run();")]
-        [InlineData("private static T Make<T>() where T : class, IComparable<T>, IEnumerable<Action> => null;", "First(Make<T>())", "Action run = () => { }; run();")]
         public void ReplacingADelegateFactoryBreaksTheManifest(string factory, string read, string replacement)
         {
             var generic = factory.Contains("<T>", StringComparison.Ordinal) ? "<T>() " + factory.Substring(factory.IndexOf("where", StringComparison.Ordinal)).Split('=')[0] : "() ";
             string Members(string body) =>
-                factory + "\nprivate static Action First(object value) => null;\npublic static void Validate" + generic + "{ " + body + " }";
+                factory + "\npublic static void Validate" + generic + "{ " + body + " }";
             var original = Members("Action run = " + read + "; run();");
             var manifest = Manifest(EntryLines(original));
             Assert.DoesNotContain(Run(new[] { (FixturePath, Fixture(original)) }, manifest), IsError);
             Assert.Contains(Run(new[] { (FixturePath, Fixture(Members(replacement))) }, manifest), d => d.Id == "FOXDT001");
+        }
+
+        [Theory]
+        [InlineData("Fixture.Parts.Make()", "M:Fixture.Parts.Make~System.Action!call")]
+        [InlineData("\"x\".Bind()", "M:Fixture.Parts.Bind(System.String)~System.Action!call")]
+        public void PartialFactoriesImplementedInValidationSourcesAreRecorded(string read, string target)
+        {
+            const string definition =
+                "namespace Fixture { public static partial class Parts {\n" +
+                "    public static partial System.Action Make();\n    public static partial System.Action Bind(this string value); } }";
+            const string implementation =
+                "namespace Fixture { public static partial class Parts {\n" +
+                "    public static partial System.Action Make() => null;\n    public static partial System.Action Bind(this string value) => null; } }";
+            string[] Targets(string implementationPath) =>
+                Run(
+                    new[]
+                    {
+                        ("Packages/fixture/Runtime/Parts.cs", definition),
+                        (implementationPath, implementation),
+                        (FixturePath, Fixture("public static void Validate() { Action run = " + read + "; }")),
+                    },
+                    manifest: null,
+                    emit: true)
+                .Where(d => d.Id == "FOXDT900")
+                .Select(d => d.GetMessage().Split('\t')[3])
+                .ToArray();
+            Assert.Equal(new[] { target }, Targets("Packages/fixture/Tests/Unit/Parts.cs"));
+            Assert.Empty(Targets("Packages/fixture/Runtime/Parts.Implementation.cs"));
         }
 
         [Fact]

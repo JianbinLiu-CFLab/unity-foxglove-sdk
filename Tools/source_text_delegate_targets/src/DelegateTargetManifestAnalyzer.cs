@@ -129,10 +129,20 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
 
             private bool IsFactory(ISymbol symbol, ITypeSymbol type) =>
                 CarriesDelegate(type, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default))
-                && symbol.OriginalDefinition.DeclaringSyntaxReferences.Any(reference =>
+                && Declarations(symbol).Any(reference =>
                     ManifestRules.RelativeTo(_root, reference.SyntaxTree.FilePath) is string file && ManifestRules.IsInScope(file));
 
-            /// <summary>Follows array elements, type arguments and constraints; the visited set ends self-referencing constraints.</summary>
+            /// <summary>A call binds to the defining part of a partial method, so the implementing part is added.</summary>
+            private static IEnumerable<SyntaxReference> Declarations(ISymbol symbol)
+            {
+                var definition = symbol.OriginalDefinition;
+                var implementation = (definition as IMethodSymbol)?.PartialImplementationPart;
+                return implementation == null
+                    ? definition.DeclaringSyntaxReferences
+                    : definition.DeclaringSyntaxReferences.Concat(implementation.DeclaringSyntaxReferences);
+            }
+
+            /// <summary>Follows array elements, type arguments (including those of containing types) and constraints; the visited set ends self-referencing constraints.</summary>
             private static bool CarriesDelegate(ITypeSymbol type, HashSet<ITypeSymbol> visited)
             {
                 if (type == null || !visited.Add(type))
@@ -149,7 +159,8 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
                         return named.TypeKind == TypeKind.Delegate
                             || named.SpecialType == SpecialType.System_Delegate
                             || named.SpecialType == SpecialType.System_MulticastDelegate
-                            || named.TypeArguments.Any(argument => CarriesDelegate(argument, visited));
+                            || named.TypeArguments.Any(argument => CarriesDelegate(argument, visited))
+                            || CarriesDelegate(named.ContainingType, visited);
                     default:
                         return false;
                 }
