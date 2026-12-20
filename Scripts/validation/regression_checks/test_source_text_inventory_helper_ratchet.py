@@ -64,6 +64,17 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
                 _validation(nested % "return source != null;", "Check(Holder.Run(source));"),
                 _validation(nested % "return true;", "Check(Holder.Run(source));"),
             ),
+            "generic return type": tuple(
+                _validation(
+                    f"private static {result} Token<T>(string source) => source.Substring(0, 3);",
+                    'Check(Token<int>(source) != "BAD");',
+                )
+                for result in ("string", "object")
+            ),
+            "interpolated call": tuple(
+                _validation(block % body, 'Check($"{HasClass(source)}" == "True");')
+                for body in ('Regex.IsMatch(source, "class")', "true")
+            ),
         }
         for name, (base, head) in cases.items():
             with self.subTest(name), tempfile.TemporaryDirectory() as directory:
@@ -109,6 +120,42 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
                 base, head = (_validation(helper % value, statements) for value in (before, after))
                 self.assertEqual([], self._failures(base, base))
                 self.assertEqual(1, len(self._failures(base, head)))
+
+    def test_changed_return_types_and_modifiers_fail(self):
+        """Bind the whole declaration, whatever shape its return type has."""
+        declaration = "private static %s Pick(string source) => Make(source);"
+        for before, after in (
+            ("string[]", "object[]"),
+            ("System.Collections.Generic.List<string>", "System.Collections.Generic.List<object>"),
+            ("(string, int)", "(object, int)"),
+            ("string?", "object?"),
+            ("string", "object"),
+        ):
+            with self.subTest(before):
+                base, head = (_validation(declaration % value, "Check(Pick(source) != null);") for value in (before, after))
+                self.assertEqual(1, len(self._failures(base, head)))
+        generic = "%s bool Has<T>(string source) => Regex.IsMatch(source, \"class\");"
+        base, head = (_validation(generic % value, "Check(Has<int>(source));") for value in ("private static", "private static extern"))
+        self.assertEqual(1, len(self._failures(base, head)))
+
+    def test_calls_inside_interpolated_strings_count_as_uses(self):
+        """Find a helper referenced only from an interpolation hole, but not from plain text."""
+        helper = "private static bool HasClass(string source) => Regex.IsMatch(source, \"%s\");"
+        uses = (
+            'Check($"{HasClass(source)}" == "True");',
+            'Check($"{Join("a;b", "}")}{HasClass(source)}" == "True");',
+            'Check($@"say ""hi"" {HasClass(source)}" == "x");',
+            'Check(@$"C:\\{HasClass(source)}" == "x");',
+            'Check($$"""{"a": "b;"} {{HasClass(source)}}""" == "x");',
+            'Check($"{$"{HasClass(source)}"}" == "True");',
+            "Check($\"{Pad('\"')}{HasClass(source)}\" == \"x\");",
+        )
+        for use in uses:
+            with self.subTest(use):
+                self.assertEqual(1, len(self._failures(*(_validation(helper % value, use) for value in ("class", ".*")))))
+        for use in ('Check("HasClass(source)" == "x");', '// $"{HasClass(source)}"', 'Check(@"$""{HasClass(source)}""" == "x");'):
+            with self.subTest(use):
+                self.assertEqual([], self._failures(_validation(helper % "class", "Check(HasClass(source));"), _validation("", use)))
 
     def test_removing_a_helper_that_is_still_called_fails(self):
         """Report a helper whose definition leaves the file while the call stays."""

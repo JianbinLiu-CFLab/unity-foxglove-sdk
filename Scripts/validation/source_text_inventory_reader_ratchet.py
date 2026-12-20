@@ -32,6 +32,9 @@ except ImportError:
     )
 
 _MISSING_READER_SIGNATURE = hashlib.sha256(b"").hexdigest()
+_LEXICAL_TOKEN = re.compile(
+    r"""(?P<skip>//[^\n]*|/\*.*?\*/|'(?:\\[^\n']+|\\'|[^'\\\n])')|(?P<prefix>[$@]*)(?P<quotes>"+)""", re.DOTALL
+)
 
 
 def _reader_helper_failures(
@@ -188,19 +191,73 @@ def _approved_reader_change_isolated(
             return False
     return True
 
+def _string_literal_end(text: str, token: re.Match[str]) -> int:
+    """Return the offset after one C# string literal, including literals nested in its interpolation holes."""
+    verbatim, dollars, quotes = "@" in token["prefix"], token["prefix"].count("$"), len(token["quotes"])
+    raw = quotes >= 3 and not verbatim
+    if quotes == 2 and not verbatim:
+        return token.end()
+    index = token.end() if raw else token.start("quotes") + 1
+    while index < len(text):
+        char = text[index]
+        if raw and text.startswith('"' * quotes, index):
+            return index + quotes
+        if not raw and char == '"':
+            if not (verbatim and text.startswith('""', index)):
+                return index + 1
+            index += 2
+        elif not raw and not verbatim and char == "\\":
+            index += 2
+        elif dollars and char == "{":
+            run = len(text[index:]) - len(text[index:].lstrip("{"))
+            index += run
+            depth = int(run >= dollars if raw else run % 2)
+            while depth and index < len(text):
+                nested = _LEXICAL_TOKEN.match(text, index)
+                if nested:
+                    index = nested.end() if nested["skip"] else _string_literal_end(text, nested)
+                    continue
+                depth += {"{": 1, "}": -1}.get(text[index], 0)
+                index += 1
+        else:
+            index += 1
+    return len(text)
+
+def _mask_literals(text: str) -> tuple[str, str]:
+    """Blank comments and literals at their offsets, and return the source of every interpolated string."""
+    masked: list[str] = []
+    interpolated: list[str] = []
+    end = 0
+    while token := _LEXICAL_TOKEN.search(text, end):
+        masked.append(text[end : token.start()])
+        end = token.end() if token["skip"] else _string_literal_end(text, token)
+        literal = text[token.start() : end]
+        masked.append(re.sub(r"[^\n]", " ", literal))
+        if "$" in (token["prefix"] or ""):
+            interpolated.append(literal)
+    return "".join([*masked, text[end:]]), "\n".join(interpolated)
+
 def _unbound_text_helpers(text: str) -> tuple[dict[str, str], set[str]]:
     """Hash the string-taking methods the harness signature skips, and return every identifier used outside declarations."""
-    masked = _flow_module._strip_csharp_comments_and_strings(text)
-    generic = _readers_module._generic_method_infos(masked)
-    methods = [method for method in _flow_module._method_infos(text, masked) if not _flow_module._is_harness_method(method, masked)]
+    harness_mask = _flow_module._strip_csharp_comments_and_strings(text)
+    bound = {
+        method.body_start
+        for method in _flow_module._method_infos(text, harness_mask)
+        if _flow_module._is_harness_method(method, harness_mask)
+    }
+    masked, interpolated = _mask_literals(text)
+    methods = [*_flow_module._method_infos(text, masked), *_readers_module._generic_method_infos(masked)]
     declarations: dict[str, list[str]] = {}
-    for method in [*methods, *generic]:
+    for method in methods:
+        if method.body_start in bound:
+            continue
         parameters = _readers_module._text_module._method_parameter_types(masked, method.start, method.body_start)
         if re.search(r"\b[Ss]tring\b", " ".join(parameters)):
-            declaration = text[method.start : method.body_end + 1]
-            declarations.setdefault(method.name, []).append(_flow_module._normalize_csharp_expression(declaration))
-    used = Counter(re.findall(r"[A-Za-z_]\w*", masked))
-    used.subtract(method.name for method in [*_flow_module._method_infos(text, masked), *generic])
+            start = max(masked.rfind(boundary, 0, method.start) for boundary in ";{}") + 1
+            declaration = (text[start : method.start], text[method.start : method.body_end + 1])
+            declarations.setdefault(method.name, []).append(" ".join(map(_flow_module._normalize_csharp_expression, declaration)))
+    used = Counter(re.findall(r"[A-Za-z_]\w*", masked + "\n" + interpolated))
+    used.subtract(method.name for method in methods)
     digests = {
         name: hashlib.sha256("\n".join(sorted(bodies)).encode("utf-8")).hexdigest()
         for name, bodies in declarations.items()

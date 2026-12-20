@@ -7,6 +7,21 @@ from .run_ci_tests_part_4 import _RunCiTestsPart4
 class _RunCiTestsPart5:
     """Decomposed RunCiTests method group 5."""
 
+    def test_package_workflow_executes_every_r2fu_package_validator(self) -> None:
+        """Remote package CI must cover the same six distro and artifact validators."""
+        workflow = PACKAGE_WORKFLOW_PATH.read_text(encoding="utf-8")
+
+        for distro in ("humble", "jazzy", "lyrical"):
+            for validator in (
+                "validate_r2fu_runtime_package",
+                "validate_ros2forunity_package",
+            ):
+                command = (
+                    "python3 Scripts/ros2forunity/windows/"
+                    f"{distro}/{validator}.py"
+                )
+                self.assertEqual(1, workflow.count(command), command)
+
     def test_flat_dotnet_selectors_restore_and_run_isolated_lanes(self) -> None:
         """Each flat selector should restore its isolated lane then run it once without restore."""
         cases = self._flat_dotnet_lane_cases()
