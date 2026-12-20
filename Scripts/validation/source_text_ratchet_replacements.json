@@ -2552,7 +2552,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerEditorAndBridgeProviderStructuralContractTests.cs",
-          "sha256": "7f4c3f87744d2a0191d95aa9725384f721f59fb41dabfeaad53e4a21a6091240",
+          "sha256": "aa9ad1329a9cdb0f368a29d545453ab8c168be542412131c1e86817526056cd8",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerEditorAndBridgeProviderStructuralContractTests.Phase95BridgeProviderIsolationAndInspectorContracts",
           "lane": "sdk-xunit"
         },
@@ -6279,7 +6279,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerEditorAndBridgeProviderStructuralContractTests.cs",
-          "sha256": "7f4c3f87744d2a0191d95aa9725384f721f59fb41dabfeaad53e4a21a6091240",
+          "sha256": "aa9ad1329a9cdb0f368a29d545453ab8c168be542412131c1e86817526056cd8",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerEditorAndBridgeProviderStructuralContractTests.Phase92ManagerBridgeProviderAndInspectorContracts",
           "lane": "sdk-xunit"
         },
@@ -6738,7 +6738,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerEditorAndBridgeProviderStructuralContractTests.cs",
-          "sha256": "7f4c3f87744d2a0191d95aa9725384f721f59fb41dabfeaad53e4a21a6091240",
+          "sha256": "aa9ad1329a9cdb0f368a29d545453ab8c168be542412131c1e86817526056cd8",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerEditorAndBridgeProviderStructuralContractTests.Phase115CRecordingWritersInspectorAndReplayPreflightContracts",
           "lane": "sdk-xunit"
         },

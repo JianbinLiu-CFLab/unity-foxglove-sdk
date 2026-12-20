@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(setupRecording.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "SchemaEvidenceSidecarWriter.StageSidecar");
             Assert.Contains(setupRecording.DescendantNodes().OfType<CatchClauseSyntax>(),
                 c => c.Block.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression.ToString() == "CleanupPendingRecordingSidecar"));
-            Assert.DoesNotContain(setupRecording.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "SchemaEvidenceSidecarWriter.PublishStagedSidecar");
+            Assert.DoesNotContain(setupRecording.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => GetInvokedMethodName(i.Expression) == "PublishStagedSidecar");
 
             var serverRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startServer = Assert.Single(serverRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "StartServer");
@@ -188,7 +188,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2CdrSerializerRegistry.TryGetByClrType");
             Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2BridgeOrdinaryLogicalSchema.Matches");
             Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "serializer.Serialize" && i.ArgumentList.Arguments[0].ToString() == "message");
-            Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<IsPatternExpressionSyntax>(), p => p.Pattern is DeclarationPatternSyntax dp && dp.Type.ToString() == "PackedPointCloudFrame");
+            Assert.Contains(
+                tryMapOrdinary.DescendantNodes().OfType<IsPatternExpressionSyntax>(),
+                p => p.Expression.ToString() == "request.Value"
+                     && p.Pattern is DeclarationPatternSyntax dp
+                     && dp.Type.ToString() == "PackedPointCloudFrame");
             Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2CdrSensorPointCloud2Builder.Serialize");
 
             var schemaNamesRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Publishing/Ros2PublisherSchemaNames.cs");
@@ -278,7 +282,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(onValidate.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "base.OnValidate");
 
             var compressedPcRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
-            Assert.DoesNotContain(compressedPcRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "PublishOrdinaryTransport");
+            Assert.DoesNotContain(compressedPcRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => GetInvokedMethodName(i.Expression) == "PublishOrdinaryTransport");
 
             var publishDataRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
             AssertHasStringLiteral(publishDataRoot, "Publish Destinations");
@@ -374,6 +378,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static bool IsStringLiteral(ExpressionSyntax expr, string expected)
             => expr is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.StringLiteralExpression) && lit.Token.ValueText == expected;
+
+        private static string GetInvokedMethodName(ExpressionSyntax expr) => expr switch
+        {
+            IdentifierNameSyntax id => id.Identifier.ValueText,
+            GenericNameSyntax gen => gen.Identifier.ValueText,
+            MemberAccessExpressionSyntax ma => ma.Name.Identifier.ValueText,
+            MemberBindingExpressionSyntax mb => mb.Name.Identifier.ValueText,
+            _ => null
+        };
 
         private static bool HasModifier(SyntaxTokenList modifiers, SyntaxKind kind)
             => modifiers.Any(m => m.IsKind(kind));
