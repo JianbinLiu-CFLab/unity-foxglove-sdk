@@ -42,8 +42,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyVendoredRuntimeLifecycle()
         {
             var runtime = ReadRepoText(RuntimeScripts + "/ROS2ForUnity.cs");
-            Check(!runtime.Contains("~ROS2ForUnity", StringComparison.Ordinal),
-                "111F-E2: ROS2ForUnity has no finalizer shutdown");
+            var currentLifecycle = runtime.Contains("LifecycleState", StringComparison.Ordinal)
+                                   && runtime.Contains("referenceCount", StringComparison.Ordinal)
+                                   && runtime.Contains("AcquireContextOwner", StringComparison.Ordinal)
+                                   && runtime.Contains("public void Dispose()", StringComparison.Ordinal)
+                                   && runtime.Contains("GC.SuppressFinalize(this)", StringComparison.Ordinal);
+            Check(!runtime.Contains("~ROS2ForUnity", StringComparison.Ordinal)
+                  && currentLifecycle,
+                "111F-E2: ROS2ForUnity uses deterministic ownership instead of finalizer shutdown");
 
             var node = ReadRepoText(RuntimeScripts + "/ROS2Node.cs");
             Check(!node.Contains("~ROS2Node", StringComparison.Ordinal),
