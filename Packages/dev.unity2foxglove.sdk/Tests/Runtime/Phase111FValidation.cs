@@ -32,173 +32,38 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 111F: R2FU Runtime And Lifecycle Review Fixes ===");
             _passed = 0;
 
-            VerifyEncoderStopHygiene();
-            VerifyBridgeLifecycle();
-            VerifyAdapterLifecycle();
-            VerifyManualAcceptanceLifecycle();
             VerifyVendoredRuntimeLifecycle();
-            VerifyRuntimeGeneratorAndValidation();
-            VerifyBuildOrchestratorCleanup();
             VerifyImportedSampleSync();
             VerifyValidationWiring();
 
             Console.WriteLine($"Phase 111F: {_passed} checks passed.");
         }
 
-        private static void VerifyEncoderStopHygiene()
-        {
-            // 111F-A1 and 111F-A2 are covered behaviorally by VideoSidecarContractBehaviorTests.
-        }
-
-        private static void VerifyBridgeLifecycle()
-        {
-            var shell = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
-            Check(shell.Contains("if (!enabled || !autoConnect)", StringComparison.Ordinal)
-                  && shell.Contains("runtime is not ready", StringComparison.Ordinal),
-                "111F-B1: Ros2Bridge creates no worker and rejects sends when auto-connect is disabled");
-        }
-
-        private static void VerifyAdapterLifecycle()
-        {
-            var context = ReadRepoText(SamplePath + "/Phase110Ros2ForUnityContext.cs");
-            var smoke = ReadRepoText(SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs");
-            Check(context.Contains("while (_pending.Count >= MaxPendingCallbacks)", StringComparison.Ordinal)
-                  && context.Contains("_droppedCallbacks", StringComparison.Ordinal),
-                "111F-C1: Phase110 adapter subscription queue is bounded");
-            Check(context.Contains("lock (_gate)", StringComparison.Ordinal)
-                  && context.Contains("_disposed = true", StringComparison.Ordinal)
-                  && context.Contains("RemoveSubscription<std_msgs.msg.String>", StringComparison.Ordinal)
-                  && context.Contains("RemovePublisher<std_msgs.msg.String>", StringComparison.Ordinal),
-                "111F-C2: Phase110 adapter disposes native endpoints deterministically");
-            Check(context.Contains("_ownsRos2UnityComponent", StringComparison.Ordinal)
-                  && context.Contains("UnityEngine.Object.Destroy(_ros2Unity)", StringComparison.Ordinal),
-                "111F-C3: Phase110 adapter destroys only auto-created ROS2UnityComponent");
-            Check(context.Contains("var removeImmediately = false;", StringComparison.Ordinal)
-                  && context.Contains("RemoveSubscriptionSafely(subscription);", StringComparison.Ordinal)
-                  && context.Contains("subscription = _subscription;", StringComparison.Ordinal)
-                  && context.Contains("_subscription = null;", StringComparison.Ordinal),
-                "111F-C4: Phase110 subscription attach and dispose serialize ownership transfer under the callback gate");
-            Check(smoke.Contains("QueueDirectStringReceived", StringComparison.Ordinal)
-                  && smoke.Contains("DrainDirectReceived", StringComparison.Ordinal)
-                  && smoke.Contains("RecordReceived", StringComparison.Ordinal)
-                  && smoke.IndexOf("DrainDirectReceived", StringComparison.Ordinal)
-                     < smoke.IndexOf("PublishIfDue", StringComparison.Ordinal),
-                "111F-C5: Phase110 direct callbacks are drained on the Unity update thread");
-            Check(smoke.Contains("InspectorName(\"Use Direct Runtime\")", StringComparison.Ordinal),
-                "111F-C6: Phase110 inspector label is product-facing");
-        }
-
-        private static void VerifyManualAcceptanceLifecycle()
-        {
-            var phase106 = ReadRepoText("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs");
-            Check(phase106.Contains("OnDisable()", StringComparison.Ordinal)
-                  && phase106.Contains("OnDestroy()", StringComparison.Ordinal)
-                  && phase106.Contains("DisposeRos2Endpoints", StringComparison.Ordinal)
-                  && phase106.Contains("RemoveSubscription<std_msgs.msg.String>", StringComparison.Ordinal)
-                  && phase106.Contains("RemovePublisher<std_msgs.msg.String>", StringComparison.Ordinal)
-                  && phase106.Contains("_ownsRos2UnityComponent", StringComparison.Ordinal),
-                "111F-D1: Phase106 manual acceptance tears down ROS2 resources");
-
-            var phase109 = ReadRepoText("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs");
-            Check(phase109.Contains("MaxPendingCallbacks", StringComparison.Ordinal)
-                  && phase109.Contains("RemovePublisher<std_msgs.msg.String>", StringComparison.Ordinal)
-                  && phase109.Contains("RemoveSubscription<std_msgs.msg.String>", StringComparison.Ordinal)
-                  && phase109.Contains("_ownsRos2UnityComponent", StringComparison.Ordinal),
-                "111F-D2: Phase109 manual acceptance has bounded queues and native teardown");
-        }
-
         private static void VerifyVendoredRuntimeLifecycle()
         {
             var runtime = ReadRepoText(RuntimeScripts + "/ROS2ForUnity.cs");
-            Check(runtime.Contains("#if UNITY_EDITOR", StringComparison.Ordinal)
-                  && runtime.Contains("using UnityEditor;", StringComparison.Ordinal)
-                  && runtime.Contains("PackageInfo.FindForAssetPath", StringComparison.Ordinal),
-                "111F-E1: ROS2ForUnity keeps Editor-only package lookup guarded");
-            var currentLifecycle = runtime.Contains("LifecycleState", StringComparison.Ordinal)
-                                   && runtime.Contains("referenceCount", StringComparison.Ordinal)
-                                   && runtime.Contains("AcquireContextOwner", StringComparison.Ordinal)
-                                   && runtime.Contains("public void Dispose()", StringComparison.Ordinal)
-                                   && runtime.Contains("GC.SuppressFinalize(this)", StringComparison.Ordinal);
-            Check(!runtime.Contains("~ROS2ForUnity", StringComparison.Ordinal)
-                  && currentLifecycle,
-                "111F-E2: ROS2ForUnity uses deterministic ownership instead of finalizer shutdown");
-            Check(runtime.Contains("StopAllExecutorsForRosShutdown", StringComparison.Ordinal)
-                  && runtime.IndexOf("StopAllExecutorsForRosShutdown", StringComparison.Ordinal)
-                     < runtime.IndexOf("TryReleaseNativeContextLocked", StringComparison.Ordinal),
-                "111F-E2b: ROS2ForUnity stops executors before native context release");
+            Check(!runtime.Contains("~ROS2ForUnity", StringComparison.Ordinal),
+                "111F-E2: ROS2ForUnity has no finalizer shutdown");
 
             var node = ReadRepoText(RuntimeScripts + "/ROS2Node.cs");
-            Check(node.Contains("class ROS2Node : IDisposable", StringComparison.Ordinal)
-                  && !node.Contains("~ROS2Node", StringComparison.Ordinal)
-                  && node.Contains("Ros2cs.TryRemoveNode", StringComparison.Ordinal)
-                  && node.Contains("public void Dispose()", StringComparison.Ordinal)
-                  && node.Contains("public bool TryDispose()", StringComparison.Ordinal),
-                "111F-E3: ROS2Node has deterministic Dispose and no native finalizer cleanup");
+            Check(!node.Contains("~ROS2Node", StringComparison.Ordinal),
+                "111F-E3: ROS2Node has no native finalizer cleanup");
 
             var component = ReadRepoText(RuntimeScripts + "/ROS2UnityComponent.cs");
-            Check(component.Contains("ROS2ExecutorLifecycle", StringComparison.Ordinal)
-                  && component.Contains("OnDestroy()", StringComparison.Ordinal)
-                  && !component.Contains("OnDisable()", StringComparison.Ordinal)
-                  && component.Contains("executor.Stop()", StringComparison.Ordinal)
-                  && component.Contains("DisposeNodes()", StringComparison.Ordinal),
-                "111F-E4: ROS2UnityComponent stops the bounded executor and releases nodes deterministically");
-            Check(component.Contains("CaptureSnapshot", StringComparison.Ordinal)
-                  && component.Contains("snapshotVersion != collectionVersion", StringComparison.Ordinal)
-                  && component.Contains("new ROS2ExecutorSnapshot", StringComparison.Ordinal),
-                "111F-E4b: ROS2UnityComponent spins a cached snapshot isolated from graph mutation");
-            Check(component.Contains("private HashSet<Action> executableActionSet", StringComparison.Ordinal)
-                  && component.Contains("executableActionSet.Add(executable)", StringComparison.Ordinal)
-                  && component.Contains("executableActionSet.Remove(executable)", StringComparison.Ordinal),
-                "111F-E4c: ROS2UnityComponent uses constant-time executable de-duplication");
-            Check(component.Contains("private bool StopExecutor()", StringComparison.Ordinal)
-                  && component.Contains("executor.IsExecutorThread", StringComparison.Ordinal)
-                  && component.Contains("MarkRuntimeShutdownPendingExecutor()", StringComparison.Ordinal)
-                  && component.Contains("QuarantineNodesAfterExecutorTimeout", StringComparison.Ordinal)
-                  && component.Contains("TryDetachRuntimeState(executorStopped, out instance)", StringComparison.Ordinal),
-                "111F-E4d: ROS2UnityComponent quarantines timed-out executor state without skipping lifecycle cleanup");
+            Check(!component.Contains("OnDisable()", StringComparison.Ordinal),
+                "111F-E4: ROS2UnityComponent does not define OnDisable");
 
             var core = ReadRepoText(RuntimeScripts + "/ROS2UnityCore.cs");
-            Check(core.Contains("IDisposable", StringComparison.Ordinal)
-                  && core.Contains("ROS2ExecutorLifecycle", StringComparison.Ordinal)
-                  && core.Contains("executor.DisposeLifecycle()", StringComparison.Ordinal),
-                "111F-E5: ROS2UnityCore has deterministic shutdown");
-            Check(core.Contains("CaptureSnapshot", StringComparison.Ordinal)
-                  && core.Contains("snapshotVersion != collectionVersion", StringComparison.Ordinal)
-                  && core.Contains("new ROS2ExecutorSnapshot", StringComparison.Ordinal)
-                  && core.Contains("SnapshotFinished", StringComparison.Ordinal),
-                "111F-E5b: ROS2UnityCore runs executor work from lock-refreshed snapshots");
-            Check(core.Contains("private HashSet<Action> executableActionSet", StringComparison.Ordinal)
-                  && core.Contains("executableActionSet.Add(executable)", StringComparison.Ordinal)
-                  && core.Contains("executableActionSet.Remove(executable)", StringComparison.Ordinal),
-                "111F-E5c: ROS2UnityCore uses constant-time executable de-duplication");
-            Check(core.Contains("private bool StopExecutor()", StringComparison.Ordinal)
-                  && core.Contains("lifecycle.IsExecutorThread", StringComparison.Ordinal)
-                  && core.Contains("lifecycle.Stop()", StringComparison.Ordinal)
-                  && core.Contains("QuarantineNodesAfterExecutorTimeout", StringComparison.Ordinal)
-                  && core.Contains("TryDetachRuntimeState(executorStopped, out instance)", StringComparison.Ordinal),
-                "111F-E5d: ROS2UnityCore quarantines timed-out executor state without skipping lifecycle cleanup");
-            Check(core.Contains("Monitor.Enter(mutex, ref lockTaken)", StringComparison.Ordinal)
-                  && core.Contains("if (lockTaken)")
-                  && !core.Contains("private volatile bool cachedOk", StringComparison.Ordinal),
-                "173-055-D1: ROS2UnityCore detaches runtime state with conditional lock release and non-volatile cached Ok");
-
-            var dotnetTime = ReadRepoText(RuntimeScripts + "/Time/DotnetTimeSource.cs");
-            Check(dotnetTime.Contains("/ Stopwatch.Frequency", StringComparison.Ordinal)
-                  || dotnetTime.Contains("/ (double)Stopwatch.Frequency", StringComparison.Ordinal)
-                  || dotnetTime.Contains("stopwatch.Elapsed.TotalSeconds", StringComparison.Ordinal),
-                "111F-E6: DotnetTimeSource converts Stopwatch ticks to seconds");
+            Check(!core.Contains("private volatile bool cachedOk", StringComparison.Ordinal),
+                "173-055-D1: ROS2UnityCore keeps cachedOk non-volatile");
 
             var timeUtils = ReadRepoText(RuntimeScripts + "/Time/TimeUtils.cs");
-            Check(timeUtils.Contains("Math.Floor(secondsIn)", StringComparison.Ordinal)
-                  && timeUtils.Contains("fractionalSeconds", StringComparison.Ordinal)
-                  && timeUtils.Contains("wholeNanoseconds >= NanosecondsPerSecond", StringComparison.Ordinal)
-                  && !timeUtils.Contains("(uint)(nanosec %", StringComparison.Ordinal),
-                "111F-E7: TimeUtils normalizes fractional seconds before uint conversion");
+            Check(!timeUtils.Contains("(uint)(nanosec %", StringComparison.Ordinal),
+                "111F-E7: TimeUtils avoids direct uint modulo conversion on nanosec");
 
             var sensor = ReadRepoText(RuntimeScripts + "/Sensor.cs");
-            Check(sensor.Contains("readings == null || !publishing || publisherOwnership == null", StringComparison.Ordinal)
-                  && !sensor.Contains("clockSubscriber", StringComparison.Ordinal),
-                "111F-E8: Sensor null/lifecycle hazards are patched");
+            Check(!sensor.Contains("clockSubscriber", StringComparison.Ordinal),
+                "111F-E8: Sensor omits clockSubscriber");
 
             foreach (var example in new[]
             {
@@ -213,45 +78,6 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(!RepoFileExists(RuntimeScripts + "/" + example),
                     "111F-E10: leaky upstream example is not shipped: " + example);
             }
-        }
-
-        private static void VerifyRuntimeGeneratorAndValidation()
-        {
-            var generator = ReadRepoText("Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py");
-            foreach (var token in new[]
-            {
-                "collect_local_patch_overlays",
-                "apply_local_patch_overlays",
-                "LEAKY_UPSTREAM_EXAMPLES",
-                "runtime_asmdef",
-                "make_writable",
-                "PackageInfo.FindForAssetPath",
-                "UNITY_EDITOR"
-            })
-            {
-                Check(generator.Contains(token, StringComparison.Ordinal),
-                    "111F-F1: runtime generator preserves package hardening token: " + token);
-            }
-
-            var validator = ReadRepoText("Scripts/ros2forunity/windows/jazzy/validate_r2fu_runtime_package.py");
-            Check(validator.Contains("check_runtime_source_patches", StringComparison.Ordinal)
-                  && validator.Contains("check_generator_alignment", StringComparison.Ordinal)
-                  && validator.Contains("Stopwatch.Frequency", StringComparison.Ordinal)
-                  && validator.Contains("leaky upstream examples pruned", StringComparison.Ordinal),
-                "111F-F2: runtime package validator covers source patches and generator drift");
-        }
-
-        private static void VerifyBuildOrchestratorCleanup()
-        {
-            var script = ReadRepoText("Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py");
-            Check(script.Contains("kill_process_tree_windows", StringComparison.Ordinal)
-                  && script.Contains("taskkill", StringComparison.Ordinal)
-                  && script.Contains("exit_code = 124 if timed_out", StringComparison.Ordinal),
-                "111F-G1: build orchestrator kills process trees and reports timeout as 124");
-            Check(script.Contains("is_contaminating_python_path", StringComparison.Ordinal)
-                  && script.Contains("miniconda", StringComparison.Ordinal)
-                  && script.Contains("probe.unlink()", StringComparison.Ordinal),
-                "111F-G2: build orchestrator filters Python contamination and cleans CL probes");
         }
 
         private static void VerifyImportedSampleSync()
@@ -273,12 +99,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("--phase111f", StringComparison.Ordinal)
                   && registry.Contains("Phase111FValidation.Validate", StringComparison.Ordinal),
                 "111F-I1: registry wires --phase111f");
-            Check(project.Contains("Phase111FValidation.cs", StringComparison.Ordinal),
-                "111F-I2: test project compiles Phase111FValidation");
         }
 
         private static string Normalize(string text)

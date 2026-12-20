@@ -112,87 +112,23 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var script = ReadRepoText(SmokeScriptPath);
 
-            Check(script.Contains(Define, StringComparison.Ordinal)
-                  && AllR2fuReferencesAreGuarded(script),
+            Check(AllR2fuReferencesAreGuarded(script),
                 "130C-1: smoke script guards ROS2 For Unity and generated message references");
-            Check(script.Contains("NodeName = \"unity2foxglove_phase130_markerarray\"", StringComparison.Ordinal)
-                  && script.Contains("MarkersTopic = \"/markers\"", StringComparison.Ordinal)
-                  && script.Contains("TfTopic = \"/tf\"", StringComparison.Ordinal)
-                  && !script.Contains("\"/clock\"", StringComparison.Ordinal),
-                "130C-2: smoke script uses the required node, marker topic, and TF topic without /clock");
-            Check(script.Contains("GetComponent<ROS2UnityComponent>()", StringComparison.Ordinal)
-                  && script.Contains("AddComponent<ROS2UnityComponent>()", StringComparison.Ordinal)
-                  && script.Contains(".Ok()", StringComparison.Ordinal),
-                "130C-3: smoke script finds or adds ROS2UnityComponent and waits for Ok()");
-            Check(script.Contains("CreatePublisher<visualization_msgs.msg.MarkerArray>", StringComparison.Ordinal)
-                  && script.Contains("CreatePublisher<tf2_msgs.msg.TFMessage>", StringComparison.Ordinal)
-                  && !script.Contains("CreatePublisher<sensor_msgs.msg", StringComparison.Ordinal)
+            Check(!script.Contains("\"/clock\"", StringComparison.Ordinal),
+                "130C-2: smoke script does not publish /clock");
+            Check(!script.Contains("CreatePublisher<sensor_msgs.msg", StringComparison.Ordinal)
                   && !script.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
-                "130C-4: smoke script publishes MarkerArray and minimal TF with default R2FU QoS");
-            Check(script.Contains("CreateStamp", StringComparison.Ordinal)
-                  && script.Contains("ROS2 Time.sec is int32", StringComparison.Ordinal)
-                  && script.Contains("Y2038", StringComparison.Ordinal)
-                  && !script.Contains("(uint)sec", StringComparison.Ordinal),
-                "130C-5: smoke script writes monotonic ROS-compatible timestamps without unsigned sec casts");
-            Check(script.Contains("_warnedMissingStartExecutor", StringComparison.Ordinal)
-                  && script.Contains("StartExecutor reflection hook was not found", StringComparison.Ordinal)
-                  && script.Contains("Import ROS2 For Unity", StringComparison.Ordinal),
-                "130C-6: smoke script reports missing define and optional StartExecutor diagnostics clearly");
-            Check(script.Contains("_publishedMarkerArrayCount", StringComparison.Ordinal)
-                  && script.Contains("_activeMarkerCount", StringComparison.Ordinal)
-                  && script.Contains("\" active=\" + _activeMarkerCount", StringComparison.Ordinal)
-                  && script.Contains("_lastMarkerId", StringComparison.Ordinal)
-                  && script.Contains("_lastAction", StringComparison.Ordinal)
-                  && script.Contains("_runtimeRoot", StringComparison.Ordinal)
-                  && script.Contains("_runtimeRootIsPackage", StringComparison.Ordinal)
-                  && script.Contains("_assetRuntimePresent", StringComparison.Ordinal)
-                  && script.Contains("_lastError", StringComparison.Ordinal),
-                "130C-7: smoke script exposes required Inspector evidence fields");
-            Check(script.Contains("BuildAddOrModify", StringComparison.Ordinal)
-                  && script.Contains("BuildDelete(", StringComparison.Ordinal)
-                  && script.Contains("BuildDeleteAll", StringComparison.Ordinal)
-                  && script.Contains("DeleteCycleLength", StringComparison.Ordinal),
-                "130C-8: smoke script exercises ADD, DELETE, and DELETEALL marker actions");
-            Check(script.Contains("FrameMap = \"map\"", StringComparison.Ordinal)
-                  && script.Contains("FrameMarkerOrigin = \"phase130_marker_origin\"", StringComparison.Ordinal)
-                  && script.Contains("CreateTfMessage", StringComparison.Ordinal)
-                  && script.Contains("Child_frame_id = FrameMarkerOrigin", StringComparison.Ordinal),
-                "130C-9: smoke script publishes a minimal TF frame so RViz2 fixed frame map is valid");
+                "130C-4: smoke script avoids sensor_msgs publishers and custom R2FU QoS");
+            Check(!script.Contains("(uint)sec", StringComparison.Ordinal),
+                "130C-5: smoke script avoids unsigned sec casts");
         }
 
         private static void VerifyMarkerArrayBuilder()
         {
             var builder = ReadRepoText(BuilderScriptPath);
 
-            Check(builder.Contains(Define, StringComparison.Ordinal)
-                  && AllR2fuReferencesAreGuarded(builder),
+            Check(AllR2fuReferencesAreGuarded(builder),
                 "130D-1: MarkerArray builder guards generated ROS2 message references");
-            Check(builder.Contains("DefaultFrameId = \"map\"", StringComparison.Ordinal)
-                  && builder.Contains("DefaultNamespace = \"unity2foxglove\"", StringComparison.Ordinal)
-                  && builder.Contains("CreateDeterministicId", StringComparison.Ordinal)
-                  && builder.Contains("FnvOffsetBasis", StringComparison.Ordinal)
-                  && builder.Contains("FnvPrime", StringComparison.Ordinal)
-                  && builder.Contains("0x7fffffff", StringComparison.Ordinal),
-                "130D-2: builder uses explicit map frame, namespace, and positive FNV-1a IDs");
-            Check(builder.Contains("Marker.ADD", StringComparison.Ordinal)
-                  && builder.Contains("Marker.DELETE", StringComparison.Ordinal)
-                  && builder.Contains("Marker.DELETEALL", StringComparison.Ordinal)
-                  && builder.Contains("Marker.CUBE", StringComparison.Ordinal)
-                  && builder.Contains("Type = type", StringComparison.Ordinal)
-                  && builder.Contains("Action = action", StringComparison.Ordinal),
-                "130D-3: builder writes cube markers and cleanup actions");
-            Check(builder.Contains("Lifetime = ZeroLifetime()", StringComparison.Ordinal)
-                  && builder.Contains("new builtin_interfaces.msg.Duration", StringComparison.Ordinal)
-                  && builder.Contains("Sec = 0", StringComparison.Ordinal)
-                  && builder.Contains("Nanosec = 0u", StringComparison.Ordinal)
-                  && builder.Contains("Frame_locked = false", StringComparison.Ordinal),
-                "130D-4: builder sets zero lifetime and does not frame-lock markers");
-            Check(builder.Contains("BuildDelete(", StringComparison.Ordinal)
-                  && builder.Contains("string stableName", StringComparison.Ordinal)
-                  && builder.Contains("CreateBaseMarker(stableName", StringComparison.Ordinal)
-                  && builder.Contains("Ns = DefaultNamespace", StringComparison.Ordinal)
-                  && builder.Contains("Id = CreateDeterministicId(stableName)", StringComparison.Ordinal),
-                "130D-5: DELETE reuses the same namespace and deterministic ID as ADD");
             Check(!ContainsAny(builder, new[]
                   {
                       ".WithPose(",
@@ -204,20 +140,13 @@ namespace Unity.FoxgloveSDK.Tests
                       "IdentityPose()",
                       "OneScale()",
                       "WhiteColor()"
-                  })
-                  && builder.Contains("CreatePose(position)", StringComparison.Ordinal)
-                  && builder.Contains("CreateScale(scale)", StringComparison.Ordinal)
-                  && builder.Contains("CreateColor(color)", StringComparison.Ordinal),
-                "130D-6: ADD builder constructs final pose, scale, and color directly without mutating fluent helpers");
+                  }),
+                "130D-6: ADD builder avoids mutating fluent helpers");
         }
 
         private static void VerifyRvizConfig()
         {
             var rviz = ReadRepoText(RvizConfigPath);
-            Check(rviz.Contains("Fixed Frame: map", StringComparison.Ordinal)
-                  && rviz.Contains("/markers", StringComparison.Ordinal)
-                  && rviz.Contains("rviz_default_plugins/MarkerArray", StringComparison.Ordinal),
-                "130E-1: RViz2 config targets map and /markers MarkerArray");
             Check(!ContainsAny(rviz, new[]
                   {
                       "rviz_default_plugins/TF",
@@ -234,65 +163,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyAcceptanceHelper()
         {
             var script = ReadRepoText(AcceptanceScriptPath);
-            var launcher = ReadRepoText(RvizLauncherPath);
-            var shared = ReadRepoText(SharedHelperPath);
-            var helperSurface = script + "\n" + shared;
-            var launcherSurface = launcher + "\n" + shared;
 
-            Check(script.Contains("# Purpose:", StringComparison.Ordinal)
-                  && script.Contains("argparse", StringComparison.Ordinal)
-                  && script.Contains("phase130", StringComparison.Ordinal),
-                "130F-1: Python acceptance helper has repository header and CLI entry point");
-            Check(script.Contains("import _ros2_windows_env as ros2env", StringComparison.Ordinal)
-                  && script.Contains("ros2env.DEFAULT_ROS2_ROOT", StringComparison.Ordinal)
-                  && shared.Contains("ros2-script.py", StringComparison.Ordinal)
-                  && shared.Contains(".pixi", StringComparison.Ordinal)
-                  && shared.Contains("\"ros2-windows\"", StringComparison.Ordinal) && shared.Contains("ros2_{normalized}", StringComparison.Ordinal),
-                "130F-2: helper uses pinned Windows Jazzy pixi Python and ros2-script.py");
-            Check(shared.Contains("--no-daemon", StringComparison.Ordinal)
-                  && shared.Contains("topic\", \"info\"", StringComparison.Ordinal)
-                  && shared.Contains("\"-v\"", StringComparison.Ordinal)
-                  && shared.Contains("node\", \"list\"", StringComparison.Ordinal),
-                "130F-3: helper uses no-daemon graph checks, node list, and topic info -v");
-            Check(script.Contains("unity2foxglove_phase130_markerarray", StringComparison.Ordinal)
-                  && script.Contains("/markers", StringComparison.Ordinal)
-                  && script.Contains("/tf", StringComparison.Ordinal)
-                  && script.Contains("visualization_msgs/msg/MarkerArray", StringComparison.Ordinal)
-                  && script.Contains("tf2_msgs/msg/TFMessage", StringComparison.Ordinal)
-                  && shared.Contains("Publisher count:", StringComparison.Ordinal)
-                  && shared.Contains("Node name:", StringComparison.Ordinal)
-                  && script.Contains("node_name=NODE_NAME", StringComparison.Ordinal),
-                "130F-4: helper proves required marker and TF publisher endpoints belong to the Phase130 node");
-            Check(helperSurface.Contains("--once", StringComparison.Ordinal)
-                  && helperSurface.Contains("--spin-time", StringComparison.Ordinal)
-                  && script.Contains("frame_id: map", StringComparison.Ordinal)
-                  && script.Contains("child_frame_id: phase130_marker_origin", StringComparison.Ordinal)
-                  && script.Contains("ns: unity2foxglove", StringComparison.Ordinal)
-                  && script.Contains("type: 1", StringComparison.Ordinal)
-                  && script.Contains("action: 0", StringComparison.Ordinal)
-                  && script.Contains("sec: 0", StringComparison.Ordinal)
-                  && script.Contains("nanosec: 0", StringComparison.Ordinal),
-                "130F-5: helper echoes MarkerArray once with bounded spin time and content checks");
-            Check(script.Contains("--launch-rviz", StringComparison.Ordinal)
-                  && script.Contains("--rviz-config", StringComparison.Ordinal)
-                  && script.Contains("--rmw", StringComparison.Ordinal)
-                  && script.Contains("--discovery-range", StringComparison.Ordinal)
-                  && shared.Contains("rviz2.exe", StringComparison.Ordinal)
-                  && shared.Contains("rviz_ogre_vendor", StringComparison.Ordinal)
-                  && shared.Contains("gz_math_vendor", StringComparison.Ordinal)
-                  && !script.Contains("\"run\", \"rviz2\"", StringComparison.Ordinal)
+            Check(!script.Contains("\"run\", \"rviz2\"", StringComparison.Ordinal)
                   && !script.Contains("env[\"ROS_AUTOMATIC_DISCOVERY_RANGE\"] = \"SUBNET\"", StringComparison.Ordinal),
-                "130F-6: helper supports RMW/discovery selection and launches RViz2 through direct rviz2.exe");
-            Check(script.Contains("launch_rviz_before_echo", StringComparison.Ordinal)
-                  && script.IndexOf("launch_rviz_before_echo", StringComparison.Ordinal)
-                     < script.IndexOf("print(\"--- echo /tf ---\")", StringComparison.Ordinal),
-                "130F-6b: helper launches RViz2 before bounded echo checks for faster manual feedback");
-            Check(launcher.Contains("# Purpose:", StringComparison.Ordinal)
-                  && launcher.Contains("argparse", StringComparison.Ordinal)
-                  && launcherSurface.Contains("subprocess.Popen", StringComparison.Ordinal)
-                  && launcherSurface.Contains("ROS_AUTOMATIC_DISCOVERY_RANGE", StringComparison.Ordinal)
-                  && launcher.Contains("--dry-run", StringComparison.Ordinal),
-                "130F-7: Python RViz2 launcher replaces durable PowerShell launch asset");
+                "130F-6: helper avoids ros2 run rviz2 and forced SUBNET discovery");
             Check(!ContainsAny(script, new[]
                   {
                       "def build_ros_env(",

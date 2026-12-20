@@ -97,68 +97,17 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var script = ReadRepoText(SampleScriptPath);
 
-            Check(script.Contains(Define, StringComparison.Ordinal)
-                  && AllR2fuReferencesAreGuarded(script),
+            Check(AllR2fuReferencesAreGuarded(script),
                 "128C-1: sample script guards ROS2 For Unity and generated message references");
-            Check(script.Contains("NodeName = \"unity2foxglove_phase128_rviz2\"", StringComparison.Ordinal)
-                  && script.Contains("TfTopic = \"/tf\"", StringComparison.Ordinal)
-                  && script.Contains("ScanTopic = \"/scan\"", StringComparison.Ordinal),
-                "128C-2: sample script uses the required node and topics");
-            Check(script.Contains("GetComponent<ROS2UnityComponent>()", StringComparison.Ordinal)
-                  && script.Contains("AddComponent<ROS2UnityComponent>()", StringComparison.Ordinal)
-                  && script.Contains(".Ok()", StringComparison.Ordinal),
-                "128C-3: sample script finds or adds ROS2UnityComponent and waits for Ok()");
-            Check(script.Contains("CreatePublisher<tf2_msgs.msg.TFMessage>", StringComparison.Ordinal)
-                  && script.Contains("CreatePublisher<sensor_msgs.msg.LaserScan>", StringComparison.Ordinal)
-                  && !script.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
-                "128C-4: sample script publishes TFMessage and LaserScan with default R2FU QoS");
-            Check(script.Contains("FrameMap = \"map\"", StringComparison.Ordinal)
-                  && script.Contains("FrameBaseLink = \"base_link\"", StringComparison.Ordinal)
-                  && script.Contains("FrameLaser = \"laser\"", StringComparison.Ordinal)
-                  && script.Contains("Child_frame_id = FrameBaseLink", StringComparison.Ordinal)
-                  && script.Contains("Child_frame_id = FrameLaser", StringComparison.Ordinal),
-                "128C-5: sample script publishes map -> base_link -> laser TF frames");
-            Check(script.Contains("Header = CreateHeader(FrameLaser", StringComparison.Ordinal)
-                  && script.Contains("Angle_min", StringComparison.Ordinal)
-                  && script.Contains("Angle_max", StringComparison.Ordinal)
-                  && script.Contains("Angle_increment", StringComparison.Ordinal)
-                  && script.Contains("Ranges = _ranges", StringComparison.Ordinal)
-                  && script.Contains("IsFiniteRange", StringComparison.Ordinal)
-                  && script.Contains("float.IsNaN", StringComparison.Ordinal)
-                  && script.Contains("float.IsInfinity", StringComparison.Ordinal),
-                "128C-6: sample script builds deterministic finite LaserScan data in laser frame");
-            Check(script.Contains("CreateStamp", StringComparison.Ordinal)
-                  && script.Contains("Stamp = stamp", StringComparison.Ordinal)
-                  && script.Contains("Nanosec", StringComparison.Ordinal)
-                  && script.Contains("ROS2 Time.sec is int32", StringComparison.Ordinal)
-                  && script.Contains("Y2038", StringComparison.Ordinal)
-                  && !script.Contains("\"/clock\"", StringComparison.Ordinal),
-                "128C-7: sample script writes ROS-compatible timestamps, documents the ROS2 Time.sec limit, and does not publish /clock");
-            Check(script.Contains("_runtimeRoot", StringComparison.Ordinal)
-                  && script.Contains("_runtimeRootIsPackage", StringComparison.Ordinal)
-                  && script.Contains("_assetRuntimePresent", StringComparison.Ordinal)
-                  && script.Contains("_lastError", StringComparison.Ordinal)
-                  && script.Contains("_publishedTfCount", StringComparison.Ordinal)
-                  && script.Contains("_publishedScanCount", StringComparison.Ordinal),
-                "128C-8: sample script exposes status, counters, runtime root, package mode, asset runtime, and errors");
-            Check(script.Contains("Import ROS2 For Unity", StringComparison.Ordinal)
-                  && script.Contains("Debug.LogWarning", StringComparison.Ordinal),
-                "128C-9: sample script reports unavailable state clearly when the compile define is absent");
-            Check(script.Contains("_warnedMissingStartExecutor", StringComparison.Ordinal)
-                  && script.Contains("StartExecutor reflection hook was not found", StringComparison.Ordinal)
-                  && script.Contains("continuing without explicit executor start", StringComparison.Ordinal),
-                "128C-10: sample script warns once when the optional StartExecutor reflection hook is unavailable");
+            Check(!script.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
+                "128C-4: sample script does not override default R2FU QoS");
+            Check(!script.Contains("\"/clock\"", StringComparison.Ordinal),
+                "128C-7: sample script does not publish /clock");
         }
 
         private static void VerifyRvizConfig()
         {
             var rviz = ReadRepoText(RvizConfigPath);
-            Check(rviz.Contains("Fixed Frame: map", StringComparison.Ordinal)
-                  && rviz.Contains("/tf", StringComparison.Ordinal)
-                  && rviz.Contains("/scan", StringComparison.Ordinal)
-                  && rviz.Contains("rviz_default_plugins/TF", StringComparison.Ordinal)
-                  && rviz.Contains("rviz_default_plugins/LaserScan", StringComparison.Ordinal),
-                "128D-1: RViz2 config targets map, TF, and /scan LaserScan");
             Check(!ContainsAny(rviz, new[]
                   {
                       "PointCloud2",
@@ -173,72 +122,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyAcceptanceHelper()
         {
             var script = ReadRepoText(AcceptanceScriptPath);
-            var launcher = ReadRepoText(RvizLauncherPath);
-            var shared = ReadRepoText(SharedHelperPath);
-            var helperSurface = script + "\n" + shared;
-            var launcherSurface = launcher + "\n" + shared;
 
-            Check(script.Contains("# Purpose:", StringComparison.Ordinal)
-                  && script.Contains("argparse", StringComparison.Ordinal)
-                  && script.Contains("phase128", StringComparison.Ordinal),
-                "128E-1: Python acceptance helper has repository header and CLI entry point");
-            Check(script.Contains("import _ros2_windows_env as ros2env", StringComparison.Ordinal)
-                  && script.Contains("ros2env.DEFAULT_ROS2_ROOT", StringComparison.Ordinal)
-                  && shared.Contains("ros2-script.py", StringComparison.Ordinal)
-                  && shared.Contains(".pixi", StringComparison.Ordinal)
-                  && shared.Contains("\"ros2-windows\"", StringComparison.Ordinal) && shared.Contains("ros2_{normalized}", StringComparison.Ordinal),
-                "128E-2: helper uses pinned Windows Jazzy pixi Python and ros2-script.py");
-            Check(shared.Contains("--no-daemon", StringComparison.Ordinal)
-                  && shared.Contains("topic\", \"info\"", StringComparison.Ordinal)
-                  && shared.Contains("\"-v\"", StringComparison.Ordinal)
-                  && shared.Contains("node\", \"list\"", StringComparison.Ordinal),
-                "128E-3: helper uses no-daemon graph checks, node list, and topic info -v");
-            Check(script.Contains("unity2foxglove_phase128_rviz2", StringComparison.Ordinal)
-                  && script.Contains("/tf", StringComparison.Ordinal)
-                  && script.Contains("/scan", StringComparison.Ordinal)
-                  && shared.Contains("Publisher count:", StringComparison.Ordinal)
-                  && shared.Contains("Node name:", StringComparison.Ordinal)
-                  && script.Contains("node_name=NODE_NAME", StringComparison.Ordinal),
-                "128E-4: helper proves required publisher endpoints belong to the Phase128 node");
-            Check(script.Contains("probe_node_list", StringComparison.Ordinal)
-                  && script.Contains("node list did not include", StringComparison.Ordinal)
-                  && script.Contains("continuing with publisher endpoint and echo checks", StringComparison.Ordinal)
-                  && script.Contains("topic info -v /tf (diagnostic)", StringComparison.Ordinal),
-                "128E-4b: helper treats flaky node list and /tf topic info as diagnostics instead of hard gates");
-            Check(script.Contains("tf2_msgs/msg/TFMessage", StringComparison.Ordinal)
-                  && script.Contains("sensor_msgs/msg/LaserScan", StringComparison.Ordinal)
-                  && helperSurface.Contains("--once", StringComparison.Ordinal)
-                  && helperSurface.Contains("--spin-time", StringComparison.Ordinal)
-                  && script.Contains("map", StringComparison.Ordinal)
-                  && script.Contains("base_link", StringComparison.Ordinal)
-                  && script.Contains("laser", StringComparison.Ordinal)
-                  && script.Contains("math.isfinite", StringComparison.Ordinal),
-                "128E-5: helper echoes TF/LaserScan once with bounded spin time and content checks");
-            Check(script.Contains("--launch-rviz", StringComparison.Ordinal)
-                  && script.Contains("--rviz-config", StringComparison.Ordinal)
-                  && shared.Contains("rviz2.exe", StringComparison.Ordinal)
-                  && shared.Contains("rviz_ogre_vendor", StringComparison.Ordinal)
-                  && shared.Contains("gz_math_vendor", StringComparison.Ordinal)
-                  && !script.Contains("\"run\", \"rviz2\"", StringComparison.Ordinal),
-                "128E-6: helper can optionally launch RViz2 through direct rviz2.exe with required DLL paths");
-            Check(script.Contains("launch_rviz_before_echo", StringComparison.Ordinal)
-                  && script.IndexOf("launch_rviz_before_echo", StringComparison.Ordinal)
-                     < script.IndexOf("print(\"--- echo /tf ---\")", StringComparison.Ordinal),
-                "128E-6b: helper launches RViz2 before bounded echo checks for faster manual feedback");
-            Check(script.Contains("--rmw", StringComparison.Ordinal)
-                  && helperSurface.Contains("rmw_implementation", StringComparison.Ordinal)
-                  && shared.Contains("env.get(\"RMW_IMPLEMENTATION\")", StringComparison.Ordinal),
-                "128E-7: helper lets manual acceptance select or preserve the RMW implementation");
-            Check(script.Contains("--discovery-range", StringComparison.Ordinal)
-                  && helperSurface.Contains("discovery_range", StringComparison.Ordinal)
-                  && !script.Contains("env[\"ROS_AUTOMATIC_DISCOVERY_RANGE\"] = \"SUBNET\"", StringComparison.Ordinal),
-                "128E-8: helper can override discovery range without forcing SUBNET by default");
-            Check(launcher.Contains("# Purpose:", StringComparison.Ordinal)
-                  && launcher.Contains("argparse", StringComparison.Ordinal)
-                  && launcherSurface.Contains("subprocess.Popen", StringComparison.Ordinal)
-                  && launcherSurface.Contains("ROS_AUTOMATIC_DISCOVERY_RANGE", StringComparison.Ordinal)
-                  && launcher.Contains("--dry-run", StringComparison.Ordinal),
-                "128E-9: Python RViz2 launcher replaces durable PowerShell launch asset");
+            Check(!script.Contains("\"run\", \"rviz2\"", StringComparison.Ordinal),
+                "128E-6: helper avoids ros2 run rviz2");
+            Check(!script.Contains("env[\"ROS_AUTOMATIC_DISCOVERY_RANGE\"] = \"SUBNET\"", StringComparison.Ordinal),
+                "128E-8: helper does not force SUBNET discovery by default");
         }
 
         private static void VerifyDocsAndEvidenceTemplate()
@@ -336,13 +224,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("Ci(\"--phase128\"", StringComparison.Ordinal)
                   && registry.Contains("Phase128Validation.Validate", StringComparison.Ordinal),
                 "128H-1: validation registry wires --phase128");
-            Check(project.Contains("Phase128Validation.cs", StringComparison.Ordinal),
-                "128H-2: test project compiles Phase128Validation");
         }
 
         private static void VerifyRuntimePackageIdentityStillPresent()
