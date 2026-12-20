@@ -10,6 +10,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
@@ -77,8 +78,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
             Assert.Contains(bridgeRoot.DescendantNodes().OfType<GenericNameSyntax>(),
                 g => g.Identifier.ValueText == "IPublisher" && g.TypeArgumentList.Arguments.Any(a => a.ToString() == "sensor_msgs.msg.Imu"));
 
-            var asmdef = Plan230P2SensorReadFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
-            Assert.Contains("Unity.FoxgloveSDK.Sensors", asmdef, StringComparison.Ordinal);
+            var asmdefJson = JObject.Parse(Plan230P2SensorReadFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"));
+            var references = Assert.IsType<JArray>(asmdefJson["references"]).Select(token => token.Value<string>()).ToArray();
+            Assert.Contains("Unity.FoxgloveSDK.Sensors", references);
         }
 
         [Fact]

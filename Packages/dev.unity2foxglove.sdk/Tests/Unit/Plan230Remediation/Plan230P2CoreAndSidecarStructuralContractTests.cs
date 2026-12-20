@@ -76,7 +76,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
             Assert.NotNull(runtimeCapture);
             Assert.True(sessionNullCheck.SpanStart < runtimeCapture.SpanStart, "FoxgloveDemoSetup.TryInitializeDemo must guard runtime?.Session == null before capturing runtime.");
 
-            // Scene YAML defaults allow Foxglove web origin.
+            // Scene YAML defaults allow Foxglove web origin (structured line match on YAML list items).
             foreach (var sceneRel in new[]
             {
                 "Unity2Foxglove/Assets/Scenes/SampleScene.unity",
@@ -84,8 +84,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Plan230Remediation
                 "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity"
             })
             {
-                var yaml = Plan230P2ReadRepoFile(sceneRel);
-                Assert.Contains("- https://app.foxglove.dev", yaml, StringComparison.Ordinal);
+                var fullPath = Path.Combine(TestSources.RepoRoot, sceneRel.Replace('/', Path.DirectorySeparatorChar));
+                Assert.True(File.Exists(fullPath), "Missing expected scene file: " + sceneRel);
+                var trimmedLines = File.ReadAllLines(fullPath).Select(l => l.Trim()).ToArray();
+                Assert.Contains("- https://app.foxglove.dev", trimmedLines);
             }
         }
 
