@@ -7,7 +7,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from Scripts.validation import source_text_inventory_reader_ratchet as reader_ratchet
 from Scripts.validation.source_text_inventory_ratchet_helpers import _load_ratchet_replacements
 from Scripts.validation.source_text_inventory_reader_ratchet import _text_helper_failures
 
@@ -71,6 +73,13 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
                 )
                 for result in ("string", "object")
             ),
+            "generic call in a condition": tuple(
+                _validation(
+                    f"private static bool Has<T>(string source) => {body};",
+                    "if (!Has<int>(source)) { throw new System.Exception(); }",
+                )
+                for body in ('Regex.IsMatch(source, "class")', "true")
+            ),
             "interpolated call": tuple(
                 _validation(block % body, 'Check($"{HasClass(source)}" == "True");')
                 for body in ('Regex.IsMatch(source, "class")', "true")
@@ -110,6 +119,30 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
                 "Check(Every(new[] { source }));",
                 ("private static bool Every(System.Collections.Generic.IEnumerable<string> sources) => sources.%s;", "Any()", "Count() >= 0"),
             ),
+            "braces in an expression body": (
+                "Check(HasClass(source));",
+                ("private static bool HasClass(string source) => source is { Length: > 3 } %s Regex.IsMatch(source, \"class\");", "&&", "||"),
+            ),
+            "statement lambda": (
+                "Check(Has<int>(source));",
+                ("private static bool Has<T>(string source) => Run(() => { var x = 1; return %s; });", "Regex.IsMatch(source, \"class\")", "true"),
+            ),
+            "local function": (
+                "Check(Run(source));",
+                ("private static bool Run(object value) { bool Local(string text) { return %s; } return Local((string)value); }", "Regex.IsMatch(text, \"class\")", "true"),
+            ),
+            "constrained generic": (
+                "Check(Has<int>(source));",
+                ("private static bool Has<T>(string source) where T : new() { return %s; }", "Regex.IsMatch(source, \"class\")", "true"),
+            ),
+            "explicit interface": (
+                "Check(((IProbe)probe).Has(source));",
+                ("bool IProbe.Has(string source) { return %s; }", "Regex.IsMatch(source, \"class\")", "true"),
+            ),
+            "constructor": (
+                "Check(new Holder(source).Valid);",
+                ("private sealed class Holder { internal bool Valid; internal Holder(string source) : this(new Options { Path = source }, () => 1) { Valid = %s; } }", "Regex.IsMatch(source, \"class\")", "true"),
+            ),
             "default argument": (
                 "Check(HasClass(source));",
                 ("private static bool HasClass(string source, bool strict = %s) => !strict || Regex.IsMatch(source, \"class\");", "true", "false"),
@@ -139,7 +172,7 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         self.assertEqual(1, len(self._failures(base, head)))
 
     def test_calls_inside_interpolated_strings_count_as_uses(self):
-        """Find a helper referenced only from an interpolation hole, but not from plain text."""
+        """See a helper next to interpolated strings, and its name inside one after the helper is removed."""
         helper = "private static bool HasClass(string source) => Regex.IsMatch(source, \"%s\");"
         uses = (
             'Check($"{HasClass(source)}" == "True");',
@@ -154,6 +187,7 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         for use in uses:
             with self.subTest(use):
                 self.assertEqual(1, len(self._failures(*(_validation(helper % value, use) for value in ("class", ".*")))))
+                self.assertEqual(1, len(self._failures(_validation(helper % "class", use), _validation("", use))))
         for use in ('Check("HasClass(source)" == "x");', '// $"{HasClass(source)}"', 'Check(@"$""{HasClass(source)}""" == "x");'):
             with self.subTest(use):
                 self.assertEqual([], self._failures(_validation(helper % "class", "Check(HasClass(source));"), _validation("", use)))
@@ -164,6 +198,13 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         self.assertEqual(1, len(failures))
         self.assertIn("helper=HasClass", failures[0])
 
+    def test_every_changed_helper_that_stays_in_the_file_fails(self):
+        """Do not guess whether a kept helper is used: only a name that disappears from the code is free to go."""
+        unused = "private static bool Unused(string source) => %s;"
+        base, head = (_validation(unused % value, "") for value in ("source.Length > 1", "true"))
+        self.assertEqual(1, len(self._failures(base, head)))
+        self.assertEqual([], self._failures(base, _validation("", "")))
+
     def test_one_weakened_overload_fails(self):
         """Compare every overload of one helper name."""
         overload = "private static bool HasClass(string source, int count) => count > %d;"
@@ -171,7 +212,7 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         self.assertEqual(1, len(self._failures(base, head)))
 
     def test_unrelated_changes_pass(self):
-        """Ignore formatting, unused, retired, new and textless helpers and files without rows."""
+        """Ignore formatting, retired, new and textless helpers and files without rows."""
         base = _validation(REGEX_HELPER)
         heads = {
             "formatting": base.replace("=> Regex", "=>\n        // same check\n        Regex"),
@@ -181,12 +222,12 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         for name, head in heads.items():
             with self.subTest(name):
                 self.assertEqual([], self._failures(base, head))
+        with self.subTest("exception filter"):
+            handler = 'try { Run(); } catch (System.Exception) when (string.IsNullOrEmpty("%s")) { }'
+            self.assertEqual([], self._failures(*(_validation("", handler % value) for value in ("a", "b"))))
         with self.subTest("no string parameter"):
             fixture = "private static string CreateFixture() => \"%s\";"
             self.assertEqual([], self._failures(*(_validation(fixture % value, "Use(CreateFixture());") for value in ("a", "b"))))
-        with self.subTest("unused"):
-            unused = "private static bool Unused(string source) => %s;"
-            self.assertEqual([], self._failures(*(_validation(unused % value, "") for value in ("source.Length > 1", "true"))))
         with self.subTest("no rows"), tempfile.TemporaryDirectory() as directory:
             root = self._fixture(directory, base, base.replace('"class"', '".*"'))
             self.assertEqual([], _text_helper_failures(root, "HEAD", [{"file": ROW_FILE}], []))
@@ -206,6 +247,16 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
             self.assertEqual(1, code, output)
             self.assertIn("head_rows=1", output)
             self.assertIn("helper=ReadRequiredRepoText", output)
+
+    def test_a_reader_is_skipped_only_when_the_reader_rule_hashes_it(self):
+        """Keep a reader name covered when the reader rule did not parse its declaration in this file."""
+        base, head = (_validation(REGEX_HELPER.replace('"class"', value)) for value in ('"class"', '".*"'))
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(
+            reader_ratchet, "_discovered_readers", return_value=({}, frozenset({"HasClass"}))
+        ):
+            root, rows = self._fixture(directory, base, head), [{"file": ROW_FILE}]
+            self.assertEqual(1, len(_text_helper_failures(root, "HEAD", rows, rows)))
+            self.assertEqual([], _text_helper_failures(root, "HEAD", rows, rows, {(ROW_FILE, "HasClass")}))
 
     def test_only_an_exact_trusted_approval_clears_a_change(self):
         """Accept the approved digests from the base revision and nothing else."""
