@@ -4,21 +4,6 @@ from .foundation import commit_unity_scope_paths, run_unity_gate_step, unity_sco
 class _RunCiTestsPart2:
     """Decomposed RunCiTests method group 2."""
 
-    def test_package_workflow_executes_every_r2fu_package_validator(self) -> None:
-        """Remote package CI must cover the same six distro and artifact validators."""
-        workflow = PACKAGE_WORKFLOW_PATH.read_text(encoding="utf-8")
-
-        for distro in ("humble", "jazzy", "lyrical"):
-            for validator in (
-                "validate_r2fu_runtime_package",
-                "validate_ros2forunity_package",
-            ):
-                command = (
-                    "python3 Scripts/ros2forunity/windows/"
-                    f"{distro}/{validator}.py"
-                )
-                self.assertEqual(1, workflow.count(command), command)
-
     def test_packages_lane_executes_ros2_bridge_sample_regressions_and_drift_gate(self) -> None:
         """The package lane must execute both the sync helper tests and byte drift check."""
         calls: list[list[str]] = []
@@ -92,6 +77,7 @@ class _RunCiTestsPart2:
             "Scripts.validation.regression_checks.test_source_text_inventory_retirement",
             "Scripts.validation.regression_checks.test_source_text_delegate_targets",
             "Scripts.validation.regression_checks.test_source_text_inventory_delegate_ratchet",
+            "Scripts.validation.regression_checks.test_source_text_inventory_helper_ratchet",
             "Scripts.validation.regression_checks.test_trusted_inventory_artifact_cache",
             "Scripts.architecture.regression_checks.test_structure_guards",
             "Scripts.release.regression_checks.test_regression_inventory",

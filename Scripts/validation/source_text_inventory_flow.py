@@ -581,6 +581,22 @@ def _call_path_index(
             paths[target] += "|edges(" + digest + ")"
     return methods, paths
 
+def _is_harness_method(method: MethodInfo, masked: str) -> bool:
+    """Return whether the harness signature hashes this method's body."""
+    delegate_parameter = any(
+        _normalize_type(parameter).removeprefix("System.").startswith(("Action", "Func", "Predicate"))
+        for parameter in method.parameter_types
+    )
+    return bool(
+        method.name == "Check"
+        or method.name.startswith(("Assert", "Read", "Source", "Validate"))
+        or delegate_parameter
+        or re.search(
+            r"\b(?:Check|Contains|IndexOf|DoesNotContain|Assert\.(?:True|False|Contains|DoesNotContain)|Read[A-Za-z_]\w*|Source[A-Za-z_]\w*)\s*\(",
+            masked[method.body_start : method.body_end],
+        )
+    )
+
 def _validation_harness_signature(
     text: str,
     masked: str | None = None,
@@ -600,22 +616,7 @@ def _validation_harness_signature(
     for method in methods:
         if method.name in entrypoints and counts[method.name] == 1:
             continue
-        body = masked[method.body_start : method.body_end]
-        delegate_parameter = any(
-            _normalize_type(parameter).removeprefix("System.").startswith(
-                ("Action", "Func", "Predicate")
-            )
-            for parameter in method.parameter_types
-        )
-        if (
-            method.name != "Check"
-            and not method.name.startswith(("Assert", "Read", "Source", "Validate"))
-            and not delegate_parameter
-            and not re.search(
-                r"\b(?:Check|Contains|IndexOf|DoesNotContain|Assert\.(?:True|False|Contains|DoesNotContain)|Read[A-Za-z_]\w*|Source[A-Za-z_]\w*)\s*\(",
-                body,
-            )
-        ):
+        if not _is_harness_method(method, masked):
             continue
         pieces.append(_normalize_csharp_expression(method.signature + " " + text[method.body_start : method.body_end + 1]))
     method_names = {method.name for method in methods}

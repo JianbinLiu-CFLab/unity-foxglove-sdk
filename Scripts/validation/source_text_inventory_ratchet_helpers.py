@@ -330,7 +330,7 @@ def _load_ratchet_catalog(
         if key in seen:
             entry_errors.append(f"replacement {index} is duplicated")
         seen.add(key)
-        if entry["class"] not in {"A", "C", "READER", "HARNESS", "HARNESS_BLOB", "DELEGATE"}:
+        if entry["class"] not in {"A", "C", "READER", "HARNESS", "HARNESS_BLOB", "DELEGATE", "HELPER"}:
             entry_errors.append(f"replacement {index} has invalid class")
         if entry["class"] == "DELEGATE" and (
             not isinstance(entry["validation_flag"], str)

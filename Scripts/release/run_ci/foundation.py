@@ -209,6 +209,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.validation.regression_checks.test_source_text_inventory_retirement",
     "Scripts.validation.regression_checks.test_source_text_delegate_targets",
     "Scripts.validation.regression_checks.test_source_text_inventory_delegate_ratchet",
+    "Scripts.validation.regression_checks.test_source_text_inventory_helper_ratchet",
     "Scripts.validation.regression_checks.test_trusted_inventory_artifact_cache",
     "Scripts.architecture.regression_checks.test_structure_guards",
     "Scripts.release.regression_checks.test_regression_inventory",
