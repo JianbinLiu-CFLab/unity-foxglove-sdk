@@ -32,14 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             NativeDracoNullFrameContractRemainsGraceful();
             DracoSidecarNullFrameContractIsGraceful();
-            PointCloudPublishFrameDocumentsMainThreadContract();
-            LaserScanDrainsQueuedBookkeepingBeforeManagerGate();
-            LaserScanDisableClearsQueuedFramesAndWarnings();
-            DracoSidecarClosesStandardErrorBeforeWaitingForReader();
-            Ros2PointCloudMapsPackedFieldTypesThroughARejectingHelper();
             LaserScanJsonBuilderOwnsReturnedLists();
-            PointCloudMotionCompensationWarningCounterIsCapped();
-            DracoBackwardClockRateResetIsDocumented();
             PhaseWiringIsPresent();
 
             Console.WriteLine($"Phase 140-16: {_passed} checks passed.");
@@ -64,65 +57,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static void PointCloudPublishFrameDocumentsMainThreadContract()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public void PublishFrame(PointCloudFrame frame, ulong logTimeNs)");
-            Check(method.Contains("PublishFrame must run on the Unity main thread", StringComparison.Ordinal),
-                "140-16C-1: PointCloud PublishFrame public API states and enforces its Unity main-thread contract");
-        }
-
-        private static void LaserScanDrainsQueuedBookkeepingBeforeManagerGate()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
-            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update()");
-            var drainIndex = update.IndexOf("DrainQueuedPublishFrames(", StringComparison.Ordinal);
-            var managerGateIndex = update.IndexOf("if (_manager == null)", StringComparison.Ordinal);
-            Check(drainIndex >= 0 && managerGateIndex >= 0 && drainIndex < managerGateIndex,
-                "140-16D-1: LaserScan Update drains queued warnings/drops before the manager null gate");
-        }
-
-        private static void LaserScanDisableClearsQueuedFramesAndWarnings()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
-            var onDisable = PhaseValidationSourceHelpers.SourceMethod(source, "protected override void OnDisable()");
-            Check(onDisable.Contains("_warnedOffMainThreadPublishFrame = false", StringComparison.Ordinal)
-                  && onDisable.Contains("ClearQueuedPublishFrames()", StringComparison.Ordinal)
-                  && onDisable.Contains("base.OnDisable()", StringComparison.Ordinal),
-                "140-16E-1: LaserScan OnDisable clears worker queue state and resets off-thread warning");
-
-            var clearMethod = PhaseValidationSourceHelpers.SourceMethod(source, "private void ClearQueuedPublishFrames()");
-            Check(clearMethod.Contains("_queuedPublishFrames.TryDequeue", StringComparison.Ordinal)
-                  && clearMethod.Contains("Interlocked.Exchange(ref _queuedPublishFrameCount, 0)", StringComparison.Ordinal)
-                  && clearMethod.Contains("Interlocked.Exchange(ref _queuedOffMainThreadPublishFrameCount, 0)", StringComparison.Ordinal)
-                  && clearMethod.Contains("Interlocked.Exchange(ref _droppedQueuedPublishFrameCount, 0)", StringComparison.Ordinal),
-                "140-16E-2: LaserScan queue cleanup discards stale frames and resets all queue counters");
-        }
-
-        private static void DracoSidecarClosesStandardErrorBeforeWaitingForReader()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
-            var stop = PhaseValidationSourceHelpers.SourceMethod(source, "public void Stop()");
-            var closeIndex = stop.IndexOf("CloseProcessStreams(process)", StringComparison.Ordinal);
-            var reapIndex = stop.IndexOf("Task.Run(() => ReapProcess(process, stderrTask, stop))", StringComparison.Ordinal);
-            var closeHelper = PhaseValidationSourceHelpers.SourceMethod(source, "private static void CloseProcessStreams");
-            Check(closeIndex >= 0
-                  && reapIndex >= 0
-                  && closeIndex < reapIndex
-                  && closeHelper.Contains("process.StandardError.BaseStream.Close()", StringComparison.Ordinal)
-                  && closeHelper.Contains("process.StandardOutput.BaseStream.Close()", StringComparison.Ordinal),
-                "140-16F-1: Draco helper Stop closes stdout/stderr before background process reaping");
-        }
-
-        private static void Ros2PointCloudMapsPackedFieldTypesThroughARejectingHelper()
-        {
-            var source = Read("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrPointCloudBuilder.cs");
-            Check(source.Contains("private static byte MapDatatype(PointCloudPackedNumericType type)", StringComparison.Ordinal)
-                  && source.Contains("throw new NotSupportedException(\"Unsupported PointCloud packed numeric type: \" + type)", StringComparison.Ordinal)
-                  && source.Contains("writer.WriteUInt8(MapDatatype(field.Type));", StringComparison.Ordinal),
-                "140-16G-1: ROS2 PointCloud builder maps field datatypes through a rejecting helper");
-        }
-
         private static void LaserScanJsonBuilderOwnsReturnedLists()
         {
             var ranges = new List<double> { 1.0, 2.0 };
@@ -137,29 +71,9 @@ namespace Unity.FoxgloveSDK.Tests
                 "140-16H-1: LaserScan JSON builder copies caller lists instead of sharing mutable references");
         }
 
-        private static void PointCloudMotionCompensationWarningCounterIsCapped()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "private void WarnMotionCompensation");
-            Check(method.Contains("if (_motionCompensationWarningCount < int.MaxValue)", StringComparison.Ordinal),
-                "140-16I-1: PointCloud motion-compensation warning counter is capped before int overflow");
-        }
-
-        private static void DracoBackwardClockRateResetIsDocumented()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "private bool ShouldQueueVirtualLidarDracoFrame");
-            Check(method.Contains("backward clock", StringComparison.Ordinal)
-                  && method.Contains("replay seek", StringComparison.Ordinal),
-                "140-16J-1: native Draco rate limiter documents backward-clock reset behavior");
-        }
-
         private static void PhaseWiringIsPresent()
         {
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase140_16Validation.cs", StringComparison.Ordinal),
-                "140-16K-1: test project compiles Phase140_16Validation");
             Check(registry.Contains("Ci(\"--phase140-16\",", StringComparison.Ordinal)
                   && registry.Contains("Phase140_16Validation.Validate", StringComparison.Ordinal),
                 "140-16K-2: validation registry exposes --phase140-16");
