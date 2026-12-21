@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ProbeTestPath = "Scripts/smoke/ros2/regression_checks/test_smoke_probe_and_msgpack_contracts.py";
         private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_smoke_probe_and_msgpack_contracts";
-        private const string ProbeTestSha256 = "22fb8103084b24e902815431aa66c651da14c83fdba0c8bc92b2c94f5abf24ea";
+        private const string ProbeTestSha256 = "1e88e0278997a2504dbe25016f52d9ed1fbedc922c302e8c5822768bda713a12";
 
         private static readonly string[] EditorR2fuSymbols = { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
         private static readonly string[] PlayerR2fuSymbols = { "UNITY_STANDALONE_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
