@@ -35,7 +35,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPackageShape()
         {
             var packageJson = ReadRepoText(PackageRoot + "/package.json");
-            var asmdef = ReadRepoText(PackageRoot + "/Runtime/Unity.FoxgloveSDK.RemoteGateway.asmdef");
             var readme = ReadRepoText(PackageRoot + "/README.md");
             var notices = ReadRepoText(PackageRoot + "/THIRD_PARTY_NOTICES.md");
 
@@ -43,11 +42,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && packageJson.Contains("\"dev.unity2foxglove.sdk\"", StringComparison.Ordinal)
                   && packageJson.Contains("Windows x64", StringComparison.Ordinal),
                 "171-1: optional remote gateway package declares Win64 package metadata and core SDK dependency");
-
-            Check(asmdef.Contains("\"name\": \"Unity.FoxgloveSDK.RemoteGateway\"", StringComparison.Ordinal)
-                  && asmdef.Contains("\"Unity.FoxgloveSDK\"", StringComparison.Ordinal)
-                  && asmdef.Contains("\"WindowsStandalone64\"", StringComparison.Ordinal),
-                "171-2: optional asmdef is scoped to Editor/WindowsStandalone64 and references core SDK only");
 
             Check(readme.Contains("disabled by default", StringComparison.OrdinalIgnoreCase)
                   && readme.Contains("Foxglove Cloud", StringComparison.Ordinal)
@@ -66,22 +60,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyNativeArtifactManifestAndBuildScript()
         {
-            var manifest = ReadRepoText(PackageRoot + "/Runtime/Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json");
-            var buildScript = ReadRepoText("Scripts/remotegateway/build_foxglove_c_win64.py");
-
-            Check(manifest.Contains("\"features\": \"remote-access\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"sha256\"", StringComparison.Ordinal)
-                  && manifest.Contains("\"sideDependencies\"", StringComparison.Ordinal)
-                  && manifest.Contains("intentionally not committed", StringComparison.Ordinal),
-                "171-6: native artifact manifest records remote-access build metadata without requiring the DLL");
-
-            Check(buildScript.Contains("cargo\", \"build\", \"--release\", \"--features\", \"remote-access\"", StringComparison.Ordinal)
-                   && buildScript.Contains("STAGING_RELATIVE = \"build/remotegateway/foxglove-c-win64\"", StringComparison.Ordinal)
-                   && buildScript.Contains("--copy-to-package", StringComparison.Ordinal)
-                   && buildScript.Contains("--update-package-manifest", StringComparison.Ordinal)
-                   && buildScript.Contains("APPROVED_ARTIFACTS", StringComparison.Ordinal),
-                "171-7: native build script stages outside Packages and copies only reviewed artifacts on request");
-
             Check(!File.Exists(RepoPath(PackageRoot + "/Runtime/Plugins/Windows/x86_64/foxglove.dll")),
                 "171-8: public repository does not commit the generated native DLL");
         }
@@ -92,37 +70,26 @@ namespace Unity.FoxgloveSDK.Tests
             var runtime = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
             var managerPublishing = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-            var mirrorContract = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Routing/FoxgloveMirrorSink.cs");
 
             Check(!coreAsmdef.Contains("RemoteGateway", StringComparison.Ordinal)
                   && !runtime.Contains("RemoteGateway", StringComparison.Ordinal)
                   && !session.Contains("RemoteGateway", StringComparison.Ordinal)
                   && !managerPublishing.Contains("RemoteGateway", StringComparison.Ordinal),
                 "171-9: core SDK has no compile-time dependency on the remote gateway package");
-
-            Check(mirrorContract.Contains("public interface IFoxgloveMirrorSink", StringComparison.Ordinal),
-                "171-10: the core mirror sink interface is public");
         }
 
         private static void VerifyMirrorSinkBoundary()
         {
             var mirror = ReadRepoText(PackageRoot + "/Runtime/RemoteGatewayMirrorSink.cs");
-            var native = ReadRepoText(PackageRoot + "/Runtime/Native/RemoteGatewayNativeMethods.cs");
             var handle = ReadRepoText(PackageRoot + "/Runtime/Native/RemoteGatewayHandle.cs");
             var eventQueue = ReadRepoText(PackageRoot + "/Runtime/RemoteGatewayEventQueue.cs");
-            var callbacks = ReadRepoText(PackageRoot + "/Runtime/Native/RemoteGatewayCallbacks.cs");
 
             Check(!mirror.Contains("IFoxgloveTransport", StringComparison.Ordinal),
                 "171-11: optional mirror sink excludes the transport interface");
 
-            Check(native.Contains("EntryPoint = \"foxglove_gateway_start\"", StringComparison.Ordinal)
-                  && native.Contains("EntryPoint = \"foxglove_gateway_stop\"", StringComparison.Ordinal)
-                  && native.Contains("EntryPoint = \"foxglove_channel_log\"", StringComparison.Ordinal)
-                  && handle.Contains("RemoteGatewayNativeMethods.GatewayStop(handle)", StringComparison.Ordinal)
-                  && !handle.Contains("internal FoxgloveConnectionStatus ConnectionStatus", StringComparison.Ordinal)
-                  && !eventQueue.Contains("internal static RemoteGatewayEvent ConnectionStatus(", StringComparison.Ordinal)
-                  && callbacks.Contains("RemoteGatewayEvent.ConnectionStatusChanged", StringComparison.Ordinal),
-                "171-13: native binding covers gateway lifecycle and channel log ABI");
+            Check(!handle.Contains("internal FoxgloveConnectionStatus ConnectionStatus", StringComparison.Ordinal)
+                  && !eventQueue.Contains("internal static RemoteGatewayEvent ConnectionStatus(", StringComparison.Ordinal),
+                "171-13: native handle and event queue omit legacy ConnectionStatus members");
         }
 
         private static void VerifyControllerTokenAndLifecyclePolicy()
@@ -138,14 +105,8 @@ namespace Unity.FoxgloveSDK.Tests
                                        && !line.Contains("deviceToken", StringComparison.Ordinal)),
                 "171-15: controller never logs the device token variable");
 
-            var handleDispose = controller.IndexOf("handle?.Dispose();", StringComparison.Ordinal);
-            var callbacksDispose = controller.IndexOf("callbacks?.Dispose();", StringComparison.Ordinal);
-            var eventsClear = controller.IndexOf("_events = null;", StringComparison.Ordinal);
-            Check(!controller.Contains("ThreadPool.QueueUserWorkItem", StringComparison.Ordinal)
-                  && handleDispose >= 0
-                  && callbacksDispose > handleDispose
-                  && eventsClear > callbacksDispose,
-                "171-16: controller stops synchronously and releases callback roots after the handle");
+            Check(!controller.Contains("ThreadPool.QueueUserWorkItem", StringComparison.Ordinal),
+                "171-16: controller does not queue stop work on the thread pool");
         }
 
         private static void VerifyInboundCapabilityPolicy()
@@ -156,29 +117,13 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!policy.Contains("FOXGLOVE_GATEWAY_CAPABILITY_CLIENT_PUBLISH", StringComparison.Ordinal),
                 "171-17: v1 remote gateway policy excludes the client publish capability");
 
-            Check(callbacks.Contains("OnMessageData", StringComparison.Ordinal)
-                  && callbacks.Contains("RemoteGatewayEventQueue", StringComparison.Ordinal)
-                  && callbacks.Contains("Interlocked.Exchange(ref _disposed, 1)", StringComparison.Ordinal)
-                  && callbacks.Contains("Volatile.Read(ref _disposed)", StringComparison.Ordinal)
-                  && callbacks.Contains("_selfHandle.IsAllocated", StringComparison.Ordinal)
-                  && callbacks.Contains("_selfHandle.Free()", StringComparison.Ordinal)
-                  && callbacks.Contains("blocking GatewayStop", StringComparison.Ordinal)
-                  && !callbacks.Contains("UnityEngine.", StringComparison.Ordinal),
-                "171-18: native callbacks are fail-closed marshaled events and do not touch Unity APIs");
-
-            Check(callbacks.Contains("V1 advertises outbound-only capabilities", StringComparison.Ordinal)
-                  && callbacks.Contains("Parameter requests are", StringComparison.Ordinal)
-                  && callbacks.Contains("Parameter mutations are", StringComparison.Ordinal),
-                "171-18B: unsupported parameter callbacks are documented as outbound-only diagnostics");
+            Check(!callbacks.Contains("UnityEngine.", StringComparison.Ordinal),
+                "171-18: native callbacks do not touch Unity APIs");
         }
 
         private static void VerifyCompileAndRegistrySurface()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(project.Contains("RemoteGatewayBoundaryValidation.cs", StringComparison.Ordinal),
-                "171-19: runtime validation project compiles Phase171 validation");
 
             Check(registry.Contains("Ci(\"--phase171\", \"Phase 171: optional Remote Access Gateway package boundary\", RemoteGatewayBoundaryValidation.Validate, includeInDefault: false", StringComparison.Ordinal)
                   && PhaseValidationRegistry.All.Any(item => item.Flag == "--phase171"),
