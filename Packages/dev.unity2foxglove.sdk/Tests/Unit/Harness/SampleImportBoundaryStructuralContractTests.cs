@@ -120,7 +120,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(GetMethod(pcClass, "Awake").DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "_points" && a.Right.ToString() == "new Transform[_pointCount]");
             Assert.DoesNotContain(GetMethod(pcClass, "Update").DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                oc => oc.Type.ToString() == "GameObject");
+                oc => oc.Type.ToString() == "GameObject"
+                      || oc.Type.ToString().EndsWith(".GameObject", StringComparison.Ordinal));
 
             var mouseInputSys = ParseCSharp(FullDemoScripts + "/MouseDragCube.cs", "ENABLE_INPUT_SYSTEM");
             var mouseLegacy = ParseCSharp(FullDemoScripts + "/MouseDragCube.cs", "ENABLE_LEGACY_INPUT_MANAGER");

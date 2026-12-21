@@ -287,7 +287,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(tryRegCall.Ancestors().OfType<IfStatementSyntax>(),
                 s => SyntaxFactory.AreEquivalent(
                     s.Condition,
-                    SyntaxFactory.ParseExpression("Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene)")));
+                    SyntaxFactory.ParseExpression("Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene)"))
+                     && s.Statement.Span.Contains(tryRegCall.Span));
 
             var backendRoot = ParseCSharp(NativeDir + "/FoxRun/Ros2ForUnityFoxRunInboundBackend.cs", ParseMode.WindowsEditor);
             var backendRegister = Assert.Single(backendRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
