@@ -154,7 +154,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "Buffer.BlockCopy"
                     && inv.ArgumentList.Arguments.Count == 5
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "frame"
-                    && inv.ArgumentList.Arguments[2].Expression.ToString() == "copy");
+                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "0"
+                    && inv.ArgumentList.Arguments[2].Expression.ToString() == "copy"
+                    && inv.ArgumentList.Arguments[3].Expression.ToString() == "0"
+                    && inv.ArgumentList.Arguments[4].Expression.ToString() == "frame.Length");
             var openReader = RequireMethod(openWorker, "RunStdoutReaderForSession");
             Assert.Contains(openReader.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "header"
