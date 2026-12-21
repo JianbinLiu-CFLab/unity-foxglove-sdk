@@ -83,14 +83,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var setupDrawer = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityManagerSetupDrawer.cs", R2fuEditorSymbols);
             Assert.Contains("IFoxRunManagerSetupDrawer", CollectIdentifiers(setupDrawer));
-            Assert.Contains(setupDrawer.DescendantNodes().OfType<CatchClauseSyntax>(),
-                c => c.Declaration != null
+            var exitCatch = setupDrawer.DescendantNodes().OfType<CatchClauseSyntax>()
+                .FirstOrDefault(c => c.Declaration != null
                     && c.Declaration.Type.ToString() == "Exception"
-                    && c.Declaration.Identifier.ValueText == "exception");
-            Assert.Contains(setupDrawer.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.IsExpression)
-                    && b.Left.ToString() == "exception"
-                    && b.Right.ToString() == "ExitGUIException");
+                    && c.Declaration.Identifier.ValueText == "exception"
+                    && c.Filter != null);
+            Assert.NotNull(exitCatch);
+            var exitConjuncts = FlattenTopLevelLogicalAnd(exitCatch.Filter.FilterExpression);
+            Assert.Contains(exitConjuncts, expr =>
+                expr is PrefixUnaryExpressionSyntax notExpr
+                && notExpr.IsKind(SyntaxKind.LogicalNotExpression)
+                && UnwrapParentheses(notExpr.Operand) is BinaryExpressionSyntax isExpr
+                && isExpr.IsKind(SyntaxKind.IsExpression)
+                && isExpr.Left.ToString() == "exception"
+                && isExpr.Right.ToString() == "ExitGUIException");
             AssertMemberAccess(setupDrawer, "MessageType", "Warning");
 
             var drawerRegistry = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxRunTransportProviderDrawerRegistry.cs", null);
@@ -221,6 +227,38 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             Assert.Contains(root.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 ma => ma.Expression.ToString() == target && ma.Name.Identifier.ValueText == member);
+        }
+
+        private static List<ExpressionSyntax> FlattenTopLevelLogicalAnd(ExpressionSyntax expr)
+        {
+            var result = new List<ExpressionSyntax>();
+            var stack = new Stack<ExpressionSyntax>();
+            stack.Push(expr);
+            while (stack.Count > 0)
+            {
+                var cur = UnwrapParentheses(stack.Pop());
+                if (cur is BinaryExpressionSyntax bin && bin.IsKind(SyntaxKind.LogicalAndExpression))
+                {
+                    stack.Push(bin.Right);
+                    stack.Push(bin.Left);
+                }
+                else
+                {
+                    result.Add(cur);
+                }
+            }
+
+            return result;
+        }
+
+        private static ExpressionSyntax UnwrapParentheses(ExpressionSyntax expr)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+            {
+                expr = paren.Expression;
+            }
+
+            return expr;
         }
 
         private static bool IsStringLiteral(ExpressionSyntax expr, string expected)

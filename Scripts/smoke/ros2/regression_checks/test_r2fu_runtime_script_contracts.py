@@ -64,6 +64,22 @@ def _all_identifiers(trees: list[ast.Module]) -> set[str]:
     return names
 
 
+def _path_div_parts(node: ast.AST) -> list[str] | None:
+    """Flatten a pathlib '/' expression starting at a Name into ordered segment names."""
+    parts: list[str] = []
+    cur = node
+    while isinstance(cur, ast.BinOp) and isinstance(cur.op, ast.Div):
+        if not isinstance(cur.right, ast.Constant) or not isinstance(cur.right.value, str):
+            return None
+        parts.append(cur.right.value)
+        cur = cur.left
+    if not isinstance(cur, ast.Name):
+        return None
+    parts.append(cur.id)
+    parts.reverse()
+    return parts
+
+
 class R2fuRuntimeScriptContractTests(unittest.TestCase):
     """Verify structural contracts for Humble, Jazzy, and Lyrical build and smoke scripts."""
 
@@ -153,7 +169,11 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
             self.assertIn(fn, funcs, f"Missing smoke function {fn!r}")
         imported_rviz = any(
             isinstance(node, ast.Import)
-            and any(alias.name == "phase138u_lidar_deskew_rviz2_acceptance" for alias in node.names)
+            and any(
+                alias.name == "phase138u_lidar_deskew_rviz2_acceptance"
+                and alias.asname == "phase138u"
+                for alias in node.names
+            )
             for tree in smoke
             for node in ast.walk(tree)
         )
@@ -275,8 +295,27 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
         )
         env_strings = _string_constants(ros2_env)
         self.assertIn("QT_QPA_PLATFORM_PLUGIN_PATH", env_strings)
-        self.assertIn("Library", env_strings)
-        self.assertIn("plugins", env_strings)
+        rviz_env = _parse_module("Scripts/smoke/ros2/_ros2_windows_env/rviz.py")
+        candidate_assigns = [
+            node
+            for node in ast.walk(rviz_env)
+            if isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id == "qt_plugin_candidates"
+        ]
+        self.assertEqual(len(candidate_assigns), 1)
+        self.assertIsInstance(candidate_assigns[0].value, ast.Tuple)
+        actual_candidates = [_path_div_parts(elt) for elt in candidate_assigns[0].value.elts]
+        self.assertEqual(
+            actual_candidates,
+            [
+                ["pixi", "Library", "lib", "qt6", "plugins"],
+                ["pixi", "Library", "plugins"],
+                ["pixi", "Library", "bin", "plugins"],
+                ["pixi", "Lib", "site-packages", "PyQt5", "Qt5", "plugins"],
+            ],
+        )
         has_humble_in_root = any(
             isinstance(node, ast.Compare)
             and isinstance(node.left, ast.Constant)

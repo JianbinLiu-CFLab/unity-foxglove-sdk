@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_r2fu_runtime_script_contracts.py";
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_runtime_script_contracts";
-        private const string ScriptTestSha256 = "dda2c6f0bead5c0711181d1d05ea515973b8b767400769a2895c932299c52744";
+        private const string ScriptTestSha256 = "0b82bc9fe9ad48cf15254001284b643ef266e678e17db39dfd2188930380edb4";
 
         private const string JazzyExpectedSha = "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d";
         private const string AdapterPackage = "Packages/dev.unity2foxglove.ros2forunity";
@@ -196,9 +196,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(token, compIds);
             }
             Assert.Contains(lyricalComp.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "instances.Add" && inv.ArgumentList.Arguments.Count == 1);
+                inv => inv.Expression.ToString() == "instances.Add"
+                    && inv.ArgumentList.Arguments.Count == 1
+                    && inv.ArgumentList.Arguments[0].Expression.IsKind(SyntaxKind.ThisExpression));
             Assert.Contains(lyricalComp.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "instances.Remove" && inv.ArgumentList.Arguments.Count == 1);
+                inv => inv.Expression.ToString() == "instances.Remove"
+                    && inv.ArgumentList.Arguments.Count == 1
+                    && inv.ArgumentList.Arguments[0].Expression.IsKind(SyntaxKind.ThisExpression));
             var awake = RequireMethod(lyricalComp, "Awake");
             Assert.Contains(awake.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "ROS2ForUnity.PrewarmUnityMainThreadPaths");
@@ -244,6 +248,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(token, bridgeIds);
             }
+            var onPackedFrame = RequireMethod(bridge, "OnPackedPointCloudFrameReady");
+            Assert.Contains(onPackedFrame.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "UpdateZenohBackpressure"
+                    && inv.ArgumentList.Arguments.Count == 1
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "publishMs");
             var bridgeStrings = CollectStrings(bridge);
             RequireLiteralPresent(bridgeStrings, "RMW_IMPLEMENTATION");
             RequireLiteralPresent(bridgeStrings, "zenohBackpressureSkip");
