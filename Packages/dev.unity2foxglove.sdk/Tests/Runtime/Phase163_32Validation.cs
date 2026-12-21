@@ -91,6 +91,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void LyricalRuntimeDoesNotRestartAfterSharedShutdown()
         {
+            var runtime = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
+            var completeShutdown = ExtractCSharpMethod(runtime, "CompleteShutdownShared");
+
+            Check(completeShutdown.Contains("ROS2UnityComponent.StopAllExecutorsForRosShutdown()", StringComparison.Ordinal)
+                  && completeShutdown.Contains("CompleteNativeShutdownLocked();", StringComparison.Ordinal)
+                  && runtime.Contains("TryReleaseNativeContextLocked", StringComparison.Ordinal),
+                "163-32E-1: Lyrical runtime stops component executors before shared ROS2 shutdown");
         }
 
         private static void LyricalZenohPlayModeRequiresRunningRouter()
