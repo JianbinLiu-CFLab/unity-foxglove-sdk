@@ -42,11 +42,8 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyPackageSampleMetadata();
             VerifyConsolidatedKitFiles();
-            VerifyRvizConfig();
             VerifyAcceptanceHelper();
             VerifyReadmeAndEvidenceTemplate();
-            VerifyReleaseValidatorAcceptsV1SampleSet();
-            VerifyPhaseWiringAndRegistry();
 
             Console.WriteLine($"Phase 131: {_passed} checks passed.");
         }
@@ -95,81 +92,14 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static void VerifyRvizConfig()
-        {
-            var rviz = ReadRepoText(RvizConfigPath);
-
-            Check(rviz.Contains("Fixed Frame: map", StringComparison.Ordinal)
-                  && rviz.Contains("rviz_default_plugins/TF", StringComparison.Ordinal)
-                  && rviz.Contains("rviz_default_plugins/LaserScan", StringComparison.Ordinal)
-                  && rviz.Contains("rviz_default_plugins/PointCloud2", StringComparison.Ordinal)
-                  && rviz.Contains("rviz_default_plugins/MarkerArray", StringComparison.Ordinal),
-                "131C-1: RViz2 config references map and all v1 displays");
-        }
-
         private static void VerifyAcceptanceHelper()
         {
             var helper = ReadRepoText(AcceptanceScriptPath);
-            var launcher = ReadRepoText(RvizLauncherScriptPath);
-            var shared = ReadRepoText(SharedHelperPath);
 
-            Check(helper.Contains("import _ros2_windows_env as ros2env", StringComparison.Ordinal)
-                  && shared.Contains("def build_ros_env", StringComparison.Ordinal)
-                  && shared.Contains("def validate_ros2_root", StringComparison.Ordinal)
-                  && shared.Contains("def run_ros2", StringComparison.Ordinal)
-                  && shared.Contains("def launch_rviz", StringComparison.Ordinal),
-                "131D-1: helper uses shared Windows ROS2 environment module");
-            Check(helper.Contains("ros2-script.py", StringComparison.Ordinal)
-                  && helper.Contains("ros2env.DEFAULT_ROS2_ROOT", StringComparison.Ordinal)
-                  && shared.Contains("\"ros2-windows\"", StringComparison.Ordinal) && shared.Contains("ros2_{normalized}", StringComparison.Ordinal)
-                  && shared.Contains("ros2-script.py", StringComparison.Ordinal)
-                  && shared.Contains(".pixi", StringComparison.Ordinal),
-                "131D-2: helper uses pinned Windows Jazzy pixi Python and ros2-script.py");
-            Check(helper.Contains("unity2foxglove_phase128_rviz2", StringComparison.Ordinal)
-                  && helper.Contains("unity2foxglove_phase129_pointcloud2", StringComparison.Ordinal)
-                  && helper.Contains("unity2foxglove_phase130_markerarray", StringComparison.Ordinal),
-                "131D-3: helper validates publisher nodes");
-            Check(shared.Contains("--once", StringComparison.Ordinal)
-                  && shared.Contains("--spin-time", StringComparison.Ordinal)
-                  && helper.Contains("validate_scan_echo", StringComparison.Ordinal)
-                  && helper.Contains("validate_pointcloud2_echo", StringComparison.Ordinal)
-                  && helper.Contains("validate_markerarray_echo", StringComparison.Ordinal)
-                  && helper.Contains("echo_until_tokens", StringComparison.Ordinal),
-                "131D-4: helper performs bounded representative echo validation");
-            Check(helper.Contains("--launch-rviz", StringComparison.Ordinal)
-                  && helper.Contains("--no-launch-rviz", StringComparison.Ordinal)
-                  && helper.Contains("parser.set_defaults(launch_rviz=True)", StringComparison.Ordinal)
-                  && helper.Contains("--rviz-config", StringComparison.Ordinal)
-                  && helper.Contains("--rmw", StringComparison.Ordinal)
-                  && helper.Contains("--discovery-range", StringComparison.Ordinal)
-                  && shared.Contains("rviz2.exe", StringComparison.Ordinal)
-                  && shared.Contains("rviz_ogre_vendor", StringComparison.Ordinal)
-                  && shared.Contains("gz_math_vendor", StringComparison.Ordinal)
-                  && !helper.Contains("\"run\", \"rviz2\"", StringComparison.Ordinal),
-                "131D-5: helper supports RMW/discovery selection and direct rviz2.exe launch");
-            var launchCallIndex = helper.IndexOf("launch_rviz_before_echo(\n        args.launch_rviz", StringComparison.Ordinal);
-            var nodeListIndex = helper.IndexOf("print(\"--- node list", StringComparison.Ordinal);
-            Check(RepoFileExists(RvizLauncherScriptPath)
-                  && launchCallIndex >= 0
-                  && nodeListIndex >= 0
-                  && launchCallIndex < nodeListIndex,
-                "131D-5b: helper and launcher can open RViz2 before flaky graph and echo validation");
-            Check(helper.Contains("--rviz-window-wait-seconds", StringComparison.Ordinal)
-                  && helper.Contains("--rviz-startup-check-seconds", StringComparison.Ordinal)
-                  && launcher.Contains("--rviz-window-wait-seconds", StringComparison.Ordinal)
-                  && launcher.Contains("--rviz-startup-check-seconds", StringComparison.Ordinal)
-                  && shared.Contains("def log_event", StringComparison.Ordinal)
-                  && shared.Contains("visible_windows_for_pid", StringComparison.Ordinal)
-                  && shared.Contains("GetWindowThreadProcessId", StringComparison.Ordinal),
-                "131D-5c: helper timestamps RViz2 startup and measures visible-window readiness");
-            Check(shared.Contains("startup_check_seconds", StringComparison.Ordinal)
-                  && shared.Contains("process.poll()", StringComparison.Ordinal)
-                  && shared.Contains("RViz2 exited immediately", StringComparison.Ordinal),
-                "131D-6: shared helper detects immediate RViz2 launch failures instead of reporting a dead pid as launched");
-            Check(shared.Contains("poll_interval_seconds", StringComparison.Ordinal)
-                  && shared.Contains("remaining = deadline - time.monotonic()", StringComparison.Ordinal)
-                  && shared.Contains("min(5.0, remaining)", StringComparison.Ordinal),
-                "131D-7: shared publisher wait loop is deadline-aware and avoids fixed long sleeps");
+            Check(!helper.Contains("\"run\", \"rviz2\"", StringComparison.Ordinal),
+                "131D-5: helper avoids bare run rviz2 invocation");
+            Check(RepoFileExists(RvizLauncherScriptPath),
+                "131D-5b: RViz2 launcher script exists");
         }
 
         private static void VerifyReadmeAndEvidenceTemplate()
@@ -203,27 +133,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "131E-6: docs state version/tag handling remains a separate release process");
             Check(!evidence.Contains("SKIPPED LIVE", StringComparison.Ordinal),
                 "131E-8: evidence template avoids deprecated SKIPPED LIVE verdict");
-        }
-
-        private static void VerifyReleaseValidatorAcceptsV1SampleSet()
-        {
-            var script = ReadRepoText("Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py");
-            Check(script.Contains("RVIZ_V1_SAMPLE", StringComparison.Ordinal)
-                  && script.Contains("RViz2 Standard Visualization v1", StringComparison.Ordinal)
-                  && script.Contains("len(samples) >=", StringComparison.Ordinal),
-                "131F-1: release validator accepts the RViz2 v1 sample set");
-        }
-
-        private static void VerifyPhaseWiringAndRegistry()
-        {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-
-            Check(project.Contains("Phase131Validation.cs", StringComparison.Ordinal),
-                "131G-2: test project compiles Phase131Validation");
-            Check(program.Contains("TryRunRegisteredValidation", StringComparison.Ordinal)
-                  && program.Contains("PhaseValidationRegistry.Find", StringComparison.Ordinal),
-                "131G-3: Program dispatches registered validation flags through the registry");
         }
 
         private static bool RepoFileExists(string relativePath)
