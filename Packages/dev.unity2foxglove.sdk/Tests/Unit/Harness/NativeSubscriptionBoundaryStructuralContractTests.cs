@@ -228,6 +228,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("ReadGeneration", hubIds);
             Assert.Contains("GetDiagnosticSnapshots", CollectMethodNames(hubTree));
             Assert.Contains("FoxRunRos2SourceDiscovery", hubIds);
+            foreach (var tree in new[] { hubTree, hubScanTree, hubBindTree, hubLifeTree })
+            {
+                Assert.DoesNotContain(tree.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                    m => m.Expression.ToString() == "exception" && m.Name.Identifier.ValueText == "Message");
+            }
 
             var ensureNode = FindMethod(hubScanTree, "TryEnsureNodeOwner");
             Assert.Contains(ensureNode.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
@@ -404,6 +409,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("MaximumMarkersPerEnable", probeIds);
             Assert.Contains("CanEmitMarker", CollectPropertyNames(probeEditor));
             Assert.Contains("_evidenceComplete", probeIds);
+            Assert.DoesNotContain("_lastObservedValue", probeIds);
             Assert.Contains("TryCompleteArmedBurstAttempt", probeIds);
             var tryCompleteBurst = FindMethod(probeEditor, "TryCompleteArmedBurstAttempt");
             var epochGuardIf = tryCompleteBurst.DescendantNodes().OfType<IfStatementSyntax>()
@@ -510,6 +516,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("Ready", emitReadyIds);
             Assert.Contains("Receiving", emitReadyIds);
             Assert.Contains("_readyMarkerEmitted", emitReadyIds);
+            var readyStateSkipIf = emitReady.DescendantNodes().OfType<IfStatementSyntax>()
+                .FirstOrDefault(s =>
+                    s.Statement.DescendantNodesAndSelf().OfType<ContinueStatementSyntax>().Any()
+                    && FlattenTopLevelLogicalOr(s.Condition).Any(d =>
+                        d is BinaryExpressionSyntax andExpr
+                        && andExpr.IsKind(SyntaxKind.LogicalAndExpression)
+                        && andExpr.Left is BinaryExpressionSyntax neqReady
+                        && neqReady.IsKind(SyntaxKind.NotEqualsExpression)
+                        && neqReady.Left.ToString() == "snapshot.State"
+                        && neqReady.Right.ToString() == "FoxRunRos2SubscriptionBindingState.Ready"
+                        && andExpr.Right is BinaryExpressionSyntax neqReceiving
+                        && neqReceiving.IsKind(SyntaxKind.NotEqualsExpression)
+                        && neqReceiving.Left.ToString() == "snapshot.State"
+                        && neqReceiving.Right.ToString() == "FoxRunRos2SubscriptionBindingState.Receiving"));
+            Assert.NotNull(readyStateSkipIf);
+            var observeString = FindMethod(acceptanceTree, "ObserveString");
+            Assert.Contains(observeString.DescendantNodes().OfType<IfStatementSyntax>(),
+                s => s.Condition is BinaryExpressionSyntax orCond
+                    && orCond.IsKind(SyntaxKind.LogicalOrExpression)
+                    && orCond.Right is BinaryExpressionSyntax eqSeq
+                    && eqSeq.IsKind(SyntaxKind.EqualsExpression)
+                    && eqSeq.Left.ToString() == "sequence"
+                    && eqSeq.Right.ToString() == "total - 1"
+                    && s.Statement.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>()
+                        .Any(inv => inv.Expression.ToString() == "EmitAppliedMarker"));
+            var matchesPlayerString = FindMethod(acceptanceTree, "MatchesPlayerString");
+            Assert.Contains(matchesPlayerString.DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                b => b.IsKind(SyntaxKind.EqualsExpression)
+                    && b.Left.ToString() == "sequence"
+                    && b.Right.ToString() == "total - 1");
             var onEnable = FindMethod(acceptanceTree, "OnEnable");
             Assert.Contains(onEnable.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
@@ -557,6 +593,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(id, acceptanceIds);
             }
+            Assert.DoesNotContain("CreateNode", acceptanceIds);
 
             var builderTree = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase179AcceptancePlayerBuilder.cs", R2fuEditorSymbols);
             var builderIds = CollectIdentifiers(builderTree);
@@ -591,6 +628,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var builderStrings = CollectStringLiterals(builderTree);
             Assert.Contains(builderStrings, s => s.Contains("Refusing to overwrite", StringComparison.Ordinal));
             Assert.Contains(builderStrings, s => s.Contains("Phase179FoxRunRos2NativeSubscribe.exe", StringComparison.Ordinal));
+            Assert.DoesNotContain(builderTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "AssetDatabase.ImportAsset"
+                    && inv.ArgumentList.Arguments.Count >= 1
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "assetPath");
+        }
+
+        private static List<ExpressionSyntax> FlattenTopLevelLogicalOr(ExpressionSyntax expr)
+        {
+            var result = new List<ExpressionSyntax>();
+            var stack = new Stack<ExpressionSyntax>();
+            stack.Push(expr);
+            while (stack.Count > 0)
+            {
+                var cur = stack.Pop();
+                while (cur is ParenthesizedExpressionSyntax paren)
+                    cur = paren.Expression;
+                if (cur is BinaryExpressionSyntax bin && bin.IsKind(SyntaxKind.LogicalOrExpression))
+                {
+                    stack.Push(bin.Right);
+                    stack.Push(bin.Left);
+                }
+                else
+                {
+                    result.Add(cur);
+                }
+            }
+            return result;
         }
 
         private static string RepoRoot()
