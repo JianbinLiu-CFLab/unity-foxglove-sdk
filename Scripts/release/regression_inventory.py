@@ -102,6 +102,7 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
         "Scripts.smoke.ros2.regression_checks.test_phase138u_followup",
         "Scripts.smoke.ros2.regression_checks.test_pointcloud_qos_and_publish_panel_contracts",
         "Scripts.smoke.ros2.regression_checks.test_r2fu_builder_and_ci_contracts",
+        "Scripts.smoke.ros2.regression_checks.test_r2fu_runtime_script_contracts",
         "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts",
         "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts",
         "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts",
