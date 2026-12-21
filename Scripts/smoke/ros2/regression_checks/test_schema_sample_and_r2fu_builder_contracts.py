@@ -305,6 +305,10 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
         extract_fn = _find_function(extract_mod, "extract_runtime")
         self.assertIsNotNone(extract_fn)
         self.assertIn(
+            "relative = safe_runtime_zip_relative_path(name)",
+            [ast.unparse(n) for n in ast.walk(extract_fn) if isinstance(n, ast.Assign)],
+        )
+        self.assertIn(
             "target.relative_to(runtime_root_resolved)",
             [ast.unparse(n) for n in ast.walk(extract_fn) if isinstance(n, ast.Call)],
         )

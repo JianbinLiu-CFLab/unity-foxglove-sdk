@@ -342,7 +342,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
                 and ast.unparse(n.func.value) == "env"
                 and n.func.attr in ("pop", "clear", "update", "setdefault")
                 and (
-                    n.func.attr == "clear"
+                    n.func.attr in ("clear", "update")
                     or any(
                         isinstance(a, ast.Constant) and a.value == "ROS_DOMAIN_ID"
                         for a in n.args
@@ -361,6 +361,14 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
                 and ast.unparse(n.func) == "ros2env.launch_rviz"
                 for n in ast.walk(main_fn)
             )
+        )
+        self.assertTrue(
+            any(
+                isinstance(n, ast.Call)
+                and ast.unparse(n) == "SUMMARY_VALIDATORS[topic](summary)"
+                for n in ast.walk(main_fn)
+            ),
+            "phase132 main must invoke SUMMARY_VALIDATORS[topic](summary)",
         )
         expected_topics = [
             ("/camera/camera_info", "sensor_msgs/msg/CameraInfo"),
@@ -594,23 +602,26 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         param_names = [a.arg for a in sample_meta_fn.args.args]
         self.assertEqual(param_names[:3], ["results", "samples_files", "additional_files"])
         cli_main = _get_func(cli, "main")
-        self.assertTrue(
-            any(
-                isinstance(n, ast.Assign)
-                and [ast.unparse(t) for t in n.targets] == ["bridge_files"]
-                and ast.unparse(n.value) == "iter_bridge_asset_files()"
-                for n in ast.walk(cli_main)
-            ),
-            "cli.main must assign bridge_files = iter_bridge_asset_files()",
-        )
-        self.assertTrue(
-            any(
-                isinstance(n, ast.Call)
-                and ast.unparse(n.func) == "check_sample_meta"
-                and [ast.unparse(a) for a in n.args] == ["results", "samples_files", "bridge_files"]
-                for n in ast.walk(cli_main)
-            ),
-            "cli.main must pass results, samples_files, and bridge_files to check_sample_meta",
+        bridge_assigns = [
+            n
+            for n in ast.walk(cli_main)
+            if isinstance(n, ast.Assign)
+            and [ast.unparse(t) for t in n.targets] == ["bridge_files"]
+            and ast.unparse(n.value) == "iter_bridge_asset_files()"
+        ]
+        meta_calls = [
+            n
+            for n in ast.walk(cli_main)
+            if isinstance(n, ast.Call)
+            and ast.unparse(n.func) == "check_sample_meta"
+            and [ast.unparse(a) for a in n.args] == ["results", "samples_files", "bridge_files"]
+        ]
+        self.assertEqual(len(bridge_assigns), 1, "cli.main must assign bridge_files = iter_bridge_asset_files()")
+        self.assertEqual(len(meta_calls), 1, "cli.main must pass results, samples_files, and bridge_files to check_sample_meta")
+        self.assertLess(
+            (bridge_assigns[0].lineno, bridge_assigns[0].col_offset),
+            (meta_calls[0].lineno, meta_calls[0].col_offset),
+            "cli.main must assign bridge_files before calling check_sample_meta",
         )
         self.assertIn("check_sample_boundaries", _func_defs(assets))
         bounds_fn = _get_func(assets, "check_sample_boundaries")

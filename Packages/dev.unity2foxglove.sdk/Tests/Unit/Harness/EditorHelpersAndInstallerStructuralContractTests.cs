@@ -57,23 +57,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var urlRef = installer.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .First(ma => ma.ToString() == "OpenH264OfficialBinaryManifest.DownloadUrl");
-            var compressedHashCall = installer.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+            var compressedHashGuard = installer.DescendantNodes().OfType<IfStatementSyntax>()
+                .First(s => s.Condition is PrefixUnaryExpressionSyntax neg
+                            && neg.IsKind(SyntaxKind.LogicalNotExpression)
+                            && neg.Operand is InvocationExpressionSyntax i
+                            && i.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
                             && i.ArgumentList.Arguments.Count >= 2
                             && i.ArgumentList.Arguments[0].Expression.ToString() == "safeCompressedDownload"
-                            && i.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256");
+                            && i.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256"
+                            && s.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>()
+                                .Any(r => r.Expression is InvocationExpressionSyntax ret && ret.Expression.ToString() == "Fail"));
             var decompCall = installer.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => IsInvokedMethodName(i.Expression, "TryDecompressBZip2")
                             && i.ArgumentList.Arguments.Count >= 2
                             && i.ArgumentList.Arguments[0].ToString() == "safeCompressedDownload"
                             && i.ArgumentList.Arguments[1].ToString() == "safeTempDll");
-            var dllHashCall = installer.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+            var dllHashGuard = installer.DescendantNodes().OfType<IfStatementSyntax>()
+                .First(s => s.Condition is PrefixUnaryExpressionSyntax neg
+                            && neg.IsKind(SyntaxKind.LogicalNotExpression)
+                            && neg.Operand is InvocationExpressionSyntax i
+                            && i.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
                             && i.ArgumentList.Arguments.Count >= 2
                             && i.ArgumentList.Arguments[0].Expression.ToString() == "safeTempDll"
-                            && i.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.DllSha256");
-            Assert.True(urlRef.Span.End < compressedHashCall.SpanStart);
-            Assert.True(decompCall.Span.End < dllHashCall.SpanStart);
+                            && i.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.DllSha256"
+                            && s.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>()
+                                .Any(r => r.Expression is InvocationExpressionSyntax ret && ret.Expression.ToString() == "Fail"));
+            Assert.True(urlRef.Span.End < compressedHashGuard.SpanStart);
+            Assert.True(decompCall.Span.End < dllHashGuard.SpanStart);
             Assert.Contains(installer.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "CancellationTokenSource" && oc.ArgumentList?.Arguments.Single().ToString() == "DownloadBodyTimeoutMs");
             AssertInvokedMethod(installer, "WriteFromStream", receiver: "destination");
@@ -177,7 +187,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && i.ArgumentList.Arguments.Count == 2
                      && i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax labelLit
                      && labelLit.IsKind(SyntaxKind.StringLiteralExpression)
-                     && labelLit.Token.ValueText == "Queued Bytes");
+                     && labelLit.Token.ValueText == "Queued Bytes"
+                     && i.ArgumentList.Arguments[1].Expression.ToString() == "stats.TotalQueuedBytes");
             AssertInvokedMethod(diagnostics, "LabelField", receiver: "EditorGUILayout");
             AssertNoInvokedMethod(diagnostics, "Format", receiver: "string");
 

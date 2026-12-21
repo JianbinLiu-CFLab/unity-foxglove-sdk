@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ProbeTestPath = "Scripts/smoke/ros2/regression_checks/test_schema_sample_and_r2fu_builder_contracts.py";
         private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_sample_and_r2fu_builder_contracts";
-        private const string ProbeTestSha256 = "a8aa2a9854fca98f76336a5b2f68bd85a9461c275901b1756108a67fc7caca43";
+        private const string ProbeTestSha256 = "9a95fcc2e83b254d5ae146c7b7f00b986ff0110d5c82f0cc4dfeb53836a2a7f1";
 
         [Fact]
         public void SchemaPathsAndPlayModePreprocessContracts()
@@ -63,7 +63,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "ImportAssetOptions.ForceSynchronousImport");
 
             AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase163_24Validation.cs");
+        }
 
+        [Fact]
+        public void JazzyBuilderSafetyAndValidatorContracts()
+        {
             var scriptPath = Path.Combine(TestSources.RepoRoot, ProbeTestPath.Replace('/', Path.DirectorySeparatorChar));
             var actualHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(scriptPath))).ToLowerInvariant();
             Assert.Equal(ProbeTestSha256, actualHash);
@@ -76,6 +80,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var end = invText.IndexOf("),", start, StringComparison.Ordinal);
             Assert.True(end > start);
             Assert.Contains("\"" + ProbeTestModule + "\"", invText.Substring(start, end - start), StringComparison.Ordinal);
+
+            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase134_28Validation.cs");
         }
 
         [Fact]
@@ -130,6 +136,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && inv.ArgumentList.Arguments[0].Expression.ToString() == "packagesDir"
                         && IsStringLiteral(inv.ArgumentList.Arguments[1].Expression, dirName));
             }
+            Assert.DoesNotContain(enumDirs.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "Directory.EnumerateDirectories"
+                    && inv.ArgumentList.Arguments.Count >= 3
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "packagesDir"
+                    && IsStringLiteral(inv.ArgumentList.Arguments[1].Expression, "*")
+                    && inv.ArgumentList.Arguments[2].Expression.ToString() == "SearchOption.AllDirectories");
 
             var p105 = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase105Validation.cs");
             var lineWindow = p105.DescendantNodes().OfType<StructDeclarationSyntax>()
@@ -264,6 +276,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToHashSet(StringComparer.Ordinal);
             Assert.Contains("maxAllocatedBytesPerMessage", runnerProps);
             Assert.Contains("minMessagesPerSecond", runnerProps);
+            var runnerIdentifiers = runnerFiles.SelectMany(r => r.DescendantTokens())
+                .Where(t => t.IsKind(SyntaxKind.IdentifierToken))
+                .Select(t => t.ValueText)
+                .ToHashSet(StringComparer.Ordinal);
+            Assert.DoesNotContain("_activeThresholds", runnerIdentifiers);
 
             var program = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Performance/Program.cs");
             var programStrings = GetStringLiterals(program).ToList();

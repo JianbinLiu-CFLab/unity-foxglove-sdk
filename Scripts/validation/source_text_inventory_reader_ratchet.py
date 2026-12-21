@@ -40,11 +40,11 @@ _DECLARATION_NAME = re.compile(r"\b(?P<name>[^\W\d]\w*)\s*(?:<[\w\s,.\[\]]*>\s*)
 _DECLARATION_BODY = re.compile(r"\s*(?:where\b[^;{}]*?)?(?:\{|=>)")
 _CONSTRUCTOR_CALL = re.compile(r"\s*:\s*(?:base|this)\s*\(")
 _NOT_DECLARED = frozenset(
-    "abstract and as async await base bool break byte case catch char checked class const continue decimal default delegate do "
+    "abstract as async base bool break byte case catch char checked class const continue decimal default delegate do "
     "double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is "
-    "lock long nameof namespace new not null object operator or out override params private protected public readonly ref return "
+    "lock long namespace new null object operator out override params private protected public readonly ref return "
     "sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe "
-    "ushort using virtual void volatile when while with yield".split()
+    "ushort using virtual void volatile when while".split()
 )
 
 
