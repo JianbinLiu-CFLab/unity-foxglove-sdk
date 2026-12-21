@@ -294,6 +294,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                     && f.Declaration.Type.ToString() == "FoxRunTransportSessionSnapshot"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_activeFoxRunTransportSession"));
+            var providerIdentifiers = new HashSet<string>(
+                managerProviders.DescendantTokens()
+                    .Where(t => t.IsKind(SyntaxKind.IdentifierToken))
+                    .Select(t => t.ValueText),
+                StringComparer.Ordinal);
+            Assert.DoesNotContain("_ros2BridgeNamespace", providerIdentifiers);
         }
 
         [Fact]

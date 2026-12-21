@@ -220,6 +220,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var scheduler = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
+            var schedulerUsings = new HashSet<string>(
+                scheduler.DescendantNodes().OfType<UsingDirectiveSyntax>().Select(u => u.Name?.ToString() ?? string.Empty),
+                StringComparer.Ordinal);
+            Assert.DoesNotContain("System.Collections.Generic", schedulerUsings);
+            Assert.DoesNotContain(scheduler.DescendantNodes().OfType<GenericNameSyntax>(),
+                g => g.Identifier.ValueText == "List");
+            Assert.DoesNotContain(scheduler.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                    && ma.Expression.ToString() == "_scanCrossings"
+                    && ma.Name.Identifier.ValueText == "Clear");
             var schedulePending = GetMethod(scheduler, "SchedulePendingScan");
             Assert.Contains(schedulePending.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "CoordinateConverterFloat3.RigidWorldToLocal"
@@ -280,6 +290,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Left.ToString() == "_sinColumnAzm[i]" && a.Right.ToString() == "Math.Sin(columnAzm)");
 
             var tryGetRay = GetMethod(pattern, "TryGetRay");
+            Assert.DoesNotContain(tryGetRay.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                    && (ma.Expression.ToString() == "Math" || ma.Expression.ToString() == "System.Math")
+                    && (ma.Name.Identifier.ValueText == "Sin" || ma.Name.Identifier.ValueText == "Cos"));
             Assert.Contains(tryGetRay.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "sinTotalAzm");
             Assert.Contains(tryGetRay.DescendantNodes().OfType<ElementAccessExpressionSyntax>(),
@@ -388,6 +402,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[3].Expression.ToString() == "state.Timers[index]");
 
             var tryPublish = FindMethod(trees, "TryPublishScheduled");
+            Assert.DoesNotContain(tryPublish.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => (inv.Expression is MemberAccessExpressionSyntax ma && ma.Name.Identifier.ValueText == "FoxgloveLog_GetTopic")
+                    || (inv.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "FoxgloveLog_GetTopic"));
             Assert.Contains(tryPublish.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "FoxRunPolicy.Change");
             Assert.Contains(tryPublish.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -437,6 +454,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var phaseFile in new[] { "Phase83Validation.cs", "Phase84Validation.cs" })
             {
                 var trees = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Tests/Runtime/" + phaseFile);
+                var returns = trees.SelectMany(t => t.DescendantNodes().OfType<ReturnStatementSyntax>()).ToList();
+                Assert.DoesNotContain(returns,
+                    r => r.Expression != null
+                        && (r.Expression.ToString() == "string.Empty"
+                            || r.Expression.ToString() == "String.Empty"
+                            || IsStringLiteral(r.Expression, string.Empty)));
                 Assert.Contains(trees.SelectMany(t => t.DescendantNodes().OfType<ThrowStatementSyntax>()),
                     th => th.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(l =>
                         l.IsKind(SyntaxKind.StringLiteralExpression)
