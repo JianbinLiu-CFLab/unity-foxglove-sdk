@@ -274,6 +274,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInvokedMethod(isAvail, "Ok", receiver: "_ros2Unity");
             AssertNoInvokedMethod(isAvail, "TryEnsureReady");
             AssertNoInvokedMethod(isAvail, "AddComponent");
+            var tryEnsureReady = GetMethod(context, "TryEnsureReady");
+            Assert.True(tryEnsureReady.Modifiers.Any(SyntaxKind.PublicKeyword));
+            Assert.Equal("bool", tryEnsureReady.ReturnType.ToString());
+            AssertInvokedMethod(GetMethod(smoke, "Update"), "TryEnsureReady", receiver: "_context");
             Assert.Contains(context.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition.ToString() == "_initializationFailed"
                      && s.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>()
@@ -308,10 +312,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasStringLiteralContaining(p128, "/runtime/ros2forunity");
             Assert.DoesNotContain(p128.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText.Contains("runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal));
-            AssertFileContainsAll("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs",
-                "Acceptance samples keep Unity active");
-            AssertFileContainsAll("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs",
-                "Acceptance samples keep Unity active");
+            AssertInvokedMethod(GetMethod(p128, "OnEnable"), "Acquire", receiver: "RunInBackgroundLease");
+            AssertInvokedMethod(GetMethod(p128, "OnDisable"), "Release", receiver: "_runInBackgroundLease");
         }
 
         private static BlockSyntax GetGateLockBlock(MethodDeclarationSyntax method)
