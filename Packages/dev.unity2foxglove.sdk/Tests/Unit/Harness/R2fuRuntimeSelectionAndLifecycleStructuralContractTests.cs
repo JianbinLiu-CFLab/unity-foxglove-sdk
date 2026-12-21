@@ -225,8 +225,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 t => t.Expression is ObjectCreationExpressionSyntax oc && oc.Type.ToString() == "System.NotSupportedException");
 
             var setRmw = GetMethod(jazzyRtStandalone, "SetStandaloneRmwImplementation");
-            Assert.Contains(setRmw.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => IsInvokedMethodName(i.Expression, "IsNullOrEmpty")
+            var rmwGuard = Assert.Single(setRmw.DescendantNodes().OfType<IfStatementSyntax>(),
+                s => s.Else == null
+                     && s.Condition is InvocationExpressionSyntax i
+                     && IsInvokedMethodName(i.Expression, "IsNullOrEmpty")
                      && i.ArgumentList.Arguments.Count == 1
                      && i.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax envCall
                      && envCall.Expression.ToString() == "Environment.GetEnvironmentVariable"
@@ -234,6 +236,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && envCall.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax envLit
                      && envLit.IsKind(SyntaxKind.StringLiteralExpression)
                      && envLit.Token.ValueText == "RMW_IMPLEMENTATION");
+            Assert.Contains(rmwGuard.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "SetProcessEnvironmentVariable"
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax keyLit
+                     && keyLit.IsKind(SyntaxKind.StringLiteralExpression)
+                     && keyLit.Token.ValueText == "RMW_IMPLEMENTATION"
+                     && i.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax valLit
+                     && valLit.IsKind(SyntaxKind.StringLiteralExpression)
+                     && valLit.Token.ValueText == "rmw_fastrtps_cpp");
             Assert.NotNull(GetMethod(jazzyRt, "PrewarmUnityMainThreadPaths"));
             AssertInvokedMethod(GetMethod(jazzyComp, "Awake"), "PrewarmUnityMainThreadPaths");
             AssertInvokedMethod(jazzyCore, "PrewarmUnityMainThreadPaths");

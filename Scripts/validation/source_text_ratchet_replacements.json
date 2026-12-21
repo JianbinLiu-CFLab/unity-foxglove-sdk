@@ -162,7 +162,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorHelpersAndInstallerStructuralContractTests.cs",
-          "sha256": "2ba6eef6c9fe84c80b7f2ca847bb3dd623bdacb1e84fd8fd5044a4d045d5286d",
+          "sha256": "7dcc04426541038702df6641e0d9286f394bf4e3c8e9cf0d4de8ef1dd650f990",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.EditorHelpersAndInstallerStructuralContractTests.Phase163_26EditorHelpersAndInstallersContracts",
           "lane": "sdk-xunit"
         }
@@ -293,7 +293,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "1ce2a51de4de153755d6d9843861e6bee80835c2a23610e7b53ede250e5f03ca",
+          "sha256": "f3540189a9549625bf95d55018bacdea83d7c3bed608d7555d7226b93652db76",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase128TfLaserScanAcceptanceKitContracts",
           "lane": "sdk-xunit"
         }
@@ -385,7 +385,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeSelectionAndLifecycleStructuralContractTests.cs",
-          "sha256": "60a55938ef17971bd62580cbc4ccacce49a72b31d48d6cb3fda1b297fdf93beb",
+          "sha256": "299cda9ac30dcade7e3523e3dd76c1de1deb2eb7fc86ad04e866c836afce8abe",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeSelectionAndLifecycleStructuralContractTests.Phase163_31JazzyRuntimeRefreshContracts",
           "lane": "sdk-xunit"
         }
@@ -411,7 +411,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeSelectionAndLifecycleStructuralContractTests.cs",
-          "sha256": "60a55938ef17971bd62580cbc4ccacce49a72b31d48d6cb3fda1b297fdf93beb",
+          "sha256": "299cda9ac30dcade7e3523e3dd76c1de1deb2eb7fc86ad04e866c836afce8abe",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeSelectionAndLifecycleStructuralContractTests.Phase163_32LyricalRuntimeSelectionContracts",
           "lane": "sdk-xunit"
         }
@@ -1929,7 +1929,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "1ce2a51de4de153755d6d9843861e6bee80835c2a23610e7b53ede250e5f03ca",
+          "sha256": "f3540189a9549625bf95d55018bacdea83d7c3bed608d7555d7226b93652db76",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase129PointCloud2AcceptanceKitContracts",
           "lane": "sdk-xunit"
         }
@@ -1955,7 +1955,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "1ce2a51de4de153755d6d9843861e6bee80835c2a23610e7b53ede250e5f03ca",
+          "sha256": "f3540189a9549625bf95d55018bacdea83d7c3bed608d7555d7226b93652db76",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase130MarkerArrayAcceptanceKitContracts",
           "lane": "sdk-xunit"
         }
@@ -3218,13 +3218,13 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "1ce2a51de4de153755d6d9843861e6bee80835c2a23610e7b53ede250e5f03ca",
+          "sha256": "f3540189a9549625bf95d55018bacdea83d7c3bed608d7555d7226b93652db76",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase131Rviz2V1KitContracts",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "1ce2a51de4de153755d6d9843861e6bee80835c2a23610e7b53ede250e5f03ca",
+          "sha256": "f3540189a9549625bf95d55018bacdea83d7c3bed608d7555d7226b93652db76",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.RvizParserIgnoresTwoSpaceBlankLine",
           "lane": "sdk-xunit"
         }
@@ -3259,7 +3259,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleImportBoundaryStructuralContractTests.cs",
-          "sha256": "f3dc60ecc293f80910349beecb407d0d6be417556476231bb97bf3c0024e8baa",
+          "sha256": "780b0f4dc50f6b3ccfde310b8ff1f08f7670af45839a43e5ae252af1d08798d6",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SampleImportBoundaryStructuralContractTests.Phase134_23SampleScriptBoundaryContracts",
           "lane": "sdk-xunit"
         }
@@ -8168,7 +8168,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeSelectionAndLifecycleStructuralContractTests.cs",
-          "sha256": "60a55938ef17971bd62580cbc4ccacce49a72b31d48d6cb3fda1b297fdf93beb",
+          "sha256": "299cda9ac30dcade7e3523e3dd76c1de1deb2eb7fc86ad04e866c836afce8abe",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeSelectionAndLifecycleStructuralContractTests.Phase163_20BridgeAndR2fuBoundaryContracts",
           "lane": "sdk-xunit"
         }
@@ -10100,7 +10100,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "1ce2a51de4de153755d6d9843861e6bee80835c2a23610e7b53ede250e5f03ca",
+          "sha256": "f3540189a9549625bf95d55018bacdea83d7c3bed608d7555d7226b93652db76",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase132StandardMessagesKitContracts",
           "lane": "sdk-xunit"
         }
@@ -10135,7 +10135,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeSelectionAndLifecycleStructuralContractTests.cs",
-          "sha256": "60a55938ef17971bd62580cbc4ccacce49a72b31d48d6cb3fda1b297fdf93beb",
+          "sha256": "299cda9ac30dcade7e3523e3dd76c1de1deb2eb7fc86ad04e866c836afce8abe",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeSelectionAndLifecycleStructuralContractTests.Phase163_27RuntimeSelectionAndPlayModeContracts",
           "lane": "sdk-xunit"
         }

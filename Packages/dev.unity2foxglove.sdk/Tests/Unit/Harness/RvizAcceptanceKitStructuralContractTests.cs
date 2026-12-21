@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptContractTestSha256 = "12faf95d5edffc1bbae6e9fdf2c7ae3a0d4dca747485cde6f29f815ffbce1eee";
         private const string SampleAndRvizV1ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
         private const string SampleAndRvizV1ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string SampleAndRvizV1ScriptTestSha256 = "555e8f9253db021eefe7fa69a937cb27b345790f29ff117051c914d6cf0278e6";
+        private const string SampleAndRvizV1ScriptTestSha256 = "957735523c49635c0cabe2ff245aa48d1cc6186e099787452fe1a88d29c29a3d";
 
         private static readonly string[] UnguardedR2fuTokens =
         {
@@ -50,7 +50,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
             AssertNoSyntheticViolations(smokePlayer);
-            AssertCreatePublisher(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129Rviz2PointCloud2Smoke"), "EnsureEndpoints"), "sensor_msgs.msg.PointCloud2", "PointsTopic");
+            var player129Endpoints = GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129Rviz2PointCloud2Smoke"), "EnsureEndpoints");
+            AssertCreatePublisher(player129Endpoints, "tf2_msgs.msg.TFMessage", "TfTopic");
+            AssertCreatePublisher(player129Endpoints, "sensor_msgs.msg.PointCloud2", "PointsTopic");
 
             var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
             AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
@@ -206,7 +208,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
-            AssertCreatePublisher(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130Rviz2MarkerArraySmoke"), "EnsureEndpoints"), "visualization_msgs.msg.MarkerArray", "MarkersTopic");
+            var player130Endpoints = GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130Rviz2MarkerArraySmoke"), "EnsureEndpoints");
+            AssertCreatePublisher(player130Endpoints, "tf2_msgs.msg.TFMessage", "TfTopic");
+            AssertCreatePublisher(player130Endpoints, "visualization_msgs.msg.MarkerArray", "MarkersTopic");
 
             var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
             AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
@@ -341,7 +345,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
-            AssertCreatePublisher(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase128Rviz2TfLaserScanSmoke"), "EnsureEndpoints"), "sensor_msgs.msg.LaserScan", "ScanTopic");
+            var player128Endpoints = GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase128Rviz2TfLaserScanSmoke"), "EnsureEndpoints");
+            AssertCreatePublisher(player128Endpoints, "tf2_msgs.msg.TFMessage", "TfTopic");
+            AssertCreatePublisher(player128Endpoints, "sensor_msgs.msg.LaserScan", "ScanTopic");
 
             var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
             AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
@@ -489,9 +495,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertNoIdentifierToken(smokePlayer, "rosgraph_msgs");
             AssertNoStringLiteral(smokePlayer, "/tf");
             AssertNoStringLiteral(smokePlayer, "/clock");
-            var playerEndpoints = GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase132StandardMessagesSmoke"), "EnsureEndpoints");
+            var playerClass = Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase132StandardMessagesSmoke");
+            var playerEndpoints = GetMethod(playerClass, "EnsureEndpoints");
+            var playerPublishIfDue = GetMethod(playerClass, "PublishIfDue");
             foreach (var pub in expectedPublishers)
+            {
                 AssertCreatePublisher(playerEndpoints, pub.Item1, pub.Item2);
+                AssertPublisherNotNullGuarded(playerPublishIfDue, pub.Item3);
+            }
 
             var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
             AssertNoIdentifierToken(smokeRoot, "QualityOfServiceProfile");

@@ -185,13 +185,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var buildRoot = ParseCSharp("Unity2Foxglove/Assets/Editor/FoxgloveBuild.cs");
             var buildMethod = GetMethod(buildRoot, "BuildIl2Cpp");
-            Assert.Contains(buildMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+            var prevBackendDecl = Assert.Single(buildMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "previousScriptingBackend"
                      && v.Initializer?.Value is InvocationExpressionSyntax inv
                      && inv.Expression.ToString() == "PlayerSettings.GetScriptingBackend"
                      && inv.ArgumentList.Arguments.Count == 1
                      && inv.ArgumentList.Arguments[0].Expression.ToString() == "namedTarget");
-            Assert.Contains(buildMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+            var prevStrippingDecl = Assert.Single(buildMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "previousManagedStrippingLevel"
                      && v.Initializer?.Value is InvocationExpressionSyntax inv
                      && inv.Expression.ToString() == "PlayerSettings.GetManagedStrippingLevel"
@@ -209,7 +209,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                               && i.ArgumentList.Arguments.Count == 2
                               && i.ArgumentList.Arguments[0].Expression.ToString() == "namedTarget"
                               && i.ArgumentList.Arguments[1].Expression.ToString() == "previousManagedStrippingLevel"));
-            Assert.NotNull(finallyBlock);
+            Assert.True(prevBackendDecl.Span.End < finallyBlock.SpanStart);
+            Assert.True(prevStrippingDecl.Span.End < finallyBlock.SpanStart);
 
             var csprojPath = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj".Replace('/', Path.DirectorySeparatorChar));
             Assert.Contains(XDocument.Load(csprojPath).Descendants().Where(e => e.Name.LocalName == "Compile"),
