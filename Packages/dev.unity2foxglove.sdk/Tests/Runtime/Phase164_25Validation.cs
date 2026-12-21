@@ -14,7 +14,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyManagerEditorCachesSerializedPropertiesAndUrls();
             VerifyManagerEditorCachesRuntimeSnapshotsPerRepaint();
             VerifyR2fuProviderOwnsSelectorDirectly();
-            VerifyMcapInspectorUsesCachedPropertiesAndUrls();
             VerifyPointCloudEditorCachesSerializedProperties();
             VerifyRegistry();
 
@@ -62,10 +61,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !source.Contains("Type.GetType", StringComparison.Ordinal)
                   && !source.Contains("GetMethod", StringComparison.Ordinal),
                 "164-25C-2: the unconstrained setup drawer avoids reflection and native-drawer duplication");
-        }
-
-        private static void VerifyMcapInspectorUsesCachedPropertiesAndUrls()
-        {
         }
 
         private static void VerifyPointCloudEditorCachesSerializedProperties()

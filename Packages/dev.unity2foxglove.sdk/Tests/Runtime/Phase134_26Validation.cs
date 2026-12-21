@@ -14,8 +14,6 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static class Phase134_26Validation
     {
-        private const string SmokePath =
-            "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs";
         private const string ContextPath =
             "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityContext.cs";
         private const string Phase128SmokePath =
@@ -32,21 +30,10 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 134-26: R2FU Adapter Samples I ===");
             _passed = 0;
 
-            VerifyDirectModeQueueBound();
-            VerifyDirectModeRetryAndCleanup();
             VerifyContextStatusReads();
             VerifyPhase128SetupGuard();
-            VerifyCleanupAndDiagnostics();
 
             Console.WriteLine($"Phase 134-26: {_passed} checks passed.");
-        }
-
-        private static void VerifyDirectModeQueueBound()
-        {
-        }
-
-        private static void VerifyDirectModeRetryAndCleanup()
-        {
         }
 
         private static void VerifyContextStatusReads()
@@ -69,10 +56,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(source.Length > 0
                   && !source.Contains("runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal),
                 "134-26D-3: Phase128 package-runtime diagnostic classification avoids hardcoded distro paths");
-        }
-
-        private static void VerifyCleanupAndDiagnostics()
-        {
         }
 
         private static string ReadRepoText(string relativePath)

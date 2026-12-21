@@ -23,8 +23,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyPointCloudInspector();
-            VerifySmokeProbe();
-            VerifyPointCloudSmokeSource();
 
             Console.WriteLine($"Phase 85: {_passed} checks passed.");
         }
@@ -38,22 +36,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !source.Contains("\"Point Sources\"", StringComparison.Ordinal),
                 "85A-3b: editor keeps legacy transform fallback sources out of the main Inspector");
         }
-
-        private static void VerifySmokeProbe()
-        {
-        }
-
-        private static void VerifyPointCloudSmokeSource()
-        {
-        }
-
-        private static void CheckOrdered(string text, string before, string after, string name)
-        {
-            Check(IndexOf(text, before) >= 0 && IndexOf(text, after) >= 0 && IndexOf(text, before) < IndexOf(text, after), name);
-        }
-
-        private static int IndexOf(string text, string pattern)
-            => text.IndexOf(pattern, StringComparison.Ordinal);
 
         private static void Check(bool condition, string name)
         {
