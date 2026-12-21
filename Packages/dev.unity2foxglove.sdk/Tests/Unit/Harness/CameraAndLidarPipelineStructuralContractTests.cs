@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_schema_and_timeline_script_contracts.py";
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts";
-        private const string ScriptTestSha256 = "f8deb4da1920271a872b2ab361449d8731394ae07eb72086b9c75e7d1057cc15";
+        private const string ScriptTestSha256 = "041a58d5f04ef57c707f1f290ad8e5c0c46c74ee1d8190bca5405ec35191134f";
 
         private static readonly string[] R2fuEditorSymbols =
         {
@@ -100,10 +100,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             VerifyNativeAsmdef("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
 
             var camBridge = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs", R2fuEditorSymbols);
-            var camBridgeIds = CollectIdentifiers(camBridge);
-            Assert.Contains("FindObjectsByType", camBridgeIds);
-            Assert.Contains("FoxgloveCameraPublisher", camBridgeIds);
-            Assert.Contains("FoxgloveCameraInfoPublisher", camBridgeIds);
+            var camBridgeInvocations = camBridge.DescendantNodes().OfType<InvocationExpressionSyntax>().ToList();
+            Assert.Contains(camBridgeInvocations,
+                inv => IsSingleGenericTypeArgumentCall(inv, "FindObjectsByType", "FoxgloveCameraPublisher"));
+            Assert.Contains(camBridgeInvocations,
+                inv => IsSingleGenericTypeArgumentCall(inv, "FindObjectsByType", "FoxgloveCameraInfoPublisher"));
             Assert.Contains(camBridge.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 ma => ma.Expression.ToString() == "Ros2NativeOutputPolicy"
                     && ma.Name.Identifier.ValueText == "Enabled");
@@ -222,7 +223,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(pc.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
                     && f.Declaration.Type.ToString() == "bool"
-                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_publishPackedPointCloudTfAnchor"));
+                    && f.Declaration.Variables.Any(v =>
+                        v.Identifier.ValueText == "_publishPackedPointCloudTfAnchor"
+                        && (v.Initializer == null || v.Initializer.Value.IsKind(SyntaxKind.FalseLiteralExpression))));
+            Assert.DoesNotContain("EnsurePackedPointCloudTfAnchorInitialized", CollectIdentifiers(pc));
 
             var pcEditorStrings = CollectStrings(pcEditor);
             foreach (var label in new[] { "Optional TF Anchor", "Publish PackedPointCloud TF Anchor", "TF Parent Frame", "TF Child Frame" })
@@ -262,6 +266,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 v => v.Identifier.ValueText == "TfAnchorTopic"
                     && v.Initializer != null
                     && IsStringLiteral(v.Initializer.Value, "/tf"));
+            Assert.Contains(bridge.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                    && ma.Name is GenericNameSyntax gen
+                    && gen.Identifier.ValueText == "CreatePublisher"
+                    && gen.TypeArgumentList.Arguments.Count == 1
+                    && gen.TypeArgumentList.Arguments[0].ToString() == "tf2_msgs.msg.TFMessage"
+                    && inv.ArgumentList.Arguments.Count == 1
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "TfAnchorTopic");
             Assert.Contains(bridge.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 ma => ma.Expression.ToString() == "PackedPointCloudTfAnchorResolver"
                     && ma.Name.Identifier.ValueText == "Resolve");
@@ -280,7 +292,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer != null
                     && v.Initializer.Value.ToString() == "6144");
             Assert.Contains(lidar.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "_scanBuffers.BudgetColumnsPerTick");
+                inv => inv.Expression.ToString() == "_scanBuffers.BudgetColumnsPerTick"
+                    && inv.ArgumentList.Arguments.Count == 1
+                    && (inv.ArgumentList.Arguments[0].Expression.ToString() == "_configurationLifecycle.Configuration.MaxRaycastCommandsPerFixedUpdate"
+                        || inv.ArgumentList.Arguments[0].Expression.ToString() == "_activeConfiguration.MaxRaycastCommandsPerFixedUpdate"));
             Assert.Contains(lidar.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "StartNewScan"
                     && inv.ArgumentList.Arguments.Count == 1
@@ -413,6 +428,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static void RequireLiteralPresent(List<string> literals, string needle)
         {
             Assert.True(literals.Any(s => s.IndexOf(needle, StringComparison.Ordinal) >= 0), "Missing literal: " + needle);
+        }
+
+        private static bool IsSingleGenericTypeArgumentCall(InvocationExpressionSyntax inv, string methodName, string typeArgument)
+        {
+            var target = inv.Expression is MemberAccessExpressionSyntax ma ? ma.Name : inv.Expression;
+            return target is GenericNameSyntax gen
+                && gen.Identifier.ValueText == methodName
+                && gen.TypeArgumentList.Arguments.Count == 1
+                && gen.TypeArgumentList.Arguments[0].ToString() == typeArgument;
         }
 
         private static bool IsStringLiteral(ExpressionSyntax expr, string expected)
