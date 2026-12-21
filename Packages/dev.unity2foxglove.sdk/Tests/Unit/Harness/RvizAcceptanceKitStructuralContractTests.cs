@@ -22,6 +22,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_rviz_and_r2fu_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
         private const string ScriptContractTestSha256 = "12faf95d5edffc1bbae6e9fdf2c7ae3a0d4dca747485cde6f29f815ffbce1eee";
+        private const string SampleAndRvizV1ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
+        private const string SampleAndRvizV1ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
+        private const string SampleAndRvizV1ScriptTestSha256 = "3fbe90060a90993f89d5eb79efc8162f82330af74a4bf8ceacbcc85e463674eb";
 
         private static readonly string[] UnguardedR2fuTokens =
         {
@@ -405,6 +408,91 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
         }
 
+        [Fact]
+        public void RvizParserIgnoresTwoSpaceBlankLine()
+        {
+            var lines = new[]
+            {
+                "Visualization Manager:",
+                "  Displays:",
+                "    - Class: rviz_default_plugins/TF",
+                "      Topic:",
+                "        Value: /tf",
+                "  ",
+                "    - Class: rviz_default_plugins/PointCloud2",
+                "      Topic:",
+                "        Value: /points",
+                "  Global Options:",
+                "    Fixed Frame: map"
+            };
+            var rviz = ParseRvizConfigLines(lines);
+            Assert.Equal("map", rviz.FixedFrame);
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/TF" && d.TopicValue == "/tf");
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/PointCloud2" && d.TopicValue == "/points");
+        }
+
+        [Fact]
+        public void Phase131Rviz2V1KitContracts()
+        {
+            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization v1/rviz2_phase131_standard_visualization.rviz");
+            Assert.Equal("map", rviz.FixedFrame);
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/TF" && d.TopicValue == "/tf");
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/LaserScan" && d.TopicValue == "/scan");
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/PointCloud2" && d.TopicValue == "/points");
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/MarkerArray" && d.TopicValue == "/markers");
+
+            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase131Validation.cs");
+
+            var mainCoreRoot = ParseRvizSampleCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs", SampleParseMode.NoDefine);
+            AssertInvokedMethod(mainCoreRoot, "TryRunRegisteredValidation");
+            Assert.Contains(mainCoreRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "PhaseValidationRegistry.FindAll");
+
+            AssertPythonRegressionPinnedAndRegistered(SampleAndRvizV1ScriptTestPath, SampleAndRvizV1ScriptTestModule, SampleAndRvizV1ScriptTestSha256);
+        }
+
+        [Fact]
+        public void Phase132StandardMessagesKitContracts()
+        {
+            const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Phase132StandardMessagesSmoke.cs";
+            AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
+            var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
+            AssertNoIdentifierToken(smokePlayer, "UnityEditor");
+            AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase132StandardMessagesSmoke"), "EnsureEndpoints"), "CreatePublisher", "sensor_msgs.msg.Image");
+
+            var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
+            var smokeClass = Assert.Single(smokeRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase132StandardMessagesSmoke");
+            AssertConstNumeric(smokeClass, "DefaultPublishIntervalSeconds", 0.5f);
+            var intervalField = Assert.Single(smokeClass.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_publishIntervalSeconds"));
+            Assert.Contains(intervalField.AttributeLists.SelectMany(l => l.Attributes), a => a.Name.ToString() == "Min" && a.ArgumentList?.Arguments.Single().ToString() == "0.2f");
+
+            var cleanup = GetMethod(smokeClass, "CleanupRuntime");
+            var removeNavCall = Assert.Single(cleanup.Body.Statements,
+                s => s.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(
+                    i => IsInvokedMethodName(i.Expression, "RemovePublisherIfPresent")
+                         && i.ArgumentList.Arguments.Any(a => a.RefKindKeyword.IsKind(SyntaxKind.RefKeyword) && a.Expression.ToString() == "_navSatFixPublisher")));
+            var removeNodeIf = Assert.Single(cleanup.Body.Statements.OfType<IfStatementSyntax>(),
+                s => s.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(
+                    i => IsInvokedMethodName(i.Expression, "RemoveNode")
+                         && i.ArgumentList.Arguments.Single().ToString() == "_node"));
+            Assert.True(cleanup.Body.Statements.IndexOf(removeNavCall) < cleanup.Body.Statements.IndexOf(removeNodeIf));
+
+            var createStamp = GetMethod(smokeClass, "CreateStamp");
+            Assert.Contains(createStamp.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.Left.ToString() == "_lastStampSeconds" && a.Right.ToString() == "totalSeconds");
+            AssertHasCommentContaining(smokeRoot, "monotonic");
+            AssertHasCommentContaining(smokeRoot, "ROS2 builtin_interfaces/Time.sec is int32");
+            AssertHasCommentContaining(smokeRoot, "Y2038");
+
+            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/rviz2_phase132_standard_messages.rviz");
+            Assert.Equal("map", rviz.FixedFrame);
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/Pose" && d.TopicValue == "/pose");
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/Image" && d.TopicValue == "/camera/image_raw");
+
+            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase132Validation.cs");
+            AssertPythonRegressionPinnedAndRegistered(SampleAndRvizV1ScriptTestPath, SampleAndRvizV1ScriptTestModule, SampleAndRvizV1ScriptTestSha256);
+        }
+
         private sealed class RvizDisplayEntry
         {
             public string Class { get; set; }
@@ -424,11 +512,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var fullPath = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
             Assert.True(File.Exists(fullPath), "Missing expected RViz config: " + relativePath);
+            return ParseRvizConfigLines(File.ReadAllLines(fullPath));
+        }
+
+        private static RvizConfig ParseRvizConfigLines(IEnumerable<string> lines)
+        {
             var config = new RvizConfig();
             var inDisplays = false;
             var inTopic = false;
             RvizDisplayEntry current = null;
-            foreach (var rawLine in File.ReadAllLines(fullPath))
+            foreach (var rawLine in lines)
             {
                 config.AllLines.Add(rawLine);
                 var trimmed = rawLine.Trim();
@@ -441,7 +534,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     continue;
                 }
 
-                if (inDisplays && rawLine.Length >= 2 && rawLine[0] == ' ' && rawLine[1] == ' ' && !char.IsWhiteSpace(rawLine[2]))
+                if (inDisplays && rawLine.Length >= 3 && rawLine[0] == ' ' && rawLine[1] == ' ' && !char.IsWhiteSpace(rawLine[2]))
                 {
                     inDisplays = false;
                     inTopic = false;
