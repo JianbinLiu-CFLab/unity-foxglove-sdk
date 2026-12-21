@@ -20,11 +20,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string EditorDir = "Packages/dev.unity2foxglove.sdk/Editor/Manager";
 
-        private static readonly string[] EditorSymbols =
+        private static readonly string[][] EditorSymbolProfiles =
         {
-            "UNITY_5_3_OR_NEWER",
-            "UNITY_EDITOR",
-            "UNITY_EDITOR_WIN",
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_LINUX" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_OSX" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR" },
         };
 
         private static readonly string[] PartialFiles =
@@ -84,12 +85,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void FoxgloveManagerEditorSplitContracts()
         {
+            foreach (var symbols in EditorSymbolProfiles)
+            {
+                VerifyEditorSplitForProfile(symbols);
+            }
+        }
+
+        private static void VerifyEditorSplitForProfile(string[] symbols)
+        {
             var trees = new Dictionary<string, SyntaxNode>(StringComparer.Ordinal);
             foreach (var file in PartialFiles)
             {
                 var relPath = EditorDir + "/" + file;
                 Assert.True(File.Exists(RepoPath(relPath)), "Missing partial file: " + relPath);
-                trees[file] = ParseTree(relPath, EditorSymbols);
+                trees[file] = ParseTree(relPath, symbols);
             }
 
             foreach (var pair in trees)
@@ -154,16 +163,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     Assert.Empty(drawerRefs);
                 }
 
-                var identifiers = new HashSet<string>(
-                    root.DescendantNodes().OfType<IdentifierNameSyntax>().Select(id => id.Identifier.ValueText),
+                var tokenIdentifiers = new HashSet<string>(
+                    root.DescendantTokens()
+                        .Where(t => t.IsKind(SyntaxKind.IdentifierToken))
+                        .Select(t => t.ValueText),
                     StringComparer.Ordinal);
-                var declaredMethodNames = new HashSet<string>(
-                    root.DescendantNodes().OfType<MethodDeclarationSyntax>().Select(m => m.Identifier.ValueText),
-                    StringComparer.Ordinal);
+                var stringTokens = root.DescendantTokens()
+                    .Where(t => t.IsKind(SyntaxKind.StringLiteralToken)
+                        || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
+                    .Select(t => t.ValueText)
+                    .ToList();
                 foreach (var banned in BannedProviderIdentifiers)
                 {
-                    Assert.DoesNotContain(banned, identifiers);
-                    Assert.DoesNotContain(banned, declaredMethodNames);
+                    Assert.DoesNotContain(banned, tokenIdentifiers);
+                    var hasBannedLiteral = stringTokens.Any(s => s.IndexOf(banned, StringComparison.Ordinal) >= 0);
+                    Assert.False(hasBannedLiteral, "Banned provider literal in " + file + ": " + banned);
                 }
             }
 
@@ -198,7 +212,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var drawerPath in ProviderDrawerFiles)
             {
                 Assert.True(File.Exists(RepoPath(drawerPath)), "Missing provider drawer: " + drawerPath);
-                var root = ParseTree(drawerPath, EditorSymbols);
+                var root = ParseTree(drawerPath, symbols);
                 var implementsSeam = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
                     .Any(c => c.BaseList != null
                         && c.BaseList.Types.Any(t => t.Type.ToString() == "IFoxRunTransportProviderDrawer"));
@@ -249,8 +263,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p134_35FindRoot = RequireMethod(p134_35, "FindRepoRoot");
             Assert.Contains(p134_35FindRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Phase16Validation.FindRepoRoot");
+            var scriptsDirChecks = p134_35.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Where(i => i.Expression.ToString() == "Directory.Exists"
+                    && i.ArgumentList.Arguments.Count == 1
+                    && i.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax combine
+                    && combine.Expression.ToString() == "Path.Combine"
+                    && combine.ArgumentList.Arguments.Count == 2
+                    && combine.ArgumentList.Arguments[0].Expression.ToString() == "dir.FullName"
+                    && IsStringLiteral(combine.ArgumentList.Arguments[1].Expression, "Scripts"))
+                .ToList();
+            Assert.Empty(scriptsDirChecks);
 
             var p137 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase137Validation.cs", null);
+            var directTypeGetTypes = p137.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Where(i =>
+                {
+                    var callee = i.Expression.ToString();
+                    return (callee == "Type.GetType"
+                            || callee == "System.Type.GetType"
+                            || callee == "global::System.Type.GetType")
+                        && i.ArgumentList.Arguments.Count == 1;
+                })
+                .ToList();
+            Assert.Empty(directTypeGetTypes);
             Assert.Contains(p137.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Check"
                     && i.ArgumentList.Arguments.Count == 2
