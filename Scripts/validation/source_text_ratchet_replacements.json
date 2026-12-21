@@ -1577,7 +1577,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxgloveLogHubSchedulingTests.cs",
           "test": "Unity.FoxgloveSDK.Tests.FoxRun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
-          "sha256": "d1861e9940c474ee4ff2dd1e5e04b7e0afb09a9a57e70fc6423204b394e515ff",
+          "sha256": "601e1f0f63a68b6ca22fe5cd47aa8b6e6ea6ab6bd8c77a07cc799c1bd684be81",
           "lane": "windows-ros2-native"
         },
         {
