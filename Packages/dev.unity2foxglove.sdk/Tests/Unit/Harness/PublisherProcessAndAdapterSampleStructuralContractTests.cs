@@ -228,11 +228,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && f.Modifiers.Any(SyntaxKind.ConstKeyword)
                      && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "MaxDirectReceived"));
             Assert.Equal("32", maxField.Declaration.Variables.Single().Initializer?.Value.ToString());
-            var boundWhile = Assert.Single(smoke.DescendantNodes().OfType<WhileStatementSyntax>(),
+            var queueDirect = GetMethod(smoke, "QueueDirectStringReceived");
+            var boundWhile = Assert.Single(queueDirect.DescendantNodes().OfType<WhileStatementSyntax>(),
                 w => w.Condition.ToString() == "_directReceived.Count >= MaxDirectReceived");
             AssertInvokedMethod(boundWhile.Statement, "Dequeue", receiver: "_directReceived");
-            var enqueueCall = smoke.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "_directReceived.Enqueue");
+            var enqueueCall = queueDirect.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .First(i => i.Expression.ToString() == "_directReceived.Enqueue"
+                    && i.ArgumentList.Arguments.Count == 1
+                    && i.ArgumentList.Arguments[0].Expression.ToString() == "message.Data");
             Assert.True(boundWhile.Span.End < enqueueCall.SpanStart);
 
             var onEnable = GetMethod(smoke, "OnEnable");
@@ -252,7 +255,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && i.ArgumentList.Arguments.Select(a => a.ToString()).SequenceEqual(new[] { "_nodeName", "NodeName" }));
             Assert.NotNull(GetMethod(smoke, "NormalizeName"));
             AssertFieldExists(smoke, "_droppedDirectReceivedCount");
-            AssertHasStringLiteralContaining(smoke, "queued direct string message");
+            Assert.Contains(smoke.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.Left.ToString() == "dropped" && a.Right.ToString() == "_droppedDirectReceivedCount");
+            Assert.Contains(smoke.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "Debug.LogWarning"
+                    && i.ArgumentList.Arguments.Count == 1
+                    && i.ArgumentList.Arguments[0].Expression.DescendantNodes().OfType<IdentifierNameSyntax>()
+                        .Any(id => id.Identifier.ValueText == "dropped")
+                    && i.ArgumentList.Arguments[0].Expression.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                        .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
+                            && l.Token.ValueText.Contains("queued direct string message", StringComparison.Ordinal)));
 
             var context = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityContext.cs", sampleSymbols);
             var isAvail = Assert.Single(context.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
@@ -274,7 +286,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 oc => oc.Type.ToString() == "StringPublisher"
                       && oc.ArgumentList?.Arguments.Select(a => a.ToString()).SequenceEqual(new[] { "_ros2Node", "normalizedTopic", "publisher" }) == true);
             AssertFieldExists(context, "_warnedDroppedCallbacks");
-            AssertHasStringLiteralContaining(context, "queued string callback");
+            Assert.Contains(context.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "dropped" && v.Initializer?.Value.ToString() == "DroppedCallbacks");
+            Assert.Contains(context.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "Debug.LogWarning"
+                    && i.ArgumentList.Arguments.Count == 1
+                    && i.ArgumentList.Arguments[0].Expression.DescendantNodes().OfType<IdentifierNameSyntax>()
+                        .Any(id => id.Identifier.ValueText == "dropped")
+                    && i.ArgumentList.Arguments[0].Expression.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                        .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
+                            && l.Token.ValueText.Contains("queued string callback", StringComparison.Ordinal)));
 
             var p128 = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs", sampleSymbols);
             var postReady = GetMethod(p128, "TryEnsurePostReadySetup");

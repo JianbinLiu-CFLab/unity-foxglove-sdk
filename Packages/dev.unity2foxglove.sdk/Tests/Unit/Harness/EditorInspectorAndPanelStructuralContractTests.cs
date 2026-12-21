@@ -259,7 +259,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var unregisterRef = stopServer.DescendantNodes().OfType<IdentifierNameSyntax>()
                 .First(id => id.Identifier.ValueText == "UnregisterFoxRunSubscriptionCatalogService" && id.SpanStart > preTailAssign.SpanStart);
             var firstFailureAssign = stopServer.DescendantNodes().OfType<AssignmentExpressionSyntax>()
-                .First(a => a.Left.ToString() == "firstFailure" && a.Right.ToString() == "preTailFailure");
+                .First(a => a.IsKind(SyntaxKind.CoalesceAssignmentExpression)
+                    && a.Left.ToString() == "firstFailure"
+                    && a.Right.ToString() == "preTailFailure");
             var runStopCall = stopServer.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "FoxgloveManagerTeardownState.RunStopServer");
             Assert.True(preTailAssign.Identifier.Span.End < unregisterRef.SpanStart);
