@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_schema_and_timeline_script_contracts.py";
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts";
-        private const string ScriptTestSha256 = "f8deb4da1920271a872b2ab361449d8731394ae07eb72086b9c75e7d1057cc15";
+        private const string ScriptTestSha256 = "041a58d5f04ef57c707f1f290ad8e5c0c46c74ee1d8190bca5405ec35191134f";
 
         [Fact]
         public void ToolingBuildAndNativeHelperContracts()
@@ -164,6 +164,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "ReadLittleEndianLength"
                     && inv.ArgumentList.Arguments.Count == 3
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "header");
+            var openProtocol = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/ProtocolAndOutput.cs", null);
+            var readLength = RequireMethod(openProtocol, "ReadLittleEndianLength");
+            Assert.Empty(readLength.DescendantNodes().OfType<ArrayCreationExpressionSyntax>());
+            Assert.Empty(readLength.DescendantNodes().OfType<ImplicitArrayCreationExpressionSyntax>());
+            Assert.Empty(readLength.DescendantNodes().OfType<StackAllocArrayCreationExpressionSyntax>());
 
             var normalizer = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/H264AccessUnitNormalizer.cs", null);
             var tryNorm = RequireMethod(normalizer, "TryNormalizeSample");
@@ -224,6 +229,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(editorStrings.Any(s => s.IndexOf("Foxglove can load it and control replay time", StringComparison.OrdinalIgnoreCase) >= 0));
             Assert.True(editorStrings.Any(s => s.IndexOf("Replay Auto Play is disabled", StringComparison.OrdinalIgnoreCase) >= 0));
             Assert.True(editorStrings.Any(s => s.IndexOf("foxglove", StringComparison.OrdinalIgnoreCase) >= 0));
+            foreach (var forbidden in new[] { "Open Local MCAP", "Copy Manifest URL", "Use Foxglove as Replay Timeline", "FindFoxgloveCliExecutable" })
+            {
+                Assert.DoesNotContain(editorStrings, s => s.IndexOf(forbidden, StringComparison.Ordinal) >= 0);
+            }
+            Assert.DoesNotContain("FindFoxgloveCliExecutable", CollectIdentifiers(editor));
             Assert.Contains(editor.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "remoteFileServerEnabled"
                     && v.Initializer != null

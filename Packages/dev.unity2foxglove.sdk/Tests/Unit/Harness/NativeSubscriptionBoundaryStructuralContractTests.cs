@@ -199,6 +199,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             hubIds.UnionWith(CollectIdentifiers(hubBindTree));
             hubIds.UnionWith(CollectIdentifiers(hubLifeTree));
             Assert.Contains("PauseForLifecycleWindow", CollectMethodNames(hubScanTree));
+            var hubUpdate = FindMethod(hubScanTree, "Update");
+            var lifecyclePauseIf = hubUpdate.DescendantNodes().OfType<IfStatementSyntax>()
+                .FirstOrDefault(s =>
+                    s.Condition is BinaryExpressionSyntax cond
+                    && cond.IsKind(SyntaxKind.LogicalAndExpression)
+                    && cond.Left is InvocationExpressionSyntax leftCall
+                    && leftCall.Expression.ToString() == "Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge"
+                    && leftCall.ArgumentList.Arguments.Count == 1
+                    && leftCall.ArgumentList.Arguments[0].Expression.ToString() == "gameObject.scene"
+                    && cond.Right is PrefixUnaryExpressionSyntax rightNot
+                    && rightNot.IsKind(SyntaxKind.LogicalNotExpression)
+                    && rightNot.Operand.ToString() == "Ros2ForUnityNativeBridgeLifecycleGate.CanBootstrapBridge");
+            Assert.NotNull(lifecyclePauseIf);
+            var pauseBodyStatements = lifecyclePauseIf.Statement is BlockSyntax pauseBlock
+                ? pauseBlock.Statements.ToList()
+                : new List<StatementSyntax> { lifecyclePauseIf.Statement };
+            var pauseIndex = pauseBodyStatements.FindIndex(st =>
+                st is ExpressionStatementSyntax es
+                && es.Expression is InvocationExpressionSyntax inv
+                && inv.Expression.ToString() == "PauseForLifecycleWindow"
+                && inv.ArgumentList.Arguments.Count == 0);
+            Assert.True(pauseIndex >= 0, "Lifecycle window guard must call PauseForLifecycleWindow().");
+            Assert.True(pauseBodyStatements.Skip(pauseIndex + 1).Any(st => st is ReturnStatementSyntax),
+                "Lifecycle window guard must return after PauseForLifecycleWindow().");
+            Assert.DoesNotContain("BeginShutdown", CollectIdentifiers(lifecyclePauseIf.Statement));
             Assert.Contains("FoxRunRos2NativeRuntimeAdmission", CollectTypeNames(hubTree));
             Assert.Contains("ReadGeneration", hubIds);
             Assert.Contains("GetDiagnosticSnapshots", CollectMethodNames(hubTree));
@@ -468,6 +493,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("Ready", emitReadyIds);
             Assert.Contains("Receiving", emitReadyIds);
             Assert.Contains("_readyMarkerEmitted", emitReadyIds);
+            var onEnable = FindMethod(acceptanceTree, "OnEnable");
+            Assert.Contains(onEnable.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    && a.Left.ToString() == "_readyRunToken"
+                    && SyntaxFactory.AreEquivalent(
+                        a.Right,
+                        SyntaxFactory.ParseExpression("Guid.NewGuid().ToString(\"N\")")));
+            Assert.Contains(emitReady.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "Debug.Log"
+                    && inv.ArgumentList.Arguments.Count >= 1
+                    && CollectStringLiterals(inv.ArgumentList.Arguments[0].Expression)
+                        .Any(s => s.Contains("PHASE179_ROS2_INBOUND_READY", StringComparison.Ordinal))
+                    && inv.ArgumentList.Arguments[0].Expression.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                        .Any(call => call.Expression.ToString() == "PlayerOrFallbackToken"
+                            && call.ArgumentList.Arguments.Count == 1
+                            && call.ArgumentList.Arguments[0].Expression.ToString() == "_readyRunToken"));
             var acceptanceStrings = CollectStringLiterals(acceptanceTree);
             foreach (var literal in new[]
             {

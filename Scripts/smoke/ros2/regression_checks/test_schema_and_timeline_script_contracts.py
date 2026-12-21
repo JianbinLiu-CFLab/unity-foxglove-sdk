@@ -273,6 +273,31 @@ class SchemaAndTimelineScriptContractTests(unittest.TestCase):
         )
         self.assertTrue(expected_assign)
 
+        ci_cli = _parse_module("Scripts/release/run_ci/cli.py")
+        sync_cmd_registered = False
+        sync_result_mapped = False
+        for node in ast.walk(ci_cli):
+            if isinstance(node, ast.Tuple) and len(node.elts) == 2:
+                label, cmd = node.elts
+                if (
+                    isinstance(label, ast.Constant)
+                    and label.value == "sync_full_demo.py"
+                    and isinstance(cmd, ast.List)
+                    and [ast.unparse(elt) for elt in cmd.elts]
+                    == ["sys.executable", "'Scripts/samples/sync_full_demo.py'", "'--mode'", "'validate'"]
+                ):
+                    sync_cmd_registered = True
+            if isinstance(node, ast.Assign) and len(node.targets) == 1:
+                target = node.targets[0]
+                if (
+                    isinstance(target, ast.Subscript)
+                    and ast.unparse(target) == "results['validate-full-demo-sync']"
+                    and ast.unparse(node.value) == "package_results['sync_full_demo.py']"
+                ):
+                    sync_result_mapped = True
+        self.assertTrue(sync_cmd_registered, "run_ci must register sync_full_demo.py --mode validate")
+        self.assertTrue(sync_result_mapped, "run_ci must map validate-full-demo-sync to sync_full_demo.py")
+
     def test_ros2_schema_generator_contracts(self) -> None:
         """Verify ROS2 CDR serializer sample factory and schema catalog map generator contracts."""
         registry = _parse_module("Scripts/schema/generate_ros2_cdr_serializers/registry.py")

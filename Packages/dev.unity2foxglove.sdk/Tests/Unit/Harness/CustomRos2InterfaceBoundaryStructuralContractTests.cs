@@ -221,13 +221,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("FilterCandidatesForRuntime", inspectorIds);
             Assert.Contains("RosDistro", inspectorIds);
             Assert.Contains("Platform", inspectorIds);
-            var blockedLocal = inspectorTree.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                .FirstOrDefault(v => v.Identifier.ValueText == "selectionChangeBlocked");
+            var drawAddOn = FindMethod(inspectorTree, "DrawAddOnSelection");
+            var blockedLocal = drawAddOn.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .FirstOrDefault(v => v.Identifier.ValueText == "selectionChangeBlocked" && v.Initializer != null);
             Assert.NotNull(blockedLocal);
-            var blockedText = blockedLocal.Initializer.Value.ToString();
-            Assert.Contains("EditorApplication.isPlayingOrWillChangePlaymode", blockedText, StringComparison.Ordinal);
-            Assert.Contains("EditorApplication.isCompiling", blockedText, StringComparison.Ordinal);
-            Assert.Contains("EditorApplication.isUpdating", blockedText, StringComparison.Ordinal);
+            var blockedDisjuncts = FlattenTopLevelLogicalOr(blockedLocal.Initializer.Value)
+                .Select(e => e.ToString())
+                .ToList();
+            Assert.Contains("EditorApplication.isPlayingOrWillChangePlaymode", blockedDisjuncts);
+            Assert.Contains("EditorApplication.isCompiling", blockedDisjuncts);
+            Assert.Contains("EditorApplication.isUpdating", blockedDisjuncts);
+            Assert.Contains("Ros2ForUnityInteractiveSelectionCoordinator.HasPending", blockedDisjuncts);
+            Assert.Contains(drawAddOn.DescendantNodes().OfType<UsingStatementSyntax>(),
+                u => u.Expression is ObjectCreationExpressionSyntax oc
+                    && oc.Type.ToString() == "EditorGUI.DisabledScope"
+                    && oc.ArgumentList != null
+                    && oc.ArgumentList.Arguments.Count == 1
+                    && oc.ArgumentList.Arguments[0].Expression.ToString() == "selectionChangeBlocked"
+                    && u.Statement.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>()
+                        .Any(inv => inv.Expression.ToString() == "GUILayout.Button"
+                            && inv.ArgumentList.Arguments.Count == 1
+                            && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
+                            && lit.IsKind(SyntaxKind.StringLiteralExpression)
+                            && lit.Token.ValueText == "Install and Select Matching Typesupport Add-On"));
             Assert.Contains(inspectorTree.DescendantNodes().OfType<CatchDeclarationSyntax>(),
                 c => c.Type.ToString() == "InvalidOperationException");
             Assert.Contains(inspectorTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -273,10 +289,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("ScanFoxRunMembers", snapshotIds);
             Assert.Contains("LowerReflectionMembers", snapshotIds);
             Assert.Contains("ValidateGenerationModel", snapshotIds);
-            Assert.Contains(snapshot.DescendantNodes().OfType<NameColonSyntax>(),
-                n => n.Name.Identifier.ValueText == "ignoreReflectionTypeLoadExceptions");
-            Assert.Contains(snapshot.DescendantNodes().OfType<NameColonSyntax>(),
-                n => n.Name.Identifier.ValueText == "logWarnings");
+            Assert.DoesNotContain("WriteManifestFiles", snapshotIds);
+            Assert.DoesNotContain("WriteSchemaInfoFiles", snapshotIds);
+            Assert.DoesNotContain("WriteDescriptorFile", snapshotIds);
+            var scanLocal = snapshot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .FirstOrDefault(v => v.Identifier.ValueText == "scan" && v.Initializer != null);
+            Assert.NotNull(scanLocal);
+            var scanBranch = scanLocal.Initializer.Value as ConditionalExpressionSyntax;
+            Assert.NotNull(scanBranch);
+            Assert.Equal("requireComplete", scanBranch.Condition.ToString());
+            Assert.True(IsNamedBoolCall(scanBranch.WhenTrue, "ScanFoxRunMembers", "ignoreReflectionTypeLoadExceptions", false));
+            Assert.True(IsNamedBoolCall(scanBranch.WhenFalse, "ScanFoxRunMembers", "ignoreReflectionTypeLoadExceptions", true));
+            Assert.Contains(snapshot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => IsNamedBoolCall(inv, "ValidateGenerationModel", "logWarnings", false));
             var validateModel = FindMethod(codeGenTree, "ValidateGenerationModel");
             Assert.Contains(validateModel.ParameterList.Parameters,
                 p => p.Identifier.ValueText == "logWarnings" && p.Default != null && p.Default.Value.IsKind(SyntaxKind.TrueLiteralExpression));
@@ -456,11 +481,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("PHASE181_BATCH_CUSTOM_ROS2_PROBE_PLAY_RETRY", CollectStringLiterals(batchProbe));
 
             var pluginBuilder = ParseTree("Unity2Foxglove/Assets/Editor/Phase181TypesupportPluginImporterBuilder.cs", R2fuEditorSymbols);
-            var pluginVars = pluginBuilder.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                .Select(v => v.Identifier.ValueText)
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("stageFileName", pluginVars);
-            Assert.Contains("stageAssetPath", pluginVars);
+            var genImporter = FindMethod(pluginBuilder, "GeneratePluginImporter");
+            var pluginVars = genImporter.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Where(v => v.Initializer != null)
+                .ToDictionary(v => v.Identifier.ValueText, v => v.Initializer.Value, StringComparer.Ordinal);
+            Assert.True(pluginVars.TryGetValue("stageFileName", out var stageFileNameInit));
+            Assert.True(SyntaxFactory.AreEquivalent(
+                stageFileNameInit,
+                SyntaxFactory.ParseExpression("Path.GetFileName(uniqueFolder) + \"_\" + Path.GetFileName(input)")));
+            Assert.True(pluginVars.TryGetValue("stageAssetPath", out var stageAssetPathInit));
+            Assert.True(SyntaxFactory.AreEquivalent(
+                stageAssetPathInit,
+                SyntaxFactory.ParseExpression("uniqueFolder + \"/\" + stageFileName")));
 
             var batchSel = ParseTree(AdapterRoot + "/Editor/Phase181Ros2RuntimeBatchSelection.cs", R2fuEditorSymbols);
             var batchMethods = CollectMethodNames(batchSel);
@@ -482,6 +514,40 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "EditorApplication.Exit"
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "0");
+        }
+
+        private static List<ExpressionSyntax> FlattenTopLevelLogicalOr(ExpressionSyntax expr)
+        {
+            var result = new List<ExpressionSyntax>();
+            var stack = new Stack<ExpressionSyntax>();
+            stack.Push(expr);
+            while (stack.Count > 0)
+            {
+                var cur = stack.Pop();
+                while (cur is ParenthesizedExpressionSyntax paren)
+                    cur = paren.Expression;
+                if (cur is BinaryExpressionSyntax bin && bin.IsKind(SyntaxKind.LogicalOrExpression))
+                {
+                    stack.Push(bin.Right);
+                    stack.Push(bin.Left);
+                }
+                else
+                {
+                    result.Add(cur);
+                }
+            }
+            return result;
+        }
+
+        private static bool IsNamedBoolCall(ExpressionSyntax expr, string methodName, string argName, bool expectedValue)
+        {
+            if (expr is not InvocationExpressionSyntax inv || inv.Expression.ToString() != methodName)
+                return false;
+            var expectedKind = expectedValue ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression;
+            return inv.ArgumentList.Arguments.Any(a =>
+                a.NameColon != null
+                && a.NameColon.Name.Identifier.ValueText == argName
+                && a.Expression.IsKind(expectedKind));
         }
 
         private static string RepoRoot()
