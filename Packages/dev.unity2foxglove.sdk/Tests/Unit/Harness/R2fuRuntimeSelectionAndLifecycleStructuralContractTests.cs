@@ -268,7 +268,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertFieldExists(shell, "_sendTimeoutMs");
             AssertFieldExists(shell, "_joinTimeoutMs");
 
-            Assert.NotNull(GetMethod(selector, "WriteManifestAtomically"));
+            var writeAtomic = GetMethod(selector, "WriteManifestAtomically");
+            Assert.Contains(writeAtomic.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "File.Replace"
+                     && i.ArgumentList.Arguments.Count == 3
+                     && i.ArgumentList.Arguments[0].ToString() == "tempPath"
+                     && i.ArgumentList.Arguments[1].ToString() == "manifestPath"
+                     && i.ArgumentList.Arguments[2].Expression.IsKind(SyntaxKind.NullLiteralExpression));
             Assert.Contains(selector.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "File.Replace"
                      && i.ArgumentList.Arguments.Count == 3
@@ -343,7 +349,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var providerDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs", EditorSymbols);
             var managerPublish = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs", EditorSymbols);
 
-            Assert.NotNull(GetMethod(selector, "WriteManifestAtomically"));
+            var writeAtomic = GetMethod(selector, "WriteManifestAtomically");
+            Assert.Contains(writeAtomic.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "File.Replace"
+                     && i.ArgumentList.Arguments.Count == 3
+                     && i.ArgumentList.Arguments[0].ToString() == "tempPath"
+                     && i.ArgumentList.Arguments[1].ToString() == "manifestPath"
+                     && i.ArgumentList.Arguments[2].Expression.IsKind(SyntaxKind.NullLiteralExpression));
             AssertInvokedMethod(selector, "DetectLineEnding");
             AssertInvokedMethod(selector, "SerializeManifest");
             var resolveLambda = selector.DescendantNodes().OfType<ArgumentSyntax>()
