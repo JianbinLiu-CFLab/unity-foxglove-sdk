@@ -607,7 +607,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "60c2e519cf871fdb57db2e48ebfc65b362e292b5e94585f03f2758c002171d73",
-      "head_signature": "89ca5f3dcb53ed2dbf0d65fdb706c687ddccfdd75dcc639e13e946ffa7a54e82",
+      "head_signature": "32ff1ade314fa86eb5c9f31bef64b8e5e07842a62514b21e5b82a69b3294dfe4",
       "reason": "Update harness signature for Phase162SmokeHelperCapturesZenohRouterFlow.cs after retiring 81 Class C assertions in Plan 230-P12.",
       "replacement": "LyricalRuntimePackageAndZenohContracts"
     },
@@ -724,7 +724,7 @@
       "validation_flag": "--phase146b",
       "class": "HARNESS",
       "base_signature": "fb1433e73f26f432e7040c38d80055df91786c10a81d0d0911a4ade4025ab5c6",
-      "head_signature": "a561e4f4a8eaf162b334d4a909133a3a7447f5fc145b0fe3c9abaedae6fea84c",
+      "head_signature": "3cc3a5faf7bee5fb4ba9192a1fe612795c40ba9d720f0a330b3d712c6f9b6120",
       "reason": "Update harness signature for R2fuLyricalRuntimePackageValidation.cs after retiring 60 Class C assertions in Plan 230-P12.",
       "replacement": "LyricalRuntimePackageAndZenohContracts"
     },
@@ -1777,7 +1777,7 @@
       "validation_flag": "--phase146a",
       "class": "HARNESS",
       "base_signature": "7cdd40629c05ea5fcd4cd20824003c7ee0a5dcf9ea9748675d4ea5c6fe70a7ce",
-      "head_signature": "a09c3e6338fba16925c23fc43e3e3d3cb99065c4de333db427b71843623e2940",
+      "head_signature": "4a5d21be4a80bb274fe871486dd9115ad2ae982010ccbb3c4bf1352a01a32c0f",
       "reason": "Update harness signature for RuntimeSwitchRequiresEditorRestart.cs after retiring 24 Class C assertions in Plan 230-P12.",
       "replacement": "PlayModeGuardAndCleanRestartContracts"
     },
@@ -2677,7 +2677,7 @@
       "validation_flag": "--phase146a",
       "class": "HARNESS",
       "base_signature": "57532de70e980d25e18a8772a91ad03f7cef3302247380b648a4402abfc946fa",
-      "head_signature": "e4883184e91ed8e6471b5fedbaef4f34975d9b5d0a14c6d9399c3eb1ee08d7a3",
+      "head_signature": "c40bbcf2ad4bc2f18eb772b84c1bdb63bb78ebf3dfa86f615d8461214429dc39",
       "reason": "Update harness signature for R2fuActiveRuntimeSelectorValidation.cs after retiring 42 Class C assertions in Plan 230-P12.",
       "replacement": "RuntimeSelectionAndDefineInstallerContracts, SetupDrawerAndProviderIsolationContracts"
     },
@@ -8285,7 +8285,7 @@
       "validation_flag": "--phase146a",
       "class": "A",
       "base_signature": "00b22c6ef63063b5493229b28a625e0e9d58c9b166b6793e83dc4ab7c9f29f64",
-      "head_signature": "9ccd5747efeffd3febafab4b2466a9699a045839e6d9543325b943c8e0b40488",
+      "head_signature": "124ee28e4fbee75c02cc9921ae3421f09d5ae2449c91fdc23dd9db739c15c3f8",
       "reason": "Retain all 17 Class A assertions in R2fuActiveRuntimeSelectorValidation.cs while updating enclosing-context signatures after retiring sibling Class C checks.",
       "replacement": "RuntimeSelectionAndDefineInstallerContracts, SetupDrawerAndProviderIsolationContracts"
     },
