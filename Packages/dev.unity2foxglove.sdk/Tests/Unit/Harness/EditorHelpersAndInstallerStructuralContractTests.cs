@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string BuilderCiTestPath = "Scripts/smoke/ros2/regression_checks/test_r2fu_builder_and_ci_contracts.py";
         private const string BuilderCiTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_builder_and_ci_contracts";
-        private const string BuilderCiTestSha256 = "585f4c04d898b9b0b3c00d97e26204f7bcce68cd09401552d149f015daf42692";
+        private const string BuilderCiTestSha256 = "023f165fb8b9548ad5c21049a50c1d02c71b2e27b97ebc077fed862d0b52c1ea";
 
         private static readonly string[] ZenohSymbols = { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR", "UNITY_EDITOR_WIN" };
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import pathlib
 import re
+import shlex
 import tempfile
 import unittest
 
@@ -53,11 +54,18 @@ def _get_func(tree: ast.Module, name: str) -> ast.FunctionDef:
     return matches[0]
 
 
-def _strip_yaml_comment(text: str) -> str:
-    """Strip an unquoted trailing YAML comment from a scalar line."""
+def _strip_comment(text: str) -> str:
+    """Strip an unquoted trailing YAML or shell comment from a single line."""
     in_single = False
     in_double = False
+    escaped = False
     for idx, ch in enumerate(text):
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\" and in_double:
+            escaped = True
+            continue
         if ch == "'" and not in_double:
             in_single = not in_single
         elif ch == '"' and not in_single:
@@ -67,17 +75,127 @@ def _strip_yaml_comment(text: str) -> str:
     return text.rstrip()
 
 
+_GHA_TOKEN_RE = re.compile(
+    r"""\s*(?:
+        (?P<op>&&|\|\||==|!=|<=|>=|[()!<>])
+        | (?P<sq>'(?:''|[^'])*')
+        | (?P<dq>"(?:\\.|[^"])*")
+        | (?P<word>[^\s()!&|<>=,'"]+)
+    )""",
+    re.VERBOSE,
+)
+
+
+def _eval_gha_if(expr: str) -> bool | None:
+    """Evaluate a GitHub Actions boolean if expression with Kleene 3-valued logic."""
+    tokens = [(m.lastgroup or "", m.group(m.lastgroup or "")) for m in _GHA_TOKEN_RE.finditer(expr)]
+    if not tokens:
+        return None
+    pos = 0
+
+    def _peek() -> tuple[str, str] | None:
+        """Return the current token without advancing."""
+        return tokens[pos] if pos < len(tokens) else None
+
+    def _consume() -> tuple[str, str]:
+        """Consume and return the current token."""
+        nonlocal pos
+        tok = tokens[pos]
+        pos += 1
+        return tok
+
+    def _parse_or() -> bool | None:
+        """Parse logical OR expressions with lowest precedence."""
+        left = _parse_and()
+        while (tok := _peek()) is not None and tok == ("op", "||"):
+            _consume()
+            right = _parse_and()
+            if left is True or right is True:
+                left = True
+            elif left is False and right is False:
+                left = False
+            else:
+                left = None
+        return left
+
+    def _parse_and() -> bool | None:
+        """Parse logical AND expressions with higher precedence than OR."""
+        left = _parse_unary()
+        while (tok := _peek()) is not None and tok == ("op", "&&"):
+            _consume()
+            right = _parse_unary()
+            if left is False or right is False:
+                left = False
+            elif left is True and right is True:
+                left = True
+            else:
+                left = None
+        return left
+
+    def _parse_unary() -> bool | None:
+        """Parse unary logical negation."""
+        if (tok := _peek()) is not None and tok == ("op", "!"):
+            _consume()
+            val = _parse_unary()
+            return None if val is None else not val
+        return _parse_comparison()
+
+    def _parse_atom() -> bool | None:
+        """Parse a parenthesized expression, literal, function call, or identifier."""
+        tok = _peek()
+        if tok is None:
+            return None
+        kind, text = _consume()
+        if kind == "op" and text == "(":
+            val = _parse_or()
+            if _peek() == ("op", ")"):
+                _consume()
+            return val
+        if kind == "word" and _peek() == ("op", "("):
+            depth = 0
+            while (nxt := _peek()) is not None:
+                _, ntext = _consume()
+                if ntext == "(":
+                    depth += 1
+                elif ntext == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+            return None
+        if kind == "sq":
+            return len(text[1:-1]) > 0
+        if kind == "dq":
+            return len(text[1:-1]) > 0
+        low = text.lower()
+        if low == "true":
+            return True
+        if low in {"false", "null"}:
+            return False
+        if re.fullmatch(r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)", text):
+            return float(text) != 0.0
+        return None
+
+    def _parse_comparison() -> bool | None:
+        """Treat relational comparisons as unknown rather than evaluating left-hand literals."""
+        val = _parse_atom()
+        if (tok := _peek()) is not None and tok[0] == "op" and tok[1] in {"==", "!=", "<", "<=", ">", ">="}:
+            _consume()
+            _parse_atom()
+            return None
+        return val
+
+    result = _parse_or()
+    return result if pos == len(tokens) else None
+
+
 def _is_disabled_if_condition(expr: str) -> bool:
-    """Return True when a GitHub Actions if expression is statically disabled."""
-    value = _strip_yaml_comment(expr).strip()
+    """Return True when a GitHub Actions if expression evaluates statically to False."""
+    value = _strip_comment(expr).strip()
     if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
         value = value[1:-1].strip()
     if value.startswith("${{") and value.endswith("}}"):
         value = value[3:-2].strip()
-    normalized = " ".join(value.lower().split())
-    if normalized in {"false", "0", "null", "''", '""', "!true"}:
-        return True
-    return bool(re.search(r"(^|&&)\s*false\s*(&&|$)", normalized))
+    return _eval_gha_if(value) is False
 
 
 def _read_yaml_scalar(lines: list[str], idx: int, base_indent: int, rest: str) -> tuple[str, int]:
@@ -99,13 +217,46 @@ def _read_yaml_scalar(lines: list[str], idx: int, base_indent: int, rest: str) -
     return " ".join(parts), idx
 
 
+def _invokes_python_script(commands: list[str], script_path: str) -> bool:
+    """Return True when any active command line actually invokes the given Python script."""
+    allowed_flags = {"-B", "-E", "-I", "-O", "-OO", "-s", "-S", "-u"}
+    for command in commands:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|")
+        lexer.commenters = "#"
+        lexer.whitespace_split = True
+        try:
+            tokens = list(lexer)
+        except ValueError:
+            continue
+        segments: list[list[str]] = [[]]
+        for tok in tokens:
+            if tok in {";", "&&", "||", "|"}:
+                segments.append([])
+            else:
+                segments[-1].append(tok)
+        for seg in segments:
+            if len(seg) < 2:
+                continue
+            exe = pathlib.PurePosixPath(seg[0]).name.lower()
+            if not re.fullmatch(r"python(?:\d+(?:\.\d+)*)?(?:\.exe)?", exe):
+                continue
+            arg_idx = 1
+            while arg_idx < len(seg) and seg[arg_idx] in allowed_flags:
+                arg_idx += 1
+            if arg_idx < len(seg) and seg[arg_idx].replace("\\", "/") == script_path:
+                return True
+    return False
+
+
 def _workflow_run_commands(path: pathlib.Path) -> list[str]:
     """Extract active run command lines from enabled jobs and steps in a workflow file."""
     commands: list[str] = []
     lines = path.read_text(encoding="utf-8").splitlines()
     in_jobs = False
     job_indent: int | None = None
+    job_prop_indent: int | None = None
     job_disabled = False
+    job_commands: list[str] = []
     in_steps = False
     steps_indent: int | None = None
     step_indent: int | None = None
@@ -113,17 +264,29 @@ def _workflow_run_commands(path: pathlib.Path) -> list[str]:
     step_commands: list[str] = []
 
     def _flush_step() -> None:
-        """Emit buffered run commands for the current step when both job and step are enabled."""
+        """Buffer run commands for the current step inside the current job when the step is enabled."""
         nonlocal step_commands, step_disabled
-        if not job_disabled and not step_disabled:
-            commands.extend(step_commands)
+        if not step_disabled:
+            job_commands.extend(step_commands)
         step_commands = []
         step_disabled = False
 
+    def _flush_job() -> None:
+        """Emit buffered commands for the current job only when the job is enabled."""
+        nonlocal job_commands, job_disabled
+        _flush_step()
+        if not job_disabled:
+            commands.extend(job_commands)
+        job_commands = []
+        job_disabled = False
+
     def _read_run_block(start_idx: int, base_indent: int, rest: str) -> tuple[list[str], int]:
-        """Collect non-comment command lines from a YAML run scalar."""
+        """Collect comment-stripped command lines from a YAML run scalar."""
         if rest and rest not in {"|", ">", "|-", ">-", "|+", ">+"}:
-            return [rest], start_idx + 1
+            cleaned = _strip_comment(rest).strip()
+            if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in {"'", '"'}:
+                cleaned = _strip_comment(cleaned[1:-1]).strip()
+            return ([cleaned] if cleaned else []), start_idx + 1
         collected: list[str] = []
         cursor = start_idx + 1
         while cursor < len(lines):
@@ -134,8 +297,9 @@ def _workflow_run_commands(path: pathlib.Path) -> list[str]:
                 continue
             if len(blk) - len(blk.lstrip()) <= base_indent:
                 break
-            if not blk_stripped.startswith("#"):
-                collected.append(blk_stripped)
+            cleaned = _strip_comment(blk_stripped).strip()
+            if cleaned:
+                collected.append(cleaned)
             cursor += 1
         return collected, cursor
 
@@ -148,10 +312,10 @@ def _workflow_run_commands(path: pathlib.Path) -> list[str]:
             continue
         indent = len(raw) - len(raw.lstrip())
         if indent == 0:
-            _flush_step()
-            in_jobs = stripped == "jobs:"
+            _flush_job()
+            in_jobs = _strip_comment(stripped) == "jobs:"
             job_indent = None
-            job_disabled = False
+            job_prop_indent = None
             in_steps = False
             steps_indent = None
             step_indent = None
@@ -162,15 +326,18 @@ def _workflow_run_commands(path: pathlib.Path) -> list[str]:
             continue
 
         if job_indent is None or indent <= job_indent:
-            if stripped.endswith(":"):
-                _flush_step()
+            if _strip_comment(stripped).endswith(":"):
+                _flush_job()
                 job_indent = indent
-                job_disabled = False
+                job_prop_indent = None
                 in_steps = False
                 steps_indent = None
                 step_indent = None
             idx += 1
             continue
+
+        if job_prop_indent is None:
+            job_prop_indent = indent
 
         if in_steps and steps_indent is not None and indent <= steps_indent:
             if not (indent == steps_indent and stripped.startswith("-")):
@@ -180,17 +347,18 @@ def _workflow_run_commands(path: pathlib.Path) -> list[str]:
                 step_indent = None
 
         if not in_steps:
-            if stripped == "steps:":
-                in_steps = True
-                steps_indent = indent
-                step_indent = None
-                idx += 1
-                continue
-            if stripped.startswith("if:"):
-                expr, idx = _read_yaml_scalar(lines, idx, indent, stripped[len("if:"):].strip())
-                if _is_disabled_if_condition(expr):
-                    job_disabled = True
-                continue
+            if indent == job_prop_indent:
+                if _strip_comment(stripped) == "steps:":
+                    in_steps = True
+                    steps_indent = indent
+                    step_indent = None
+                    idx += 1
+                    continue
+                if stripped.startswith("if:"):
+                    expr, idx = _read_yaml_scalar(lines, idx, indent, stripped[len("if:"):].strip())
+                    if _is_disabled_if_condition(expr):
+                        job_disabled = True
+                    continue
             idx += 1
             continue
 
@@ -225,7 +393,7 @@ def _workflow_run_commands(path: pathlib.Path) -> list[str]:
 
         idx += 1
 
-    _flush_step()
+    _flush_job()
     return commands
 
 
@@ -279,9 +447,9 @@ class R2fuBuilderAndCiContractTests(unittest.TestCase):
         """Verify release package, entrypoint, and analyzer validators stay wired in CI and run_ci."""
         pkg_cmds = _workflow_run_commands(REPO_ROOT / ".github/workflows/package-check.yml")
         dotnet_cmds = _workflow_run_commands(REPO_ROOT / ".github/workflows/dotnet-tests.yml")
-        self.assertTrue(any("Scripts/package/validate_unity_package.py" in cmd for cmd in pkg_cmds))
-        self.assertTrue(any("Scripts/package/validate_local_entrypoints.py" in cmd for cmd in pkg_cmds))
-        self.assertTrue(any("Scripts/package/validate_source_generator_dll.py" in cmd for cmd in dotnet_cmds))
+        self.assertTrue(_invokes_python_script(pkg_cmds, "Scripts/package/validate_unity_package.py"))
+        self.assertTrue(_invokes_python_script(pkg_cmds, "Scripts/package/validate_local_entrypoints.py"))
+        self.assertTrue(_invokes_python_script(dotnet_cmds, "Scripts/package/validate_source_generator_dll.py"))
 
         cli_tree = _parse_ast(RUN_CI_DIR / "cli.py")
         found_tree = _parse_ast(RUN_CI_DIR / "foundation.py")
@@ -295,7 +463,7 @@ class R2fuBuilderAndCiContractTests(unittest.TestCase):
         )
 
     def test_workflow_run_commands_ignores_disabled_jobs_and_steps(self) -> None:
-        """Verify disabled jobs and steps are excluded from active workflow run extraction."""
+        """Verify disabled jobs, boolean precedence, and inline comments are handled safely."""
         workflow_yaml = "\n".join([
             "name: sample",
             "on: [push]",
@@ -305,7 +473,10 @@ class R2fuBuilderAndCiContractTests(unittest.TestCase):
             "    steps:",
             "      - name: Active step",
             "        if: always()",
-            "        run: python3 active_cmd.py",
+            "        run: python3 active_cmd.py # trailing comment",
+            "      - name: Enabled precedence",
+            "        if: true || false && false",
+            "        run: python3 enabled_precedence.py",
             "      - name: Disabled before run",
             "        if: false",
             "        run: python3 disabled_before.py",
@@ -316,18 +487,29 @@ class R2fuBuilderAndCiContractTests(unittest.TestCase):
             "      - name: Disabled compound if",
             "        if: always() && false",
             "        run: python3 disabled_compound.py",
+            "      - name: Disabled or false",
+            "        if: false || false",
+            "        run: python3 disabled_or_false.py",
             "      - name: Disabled multiline if",
             "        if: >-",
             "          false",
             "        run: python3 disabled_multiline.py",
             "      - run: python3 inline_disabled.py",
             "        if: false",
-            "  disabled_job:",
+            "      - name: Commented validator",
+            "        run: echo skipped # Scripts/package/validate_unity_package.py",
+            "  disabled_job_before:",
             "    if: false",
             "    runs-on: ubuntu-latest",
             "    steps:",
             "      - name: Under disabled job",
             "        run: python3 under_disabled_job.py",
+            "  disabled_job_after:",
+            "    runs-on: ubuntu-latest",
+            "    steps:",
+            "      - name: Under trailing disabled job",
+            "        run: python3 under_trailing_disabled_job.py",
+            "    if: false",
             "  enabled_after_disabled:",
             "    runs-on: ubuntu-latest",
             "    steps:",
@@ -338,7 +520,18 @@ class R2fuBuilderAndCiContractTests(unittest.TestCase):
             wf = pathlib.Path(tmp) / "wf.yml"
             wf.write_text(workflow_yaml, encoding="utf-8")
             cmds = _workflow_run_commands(wf)
-        self.assertEqual(cmds, ["python3 active_cmd.py", "python3 active_after.py"])
+        self.assertEqual(
+            cmds,
+            ["python3 active_cmd.py", "python3 enabled_precedence.py", "echo skipped", "python3 active_after.py"],
+        )
+        self.assertFalse(_invokes_python_script(cmds, "Scripts/package/validate_unity_package.py"))
+        self.assertTrue(_invokes_python_script(cmds, "active_cmd.py"))
+        self.assertTrue(_invokes_python_script(cmds, "enabled_precedence.py"))
+        self.assertTrue(_is_disabled_if_condition("false || false"))
+        self.assertFalse(_is_disabled_if_condition("true || false && false"))
+        self.assertTrue(_is_disabled_if_condition("!(true || false)"))
+        self.assertFalse(_is_disabled_if_condition("!(false && true)"))
+        self.assertFalse(_is_disabled_if_condition("foo == 'false'"))
 
 
 if __name__ == "__main__":
