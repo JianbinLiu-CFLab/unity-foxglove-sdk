@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string ScriptContractTestSha256 = "47872937d607efd1ffa767a0ade19f8f8e8db8668f2696aa3109b5a185dfc017";
+        private const string ScriptContractTestSha256 = "ee98d4ad7c8949ba6555e6cc3347cee580d8f4717af2ce8e2d82403f1b9afd72";
         private const string FullDemoScripts = "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts";
         private const string BridgeSampleScripts = "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts";
 
@@ -81,8 +81,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             AssertFieldExists(demoClass, "ClientPayloadPreviewBytes");
             Assert.NotNull(GetMethod(demoClass, "FormatPayloadPreview"));
-            Assert.Contains(GetMethod(demoClass, "OnClientMessageReceived").DescendantNodes().OfType<InterpolationSyntax>(),
+            var onClientMsg = GetMethod(demoClass, "OnClientMessageReceived");
+            Assert.Contains(onClientMsg.DescendantNodes().OfType<InterpolationSyntax>(),
                 interp => interp.ToString() == "{payload.Length}");
+            Assert.Contains(onClientMsg.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => IsInvokedMethodName(i.Expression, "FormatPayloadPreview")
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].Expression.ToString() == "payload");
+            Assert.DoesNotContain(demoClass.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression is MemberAccessExpressionSyntax ma
+                     && ma.Name.Identifier.ValueText == "GetString"
+                     && ma.Expression is MemberAccessExpressionSyntax inner
+                     && inner.Name.Identifier.ValueText == "UTF8");
             var strictUtf8 = GetField(demoClass, "StrictUtf8");
             Assert.True(strictUtf8.Modifiers.Any(SyntaxKind.PrivateKeyword)
                         && strictUtf8.Modifiers.Any(SyntaxKind.StaticKeyword)
@@ -152,12 +162,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var fixedCounter = GetField(triggerClass, "fixedCounter");
             Assert.True(fixedCounter.Modifiers.Any(SyntaxKind.PublicKeyword) && fixedCounter.Declaration.Type.ToString() == "long");
             var logTrigger = GetMethod(triggerClass, "LogTriggerResult");
+            Assert.True(logTrigger.Modifiers.Any(SyntaxKind.PrivateKeyword) && logTrigger.Modifiers.Any(SyntaxKind.StaticKeyword));
             var condArgs = logTrigger.AttributeLists.SelectMany(l => l.Attributes)
                 .Where(a => a.Name.ToString() == "System.Diagnostics.Conditional")
                 .Select(a => Assert.IsType<LiteralExpressionSyntax>(a.ArgumentList?.Arguments.Single().Expression).Token.ValueText)
                 .ToArray();
             Assert.Contains("UNITY_EDITOR", condArgs);
             Assert.Contains("DEVELOPMENT_BUILD", condArgs);
+            Assert.DoesNotContain(
+                triggerClass.Members.OfType<MethodDeclarationSyntax>()
+                    .Where(m => m.Identifier.ValueText != "LogTriggerResult")
+                    .SelectMany(m => m.DescendantNodes().OfType<InvocationExpressionSyntax>()),
+                i => i.Expression.ToString() == "Debug.Log"
+                     || i.Expression.ToString() == "UnityEngine.Debug.Log");
 
             AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
         }

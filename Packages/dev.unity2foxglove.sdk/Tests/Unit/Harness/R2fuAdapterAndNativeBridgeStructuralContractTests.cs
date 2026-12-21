@@ -77,6 +77,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var smokeRoot = ParseCSharp(SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs", ParseMode.WindowsEditor);
+            var smokePlayer = ParseCSharp(SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs", ParseMode.WindowsPlayer);
+            AssertNoIdentifierToken(smokeRoot, "SpinOnce");
+            AssertNoIdentifierToken(smokeRoot, "QualityOfServiceProfile");
+            AssertNoIdentifierToken(smokePlayer, "SpinOnce");
+            AssertNoIdentifierToken(smokePlayer, "QualityOfServiceProfile");
             var smokeClass = GetClass(smokeRoot, "Phase110Ros2ForUnityStringSmoke");
             AssertConstString(smokeClass, "NodeName", "unity2foxglove_ros2forunity_string_smoke");
             AssertConstString(smokeClass, "OutTopic", "/unity2foxglove/ros2forunity/string/out");
@@ -139,6 +144,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var gateEditor = ParseCSharp(NativeDir + "/Ros2ForUnityNativeBridgeLifecycleGate.cs", ParseMode.WindowsEditor);
             var gateClass = GetClass(gateEditor, "Ros2ForUnityNativeBridgeLifecycleGate");
             Assert.True(gateClass.Modifiers.Any(SyntaxKind.InternalKeyword) && gateClass.Modifiers.Any(SyntaxKind.StaticKeyword));
+            Assert.DoesNotContain(gateClass.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                ma => ma.ToString() == "Time.frameCount");
+            AssertNoIdentifierToken(gateClass, "EditorPlayModeStableDelaySeconds");
+            Assert.DoesNotContain(gateClass.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(),
+                ac => ac.Type.ElementType.ToString() == "int"
+                      && ac.Type.RankSpecifiers.SelectMany(r => r.Sizes).Any(
+                          sz => sz.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>().Any(ma => ma.ToString() == "SceneManager.sceneCount")
+                                || sz.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Any(id => id.Identifier.ValueText == "sceneCount")));
 
             var attrs = gateClass.DescendantNodes().OfType<AttributeSyntax>().Select(a => a.ToString()).ToArray();
             Assert.Contains(attrs, a => a.Contains("RuntimeInitializeLoadType.SubsystemRegistration", StringComparison.Ordinal));
@@ -319,7 +332,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             NoDefine,
             WindowsEditorNoRos2,
             WindowsPlayerNoRos2,
-            WindowsEditor
+            WindowsEditor,
+            WindowsPlayer
         }
 
         private static CompilationUnitSyntax ParseCSharp(string relativePath, ParseMode mode)
@@ -331,6 +345,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 ParseMode.WindowsEditorNoRos2 => new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
                 ParseMode.WindowsPlayerNoRos2 => new[] { "UNITY_STANDALONE", "UNITY_STANDALONE_WIN" },
                 ParseMode.WindowsEditor => new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
+                ParseMode.WindowsPlayer => new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_STANDALONE", "UNITY_STANDALONE_WIN" },
                 _ => Array.Empty<string>()
             };
             return CSharpSyntaxTree.ParseText(File.ReadAllText(fullPath), new CSharpParseOptions(preprocessorSymbols: symbols)).GetCompilationUnitRoot();
