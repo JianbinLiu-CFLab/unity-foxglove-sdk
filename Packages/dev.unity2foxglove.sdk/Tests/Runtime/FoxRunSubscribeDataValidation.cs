@@ -231,12 +231,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublishPanelWireDiscipline()
         {
+            var package = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/package.json");
             var panel = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
             var saveState = Slice(panel, "function saveState()", "function selectedContract()");
 
-            Check(panel.Length > 0
+            Check(package.Contains("\"name\": \"foxrun-publish-panel\"", StringComparison.Ordinal)
+                  && panel.Length > 0
                   && !panel.Contains("<textarea id=\"payload\"", StringComparison.Ordinal),
-                "176D-1: FoxRun Publish panel omits raw payload textarea");
+                "176D-1: FoxRun Publish panel declares package name and omits raw payload textarea");
             Check(saveState.Length > 0
                   && !saveState.Contains("token:", StringComparison.Ordinal),
                 "176D-2: panel keeps tokens out of persisted state");

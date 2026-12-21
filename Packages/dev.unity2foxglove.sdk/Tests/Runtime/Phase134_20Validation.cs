@@ -75,6 +75,17 @@ namespace Unity.FoxgloveSDK.Tests
             const string scriptSource = "Scripts/native/openh264_probe/openh264_probe_encoder.cpp";
             Check(Sha256Hex(ReadRepoBytes(packageSource)) == Sha256Hex(ReadRepoBytes(scriptSource)),
                 "134-20-F1: package and manual OpenH264 helper sources stay byte-identical");
+
+            var readme = ReadRepoText("Scripts/native/openh264_probe/README.md");
+            Check(readme.Contains(@"Packages\dev.unity2foxglove.sdk\Editor\Native\OpenH264\v2.6.0\include\wels", StringComparison.Ordinal)
+                  && readme.Contains("non-Windows", StringComparison.Ordinal)
+                  && readme.Contains("OpenH264 2.6.0", StringComparison.Ordinal),
+                "134-20-F4: OpenH264 manual build docs use pinned headers and document platform contract");
+
+            var provenance = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/v2.6.0/HEADER_PROVENANCE.md");
+            Check(provenance.Contains("21f29b20c24f7c7946f2e243d0bc2532fb3542f6c28af338209477e70d9036c9", StringComparison.Ordinal)
+                  && provenance.Contains("9a241e20b7c9221a5786cccd9eae3afed91afba3525b5b9b16c2101976516f94", StringComparison.Ordinal),
+                "134-20-F5: OpenH264 header provenance records upstream snapshot hashes");
         }
 
         private static void VerifyEditorSchemaAndPrefsHygiene()
