@@ -100,7 +100,6 @@ namespace Unity.FoxgloveSDK.Tests
                                            && string.Equals((string)element.Attribute("Include"),
                                                "FoxRunRos2NativeSubscriptionValidation.cs",
                                                StringComparison.Ordinal)) == 1
-                  && project.Contains("FoxRunRos2NativeSubscriptionValidation.cs", StringComparison.Ordinal)
                   && !project.Contains("Phase179Validation.cs", StringComparison.Ordinal)
                   && !File.Exists(numericValidationPath)
                   && guid.Length == 32
