@@ -1,0 +1,733 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/Harness
+// Purpose: Roslyn AST, RViz YAML, and csproj XML structural contracts for Phase 128, 129, and 130 RViz2 acceptance kits.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Harness
+{
+    public sealed class RvizAcceptanceKitStructuralContractTests
+    {
+        private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_rviz_and_r2fu_script_contracts.py";
+        private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
+        private const string ScriptContractTestSha256 = "12faf95d5edffc1bbae6e9fdf2c7ae3a0d4dca747485cde6f29f815ffbce1eee";
+
+        private static readonly string[] UnguardedR2fuTokens =
+        {
+            "ROS2",
+            "ROS2UnityComponent",
+            "ROS2Node",
+            "IPublisher",
+            "tf2_msgs",
+            "sensor_msgs",
+            "visualization_msgs",
+            "geometry_msgs",
+            "builtin_interfaces"
+        };
+
+        [Fact]
+        public void Phase129PointCloud2AcceptanceKitContracts()
+        {
+            const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/Phase129Rviz2PointCloud2Smoke.cs";
+            AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: true);
+            var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
+            AssertNoIdentifierToken(smokePlayer, "UnityEditor");
+            AssertNoSyntheticViolations(smokePlayer);
+            AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129Rviz2PointCloud2Smoke"), "EnsureEndpoints"), "CreatePublisher", "sensor_msgs.msg.PointCloud2");
+
+            var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
+            AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
+            var smokeClass = Assert.Single(smokeRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129Rviz2PointCloud2Smoke");
+
+            AssertConstString(smokeClass, "NodeName", "unity2foxglove_phase129_pointcloud2");
+            AssertConstString(smokeClass, "TfTopic", "/tf");
+            AssertConstString(smokeClass, "PointsTopic", "/points");
+            AssertConstString(smokeClass, "FrameMap", "map");
+            AssertConstString(smokeClass, "FrameBaseLink", "base_link");
+            AssertConstString(smokeClass, "FramePointCloudSensor", "point_cloud_sensor");
+            AssertConstNumeric(smokeClass, "DefaultPointCount", 1000);
+            AssertConstNumeric(smokeClass, "DefaultColumns", 50);
+            AssertConstNumeric(smokeClass, "DefaultSpacingMeters", 0.08f);
+            AssertConstNumeric(smokeClass, "DefaultWaveHeightMeters", 0.35f);
+
+            var createTf = GetMethod(smokeClass, "CreateTfMessage");
+            AssertInitializerAssignment(createTf, "TransformStamped", "Child_frame_id", "FrameBaseLink");
+            AssertInitializerAssignment(createTf, "TransformStamped", "Child_frame_id", "FramePointCloudSensor");
+
+            var ensureComp = GetMethod(smokeClass, "EnsureRos2UnityComponent");
+            AssertGenericInvocation(ensureComp, "GetComponent", "ROS2UnityComponent");
+            AssertGenericInvocation(ensureComp, "AddComponent", "ROS2UnityComponent");
+            AssertInvokedMethod(GetMethod(smokeClass, "TryEnsureReady"), "Ok");
+
+            var ensureEndpoints = GetMethod(smokeClass, "EnsureEndpoints");
+            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "tf2_msgs.msg.TFMessage");
+            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "sensor_msgs.msg.PointCloud2");
+            AssertNoIdentifierToken(smokeClass, "QualityOfServiceProfile");
+
+            var createFrame = GetMethod(smokeClass, "CreateSyntheticFrame");
+            AssertInitializerAssignment(createFrame, "PointCloudFrame", "FrameId", "FramePointCloudSensor");
+            Assert.Contains(createFrame.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(), oc => oc.Type.ToString() == "PointCloudPoint");
+            Assert.Contains(createFrame.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.Left.ToString() == "Intensity"
+                     && a.Right.DescendantNodes().OfType<BinaryExpressionSyntax>().Any(
+                         b => b.IsKind(SyntaxKind.DivideExpression)
+                              && b.Left.ToString() == "index"
+                              && b.Right is CastExpressionSyntax denomCast
+                              && denomCast.Type.ToString() == "float"
+                              && UnwrapParens(denomCast.Expression) is BinaryExpressionSyntax sub
+                              && sub.IsKind(SyntaxKind.SubtractExpression)
+                              && sub.Left.ToString() == "count"
+                              && sub.Right.ToString() == "1"));
+            AssertInvokedMethod(GetMethod(smokeClass, "PublishIfDue"), "Build", receiver: "Phase129PointCloud2MessageBuilder");
+            AssertNoSyntheticViolations(smokeClass);
+
+            var createStamp = GetMethod(smokeClass, "CreateStamp");
+            Assert.Contains(createStamp.DescendantNodes().OfType<CastExpressionSyntax>(),
+                c => c.Type.ToString() == "int" && c.Expression.ToString() == "Math.Floor(totalSeconds)");
+            Assert.NotNull(GetMethod(smokeClass, "CreateUnixNanoseconds"));
+            AssertNoUintSecCast(smokeClass);
+            AssertNoStringLiteral(smokeClass, "/clock");
+            AssertHasCommentContaining(smokeRoot, "ROS2 Time.sec is int32");
+            AssertHasCommentContaining(smokeRoot, "Y2038");
+
+            foreach (var field in new[]
+                     {
+                         "_publishedTfCount", "_publishedPointCloudCount", "_pointCount", "_pointStep",
+                         "_rowStep", "_runtimeRoot", "_runtimeRootIsPackage", "_assetRuntimePresent",
+                         "_lastError", "_warnedMissingStartExecutor"
+                     })
+            {
+                AssertFieldExists(smokeClass, field);
+            }
+
+            AssertHasStringLiteralContaining(smokeClass, "StartExecutor reflection hook was not found");
+            AssertHasStringLiteralContaining(smokeClass, "Import ROS2 For Unity");
+
+            const string builderPath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/Phase129PointCloud2MessageBuilder.cs";
+            AssertDisabledRos2Modes(builderPath, forbidQosAndClock: false, checkNoSyntheticViolations: false);
+            var builderPlayer = ParseRvizSampleCSharp(builderPath, SampleParseMode.WindowsPlayer);
+            AssertNoIdentifierToken(builderPlayer, "UnityEditor");
+            Assert.NotNull(GetMethod(Assert.Single(builderPlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129PointCloud2MessageBuilder"), "Build"));
+
+            var builderRoot = ParseRvizSampleCSharp(builderPath, SampleParseMode.WindowsEditor);
+            AssertHasFeatureDefineDirective(builderRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
+            var builderClass = Assert.Single(builderRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129PointCloud2MessageBuilder");
+
+            AssertConstNumeric(builderClass, "PointFieldInt8", (byte)1);
+            AssertConstNumeric(builderClass, "PointFieldUint8", (byte)2);
+            AssertConstNumeric(builderClass, "PointFieldInt16", (byte)3);
+            AssertConstNumeric(builderClass, "PointFieldUint16", (byte)4);
+            AssertConstNumeric(builderClass, "PointFieldInt32", (byte)5);
+            AssertConstNumeric(builderClass, "PointFieldUint32", (byte)6);
+            AssertConstNumeric(builderClass, "PointFieldFloat32", (byte)7);
+            AssertConstNumeric(builderClass, "PointFieldFloat64", (byte)8);
+
+            var build = GetMethod(builderClass, "Build");
+            Assert.Contains(build.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => IsInvokedMethodName(i.Expression, "Build")
+                     && i.Expression.ToString() == "PointCloudPackedDataBuilder.Build"
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].ToString() == "frame");
+            Assert.Contains(build.DescendantNodes().OfType<CheckedExpressionSyntax>(),
+                c => c.Expression is CastExpressionSyntax cast && cast.Type.ToString() == "uint" && cast.Expression.ToString() == "frame.Points.Count");
+            Assert.Contains(build.DescendantNodes().OfType<CheckedExpressionSyntax>(),
+                c => c.Expression is BinaryExpressionSyntax bin && bin.IsKind(SyntaxKind.MultiplyExpression)
+                     && bin.Left.ToString() == "pointStep" && bin.Right.ToString() == "width");
+            Assert.Contains(build.DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                b => b.IsKind(SyntaxKind.NotEqualsExpression) && b.Left.ToString() == "packed.Data.Length" && b.Right.ToString() == "rowStep");
+            AssertInitializerAssignment(build, "PointCloud2", "Height", "1u");
+            AssertInitializerAssignment(build, "PointCloud2", "Width", "width");
+            AssertInitializerAssignment(build, "PointCloud2", "Is_bigendian", "false");
+            AssertInitializerAssignment(build, "PointCloud2", "Point_step", "pointStep");
+            AssertInitializerAssignment(build, "PointCloud2", "Row_step", "rowStep");
+            AssertInitializerAssignment(build, "PointCloud2", "Data", "packed.Data");
+            AssertInitializerAssignment(build, "PointCloud2", "Is_dense", "true");
+
+            AssertInitializerAssignment(GetMethod(builderClass, "CreateFields"), "PointField", "Count", "1u");
+
+            var mapDatatype = GetMethod(builderClass, "MapDatatype");
+            var switchStmt = Assert.Single(mapDatatype.DescendantNodes().OfType<SwitchStatementSyntax>());
+            foreach (var pair in new[]
+                     {
+                         ("PointCloudPackedNumericType.Int8", "PointFieldInt8"),
+                         ("PointCloudPackedNumericType.Uint8", "PointFieldUint8"),
+                         ("PointCloudPackedNumericType.Int16", "PointFieldInt16"),
+                         ("PointCloudPackedNumericType.Uint16", "PointFieldUint16"),
+                         ("PointCloudPackedNumericType.Int32", "PointFieldInt32"),
+                         ("PointCloudPackedNumericType.Uint32", "PointFieldUint32"),
+                         ("PointCloudPackedNumericType.Float32", "PointFieldFloat32"),
+                         ("PointCloudPackedNumericType.Float64", "PointFieldFloat64")
+                     })
+            {
+                var section = Assert.Single(switchStmt.Sections, s => s.Labels.OfType<CaseSwitchLabelSyntax>().Any(l => l.Value.ToString() == pair.Item1));
+                Assert.Contains(section.Statements.OfType<ReturnStatementSyntax>(), r => r.Expression?.ToString() == pair.Item2);
+            }
+
+            var defaultSection = Assert.Single(switchStmt.Sections, s => s.Labels.OfType<DefaultSwitchLabelSyntax>().Any());
+            var throwStmt = Assert.Single(defaultSection.Statements.OfType<ThrowStatementSyntax>());
+            var thrown = Assert.IsType<ObjectCreationExpressionSyntax>(throwStmt.Expression);
+            Assert.Equal("NotSupportedException", thrown.Type.ToString());
+            var msgArg = Assert.IsType<BinaryExpressionSyntax>(Assert.Single(thrown.ArgumentList.Arguments).Expression);
+            Assert.True(msgArg.IsKind(SyntaxKind.AddExpression));
+            Assert.Equal("type", msgArg.Right.ToString());
+            Assert.True(msgArg.Left is LiteralExpressionSyntax lit && lit.Token.ValueText == "Unsupported PointCloud packed numeric type: ");
+            Assert.DoesNotContain(builderClass.DescendantNodes().OfType<CastExpressionSyntax>(),
+                c => (c.Type.ToString() == "byte" || c.Type.ToString() == "int") && c.Expression.ToString() == "field.Type");
+
+            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/rviz2_phase129_pointcloud2.rviz");
+            Assert.Equal("map", rviz.FixedFrame);
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/TF" && d.TopicValue == "/tf");
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/PointCloud2" && d.TopicValue == "/points");
+            AssertRvizForbids(rviz, "MarkerArray", "CameraInfo", "rviz_default_plugins/Image", "sensor_msgs/msg/Image", "MCAP", "rosbag2");
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
+        }
+
+        [Fact]
+        public void Phase130MarkerArrayAcceptanceKitContracts()
+        {
+            const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Phase130Rviz2MarkerArraySmoke.cs";
+            AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
+            var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
+            AssertNoIdentifierToken(smokePlayer, "UnityEditor");
+            AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130Rviz2MarkerArraySmoke"), "EnsureEndpoints"), "CreatePublisher", "visualization_msgs.msg.MarkerArray");
+
+            var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
+            AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
+            var smokeClass = Assert.Single(smokeRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130Rviz2MarkerArraySmoke");
+
+            AssertConstString(smokeClass, "NodeName", "unity2foxglove_phase130_markerarray");
+            AssertConstString(smokeClass, "MarkersTopic", "/markers");
+            AssertConstString(smokeClass, "TfTopic", "/tf");
+            AssertConstString(smokeClass, "FrameMap", "map");
+            AssertConstString(smokeClass, "FrameMarkerOrigin", "phase130_marker_origin");
+            AssertFieldExists(smokeClass, "DeleteCycleLength");
+            AssertNoStringLiteral(smokeClass, "/clock");
+
+            var ensureComp = GetMethod(smokeClass, "EnsureRos2UnityComponent");
+            AssertGenericInvocation(ensureComp, "GetComponent", "ROS2UnityComponent");
+            AssertGenericInvocation(ensureComp, "AddComponent", "ROS2UnityComponent");
+            AssertInvokedMethod(GetMethod(smokeClass, "TryEnsureReady"), "Ok");
+
+            var ensureEndpoints = GetMethod(smokeClass, "EnsureEndpoints");
+            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "visualization_msgs.msg.MarkerArray");
+            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "tf2_msgs.msg.TFMessage");
+            Assert.DoesNotContain(ensureEndpoints.DescendantNodes().OfType<GenericNameSyntax>(),
+                g => g.Identifier.ValueText == "CreatePublisher"
+                     && g.TypeArgumentList.Arguments.Any(a => a.ToString().Contains("sensor_msgs.msg", StringComparison.Ordinal)));
+            AssertNoIdentifierToken(smokeClass, "QualityOfServiceProfile");
+
+            var createStamp = GetMethod(smokeClass, "CreateStamp");
+            Assert.Contains(createStamp.DescendantNodes().OfType<CastExpressionSyntax>(),
+                c => c.Type.ToString() == "int" && c.Expression.ToString() == "Math.Floor(totalSeconds)");
+            AssertNoUintSecCast(smokeClass);
+            AssertHasCommentContaining(smokeRoot, "ROS2 Time.sec is int32");
+            AssertHasCommentContaining(smokeRoot, "Y2038");
+
+            AssertHasStringLiteralContaining(smokeClass, "StartExecutor reflection hook was not found");
+            AssertHasStringLiteralContaining(smokeClass, "Import ROS2 For Unity");
+            Assert.Contains(
+                GetMethod(smokeClass, "PublishIfDue").DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                b => b.IsKind(SyntaxKind.AddExpression)
+                     && b.Right.ToString() == "_activeMarkerCount"
+                     && b.Left is BinaryExpressionSyntax prev
+                     && prev.IsKind(SyntaxKind.AddExpression)
+                     && prev.Right is LiteralExpressionSyntax lit
+                     && lit.IsKind(SyntaxKind.StringLiteralExpression)
+                     && lit.Token.ValueText == " active=");
+            foreach (var field in new[]
+                     {
+                         "_publishedMarkerArrayCount", "_activeMarkerCount", "_lastMarkerId", "_lastAction",
+                         "_runtimeRoot", "_runtimeRootIsPackage", "_assetRuntimePresent", "_lastError",
+                         "_warnedMissingStartExecutor"
+                     })
+            {
+                AssertFieldExists(smokeClass, field);
+            }
+
+            var createMarkerArray = GetMethod(smokeClass, "CreateMarkerArray");
+            AssertInvokedMethod(createMarkerArray, "BuildAddOrModify");
+            AssertInvokedMethod(createMarkerArray, "BuildDelete");
+            AssertInvokedMethod(createMarkerArray, "BuildDeleteAll");
+            AssertInitializerAssignment(GetMethod(smokeClass, "CreateTfMessage"), "TransformStamped", "Child_frame_id", "FrameMarkerOrigin");
+
+            const string builderPath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Phase130MarkerArrayMessageBuilder.cs";
+            AssertDisabledRos2Modes(builderPath, forbidQosAndClock: false, checkNoSyntheticViolations: false);
+            var builderPlayer = ParseRvizSampleCSharp(builderPath, SampleParseMode.WindowsPlayer);
+            AssertNoIdentifierToken(builderPlayer, "UnityEditor");
+            Assert.NotNull(GetMethod(Assert.Single(builderPlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130MarkerArrayMessageBuilder"), "BuildAddOrModify"));
+
+            var builderRoot = ParseRvizSampleCSharp(builderPath, SampleParseMode.WindowsEditor);
+            AssertHasFeatureDefineDirective(builderRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
+            var builderClass = Assert.Single(builderRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130MarkerArrayMessageBuilder");
+
+            AssertConstString(builderClass, "DefaultFrameId", "map");
+            AssertConstString(builderClass, "DefaultNamespace", "unity2foxglove");
+            AssertFieldExists(builderClass, "FnvOffsetBasis");
+            AssertFieldExists(builderClass, "FnvPrime");
+
+            var detId = GetMethod(builderClass, "CreateDeterministicId");
+            var retStmt = Assert.Single(detId.DescendantNodes().OfType<ReturnStatementSyntax>());
+            var uncheckedExpr = Assert.IsType<CheckedExpressionSyntax>(retStmt.Expression);
+            Assert.True(uncheckedExpr.IsKind(SyntaxKind.UncheckedExpression));
+            var intCast = Assert.IsType<CastExpressionSyntax>(uncheckedExpr.Expression);
+            Assert.Equal("int", intCast.Type.ToString());
+            var maskedExpr = Assert.IsType<BinaryExpressionSyntax>(UnwrapParens(intCast.Expression));
+            Assert.True(maskedExpr.IsKind(SyntaxKind.BitwiseAndExpression));
+            var isMaskedHash = (maskedExpr.Left.ToString() == "hash" && IsHexLiteral(maskedExpr.Right, "0x7fffffffu"))
+                               || (maskedExpr.Right.ToString() == "hash" && IsHexLiteral(maskedExpr.Left, "0x7fffffffu"));
+            Assert.True(isMaskedHash, "CreateDeterministicId must return unchecked((int)(hash & 0x7fffffffu)).");
+
+            var addMarker = GetMethod(builderClass, "CreateAddOrModifyMarker");
+            AssertInitializerAssignment(addMarker, "Marker", "Type", "visualization_msgs.msg.Marker.CUBE");
+            AssertInitializerAssignment(addMarker, "Marker", "Action", "visualization_msgs.msg.Marker.ADD");
+            AssertInitializerAssignment(addMarker, "Marker", "Pose", "CreatePose(position)");
+            AssertInitializerAssignment(addMarker, "Marker", "Scale", "CreateScale(scale)");
+            AssertInitializerAssignment(addMarker, "Marker", "Color", "CreateColor(color)");
+            AssertInitializerAssignment(addMarker, "Marker", "Lifetime", "ZeroLifetime()");
+            AssertInitializerAssignment(addMarker, "Marker", "Frame_locked", "false");
+
+            var zeroLifetime = GetMethod(builderClass, "ZeroLifetime");
+            AssertInitializerAssignment(zeroLifetime, "Duration", "Sec", "0");
+            AssertInitializerAssignment(zeroLifetime, "Duration", "Nanosec", "0u");
+
+            var buildDelete = GetMethod(builderClass, "BuildDelete");
+            Assert.Contains(buildDelete.ParameterList.Parameters, p => p.Type?.ToString() == "string" && p.Identifier.ValueText == "stableName");
+            Assert.Contains(buildDelete.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => IsInvokedMethodName(i.Expression, "CreateBaseMarker")
+                     && i.ArgumentList.Arguments[0].ToString() == "stableName"
+                     && i.ArgumentList.Arguments[3].ToString() == "visualization_msgs.msg.Marker.DELETE");
+            AssertInvokedMethod(GetMethod(builderClass, "BuildDeleteAll"), "CreateDeleteAllMarker");
+            AssertInitializerAssignment(GetMethod(builderClass, "CreateDeleteAllMarker"), "Marker", "Action", "visualization_msgs.msg.Marker.DELETEALL");
+
+            var baseMarker = GetMethod(builderClass, "CreateBaseMarker");
+            AssertInitializerAssignment(baseMarker, "Marker", "Ns", "DefaultNamespace");
+            AssertInitializerAssignment(baseMarker, "Marker", "Id", "CreateDeterministicId(stableName)");
+            AssertInitializerAssignment(baseMarker, "Marker", "Type", "type");
+            AssertInitializerAssignment(baseMarker, "Marker", "Action", "action");
+            AssertInitializerAssignment(baseMarker, "Marker", "Lifetime", "ZeroLifetime()");
+            AssertInitializerAssignment(baseMarker, "Marker", "Frame_locked", "false");
+
+            foreach (var forbidden in new[] { "WithPose", "WithScale", "WithColor", "IdentityPose", "OneScale", "WhiteColor" })
+                AssertNoInvokedMethod(builderClass, forbidden);
+
+            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/rviz2_phase130_markerarray.rviz");
+            Assert.Equal("map", rviz.FixedFrame);
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/MarkerArray" && d.TopicValue == "/markers");
+            AssertRvizForbids(rviz, "rviz_default_plugins/TF", "LaserScan", "PointCloud2", "CameraInfo", "rviz_default_plugins/Image", "MCAP", "rosbag2");
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
+        }
+
+        [Fact]
+        public void Phase128TfLaserScanAcceptanceKitContracts()
+        {
+            const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs";
+            AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
+            var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
+            AssertNoIdentifierToken(smokePlayer, "UnityEditor");
+            AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase128Rviz2TfLaserScanSmoke"), "EnsureEndpoints"), "CreatePublisher", "sensor_msgs.msg.LaserScan");
+
+            var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
+            AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
+            var smokeClass = Assert.Single(smokeRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase128Rviz2TfLaserScanSmoke");
+
+            AssertConstString(smokeClass, "NodeName", "unity2foxglove_phase128_rviz2");
+            AssertConstString(smokeClass, "TfTopic", "/tf");
+            AssertConstString(smokeClass, "ScanTopic", "/scan");
+            AssertConstString(smokeClass, "FrameMap", "map");
+            AssertConstString(smokeClass, "FrameBaseLink", "base_link");
+            AssertConstString(smokeClass, "FrameLaser", "laser");
+
+            var ensureComp = GetMethod(smokeClass, "EnsureRos2UnityComponent");
+            AssertGenericInvocation(ensureComp, "GetComponent", "ROS2UnityComponent");
+            AssertGenericInvocation(ensureComp, "AddComponent", "ROS2UnityComponent");
+            AssertInvokedMethod(GetMethod(smokeClass, "TryEnsureReady"), "Ok");
+
+            var ensureEndpoints = GetMethod(smokeClass, "EnsureEndpoints");
+            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "tf2_msgs.msg.TFMessage");
+            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "sensor_msgs.msg.LaserScan");
+            AssertNoIdentifierToken(smokeClass, "QualityOfServiceProfile");
+
+            var createTf = GetMethod(smokeClass, "CreateTfMessage");
+            AssertInitializerAssignment(createTf, "TransformStamped", "Child_frame_id", "FrameBaseLink");
+            AssertInitializerAssignment(createTf, "TransformStamped", "Child_frame_id", "FrameLaser");
+
+            var createScan = GetMethod(smokeClass, "CreateLaserScan");
+            AssertInitializerAssignment(createScan, "LaserScan", "Header", "CreateHeader(FrameLaser, sec, nanosec)");
+            AssertInitializerAssignment(createScan, "LaserScan", "Ranges", "_ranges");
+            Assert.Contains(createScan.DescendantNodes().OfType<AssignmentExpressionSyntax>(), a => a.Left.ToString() == "Angle_min");
+            Assert.Contains(createScan.DescendantNodes().OfType<AssignmentExpressionSyntax>(), a => a.Left.ToString() == "Angle_max");
+            Assert.Contains(createScan.DescendantNodes().OfType<AssignmentExpressionSyntax>(), a => a.Left.ToString() == "Angle_increment");
+
+            var isFinite = GetMethod(smokeClass, "IsFiniteRange");
+            var retFinite = Assert.Single(isFinite.DescendantNodes().OfType<ReturnStatementSyntax>());
+            var andExpr = Assert.IsType<BinaryExpressionSyntax>(UnwrapParens(retFinite.Expression));
+            Assert.True(andExpr.IsKind(SyntaxKind.LogicalAndExpression));
+            var left = UnwrapParens(andExpr.Left);
+            var right = UnwrapParens(andExpr.Right);
+            var combinesBoth = (IsNegatedFloatCheck(left, "IsNaN") && IsNegatedFloatCheck(right, "IsInfinity"))
+                               || (IsNegatedFloatCheck(left, "IsInfinity") && IsNegatedFloatCheck(right, "IsNaN"));
+            Assert.True(combinesBoth, "IsFiniteRange must return !float.IsNaN(value) && !float.IsInfinity(value).");
+
+            var createHeader = GetMethod(smokeClass, "CreateHeader");
+            AssertInitializerAssignment(createHeader, "Header", "Stamp", "stamp");
+            AssertInitializerAssignment(createHeader, "Header", "Frame_id", "frameId");
+            AssertInitializerAssignment(createHeader, "Time", "Nanosec", "nanosec");
+            Assert.NotNull(GetMethod(smokeClass, "CreateStamp"));
+            AssertHasCommentContaining(smokeRoot, "ROS2 Time.sec is int32");
+            AssertHasCommentContaining(smokeRoot, "Y2038");
+            AssertNoStringLiteral(smokeClass, "/clock");
+
+            foreach (var field in new[] { "_runtimeRoot", "_runtimeRootIsPackage", "_assetRuntimePresent", "_lastError", "_publishedTfCount", "_publishedScanCount", "_warnedMissingStartExecutor" })
+                AssertFieldExists(smokeClass, field);
+            AssertHasStringLiteralContaining(smokeClass, "Import ROS2 For Unity");
+            AssertInvokedMethod(GetMethod(smokeClass, "WarnMissingDefine"), "LogWarning", receiver: "Debug");
+            AssertHasStringLiteralContaining(smokeClass, "StartExecutor reflection hook was not found");
+            AssertHasStringLiteralContaining(smokeClass, "continuing without explicit executor start");
+
+            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/rviz2_phase128_tf_laserscan.rviz");
+            Assert.Equal("map", rviz.FixedFrame);
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/TF" && d.TopicValue == "/tf");
+            Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/LaserScan" && d.TopicValue == "/scan");
+            AssertRvizForbids(rviz, "PointCloud2", "MarkerArray", "CameraInfo", "rviz_default_plugins/Image", "sensor_msgs/msg/Image");
+
+            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase128Validation.cs");
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
+        }
+
+        private sealed class RvizDisplayEntry
+        {
+            public string Class { get; set; }
+            public string Name { get; set; }
+            public string TopicValue { get; set; }
+            public List<string> Lines { get; } = new List<string>();
+        }
+
+        private sealed class RvizConfig
+        {
+            public string FixedFrame { get; set; }
+            public List<RvizDisplayEntry> Displays { get; } = new List<RvizDisplayEntry>();
+            public List<string> AllLines { get; } = new List<string>();
+        }
+
+        private static RvizConfig ParseRvizConfig(string relativePath)
+        {
+            var fullPath = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(fullPath), "Missing expected RViz config: " + relativePath);
+            var config = new RvizConfig();
+            var inDisplays = false;
+            var inTopic = false;
+            RvizDisplayEntry current = null;
+            foreach (var rawLine in File.ReadAllLines(fullPath))
+            {
+                config.AllLines.Add(rawLine);
+                var trimmed = rawLine.Trim();
+                if (trimmed.StartsWith("Fixed Frame:", StringComparison.Ordinal))
+                    config.FixedFrame = trimmed.Substring("Fixed Frame:".Length).Trim();
+
+                if (rawLine.StartsWith("  Displays:", StringComparison.Ordinal))
+                {
+                    inDisplays = true;
+                    continue;
+                }
+
+                if (inDisplays && rawLine.Length >= 2 && rawLine[0] == ' ' && rawLine[1] == ' ' && !char.IsWhiteSpace(rawLine[2]))
+                {
+                    inDisplays = false;
+                    inTopic = false;
+                    current = null;
+                    continue;
+                }
+
+                if (!inDisplays)
+                    continue;
+
+                if (rawLine.StartsWith("    - ", StringComparison.Ordinal))
+                {
+                    current = new RvizDisplayEntry();
+                    config.Displays.Add(current);
+                    inTopic = false;
+                }
+
+                if (current == null)
+                    continue;
+
+                current.Lines.Add(rawLine);
+                var entryLine = rawLine.StartsWith("    - ", StringComparison.Ordinal) ? rawLine.Substring(6).Trim() : trimmed;
+                if (entryLine.StartsWith("Class:", StringComparison.Ordinal))
+                    current.Class = entryLine.Substring("Class:".Length).Trim();
+                else if (entryLine.StartsWith("Name:", StringComparison.Ordinal))
+                    current.Name = entryLine.Substring("Name:".Length).Trim();
+                else if (entryLine == "Topic:")
+                    inTopic = true;
+                else if (inTopic && entryLine.StartsWith("Value:", StringComparison.Ordinal))
+                {
+                    current.TopicValue = entryLine.Substring("Value:".Length).Trim();
+                    inTopic = false;
+                }
+            }
+
+            return config;
+        }
+
+        private static void AssertRvizForbids(RvizConfig rviz, params string[] tokens)
+        {
+            foreach (var token in tokens)
+            {
+                Assert.DoesNotContain(rviz.AllLines, line => line.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+        }
+
+        private static void AssertCsprojCompiles(string relativePath, string include)
+        {
+            var fullPath = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(fullPath), "Missing expected csproj: " + relativePath);
+            var doc = XDocument.Load(fullPath);
+            Assert.Contains(doc.Descendants().Where(e => e.Name.LocalName == "Compile"),
+                e => e.Attribute("Include")?.Value == include);
+        }
+
+        private enum SampleParseMode
+        {
+            NoDefine,
+            WindowsEditorNoRos2,
+            WindowsPlayerNoRos2,
+            WindowsEditor,
+            WindowsPlayer
+        }
+
+        private static void AssertDisabledRos2Modes(string relativePath, bool forbidQosAndClock, bool checkNoSyntheticViolations)
+        {
+            foreach (var mode in new[] { SampleParseMode.NoDefine, SampleParseMode.WindowsEditorNoRos2, SampleParseMode.WindowsPlayerNoRos2 })
+            {
+                var root = ParseRvizSampleCSharp(relativePath, mode);
+                AssertNoUnguardedR2fuTokens(root);
+                if (mode == SampleParseMode.WindowsPlayerNoRos2)
+                    AssertNoIdentifierToken(root, "UnityEditor");
+                if (forbidQosAndClock)
+                {
+                    AssertNoIdentifierToken(root, "QualityOfServiceProfile");
+                    AssertNoStringLiteral(root, "/clock");
+                }
+                if (checkNoSyntheticViolations)
+                    AssertNoSyntheticViolations(root);
+            }
+        }
+
+        private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)
+        {
+            var fullPath = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(fullPath), "Missing pinned Python regression test: " + relativePath);
+            var normalized = NormalizeLfBytes(File.ReadAllBytes(fullPath));
+            using var sha = SHA256.Create();
+            var actual = BitConverter.ToString(sha.ComputeHash(normalized)).Replace("-", string.Empty).ToLowerInvariant();
+            Assert.Equal(expectedLfSha256, actual);
+
+            var invPath = Path.Combine(TestSources.RepoRoot, "Scripts", "release", "regression_inventory.py");
+            Assert.True(File.Exists(invPath), "Missing regression inventory file.");
+            var inPortableLane = false;
+            var registered = false;
+            var expectedEntry = "\"" + moduleName + "\",";
+            foreach (var rawLine in File.ReadAllLines(invPath))
+            {
+                var trimmed = rawLine.Trim();
+                if (trimmed == "\"portable-regression-tooling\": (")
+                {
+                    inPortableLane = true;
+                    continue;
+                }
+                if (!inPortableLane)
+                    continue;
+                if (trimmed == "),")
+                    break;
+                if (trimmed == expectedEntry)
+                    registered = true;
+            }
+            Assert.True(registered, $"Module {moduleName} must remain registered in portable-regression-tooling lane.");
+        }
+
+        private static byte[] NormalizeLfBytes(byte[] raw)
+        {
+            var output = new List<byte>(raw.Length);
+            for (var i = 0; i < raw.Length; i++)
+            {
+                if (raw[i] == '\r' && i + 1 < raw.Length && raw[i + 1] == '\n')
+                    continue;
+                output.Add(raw[i]);
+            }
+            return output.ToArray();
+        }
+
+        private static CompilationUnitSyntax ParseRvizSampleCSharp(string relativePath, SampleParseMode mode)
+        {
+            var fullPath = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(fullPath), "Missing expected C# file: " + relativePath);
+            var symbols = mode switch
+            {
+                SampleParseMode.WindowsEditorNoRos2 => new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
+                SampleParseMode.WindowsPlayerNoRos2 => new[] { "UNITY_STANDALONE", "UNITY_STANDALONE_WIN" },
+                SampleParseMode.WindowsEditor => new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
+                SampleParseMode.WindowsPlayer => new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_STANDALONE", "UNITY_STANDALONE_WIN" },
+                _ => Array.Empty<string>()
+            };
+            var options = new CSharpParseOptions(preprocessorSymbols: symbols);
+            return CSharpSyntaxTree.ParseText(File.ReadAllText(fullPath), options).GetCompilationUnitRoot();
+        }
+
+        private static void AssertNoUnguardedR2fuTokens(CompilationUnitSyntax noDefineRoot)
+        {
+            foreach (var token in UnguardedR2fuTokens)
+                AssertNoIdentifierToken(noDefineRoot, token);
+        }
+
+        private static void AssertNoSyntheticViolations(SyntaxNode root)
+        {
+            AssertNoIdentifierToken(root, "IPhase129PointCloudFrameSource");
+            Assert.DoesNotContain(root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => HasInvokedMethodPrefix(i.Expression, "FindObject"));
+            Assert.DoesNotContain(root.DescendantNodes().OfType<GenericNameSyntax>(), g => g.Identifier.ValueText == "GetComponents");
+            Assert.DoesNotContain(root.DescendantNodes().OfType<LiteralExpressionSyntax>().Where(l => l.IsKind(SyntaxKind.StringLiteralExpression)),
+                l => l.Token.ValueText.Contains("provider hook", StringComparison.OrdinalIgnoreCase)
+                     || l.Token.ValueText.Contains("source hook", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static void AssertHasFeatureDefineDirective(CompilationUnitSyntax root, string symbol)
+        {
+            Assert.Contains(root.DescendantTrivia(descendIntoTrivia: true),
+                t => t.IsKind(SyntaxKind.IfDirectiveTrivia) && t.ToString().Contains(symbol, StringComparison.Ordinal));
+        }
+
+        private static void AssertHasCommentContaining(CompilationUnitSyntax root, string expected)
+        {
+            Assert.Contains(root.DescendantTrivia(descendIntoTrivia: true),
+                t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) && t.ToString().Contains(expected, StringComparison.Ordinal));
+        }
+
+        private static MethodDeclarationSyntax GetMethod(ClassDeclarationSyntax cls, string name)
+            => Assert.Single(cls.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == name);
+
+        private static void AssertFieldExists(ClassDeclarationSyntax cls, string name)
+            => Assert.Single(cls.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == name));
+
+        private static void AssertConstString(ClassDeclarationSyntax cls, string name, string expected)
+        {
+            var field = Assert.Single(cls.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == name));
+            Assert.True(field.Modifiers.Any(SyntaxKind.ConstKeyword));
+            var lit = Assert.IsType<LiteralExpressionSyntax>(field.Declaration.Variables.Single().Initializer?.Value);
+            Assert.True(lit.IsKind(SyntaxKind.StringLiteralExpression));
+            Assert.Equal(expected, lit.Token.ValueText);
+        }
+
+        private static void AssertConstNumeric(ClassDeclarationSyntax cls, string name, object expected)
+        {
+            var field = Assert.Single(cls.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == name));
+            Assert.True(field.Modifiers.Any(SyntaxKind.ConstKeyword));
+            var lit = Assert.IsType<LiteralExpressionSyntax>(field.Declaration.Variables.Single().Initializer?.Value);
+            Assert.True(lit.IsKind(SyntaxKind.NumericLiteralExpression));
+            Assert.Equal(Convert.ToDouble(expected), Convert.ToDouble(lit.Token.Value));
+        }
+
+        private static void AssertInitializerAssignment(SyntaxNode root, string typeSimpleName, string memberName, string expectedRhs)
+        {
+            Assert.Contains(
+                root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
+                oc => oc.Type.ToString().EndsWith(typeSimpleName, StringComparison.Ordinal)
+                      && oc.Initializer != null
+                      && oc.Initializer.Expressions.OfType<AssignmentExpressionSyntax>()
+                          .Any(a => a.Left.ToString() == memberName && a.Right.ToString() == expectedRhs));
+        }
+
+        private static void AssertGenericInvocation(SyntaxNode root, string methodName, string genericArg)
+        {
+            Assert.Contains(
+                root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => ExtractGenericName(i.Expression) is GenericNameSyntax g
+                     && g.Identifier.ValueText == methodName
+                     && g.TypeArgumentList.Arguments.Count == 1
+                     && g.TypeArgumentList.Arguments[0].ToString() == genericArg);
+        }
+
+        private static GenericNameSyntax ExtractGenericName(ExpressionSyntax expr) => expr switch
+        {
+            GenericNameSyntax gen => gen,
+            MemberAccessExpressionSyntax ma => ma.Name as GenericNameSyntax,
+            MemberBindingExpressionSyntax mb => mb.Name as GenericNameSyntax,
+            _ => null
+        };
+
+        private static void AssertInvokedMethod(SyntaxNode root, string methodName, string receiver = null)
+        {
+            Assert.Contains(
+                root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => IsInvokedMethodName(i.Expression, methodName)
+                     && (receiver == null
+                         || (i.Expression is MemberAccessExpressionSyntax ma && ma.Expression.ToString() == receiver)));
+        }
+
+        private static void AssertNoInvokedMethod(SyntaxNode root, string methodName)
+            => Assert.DoesNotContain(root.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => IsInvokedMethodName(i.Expression, methodName));
+
+        private static void AssertNoIdentifierToken(SyntaxNode root, string name)
+            => Assert.DoesNotContain(root.DescendantTokens(), t => t.IsKind(SyntaxKind.IdentifierToken) && t.ValueText == name);
+
+        private static void AssertNoStringLiteral(SyntaxNode root, string value)
+            => Assert.DoesNotContain(root.DescendantNodes().OfType<LiteralExpressionSyntax>(),
+                l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == value);
+
+        private static void AssertHasStringLiteralContaining(SyntaxNode root, string expected)
+            => Assert.Contains(root.DescendantNodes().OfType<LiteralExpressionSyntax>(),
+                l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText.Contains(expected, StringComparison.Ordinal));
+
+        private static void AssertNoUintSecCast(SyntaxNode root)
+            => Assert.DoesNotContain(root.DescendantNodes().OfType<CastExpressionSyntax>(),
+                c => c.Type.ToString() == "uint" && c.Expression.ToString() == "sec");
+
+        private static bool IsHexLiteral(ExpressionSyntax expr, string text)
+            => expr is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.NumericLiteralExpression) && lit.Token.Text == text;
+
+        private static bool IsNegatedFloatCheck(ExpressionSyntax expr, string methodName)
+            => expr is PrefixUnaryExpressionSyntax unary
+               && unary.IsKind(SyntaxKind.LogicalNotExpression)
+               && UnwrapParens(unary.Operand) is InvocationExpressionSyntax inv
+               && inv.Expression is MemberAccessExpressionSyntax ma
+               && ma.Expression.ToString() == "float"
+               && ma.Name.Identifier.ValueText == methodName
+               && inv.ArgumentList.Arguments.Count == 1
+               && inv.ArgumentList.Arguments[0].ToString() == "value";
+
+        private static ExpressionSyntax UnwrapParens(ExpressionSyntax expr)
+        {
+            while (expr is ParenthesizedExpressionSyntax p)
+                expr = p.Expression;
+            return expr;
+        }
+
+        private static bool IsInvokedMethodName(ExpressionSyntax expr, string expected) => expr switch
+        {
+            IdentifierNameSyntax id => id.Identifier.ValueText == expected,
+            GenericNameSyntax gen => gen.Identifier.ValueText == expected,
+            MemberAccessExpressionSyntax ma => ma.Name.Identifier.ValueText == expected,
+            MemberBindingExpressionSyntax mb => mb.Name.Identifier.ValueText == expected,
+            _ => false
+        };
+
+        private static bool HasInvokedMethodPrefix(ExpressionSyntax expr, string prefix) => expr switch
+        {
+            IdentifierNameSyntax id => id.Identifier.ValueText.StartsWith(prefix, StringComparison.Ordinal),
+            GenericNameSyntax gen => gen.Identifier.ValueText.StartsWith(prefix, StringComparison.Ordinal),
+            MemberAccessExpressionSyntax ma => ma.Name.Identifier.ValueText.StartsWith(prefix, StringComparison.Ordinal),
+            MemberBindingExpressionSyntax mb => mb.Name.Identifier.ValueText.StartsWith(prefix, StringComparison.Ordinal),
+            _ => false
+        };
+    }
+}
