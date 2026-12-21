@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ProbeTestPath = "Scripts/smoke/ros2/regression_checks/test_smoke_probe_and_msgpack_contracts.py";
         private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_smoke_probe_and_msgpack_contracts";
-        private const string ProbeTestSha256 = "9c7cb3c0453e3052a73d7db399f2d803567934ee3d4eccfa009ece2af9a33ba8";
+        private const string ProbeTestSha256 = "22fb8103084b24e902815431aa66c651da14c83fdba0c8bc92b2c94f5abf24ea";
 
         private static readonly string[] EditorR2fuSymbols = { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
         private static readonly string[] PlayerR2fuSymbols = { "UNITY_STANDALONE_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
@@ -220,7 +220,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ReturnType.ToString() == "FoxgloveMsgPackChannel"
                     && m.Identifier.ValueText == "CreateMsgPackChannel"
                     && m.ParameterList.Parameters.Count == 1
-                    && m.ParameterList.Parameters[0].Type?.ToString() == "string");
+                    && m.ParameterList.Parameters[0].Type?.ToString() == "string"
+                    && m.ParameterList.Parameters[0].Identifier.ValueText == "topic");
             var pubCh = GetMethod(managerCh, "PublishMsgPackChannel");
             Assert.Contains(pubCh.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "RecordPublishCadence"
@@ -237,8 +238,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.Modifiers.Any(SyntaxKind.PublicKeyword)
                     && m.ReturnType.ToString() == "void"
                     && m.Identifier.ValueText == "Log"
-                    && m.ParameterList.Parameters.Count >= 1
-                    && m.ParameterList.Parameters[0].Type?.ToString() == "FoxgloveMsgPackWriter");
+                    && m.ParameterList.Parameters.Count == 1
+                    && m.ParameterList.Parameters[0].Type?.ToString() == "FoxgloveMsgPackWriter"
+                    && m.ParameterList.Parameters[0].Identifier.ValueText == "writer");
 
             var pubBase = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             Assert.Contains(pubBase.DescendantNodes().OfType<PropertyDeclarationSyntax>(),

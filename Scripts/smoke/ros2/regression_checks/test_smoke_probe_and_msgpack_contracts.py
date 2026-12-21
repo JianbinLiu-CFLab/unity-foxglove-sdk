@@ -3,7 +3,11 @@
 """AST structural contracts for point-cloud, MsgPack, and websocket/MCAP smoke probes."""
 
 import ast
+import importlib.util
+import json
 import pathlib
+import sys
+import types
 import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
@@ -43,6 +47,30 @@ def _find_function(module: ast.Module, name: str) -> ast.FunctionDef | ast.Async
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name:
             return node
     return None
+
+
+def _load_module(module_name: str, relative_path: str, stub_modules: dict[str, types.ModuleType] | None = None):
+    path = REPO_ROOT / relative_path
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    if spec is None or spec.loader is None:
+        raise AssertionError(f"Could not load module spec for {relative_path}")
+    module = importlib.util.module_from_spec(spec)
+    saved: dict[str, types.ModuleType | None] = {}
+    if stub_modules:
+        for name, stub in stub_modules.items():
+            saved[name] = sys.modules.get(name)
+            sys.modules[name] = stub
+    try:
+        sys.modules[module_name] = module
+        spec.loader.exec_module(module)
+    finally:
+        sys.modules.pop(module_name, None)
+        for name, prev in saved.items():
+            if prev is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = prev
+    return module
 
 
 def _call_name(node: ast.Call) -> str:
@@ -184,6 +212,21 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
                 for node in ast.walk(describe_fn)
             )
         )
+        ws_stub = types.ModuleType("websockets")
+        ws_stub.WebSocketClientProtocol = object
+        tf_live = _load_module(
+            "_p8_tf_websocket_smoke_check",
+            "Scripts/smoke/websocket/tf_websocket_smoke.py",
+            stub_modules={"websockets": ws_stub},
+        )
+        self.assertEqual(
+            "encoding=protobuf payloadBytes=10",
+            tf_live.describe_message_payload(b"\x01" * 10, "protobuf"),
+        )
+        self.assertEqual(
+            "json decode failed payloadBytes=4",
+            tf_live.describe_message_payload(b"{bad", "json"),
+        )
 
         qos_proto = _parse_python("Scripts/smoke/websocket/pointcloud_qos_probe/protocol_surface.py")
         self.assertEqual(6, _const_value(_assignments(qos_proto).get("EXIT_DECODE_FAILURE")))
@@ -262,6 +305,34 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
                 for node in ast.walk(cam_mod)
             )
         )
+        find_text_fn = _find_function(cam_mod, "find_channel_id_in_advertise_text")
+        self.assertIsNotNone(find_text_fn)
+        self.assertTrue(
+            any(
+                isinstance(node, ast.Assign)
+                and [ast.unparse(t) for t in node.targets] == ["message"]
+                and ast.unparse(node.value) == "json.loads(text)"
+                for node in ast.walk(find_text_fn)
+            ),
+            "find_channel_id_in_advertise_text must assign message = json.loads(text)",
+        )
+        cam_live = _load_module(
+            "_p8_slow_camera_client_check",
+            "Scripts/smoke/websocket/phase40_slow_camera_client.py",
+        )
+        escaped_topic = cam_live.CAMERA_TOPIC.replace("/", r"\/")
+        escaped_adv = (
+            '{"op":"advertise","channels":[{"id":31,"topic":"' + escaped_topic + '"}]}'
+        )
+        self.assertEqual(31, cam_live.find_channel_id_in_advertise_text(escaped_adv, cam_live.CAMERA_TOPIC))
+        priority_adv = json.dumps(
+            {
+                "op": "advertise",
+                "note": '{"id":99,"topic":"' + cam_live.CAMERA_TOPIC + '"}',
+                "channels": [{"id": 42, "topic": cam_live.CAMERA_TOPIC}],
+            }
+        )
+        self.assertEqual(42, cam_live.find_channel_id_in_advertise_text(priority_adv, cam_live.CAMERA_TOPIC))
 
 
 if __name__ == "__main__":

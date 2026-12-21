@@ -1827,7 +1827,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemoScriptsAndMsgPackChannelStructuralContractTests.cs",
-          "sha256": "5f9e09e411cd96a60058187ae162c10ed8c2d0c6058f372a2aef71fbd91ffa3a",
+          "sha256": "ebb88547ab5103d35ccdbc01effb024dc47d786eb20ef39f662d351bf607f1e6",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.DemoScriptsAndMsgPackChannelStructuralContractTests.MsgPackChannelAndCompileSurfaceContracts",
           "lane": "sdk-xunit"
         }
@@ -7318,7 +7318,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemoScriptsAndMsgPackChannelStructuralContractTests.cs",
-          "sha256": "5f9e09e411cd96a60058187ae162c10ed8c2d0c6058f372a2aef71fbd91ffa3a",
+          "sha256": "ebb88547ab5103d35ccdbc01effb024dc47d786eb20ef39f662d351bf607f1e6",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.DemoScriptsAndMsgPackChannelStructuralContractTests.PointCloudFanoutAndProbeScriptBindingContracts",
           "lane": "sdk-xunit"
         }
@@ -10275,7 +10275,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemoScriptsAndMsgPackChannelStructuralContractTests.cs",
-          "sha256": "5f9e09e411cd96a60058187ae162c10ed8c2d0c6058f372a2aef71fbd91ffa3a",
+          "sha256": "ebb88547ab5103d35ccdbc01effb024dc47d786eb20ef39f662d351bf607f1e6",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.DemoScriptsAndMsgPackChannelStructuralContractTests.DemoRuntimeScriptHardeningContracts",
           "lane": "sdk-xunit"
         }
@@ -10310,7 +10310,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemoScriptsAndMsgPackChannelStructuralContractTests.cs",
-          "sha256": "5f9e09e411cd96a60058187ae162c10ed8c2d0c6058f372a2aef71fbd91ffa3a",
+          "sha256": "ebb88547ab5103d35ccdbc01effb024dc47d786eb20ef39f662d351bf607f1e6",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.DemoScriptsAndMsgPackChannelStructuralContractTests.PointCloudFanoutAndProbeScriptBindingContracts",
           "lane": "sdk-xunit"
         }
