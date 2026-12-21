@@ -10988,6 +10988,15 @@
       "head_signature": "2ea0655cf444b78e6fb352e18a4094f4ce6d7d26b121af5ee4fc2863d5100bdc",
       "reason": "Retain all 30 Class A assertions in VerifyTypesupportPreflightPresentation.cs while updating enclosing-context signatures after retiring sibling Class C checks.",
       "replacement": "TypesupportActivationPreflightAndSnapshotContracts, TypedTransportAcceptanceAndBatchSelectionContracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
+      "validation_flag": "ValidatePhase162",
+      "class": "READER",
+      "base_signature": "95bdc28ae728fee4b0685d159b6b7069ccd58044e5a1948a4745634d693f93d7",
+      "head_signature": "29c7f2476f20098ef23b9c7b2ae8b0f4ba0f8b9b50eee382a063ec1b300f4540",
+      "reason": "Plan 230-P12: remove calls to retired Phase162SelectorScopesCommunicationModeToZenohCapability and Phase162InspectorAndGuardApplyRmwBeforePlayMode helpers inside ValidatePhase162.",
+      "replacement": "LyricalRuntimePackageAndZenohContracts"
     }
   ],
   "required_behavior_runs": {
