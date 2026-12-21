@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import ast
 import pathlib
+import re
+import tempfile
 import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
@@ -51,38 +53,179 @@ def _get_func(tree: ast.Module, name: str) -> ast.FunctionDef:
     return matches[0]
 
 
+def _strip_yaml_comment(text: str) -> str:
+    """Strip an unquoted trailing YAML comment from a scalar line."""
+    in_single = False
+    in_double = False
+    for idx, ch in enumerate(text):
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+        elif ch == "#" and not in_single and not in_double and (idx == 0 or text[idx - 1].isspace()):
+            return text[:idx].rstrip()
+    return text.rstrip()
+
+
+def _is_disabled_if_condition(expr: str) -> bool:
+    """Return True when a GitHub Actions if expression is statically disabled."""
+    value = _strip_yaml_comment(expr).strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+        value = value[1:-1].strip()
+    if value.startswith("${{") and value.endswith("}}"):
+        value = value[3:-2].strip()
+    normalized = " ".join(value.lower().split())
+    if normalized in {"false", "0", "null", "''", '""', "!true"}:
+        return True
+    return bool(re.search(r"(^|&&)\s*false\s*(&&|$)", normalized))
+
+
+def _read_yaml_scalar(lines: list[str], idx: int, base_indent: int, rest: str) -> tuple[str, int]:
+    """Read a single-line or block YAML scalar starting at idx."""
+    if rest not in {"|", ">", "|-", ">-", "|+", ">+"}:
+        return rest, idx + 1
+    parts: list[str] = []
+    idx += 1
+    while idx < len(lines):
+        blk = lines[idx]
+        blk_stripped = blk.strip()
+        if not blk_stripped:
+            idx += 1
+            continue
+        if len(blk) - len(blk.lstrip()) <= base_indent:
+            break
+        parts.append(blk_stripped)
+        idx += 1
+    return " ".join(parts), idx
+
+
 def _workflow_run_commands(path: pathlib.Path) -> list[str]:
-    """Extract active non-comment run command lines from a GitHub Actions workflow file."""
+    """Extract active run command lines from enabled jobs and steps in a workflow file."""
     commands: list[str] = []
     lines = path.read_text(encoding="utf-8").splitlines()
+    in_jobs = False
+    job_indent: int | None = None
+    job_disabled = False
+    in_steps = False
+    steps_indent: int | None = None
+    step_indent: int | None = None
+    step_disabled = False
+    step_commands: list[str] = []
+
+    def _flush_step() -> None:
+        """Emit buffered run commands for the current step when both job and step are enabled."""
+        nonlocal step_commands, step_disabled
+        if not job_disabled and not step_disabled:
+            commands.extend(step_commands)
+        step_commands = []
+        step_disabled = False
+
+    def _read_run_block(start_idx: int, base_indent: int, rest: str) -> tuple[list[str], int]:
+        """Collect non-comment command lines from a YAML run scalar."""
+        if rest and rest not in {"|", ">", "|-", ">-", "|+", ">+"}:
+            return [rest], start_idx + 1
+        collected: list[str] = []
+        cursor = start_idx + 1
+        while cursor < len(lines):
+            blk = lines[cursor]
+            blk_stripped = blk.strip()
+            if not blk_stripped:
+                cursor += 1
+                continue
+            if len(blk) - len(blk.lstrip()) <= base_indent:
+                break
+            if not blk_stripped.startswith("#"):
+                collected.append(blk_stripped)
+            cursor += 1
+        return collected, cursor
+
     idx = 0
     while idx < len(lines):
         raw = lines[idx]
         stripped = raw.strip()
-        if stripped.startswith("#"):
+        if not stripped or stripped.startswith("#"):
             idx += 1
             continue
-        if stripped.startswith("run:"):
-            indent = len(raw) - len(raw.lstrip())
-            rest = stripped[len("run:"):].strip()
-            if rest and rest not in {"|", ">", "|-", ">-"}:
-                commands.append(rest)
+        indent = len(raw) - len(raw.lstrip())
+        if indent == 0:
+            _flush_step()
+            in_jobs = stripped == "jobs:"
+            job_indent = None
+            job_disabled = False
+            in_steps = False
+            steps_indent = None
+            step_indent = None
+            idx += 1
+            continue
+        if not in_jobs:
+            idx += 1
+            continue
+
+        if job_indent is None or indent <= job_indent:
+            if stripped.endswith(":"):
+                _flush_step()
+                job_indent = indent
+                job_disabled = False
+                in_steps = False
+                steps_indent = None
+                step_indent = None
+            idx += 1
+            continue
+
+        if in_steps and steps_indent is not None and indent <= steps_indent:
+            if not (indent == steps_indent and stripped.startswith("-")):
+                _flush_step()
+                in_steps = False
+                steps_indent = None
+                step_indent = None
+
+        if not in_steps:
+            if stripped == "steps:":
+                in_steps = True
+                steps_indent = indent
+                step_indent = None
                 idx += 1
                 continue
+            if stripped.startswith("if:"):
+                expr, idx = _read_yaml_scalar(lines, idx, indent, stripped[len("if:"):].strip())
+                if _is_disabled_if_condition(expr):
+                    job_disabled = True
+                continue
             idx += 1
-            while idx < len(lines):
-                blk = lines[idx]
-                blk_stripped = blk.strip()
-                if not blk_stripped:
-                    idx += 1
-                    continue
-                if len(blk) - len(blk.lstrip()) <= indent:
-                    break
-                if not blk_stripped.startswith("#"):
-                    commands.append(blk_stripped)
-                idx += 1
             continue
+
+        if stripped.startswith("-") and (len(stripped) == 1 or stripped[1].isspace()):
+            if step_indent is None or indent <= step_indent:
+                _flush_step()
+                step_indent = indent
+                item_rest = stripped[1:].lstrip()
+                item_indent = indent + (len(stripped) - len(stripped[1:].lstrip()))
+                if item_rest.startswith("if:"):
+                    expr, idx = _read_yaml_scalar(lines, idx, item_indent, item_rest[len("if:"):].strip())
+                    if _is_disabled_if_condition(expr):
+                        step_disabled = True
+                    continue
+                if item_rest.startswith("run:"):
+                    cmds, idx = _read_run_block(idx, item_indent, item_rest[len("run:"):].strip())
+                    step_commands.extend(cmds)
+                    continue
+            idx += 1
+            continue
+
+        if step_indent is not None and indent > step_indent:
+            if stripped.startswith("if:"):
+                expr, idx = _read_yaml_scalar(lines, idx, indent, stripped[len("if:"):].strip())
+                if _is_disabled_if_condition(expr):
+                    step_disabled = True
+                continue
+            if stripped.startswith("run:"):
+                cmds, idx = _read_run_block(idx, indent, stripped[len("run:"):].strip())
+                step_commands.extend(cmds)
+                continue
+
         idx += 1
+
+    _flush_step()
     return commands
 
 
@@ -150,6 +293,52 @@ class R2fuBuilderAndCiContractTests(unittest.TestCase):
             ast.literal_eval(f_assigns["SOURCE_GENERATOR_VALIDATOR"]),
             "Scripts/package/validate_source_generator_dll.py",
         )
+
+    def test_workflow_run_commands_ignores_disabled_jobs_and_steps(self) -> None:
+        """Verify disabled jobs and steps are excluded from active workflow run extraction."""
+        workflow_yaml = "\n".join([
+            "name: sample",
+            "on: [push]",
+            "jobs:",
+            "  enabled_job:",
+            "    runs-on: ubuntu-latest",
+            "    steps:",
+            "      - name: Active step",
+            "        if: always()",
+            "        run: python3 active_cmd.py",
+            "      - name: Disabled before run",
+            "        if: false",
+            "        run: python3 disabled_before.py",
+            "      - name: Disabled after run",
+            "        run: |",
+            "          python3 disabled_after.py",
+            "        if: ${{ false }}",
+            "      - name: Disabled compound if",
+            "        if: always() && false",
+            "        run: python3 disabled_compound.py",
+            "      - name: Disabled multiline if",
+            "        if: >-",
+            "          false",
+            "        run: python3 disabled_multiline.py",
+            "      - run: python3 inline_disabled.py",
+            "        if: false",
+            "  disabled_job:",
+            "    if: false",
+            "    runs-on: ubuntu-latest",
+            "    steps:",
+            "      - name: Under disabled job",
+            "        run: python3 under_disabled_job.py",
+            "  enabled_after_disabled:",
+            "    runs-on: ubuntu-latest",
+            "    steps:",
+            "      - name: Active after disabled job",
+            "        run: python3 active_after.py",
+        ]) + "\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            wf = pathlib.Path(tmp) / "wf.yml"
+            wf.write_text(workflow_yaml, encoding="utf-8")
+            cmds = _workflow_run_commands(wf)
+        self.assertEqual(cmds, ["python3 active_cmd.py", "python3 active_after.py"])
 
 
 if __name__ == "__main__":

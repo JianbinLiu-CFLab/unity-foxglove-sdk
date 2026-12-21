@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string BuilderCiTestPath = "Scripts/smoke/ros2/regression_checks/test_r2fu_builder_and_ci_contracts.py";
         private const string BuilderCiTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_builder_and_ci_contracts";
-        private const string BuilderCiTestSha256 = "71f9af8e9cc44d547d39c35d389c53c1bfdfd24e9ac01c733ef80e9cd5212d77";
+        private const string BuilderCiTestSha256 = "585f4c04d898b9b0b3c00d97e26204f7bcce68cd09401552d149f015daf42692";
 
         private static readonly string[] ZenohSymbols = { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR", "UNITY_EDITOR_WIN" };
 
@@ -88,10 +88,42 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var setup = ParseCSharp("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs", ZenohSymbols);
+            var autoCfg = GetMethod(setup, "AutoConfigureFromCommandLine");
             var tryCfg = GetMethod(setup, "TryConfigureAndPlay");
-            Assert.Contains(setup.DescendantNodes().OfType<AttributeSyntax>(), a => a.Name.ToString() == "InitializeOnLoadMethod");
-            AssertMemberAccess(setup, "Environment.GetCommandLineArgs");
-            AssertHasStringLiteralContaining(setup, "Phase162LocalZenohPlaySetup.ConfigureAndPlay");
+            Assert.Contains(autoCfg.AttributeLists.SelectMany(al => al.Attributes),
+                a => a.Name.ToString() == "InitializeOnLoadMethod");
+            var commandLineDecl = Assert.Single(autoCfg.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "commandLine");
+            var commandLineInit = Assert.IsType<InvocationExpressionSyntax>(commandLineDecl.Initializer?.Value);
+            Assert.Equal("string.Join", commandLineInit.Expression.ToString());
+            Assert.Contains(commandLineInit.ArgumentList.Arguments,
+                a => a.Expression.ToString() == "Environment.GetCommandLineArgs()");
+            var cmdGuard = Assert.Single(autoCfg.DescendantNodes().OfType<IfStatementSyntax>(),
+                s => s.Condition is PrefixUnaryExpressionSyntax notExpr
+                     && notExpr.IsKind(SyntaxKind.LogicalNotExpression)
+                     && notExpr.Operand is InvocationExpressionSyntax containsCall
+                     && containsCall.Expression is MemberAccessExpressionSyntax ma
+                     && ma.Expression.ToString() == "commandLine"
+                     && ma.Name.Identifier.ValueText == "Contains"
+                     && containsCall.ArgumentList.Arguments.Count == 2
+                     && containsCall.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax tokenLit
+                     && tokenLit.IsKind(SyntaxKind.StringLiteralExpression)
+                     && tokenLit.Token.ValueText == "Phase162LocalZenohPlaySetup.ConfigureAndPlay"
+                     && containsCall.ArgumentList.Arguments[1].Expression.ToString() == "StringComparison.Ordinal");
+            Assert.True(
+                cmdGuard.Statement is ReturnStatementSyntax
+                || (cmdGuard.Statement is BlockSyntax guardBlock
+                    && guardBlock.Statements.Count == 1
+                    && guardBlock.Statements[0] is ReturnStatementSyntax),
+                "AutoConfigureFromCommandLine must return immediately when the explicit command-line token is absent.");
+            var autoExitCall = autoCfg.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .First(i => i.Expression.ToString() == "SessionState.SetBool"
+                            && i.ArgumentList.Arguments.Count == 2
+                            && i.ArgumentList.Arguments[0].ToString() == "AutoExitKey");
+            var configureCall = autoCfg.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .First(i => IsInvokedMethodName(i.Expression, "ConfigureAndPlay"));
+            Assert.True(cmdGuard.Span.End < autoExitCall.SpanStart);
+            Assert.True(cmdGuard.Span.End < configureCall.SpanStart);
             Assert.Contains(setup.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "SessionState.GetBool"
                      && i.ArgumentList.Arguments[0].ToString() == "PlayRequestedKey"
