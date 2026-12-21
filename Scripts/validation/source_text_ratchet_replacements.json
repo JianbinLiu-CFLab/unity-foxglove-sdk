@@ -236,13 +236,13 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeLifecycleStructuralContractTests.cs",
-          "sha256": "1ce4e04ca03305b479eec511d141ca1e19f72d8ca57bf8b9c24a41695d1e58c0",
+          "sha256": "75da46ba7d31a5f5852ee005d58be8bd7bd4e6de3f436ed9b511106827814c79",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FAdapterAndManualAcceptanceLifecycleContracts",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeLifecycleStructuralContractTests.cs",
-          "sha256": "1ce4e04ca03305b479eec511d141ca1e19f72d8ca57bf8b9c24a41695d1e58c0",
+          "sha256": "75da46ba7d31a5f5852ee005d58be8bd7bd4e6de3f436ed9b511106827814c79",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FVendoredRuntimeAndTimeContracts",
           "lane": "sdk-xunit"
         },
@@ -260,7 +260,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeLifecycleStructuralContractTests.cs",
-          "sha256": "1ce4e04ca03305b479eec511d141ca1e19f72d8ca57bf8b9c24a41695d1e58c0",
+          "sha256": "75da46ba7d31a5f5852ee005d58be8bd7bd4e6de3f436ed9b511106827814c79",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FProjectWiringContract",
           "lane": "sdk-xunit"
         }
@@ -277,7 +277,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "16acde6aa9f57d8bf067f3f37947b297fd7f417d0e3ff348e34c0e2a341a311e",
+          "sha256": "90e7aeb80bd6927a5eec58f9645c55075ed7c35d5f16e7b204d5f27ac57c0f0c",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase128TfLaserScanAcceptanceKitContracts",
           "lane": "sdk-xunit"
         }
@@ -1893,7 +1893,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "16acde6aa9f57d8bf067f3f37947b297fd7f417d0e3ff348e34c0e2a341a311e",
+          "sha256": "90e7aeb80bd6927a5eec58f9645c55075ed7c35d5f16e7b204d5f27ac57c0f0c",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase129PointCloud2AcceptanceKitContracts",
           "lane": "sdk-xunit"
         }
@@ -1919,7 +1919,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "16acde6aa9f57d8bf067f3f37947b297fd7f417d0e3ff348e34c0e2a341a311e",
+          "sha256": "90e7aeb80bd6927a5eec58f9645c55075ed7c35d5f16e7b204d5f27ac57c0f0c",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase130MarkerArrayAcceptanceKitContracts",
           "lane": "sdk-xunit"
         }
