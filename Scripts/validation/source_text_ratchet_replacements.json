@@ -319,7 +319,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
-          "sha256": "b3314e6f7fd534fbd71de61f6756e5c3fdf7d0d1556502c64037a2ecded1ae2f",
+          "sha256": "ed58dddf62cc301a1378ec61c79568785a24d19e50f5a0434894d6238b613869",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.SchemaPathsAndPlayModePreprocessContracts",
           "lane": "sdk-xunit"
         }
@@ -10378,7 +10378,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
-          "sha256": "b3314e6f7fd534fbd71de61f6756e5c3fdf7d0d1556502c64037a2ecded1ae2f",
+          "sha256": "ed58dddf62cc301a1378ec61c79568785a24d19e50f5a0434894d6238b613869",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.SchemaPathsAndPlayModePreprocessContracts",
           "lane": "sdk-xunit"
         }
@@ -10439,7 +10439,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
-          "sha256": "b3314e6f7fd534fbd71de61f6756e5c3fdf7d0d1556502c64037a2ecded1ae2f",
+          "sha256": "ed58dddf62cc301a1378ec61c79568785a24d19e50f5a0434894d6238b613869",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.ValidationSourceCacheAndEnumerationContracts",
           "lane": "sdk-xunit"
         }
@@ -10483,7 +10483,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
-          "sha256": "b3314e6f7fd534fbd71de61f6756e5c3fdf7d0d1556502c64037a2ecded1ae2f",
+          "sha256": "ed58dddf62cc301a1378ec61c79568785a24d19e50f5a0434894d6238b613869",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.DataLoaderPerformanceHarnessContracts",
           "lane": "sdk-xunit"
         }

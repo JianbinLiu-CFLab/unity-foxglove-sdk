@@ -14,11 +14,13 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 
 
 def _parse_python(relative_path: str) -> ast.Module:
+    """Parse a repository-relative Python file into an AST module."""
     path = REPO_ROOT / relative_path
     return ast.parse(path.read_text(encoding="utf-8"), filename=relative_path)
 
 
 def _assignments(module: ast.Module) -> dict[str, ast.expr]:
+    """Collect simple variable assignments and annotated assignments by name."""
     result: dict[str, ast.expr] = {}
     for node in ast.walk(module):
         if isinstance(node, ast.Assign):
@@ -31,6 +33,7 @@ def _assignments(module: ast.Module) -> dict[str, ast.expr]:
 
 
 def _find_function(module: ast.Module, name: str) -> ast.FunctionDef | None:
+    """Return the first function definition matching the given name."""
     for node in ast.walk(module):
         if isinstance(node, ast.FunctionDef) and node.name == name:
             return node
@@ -38,6 +41,7 @@ def _find_function(module: ast.Module, name: str) -> ast.FunctionDef | None:
 
 
 def _all_string_constants(node: ast.AST) -> set[str]:
+    """Collect all string literal constant values inside an AST subtree."""
     return {
         n.value
         for n in ast.walk(node)
@@ -46,6 +50,7 @@ def _all_string_constants(node: ast.AST) -> set[str]:
 
 
 def _call_name(node: ast.Call) -> str:
+    """Extract the invoked function or attribute name from an AST call node."""
     if isinstance(node.func, ast.Name):
         return node.func.id
     if isinstance(node.func, ast.Attribute):
@@ -57,6 +62,7 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
     """AST checks replacing Phase 163-24, 134-27, 163-30, 164-52, and 134-28 Python checks."""
 
     def test_schema_and_source_generator_freshness_contracts(self) -> None:
+        """Verify schema, source-generator, and IL2CPP preflight freshness contracts."""
         schema_val = _parse_python("Scripts/schema/validate_schema_generated_outputs.py")
         schema_strings = _all_string_constants(schema_val)
         self.assertTrue(any("generate_ros2_msg_schema_catalog.py" in s for s in schema_strings))
@@ -126,6 +132,7 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
         self.assertIsNotNone(_find_function(rel_tests, "test_generated_artifact_preflight_reports_missing_files"))
 
     def test_sample_sync_and_humble_env_contracts(self) -> None:
+        """Verify sample sync and Humble ROS2 environment helper contracts."""
         sync = _parse_python("Scripts/samples/sync_ros2_samples.py")
         sync_assign = _assignments(sync)
         self.assertIn("DEFAULT_PACKAGE_ROOT", sync_assign)
@@ -168,6 +175,7 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
         )
 
     def test_smoke_waits_and_humble_cache_contracts(self) -> None:
+        """Verify smoke polling waits and Humble validator cache contracts."""
         smoke = _parse_python("Scripts/smoke/ros2/phase127_r2fu_real_project_acceptance.py")
         self.assertIn("--echo-retry-sleep", _all_string_constants(smoke))
         default_vals = [
@@ -219,6 +227,7 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
         self.assertIn("any_text_contains(boundary_texts, 'complete transitive inventory')", tb_calls)
 
     def test_jazzy_builder_safety_and_validator_contracts(self) -> None:
+        """Verify Jazzy package builder write stability, zip-slip, and validator contracts."""
         pkg_files = _parse_python("Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/02_package_files.py")
         write_fn = _find_function(pkg_files, "write_text")
         self.assertIsNotNone(write_fn)
