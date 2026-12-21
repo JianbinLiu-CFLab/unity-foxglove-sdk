@@ -1230,7 +1230,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeSubscriptionBoundaryStructuralContractTests.SessionDiagnosticsAndOptionalLanesContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeSubscriptionBoundaryStructuralContractTests.cs",
-          "sha256": "cbb43518752d8b0d61752d0242b4b890eb5cf060a855a3d886d2f69ccff4051a",
+          "sha256": "8ed6e6ca51db0a9be0cdd80a55b7072f02a5996701293a2b995bb98eaa3da06d",
           "lane": "sdk-xunit"
         }
       ]
@@ -1336,13 +1336,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeSubscriptionBoundaryStructuralContractTests.SessionDiagnosticsAndOptionalLanesContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeSubscriptionBoundaryStructuralContractTests.cs",
-          "sha256": "cbb43518752d8b0d61752d0242b4b890eb5cf060a855a3d886d2f69ccff4051a",
+          "sha256": "8ed6e6ca51db0a9be0cdd80a55b7072f02a5996701293a2b995bb98eaa3da06d",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeSubscriptionBoundaryStructuralContractTests.NativeHostLifecycleAndDiagnosticsContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeSubscriptionBoundaryStructuralContractTests.cs",
-          "sha256": "cbb43518752d8b0d61752d0242b4b890eb5cf060a855a3d886d2f69ccff4051a",
+          "sha256": "8ed6e6ca51db0a9be0cdd80a55b7072f02a5996701293a2b995bb98eaa3da06d",
           "lane": "sdk-xunit"
         }
       ]
@@ -1671,19 +1671,19 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceBoundaryStructuralContractTests.DtoModelFallbackAndPackageBoundaryContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceBoundaryStructuralContractTests.cs",
-          "sha256": "95eee872efbd704108cfed4e10d35ac49e0f38157df6c058bdb720421335ae60",
+          "sha256": "5e562fea677f17a303715994e3d550fb1c35166febdd6e614d327759fe3c849a",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceBoundaryStructuralContractTests.TypesupportActivationPreflightAndSnapshotContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceBoundaryStructuralContractTests.cs",
-          "sha256": "95eee872efbd704108cfed4e10d35ac49e0f38157df6c058bdb720421335ae60",
+          "sha256": "5e562fea677f17a303715994e3d550fb1c35166febdd6e614d327759fe3c849a",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceBoundaryStructuralContractTests.TypedTransportAcceptanceAndBatchSelectionContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceBoundaryStructuralContractTests.cs",
-          "sha256": "95eee872efbd704108cfed4e10d35ac49e0f38157df6c058bdb720421335ae60",
+          "sha256": "5e562fea677f17a303715994e3d550fb1c35166febdd6e614d327759fe3c849a",
           "lane": "sdk-xunit"
         }
       ]
@@ -1727,7 +1727,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeSubscriptionBoundaryStructuralContractTests.OwnershipProbeAndAcceptanceSurfaceContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeSubscriptionBoundaryStructuralContractTests.cs",
-          "sha256": "cbb43518752d8b0d61752d0242b4b890eb5cf060a855a3d886d2f69ccff4051a",
+          "sha256": "8ed6e6ca51db0a9be0cdd80a55b7072f02a5996701293a2b995bb98eaa3da06d",
           "lane": "sdk-xunit"
         }
       ]
@@ -5490,7 +5490,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceBoundaryStructuralContractTests.DtoModelFallbackAndPackageBoundaryContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceBoundaryStructuralContractTests.cs",
-          "sha256": "95eee872efbd704108cfed4e10d35ac49e0f38157df6c058bdb720421335ae60",
+          "sha256": "5e562fea677f17a303715994e3d550fb1c35166febdd6e614d327759fe3c849a",
           "lane": "sdk-xunit"
         }
       ]
@@ -8247,7 +8247,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeSubscriptionBoundaryStructuralContractTests.SessionDiagnosticsAndOptionalLanesContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeSubscriptionBoundaryStructuralContractTests.cs",
-          "sha256": "cbb43518752d8b0d61752d0242b4b890eb5cf060a855a3d886d2f69ccff4051a",
+          "sha256": "8ed6e6ca51db0a9be0cdd80a55b7072f02a5996701293a2b995bb98eaa3da06d",
           "lane": "sdk-xunit"
         }
       ]
@@ -10969,13 +10969,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceBoundaryStructuralContractTests.TypesupportActivationPreflightAndSnapshotContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceBoundaryStructuralContractTests.cs",
-          "sha256": "95eee872efbd704108cfed4e10d35ac49e0f38157df6c058bdb720421335ae60",
+          "sha256": "5e562fea677f17a303715994e3d550fb1c35166febdd6e614d327759fe3c849a",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceBoundaryStructuralContractTests.TypedTransportAcceptanceAndBatchSelectionContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceBoundaryStructuralContractTests.cs",
-          "sha256": "95eee872efbd704108cfed4e10d35ac49e0f38157df6c058bdb720421335ae60",
+          "sha256": "5e562fea677f17a303715994e3d550fb1c35166febdd6e614d327759fe3c849a",
           "lane": "sdk-xunit"
         }
       ]

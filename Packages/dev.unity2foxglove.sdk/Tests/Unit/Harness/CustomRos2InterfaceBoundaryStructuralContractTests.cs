@@ -452,6 +452,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(id, accIds);
             }
             Assert.Contains("InputPort", CollectPropertyNames(accEditor));
+            Assert.Contains(accNoCustom.DescendantNodes().OfType<FieldDeclarationSyntax>(),
+                f => f.Declaration.Type.ToString() == "Phase181State"
+                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_inputPort")
+                    && f.AttributeLists.SelectMany(al => al.Attributes).Any(a => a.Name.ToString() == "FoxRun"));
+            Assert.Contains(accNoCustom.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
+                p => p.Identifier.ValueText == "InputPort"
+                    && p.Type.ToString() == "Phase181State"
+                    && p.ExpressionBody != null
+                    && p.ExpressionBody.Expression.ToString() == "_inputPort");
 
             var builderTree = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase181CustomRos2InterfacePlayerBuilder.cs", CustomEditorSymbols);
             var builderIds = CollectIdentifiers(builderTree);
@@ -467,6 +476,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(id, builderIds);
             }
+            var createScene181 = FindMethod(builderTree, "CreateAcceptanceScene");
+            var sceneModeVar = createScene181.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .FirstOrDefault(v => v.Identifier.ValueText == "sceneMode" && v.Initializer != null);
+            Assert.NotNull(sceneModeVar);
+            Assert.True(SyntaxFactory.AreEquivalent(
+                sceneModeVar.Initializer.Value,
+                SyntaxFactory.ParseExpression("Application.isBatchMode ? NewSceneMode.Single : NewSceneMode.Additive")));
+            Assert.Contains(createScene181.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "EditorSceneManager.NewScene"
+                    && inv.ArgumentList.Arguments.Count == 2
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "NewSceneSetup.EmptyScene"
+                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "sceneMode");
             var builderStrings = CollectStringLiterals(builderTree);
             Assert.Contains("--phase181-custom-ros2-player-auto-quit", builderStrings);
             Assert.Contains("UNITY2FOXGLOVE_FOXRUN_INTERFACE_DIGEST", builderStrings);
