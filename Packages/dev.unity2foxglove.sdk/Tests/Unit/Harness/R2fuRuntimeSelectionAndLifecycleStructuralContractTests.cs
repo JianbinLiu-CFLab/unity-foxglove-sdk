@@ -103,6 +103,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInvokedMethod(checkIntegrity, "GetROSVersionSourced");
             Assert.NotNull(GetMethod(lyricalRt, "FailIntegrity"));
             AssertCallBeforeCall(lyricalCtor, "CheckIntegrity", "SetStandaloneRosDistro");
+            AssertInvokedMethodWithSingleArg(lyricalCtor, "CheckROSSupport", "currentRos2Version");
+            AssertInvokedMethodWithSingleArg(lyricalCtor, "SetStandaloneRosDistro", "currentRos2Version");
             AssertInvokedMethod(lyricalCtor, "SetStandaloneRmwImplementation");
             AssertHasStringLiteralContaining(lyricalCtor, "ROS2 version: ");
             AssertNoIdentifierToken(lyricalRt, "StackTrace");
@@ -182,12 +184,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(capabilities.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "lyrical");
 
-            Assert.Contains(selector.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.EqualsExpression)
-                     && b.Left.ToString() == "Application.platform"
-                     && b.Right.ToString() == "RuntimePlatform.WindowsEditor");
-            AssertMemberAccess(selector, "StringComparison.OrdinalIgnoreCase");
-            AssertMemberAccess(selector, "StringComparison.Ordinal");
+            var isEmbedded = GetMethod(selector, "IsEmbeddedPackage");
+            var comparisonDecl = Assert.Single(isEmbedded.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "comparison");
+            var comparisonTernary = Assert.IsType<ConditionalExpressionSyntax>(comparisonDecl.Initializer?.Value);
+            Assert.True(comparisonTernary.Condition is BinaryExpressionSyntax cmpCond
+                        && cmpCond.IsKind(SyntaxKind.EqualsExpression)
+                        && cmpCond.Left.ToString() == "Application.platform"
+                        && cmpCond.Right.ToString() == "RuntimePlatform.WindowsEditor");
+            Assert.Equal("StringComparison.OrdinalIgnoreCase", comparisonTernary.WhenTrue.ToString());
+            Assert.Equal("StringComparison.Ordinal", comparisonTernary.WhenFalse.ToString());
+            Assert.Contains(isEmbedded.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => IsInvokedMethodName(i.Expression, "StartsWith")
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[1].Expression.ToString() == "comparison");
 
             var jazzyCtor = GetConstructor(jazzyRtStandalone, "ROS2ForUnity");
             var checkIntegrity = GetMethod(jazzyRt, "CheckIntegrity");
@@ -197,6 +207,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(GetMethod(jazzyRt, "FailIntegrity"));
             AssertCallBeforeCall(jazzyCtor, "CheckROSSupport", "CheckIntegrity");
             AssertCallBeforeCall(jazzyCtor, "CheckIntegrity", "SetStandaloneRosDistro");
+            AssertInvokedMethodWithSingleArg(jazzyCtor, "CheckROSSupport", "currentRos2Version");
+            AssertInvokedMethodWithSingleArg(jazzyCtor, "SetStandaloneRosDistro", "currentRos2Version");
             AssertCallBeforeCall(jazzyCtor, "SetStandalonePrefixPath", "SetStandaloneRmwImplementation");
             Assert.DoesNotContain(jazzyRt.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)
@@ -212,9 +224,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(checkSupport.DescendantNodes().OfType<ThrowStatementSyntax>(),
                 t => t.Expression is ObjectCreationExpressionSyntax oc && oc.Type.ToString() == "System.NotSupportedException");
 
-            Assert.Contains(jazzyRtStandalone.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => IsInvokedMethodName(i.Expression, "IsNullOrEmpty")
-                     && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("RMW_IMPLEMENTATION", StringComparison.Ordinal)));
+            var setRmw = GetMethod(jazzyRtStandalone, "SetStandaloneRmwImplementation");
+            var rmwGuard = Assert.Single(setRmw.DescendantNodes().OfType<IfStatementSyntax>(),
+                s => s.Else == null
+                     && s.Condition is InvocationExpressionSyntax i
+                     && IsInvokedMethodName(i.Expression, "IsNullOrEmpty")
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax envCall
+                     && envCall.Expression.ToString() == "Environment.GetEnvironmentVariable"
+                     && envCall.ArgumentList.Arguments.Count == 1
+                     && envCall.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax envLit
+                     && envLit.IsKind(SyntaxKind.StringLiteralExpression)
+                     && envLit.Token.ValueText == "RMW_IMPLEMENTATION");
+            Assert.Contains(rmwGuard.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "SetProcessEnvironmentVariable"
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax keyLit
+                     && keyLit.IsKind(SyntaxKind.StringLiteralExpression)
+                     && keyLit.Token.ValueText == "RMW_IMPLEMENTATION"
+                     && i.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax valLit
+                     && valLit.IsKind(SyntaxKind.StringLiteralExpression)
+                     && valLit.Token.ValueText == "rmw_fastrtps_cpp");
             Assert.NotNull(GetMethod(jazzyRt, "PrewarmUnityMainThreadPaths"));
             AssertInvokedMethod(GetMethod(jazzyComp, "Awake"), "PrewarmUnityMainThreadPaths");
             AssertInvokedMethod(jazzyCore, "PrewarmUnityMainThreadPaths");
@@ -580,6 +610,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             => Assert.Contains(root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => IsInvokedMethodName(i.Expression, methodName)
                      && i.ArgumentList.Arguments.Any(a => a.ToString() == argText));
+
+        private static void AssertInvokedMethodWithSingleArg(SyntaxNode root, string methodName, string argText)
+            => Assert.Contains(root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => IsInvokedMethodName(i.Expression, methodName)
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].Expression.ToString() == argText);
 
         private static void AssertNoInvokedMethod(SyntaxNode root, string methodName, string receiver = null)
             => Assert.DoesNotContain(root.DescendantNodes().OfType<InvocationExpressionSyntax>(),

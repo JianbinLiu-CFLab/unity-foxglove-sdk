@@ -256,17 +256,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Single(m => m.Identifier.ValueText == "StopServer" && m.ParameterList.Parameters.Count == 1);
             var preTailAssign = stopServer.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Single(v => v.Identifier.ValueText == "preTailFailure");
-            var unregisterRef = stopServer.DescendantNodes().OfType<IdentifierNameSyntax>()
-                .First(id => id.Identifier.ValueText == "UnregisterFoxRunSubscriptionCatalogService" && id.SpanStart > preTailAssign.SpanStart);
+            var preTailCall = Assert.IsType<InvocationExpressionSyntax>(preTailAssign.Initializer?.Value);
+            Assert.Equal("RunStopPreTailCleanup", preTailCall.Expression.ToString());
+            var unregisterArg = Assert.Single(
+                preTailCall.ArgumentList.Arguments,
+                a => a.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "UnregisterFoxRunSubscriptionCatalogService");
             var firstFailureAssign = stopServer.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .First(a => a.IsKind(SyntaxKind.CoalesceAssignmentExpression)
                     && a.Left.ToString() == "firstFailure"
                     && a.Right.ToString() == "preTailFailure");
             var runStopCall = stopServer.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "FoxgloveManagerTeardownState.RunStopServer");
-            Assert.True(preTailAssign.Identifier.Span.End < unregisterRef.SpanStart);
-            Assert.True(preTailAssign.Span.Contains(unregisterRef.Span));
-            Assert.True(unregisterRef.Span.End < firstFailureAssign.SpanStart);
+            Assert.True(preTailAssign.Identifier.Span.End < unregisterArg.SpanStart);
+            Assert.True(preTailAssign.Span.Contains(unregisterArg.Span));
+            Assert.True(unregisterArg.Span.End < firstFailureAssign.SpanStart);
             Assert.True(firstFailureAssign.Span.End < runStopCall.SpanStart);
 
             var mainEditor = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");

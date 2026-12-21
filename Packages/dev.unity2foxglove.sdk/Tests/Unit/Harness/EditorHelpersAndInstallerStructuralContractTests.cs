@@ -57,18 +57,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var urlRef = installer.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .First(ma => ma.ToString() == "OpenH264OfficialBinaryManifest.DownloadUrl");
-            var compressedShaRef = installer.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .First(ma => ma.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256");
+            var compressedHashCall = installer.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .First(i => i.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+                            && i.ArgumentList.Arguments.Count >= 2
+                            && i.ArgumentList.Arguments[0].Expression.ToString() == "safeCompressedDownload"
+                            && i.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256");
             var decompCall = installer.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => IsInvokedMethodName(i.Expression, "TryDecompressBZip2")
                             && i.ArgumentList.Arguments.Count >= 2
                             && i.ArgumentList.Arguments[0].ToString() == "safeCompressedDownload"
                             && i.ArgumentList.Arguments[1].ToString() == "safeTempDll");
-            var dllShaRef = installer.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .First(ma => ma.ToString() == "OpenH264OfficialBinaryManifest.DllSha256");
-            Assert.True(urlRef.Span.End < compressedShaRef.SpanStart);
-            Assert.True(decompCall.Span.End < dllShaRef.SpanStart);
-            AssertInvokedMethod(installer, "TryVerifySha256");
+            var dllHashCall = installer.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .First(i => i.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+                            && i.ArgumentList.Arguments.Count >= 2
+                            && i.ArgumentList.Arguments[0].Expression.ToString() == "safeTempDll"
+                            && i.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.DllSha256");
+            Assert.True(urlRef.Span.End < compressedHashCall.SpanStart);
+            Assert.True(decompCall.Span.End < dllHashCall.SpanStart);
             Assert.Contains(installer.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "CancellationTokenSource" && oc.ArgumentList?.Arguments.Single().ToString() == "DownloadBodyTimeoutMs");
             AssertInvokedMethod(installer, "WriteFromStream", receiver: "destination");
@@ -167,8 +172,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var diagnostics = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
             AssertInvokedMethod(diagnostics, "GetTransportStatsForRepaint");
-            AssertInvokedMethod(diagnostics, "LongField", receiver: "EditorGUILayout");
-            AssertHasStringLiteralContaining(diagnostics, "Queued Bytes");
+            Assert.Contains(diagnostics.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "EditorGUILayout.LongField"
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax labelLit
+                     && labelLit.IsKind(SyntaxKind.StringLiteralExpression)
+                     && labelLit.Token.ValueText == "Queued Bytes");
             AssertInvokedMethod(diagnostics, "LabelField", receiver: "EditorGUILayout");
             AssertNoInvokedMethod(diagnostics, "Format", receiver: "string");
 
@@ -180,13 +189,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(hasStatsSnapshot, "FoxgloveManagerEditor sources must invoke manager.GetTransportStatsSnapshot().");
 
             var buildRoot = ParseCSharp("Unity2Foxglove/Assets/Editor/FoxgloveBuild.cs");
-            var finallyBlock = Assert.Single(buildRoot.DescendantNodes().OfType<TryStatementSyntax>(),
+            var buildMethod = GetMethod(buildRoot, "BuildIl2Cpp");
+            var prevBackendDecl = Assert.Single(buildMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "previousScriptingBackend"
+                     && v.Initializer?.Value is InvocationExpressionSyntax inv
+                     && inv.Expression.ToString() == "PlayerSettings.GetScriptingBackend"
+                     && inv.ArgumentList.Arguments.Count == 1
+                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "namedTarget");
+            var prevStrippingDecl = Assert.Single(buildMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "previousManagedStrippingLevel"
+                     && v.Initializer?.Value is InvocationExpressionSyntax inv
+                     && inv.Expression.ToString() == "PlayerSettings.GetManagedStrippingLevel"
+                     && inv.ArgumentList.Arguments.Count == 1
+                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "namedTarget");
+            var finallyBlock = Assert.Single(buildMethod.DescendantNodes().OfType<TryStatementSyntax>(),
                 t => t.Finally != null
-                     && t.Finally.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression.ToString() == "PlayerSettings.SetScriptingBackend")
-                     && t.Finally.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression.ToString() == "PlayerSettings.SetManagedStrippingLevel"));
-            Assert.Contains(buildRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "PlayerSettings.GetScriptingBackend");
-            Assert.Contains(buildRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "PlayerSettings.GetManagedStrippingLevel");
-            Assert.NotNull(finallyBlock);
+                     && t.Finally.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(
+                         i => i.Expression.ToString() == "PlayerSettings.SetScriptingBackend"
+                              && i.ArgumentList.Arguments.Count == 2
+                              && i.ArgumentList.Arguments[0].Expression.ToString() == "namedTarget"
+                              && i.ArgumentList.Arguments[1].Expression.ToString() == "previousScriptingBackend")
+                     && t.Finally.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(
+                         i => i.Expression.ToString() == "PlayerSettings.SetManagedStrippingLevel"
+                              && i.ArgumentList.Arguments.Count == 2
+                              && i.ArgumentList.Arguments[0].Expression.ToString() == "namedTarget"
+                              && i.ArgumentList.Arguments[1].Expression.ToString() == "previousManagedStrippingLevel"));
+            Assert.True(prevBackendDecl.Span.End < finallyBlock.SpanStart);
+            Assert.True(prevStrippingDecl.Span.End < finallyBlock.SpanStart);
 
             var csprojPath = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj".Replace('/', Path.DirectorySeparatorChar));
             Assert.Contains(XDocument.Load(csprojPath).Descendants().Where(e => e.Name.LocalName == "Compile"),
@@ -208,7 +237,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && u.Operand is InvocationExpressionSyntax inv
                      && inv.Expression.ToString() == "process.WaitForExit"
                      && inv.ArgumentList.Arguments.Single().ToString() == timeoutExpr
-                     && s.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => IsInvokedMethodName(i.Expression, "TryKill")));
+                     && s.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(
+                         i => IsInvokedMethodName(i.Expression, "TryKill")
+                              && i.ArgumentList.Arguments.Count == 1
+                              && i.ArgumentList.Arguments[0].Expression.ToString() == "process"));
         }
 
         private static CompilationUnitSyntax ParseCSharp(string relativePath, params string[] symbols)

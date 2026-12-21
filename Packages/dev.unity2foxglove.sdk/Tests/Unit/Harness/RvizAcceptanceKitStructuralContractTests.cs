@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptContractTestSha256 = "12faf95d5edffc1bbae6e9fdf2c7ae3a0d4dca747485cde6f29f815ffbce1eee";
         private const string SampleAndRvizV1ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
         private const string SampleAndRvizV1ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string SampleAndRvizV1ScriptTestSha256 = "47872937d607efd1ffa767a0ade19f8f8e8db8668f2696aa3109b5a185dfc017";
+        private const string SampleAndRvizV1ScriptTestSha256 = "340a0c5effc5c83339c0c927ccb36dd49aef94f13b9aa60befb087c8eeda6ffa";
 
         private static readonly string[] UnguardedR2fuTokens =
         {
@@ -32,10 +32,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "ROS2UnityComponent",
             "ROS2Node",
             "IPublisher",
+            "ISubscription",
             "tf2_msgs",
             "sensor_msgs",
-            "visualization_msgs",
+            "std_msgs",
             "geometry_msgs",
+            "nav_msgs",
+            "visualization_msgs",
             "builtin_interfaces"
         };
 
@@ -47,7 +50,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
             AssertNoSyntheticViolations(smokePlayer);
-            AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129Rviz2PointCloud2Smoke"), "EnsureEndpoints"), "CreatePublisher", "sensor_msgs.msg.PointCloud2");
+            var player129Endpoints = GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129Rviz2PointCloud2Smoke"), "EnsureEndpoints");
+            AssertCreatePublisher(player129Endpoints, "tf2_msgs.msg.TFMessage", "TfTopic");
+            AssertCreatePublisher(player129Endpoints, "sensor_msgs.msg.PointCloud2", "PointsTopic");
 
             var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
             AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
@@ -74,8 +79,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInvokedMethod(GetMethod(smokeClass, "TryEnsureReady"), "Ok");
 
             var ensureEndpoints = GetMethod(smokeClass, "EnsureEndpoints");
-            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "tf2_msgs.msg.TFMessage");
-            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "sensor_msgs.msg.PointCloud2");
+            AssertCreatePublisher(ensureEndpoints, "tf2_msgs.msg.TFMessage", "TfTopic");
+            AssertCreatePublisher(ensureEndpoints, "sensor_msgs.msg.PointCloud2", "PointsTopic");
             AssertNoIdentifierToken(smokeClass, "QualityOfServiceProfile");
 
             var createFrame = GetMethod(smokeClass, "CreateSyntheticFrame");
@@ -203,7 +208,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
-            AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130Rviz2MarkerArraySmoke"), "EnsureEndpoints"), "CreatePublisher", "visualization_msgs.msg.MarkerArray");
+            var player130Endpoints = GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130Rviz2MarkerArraySmoke"), "EnsureEndpoints");
+            AssertCreatePublisher(player130Endpoints, "tf2_msgs.msg.TFMessage", "TfTopic");
+            AssertCreatePublisher(player130Endpoints, "visualization_msgs.msg.MarkerArray", "MarkersTopic");
 
             var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
             AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
@@ -223,8 +230,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInvokedMethod(GetMethod(smokeClass, "TryEnsureReady"), "Ok");
 
             var ensureEndpoints = GetMethod(smokeClass, "EnsureEndpoints");
-            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "visualization_msgs.msg.MarkerArray");
-            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "tf2_msgs.msg.TFMessage");
+            AssertCreatePublisher(ensureEndpoints, "visualization_msgs.msg.MarkerArray", "MarkersTopic");
+            AssertCreatePublisher(ensureEndpoints, "tf2_msgs.msg.TFMessage", "TfTopic");
             Assert.DoesNotContain(ensureEndpoints.DescendantNodes().OfType<GenericNameSyntax>(),
                 g => g.Identifier.ValueText == "CreatePublisher"
                      && g.TypeArgumentList.Arguments.Any(a => a.ToString().Contains("sensor_msgs.msg", StringComparison.Ordinal)));
@@ -338,7 +345,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
-            AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase128Rviz2TfLaserScanSmoke"), "EnsureEndpoints"), "CreatePublisher", "sensor_msgs.msg.LaserScan");
+            var player128Endpoints = GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase128Rviz2TfLaserScanSmoke"), "EnsureEndpoints");
+            AssertCreatePublisher(player128Endpoints, "tf2_msgs.msg.TFMessage", "TfTopic");
+            AssertCreatePublisher(player128Endpoints, "sensor_msgs.msg.LaserScan", "ScanTopic");
 
             var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
             AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
@@ -357,8 +366,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInvokedMethod(GetMethod(smokeClass, "TryEnsureReady"), "Ok");
 
             var ensureEndpoints = GetMethod(smokeClass, "EnsureEndpoints");
-            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "tf2_msgs.msg.TFMessage");
-            AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "sensor_msgs.msg.LaserScan");
+            AssertCreatePublisher(ensureEndpoints, "tf2_msgs.msg.TFMessage", "TfTopic");
+            AssertCreatePublisher(ensureEndpoints, "sensor_msgs.msg.LaserScan", "ScanTopic");
             AssertNoIdentifierToken(smokeClass, "QualityOfServiceProfile");
 
             var createTf = GetMethod(smokeClass, "CreateTfMessage");
@@ -454,14 +463,61 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase132StandardMessagesKitContracts()
         {
-            const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Phase132StandardMessagesSmoke.cs";
-            AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
+            const string sampleDir = "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/";
+            const string smokePath = sampleDir + "Phase132StandardMessagesSmoke.cs";
+            foreach (var phase132File in new[]
+                     {
+                         smokePath,
+                         sampleDir + "Phase132StandardCameraSource.cs",
+                         sampleDir + "Phase132StandardImuSource.cs",
+                         sampleDir + "Phase132StandardOdometrySource.cs",
+                         sampleDir + "Phase132StandardPoseSource.cs",
+                         sampleDir + "Phase132StandardNavSatFixSource.cs"
+                     })
+            {
+                AssertDisabledRos2Modes(phase132File, forbidQosAndClock: true, checkNoSyntheticViolations: false);
+            }
+
+            var expectedPublishers = new[]
+            {
+                ("sensor_msgs.msg.CameraInfo", "_cameraInfoTopic", "_cameraInfoPublisher"),
+                ("sensor_msgs.msg.Image", "_imageTopic", "_imagePublisher"),
+                ("sensor_msgs.msg.Imu", "_imuTopic", "_imuPublisher"),
+                ("nav_msgs.msg.Odometry", "_odometryTopic", "_odometryPublisher"),
+                ("geometry_msgs.msg.PoseStamped", "_poseTopic", "_posePublisher"),
+                ("sensor_msgs.msg.NavSatFix", "_navSatFixTopic", "_navSatFixPublisher")
+            };
+
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
-            AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase132StandardMessagesSmoke"), "EnsureEndpoints"), "CreatePublisher", "sensor_msgs.msg.Image");
+            AssertNoIdentifierToken(smokePlayer, "QualityOfServiceProfile");
+            AssertNoIdentifierToken(smokePlayer, "tf2_msgs");
+            AssertNoIdentifierToken(smokePlayer, "rosgraph_msgs");
+            AssertNoStringLiteral(smokePlayer, "/tf");
+            AssertNoStringLiteral(smokePlayer, "/clock");
+            var playerClass = Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase132StandardMessagesSmoke");
+            var playerEndpoints = GetMethod(playerClass, "EnsureEndpoints");
+            var playerPublishIfDue = GetMethod(playerClass, "PublishIfDue");
+            foreach (var pub in expectedPublishers)
+            {
+                AssertCreatePublisher(playerEndpoints, pub.Item1, pub.Item2);
+                AssertPublisherNotNullGuarded(playerPublishIfDue, pub.Item3);
+            }
 
             var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
+            AssertNoIdentifierToken(smokeRoot, "QualityOfServiceProfile");
+            AssertNoIdentifierToken(smokeRoot, "tf2_msgs");
+            AssertNoIdentifierToken(smokeRoot, "rosgraph_msgs");
+            AssertNoStringLiteral(smokeRoot, "/tf");
+            AssertNoStringLiteral(smokeRoot, "/clock");
             var smokeClass = Assert.Single(smokeRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase132StandardMessagesSmoke");
+            var editorEndpoints = GetMethod(smokeClass, "EnsureEndpoints");
+            var publishIfDue = GetMethod(smokeClass, "PublishIfDue");
+            foreach (var pub in expectedPublishers)
+            {
+                AssertCreatePublisher(editorEndpoints, pub.Item1, pub.Item2);
+                AssertPublisherNotNullGuarded(publishIfDue, pub.Item3);
+            }
             AssertConstNumeric(smokeClass, "DefaultPublishIntervalSeconds", 0.5f);
             var intervalField = Assert.Single(smokeClass.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_publishIntervalSeconds"));
             Assert.Contains(intervalField.AttributeLists.SelectMany(l => l.Attributes), a => a.Name.ToString() == "Min" && a.ArgumentList?.Arguments.Single().ToString() == "0.2f");
@@ -749,6 +805,50 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && g.TypeArgumentList.Arguments.Count == 1
                      && g.TypeArgumentList.Arguments[0].ToString() == genericArg);
         }
+
+        private static void AssertCreatePublisher(SyntaxNode root, string messageType, string topicExpr)
+            => Assert.Contains(
+                root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => ExtractGenericName(i.Expression) is GenericNameSyntax g
+                     && g.Identifier.ValueText == "CreatePublisher"
+                     && g.TypeArgumentList.Arguments.Count == 1
+                     && g.TypeArgumentList.Arguments[0].ToString() == messageType
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].Expression.ToString() == topicExpr);
+
+        private static void AssertPublisherNotNullGuarded(MethodDeclarationSyntax method, string publisherField)
+        {
+            var publishCall = Assert.Single(
+                method.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression is MemberAccessExpressionSyntax ma
+                     && ma.Expression.ToString() == publisherField
+                     && ma.Name.Identifier.ValueText == "Publish");
+            Assert.Contains(
+                publishCall.Ancestors().OfType<IfStatementSyntax>(),
+                s => s.Statement.Span.Contains(publishCall.Span)
+                     && CollectAndConjuncts(s.Condition).Any(c => IsNotNullCheckFor(c, publisherField)));
+        }
+
+        private static IEnumerable<ExpressionSyntax> CollectAndConjuncts(ExpressionSyntax expr)
+        {
+            var unwrapped = UnwrapParens(expr);
+            if (unwrapped is BinaryExpressionSyntax bin && bin.IsKind(SyntaxKind.LogicalAndExpression))
+            {
+                foreach (var item in CollectAndConjuncts(bin.Left))
+                    yield return item;
+                foreach (var item in CollectAndConjuncts(bin.Right))
+                    yield return item;
+                yield break;
+            }
+
+            yield return unwrapped;
+        }
+
+        private static bool IsNotNullCheckFor(ExpressionSyntax expr, string fieldName)
+            => expr is BinaryExpressionSyntax bin
+               && bin.IsKind(SyntaxKind.NotEqualsExpression)
+               && ((bin.Left.ToString() == fieldName && bin.Right.IsKind(SyntaxKind.NullLiteralExpression))
+                   || (bin.Right.ToString() == fieldName && bin.Left.IsKind(SyntaxKind.NullLiteralExpression)));
 
         private static GenericNameSyntax ExtractGenericName(ExpressionSyntax expr) => expr switch
         {

@@ -81,6 +81,38 @@ def _assign_targets(tree: ast.AST) -> dict[str, ast.expr]:
     return assigns
 
 
+def _dict_string_to_name_map(node: ast.expr) -> dict[str, str]:
+    """Extract a literal string-to-identifier mapping from a dict AST node."""
+    if not isinstance(node, ast.Dict):
+        raise AssertionError("Expected a dict literal mapping topics to validator names")
+    mapping: dict[str, str] = {}
+    for key, value in zip(node.keys, node.values):
+        if (
+            isinstance(key, ast.Constant)
+            and isinstance(key.value, str)
+            and isinstance(value, ast.Name)
+        ):
+            mapping[key.value] = value.id
+        else:
+            raise AssertionError("Expected string keys mapped to validator function names")
+    return mapping
+
+
+def _every_if_raises_runtime_error(fn: ast.FunctionDef) -> bool:
+    """Return whether a function has at least one if-guard and every if-guard raises RuntimeError."""
+    if_nodes = [n for n in ast.walk(fn) if isinstance(n, ast.If)]
+    if not if_nodes:
+        return False
+    return all(
+        len(n.body) == 1
+        and isinstance(n.body[0], ast.Raise)
+        and isinstance(n.body[0].exc, ast.Call)
+        and isinstance(n.body[0].exc.func, ast.Name)
+        and n.body[0].exc.func.id == "RuntimeError"
+        for n in if_nodes
+    )
+
+
 def _stmt_calls(stmt: ast.stmt) -> list[ast.Call]:
     """Return calls performed directly by an expression or simple assignment statement."""
     if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
@@ -274,9 +306,55 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
             )
         )
         main_fn = _get_func(trees["entrypoint.py"], "main")
-        self._assert_ros2_windows_env_contract({name: _parse_ast(ENV_DIR / name) for name in ("environment.py", "foundation.py")})
+        env_trees = {name: _parse_ast(ENV_DIR / name) for name in ("environment.py", "foundation.py")}
+        self._assert_ros2_windows_env_contract(env_trees)
         self.assertTrue(any("ros2-script.py" in s for s in all_lits))
         self.assertTrue(any(isinstance(n, ast.Call) and ast.unparse(n.func) == "ros2env.validate_ros2_root" for n in ast.walk(main_fn)))
+        self.assertTrue(
+            any(
+                isinstance(n, ast.Call)
+                and ast.unparse(n.func) == "ros2env.build_ros_env"
+                and (
+                    (len(n.args) >= 4 and ast.unparse(n.args[3]) == "args.domain_id")
+                    or any(k.arg == "domain_id" and ast.unparse(k.value) == "args.domain_id" for k in n.keywords)
+                )
+                for n in ast.walk(main_fn)
+            ),
+            "phase132 main must forward args.domain_id to ros2env.build_ros_env",
+        )
+        build_env_fn = _get_func(env_trees["environment.py"], "build_ros_env")
+        domain_assigns = [
+            n
+            for n in ast.walk(build_env_fn)
+            if isinstance(n, ast.Assign)
+            and any(ast.unparse(t) == "env['ROS_DOMAIN_ID']" for t in n.targets)
+        ]
+        self.assertEqual(len(domain_assigns), 1, "build_ros_env must assign env['ROS_DOMAIN_ID'] exactly once")
+        self.assertIn(domain_assigns[0], build_env_fn.body)
+        self.assertEqual(
+            ast.unparse(domain_assigns[0].value),
+            "str(domain_id) if domain_id is not None else '0'",
+        )
+        self.assertFalse(
+            any(
+                isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Attribute)
+                and ast.unparse(n.func.value) == "env"
+                and n.func.attr in ("pop", "clear", "update", "setdefault")
+                and (
+                    n.func.attr == "clear"
+                    or any(
+                        isinstance(a, ast.Constant) and a.value == "ROS_DOMAIN_ID"
+                        for a in n.args
+                    )
+                    or any(k.arg == "ROS_DOMAIN_ID" for k in n.keywords)
+                )
+                for n in ast.walk(build_env_fn)
+            ),
+            "build_ros_env must not remove or overwrite ROS_DOMAIN_ID",
+        )
+        self.assertIsInstance(build_env_fn.body[-1], ast.Return)
+        self.assertEqual(ast.unparse(build_env_fn.body[-1].value), "env")
         self.assertTrue(
             any(
                 isinstance(n, ast.Call)
@@ -284,9 +362,180 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
                 for n in ast.walk(main_fn)
             )
         )
-        v_funcs = _func_defs(trees["message_validators.py"])
-        for fn in ("validate_camera_info", "validate_image", "validate_imu", "validate_odometry", "validate_pose", "validate_navsatfix"):
-            self.assertIn(fn, v_funcs)
+        expected_topics = [
+            ("/camera/camera_info", "sensor_msgs/msg/CameraInfo"),
+            ("/camera/image_raw", "sensor_msgs/msg/Image"),
+            ("/imu/data", "sensor_msgs/msg/Imu"),
+            ("/odom", "nav_msgs/msg/Odometry"),
+            ("/pose", "geometry_msgs/msg/PoseStamped"),
+            ("/fix", "sensor_msgs/msg/NavSatFix"),
+        ]
+        self.assertEqual(ast.literal_eval(f_assigns["TOPICS"]), expected_topics)
+        mv_tree = trees["message_validators.py"]
+        mv_assigns = _assign_targets(mv_tree)
+        self.assertEqual(
+            _dict_string_to_name_map(mv_assigns["VALIDATORS"]),
+            {
+                "/camera/camera_info": "validate_camera_info",
+                "/camera/image_raw": "validate_image",
+                "/imu/data": "validate_imu",
+                "/odom": "validate_odometry",
+                "/pose": "validate_pose",
+                "/fix": "validate_navsatfix",
+            },
+        )
+        self.assertEqual(
+            _dict_string_to_name_map(mv_assigns["SUMMARY_VALIDATORS"]),
+            {
+                "/camera/camera_info": "validate_camera_info_summary",
+                "/camera/image_raw": "validate_image_summary",
+                "/imu/data": "validate_imu_summary",
+                "/odom": "validate_odometry_summary",
+                "/pose": "validate_pose_summary",
+                "/fix": "validate_navsatfix_summary",
+            },
+        )
+        echo_contracts = {
+            "validate_camera_info": (
+                ("frame_id: camera_optical_frame", "distortion_model:", "k:", "r:", "p:"),
+                ("require_tokens", "parse_positive_int", "count_yaml_array_numbers_after"),
+                (
+                    "height != 24 or width != 32",
+                    "not re.search('(?m)^-\\\\s*(?:[1-9][0-9]*(?:\\\\.[0-9]+)?|0\\\\.[0-9]*[1-9][0-9]*)\\\\s*$', output)",
+                    "count_yaml_array_numbers_after(output, 'k') < 9 or count_yaml_array_numbers_after(output, 'r') < 9",
+                    "count_yaml_array_numbers_after(output, 'p') < 12",
+                ),
+            ),
+            "validate_image": (
+                ("frame_id: camera_optical_frame", "encoding: rgb8", "data:"),
+                ("require_tokens", "parse_positive_int", "count_yaml_array_numbers_after"),
+                (
+                    "width != 32 or height != 24 or step != width * 3",
+                    "\"'...'\" in output or '- ...' in output",
+                    "observed < expected",
+                ),
+            ),
+            "validate_imu": (
+                ("frame_id: base_link", "orientation:", "orientation_covariance:", "angular_velocity:", "angular_velocity_covariance:", "linear_acceleration:", "linear_acceleration_covariance:", "w: 1.0", r"(?m)^\s*z:\s*9\.806"),
+                ("require_tokens", "search"),
+                (
+                    "'w: 1.0' not in output and 'w: 1' not in output",
+                    "not re.search('(?m)^\\\\s*z:\\\\s*9\\\\.806', output)",
+                ),
+            ),
+            "validate_odometry": (
+                ("frame_id: odom", "child_frame_id: base_link", "pose:", "twist:", "covariance:", "w: 1.0"),
+                ("require_tokens",),
+                ("'w: 1.0' not in output and 'w: 1' not in output",),
+            ),
+            "validate_pose": (
+                ("frame_id: map", "pose:", "position:", "orientation:", "w: 1.0"),
+                ("require_tokens",),
+                ("'w: 1.0' not in output and 'w: 1' not in output",),
+            ),
+            "validate_navsatfix": (
+                ("frame_id: gps_link", "status:", "service:", "position_covariance_type:"),
+                ("require_tokens", "parse_float"),
+                (
+                    "abs(latitude) <= 0.0001 and abs(longitude) <= 0.0001",
+                    "latitude < -90.0 or latitude > 90.0 or longitude < -180.0 or (longitude > 180.0)",
+                ),
+            ),
+        }
+        for fn_name, (req_lits, req_calls, expected_ifs) in echo_contracts.items():
+            fn = _get_func(mv_tree, fn_name)
+            self.assertTrue(_every_if_raises_runtime_error(fn), f"{fn_name} must raise RuntimeError in every if-guard")
+            lits = _string_constants(fn)
+            calls = _call_names(fn)
+            actual_ifs = [ast.unparse(n.test) for n in ast.walk(fn) if isinstance(n, ast.If)]
+            self.assertEqual(sorted(actual_ifs), sorted(expected_ifs), f"{fn_name} if-guard predicates mismatch")
+            for token in req_lits:
+                self.assertIn(token, lits, f"{fn_name} missing literal {token}")
+            for call_name in req_calls:
+                self.assertIn(call_name, calls, f"{fn_name} missing call {call_name}")
+        nav_stmts = {ast.unparse(stmt) for stmt in _get_func(mv_tree, "validate_navsatfix").body}
+        for required_stmt in (
+            "latitude = parse_float('NavSatFix echo', output, 'latitude')",
+            "longitude = parse_float('NavSatFix echo', output, 'longitude')",
+            "parse_float('NavSatFix echo', output, 'altitude')",
+        ):
+            self.assertIn(required_stmt, nav_stmts, f"validate_navsatfix missing statement: {required_stmt}")
+        summary_contracts = {
+            "validate_camera_info_summary": (
+                ("/camera/camera_info", "frame_id", "camera_optical_frame", "width", "height", "k", "r", "p"),
+                (
+                    "require_summary_field('/camera/camera_info', summary, 'frame_id') != 'camera_optical_frame'",
+                    "int(require_summary_field('/camera/camera_info', summary, 'width')) != 32",
+                    "int(require_summary_field('/camera/camera_info', summary, 'height')) != 24",
+                    "float(k[0]) <= 0.0 or float(k[4]) <= 0.0",
+                    "not isinstance(values, list) or len(values) != expected_len",
+                ),
+            ),
+            "validate_image_summary": (
+                ("/camera/image_raw", "frame_id", "camera_optical_frame", "width", "height", "step", "encoding", "rgb8", "data_length", "data_sum"),
+                (
+                    "require_summary_field('/camera/image_raw', summary, 'frame_id') != 'camera_optical_frame'",
+                    "width != 32 or height != 24 or step != 96",
+                    "require_summary_field('/camera/image_raw', summary, 'encoding') != 'rgb8'",
+                    "int(require_summary_field('/camera/image_raw', summary, 'data_length')) < expected",
+                    "int(require_summary_field('/camera/image_raw', summary, 'data_sum')) <= 0",
+                ),
+            ),
+            "validate_imu_summary": (
+                ("/imu/data", "frame_id", "base_link", "orientation_w", "linear_acceleration_z", "orientation_covariance", "angular_velocity_covariance", "linear_acceleration_covariance"),
+                (
+                    "require_summary_field('/imu/data', summary, 'frame_id') != 'base_link'",
+                    "float(require_summary_field('/imu/data', summary, 'orientation_w')) <= 0.0",
+                    "float(require_summary_field('/imu/data', summary, 'linear_acceleration_z')) < 9.0",
+                    "not isinstance(values, list) or len(values) != 9",
+                ),
+            ),
+            "validate_odometry_summary": (
+                ("/odom", "frame_id", "odom", "child_frame_id", "base_link", "orientation_w", "pose_covariance", "twist_covariance"),
+                (
+                    "require_summary_field('/odom', summary, 'frame_id') != 'odom'",
+                    "require_summary_field('/odom', summary, 'child_frame_id') != 'base_link'",
+                    "float(require_summary_field('/odom', summary, 'orientation_w')) <= 0.0",
+                    "not isinstance(values, list) or len(values) != 36",
+                ),
+            ),
+            "validate_pose_summary": (
+                ("/pose", "frame_id", "map", "orientation_w"),
+                (
+                    "require_summary_field('/pose', summary, 'frame_id') != 'map'",
+                    "float(require_summary_field('/pose', summary, 'orientation_w')) <= 0.0",
+                ),
+            ),
+            "validate_navsatfix_summary": (
+                ("/fix", "frame_id", "gps_link", "latitude", "longitude", "position_covariance", "position_covariance_type"),
+                (
+                    "require_summary_field('/fix', summary, 'frame_id') != 'gps_link'",
+                    "abs(latitude) <= 0.0001 and abs(longitude) <= 0.0001",
+                    "latitude < -90.0 or latitude > 90.0 or longitude < -180.0 or (longitude > 180.0)",
+                    "not isinstance(values, list) or len(values) != 9",
+                    "int(require_summary_field('/fix', summary, 'position_covariance_type')) <= 0",
+                ),
+            ),
+        }
+        for fn_name, (req_lits, expected_ifs) in summary_contracts.items():
+            fn = _get_func(mv_tree, fn_name)
+            self.assertTrue(_every_if_raises_runtime_error(fn), f"{fn_name} must raise RuntimeError in every if-guard")
+            self.assertIn("require_summary_field", _call_names(fn))
+            lits = _string_constants(fn)
+            actual_ifs = [ast.unparse(n.test) for n in ast.walk(fn) if isinstance(n, ast.If)]
+            self.assertEqual(sorted(actual_ifs), sorted(expected_ifs), f"{fn_name} if-guard predicates mismatch")
+            for token in req_lits:
+                self.assertIn(token, lits, f"{fn_name} missing literal {token}")
+        cam_loops = [
+            (ast.unparse(n.target), ast.unparse(n.iter))
+            for n in _get_func(mv_tree, "validate_camera_info_summary").body
+            if isinstance(n, ast.For)
+        ]
+        self.assertIn(
+            ("(field, expected_len)", "(('k', 9), ('r', 9), ('p', 12))"),
+            cam_loops,
+            "validate_camera_info_summary must validate k=9, r=9, p=12 lengths",
+        )
 
         launcher_assigns = _assign_targets(launcher)
         self.assertIn("DEFAULT_RVIZ_CONFIG", launcher_assigns)
@@ -310,6 +559,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         """Validate Phase 134-23 Unity package validator sample boundary AST contracts."""
         foundation = _parse_ast(SDK_VAL_DIR / "foundation.py")
         assets = _parse_ast(SDK_VAL_DIR / "asset_contracts.py")
+        cli = _parse_ast(SDK_VAL_DIR / "cli.py")
         contents = _parse_ast(SDK_VAL_DIR / "content_contracts.py")
         pkgs = _parse_ast(SDK_VAL_DIR / "package_contracts.py")
 
@@ -342,7 +592,26 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         self.assertIn("check_sample_meta", _func_defs(assets))
         sample_meta_fn = _get_func(assets, "check_sample_meta")
         param_names = [a.arg for a in sample_meta_fn.args.args]
-        self.assertIn("samples_files", param_names)
+        self.assertEqual(param_names[:3], ["results", "samples_files", "additional_files"])
+        cli_main = _get_func(cli, "main")
+        self.assertTrue(
+            any(
+                isinstance(n, ast.Assign)
+                and [ast.unparse(t) for t in n.targets] == ["bridge_files"]
+                and ast.unparse(n.value) == "iter_bridge_asset_files()"
+                for n in ast.walk(cli_main)
+            ),
+            "cli.main must assign bridge_files = iter_bridge_asset_files()",
+        )
+        self.assertTrue(
+            any(
+                isinstance(n, ast.Call)
+                and ast.unparse(n.func) == "check_sample_meta"
+                and [ast.unparse(a) for a in n.args] == ["results", "samples_files", "bridge_files"]
+                for n in ast.walk(cli_main)
+            ),
+            "cli.main must pass results, samples_files, and bridge_files to check_sample_meta",
+        )
         self.assertIn("check_sample_boundaries", _func_defs(assets))
         bounds_fn = _get_func(assets, "check_sample_boundaries")
         bounds_lits = _string_constants(bounds_fn)

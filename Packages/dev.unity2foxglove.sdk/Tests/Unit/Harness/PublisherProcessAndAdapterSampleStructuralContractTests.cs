@@ -285,7 +285,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(context.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_nodes.RemoveAll"
                      && i.ArgumentList.Arguments.Single().ToString().Contains("node.IsDisposed", StringComparison.Ordinal));
-            AssertLocalInitializedByCall(context, "normalizedTopic", "NormalizeTopic");
+            var adapterNode = Assert.Single(context.DescendantNodes().OfType<ClassDeclarationSyntax>(),
+                c => c.Identifier.ValueText == "Phase110Ros2ForUnityNode");
+            AssertLocalInitializedByCall(GetMethod(adapterNode, "CreatePublisher"), "normalizedTopic", "NormalizeTopic", "topic");
+            AssertLocalInitializedByCall(GetMethod(adapterNode, "CreateSubscription"), "normalizedTopic", "NormalizeTopic", "topic");
             Assert.Contains(context.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "StringPublisher"
                       && oc.ArgumentList?.Arguments.Select(a => a.ToString()).SequenceEqual(new[] { "_ros2Node", "normalizedTopic", "publisher" }) == true);
@@ -371,11 +374,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             => Assert.Contains(root.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == name && v.Initializer?.Value.ToString() == initText);
 
-        private static void AssertLocalInitializedByCall(SyntaxNode root, string name, string callName)
+        private static void AssertLocalInitializedByCall(SyntaxNode root, string name, string callName, string singleArg = null)
             => Assert.Contains(root.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == name
                      && v.Initializer?.Value is InvocationExpressionSyntax inv
-                     && IsInvokedMethodName(inv.Expression, callName));
+                     && IsInvokedMethodName(inv.Expression, callName)
+                     && (singleArg == null
+                         || (inv.ArgumentList.Arguments.Count == 1
+                             && inv.ArgumentList.Arguments[0].Expression.ToString() == singleArg)));
 
         private static void AssertAssignment(SyntaxNode root, string left, string right)
             => Assert.Contains(root.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
