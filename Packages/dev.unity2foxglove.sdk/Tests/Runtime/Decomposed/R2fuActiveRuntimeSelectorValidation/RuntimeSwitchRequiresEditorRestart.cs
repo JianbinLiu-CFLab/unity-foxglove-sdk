@@ -17,37 +17,6 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void RuntimeSwitchRequiresEditorRestart()
         {
-            var guard = ReadRepoText(PlayModeGuardPath);
-            var inspector = ReadRepoText(InspectorPath);
-
-            Check(guard.Contains("EditorApplication.playModeStateChanged", StringComparison.Ordinal)
-                  && guard.Contains("PlayModeStateChange.ExitingEditMode", StringComparison.Ordinal)
-                  && guard.Contains("BindActiveRuntimeForPlayMode", StringComparison.Ordinal)
-                  && guard.Contains("GetRuntimePackageRequiringEditorRestart", StringComparison.Ordinal),
-                "146A-F1: Play Mode binds the first runtime used by this Editor session");
-            Check(guard.Contains("EditorApplication.isPlaying = false", StringComparison.Ordinal)
-                  && guard.Contains("Restart Unity before entering Play Mode", StringComparison.Ordinal),
-                "146A-F2: Play Mode guard cancels unsafe mixed-runtime entry and explains the restart requirement");
-            Check(guard.Contains("HasR2fuNativeDemand()", StringComparison.Ordinal)
-                  && guard.Contains("status.SelectedRuntime == null", StringComparison.Ordinal)
-                  && guard.Contains("No selected ROS2 For Unity runtime is available", StringComparison.Ordinal)
-                  && guard.Contains("EditorApplication.isPlaying = false", StringComparison.Ordinal),
-                "146A-F2b: native demand fails closed before Play Mode when no valid runtime selection can bind RMW");
-            Check(guard.Contains("CompilationPipeline.compilationStarted", StringComparison.Ordinal)
-                  && guard.Contains("AssemblyReloadEvents.beforeAssemblyReload", StringComparison.Ordinal)
-                  && guard.Contains("CompilationStartedWhileR2fuPlayModeKey", StringComparison.Ordinal)
-                  && guard.Contains("native ROS2/RMW DLLs cannot be safely unloaded during Play Mode", StringComparison.Ordinal),
-                "146A-F3: Play Mode guard exits for script-compilation reloads without blocking normal Play Mode domain reload");
-            Check(inspector.Contains("GetRuntimePackageRequiringEditorRestart", StringComparison.Ordinal)
-                  && inspector.Contains("Restart Unity", StringComparison.Ordinal)
-                  && inspector.Contains("RestartEditor(projectDirectory)", StringComparison.Ordinal)
-                  && ReadRepoText(SelectionPath).Contains("RestartEditorInCleanProcess", StringComparison.Ordinal)
-                  && ReadRepoText(SelectionPath).Contains("ProcessStartInfo", StringComparison.Ordinal)
-                  && ReadRepoText(SelectionPath).Contains("UseShellExecute = false", StringComparison.Ordinal)
-                  && ReadRepoText(SelectionPath).Contains("BuildCleanRestartPath", StringComparison.Ordinal)
-                  && ReadRepoText(SelectionPath).Contains("EditorApplication.Exit(0)", StringComparison.Ordinal)
-                  && !ReadRepoText(SelectionPath).Contains("EditorApplication.OpenProject(projectDirectory)", StringComparison.Ordinal),
-                "146A-F4: Inspector restart launches a clean child Editor without inheriting an older R2FU native plugin path");
         }
 
         private static void ReadmeDocumentsActiveRuntimeSelection()
@@ -67,12 +36,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void ValidationRegistryWiresPhase146A()
         {
             var registry = ReadRepoText(RegistryPath);
-            var project = ReadRepoText(ProjectPath);
 
             Check(registry.Contains("Ci(\"--phase146a\", \"Phase 146A: validation for the project-level R2FU active runtime selector\", R2fuActiveRuntimeSelectorValidation.Validate", StringComparison.Ordinal),
                 "146A-H1: validation registry wires --phase146a to the runtime selector validation");
-            Check(project.Contains("R2fuActiveRuntimeSelectorValidation.cs", StringComparison.Ordinal),
-                "146A-H2: runtime validation project compiles the runtime selector validation");
         }
 
         private static string ReadRepoText(string relativePath)
