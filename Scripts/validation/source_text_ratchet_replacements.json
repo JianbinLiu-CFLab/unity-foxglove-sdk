@@ -2012,7 +2012,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoSidecarAndToolingStructuralContractTests.cs",
-          "sha256": "0db6cb0b9c39693a77ba0022c3ad98aa262b368219ee192ac6caf3e983a73d1e",
+          "sha256": "d85f0677bc44f3da1372512d2ececb6d735d306f8300b805bb523aeef15d08ec",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoSidecarAndToolingStructuralContractTests.ToolingBuildAndNativeHelperContracts",
           "lane": "sdk-xunit"
         }
@@ -8578,7 +8578,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoSidecarAndToolingStructuralContractTests.cs",
-          "sha256": "0db6cb0b9c39693a77ba0022c3ad98aa262b368219ee192ac6caf3e983a73d1e",
+          "sha256": "d85f0677bc44f3da1372512d2ececb6d735d306f8300b805bb523aeef15d08ec",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoSidecarAndToolingStructuralContractTests.VideoSidecarArchitectureContracts",
           "lane": "sdk-xunit"
         }
@@ -10839,7 +10839,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoSidecarAndToolingStructuralContractTests.cs",
-          "sha256": "0db6cb0b9c39693a77ba0022c3ad98aa262b368219ee192ac6caf3e983a73d1e",
+          "sha256": "d85f0677bc44f3da1372512d2ececb6d735d306f8300b805bb523aeef15d08ec",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoSidecarAndToolingStructuralContractTests.RemoteTimelineAndManagerControlsContracts",
           "lane": "sdk-xunit"
         }
