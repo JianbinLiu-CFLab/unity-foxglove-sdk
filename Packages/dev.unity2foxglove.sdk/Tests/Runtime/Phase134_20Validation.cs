@@ -29,8 +29,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyRunnerDrainsLargeStderr();
             VerifyRunnerTimeoutKillsProcess();
             VerifyOpenSslToolingUsesSafeRunner();
-            VerifyOpenSslCompatibilityAndSanitization();
-            VerifyRos2BridgeHealthCancellation();
             VerifyOpenH264HelperBoundary();
             VerifyEditorSchemaAndPrefsHygiene();
 
@@ -59,14 +57,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !source.Contains("StandardOutput.ReadToEnd", StringComparison.Ordinal)
                   && !source.Contains("StandardError.ReadToEnd", StringComparison.Ordinal),
                 "134-20-C2: OpenSSL certificate backend no longer reads redirected streams synchronously");
-        }
-
-        private static void VerifyOpenSslCompatibilityAndSanitization()
-        {
-        }
-
-        private static void VerifyRos2BridgeHealthCancellation()
-        {
         }
 
         private static void VerifyOpenH264HelperBoundary()

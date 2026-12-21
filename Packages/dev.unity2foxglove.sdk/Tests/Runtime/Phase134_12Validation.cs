@@ -27,40 +27,11 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 134-12: Protobuf Builders And Typed Publishers ===");
             _passed = 0;
 
-            CameraPublisherLocksRuntimeOutputMode();
-            CameraPublisherCarriesRenderTimestamp();
-            TimestampedVideoSidecarContractIsWired();
-            CompressedCameraBuildersUseTimestampHelper();
             LaserScanRejectsInvalidAngles();
-            PointCloudPendingFrameIsThreadSafe();
             TransformPublisherSanitizesAndSharesConversion();
             SceneCubePublisherReusesProviderPayload();
 
             Console.WriteLine($"Phase 134-12: {_passed} checks passed.");
-        }
-
-        /// <summary>
-        /// Verifies Play Mode output mode locking remains active for camera schema setup.
-        /// </summary>
-        private static void CameraPublisherLocksRuntimeOutputMode()
-        {
-        }
-
-        private static void CameraPublisherCarriesRenderTimestamp()
-        {
-        }
-
-        private static void TimestampedVideoSidecarContractIsWired()
-        {
-            // 134-12D-4 and 134-12D-5 are covered behaviorally by VideoSidecarContractBehaviorTests.
-        }
-
-        /// <summary>
-        /// Ensures camera compressed builders use shared timestamp conversion helpers.
-        /// </summary>
-        private static void CompressedCameraBuildersUseTimestampHelper()
-        {
-            // 134-12E-1 and 134-12E-2 are covered behaviorally by VideoSidecarContractBehaviorTests.
         }
 
         /// <summary>
@@ -72,13 +43,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-12F-1: JSON LaserScan rejects non-finite start angles");
             ThrowsArgument(() => LaserScanMessageBuilder.CreateProtobuf(1UL, "laser", 1.0, double.PositiveInfinity, new[] { 1.0 }),
                 "134-12F-2: protobuf LaserScan rejects non-finite end angles");
-        }
-
-        /// <summary>
-        /// Verifies point cloud pending frame is written/read under a dedicated gate.
-        /// </summary>
-        private static void PointCloudPendingFrameIsThreadSafe()
-        {
         }
 
         private static void TransformPublisherSanitizesAndSharesConversion()

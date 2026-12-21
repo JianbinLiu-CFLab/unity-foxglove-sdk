@@ -181,28 +181,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static string MaskCatalogLifecycleNonCode(string methodSource)
-        {
-            var method = SyntaxFactory.ParseMemberDeclaration(methodSource) as MethodDeclarationSyntax;
-            if (method == null)
-                return string.Empty;
-
-            var code = methodSource.ToCharArray();
-            foreach (var trivia in method.DescendantTrivia())
-            {
-                if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-                    Array.Fill(code, ' ', trivia.SpanStart, trivia.Span.Length);
-            }
-
-            foreach (var expression in method.DescendantNodes()
-                         .Where(node => node is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax))
-            {
-                Array.Fill(code, ' ', expression.SpanStart, expression.Span.Length);
-            }
-
-            return new string(code);
-        }
-
         private static void VerifyInspectorWorkflow()
         {
             var main = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
