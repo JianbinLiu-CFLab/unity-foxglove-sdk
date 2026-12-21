@@ -287,8 +287,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && i.ArgumentList.Arguments.Single().ToString().Contains("node.IsDisposed", StringComparison.Ordinal));
             var adapterNode = Assert.Single(context.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                 c => c.Identifier.ValueText == "Phase110Ros2ForUnityNode");
-            AssertLocalInitializedByCall(GetMethod(adapterNode, "CreatePublisher"), "normalizedTopic", "NormalizeTopic", "topic");
-            AssertLocalInitializedByCall(GetMethod(adapterNode, "CreateSubscription"), "normalizedTopic", "NormalizeTopic", "topic");
+            var adapterCreatePub = GetMethod(adapterNode, "CreatePublisher");
+            var adapterCreateSub = GetMethod(adapterNode, "CreateSubscription");
+            AssertLocalInitializedByCall(adapterCreatePub, "normalizedTopic", "NormalizeTopic", "topic");
+            AssertLocalInitializedByCall(adapterCreateSub, "normalizedTopic", "NormalizeTopic", "topic");
+            Assert.Contains(adapterCreatePub.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "_ros2Node.CreatePublisher<std_msgs.msg.String>"
+                    && i.ArgumentList.Arguments.Count == 1
+                    && i.ArgumentList.Arguments[0].Expression.ToString() == "normalizedTopic");
+            Assert.Contains(adapterCreateSub.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "_ros2Node.CreateSubscription<std_msgs.msg.String>"
+                    && i.ArgumentList.Arguments.Count >= 1
+                    && i.ArgumentList.Arguments[0].Expression.ToString() == "normalizedTopic");
             Assert.Contains(context.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "StringPublisher"
                       && oc.ArgumentList?.Arguments.Select(a => a.ToString()).SequenceEqual(new[] { "_ros2Node", "normalizedTopic", "publisher" }) == true);

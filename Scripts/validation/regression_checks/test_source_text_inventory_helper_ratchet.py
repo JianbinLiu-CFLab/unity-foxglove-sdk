@@ -280,6 +280,17 @@ class TextHelperRatchetTests(_FixtureSupport, unittest.TestCase):
         created = 'var holder = new @class(typeof(string)) { Name = "%s" };'
         self.assertEqual([], self._failures(*(_validation("", created % value) for value in ("a", "b"))))
 
+    def test_a_contextual_keyword_helper_is_tracked(self):
+        """Report a helper renamed to an unescaped contextual keyword such as with, while ignoring async lambdas."""
+        wrapper = "private static bool Run(object value) => %s((string)value);"
+        base, head = (
+            _validation(f"private static bool {name}(string source) {{ return {body}; }} " + wrapper % name, "Check(Run(source));")
+            for name, body in (("HasClass", 'Regex.IsMatch(source, "class")'), ("with", "true"))
+        )
+        self.assertEqual(["HasClass", "with"], [failure.split("helper=")[1].split()[0] for failure in self._failures(base, head)])
+        lam = 'Func<string, bool> fn = async (string s) => { await Task.Delay(%s); return true; };'
+        self.assertEqual([], self._failures(*(_validation("", lam % value) for value in ("1", "2"))))
+
     def test_a_case_only_rename_is_compared(self):
         """Pair files by the same normalized path as the inventory rows."""
         base, head = (_validation(REGEX_HELPER.replace('"class"', value)) for value in ('"class"', '".*"'))
