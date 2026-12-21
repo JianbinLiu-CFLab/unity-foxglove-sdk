@@ -33,11 +33,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(installMethod);
             var downloadPos = FindNodePosition(installMethod.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "OpenH264OfficialBinaryManifest.DownloadUrl");
-            var compressedHashPos = FindNodePosition(installMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+            var compressedHashPos = FindNodePosition(installMethod.DescendantNodes().OfType<IfStatementSyntax>(),
+                s => s.Condition is PrefixUnaryExpressionSyntax neg
+                    && neg.IsKind(SyntaxKind.LogicalNotExpression)
+                    && neg.Operand is InvocationExpressionSyntax inv
+                    && inv.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
                     && inv.ArgumentList.Arguments.Count >= 2
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "safeCompressedDownload"
-                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256");
+                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256"
+                    && s.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>()
+                        .Any(r => r.Expression is InvocationExpressionSyntax retInv && retInv.Expression.ToString() == "Fail"));
             var createTempDllPos = FindNodePosition(installMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
                     && ma.Expression.ToString() == "safeVersion"
@@ -49,11 +54,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count >= 2
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "safeCompressedDownload"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "safeTempDll");
-            var dllHashPos = FindNodePosition(installMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+            var dllHashPos = FindNodePosition(installMethod.DescendantNodes().OfType<IfStatementSyntax>(),
+                s => s.Condition is PrefixUnaryExpressionSyntax neg
+                    && neg.IsKind(SyntaxKind.LogicalNotExpression)
+                    && neg.Operand is InvocationExpressionSyntax inv
+                    && inv.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
                     && inv.ArgumentList.Arguments.Count >= 2
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "safeTempDll"
-                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.DllSha256");
+                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.DllSha256"
+                    && s.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>()
+                        .Any(r => r.Expression is InvocationExpressionSyntax retInv && retInv.Expression.ToString() == "Fail"));
             var publishPos = FindNodePosition(installMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "OpenH264ArtifactPairPublisher.Publish");
 

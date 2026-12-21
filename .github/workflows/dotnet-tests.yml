@@ -425,6 +425,20 @@ jobs:
             "reason": "Reviewed parser maintenance: ratchet text helpers that the harness signature does not bind, without changing parser inventory rows."
           }
           MIGRATION_APPROVAL
+          elif [ "$trusted_revision" = "a5b0202dc651a84bce8e0255eb377b02b68e7f36" ] &&
+               [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
+            migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
+            cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
+          {
+            "base_revision": "a5b0202dc651a84bce8e0255eb377b02b68e7f36",
+            "checker_sha256": "2d31d9caa973114ec851b3d296393d48dc30059bf26cd24f84035143ba07c373",
+            "base_inventory_sha256": "2f56cecebcaf08c26b368ed22efd5e4ab29c2fb4d3c7d822653433dbcec49618",
+            "current_inventory_sha256": "2f56cecebcaf08c26b368ed22efd5e4ab29c2fb4d3c7d822653433dbcec49618",
+            "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "scope": "versioned-parser-maintenance",
+            "reason": "Reviewed parser maintenance: preserve unescaped C# contextual keywords in helper ratchet without changing parser inventory rows."
+          }
+          MIGRATION_APPROVAL
           elif [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             echo "Current checker differs from immutable base checker without a reviewed migration approval" >&2
             exit 1

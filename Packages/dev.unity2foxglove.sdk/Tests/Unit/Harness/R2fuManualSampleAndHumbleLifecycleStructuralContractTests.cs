@@ -139,6 +139,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     inv => inv.Expression.ToString() == "assembly.GetType"
                         && inv.ArgumentList.Arguments.Count == 1
                         && inv.ArgumentList.Arguments[0].Expression.ToString() == "\"ROS2.\" + \"ROS2ForUnity\"");
+                Assert.DoesNotContain(p132.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    inv => (inv.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "GetDirectories"
+                            || inv.Expression is MemberAccessExpressionSyntax ma && ma.Name.Identifier.ValueText == "GetDirectories")
+                        && inv.ArgumentList.Arguments.Count >= 1
+                        && inv.ArgumentList.Arguments[0].Expression.ToString() == "packagesRoot");
+                Assert.DoesNotContain(GetStringLiterals(p132),
+                    s => s.Contains("dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal));
 
                 var p130 = ParseCSharp(
                     "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Phase130MarkerArrayMessageBuilder.cs",
@@ -168,6 +175,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(buildDeleteAll.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                     inv => inv.Expression.ToString() == "CreateDeleteAllMarker"
                         && inv.ArgumentList.Arguments.Count == 2);
+                Assert.DoesNotContain(buildDeleteAll.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    inv => inv.Expression.ToString() == "CreateBaseMarker");
                 var createDeleteAll = GetMethod(p130, "CreateDeleteAllMarker");
                 Assert.Contains(createDeleteAll.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                     a => a.Left.ToString() == "Header" && a.Right.ToString() == "CreateHeader(sec, nanosec)");
@@ -218,6 +227,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 s => s.Contains("ROS2 version: ", StringComparison.Ordinal));
             Assert.Contains(r2fuLife.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "TryReleaseNativeContextLocked");
+            Assert.DoesNotContain(r2fuMain.DescendantTokens(),
+                t => t.IsKind(SyntaxKind.IdentifierToken) && t.ValueText == "StackTrace");
+            Assert.DoesNotContain(r2fuLife.DescendantTokens(),
+                t => t.IsKind(SyntaxKind.IdentifierToken) && t.ValueText == "StackTrace");
 
             var comp = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs", PlayerR2fuSymbols);
             Assert.Contains(comp.DescendantNodes().OfType<FieldDeclarationSyntax>(),
@@ -282,6 +295,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     c => c.Condition.ToString() == "_startExecutor == null"
                         && c.WhenTrue.Kind() == SyntaxKind.NullLiteralExpression
                         && c.WhenFalse.ToString() == "() => _startExecutor.Invoke(_ros2Unity, null)");
+            }
+            var pathGuardMethods = p127.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Where(m => m.Identifier.ValueText == "ContainsMachineRosPath")
+                .ToList();
+            Assert.Equal(2, pathGuardMethods.Count);
+            foreach (var marker in new[] { "ros2_humble", "ros2_jazzy", "ros2_lyrical" })
+            {
+                Assert.All(pathGuardMethods, m =>
+                    Assert.Contains(m.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                        inv => inv.Expression.ToString() == "normalized.Contains"
+                            && inv.ArgumentList.Arguments.Count == 1
+                            && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
+                            && lit.IsKind(SyntaxKind.StringLiteralExpression)
+                            && lit.Token.ValueText == marker));
             }
 
             AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase164_52Validation.cs");
