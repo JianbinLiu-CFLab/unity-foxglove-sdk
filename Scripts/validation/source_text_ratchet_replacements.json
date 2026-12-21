@@ -87,7 +87,7 @@
       "class": "C",
       "base_signature": "4159ef4928600bcaded4750f6682e4d960dc11eee0f1c50ce94de09878d3ec9b",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 36 Class C checks (36 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 36 Class C checks (36 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: OpenH264InstallerAndCameraEditorContracts.",
       "behavior_tests": [
         {
@@ -113,7 +113,7 @@
       "class": "C",
       "base_signature": "c7bbe731043d7e191b4db650ffee204a59221b358d23d20d92f686bdc137badf",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 61 Class C checks (61 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 61 Class C checks (61 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: SkipSentinelConsumesOnlySkippedTimestamp, MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys, FullOutputQueueConsumesDroppedTimestamp.",
       "behavior_tests": [
         {
@@ -157,7 +157,7 @@
       "class": "C",
       "base_signature": "d698c5cc9f2316ab10debe6c09e9c1a29f6655eab418040efe20c21cf0e3dbea",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P6: retire 62 Class C checks (62 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P6: retire 62 Class C checks (62 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase163_26EditorHelpersAndInstallersContracts.",
       "behavior_tests": [
         {
@@ -247,7 +247,7 @@
       "class": "C",
       "base_signature": "0d4d87735ab0bf39ab1ff821d414b97da11b5de63c1c535b33ef074b8ff4448a",
       "head_signature": "3f3843fd2badd1239dd960aced3db225a0578029e7adf71bc48fa1d0e16e3fd2",
-      "reason": "Plan 230-P4: retire 91 Class C checks (96 to 5) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P4: retire 91 Class C checks (96 to 5) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase111FAdapterAndManualAcceptanceLifecycleContracts, Phase111FVendoredRuntimeAndTimeContracts, EmptyAcquisitionReturnsWithoutPublishing, SensorAcquiresOnUpdateAndRetriesFailedRemovalAfterUnregistering, Phase111FProjectWiringContract.",
       "behavior_tests": [
         {
@@ -288,7 +288,7 @@
       "class": "C",
       "base_signature": "1f4023d949220d13789b3bc32fb11c921452f3d27d189b7db19a25c65d3665b0",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P4: retire 93 Class C checks (93 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P4: retire 93 Class C checks (93 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase128TfLaserScanAcceptanceKitContracts.",
       "behavior_tests": [
         {
@@ -362,7 +362,7 @@
       "class": "C",
       "base_signature": "0c36afa8c7a649e9bd9b3d65000170e1b579ded593a36933ffadd612de41c896",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P6: retire 52 Class C checks (52 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P6: retire 52 Class C checks (52 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: ExplicitCommunicationModesTakePrecedenceAndKeepManifestLabels, LegacySingleRmwManifestProducesOneDeterministicDefaultMode, SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent, Phase163_31JazzyRuntimeRefreshContracts.",
       "behavior_tests": [
         {
@@ -406,7 +406,7 @@
       "class": "C",
       "base_signature": "f2a527d8823f67ba7034185867a2718b626cb94738f083ab50e4961806c5c1ef",
       "head_signature": "5d9ea6b41051c6d8227ca9bcc271b9434976b3d7d059e940c3dcc6b9622b6774",
-      "reason": "Plan 230-P6: retire 70 Class C checks (75 to 5) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P6: retire 70 Class C checks (75 to 5) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase163_32LyricalRuntimeSelectionContracts.",
       "behavior_tests": [
         {
@@ -1081,7 +1081,7 @@
       "class": "C",
       "base_signature": "396a914aebad36beccd7f7610426f85f34fbe67a2456bb2b4342d54ce58801c7",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 77 Class C checks (77 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 77 Class C checks (77 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: InheritResolvesUsingTheDefaultForItsFlowDirection, LegacyJsonPolicyMigratesBothDirectionalDefaultsExactlyOnce.",
       "behavior_tests": [
         {
@@ -1228,7 +1228,7 @@
       "class": "C",
       "base_signature": "7d39408f25b4bf7c38f7ffac170dafb48b5c121a7cbbd7c6d7b6e534028bc81a",
       "head_signature": "4509a72729c62371d3ebe3501f34d3f770021a39e060186c3647f4603c6b16c0",
-      "reason": "Plan 230-P7: retire 70 Class C checks (84 to 14) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P7: retire 70 Class C checks (84 to 14) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase176SubscribeDataAndPublishPanelContracts.",
       "behavior_tests": [
         {
@@ -1326,7 +1326,7 @@
       "class": "C",
       "base_signature": "a39a2dc1a12fc9764caeee9dd092f48decaef1c93f77ff149a6a70a83b7b76d0",
       "head_signature": "686366a96996ddb6181418fdb110cbe86e8304bbde95d79c478953576a2f0b1f",
-      "reason": "Plan 230-P2: retire 104 Class C checks (107 to 3) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 104 Class C checks (107 to 3) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem, CameraReadbackTimingTracksConfiguredPendingRequestCapacity.",
       "behavior_tests": [
         {
@@ -1349,7 +1349,7 @@
       "class": "C",
       "base_signature": "3dfad7c0188f5291e7b71fa92491a00a3c35a0d3b2c362fa251431eaa112c82e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 83 Class C checks (83 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 83 Class C checks (83 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): ZeroCooldownRecordsPressureWithoutSkippingCapture, JpegQueueAdmitsNewestFrameAndReportsReplacedFrame, AdditionalDropsExtendCameraCooldown, LiveOrphanedWorkerBlocksPipelineRestart, CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem, RetiredReadbackTrackerReleasesEachGenerationAfterItsOwnDrain, CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds.",
       "behavior_tests": [
         {
@@ -1535,7 +1535,7 @@
       "class": "C",
       "base_signature": "1a837ac26f920e7c67475cd1415c4443ade6bd28878d0cda76a345b5215772e0",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: FixedRatePublishSchedulerPublishesOnFirstUseAndRespectsDueBoundary, PublisherRatePolicyResolvesManagerDefaultAndLocalOverride.",
       "behavior_tests": [
         {
@@ -1721,7 +1721,7 @@
       "class": "C",
       "base_signature": "601674268dec615ff8e1ce281329b5ae25649b020ac34a9b1515e1facf8ebfcd",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: LiveOrphanedWorkerBlocksPipelineRestart.",
       "behavior_tests": [
         {
@@ -1816,7 +1816,7 @@
       "class": "C",
       "base_signature": "d22b92d5e4dfd2f8a068c76f4ba6c8ce6fa601db70e6ece2ed4ab6124827c0d6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: PublisherSectionPreservesMessagePackCapabilities, MsgPackChannelAndCompileSurfaceContracts.",
       "behavior_tests": [
         {
@@ -1848,7 +1848,7 @@
       "class": "C",
       "base_signature": "0767bfa496aeb6ebc924cce2c04edd0e0b70b61d4517c2fc216ce051d70ed178",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 44 Class C checks (44 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 44 Class C checks (44 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase110ExternalAdapterContracts.",
       "behavior_tests": [
         {
@@ -1924,7 +1924,7 @@
       "class": "C",
       "base_signature": "3e23cabb366d569027aa3886a45fff9d53d544aa01f112c9a58121cdd8fa541e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P4: retire 126 Class C checks (126 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P4: retire 126 Class C checks (126 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase129PointCloud2AcceptanceKitContracts.",
       "behavior_tests": [
         {
@@ -1950,7 +1950,7 @@
       "class": "C",
       "base_signature": "0ed539a82ff313e84bb411ab356e52a41fc51e3794068ce15d11d232e3289a3e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P4: retire 106 Class C checks (106 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P4: retire 106 Class C checks (106 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase130MarkerArrayAcceptanceKitContracts.",
       "behavior_tests": [
         {
@@ -2013,7 +2013,7 @@
       "class": "C",
       "base_signature": "93aed6ae94790bff61d3f3ad721160d6302c96f5a4a30136bcacc3cd6b732bf4",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 56 Class C checks (56 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 56 Class C checks (56 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: TopicNameNormalizerPreservesManagerPublishTopicValidity.",
       "behavior_tests": [
         {
@@ -2148,7 +2148,7 @@
       "class": "C",
       "base_signature": "dd958f4ff5b06dad203f849f8653d80d31b6d5210f4a3b87aa0e9e495278c67b",
       "head_signature": "ce5360018dbcb286de09995b01893dd675dcc73aadbbb8183967e5bbdbb3c05d",
-      "reason": "Plan 230-P2: retire 54 Class C checks (60 to 6) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 54 Class C checks (60 to 6) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: TickPlansProduceUniformSampleSpacing.",
       "behavior_tests": [
         {
@@ -2174,7 +2174,7 @@
       "class": "C",
       "base_signature": "22ed7f9b781137a6fbf3ebcefedf883f9da5918937387e22bde13117d4c0c610",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase140_16PointCloudLaserScanAndDracoContracts, SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion, DracoSidecarLengthReaderDecodesLittleEndianHeaders.",
       "behavior_tests": [
         {
@@ -2238,7 +2238,7 @@
       "class": "C",
       "base_signature": "9507440ad22c9019167c7b444bda41e652db6c2bcceba4ef2a04df47cfec2bbd",
       "head_signature": "f7b82c3b665e7a45e17f597b973a997b4cd6c786b280e3e482b9271df7c4970b",
-      "reason": "Plan 230-P1: retire 43 Class C checks (45 to 2) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 43 Class C checks (45 to 2) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: GlobalProfilerDefaultsToNullProfiler, NullProfilerHotLoopDoesNotAllocate, OwnerScopedResetOnlyClearsMatchingOwner, UnityProfilerAdapterSampleScopesArePooledAfterDispose.",
       "behavior_tests": [
         {
@@ -2441,7 +2441,7 @@
       "class": "C",
       "base_signature": "0357c583c674d1dac5a1aa8678f574f8ac392d862fda16619ce68306297a80af",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: ParameterStoreTryNormalizeValueForTypeClonesScalarAndArrayTokens, ParameterStoreGetWireParametersByReadOnlyListReturnsMatchingEntries, ConnectionGraphRegistryCopySubscribersToClearsAndReusesCallerList, DrainCompletedToTransfersSnapshotsAndRemovesPending.",
       "behavior_tests": [
         {
@@ -2545,7 +2545,7 @@
       "class": "C",
       "base_signature": "1d3059971ef75a867cbce9e16cbf1f016f6e72282fa3c8a88f202706b799473c",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 79 Class C checks (79 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 79 Class C checks (79 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): DracoMsgPackFailureNeverPublishesProtobufFallback, CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
@@ -2583,7 +2583,7 @@
       "class": "C",
       "base_signature": "52bfc40f6ab4435030a808d547269b69e71f2e07b2885f66c60f9aa4ffd4560d",
       "head_signature": "813e9a80700dc3ee8f9e8b9d898eaf2f862a353c4c4118275ef576084bc09b36",
-      "reason": "Plan 230-P3D: retire 23 Class C checks (25 to 2) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3D: retire 23 Class C checks (25 to 2) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase95BridgeProviderIsolationAndInspectorContracts, PublisherQueuesTheFirstFrameUnlessPreparationWasRejected.",
       "behavior_tests": [
         {
@@ -2615,7 +2615,7 @@
       "class": "C",
       "base_signature": "feec889a668ae768805c8da80a7caaf60c39a483dc68c1022144f7633111bf8f",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 44 Class C checks (44 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 44 Class C checks (44 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: GeneratedPublisherCarriesDefaultQosForV2Preparation.",
       "behavior_tests": [
         {
@@ -2668,7 +2668,7 @@
       "class": "C",
       "base_signature": "896ede16ab3dfa875556067446e4da613feb3f7cd2a5e70816785d6d4ec681b8",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 63 Class C checks (63 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 63 Class C checks (63 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: BridgeStartupAndColdInitializationAreGuardedBeforeUnityCalls, CameraBindingsAvoidSceneLookupsOnFramesAndPublisherAccess, BridgeFacingShutdownReadsOnlyCachedSceneState, SceneAndEditorEventsControlColdStartAndHotShutdown, Phase165NativeBridgeHotPathLifecycleContracts.",
       "behavior_tests": [
         {
@@ -3094,7 +3094,7 @@
       "class": "C",
       "base_signature": "a01b024a9e2a49f240b29ab9ddc8b8bcf5c231d4d93cab4f441fe1833f8f9146",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): RuntimeStopStartReusesTransport, RecordingControllerDetachClearsSessionAtomicallyAndIsIdempotent, McapReplayEngineHistoryCapRetainsLatestMessagesAndTickReusesCallerBuffer, McapWriterWritesBufferedRecordsReadableByIndexedReader, SubscriptionRegistryRemoveChannelRemovesAcrossClientsViaReverseIndex, ConnectionGraphRegistryGetSnapshotReturnsIsolatedTopologyCopy, GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot, DisableRetiresAnAttachThatWasAlreadyInFlight.",
       "behavior_tests": [
         {
@@ -3213,7 +3213,7 @@
       "class": "C",
       "base_signature": "e8f5e4cc68bc4c0e9cfd4c8148e05a57ee9b8ee1adf653fcc88c784630d62623",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 55 Class C checks (55 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 55 Class C checks (55 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase131Rviz2V1KitContracts, RvizParserIgnoresTwoSpaceBlankLine.",
       "behavior_tests": [
         {
@@ -3254,7 +3254,7 @@
       "class": "C",
       "base_signature": "43b1b9379c67427f378497c74660bc746e1fa9acfe323c2c59d951b6288951b3",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 66 Class C checks (66 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 66 Class C checks (66 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase134_23SampleScriptBoundaryContracts.",
       "behavior_tests": [
         {
@@ -3280,7 +3280,7 @@
       "class": "C",
       "base_signature": "f57ad52df166455e46b5950284a0e66b0420c65221e9234906470542781a8f6e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 30 Class C checks (30 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: OpenH264ProbeAndBuildHelperContracts.",
       "behavior_tests": [
         {
@@ -3306,7 +3306,7 @@
       "class": "C",
       "base_signature": "b9b2c705eceaa795ff9a002159d0d764adb044b3002bf99065412a751ea0331f",
       "head_signature": "37b59fba4711036de88267867fb6e7ba45f8a52344f1c7208df52b59c01f66f9",
-      "reason": "Plan 230-P7: retire 39 Class C checks (41 to 2) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P7: retire 39 Class C checks (41 to 2) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase134_26R2fuAdapterSampleContracts.",
       "behavior_tests": [
         {
@@ -3412,7 +3412,7 @@
       "class": "C",
       "base_signature": "73a76e7a96315a3444c95abb6b455aad21fcc2634407501de1fb7caef8571e62",
       "head_signature": "56f329778f8752a43acc83f0b8f033ef259393fe3a2792c829a4696f19da55ca",
-      "reason": "Plan 230-P2: retire 64 Class C checks (66 to 2) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 64 Class C checks (66 to 2) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): ScanStartUsesScanStartWhenLeadingSlotsAreInvalid, DistinctPoseHistoryTransformsAcquisitionPointAndClearsTimingMetadata, LidarDeskewBindsMotionCompensationToSensorTransform, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
@@ -3501,7 +3501,7 @@
       "class": "C",
       "base_signature": "fb95762104f0ba2bf1d6bcf41c06245a614fd28f4781c81b047f3a5da058ec67",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 71 Class C checks (71 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 71 Class C checks (71 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled.",
       "behavior_tests": [
         {
@@ -3732,7 +3732,7 @@
       "class": "C",
       "base_signature": "d159f574afb6daa1283944a161ea61b3c029d0756f41bc7b2050cca39cad697e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 68 Class C checks (68 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 68 Class C checks (68 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: ConversionMatchesLegacyOutputForRepresentativeFrames, InvalidInputsReturnFalseWithError, OverflowingGeometryFailsBeforeEncoderLaunch.",
       "behavior_tests": [
         {
@@ -5022,7 +5022,7 @@
       "class": "C",
       "base_signature": "0f78b7c57834355d32de01224df1ad517ff067666f0fb63c48894432e3922313",
       "head_signature": "5315d3e021900acef089716d98dd3cd851a6fc4747bdf3fa724967301388619a",
-      "reason": "Plan 230-P3B: retire 19 Class C checks (26 to 7) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3B: retire 19 Class C checks (26 to 7) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: ReplayCursorEndpointNormalizesCorsOriginsEnforcesLimitsAndReturnsCachedStatuses, DuplicateCursorResultUsesConflictStatus.",
       "behavior_tests": [
         {
@@ -5454,7 +5454,7 @@
       "class": "C",
       "base_signature": "c44449fbfac13eda25ac818d5b045a02d01d3c5bea0a970713117faad2ebdf30",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 38 Class C checks (38 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 38 Class C checks (38 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: ProtoChannelRejectsLogAfterSessionGenerationChanges, TryGetByClrTypeResolvesBundledFoxgloveMessage.",
       "behavior_tests": [
         {
@@ -5486,7 +5486,7 @@
       "class": "C",
       "base_signature": "8f10075d58cf87b77f9dfea66c55e0272e103070e9cadba58b84c90aae565ed7",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3B: retire 21 Class C checks (21 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3B: retire 21 Class C checks (21 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: StatusMessageShouldSerializeIdOnlyWhenNonEmpty, StatusMessagesUseOfficialWireFields, ResolveRejectsUnsupportedPathsAndFilesOverTheByteLimit.",
       "behavior_tests": [
         {
@@ -5846,7 +5846,7 @@
       "class": "C",
       "base_signature": "c1384dfa422c9a943ecf0c72c84e2c79d2ebe041aef2aa7f9372b6e570d4d932",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): WsFrameCodecRejectsUnmaskedClientFrames, WsFrameCodecRejectsNonZeroRsvBits, WsFrameCodecRejectsReservedOpcodes, WsFrameCodecRejectsFragmentedControlFrames, WsFrameCodecRejectsOversizedControlFrames, RuntimeStopDetachesRecorderExactlyOnceBeforeSessionDispose, DeclaredOversizedFrameIsRejectedBeforePayloadRead.",
       "behavior_tests": [
         {
@@ -5926,7 +5926,7 @@
       "class": "C",
       "base_signature": "3401d76c1dc83894c5a3dc07ac64d9842490456b11b674b1612bd4ffb5f74381",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P7: retire 40 Class C checks (40 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P7: retire 40 Class C checks (40 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: LaserScanJsonAndProtobuf, Phase134_12CameraAndTypedPublisherContracts.",
       "behavior_tests": [
         {
@@ -6051,7 +6051,7 @@
       "class": "C",
       "base_signature": "6a1ac941085d83c40c86995e707332fa900c15b8cb05113b6d2e0723f34d4666",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): VideoDrainUsesAStablePerTickBudget, CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds.",
       "behavior_tests": [
         {
@@ -6338,7 +6338,7 @@
       "class": "C",
       "base_signature": "8179092e7b87e22a4a07b47bfbcfddd6ba4b0c110e0760b4ad286af0c3a6f9ed",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3D: retire 35 Class C checks (35 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3D: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase92ManagerBridgeProviderAndInspectorContracts, PublisherQueuesTheFirstFrameUnlessPreparationWasRejected.",
       "behavior_tests": [
         {
@@ -6797,7 +6797,7 @@
       "class": "C",
       "base_signature": "6dcb53d08e724f2be624cff075a7713424b8df00e879a4f688606350b2830399",
       "head_signature": "422cf946c44c6cd314dec6a0739ff04c1e4ecfb93108a32603b73c7c63f7b054",
-      "reason": "Plan 230-P3D: retire 67 Class C checks (68 to 1) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3D: retire 67 Class C checks (68 to 1) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase115CRecordingWritersInspectorAndReplayPreflightContracts, RecordingControllerDetachClearsSessionAtomicallyAndIsIdempotent.",
       "behavior_tests": [
         {
@@ -6890,7 +6890,7 @@
       "class": "C",
       "base_signature": "7be9e08a5e33750f03656f1aa229aba4810c6e1e054cc55e06a2dfc71fc2c607",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3B: retire 35 Class C checks (35 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3B: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: PublisherRatePolicyCoversAllModesAndNonPositivePassthrough, PublisherRatePolicyResolvesManagerDefaultAndLocalOverride.",
       "behavior_tests": [
         {
@@ -7251,7 +7251,7 @@
       "class": "C",
       "base_signature": "ad40126834e1d16d2d97676269a3b71c5e35b80dea6ed75d8bf86c10d3913521",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase100RuntimeHardeningContracts, InitialAutoConnectDisabledFreezesEnabledIdleStateWithoutCreatingSink, PointCloudPublishStateCachesPreparedDemandAndResetsCleanly, AllVideoEncoderSidecarsImplementTimestampedContractAndExposeStderrCapOptions.",
       "behavior_tests": [
         {
@@ -7313,7 +7313,7 @@
       "class": "C",
       "base_signature": "8170cdaf19ea1bdb237b7bb4364c5c243862b69662a506ee904945be1a5a4818",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 30 Class C checks (30 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: PointCloudFanoutAndProbeScriptBindingContracts.",
       "behavior_tests": [
         {
@@ -8163,7 +8163,7 @@
       "class": "C",
       "base_signature": "ca9ef54fa1eac309d8edbb07bea013ec5afb733519f72c6edc10e1db1c9181e6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P6: retire 44 Class C checks (44 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P6: retire 44 Class C checks (44 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase163_20BridgeAndR2fuBoundaryContracts.",
       "behavior_tests": [
         {
@@ -8458,7 +8458,7 @@
       "class": "C",
       "base_signature": "838b8620091a7b41d258abd090304a541c9d97c78579ccff9882e2b28c2faaf6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 56 Class C checks (56 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 56 Class C checks (56 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: SharedSensorClockResetReanchorsAndAdvancesGeneration.",
       "behavior_tests": [
         {
@@ -8594,7 +8594,7 @@
       "class": "C",
       "base_signature": "ecce5d3e5bcaa20534bcd7f98e48f39e85b2f77e15e7f50712691a234db9f8d1",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: OrdinaryBridgeCdrVectorsMatchPreMoveAuthority.",
       "behavior_tests": [
         {
@@ -9471,7 +9471,7 @@
       "class": "C",
       "base_signature": "98af6a66b9038151439370a3d41882c79138be6ebb7f4306ad73523f16990824",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 64 Class C checks (64 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 64 Class C checks (64 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: ExceptionPolicyKeepsRecoverableFailuresSeparateFromFatalRuntimeFailures, SchemaContractNormalizesInvalidRateWithoutChangingTolerance.",
       "behavior_tests": [
         {
@@ -9494,7 +9494,7 @@
       "class": "C",
       "base_signature": "40cea2e766abd765a0aad7690d5d3d658af5ae9f689a0586091cb8bd42ba1ee6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 40 Class C checks (40 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 40 Class C checks (40 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe.",
       "behavior_tests": [
         {
@@ -9558,7 +9558,7 @@
       "class": "C",
       "base_signature": "e3ce8fc2a973ed45b85fb0da704afa2c43f9df7b0162be4b870ce55e78f8d158",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: FanoutDeliversToEverySinkInRegistrationOrder, EverySinkSharesOneSerializedPayloadBuffer, FailingSinkIsIsolatedAndReportedOnce, RemoveSinkUnregistersOwnedContractsBeforeDetaching, ProtobufLogicalContractRegistersAndPublishesOneJsonWireView, InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks, UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure, DisposeDisposesEverySinkAndClearsRouter.",
       "behavior_tests": [
         {
@@ -9765,7 +9765,7 @@
       "class": "C",
       "base_signature": "ed1a14c00109f070ccbdadcaa534fa45f97c70ac12951592d3fb3dcc5dbd9961",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): DracoMsgPackFailureNeverPublishesProtobufFallback, CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload, DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout, DracoSidecarLengthReaderDecodesLittleEndianHeaders, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
@@ -9833,7 +9833,7 @@
       "class": "C",
       "base_signature": "095ab53e7432ec76ef74e48b65c4400e8a1bf961f979dd9673642f4d84608fad",
       "head_signature": "e172ad430a253ac7d0e82aea2776a53d95210e11c3ed2bc8a01c177a881faecb",
-      "reason": "Plan 230-P2: retire 26 Class C checks (30 to 4) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 26 Class C checks (30 to 4) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): ReplayProtobufParserCachesUnsupportedTypeFailures, ReplayContextCarriesSessionIdDistinctFromStartTime.",
       "behavior_tests": [
         {
@@ -9883,7 +9883,7 @@
       "class": "C",
       "base_signature": "1987a48599383016e6c7e02a4319d62e969a1663661d51848d678f7eff4f8b03",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: TopicMetadataEmitterSha256HexMatchesKnownVectorAndHandlesRepeatedCalls.",
       "behavior_tests": [
         {
@@ -9927,7 +9927,7 @@
       "class": "C",
       "base_signature": "026fc70dbc2451099e8190d60b6983f67eb7d09e8a2a63e8e2355733961b82a4",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3B: retire 25 Class C checks (25 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3B: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: McapDataLoaderBackfillAcceptsNullQueryAndEmptyFiltersReturnLatest, ChannelAndTopicFiltersUseUnionSemantics, InitializeReturnsIndependentSnapshots.",
       "behavior_tests": [
         {
@@ -9983,7 +9983,7 @@
       "class": "C",
       "base_signature": "6ba97a93b5ff2fd919355d36e4156ca53da583b03d6e5e2473737561ee9f8631",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3C: retire 27 Class C checks (27 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3C: retire 27 Class C checks (27 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase134_16BridgeSchedulerAndSidecarContracts, OversizeAndTerminalFaultAreFailClosedAndExactlyCounted, SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame.",
       "behavior_tests": [
         {
@@ -10021,7 +10021,7 @@
       "class": "C",
       "base_signature": "221835c8987da05c0052a689d312bddf50d907bdc354a55046cdd7a3c6d0fb02",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3C: retire 20 Class C checks (20 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3C: retire 20 Class C checks (20 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase82MediaFoundationSidecarContracts, ConversionMatchesLegacyMediaFoundationOutput, MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys.",
       "behavior_tests": [
         {
@@ -10095,7 +10095,7 @@
       "class": "C",
       "base_signature": "2986cb3c1bac8ecaf66e167ccd9e00789e3f8fdd211cddcf0bd9e955716fb92d",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 44 Class C checks (44 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 44 Class C checks (44 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase132StandardMessagesKitContracts.",
       "behavior_tests": [
         {
@@ -10130,7 +10130,7 @@
       "class": "C",
       "base_signature": "cebee7ce7de5b184dae0364d588e3028ec0ce016b4ed86afc2525a72a306bfd6",
       "head_signature": "a631e84294ead956aef1c1e0541d0eb429bc4d94576220592ae4d67a4a30f86e",
-      "reason": "Plan 230-P6: retire 37 Class C checks (44 to 7) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P6: retire 37 Class C checks (44 to 7) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase163_27RuntimeSelectionAndPlayModeContracts.",
       "behavior_tests": [
         {
@@ -10156,7 +10156,7 @@
       "class": "C",
       "base_signature": "cb6529eb09426be9604f06c6766f6d8314ec00c8e9c654d3757fce2eb11222f6",
       "head_signature": "a61a018e9993bc54b686bef99aafb24b098731ddbba64da05b85e91a71400c44",
-      "reason": "Plan 230-P7: retire 40 Class C checks (42 to 2) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P7: retire 40 Class C checks (42 to 2) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase164_25EditorCachesAndSelectorOwnershipContracts.",
       "behavior_tests": [
         {
@@ -10182,7 +10182,7 @@
       "class": "C",
       "base_signature": "0ef4bce0788b5b069de5d3d926dccb6b0dfc405c8a51a0ba0c5746143cbdff74",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P7: retire 42 Class C checks (42 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P7: retire 42 Class C checks (42 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase134_20SafeProcessHealthAndHygieneContracts.",
       "behavior_tests": [
         {
@@ -10235,7 +10235,7 @@
       "class": "C",
       "base_signature": "7b89c355452a5cc2711023f2aeedd3d1a70120a43c1a37de2730bce78f781543",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P7: retire 37 Class C checks (37 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P7: retire 37 Class C checks (37 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase85PointCloudInspectorAndSmokeSourceContracts.",
       "behavior_tests": [
         {
@@ -10270,7 +10270,7 @@
       "class": "C",
       "base_signature": "7db963de90ee840ea4ff809b1153df4cd356ef18ed9bfa6e33ab870d92f831a1",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: DemoRuntimeScriptHardeningContracts.",
       "behavior_tests": [
         {
@@ -10305,7 +10305,7 @@
       "class": "C",
       "base_signature": "bd73a3a8784935450009ab6239f4c45735730bfa2775db429d860edca3dd12ec",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: PointCloudFanoutAndProbeScriptBindingContracts.",
       "behavior_tests": [
         {
