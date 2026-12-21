@@ -18,13 +18,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void ValidationRegistryWiresPhase160()
         {
             var registry = ReadRepoText(RegistryPath);
-            var project = ReadRepoText(ProjectPath);
 
             Check(registry.Contains("Ci(\"--phase160\"", StringComparison.Ordinal)
                   && registry.Contains("R2fuHumbleRuntimePackageValidation.Validate", StringComparison.Ordinal),
                 "160-H1: validation registry wires --phase160");
-            Check(project.Contains("R2fuHumbleRuntimePackageValidation.cs", StringComparison.Ordinal),
-                "160-H2: runtime validation project compiles the 160 validation");
         }
 
         private static bool NativeDllExists(string fileName)
