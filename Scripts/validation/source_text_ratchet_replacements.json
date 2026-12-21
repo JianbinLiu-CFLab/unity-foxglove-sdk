@@ -232,24 +232,36 @@
       "base_signature": "0d4d87735ab0bf39ab1ff821d414b97da11b5de63c1c535b33ef074b8ff4448a",
       "head_signature": "3f3843fd2badd1239dd960aced3db225a0578029e7adf71bc48fa1d0e16e3fd2",
       "reason": "Plan 230-P4: retire 91 Class C checks (96 to 5) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: Phase111FAdapterAndManualAcceptanceLifecycleContracts, Phase111FVendoredRuntimeAndTimeContracts, Phase111FPackagingBuildAndWiringContracts.",
+      "replacement": "Mutation-verified behavior coverage: Phase111FAdapterAndManualAcceptanceLifecycleContracts, Phase111FVendoredRuntimeAndTimeContracts, EmptyAcquisitionReturnsWithoutPublishing, SensorAcquiresOnUpdateAndRetriesFailedRemovalAfterUnregistering, Phase111FProjectWiringContract.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeLifecycleStructuralContractTests.cs",
-          "sha256": "d2898cfc8d8a445d40f743d2a8ab434172e040924e9c86e782246ee1e62b38a4",
+          "sha256": "1ce4e04ca03305b479eec511d141ca1e19f72d8ca57bf8b9c24a41695d1e58c0",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FAdapterAndManualAcceptanceLifecycleContracts",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeLifecycleStructuralContractTests.cs",
-          "sha256": "d2898cfc8d8a445d40f743d2a8ab434172e040924e9c86e782246ee1e62b38a4",
+          "sha256": "1ce4e04ca03305b479eec511d141ca1e19f72d8ca57bf8b9c24a41695d1e58c0",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FVendoredRuntimeAndTimeContracts",
           "lane": "sdk-xunit"
         },
         {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuSensorLifecycleTests.cs",
+          "sha256": "5d3bd9fb95c068136435a06c84591b08d10b1a8efa392fec61ec60dbd8c1d7e0",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.EmptyAcquisitionReturnsWithoutPublishing",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuSensorLifecycleTests.cs",
+          "sha256": "5d3bd9fb95c068136435a06c84591b08d10b1a8efa392fec61ec60dbd8c1d7e0",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.SensorAcquiresOnUpdateAndRetriesFailedRemovalAfterUnregistering",
+          "lane": "sdk-xunit"
+        },
+        {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeLifecycleStructuralContractTests.cs",
-          "sha256": "d2898cfc8d8a445d40f743d2a8ab434172e040924e9c86e782246ee1e62b38a4",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FPackagingBuildAndWiringContracts",
+          "sha256": "1ce4e04ca03305b479eec511d141ca1e19f72d8ca57bf8b9c24a41695d1e58c0",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FProjectWiringContract",
           "lane": "sdk-xunit"
         }
       ]
@@ -265,7 +277,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "9c5697823d1a88ee36207946295477a19f49bf06c4b9bbf9b2b932041bd23e7c",
+          "sha256": "16acde6aa9f57d8bf067f3f37947b297fd7f417d0e3ff348e34c0e2a341a311e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase128TfLaserScanAcceptanceKitContracts",
           "lane": "sdk-xunit"
         }
@@ -579,7 +591,7 @@
       "base_signature": "8d767233ef96cd747a0b0bab4e0ea7a222bc96f42a7ca598a97a0954eeda3bc8",
       "head_signature": "6e9cd52581e617486749d93e9d95771e29d8ae7dbc17d490aa1d2bfba5626563",
       "reason": "Plan 230-P4: bind exact validation harness after retiring 91 Class C checks in place while preserving all 6 Class A and 2 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: Phase111FAdapterAndManualAcceptanceLifecycleContracts, Phase111FVendoredRuntimeAndTimeContracts, Phase111FPackagingBuildAndWiringContracts."
+      "replacement": "Mutation-verified behavior coverage: Phase111FAdapterAndManualAcceptanceLifecycleContracts, Phase111FVendoredRuntimeAndTimeContracts, EmptyAcquisitionReturnsWithoutPublishing, SensorAcquiresOnUpdateAndRetriesFailedRemovalAfterUnregistering, Phase111FProjectWiringContract."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115HValidation.cs",
@@ -1881,7 +1893,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "9c5697823d1a88ee36207946295477a19f49bf06c4b9bbf9b2b932041bd23e7c",
+          "sha256": "16acde6aa9f57d8bf067f3f37947b297fd7f417d0e3ff348e34c0e2a341a311e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase129PointCloud2AcceptanceKitContracts",
           "lane": "sdk-xunit"
         }
@@ -1907,7 +1919,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RvizAcceptanceKitStructuralContractTests.cs",
-          "sha256": "9c5697823d1a88ee36207946295477a19f49bf06c4b9bbf9b2b932041bd23e7c",
+          "sha256": "16acde6aa9f57d8bf067f3f37947b297fd7f417d0e3ff348e34c0e2a341a311e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase130MarkerArrayAcceptanceKitContracts",
           "lane": "sdk-xunit"
         }
@@ -10245,7 +10257,7 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorClampsTheFrameIntervalAndKeepsTheRequestedFrequency",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorCleanupWarnsAndRebindingUsesTheNewFrameOwner",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FAdapterAndManualAcceptanceLifecycleContracts",
-      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FPackagingBuildAndWiringContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FProjectWiringContract",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FVendoredRuntimeAndTimeContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.EmptyAcquisitionReturnsWithoutPublishing",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuSensorLifecycleTests.SensorAcquiresOnUpdateAndRetriesFailedRemovalAfterUnregistering",
