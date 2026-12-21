@@ -405,6 +405,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("CanEmitMarker", CollectPropertyNames(probeEditor));
             Assert.Contains("_evidenceComplete", probeIds);
             Assert.Contains("TryCompleteArmedBurstAttempt", probeIds);
+            var tryCompleteBurst = FindMethod(probeEditor, "TryCompleteArmedBurstAttempt");
+            var epochGuardIf = tryCompleteBurst.DescendantNodes().OfType<IfStatementSyntax>()
+                .FirstOrDefault(s =>
+                    s.Condition is BinaryExpressionSyntax orCond
+                    && orCond.IsKind(SyntaxKind.LogicalOrExpression)
+                    && orCond.Left is BinaryExpressionSyntax neq
+                    && neq.IsKind(SyntaxKind.NotEqualsExpression)
+                    && neq.Left.ToString() == "_latestAttemptSnapshot.Epoch"
+                    && neq.Right.ToString() == "completedEpoch"
+                    && orCond.Right is PrefixUnaryExpressionSyntax notComplete
+                    && notComplete.IsKind(SyntaxKind.LogicalNotExpression)
+                    && notComplete.Operand.ToString() == "_latestAttemptSnapshot.IsSingleApplyLatestWinsComplete");
+            Assert.NotNull(epochGuardIf);
+            Assert.Contains("PHASE179_ROS2_OWNERSHIP_FAIL", CollectStringLiterals(epochGuardIf.Statement));
+            Assert.Contains(epochGuardIf.Statement.DescendantNodes().OfType<PostfixUnaryExpressionSyntax>(),
+                u => u.IsKind(SyntaxKind.PostIncrementExpression) && u.Operand.ToString() == "ownershipFailureCount");
+            Assert.Contains(epochGuardIf.Statement.DescendantNodes().OfType<ReturnStatementSyntax>(), r => r != null);
             Assert.Contains("TryCompleteAcceptanceAttempt", probeIds);
             Assert.Contains("IsSingleApplyLatestWinsComplete", probeIds);
             Assert.Contains("EndAttempt", probeIds);
@@ -565,6 +582,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(id, builderIds);
             }
+            var createScene179 = FindMethod(builderTree, "CreateAcceptanceScene");
+            Assert.Contains(createScene179.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "EditorSceneManager.NewScene"
+                    && inv.ArgumentList.Arguments.Count == 2
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "NewSceneSetup.EmptyScene"
+                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "NewSceneMode.Additive");
             var builderStrings = CollectStringLiterals(builderTree);
             Assert.Contains(builderStrings, s => s.Contains("Refusing to overwrite", StringComparison.Ordinal));
             Assert.Contains(builderStrings, s => s.Contains("Phase179FoxRunRos2NativeSubscribe.exe", StringComparison.Ordinal));
