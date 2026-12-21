@@ -5,8 +5,10 @@
 // Purpose: Roslyn AST and csproj XML structural contracts for Phase 111F R2FU runtime lifecycle.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -17,6 +19,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class R2fuRuntimeLifecycleStructuralContractTests
     {
+        private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_rviz_and_r2fu_script_contracts.py";
+        private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
+        private const string ScriptContractTestSha256 = "12faf95d5edffc1bbae6e9fdf2c7ae3a0d4dca747485cde6f29f815ffbce1eee";
         private const string RuntimeScripts = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
         private const string SamplePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter";
 
@@ -114,15 +119,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var completeShutdown = Assert.Single(r2fuLifecycleEditor.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "CompleteShutdownShared");
-            var stopAssign = Assert.Single(completeShutdown.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.Left.ToString() == "executorsStopped"
-                     && a.Right is InvocationExpressionSyntax inv
-                     && inv.Expression.ToString() == "ROS2UnityComponent.StopAllExecutorsForRosShutdown");
-            var nativeGate = Assert.Single(completeShutdown.DescendantNodes().OfType<IfStatementSyntax>(),
-                s => s.Condition.ToString() == "executorsStopped"
-                     && s.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                         .Any(i => IsInvokedMethodName(i.Expression, "CompleteNativeShutdownLocked")));
-            Assert.True(stopAssign.Span.End < nativeGate.SpanStart);
+            var shutdownLoop = Assert.Single(completeShutdown.Body.Statements.OfType<ForStatementSyntax>());
+            var loopBlock = Assert.IsType<BlockSyntax>(shutdownLoop.Statement);
+            var stopTry = Assert.Single(loopBlock.Statements.OfType<TryStatementSyntax>(),
+                t => t.Block.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(
+                    a => a.Left.ToString() == "executorsStopped"
+                         && a.Right is InvocationExpressionSyntax inv
+                         && inv.Expression.ToString() == "ROS2UnityComponent.StopAllExecutorsForRosShutdown"));
+            var releaseLock = Assert.Single(loopBlock.Statements.OfType<LockStatementSyntax>(),
+                l => l.Expression.ToString() == "initMutex"
+                     && l.Statement.DescendantNodes().OfType<IfStatementSyntax>().Any(
+                         s => s.Condition.ToString() == "executorsStopped"));
+            Assert.True(loopBlock.Statements.IndexOf(stopTry) < loopBlock.Statements.IndexOf(releaseLock));
+            var nativeGate = Assert.Single(releaseLock.Statement.DescendantNodes().OfType<IfStatementSyntax>(),
+                s => s.Condition.ToString() == "executorsStopped");
+            var nativeCall = Assert.Single(completeShutdown.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => IsInvokedMethodName(i.Expression, "CompleteNativeShutdownLocked"));
+            Assert.True(nativeGate.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>().Contains(nativeCall),
+                "The sole CompleteNativeShutdownLocked() call in CompleteShutdownShared must execute inside if (executorsStopped).");
             Assert.DoesNotContain(completeShutdown.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => IsInvokedMethodName(i.Expression, "TryReleaseNativeContextLocked"));
             var completeNative = Assert.Single(r2fuLifecycleEditor.DescendantNodes().OfType<MethodDeclarationSyntax>(),
@@ -234,6 +248,46 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var doc = XDocument.Load(fullPath);
             Assert.Contains(doc.Descendants().Where(e => e.Name.LocalName == "Compile"),
                 e => e.Attribute("Include")?.Value == "Phase111FValidation.cs");
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
+        }
+
+        private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)
+        {
+            var fullPath = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(fullPath), "Missing pinned Python regression test: " + relativePath);
+            var raw = File.ReadAllBytes(fullPath);
+            var normalized = new List<byte>(raw.Length);
+            for (var i = 0; i < raw.Length; i++)
+            {
+                if (raw[i] == '\r' && i + 1 < raw.Length && raw[i + 1] == '\n')
+                    continue;
+                normalized.Add(raw[i]);
+            }
+            using var sha = SHA256.Create();
+            var actual = BitConverter.ToString(sha.ComputeHash(normalized.ToArray())).Replace("-", string.Empty).ToLowerInvariant();
+            Assert.Equal(expectedLfSha256, actual);
+
+            var invPath = Path.Combine(TestSources.RepoRoot, "Scripts", "release", "regression_inventory.py");
+            Assert.True(File.Exists(invPath), "Missing regression inventory file.");
+            var inPortableLane = false;
+            var registered = false;
+            var expectedEntry = "\"" + moduleName + "\",";
+            foreach (var rawLine in File.ReadAllLines(invPath))
+            {
+                var trimmed = rawLine.Trim();
+                if (trimmed == "\"portable-regression-tooling\": (")
+                {
+                    inPortableLane = true;
+                    continue;
+                }
+                if (!inPortableLane)
+                    continue;
+                if (trimmed == "),")
+                    break;
+                if (trimmed == expectedEntry)
+                    registered = true;
+            }
+            Assert.True(registered, $"Module {moduleName} must remain registered in portable-regression-tooling lane.");
         }
 
         private static CompilationUnitSyntax ParseR2fuCSharp(string relativePath, bool includeEditor = true)

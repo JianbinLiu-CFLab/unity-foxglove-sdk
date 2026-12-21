@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -18,6 +19,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class RvizAcceptanceKitStructuralContractTests
     {
+        private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_rviz_and_r2fu_script_contracts.py";
+        private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
+        private const string ScriptContractTestSha256 = "12faf95d5edffc1bbae6e9fdf2c7ae3a0d4dca747485cde6f29f815ffbce1eee";
+
         private static readonly string[] UnguardedR2fuTokens =
         {
             "ROS2",
@@ -35,11 +40,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase129PointCloud2AcceptanceKitContracts()
         {
             const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/Phase129Rviz2PointCloud2Smoke.cs";
-            var smokeNoDefine = ParseRvizSampleCSharp(smokePath, SampleParseMode.NoDefine);
-            AssertNoUnguardedR2fuTokens(smokeNoDefine);
-            AssertNoSyntheticViolations(smokeNoDefine);
+            AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: true);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
+            AssertNoSyntheticViolations(smokePlayer);
             AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129Rviz2PointCloud2Smoke"), "EnsureEndpoints"), "CreatePublisher", "sensor_msgs.msg.PointCloud2");
 
             var smokeRoot = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsEditor);
@@ -70,7 +74,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "tf2_msgs.msg.TFMessage");
             AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "sensor_msgs.msg.PointCloud2");
             AssertNoIdentifierToken(smokeClass, "QualityOfServiceProfile");
-            AssertNoIdentifierToken(smokeNoDefine, "QualityOfServiceProfile");
 
             var createFrame = GetMethod(smokeClass, "CreateSyntheticFrame");
             AssertInitializerAssignment(createFrame, "PointCloudFrame", "FrameId", "FramePointCloudSensor");
@@ -95,7 +98,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(GetMethod(smokeClass, "CreateUnixNanoseconds"));
             AssertNoUintSecCast(smokeClass);
             AssertNoStringLiteral(smokeClass, "/clock");
-            AssertNoStringLiteral(smokeNoDefine, "/clock");
             AssertHasCommentContaining(smokeRoot, "ROS2 Time.sec is int32");
             AssertHasCommentContaining(smokeRoot, "Y2038");
 
@@ -113,8 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasStringLiteralContaining(smokeClass, "Import ROS2 For Unity");
 
             const string builderPath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/Phase129PointCloud2MessageBuilder.cs";
-            var builderNoDefine = ParseRvizSampleCSharp(builderPath, SampleParseMode.NoDefine);
-            AssertNoUnguardedR2fuTokens(builderNoDefine);
+            AssertDisabledRos2Modes(builderPath, forbidQosAndClock: false, checkNoSyntheticViolations: false);
             var builderPlayer = ParseRvizSampleCSharp(builderPath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(builderPlayer, "UnityEditor");
             Assert.NotNull(GetMethod(Assert.Single(builderPlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase129PointCloud2MessageBuilder"), "Build"));
@@ -189,14 +190,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/TF" && d.TopicValue == "/tf");
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/PointCloud2" && d.TopicValue == "/points");
             AssertRvizForbids(rviz, "MarkerArray", "CameraInfo", "rviz_default_plugins/Image", "sensor_msgs/msg/Image", "MCAP", "rosbag2");
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
         }
 
         [Fact]
         public void Phase130MarkerArrayAcceptanceKitContracts()
         {
             const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Phase130Rviz2MarkerArraySmoke.cs";
-            var smokeNoDefine = ParseRvizSampleCSharp(smokePath, SampleParseMode.NoDefine);
-            AssertNoUnguardedR2fuTokens(smokeNoDefine);
+            AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
             AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130Rviz2MarkerArraySmoke"), "EnsureEndpoints"), "CreatePublisher", "visualization_msgs.msg.MarkerArray");
@@ -212,7 +213,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertConstString(smokeClass, "FrameMarkerOrigin", "phase130_marker_origin");
             AssertFieldExists(smokeClass, "DeleteCycleLength");
             AssertNoStringLiteral(smokeClass, "/clock");
-            AssertNoStringLiteral(smokeNoDefine, "/clock");
 
             var ensureComp = GetMethod(smokeClass, "EnsureRos2UnityComponent");
             AssertGenericInvocation(ensureComp, "GetComponent", "ROS2UnityComponent");
@@ -226,7 +226,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 g => g.Identifier.ValueText == "CreatePublisher"
                      && g.TypeArgumentList.Arguments.Any(a => a.ToString().Contains("sensor_msgs.msg", StringComparison.Ordinal)));
             AssertNoIdentifierToken(smokeClass, "QualityOfServiceProfile");
-            AssertNoIdentifierToken(smokeNoDefine, "QualityOfServiceProfile");
 
             var createStamp = GetMethod(smokeClass, "CreateStamp");
             Assert.Contains(createStamp.DescendantNodes().OfType<CastExpressionSyntax>(),
@@ -263,8 +262,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInitializerAssignment(GetMethod(smokeClass, "CreateTfMessage"), "TransformStamped", "Child_frame_id", "FrameMarkerOrigin");
 
             const string builderPath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Phase130MarkerArrayMessageBuilder.cs";
-            var builderNoDefine = ParseRvizSampleCSharp(builderPath, SampleParseMode.NoDefine);
-            AssertNoUnguardedR2fuTokens(builderNoDefine);
+            AssertDisabledRos2Modes(builderPath, forbidQosAndClock: false, checkNoSyntheticViolations: false);
             var builderPlayer = ParseRvizSampleCSharp(builderPath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(builderPlayer, "UnityEditor");
             Assert.NotNull(GetMethod(Assert.Single(builderPlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase130MarkerArrayMessageBuilder"), "BuildAddOrModify"));
@@ -327,14 +325,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("map", rviz.FixedFrame);
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/MarkerArray" && d.TopicValue == "/markers");
             AssertRvizForbids(rviz, "rviz_default_plugins/TF", "LaserScan", "PointCloud2", "CameraInfo", "rviz_default_plugins/Image", "MCAP", "rosbag2");
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
         }
 
         [Fact]
         public void Phase128TfLaserScanAcceptanceKitContracts()
         {
             const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs";
-            var smokeNoDefine = ParseRvizSampleCSharp(smokePath, SampleParseMode.NoDefine);
-            AssertNoUnguardedR2fuTokens(smokeNoDefine);
+            AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
             AssertGenericInvocation(GetMethod(Assert.Single(smokePlayer.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase128Rviz2TfLaserScanSmoke"), "EnsureEndpoints"), "CreatePublisher", "sensor_msgs.msg.LaserScan");
@@ -359,7 +357,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "tf2_msgs.msg.TFMessage");
             AssertGenericInvocation(ensureEndpoints, "CreatePublisher", "sensor_msgs.msg.LaserScan");
             AssertNoIdentifierToken(smokeClass, "QualityOfServiceProfile");
-            AssertNoIdentifierToken(smokeNoDefine, "QualityOfServiceProfile");
 
             var createTf = GetMethod(smokeClass, "CreateTfMessage");
             AssertInitializerAssignment(createTf, "TransformStamped", "Child_frame_id", "FrameBaseLink");
@@ -390,7 +387,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasCommentContaining(smokeRoot, "ROS2 Time.sec is int32");
             AssertHasCommentContaining(smokeRoot, "Y2038");
             AssertNoStringLiteral(smokeClass, "/clock");
-            AssertNoStringLiteral(smokeNoDefine, "/clock");
 
             foreach (var field in new[] { "_runtimeRoot", "_runtimeRootIsPackage", "_assetRuntimePresent", "_lastError", "_publishedTfCount", "_publishedScanCount", "_warnedMissingStartExecutor" })
                 AssertFieldExists(smokeClass, field);
@@ -406,6 +402,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertRvizForbids(rviz, "PointCloud2", "MarkerArray", "CameraInfo", "rviz_default_plugins/Image", "sensor_msgs/msg/Image");
 
             AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase128Validation.cs");
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
         }
 
         private sealed class RvizDisplayEntry
@@ -503,8 +500,72 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private enum SampleParseMode
         {
             NoDefine,
+            WindowsEditorNoRos2,
+            WindowsPlayerNoRos2,
             WindowsEditor,
             WindowsPlayer
+        }
+
+        private static void AssertDisabledRos2Modes(string relativePath, bool forbidQosAndClock, bool checkNoSyntheticViolations)
+        {
+            foreach (var mode in new[] { SampleParseMode.NoDefine, SampleParseMode.WindowsEditorNoRos2, SampleParseMode.WindowsPlayerNoRos2 })
+            {
+                var root = ParseRvizSampleCSharp(relativePath, mode);
+                AssertNoUnguardedR2fuTokens(root);
+                if (mode == SampleParseMode.WindowsPlayerNoRos2)
+                    AssertNoIdentifierToken(root, "UnityEditor");
+                if (forbidQosAndClock)
+                {
+                    AssertNoIdentifierToken(root, "QualityOfServiceProfile");
+                    AssertNoStringLiteral(root, "/clock");
+                }
+                if (checkNoSyntheticViolations)
+                    AssertNoSyntheticViolations(root);
+            }
+        }
+
+        private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)
+        {
+            var fullPath = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(fullPath), "Missing pinned Python regression test: " + relativePath);
+            var normalized = NormalizeLfBytes(File.ReadAllBytes(fullPath));
+            using var sha = SHA256.Create();
+            var actual = BitConverter.ToString(sha.ComputeHash(normalized)).Replace("-", string.Empty).ToLowerInvariant();
+            Assert.Equal(expectedLfSha256, actual);
+
+            var invPath = Path.Combine(TestSources.RepoRoot, "Scripts", "release", "regression_inventory.py");
+            Assert.True(File.Exists(invPath), "Missing regression inventory file.");
+            var inPortableLane = false;
+            var registered = false;
+            var expectedEntry = "\"" + moduleName + "\",";
+            foreach (var rawLine in File.ReadAllLines(invPath))
+            {
+                var trimmed = rawLine.Trim();
+                if (trimmed == "\"portable-regression-tooling\": (")
+                {
+                    inPortableLane = true;
+                    continue;
+                }
+                if (!inPortableLane)
+                    continue;
+                if (trimmed == "),")
+                    break;
+                if (trimmed == expectedEntry)
+                    registered = true;
+            }
+            Assert.True(registered, $"Module {moduleName} must remain registered in portable-regression-tooling lane.");
+        }
+
+        private static byte[] NormalizeLfBytes(byte[] raw)
+        {
+            var output = new List<byte>(raw.Length);
+            for (var i = 0; i < raw.Length; i++)
+            {
+                if (raw[i] == '\r' && i + 1 < raw.Length && raw[i + 1] == '\n')
+                    continue;
+                output.Add(raw[i]);
+            }
+            return output.ToArray();
         }
 
         private static CompilationUnitSyntax ParseRvizSampleCSharp(string relativePath, SampleParseMode mode)
@@ -513,8 +574,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(File.Exists(fullPath), "Missing expected C# file: " + relativePath);
             var symbols = mode switch
             {
-                SampleParseMode.WindowsEditor => new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN" },
-                SampleParseMode.WindowsPlayer => new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_STANDALONE_WIN" },
+                SampleParseMode.WindowsEditorNoRos2 => new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
+                SampleParseMode.WindowsPlayerNoRos2 => new[] { "UNITY_STANDALONE", "UNITY_STANDALONE_WIN" },
+                SampleParseMode.WindowsEditor => new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
+                SampleParseMode.WindowsPlayer => new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_STANDALONE", "UNITY_STANDALONE_WIN" },
                 _ => Array.Empty<string>()
             };
             var options = new CSharpParseOptions(preprocessorSymbols: symbols);
