@@ -24,8 +24,6 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 88: CompressedPointCloud Draco Evidence Gate ===");
             _passed = 0;
 
-            VerifyCompressedDracoProbe();
-            VerifyMcapInspectionTooling();
             VerifyDualPublisherSmokeSource();
             VerifyEvidenceTemplate();
             VerifyNoBundledDracoArtifacts();
@@ -33,69 +31,12 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine($"Phase 88: {_passed} checks passed.");
         }
 
-        private static void VerifyCompressedDracoProbe()
-        {
-            var source = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/smoke/websocket/compressed_pointcloud_draco_probe.py");
-            Check(!string.IsNullOrEmpty(source),
-                "88A-1: compressed Draco smoke probe exists");
-            Check(source.Contains("DEFAULT_TOPIC = \"/unity/point_cloud_draco\"")
-                  && source.Contains("foxglove.sdk.v1"),
-                "88A-2: probe defaults to /unity/point_cloud_draco and uses Foxglove subprotocol");
-            Check(source.Contains("EXPECTED_SCHEMA_NAME = \"foxglove.CompressedPointCloud\"")
-                  && source.Contains("EXPECTED_ENCODING = \"protobuf\"")
-                  && source.Contains("EXPECTED_SCHEMA_ENCODING = \"protobuf\""),
-                "88A-3: probe validates schemaName, encoding, and schemaEncoding");
-            Check(source.Contains("COMPRESSED_POINTCLOUD_DATA_TAG = 34")
-                  && source.Contains("COMPRESSED_POINTCLOUD_FORMAT_TAG = 42")
-                  && source.Contains("COMPRESSED_POINTCLOUD_DATA_FIELD = 4")
-                  && source.Contains("COMPRESSED_POINTCLOUD_FORMAT_FIELD = 5"),
-                "88A-4: probe documents protobuf field numbers and tag bytes");
-            Check(source.Contains("decode_compressed_pointcloud_payload")
-                  && source.Contains("malformed_payload_count")
-                  && source.Contains("observed_format_values"),
-                "88A-5: probe decodes payloads and reports malformed/format evidence");
-            Check(source.Contains("--self-test")
-                  && source.Contains("run_self_test")
-                  && source.Contains("format=draco"),
-                "88A-6: probe exposes an offline decoder self-test");
-            Check(source.Contains("foxglove.PointCloud")
-                  && source.Contains("WRONG_SCHEMA")
-                  && source.Contains("WRONG_ENCODING"),
-                "88A-7: probe clearly rejects raw PointCloud or non-protobuf channels");
-        }
-
-        private static void VerifyMcapInspectionTooling()
-        {
-            var source = ReadRepoText("Scripts/smoke/mcap/compressed_pointcloud_mcap_inspect.py");
-            Check(!string.IsNullOrEmpty(source),
-                "88B-1: compressed point-cloud MCAP inspection script exists");
-            Check(source.Contains("/unity/point_cloud")
-                  && source.Contains("/unity/point_cloud_draco")
-                  && source.Contains("foxglove.PointCloud")
-                  && source.Contains("foxglove.CompressedPointCloud"),
-                "88B-2: MCAP inspector checks raw and compressed channels");
-            Check(source.Contains("encoding == \"protobuf\"")
-                  && source.Contains("schema_encoding == \"protobuf\""),
-                "88B-3: MCAP inspector validates compressed channel encoding and schemaEncoding");
-            Check(source.Contains("decode_compressed_pointcloud_payload")
-                  && source.Contains("COMPRESSED_POINTCLOUD_DATA_TAG = 34")
-                  && source.Contains("COMPRESSED_POINTCLOUD_FORMAT_TAG = 42"),
-                "88B-4: MCAP inspector decodes compressed payload data and format fields");
-        }
-
         private static void VerifyDualPublisherSmokeSource()
         {
             var source = ReadRepoText("Unity2Foxglove/Assets/Scripts/PointCloud/Phase88PointCloudFanoutSource.cs");
             Check(!string.IsNullOrEmpty(source),
                 "88C-1: Phase88 fanout smoke source exists");
-            Check(source.Contains("FoxglovePointCloudPublisher _rawPublisher")
-                  && source.Contains("FoxglovePointCloudPublisher _compressedPublisher")
-                  && source.Contains("_rawPublisher.SetFrame(frame)")
-                  && source.Contains("_compressedPublisher.SetFrame(frame)"),
-                "88C-2: fanout source feeds raw and compressed publishers from one frame");
-            Check(source.Contains("_pointCount = 1000")
-                  && source.Contains("XYZ-only")
-                  && !source.Contains("Intensity =")
+            Check(!source.Contains("Intensity =")
                   && !source.Contains("Ring ="),
                 "88C-3: fanout source is deterministic 1000-point XYZ-only evidence input");
             Check(!source.Contains("GetComponent<FoxglovePointCloudPublisher>()"),

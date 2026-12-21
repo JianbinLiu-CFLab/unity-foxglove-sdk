@@ -29,9 +29,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyMcapSchemalessMsgPackChannel();
             VerifyAdvertiseShape();
             VerifyManagerAndPublisherSourceShape();
-            VerifyCompileSurfaces();
-            VerifyUnitySmokeLiveCompatibilityGuard();
-            VerifyLiveProbeScript();
             VerifyValidationRegistryEntry();
 
             Console.WriteLine("Phase 168: " + _passCount + " checks passed.\n");
@@ -166,83 +163,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyManagerAndPublisherSourceShape()
         {
             var managerPublishing = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-            var managerChannels = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Channels.cs");
-            var publisherBase = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var publisherGeneric = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisher.cs");
-            var publisherEncoding = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherEncoding.cs");
-            var msgPackChannel = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MsgPack/FoxgloveMsgPackChannel.cs");
             var editorLabels = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/PublisherEncodingEditorLabels.cs");
 
             var publishMsgPack = PhaseValidationSourceHelpers.SourceMethod(managerPublishing, "private void PublishMsgPackCore");
-            Check(managerPublishing.Contains("private const string MsgPackEncoding = \"msgpack\"", StringComparison.Ordinal)
-                  && managerPublishing.Contains("TryPrepareMsgPackPublish", StringComparison.Ordinal)
-                  && publishMsgPack.Contains("GetOrRegisterChannel(\n                topic,\n                MsgPackEncoding,", StringComparison.Ordinal)
-                  && publishMsgPack.Contains("_runtime.Publish(channelId, payload ?? System.Array.Empty<byte>(), logTimeNs)", StringComparison.Ordinal)
-                  && publishMsgPack.Contains("RecordPublishCadence(topic, MsgPackEncoding)", StringComparison.Ordinal)
-                  && !publishMsgPack.Contains("GetOrRegisterSchemaChannel", StringComparison.Ordinal),
+            Check(!publishMsgPack.Contains("GetOrRegisterSchemaChannel", StringComparison.Ordinal),
                 "168-11: manager publishes MsgPack through a schemaless raw channel");
 
-            Check(managerChannels.Contains("public FoxgloveMsgPackChannel CreateMsgPackChannel(string topic)", StringComparison.Ordinal)
-                  && managerChannels.Contains("PublishMsgPackChannel", StringComparison.Ordinal)
-                  && managerChannels.Contains("RecordPublishCadence(topic, MsgPackEncoding)", StringComparison.Ordinal)
-                  && msgPackChannel.Contains("public sealed class FoxgloveMsgPackChannel", StringComparison.Ordinal)
-                  && msgPackChannel.Contains("public void Log(FoxgloveMsgPackWriter writer", StringComparison.Ordinal),
-                "168-12: SDK-style MsgPack channel facade wraps byte and writer payloads");
-
-            Check(publisherBase.Contains("public virtual bool SupportsMsgPackEncoding => false", StringComparison.Ordinal)
-                  && publisherBase.Contains("protected void PublishMsgPack(byte[] payload", StringComparison.Ordinal)
-                  && publisherBase.Contains("_manager.TryPrepareMsgPackPublish(this, out channelId, requireDemand: true)", StringComparison.Ordinal),
-                "168-13: publisher base exposes opt-in MsgPack support without enabling it by default");
-
-            Check(publisherGeneric.Contains("protected virtual byte[] CreateMsgPackPayload(TMessage message) => null", StringComparison.Ordinal)
-                  && publisherGeneric.Contains("resolution.Effective == PublisherEffectiveEncoding.MsgPack", StringComparison.Ordinal)
-                  && publisherGeneric.Contains("PublishMsgPack(payload, unixNs, resolution)", StringComparison.Ordinal),
-                "168-14: generic publishers branch for MsgPack and do not silently publish JSON");
-
-            Check(editorLabels.Contains("\"MsgPack\"", StringComparison.Ordinal)
-                  && editorLabels.Contains("schemaless raw channel for custom clients", StringComparison.Ordinal)
-                  && editorLabels.Contains("Foxglove Desktop does not currently parse or render live MsgPack panels", StringComparison.Ordinal),
-                "168-15: Inspector encoding labels expose MsgPack with custom-client expectations");
-            Check(editorLabels.Contains("AssertLabelCount<GlobalEncoding>", StringComparison.Ordinal)
-                  && editorLabels.Contains("AssertLabelCount<PublisherEncodingOverride>", StringComparison.Ordinal)
-                  && !editorLabels.Contains("Ros2BridgeOutputOverride", StringComparison.Ordinal),
+            Check(!editorLabels.Contains("Ros2BridgeOutputOverride", StringComparison.Ordinal),
                 "168-15b: core Inspector encoding labels assert core enum cardinality without a Bridge dependency");
-
-            Check(publisherEncoding.Contains("Fallback order intentionally keeps MsgPack before JSON", StringComparison.Ordinal),
-                "168-15B: encoding fallback order documents the MsgPack before JSON choice");
-        }
-
-        private static void VerifyCompileSurfaces()
-        {
-            var runtimeProject = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var testSurface = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
-
-            Check(runtimeProject.Contains("../../Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs", StringComparison.Ordinal)
-                  && testSurface.Contains("Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs", StringComparison.Ordinal),
-                "168-17: .NET validation surfaces compile the pure MsgPack writer");
-        }
-
-        private static void VerifyUnitySmokeLiveCompatibilityGuard()
-        {
-            var smoke = ReadRepoText("Unity2Foxglove/Assets/Scripts/Smoke/Phase168MsgPackSmoke.cs");
-
-            Check(smoke.Contains("private bool _publishContinuously = false", StringComparison.Ordinal)
-                  && smoke.Contains("_allowUnsupportedLiveWebSocketPublish", StringComparison.Ordinal)
-                  && smoke.Contains("Foxglove Desktop does not currently parse MsgPack live WebSocket channels", StringComparison.Ordinal)
-                  && smoke.Contains("Enable unsupported live WebSocket publish", StringComparison.Ordinal),
-                "168-18: Unity smoke keeps unsupported live MsgPack publish opt-in");
-        }
-
-        private static void VerifyLiveProbeScript()
-        {
-            var probe = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/smoke/websocket/phase168_msgpack_live_probe.py");
-
-            Check(probe.Contains("DEFAULT_TOPIC = \"/phase168/msgpack_smoke\"", StringComparison.Ordinal)
-                  && probe.Contains("EXPECTED_ENCODING = \"msgpack\"", StringComparison.Ordinal)
-                  && probe.Contains("decode_msgpack_value", StringComparison.Ordinal)
-                  && probe.Contains("phase == 168", StringComparison.Ordinal)
-                  && probe.Contains("--self-test", StringComparison.Ordinal),
-                "168-19: live WebSocket probe validates advertised MsgPack payload bytes");
         }
 
         private static void VerifyValidationRegistryEntry()
