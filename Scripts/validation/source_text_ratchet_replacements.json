@@ -303,23 +303,25 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
       "validation_flag": "--phase134-28",
       "class": "A",
-      "reason": "Run acquisition with a null sample and verify the registered executor sends no message.",
-      "replacement": "EmptyAcquisitionReturnsWithoutPublishing",
-      "base_signature": "84d174c7d0a149204f6e9be0684ead000d1e1d26919d8195cd9f898593f4a4e2",
-      "head_signature": "35d4a39424c195e06a4b9ef739109cdf8d513daf6698640e5efc15deafc1e44d"
+      "base_signature": "35d4a39424c195e06a4b9ef739109cdf8d513daf6698640e5efc15deafc1e44d",
+      "head_signature": "f41fe34694007a78f9caf3357777019dee06307bc7c4fd9384662389ea592864",
+      "reason": "Plan 230-P9: retain all 2 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
       "validation_flag": "--phase134-28",
-      "reason": "Remove 1 redundant source predicates covered by the exact retained assertions.",
-      "replacement": "Validate->VerifyRuntimePackageBuilderZipSafety",
       "class": "C",
-      "base_signature": "c7ee5bcab43cad69948ff75811bf63555dbaddb38c10698b883bb9c08d70ea3c",
-      "head_signature": "b3d49ca3ae369047115ae775a1b2bfc343fa97bb6822ca490dd63c30cccb9cd1",
-      "retained_assertions": [
+      "base_signature": "b3d49ca3ae369047115ae775a1b2bfc343fa97bb6822ca490dd63c30cccb9cd1",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P9: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts.",
+      "behavior_tests": [
         {
-          "base_signature": "2182a2029ff3d06e5d65916ee3732e0fb43c67c0429d06c9b5700b0af7ef7bb4",
-          "head_signature": "1d5e83e798bb07291acc1bd6c398273128296e56ecfbb07714748533b3726805"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
+          "sha256": "b5625bbf8bf9a78d2a48cb741399ac1f690852b6105632d0ccf9eaab1dd999c1",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.SchemaPathsAndPlayModePreprocessContracts",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -327,23 +329,25 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_30Validation.cs",
       "validation_flag": "--phase163-30",
       "class": "A",
-      "reason": "Exercise standalone distro ownership, native rejection cleanup and release of the live context.",
-      "replacement": "StandaloneContextAcceptsOnlyItsOwnPreviouslyClaimedDistro, PackagedContextValidatesRmwBeforeInitAndRollsBackARejectedNativeResult, AssemblyReloadReleasesTheLiveContextAndAllowsANewOwner",
-      "base_signature": "b3342ce813046b6efc09e0e190c26ac0f7aa43e036b75641b70280259bab2cdd",
-      "head_signature": "99416583c2076d2a47fa9e9b1e9472c87d1403d968dbf41dac7b5b993cab1993"
+      "base_signature": "99416583c2076d2a47fa9e9b1e9472c87d1403d968dbf41dac7b5b993cab1993",
+      "head_signature": "33308654dc30651b7a5ced1eee48f99b351b3368fe9940e46e6abfff58f9d531",
+      "reason": "Plan 230-P9: retain all 1 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_30Validation.cs",
       "validation_flag": "--phase163-30",
       "class": "C",
-      "base_signature": "007785733d3a8bfa96ec5797252edcb3765ed2e4f37816f0350b2082933d3402",
-      "head_signature": "6a0ef03c9ea5e89199c9e3b014d5f6ca7e960558a962a7f28e84b7ba972ad1ad",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
+      "base_signature": "6a0ef03c9ea5e89199c9e3b014d5f6ca7e960558a962a7f28e84b7ba972ad1ad",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P9: retire 26 Class C checks (26 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: HumbleRuntimeLifecycleAndShutdownContracts.",
+      "behavior_tests": [
         {
-          "base_signature": "bf42cd59d0be8c0c09e307977cefa93fbb2ecb5cd6988885d9518d13ae531266",
-          "head_signature": "5d5e7b9f26e0374afffcd4e2399ebcebde942864ff2714259bbdb3f386013e3a"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuManualSampleAndHumbleLifecycleStructuralContractTests.cs",
+          "sha256": "7ad8eeae7d1ba6bc3ebab70efa440397c2d8a7d0a2243ae7444c83fa8e0b2419",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuManualSampleAndHumbleLifecycleStructuralContractTests.HumbleRuntimeLifecycleAndShutdownContracts",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -643,20 +647,20 @@
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
       "validation_flag": "--phase134-28",
-      "reason": "Pin the exact validation harness after the reviewed source assertion deduplication.",
-      "replacement": "Phase134_28Validation.cs",
       "class": "HARNESS",
-      "base_signature": "851127d1e4f52b4ad930446c24f0f23686fb70bcb81eb31ba9812d281173303c",
-      "head_signature": "1e20335a2fc4390ef3c5cac31bd7e9f1faf98e550164853d43a7ab980be4dc30"
+      "base_signature": "1e20335a2fc4390ef3c5cac31bd7e9f1faf98e550164853d43a7ab980be4dc30",
+      "head_signature": "1926591e3af8051efecd8d95f3733a7d10271a71131d0d7e6d33945c41390975",
+      "reason": "Plan 230-P9: bind exact validation harness after retiring 25 Class C checks in place while preserving all 2 Class A and 2 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_30Validation.cs",
       "validation_flag": "--phase163-30",
       "class": "HARNESS",
-      "base_signature": "bae4f59a36d36c821a786d0894f41c7f1b140efd69eedf493f1d1e784b840608",
-      "head_signature": "0bdf405ac8e8cb8622cfcf92d76467db51ac3d8c91be80b72e9982ee23043101",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "0bdf405ac8e8cb8622cfcf92d76467db51ac3d8c91be80b72e9982ee23043101",
+      "head_signature": "6e4fd5f0998de5abe0f0d8d0b260b43e42a88a20a137c492952171be9755da25",
+      "reason": "Plan 230-P9: bind exact validation harness after retiring 26 Class C checks in place while preserving all 1 Class A and 2 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: HumbleRuntimeLifecycleAndShutdownContracts."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_31Validation.cs",
@@ -3330,14 +3334,16 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_27Validation.cs",
       "validation_flag": "--phase134-27",
       "class": "C",
-      "base_signature": "5b571cb5d0f237a58160a1916b7806ac9fb6f69f098071b4cd58cdd44895e399",
-      "head_signature": "faef682839c1e217120444c78e51cb9aa2e4a0d756a01c8b0dd17b46dc8e2be6",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
+      "base_signature": "faef682839c1e217120444c78e51cb9aa2e4a0d756a01c8b0dd17b46dc8e2be6",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P9: retire 26 Class C checks (26 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: StandardMessageSampleAndMarkerArrayContracts.",
+      "behavior_tests": [
         {
-          "base_signature": "74a1661942a227b9c1538e2d67320a465c79a6a5f3abe4f9d19adf47bc537a33",
-          "head_signature": "19d8c80abc4ec45b279c218543e04a05f3e731646cd06a1717eb48eef1fff767"
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuManualSampleAndHumbleLifecycleStructuralContractTests.cs",
+          "sha256": "7ad8eeae7d1ba6bc3ebab70efa440397c2d8a7d0a2243ae7444c83fa8e0b2419",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuManualSampleAndHumbleLifecycleStructuralContractTests.StandardMessageSampleAndMarkerArrayContracts",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -3345,10 +3351,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_27Validation.cs",
       "validation_flag": "--phase134-27",
       "class": "HARNESS",
-      "base_signature": "824fc972bee110a40523bfd318ab1b1da548d6be64505a03840f04d325a6a1b6",
-      "head_signature": "cff971675dd1623432a4b55b405b78c344cd9b13558c74323ccb7740f148fb16",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "cff971675dd1623432a4b55b405b78c344cd9b13558c74323ccb7740f148fb16",
+      "head_signature": "331cf5694b691669cfe560631966969188a922d9c4dafdc2c0c21e0b4946fd3e",
+      "reason": "Plan 230-P9: bind exact validation harness after retiring 26 Class C checks in place while preserving all 6 Class A and 0 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: StandardMessageSampleAndMarkerArrayContracts."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
@@ -8285,10 +8291,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase109Validation.cs",
       "validation_flag": "--phase109",
       "class": "HARNESS",
-      "base_signature": "b6ec475cd7c18306e6be467f336081d6b453973cfb9db7f84e077fb5299facd1",
-      "head_signature": "c8ee610826ece507a05a9c0945669da25ade46d7b7e9b4133e09bc9a998f4c68",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "c8ee610826ece507a05a9c0945669da25ade46d7b7e9b4133e09bc9a998f4c68",
+      "head_signature": "1cee2315b74bb404d3f294e72094912054f27e3014faf9bf098c200d085f201b",
+      "reason": "Plan 230-P9: bind exact validation harness after retiring 27 Class C checks in place while preserving all 4 Class A and 6 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: ManualAdapterAndSmokeBoundaryContracts."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase120BValidation.cs",
@@ -8375,10 +8381,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_52Validation.cs",
       "validation_flag": "--phase164-52",
       "class": "HARNESS",
-      "base_signature": "b46c82d8523d55cefe4d32530e8703e5764117a4d80c10957ba99130187ac08e",
-      "head_signature": "5074bc1fc84af003b437edec49084625923652b8c2de5da9c2478e42e6fced1d",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "5074bc1fc84af003b437edec49084625923652b8c2de5da9c2478e42e6fced1d",
+      "head_signature": "5512a5936e2f8e15ff452dd8e6b2d3ee7c97864189d6e1adc62cfca63ab5583f",
+      "reason": "Plan 230-P9: bind exact validation harness after retiring 24 Class C checks in place while preserving all 5 Class A and 1 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: BatchSmokeReflectionCacheContracts."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase97Validation.cs",
@@ -10360,6 +10366,181 @@
       "head_signature": "6f819536804d94f4415f6cf3233c1c0b767e0ef2359f6fbdad1dd3d5e896d233",
       "reason": "Plan 230-P8: retain all 5 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
       "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_24Validation.cs",
+      "validation_flag": "--phase163-24",
+      "class": "C",
+      "base_signature": "aea0905e6c8d9f2ee810fe583c67e45c01e5e4e4444ad06d47773e1c4b98d748",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P9: retire 28 Class C checks (28 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
+          "sha256": "b5625bbf8bf9a78d2a48cb741399ac1f690852b6105632d0ccf9eaab1dd999c1",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.SchemaPathsAndPlayModePreprocessContracts",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_24Validation.cs",
+      "validation_flag": "--phase163-24",
+      "class": "A",
+      "base_signature": "bcbadd7b3880706e1ce2621aef18a1fdad3d9cca2b7ba41b4e50c38b4621fe23",
+      "head_signature": "b17c4f4791f8b2046b78262b298ebbe3e498ad4f8dd0d799e758b66f3f6b32af",
+      "reason": "Plan 230-P9: retain all 2 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_24Validation.cs",
+      "validation_flag": "--phase163-24",
+      "class": "HARNESS",
+      "base_signature": "b83a1bb79925a37626f7a437a399f83e5496dcb60e5f553ab06afa1c2f6a7285",
+      "head_signature": "be127fe95df6af4e6004803f3fbbfb8ef95b0e19ee211ea76d61266b40b9d4a0",
+      "reason": "Plan 230-P9: bind exact validation harness after retiring 28 Class C checks in place while preserving all 2 Class A and 4 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase109Validation.cs",
+      "validation_flag": "--phase109",
+      "class": "C",
+      "base_signature": "1182bbebf4ce64a12c6a49f45d61242b3dfdbf53e0affdc823913edc1f867ce6",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P9: retire 27 Class C checks (27 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: ManualAdapterAndSmokeBoundaryContracts.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuManualSampleAndHumbleLifecycleStructuralContractTests.cs",
+          "sha256": "7ad8eeae7d1ba6bc3ebab70efa440397c2d8a7d0a2243ae7444c83fa8e0b2419",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuManualSampleAndHumbleLifecycleStructuralContractTests.ManualAdapterAndSmokeBoundaryContracts",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase109Validation.cs",
+      "validation_flag": "--phase109",
+      "class": "A",
+      "base_signature": "acd8a1879c32a186b8c2dae63e3de30f02e0bffca52abc8d4ee4f436e260843c",
+      "head_signature": "640ef6717cfd80fded620fe3c50460b113c8850a0c04cc1af176f838434470ae",
+      "reason": "Plan 230-P9: retain all 4 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_53Validation.cs",
+      "validation_flag": "--phase164-53",
+      "class": "C",
+      "base_signature": "89b52fa602d630def0b5dbf865f3a66a08f7894fb033e8c8f448f328fa3f4df1",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P9: retire 27 Class C checks (27 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: ValidationSourceCacheAndEnumerationContracts.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
+          "sha256": "b5625bbf8bf9a78d2a48cb741399ac1f690852b6105632d0ccf9eaab1dd999c1",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.ValidationSourceCacheAndEnumerationContracts",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_53Validation.cs",
+      "validation_flag": "--phase164-53",
+      "class": "A",
+      "base_signature": "35d0d272953556283199d930024c6c5bcb1832e508d6cba6aa4a02cb7f529ce5",
+      "head_signature": "c65a7eef239a0696ea649bec39b5de77f64367eca5a7884519cd486bc0f50a43",
+      "reason": "Plan 230-P9: retain all 3 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_53Validation.cs",
+      "validation_flag": "--phase164-53",
+      "class": "HARNESS",
+      "base_signature": "86cfac8163e842546ac814c28ffc6917ab1320ebee44b027c7b30c2ef6bde265",
+      "head_signature": "efd6485ba4b3b0b0c971b717d629cce02cc4a158fa933e6ce57d45000a14149b",
+      "reason": "Plan 230-P9: bind exact validation harness after retiring 27 Class C checks in place while preserving all 3 Class A and 1 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: ValidationSourceCacheAndEnumerationContracts."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_27Validation.cs",
+      "validation_flag": "--phase134-27",
+      "class": "A",
+      "base_signature": "c250c6d88c5c86867c14faa3e6e1b37ff4e930a7e313a81c6e58a601f636a032",
+      "head_signature": "62c85be9e3dce15bce449e61e62cfe1bc69e0a4e624c7b51f9eabcf44d445b1f",
+      "reason": "Plan 230-P9: retain all 6 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase118Validation.cs",
+      "validation_flag": "--phase118",
+      "class": "C",
+      "base_signature": "fa793fd3220420fd0b8894f0b7405d701d433d61b61a4c4d9ad6e5404f54f2a1",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 230-P9: retire 26 Class C checks (26 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: DataLoaderPerformanceHarnessContracts.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
+          "sha256": "b5625bbf8bf9a78d2a48cb741399ac1f690852b6105632d0ccf9eaab1dd999c1",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.DataLoaderPerformanceHarnessContracts",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase118Validation.cs",
+      "validation_flag": "--phase118",
+      "class": "A",
+      "base_signature": "3e9e57c39012cc91aed0e67973c83d1953e2abe8375fae145e4abf19978d3024",
+      "head_signature": "9bf878875a01017ae261596771fa950873695cde1f555ca906519399b9a3202c",
+      "reason": "Plan 230-P9: retain all 1 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase118Validation.cs",
+      "validation_flag": "--phase118",
+      "class": "HARNESS",
+      "base_signature": "cebf18d10a0a67b08282454168667098a9ec993081d1543a1bb2ca83cc7ce544",
+      "head_signature": "08d8a630bc9025c16a7024c04dcf7c1a98e7a35882d491ff3bf26b650ed8c3da",
+      "reason": "Plan 230-P9: bind exact validation harness after retiring 26 Class C checks in place while preserving all 1 Class A and 2 Class B checks.",
+      "replacement": "Mutation-verified behavior coverage: DataLoaderPerformanceHarnessContracts."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_52Validation.cs",
+      "validation_flag": "--phase164-52",
+      "class": "C",
+      "base_signature": "4dbe132453f6b7c2e1320026285f295d2b0e67ebaca6be8ba3c2d0e4480545be",
+      "head_signature": "4eb49c7e608598ceb11ca11ef312619ce04177d3655b61241f75adbb06ac4816",
+      "reason": "Plan 230-P9: retire 24 Class C checks (25 to 1) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
+      "replacement": "Mutation-verified behavior coverage: BatchSmokeReflectionCacheContracts.",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuManualSampleAndHumbleLifecycleStructuralContractTests.cs",
+          "sha256": "7ad8eeae7d1ba6bc3ebab70efa440397c2d8a7d0a2243ae7444c83fa8e0b2419",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuManualSampleAndHumbleLifecycleStructuralContractTests.BatchSmokeReflectionCacheContracts",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_52Validation.cs",
+      "validation_flag": "--phase164-52",
+      "class": "A",
+      "base_signature": "47c204d26164ea9f0372c039ae8522c2fad774ea3d0226742eb04c1eb6d0867d",
+      "head_signature": "4a11dc7d129ce413743d1fee7b49b33e01f115bf1cc798f58914973b1babcb0b",
+      "reason": "Plan 230-P9: retain all 5 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
+      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_24Validation.cs",
+      "validation_flag": "SourceGeneratorDllFreshnessIsGated",
+      "class": "READER",
+      "base_signature": "c5c726300a345945b897a6d30be1152635a6850ad0506a8c9a456f74f870be23",
+      "head_signature": "c8bc81e8979f43e3edd8f3e2f2ce8fa9156b05f995bac2575122b90c2d838c4b",
+      "reason": "Plan 230-P9: SourceGeneratorDllFreshnessIsGated only matches reader naming via its Source* prefix; positive checks moved to Python AST test while keeping the negative Class A check verbatim.",
+      "replacement": "Scripts.smoke.ros2.regression_checks.test_schema_sample_and_r2fu_builder_contracts.SchemaSampleAndR2fuBuilderContractTests.test_schema_and_source_generator_freshness_contracts (SHA-256 bound via SchemaPathsAndPlayModePreprocessContracts)."
     }
   ],
   "required_behavior_runs": {
@@ -10620,6 +10801,10 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.PublisherProcessAndAdapterSampleStructuralContractTests.Phase134_26R2fuAdapterSampleContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuAdapterAndNativeBridgeStructuralContractTests.Phase110ExternalAdapterContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuAdapterAndNativeBridgeStructuralContractTests.Phase165NativeBridgeHotPathLifecycleContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuManualSampleAndHumbleLifecycleStructuralContractTests.BatchSmokeReflectionCacheContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuManualSampleAndHumbleLifecycleStructuralContractTests.HumbleRuntimeLifecycleAndShutdownContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuManualSampleAndHumbleLifecycleStructuralContractTests.ManualAdapterAndSmokeBoundaryContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuManualSampleAndHumbleLifecycleStructuralContractTests.StandardMessageSampleAndMarkerArrayContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorClampsTheFrameIntervalAndKeepsTheRequestedFrequency",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorCleanupWarnsAndRebindingUsesTheNewFrameOwner",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeLifecycleStructuralContractTests.Phase111FAdapterAndManualAcceptanceLifecycleContracts",
@@ -10656,6 +10841,9 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.Phase132StandardMessagesKitContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.RvizParserIgnoresTwoSpaceBlankLine",
       "Unity.FoxgloveSDK.UnitTests.Harness.SampleImportBoundaryStructuralContractTests.Phase134_23SampleScriptBoundaryContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.DataLoaderPerformanceHarnessContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.SchemaPathsAndPlayModePreprocessContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.ValidationSourceCacheAndEnumerationContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.ConnectionAdvertisesAndSeedsOneSnapshotDespiteReentrantRegistryChanges",
       "Unity.FoxgloveSDK.UnitTests.Harness.SessionRegistryBehaviorTests.LateRuntimeMirrorAloneDrivesDemandAndReceivesLiveFrames",
       "Unity.FoxgloveSDK.UnitTests.Harness.SidecarVideoAndBridgeStructuralContractTests.Phase100RuntimeHardeningContracts",

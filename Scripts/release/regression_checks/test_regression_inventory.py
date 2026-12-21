@@ -524,6 +524,7 @@ jobs:
             "Scripts.smoke.ros2.regression_checks.test_r2fu_builder_and_ci_contracts",
             "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts",
             "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts",
+            "Scripts.smoke.ros2.regression_checks.test_schema_sample_and_r2fu_builder_contracts",
             "Scripts.smoke.ros2.regression_checks.test_smoke_probe_and_msgpack_contracts",
             "Scripts.validation.regression_checks.test_smoke_and_governance_contracts",
         }
