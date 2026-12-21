@@ -10733,6 +10733,56 @@
       "head_signature": "5654aa33439548cc7110bd438e427910269ee7dae8663c2fd9cb5cb4a718e546",
       "reason": "Plan 230-P10: bind exact validation harness after retiring 21 Class C assertions.",
       "replacement": "Plan 230-P10 structural/script contract test Phase126GovernanceAndRegistryContracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase137EValidation.cs",
+      "validation_flag": "--phase137e",
+      "class": "HARNESS",
+      "base_signature": "4410a63ae1df5041becae621e9835fee8fb3c329fcea8b6ce116de49d304cc4f",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Option A (Phase 137E): move source-text directory checks into FoxgloveManagerEditorSplitContracts AST test, leaving File.Exists checks only (UNKNOWN 3->0).",
+      "replacement": "EditorSplitAndValidationRobustnessStructuralContractTests.FoxgloveManagerEditorSplitContracts (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_53Validation.cs",
+      "validation_flag": "--phase163-53",
+      "class": "C",
+      "base_signature": "1bcc3a525a7660c07e6bf3298aa84ecef823c08daaf9d19691458a540287072a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Option A (Phase 163-53): retire 22 Class C checks (including Phase137E source coupling) covered by ValidationRobustnessContracts and FoxgloveManagerEditorSplitContracts AST tests.",
+      "replacement": "EditorSplitAndValidationRobustnessStructuralContractTests (sdk-xunit).",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSplitAndValidationRobustnessStructuralContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.EditorSplitAndValidationRobustnessStructuralContractTests.FoxgloveManagerEditorSplitContracts",
+          "sha256": "c42486fcd733856943f43946ac01f10b22bff95cdfc26484207e511a44645357",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSplitAndValidationRobustnessStructuralContractTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.EditorSplitAndValidationRobustnessStructuralContractTests.ValidationRobustnessContracts",
+          "sha256": "c42486fcd733856943f43946ac01f10b22bff95cdfc26484207e511a44645357",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_53Validation.cs",
+      "validation_flag": "--phase163-53",
+      "class": "A",
+      "base_signature": "0f9d795633d1bc8c2d7973ca1c8a4d2d58cfffc36d815196fc0054e7322f9219",
+      "head_signature": "005c0c61c1e4badd556d93f894108e46414f65b8a591a377738ca405e842a106",
+      "reason": "Option A (Phase 163-53): retained Class A count unchanged (2->2) after removing sibling Class C conjuncts.",
+      "replacement": "EditorSplitAndValidationRobustnessStructuralContractTests (sdk-xunit)."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_53Validation.cs",
+      "validation_flag": "--phase163-53",
+      "class": "HARNESS",
+      "base_signature": "4b5dc3ddbc4fb1cb2d987dc43c8047dfe863307c53be4f40dc842a118ce9854c",
+      "head_signature": "b5c5a048e167d38751d5f730a97e032159464ad0fee3d7ada816aae38397db98",
+      "reason": "Option A (Phase 163-53): bind exact validation harness after retiring 22 Class C assertions.",
+      "replacement": "EditorSplitAndValidationRobustnessStructuralContractTests (sdk-xunit)."
     }
   ],
   "required_behavior_runs": {
@@ -10964,6 +11014,8 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.EditorInspectorAndPanelStructuralContractTests.Phase164_25EditorCachesAndSelectorOwnershipContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.EditorInspectorAndPanelStructuralContractTests.Phase176SubscribeDataAndPublishPanelContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.EditorInspectorAndPanelStructuralContractTests.Phase85PointCloudInspectorAndSmokeSourceContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.EditorSplitAndValidationRobustnessStructuralContractTests.FoxgloveManagerEditorSplitContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.EditorSplitAndValidationRobustnessStructuralContractTests.ValidationRobustnessContracts",
       "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunNativeSubscriptionContractTests.Phase179ScriptMetadataFilesKeepUniqueGuidsAndMonoImporterBlocks",
       "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunNativeSubscriptionContractTests.StopAllBindingsReportsRecoverableTeardownFailureWithoutInterruptingRemainingBindings",
       "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunNativeSubscriptionContractTests.SubscriptionBindingAcceptanceAdmissionAndDiagnosticsContractsHold",
