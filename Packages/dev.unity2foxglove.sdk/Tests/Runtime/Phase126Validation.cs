@@ -36,6 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationRegistry()
         {
+            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             var registrySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             var phase126 = PhaseValidationRegistry.Find(new[] { "--phase126" });
             var phase138b = PhaseValidationRegistry.Find(new[] { "--phase138b" });
@@ -43,7 +44,9 @@ namespace Unity.FoxgloveSDK.Tests
                 ValidationEvidence.None,
                 (combined, item) => combined | item.Evidence);
 
-            Check(registrySource.Contains("CiSafeValidations", StringComparison.Ordinal),
+            Check(program.Contains("--all-ci-safe", StringComparison.Ordinal)
+                  && program.Contains("RunAllCiSafeValidations", StringComparison.Ordinal)
+                  && registrySource.Contains("CiSafeValidations", StringComparison.Ordinal),
                 "126B-1b: the runner exposes an explicit all-CI-safe registry gate");
             var parsedKnown = global::Program.ParseCiSafeKnownFailures("--a  # first\r\n\n# comment only\n--b\n");
             var ratchetProblems = global::Program.EvaluateCiSafeRatchet(
