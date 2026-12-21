@@ -93,6 +93,7 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
         "Scripts.smoke.foxrun.regression_checks.test_atomic_publication",
         "Scripts.smoke.foxrun.regression_checks.test_phase189_component_messagepack_manual",
         "Scripts.smoke.foxrun.regression_checks.test_phase189_component_messagepack_probe",
+        "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts",
         "Scripts.smoke.ros2.regression_checks.test_i10_native_cleanup",
         "Scripts.smoke.ros2.regression_checks.test_i10_phase106_cleanup",
         "Scripts.smoke.ros2.regression_checks.test_i10_phase109_cleanup",
