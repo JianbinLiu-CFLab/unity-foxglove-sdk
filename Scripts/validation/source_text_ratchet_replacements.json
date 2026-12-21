@@ -1293,7 +1293,7 @@
       "validation_flag": "--phase176",
       "class": "HARNESS",
       "base_signature": "8d0a83782f19c248aeb403c3fdbc576875907c17612088204199bcfe54d5f1c5",
-      "head_signature": "29acf1612482b84b4a93de527dde54d59372acf4d3f0118f9df13911852a001d",
+      "head_signature": "29acf1612482b44b4a93de527dde54d59372acf4d3f0118f9df13911852a001d",
       "reason": "Plan 230-P7 cleanup: remove unused private MaskCatalogLifecycleNonCode helper.",
       "replacement": "Mutation-verified behavior coverage: Phase176SubscribeDataAndPublishPanelContracts."
     },
