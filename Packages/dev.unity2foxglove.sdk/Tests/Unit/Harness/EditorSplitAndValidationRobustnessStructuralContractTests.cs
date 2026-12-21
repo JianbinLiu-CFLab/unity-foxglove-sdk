@@ -444,6 +444,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
                 foreach (var disabledToken in SyntaxFactory.ParseTokens(string.Join("\n", filtered)))
                 {
+                    if (disabledToken.IsKind(SyntaxKind.InterpolatedStringToken))
+                    {
+                        var interpolated = SyntaxFactory.ParseExpression(disabledToken.Text);
+                        foreach (var nested in interpolated.DescendantTokens(descendIntoTrivia: false))
+                        {
+                            tokens.Add(nested);
+                        }
+                        continue;
+                    }
                     tokens.Add(disabledToken);
                 }
             }

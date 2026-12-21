@@ -10755,13 +10755,13 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSplitAndValidationRobustnessStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.EditorSplitAndValidationRobustnessStructuralContractTests.FoxgloveManagerEditorSplitContracts",
-          "sha256": "a2d7effa0b2c0595e8b2fd1a532c270d0f8398d943543a29d25578e52440a70c",
+          "sha256": "50da447e0b7e92938469b7344cbd87a3a73ac2d82516371d73ff442be5677ccf",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSplitAndValidationRobustnessStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.EditorSplitAndValidationRobustnessStructuralContractTests.ValidationRobustnessContracts",
-          "sha256": "a2d7effa0b2c0595e8b2fd1a532c270d0f8398d943543a29d25578e52440a70c",
+          "sha256": "50da447e0b7e92938469b7344cbd87a3a73ac2d82516371d73ff442be5677ccf",
           "lane": "sdk-xunit"
         }
       ]
