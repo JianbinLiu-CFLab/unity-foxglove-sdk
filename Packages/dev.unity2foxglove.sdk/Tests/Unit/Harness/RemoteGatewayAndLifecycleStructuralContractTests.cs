@@ -247,6 +247,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer != null
                     && IsStringLiteral(v.Initializer.Value, "127.0.0.1")));
             Assert.Contains(providerFields, f => f.AttributeLists.SelectMany(al => al.Attributes).Any(a => a.Name.ToString() == "SerializeField")
+                && f.AttributeLists.SelectMany(al => al.Attributes).Any(a => a.Name.ToString() == "Min"
+                    && a.ArgumentList != null
+                    && a.ArgumentList.Arguments.Count == 1
+                    && a.ArgumentList.Arguments[0].Expression.ToString() == "1")
                 && f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                 && f.Declaration.Type.ToString() == "int"
                 && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_port"
@@ -294,6 +298,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                     && f.Declaration.Type.ToString() == "FoxRunTransportSessionSnapshot"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_activeFoxRunTransportSession"));
+            var providerIdentifiers = new HashSet<string>(
+                managerProviders.DescendantTokens()
+                    .Where(t => t.IsKind(SyntaxKind.IdentifierToken))
+                    .Select(t => t.ValueText),
+                StringComparer.Ordinal);
+            Assert.DoesNotContain("_ros2BridgeNamespace", providerIdentifiers);
         }
 
         [Fact]
