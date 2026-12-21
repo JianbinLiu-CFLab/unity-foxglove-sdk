@@ -453,6 +453,13 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
                 self.assertIn(token, lits, f"{fn_name} missing literal {token}")
             for call_name in req_calls:
                 self.assertIn(call_name, calls, f"{fn_name} missing call {call_name}")
+        nav_stmts = {ast.unparse(stmt) for stmt in _get_func(mv_tree, "validate_navsatfix").body}
+        for required_stmt in (
+            "latitude = parse_float('NavSatFix echo', output, 'latitude')",
+            "longitude = parse_float('NavSatFix echo', output, 'longitude')",
+            "parse_float('NavSatFix echo', output, 'altitude')",
+        ):
+            self.assertIn(required_stmt, nav_stmts, f"validate_navsatfix missing statement: {required_stmt}")
         summary_contracts = {
             "validate_camera_info_summary": (
                 ("/camera/camera_info", "frame_id", "camera_optical_frame", "width", "height", "k", "r", "p"),
@@ -519,6 +526,16 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
             self.assertEqual(sorted(actual_ifs), sorted(expected_ifs), f"{fn_name} if-guard predicates mismatch")
             for token in req_lits:
                 self.assertIn(token, lits, f"{fn_name} missing literal {token}")
+        cam_loops = [
+            (ast.unparse(n.target), ast.unparse(n.iter))
+            for n in _get_func(mv_tree, "validate_camera_info_summary").body
+            if isinstance(n, ast.For)
+        ]
+        self.assertIn(
+            ("(field, expected_len)", "(('k', 9), ('r', 9), ('p', 12))"),
+            cam_loops,
+            "validate_camera_info_summary must validate k=9, r=9, p=12 lengths",
+        )
 
         launcher_assigns = _assign_targets(launcher)
         self.assertIn("DEFAULT_RVIZ_CONFIG", launcher_assigns)
