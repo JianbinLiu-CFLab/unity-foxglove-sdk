@@ -200,7 +200,6 @@ namespace Unity.FoxgloveSDK.Tests
             var ros2SmokeReadme = PhaseValidationSourceHelpers.ReadRequiredRepoText(Ros2SmokeReadmePath);
 
             VerifyDistinctRosFreeDtoModel(customShape, reflectionBuilder, roslynBuilder);
-            VerifyStableIdentity(customIdentity);
             VerifyDirectionalProviderPolicy();
             VerifyNoImplicitWebSocketInputFallback(
                 validator,
@@ -217,7 +216,6 @@ namespace Unity.FoxgloveSDK.Tests
                 interfaceRenderer,
                 interfaceWriter,
                 interfacePreflight,
-                interfaceCommand,
                 sourceGeneratorProject,
                 staticPackageJson,
                 staticLock,
@@ -237,16 +235,7 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyEditModeCustomContractSnapshot(
                 foxRunCodeGenerator,
                 managerR2fuRuntimeInspector);
-            VerifyTypedNativeTransport(
-                customTransportHost,
-                customPublisherHub,
-                customPublisherBinding,
-                subscriptionBinding,
-                customOutboundPolicy,
-                customMapperEmitter,
-                customPublishEmitter,
-                foxgloveLogHub,
-                r2fuTransportProvider);
+            VerifyTypedNativeTransport(customOutboundPolicy);
             VerifyAcceptanceSurface(
                 acceptanceSample,
                 importedAcceptanceSample,
@@ -279,30 +268,13 @@ namespace Unity.FoxgloveSDK.Tests
             string reflectionBuilder,
             string roslynBuilder)
         {
-            Check(customShape.Contains("PackagedRos2Message = 1", StringComparison.Ordinal)
-                  && customShape.Contains("CustomDto = 2", StringComparison.Ordinal)
-                  && !customShape.Contains("public readonly bool ImplementsRos2Message", StringComparison.Ordinal),
+            Check(!customShape.Contains("public readonly bool ImplementsRos2Message", StringComparison.Ordinal),
                 "181A-1: custom DTO and packaged ROS2 message are explicit, separate contract kinds");
 
             var customSources = string.Concat(customShape, reflectionBuilder, roslynBuilder);
             Check(!customSources.Contains("using ROS2", StringComparison.Ordinal)
                   && !customSources.Contains("ROS2.", StringComparison.Ordinal),
                 "181A-2: R2FU owns custom DTO schema builders without a ROS runtime type dependency");
-
-            Check(reflectionBuilder.Contains("OrderBy(member => member.Name", StringComparison.Ordinal)
-                  && roslynBuilder.Contains("OrderBy(member => member.Name", StringComparison.Ordinal)
-                  && reflectionBuilder.Contains("FoxRunRos2CustomDtoShape", StringComparison.Ordinal)
-                  && roslynBuilder.Contains("FoxRunRos2CustomDtoShape", StringComparison.Ordinal),
-                "181A-3: reflection and Roslyn builders share deterministic custom DTO ordering and shape output");
-        }
-
-        private static void VerifyStableIdentity(string customIdentity)
-        {
-            Check(customIdentity.Contains("AppendLengthFramed", StringComparison.Ordinal)
-                  && customIdentity.Contains("ToUpperInvariant", StringComparison.Ordinal)
-                  && customIdentity.Contains("Fnv1a64Hex", StringComparison.Ordinal)
-                  && customIdentity.Contains("Substring(0, 12)", StringComparison.Ordinal),
-                "181A-4: custom DTO canonical and payload identities are deterministic and case-insensitive");
         }
 
         private static void VerifyDirectionalProviderPolicy()

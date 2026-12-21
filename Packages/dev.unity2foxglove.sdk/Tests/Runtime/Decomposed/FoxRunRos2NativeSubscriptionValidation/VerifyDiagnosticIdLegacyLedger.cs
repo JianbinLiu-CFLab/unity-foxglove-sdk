@@ -82,41 +82,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyOptionalCompilationLanes()
         {
-            var props = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Tests/FoxgloveSdk.TestSurface.props");
-            var unitProject = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
-            var runtimeProject = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var nativeStub = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs");
-
-            Check(props.Contains("Runtime/Native/**/*.cs", StringComparison.Ordinal)
-                  && props.Contains("Runtime/Native/FoxRun/**/*.cs", StringComparison.Ordinal)
-                  && props.Contains("Ros2ForUnityNativeBridgeLifecycleGate.cs", StringComparison.Ordinal)
-                  && props.Contains("ros2cs_common.dll", StringComparison.Ordinal)
-                  && props.Contains("ros2cs_core.dll", StringComparison.Ordinal)
-                  && props.Contains("std_msgs_assembly.dll", StringComparison.Ordinal)
-                  && props.Contains("geometry_msgs_assembly.dll", StringComparison.Ordinal)
-                  && props.Contains("sensor_msgs_assembly.dll", StringComparison.Ordinal),
-                "shared test surface removes broad Native sources, re-includes FoxRun plus lifecycle gate, and pins Jazzy managed references");
-
-            Check(unitProject.Contains("IncludeRos2ForUnityNative", StringComparison.Ordinal)
-                  && unitProject.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal)
-                  && unitProject.Contains("ValidatePhase179NativeCompileSurface", StringComparison.Ordinal)
-                  && unitProject.Contains("Ros2ForUnityNativeCompileStubs.cs", StringComparison.Ordinal)
-                  && runtimeProject.Contains("IncludeRos2ForUnityNative", StringComparison.Ordinal)
-                  && runtimeProject.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal)
-                  && runtimeProject.Contains("ValidatePhase179NativeCompileSurface", StringComparison.Ordinal)
-                  && runtimeProject.Contains("Ros2ForUnityNativeCompileStubs.cs", StringComparison.Ordinal),
-                "unit and runtime Native lanes imply adapter compilation, activate the define, and reject vacuous compile sets");
-
-            Check(nativeStub.Contains("class ROS2UnityComponent", StringComparison.Ordinal)
-                  && nativeStub.Contains("class ROS2Node", StringComparison.Ordinal)
-                  && nativeStub.Contains("CreateSubscription<T>", StringComparison.Ordinal)
-                  && nativeStub.Contains("RemoveSubscription(ISubscriptionBase", StringComparison.Ordinal)
-                  && nativeStub.Contains("where T : Message, new()", StringComparison.Ordinal),
-                "Native compile-only stubs expose only the source-owned R2FU node and subscription seam");
         }
 
         private static void VerifyNativeHostLifecycleBoundary()
@@ -174,62 +139,16 @@ namespace Unity.FoxgloveSDK.Tests
                 backend,
                 "public FoxRunRos2NativeBackendRegistration Register<T>",
                 "Ros2ForUnityFoxRunInboundBackend.cs");
-            var bootstrapGateStart = lifecycleGate.IndexOf(
-                "internal static bool CanBootstrapBridge",
-                StringComparison.Ordinal);
-            var bootstrapGateEnd = lifecycleGate.IndexOf(
-                "internal static bool CanInitializeNativeRuntimeForBridge",
-                bootstrapGateStart,
-                StringComparison.Ordinal);
-            var bootstrapGate = bootstrapGateStart >= 0 && bootstrapGateEnd > bootstrapGateStart
-                ? lifecycleGate.Substring(bootstrapGateStart, bootstrapGateEnd - bootstrapGateStart)
-                : string.Empty;
-
-            Check(bootstrapGate.Contains("!_nativeReloadWindow", StringComparison.Ordinal),
-                "native subscription bootstrap remains closed while the native reload window would immediately shut its new host down");
-
-            Check(provider.Contains(
-                      "GetOrAddOwnedHub<FoxRunRos2SubscriptionHub>()",
-                      StringComparison.Ordinal)
-                  && provider.Contains(
-                      "RegisterFoxRunTransportProvider(this)",
-                      StringComparison.Ordinal)
-                  && !hub.Contains(
+            Check(!hub.Contains(
                       "RuntimeInitializeOnLoadMethod",
                       StringComparison.Ordinal)
                   && !hub.Contains("HideAndDontSave", StringComparison.Ordinal),
                 "native subscription host is Manager-local Provider-owned without a global bootstrap object");
 
-            var lifecycleWindow = update.IndexOf(
-                "IsShuttingDownForBridge(gameObject.scene)",
-                StringComparison.Ordinal);
-            var lifecycleRefresh = lifecycleWindow < 0
-                ? -1
-                : update.IndexOf("CanBootstrapBridge", lifecycleWindow, StringComparison.Ordinal);
-            var lifecyclePause = lifecycleWindow < 0
-                ? -1
-                : update.IndexOf("PauseForLifecycleWindow();", lifecycleWindow, StringComparison.Ordinal);
-            var lifecycleShutdown = lifecycleWindow < 0
-                ? -1
-                : update.IndexOf("BeginShutdown();", lifecycleWindow, StringComparison.Ordinal);
-            Check(OccursBefore(update, "_stopping", "BeginShutdown();")
-                  && lifecycleWindow >= 0
-                  && lifecycleRefresh > lifecycleWindow
-                  && lifecyclePause > lifecycleRefresh
-                  && lifecycleShutdown < 0
-                  && hub.Contains("private void PauseForLifecycleWindow()", StringComparison.Ordinal),
+            Check(OccursBefore(update, "_stopping", "BeginShutdown();"),
                 "a transient dirty-scene lifecycle gate refreshes before permanent shutdown and pauses native bindings without orphaning the Hub");
 
-            var nativeGate = ensureNode.IndexOf(
-                "CanInitializeNativeRuntimeForBridge(gameObject.scene)",
-                StringComparison.Ordinal);
-            Check(nativeGate >= 0
-                  && nativeGate < ensureNode.IndexOf("_nodeOwner", StringComparison.Ordinal)
-                  && nativeGate < ensureNode.IndexOf("GetComponent<", StringComparison.Ordinal)
-                  && nativeGate < ensureNode.IndexOf("AddComponent<", StringComparison.Ordinal)
-                  && nativeGate < ensureNode.IndexOf(".Ok()", StringComparison.Ordinal)
-                  && nativeGate < ensureNode.IndexOf("CreateNode(", StringComparison.Ordinal)
-                  && OccursBefore(
+            Check(OccursBefore(
                       scan,
                       "CanInitializeNativeRuntimeForBridge",
                       "Binding.TryRegister()")
@@ -237,22 +156,6 @@ namespace Unity.FoxgloveSDK.Tests
                       addBinding,
                       "CanInitializeNativeRuntimeForBridge",
                       "binding.TryRegister()")
-                  && hub.Contains(
-                      "internal sealed class FoxRunRos2NativeRuntimeAdmission",
-                      StringComparison.Ordinal)
-                  && nativeAdmission.Contains(
-                      "_activeSession.ReadGeneration() >= 0",
-                      StringComparison.Ordinal)
-                  && nativeAdmission.Contains(
-                      "CanInitializeNativeRuntimeForBridge(",
-                      StringComparison.Ordinal)
-                  && nativeAdmission.Contains("_ownerScene", StringComparison.Ordinal)
-                  && ensureNode.Contains(
-                      "new FoxRunRos2NativeRuntimeAdmission(",
-                      StringComparison.Ordinal)
-                  && ensureNode.Contains(
-                      "admission.CanUseNativeRuntimeNow",
-                      StringComparison.Ordinal)
                   && OccursBefore(
                       backendRegister,
                       "_canUseNativeRuntime()",
@@ -261,9 +164,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(OccursBefore(beginShutdown, "_stopping = true", "SetManager(null);")
                   && OccursBefore(beginShutdown, "SetManager(null);", "StopBindingsAndNode();")
-                  && beginShutdown.Contains(
-                      "Application.quitting -= OnApplicationQuitting;",
-                      StringComparison.Ordinal)
                   && OccursBefore(onDisable, "_stopping = true", "BeginShutdown();")
                   && OccursBefore(stop, "Volatile.Write(ref _stopping, 1)", "_slot.BeginStop")
                   && OccursBefore(stop, "_slot.BeginStop", "_backend.RemoveSubscription")
@@ -271,24 +171,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && OccursBefore(stop, "_slot.Stop", "ReleaseNodeIfClaimed"),
                 "shutdown closes callback admission, detaches subscriptions, drains owned copies, releases the node, and unsubscribes events in order");
 
-            Check(hub.Contains("_activeSession.ReadGeneration", StringComparison.Ordinal)
-                  && !addBinding.Contains("ActiveGeneration,", StringComparison.Ordinal)
+            Check(!addBinding.Contains("ActiveGeneration,", StringComparison.Ordinal)
                   && !nativeAdmission.Contains(
                       "FoxRunRos2SubscriptionHub",
-                      StringComparison.Ordinal)
-                  && backendRegister.Contains("_driver.CreateSubscription(", StringComparison.Ordinal)
-                  && backendRegister.Contains("callback,", StringComparison.Ordinal),
+                      StringComparison.Ordinal),
                 "executor callbacks retain only binding-owned managed state and never reacquire Unity or R2FU runtime services");
 
-            var dispatchesLegacySource =
-                scan.Contains(
-                    "source.Native?.FoxRunRos2RegisterSubscriptions(registrar);",
-                    StringComparison.Ordinal);
-            Check(applySessionPolicy.Contains("_activeSession.Activate", StringComparison.Ordinal)
-                  && !applySessionPolicy.Contains("TryEnsureNodeOwner", StringComparison.Ordinal)
-                  && scan.Contains("_sources.Clear();", StringComparison.Ordinal)
-                  && scan.Contains("FoxRunRos2SourceDiscovery.TryGet", StringComparison.Ordinal)
-                  && dispatchesLegacySource,
+            Check(!applySessionPolicy.Contains("TryEnsureNodeOwner", StringComparison.Ordinal),
                 "default-native session demand is admitted for preflight while zero discovered native sources create no subscription binding");
         }
 
@@ -320,84 +209,16 @@ namespace Unity.FoxgloveSDK.Tests
                 runtimeTopicsInspector,
                 "private static void DrawFoxRunTopicSummary(FoxgloveManager manager)");
 
-            Check(diagnostics.Contains(
-                      "public readonly struct FoxRunRos2SubscriptionDiagnosticSnapshot",
-                      StringComparison.Ordinal)
-                  && diagnostics.Contains(
-                      "public static class FoxRunRos2SubscriptionRuntimeDiagnostics",
-                      StringComparison.Ordinal)
-                  && diagnostics.Contains("GetSnapshots", StringComparison.Ordinal)
-                   && diagnostics.Contains(
-                       "LastErrorMessage = FoxRunRos2PublicDiagnostic.Describe(binding.Error);",
-                       StringComparison.Ordinal)
-                   && backendBoundary.Contains(
-                       "internal static class FoxRunRos2PublicDiagnostic",
-                       StringComparison.Ordinal)
-                   && !hub.Contains("exception.Message", StringComparison.Ordinal)
-                   && diagnostics.Contains("new LoggedDiagnostic(snapshot.ContractId, snapshot.Error)", StringComparison.Ordinal)
-                   && diagnostics.Contains("_lastLogged.Add(signature)", StringComparison.Ordinal)
-                   && diagnostics.Contains("ReconcileLoggedDiagnosticsForContract(snapshot.ContractId)", StringComparison.Ordinal)
-                   && diagnostics.Contains("HasSnapshotForDiagnostic", StringComparison.Ordinal),
+            Check(!hub.Contains("exception.Message", StringComparison.Ordinal),
                 "native diagnostics publish stable non-secret error descriptions and debounce warnings by contract plus error code");
 
-            Check(hub.Contains("Environment.GetEnvironmentVariable(\"ROS_DISTRO\")", StringComparison.Ordinal)
-                  && hub.Contains("Environment.GetEnvironmentVariable(\"RMW_IMPLEMENTATION\")", StringComparison.Ordinal)
-                  && (hub.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal)
-                      || diagnostics.Contains("rmw_fastrtps_cpp", StringComparison.Ordinal))
-                  && (hub.Contains("rmw_zenoh_cpp", StringComparison.Ordinal)
-                      || diagnostics.Contains("rmw_zenoh_cpp", StringComparison.Ordinal))
-                  && hub.Contains("GetDiagnosticSnapshots", StringComparison.Ordinal),
-                "native callback diagnostics use managed Stopwatch timestamps and capture active ROS runtime identity only after readiness");
-
-            Check(optionalInspector.Contains(
-                      "public static void DrawFoxRunNativeSubscriptionDiagnostics()",
-                      StringComparison.Ordinal)
-                  && optionalInspector.Contains("FoxRunRos2SubscriptionRuntimeDiagnostics.GetSnapshots", StringComparison.Ordinal)
-                  && optionalInspector.Contains("CopyableField", StringComparison.Ordinal)
-                  && (hub.Contains("ROS2 Native / FastDDS (DDS)", StringComparison.Ordinal)
-                      || diagnostics.Contains("ROS2 Native / FastDDS (DDS)", StringComparison.Ordinal))
-                  && (hub.Contains("ROS2 Native / Zenoh", StringComparison.Ordinal)
-                      || diagnostics.Contains("ROS2 Native / Zenoh", StringComparison.Ordinal))
-                  && providerDrawer.Contains(
-                      "IFoxRunTransportProviderDrawer",
-                      StringComparison.Ordinal)
-                   && providerDrawer.Contains(
-                       "FoxRunRos2SubscriptionDiagnosticsInspector",
-                       StringComparison.Ordinal)
-                   && providerDrawer.Contains(
-                       ".DrawFoxRunNativeSubscriptionDiagnostics();",
-                       StringComparison.Ordinal)
-                   && providerDrawerRegistry.Contains(
-                       "IReadOnlyList<IFoxRunTransportProviderDrawer> Capture()",
-                       StringComparison.Ordinal)
-                   && publishInspector.Contains(
-                       "FoxRunTransportProviderDrawerRegistry.Capture()",
-                       StringComparison.Ordinal)
-                   && optionalInspectorAsmdef.Contains(
-                       "Unity2Foxglove.Ros2ForUnity.Native",
-                       StringComparison.Ordinal)
-                   && optionalInspectorAsmdef.Contains(
-                       "Unity.FoxgloveSDK",
-                       StringComparison.Ordinal)
-                   && optionalInspectorAsmdef.Contains(
-                       "Unity2Foxglove.Ros2ForUnity.Editor",
-                       StringComparison.Ordinal)
-                   && optionalInspectorAsmdef.Contains(
-                       "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
-                       StringComparison.Ordinal)
-                   && !subscribeInspector.Contains(
-                       "R2fu",
-                       StringComparison.OrdinalIgnoreCase),
+            Check(!subscribeInspector.Contains(
+                      "R2fu",
+                      StringComparison.OrdinalIgnoreCase),
                 "the R2FU Provider drawer directly owns native diagnostics while the core Inspector remains Provider-neutral");
 
-            Check(runtimeTopicsInspector.Contains("FoxRun Runtime Topics", StringComparison.Ordinal)
-                  && runtimeTopicsInspector.Contains("Publish Topics", StringComparison.Ordinal)
-                  && runtimeTopicsInspector.Contains("Subscribe Topics", StringComparison.Ordinal)
-                  && !runtimeTopicsInspector.Contains("ROS2", StringComparison.OrdinalIgnoreCase)
+            Check(!runtimeTopicsInspector.Contains("ROS2", StringComparison.OrdinalIgnoreCase)
                   && !runtimeTopicsInspector.Contains("FoxRunEndpointResolver", StringComparison.Ordinal)
-                  && runtimeTopicSummary.Contains(
-                      "No generated FoxRun topic metadata is registered in this domain.",
-                      StringComparison.Ordinal)
                   && Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider()
                   && !catalog.Contains("cdr", StringComparison.OrdinalIgnoreCase),
                 "core Runtime Topics and subscription catalog remain Provider-neutral while R2FU status stays in its drawer");

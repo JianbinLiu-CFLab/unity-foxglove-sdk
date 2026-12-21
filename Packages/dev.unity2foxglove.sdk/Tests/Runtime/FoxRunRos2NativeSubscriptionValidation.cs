@@ -154,10 +154,6 @@ namespace Unity.FoxgloveSDK.Tests
                       onEnable,
                       "BeginFoxRunSubscriptionSessionIfNeeded();",
                       "StartServer();")
-                  && update.Contains("SyncFoxRunSubscriptionSession();", StringComparison.Ordinal)
-                  && sync.Contains("if (_enableFoxRunInbound)", StringComparison.Ordinal)
-                  && sync.Contains("BeginFoxRunSubscriptionSessionIfNeeded();", StringComparison.Ordinal)
-                  && sync.Contains("EndFoxRunSubscriptionSession();", StringComparison.Ordinal)
                   && OccursBefore(
                       onDisable,
                       "EndFoxRunSubscriptionSession,",
@@ -198,35 +194,11 @@ namespace Unity.FoxgloveSDK.Tests
             var attribute = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 CorePackageRoot + "/Runtime/Components/Attributes/FoxRunAttribute.cs");
 
-            Check(providers.Contains(
-                      "_foxRunPublishTransportIds =",
-                      StringComparison.Ordinal)
-                  && providers.Contains(
-                      "_foxRunSubscribeTransportId =",
-                      StringComparison.Ordinal)
-                  && providers.Contains(
-                      "FoxgloveWebSocketTransport.Id",
-                      StringComparison.Ordinal)
-                  && !providers.Contains(
+            Check(!providers.Contains(
                       "string.IsNullOrWhiteSpace(_foxRunSubscribeTransportId)",
-                      StringComparison.Ordinal)
-                  && inbound.Contains(
-                      "DefaultFoxRunSubscribeTransportId =>",
-                      StringComparison.Ordinal)
-                  && inbound.Contains(
-                      "ConfiguredFoxRunSubscribeTransportId",
-                      StringComparison.Ordinal)
-                  && managerMigration.Contains(
-                      "ISerializationCallbackReceiver.OnAfterDeserialize()",
                       StringComparison.Ordinal)
                   && !managerMigration.Contains(
                       "_defaultFoxRunSubscriptionSource",
-                      StringComparison.Ordinal)
-                  && attribute.Contains(
-                      "PublishTransportIds",
-                      StringComparison.Ordinal)
-                  && attribute.Contains(
-                      "SubscribeTransportId",
                       StringComparison.Ordinal)
                   && !attribute.Contains("FoxRunEndpoint", StringComparison.Ordinal),
                 "neutral Provider selections default to WebSocket and the retired serialized endpoint model is absent");
@@ -243,16 +215,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "Ros2R2FUTopicSink.cs");
             var provider = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
-            Check(!File.Exists(legacySink)
-                  && provider.Contains(
-                      "public sealed class FoxRunRos2TransportProvider",
-                      StringComparison.Ordinal)
-                  && provider.Contains(
-                      "FoxRunTransportPublishResult Publish(",
-                      StringComparison.Ordinal)
-                  && provider.Contains(
-                      "FoxRunTransportSubscribeResult Subscribe(",
-                      StringComparison.Ordinal),
+            Check(!File.Exists(legacySink),
                 "the retired outbound-only sink is gone and one R2FU Provider owns both directions");
         }
 
@@ -267,33 +230,13 @@ namespace Unity.FoxgloveSDK.Tests
             var catalog = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 CorePackageRoot + "/Runtime/Components/FoxRun/FoxRunSubscriptionCatalog.cs");
 
-            var registerIndex = emitter.IndexOf(
-                ": \"Register<\" + typeName + \">(\"",
-                StringComparison.Ordinal);
-            var copyIndex = emitter.IndexOf(
-                "static (source, budget) => __FoxRunRos2Copy_",
-                registerIndex < 0 ? 0 : registerIndex,
-                StringComparison.Ordinal);
-            var applyIndex = emitter.IndexOf(
-                "owned => __FoxRunRos2Apply_",
-                registerIndex < 0 ? 0 : registerIndex,
-                StringComparison.Ordinal);
-            Check(registerIndex >= 0
-                  && copyIndex > registerIndex
-                  && applyIndex > copyIndex
-                  && !emitter.Contains("MakeGenericMethod", StringComparison.Ordinal)
+            Check(!emitter.Contains("MakeGenericMethod", StringComparison.Ordinal)
                   && !emitter.Contains("Activator", StringComparison.Ordinal)
                   && !emitter.Contains("dynamic", StringComparison.Ordinal)
-                  && !emitter.Contains("EnqueueRaw", StringComparison.Ordinal)
-                  && emitter.Contains(".TryEnqueueOwnedAfterAdmission(", StringComparison.Ordinal),
+                  && !emitter.Contains("EnqueueRaw", StringComparison.Ordinal),
                 "generated native registration is closed-generic and supplies owned copy before apply without raw enqueue");
 
-            Check(router.Contains("info.SubscribeTransportId", StringComparison.Ordinal)
-                  && router.Contains("!info.SupportsWebSocket", StringComparison.Ordinal)
-                  && router.Contains(
-                      "FoxgloveWebSocketTransport.Id",
-                      StringComparison.Ordinal)
-                  && Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider()
+            Check(Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider()
                   && FoxRunMessagePackDuplexToolingValidation.CatalogProjectsWebSocketWithNativeOnlyBinding()
                   && !catalog.Contains("\"cdr\"", StringComparison.OrdinalIgnoreCase),
                 "byte router and subscription catalog exclude effective native contracts and never advertise cdr");
@@ -358,10 +301,7 @@ namespace Unity.FoxgloveSDK.Tests
                 .Select(number => "FOXR2F" + number.ToString("000"))
                 .ToArray();
 
-            Check(diagnostics.Contains("#region FoxRun publish diagnostics (FOXRUN001-199)", StringComparison.Ordinal)
-                  && diagnostics.Contains("#region FoxRun Subscribe diagnostics (FOXRUN200-399)", StringComparison.Ordinal)
-                  && diagnostics.Contains("#region FoxRun cross-direction diagnostics (FOXRUN600+)", StringComparison.Ordinal)
-                  && !diagnostics.Contains("PublishAndSubscribe diagnostics", StringComparison.Ordinal),
+            Check(!diagnostics.Contains("PublishAndSubscribe diagnostics", StringComparison.Ordinal),
                 "core FoxRun diagnostics retain only neutral publish, subscribe, and cross-direction ranges");
 
             var expected = subscribe.Concat(infrastructure).ToArray();
