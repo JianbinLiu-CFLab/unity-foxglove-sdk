@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string BuilderCiTestPath = "Scripts/smoke/ros2/regression_checks/test_r2fu_builder_and_ci_contracts.py";
         private const string BuilderCiTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_builder_and_ci_contracts";
-        private const string BuilderCiTestSha256 = "023f165fb8b9548ad5c21049a50c1d02c71b2e27b97ebc077fed862d0b52c1ea";
+        private const string BuilderCiTestSha256 = "d2df0d06eee5f56bc29fe8db23bfff4e3fcd0c493e23c95892e9041b961a5133";
 
         private const string SelectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs";
         private const string InspectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
