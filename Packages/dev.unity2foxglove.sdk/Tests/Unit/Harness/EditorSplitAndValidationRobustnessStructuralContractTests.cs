@@ -128,6 +128,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     Assert.Contains("Unity.FoxgloveSDK.Transport", usings);
                 }
 
+                var codeTokens = CollectActiveAndDisabledTokens(root);
+                var identifierTexts = codeTokens.Where(t => t.IsKind(SyntaxKind.IdentifierToken))
+                    .Select(t => t.ValueText)
+                    .ToList();
+                var stringTexts = codeTokens.Where(t => t.IsKind(SyntaxKind.StringLiteralToken)
+                        || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
+                    .Select(t => t.ValueText)
+                    .ToList();
+
                 var customEditorAttrs = root.DescendantNodes().OfType<AttributeSyntax>()
                     .Where(a =>
                     {
@@ -145,6 +154,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 else
                 {
                     Assert.Empty(customEditorAttrs);
+                    Assert.False(
+                        identifierTexts.Any(t => t == "CustomEditor" || t == "CustomEditorAttribute"),
+                        "CustomEditor token in non-main partial (including disabled branches): " + file);
                 }
 
                 var drawerClasses = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
@@ -157,27 +169,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 else
                 {
                     Assert.Empty(drawerClasses);
-                    var drawerRefs = root.DescendantNodes().OfType<IdentifierNameSyntax>()
-                        .Where(id => id.Identifier.ValueText == "AssetRootDefinitionDrawer")
-                        .ToList();
-                    Assert.Empty(drawerRefs);
+                    Assert.False(
+                        identifierTexts.Any(t => t.IndexOf("AssetRootDefinitionDrawer", StringComparison.Ordinal) >= 0)
+                        || stringTexts.Any(s => s.IndexOf("AssetRootDefinitionDrawer", StringComparison.Ordinal) >= 0),
+                        "AssetRootDefinitionDrawer reference in non-main partial: " + file);
                 }
 
-                var tokenIdentifiers = new HashSet<string>(
-                    root.DescendantTokens()
-                        .Where(t => t.IsKind(SyntaxKind.IdentifierToken))
-                        .Select(t => t.ValueText),
-                    StringComparer.Ordinal);
-                var stringTokens = root.DescendantTokens()
-                    .Where(t => t.IsKind(SyntaxKind.StringLiteralToken)
-                        || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
-                    .Select(t => t.ValueText)
-                    .ToList();
                 foreach (var banned in BannedProviderIdentifiers)
                 {
-                    Assert.DoesNotContain(banned, tokenIdentifiers);
-                    var hasBannedLiteral = stringTokens.Any(s => s.IndexOf(banned, StringComparison.Ordinal) >= 0);
-                    Assert.False(hasBannedLiteral, "Banned provider literal in " + file + ": " + banned);
+                    Assert.False(
+                        identifierTexts.Any(t => t.IndexOf(banned, StringComparison.Ordinal) >= 0),
+                        "Banned provider identifier in " + file + ": " + banned);
+                    Assert.False(
+                        stringTexts.Any(s => s.IndexOf(banned, StringComparison.Ordinal) >= 0),
+                        "Banned provider literal in " + file + ": " + banned);
                 }
             }
 
@@ -415,6 +420,54 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static string RepoPath(string relativePath)
             => Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+
+        private static List<SyntaxToken> CollectActiveAndDisabledTokens(SyntaxNode root)
+        {
+            var tokens = new List<SyntaxToken>();
+            foreach (var token in root.DescendantTokens(descendIntoTrivia: false))
+            {
+                tokens.Add(token);
+            }
+
+            foreach (var trivia in root.DescendantTrivia())
+            {
+                if (!trivia.IsKind(SyntaxKind.DisabledTextTrivia))
+                    continue;
+                var lines = trivia.ToString().Split('\n');
+                var filtered = new List<string>(lines.Length);
+                foreach (var rawLine in lines)
+                {
+                    var trimmed = rawLine.TrimStart();
+                    if (IsPreprocessorDirectiveLine(trimmed))
+                        continue;
+                    filtered.Add(rawLine);
+                }
+                foreach (var disabledToken in SyntaxFactory.ParseTokens(string.Join("\n", filtered)))
+                {
+                    tokens.Add(disabledToken);
+                }
+            }
+            return tokens;
+        }
+
+        private static bool IsPreprocessorDirectiveLine(string trimmed)
+        {
+            if (trimmed.Length < 2 || trimmed[0] != '#')
+                return false;
+            var rest = trimmed.Substring(1).TrimStart();
+            string[] directives = { "if", "elif", "else", "endif", "define", "undef", "region", "endregion", "pragma", "warning", "error", "line" };
+            foreach (var directive in directives)
+            {
+                if (!rest.StartsWith(directive, StringComparison.Ordinal))
+                    continue;
+                if (rest.Length == directive.Length || char.IsWhiteSpace(rest[directive.Length])
+                    || rest[directive.Length] == '(' || rest[directive.Length] == '!')
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         private static SyntaxNode ParseTree(string relativePath, string[] symbols)
         {
