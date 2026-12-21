@@ -61,13 +61,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "UnityEngine.Object.Destroy" && i.ArgumentList.Arguments.Single().ToString() == "_ros2Unity");
             Assert.Contains(ctxRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "DrainPendingCallbacks");
 
-            foreach (var disabledMode in new[] { ParseMode.NoDefine, ParseMode.WindowsEditorNoRos2, ParseMode.WindowsPlayerNoRos2 })
+            foreach (var sampleFile in new[]
+                     {
+                         SamplePath + "/Phase110Ros2ForUnityContextFactory.cs",
+                         SamplePath + "/Phase110Ros2ForUnityContext.cs",
+                         SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs",
+                     })
             {
-                var disabledSmoke = ParseCSharp(SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs", disabledMode);
-                AssertNoIdentifierToken(disabledSmoke, "ROS2");
-                AssertNoIdentifierToken(disabledSmoke, "ROS2UnityComponent");
-                AssertNoIdentifierToken(disabledSmoke, "ROS2Node");
-                AssertNoIdentifierToken(disabledSmoke, "std_msgs");
+                foreach (var disabledMode in new[] { ParseMode.NoDefine, ParseMode.WindowsEditorNoRos2, ParseMode.WindowsPlayerNoRos2 })
+                {
+                    var disabledRoot = ParseCSharp(sampleFile, disabledMode);
+                    foreach (var token in new[] { "ROS2", "ROS2UnityComponent", "ROS2Node", "IPublisher", "ISubscription", "std_msgs", "ros2cs" })
+                        AssertNoIdentifierToken(disabledRoot, token);
+                }
             }
 
             var smokeRoot = ParseCSharp(SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs", ParseMode.WindowsEditor);

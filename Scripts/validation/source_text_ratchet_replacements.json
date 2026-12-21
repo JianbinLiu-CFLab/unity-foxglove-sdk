@@ -1819,7 +1819,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuAdapterAndNativeBridgeStructuralContractTests.cs",
-          "sha256": "725f73ecfb0bce8636dd077d2c28264157ae8671daf24f8435a42b14096ab914",
+          "sha256": "5cd23e161167991ce828788e72caeaf3c270465c4203b8614cb30be66864e071",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuAdapterAndNativeBridgeStructuralContractTests.Phase110ExternalAdapterContracts",
           "lane": "sdk-xunit"
         }
@@ -2663,7 +2663,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuAdapterAndNativeBridgeStructuralContractTests.cs",
-          "sha256": "725f73ecfb0bce8636dd077d2c28264157ae8671daf24f8435a42b14096ab914",
+          "sha256": "5cd23e161167991ce828788e72caeaf3c270465c4203b8614cb30be66864e071",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuAdapterAndNativeBridgeStructuralContractTests.Phase165NativeBridgeHotPathLifecycleContracts",
           "lane": "sdk-xunit"
         }
