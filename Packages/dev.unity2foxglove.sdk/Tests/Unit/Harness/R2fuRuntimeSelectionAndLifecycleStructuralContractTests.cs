@@ -282,7 +282,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && i.ArgumentList.Arguments[1].ToString() == "manifestPath"
                      && i.ArgumentList.Arguments[2].Expression.IsKind(SyntaxKind.NullLiteralExpression));
             AssertInvokedMethod(selector, "BuildRuntimePackageReference");
-            AssertInvokedMethod(selector, "GetRelativePath");
+            var buildRef = GetMethod(selector, "BuildRuntimePackageReference");
+            Assert.Contains(buildRef.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => IsInvokedMethodName(i.Expression, "GetRelativePath")
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[0].Expression.ToString() == "projectPackagesDirectory"
+                     && i.ArgumentList.Arguments[1].Expression.ToString() == "runtimePackageDirectory");
+            Assert.DoesNotContain(selector.DescendantNodes().OfType<LiteralExpressionSyntax>(),
+                l => l.IsKind(SyntaxKind.StringLiteralExpression)
+                     && l.Token.ValueText.Contains("file:../../Packages/", StringComparison.Ordinal));
             Assert.Contains(selector.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition.ToString() == "status.SelectedRuntime == null");
             AssertInvokedMethod(selector, "RestoreProcessEnvironment");
@@ -374,7 +382,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasStringLiteralContaining(selector, ".so");
             AssertHasStringLiteralContaining(selector, ".dylib");
 
-            AssertHasStringLiteralContaining(inspector, "No active runtime");
+            var drawPopup = GetMethod(inspector, "DrawRuntimePopup");
+            Assert.Contains(drawPopup.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                     && a.Left.ToString() == "popupLabels[0]"
+                     && a.Right is LiteralExpressionSyntax literal
+                     && literal.IsKind(SyntaxKind.StringLiteralExpression)
+                     && literal.Token.ValueText == "No active runtime");
+            var runtimeIndexDecl = Assert.Single(drawPopup.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "runtimeIndex");
+            var runtimeIndexCond = Assert.IsType<ConditionalExpressionSyntax>(runtimeIndexDecl.Initializer?.Value);
+            var runtimeIndexEq = Assert.IsType<BinaryExpressionSyntax>(runtimeIndexCond.Condition);
+            Assert.True(runtimeIndexEq.IsKind(SyntaxKind.EqualsExpression));
+            Assert.Equal("popupLabels.Length", runtimeIndexEq.Left.ToString());
+            Assert.Equal("installed.Length", runtimeIndexEq.Right.ToString());
+            Assert.Equal("changedIndex", runtimeIndexCond.WhenTrue.ToString());
+            var adjustedIndex = Assert.IsType<BinaryExpressionSyntax>(runtimeIndexCond.WhenFalse);
+            Assert.True(adjustedIndex.IsKind(SyntaxKind.SubtractExpression));
+            Assert.Equal("changedIndex", adjustedIndex.Left.ToString());
+            Assert.Equal("1", adjustedIndex.Right.ToString());
             var drawRestart = GetMethod(inspector, "DrawRestartStatus");
             AssertInvokedMethodWithArg(drawRestart, "GetRuntimePackageRequiringEditorRestart", "status");
             AssertInvokedMethodWithArg(drawRestart, "GetCommunicationModeRequiringEditorRestart", "status");
@@ -384,12 +410,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression)
                      && a.Left.ToString() == "CompilationPipeline.compilationFinished"
                      && a.Right.ToString() == "OnCompilationFinished");
-            Assert.Contains(guard.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            var beforeReload = GetMethod(guard, "OnBeforeAssemblyReload");
+            var reloadEarlyExit = Assert.Single(beforeReload.DescendantNodes().OfType<IfStatementSyntax>(),
+                s => s.Condition is BinaryExpressionSyntax be
+                     && be.IsKind(SyntaxKind.LogicalAndExpression)
+                     && be.Left is PrefixUnaryExpressionSyntax leftNot
+                     && leftNot.IsKind(SyntaxKind.LogicalNotExpression)
+                     && leftNot.Operand.ToString() == "compilationStartedWhilePlaying"
+                     && be.Right is PrefixUnaryExpressionSyntax rightNot
+                     && rightNot.IsKind(SyntaxKind.LogicalNotExpression)
+                     && rightNot.Operand.ToString() == "EditorApplication.isPlaying");
+            var reloadEarlyExitBlock = Assert.IsType<BlockSyntax>(reloadEarlyExit.Statement);
+            Assert.IsType<ReturnStatementSyntax>(reloadEarlyExitBlock.Statements.Last());
+            var clearCompilationFlag = Assert.Single(beforeReload.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "SessionState.SetBool"
+                     && i.ArgumentList.Arguments.Count == 2
                      && i.ArgumentList.Arguments[0].ToString() == "CompilationStartedWhileR2fuPlayModeKey"
                      && i.ArgumentList.Arguments[1].Expression.IsKind(SyntaxKind.FalseLiteralExpression));
-            AssertHasStringLiteralContaining(guard, "script compilation assembly reload");
-            AssertHasStringLiteralContaining(guard, "assembly reload");
+            Assert.True(reloadEarlyExit.Span.End < clearCompilationFlag.SpanStart);
+            AssertReloadReasonConditional(beforeReload, reloadEarlyExit.Span.End, "RequestNativeRuntimeShutdownBeforeReload");
+            AssertReloadReasonConditional(beforeReload, reloadEarlyExit.Span.End, "StopPlayModeBeforeNativeReload");
             Assert.NotNull(GetMethod(guard, "ScheduleReloadAssembliesUnlock"));
             AssertInvokedMethod(guard, "UnlockReloadAssemblies", receiver: "EditorApplication");
             AssertMemberAccess(guard, "PlayModeStateChange.ExitingPlayMode");
@@ -558,6 +598,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static void AssertHasStringLiteralContaining(SyntaxNode root, string expected)
             => Assert.Contains(root.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText.Contains(expected, StringComparison.Ordinal));
+
+        private static void AssertReloadReasonConditional(SyntaxNode method, int afterPosition, string methodName)
+        {
+            Assert.Contains(method.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.SpanStart > afterPosition
+                     && IsInvokedMethodName(i.Expression, methodName)
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].Expression is ConditionalExpressionSyntax cond
+                     && cond.Condition.ToString() == "compilationStartedWhilePlaying"
+                     && cond.WhenTrue is LiteralExpressionSyntax wt
+                     && wt.IsKind(SyntaxKind.StringLiteralExpression)
+                     && wt.Token.ValueText == "script compilation assembly reload"
+                     && cond.WhenFalse is LiteralExpressionSyntax wf
+                     && wf.IsKind(SyntaxKind.StringLiteralExpression)
+                     && wf.Token.ValueText == "assembly reload");
+        }
 
         private static bool IsInvokedMethodName(ExpressionSyntax expr, string expected) => expr switch
         {

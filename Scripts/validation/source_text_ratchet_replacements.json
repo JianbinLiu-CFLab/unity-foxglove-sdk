@@ -377,7 +377,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeSelectionAndLifecycleStructuralContractTests.cs",
-          "sha256": "6b059e6bbb2bf2c7e99e35dd148bbee2db9878a78dc1c7bd1e2bbfcfc3fea892",
+          "sha256": "dbcc21536e48bea5c8bc46fa449973f996e9ae43e5ae94ed9617a8d6632c3c40",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeSelectionAndLifecycleStructuralContractTests.Phase163_31JazzyRuntimeRefreshContracts",
           "lane": "sdk-xunit"
         }
@@ -403,7 +403,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeSelectionAndLifecycleStructuralContractTests.cs",
-          "sha256": "6b059e6bbb2bf2c7e99e35dd148bbee2db9878a78dc1c7bd1e2bbfcfc3fea892",
+          "sha256": "dbcc21536e48bea5c8bc46fa449973f996e9ae43e5ae94ed9617a8d6632c3c40",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeSelectionAndLifecycleStructuralContractTests.Phase163_32LyricalRuntimeSelectionContracts",
           "lane": "sdk-xunit"
         }
@@ -8132,7 +8132,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeSelectionAndLifecycleStructuralContractTests.cs",
-          "sha256": "6b059e6bbb2bf2c7e99e35dd148bbee2db9878a78dc1c7bd1e2bbfcfc3fea892",
+          "sha256": "dbcc21536e48bea5c8bc46fa449973f996e9ae43e5ae94ed9617a8d6632c3c40",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeSelectionAndLifecycleStructuralContractTests.Phase163_20BridgeAndR2fuBoundaryContracts",
           "lane": "sdk-xunit"
         }
@@ -10099,7 +10099,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuRuntimeSelectionAndLifecycleStructuralContractTests.cs",
-          "sha256": "6b059e6bbb2bf2c7e99e35dd148bbee2db9878a78dc1c7bd1e2bbfcfc3fea892",
+          "sha256": "dbcc21536e48bea5c8bc46fa449973f996e9ae43e5ae94ed9617a8d6632c3c40",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuRuntimeSelectionAndLifecycleStructuralContractTests.Phase163_27RuntimeSelectionAndPlayModeContracts",
           "lane": "sdk-xunit"
         }
