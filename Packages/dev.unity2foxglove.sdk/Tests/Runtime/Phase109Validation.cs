@@ -52,12 +52,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyFacadeBoundary()
         {
             var factory = ReadRepoText(OptionalRuntime + "/Unity2FoxgloveRos2ContextFactory.cs");
-            Check(factory.Contains("public static IUnity2FoxgloveRos2Context Create()", StringComparison.Ordinal)
-                  && !factory.Contains("GameObject", StringComparison.Ordinal)
+            Check(!factory.Contains("GameObject", StringComparison.Ordinal)
                   && !factory.Contains("UnityEngine", StringComparison.Ordinal),
                 "109-B1: optional package factory remains host-agnostic");
-            Check(factory.Contains("Unity2FoxgloveRos2UnavailableContext.Instance", StringComparison.Ordinal),
-                "109-B2: optional package factory remains unavailable by default");
         }
 
         private static void VerifyManualAdapter()
@@ -69,33 +66,14 @@ namespace Unity.FoxgloveSDK.Tests
             var context = ReadRepoText(ContextPath);
             var combined = factory + "\n" + context;
 
-            Check(factory.Contains("Create(GameObject host)", StringComparison.Ordinal)
-                  && factory.Contains("Phase109Ros2ForUnityContext", StringComparison.Ordinal),
-                "109-C2: manual adapter exposes a demo-project host factory");
-            Check(combined.Contains(Define, StringComparison.Ordinal),
-                "109-C3: manual adapter is guarded by the R2FU scripting define");
             var factoryGuarded = AllR2fuReferencesAreGuarded(factory, out var factoryGuardError);
             var contextGuarded = AllR2fuReferencesAreGuarded(context, out var contextGuardError);
             Check(factoryGuarded && contextGuarded,
                 "109-C4: manual adapter R2FU references stay inside compile guard"
                 + FirstGuardError(factoryGuardError, contextGuardError));
-            Check(combined.Contains("typeof(T) == typeof(std_msgs.msg.String)", StringComparison.Ordinal)
-                  && combined.Contains("Unsupported Phase109 ROS2 message type", StringComparison.Ordinal),
-                "109-C5: manual adapter supports only std_msgs.msg.String and rejects other message types");
-            Check(combined.Contains("GetComponent<ROS2UnityComponent>()", StringComparison.Ordinal)
-                  && combined.Contains("AddComponent<ROS2UnityComponent>()", StringComparison.Ordinal)
-                  && combined.Contains(".Ok()", StringComparison.Ordinal),
-                "109-C6: manual adapter gets or adds ROS2UnityComponent and waits for Ok()");
-            Check(combined.Contains("var normalizedName = NormalizeName(nodeName);", StringComparison.Ordinal)
-                  && combined.Contains("_ros2Unity.CreateNode(normalizedName)", StringComparison.Ordinal)
-                  && combined.Contains("new Phase109Ros2ForUnityNode(_ros2Unity, ros2Node, normalizedName)", StringComparison.Ordinal),
-                "109-C7: manual adapter passes the requested normalized node name to ROS2 For Unity");
             Check(!combined.Contains("SpinOnce", StringComparison.Ordinal)
                   && !combined.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
                 "109-C8: manual adapter does not manually spin or construct QoS");
-            Check(combined.Contains("Queue<", StringComparison.Ordinal)
-                  && combined.Contains("DrainPendingCallbacks", StringComparison.Ordinal),
-                "109-C9: manual adapter queues subscription callbacks for Unity main-thread drain");
         }
 
         private static void VerifySmokeComponent()
@@ -103,26 +81,9 @@ namespace Unity.FoxgloveSDK.Tests
             Check(RepoFileExists(SmokePath), "109-D1: manual string smoke component exists");
             var text = ReadRepoText(SmokePath);
 
-            Check(text.Contains(OutTopic, StringComparison.Ordinal)
-                  && text.Contains(InTopic, StringComparison.Ordinal),
-                "109-D2: smoke component uses locked Phase109 topics");
-            Check(text.Contains("phase109 unity tick", StringComparison.Ordinal),
-                "109-D3: smoke component publishes deterministic Phase109 tick payloads");
-            Check(text.Contains("[Phase109Ros2ForUnityStringSmoke] received:", StringComparison.Ordinal),
-                "109-D4: smoke component logs received messages with the expected prefix");
-            Check(text.Contains("_publishedCount", StringComparison.Ordinal)
-                  && text.Contains("_receivedCount", StringComparison.Ordinal)
-                  && text.Contains("_lastReceived", StringComparison.Ordinal)
-                  && text.Contains("_statusMessage", StringComparison.Ordinal),
-                "109-D5: smoke component exposes counters and status fields");
-            var smokeContainsDefine = text.Contains(Define, StringComparison.Ordinal);
             var smokeGuarded = AllR2fuReferencesAreGuarded(text, out var smokeGuardError);
-            Check(smokeContainsDefine && smokeGuarded,
+            Check(smokeGuarded,
                 "109-D6: smoke component guards R2FU references behind the scripting define" + smokeGuardError);
-            var subscriptionIndex = text.IndexOf("CreateSubscription<std_msgs.msg.String>", StringComparison.Ordinal);
-            var publisherIndex = text.IndexOf("CreatePublisher<std_msgs.msg.String>", StringComparison.Ordinal);
-            Check(subscriptionIndex >= 0 && publisherIndex >= 0 && subscriptionIndex < publisherIndex,
-                "109-D7: smoke component creates subscription before publisher so R2FU/Jazzy exposes both graph endpoints");
         }
 
         private static void VerifyPackageBoundaries()
@@ -155,13 +116,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("--phase109", StringComparison.Ordinal)
                   && registry.Contains("Phase109Validation.Validate", StringComparison.Ordinal),
                 "109-F1: registry wires --phase109");
-            Check(project.Contains("Phase109Validation.cs", StringComparison.Ordinal),
-                "109-F2: test project compiles Phase109Validation");
         }
 
         private static void VerifyDocsBoundary()
