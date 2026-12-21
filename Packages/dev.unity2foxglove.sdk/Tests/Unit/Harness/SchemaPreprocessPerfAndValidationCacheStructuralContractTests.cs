@@ -237,6 +237,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && IsStringLiteral(inv.ArgumentList.Arguments[1].Expression, "build")
                 && IsStringLiteral(inv.ArgumentList.Arguments[2].Expression, "performance")
                 && IsStringLiteral(inv.ArgumentList.Arguments[3].Expression, "fixtures"));
+            var runnerMethods = runnerFiles.SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>())
+                .Select(m => m.Identifier.ValueText)
+                .ToHashSet(StringComparer.Ordinal);
             foreach (var methodName in new[]
             {
                 "CreateDataLoaderIndexedFixture",
@@ -246,13 +249,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "ResolveThresholdConfigForMode"
             })
             {
-                Assert.Contains(runnerFiles.SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>()),
-                    m => m.Identifier.ValueText == methodName);
+                Assert.Contains(methodName, runnerMethods);
             }
             Assert.Contains(allCalls, inv => inv.Expression.ToString() == "ApplyThresholds"
                 && inv.ArgumentList.Arguments.Count == 2);
-            Assert.Contains(runnerFiles.SelectMany(r => r.DescendantNodes().OfType<VariableDeclaratorSyntax>()),
-                v => v.Identifier.ValueText == "passPathOk");
+            var runnerVars = runnerFiles.SelectMany(r => r.DescendantNodes().OfType<VariableDeclaratorSyntax>())
+                .Select(v => v.Identifier.ValueText)
+                .ToHashSet(StringComparer.Ordinal);
+            Assert.Contains("passPathOk", runnerVars);
             var runnerProps = runnerFiles.SelectMany(r => r.DescendantNodes().OfType<PropertyDeclarationSyntax>())
                 .Select(p => p.Identifier.ValueText)
                 .Concat(runnerFiles.SelectMany(r => r.DescendantNodes().OfType<AssignmentExpressionSyntax>())
