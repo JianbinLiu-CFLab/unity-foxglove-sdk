@@ -20,10 +20,10 @@ def _parse_ast(path: pathlib.Path) -> ast.Module:
     return ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
 
 
-def _assign_literals(tree: ast.AST) -> dict[str, object]:
-    """Map simple module/body constant assignments to their evaluated literal values."""
+def _assign_literals(tree: ast.Module) -> dict[str, object]:
+    """Map simple module-level constant assignments to their evaluated literal values."""
     values: dict[str, object] = {}
-    for node in ast.walk(tree):
+    for node in tree.body:
         if isinstance(node, ast.Assign):
             try:
                 lit = ast.literal_eval(node.value)
