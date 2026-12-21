@@ -10374,12 +10374,18 @@
       "base_signature": "aea0905e6c8d9f2ee810fe583c67e45c01e5e4e4444ad06d47773e1c4b98d748",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 230-P9: retire 28 Class C checks (28 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts.",
+      "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts, JazzyBuilderSafetyAndValidatorContracts.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
           "sha256": "169a2b79a1c363a1da0eefec60ab6a91e3429fabdcd5cf5560c0835393ec630e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.SchemaPathsAndPlayModePreprocessContracts",
+          "lane": "sdk-xunit"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs",
+          "sha256": "169a2b79a1c363a1da0eefec60ab6a91e3429fabdcd5cf5560c0835393ec630e",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SchemaPreprocessPerfAndValidationCacheStructuralContractTests.JazzyBuilderSafetyAndValidatorContracts",
           "lane": "sdk-xunit"
         }
       ]
@@ -10400,7 +10406,7 @@
       "base_signature": "b83a1bb79925a37626f7a437a399f83e5496dcb60e5f553ab06afa1c2f6a7285",
       "head_signature": "be127fe95df6af4e6004803f3fbbfb8ef95b0e19ee211ea76d61266b40b9d4a0",
       "reason": "Plan 230-P9: bind exact validation harness after retiring 28 Class C checks in place while preserving all 2 Class A and 4 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts."
+      "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts, JazzyBuilderSafetyAndValidatorContracts."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase109Validation.cs",
@@ -10540,7 +10546,7 @@
       "base_signature": "c5c726300a345945b897a6d30be1152635a6850ad0506a8c9a456f74f870be23",
       "head_signature": "c8bc81e8979f43e3edd8f3e2f2ce8fa9156b05f995bac2575122b90c2d838c4b",
       "reason": "Plan 230-P9: SourceGeneratorDllFreshnessIsGated only matches reader naming via its Source* prefix; positive checks moved to Python AST test while keeping the negative Class A check verbatim.",
-      "replacement": "Scripts.smoke.ros2.regression_checks.test_schema_sample_and_r2fu_builder_contracts.SchemaSampleAndR2fuBuilderContractTests.test_schema_and_source_generator_freshness_contracts (SHA-256 bound via SchemaPathsAndPlayModePreprocessContracts)."
+      "replacement": "Scripts.smoke.ros2.regression_checks.test_schema_sample_and_r2fu_builder_contracts.SchemaSampleAndR2fuBuilderContractTests.test_schema_and_source_generator_freshness_contracts (SHA-256 bound via JazzyBuilderSafetyAndValidatorContracts)."
     }
   ],
   "required_behavior_runs": {
