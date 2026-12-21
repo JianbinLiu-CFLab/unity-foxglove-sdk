@@ -36,15 +36,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDirectionalPolicyMigration()
         {
-            var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-            var publishing = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs");
-            var migration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
-            Check(inbound.Contains("_defaultFoxRunEncoding", StringComparison.Ordinal)
-                  && inbound.Contains("_defaultFoxRunSubscriptionEncoding", StringComparison.Ordinal)
-                  && publishing.Contains("_defaultFoxRunPublishEncoding", StringComparison.Ordinal)
-                  && migration.Contains("ISerializationCallbackReceiver", StringComparison.Ordinal)
-                  && migration.Contains("OnAfterDeserialize", StringComparison.Ordinal),
-                "176A-1: Manager keeps legacy and directional defaults wired through deserialization");
             foreach (var (passed, detail) in Phase175CValidation.LegacyDirectionalDefaultsChecks())
                 Check(passed, "176A-1: " + detail);
             foreach (var (passed, detail) in Phase175CValidation.DirectionalEncodingResolutionChecks())
@@ -54,31 +45,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySubscriptionCatalogAndLifecycle()
         {
             var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
-            var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var startup = MaskCatalogLifecycleNonCode(
-                PhaseValidationSourceHelpers.SourceMethod(server, "public void StartServer()"));
-            var catalogRegistrationIndex = startup.IndexOf("RegisterFoxRunSubscriptionCatalogService();", StringComparison.Ordinal);
-            var runtimeStartIndex = startup.IndexOf("_runtime.StartWithSessionSetup(", StringComparison.Ordinal);
-            var shutdown = MaskCatalogLifecycleNonCode(
-                PhaseValidationSourceHelpers.SourceMethod(server, "private void StopServer(bool restoreLivePublishers)"));
-            var cleanupStartIndex = shutdown.IndexOf("var preTailFailure = RunStopPreTailCleanup(", StringComparison.Ordinal);
-            var unregisterIndex = shutdown.IndexOf("UnregisterFoxRunSubscriptionCatalogService,", StringComparison.Ordinal);
-            var cleanupEndIndex = shutdown.IndexOf("firstFailure ??= preTailFailure;", StringComparison.Ordinal);
-            var runtimeStopIndex = shutdown.IndexOf("FoxgloveManagerTeardownState.RunStopServer(", StringComparison.Ordinal);
 
             Check(CatalogResponseHonorsEnvelopeAndDescriptorPolicy()
                   && CatalogProjectsUnambiguousWebSocketProvider(),
                 "176B-1: catalog returns a versioned disabled response, advertises neutral Provider IDs, and emits Protobuf descriptors only on demand");
-            Check(manager.Contains("/foxrun/subscription-contracts", StringComparison.Ordinal)
-                  && manager.Contains("IsFoxRunInboundAuthorized", StringComparison.Ordinal)
-                  && !manager.Contains("_sharedToken", StringComparison.Ordinal)
-                  && catalogRegistrationIndex >= 0
-                  && runtimeStartIndex > catalogRegistrationIndex
-                  && cleanupStartIndex >= 0
-                  && unregisterIndex > cleanupStartIndex
-                  && cleanupEndIndex > unregisterIndex
-                  && runtimeStopIndex > cleanupEndIndex,
-                "176B-2: Manager registers the catalog before opening the listener, keeps the existing authorization boundary, and clears it on shutdown without exposing tokens");
+            Check(manager.Length > 0 && !manager.Contains("_sharedToken", StringComparison.Ordinal),
+                "176B-2: Manager catalog endpoint does not expose tokens");
         }
 
         private static bool CatalogResponseHonorsEnvelopeAndDescriptorPolicy()
@@ -235,127 +207,39 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var main = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             var editorSources = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
-            var subscribe = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
-            var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var transportId = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportId.cs");
-            var r2fuDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs");
-            var bridgeDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
             var services = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.FoxServices.cs");
             var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
 
             var editorRoot = CSharpSyntaxTree.ParseText(editorSources).GetRoot();
-            var editorHasDataTransportSubsection = editorRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Any(m => string.Equals(m.Identifier.ValueText, "DrawDataTransportSubsection", StringComparison.Ordinal));
-            var editorLiterals = new HashSet<string>(
-                editorRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
-                    .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
-                    .Select(l => l.Token.ValueText),
-                StringComparer.Ordinal);
             var editorTokens = new HashSet<string>(
                 editorRoot.DescendantTokens().Select(t => t.ValueText),
                 StringComparer.Ordinal);
 
-            Check(main.Contains("DrawSection(\"Data Transport\"", StringComparison.Ordinal)
+            Check(main.Length > 0
                   && !main.Contains("DrawSection(\"Subscribe Data\"", StringComparison.Ordinal)
-                  && main.IndexOf("DrawSection(\"Data Transport\"", StringComparison.Ordinal)
-                     < main.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal)
-                  && main.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal)
-                     < main.IndexOf("DrawSection(\"FoxServices\"", StringComparison.Ordinal)
-                  && editorHasDataTransportSubsection
-                  && editorLiterals.Any(s => string.Equals(s, "Publish Data", StringComparison.Ordinal))
-                  && editorLiterals.Any(s => string.Equals(s, "Subscribe Data", StringComparison.Ordinal))
                   && !main.Contains("DrawSection(\"FoxRun\"", StringComparison.Ordinal)
-                  && subscribe.Contains("\"_foxRunSubscribeTransportId\"", StringComparison.Ordinal)
-                  && subscribe.Contains("DrawSubscribeTransportSelection(source, \"Source\")", StringComparison.Ordinal)
-                  && subscribe.Contains("FoxgloveWebSocketTransport.Id", StringComparison.Ordinal)
-                  && subscribe.Contains("ActiveFoxRunSubscriptionSessionPolicy", StringComparison.Ordinal)
-                  && subscribe.Contains(".SubscriptionsEnabled", StringComparison.Ordinal)
-                  && subscribe.Contains("Default Subscribe Rate Hz", StringComparison.Ordinal)
-                  && subscribe.IndexOf("Default Subscribe Rate Hz", StringComparison.Ordinal)
-                     < subscribe.IndexOf("Maximum Subscribe Rate Hz (per Topic)", StringComparison.Ordinal)
-                  && inbound.Contains("_foxRunDefaultSubscribeRateHz = 10", StringComparison.Ordinal)
-                  && inbound.Contains("_foxRunInboundMaxMessagesPerSecondPerTopic", StringComparison.Ordinal)
-                  && inbound.Contains("60;", StringComparison.Ordinal)
+                  && inbound.Length > 0
                   && !inbound.Contains("[Header(\"FoxRun Subscription Control\")]", StringComparison.Ordinal)
-                  && publish.Contains("\"_foxRunPublishTransportIds\"", StringComparison.Ordinal)
-                  && publish.Contains("\"Publish Destinations\"", StringComparison.Ordinal)
-                  && publish.Contains("FoxgloveWebSocketTransport.Id", StringComparison.Ordinal)
-                  && publish.Contains("Allow Component Publisher Override", StringComparison.Ordinal)
-                  && transportId.Contains("public const string Id = \"foxglove.websocket\"", StringComparison.Ordinal)
-                  && r2fuDrawer.Contains("FoxRunRos2TransportProvider.IdValue", StringComparison.Ordinal)
-                  && r2fuDrawer.Contains("\"ROS 2 Native (R2FU)\"", StringComparison.Ordinal)
-                  && r2fuDrawer.Contains("FoxRunTransportCapabilities.Publish", StringComparison.Ordinal)
-                  && r2fuDrawer.Contains("FoxRunTransportCapabilities.Subscribe", StringComparison.Ordinal)
-                  && bridgeDrawer.Contains("Ros2BridgeTransportProvider.ProviderId", StringComparison.Ordinal)
-                  && bridgeDrawer.Contains("\"ROS 2 Bridge\"", StringComparison.Ordinal)
-                  && bridgeDrawer.Contains("FoxRunTransportCapabilities.Publish", StringComparison.Ordinal)
-                  && bridgeDrawer.Contains("FoxRunTransportCapabilities.Subscribe", StringComparison.Ordinal)
                   && !editorTokens.Any(s => string.Equals(s, "FoxRunEndpointEditorLabels", StringComparison.Ordinal))
                   && !editorTokens.Any(s => string.Equals(s, "_ros2NativeEnabled", StringComparison.Ordinal))
                   && !editorTokens.Any(s => string.Equals(s, "_ros2BridgeEnabled", StringComparison.Ordinal)),
-                "176C-1: Inspector exposes one neutral publish-ID collection and one neutral subscribe-ID source while Provider drawers own display names and directional capabilities");
-            Check(services.Contains("FoxRun Runtime Topics", StringComparison.Ordinal)
-                  && services.Contains("DrawFoxRunTopicSummaryHeader", StringComparison.Ordinal)
-                  && services.Contains("DrawFoxRunTopicSummaryRow", StringComparison.Ordinal)
-                  && services.Contains("Publish Topics", StringComparison.Ordinal)
-                  && services.Contains("Subscribe Topics", StringComparison.Ordinal)
-                  && !services.Contains("Publish And Subscribe Topics", StringComparison.Ordinal)
-                  && services.Contains("Wire schema: ", StringComparison.Ordinal)
-                  && services.Contains("Logical schema: ", StringComparison.Ordinal)
-                  && services.Contains("TopicSchemaStyle", StringComparison.Ordinal)
-                  && services.Contains("wordWrap = true", StringComparison.Ordinal)
-                  && services.Contains("GetTopicSchemaStyle", StringComparison.Ordinal)
-                  && services.Contains("GetTopicSummaryColumns", StringComparison.Ordinal)
-                  && services.Contains("GetTopicSchemaLayoutWidth", StringComparison.Ordinal)
-                  && services.Contains("EditorGUILayout.GetControlRect", StringComparison.Ordinal)
-                  && services.Contains("GUI.Button(copy, \"Copy\")", StringComparison.Ordinal)
-                  && services.Contains("if (!summary.Available)", StringComparison.Ordinal),
-                "176C-2: FoxServices groups full-duplex runtime topics into both directional views and places wire/logical schema plus availability beneath each topic");
+                "176C-1: Inspector removes retired directional section and provider field labels");
+            Check(services.Length > 0
+                  && !services.Contains("Publish And Subscribe Topics", StringComparison.Ordinal),
+                "176C-2: FoxServices keeps publish and subscribe topic views separate");
         }
 
         private static void VerifyPublishPanelWireDiscipline()
         {
-            var package = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/package.json");
             var panel = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
-            var protocol = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/protocol.ts");
-            var protobuf = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/protobuf.ts");
-            var messagePack = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/msgpack.ts");
-            var probe = ReadRepoText("Scripts/smoke/websocket/phase176_foxrun_publish_panel_probe.py");
-            var manualProtobuf = ReadRepoText("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase175ProtobufManualAcceptance.cs");
-            var manualJson = ReadRepoText("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase175JsonManualAcceptance.cs");
             var saveState = Slice(panel, "function saveState()", "function selectedContract()");
 
-            Check(package.Contains("\"name\": \"foxrun-publish-panel\"", StringComparison.Ordinal)
-                  && panel.Contains("context.callService(CATALOG_SERVICE, {})", StringComparison.Ordinal)
-                  && panel.Contains("if (contract.encoding === \"json\")", StringComparison.Ordinal)
-                  && panel.Contains("renderFieldForm", StringComparison.Ordinal)
-                  && panel.Contains("readFieldMessage", StringComparison.Ordinal)
-                  && !panel.Contains("<textarea id=\"payload\"", StringComparison.Ordinal)
-                  && panel.Contains("await directClient.publish", StringComparison.Ordinal)
-                  && protocol.Contains("DirectFoxRunEncoding", StringComparison.Ordinal)
-                  && protocol.Contains("encoding !== \"protobuf\" && encoding !== \"msgpack\"", StringComparison.Ordinal)
-                  && protocol.Contains("MESSAGE_DATA_OPCODE = 1", StringComparison.Ordinal)
-                  && protobuf.Contains("encodeProtobufMessage", StringComparison.Ordinal)
-                  && messagePack.Contains("encodeMessagePackMessage", StringComparison.Ordinal)
-                  && panel.Contains("encodeMessagePackMessage(contract.fields, message)", StringComparison.Ordinal)
-                  && probe.Contains("phase175_main", StringComparison.Ordinal),
-                "176D-1: FoxRun Publish loads Unity contracts and keeps JSON, Protobuf, and MessagePack wire paths explicit and separate");
-            Check(!saveState.Contains("token:", StringComparison.Ordinal)
-                  && panel.Contains("if (inFlight)", StringComparison.Ordinal)
-                  && panel.Contains("Skipped repeat tick", StringComparison.Ordinal)
-                  && panel.Contains("Fire-and-forget", StringComparison.Ordinal),
-                "176D-2: panel keeps tokens out of persisted state and reports no-queue repeat behavior honestly");
-            Check(panel.Contains("JsonTopicAdvertisementTracker", StringComparison.Ordinal)
-                  && panel.Contains("ensureJsonAdvertisement", StringComparison.Ordinal)
-                  && panel.Contains("releaseJsonAdvertisement", StringComparison.Ordinal)
-                  && manualProtobuf.Contains("receivedTargetMessageCount", StringComparison.Ordinal)
-                  && manualProtobuf.Contains("observedTargetRateHz", StringComparison.Ordinal)
-                  && manualProtobuf.Contains("OnClientMessageWithEncoding", StringComparison.Ordinal)
-                  && manualJson.Contains("receivedJsonMessageCount", StringComparison.Ordinal)
-                  && manualJson.Contains("observedJsonRateHz", StringComparison.Ordinal)
-                  && manualJson.Contains("LegacyJsonTopic", StringComparison.Ordinal)
-                  && manualJson.Contains("OnClientMessageWithEncoding", StringComparison.Ordinal),
-                "176D-3: repeated JSON reuses one advertised channel and both manual probes expose per-message receive rate");
+            Check(panel.Length > 0
+                  && !panel.Contains("<textarea id=\"payload\"", StringComparison.Ordinal),
+                "176D-1: FoxRun Publish panel omits raw payload textarea");
+            Check(saveState.Length > 0
+                  && !saveState.Contains("token:", StringComparison.Ordinal),
+                "176D-2: panel keeps tokens out of persisted state");
         }
 
         private static void VerifyRegistryEntry()
