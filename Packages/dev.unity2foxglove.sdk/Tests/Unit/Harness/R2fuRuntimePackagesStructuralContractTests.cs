@@ -105,6 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(selectorManifest.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "HasNativeLibrary"
                     && inv.ArgumentList.Arguments.Count == 2
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "pluginRoot"
                     && IsStringLiteral(inv.ArgumentList.Arguments[1].Expression, "rmw_zenoh_cpp"));
 
             Assert.Contains("GetRmwImplementationForCommunicationMode", sessionIds);
@@ -131,9 +132,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RequireLiteralPresent(CollectStrings(guard), "native ROS2/RMW DLLs cannot be safely unloaded during Play Mode");
 
             var inspector = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelectorInspector.cs", R2fuEditorSymbols);
+            var drawModePopup = RequireMethod(inspector, "DrawCommunicationModePopup");
+            Assert.Contains(drawModePopup.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "Ros2ForUnityRuntimeSelection.GetCommunicationModeIds"
+                    && inv.ArgumentList.Arguments.Count == 1
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "selectedRuntime");
+            Assert.Contains(drawModePopup.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "Ros2ForUnityRuntimeSelection.GetCommunicationModeLabels"
+                    && inv.ArgumentList.Arguments.Count == 1
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "selectedRuntime");
             var inspectorIds = CollectIdentifiers(inspector);
-            Assert.Contains("GetCommunicationModeIds", inspectorIds);
-            Assert.Contains("GetCommunicationModeLabels", inspectorIds);
             Assert.Contains("GetCommunicationModeRequiringEditorRestart", inspectorIds);
             AssertMemberAccess(inspector, "EditorApplication", "isPlayingOrWillChangePlaymode");
             var inspectorStrings = CollectStrings(inspector);
