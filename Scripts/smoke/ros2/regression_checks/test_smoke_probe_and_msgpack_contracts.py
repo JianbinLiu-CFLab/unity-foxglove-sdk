@@ -14,11 +14,13 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 
 
 def _parse_python(relative_path: str) -> ast.Module:
+    """Parse a repository-relative Python file into an AST module."""
     path = REPO_ROOT / relative_path
     return ast.parse(path.read_text(encoding="utf-8"), filename=relative_path)
 
 
 def _assignments(module: ast.Module) -> dict[str, ast.expr]:
+    """Collect simple variable assignments and annotated assignments by name."""
     result: dict[str, ast.expr] = {}
     for node in ast.walk(module):
         if isinstance(node, ast.Assign):
@@ -31,10 +33,12 @@ def _assignments(module: ast.Module) -> dict[str, ast.expr]:
 
 
 def _const_value(node: ast.expr | None):
+    """Return the Python value of an AST constant node, or None."""
     return node.value if isinstance(node, ast.Constant) else None
 
 
 def _all_string_constants(module: ast.Module) -> set[str]:
+    """Collect all string literal constant values inside an AST module."""
     return {
         node.value
         for node in ast.walk(module)
@@ -43,6 +47,7 @@ def _all_string_constants(module: ast.Module) -> set[str]:
 
 
 def _find_function(module: ast.Module, name: str) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
+    """Return the first sync or async function matching the given name."""
     for node in ast.walk(module):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name:
             return node
@@ -50,6 +55,7 @@ def _find_function(module: ast.Module, name: str) -> ast.FunctionDef | ast.Async
 
 
 def _load_module(module_name: str, relative_path: str, stub_modules: dict[str, types.ModuleType] | None = None):
+    """Load a Python module from a repository-relative path with optional module stubs."""
     path = REPO_ROOT / relative_path
     spec = importlib.util.spec_from_file_location(module_name, path)
     if spec is None or spec.loader is None:
@@ -74,6 +80,7 @@ def _load_module(module_name: str, relative_path: str, stub_modules: dict[str, t
 
 
 def _call_name(node: ast.Call) -> str:
+    """Extract the invoked function or attribute name from an AST call node."""
     if isinstance(node.func, ast.Name):
         return node.func.id
     if isinstance(node.func, ast.Attribute):
@@ -85,6 +92,7 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
     """AST checks replacing Phase 88, Phase 168, and Phase 134-29 Python source checks."""
 
     def test_compressed_draco_probe_contracts(self) -> None:
+        """Verify compressed Draco point-cloud probe protocol and CLI contracts."""
         proto = _parse_python("Scripts/smoke/websocket/compressed_pointcloud_draco_probe/protocol_surface.py")
         proto_assign = _assignments(proto)
         self.assertEqual("/unity/point_cloud_draco", _const_value(proto_assign.get("DEFAULT_TOPIC")))
@@ -147,6 +155,7 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
         self.assertIn("measurement.malformed_payload_count > 0 and (not args.allow_malformed_payloads)", if_tests)
 
     def test_compressed_pointcloud_mcap_inspector_contracts(self) -> None:
+        """Verify compressed point-cloud MCAP inspector contracts."""
         mod = _parse_python("Scripts/smoke/mcap/compressed_pointcloud_mcap_inspect.py")
         assign = _assignments(mod)
         self.assertEqual("/unity/point_cloud", _const_value(assign.get("RAW_TOPIC")))
@@ -166,6 +175,7 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
         self.assertIn("schema_encoding == 'protobuf'", comparisons)
 
     def test_msgpack_live_probe_contracts(self) -> None:
+        """Verify Phase 168 MsgPack live probe validation and CLI contracts."""
         proto = _parse_python("Scripts/smoke/websocket/phase168_msgpack_live_probe/protocol_surface.py")
         proto_assign = _assignments(proto)
         self.assertEqual("/phase168/msgpack_smoke", _const_value(proto_assign.get("DEFAULT_TOPIC")))
@@ -182,6 +192,7 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
         self.assertIn("--self-test", _all_string_constants(cli))
 
     def test_core_smoke_script_hardening_contracts(self) -> None:
+        """Verify WebSocket, QoS, asset, and slow-camera smoke script contracts."""
         tf_mod = _parse_python("Scripts/smoke/websocket/tf_websocket_smoke.py")
         tf_assign = _assignments(tf_mod)
         self.assertEqual("/tf", _const_value(tf_assign.get("DEFAULT_TOPIC")))
