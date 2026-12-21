@@ -203,6 +203,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var discoveryTree = ParseTree(AdapterRoot + "/Editor/Ros2ForUnityCustomTypesupportDiscovery.cs", R2fuEditorSymbols);
             Assert.Contains("InvalidateCache", CollectMethodNames(discoveryTree));
+            Assert.DoesNotContain(discoveryTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "Client.Resolve");
 
             var inspectorTree = ParseTree(AdapterRoot + "/Editor/FoxRunRos2CustomTypesupportInspector.cs", R2fuEditorSymbols);
             var inspectorStrings = CollectStringLiterals(inspectorTree);
@@ -248,6 +250,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c => c.Type.ToString() == "InvalidOperationException");
             Assert.Contains(inspectorTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Ros2ForUnityEditorDiagnostics.ReportSelectorFailure");
+            Assert.DoesNotContain("PendingAddOnByProject", inspectorIds);
+            Assert.DoesNotContain("packages-lock.json", inspectorStrings);
 
             var drawerTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRunR2fuProviderDrawer.cs", R2fuEditorSymbols);
             var drawerIds = CollectIdentifiers(drawerTree);
@@ -452,6 +456,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(id, accIds);
             }
             Assert.Contains("InputPort", CollectPropertyNames(accEditor));
+            var emitMarker = FindMethod(accEditor, "EmitMarker");
+            var markerFieldsVar = emitMarker.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .FirstOrDefault(v => v.Identifier.ValueText == "markerFields" && v.Initializer != null);
+            Assert.NotNull(markerFieldsVar);
+            Assert.True(SyntaxFactory.AreEquivalent(
+                markerFieldsVar.Initializer.Value,
+                SyntaxFactory.ParseExpression("boundedFields + \" token=\" + SanitizeToken(_runToken)")));
+            Assert.Contains(emitMarker.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "Debug.Log"
+                    && inv.ArgumentList.Arguments.Count == 2
+                    && SyntaxFactory.AreEquivalent(
+                        inv.ArgumentList.Arguments[0].Expression,
+                        SyntaxFactory.ParseExpression("marker + \" \" + markerFields"))
+                    && inv.ArgumentList.Arguments[1].Expression.IsKind(SyntaxKind.ThisExpression));
+            Assert.DoesNotContain(accEditor.DescendantNodes().OfType<UsingDirectiveSyntax>(),
+                u => u.Name.ToString() == "ROS2" || u.Name.ToString().StartsWith("ROS2.", StringComparison.Ordinal));
             Assert.Contains(accNoCustom.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString() == "Phase181State"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_inputPort")
@@ -500,6 +520,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("Exit", probeIds);
             Assert.Contains("PHASE181_CUSTOM_ROS2_SAME_ORIGIN_DROPPED", CollectStringLiterals(batchProbe));
             Assert.Contains("PHASE181_BATCH_CUSTOM_ROS2_PROBE_PLAY_RETRY", CollectStringLiterals(batchProbe));
+            Assert.DoesNotContain(batchProbe.DescendantNodes().OfType<UsingDirectiveSyntax>(),
+                u => u.Name.ToString() == "ROS2" || u.Name.ToString().StartsWith("ROS2.", StringComparison.Ordinal));
 
             var pluginBuilder = ParseTree("Unity2Foxglove/Assets/Editor/Phase181TypesupportPluginImporterBuilder.cs", R2fuEditorSymbols);
             var genImporter = FindMethod(pluginBuilder, "GeneratePluginImporter");
