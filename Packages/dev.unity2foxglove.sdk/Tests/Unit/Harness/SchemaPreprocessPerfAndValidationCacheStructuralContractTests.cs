@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ProbeTestPath = "Scripts/smoke/ros2/regression_checks/test_schema_sample_and_r2fu_builder_contracts.py";
         private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_sample_and_r2fu_builder_contracts";
-        private const string ProbeTestSha256 = "1b0bd58a7cff421e32a8973270ad07c74e20b2987fe9bed6dde1bd86904b939a";
+        private const string ProbeTestSha256 = "11594ddeac10fdd7e4cd5eb8f525ef1d65e6420ef31b627f4e15b22e3c6c8530";
 
         [Fact]
         public void SchemaPathsAndPlayModePreprocessContracts()

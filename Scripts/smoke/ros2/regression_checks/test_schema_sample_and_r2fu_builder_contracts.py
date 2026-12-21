@@ -3,7 +3,11 @@
 """AST structural contracts for schema freshness, sample sync, smoke waits, and R2FU builders."""
 
 import ast
+import importlib.util
+import os
 import pathlib
+import sys
+import tempfile
 import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
@@ -94,7 +98,7 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
 
         il2cpp_cli = _parse_python("Scripts/unity_build/unity_il2cpp/parts/cli.py")
         preflight_calls = [
-            n.lineno
+            n
             for n in ast.walk(il2cpp_cli)
             if isinstance(n, ast.Assign)
             and any(isinstance(t, ast.Name) and t.id == "generated_failures" for t in n.targets)
@@ -107,7 +111,16 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
             if isinstance(n, ast.If) and ast.unparse(n.test) == "args.dry_run"
         ]
         self.assertTrue(preflight_calls and dry_run_ifs)
-        self.assertLess(min(preflight_calls), min(dry_run_ifs))
+        self.assertTrue(
+            any(
+                len(n.value.args) == 1
+                and not n.value.keywords
+                and ast.unparse(n.value.args[0]) == "root"
+                for n in preflight_calls
+            ),
+            "validate_generated_artifacts must receive the repo root argument",
+        )
+        self.assertLess(min(n.lineno for n in preflight_calls), min(dry_run_ifs))
 
         rel_tests = _parse_python("Scripts/release/regression_checks/test_release_tooling/unity_il2cpp_tests_part_1.py")
         self.assertIsNotNone(_find_function(rel_tests, "test_generated_artifact_preflight_reports_missing_files"))
@@ -220,6 +233,26 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
         )
         self.assertTrue(any(isinstance(n, ast.Return) for n in ast.walk(write_fn)))
 
+        builder_path = REPO_ROOT / "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py"
+        spec = importlib.util.spec_from_file_location("_p9_jazzy_builder_check", builder_path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        builder = importlib.util.module_from_spec(spec)
+        sys.modules["_p9_jazzy_builder_check"] = builder
+        try:
+            spec.loader.exec_module(builder)
+        finally:
+            sys.modules.pop("_p9_jazzy_builder_check", None)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            target = pathlib.Path(temp_dir) / "sample.txt"
+            target.write_text("alpha\n", encoding="utf-8", newline="\n")
+            old_ns = target.stat().st_mtime_ns - 10_000_000_000
+            os.utime(target, ns=(old_ns, old_ns))
+            builder.write_text(target, "alpha")
+            self.assertEqual(old_ns, target.stat().st_mtime_ns)
+            builder.write_text(target, "beta")
+            self.assertEqual("beta\n", target.read_text(encoding="utf-8"))
+
         self.assertTrue(
             any(
                 isinstance(n, ast.Call)
@@ -276,6 +309,23 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
         self.assertIsNotNone(slip_fn)
         self.assertIn("Ros2ForUnity/../escape.txt", _all_string_constants(slip_fn))
         self.assertIn("escape.txt", _all_string_constants(slip_fn))
+        self.assertTrue(
+            any(
+                isinstance(n, ast.With)
+                and any(ast.unparse(item.context_expr) == "self.assertRaises(ValueError)" for item in n.items)
+                and any(
+                    isinstance(inner, ast.Call) and ast.unparse(inner) == "self.builder.extract_runtime(paths)"
+                    for stmt in n.body
+                    for inner in ast.walk(stmt)
+                )
+                for n in ast.walk(slip_fn)
+            ),
+            "test_extract_runtime_rejects_zip_slip_entries must assert ValueError around extract_runtime(paths)",
+        )
+        self.assertIn(
+            "self.assertFalse((root / 'escape.txt').exists())",
+            [ast.unparse(n) for n in ast.walk(slip_fn) if isinstance(n, ast.Call)],
+        )
         valid_fn = _find_function(builder_tests, "test_extract_runtime_keeps_valid_entries_under_runtime_root")
         self.assertIsNotNone(valid_fn)
         self.assertIn("Ros2ForUnity/Scripts/ROS2ForUnity.cs", _all_string_constants(valid_fn))

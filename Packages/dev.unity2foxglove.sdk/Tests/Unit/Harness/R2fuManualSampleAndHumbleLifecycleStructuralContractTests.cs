@@ -105,7 +105,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var p132 = ParseCSharp(
                     "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Phase132StandardMessagesSmoke.cs",
                     symbols);
-                Assert.Contains(p132.DescendantNodes().OfType<IfStatementSyntax>(),
+                var createStamp = GetMethod(p132, "CreateStamp");
+                var nanosDecl = Assert.Single(createStamp.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                    v => v.Identifier.ValueText == "nanos");
+                Assert.Equal("(uint)Math.Max(0d, Math.Round(fractional * 1000000000d))", nanosDecl.Initializer?.Value.ToString());
+                Assert.Contains(createStamp.DescendantNodes().OfType<IfStatementSyntax>(),
                     s => s.Condition is BinaryExpressionSyntax b
                         && b.Kind() == SyntaxKind.GreaterThanOrEqualExpression
                         && b.Left.ToString() == "nanos"
@@ -116,7 +120,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             .Any(a => a.Kind() == SyntaxKind.SubtractAssignmentExpression
                                 && a.Left.ToString() == "nanos"
                                 && a.Right.ToString() == "1000000000u"));
-                Assert.Contains(p132.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                Assert.Contains(createStamp.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                     a => a.Left.ToString() == "nanosec" && a.Right.ToString() == "nanos");
 
                 var cleanup = GetMethod(p132, "CleanupRuntime");
@@ -139,12 +143,34 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var p130 = ParseCSharp(
                     "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Phase130MarkerArrayMessageBuilder.cs",
                     symbols);
+                var buildAdd = GetMethod(p130, "BuildAddOrModify");
+                Assert.Contains(buildAdd.ParameterList.Parameters,
+                    p => p.Identifier.ValueText == "frameId" && p.Default?.Value.ToString() == "DefaultFrameId");
+                Assert.Contains(buildAdd.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    inv => inv.Expression.ToString() == "CreateAddOrModifyMarker"
+                        && inv.ArgumentList.Arguments.Count == 7
+                        && inv.ArgumentList.Arguments[6].Expression.ToString() == "frameId");
+                var createAdd = GetMethod(p130, "CreateAddOrModifyMarker");
+                Assert.Contains(createAdd.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                    a => a.Left.ToString() == "Header" && a.Right.ToString() == "CreateHeader(sec, nanosec, frameId)");
+                var buildDelete = GetMethod(p130, "BuildDelete");
+                Assert.Contains(buildDelete.ParameterList.Parameters,
+                    p => p.Identifier.ValueText == "frameId" && p.Default?.Value.ToString() == "DefaultFrameId");
+                Assert.Contains(buildDelete.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    inv => inv.Expression.ToString() == "CreateBaseMarker"
+                        && inv.ArgumentList.Arguments.Count == 6
+                        && inv.ArgumentList.Arguments[5].Expression.ToString() == "frameId");
+                var createBase = GetMethod(p130, "CreateBaseMarker");
+                Assert.Contains(createBase.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                    a => a.Left.ToString() == "Header" && a.Right.ToString() == "CreateHeader(sec, nanosec, frameId)");
                 var buildDeleteAll = GetMethod(p130, "BuildDeleteAll");
                 Assert.Equal(2, buildDeleteAll.ParameterList.Parameters.Count);
                 Assert.Contains(buildDeleteAll.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                     inv => inv.Expression.ToString() == "CreateDeleteAllMarker"
                         && inv.ArgumentList.Arguments.Count == 2);
                 var createDeleteAll = GetMethod(p130, "CreateDeleteAllMarker");
+                Assert.Contains(createDeleteAll.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                    a => a.Left.ToString() == "Header" && a.Right.ToString() == "CreateHeader(sec, nanosec)");
                 Assert.Contains(createDeleteAll.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                     a => a.Left.ToString() == "Ns" && a.Right.ToString() == "string.Empty");
                 Assert.Contains(createDeleteAll.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
