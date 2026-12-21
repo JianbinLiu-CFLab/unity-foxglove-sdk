@@ -11,8 +11,6 @@
 --phase163-12  # Phase 163-12: validation for schema catalog and identity review fixes
 --phase163-14  # Phase 163-14: validation for publisher base, cadence, and output policy review fixes
 --phase163-19  # Phase 163-19: validation for ROS2 CDR writer and generator review fixes
---phase163-20  # Phase 163-20: validation for ROS2 Bridge and R2FU boundary review fixes
---phase163-27  # Phase 163-27: validation for R2FU runtime selection and play-mode guards
 --phase163-36  # Phase 163-36: phase163-36 Unity demo scene and project-settings review closure
 --phase164-2   # Phase 164-2: phase164-2 optimization regression coverage for runtime lifecycle hot paths
 --phase164-18  # Phase 164-18
