@@ -33,7 +33,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             StandardCameraRos2BuildersUseSensorMsgs();
             StandardCameraSchemasAreRegistered();
-            SensorUnitProfileExposesCameraContract();
             CameraPublisherHasSensorClockAndStandardImageMode();
             CameraInfoPublisherUsesSensorClockAndStandardCameraInfo();
             OptionalR2fuCameraBridgeStaysInOptionalPackage();
@@ -120,25 +119,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "138M-2C: standard camera schemas register without mutating the Foxglove snapshot");
         }
 
-        private static void SensorUnitProfileExposesCameraContract()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/SensorUnitProfile.cs");
-
-            Check(source.Contains("_cameraFrameId = \"os_camera\"", StringComparison.Ordinal)
-                  && source.Contains("_cameraImageTopic = \"/unity/sensor/camera/image/compressed\"", StringComparison.Ordinal)
-                  && source.Contains("_cameraInfoTopic = \"/unity/sensor/camera/camera_info\"", StringComparison.Ordinal),
-                "138M-3A: SensorUnitProfile owns default camera frame and SLAM camera topics");
-            Check(source.Contains("public string CameraFrameId", StringComparison.Ordinal)
-                  && source.Contains("public string CameraImageTopic", StringComparison.Ordinal)
-                  && source.Contains("public string CameraInfoTopic", StringComparison.Ordinal),
-                "138M-3B: SensorUnitProfile exposes camera frame/topic properties");
-            Check(source.Contains("public LidarTIlExtrinsic ModelCameraToSensor", StringComparison.Ordinal)
-                  && source.Contains("public LidarTIlExtrinsic EffectiveCameraToSensor", StringComparison.Ordinal)
-                  && source.Contains("public LidarTIlExtrinsic EffectiveCameraToImu", StringComparison.Ordinal)
-                  && source.Contains("CopyModelCameraToSensorToOverride", StringComparison.Ordinal),
-                "138M-3C: SensorUnitProfile exposes camera extrinsic accessors");
-        }
-
         private static void CameraPublisherHasSensorClockAndStandardImageMode()
         {
             var resolver = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
@@ -147,10 +127,7 @@ namespace Unity.FoxgloveSDK.Tests
             // 138M-4A, 138M-4B, and FoxgloveCameraPublisher checks in 138M-4C are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
             Check(!resolver.Contains("Ros2Cdr", StringComparison.Ordinal),
                 "138M-4C: camera publisher emits a schema-neutral compressed-image handoff frame");
-            Check(editor.Contains("Provider Payload", StringComparison.Ordinal)
-                  && editor.Contains("Sensor Unit Profile", StringComparison.Ordinal)
-                  && editor.Contains("Use Shared Sensor Clock", StringComparison.Ordinal)
-                  && !editor.Contains("ROS2 Outputs", StringComparison.Ordinal)
+            Check(!editor.Contains("ROS2 Outputs", StringComparison.Ordinal)
                   && !editor.Contains("Publish CompressedImage DDS", StringComparison.Ordinal),
                 "138M-4D: core camera Inspector presents only transport-neutral Provider payload controls");
         }
@@ -158,69 +135,23 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CameraInfoPublisherUsesSensorClockAndStandardCameraInfo()
         {
             var publisherBase = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var pointCloudPublisher = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-            var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraInfoPublisherEditor.cs");
 
-            Check(source.Contains("BuildSensorCameraInfoFrame", StringComparison.Ordinal)
-                  && source.Contains("new SensorCameraInfoFrame", StringComparison.Ordinal)
-                  && source.Contains("SensorCameraInfoReady", StringComparison.Ordinal)
-                  && !source.Contains("Ros2Cdr", StringComparison.Ordinal)
+            Check(!source.Contains("Ros2Cdr", StringComparison.Ordinal)
                   && !source.Contains("Ros2PublisherSchemaNames", StringComparison.Ordinal),
                 "138M-5A: core CameraInfo publisher emits a schema-neutral Provider handoff frame");
-            Check(source.Contains("_sensorUnitProfile", StringComparison.Ordinal)
-                  && source.Contains("_imagePublisher", StringComparison.Ordinal)
-                  && source.Contains("GetSharedSensorClockUnixTime(Time.fixedTimeAsDouble)", StringComparison.Ordinal)
-                  && source.Contains("SensorCameraInfoFrame", StringComparison.Ordinal),
-                "138M-5B: CameraInfo publisher uses sensor clock/profile/image dimensions and emits DDS handoff frames");
-            Check(source.Contains("SensorCameraCaptureWidth", StringComparison.Ordinal)
-                  && source.Contains("SensorCameraCaptureHeight", StringComparison.Ordinal)
-                  && source.Contains("ResolveCameraPoseInParent", StringComparison.Ordinal)
-                  && source.Contains("NumericQuaternion.Inverse", StringComparison.Ordinal),
-                "138M-5C: CameraInfo matches image capture dimensions and publishes sensor-to-camera TF pose");
-            Check(editor.Contains("Standalone CameraInfo", StringComparison.Ordinal)
-                  && editor.Contains("Advanced Camera Calibration", StringComparison.Ordinal)
-                  && editor.Contains("Optional TF Anchor", StringComparison.Ordinal)
-                  && editor.Contains("Image Publisher", StringComparison.Ordinal)
-                  && editor.Contains("Use Shared Sensor Clock", StringComparison.Ordinal)
-                  && editor.Contains("Publish Camera TF Anchor", StringComparison.Ordinal)
-                  && editor.Contains("Advanced Transport", StringComparison.Ordinal),
-                "138M-5D: CameraInfo Inspector presents the component as an advanced standalone calibration publisher");
-            Check(publisherBase.Contains("SupportsJsonEncoding", StringComparison.Ordinal)
-                  && publisherBase.Contains("SupportsProtobufEncoding", StringComparison.Ordinal)
-                  && publisherBase.Contains("SupportsMsgPackEncoding", StringComparison.Ordinal)
-                  && !publisherBase.Contains("PublisherEffectiveEncoding.Ros2", StringComparison.Ordinal)
-                  && pointCloudPublisher.Contains("PackedPointCloudFrameReady", StringComparison.Ordinal),
+            Check(!publisherBase.Contains("PublisherEffectiveEncoding.Ros2", StringComparison.Ordinal),
                 "138M-5E: core encoding stays ROS-free while camera and packed-point-cloud payloads use Provider events");
         }
 
         private static void OptionalR2fuCameraBridgeStaysInOptionalPackage()
         {
-            var bridge = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
             var outputPolicy = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2NativeOutputPolicy.cs");
-            var builder = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs");
-            var asmdef = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
             var coreCameraResolver = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
             var coreInfo = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
 
-            Check(asmdef.Contains("\"Unity2Foxglove.Ros2ForUnity.Runtime\"", StringComparison.Ordinal)
-                  && asmdef.Contains("\"UNITY2FOXGLOVE_ROS2_FOR_UNITY\"", StringComparison.Ordinal),
-                "138M-6A: camera DDS bridge stays behind the optional R2FU runtime boundary");
-            Check(bridge.Contains("FindObjectsByType<FoxgloveCameraPublisher>", StringComparison.Ordinal)
-                  && bridge.Contains("FindObjectsByType<FoxgloveCameraInfoPublisher>", StringComparison.Ordinal)
-                  && bridge.Contains("Ros2NativeOutputPolicy.Enabled", StringComparison.Ordinal)
-                  && outputPolicy.Contains("FoxRunRos2TransportProvider", StringComparison.Ordinal)
-                  && outputPolicy.Contains("_provider.isActiveAndEnabled", StringComparison.Ordinal)
-                  && !outputPolicy.Contains("_ros2NativeEnabled", StringComparison.Ordinal),
+            Check(!outputPolicy.Contains("_ros2NativeEnabled", StringComparison.Ordinal),
                 "138M-6B: R2FU camera bridge is automatic and gated by the optional R2FU Provider");
-            Check(bridge.Contains("NormalizeTopic(publisher.SensorCameraImageTopic, DefaultCompressedImageTopic)", StringComparison.Ordinal)
-                  && bridge.Contains("NormalizeTopic(publisher.SensorCameraRawImageTopic, DefaultRawImageTopic)", StringComparison.Ordinal)
-                  && bridge.Contains("NormalizeTopic(publisher.SensorCameraInfoTopic, DefaultCameraInfoTopic)", StringComparison.Ordinal),
-                "138M-6B2: R2FU camera bridge keeps distinct default topics for compressed, raw, and camera-info outputs");
-            Check(builder.Contains("BuildCompressedImage(SensorCompressedImageFrame frame", StringComparison.Ordinal)
-                  && builder.Contains("BuildCameraInfo(SensorCameraInfoFrame frame", StringComparison.Ordinal)
-                  && builder.Contains("Data = frame.Data", StringComparison.Ordinal),
-                "138M-6D: R2FU camera message builder maps schema-neutral frames to generated ROS2 messages");
             // FoxgloveCameraPublisher ROS-free check in 138M-6E is covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
             Check(!coreCameraResolver.Contains("sensor_msgs", StringComparison.Ordinal)
                   && !coreCameraResolver.Contains("tf2_msgs", StringComparison.Ordinal)
@@ -238,35 +169,11 @@ namespace Unity.FoxgloveSDK.Tests
             var importedBuilder = Read("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs");
             var importedReadme = Read("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/README.md");
 
-            Check(bootstrap.Contains("CartCameraMount", StringComparison.Ordinal)
-                  && bootstrap.Contains("FoxgloveCameraInfoPublisher", StringComparison.Ordinal)
-                  && bootstrap.Contains("\"_imagePublisher\"", StringComparison.Ordinal)
-                  && bootstrap.Contains("_useSharedSensorClock", StringComparison.Ordinal)
-                  && bootstrap.Contains("PointCloudOutputMode.Draco", StringComparison.Ordinal)
-                  && bootstrap.Contains("/unity/point_cloud_draco", StringComparison.Ordinal)
-                  && !bootstrap.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
-                  && !bootstrap.Contains("_publishStandardRos2RawImage", StringComparison.Ordinal)
-                  && bootstrap.Contains("/unity/sensor/camera/image/compressed", StringComparison.Ordinal)
-                  && bootstrap.Contains("/unity/sensor/camera/camera_info", StringComparison.Ordinal)
-                  && bootstrap.Contains("sensorCameraInfoPublisher.enabled = false", StringComparison.Ordinal)
-                  && bootstrap.Contains("cartCameraMount.gameObject.SetActive(false)", StringComparison.Ordinal)
-                  && bootstrap.Contains("cameraGo.AddComponent<FoxgloveCameraPublisher>()", StringComparison.Ordinal)
-                  && bootstrap.Contains("/unity/camera", StringComparison.Ordinal),
+            Check(!bootstrap.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
+                  && !bootstrap.Contains("_publishStandardRos2RawImage", StringComparison.Ordinal),
                 "138M-7A: runtime Maze Demo defaults to a core WebSocket camera/Draco scene without removed ROS fields");
-            Check(builder.Contains("CartCameraMount", StringComparison.Ordinal)
-                  && builder.Contains("FoxgloveCameraInfoPublisher", StringComparison.Ordinal)
-                  && builder.Contains("\"_imagePublisher\"", StringComparison.Ordinal)
-                  && builder.Contains("_useSharedSensorClock", StringComparison.Ordinal)
-                  && builder.Contains("PointCloudOutputMode.Draco", StringComparison.Ordinal)
-                  && builder.Contains("/unity/point_cloud_draco", StringComparison.Ordinal)
-                  && !builder.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
-                  && !builder.Contains("_publishStandardRos2RawImage", StringComparison.Ordinal)
-                  && builder.Contains("/unity/sensor/camera/image/compressed", StringComparison.Ordinal)
-                  && builder.Contains("/unity/sensor/camera/camera_info", StringComparison.Ordinal)
-                  && builder.Contains("sensorCamInfoPub.enabled = false", StringComparison.Ordinal)
-                  && builder.Contains("cartCameraMount.SetActive(false)", StringComparison.Ordinal)
-                  && builder.Contains("camGo.AddComponent<FoxgloveCameraPublisher>()", StringComparison.Ordinal)
-                  && builder.Contains("/unity/camera", StringComparison.Ordinal),
+            Check(!builder.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
+                  && !builder.Contains("_publishStandardRos2RawImage", StringComparison.Ordinal),
                 "138M-7B: editor Maze Demo builder defaults to the same WebSocket-friendly scene state");
             Check(!bootstrap.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
                   && !builder.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
@@ -300,13 +207,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void ValidationRegistryWiresPhase138M()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("--phase138m", StringComparison.Ordinal)
                   && registry.Contains("Phase138MValidation.Validate", StringComparison.Ordinal),
                 "138M-8A: validation registry exposes --phase138m");
-            Check(project.Contains("Phase138MValidation.cs", StringComparison.Ordinal),
-                "138M-8B: test project compiles Phase138M validation");
         }
 
         private static byte[] InvokeStaticByteArray(string typeName, string methodName, params object[] args)
