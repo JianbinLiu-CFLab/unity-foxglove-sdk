@@ -33,8 +33,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(installMethod);
             var downloadPos = FindNodePosition(installMethod.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "OpenH264OfficialBinaryManifest.DownloadUrl");
-            var compressedHashPos = FindNodePosition(installMethod.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256");
+            var compressedHashPos = FindNodePosition(installMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+                    && inv.ArgumentList.Arguments.Count >= 2
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "safeCompressedDownload"
+                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256");
             var createTempDllPos = FindNodePosition(installMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
                     && ma.Expression.ToString() == "safeVersion"
@@ -46,8 +49,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count >= 2
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "safeCompressedDownload"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "safeTempDll");
-            var dllHashPos = FindNodePosition(installMethod.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "OpenH264OfficialBinaryManifest.DllSha256");
+            var dllHashPos = FindNodePosition(installMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+                    && inv.ArgumentList.Arguments.Count >= 2
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "safeTempDll"
+                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.DllSha256");
             var publishPos = FindNodePosition(installMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "OpenH264ArtifactPairPublisher.Publish");
 

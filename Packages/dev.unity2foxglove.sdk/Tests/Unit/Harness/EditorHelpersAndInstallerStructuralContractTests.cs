@@ -57,18 +57,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var urlRef = installer.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .First(ma => ma.ToString() == "OpenH264OfficialBinaryManifest.DownloadUrl");
-            var compressedShaRef = installer.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .First(ma => ma.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256");
+            var compressedHashCall = installer.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .First(i => i.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+                            && i.ArgumentList.Arguments.Count >= 2
+                            && i.ArgumentList.Arguments[0].Expression.ToString() == "safeCompressedDownload"
+                            && i.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.CompressedAssetSha256");
             var decompCall = installer.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => IsInvokedMethodName(i.Expression, "TryDecompressBZip2")
                             && i.ArgumentList.Arguments.Count >= 2
                             && i.ArgumentList.Arguments[0].ToString() == "safeCompressedDownload"
                             && i.ArgumentList.Arguments[1].ToString() == "safeTempDll");
-            var dllShaRef = installer.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .First(ma => ma.ToString() == "OpenH264OfficialBinaryManifest.DllSha256");
-            Assert.True(urlRef.Span.End < compressedShaRef.SpanStart);
-            Assert.True(decompCall.Span.End < dllShaRef.SpanStart);
-            AssertInvokedMethod(installer, "TryVerifySha256");
+            var dllHashCall = installer.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .First(i => i.Expression.ToString() == "OpenH264ArtifactHashVerifier.TryVerifySha256"
+                            && i.ArgumentList.Arguments.Count >= 2
+                            && i.ArgumentList.Arguments[0].Expression.ToString() == "safeTempDll"
+                            && i.ArgumentList.Arguments[1].Expression.ToString() == "OpenH264OfficialBinaryManifest.DllSha256");
+            Assert.True(urlRef.Span.End < compressedHashCall.SpanStart);
+            Assert.True(decompCall.Span.End < dllHashCall.SpanStart);
             Assert.Contains(installer.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "CancellationTokenSource" && oc.ArgumentList?.Arguments.Single().ToString() == "DownloadBodyTimeoutMs");
             AssertInvokedMethod(installer, "WriteFromStream", receiver: "destination");
