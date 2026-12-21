@@ -443,7 +443,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p82 = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase82Validation.cs");
             var p82Literals = p82.SelectMany(t => GetStringLiterals(t)).ToList();
             Assert.Contains(p82Literals, s => s == "Native H.264 produced only ");
-            Assert.Contains(p82Literals, s => s.StartsWith("82C-31-", StringComparison.Ordinal));
+            var p82Adds = p82.SelectMany(t => t.DescendantNodes().OfType<BinaryExpressionSyntax>()).ToList();
+            Assert.Contains(p82Adds, b => b.IsKind(SyntaxKind.AddExpression)
+                && IsStringLiteral(b.Left, "82C-31-")
+                && b.Right is InvocationExpressionSyntax inv
+                && inv.Expression.ToString() == "count.ToString"
+                && inv.ArgumentList.Arguments.Count == 1
+                && IsStringLiteral(inv.ArgumentList.Arguments[0].Expression, "D2"));
             Assert.Contains(p82.SelectMany(t => t.DescendantNodes().OfType<InvocationExpressionSyntax>()),
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
                     && ma.Name.Identifier.ValueText == "OrderBy"
@@ -477,9 +483,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "PointCloudQoS.ComputePackedStride"
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "frame");
-            var p91Literals = p91.SelectMany(t => GetStringLiterals(t)).ToList();
-            Assert.Contains(p91Literals, s => s.Contains("expected stride ", StringComparison.Ordinal));
-            Assert.Contains(p91Literals, s => s.Contains("got ", StringComparison.Ordinal));
+            var p91Adds = p91.SelectMany(t => t.DescendantNodes().OfType<BinaryExpressionSyntax>())
+                .Where(b => b.IsKind(SyntaxKind.AddExpression))
+                .Select(b => FlattenAddOperands(b))
+                .ToList();
+            Assert.Contains(p91Adds, ops =>
+            {
+                for (var i = 0; i + 3 < ops.Count; i++)
+                {
+                    if (ops[i] is LiteralExpressionSyntax expLit
+                        && expLit.IsKind(SyntaxKind.StringLiteralExpression)
+                        && expLit.Token.ValueText.Contains("expected stride ", StringComparison.Ordinal)
+                        && ops[i + 1].ToString() == "expectedStride"
+                        && IsStringLiteral(ops[i + 2], ", got ")
+                        && ops[i + 3].ToString() == "actualStride")
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            });
 
             var p94 = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase94Validation.cs");
             var p94Literals = p94.SelectMany(t => GetStringLiterals(t)).ToList();
@@ -647,6 +670,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             => root.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
                 .Select(l => l.Token.ValueText);
+
+        private static List<ExpressionSyntax> FlattenAddOperands(ExpressionSyntax expr)
+        {
+            var operands = new List<ExpressionSyntax>();
+            CollectAddOperands(expr, operands);
+            return operands;
+        }
+
+        private static void CollectAddOperands(ExpressionSyntax expr, List<ExpressionSyntax> operands)
+        {
+            if (expr is BinaryExpressionSyntax add && add.IsKind(SyntaxKind.AddExpression))
+            {
+                CollectAddOperands(add.Left, operands);
+                CollectAddOperands(add.Right, operands);
+                return;
+            }
+            operands.Add(expr);
+        }
 
         private static bool IsStringLiteral(ExpressionSyntax expression, string expected)
             => expression is LiteralExpressionSyntax lit
