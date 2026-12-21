@@ -145,13 +145,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var gateClass = GetClass(gateEditor, "Ros2ForUnityNativeBridgeLifecycleGate");
             Assert.True(gateClass.Modifiers.Any(SyntaxKind.InternalKeyword) && gateClass.Modifiers.Any(SyntaxKind.StaticKeyword));
             Assert.DoesNotContain(gateClass.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                ma => ma.ToString() == "Time.frameCount");
+                ma => ma.Name.Identifier.ValueText == "frameCount"
+                      && (ma.Expression.ToString() == "Time"
+                          || ma.Expression.ToString() == "UnityEngine.Time"
+                          || ma.Expression.ToString() == "global::UnityEngine.Time"));
             AssertNoIdentifierToken(gateClass, "EditorPlayModeStableDelaySeconds");
             Assert.DoesNotContain(gateClass.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(),
-                ac => ac.Type.ElementType.ToString() == "int"
-                      && ac.Type.RankSpecifiers.SelectMany(r => r.Sizes).Any(
-                          sz => sz.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>().Any(ma => ma.ToString() == "SceneManager.sceneCount")
-                                || sz.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Any(id => id.Identifier.ValueText == "sceneCount")));
+                ac => ac.Type.ElementType.ToString() == "int");
 
             var attrs = gateClass.DescendantNodes().OfType<AttributeSyntax>().Select(a => a.ToString()).ToArray();
             Assert.Contains(attrs, a => a.Contains("RuntimeInitializeLoadType.SubsystemRegistration", StringComparison.Ordinal));

@@ -98,14 +98,18 @@ def _dict_string_to_name_map(node: ast.expr) -> dict[str, str]:
     return mapping
 
 
-def _raises_runtime_error(fn: ast.FunctionDef) -> bool:
-    """Return whether a function raises RuntimeError."""
-    return any(
-        isinstance(n, ast.Raise)
-        and isinstance(n.exc, ast.Call)
-        and isinstance(n.exc.func, ast.Name)
-        and n.exc.func.id == "RuntimeError"
-        for n in ast.walk(fn)
+def _every_if_raises_runtime_error(fn: ast.FunctionDef) -> bool:
+    """Return whether a function has at least one if-guard and every if-guard raises RuntimeError."""
+    if_nodes = [n for n in ast.walk(fn) if isinstance(n, ast.If)]
+    if not if_nodes:
+        return False
+    return all(
+        len(n.body) == 1
+        and isinstance(n.body[0], ast.Raise)
+        and isinstance(n.body[0].exc, ast.Call)
+        and isinstance(n.body[0].exc.func, ast.Name)
+        and n.body[0].exc.func.id == "RuntimeError"
+        for n in if_nodes
     )
 
 
@@ -402,7 +406,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         }
         for fn_name, (req_lits, req_calls, req_exprs) in echo_contracts.items():
             fn = _get_func(mv_tree, fn_name)
-            self.assertTrue(_raises_runtime_error(fn), f"{fn_name} must raise RuntimeError on invalid payloads")
+            self.assertTrue(_every_if_raises_runtime_error(fn), f"{fn_name} must raise RuntimeError in every if-guard")
             lits = _string_constants(fn)
             calls = _call_names(fn)
             src = ast.unparse(fn)
@@ -440,7 +444,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         }
         for fn_name, (req_lits, req_exprs) in summary_contracts.items():
             fn = _get_func(mv_tree, fn_name)
-            self.assertTrue(_raises_runtime_error(fn), f"{fn_name} must raise RuntimeError on invalid summaries")
+            self.assertTrue(_every_if_raises_runtime_error(fn), f"{fn_name} must raise RuntimeError in every if-guard")
             self.assertIn("require_summary_field", _call_names(fn))
             lits = _string_constants(fn)
             src = ast.unparse(fn)

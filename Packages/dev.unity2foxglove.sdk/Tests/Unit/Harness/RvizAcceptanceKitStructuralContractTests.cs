@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptContractTestSha256 = "12faf95d5edffc1bbae6e9fdf2c7ae3a0d4dca747485cde6f29f815ffbce1eee";
         private const string SampleAndRvizV1ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
         private const string SampleAndRvizV1ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string SampleAndRvizV1ScriptTestSha256 = "ee98d4ad7c8949ba6555e6cc3347cee580d8f4717af2ce8e2d82403f1b9afd72";
+        private const string SampleAndRvizV1ScriptTestSha256 = "555e8f9253db021eefe7fa69a937cb27b345790f29ff117051c914d6cf0278e6";
 
         private static readonly string[] UnguardedR2fuTokens =
         {
