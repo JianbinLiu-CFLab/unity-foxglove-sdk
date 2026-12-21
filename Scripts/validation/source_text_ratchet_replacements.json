@@ -10997,6 +10997,15 @@
       "head_signature": "29c7f2476f20098ef23b9c7b2ae8b0f4ba0f8b9b50eee382a063ec1b300f4540",
       "reason": "Plan 230-P12: remove calls to retired Phase162SelectorScopesCommunicationModeToZenohCapability and Phase162InspectorAndGuardApplyRmwBeforePlayMode helpers inside ValidatePhase162.",
       "replacement": "LyricalRuntimePackageAndZenohContracts"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyTypesupportPreflightPresentation.cs",
+      "validation_flag": "VerifyRuntimeBatchSelection",
+      "class": "HELPER",
+      "base_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "head_signature": "6c8826fcf560267682c5662d3743a94fa34aaaf6fbcf8d5322d31a3577284d5d",
+      "reason": "Plan 230-P13: remove retired Class C source-text checks inside VerifyRuntimeBatchSelection after migrating them to TypedTransportAcceptanceAndBatchSelectionContracts.",
+      "replacement": "TypedTransportAcceptanceAndBatchSelectionContracts"
     }
   ],
   "required_behavior_runs": {
