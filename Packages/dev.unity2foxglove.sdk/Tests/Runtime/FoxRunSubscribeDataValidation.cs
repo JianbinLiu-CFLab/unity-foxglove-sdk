@@ -233,12 +233,27 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var package = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/package.json");
             var panel = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
+            var protocol = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/protocol.ts");
+            var protobuf = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/protobuf.ts");
+            var messagePack = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/msgpack.ts");
+            var probe = ReadRepoText("Scripts/smoke/websocket/phase176_foxrun_publish_panel_probe.py");
             var saveState = Slice(panel, "function saveState()", "function selectedContract()");
 
             Check(package.Contains("\"name\": \"foxrun-publish-panel\"", StringComparison.Ordinal)
-                  && panel.Length > 0
-                  && !panel.Contains("<textarea id=\"payload\"", StringComparison.Ordinal),
-                "176D-1: FoxRun Publish panel declares package name and omits raw payload textarea");
+                  && panel.Contains("context.callService(CATALOG_SERVICE, {})", StringComparison.Ordinal)
+                  && panel.Contains("if (contract.encoding === \"json\")", StringComparison.Ordinal)
+                  && panel.Contains("renderFieldForm", StringComparison.Ordinal)
+                  && panel.Contains("readFieldMessage", StringComparison.Ordinal)
+                  && !panel.Contains("<textarea id=\"payload\"", StringComparison.Ordinal)
+                  && panel.Contains("await directClient.publish", StringComparison.Ordinal)
+                  && protocol.Contains("DirectFoxRunEncoding", StringComparison.Ordinal)
+                  && protocol.Contains("encoding !== \"protobuf\" && encoding !== \"msgpack\"", StringComparison.Ordinal)
+                  && protocol.Contains("MESSAGE_DATA_OPCODE = 1", StringComparison.Ordinal)
+                  && protobuf.Contains("encodeProtobufMessage", StringComparison.Ordinal)
+                  && messagePack.Contains("encodeMessagePackMessage", StringComparison.Ordinal)
+                  && panel.Contains("encodeMessagePackMessage(contract.fields, message)", StringComparison.Ordinal)
+                  && probe.Contains("phase175_main", StringComparison.Ordinal),
+                "176D-1: FoxRun Publish loads Unity contracts and keeps JSON, Protobuf, and MessagePack wire paths explicit and separate");
             Check(saveState.Length > 0
                   && !saveState.Contains("token:", StringComparison.Ordinal),
                 "176D-2: panel keeps tokens out of persisted state");
