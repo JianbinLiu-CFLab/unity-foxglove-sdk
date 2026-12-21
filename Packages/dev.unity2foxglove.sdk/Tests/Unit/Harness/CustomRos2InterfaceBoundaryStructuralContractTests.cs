@@ -26,7 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string InteropScriptTestPath =
             "Scripts/smoke/ros2/regression_checks/test_custom_ros2_interop_script_contracts.py";
         private const string ExpectedInteropScriptTestSha256 =
-            "bf5f71c6d11c15b818f29fd1bcb0edff9349cd94b36802ba6e9ac36df2e17903";
+            "1267417723a7b38b41f9a304790d2553f4f3da22435078ebc19c22a8b8aeef44";
 
         private static readonly string[] R2fuEditorSymbols =
         {
