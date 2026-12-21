@@ -112,6 +112,43 @@ def _parse_direct_python_script(command: str) -> str | None:
     return tokens[arg_idx].replace("\\", "/")
 
 
+def _split_yaml_key_value(line: str) -> tuple[str, str] | None:
+    """Split a YAML mapping line into a normalized key name and value scalar."""
+    text = _strip_comment(line).strip()
+    if not text:
+        return None
+    if text[0] in {"'", '"'}:
+        quote = text[0]
+        end = 1
+        while end < len(text):
+            if text[end] == "\\" and quote == '"' and end + 1 < len(text):
+                end += 2
+                continue
+            if text[end] == quote:
+                if quote == "'" and end + 1 < len(text) and text[end + 1] == "'":
+                    end += 2
+                    continue
+                break
+            end += 1
+        if end >= len(text) or text[end] != quote:
+            return None
+        key = text[1:end]
+        if quote == "'" and "''" in key:
+            key = key.replace("''", "'")
+        rest = text[end + 1:].lstrip()
+        if not rest.startswith(":"):
+            return None
+        if len(rest) > 1 and not rest[1].isspace():
+            return None
+        return key, rest[1:].strip()
+    colon = text.find(":")
+    if colon <= 0:
+        return None
+    if colon + 1 < len(text) and not text[colon + 1].isspace():
+        return None
+    return text[:colon].strip(), text[colon + 1:].strip()
+
+
 def _read_yaml_scalar(lines: list[str], idx: int, base_indent: int, rest: str) -> tuple[str, int]:
     """Read a single-line or block YAML scalar starting at idx."""
     if rest not in {"|", ">", "|-", ">-", "|+", ">+"}:
@@ -203,7 +240,8 @@ def _workflow_direct_python_scripts(path: pathlib.Path) -> set[str]:
         indent = len(raw) - len(raw.lstrip())
         if indent == 0:
             _flush_job()
-            in_jobs = _strip_comment(stripped) == "jobs:"
+            kv = _split_yaml_key_value(stripped)
+            in_jobs = kv is not None and kv[0] == "jobs" and kv[1] == ""
             job_indent = None
             job_prop_indent = None
             in_steps = False
@@ -216,7 +254,7 @@ def _workflow_direct_python_scripts(path: pathlib.Path) -> set[str]:
             continue
 
         if job_indent is None or indent <= job_indent:
-            if _strip_comment(stripped).endswith(":"):
+            if _split_yaml_key_value(stripped) is not None:
                 _flush_job()
                 job_indent = indent
                 job_prop_indent = None
@@ -238,14 +276,19 @@ def _workflow_direct_python_scripts(path: pathlib.Path) -> set[str]:
 
         if not in_steps:
             if indent == job_prop_indent:
-                if _strip_comment(stripped) == "steps:":
+                if _strip_comment(stripped).startswith("?"):
+                    job_ifs.append("?")
+                    idx += 1
+                    continue
+                kv = _split_yaml_key_value(stripped)
+                if kv is not None and kv[0] == "steps" and kv[1] == "":
                     in_steps = True
                     steps_indent = indent
                     step_indent = None
                     idx += 1
                     continue
-                if stripped.startswith("if:"):
-                    expr, idx = _read_yaml_scalar(lines, idx, indent, stripped[len("if:"):].strip())
+                if kv is not None and kv[0] == "if":
+                    expr, idx = _read_yaml_scalar(lines, idx, indent, kv[1])
                     job_ifs.append(expr)
                     continue
             idx += 1
@@ -257,24 +300,34 @@ def _workflow_direct_python_scripts(path: pathlib.Path) -> set[str]:
                 step_indent = indent
                 item_rest = stripped[1:].lstrip()
                 item_indent = indent + (len(stripped) - len(stripped[1:].lstrip()))
-                if item_rest.startswith("if:"):
-                    expr, idx = _read_yaml_scalar(lines, idx, item_indent, item_rest[len("if:"):].strip())
+                if _strip_comment(item_rest).startswith("?"):
+                    step_ifs.append("?")
+                    idx += 1
+                    continue
+                item_kv = _split_yaml_key_value(item_rest)
+                if item_kv is not None and item_kv[0] == "if":
+                    expr, idx = _read_yaml_scalar(lines, idx, item_indent, item_kv[1])
                     step_ifs.append(expr)
                     continue
-                if item_rest.startswith("run:"):
-                    cmds, idx = _read_run_block(idx, item_indent, item_rest[len("run:"):].strip())
+                if item_kv is not None and item_kv[0] == "run":
+                    cmds, idx = _read_run_block(idx, item_indent, item_kv[1])
                     step_lines.extend(cmds)
                     continue
             idx += 1
             continue
 
         if step_indent is not None and indent > step_indent:
-            if stripped.startswith("if:"):
-                expr, idx = _read_yaml_scalar(lines, idx, indent, stripped[len("if:"):].strip())
+            if _strip_comment(stripped).startswith("?"):
+                step_ifs.append("?")
+                idx += 1
+                continue
+            step_kv = _split_yaml_key_value(stripped)
+            if step_kv is not None and step_kv[0] == "if":
+                expr, idx = _read_yaml_scalar(lines, idx, indent, step_kv[1])
                 step_ifs.append(expr)
                 continue
-            if stripped.startswith("run:"):
-                cmds, idx = _read_run_block(idx, indent, stripped[len("run:"):].strip())
+            if step_kv is not None and step_kv[0] == "run":
+                cmds, idx = _read_run_block(idx, indent, step_kv[1])
                 step_lines.extend(cmds)
                 continue
 
@@ -393,11 +446,30 @@ class R2fuBuilderAndCiContractTests(unittest.TestCase):
             "        run: echo skipped # Scripts/package/validate_unity_package.py",
             "      - name: Echo validator rejected",
             "        run: echo Scripts/package/validate_unity_package.py",
+            "      - name: Double-quoted step if rejected",
+            "        \"if\": false",
+            "        run: python3 dq_step_if.py",
+            "      - name: Single-quoted step if rejected",
+            "        'if': false",
+            "        run: python3 sq_step_if.py",
+            "      - name: Spaced step if rejected",
+            "        if : false",
+            "        run: python3 spaced_step_if.py",
             "  gated_job_before:",
             "    if: ${{ 1 == 0 }}",
             "    runs-on: ubuntu-latest",
             "    steps:",
             "      - run: python3 gated_before.py",
+            "  gated_job_quoted_if:",
+            "    \"if\": false",
+            "    runs-on: ubuntu-latest",
+            "    steps:",
+            "      - run: python3 gated_quoted_job.py",
+            "  gated_job_single_quoted_if:",
+            "    'if': false",
+            "    runs-on: ubuntu-latest",
+            "    steps:",
+            "      - run: python3 gated_sq_job.py",
             "  gated_job_after:",
             "    runs-on: ubuntu-latest",
             "    steps:",
