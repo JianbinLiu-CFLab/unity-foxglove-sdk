@@ -93,6 +93,44 @@ def _stmt_calls(stmt: ast.stmt) -> list[ast.Call]:
 class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
     """AST structural contract checks for Phase 131, Phase 132, and Phase 134-23 scripts."""
 
+    def _assert_ros2_root_default_arg(self, parse_fn: ast.FunctionDef) -> None:
+        """Verify parse_args defaults --ros2-root to str(ros2env.DEFAULT_ROS2_ROOT)."""
+        self.assertTrue(
+            any(
+                isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Attribute)
+                and n.func.attr == "add_argument"
+                and any(isinstance(a, ast.Constant) and a.value == "--ros2-root" for a in n.args)
+                and any(k.arg == "default" and ast.unparse(k.value) == "str(ros2env.DEFAULT_ROS2_ROOT)" for k in n.keywords)
+                for n in ast.walk(parse_fn)
+            ),
+            "parse_args must default --ros2-root to str(ros2env.DEFAULT_ROS2_ROOT)",
+        )
+
+    def _assert_ros2_windows_env_contract(self, env_trees: dict[str, ast.Module]) -> None:
+        """Verify _ros2_windows_env pins ros2-windows, .pixi Python, and ros2-script.py."""
+        default_root = _get_func(env_trees["foundation.py"], "default_ros2_root")
+        self.assertTrue(
+            any(
+                isinstance(stmt, ast.Return)
+                and ast.unparse(stmt.value) == "root / 'ros2-windows' / f'ros2_{normalized}'"
+                for stmt in default_root.body
+            ),
+            "default_ros2_root must return root / 'ros2-windows' / f'ros2_{normalized}'",
+        )
+        f_assigns = _assign_targets(env_trees["foundation.py"])
+        self.assertEqual(ast.unparse(f_assigns["DEFAULT_JAZZY_ROS2_ROOT"]), "default_ros2_root('jazzy')")
+        self.assertEqual(ast.unparse(f_assigns["DEFAULT_ROS2_ROOT"]), "DEFAULT_JAZZY_ROS2_ROOT")
+
+        validate_fn = _get_func(env_trees["environment.py"], "validate_ros2_root")
+        v_assigns = _assign_targets(validate_fn)
+        self.assertEqual(ast.unparse(v_assigns["pixi_python"]), "ros2_root / '.pixi' / 'envs' / 'default' / 'python.exe'")
+        self.assertEqual(ast.unparse(v_assigns["ros2_script"]), "ros2_root / 'Scripts' / 'ros2-script.py'")
+
+        build_env_fn = _get_func(env_trees["environment.py"], "build_ros_env")
+        b_assigns = _assign_targets(build_env_fn)
+        self.assertEqual(ast.unparse(b_assigns["pixi"]), "ros2_root / '.pixi' / 'envs' / 'default'")
+
     def test_phase131_script_contracts(self) -> None:
         """Validate Phase 131 consolidated RViz2 v1 acceptance, launcher, and validator contracts."""
         script = _parse_ast(REPO_ROOT / "Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py")
@@ -113,6 +151,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
             self.assertIn(token, lits)
 
         parse_fn = _get_func(script, "parse_args")
+        self._assert_ros2_root_default_arg(parse_fn)
         self.assertTrue(
             any(
                 isinstance(n, ast.Call)
@@ -162,16 +201,9 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         self.assertIn("poll", env_calls)
         self.assertTrue(any("RViz2 exited immediately" in s for s in _string_constants(env_trees["rviz.py"])))
 
-        default_root = _get_func(env_trees["foundation.py"], "default_ros2_root")
-        self.assertTrue(
-            any(
-                isinstance(stmt, ast.Return)
-                and isinstance(stmt.value, ast.BinOp)
-                and isinstance(stmt.value.right, ast.JoinedStr)
-                and ast.unparse(stmt.value.right) == "f'ros2_{normalized}'"
-                for stmt in default_root.body
-            )
-        )
+        self._assert_ros2_windows_env_contract(env_trees)
+        self.assertTrue(any("ros2-script.py" in s for s in lits))
+        self.assertTrue(any(isinstance(n, ast.Call) and ast.unparse(n.func) == "ros2env.validate_ros2_root" for n in ast.walk(main_fn)))
         wait_fn = _get_func(env_trees["process.py"], "wait_for_publisher")
         self.assertTrue(
             any(
@@ -231,6 +263,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         )
 
         parse_fn = _get_func(trees["arguments_and_collection.py"], "parse_args")
+        self._assert_ros2_root_default_arg(parse_fn)
         self.assertTrue(
             any(
                 isinstance(n, ast.Call)
@@ -241,6 +274,9 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
             )
         )
         main_fn = _get_func(trees["entrypoint.py"], "main")
+        self._assert_ros2_windows_env_contract({name: _parse_ast(ENV_DIR / name) for name in ("environment.py", "foundation.py")})
+        self.assertTrue(any("ros2-script.py" in s for s in all_lits))
+        self.assertTrue(any(isinstance(n, ast.Call) and ast.unparse(n.func) == "ros2env.validate_ros2_root" for n in ast.walk(main_fn)))
         self.assertTrue(
             any(
                 isinstance(n, ast.Call)

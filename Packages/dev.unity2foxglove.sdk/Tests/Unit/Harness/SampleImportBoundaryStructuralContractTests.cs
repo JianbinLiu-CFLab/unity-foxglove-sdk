@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string ScriptContractTestSha256 = "3fbe90060a90993f89d5eb79efc8162f82330af74a4bf8ceacbcc85e463674eb";
+        private const string ScriptContractTestSha256 = "47872937d607efd1ffa767a0ade19f8f8e8db8668f2696aa3109b5a185dfc017";
         private const string FullDemoScripts = "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts";
         private const string BridgeSampleScripts = "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts";
 
@@ -54,14 +54,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression)
                      && a.Left.ToString() == "manager.OnClientMessage"
                      && a.Right.ToString() == "OnClientMessageReceived");
-            Assert.Contains(initMethod.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
-                     && a.Left.ToString() == "manager.OnClientMessage"
-                     && a.Right.ToString() == "OnClientMessageReceived");
-            Assert.Contains(initMethod.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
-                     && a.Left.ToString() == "rt.Parameters.OnParameterChanged"
-                     && a.Right.ToString() == "parameterChangedHandler");
+            AssertOwnedEventUnsubscribe(initMethod, "manager.OnClientMessage", "OnClientMessageReceived");
+            AssertOwnedEventUnsubscribe(initMethod, "rt.Parameters.OnParameterChanged", "parameterChangedHandler");
 
             var clearMethod = GetMethod(demoClass, "ClearRuntimeWiring");
             Assert.Contains(clearMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -222,6 +216,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void AssertFieldExists(ClassDeclarationSyntax cls, string name)
             => _ = GetField(cls, name);
+
+        private static void AssertOwnedEventUnsubscribe(MethodDeclarationSyntax method, string eventMember, string handler)
+            => Assert.Contains(method.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "ownership.Add"
+                       && inv.ArgumentList.Arguments.Count == 1
+                       && inv.ArgumentList.Arguments[0].Expression is ParenthesizedLambdaExpressionSyntax lambda
+                       && lambda.ParameterList.Parameters.Count == 0
+                       && lambda.ExpressionBody is AssignmentExpressionSyntax assign
+                       && assign.IsKind(SyntaxKind.SubtractAssignmentExpression)
+                       && assign.Left.ToString() == eventMember
+                       && assign.Right.ToString() == handler);
 
         private static void AssertInvokedMethod(SyntaxNode root, string methodName)
             => Assert.Contains(root.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => IsInvokedMethodName(i.Expression, methodName));

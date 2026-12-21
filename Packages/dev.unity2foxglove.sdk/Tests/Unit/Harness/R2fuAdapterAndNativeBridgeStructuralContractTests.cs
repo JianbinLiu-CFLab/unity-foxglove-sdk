@@ -94,8 +94,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => IsInvokedMethodName(i.Expression, "CreateNode")
                      && i.ArgumentList.Arguments.Single().ToString() == "NormalizeName(_nodeName, NodeName)");
 
-            AssertSubscriptionBeforePublisher(GetMethod(smokeClass, "EnsureDirectEndpoints"), "_directRos2Node");
-            AssertSubscriptionBeforePublisher(GetMethod(smokeClass, "EnsureEndpoints"), "_node");
+            AssertSubscriptionBeforePublisher(GetMethod(smokeClass, "EnsureDirectEndpoints"), "_directRos2Node", "_directSubscription", "_directPublisher", "std_msgs.msg.String");
+            AssertSubscriptionBeforePublisher(GetMethod(smokeClass, "EnsureEndpoints"), "_node", "_subscription", "_publisher", "std_msgs.msg.String");
 
             var installerRoot = ParseCSharp(OptionalPackage + "/Editor/Ros2ForUnityRuntimeDefineInstaller.cs", ParseMode.WindowsEditor);
             Assert.Contains(installerRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
@@ -330,20 +330,34 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return CSharpSyntaxTree.ParseText(File.ReadAllText(fullPath), new CSharpParseOptions(preprocessorSymbols: symbols)).GetCompilationUnitRoot();
         }
 
-        private static void AssertSubscriptionBeforePublisher(MethodDeclarationSyntax method, string receiverName)
+        private static void AssertSubscriptionBeforePublisher(
+            MethodDeclarationSyntax method,
+            string receiverName,
+            string subscriptionField,
+            string publisherField,
+            string messageType)
         {
             var subIf = Assert.Single(method.Body.Statements.OfType<IfStatementSyntax>(),
-                s => s.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(
-                    i => ExtractGenericName(i.Expression)?.Identifier.ValueText == "CreateSubscription"
-                         && i.Expression is MemberAccessExpressionSyntax ma
-                         && ma.Expression.ToString() == receiverName));
+                s => s.Statement.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(
+                    a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                         && a.Left.ToString() == subscriptionField
+                         && IsTypedEndpointCall(a.Right, receiverName, "CreateSubscription", messageType)));
             var pubIf = Assert.Single(method.Body.Statements.OfType<IfStatementSyntax>(),
-                s => s.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(
-                    i => ExtractGenericName(i.Expression)?.Identifier.ValueText == "CreatePublisher"
-                         && i.Expression is MemberAccessExpressionSyntax ma
-                         && ma.Expression.ToString() == receiverName));
+                s => s.Statement.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(
+                    a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                         && a.Left.ToString() == publisherField
+                         && IsTypedEndpointCall(a.Right, receiverName, "CreatePublisher", messageType)));
             Assert.True(method.Body.Statements.IndexOf(subIf) < method.Body.Statements.IndexOf(pubIf));
         }
+
+        private static bool IsTypedEndpointCall(ExpressionSyntax expr, string receiverName, string methodName, string messageType)
+            => expr is InvocationExpressionSyntax inv
+               && inv.Expression is MemberAccessExpressionSyntax ma
+               && ma.Expression.ToString() == receiverName
+               && ma.Name is GenericNameSyntax gen
+               && gen.Identifier.ValueText == methodName
+               && gen.TypeArgumentList.Arguments.Count == 1
+               && gen.TypeArgumentList.Arguments[0].ToString() == messageType;
 
         private static ClassDeclarationSyntax GetClass(CompilationUnitSyntax root, string name)
             => Assert.Single(root.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == name);
