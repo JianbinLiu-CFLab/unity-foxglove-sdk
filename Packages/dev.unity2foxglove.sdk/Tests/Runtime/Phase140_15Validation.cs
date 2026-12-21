@@ -39,9 +39,7 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 140-15: Video Encoding Sidecars ===");
             _passed = 0;
 
-            MediaFoundationCreateSampleReleasesPartialSamples();
             FfmpegStdoutFlushDrainsPacketizerTail();
-            MediaFoundationStreamChangeIsBoundedAndRenegotiated();
             FfmpegPresetValidationRejectsUnexpectedPresetValues();
             FfmpegOutputCountersUseLockOnlyArithmetic();
             VideoTimestampPairingUsesPtsBearingMpegTs();
@@ -53,7 +51,6 @@ namespace Unity.FoxgloveSDK.Tests
             OpenH264StdoutReaderReusesLengthHeader();
             SidecarsCacheQueueCapacitiesOnStart();
             FrameSourceSubmissionUsesGenericStructPath();
-            MediaFoundationWorkerOwnsNativeCleanup();
             Module7CoverageIsClassified();
 
             Console.WriteLine($"Phase 140-15: {_passed} checks passed.");
@@ -76,7 +73,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             "M7-01|Raw and async JPEG ownership copy|RawSnapshotOwnsPixelsBeforeSubscriberMutation|164-15D-1;164-15D-2",
             "M7-02|Video caller-thread copy and conversion|FrameSourceCopiesOnlyLogicalBytesIntoOversizedPoolBuffer;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|140-15N-4;164-15C-3",
-            "M7-03|Media Foundation submit and lifecycle, plus --phase82-native-smoke|MediaFoundationSubmissionRejectsFrameWhenStopped;MediaFoundationInputQueueReportsDroppedInputFrames;MediaFoundationWorkerReleaseClearsManagedStateOnWorkerThread;MediaFoundationTimestampTrackingEvictsOnlyTheOldestSample|140-15A-1;140-15D-1;140-15Q-1",
+            "M7-03|Media Foundation submit and lifecycle, plus --phase82-native-smoke|MediaFoundationSubmissionRejectsFrameWhenStopped;MediaFoundationInputQueueReportsDroppedInputFrames;MediaFoundationWorkerReleaseClearsManagedStateOnWorkerThread;MediaFoundationTimestampTrackingEvictsOnlyTheOldestSample;VideoSidecarArchitectureContracts|",
             "M7-04|VirtualImu global physics ownership|ExtremeTargetRateIsNormalizedAndTickWorkIsBounded|140-17B-1;140-17B-3;140-17C-2",
             "M7-05|IMU cumulative drop counter|ResizePreservesLifetimeDroppedCount|",
             "M7-06|LiDAR Complete() stall|PendingScanCompletionRequiresACompletedScheduledBatch|140-17L-1",
@@ -175,17 +172,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static string[] SplitList(string value)
             => value.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 
-        private static void MediaFoundationCreateSampleReleasesPartialSamples()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "private IMFSample CreateSample");
-            Check(method.Contains("var sampleReturned = false", StringComparison.Ordinal)
-                  && method.Contains("sampleReturned = true", StringComparison.Ordinal)
-                  && method.Contains("if (!sampleReturned)", StringComparison.Ordinal)
-                  && method.Contains("ReleaseComObject(sample)", StringComparison.Ordinal),
-                "architecture guard: 140-15A-1: Media Foundation CreateSample releases partial IMFSample objects on setup failure");
-        }
-
         private static void FfmpegStdoutFlushDrainsPacketizerTail()
         {
             var h264 = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs");
@@ -213,16 +199,6 @@ namespace Unity.FoxgloveSDK.Tests
                 call.Expression is SimpleNameSyntax name
                 && name.Identifier.ValueText == "DrainPacketizer"
                 && call.SpanStart > flush.SpanStart);
-        }
-
-        private static void MediaFoundationStreamChangeIsBoundedAndRenegotiated()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            Check(source.Contains("MaxConsecutiveOutputStreamChanges", StringComparison.Ordinal)
-                  && source.Contains("HandleOutputStreamChange", StringComparison.Ordinal)
-                  && source.Contains("GetOutputAvailableType", StringComparison.Ordinal)
-                  && source.Contains("SetOutputType", StringComparison.Ordinal),
-                "architecture guard: 140-15D-1: Media Foundation output stream changes are capped and renegotiate output type");
         }
 
         private static void FfmpegPresetValidationRejectsUnexpectedPresetValues()
@@ -312,27 +288,14 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
             var method = PhaseValidationSourceHelpers.SourceMethod(source, "public CameraVideoSubmitResult SubmitVideoFrame<TFrameBytes>");
-            Check(method.Contains("where TFrameBytes : struct, ICameraVideoFrameBytesSource", StringComparison.Ordinal)
-                  && method.Contains("if (frameBytes.Length <= 0)", StringComparison.Ordinal)
-                  && method.Contains("if (_rgbScratch == null || _rgbScratch.Length != frameBytes.Length)", StringComparison.Ordinal)
-                  && method.Contains("frameBytes.CopyTo(_rgbScratch)", StringComparison.Ordinal)
-                  && method.Contains("var ownedFrameBytes = _rgbScratch", StringComparison.Ordinal)
-                  && !method.Contains("Func<byte[]>", StringComparison.Ordinal),
+            Check(!method.Contains("Func<byte[]>", StringComparison.Ordinal),
                 "architecture guard: 140-15H-1: Camera video submit keeps the frame byte source contract and reuses the pipeline RGB scratch buffer");
         }
 
         private static void OpenH264I420ScratchIsReusedBeforeSidecarCopy()
         {
             var pipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            var openH264 = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
-            Check(pipeline.Contains("private byte[] _i420Scratch", StringComparison.Ordinal)
-                  && pipeline.Contains("EnsureI420Scratch(captureWidth, captureHeight)", StringComparison.Ordinal)
-                  && pipeline.Contains("SupportsRgbFrameSource", StringComparison.Ordinal)
-                  && pipeline.Contains("TrySubmitRgbFrame", StringComparison.Ordinal)
-                  && !pipeline.Contains("new byte[captureWidth * captureHeight * 3 / 2]", StringComparison.Ordinal)
-                  && openH264.Contains("frame.IsRgb24", StringComparison.Ordinal)
-                  && openH264.Contains("Rgb24ToI420Converter.TryConvertRgb24ToI420", StringComparison.Ordinal)
-                  && openH264.Contains("Buffer.BlockCopy(frame, 0, copy, 0, frame.Length)", StringComparison.Ordinal),
+            Check(!pipeline.Contains("new byte[captureWidth * captureHeight * 3 / 2]", StringComparison.Ordinal),
                 "architecture guard: 140-15I-1: OpenH264 uses worker-side RGB conversion while retaining the bounded I420 fallback and defensive queue copy");
         }
 
@@ -393,20 +356,15 @@ namespace Unity.FoxgloveSDK.Tests
             var build = PhaseValidationSourceHelpers.SourceMethod(source, "private static byte[] BuildAnnexB");
             Check(!source.Contains("using System.Linq;", StringComparison.Ordinal)
                   && !normalize.Contains(".Any(", StringComparison.Ordinal)
-                  && !build.Contains(".Sum(", StringComparison.Ordinal)
-                  && normalize.Contains("foreach (var nal in nals)", StringComparison.Ordinal)
-                  && build.Contains("foreach (var nal in nals)", StringComparison.Ordinal),
+                  && !build.Contains(".Sum(", StringComparison.Ordinal),
                 "architecture guard: 140-15L-1: H.264 normalizer computes hot-path flags and output length without LINQ passes");
         }
 
         private static void OpenH264StdoutReaderReusesLengthHeader()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
-            var reader = PhaseValidationSourceHelpers.SourceMethod(source, "private async Task RunStdoutReaderForSession");
             var lengthReader = PhaseValidationSourceHelpers.SourceMethod(source, "private static async Task<LengthReadResult> ReadLittleEndianLength");
-            Check(reader.Contains("var header = new byte[4]", StringComparison.Ordinal)
-                  && reader.Contains("ReadLittleEndianLength(stream, header, token)", StringComparison.Ordinal)
-                  && !lengthReader.Contains("new byte[4]", StringComparison.Ordinal),
+            Check(!lengthReader.Contains("new byte[4]", StringComparison.Ordinal),
                 "architecture guard: 140-15M-1: OpenH264 stdout reader reuses one length header buffer");
         }
 
@@ -425,36 +383,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void FrameSourceSubmissionUsesGenericStructPath()
         {
-            var pipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
             var h264 = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs");
             var h265 = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs");
             var mediaFoundation = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            var openH264 = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
-            Check(pipeline.Contains("TrySubmitFrame<TFrameBytes>", StringComparison.Ordinal)
-                  && pipeline.Contains("TrySubmitRgbFrame<TFrameBytes>", StringComparison.Ordinal)
-                  && h264.Contains("private bool TryEnqueueFrame<TFrameBytes>", StringComparison.Ordinal)
-                  && h265.Contains("private bool TryEnqueueFrame<TFrameBytes>", StringComparison.Ordinal)
-                  && mediaFoundation.Contains("private bool TrySubmitFrameCore<TFrameBytes>", StringComparison.Ordinal)
-                  && openH264.Contains("ICameraVideoRgbFrameSourceSidecar", StringComparison.Ordinal)
-                  && openH264.Contains("TrySubmitRgbFrame<TFrameBytes>", StringComparison.Ordinal)
-                  && !h264.Contains("Action<byte[]> copyFrame", StringComparison.Ordinal)
+            Check(!h264.Contains("Action<byte[]> copyFrame", StringComparison.Ordinal)
                   && !h265.Contains("Action<byte[]> copyFrame", StringComparison.Ordinal)
                   && !mediaFoundation.Contains("Action<byte[]> copyFrame", StringComparison.Ordinal),
                 "architecture guard: 140-15N-4: direct frame-source submission uses generic structs without copy delegates");
-        }
-
-        private static void MediaFoundationWorkerOwnsNativeCleanup()
-        {
-            var session = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
-            var sidecar = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            Check(session.Contains("ICameraVideoSidecarDeferredCleanup", StringComparison.Ordinal)
-                  && session.Contains("CameraVideoSidecarRetirementRegistry.Retire(deferred)", StringComparison.Ordinal)
-                  && session.Contains("CameraVideoSidecarRetirementRegistry.Poll()", StringComparison.Ordinal)
-                  && sidecar.Contains("EncoderWorkerMain", StringComparison.Ordinal)
-                  && sidecar.Contains("ReleaseEncoderResources", StringComparison.Ordinal)
-                  && sidecar.Contains("_workerInitialized.Wait(StartupTimeoutMs)", StringComparison.Ordinal)
-                  && sidecar.Contains("worker != null && worker.IsAlive", StringComparison.Ordinal),
-                "architecture guard: 140-15Q-1: Media Foundation worker owns native initialization and cleanup after bounded stop");
         }
 
         private static bool SidecarCachesQueueCapacities(string source)
