@@ -216,10 +216,10 @@ namespace Unity.FoxgloveSDK.Tests
             var sidecar = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
             // Positive checks (97E-1..4) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
             var lines = sidecar.Split('\n');
-            var healthStart = Array.FindIndex(lines, line => line.StartsWith("void handle_health_ping(", StringComparison.Ordinal));
+            var healthStart = Array.FindIndex(lines, line => line.TrimStart().StartsWith("void handle_health_ping(", StringComparison.Ordinal));
             var healthEnd = healthStart < 0
                 ? -1
-                : Array.FindIndex(lines, healthStart, line => line.StartsWith("PayloadView payload_for_publish(", StringComparison.Ordinal));
+                : Array.FindIndex(lines, healthStart, line => line.TrimStart().StartsWith("PayloadView payload_for_publish(", StringComparison.Ordinal));
             var healthMethod = healthStart >= 0 && healthEnd > healthStart
                 ? string.Join("\n", lines.Skip(healthStart).Take(healthEnd - healthStart))
                 : string.Empty;
