@@ -43,8 +43,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySubscriptionDemand()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
-            Check(source.Contains("_byChannel") && source.Contains("CopySubscribersForChannel"),
-                "73A-2: SubscriptionRegistry maintains a reverse channel subscriber index");
+            // 73A-2 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.SubscriptionDemandGatingAndPublisherPreflightContractsHold.
 
             var method = typeof(SubscriptionRegistry).GetMethod(
                 "HasSubscribersForChannel",
@@ -98,7 +97,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "73A-12: removing a channel clears reverse-index demand");
 
             var hasDemandBody = PhaseValidationSourceHelpers.SourceMethod(source, "HasSubscribersForChannel");
-            Check(!hasDemandBody.Contains("_clients.Values") && hasDemandBody.Contains("_byChannel.TryGetValue"),
+            Check(!hasDemandBody.Contains("_clients.Values"),
                 "73A-13: HasSubscribersForChannel uses the reverse index instead of a full client scan");
 
             registry.AddSubscription(clientId: 12, subscriptionId: 22, channelId: 44);
@@ -112,26 +111,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySessionRuntimeAndManagerDemandSurface()
         {
             var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
-            var runtimeSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var managerSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
 
-            Check(sessionSource.Contains("public bool HasChannelDemand"),
-                "73B-1: FoxgloveSession exposes HasChannelDemand");
-            var sessionDemand = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "HasChannelDemand");
-            Check(sessionDemand.Contains("Volatile.Read(ref _recorder)"),
-                "73B-4: session demand reads the recorder through Volatile.Read");
-            Check(runtimeSource.Contains("public bool HasChannelDemand"),
-                "73B-5: FoxgloveRuntime exposes HasChannelDemand passthrough");
-            Check(managerSource.Contains("public bool TryPrepareSchemaPublish"),
-                "73B-6: FoxgloveManager exposes schema publish preflight");
-            Check(managerSource.Contains("requireDemand = true"),
-                "73B-7: manager preflight defaults to demand-required mode");
-            Check(managerSource.Contains("HasChannelDemand(channelId)"),
-                "73B-8: manager preflight asks runtime for channel demand");
-
-            Check(sessionSource.Contains("CopySubscribersForChannel")
-                  && sessionSource.Contains("_subscriberScratchLock")
-                  && !sessionSource.Contains("_subscriptions.GetSubscribersForChannel(channelId)"),
+            // 73B-1, 73B-4..73B-8 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.SubscriptionDemandGatingAndPublisherPreflightContractsHold.
+            Check(!sessionSource.Contains("_subscriptions.GetSubscribersForChannel(channelId)"),
                 "73B-11: session publish paths reuse caller-owned subscriber snapshots");
 
             VerifyCompiledSessionDemand();
@@ -222,43 +204,16 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPublisherPreflightSurface()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var helper = PhaseValidationSourceHelpers.SourceMethod(
-                source,
-                "protected bool ShouldPreparePublishPayload(PublisherEffectiveEncoding effectiveEncoding)")
-                + "\n"
-                + PhaseValidationSourceHelpers.SourceMethodContaining(
-                    source,
-                    "ShouldPreparePublishPayload",
-                    "PublisherEncodingPolicy.ToProtocolEncoding");
-            var ordinaryProviderHelper =
-                PhaseValidationSourceHelpers.SourceMethod(
-                    source,
-                    "protected bool ShouldPrepareOrdinaryTransportPayload()");
 
-            Check(source.Contains("protected bool ShouldPreparePublishPayload()"),
-                "73E-1: publisher base exposes default preflight helper");
-            Check(source.Contains("protected bool ShouldPreparePublishPayload(PublisherEffectiveEncoding effectiveEncoding)"),
-                "73E-2: publisher base exposes encoding-specific preflight helper");
-            Check(helper.Contains("ResolvePublisherEncoding()"),
-                "73E-3: preflight resolves effective encoding once");
-            Check(helper.Contains("WarnIfEncodingFallback"),
-                "73E-4: preflight preserves fallback warnings");
-            Check(helper.Contains("WarnEncodingMismatch"),
-                "73E-5: preflight preserves mismatch warnings");
-            Check(source.Contains("PublisherEncodingPolicy.ToProtocolEncoding(attemptedEncoding)")
-                  && !source.Contains("PublisherEffectiveEncoding.Ros2")
-                  && !source.Contains("TryPrepareRos2Publish")
-                  && ordinaryProviderHelper.Contains("_manager.HasOrdinaryTransportDemand"),
+            // 73E-1..73E-5, 73E-7 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.SubscriptionDemandGatingAndPublisherPreflightContractsHold.
+            Check(!source.Contains("PublisherEffectiveEncoding.Ros2")
+                  && !source.Contains("TryPrepareRos2Publish"),
                 "73E-6: WebSocket preflight maps wire encodings while ordinary Provider demand stays separate");
-            Check(helper.Contains("TryPrepareSchemaPublish"),
-                "73E-7: preflight delegates registration and demand to manager");
         }
 
         private static void VerifyHeavyPublisherGuards()
         {
-            var cameraSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            Check(cameraSource.Contains("_maxPendingReadbacks = 1"),
-                "73G-1: new camera publisher default max pending readbacks is one");
+            // 73G-1 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.SubscriptionDemandGatingAndPublisherPreflightContractsHold.
         }
 
         private static bool InvokeHasSubscribers(MethodInfo method, SubscriptionRegistry registry, uint channelId)

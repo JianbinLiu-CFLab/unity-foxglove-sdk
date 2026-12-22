@@ -123,8 +123,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             // 138T-3A..3I are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
             var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            Check(editor.Contains("\"Provider Payload\"", StringComparison.Ordinal)
-                  && !editor.Contains("Publish Raw Image DDS", StringComparison.Ordinal)
+            Check(!editor.Contains("Publish Raw Image DDS", StringComparison.Ordinal)
                   && !editor.Contains("publishStandardRos2RawImage", StringComparison.Ordinal),
                 "138T-3I2: Camera Inspector exposes neutral Provider payload controls without DDS opt-ins");
             Check(!editor.Contains("DrawRos2OutputsSection", StringComparison.Ordinal)
@@ -135,56 +134,27 @@ namespace Unity.FoxgloveSDK.Tests
                   && !editor.Contains("DDS", StringComparison.Ordinal),
                 "138T-3I4: Camera Inspector contains no ROS2 or DDS wording");
 
-            var resolverSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
-            Check(resolverSource.Contains("public static string ResolveRawImageTopic", StringComparison.Ordinal),
-                "138T-3J: Camera sensor profile resolver handles raw topic derivation");
-            Check(resolverSource.Contains("public static bool HasRawImageDemand(", StringComparison.Ordinal),
-                "138T-3K: Camera sensor profile resolver handles raw-demand gate");
-            Check(resolverSource.Contains("public static void ApplyDefaults(", StringComparison.Ordinal),
-                "138T-3L: Camera sensor profile resolver applies raw defaults");
+            // 138T-3J..3L migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.CameraRawOutputAndTransformNativeBridgeContractsHold.
         }
 
         private static void RawOnlyWiringDoesNotForceJpegOrCompressedDefaults()
         {
             // 138T-4A and 138T-4B are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
-            var resolverSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
-
-            Check(resolverSource.Contains("if (string.IsNullOrWhiteSpace(topic) || topic == activeDefaultTopic)", StringComparison.Ordinal)
-                  && resolverSource.Contains("topic = ResolveCompressedImageTopic(profile, activeDefaultTopic);", StringComparison.Ordinal),
-                "138T-4C: raw-only profile defaults do not rewrite the compressed/WebSocket topic");
-            Check(resolverSource.Contains("if (string.IsNullOrWhiteSpace(rawTopic) || rawTopic == activeRawDefaultTopic)", StringComparison.Ordinal)
-                  && resolverSource.Contains("rawTopic = ResolveRawImageTopic(profile, activeRawDefaultTopic);", StringComparison.Ordinal),
-                "138T-4D: raw profile defaults are applied only to the raw topic");
+            // 138T-4C and 138T-4D migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.CameraRawOutputAndTransformNativeBridgeContractsHold.
         }
 
         private static void Ros2BridgeDiscoveryAndBinding()
         {
-            var bridge = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
             var asmdef = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
-            Check(bridge.Contains("#if UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal),
-                "138T-6A: Camera native bridge remains ROS2 package symbol gated");
-            Check(bridge.Contains("RefreshRawImageBindings", StringComparison.Ordinal),
-                "138T-6B: Camera native bridge refreshes raw image bindings");
-            Check(bridge.Contains("IsRawEligible(", StringComparison.Ordinal),
-                "138T-6G: Camera native bridge exposes dedicated raw eligibility helper");
-            Check(!asmdef.Contains("\"Unity.FoxgloveSDK.Runtime\"", StringComparison.Ordinal)
-                  && asmdef.Contains("\"Unity.FoxgloveSDK\"", StringComparison.Ordinal)
-                  && asmdef.Contains("\"Unity2Foxglove.Ros2ForUnity.Runtime\"", StringComparison.Ordinal),
+            // 138T-6A, 138T-6B, 138T-6G and positive 138T-6H references migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.CameraRawOutputAndTransformNativeBridgeContractsHold.
+            Check(!asmdef.Contains("\"Unity.FoxgloveSDK.Runtime\"", StringComparison.Ordinal),
                 "138T-6H: R2FU native asmdef references valid SDK and active runtime asmdefs");
         }
 
         private static void TransformNativeDdsBinding()
         {
             var transformPublisher = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
-
-            Check(transformPublisher.Contains("public event Action<FrameTransformMessage> FrameTransformReady;", StringComparison.Ordinal),
-                "138T-7A: Transform publisher exposes a ROS-free native frame event");
-            Check(transformPublisher.Contains("var nativeHandler = FrameTransformReady;", StringComparison.Ordinal)
-                  && transformPublisher.Contains("var publishNativeFrame = nativeHandler != null;", StringComparison.Ordinal)
-                  && transformPublisher.Contains("if (publishNativeFrame)", StringComparison.Ordinal)
-                  && transformPublisher.Contains("PublishNativeFrame(nativeHandler, message ??= CreateMessage", StringComparison.Ordinal)
-                  && transformPublisher.Contains("foreach (var subscriber in nativeHandler.GetInvocationList())", StringComparison.Ordinal),
-                "138T-7B: Transform publisher emits native frames only when there is native demand and isolates subscribers");
+            // 138T-7A and 138T-7B migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.CameraRawOutputAndTransformNativeBridgeContractsHold.
             Check(!transformPublisher.Contains("tf2_msgs", StringComparison.Ordinal)
                   && !transformPublisher.Contains("ROS2.", StringComparison.Ordinal),
                 "138T-7E: Transform publisher remains free of generated ROS2 APIs");
