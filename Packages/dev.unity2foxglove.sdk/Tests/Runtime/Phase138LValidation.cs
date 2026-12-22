@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static class Phase138LValidation
     {
-        private const int ExpectedFoxgloveRos2SchemaSnapshotCount = 41;
+        private const int ExpectedFoxgloveRos2SchemaSnapshotCount = 43;
         private static int _passed;
 
         /// <summary>Runs all Phase 138L validation checks.</summary>

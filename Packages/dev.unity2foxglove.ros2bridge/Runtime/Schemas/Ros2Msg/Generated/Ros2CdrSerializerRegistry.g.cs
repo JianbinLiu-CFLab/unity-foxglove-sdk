@@ -59,7 +59,7 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
     /// <summary>Generated registry of direct ROS 2 CDR serializers for official Foxglove .msg schemas.</summary>
     public static class Ros2CdrSerializerRegistry
     {
-        public const int SerializerCount = 41;
+        public const int SerializerCount = 43;
 
         private static readonly Ros2CdrSerializerEntry[] EntriesArray =
         {
@@ -91,6 +91,13 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
                 "Color.msg",
                 message => Ros2CdrGeneratedSerializers.Serialize((global::Foxglove.Color)message),
                 () => Ros2CdrSampleFactory.CreateColorSample()),
+            new Ros2CdrSerializerEntry(
+                "foxglove_msgs/msg/CompressedAudio",
+                typeof(global::Foxglove.CompressedAudio),
+                "audio",
+                "CompressedAudio.msg",
+                message => Ros2CdrGeneratedSerializers.Serialize((global::Foxglove.CompressedAudio)message),
+                () => Ros2CdrSampleFactory.CreateCompressedAudioSample()),
             new Ros2CdrSerializerEntry(
                 "foxglove_msgs/msg/CompressedImage",
                 typeof(global::Foxglove.CompressedImage),
@@ -126,6 +133,13 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
                 "CylinderPrimitive.msg",
                 message => Ros2CdrGeneratedSerializers.Serialize((global::Foxglove.CylinderPrimitive)message),
                 () => Ros2CdrSampleFactory.CreateCylinderPrimitiveSample()),
+            new Ros2CdrSerializerEntry(
+                "foxglove_msgs/msg/Event",
+                typeof(global::Foxglove.Event),
+                "metadata",
+                "Event.msg",
+                message => Ros2CdrGeneratedSerializers.Serialize((global::Foxglove.Event)message),
+                () => Ros2CdrSampleFactory.CreateEventSample()),
             new Ros2CdrSerializerEntry(
                 "foxglove_msgs/msg/FrameTransform",
                 typeof(global::Foxglove.FrameTransform),

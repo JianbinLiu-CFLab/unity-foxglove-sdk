@@ -458,7 +458,7 @@ class _RunCiTestsPart1:
         """A commented workflow step must not satisfy an active CI contract."""
         workflow = (
             "# repository: foxglove/foxglove-sdk\n"
-            "  # ref: b298c3d1649e6e5dfd77a53b12ab7c27f97c7aba\n"
+            "  # ref: ce6d8cd4f8833a8a98c8f8aceff4717d10535711\n"
         )
 
         with self.assertRaisesRegex(ValueError, "active workflow line is missing"):

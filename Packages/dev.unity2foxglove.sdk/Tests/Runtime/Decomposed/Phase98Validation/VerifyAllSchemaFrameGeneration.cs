@@ -28,8 +28,8 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyAllSchemaFrameGeneration(IReadOnlyList<Ros2BridgeFrame> frames)
         {
-            Check(frames.Count == 41, "98D-1: all-schema sender builds 41 frames");
-            Check(frames.Select(f => f.SchemaName).Distinct(StringComparer.Ordinal).Count() == 41,
+            Check(frames.Count == FoxgloveRos2MsgSchemaCatalog.SourceFileCount, "98D-1: all-schema sender builds one frame per catalog schema");
+            Check(frames.Select(f => f.SchemaName).Distinct(StringComparer.Ordinal).Count() == FoxgloveRos2MsgSchemaCatalog.SourceFileCount,
                 "98D-2: all-schema sender covers unique schemas");
 
             foreach (var frame in frames)

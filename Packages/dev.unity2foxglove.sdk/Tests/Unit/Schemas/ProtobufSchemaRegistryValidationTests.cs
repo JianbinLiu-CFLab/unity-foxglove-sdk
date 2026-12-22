@@ -4,7 +4,9 @@
 // Module: Tests/Unit/Schemas
 // Purpose: Rejects ambiguous or incomplete Protobuf descriptor registries.
 
+using System;
 using System.IO;
+using System.Security.Cryptography;
 using Foxglove.Schemas;
 using Google.Protobuf;
 using Google.Protobuf.Reflection;
@@ -17,6 +19,18 @@ namespace Unity.FoxgloveSDK.UnitTests
     [Trait("Domain", "Schemas")]
     public sealed class ProtobufSchemaRegistryValidationTests
     {
+        [Fact]
+        public void PublishedDescriptorSha256MatchesEmbeddedDescriptorBytes()
+        {
+            using var sha256 = SHA256.Create();
+            var actual = Convert.ToHexString(sha256.ComputeHash(FoxgloveSchemas.FileDescriptorSetData)).ToLowerInvariant();
+
+            var published = typeof(FoxgloveSchemas).GetField(nameof(FoxgloveSchemas.FileDescriptorSetSha256));
+            Assert.NotNull(published);
+            Assert.True(published.IsLiteral);
+            Assert.Equal(actual, published.GetRawConstantValue());
+        }
+
         [Fact]
         public void ConstructorRejectsMissingDescriptorDependencies()
         {

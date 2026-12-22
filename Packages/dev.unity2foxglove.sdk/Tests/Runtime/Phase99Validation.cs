@@ -14,6 +14,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
 using Unity2Foxglove.Ros2Bridge;
+using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -152,11 +153,11 @@ namespace Unity.FoxgloveSDK.Tests
                     samplePath,
                     RequiredTopicSummary(sampleEvidence)));
 
-                var allSchemaPass = sampleEvidence.AllSchema != null && sampleEvidence.AllSchema.SentFrames == 41;
+                var allSchemaPass = sampleEvidence.AllSchema != null && sampleEvidence.AllSchema.SentFrames == FoxgloveRos2MsgSchemaCatalog.SourceFileCount;
                 items.Add(new Phase99EvidenceItem(
                     "bridge.phase98.all_schema",
                     "ROS2 Bridge",
-                    "All 41 deterministic schema samples were sent",
+                    "Every deterministic schema sample was sent",
                     allSchemaPass ? Phase99EvidenceStatus.Pass : Phase99EvidenceStatus.Fail,
                     true,
                     "dotnet run ... -- --phase98-live --json " + samplePath,
