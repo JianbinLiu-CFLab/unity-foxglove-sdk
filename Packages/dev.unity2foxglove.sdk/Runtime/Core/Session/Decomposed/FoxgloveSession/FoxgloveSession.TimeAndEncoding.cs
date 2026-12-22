@@ -363,11 +363,7 @@ namespace Unity.FoxgloveSDK.Core
             // Callers that pass `channels` already filtered them; only the
             // fallback snapshot of all channels needs live filtering here.
             var chs = channels ?? FilterLiveChannels(_channels.GetAll());
-            if (chs.Count > 0)
-                _transport.SendText(clientId, JsonConvert.SerializeObject(new Advertise
-                {
-                    Channels = chs as List<AdvertiseChannel> ?? new List<AdvertiseChannel>(chs)
-                }));
+            _channelBroadcaster.SendSnapshot(clientId, chs);
         }
 
     }

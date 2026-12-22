@@ -205,12 +205,12 @@ namespace Unity.FoxgloveSDK.Core
                 if (liveAllowed)
                 {
                     advertiseAttempted = true;
-                    _transport.BroadcastText(SerializeSingleAdvertise(channel));
+                    _channelBroadcaster.Advertise(channel, SerializeSingleAdvertise(channel));
                 }
                 else if (previousLiveAllowed)
                 {
                     unadvertiseAttempted = true;
-                    _transport.BroadcastText(SerializeSingleUnadvertise(channel.Id));
+                    _channelBroadcaster.Unadvertise(SerializeSingleUnadvertise(channel.Id));
                 }
 
                 if (graphChanged)
@@ -229,11 +229,11 @@ namespace Unity.FoxgloveSDK.Core
             {
                 if (advertiseAttempted && !preexistingLiveAdvertisement)
                     TryBroadcastChannelCompensation(
-                        SerializeSingleUnadvertise(channel.Id),
+                        () => _channelBroadcaster.Unadvertise(SerializeSingleUnadvertise(channel.Id)),
                         "unadvertise");
                 else if (unadvertiseAttempted)
                     TryBroadcastChannelCompensation(
-                        SerializeSingleAdvertise(previous),
+                        () => _channelBroadcaster.Advertise(previous, SerializeSingleAdvertise(previous)),
                         "advertise");
 
                 RestoreChannelRegistration(
@@ -322,7 +322,7 @@ namespace Unity.FoxgloveSDK.Core
                         _graph.BroadcastUpdate();
 
                         unadvertiseAttempted = true;
-                        _transport.BroadcastText(SerializeSingleUnadvertise(channelId));
+                        _channelBroadcaster.Unadvertise(SerializeSingleUnadvertise(channelId));
                     }
 
                     var mirrorSink = Volatile.Read(ref _mirrorSink);
@@ -334,7 +334,7 @@ namespace Unity.FoxgloveSDK.Core
                 {
                     if (unadvertiseAttempted)
                         TryBroadcastChannelCompensation(
-                            SerializeSingleAdvertise(ch),
+                            () => _channelBroadcaster.Advertise(ch, SerializeSingleAdvertise(ch)),
                             "advertise");
 
                     _channels.Replace(ch);
@@ -397,11 +397,11 @@ namespace Unity.FoxgloveSDK.Core
             }
         }
 
-        private void TryBroadcastChannelCompensation(string json, string operation)
+        private void TryBroadcastChannelCompensation(Action broadcast, string operation)
         {
             try
             {
-                _transport.BroadcastText(json);
+                broadcast();
             }
             catch (Exception compensationFailure)
             {

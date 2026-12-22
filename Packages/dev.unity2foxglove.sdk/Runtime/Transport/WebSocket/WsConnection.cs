@@ -79,6 +79,9 @@ namespace Unity.FoxgloveSDK.Transport
             _lastInboundActivityMs = _connectedAtMs;
         }
 
+        /// <summary>Subprotocol negotiated during the handshake.</summary>
+        internal string Subprotocol { get; set; }
+
         public long DroppedDataFrames => _sendQueue.DroppedDataFramesSnapshot;
 
         public TransportClientStats GetClientStats(uint clientId)

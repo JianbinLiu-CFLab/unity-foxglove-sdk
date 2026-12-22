@@ -185,6 +185,7 @@ namespace Unity.FoxgloveSDK.Transport
             if (!headers.TryGetValue("Sec-WebSocket-Protocol", out var clientProtocols))
                 return null;
 
+            string selected = null;
             var start = 0;
             while (start <= clientProtocols.Length)
             {
@@ -200,7 +201,12 @@ namespace Unity.FoxgloveSDK.Transport
                 {
                     if (length == accepted.Length
                         && string.Compare(clientProtocols, start, accepted, 0, length, StringComparison.Ordinal) == 0)
-                        return accepted;
+                    {
+                        // The newest protocol wins; the others keep the client's order.
+                        if (accepted == Subprotocol.SdkV1_1)
+                            return accepted;
+                        selected ??= accepted;
+                    }
                 }
 
                 if (comma < 0)
@@ -208,7 +214,7 @@ namespace Unity.FoxgloveSDK.Transport
                 start = comma + 1;
             }
 
-            return null;
+            return selected;
         }
 
         private bool IsOriginAllowed(string origin)

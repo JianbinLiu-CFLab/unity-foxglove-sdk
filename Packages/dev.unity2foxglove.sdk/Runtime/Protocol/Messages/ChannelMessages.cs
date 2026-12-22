@@ -155,6 +155,58 @@ namespace Unity.FoxgloveSDK.Protocol
         }
     }
 
+    /// <summary>Server → Client: <c>foxglove.sdk.v1.1</c> advertise message with a connection-scoped schema table.</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    internal sealed class AdvertiseWithSchemaTable
+    {
+        [JsonProperty("op")]
+        public string Op => "advertise";
+
+        /// <summary>Schemas not sent earlier on this connection. Omitted when there are none.</summary>
+        [JsonProperty("schemas")]
+        public List<AdvertiseSchema> Schemas { get; } = new List<AdvertiseSchema>();
+
+        [JsonProperty("channels")]
+        public List<AdvertiseSchemaChannel> Channels { get; } = new List<AdvertiseSchemaChannel>();
+
+        public bool ShouldSerializeSchemas() => Schemas.Count > 0;
+    }
+
+    /// <summary>Schema table entry.</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    internal sealed class AdvertiseSchema
+    {
+        [JsonProperty("id")]
+        public uint Id { get; set; }
+
+        [JsonProperty("name")]
+        public string Name { get; set; }
+
+        [JsonProperty("encoding")]
+        public string Encoding { get; set; }
+
+        [JsonProperty("data")]
+        public string Data { get; set; }
+    }
+
+    /// <summary>Channel descriptor that refers to a schema table entry.</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    internal sealed class AdvertiseSchemaChannel
+    {
+        [JsonProperty("id")]
+        public uint Id { get; set; }
+
+        [JsonProperty("topic")]
+        public string Topic { get; set; }
+
+        [JsonProperty("encoding")]
+        public string Encoding { get; set; }
+
+        /// <summary>Omitted for channels without a schema.</summary>
+        [JsonProperty("schemaId", NullValueHandling = NullValueHandling.Ignore)]
+        public uint? SchemaId { get; set; }
+    }
+
     /// <summary>Server → Client: remove previously advertised channels.</summary>
     [JsonObject(MemberSerialization.OptIn)]
     public class Unadvertise

@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   Scripts that import both `Foxglove` and `UnityEngine` must now qualify `Event`.
   The ROS 2 Bridge Health Check reports a missing interface until the installed
   `foxglove_msgs` package provides `CompressedAudio` and `Event`.
+- The WebSocket server supports `foxglove.sdk.v1.1`, which sends each schema once
+  per connection instead of once per channel. Clients that offer it, such as
+  Foxglove 3.7.0, use it automatically. Other clients are unchanged.
 
 ### Changed
 

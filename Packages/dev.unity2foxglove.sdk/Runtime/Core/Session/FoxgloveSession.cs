@@ -40,6 +40,8 @@ namespace Unity.FoxgloveSDK.Core
     {
         private readonly IFoxgloveTransport _transport;
         private readonly IPrioritizedFoxgloveTransport _prioritizedTransport;
+        // Guarded by _channelLifecycleLock.
+        private readonly SessionChannelBroadcaster _channelBroadcaster;
         private readonly IFoxgloveClock _clock;
         private readonly object _channelLifecycleLock = new object();
         private readonly SessionChannelPublishGate _channelPublishGate =
@@ -269,6 +271,7 @@ namespace Unity.FoxgloveSDK.Core
             Name = name ?? throw new ArgumentNullException(nameof(name));
             _transport = transport ?? throw new ArgumentNullException(nameof(transport));
             _prioritizedTransport = _transport as IPrioritizedFoxgloveTransport;
+            _channelBroadcaster = new SessionChannelBroadcaster(_transport);
             _clock = clock ?? new SystemClock();
             _schemaRegistry = schemaRegistry ?? new DefaultSchemaRegistry();
             _logger = logger ?? new ConsoleLogger();

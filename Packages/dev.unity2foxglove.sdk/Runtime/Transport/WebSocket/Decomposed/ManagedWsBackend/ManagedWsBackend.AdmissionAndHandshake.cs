@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.Transport
                     return;
                 }
 
-                var (accepted, _) = _handshakeHandler.Handshake(stream, HasClientCapacityForHandshake);
+                var (accepted, subprotocol) = _handshakeHandler.Handshake(stream, HasClientCapacityForHandshake);
                 handshakeCts.Token.ThrowIfCancellationRequested();
                 handshakeRegistration.Dispose();
                 handshakeRegistration = default;
@@ -136,7 +136,7 @@ namespace Unity.FoxgloveSDK.Transport
                     stream,
                     _options.MaxQueuedFramesPerClient,
                     _options.MaxQueuedBytesPerClient,
-                    _options.MaxInboundFrameBytes);
+                    _options.MaxInboundFrameBytes) { Subprotocol = subprotocol };
                 if (!TryRegisterClient(conn, ct, out clientId, out var stopped))
                 {
                     if (stopped)

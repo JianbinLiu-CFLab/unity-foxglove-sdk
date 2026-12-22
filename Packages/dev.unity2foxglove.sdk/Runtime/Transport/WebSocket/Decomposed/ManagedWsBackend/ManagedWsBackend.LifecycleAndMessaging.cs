@@ -256,6 +256,16 @@ namespace Unity.FoxgloveSDK.Transport
                 HandleEnqueueResult(id, conn, conn.SendTextEncoded(payload, FramePriority.Control), "BroadcastText");
         }
 
+        string ISubprotocolFoxgloveTransport.GetSubprotocol(uint clientId)
+            => _clients.TryGetValue(clientId, out var conn) ? conn.Subprotocol : null;
+
+        void ISubprotocolFoxgloveTransport.BroadcastTextExcept(string excludedSubprotocol, string json)
+        {
+            var payload = Encoding.UTF8.GetBytes(json ?? string.Empty);
+            foreach (var (id, conn) in SnapshotAnnouncedClients(FramePriority.Control, true, payload, excludedSubprotocol))
+                HandleEnqueueResult(id, conn, conn.SendTextEncoded(payload, FramePriority.Control), "BroadcastText");
+        }
+
         /// <summary>Send a binary frame to every connected client.</summary>
         public void BroadcastBinary(byte[] data)
         {
@@ -273,13 +283,17 @@ namespace Unity.FoxgloveSDK.Transport
         private KeyValuePair<uint, WsConnection>[] SnapshotAnnouncedClients(
             FramePriority priority,
             bool text,
-            byte[] payload)
+            byte[] payload,
+            string excludedSubprotocol = null)
         {
             lock (_clientAdmissionLock)
             {
                 var clients = new List<KeyValuePair<uint, WsConnection>>(_clients.Count);
                 foreach (var pair in _clients)
                 {
+                    if (excludedSubprotocol != null && pair.Value.Subprotocol == excludedSubprotocol)
+                        continue;
+
                     if (_clientPublications.TryGetValue(pair.Key, out var publication)
                         && !publication.CallbackCompleted)
                     {
