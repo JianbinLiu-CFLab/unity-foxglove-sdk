@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "ca35c1f4e9a7c7ba5e1b1fd613ecf0767fff93f099f32a4e14d8751411c41363";
+            "d051ef1e63f64d28737cfae4fc4c0bae8cd43bd27526a7f2d06fb4ef85a86e64";
 
         private const string TestsCsprojRelPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
@@ -130,25 +130,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Ros2BridgeHealthSidecarInspectorAndCliContractsHold()
         {
             const string bridgeSrc = "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src";
-            var protocolCpp = ReadRepoUtf8(bridgeSrc + "/u2r2_protocol.cpp");
-            var framingInl = ReadRepoUtf8(bridgeSrc + "/unity2foxglove_ros2_bridge/FramingAndParsing.inl");
-            var publisherInl = ReadRepoUtf8(bridgeSrc + "/unity2foxglove_ros2_bridge/PublisherRuntime.inl");
-            var sessionInl = ReadRepoUtf8(bridgeSrc + "/unity2foxglove_ros2_bridge/SessionWriter.inl");
-            var dispatchInl = ReadRepoUtf8(bridgeSrc + "/unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl");
+            var protocolLines = File.ReadAllLines(ResolveRepoFile(bridgeSrc + "/u2r2_protocol.cpp"));
+            var sessionLines = File.ReadAllLines(ResolveRepoFile(bridgeSrc + "/unity2foxglove_ros2_bridge/SessionWriter.inl"));
+            var dispatchLines = File.ReadAllLines(ResolveRepoFile(bridgeSrc + "/unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl"));
 
-            AssertAllPresent(protocolCpp, "\"health_ping\"", "\"unsupported_protocol\"");
-            AssertAllPresent(sessionInl, "read_raw_frame(", "parse_publish_frame(", "handle_health_ping(");
-            AssertAllPresent(dispatchInl, "read_raw_frame(", "parse_publish_frame(", "handle_health_ping(", "\"health_pong\"");
+            AssertLinesContain(protocolLines, "\"health_ping\"", "\"unsupported_protocol\"");
+            AssertLinesContain(sessionLines, "read_raw_frame(", "parse_publish_frame(", "handle_health_ping(");
+            AssertLinesContain(dispatchLines, "read_raw_frame(", "parse_publish_frame(", "handle_health_ping(", "\"health_pong\"");
 
-            var parsePublish = ExtractCppFunctionBlock(framingInl, "BridgeFrame parse_publish_frame(");
-            AssertAllPresent(parsePublish, "if (raw.payload.empty())", "\"reject frame: invalid payload length\"");
+            var parsePublishLines = ExtractCppFunctionLines(
+                bridgeSrc + "/unity2foxglove_ros2_bridge/FramingAndParsing.inl",
+                "BridgeFrame parse_publish_frame(");
+            AssertLinesContain(parsePublishLines, "if (raw.payload.empty())", "\"reject frame: invalid payload length\"");
 
-            var pongOk = ExtractCppFunctionBlock(publisherInl, "void write_health_pong_ok(");
-            AssertAllPresent(pongOk, "\"health_pong\"");
+            var pongOkLines = ExtractCppFunctionLines(
+                bridgeSrc + "/unity2foxglove_ros2_bridge/PublisherRuntime.inl",
+                "void write_health_pong_ok(");
+            AssertLinesContain(pongOkLines, "\"health_pong\"");
 
-            var handlePing = ExtractCppFunctionBlock(publisherInl, "void handle_health_ping(");
-            AssertAllPresent(handlePing, "\"unsupported_protocol\"", "write_health_pong_ok(fd, request_id)");
-            Assert.DoesNotContain("create_generic_publisher", handlePing, StringComparison.Ordinal);
+            var handlePingLines = ExtractCppFunctionLines(
+                bridgeSrc + "/unity2foxglove_ros2_bridge/PublisherRuntime.inl",
+                "void handle_health_ping(");
+            AssertLinesContain(handlePingLines, "\"unsupported_protocol\"", "write_health_pong_ok(fd, request_id)");
+            Assert.False(
+                handlePingLines.Any(line => line.IndexOf("create_generic_publisher", StringComparison.Ordinal) >= 0),
+                "handle_health_ping must not call create_generic_publisher");
 
             var providerDrawer = ParseSyntax(
                 "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs",
@@ -253,10 +259,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var forbiddenCoreTokens = new[] { "Ros2Bridge", "Ros2Cdr", "U2R2" };
             foreach (var file in coreFiles)
             {
-                var tokens = CollectSyntaxAndDisabledTokens(ReadRepoUtf8(file));
+                var tokens = CollectSyntaxAndDisabledTokensFromFile(file);
                 foreach (var forbidden in forbiddenCoreTokens)
                 {
-                    Assert.DoesNotContain(tokens, t => t.IndexOf(forbidden, StringComparison.Ordinal) >= 0);
+                    Assert.False(
+                        tokens.Any(t => t.IndexOf(forbidden, StringComparison.Ordinal) >= 0),
+                        $"Forbidden token {forbidden} found in {file}");
                 }
             }
 
@@ -285,7 +293,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var file in bridgeEmitterFiles)
             {
                 Assert.False(
-                    ContainsDottedReferenceOrLiteral(ReadRepoUtf8(file), "System", "Reflection"),
+                    ContainsDottedReferenceOrLiteralInFile(file, "System", "Reflection"),
                     $"Forbidden System.Reflection reference found in {file}");
             }
 
@@ -298,15 +306,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(providerSession.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "Ros2BridgeGeneratedSubscriptionRuntime");
 
-            var cmake = ReadRepoUtf8("Tools/ros2_bridge/unity2foxglove_ros2_bridge/CMakeLists.txt");
-            AssertAllPresent(cmake, "ament_add_gtest(test_generated_duplex");
+            var cmakeLines = File.ReadAllLines(ResolveRepoFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/CMakeLists.txt"));
+            AssertLinesContain(cmakeLines, "ament_add_gtest(test_generated_duplex");
 
-            var originCpp = ReadRepoUtf8("Tools/ros2_bridge/unity2foxglove_ros2_bridge/test/test_origin_suppression.cpp");
-            AssertAllPresent(originCpp, "take_serialized(", "publisher_gid", "ignore_local_publications = true");
+            var originLines = File.ReadAllLines(ResolveRepoFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/test/test_origin_suppression.cpp"));
+            AssertLinesContain(originLines, "take_serialized(", "publisher_gid", "ignore_local_publications = true");
 
-            var duplexCpp = ReadRepoUtf8("Tools/ros2_bridge/unity2foxglove_ros2_bridge/test/test_generated_duplex.cpp");
-            AssertAllPresent(
-                duplexCpp,
+            var duplexLines = File.ReadAllLines(ResolveRepoFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/test/test_generated_duplex.cpp"));
+            AssertLinesContain(
+                duplexLines,
                 "GeneratedFoxgloveLogIsSuppressedLocallyAndForwardedExternally",
                 "Phase181EnvelopeIsSuppressedLocallyAndForwardedExternally",
                 "\"unity2foxglove_foxrun_interfaces_v1/msg/\"",
@@ -460,32 +468,38 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(expected, ExtractStringLiteral(variable.Initializer.Value));
         }
 
-        private static void AssertAllPresent(string text, params string[] requiredFragments)
+        private static void AssertLinesContain(string[] lines, params string[] requiredFragments)
         {
             foreach (var fragment in requiredFragments)
             {
                 Assert.True(
-                    text.IndexOf(fragment, StringComparison.Ordinal) >= 0,
+                    lines.Any(l => l.IndexOf(fragment, StringComparison.Ordinal) >= 0),
                     $"Missing required fragment: {fragment}");
             }
         }
 
-        private static string ExtractCppFunctionBlock(string source, string headerPrefix)
+        private static string[] ExtractCppFunctionLines(string relativePath, string headerPrefix)
         {
-            var start = source.IndexOf(headerPrefix, StringComparison.Ordinal);
+            var lines = File.ReadAllLines(ResolveRepoFile(relativePath));
+            var start = Array.FindIndex(lines, l => l.IndexOf(headerPrefix, StringComparison.Ordinal) >= 0);
             Assert.True(start >= 0, $"Missing C++ function header: {headerPrefix}");
-            var openBrace = source.IndexOf('{', start);
-            Assert.True(openBrace > start, $"Missing opening brace for {headerPrefix}");
             var depth = 0;
-            for (var i = openBrace; i < source.Length; i++)
+            var opened = false;
+            for (var i = start; i < lines.Length; i++)
             {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
+                foreach (var ch in lines[i])
                 {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
+                    if (ch == '{')
+                    {
+                        depth++;
+                        opened = true;
+                    }
+                    else if (ch == '}')
+                    {
+                        depth--;
+                        if (opened && depth == 0)
+                            return lines.Skip(start).Take(i - start + 1).ToArray();
+                    }
                 }
             }
 
@@ -515,8 +529,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return result;
         }
 
-        private static List<string> CollectSyntaxAndDisabledTokens(string source)
+        private static List<string> CollectSyntaxAndDisabledTokensFromFile(string relativePath)
         {
+            var source = File.ReadAllText(ResolveRepoFile(relativePath)).Replace("\r\n", "\n");
             var tokens = new List<string>();
             var tree = CSharpSyntaxTree.ParseText(source);
             foreach (var token in tree.GetRoot().DescendantTokens(descendIntoTrivia: true))
@@ -552,8 +567,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return tokens;
         }
 
-        private static bool ContainsDottedReferenceOrLiteral(string source, string firstSegment, string secondSegment)
+        private static bool ContainsDottedReferenceOrLiteralInFile(string relativePath, string firstSegment, string secondSegment)
         {
+            var source = File.ReadAllText(ResolveRepoFile(relativePath)).Replace("\r\n", "\n");
             var dotted = firstSegment + "." + secondSegment;
             var tree = CSharpSyntaxTree.ParseText(source);
             if (TokenStreamContainsDottedReference(
@@ -680,12 +696,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static CompilationUnitSyntax ParseSyntax(string relativePath, string[] preprocessorSymbols)
         {
             var options = CSharpParseOptions.Default.WithPreprocessorSymbols(preprocessorSymbols);
-            return CSharpSyntaxTree.ParseText(ReadRepoUtf8(relativePath), options).GetCompilationUnitRoot();
-        }
-
-        private static string ReadRepoUtf8(string relativePath)
-        {
-            return File.ReadAllText(ResolveRepoFile(relativePath)).Replace("\r\n", "\n");
+            return CSharpSyntaxTree.ParseText(File.ReadAllText(ResolveRepoFile(relativePath)).Replace("\r\n", "\n"), options).GetCompilationUnitRoot();
         }
 
         private static string ResolveRepoFile(string relativePath)

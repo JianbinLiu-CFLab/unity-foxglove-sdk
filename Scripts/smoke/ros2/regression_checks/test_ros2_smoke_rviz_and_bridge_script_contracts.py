@@ -15,11 +15,13 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
 def _parse_module(rel_path: str) -> ast.Module:
+    """Parse one repository Python script into an AST."""
     source = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
     return ast.parse(source, filename=rel_path)
 
 
 def _string_constants(node: ast.AST) -> set[str]:
+    """Collect all string constant values inside an AST subtree."""
     return {
         child.value
         for child in ast.walk(node)
@@ -28,6 +30,7 @@ def _string_constants(node: ast.AST) -> set[str]:
 
 
 def _find_function(module: ast.Module, name: str) -> ast.FunctionDef:
+    """Return the named top-level function definition from a parsed module."""
     for node in module.body:
         if isinstance(node, ast.FunctionDef) and node.name == name:
             return node
@@ -35,6 +38,7 @@ def _find_function(module: ast.Module, name: str) -> ast.FunctionDef:
 
 
 def _find_assign_value(module: ast.Module, target_name: str) -> ast.expr:
+    """Return the assigned value expression for a top-level name."""
     for node in module.body:
         if isinstance(node, ast.Assign):
             for target in node.targets:
@@ -47,7 +51,10 @@ def _find_assign_value(module: ast.Module, target_name: str) -> ast.expr:
 
 
 class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
+    """AST structural contracts for ROS 2 string smoke, RViz, and bridge build scripts."""
+
     def test_string_smoke_ros2_script_contracts(self) -> None:
+        """Verify string smoke script constants, CLI defaults, subscription wait, and pub/echo wiring."""
         rel_path = "Scripts/smoke/ros2/phase110_string_smoke_acceptance.py"
         module = _parse_module(rel_path)
 
@@ -145,6 +152,7 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
         self.assertNotIn("'--no-daemon'", pub_args)
 
     def test_rviz_qos_and_zenoh_mirror_script_contracts(self) -> None:
+        """Verify PointCloud2 QoS, Zenoh config mirror checks, and RViz sample boundary contracts."""
         p160_rel = "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance/foundation.py"
         p160_text = (REPO_ROOT / p160_rel).read_text(encoding="utf-8")
         p160_module = ast.parse(p160_text, filename=p160_rel)
@@ -229,6 +237,7 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
             )
 
     def test_bridge_build_and_capability_probe_script_contracts(self) -> None:
+        """Verify bridge ROWS matrix entries, interface metadata, evidence fields, and probe mechanism."""
         cfg_mod = _parse_module("Scripts/smoke/foxrun/phase186_bridge_build/configuration_and_authority.py")
         rows_dict = _find_assign_value(cfg_mod, "ROWS")
         self.assertIsInstance(rows_dict, ast.Dict)
