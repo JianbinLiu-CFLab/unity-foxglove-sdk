@@ -1976,7 +1976,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.FoxRunSchemaInfoGenerationAndDriftGateContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]
@@ -3164,7 +3164,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.StringSmokeBatchAcceptanceContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]
@@ -8405,7 +8405,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.Ros2BridgeHealthSidecarInspectorAndCliContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]
@@ -11348,7 +11348,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.Ros2BridgeBidirectionalAuthorityAndDuplexProbeContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]
@@ -11374,7 +11374,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.R2fuTransformClampAndSampleHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]
