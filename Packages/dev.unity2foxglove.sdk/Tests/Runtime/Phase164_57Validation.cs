@@ -36,25 +36,11 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
             var timedScenario = ExtractMethodBody(source, "internal static PerformanceScenarioResult TimedScenario(");
-            var indexedFixture = ExtractMethodBody(source, "private static DataLoaderFixture CreateDataLoaderIndexedFixture(");
-            var directFixture = ExtractMethodBody(source, "private static DataLoaderFixture CreateDataLoaderDirectFixture(");
-            var recordScenario = ExtractMethodBody(source, "private static PerformanceScenarioResult RunMcapRecord(");
 
             Check(!timedScenario.Contains("// GC before warmup", StringComparison.Ordinal)
                   && !InvokesForcedCollection(timedScenario),
                 "164-57A-1: performance scenarios avoid forced GC before warmup");
-            Check(indexedFixture.Contains("phase118_dataloader_indexed_v1_", StringComparison.Ordinal)
-                  && indexedFixture.Contains("if (!IsValidDataLoaderFixture(path, topics, topics))", StringComparison.Ordinal)
-                  && source.Contains("private static bool IsValidDataLoaderFixture(", StringComparison.Ordinal)
-                  && indexedFixture.Contains("FileMode.Create", StringComparison.Ordinal),
-                "164-57A-2: indexed DataLoader performance fixture is reused on warm runs");
-            Check(directFixture.Contains("phase118_dataloader_direct_v1_", StringComparison.Ordinal)
-                  && directFixture.Contains("if (!IsValidDataLoaderFixture(path, topics, topics))", StringComparison.Ordinal)
-                  && directFixture.Contains("FileMode.Create", StringComparison.Ordinal),
-                "164-57A-3: direct DataLoader performance fixture is reused on warm runs");
-            Check(recordScenario.Contains("using var ms = new MemoryStream(EstimateMcapRecordCapacity(topics, outer));", StringComparison.Ordinal)
-                  && source.Contains("private static int EstimateMcapRecordCapacity(int topics, int messages)", StringComparison.Ordinal),
-                "164-57A-4: measured MCAP record scenario uses a bounded MemoryStream capacity estimate");
+            // 164-57A-2..4 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
         }
 
         private static void VerifyFoxRunAggregationReferencesAreCached()
@@ -64,21 +50,18 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunAggregationEmitterTests/AggregateMessagePackEmitsOneDirectStableMapBuilderWithoutJsonFallback.cs",
                 "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs");
 
-            Check(source.Contains("private static readonly MetadataReference[] BasicReferences", StringComparison.Ordinal)
-                  && source.Contains("BasicReferences,", StringComparison.Ordinal)
-                  && !source.Contains("private static MetadataReference[] BasicReferences()", StringComparison.Ordinal),
+            // Positive 164-57B-1 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
+            Check(!source.Contains("private static MetadataReference[] BasicReferences()", StringComparison.Ordinal),
                 "164-57B-1: FoxRun aggregation generator tests reuse immutable metadata references");
         }
 
         private static void VerifyMcapConformanceSingleRecordSerialization()
         {
-            var json = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceJson.cs");
             var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceReader.cs");
             var serializeRecords = ExtractMethodBody(reader, "private static List<string> SerializeRecords(");
 
-            Check(json.Contains("public static string WriteSingle(SerializableMcapRecord record)", StringComparison.Ordinal)
-                  && serializeRecords.Contains(".Select(McapConformanceJson.WriteSingle)", StringComparison.Ordinal)
-                  && !serializeRecords.Contains("new List<SerializableMcapRecord>", StringComparison.Ordinal),
+            // Positive 164-57C-1 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
+            Check(!serializeRecords.Contains("new List<SerializableMcapRecord>", StringComparison.Ordinal),
                 "164-57C-1: conformance reader serializes single records without per-record list wrappers");
         }
 
@@ -87,25 +70,23 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationCase.cs");
             var matches = ExtractMethodBody(source, "public bool Matches(IReadOnlyCollection<string> args)");
 
+            // Positive 164-57D-1 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
             Check(!source.Contains("using System.Linq;", StringComparison.Ordinal)
-                  && matches.Contains("ContainsFlag(args, Flag)", StringComparison.Ordinal)
-                  && matches.Contains("for (var i = 0; i < Aliases.Count; i++)", StringComparison.Ordinal)
                   && !matches.Contains("AllFlags().Any", StringComparison.Ordinal),
                 "164-57D-1: validation case matching avoids LINQ delegate allocation");
         }
 
         private static void VerifyRegistryAndProjectWiring()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var entry = PhaseValidationRegistry.Find(new[] { "--phase164-57" });
 
+            // Csproj compile include migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
             Check(entry != null
                   && entry.Name == "Phase 164-57: optimization guards for unit, conformance, and performance tests"
                   && entry.Category == ValidationCategory.CiSafe
                   && entry.Evidence == (ValidationEvidence.Structural | ValidationEvidence.Conformance | ValidationEvidence.Performance)
                   && !entry.IncludeInDefault
-                  && entry.Run == (Action)Validate
-                  && project.Contains("Phase164_57Validation.cs", StringComparison.Ordinal),
+                  && entry.Run == (Action)Validate,
                 "164-57E-1: validation registry and project compile Phase164-57");
         }
 
