@@ -42,17 +42,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRayValidationCounters()
         {
-            var phase138 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138Validation.cs");
-            Check(phase138.Contains("var validatedCount = 0;", StringComparison.Ordinal)
-                  && phase138.Contains("validatedCount++;", StringComparison.Ordinal)
-                  && phase138.Contains("validatedCount == expectedSampledRays", StringComparison.Ordinal),
-                "163-54A-1: Phase138 ray unit-length validation cannot pass without returned rays");
-
-            var phase138b = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138BValidation.cs");
-            Check(phase138b.Contains("var validatedDirections = 0;", StringComparison.Ordinal)
-                  && phase138b.Contains("validatedDirections == limit", StringComparison.Ordinal)
-                  && phase138b.Contains("TryGetRay returned every sampled Mid-360 ray", StringComparison.Ordinal),
-                "163-54A-2: Phase138B direction loops assert sampled rays were actually returned");
+            // 163-54A-1 and 163-54A-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.SensorValidationHardeningContractsHold.
         }
 
         private static void VerifyRepoRootAnchoredSourceReads()
@@ -76,30 +66,22 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             var phase138m = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs");
-            Check(phase138m.Contains("AppDomain.CurrentDomain.GetAssemblies()", StringComparison.Ordinal)
-                  && !phase138m.Contains("Type.GetType(typeName + \", FoxgloveSdk.Tests\")", StringComparison.Ordinal),
+            // Positive 163-54B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.SensorValidationHardeningContractsHold.
+            Check(!phase138m.Contains("Type.GetType(typeName + \", FoxgloveSdk.Tests\")", StringComparison.Ordinal),
                 "163-54B-2: Phase138M no longer hardcodes the test assembly name for reflection");
         }
 
         private static void VerifyFloatingPointAndYamlTolerance()
         {
             var phase138i = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs");
-            Check(phase138i.Contains("smokeScene.Contains(\"m_Layer: 2\", StringComparison.Ordinal)", StringComparison.Ordinal)
-                  && phase138i.Contains("smokeScene.Contains(\"m_Name: Vehicle\", StringComparison.Ordinal)", StringComparison.Ordinal)
-                  && !phase138i.Contains(@"m_Layer:\s*2\s+m_Name:\s*Vehicle", StringComparison.Ordinal),
+            // Positive 163-54C-2 and 163-54C-3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.SensorValidationHardeningContractsHold.
+            Check(!phase138i.Contains(@"m_Layer:\s*2\s+m_Name:\s*Vehicle", StringComparison.Ordinal),
                 "163-54C-2: Phase138I does not depend on Unity YAML field order for vehicle layer checks");
-            Check(phase138i.Contains("ReadPointCloudPublisherSources()", StringComparison.Ordinal)
-                  && phase138i.Contains("FoxglovePointCloudPublisher*.cs", StringComparison.Ordinal),
-                "163-54C-3: Phase138I validates point-cloud publisher partial sources together");
         }
 
         private static void VerifyImuPropertyExtractionIsBounded()
         {
-            var phase138s = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs");
-            Check(phase138s.Contains("var semicolon = source.IndexOf(';', index + signature.Length);", StringComparison.Ordinal)
-                  && phase138s.Contains("var brace = source.IndexOf('{', index + signature.Length);", StringComparison.Ordinal)
-                  && phase138s.Contains("depth--", StringComparison.Ordinal),
-                "163-54D-1: Phase138S ExtractProperty is bounded by expression-bodied or braced property syntax");
+            // 163-54D-1 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.SensorValidationHardeningContractsHold.
         }
 
         private static void VerifySmokeCleanupWarnings()
