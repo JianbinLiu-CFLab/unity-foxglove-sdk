@@ -25,7 +25,10 @@ namespace Unity.FoxgloveSDK.UnitTests
             using var sha256 = SHA256.Create();
             var actual = Convert.ToHexString(sha256.ComputeHash(FoxgloveSchemas.FileDescriptorSetData)).ToLowerInvariant();
 
-            Assert.Equal(actual, FoxgloveSchemas.FileDescriptorSetSha256);
+            var published = typeof(FoxgloveSchemas).GetField(nameof(FoxgloveSchemas.FileDescriptorSetSha256));
+            Assert.NotNull(published);
+            Assert.True(published.IsLiteral);
+            Assert.Equal(actual, published.GetRawConstantValue());
         }
 
         [Fact]
