@@ -19,68 +19,25 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyStringSmokeBatchAcceptance()
         {
-            var batch = ReadRepoText(StringSmokeBatchPath);
-
-            Check(batch.Contains("Phase110Ros2ForUnityStringSmoke", StringComparison.Ordinal)
-                  && batch.Contains("Assets/Scenes/Phase110Acceptance.unity", StringComparison.Ordinal),
-                "110-J1: batch acceptance drives the actual Phase110Acceptance String Smoke component");
-            Check(batch.Contains("_directMode", StringComparison.Ordinal)
-                  && batch.Contains("UNITY2FOXGLOVE_PHASE110_STRING_SMOKE_DIRECT", StringComparison.Ordinal)
-                  && batch.Contains("DIRECT_MODE=True", StringComparison.Ordinal)
-                  && batch.Contains("DIRECT_MODE=False", StringComparison.Ordinal),
-                "110-J2: batch acceptance explicitly supports direct-runtime and facade String Smoke modes");
-            Check(batch.Contains(OutTopic, StringComparison.Ordinal)
-                  && batch.Contains(InTopic, StringComparison.Ordinal)
-                  && batch.Contains("unity2foxglove_phase110", StringComparison.Ordinal),
-                "110-J3: batch acceptance uses the same String Smoke topics and node as the Unity scene");
-            Check(batch.Contains("UNITY2FOXGLOVE_PHASE110_STRING_SMOKE_GREEN", StringComparison.Ordinal)
-                  && batch.Contains("received=", StringComparison.Ordinal)
-                  && batch.Contains("ReceivedCount", StringComparison.Ordinal),
-                "110-J4: batch acceptance fails unless Unity records inbound String Smoke messages");
-            Check(batch.Contains("UNITY2FOXGLOVE_PHASE110_INITIAL_PATH_CLEAN", StringComparison.Ordinal)
-                  && batch.Contains("ContainsMachineRosPath", StringComparison.Ordinal),
-                "110-J5: batch acceptance records whether Unity inherited machine ROS2 PATH entries");
+            // Migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.StringSmokeBatchAcceptanceContractsHold.
         }
 
         private static void VerifyStringSmokeRos2AcceptanceScript()
         {
             var script = ReadRepoText(StringSmokeRos2ScriptPath);
 
-            Check((script.Contains(@"ros2-windows\ros2_jazzy", StringComparison.Ordinal)
-                  || script.Contains(@"ros2-windows\\ros2_jazzy", StringComparison.Ordinal))
-                  && script.Contains("default=str(DEFAULT_ROS2_ROOT)", StringComparison.Ordinal)
-                  && script.Contains("ros2_root", StringComparison.Ordinal)
-                  && script.Contains("validate_ros2_root", StringComparison.Ordinal)
-                  && script.Contains("ros2env.run_ros2", StringComparison.Ordinal),
-                "110-K1: Python manual acceptance script defaults to the shared Windows ROS2 Jazzy root");
-            Check(script.Contains("has_positive_subscription_count", StringComparison.Ordinal)
-                  && script.Contains("\"topic\"", StringComparison.Ordinal)
-                  && script.Contains("\"info\"", StringComparison.Ordinal)
-                  && script.Contains(InTopic, StringComparison.Ordinal)
-                  && script.Contains("Subscription count", StringComparison.Ordinal)
-                  && script.Contains("Node name: {NODE_NAME}", StringComparison.Ordinal),
-                "110-K2: Python manual acceptance script waits for Unity's String Smoke subscription");
-            Check(script.Contains("\"echo\"", StringComparison.Ordinal)
-                  && script.Contains(OutTopic, StringComparison.Ordinal)
-                  && script.Contains("unity2foxglove string tick", StringComparison.Ordinal),
-                "110-K3: Python manual acceptance script echoes Unity's String Smoke publisher");
-            Check(script.Contains("\"pub\"", StringComparison.Ordinal)
-                  && script.Contains("--wait-matching-subscriptions", StringComparison.Ordinal)
-                  && script.Contains("--keep-alive", StringComparison.Ordinal)
-                  && !script.Contains("--no-daemon\",\n            \"--times", StringComparison.Ordinal),
+            // Positive checks (110-K1..K4) migrated to test_ros2_smoke_rviz_and_bridge_script_contracts.py.
+            Check(!script.Contains("--no-daemon\",\n            \"--times", StringComparison.Ordinal),
                 "110-K4: Python manual acceptance script publishes inbound messages without ros2 pub --no-daemon");
         }
 
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("--phase110", StringComparison.Ordinal)
                   && registry.Contains("Phase110Validation.Validate", StringComparison.Ordinal),
                 "110-L1: registry wires --phase110");
-            Check(project.Contains("Phase110Validation.cs", StringComparison.Ordinal),
-                "110-L2: test project compiles Phase110Validation");
         }
 
         private static bool AllR2fuReferencesAreGuarded(string text, out string error)
