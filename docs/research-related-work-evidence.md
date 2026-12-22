@@ -30,6 +30,8 @@ The boundary is equally important:
 | rosbridge_suite GitHub | https://github.com/robotwebtools/rosbridge_suite | JSON interface to ROS over WebSocket/TCP for topics, services, and parameters. | Classic external ROS bridge; useful contrast for JSON/ROS bridge workflows and performance/visibility limitations. |
 | Unity ROS-TCP-Connector package | https://github.com/Unity-Technologies/ROS-TCP-Connector/tree/main/com.unity.robotics.ros-tcp-connector | Unity package for connecting Unity with ROS through Unity's robotics tooling. | Unity-native integration surface, but it connects to ROS; it is not Foxglove-native and not MCAP-focused. |
 | Unity Robotics Hub ROS-Unity setup | https://github.com/Unity-Technologies/Unity-Robotics-Hub/blob/main/tutorials/ros_unity_integration/setup.md | Official tutorial instructs users to install `ROS-TCP-Connector` from Git URL and configure ROS settings/protocol. | Evidence that mainstream Unity robotics integration commonly expects ROS setup. |
+| Unity Simulation Pro early access | https://unity.com/blog/unity-simulation-pro-early-access | Unity's commercial robotics simulation package, announced 2026-09-22 for Unity 6.3+ with a Unity Industry license: URDF import, simulated sensors, ROS 2 support, and a headless Linux build target. | Simulation-focused and license-gated. Compared from public documentation only, not independently tested. |
+| Unity Simulation Pro public course | https://github.com/Unity-Technologies/Unity-Robotics-Hub | The current Unity Robotics Hub landing page and course. Module 4 connects to ROS 2 through `ros_tcp_endpoint`; Module 5 exports PNG, LAS/PCD, and CSV. The earlier ROS-TCP-Connector tutorials are kept as archived content. | Shows that the public workflow still uses a separate ROS-side endpoint. The course does not cover Foxglove or MCAP, which is not evidence that the package cannot support them. |
 | MCAP getting started | https://mcap.dev/guides/getting-started | MCAP is positioned for robotics workflows; official docs list Python, C++, Go, Swift, TypeScript, and Rust readers/writers and Foxglove schema formats. | Shows MCAP ecosystem breadth and absence of a listed official Unity/C# Unity package. |
 | Rerun getting started | https://docs.rerun.io/dev/getting-started/ | Rerun targets robotics/Physical AI multimodal logging, visualization, querying, and recordings. | Strong comparison for declarative multimodal logging; not a Unity/Foxglove/MCAP bridge and primary SDKs differ. |
 | Rerun GitHub | https://github.com/rerun-io/rerun | Open-source SDK for logging, storing, querying, and visualizing multimodal/multi-rate data; examples include live stream and file workflows. | Closest developer-experience neighbor, not a Unity IL2CPP Foxglove package. |
@@ -63,12 +65,13 @@ Core sources:
 
 - Unity ROS-TCP-Connector
 - Unity Robotics Hub ROS-Unity setup
+- Unity Simulation Pro early access and public course
 - SimNav-XR
 - Unity and ROS as a Digital and Communication Layer
 
 Positioning:
 
-Unity robotics systems commonly integrate through ROS/ROS2 middleware and packages such as ROS-TCP-Connector. These works are directly relevant because they show Unity as a robotics visualization or simulation layer. Unity2Foxglove is a local-first Foxglove/MCAP path that can be used without installing or bridging through ROS.
+Unity robotics systems commonly integrate through ROS/ROS2 middleware and packages such as ROS-TCP-Connector. These works are directly relevant because they show Unity as a robotics visualization or simulation layer. Unity Simulation Pro is the current official direction and concentrates on simulation: robot import, sensors, and ROS 2 messaging. Unity2Foxglove does not compete on robot import or sensor breadth; it is a local-first Foxglove/MCAP path that can be used without installing or bridging through ROS.
 
 ### Declarative Multimodal Logging And Visualization
 
@@ -125,7 +128,7 @@ AOT-safe source generation is a known and important pattern. Unity2Foxglove's na
 | IL2CPP/AOT makes reflection-heavy or runtime-codegen telemetry fragile | Unity scripting restrictions; Unity Roslyn source generators; System.Text.Json; MessagePack-CSharp | Unity provides the platform-specific constraint; .NET and MessagePack show source generation as an established AOT strategy. |
 | Unity supports source generators but package/player workflow has Unity-specific constraints | Unity Roslyn analyzers/source generators | Supports why FoxRun has both Editor generator and physical fallback instead of relying only on an analyzer DLL; current validation checks the checked-in Unity analyzer DLL against a freshly built Release DLL, not only the generator source. |
 | Unity data streaming exists, but not as a Foxglove/MCAP telemetry package | psiUnity; XREcho | Compare scope: XR/HoloLens/`\psi` and XR behavior recording versus Foxglove/MCAP/robotics visualization. |
-| Unity robotics pipelines commonly rely on ROS/ROS2 middleware | Unity ROS-TCP-Connector; Unity Robotics Hub; SimNav-XR; Unity and ROS as Digital and Communication Layer | These support the "external middleware/bridge" contrast. |
+| Unity robotics pipelines commonly rely on ROS/ROS2 middleware | Unity ROS-TCP-Connector; Unity Robotics Hub; Unity Simulation Pro; SimNav-XR; Unity and ROS as Digital and Communication Layer | These support the "external middleware/bridge" contrast. |
 | Foxglove and ROS bridges already exist | Foxglove WebSocket Server guide; `foxglove_bridge`; `rosbridge_suite` | Positions Unity2Foxglove as an in-Unity bridge, not as a replacement for ROS bridges. |
 | MCAP and Foxglove are existing ecosystems | MCAP getting started; Foxglove WebSocket Server guide; public repository evidence | Unity2Foxglove integrates with these ecosystems from Unity. |
 | Rerun is the closest declarative logging comparison | Rerun docs/GitHub | Frames FoxRun as a Unity/Foxglove-specific declarative bidirectional telemetry layer, not as the first declarative visualization API. |

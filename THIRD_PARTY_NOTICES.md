@@ -101,6 +101,16 @@ SOFTWARE.
 
 ---
 
+## Unity-Technologies/Unity-Robotics-Hub (reference-only review)
+
+- **URL**: https://github.com/Unity-Technologies/Unity-Robotics-Hub
+- **Revision**: `b8d1e1d4c76c9ce75fc145cdbf55a9072cc77364`
+- **License**: Apache-2.0 for the repository; `Assets/SimulationVehicles` is under the Unity Package Distribution License.
+- **Usage**: Reference review of the public course and sample scripts for related-work comparison and simulation-time design; no implementation code or comments were copied.
+- **Distribution**: Unity2Foxglove does not redistribute Unity-Robotics-Hub content or the Unity Simulation Pro package. The Simulation Pro package source is not part of that repository and was not reviewed.
+
+---
+
 ## OpenH264 headers
 
 - **URL**: https://github.com/cisco/openh264
