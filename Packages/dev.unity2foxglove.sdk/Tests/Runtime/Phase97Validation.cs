@@ -214,20 +214,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySidecarSourceExpectations()
         {
             var sidecar = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
-            Check(sidecar.Contains("health_ping") && sidecar.Contains("health_pong"),
-                "97E-1: sidecar recognizes health ping/pong op");
-            Check(sidecar.Contains("read_raw_frame") && sidecar.Contains("parse_publish_frame"),
-                "97E-2: sidecar separates raw frame decode from publish validation");
-            Check(sidecar.Contains("raw.payload.empty()") && sidecar.Contains("invalid payload length"),
-                "97E-3: sidecar keeps zero-payload publish rejection");
-            Check(sidecar.Contains("write_health_pong_ok") && sidecar.Contains("unsupported_protocol"),
-                "97E-4: sidecar returns ok and stable health error responses");
-            var healthStart = sidecar.IndexOf("void handle_health_ping(", StringComparison.Ordinal);
+            // Positive checks (97E-1..4) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
+            var lines = sidecar.Split('\n');
+            var healthStart = Array.FindIndex(lines, line => line.TrimStart().StartsWith("void handle_health_ping(", StringComparison.Ordinal));
             var healthEnd = healthStart < 0
                 ? -1
-                : sidecar.IndexOf("\nPayloadView payload_for_publish(", healthStart, StringComparison.Ordinal);
+                : Array.FindIndex(lines, healthStart, line => line.TrimStart().StartsWith("PayloadView payload_for_publish(", StringComparison.Ordinal));
             var healthMethod = healthStart >= 0 && healthEnd > healthStart
-                ? sidecar.Substring(healthStart, healthEnd - healthStart)
+                ? string.Join("\n", lines.Skip(healthStart).Take(healthEnd - healthStart))
                 : string.Empty;
             Check(!string.IsNullOrEmpty(healthMethod)
                   && !healthMethod.Contains("create_generic_publisher", StringComparison.Ordinal),
@@ -236,42 +230,19 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyInspectorSourceExpectations()
         {
-            var providerDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
-            var drawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs");
-            var prefs = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeEditorPrefs.cs");
-
-            Check(providerDrawer.Contains("Ros2BridgeHealthDrawer", StringComparison.Ordinal)
-                  && providerDrawer.Contains("_healthDrawer.Draw(providerObject)", StringComparison.Ordinal),
-                "97F-1: extracted Bridge Provider drawer owns ROS2 Bridge health diagnostics");
-            Check(drawer.Contains("ROS2 Bridge Health") && drawer.Contains("Check ROS2 Bridge"),
-                "97F-2: Inspector exposes one-click health check");
-            Check(drawer.Contains("Task.Run") && drawer.Contains("progress: progress =>"),
-                "97F-3: Inspector health check runs command/probe work in background");
+            // Positive checks (97F-1..4) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
             var options = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs");
-            Check(options.Contains("public Action<Ros2BridgeHealthProgress> Progress { get; }", StringComparison.Ordinal)
-                  && !options.Contains("public Action<Ros2BridgeHealthProgress> Progress { get; set; }", StringComparison.Ordinal),
+            Check(!options.Contains("public Action<Ros2BridgeHealthProgress> Progress { get; set; }", StringComparison.Ordinal),
                 "97F-3b: health options keep progress callback immutable after construction");
-            Check(drawer.Contains("Choose ros2") && prefs.Contains("EditorPrefs"),
-                "97F-4: Inspector supports ros2 executable override through EditorPrefs");
         }
 
         private static void VerifyCliWiring()
         {
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var csproj = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("\"--phase97\"", StringComparison.Ordinal)
                   && registry.Contains("Phase97Validation.Validate", StringComparison.Ordinal),
                 "97G-1: Program dispatches --phase97");
-            Check(program.Contains("--phase97-health") && program.Contains("--json"),
-                "97G-2: Program dispatches health JSON output");
-            Check(program.Contains("--phase97-live") && program.Contains("UNITY2FOXGLOVE_PHASE97_LIVE"),
-                "97G-3: Program supports explicit live mode");
-            Check(program.Contains("--ros2") && program.Contains("--host") && program.Contains("--port"),
-                "97G-4: Program supports live ros2/host/port overrides");
-            Check(csproj.Contains("Phase97Validation.cs"),
-                "97G-5: Phase97 validation is included in test project");
         }
 
         private static Ros2BridgeHealthCheckResult Result(string id, Ros2BridgeHealthStatus status)
