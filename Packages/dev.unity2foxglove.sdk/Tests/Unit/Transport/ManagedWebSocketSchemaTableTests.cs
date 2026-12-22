@@ -126,12 +126,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             using var server = new Server(backend);
             runtime = server.Runtime;
             runtime.RegisterChannel(Channel(1, "/first", "first.Schema", "{\"title\":\"first\"}"));
+            var callbacksDone = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             backend.OnClientConnected += _ =>
+            {
                 runtime.RegisterChannel(Channel(3, "/after", "after.Schema", "{\"title\":\"after\"}"));
+                callbacksDone.SetResult(true);
+            };
 
             using var client = await server.ConnectAsync(V11);
             await client.ReceiveAsync("serverInfo");
+            await callbacksDone.Task.WaitAsync(client.Token);
             var visible = new Dictionary<uint, JObject>();
+            // The last message this client receives, so everything before it has arrived.
             runtime.RegisterChannel(Channel(4, "/last", "last.Schema", "{\"title\":\"last\"}"));
             while (!visible.ContainsKey(4))
             {

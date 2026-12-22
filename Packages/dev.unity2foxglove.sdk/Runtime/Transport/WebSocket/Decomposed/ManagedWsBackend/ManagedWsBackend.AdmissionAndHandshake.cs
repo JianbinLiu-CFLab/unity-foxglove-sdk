@@ -136,10 +136,7 @@ namespace Unity.FoxgloveSDK.Transport
                     stream,
                     _options.MaxQueuedFramesPerClient,
                     _options.MaxQueuedBytesPerClient,
-                    _options.MaxInboundFrameBytes)
-                {
-                    Subprotocol = subprotocol
-                };
+                    _options.MaxInboundFrameBytes) { Subprotocol = subprotocol };
                 if (!TryRegisterClient(conn, ct, out clientId, out var stopped))
                 {
                     if (stopped)

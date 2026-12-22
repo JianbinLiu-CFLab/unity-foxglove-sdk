@@ -205,12 +205,12 @@ namespace Unity.FoxgloveSDK.Core
                 if (liveAllowed)
                 {
                     advertiseAttempted = true;
-                    BroadcastAdvertise(channel);
+                    _channelBroadcaster.Advertise(channel, SerializeSingleAdvertise(channel));
                 }
                 else if (previousLiveAllowed)
                 {
                     unadvertiseAttempted = true;
-                    BroadcastUnadvertise(channel.Id);
+                    _channelBroadcaster.Unadvertise(SerializeSingleUnadvertise(channel.Id));
                 }
 
                 if (graphChanged)
@@ -229,11 +229,11 @@ namespace Unity.FoxgloveSDK.Core
             {
                 if (advertiseAttempted && !preexistingLiveAdvertisement)
                     TryBroadcastChannelCompensation(
-                        () => BroadcastUnadvertise(channel.Id),
+                        () => _channelBroadcaster.Unadvertise(SerializeSingleUnadvertise(channel.Id)),
                         "unadvertise");
                 else if (unadvertiseAttempted)
                     TryBroadcastChannelCompensation(
-                        () => BroadcastAdvertise(previous),
+                        () => _channelBroadcaster.Advertise(previous, SerializeSingleAdvertise(previous)),
                         "advertise");
 
                 RestoreChannelRegistration(
@@ -322,7 +322,7 @@ namespace Unity.FoxgloveSDK.Core
                         _graph.BroadcastUpdate();
 
                         unadvertiseAttempted = true;
-                        BroadcastUnadvertise(channelId);
+                        _channelBroadcaster.Unadvertise(SerializeSingleUnadvertise(channelId));
                     }
 
                     var mirrorSink = Volatile.Read(ref _mirrorSink);
@@ -334,7 +334,7 @@ namespace Unity.FoxgloveSDK.Core
                 {
                     if (unadvertiseAttempted)
                         TryBroadcastChannelCompensation(
-                            () => BroadcastAdvertise(ch),
+                            () => _channelBroadcaster.Advertise(ch, SerializeSingleAdvertise(ch)),
                             "advertise");
 
                     _channels.Replace(ch);
@@ -423,38 +423,6 @@ namespace Unity.FoxgloveSDK.Core
                     "Channel graph rollback failed: " +
                     $"{compensationFailure.GetType().Name}: {compensationFailure.Message}");
             }
-        }
-
-        private void BroadcastAdvertise(AdvertiseChannel channel)
-            => BroadcastChannelMessage(
-                SerializeSingleAdvertise(channel),
-                (clientId, table) => table.SendAdvertise(
-                    new[] { channel },
-                    json => _transport.SendText(clientId, json)));
-
-        private void BroadcastUnadvertise(uint channelId)
-        {
-            var json = SerializeSingleUnadvertise(channelId);
-            BroadcastChannelMessage(json, (clientId, _) => _transport.SendText(clientId, json));
-        }
-
-        /// <summary>
-        /// Broadcasts to inline-schema clients and sends to each schema-table client separately.
-        /// A schema-table client without a table has not received its snapshot yet. It is skipped,
-        /// because the snapshot will contain the current channels.
-        /// </summary>
-        private void BroadcastChannelMessage(string inlineJson, Action<uint, SessionSchemaTable> sendToTableClient)
-        {
-            if (_subprotocolTransport == null)
-            {
-                _transport.BroadcastText(inlineJson);
-                return;
-            }
-
-            _subprotocolTransport.BroadcastTextExcept(Subprotocol.SdkV1_1, inlineJson);
-            // A failed send can disconnect the client and remove its table on this thread.
-            foreach (var pair in new List<KeyValuePair<uint, SessionSchemaTable>>(_schemaTables))
-                sendToTableClient(pair.Key, pair.Value);
         }
 
         private string SerializeSingleAdvertise(AdvertiseChannel channel)

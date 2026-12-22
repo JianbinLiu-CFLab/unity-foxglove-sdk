@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Protocol;
@@ -55,6 +56,30 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             Assert.Equal(expectedEncoding, (string)schema["encoding"]);
             Assert.Equal(data, (string)schema["data"]);
         }
+
+        [Fact]
+        public void TableDoesNotKeepSchemaTextAlive()
+        {
+            var table = new SessionSchemaTable();
+            var schemas = SendUniqueSchemas(table);
+
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+
+            Assert.DoesNotContain(schemas, schema => schema.IsAlive);
+            GC.KeepAlive(table);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static WeakReference[] SendUniqueSchemas(SessionSchemaTable table)
+            => Enumerable.Range(0, 20).Select(i =>
+            {
+                var channel = Channel(1, "/a", "a.Schema");
+                channel.Schema = new string('x', 1000 + i);
+                table.SendAdvertise(new[] { channel }, _ => { });
+                return new WeakReference(channel.Schema);
+            }).ToArray();
 
         [Fact]
         public void FailedRegistrationRollsBackAndResendsTheSchemaUnderANewId()

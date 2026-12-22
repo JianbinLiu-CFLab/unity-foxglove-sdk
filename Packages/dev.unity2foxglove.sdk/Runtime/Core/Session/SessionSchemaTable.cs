@@ -6,6 +6,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
 using Newtonsoft.Json;
 using Unity.FoxgloveSDK.Protocol;
 
@@ -17,13 +19,14 @@ namespace Unity.FoxgloveSDK.Core
     /// </summary>
     internal sealed class SessionSchemaTable
     {
-        private readonly Dictionary<(string name, string encoding, string data), uint> _ids = new();
+        // Keyed by a hash of the data, so the table does not keep every schema text for the whole connection.
+        private readonly Dictionary<(string name, string encoding, string dataHash), uint> _ids = new();
         private uint _lastId;
 
         internal void SendAdvertise(IEnumerable<AdvertiseChannel> channels, Action<string> send)
         {
             var message = new AdvertiseWithSchemaTable();
-            var added = new List<(string name, string encoding, string data)>();
+            var added = new List<(string name, string encoding, string dataHash)>();
             foreach (var channel in channels)
             {
                 message.Channels.Add(new AdvertiseSchemaChannel
@@ -52,7 +55,7 @@ namespace Unity.FoxgloveSDK.Core
         private uint? GetOrAddSchema(
             AdvertiseChannel channel,
             List<AdvertiseSchema> schemas,
-            List<(string name, string encoding, string data)> added)
+            List<(string name, string encoding, string dataHash)> added)
         {
             var encoding = channel.SchemaEncoding ?? string.Empty;
             if (encoding.Length == 0 && channel.SchemaName.Length == 0 && channel.Schema.Length == 0)
@@ -62,7 +65,7 @@ namespace Unity.FoxgloveSDK.Core
             if (encoding.Length == 0 && channel.Schema.Length > 0)
                 encoding = FoxgloveSession.ExpectedSchemaEncodingForMessageEncoding(channel.Encoding) ?? string.Empty;
 
-            var key = (channel.SchemaName, encoding, channel.Schema);
+            var key = (channel.SchemaName, encoding, HashData(channel.Schema));
             if (_ids.TryGetValue(key, out var id))
                 return id;
 
@@ -77,6 +80,12 @@ namespace Unity.FoxgloveSDK.Core
                 Data = channel.Schema
             });
             return id;
+        }
+
+        private static string HashData(string data)
+        {
+            using var sha = SHA256.Create();
+            return Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(data)));
         }
     }
 }
