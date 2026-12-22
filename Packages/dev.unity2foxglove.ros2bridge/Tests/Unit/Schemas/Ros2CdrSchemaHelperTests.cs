@@ -19,6 +19,25 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
     public sealed class Ros2CdrSchemaHelperTests
     {
         [Fact]
+        public void EveryCatalogSchemaHasOneSampleThatRoundTripsThroughCdr()
+        {
+            var catalogNames = FoxgloveRos2MsgSchemaCatalog.Entries.Select(entry => entry.SchemaName).ToArray();
+            var serializers = Ros2CdrSerializerRegistry.Entries;
+
+            Assert.Equal(FoxgloveRos2MsgSchemaCatalog.SourceFileCount, catalogNames.Length);
+            Assert.Equal(catalogNames.Length, catalogNames.Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(
+                catalogNames.OrderBy(name => name, StringComparer.Ordinal),
+                serializers.Select(entry => entry.SchemaName).OrderBy(name => name, StringComparer.Ordinal));
+
+            foreach (var entry in serializers)
+            {
+                var sample = entry.CreateSample();
+                Assert.Equal(sample, Ros2CdrDeserializerRegistry.Deserialize(entry.SchemaName, entry.Serialize(sample)));
+            }
+        }
+
+        [Fact]
         public void CdrReaderPreflightsFixedArraysBeforeAllocation()
         {
             var reader = new Ros2CdrReader(new byte[] { 0x00, 0x01, 0x00, 0x00 });
