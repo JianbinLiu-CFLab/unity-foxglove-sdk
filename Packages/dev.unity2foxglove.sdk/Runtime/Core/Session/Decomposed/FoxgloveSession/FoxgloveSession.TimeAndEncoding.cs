@@ -363,7 +363,14 @@ namespace Unity.FoxgloveSDK.Core
             // Callers that pass `channels` already filtered them; only the
             // fallback snapshot of all channels needs live filtering here.
             var chs = channels ?? FilterLiveChannels(_channels.GetAll());
-            if (chs.Count > 0)
+            if (_subprotocolTransport?.GetSubprotocol(clientId) == Subprotocol.SdkV1_1)
+            {
+                // The client cleared its schema table on the serverInfo above.
+                var table = _schemaTables[clientId] = new SessionSchemaTable();
+                if (chs.Count > 0)
+                    table.SendAdvertise(chs, json => _transport.SendText(clientId, json));
+            }
+            else if (chs.Count > 0)
                 _transport.SendText(clientId, JsonConvert.SerializeObject(new Advertise
                 {
                     Channels = chs as List<AdvertiseChannel> ?? new List<AdvertiseChannel>(chs)

@@ -71,6 +71,16 @@ namespace Unity.FoxgloveSDK.Transport
     }
 
     /// <summary>
+    /// Optional transport extension that exposes the subprotocol negotiated by each client.
+    /// Clients of transports without it are treated as <c>foxglove.sdk.v1</c>.
+    /// </summary>
+    internal interface ISubprotocolFoxgloveTransport
+    {
+        string GetSubprotocol(uint clientId);
+        void BroadcastTextExcept(string excludedSubprotocol, string json);
+    }
+
+    /// <summary>
     /// Optional transport extension used when playback seeks to an older
     /// timestamp. Implementations may drop queued data frames while preserving
     /// control frames so stale pre-seek data cannot arrive after a reset.

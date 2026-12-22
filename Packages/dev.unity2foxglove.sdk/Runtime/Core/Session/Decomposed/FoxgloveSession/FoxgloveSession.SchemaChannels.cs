@@ -88,7 +88,7 @@ namespace Unity.FoxgloveSDK.Core
             });
         }
 
-        private static string ExpectedSchemaEncodingForMessageEncoding(string messageEncoding)
+        internal static string ExpectedSchemaEncodingForMessageEncoding(string messageEncoding)
         {
             if (string.Equals(messageEncoding, "json", StringComparison.OrdinalIgnoreCase))
                 return "jsonschema";

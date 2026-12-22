@@ -18,12 +18,15 @@ namespace Unity.FoxgloveSDK.Protocol
         /// <summary>Used by foxglove-sdk (Rust, Python, C++).</summary>
         public const string SdkV1 = "foxglove.sdk.v1";
 
+        /// <summary>Like <see cref="SdkV1"/>, but advertises each schema once per connection.</summary>
+        public const string SdkV1_1 = "foxglove.sdk.v1.1";
+
         /// <summary>Used by Foxglove Desktop and foxglove_bridge.</summary>
         public const string WebSocketV1 = "foxglove.websocket.v1";
 
         /// <summary>All accepted subprotocols for matching logic.</summary>
         public static readonly IReadOnlyList<string> Accepted =
-            Array.AsReadOnly(new[] { SdkV1, WebSocketV1 });
+            Array.AsReadOnly(new[] { SdkV1, WebSocketV1, SdkV1_1 });
     }
 
     /// <summary>Capabilities advertised in serverInfo. Only declare what is actually supported.</summary>

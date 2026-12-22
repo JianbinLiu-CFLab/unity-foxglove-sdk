@@ -156,6 +156,8 @@ namespace Unity.FoxgloveSDK.Core
         {
             lock (_channelLifecycleLock)
             {
+                _schemaTables.Remove(clientId);
+
                 // Snapshot and remove subscriptions before cleaning graph, so we
                 // can remove the subscribed-topic entries using the correct subscriber id.
                 var removedSubs = _subscriptions.RemoveClientPreservingData(clientId);
