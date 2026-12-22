@@ -674,8 +674,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return true;
 
             return receiver is MemberAccessExpressionSyntax inner
-                && inner.Name.Identifier.ValueText == "gameObject"
-                && UnwrapParentheses(inner.Expression) is ThisExpressionSyntax;
+                && inner.Name.Identifier.ValueText == "gameObject";
         }
 
         private static ExpressionSyntax UnwrapParentheses(ExpressionSyntax expression)
