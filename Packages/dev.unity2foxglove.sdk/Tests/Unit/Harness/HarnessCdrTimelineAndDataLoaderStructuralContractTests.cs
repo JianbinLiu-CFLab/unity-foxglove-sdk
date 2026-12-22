@@ -64,9 +64,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var program = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             var mainCore = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs");
-            Assert.Contains(
-                GatherStringValues(program).Concat(GatherStringValues(mainCore)),
-                s => s == "--phase44-all-schemas-mcap");
+            Assert.Contains(mainCore.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "phase44McapIdx"
+                    && v.Initializer != null
+                    && v.Initializer.Value.ToString() == "argList.IndexOf(\"--phase44-all-schemas-mcap\")");
+            Assert.Contains(mainCore.DescendantNodes().OfType<IfStatementSyntax>(),
+                s => s.Condition.ToString() == "phase44McapIdx >= 0"
+                    && HasCall(s.Statement, "AllSchemasMcapGenerator.Generate", "argList[phase44McapIdx + 1]"));
 
             var runValidation = FindMethod(program, "RunValidation");
             Assert.Contains(runValidation.DescendantNodes().OfType<InvocationExpressionSyntax>(),
