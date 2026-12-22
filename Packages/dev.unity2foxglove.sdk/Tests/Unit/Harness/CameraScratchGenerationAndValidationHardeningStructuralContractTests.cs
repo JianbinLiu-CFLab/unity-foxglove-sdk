@@ -296,7 +296,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("string", resolveChild.ReturnType.ToString());
             Assert.Contains("_cachedGameObjectName", CollectIdentifiers(resolveChild));
             Assert.DoesNotContain(resolveChild.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "gameObject.name");
+                m => IsGameObjectNameAccess(m));
 
             var resolveParent = FindMethod(transformRoot, "ResolveParentFrameId");
             Assert.Contains(resolveParent.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -441,6 +441,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 CoreRoot + "/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PackedPointCloudFrameTracksValidCountSeparatelyFromPublishedPointSlots.cs",
                 CoreRoot + "/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PointCloudPackedByteBufferPoolRemovesEmptyExactSizeBuckets.cs",
             };
+            var allocFragmentDir = Path.Combine(
+                RepoRoot,
+                CoreRoot.Replace('/', Path.DirectorySeparatorChar),
+                "Tests",
+                "Unit",
+                "Decomposed",
+                "Sensors",
+                "PointCloudHotPathAllocationTests");
+            var expectedAllocFragments = allocFiles.Skip(1)
+                .Select(f => Path.GetRelativePath(allocFragmentDir, Path.Combine(RepoRoot, f.Replace('/', Path.DirectorySeparatorChar))))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var actualAllocFragments = Directory.GetFiles(allocFragmentDir, "*.cs", SearchOption.AllDirectories)
+                .Select(p => Path.GetRelativePath(allocFragmentDir, p))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            Assert.True(expectedAllocFragments.SetEquals(actualAllocFragments),
+                "Registered PointCloudHotPathAllocationTests fragment set mismatch.");
             var allocRoots = allocFiles.Select(f => ParseTree(f)).ToList();
             var allocMethods = allocRoots
                 .SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>())
@@ -647,6 +663,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             => scope.DescendantNodes().OfType<IdentifierNameSyntax>()
                 .Select(i => i.Identifier.ValueText)
                 .ToHashSet(StringComparer.Ordinal);
+
+        private static bool IsGameObjectNameAccess(MemberAccessExpressionSyntax access)
+        {
+            if (access.Name.Identifier.ValueText != "name")
+                return false;
+
+            var receiver = UnwrapParentheses(access.Expression);
+            if (receiver is IdentifierNameSyntax id && id.Identifier.ValueText == "gameObject")
+                return true;
+
+            return receiver is MemberAccessExpressionSyntax inner
+                && inner.Name.Identifier.ValueText == "gameObject"
+                && UnwrapParentheses(inner.Expression) is ThisExpressionSyntax;
+        }
+
+        private static ExpressionSyntax UnwrapParentheses(ExpressionSyntax expression)
+        {
+            while (expression is ParenthesizedExpressionSyntax paren)
+                expression = paren.Expression;
+            return expression;
+        }
 
         private static HashSet<string> CollectStringLiterals(SyntaxNode scope)
             => scope.DescendantNodes().OfType<LiteralExpressionSyntax>()
