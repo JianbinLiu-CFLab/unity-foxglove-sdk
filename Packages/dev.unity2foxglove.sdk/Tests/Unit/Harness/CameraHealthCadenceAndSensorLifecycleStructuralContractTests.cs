@@ -422,6 +422,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer.Value.ToString() == "!profile.IsVideo && (publishWebSocket || publishProvider || publishNativeFrame)");
             Assert.Contains(pubRoot.DescendantNodes().OfType<EventFieldDeclarationSyntax>(),
                 e => e.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
+                    && !e.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
                     && SyntaxFactory.AreEquivalent(
                         e.Declaration.Type,
                         SyntaxFactory.ParseTypeName("Action<SensorRawImageFrame>"))
