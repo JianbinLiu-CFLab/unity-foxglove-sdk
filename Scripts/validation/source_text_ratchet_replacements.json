@@ -1453,10 +1453,24 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_14Validation.cs",
       "validation_flag": "--phase140-14",
       "class": "C",
-      "base_signature": "33cbed328cf684347742573960a03cdc159c4c8148d093c8ca313ef1741171a7",
-      "head_signature": "482d9e8205853f3efb684df4096261257b0885708b6e6d066a540e0ad59a33e7",
-      "reason": "Plan 229D: retain all 24 Class C assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "482d9e8205853f3efb684df4096261257b0885708b6e6d066a540e0ad59a33e7",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 24 Class C assertions in Phase140_14Validation.cs to CameraPipelineConcurrencyAndReadbackContractsHold and VirtualSensorLifecycleAndCameraReviewContractsHold while retaining all 4 Class A and 2 Class B checks.",
+      "replacement": "CameraPipelineConcurrencyAndReadbackContractsHold, VirtualSensorLifecycleAndCameraReviewContractsHold",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.CameraPipelineConcurrencyAndReadbackContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
+          "sha256": "6d04e4ae5fa9d6e1c49273271aa06da6e9b460048a6d53471c1b238cacaeb7c4",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.VirtualSensorLifecycleAndCameraReviewContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
+          "sha256": "6d04e4ae5fa9d6e1c49273271aa06da6e9b460048a6d53471c1b238cacaeb7c4",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs",
@@ -1541,10 +1555,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_14Validation.cs",
       "validation_flag": "--phase140-14",
       "class": "HARNESS",
-      "base_signature": "fcd0a6d8409c2dba98ad4814fbf3471f458b84f7ca8b7ae4c4f47e189aa580c0",
-      "head_signature": "912bab93a4a00a50276280bb21ed36d0622e5962fd5798ccd10a21577abb5355",
-      "reason": "Plan 229D: bind exact validation harness after migrating sensor, camera, point-cloud, and video UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "912bab93a4a00a50276280bb21ed36d0622e5962fd5798ccd10a21577abb5355",
+      "head_signature": "001e024ac21c82159d5519123a7b61a516432aef50c171ac1dcb562164b338bf",
+      "reason": "Update harness signature for Phase140_14Validation.cs after retiring 24 Class C assertions in Plan 230-P15.",
+      "replacement": "CameraPipelineConcurrencyAndReadbackContractsHold, VirtualSensorLifecycleAndCameraReviewContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs",
@@ -3555,28 +3569,36 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_17Validation.cs",
       "validation_flag": "--phase140-17",
       "class": "A",
-      "base_signature": "10639aa1846c5fe611d4d8d8785cb5d700d43677c5d794366da257ba70bad67c",
-      "head_signature": "7392d46f5eea1f748182e4ab8bdfcd176ef982737366fcd305eedb04d963f712",
-      "reason": "Plan 229D: retain all 10 Class A assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "7392d46f5eea1f748182e4ab8bdfcd176ef982737366fcd305eedb04d963f712",
+      "head_signature": "dda73600d2228f748552dfafa41d2bce28bd237d887eff0659a12bea516b99fa",
+      "reason": "Retain all 10 Class A assertions in Phase140_17Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "VirtualSensorLifecycleAndCameraReviewContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_17Validation.cs",
       "validation_flag": "--phase140-17",
       "class": "C",
-      "base_signature": "8d73cf2914c531090e49aa66a65ba2a1a51de1a0747b44a862ffdb4b3b15e615",
-      "head_signature": "e540ae9af0fdf0f5b456a4bea17137608c116df5cc6cd0a2b076de07634b36ac",
-      "reason": "Plan 229D: retain all 20 Class C assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "e540ae9af0fdf0f5b456a4bea17137608c116df5cc6cd0a2b076de07634b36ac",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 20 Class C assertions in Phase140_17Validation.cs to VirtualSensorLifecycleAndCameraReviewContractsHold while retaining all 10 Class A and 1 Class B checks.",
+      "replacement": "VirtualSensorLifecycleAndCameraReviewContractsHold",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.VirtualSensorLifecycleAndCameraReviewContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
+          "sha256": "6d04e4ae5fa9d6e1c49273271aa06da6e9b460048a6d53471c1b238cacaeb7c4",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_17Validation.cs",
       "validation_flag": "--phase140-17",
       "class": "HARNESS",
-      "base_signature": "9fdfbddfe1a6e2d726bc9cad110b2e9b8ac2c97c757f53c158debff67d3ebbf5",
-      "head_signature": "c37b0963d0e1847ce52f1f1bca73f3cd36dc5a174bfecd578fe0265188a90bb9",
-      "reason": "Plan 229D: bind exact validation harness after migrating sensor, camera, point-cloud, and video UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "c37b0963d0e1847ce52f1f1bca73f3cd36dc5a174bfecd578fe0265188a90bb9",
+      "head_signature": "af37743ac25dfea6350c9e26a59579c2d55a21b6dc551ac4392647361688b87f",
+      "reason": "Update harness signature for Phase140_17Validation.cs after retiring 20 Class C assertions in Plan 230-P15.",
+      "replacement": "VirtualSensorLifecycleAndCameraReviewContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140H2Validation.cs",
@@ -8649,10 +8671,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_14Validation.cs",
       "validation_flag": "--phase140-14",
       "class": "A",
-      "base_signature": "4529790df5014242cf5f6bfb3cd4accd4a07b831b432ea7ead61928e0b0409c2",
-      "head_signature": "75ab5a4841922aa94a0185786322549dca89345b108fbddd2d4ec9722c0016f7",
-      "reason": "Plan 229D: retain all 4 Class A assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "75ab5a4841922aa94a0185786322549dca89345b108fbddd2d4ec9722c0016f7",
+      "head_signature": "a62e0c9652d4f227cae1139b165bf9431e627aefdd8a328b5d4f8fa6bedb4ac3",
+      "reason": "Retain all 4 Class A assertions in Phase140_14Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "CameraPipelineConcurrencyAndReadbackContractsHold, VirtualSensorLifecycleAndCameraReviewContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_15Validation.cs",
@@ -8684,28 +8706,36 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140HValidation.cs",
       "validation_flag": "--phase140h",
       "class": "A",
-      "base_signature": "b88a82dd9114b8afa472e917e0713e2c9902019d4bbc7a7e176bdd14257c04f4",
-      "head_signature": "2d330a6be4327fdb88f100ea5ff5bebf619c22fa93cc2adee6b570b2597d1341",
-      "reason": "Plan 229D: retain all 10 Class A assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "2d330a6be4327fdb88f100ea5ff5bebf619c22fa93cc2adee6b570b2597d1341",
+      "head_signature": "28fb0fd22833749010f3b772bdbb37da9a0c0a05fecb8188c193123098b51cfe",
+      "reason": "Retain all 10 Class A assertions in Phase140HValidation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "PublishCadenceDiagnosticsAndFixedSchedulerBoundariesHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140HValidation.cs",
       "validation_flag": "--phase140h",
       "class": "C",
-      "base_signature": "2c28ef1b54563f194823c73439364fb3b1d8b86e04bd5148893343f1ac59c051",
-      "head_signature": "3771f5113e9087aa4292d97e307378cc2006e2503a3ac2a540231d6060de19c7",
-      "reason": "Plan 229D: retain all 23 Class C assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "3771f5113e9087aa4292d97e307378cc2006e2503a3ac2a540231d6060de19c7",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 23 Class C assertions in Phase140HValidation.cs to PublishCadenceDiagnosticsAndFixedSchedulerBoundariesHold while retaining all 10 Class A and 1 Class B checks.",
+      "replacement": "PublishCadenceDiagnosticsAndFixedSchedulerBoundariesHold",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.PublishCadenceDiagnosticsAndFixedSchedulerBoundariesHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
+          "sha256": "6d04e4ae5fa9d6e1c49273271aa06da6e9b460048a6d53471c1b238cacaeb7c4",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_15Validation.cs",
       "validation_flag": "--phase163-15",
       "class": "C",
-      "base_signature": "cc6c375ff1b7fd10dfde729a113352a93b81f64134c0638dd93a5ab63e74b8e3",
-      "head_signature": "cd137dc68370a3155b650093b04950589fc91c383f69d1b291c3840845ee365d",
-      "reason": "Plan 229D: replace Phase163_15 CameraInfo/CameraCalibration intrinsic fallback and CameraBackpressureGate unsupported-stats Class C checks (26 to 23) with Unity EditMode runtime behavioral tests.",
-      "replacement": "CameraIntrinsicsAndBackpressureEditModeTests (unity-editmode).",
+      "base_signature": "cd137dc68370a3155b650093b04950589fc91c383f69d1b291c3840845ee365d",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 23 Class C assertions in Phase163_15Validation.cs to VirtualSensorLifecycleAndCameraReviewContractsHold while preserving the 3 existing unity-editmode behavior tests and 2 Class B checks.",
+      "replacement": "VirtualSensorLifecycleAndCameraReviewContractsHold",
       "behavior_tests": [
         {
           "file": "Unity2Foxglove/Assets/Tests/EditMode/Plan229Contracts/CameraIntrinsicsAndBackpressureEditModeTests.cs",
@@ -8724,6 +8754,12 @@
           "sha256": "6ed337ff0c7df586c34fb3fec8d0f33895076326cb7d8750f1be5e4a3a61b20e",
           "test": "Unity2Foxglove.Tests.EditMode.Plan229Contracts.CameraIntrinsicsAndBackpressureEditModeTests.CameraInfoFallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect",
           "lane": "unity-editmode"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.VirtualSensorLifecycleAndCameraReviewContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
+          "sha256": "6d04e4ae5fa9d6e1c49273271aa06da6e9b460048a6d53471c1b238cacaeb7c4",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -8810,19 +8846,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140HValidation.cs",
       "validation_flag": "--phase140h",
       "class": "HARNESS",
-      "base_signature": "bee6c0cb14a855fb1d9411468a09dcc8f6775b759c9014a62f07a0d5c8f819b7",
-      "head_signature": "28b283dbd08d8a36255aa5081627fb8e98d5c588841100eab67708554a9a4de8",
-      "reason": "Plan 229D: bind exact validation harness after migrating sensor, camera, point-cloud, and video UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "28b283dbd08d8a36255aa5081627fb8e98d5c588841100eab67708554a9a4de8",
+      "head_signature": "1699f280ffec3217669d2dbba636edfbaf2f940e7ead807d29bfd432037c0035",
+      "reason": "Update harness signature for Phase140HValidation.cs after retiring 23 Class C assertions in Plan 230-P15.",
+      "replacement": "PublishCadenceDiagnosticsAndFixedSchedulerBoundariesHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_15Validation.cs",
       "validation_flag": "--phase163-15",
       "class": "HARNESS",
-      "base_signature": "7d74635563a3500f953b202d5591e3f9ec800030b807fbf99cb6b5a5819ef593",
-      "head_signature": "fe318bc799dd53554262c884e132c042cf8380a99e390c29ec9fde1e1108c7b8",
-      "reason": "Plan 229D: bind exact validation harness after migrating sensor, camera, point-cloud, and video UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "fe318bc799dd53554262c884e132c042cf8380a99e390c29ec9fde1e1108c7b8",
+      "head_signature": "60c79883c41577c194346d2c7831beea847435edcf29934374bae9c69869d23b",
+      "reason": "Update harness signature for Phase163_15Validation.cs after retiring 23 Class C assertions in Plan 230-P15.",
+      "replacement": "VirtualSensorLifecycleAndCameraReviewContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_17Validation.cs",
@@ -8962,10 +8998,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/CameraHealthCaptureAdmissionValidation.cs",
       "validation_flag": "--phase172",
       "class": "HARNESS",
-      "base_signature": "127b342a4b6dc5bc7d3d70b9f0a3768b53224bbc9506a891fbf9080eab6ecb69",
-      "head_signature": "d1a862a1ce5f6521d85f0d0a1285758e37ed50ac61fee19a5b6098dadcc020b7",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "d1a862a1ce5f6521d85f0d0a1285758e37ed50ac61fee19a5b6098dadcc020b7",
+      "head_signature": "830c23e5c26e7013d55366618ae430693953d3f358a2d88bc745cae883d1a7bc",
+      "reason": "Update harness signature for CameraHealthCaptureAdmissionValidation.cs after retiring 24 Class C assertions in Plan 230-P15.",
+      "replacement": "CameraHealthAdmissionDiagnosticsAndQueueContinuityHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase132Validation/AllR2fuReferencesAreGuarded.cs",
@@ -11086,6 +11122,32 @@
       "head_signature": "b94b6478341a6468d665e7525438b08d3db8deabda20d4febfa3c7bc20fcf535",
       "reason": "Retain all 5 Class A assertions in Phase164_30Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
       "replacement": "test_r2fu_build_and_smoke_script_contracts.py + RuntimeValidationCacheCsprojEntriesAndPythonPinHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/CameraHealthCaptureAdmissionValidation.cs",
+      "validation_flag": "--phase172",
+      "class": "C",
+      "base_signature": "f1c67d674063223ff6a5739e76ed2827963161e35686975c3ee4025f646d4351",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 24 Class C assertions in CameraHealthCaptureAdmissionValidation.cs to CameraHealthAdmissionDiagnosticsAndQueueContinuityHold while retaining all 5 Class A checks.",
+      "replacement": "CameraHealthAdmissionDiagnosticsAndQueueContinuityHold",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.CameraHealthAdmissionDiagnosticsAndQueueContinuityHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
+          "sha256": "6d04e4ae5fa9d6e1c49273271aa06da6e9b460048a6d53471c1b238cacaeb7c4",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/CameraHealthCaptureAdmissionValidation.cs",
+      "validation_flag": "--phase172",
+      "class": "A",
+      "base_signature": "e7cb731562adebdf011626db72e42bf81f97a96f7091833df69a46727b10ce20",
+      "head_signature": "050886e6d25a434efc25692207199ca0146517d4ec6801b4e48a603e6135010e",
+      "reason": "Retain all 5 Class A assertions in CameraHealthCaptureAdmissionValidation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "CameraHealthAdmissionDiagnosticsAndQueueContinuityHold"
     }
   ],
   "required_behavior_runs": {
@@ -11640,7 +11702,11 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.ManagerInspectorWorkflowsAndPlaybackBoundsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.InspectorLifecycleCleanupUndoAndStateGuardsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.RuntimeManagerLifecycleAndPublisherResolutionHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.RuntimeValidationCacheCsprojEntriesAndPythonPinHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.RuntimeValidationCacheCsprojEntriesAndPythonPinHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.CameraHealthAdmissionDiagnosticsAndQueueContinuityHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.PublishCadenceDiagnosticsAndFixedSchedulerBoundariesHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.CameraPipelineConcurrencyAndReadbackContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.VirtualSensorLifecycleAndCameraReviewContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
