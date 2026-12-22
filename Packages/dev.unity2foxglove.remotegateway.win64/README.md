@@ -15,7 +15,14 @@ The controller reads `FOXGLOVE_DEVICE_TOKEN` first. The Editor can also read the
 
 ## Native build
 
-For a fresh build, prepare a clean Foxglove SDK checkout in `third-party/foxglove-sdk/` at the `sourceCommit` in the [native artifact manifest](Runtime/Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json). The [native build helper](../../Scripts/remotegateway/build_foxglove_c_win64.py) checks that revision and builds its `c/` crate with Cargo for `x86_64-pc-windows-msvc` and the `remote-access` feature.
+For a fresh build, prepare a clean Foxglove SDK checkout in `third-party/foxglove-sdk-remotegateway/` at the `sourceCommit` in the [native artifact manifest](Runtime/Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json). It is separate from `third-party/foxglove-sdk/`, which follows the bundled schemas and can be at a newer commit.
+
+```powershell
+git clone https://github.com/foxglove/foxglove-sdk.git third-party/foxglove-sdk-remotegateway
+git -C third-party/foxglove-sdk-remotegateway checkout --detach <sourceCommit>
+```
+
+The [native build helper](../../Scripts/remotegateway/build_foxglove_c_win64.py) checks that revision and builds its `c/` crate with Cargo for `x86_64-pc-windows-msvc` and the `remote-access` feature.
 
 The script builds outside `Packages/` first, records artifact metadata, and only
 copies approved plugin files into `Runtime/Plugins/Windows/x86_64/` when

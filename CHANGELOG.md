@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   Protobuf and ROS 2 `.msg`/CDR, and `PackedElementField` includes `FLOAT16`.
   Unity does not add an audio publisher or publish `FLOAT16` point fields.
   Scripts that import both `Foxglove` and `UnityEngine` must now qualify `Event`.
+  The ROS 2 Bridge Health Check reports a missing interface until the installed
+  `foxglove_msgs` package provides `CompressedAudio` and `Event`.
 
 ### Changed
 
