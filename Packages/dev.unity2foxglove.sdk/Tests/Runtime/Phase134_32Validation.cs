@@ -45,24 +45,17 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!phase108.Contains("using Unity2Foxglove.Ros2ForUnity;", StringComparison.Ordinal)
                   && !phase13421.Contains("using Unity2Foxglove.Ros2ForUnity;", StringComparison.Ordinal),
                 "134-32B-1: facade behavior validations do not directly import optional R2FU namespace");
-            Check(phase108.Contains("FindType(\"Unity2Foxglove.Ros2ForUnity.Unity2FoxgloveRos2ContextFactory\")", StringComparison.Ordinal)
-                  && phase13421.Contains("FactoryTypeName = \"Unity2Foxglove.Ros2ForUnity.Unity2FoxgloveRos2ContextFactory\"", StringComparison.Ordinal),
-                "134-32B-2: facade behavior validations discover optional runtime types by reflection");
+            // 134-32B-2 and 134-32B-4 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold.
             Check(!phase108.Contains("Unity2FoxgloveRos2ContextFactory.Create()", StringComparison.Ordinal)
                   && !phase13421.Contains("Unity2FoxgloveRos2ContextFactory.Create()", StringComparison.Ordinal),
                 "134-32B-3: facade behavior validations avoid compile-time factory calls");
-            Check(phase108.Contains("skipped unless IncludeRos2ForUnityAdapter=true", StringComparison.Ordinal)
-                  && phase13421.Contains("skipped unless IncludeRos2ForUnityAdapter=true", StringComparison.Ordinal),
-                "134-32B-4: facade behavior validations document adapter-enabled runtime gate");
         }
 
         private static void VerifyValidationWiring()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("<Compile Include=\"Phase134_32Validation.cs\" />", StringComparison.Ordinal),
-                "134-32C-1: Phase134_32Validation is compiled by the runtime test project");
+            // 134-32C-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold.
             Check(registry.Contains("Ci(\"--phase134-32\", \"Phase 134-32: regression coverage for optional R2FU adapter test harness isolation\", Phase134_32Validation.Validate", StringComparison.Ordinal),
                 "134-32C-2: Phase134_32Validation is wired into the validation registry");
         }
@@ -79,33 +72,20 @@ namespace Unity.FoxgloveSDK.Tests
                   && !program.Contains("argList.Contains(\"--phase136\")", StringComparison.Ordinal)
                   && !program.Contains("argList.Contains(\"--phase13\")", StringComparison.Ordinal),
                 "134-32D-2: Program no longer has duplicate registered flag branches");
-            Check(program.Contains("--phase44-all-schemas-mcap", StringComparison.Ordinal),
-                "134-32D-3: Program still keeps non-registry operational subcommands");
-            Check(program.Contains("Console.Error.WriteLine($\"\\n[FAIL] {validation.Name}: {ex.Message}\")", StringComparison.Ordinal)
-                  || (program.Contains("originalError.WriteLine($\"\\n[FAIL] {validation.Name}: {ex.Message}\")", StringComparison.Ordinal)
-                      && program.Contains("Console.SetError(classifiedError)", StringComparison.Ordinal)),
-                "134-32D-4: registry validation failures are written to stderr");
+            // 134-32D-3, 134-32D-4, and 134-32E-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold.
         }
 
         private static void VerifyRuntimeTestHarnessCleanup()
         {
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-
-            Check(program.Contains("finally", StringComparison.Ordinal)
-                  && program.Contains("DisposeTimerAndWait(heartbeat);", StringComparison.Ordinal)
-                  && program.Contains("DisposeTimerAndWait(sceneTimer);", StringComparison.Ordinal)
-                  && program.Contains("runtime.Dispose();", StringComparison.Ordinal),
-                "134-32E-1: manual server mode disposes timers and runtime in a finally block");
+            // Migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold.
         }
 
         private static void VerifyDescriptorReaderParity()
         {
             var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs");
 
-            Check(reader.Contains("isValueType: BoolValue(member, \"isValueType\")", StringComparison.Ordinal),
-                "134-32F-1: descriptor JSON reader preserves isValueType");
-            Check(reader.Contains("FoxRunPolicy.Change", StringComparison.Ordinal)
-                  && !reader.Contains("case \"Change\": return 1;", StringComparison.Ordinal),
+            // 134-32F-1 and positive 134-32F-2 operand migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold.
+            Check(!reader.Contains("case \"Change\": return 1;", StringComparison.Ordinal),
                 "134-32F-2: descriptor JSON reader maps publish modes through the runtime enum");
         }
 
@@ -120,34 +100,23 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-32G-1: validation registry rejects duplicate flags deterministically");
             Check(!category.Contains("OptionalTooling", StringComparison.Ordinal),
                 "134-32G-2: unused OptionalTooling validation category is removed");
-            Check(skeleton.Contains("internal static class SkeletonValidation", StringComparison.Ordinal)
-                  && !skeleton.Contains("static int _passCount", StringComparison.Ordinal)
-                  && skeleton.Contains("var passCount = 0;", StringComparison.Ordinal),
+            // Positive 134-32G-3 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold.
+            Check(!skeleton.Contains("static int _passCount", StringComparison.Ordinal),
                 "134-32G-3: skeleton validation is internal and keeps pass state local per run");
         }
 
         private static void VerifyProtoSampleFactoryContracts()
         {
-            var factory = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveProtoSampleFactory.cs");
-
-            Check(factory.Contains("Map payloads are optional", StringComparison.Ordinal)
-                  && factory.Contains("if (field.IsMap)", StringComparison.Ordinal),
-                "134-32H-1: protobuf sample factory documents intentional map-field skips");
-            Check(factory.Contains("Enum.GetUnderlyingType(propertyType) != typeof(int)", StringComparison.Ordinal)
-                  && factory.Contains("non-int32 enum backing type", StringComparison.Ordinal),
-                "134-32H-2: protobuf sample factory guards enum int32 assumptions");
+            // 134-32H-1 and 134-32H-2 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold.
         }
 
         private static void VerifyStandaloneMcapInspectorOwnership()
         {
             var oldPath = Path.Combine(RepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/McapInspector.cs".Replace('/', Path.DirectorySeparatorChar));
-            var inspector = ReadRepoText("Scripts/mcap/McapInspector.cs");
 
             Check(!File.Exists(oldPath),
                 "134-32I-1: standalone McapInspector no longer lives in runtime test source folder");
-            Check(inspector.Contains("Standalone diagnostic tool", StringComparison.Ordinal)
-                  && inspector.Contains("intentionally not compiled into the runtime test harness", StringComparison.Ordinal),
-                "134-32I-2: standalone McapInspector ownership is documented");
+            // 134-32I-2 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold.
         }
 
         private static string ReadRepoText(string relativePath)
