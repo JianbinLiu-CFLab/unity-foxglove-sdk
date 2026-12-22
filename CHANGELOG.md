@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The bundled Foxglove schemas now include `CompressedAudio` and `Event` for
   Protobuf and ROS 2 `.msg`/CDR, and `PackedElementField` includes `FLOAT16`.
   Unity does not add an audio publisher or publish `FLOAT16` point fields.
+  Scripts that import both `Foxglove` and `UnityEngine` must now qualify `Event`.
 
 ### Changed
 
