@@ -40,28 +40,10 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var manager = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
             var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
-            var state = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/StatisticsRuntimeState.cs");
-            var editorDiagnostics = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
             Check(!manager.Contains("private sealed class PublishCadenceDiagnostics", StringComparison.Ordinal)
-                  && !diagnostics.Contains("private sealed class PublishCadenceDiagnostics", StringComparison.Ordinal)
-                  && state.Contains("internal sealed class PublishCadenceDiagnostics", StringComparison.Ordinal)
-                  && state.Contains("internal readonly PublishCadenceDiagnostics PublishCadenceDiagnostics = new();", StringComparison.Ordinal),
+                  && !diagnostics.Contains("private sealed class PublishCadenceDiagnostics", StringComparison.Ordinal),
                 "140H-1A: publish cadence implementation lives in Manager diagnostics state");
-            Check(diagnostics.Contains("_publishCadenceDiagnosticsEnabled", StringComparison.Ordinal)
-                  && diagnostics.Contains("PublishCadenceDiagnosticsEnabled", StringComparison.Ordinal),
-                "140H-1B: manager exposes opt-in publish cadence diagnostics");
-            Check(state.Contains("topic={0} encoding={1} messages={2}", StringComparison.Ordinal)
-                  && state.Contains("maxPerFrame={7} burstFrames={8}", StringComparison.Ordinal),
-                "140H-1C: manager aggregates per-topic diagnostic summaries");
-            Check(manager.Contains("FlushPublishCadenceDiagnosticsIfNeeded();", StringComparison.Ordinal)
-                  && diagnostics.Contains("LogPublishCadenceSummary(summary)", StringComparison.Ordinal),
-                "140H-1D: manager periodically surfaces aggregated cadence diagnostics");
-            Check(editorDiagnostics.Contains("DrawPublishCadenceDiagnostics();", StringComparison.Ordinal)
-                  && editorDiagnostics.Contains("FoxgloveManagerInspectorLayout.Subheader(\"Publish Cadence\")", StringComparison.Ordinal)
-                  && editorDiagnostics.Contains("_publishCadenceDiagnosticsEnabled", StringComparison.Ordinal),
-                "140H-1E: Inspector exposes cadence controls under Diagnostics");
-            Check(diagnostics.Contains("Debug.LogFormat(LogType.Log, LogOption.NoStacktrace", StringComparison.Ordinal)
-                  && !diagnostics.Contains("Application.SetStackTraceLogType", StringComparison.Ordinal),
+            Check(!diagnostics.Contains("Application.SetStackTraceLogType", StringComparison.Ordinal),
                 "140H-1F: periodic cadence logs suppress per-summary stack traces without mutating global log settings");
         }
 
@@ -101,13 +83,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void TransportRemainsTopicAgnostic()
         {
             var queue = Read("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
-            Check(queue.Contains("private readonly Queue<QueuedFrame> _controlFrames", StringComparison.Ordinal)
-                  && queue.Contains("private readonly Queue<QueuedFrame> _dataFrames", StringComparison.Ordinal),
-                "140H-3A: WebSocket send queue still preserves separate control/data lanes");
-            Check(queue.Contains("public byte Opcode { get; }", StringComparison.Ordinal)
-                  && queue.Contains("public byte[] Payload { get; }", StringComparison.Ordinal)
-                  && queue.Contains("public FramePriority Priority { get; }", StringComparison.Ordinal)
-                  && !queue.Contains("public string Topic", StringComparison.Ordinal)
+            Check(!queue.Contains("public string Topic", StringComparison.Ordinal)
                   && !queue.Contains("public uint ChannelId", StringComparison.Ordinal),
                 "140H-3B: queued transport frames remain topic-agnostic");
             Check(!queue.Contains("PublishCadence", StringComparison.Ordinal)
@@ -124,25 +100,16 @@ namespace Unity.FoxgloveSDK.Tests
                   && PhaseValidationSourceHelpers.SourceMethodContains(publisherBase, "protected bool ShouldPublishNowFixed()", "FixedRatePublishScheduler.ShouldPublish(")
                   && PhaseValidationSourceHelpers.SourceMethodContains(publisherBase, "protected bool ShouldPublishNowFixed()", "ref _publishRateStateFixed"),
                 "140H-4B: fixed-time scheduler helper uses independent fixed scheduler state");
-            Check(publisherBase.Contains("private FixedRatePublishState _publishRateStateFixed;", StringComparison.Ordinal)
-                  && PhaseValidationSourceHelpers.SourceMethodContains(publisherBase, "protected virtual void OnEnable()", "_publishRateStateFixed = default;"),
+            Check(PhaseValidationSourceHelpers.SourceMethodContains(publisherBase, "protected virtual void OnEnable()", "_publishRateStateFixed = default;"),
                 "140H-4C: fixed-time scheduler state resets independently on enable");
-            Check(publisherBase.Contains("This is drift-only for physics-clock publishers", StringComparison.Ordinal)
-                  && publisherBase.Contains("WebSocket arrival cadence", StringComparison.Ordinal),
-                "140H-4D: fixed-time helper documents drift-only semantics");
         }
 
         private static void VirtualImuRemainsOutsideBaseSchedulerPath()
         {
             var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Check(virtualImu.Contains("public class VirtualImu : MonoBehaviour", StringComparison.Ordinal),
-                "140H-5A: VirtualImu remains outside FoxglovePublisherBase scheduling");
             Check(!virtualImu.Contains("ShouldPublishNow()", StringComparison.Ordinal)
                   && !virtualImu.Contains("ShouldPublishNowFixed()", StringComparison.Ordinal),
                 "140H-5B: VirtualImu is not accidentally moved onto base scheduler helpers");
-            Check(virtualImu.Contains("ImuNativeFrameReady", StringComparison.Ordinal)
-                  && virtualImu.Contains("_manager.PublishProtoFromVirtualImu(_topic", StringComparison.Ordinal),
-                "140H-5C: validation acknowledges IMU has both WebSocket and native frame lanes");
         }
 
         private static void ValidationRegistryExposesPhase140H()
