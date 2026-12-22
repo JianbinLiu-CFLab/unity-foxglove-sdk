@@ -13,7 +13,7 @@ namespace Unity.FoxgloveSDK.Core
     {
         /// <summary>
         /// Try to load protobuf schema registration from the optional Proto assembly.
-        /// If the assembly is present, registers all 46 official Foxglove protobuf schemas.
+        /// If the assembly is present, registers all 48 official Foxglove protobuf schemas.
         /// This is a no-op if the proto assembly is not available.
         /// </summary>
         private void TryRegisterProtobufSchemas()

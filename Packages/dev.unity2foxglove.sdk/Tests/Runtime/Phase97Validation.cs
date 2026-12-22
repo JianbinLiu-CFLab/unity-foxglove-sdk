@@ -140,7 +140,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(ready.Summary == Ros2BridgeHealthSummary.Ready, "97C-1: mocked healthy live report is Ready");
             Check(ready.Environment.RosDistro == "jazzy", "97C-2: live report records ROS_DISTRO");
             Check(ready.Checks.Single(c => c.Id == "interfaces.catalog").Message.Contains(FoxgloveRos2MsgSchemaCatalog.SourceFileCount.ToString()),
-                "97C-3: live interface check covers all 41 schemas");
+                "97C-3: live interface check covers all 43 schemas");
 
             var noRos2 = new Ros2BridgeHealthRunner(
                 new RecordingCommandRunner(successByDefault: false),

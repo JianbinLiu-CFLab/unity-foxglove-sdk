@@ -8,8 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+### Added
+
+- The bundled Foxglove schemas now include `CompressedAudio` and `Event` for
+  Protobuf and ROS 2 `.msg`/CDR, and `PackedElementField` includes `FLOAT16`.
+  Unity does not add an audio publisher or publish `FLOAT16` point fields.
+
 ### Changed
 
+- The Foxglove schema snapshot now follows foxglove-sdk `ce6d8cd4` (2026-12-21).
 - The `/foxglove/topic-contracts` response schema now declares all claim fields
   and the `Live`/`Recording` scope enum, with all claim fields marked required.
 

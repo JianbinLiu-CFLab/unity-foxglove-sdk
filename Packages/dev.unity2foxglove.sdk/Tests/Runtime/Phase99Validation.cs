@@ -152,11 +152,11 @@ namespace Unity.FoxgloveSDK.Tests
                     samplePath,
                     RequiredTopicSummary(sampleEvidence)));
 
-                var allSchemaPass = sampleEvidence.AllSchema != null && sampleEvidence.AllSchema.SentFrames == 41;
+                var allSchemaPass = sampleEvidence.AllSchema != null && sampleEvidence.AllSchema.SentFrames == 43;
                 items.Add(new Phase99EvidenceItem(
                     "bridge.phase98.all_schema",
                     "ROS2 Bridge",
-                    "All 41 deterministic schema samples were sent",
+                    "All 43 deterministic schema samples were sent",
                     allSchemaPass ? Phase99EvidenceStatus.Pass : Phase99EvidenceStatus.Fail,
                     true,
                     "dotnet run ... -- --phase98-live --json " + samplePath,

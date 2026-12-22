@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(phase98.Contains("ProductTopics")
                   && phase98.Contains("AllSchema")
                   && phase98.Contains("SentFrames")
-                  && phase98.Contains("frames.Count == 41"),
+                  && phase98.Contains("frames.Count == 43"),
                 "99E-2: Phase98 live evidence exposes product topics and all-schema count");
 
             var sampleReadme = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md");

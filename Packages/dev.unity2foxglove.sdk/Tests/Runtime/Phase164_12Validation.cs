@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Generated/Descriptors/FoxgloveSchemas.cs");
 
-            Check(source.Contains("public const string FileDescriptorSetSha256 = \"39fe4da31ce3f19ad84e5bb05270df6c710dd2bb16376590372609f6d9008521\"", StringComparison.Ordinal),
+            Check(source.Contains("public const string FileDescriptorSetSha256 = \"a5de544d9dbb99822571a236e2cbf2f6a0d1c4b1af834503130c77cc4004e236\"", StringComparison.Ordinal),
                 "164-12A-1: generated protobuf descriptor exposes the precomputed SHA-256");
             Check(source.Contains("public static readonly byte[] FileDescriptorSetData = System.Convert.FromBase64String", StringComparison.Ordinal)
                   && !source.Contains("public static byte[] FileDescriptorSetData =>", StringComparison.Ordinal),
