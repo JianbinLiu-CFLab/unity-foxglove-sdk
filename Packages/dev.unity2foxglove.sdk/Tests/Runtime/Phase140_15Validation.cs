@@ -71,12 +71,12 @@ namespace Unity.FoxgloveSDK.Tests
         // finding|title|xUnit behavior tests|architecture guards
         private static readonly string[] Module7Coverage =
         {
-            "M7-01|Raw and async JPEG ownership copy|RawSnapshotOwnsPixelsBeforeSubscriberMutation|164-15D-1;164-15D-2",
+            "M7-01|Raw and async JPEG ownership copy|RawSnapshotOwnsPixelsBeforeSubscriberMutation|164-15D-2",
             "M7-02|Video caller-thread copy and conversion|FrameSourceCopiesOnlyLogicalBytesIntoOversizedPoolBuffer;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|140-15N-4;164-15C-3",
             "M7-03|Media Foundation submit and lifecycle, plus --phase82-native-smoke|MediaFoundationSubmissionRejectsFrameWhenStopped;MediaFoundationInputQueueReportsDroppedInputFrames;MediaFoundationWorkerReleaseClearsManagedStateOnWorkerThread;MediaFoundationTimestampTrackingEvictsOnlyTheOldestSample;VideoSidecarArchitectureContracts|",
             "M7-04|VirtualImu global physics ownership|ExtremeTargetRateIsNormalizedAndTickWorkIsBounded|140-17B-1;140-17B-3;140-17C-2",
             "M7-05|IMU cumulative drop counter|ResizePreservesLifetimeDroppedCount|",
-            "M7-06|LiDAR Complete() stall|PendingScanCompletionRequiresACompletedScheduledBatch|140-17L-1",
+            "M7-06|LiDAR Complete() stall|PendingScanCompletionRequiresACompletedScheduledBatch|",
             "M7-07|Draco MsgPack fail-closed|DracoMsgPackFailureNeverPublishesProtobufFallback|",
             "M7-08|JPEG queue resize race|CameraPipelineResizeMigratesNewestRequestsUnderOneQueueGate|138Q-5D4",
             "M7-09|JPEG admission semantics|JpegQueueAdmitsNewestFrameAndReportsReplacedFrame|",
@@ -92,7 +92,9 @@ namespace Unity.FoxgloveSDK.Tests
             "140-15C-1|MediaFoundationTimestampTrackingEvictsOnlyTheOldestSample",
             "164-15B-1|CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem",
             "164-15B-3|CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem",
-            "138Q-5D3|JpegQueueAdmitsNewestFrameAndReportsReplacedFrame"
+            "138Q-5D3|JpegQueueAdmitsNewestFrameAndReportsReplacedFrame",
+            "140-17L-1|VirtualSensorLifecycleAndCameraReviewContractsHold",
+            "164-15D-1|CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold"
         };
 
         private static readonly Regex MethodHeader = new Regex(
