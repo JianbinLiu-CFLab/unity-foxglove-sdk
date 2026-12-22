@@ -58,6 +58,8 @@
              Condition="'$(IncludeFoxRunEditorDiscoverySurface)' != 'true'" />
     <Compile Remove="Fixtures/FoxgloveManagerClientEventsCompileStubs.cs;Manager/ClientEventAdmissionStateTests.cs"
              Condition="'$(IncludeClientEventManagerSurface)' != 'true'" />
+    <Compile Remove="Architecture/RemoteGatewayOptionsAbiTests.cs"
+             Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Remove="Harness/OpenH264InstallLocationTests.cs"
              Condition="'$(IncludeOpenH264EditorSurface)' != 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Publishing/FoxglovePublisherBase.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
@@ -117,4 +119,8 @@
   <Target Name="ValidatePhase179NativeCompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase179NativeCompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
 
   <Target Name="ValidatePhase181CustomRos2CompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase181CustomRos2CompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
+  <ItemGroup Condition="'$(IncludeRos2ForUnityNative)' != 'true'">
+    <Compile Include="../../../dev.unity2foxglove.remotegateway.win64/Runtime/Native/RemoteGatewayHandle.cs" Link="RemoteGateway/RemoteGatewayHandle.cs" />
+    <Compile Include="../../../dev.unity2foxglove.remotegateway.win64/Runtime/Native/RemoteGatewayNativeMethods.cs" Link="RemoteGateway/RemoteGatewayNativeMethods.cs" />
+  </ItemGroup>
 </Project>
