@@ -3722,14 +3722,16 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_50Validation.cs",
       "validation_flag": "--phase163-50",
       "class": "C",
-      "base_signature": "8ce1bbd7fdd2d173e5f9afdb3230660223e3d8a73f4c72ad9a41ada497e6f236",
-      "head_signature": "0497d197aca6ca9290a62c24ffc0293de414327c520e44f32615080589fd8a90",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
+      "base_signature": "0497d197aca6ca9290a62c24ffc0293de414327c520e44f32615080589fd8a90",
+      "head_signature": "33e8be115f315fbac2d474fa2498d95b503bd54a819093c265684a3b6724f85d",
+      "reason": "Migrate 21 of 22 Class C assertions in Phase163_50Validation.cs to SensorAssemblyDemoCoverageAndValidationHardeningContractsHold while retaining 1 Class C operand inside the compound Class B check (163-50G-1) and all 5 Class A and 2 Class B checks.",
+      "replacement": "SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+      "behavior_tests": [
         {
-          "base_signature": "5f346ca6fae6fe676597193c0cfcfd63fbaed3bd3c6f8dbfc15f3883bd135fcd",
-          "head_signature": "5f346ca6fae6fe676597193c0cfcfd63fbaed3bd3c6f8dbfc15f3883bd135fcd"
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
+          "sha256": "551d7c6efa480ffaea5dcb7d38eece068c9970e675c31e24ab756629d0e81afd",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -3737,10 +3739,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_50Validation.cs",
       "validation_flag": "--phase163-50",
       "class": "HARNESS",
-      "base_signature": "b4f61957e2a3a25858de7c8a6329e3c14f8dc893fe61d15dec158098dbde9556",
-      "head_signature": "297015cd7c2c1211439474cf961037106693390f79f6f1d42c65c3b1d9e5e97c",
-      "reason": "Pin the exact validation harness after removing the reviewed duplicate predicates.",
-      "replacement": "Validation harness with equivalent checks retained in required CI."
+      "base_signature": "297015cd7c2c1211439474cf961037106693390f79f6f1d42c65c3b1d9e5e97c",
+      "head_signature": "98f2aaa87b7427bcdb52d456aee48b13f16923dfbc4c9cf1e9720752851c7caf",
+      "reason": "Update harness signature for Phase163_50Validation.cs after retiring 21 Class C assertions in Plan 230-P16.",
+      "replacement": "SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_1Validation.cs",
@@ -8953,10 +8955,24 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_15Validation.cs",
       "validation_flag": "--phase164-15",
       "class": "C",
-      "base_signature": "e52e1f2aa3be9f5985c26ecf6e5898e8c5126f9e954db243e212bacc21622ce7",
-      "head_signature": "d3e42bf5dda70fc9aa5c336d5f4cfc10da91f1bf5098e6841fadf52b8b34ce26",
-      "reason": "Plan 229E: retain all 27 Class C assertions unchanged while migrating sibling UNRESOLVED checks to Roslyn AST, YamlDotNet, and Unity EditMode reflection contracts.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "d3e42bf5dda70fc9aa5c336d5f4cfc10da91f1bf5098e6841fadf52b8b34ce26",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 27 Class C assertions in Phase164_15Validation.cs to CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold and SensorAssemblyDemoCoverageAndValidationHardeningContractsHold while retaining all 8 Class A and 1 Class B checks.",
+      "replacement": "CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold, SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
+          "sha256": "551d7c6efa480ffaea5dcb7d38eece068c9970e675c31e24ab756629d0e81afd",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
+          "sha256": "551d7c6efa480ffaea5dcb7d38eece068c9970e675c31e24ab756629d0e81afd",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_57Validation.cs",
@@ -9061,19 +9077,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_35Validation.cs",
       "validation_flag": "--phase163-35",
       "class": "HARNESS",
-      "base_signature": "a99d1b1f35e4d117583171a3351bf9a3c9313807072de4d12d1b42a1d295aa3d",
-      "head_signature": "95e51c86d6f7adfae3bc2a1545cdafecfb7742f7fcddd36f413e45eef7348ee5",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "95e51c86d6f7adfae3bc2a1545cdafecfb7742f7fcddd36f413e45eef7348ee5",
+      "head_signature": "fdadaba2729885fee701f174a98c4c2f5b08574615d0cc58e9e1ca1bde36e168",
+      "reason": "Update harness signature for Phase163_35Validation.cs after retiring 23 Class C assertions in Plan 230-P16.",
+      "replacement": "SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_15Validation.cs",
       "validation_flag": "--phase164-15",
       "class": "HARNESS",
-      "base_signature": "e456909ecc8d5edcea522450664a9be903eb462bd055882707d10f19023e3ea1",
-      "head_signature": "796a18374d8045f708873b67e4f01aa2b6b432d77f06750de17e0a8e1ef24440",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "796a18374d8045f708873b67e4f01aa2b6b432d77f06750de17e0a8e1ef24440",
+      "head_signature": "018854c55a5a9061806ba8a77deb42d1ac1d3127f1196ea683663e39231fbc5e",
+      "reason": "Update harness signature for Phase164_15Validation.cs after retiring 27 Class C assertions in Plan 230-P16.",
+      "replacement": "CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold, SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_23Validation.cs",
@@ -9088,10 +9104,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_24Validation.cs",
       "validation_flag": "--phase164-24",
       "class": "HARNESS",
-      "base_signature": "bce428a4915a464fda09ae29decc0453a672ad5dd5615ea04f85cb1187e776ce",
-      "head_signature": "7d918032daded44393366ab16d7f1b0f20c3063bedaaa86bf6ed8d96920d18e0",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "7d918032daded44393366ab16d7f1b0f20c3063bedaaa86bf6ed8d96920d18e0",
+      "head_signature": "3ca8a81510344ae92c3c63bcc7039bdf2f8426afd3783a978d3d679beb2999a0",
+      "reason": "Update harness signature for Phase164_24Validation.cs after retiring 23 Class C assertions in Plan 230-P16.",
+      "replacement": "FoxRunGenerationWritersStreamCompareAndReuseTypeLists, SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_30Validation.cs",
@@ -9106,10 +9122,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_34Validation.cs",
       "validation_flag": "--phase164-34",
       "class": "HARNESS",
-      "base_signature": "a3870525d01ad3d166642ab9a60c49a7a484c5b87e606fdd1cdd5994275f7944",
-      "head_signature": "41e853bc8ee0c23ead2bf398700268afb28b970047f9648367315be6e7b0df6d",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "41e853bc8ee0c23ead2bf398700268afb28b970047f9648367315be6e7b0df6d",
+      "head_signature": "e00fadfbb6ed6d8e19fc80323fbc9fec9cb4c99b6ae358d9f966b1ac4550f7e7",
+      "reason": "Update harness signature for Phase164_34Validation.cs after retiring 22 Class C assertions in Plan 230-P16.",
+      "replacement": "TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold, SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_36Validation.cs",
@@ -11148,6 +11164,114 @@
       "head_signature": "050886e6d25a434efc25692207199ca0146517d4ec6801b4e48a603e6135010e",
       "reason": "Retain all 5 Class A assertions in CameraHealthCaptureAdmissionValidation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
       "replacement": "CameraHealthAdmissionDiagnosticsAndQueueContinuityHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_15Validation.cs",
+      "validation_flag": "--phase164-15",
+      "class": "A",
+      "base_signature": "34d9a243c14bdaf6ef229ab4554b13dc3295b1ec7ae72bd1b565b7a2a11800fb",
+      "head_signature": "5a13f165d4e06b01a4a50142539c6962878ba649e20aaf108207698d8f865ea3",
+      "reason": "Retain all 8 Class A assertions in Phase164_15Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold, SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_24Validation.cs",
+      "validation_flag": "--phase164-24",
+      "class": "C",
+      "base_signature": "3b96517719c142e3ebe18e860904aa5e4ce2127381ce7d399ddf97cb967fe637",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 23 Class C assertions in Phase164_24Validation.cs to FoxRunGenerationWritersStreamCompareAndReuseTypeLists and SensorAssemblyDemoCoverageAndValidationHardeningContractsHold while retaining all 7 Class A and 1 Class B checks.",
+      "replacement": "FoxRunGenerationWritersStreamCompareAndReuseTypeLists, SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.FoxRunGenerationWritersStreamCompareAndReuseTypeLists",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
+          "sha256": "551d7c6efa480ffaea5dcb7d38eece068c9970e675c31e24ab756629d0e81afd",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
+          "sha256": "551d7c6efa480ffaea5dcb7d38eece068c9970e675c31e24ab756629d0e81afd",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_24Validation.cs",
+      "validation_flag": "--phase164-24",
+      "class": "A",
+      "base_signature": "400763afabdadeeda8b3e2f92893923ac04ef2be6d9bc53225f2037723280203",
+      "head_signature": "079285bf48fe0cc67a0a20e3b591f5f0bb3220c0c4ec428460bdcc7b14bf3a6d",
+      "reason": "Retain all 7 Class A assertions in Phase164_24Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "FoxRunGenerationWritersStreamCompareAndReuseTypeLists, SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_35Validation.cs",
+      "validation_flag": "--phase163-35",
+      "class": "C",
+      "base_signature": "9b86923f69787b1149e1976073de41ba581341b0e11fb540e6096125a2d08783",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 23 Class C assertions in Phase163_35Validation.cs to SensorAssemblyDemoCoverageAndValidationHardeningContractsHold while retaining all 1 Class A and 1 Class B checks.",
+      "replacement": "SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
+          "sha256": "551d7c6efa480ffaea5dcb7d38eece068c9970e675c31e24ab756629d0e81afd",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_35Validation.cs",
+      "validation_flag": "--phase163-35",
+      "class": "A",
+      "base_signature": "45c70dfe817c348fca893567b66c82fd4d4bb9fa0c8872c5e570a02f86fc5002",
+      "head_signature": "d2ada5ad1e86f8164f69278fcec6a347a57ada2125cbc63ba8b4bfc863f89dc0",
+      "reason": "Retain the Class A assertion in Phase163_35Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_34Validation.cs",
+      "validation_flag": "--phase164-34",
+      "class": "C",
+      "base_signature": "e02cc7dfe5efeff6b7be774f19111bd0bb3a7e1749bdca4e93bd8af85f5e4e62",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 22 Class C assertions in Phase164_34Validation.cs to TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold and SensorAssemblyDemoCoverageAndValidationHardeningContractsHold while retaining all 6 Class A and 1 Class B checks.",
+      "replacement": "TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold, SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
+          "sha256": "551d7c6efa480ffaea5dcb7d38eece068c9970e675c31e24ab756629d0e81afd",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
+          "sha256": "551d7c6efa480ffaea5dcb7d38eece068c9970e675c31e24ab756629d0e81afd",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_34Validation.cs",
+      "validation_flag": "--phase164-34",
+      "class": "A",
+      "base_signature": "1dddbd518dc583f50c9a007ead77c1231f50612785bb03589c3ec45df6ce71b7",
+      "head_signature": "06376d8345f3705a7ea75337127ccf0c0ed200d2ef41d988cfd08e250bd1428e",
+      "reason": "Retain all 6 Class A assertions in Phase164_34Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold, SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_50Validation.cs",
+      "validation_flag": "--phase163-50",
+      "class": "A",
+      "base_signature": "6da450130a388470d56b3269d1b72f1bd14c21d5d725700a41d67c17af848d5d",
+      "head_signature": "ed1c4689fed4c2324188aa948a1ec1ad1ff7d5319dc9d079ba6f030a621742e2",
+      "reason": "Retain all 5 Class A assertions in Phase163_50Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
     }
   ],
   "required_behavior_runs": {
@@ -11706,7 +11830,11 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.CameraHealthAdmissionDiagnosticsAndQueueContinuityHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.PublishCadenceDiagnosticsAndFixedSchedulerBoundariesHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.CameraPipelineConcurrencyAndReadbackContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.VirtualSensorLifecycleAndCameraReviewContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.VirtualSensorLifecycleAndCameraReviewContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.FoxRunGenerationWritersStreamCompareAndReuseTypeLists",
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
