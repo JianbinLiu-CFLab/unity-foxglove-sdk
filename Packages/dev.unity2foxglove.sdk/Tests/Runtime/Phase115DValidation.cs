@@ -169,59 +169,27 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayContextForwardingSource()
         {
-            var orchestrator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayOrchestrator.cs");
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs")
-                          + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs");
-            var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs")
-                         + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
-
-            Check(manager.Contains("Action<ReplayMessageContext> OnReplayMessageContext", StringComparison.Ordinal),
-                "115D-D1: Manager exposes the context-rich replay event");
-
+            // 115D-D1, D4, D5 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.ReplayPoseOwnershipArbitrationAndForwardingHold.
             // 115D-D2 and 115D-D3 are covered behaviorally by ReplayCallbackAndSessionContractTests.
-
-            Check(orchestrator.Contains("_replayContextForwarder", StringComparison.Ordinal)
-                  || server.Contains("_replayContextForwarder", StringComparison.Ordinal),
-                "115D-D4: context replay events are wired and unwired through runtime and manager lifecycles");
-
-            Check(manager.Contains("OnReplayMessage", StringComparison.Ordinal),
-                "115D-D5: manager retains the legacy topic-only replay event");
         }
 
         private static void VerifyAdapterArbitrationBoundarySource()
         {
             var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
 
-            Check(adapter.Contains("OnReplayMessage(ReplayMessageContext context)", StringComparison.Ordinal)
-                  && adapter.Contains("ReplayPoseOwnershipArbiter", StringComparison.Ordinal)
-                  && adapter.Contains("OfferPose", StringComparison.Ordinal)
-                  && adapter.Contains("EndInitDeferral", StringComparison.Ordinal),
-                "115D-E1: adapter routes replay pose writes through the behavior arbiter");
-
+            // 115D-E1, E3, and positive E4/E5 checks migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.ReplayPoseOwnershipArbitrationAndForwardingHold.
             Check(!adapter.Contains("ReplayHasTopic", StringComparison.Ordinal)
                   && !adapter.Contains("ReplayPoseOwnershipPolicy", StringComparison.Ordinal)
                   && !adapter.Contains("ShouldApplyScenePose", StringComparison.Ordinal),
                 "115D-E2: obsolete topic-based ownership symbols are absent from the adapter");
 
-            Check(adapter.Contains("ApplyPoseSample", StringComparison.Ordinal)
-                  && adapter.Contains("ApplySceneVisuals", StringComparison.Ordinal)
-                  && adapter.Contains("target.localScale", StringComparison.Ordinal),
-                "115D-E3: pose arbitration is split from scene scale/color application");
-
-            Check(adapter.Contains("ReplayPoseTraceEnabled = false", StringComparison.Ordinal)
-                  && adapter.Contains("TracePoseWrite", StringComparison.Ordinal)
-                  && adapter.Contains("channel=", StringComparison.Ordinal)
-                  && !adapter.Contains("ReplayPoseTraceEnabled = true", StringComparison.Ordinal),
+            Check(!adapter.Contains("ReplayPoseTraceEnabled = true", StringComparison.Ordinal),
                 "115D-E4: pose trace hook is present but disabled by default");
 
-            Check(adapter.Contains("Pose ownership contention skipped", StringComparison.Ordinal)
-                  && adapter.Contains("Debug.Log(", StringComparison.Ordinal)
-                  && !Regex.IsMatch(
+            Check(!Regex.IsMatch(
                       adapter,
                       @"Debug\.LogWarning\s*\([\s\S]{0,200}Pose ownership contention skipped",
-                      RegexOptions.CultureInvariant)
-                  && adapter.Contains("topic='{context.Topic}'", StringComparison.Ordinal)
-                  && adapter.Contains("schema='{context.SchemaName}'", StringComparison.Ordinal),
+                      RegexOptions.CultureInvariant),
                 "115D-E5: pose contention diagnostics are informational and identify the skipped source");
         }
 

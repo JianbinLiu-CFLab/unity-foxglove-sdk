@@ -37,59 +37,31 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCursorEndpointPreflightBeforeAuth()
         {
-            var endpoint = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var optionsBranch = endpoint.IndexOf("HttpMethod, \"OPTIONS\"", StringComparison.Ordinal);
-            var authGate = endpoint.IndexOf("IsAuthorized(context.Request, options)", StringComparison.Ordinal);
-
-            Check(optionsBranch >= 0 && authGate >= 0 && optionsBranch < authGate,
-                "163-55A-1: cursor endpoint handles CORS preflight before bearer-token auth");
+            // 163-55A-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RemoteTimelinePreflightCleanupAndExtractorContractsHold.
         }
 
         private static void VerifyPhase139PythonOutputDrain()
         {
-            var phase139 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139Validation.cs");
-            Check(phase139.Contains("process.WaitForExit();", StringComparison.Ordinal)
-                  && phase139.Contains("WaitForOutputTasks(outputTask, errorTask, 2_000)", StringComparison.Ordinal)
-                  && phase139.Contains("WaitForOutputTasks(outputTask, errorTask, 1_000)", StringComparison.Ordinal),
-                "163-55B-1: Phase139 Python self-test waits boundedly for redirected output streams");
+            // 163-55B-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RemoteTimelinePreflightCleanupAndExtractorContractsHold.
         }
 
         private static void VerifyTempMcapScopedCleanup()
         {
-            var helper = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TempMcapHelper.cs");
             var phase139b = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139BValidation.cs");
 
-            Check(helper.Contains("public static void Cleanup(string labelPrefix)", StringComparison.Ordinal)
-                  && helper.Contains("Path.GetFileName(path).StartsWith(filePrefix, StringComparison.Ordinal)", StringComparison.Ordinal)
-                  && phase139b.Contains("TempMcapHelper.Cleanup(\"phase139b\")", StringComparison.Ordinal)
-                  && !phase139b.Contains("Content.Headers.ContentLength > 0", StringComparison.Ordinal),
+            // Positive 163-55C-1 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RemoteTimelinePreflightCleanupAndExtractorContractsHold.
+            Check(!phase139b.Contains("Content.Headers.ContentLength > 0", StringComparison.Ordinal),
                 "163-55C-1: Phase139B cleanup is scoped and HEAD validation does not depend on Content-Length");
         }
 
         private static void VerifyPhase139DLivePreflightCoverage()
         {
-            var phase139d = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs");
-
-            Check(phase139d.Contains("PreflightStatus(", StringComparison.Ordinal)
-                  && phase139d.Contains("139D-4I2", StringComparison.Ordinal)
-                  && phase139d.Contains("139D-4L2", StringComparison.Ordinal)
-                  && phase139d.Contains("status == HttpStatusCode.Accepted", StringComparison.Ordinal),
-                "163-55D-1: Phase139D covers unauthenticated and token-protected CORS preflight plus POST status");
+            // 163-55D-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RemoteTimelinePreflightCleanupAndExtractorContractsHold.
         }
 
         private static void VerifyMethodExtractorsIgnoreLiteralBraces()
         {
-            var phase139d = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs")
-                + ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase139DValidation/VerifyMethodExtractorHandlesLiteralBraces.cs");
-            var unit = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RemoteTimelineOptimizationTests.cs");
-
-            Check(phase139d.Contains("VerifyMethodExtractorHandlesLiteralBraces", StringComparison.Ordinal)
-                  && phase139d.Contains("FindMatchingBrace", StringComparison.Ordinal)
-                  && phase139d.Contains("IsEscaped", StringComparison.Ordinal),
-                "163-55E-1: Phase139D method extraction ignores literal braces");
-            Check(unit.Contains("ExtractFunctionIgnoresLiteralBraces", StringComparison.Ordinal)
-                  && unit.Contains("IsEscaped", StringComparison.Ordinal),
-                "163-55E-2: remote timeline unit extractor ignores literal braces");
+            // 163-55E-1..2 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RemoteTimelinePreflightCleanupAndExtractorContractsHold.
         }
 
         private static void VerifyRegistryAndProjectWiring()

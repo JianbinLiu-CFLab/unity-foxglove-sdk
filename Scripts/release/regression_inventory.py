@@ -90,6 +90,7 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
     "portable-regression-tooling": (
         "Scripts.mcap.regression_checks.test_mcap_time_sync",
         "Scripts.package.regression_checks.test_validate_source_generator_dll_facade",
+        "Scripts.schema.regression_checks.test_cdr_capacity_hint_contracts",
         "Scripts.smoke.foxrun.regression_checks.test_atomic_publication",
         "Scripts.smoke.foxrun.regression_checks.test_phase189_component_messagepack_manual",
         "Scripts.smoke.foxrun.regression_checks.test_phase189_component_messagepack_probe",

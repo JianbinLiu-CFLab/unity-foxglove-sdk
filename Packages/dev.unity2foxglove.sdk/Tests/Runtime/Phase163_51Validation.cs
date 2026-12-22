@@ -17,47 +17,14 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            var loader = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            Check(loader.Contains("var registry = GetDecodeRegistry(options);", StringComparison.Ordinal)
-                  && loader.Contains("var decodedMessages = new List<McapDecodedMessage>();", StringComparison.Ordinal)
-                  && loader.Contains("return decodedMessages;", StringComparison.Ordinal),
-                "163-51A-1: decoded iterator is eager and reuses the cached decode registry");
-
+            // 163-51A-1, 163-51B-1, and positive 163-51B-2..3 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.DataLoaderDecodeRegistryAndPhaseClosureContractsHold.
             var phase116 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase116Validation.cs");
-            Check(phase116.Contains("MethodCache.Clear();", StringComparison.Ordinal)
-                  && phase116.Contains("MemberCache.Clear();", StringComparison.Ordinal),
-                "163-51B-1: Phase116 reflection caches are reset per validation run");
-            Check(phase116.Contains("AppDomain.CurrentDomain.GetAssemblies()", StringComparison.Ordinal)
-                  && !phase116.Contains("Type.GetType(name + \", FoxgloveSdk.Tests\")", StringComparison.Ordinal),
+            Check(!phase116.Contains("Type.GetType(name + \", FoxgloveSdk.Tests\")", StringComparison.Ordinal),
                 "163-51B-2: Phase116 resolves DataLoader types from loaded assemblies");
-            Check(phase116.Contains("TypeReferencesUnityEngine", StringComparison.Ordinal)
-                  && !phase116.Contains("dto.Assembly.GetReferencedAssemblies()", StringComparison.Ordinal),
+            Check(!phase116.Contains("dto.Assembly.GetReferencedAssemblies()", StringComparison.Ordinal),
                 "163-51B-3: Phase116 checks DTO member types instead of assembly-wide UnityEngine references");
 
-            var decodeRegistry = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
-            Check(decodeRegistry.Contains("BuiltInFactories = CreateBuiltInFactoriesLazy();", StringComparison.Ordinal)
-                  && decodeRegistry.Contains("GetBuiltInFactories()", StringComparison.Ordinal),
-                "163-51C-1: decode registry resets built-in factory discovery on Unity runtime load");
-
-            var phase120 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase120Validation.cs");
-            Check(phase120.Contains("git commit provenance unavailable", StringComparison.Ordinal)
-                  && phase120.Contains("commitResult.ExitCode", StringComparison.Ordinal),
-                "163-51D-1: Phase120 report records missing git provenance as a limitation");
-
-            var phase125 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase125Validation.cs");
-            Check(phase125.Contains("DeserializerCount >= 41", StringComparison.Ordinal)
-                  && phase125.Contains("Entries.Count == Ros2CdrDeserializerRegistry.DeserializerCount", StringComparison.Ordinal),
-                "163-51F-1: Phase125 uses a schema-count floor plus registry parity");
-
-            var phase120b = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase120BValidation.cs");
-            Check(phase120b.Contains("BuildSparseIndexedBackfillFixtureWithOlderChunk", StringComparison.Ordinal)
-                  && phase120b.Contains("Crc32Helper.Compute(oldRaw)", StringComparison.Ordinal),
-                "163-51F-2: Phase120B early-stop fixture no longer depends on a bad CRC");
-
-            var phase124 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase124Validation.cs");
-            Check(phase124.Contains("124-D2", StringComparison.Ordinal)
-                  && phase124.Contains("124-D3", StringComparison.Ordinal),
-                "163-51G-1: Phase124 covers decoded iterator cache reuse and disposed fail-fast behavior");
+            // 163-51C-1, 163-51D-1, 163-51F-1..2, and 163-51G-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.DataLoaderDecodeRegistryAndPhaseClosureContractsHold.
 
             var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
