@@ -1490,7 +1490,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplaySchemaSidecarAndSystemInfoStructuralContractTests.OpenH264ProbeAndNativeHelperContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplaySchemaSidecarAndSystemInfoStructuralContractTests.cs",
-          "sha256": "6c5f370df46a1bdb9726cf76823344c344aa0b8161e4bd07f705226a921de61d",
+          "sha256": "3c5c3ac7b99e24d158e9072bc872d2d22b6bd3fb96eb73b3da1bc6ae121f80aa",
           "lane": "sdk-xunit"
         }
       ]
@@ -5108,7 +5108,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplaySchemaSidecarAndSystemInfoStructuralContractTests.ReplayPoseOwnershipArbitrationAndForwardingHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplaySchemaSidecarAndSystemInfoStructuralContractTests.cs",
-          "sha256": "6c5f370df46a1bdb9726cf76823344c344aa0b8161e4bd07f705226a921de61d",
+          "sha256": "3c5c3ac7b99e24d158e9072bc872d2d22b6bd3fb96eb73b3da1bc6ae121f80aa",
           "lane": "sdk-xunit"
         }
       ]
@@ -6702,7 +6702,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplaySchemaSidecarAndSystemInfoStructuralContractTests.SchemaEvidenceIdentityUxAndSidecarWiringHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplaySchemaSidecarAndSystemInfoStructuralContractTests.cs",
-          "sha256": "6c5f370df46a1bdb9726cf76823344c344aa0b8161e4bd07f705226a921de61d",
+          "sha256": "3c5c3ac7b99e24d158e9072bc872d2d22b6bd3fb96eb73b3da1bc6ae121f80aa",
           "lane": "sdk-xunit"
         }
       ]
@@ -11438,7 +11438,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplaySchemaSidecarAndSystemInfoStructuralContractTests.SystemInfoPublisherAndSchemaContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplaySchemaSidecarAndSystemInfoStructuralContractTests.cs",
-          "sha256": "6c5f370df46a1bdb9726cf76823344c344aa0b8161e4bd07f705226a921de61d",
+          "sha256": "3c5c3ac7b99e24d158e9072bc872d2d22b6bd3fb96eb73b3da1bc6ae121f80aa",
           "lane": "sdk-xunit"
         }
       ]
@@ -11464,7 +11464,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplaySchemaSidecarAndSystemInfoStructuralContractTests.FoxRunSchemaCacheCountingValidationAndHashingOptimizationsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplaySchemaSidecarAndSystemInfoStructuralContractTests.cs",
-          "sha256": "6c5f370df46a1bdb9726cf76823344c344aa0b8161e4bd07f705226a921de61d",
+          "sha256": "3c5c3ac7b99e24d158e9072bc872d2d22b6bd3fb96eb73b3da1bc6ae121f80aa",
           "lane": "sdk-xunit"
         }
       ]
