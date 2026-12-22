@@ -40,10 +40,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!ContainsAny(sdkPackage, "openh264", "OpenH264", "Unity.WebRTC", "com.unity.webrtc"),
                 "80A-2: SDK package.json has no OpenH264 or WebRTC dependency");
 
-            var cameraOutputMode = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs");
-            Check(cameraOutputMode.Contains("H264OpenH264", StringComparison.Ordinal),
-                "80A-3: production CameraOutputMode records the promoted OpenH264 mode");
-
+            // 80A-3 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.OpenH264ProbeAndNativeHelperContractsHold.
             Check(!OpenH264ValidationHelpers.HasCommittedOpenH264BinaryArtifacts(),
                 "80A-4: no OpenH264 binary artifacts are committed under package/assets paths");
         }
@@ -53,23 +50,7 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbePublisher.cs");
             Check(!string.IsNullOrEmpty(source),
                 "80B-1: demo OpenH264 probe publisher exists");
-            Check(source.Contains("AddComponentMenu(\"Foxglove/Experimental/OpenH264 Source Probe Publisher\")"),
-                "80B-2: probe is discoverable through Add Component menu");
-            Check(source.Contains("/unity/camera/openh264_probe"),
-                "80B-3: probe uses isolated OpenH264 topic");
-            Check(source.Contains("CompressedVideo"),
-                "80B-4: probe publishes CompressedVideo schema");
-            Check(source.Contains("CameraCompressedVideoBuilder.Serialize")
-                  && source.Contains("CameraCompressedVideoBuilder.H264Format"),
-                "80B-5: probe serializes h264 CompressedVideo payloads");
-            Check(source.Contains("ShouldPreparePublishPayload")
-                  && source.Contains("ShouldPublishNow")
-                  && source.Contains("AsyncGPUReadback.Request"),
-                "80B-6: probe gates capture on demand/cadence before readback");
-            Check(source.Contains("TryConvertRgb24ToI420"),
-                "80B-7: probe has dedicated RGB24-to-I420 conversion method");
-            Check(source.Contains("flipVertical: true"),
-                "80B-11: probe requests vertically flipped I420 conversion for Unity readback");
+            // 80B-2..7 and 80B-11 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.OpenH264ProbeAndNativeHelperContractsHold.
             Check(!ContainsAny(source, "FFmpeg", "Unity.WebRTC", "RTCRtpScriptTransform"),
                 "80B-12: OpenH264 probe does not depend on FFmpeg or Unity WebRTC");
         }
@@ -79,33 +60,12 @@ namespace Unity.FoxgloveSDK.Tests
             var sidecar = ReadRepoText("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs");
             Check(!string.IsNullOrEmpty(sidecar),
                 "80C-1: managed OpenH264 probe sidecar exists");
-            Check(sidecar.Contains("UseShellExecute = false")
-                  && sidecar.Contains("RedirectStandardInput = true")
-                  && sidecar.Contains("RedirectStandardOutput = true")
-                  && sidecar.Contains("RedirectStandardError = true"),
-                "80C-2: sidecar starts helper without shell and redirects binary pipes");
-            Check(sidecar.Contains("ReadLittleEndianLength")
-                  && sidecar.Contains("TryDequeueAccessUnit")
-                  && sidecar.Contains("LastStderrLine"),
-                "80C-3: sidecar reads length-prefixed access units and stderr diagnostics");
+            // 80C-2..3 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.OpenH264ProbeAndNativeHelperContractsHold.
 
             var helper = ReadRepoText("Scripts/native/openh264_probe/openh264_probe_encoder.cpp");
             Check(!string.IsNullOrEmpty(helper),
                 "80C-4: native OpenH264 helper source exists");
-            Check(helper.Contains("WelsCreateSVCEncoder")
-                  && helper.Contains("InitializeExt")
-                  && helper.Contains("EncodeFrame")
-                  && helper.Contains("WelsDestroySVCEncoder"),
-                "80C-5: helper uses OpenH264 encoder API");
-            Check(helper.Contains("std::cout.write")
-                  && helper.Contains("WriteLittleEndianLength")
-                  && helper.Contains("std::cerr"),
-                "80C-6: helper writes length-prefixed stdout and diagnostics to stderr");
-            Check(helper.Contains("CAMERA_VIDEO_REAL_TIME")
-                  && helper.Contains("RC_BITRATE_MODE")
-                  && helper.Contains("SM_SINGLE_SLICE")
-                  && helper.Contains("videoFormatI420"),
-                "80C-7: helper uses real-time single-slice I420 encoder configuration");
+            // 80C-5..7 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.OpenH264ProbeAndNativeHelperContractsHold.
 
             var readme = ReadRepoText("Scripts/native/openh264_probe/README.md");
             Check(readme.Contains("third-party/openh264")

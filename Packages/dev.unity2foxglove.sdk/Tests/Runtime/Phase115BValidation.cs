@@ -68,12 +68,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && (int)SchemaIdentityMode.Strict == 2,
                 "115B-A2: identity mode enum preserves Off/Warn/Strict serialized values");
 
-            var manager = ReadRepoText(ManagerPath);
-            Check(manager.Contains("_identityModeSource", StringComparison.Ordinal)
-                  && manager.Contains("_identityModeOverride", StringComparison.Ordinal)
-                  && manager.Contains("EffectiveSchemaIdentityMode", StringComparison.Ordinal)
-                  && manager.Contains("SchemaIdentityMode.Off", StringComparison.Ordinal),
-                "115B-A3: FoxgloveManager exposes identity mode source, override, and Off default");
+            // 115B-A3 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.SchemaEvidenceIdentityUxAndSidecarWiringHold.
         }
 
         private static void VerifyReplayPolicyModes()
@@ -209,11 +204,7 @@ namespace Unity.FoxgloveSDK.Tests
                       && (string)index["foxRun"]["globalManifestHash"] == ExpectedFoxRunFixtureHash
                       && (string)index["unity2Foxglove"]["sdkSchemaManifestHash"] == MismatchedHash,
                     "115B-C2: sidecar index records MCAP name, identity mode, completeness, and both evidence hashes");
-                var sidecarWriterSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs");
-                var manifestWriterSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs");
-                Check(sidecarWriterSource.Contains("[\"globalManifestHash\"] = foxRunHash ?? string.Empty", StringComparison.Ordinal)
-                      && manifestWriterSource.Contains("ManifestHashFileName), manifest.GlobalManifestHash + \"\\n\")", StringComparison.Ordinal),
-                    "115B-C2b: sidecar FoxRun globalManifestHash is sourced from the FoxRun global manifest hash file");
+                // 115B-C2b migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.SchemaEvidenceIdentityUxAndSidecarWiringHold.
 
                 Directory.Delete(sidecarRoot, recursive: true);
                 File.Delete(Path.Combine(currentRoot, "Unity2Foxglove", "unity2foxglove.schema-manifest.hash"));
@@ -265,43 +256,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             // 115B-D2 is covered behaviorally by ReplayCallbackAndSessionContractTests.
 
-            var setup = ReadRepoText(ManagerSetupPath);
-            var server = ReadRepoText(ManagerServerPath);
-            Check(setup.Contains("private bool SetupRecording()", StringComparison.Ordinal)
-                  && server.Contains("if (!SetupRecording())", StringComparison.Ordinal)
-                  && setup.Contains("SchemaEvidenceSidecarWriter.StageSidecar", StringComparison.Ordinal)
-                  && setup.Contains("SchemaEvidenceSidecarWriter.PublishStagedSidecar", StringComparison.Ordinal)
-                  && setup.Contains("EffectiveSchemaIdentityMode", StringComparison.Ordinal)
-                  && setup.Contains("ReplayStartHadSchemaMismatch", StringComparison.Ordinal)
-                  && setup.Contains("mixed replay/live data", StringComparison.Ordinal),
-                "115B-D4: Manager startup prepares evidence sidecars and preserves Warn-mode live/replay diagnostics");
-
-            var paths = ReadRepoText(EditorPathsPath);
-            Check(paths.Contains("DefaultCurrentEvidenceRoot = \"Assets/Generated\"", StringComparison.Ordinal)
-                  && paths.Contains("ResolveFoxRunOutputDirectory", StringComparison.Ordinal)
-                  && paths.Contains("ResolveUnity2FoxgloveOutputDirectory", StringComparison.Ordinal),
-                "115B-D5: Editor resolver owns the current schema evidence root and generated output directories");
-
-            var foxRunGenerator = ReadRepoText(FoxRunGeneratorPath);
-            var foxRunPlayHook = ReadRepoText(FoxRunPlayHookPath);
-            var aggregateGenerator = ReadRepoText(AggregateGeneratorPath);
-            Check(foxRunGenerator.Contains("ResolveFoxRunOutputDirectory", StringComparison.Ordinal)
-                  && foxRunPlayHook.Contains("GenerateManifestFilesOnlyWithResult()", StringComparison.Ordinal)
-                  && foxRunPlayHook.Contains("GenerateArtifacts(refresh.Manifest)", StringComparison.Ordinal)
-                  && aggregateGenerator.Contains("ResolveUnity2FoxgloveOutputDirectory", StringComparison.Ordinal),
-                "115B-D6: FoxRun and aggregate generation share the schema evidence path resolver");
-
-            var editor = ReadRepoText(ManagerEditorPath);
-            var mcapEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
-            Check(mcapEditor.Contains("Schema Evidence (Advanced)", StringComparison.Ordinal)
-                  && mcapEditor.Contains("_identityModeSource", StringComparison.Ordinal)
-                  && mcapEditor.Contains("_identityModeOverride", StringComparison.Ordinal)
-                  && mcapEditor.Contains("Apply Project Defaults", StringComparison.Ordinal)
-                  && mcapEditor.Contains("Refresh Evidence Now", StringComparison.Ordinal)
-                  && mcapEditor.Contains("Edit Project Settings", StringComparison.Ordinal)
-                  && mcapEditor.Contains("Open Current Evidence", StringComparison.Ordinal)
-                  && mcapEditor.Contains("Copy Hash", StringComparison.Ordinal),
-                "115B-D7: Manager Inspector surfaces identity mode and current evidence controls near recording/replay");
+            // 115B-D4..D7 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.SchemaEvidenceIdentityUxAndSidecarWiringHold.
 
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
