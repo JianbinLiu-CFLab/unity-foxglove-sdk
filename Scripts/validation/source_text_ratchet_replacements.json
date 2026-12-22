@@ -8525,7 +8525,7 @@
       "validation_flag": "--phase163-33",
       "class": "HARNESS",
       "base_signature": "7e1eee72aea45ca7f776eff237c721b795a02ecfd0246448a313039caf4e98db",
-      "head_signature": "5e87bd6aaaa23443d6446caeb1962b870888f5e2c17e5928ed572e53ba8ecd72",
+      "head_signature": "f1d0330f26319f5fa371dd69c5090e3008468d61e8ee48f1e5bf2de6b89b0521",
       "reason": "Update harness signature for Phase163_33Validation.cs after retiring 17 Class C assertions in Plan 230-P17.",
       "replacement": "R2fuTransformClampAndSampleHardeningContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py"
     },
@@ -11404,7 +11404,7 @@
       "validation_flag": "--phase163-33",
       "class": "A",
       "base_signature": "58e8eeda7dcca6923905e6cea6e6fd5b5119103c966a439b57ee3b020556f8a6",
-      "head_signature": "af88f7e0ebe7764546091df7be81416c6ffa81f514ffa2c08d8b7360ba67f1cb",
+      "head_signature": "96b9abad9dbdb8b2a9375815c34b5399d0de5899c0ff9b2bbe7ade346ee6cabc",
       "reason": "Retain the Class A assertion in Phase163_33Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
       "replacement": "R2fuTransformClampAndSampleHardeningContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py"
     },
