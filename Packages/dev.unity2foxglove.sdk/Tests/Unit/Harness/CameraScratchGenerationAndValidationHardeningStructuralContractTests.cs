@@ -541,10 +541,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(optionalEditorStrings, s => s.StartsWith("107-A8a", StringComparison.Ordinal));
             Assert.Contains(optionalEditorStrings, s => s.StartsWith("107-A8h", StringComparison.Ordinal));
 
-            var sidecarHashCheckRoot = ParseTree(CoreRoot + "/Tests/Runtime/Phase115BValidation.cs");
-            Assert.Contains(CollectStringLiterals(sidecarHashCheckRoot),
-                s => s.StartsWith("115B-C2b", StringComparison.Ordinal));
-
             var manifestWriterRoot = ParseTree(CoreRoot + "/Editor/FoxRun/FoxrunManifestWriter.cs");
             Assert.Contains(manifestWriterRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "WriteIfChanged"

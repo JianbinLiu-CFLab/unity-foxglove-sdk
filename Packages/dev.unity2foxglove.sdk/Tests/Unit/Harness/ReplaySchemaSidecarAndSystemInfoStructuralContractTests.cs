@@ -98,20 +98,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 p => p.Identifier.ValueText == "LastStderrLine"
                     && !p.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
 
-            var cpp = ReadNormalizedText("Scripts/native/openh264_probe/openh264_probe_encoder.cpp");
-            AssertFragmentsPresent(
-                cpp,
-                "WelsCreateSVCEncoder",
-                "InitializeExt",
-                "EncodeFrame",
-                "WelsDestroySVCEncoder",
-                "std::cout.write",
-                "WriteLittleEndianLength",
-                "std::cerr",
-                "CAMERA_VIDEO_REAL_TIME",
-                "RC_BITRATE_MODE",
-                "SM_SINGLE_SLICE",
-                "videoFormatI420");
+            var cppTokens = TokenizeCppCodeOnly(ReadNormalizedText("Scripts/native/openh264_probe/openh264_probe_encoder.cpp"));
+            AssertTokenSequence(cppTokens, "api", ".", "createEncoder", "=", "&", "WelsCreateSVCEncoder");
+            AssertTokenSequence(cppTokens, "api", ".", "destroyEncoder", "=", "&", "WelsDestroySVCEncoder");
+            AssertTokenSequence(cppTokens, "encoder", "->", "InitializeExt", "(", "&", "params", ")");
+            AssertTokenSequence(cppTokens, "encoder", "->", "EncodeFrame", "(", "&", "picture", ",", "&", "info", ")");
+            AssertTokenSequence(cppTokens, "std", "::", "cout", ".", "write", "(");
+            AssertTokenSequence(cppTokens, "bool", "WriteLittleEndianLength", "(", "uint32_t", "length", ")");
+            AssertTokenSequence(cppTokens, "!", "WriteLittleEndianLength", "(");
+            AssertTokenSequence(cppTokens, "std", "::", "cerr", "<<");
+            AssertTokenSequence(cppTokens, "params", ".", "iUsageType", "=", "CAMERA_VIDEO_REAL_TIME");
+            AssertTokenSequence(cppTokens, "params", ".", "iRCMode", "=", "RC_BITRATE_MODE");
+            AssertTokenSequence(cppTokens, "uiSliceMode", "=", "SM_SINGLE_SLICE");
+            AssertTokenSequence(cppTokens, "int", "videoFormat", "=", "videoFormatI420");
         }
 
         /// <summary>
@@ -295,10 +294,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToList();
             Assert.Single(contentionCalls);
             Assert.Equal("Debug.Log", contentionCalls[0].Expression.ToString());
-            Assert.Contains("topic='", contentionCalls[0].ArgumentList.ToString(), StringComparison.Ordinal);
-            Assert.Contains("context.Topic", contentionCalls[0].ArgumentList.ToString(), StringComparison.Ordinal);
-            Assert.Contains("schema='", contentionCalls[0].ArgumentList.ToString(), StringComparison.Ordinal);
-            Assert.Contains("context.SchemaName", contentionCalls[0].ArgumentList.ToString(), StringComparison.Ordinal);
+            Assert.Contains("topic='{context.Topic}'", contentionCalls[0].ArgumentList.ToString(), StringComparison.Ordinal);
+            Assert.Contains("schema='{context.SchemaName}'", contentionCalls[0].ArgumentList.ToString(), StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -429,10 +426,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .First(f => f.Identifier.ValueText == "type" && f.Expression.ToString() == "types");
             Assert.Contains(typeLoop.DescendantNodes().OfType<ForEachStatementSyntax>(),
                 f => f.Identifier.ValueText == "contract" && f.Expression.ToString() == "type.Contracts");
-            Assert.Contains(writer.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            var appendIndented = LocateMethod(writer, "AppendIndentedStringLiteralLine");
+            Assert.Contains(appendIndented.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "AppendStringLiteral"
                     && i.ArgumentList.Arguments.Count == 2
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "sb");
+                    && i.ArgumentList.Arguments[0].Expression.ToString() == "sb"
+                    && i.ArgumentList.Arguments[1].Expression.ToString() == "value");
 
             var topology = ParseCSharpUnit(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs",
@@ -447,11 +446,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Any(a => a.Expression.ToString().IndexOf("member.SchemaName", StringComparison.Ordinal) >= 0));
             Assert.Contains(validateGroups.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "members.Any"
-                    && i.ArgumentList.Arguments.Any(a => a.Expression.ToString().IndexOf("member.IsAggregateMember", StringComparison.Ordinal) >= 0));
-            Assert.Contains(validateGroups.DescendantNodes().OfType<ElementAccessExpressionSyntax>(),
-                e => e.Expression.ToString() == "members"
-                    && e.ArgumentList.Arguments.Count == 1
-                    && e.ArgumentList.Arguments[0].Expression.ToString() == "0");
+                    && i.ArgumentList.Arguments.Count == 1
+                    && i.ArgumentList.Arguments[0].Expression is SimpleLambdaExpressionSyntax lambda
+                    && lambda.Parameter.Identifier.ValueText == "member"
+                    && lambda.ExpressionBody is MemberAccessExpressionSyntax ma
+                    && ma.ToString() == "member.IsAggregateMember");
+            Assert.Contains(validateGroups.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "first"
+                    && v.Initializer != null
+                    && v.Initializer.Value.ToString() == "members[0]");
 
             var polish = ParseCSharpUnit(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceEditorSchemaPolishValidation.cs",
@@ -512,14 +515,83 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(expected, ExtractLiteral(variable.Initializer.Value));
         }
 
-        private static void AssertFragmentsPresent(string source, params string[] fragments)
+        private static List<string> TokenizeCppCodeOnly(string source)
         {
-            foreach (var fragment in fragments)
+            var tokens = new List<string>();
+            var i = 0;
+            while (i < source.Length)
             {
-                Assert.True(
-                    source.IndexOf(fragment, StringComparison.Ordinal) >= 0,
-                    $"Missing required fragment: {fragment}");
+                var c = source[i];
+                var next = i + 1 < source.Length ? source[i + 1] : '\0';
+                if (char.IsWhiteSpace(c)) { i++; continue; }
+                if (c == '/' && next == '/')
+                {
+                    i += 2;
+                    while (i < source.Length && source[i] != '\n') i++;
+                    continue;
+                }
+                if (c == '/' && next == '*')
+                {
+                    i += 2;
+                    while (i + 1 < source.Length && !(source[i] == '*' && source[i + 1] == '/')) i++;
+                    i += 2;
+                    continue;
+                }
+                if (c == '"' || c == '\'')
+                {
+                    var quote = c;
+                    i++;
+                    while (i < source.Length)
+                    {
+                        if (source[i] == '\\' && i + 1 < source.Length) { i += 2; continue; }
+                        if (source[i++] == quote) break;
+                    }
+                    continue;
+                }
+                if (char.IsLetterOrDigit(c) || c == '_')
+                {
+                    var start = i++;
+                    while (i < source.Length && (char.IsLetterOrDigit(source[i]) || source[i] == '_')) i++;
+                    tokens.Add(source.Substring(start, i - start));
+                    continue;
+                }
+                if ((c == '!' || c == '=' || c == '<' || c == '>') && next == '='
+                    || c == '&' && next == '&'
+                    || c == '|' && next == '|'
+                    || c == ':' && next == ':'
+                    || c == '<' && next == '<'
+                    || c == '-' && next == '>')
+                {
+                    tokens.Add(source.Substring(i, 2));
+                    i += 2;
+                    continue;
+                }
+                tokens.Add(c.ToString());
+                i++;
             }
+
+            return tokens;
+        }
+
+        private static void AssertTokenSequence(List<string> tokens, params string[] sequence)
+        {
+            for (var i = 0; i <= tokens.Count - sequence.Length; i++)
+            {
+                var matched = true;
+                for (var j = 0; j < sequence.Length; j++)
+                {
+                    if (tokens[i + j] != sequence[j])
+                    {
+                        matched = false;
+                        break;
+                    }
+                }
+
+                if (matched)
+                    return;
+            }
+
+            Assert.Fail("Missing C++ code token sequence: " + string.Join(" ", sequence));
         }
 
         private static List<string> GatherLiterals(SyntaxNode root)
