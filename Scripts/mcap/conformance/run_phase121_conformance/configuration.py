@@ -24,7 +24,7 @@ __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 
 
-EXPECTED_OBSERVED_COMMIT = "c3cab6bd3ce79199e362766daec3a4689f3a0335"
+EXPECTED_OBSERVED_COMMIT = "d17c595637fc9ce4ceb965904c59d5a222723e5f"
 OFFICIAL_REPOSITORY_URL = "https://github.com/foxglove/mcap.git"
 SCRIPT_PATH = Path(__file__).resolve()
 REPO_ROOT = SCRIPT_PATH.parents[3]
