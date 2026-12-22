@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "ed4a88d2978b5586d2cfca817b70cb192b924d72e562c144d0ee033c16a702a0";
+            "ca35c1f4e9a7c7ba5e1b1fd613ecf0767fff93f099f32a4e14d8751411c41363";
 
         private const string TestsCsprojRelPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
@@ -284,8 +284,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var file in bridgeEmitterFiles)
             {
-                var tokens = CollectSyntaxAndDisabledTokens(ReadRepoUtf8(file));
-                Assert.DoesNotContain(tokens, t => t.IndexOf("System.Reflection", StringComparison.Ordinal) >= 0);
+                Assert.False(
+                    ContainsDottedReferenceOrLiteral(ReadRepoUtf8(file), "System", "Reflection"),
+                    $"Forbidden System.Reflection reference found in {file}");
             }
 
             var providerSession = ParseSyntax(
@@ -549,6 +550,96 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             return tokens;
+        }
+
+        private static bool ContainsDottedReferenceOrLiteral(string source, string firstSegment, string secondSegment)
+        {
+            var dotted = firstSegment + "." + secondSegment;
+            var tree = CSharpSyntaxTree.ParseText(source);
+            if (TokenStreamContainsDottedReference(
+                    tree.GetRoot().DescendantTokens(descendIntoTrivia: false),
+                    firstSegment,
+                    secondSegment,
+                    dotted))
+            {
+                return true;
+            }
+
+            foreach (var trivia in tree.GetRoot().DescendantTrivia(descendIntoTrivia: true))
+            {
+                if (!trivia.IsKind(SyntaxKind.DisabledTextTrivia))
+                    continue;
+                var stripped = StripDirectiveLines(trivia.ToFullString());
+                if (TokenStreamContainsDottedReference(
+                        SyntaxFactory.ParseTokens(stripped),
+                        firstSegment,
+                        secondSegment,
+                        dotted))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool TokenStreamContainsDottedReference(
+            IEnumerable<SyntaxToken> tokens,
+            string firstSegment,
+            string secondSegment,
+            string dotted)
+        {
+            var stage = 0;
+            foreach (var token in tokens)
+            {
+                if ((token.IsKind(SyntaxKind.StringLiteralToken)
+                     || token.IsKind(SyntaxKind.InterpolatedStringTextToken))
+                    && token.ValueText.IndexOf(dotted, StringComparison.Ordinal) >= 0)
+                {
+                    return true;
+                }
+
+                if (token.IsKind(SyntaxKind.InterpolatedStringToken)
+                    && token.Text.IndexOf(dotted, StringComparison.Ordinal) >= 0)
+                {
+                    return true;
+                }
+
+                if (stage == 0)
+                {
+                    stage = token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == firstSegment ? 1 : 0;
+                }
+                else if (stage == 1)
+                {
+                    if (token.IsKind(SyntaxKind.DotToken))
+                        stage = 2;
+                    else
+                        stage = token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == firstSegment ? 1 : 0;
+                }
+                else
+                {
+                    if (token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == secondSegment)
+                        return true;
+                    stage = token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == firstSegment ? 1 : 0;
+                }
+            }
+
+            return false;
+        }
+
+        private static string StripDirectiveLines(string text)
+        {
+            var sb = new StringBuilder(text.Length);
+            var lines = text.Split('\n');
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (!lines[i].TrimStart().StartsWith("#", StringComparison.Ordinal))
+                    sb.Append(lines[i]);
+                if (i < lines.Length - 1)
+                    sb.Append('\n');
+            }
+
+            return sb.ToString();
         }
 
         private static List<string> CollectStringLiterals(SyntaxNode root)

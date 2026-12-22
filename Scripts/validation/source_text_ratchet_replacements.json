@@ -1976,7 +1976,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.FoxRunSchemaInfoGenerationAndDriftGateContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]
@@ -3164,7 +3164,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.StringSmokeBatchAcceptanceContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]
@@ -8405,7 +8405,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.Ros2BridgeHealthSidecarInspectorAndCliContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]
@@ -8559,7 +8559,7 @@
       "validation_flag": "--phase97",
       "class": "HARNESS",
       "base_signature": "ac578f8800750e336c83c605d8cdfdab6f38be4050c89255c78790c36c2386bd",
-      "head_signature": "f5b0acdfad63cf86be496dc0ea42d211eb3915e8b72d6d9d6dd1a9ea7f235deb",
+      "head_signature": "ba8dac45664d4884bb5187b13fdbef73134f966421b613f6476969476db07d82",
       "reason": "Update harness signature for Phase97Validation.cs after retiring 27 Class C assertions in Plan 230-P17 (based on origin/main 72fe75b2c).",
       "replacement": "Ros2BridgeHealthSidecarInspectorAndCliContractsHold"
     },
@@ -11332,7 +11332,7 @@
       "validation_flag": "--phase97",
       "class": "A",
       "base_signature": "4998b1af3359baf583c6b6329dae437ab992d42812d6704fcf87d635f53731c7",
-      "head_signature": "7f8b02d5fabc9767a6e7133b8ca916cbac056fbd21427ab4fab85e887c8fab72",
+      "head_signature": "1c7c39899808afb1f9a2a9b52d25df56dc0d306cef00e13c5abb1eb083351bd6",
       "reason": "Retain all 2 Class A assertions in Phase97Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
       "replacement": "Ros2BridgeHealthSidecarInspectorAndCliContractsHold"
     },
@@ -11348,7 +11348,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.Ros2BridgeBidirectionalAuthorityAndDuplexProbeContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]
@@ -11374,7 +11374,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.R2fuTransformClampAndSampleHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
-          "sha256": "0e1b837c345366f8d79d46426fa6badf3a5b346385da1be7514a6afa8f94e82f",
+          "sha256": "7a3cde478a608d83c7fa64a1691a439901f1ad9a2e5106213c93c48d3483a0db",
           "lane": "sdk-xunit"
         }
       ]

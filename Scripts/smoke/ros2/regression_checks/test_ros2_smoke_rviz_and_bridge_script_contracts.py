@@ -230,17 +230,25 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
 
     def test_bridge_build_and_capability_probe_script_contracts(self) -> None:
         cfg_mod = _parse_module("Scripts/smoke/foxrun/phase186_bridge_build/configuration_and_authority.py")
-        rows_dict = _find_assign_value(cfg_mod, "BRIDGE_ROWS") if any(
-            isinstance(n, (ast.Assign, ast.AnnAssign))
-            and (
-                (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "BRIDGE_ROWS" for t in n.targets))
-                or (isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id == "BRIDGE_ROWS")
-            )
-            for n in cfg_mod.body
-        ) else cfg_mod
-        cfg_strings = _string_constants(rows_dict)
-        for row in ("humble-fastrtps", "jazzy-fastrtps", "lyrical-fastrtps", "lyrical-zenoh"):
-            self.assertIn(row, cfg_strings)
+        rows_dict = _find_assign_value(cfg_mod, "ROWS")
+        self.assertIsInstance(rows_dict, ast.Dict)
+        expected_rows = {
+            "humble-fastrtps": ("humble-fastrtps", "humble", "rmw_fastrtps_cpp"),
+            "jazzy-fastrtps": ("jazzy-fastrtps", "jazzy", "rmw_fastrtps_cpp"),
+            "lyrical-fastrtps": ("lyrical-fastrtps", "lyrical", "rmw_fastrtps_cpp"),
+            "lyrical-zenoh": ("lyrical-zenoh", "lyrical", "rmw_zenoh_cpp"),
+        }
+        actual_rows: dict[str, tuple[str, str, str]] = {}
+        for key_node, val_node in zip(rows_dict.keys, rows_dict.values, strict=True):
+            self.assertIsNotNone(key_node)
+            key = ast.literal_eval(key_node)
+            self.assertIsInstance(val_node, ast.Call)
+            self.assertIsInstance(val_node.func, ast.Name)
+            self.assertEqual(val_node.func.id, "BridgeRow")
+            self.assertEqual(len(val_node.args), 3)
+            self.assertEqual(len(val_node.keywords), 0)
+            actual_rows[key] = tuple(ast.literal_eval(arg) for arg in val_node.args)
+        self.assertEqual(actual_rows, expected_rows)
 
         all_cfg_strings = _string_constants(cfg_mod)
         self.assertIn(
