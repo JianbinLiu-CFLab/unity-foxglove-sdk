@@ -39,6 +39,51 @@ class RemoteGatewayArtifactCopyTests:
                     )
                 self.assertFalse((package / "unreviewed.dll").exists())
 
+    def test_copy_accepts_the_real_plugin_directory_with_unity_meta_files(self) -> None:
+        """Tracked and Unity-generated .meta files must not block a package copy."""
+        for copy_manifest in (False, True):
+            with self.subTest(copy_manifest=copy_manifest), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                release = self.build.release_dir(root / "target")
+                package = root / "package"
+                release.mkdir(parents=True)
+                package.mkdir()
+                for name in self.build.APPROVED_ARTIFACTS:
+                    (release / name).write_bytes(name.encode("utf-8"))
+                    (package / f"{name}.meta").write_bytes(b"meta")
+                manifest_name = self.build.PACKAGE_MANIFEST_NAME
+                for name in (manifest_name, f"{manifest_name}.meta"):
+                    (package / name).write_bytes((self.build.PACKAGE_PLUGIN_DIR / name).read_bytes())
+                manifest = root / manifest_name
+                manifest.write_text("{}", encoding="utf-8")
+                with mock.patch.object(self.build, "PACKAGE_PLUGIN_DIR", package):
+                    self.build.copy_approved_artifacts(
+                        root / "target",
+                        manifest,
+                        self.build.APPROVED_ARTIFACTS,
+                        copy_manifest=copy_manifest,
+                    )
+                self.assertEqual(b"foxglove.dll", (package / "foxglove.dll").read_bytes())
+                self.assertTrue((package / f"{manifest_name}.meta").is_file())
+
+    def test_copy_rejects_unknown_files_in_the_plugin_directory(self) -> None:
+        """Accepting .meta files must not admit other files or their metadata."""
+        for name in ("unreviewed.dll", "unreviewed.dll.meta"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                package = root / "package"
+                package.mkdir()
+                (package / name).write_bytes(b"unreviewed")
+                manifest = root / "manifest.json"
+                manifest.write_text("{}", encoding="utf-8")
+                with mock.patch.object(self.build, "PACKAGE_PLUGIN_DIR", package):
+                    with self.assertRaisesRegex(ValueError, "contains unapproved files"):
+                        self.build.copy_approved_artifacts(
+                            root / "target",
+                            manifest,
+                            self.build.APPROVED_ARTIFACTS,
+                        )
+
     def test_copy_removes_a_stale_unselected_pdb(self) -> None:
         """A later non-debug copy must not retain an older symbol artifact."""
         with tempfile.TemporaryDirectory() as temp:

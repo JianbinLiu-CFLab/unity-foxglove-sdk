@@ -326,10 +326,12 @@ def copy_approved_artifacts(
         expected_hashes.setdefault("foxglove.dll", str(manifest_data["sha256"]))
     validate_repo_destination(PACKAGE_PLUGIN_DIR, "package plugin destination")
     PACKAGE_PLUGIN_DIR.mkdir(parents=True, exist_ok=True)
+    expected_names = ALLOWED_ARTIFACTS | {PACKAGE_MANIFEST_NAME}
+    expected_names |= {f"{name}.meta" for name in expected_names}
     unexpected = sorted(
         path.name
         for path in PACKAGE_PLUGIN_DIR.iterdir()
-        if path.is_file() and path.name not in ALLOWED_ARTIFACTS | {PACKAGE_MANIFEST_NAME}
+        if path.is_file() and path.name not in expected_names
     )
     if unexpected:
         raise ValueError(f"package plugin contains unapproved files: {', '.join(unexpected)}")

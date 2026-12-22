@@ -21,8 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - The Foxglove schema snapshot now follows foxglove-sdk `ce6d8cd4` (2026-12-21).
 - The optional Remote Gateway now uses the same foxglove-sdk commit. Rebuild
-  `foxglove.dll` before use: the native options layout changed, so an older DLL
-  does not work with this version. Foxglove Cloud now receives lossy Draco point
+  `foxglove.dll` before use: the native options layout changed, so the gateway
+  refuses to start with an older DLL and logs how to rebuild it. Foxglove Cloud now receives lossy Draco point
   clouds, and messages over 100 KiB are dropped unless they are images. The
   local WebSocket connection and MCAP recordings are unchanged.
 - The `/foxglove/topic-contracts` response schema now declares all claim fields

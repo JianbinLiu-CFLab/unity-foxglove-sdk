@@ -48,5 +48,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             Assert.All(bytes, value => Assert.Equal(0, value));
         }
+
+        [Fact]
+        public void LibraryWithoutTheCurrentExportIsRejectedWithRebuildAdvice()
+        {
+            var missing = new EntryPointNotFoundException("foxglove_gateway_send_status");
+
+            var error = Assert.Throws<EntryPointNotFoundException>(
+                () => RemoteGatewayNativeMethods.RequireCompatibleLibrary(() => throw missing));
+
+            Assert.Same(missing, error.InnerException);
+            Assert.Contains("build_foxglove_c_win64.py --copy-to-package", error.Message, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void LibraryWithTheCurrentExportIsAccepted()
+            => RemoteGatewayNativeMethods.RequireCompatibleLibrary(
+                () => RemoteGatewayNativeMethods.FoxgloveError.ValueError);
     }
 }

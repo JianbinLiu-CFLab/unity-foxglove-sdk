@@ -22,6 +22,14 @@ namespace Unity.FoxgloveSDK.RemoteGateway.Native
         [DllImport(LibraryName, EntryPoint = "foxglove_gateway_sink_id", CallingConvention = CallingConvention.Cdecl)]
         internal static extern ulong GatewaySinkId(RemoteGatewayHandle gateway);
 
+        [DllImport(LibraryName, EntryPoint = "foxglove_gateway_send_status", CallingConvention = CallingConvention.Cdecl)]
+        private static extern FoxgloveError GatewaySendStatus(
+            IntPtr gateway,
+            uint clientId,
+            byte level,
+            FoxgloveString message,
+            IntPtr id);
+
         [DllImport(LibraryName, EntryPoint = "foxglove_context_new", CallingConvention = CallingConvention.Cdecl)]
         internal static extern IntPtr ContextNew();
 
@@ -50,6 +58,28 @@ namespace Unity.FoxgloveSDK.RemoteGateway.Native
 
         [DllImport(LibraryName, EntryPoint = "foxglove_channel_free", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void ChannelFree(IntPtr channel);
+
+        /// <summary>
+        /// Rejects a library with the older 168-byte options layout, which would start and misread the options.
+        /// Only libraries with the current layout export the probed function, and a null gateway makes it a no-op.
+        /// </summary>
+        internal static void RequireCompatibleLibrary()
+            => RequireCompatibleLibrary(() => GatewaySendStatus(IntPtr.Zero, 0, 0, default, IntPtr.Zero));
+
+        internal static void RequireCompatibleLibrary(Func<FoxgloveError> probe)
+        {
+            try
+            {
+                probe();
+            }
+            catch (EntryPointNotFoundException exception)
+            {
+                throw new EntryPointNotFoundException(
+                    "foxglove.dll is too old for this package. Rebuild it with "
+                    + "Scripts/remotegateway/build_foxglove_c_win64.py --copy-to-package.",
+                    exception);
+            }
+        }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate void ConnectionStatusChangedCallback(
@@ -254,7 +284,10 @@ namespace Unity.FoxgloveSDK.RemoteGateway.Native
         }
 
         public IntPtr ContextNew()
-            => RemoteGatewayNativeMethods.ContextNew();
+        {
+            RemoteGatewayNativeMethods.RequireCompatibleLibrary();
+            return RemoteGatewayNativeMethods.ContextNew();
+        }
 
         public void ContextFree(IntPtr context)
             => RemoteGatewayNativeMethods.ContextFree(context);
