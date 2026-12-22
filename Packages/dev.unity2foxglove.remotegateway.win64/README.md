@@ -5,6 +5,14 @@ Foxglove Cloud through the official Foxglove Remote Access Gateway C ABI.
 
 The gateway is disabled by default. On Windows x64 Editor and WindowsStandalone64 it can mirror local channel registrations and publications to Foxglove Cloud for outbound-only visualization. ClientPublish, Services, Parameters, Assets and ConnectionGraph are outside the gateway's scope.
 
+## Status
+
+This package is a preview, kept as a base for future extension. No other Unity2Foxglove package depends on it. Local WebSocket connections, MCAP recording and ROS 2 work without it.
+
+- **Paid service:** Foxglove Remote Access requires a Pro or Enterprise plan. The Free and Academic plans do not include it ([Foxglove pricing](https://docs.foxglove.dev/docs/pricing), checked December 2026). The connection always goes through Foxglove Cloud.
+- **Tested:** the native library builds from the pinned commit, and local tests cover its options layout, start and stop, and message logging.
+- **Not tested:** the package has never been validated against Foxglove Cloud. If you have a paid plan, run the acceptance steps below before you rely on it.
+
 ## Install and configure
 
 1. Install the [core SDK](../dev.unity2foxglove.sdk/README.md) first. The gateway's [package manifest](package.json) declares it as the only direct UPM dependency.
@@ -12,6 +20,16 @@ The gateway is disabled by default. On Windows x64 Editor and WindowsStandalone6
 3. Add `FoxgloveRemoteGatewayController` to the scene GameObject that has `FoxgloveManager`, or assign that manager in the controller's Inspector. Leave **Enable Remote Gateway** off, save the scene and close the project before launching it with the acceptance helper.
 
 The controller reads `FOXGLOVE_DEVICE_TOKEN` first. The Editor can also read the `Unity2Foxglove.RemoteGateway.DeviceToken` key from `EditorUserSettings`. The acceptance helper requires the environment variable in the shell that launches Unity. Keep production tokens out of scenes and logs.
+
+## What changes in the cloud
+
+The gateway uses the Foxglove SDK defaults, so Foxglove Cloud can show less detail than the local connection:
+
+- Point clouds are compressed with Draco, which is lossy. Positions and `float32` fields are quantized to 12 bits, points can be reordered, and points with non-finite values are removed. Common per-point time, range, angle and index fields are not sent.
+- Images are sent as video.
+- Any other message over 100 KiB is dropped, and Foxglove shows a warning. For point clouds, the limit applies after compression. Large meshes and scene updates can hit it.
+
+The local WebSocket connection and MCAP recordings keep the original data.
 
 ## Native build
 

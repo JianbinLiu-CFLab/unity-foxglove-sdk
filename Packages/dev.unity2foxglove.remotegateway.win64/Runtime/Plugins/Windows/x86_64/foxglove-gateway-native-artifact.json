@@ -1,10 +1,10 @@
 {
   "artifact": "foxglove.dll",
   "platform": "windows-x64",
-  "source": "third-party/foxglove-sdk/c",
-  "sourceCommit": "b298c3d1649e6e5dfd77a53b12ab7c27f97c7aba",
-  "cHeaderSha256": "2de697436f8d561ed37dfda9bb5933ed98be88e43bbbcf51aa8ac68425a2690d",
-  "cargoLockSha256": "e3780e30521aadc30035464aabf7d2206c572fea6559155f7e3c6ded33816bc4",
+  "source": "third-party/foxglove-sdk-remotegateway/c",
+  "sourceCommit": "ce6d8cd4f8833a8a98c8f8aceff4717d10535711",
+  "cHeaderSha256": "cfb733bd2b8dd9aaad9abaeb7fc3b558bb7f25c6bcd4066dcc2263de59440605",
+  "cargoLockSha256": "3ad70d13abbde8293e9ed31b94fd40e96cf44b4e3f851477f8470735dd09e7e9",
   "features": "remote-access",
   "rustToolchain": "rustc 1.96.1 (31fca3adb 2026-06-26)",
   "cargoToolchain": "cargo 1.96.1 (356927216 2026-06-26)",
@@ -15,8 +15,8 @@
     "CARGO_TARGET_DIR": "<build-local>",
     "cargoLock": "present"
   },
-  "sha256": "53baa160a0bcb0d77132b75a74154a318ce5aba279fae0413ace7f9cd9677814",
-  "sizeBytes": 40777216,
+  "sha256": "cf7564cdf7c73e9e02fa2dca3acb5b36cd79bd5c15198f0d770e7285e6f92fb0",
+  "sizeBytes": 41057792,
   "sideDependencies": [
     "kernel32.dll",
     "ws2_32.dll",
