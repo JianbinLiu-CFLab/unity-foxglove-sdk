@@ -5728,19 +5728,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBindingShapeTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "b635c398836b4339aacb8aaade67d2851a622ec9a64085ba6236308d4bd896f3",
-      "head_signature": "e611105a07e2186cd3f2b5c1e44b3ef938837d95640ff06c1e34e3da8cf0d251",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "e611105a07e2186cd3f2b5c1e44b3ef938837d95640ff06c1e34e3da8cf0d251",
+      "head_signature": "d5d35f3bc5b97b66b516ae3620deafe46e0a3635bdbfaf4645cb4a4f63f019c9",
+      "reason": "Plan 238 PR-2: bind the exact harness after the managed layout test follows the foxglove-sdk ce6d8cd4 gateway options.",
+      "replacement": "Same layout checks with the new offsets and size, plus the added option fields."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Architecture/RemoteGatewayBindingShapeTests/MirrorSinkUsesCoreMirrorContractNotTransport.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "e95081392d4814b2ccfed48c9d9439dac16ec066daf2c438959809365d513c33",
-      "head_signature": "0310b493887acb3bb99052ad3f580455b49a70879de56d769b33e68223b277e2",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "0310b493887acb3bb99052ad3f580455b49a70879de56d769b33e68223b277e2",
+      "head_signature": "6c49ddd976683a289780b89342f9aa901f0212facc5cd7a207f3ea411167dd43",
+      "reason": "Plan 238 PR-2: bind the exact harness after the managed layout test follows the foxglove-sdk ce6d8cd4 gateway options.",
+      "replacement": "Same layout checks with the new offsets and size, plus the added option fields."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/DataTransportInspectorValidation.cs",
