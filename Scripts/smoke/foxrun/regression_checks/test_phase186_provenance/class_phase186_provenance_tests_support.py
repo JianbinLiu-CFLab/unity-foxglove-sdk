@@ -47,7 +47,7 @@ class _Phase186ProvenanceTests_support:
         self.assertIn("fetch-depth: 0", test_job)
         self.assertIn("repository: foxglove/foxglove-sdk", test_job)
         self.assertIn(
-            "ref: b298c3d1649e6e5dfd77a53b12ab7c27f97c7aba",
+            "ref: ce6d8cd4f8833a8a98c8f8aceff4717d10535711",
             test_job,
         )
         self.assertIn("path: third-party/foxglove-sdk", test_job)

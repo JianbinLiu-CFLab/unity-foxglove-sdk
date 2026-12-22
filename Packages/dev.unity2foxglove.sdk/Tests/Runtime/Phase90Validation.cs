@@ -54,15 +54,15 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCatalog()
         {
-            Check(FoxgloveRos2MsgSchemaCatalog.SourceFileCount == 41,
-                "90B-1: catalog records 41 ROS2 msg source files");
+            Check(FoxgloveRos2MsgSchemaCatalog.SourceFileCount == 43,
+                "90B-1: catalog records 43 ROS2 msg source files");
             Check(!string.IsNullOrEmpty(FoxgloveRos2MsgSchemaCatalog.SourceTreeSha256)
                   && FoxgloveRos2MsgSchemaCatalog.SourceTreeSha256.Length == 64,
                 "90B-2: catalog records source tree SHA-256");
-            Check(FoxgloveRos2MsgSchemaCatalog.Entries.Count == 41,
-                "90B-3: catalog exposes 41 entries");
-            Check(FoxgloveRos2MsgSchemaCatalog.TotalRegisteredCount == 44
-                  && FoxgloveRos2MsgSchemaCatalog.RegisteredEntries.Count == 44
+            Check(FoxgloveRos2MsgSchemaCatalog.Entries.Count == 43,
+                "90B-3: catalog exposes 43 entries");
+            Check(FoxgloveRos2MsgSchemaCatalog.TotalRegisteredCount == 46
+                  && FoxgloveRos2MsgSchemaCatalog.RegisteredEntries.Count == 46
                   && FoxgloveRos2MsgSchemaCatalog.RegisteredEntries.Any(entry => entry.SchemaName == "sensor_msgs/msg/PointCloud2"),
                 "173-055-C1: registered catalog evidence includes standard sensor_msgs fallback schemas");
             Check(FoxgloveRos2MsgSchemaCatalog.TryGet("foxglove_msgs/msg/PointCloud", out var pointCloud),

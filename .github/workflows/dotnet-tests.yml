@@ -103,7 +103,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: foxglove/foxglove-sdk
-          ref: b298c3d1649e6e5dfd77a53b12ab7c27f97c7aba
+          ref: ce6d8cd4f8833a8a98c8f8aceff4717d10535711
           path: third-party/foxglove-sdk
           persist-credentials: false
 
@@ -192,8 +192,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: foxglove/foxglove-sdk
-          ref: b298c3d1649e6e5dfd77a53b12ab7c27f97c7aba
+          ref: ce6d8cd4f8833a8a98c8f8aceff4717d10535711
           path: third-party/foxglove-sdk
+          persist-credentials: false
+
+      - name: Checkout pinned Foxglove remote gateway source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: foxglove/foxglove-sdk
+          ref: b298c3d1649e6e5dfd77a53b12ab7c27f97c7aba
+          path: third-party/foxglove-sdk-remotegateway
           persist-credentials: false
 
       - name: Checkout pinned official ROS-TCP-Connector reference

@@ -25,12 +25,12 @@ namespace Foxglove {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiFmb3hnbG92ZS9QYWNrZWRFbGVtZW50RmllbGQucHJvdG8SCGZveGdsb3Zl",
-            "IuMBChJQYWNrZWRFbGVtZW50RmllbGQSDAoEbmFtZRgBIAEoCRIOCgZvZmZz",
+            "IvEBChJQYWNrZWRFbGVtZW50RmllbGQSDAoEbmFtZRgBIAEoCRIOCgZvZmZz",
             "ZXQYAiABKAcSNgoEdHlwZRgDIAEoDjIoLmZveGdsb3ZlLlBhY2tlZEVsZW1l",
-            "bnRGaWVsZC5OdW1lcmljVHlwZSJ3CgtOdW1lcmljVHlwZRILCgdVTktOT1dO",
-            "EAASCQoFVUlOVDgQARIICgRJTlQ4EAISCgoGVUlOVDE2EAMSCQoFSU5UMTYQ",
-            "BBIKCgZVSU5UMzIQBRIJCgVJTlQzMhAGEgsKB0ZMT0FUMzIQBxILCgdGTE9B",
-            "VDY0EAhiBnByb3RvMw=="));
+            "bnRGaWVsZC5OdW1lcmljVHlwZSKEAQoLTnVtZXJpY1R5cGUSCwoHVU5LTk9X",
+            "ThAAEgkKBVVJTlQ4EAESCAoESU5UOBACEgoKBlVJTlQxNhADEgkKBUlOVDE2",
+            "EAQSCgoGVUlOVDMyEAUSCQoFSU5UMzIQBhILCgdGTE9BVDMyEAcSCwoHRkxP",
+            "QVQ2NBAIEgsKB0ZMT0FUMTYQCWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -368,6 +368,10 @@ namespace Foxglove {
         /// 64-bit floating-point number
         /// </summary>
         [pbr::OriginalName("FLOAT64")] Float64 = 8,
+        /// <summary>
+        /// 16-bit floating-point number (IEEE 754 half precision)
+        /// </summary>
+        [pbr::OriginalName("FLOAT16")] Float16 = 9,
       }
 
     }

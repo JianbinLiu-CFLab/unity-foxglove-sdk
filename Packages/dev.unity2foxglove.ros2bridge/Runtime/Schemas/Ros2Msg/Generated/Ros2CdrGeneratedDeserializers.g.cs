@@ -101,6 +101,14 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             return message;
         }
 
+        public static global::Foxglove.CompressedAudio DeserializeCompressedAudio(byte[] payload)
+        {
+            var reader = new Ros2CdrReader(payload);
+            var message = ReadCompressedAudio(reader);
+            reader.EnsureFullyConsumed();
+            return message;
+        }
+
         public static global::Foxglove.CompressedImage DeserializeCompressedImage(byte[] payload)
         {
             var reader = new Ros2CdrReader(payload);
@@ -137,6 +145,14 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
         {
             var reader = new Ros2CdrReader(payload);
             var message = ReadCylinderPrimitive(reader);
+            reader.EnsureFullyConsumed();
+            return message;
+        }
+
+        public static global::Foxglove.Event DeserializeEvent(byte[] payload)
+        {
+            var reader = new Ros2CdrReader(payload);
+            var message = ReadEvent(reader);
             reader.EnsureFullyConsumed();
             return message;
         }
@@ -461,6 +477,18 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             return message;
         }
 
+        internal static global::Foxglove.CompressedAudio ReadCompressedAudio(Ros2CdrReader reader)
+        {
+            if (reader == null)
+                throw new ArgumentNullException(nameof(reader));
+            var message = new global::Foxglove.CompressedAudio();
+
+            message.Timestamp = ReadTime(reader);
+            message.Data = global::Google.Protobuf.ByteString.CopyFrom(reader.ReadByteArray());
+            message.Format = reader.ReadString();
+            return message;
+        }
+
         internal static global::Foxglove.CompressedImage ReadCompressedImage(Ros2CdrReader reader)
         {
             if (reader == null)
@@ -524,6 +552,20 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             message.BottomScale = reader.ReadFloat64();
             message.TopScale = reader.ReadFloat64();
             message.Color = ReadColor(reader);
+            return message;
+        }
+
+        internal static global::Foxglove.Event ReadEvent(Ros2CdrReader reader)
+        {
+            if (reader == null)
+                throw new ArgumentNullException(nameof(reader));
+            var message = new global::Foxglove.Event();
+
+            message.StartTime = ReadTime(reader);
+            message.EndTime = ReadTime(reader);
+            var MetadataCount = reader.ReadSequenceLength();
+            for (var i = 0; i < MetadataCount; i++)
+                message.Metadata.Add(ReadKeyValuePair(reader));
             return message;
         }
 

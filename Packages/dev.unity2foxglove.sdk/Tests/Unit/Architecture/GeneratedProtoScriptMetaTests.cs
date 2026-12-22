@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     [Trait("Domain", "Architecture")]
     public sealed class GeneratedProtoScriptMetaTests
     {
-        private const int ExpectedGeneratedProtoScriptMetaCount = 47;
+        private const int ExpectedGeneratedProtoScriptMetaCount = 49;
 
         [Fact]
         public void GeneratedProtoScriptsHaveUnityMonoImporterMetas()

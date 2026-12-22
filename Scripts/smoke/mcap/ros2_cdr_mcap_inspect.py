@@ -7,7 +7,7 @@
 #   python Scripts/smoke/mcap/ros2_cdr_mcap_inspect.py
 #   python Scripts/smoke/mcap/ros2_cdr_mcap_inspect.py build/test_mcap/phase93_ros2_full_schema.mcap
 # Inputs: Optional positional MCAP path; invokes the runtime validation project.
-# Outputs: Strictly validates 41 ros2msg schemas, 41 cdr channels, and 41 CDR payloads.
+# Outputs: Strictly validates 43 ros2msg schemas, 43 cdr channels, and 43 CDR payloads.
 
 """Generate or inspect the Phase 93 ROS 2 .msg + CDR full-schema MCAP smoke fixture."""
 

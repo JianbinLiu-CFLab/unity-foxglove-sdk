@@ -46,7 +46,7 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
     /// <summary>Generated registry of direct ROS 2 CDR deserializers for official Foxglove .msg schemas.</summary>
     public static class Ros2CdrDeserializerRegistry
     {
-        public const int DeserializerCount = 41;
+        public const int DeserializerCount = 43;
 
         private static readonly Ros2CdrDeserializerEntry[] EntriesArray =
         {
@@ -74,6 +74,12 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
                 "geometry",
                 "Color.msg",
                 payload => Ros2CdrGeneratedDeserializers.DeserializeColor(payload)),
+            new Ros2CdrDeserializerEntry(
+                "foxglove_msgs/msg/CompressedAudio",
+                typeof(global::Foxglove.CompressedAudio),
+                "audio",
+                "CompressedAudio.msg",
+                payload => Ros2CdrGeneratedDeserializers.DeserializeCompressedAudio(payload)),
             new Ros2CdrDeserializerEntry(
                 "foxglove_msgs/msg/CompressedImage",
                 typeof(global::Foxglove.CompressedImage),
@@ -104,6 +110,12 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
                 "visualization",
                 "CylinderPrimitive.msg",
                 payload => Ros2CdrGeneratedDeserializers.DeserializeCylinderPrimitive(payload)),
+            new Ros2CdrDeserializerEntry(
+                "foxglove_msgs/msg/Event",
+                typeof(global::Foxglove.Event),
+                "metadata",
+                "Event.msg",
+                payload => Ros2CdrGeneratedDeserializers.DeserializeEvent(payload)),
             new Ros2CdrDeserializerEntry(
                 "foxglove_msgs/msg/FrameTransform",
                 typeof(global::Foxglove.FrameTransform),

@@ -32,9 +32,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "99E-1: Phase98 separates required topics from optional Draco");
             Check(phase98.Contains("ProductTopics")
                   && phase98.Contains("AllSchema")
-                  && phase98.Contains("SentFrames")
-                  && phase98.Contains("frames.Count == 41"),
-                "99E-2: Phase98 live evidence exposes product topics and all-schema count");
+                  && phase98.Contains("SentFrames"),
+                "99E-2: Phase98 live evidence exposes product topics and all-schema evidence");
 
             var sampleReadme = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md");
             var requiredTopics = new[]

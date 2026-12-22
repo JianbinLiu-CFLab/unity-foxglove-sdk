@@ -90,6 +90,15 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             return writer.ToArray();
         }
 
+        public static byte[] Serialize(global::Foxglove.CompressedAudio message)
+        {
+            if (message == null)
+                throw new ArgumentNullException(nameof(message));
+            var writer = new Ros2CdrWriter(624);
+            WriteCompressedAudio(writer, message);
+            return writer.ToArray();
+        }
+
         public static byte[] Serialize(global::Foxglove.CompressedImage message)
         {
             if (message == null)
@@ -132,6 +141,15 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
                 throw new ArgumentNullException(nameof(message));
             var writer = new Ros2CdrWriter(208);
             WriteCylinderPrimitive(writer, message);
+            return writer.ToArray();
+        }
+
+        public static byte[] Serialize(global::Foxglove.Event message)
+        {
+            if (message == null)
+                throw new ArgumentNullException(nameof(message));
+            var writer = new Ros2CdrWriter(1072);
+            WriteEvent(writer, message);
             return writer.ToArray();
         }
 
@@ -486,6 +504,17 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             writer.WriteFloat64(message.A);
         }
 
+        internal static void WriteCompressedAudio(Ros2CdrWriter writer, global::Foxglove.CompressedAudio message)
+        {
+            if (writer == null)
+                throw new ArgumentNullException(nameof(writer));
+            message ??= new global::Foxglove.CompressedAudio();
+
+            Ros2CdrGeometryWriter.WriteTime(writer, message.Timestamp);
+            writer.WriteByteArray(message.Data.Span);
+            writer.WriteString(message.Format);
+        }
+
         internal static void WriteCompressedImage(Ros2CdrWriter writer, global::Foxglove.CompressedImage message)
         {
             if (writer == null)
@@ -545,6 +574,22 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             writer.WriteFloat64(message.BottomScale);
             writer.WriteFloat64(message.TopScale);
             WriteColor(writer, message.Color);
+        }
+
+        internal static void WriteEvent(Ros2CdrWriter writer, global::Foxglove.Event message)
+        {
+            if (writer == null)
+                throw new ArgumentNullException(nameof(writer));
+            message ??= new global::Foxglove.Event();
+
+            Ros2CdrGeometryWriter.WriteTime(writer, message.StartTime);
+            Ros2CdrGeometryWriter.WriteTime(writer, message.EndTime);
+            writer.WriteSequenceLength(message.Metadata?.Count ?? 0);
+            if (message.Metadata != null)
+            {
+                foreach (var item in message.Metadata)
+                    WriteKeyValuePair(writer, item);
+            }
         }
 
         internal static void WriteFrameTransform(Ros2CdrWriter writer, global::Foxglove.FrameTransform message)

@@ -59,6 +59,15 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             return message;
         }
 
+        internal static global::Foxglove.CompressedAudio CreateCompressedAudioSample()
+        {
+            var message = new global::Foxglove.CompressedAudio();
+            message.Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp { Seconds = 1700093000L, Nanos = 1000 };
+            message.Data = global::Google.Protobuf.ByteString.CopyFrom(new byte[] { 1, 2, 3, 4 });
+            message.Format = "CompressedAudio.format";
+            return message;
+        }
+
         internal static global::Foxglove.CompressedImage CreateCompressedImageSample()
         {
             var message = new global::Foxglove.CompressedImage();
@@ -107,6 +116,15 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             message.BottomScale = 3.25;
             message.TopScale = 4.25;
             message.Color = CreateColorSample();
+            return message;
+        }
+
+        internal static global::Foxglove.Event CreateEventSample()
+        {
+            var message = new global::Foxglove.Event();
+            message.StartTime = new global::Google.Protobuf.WellKnownTypes.Timestamp { Seconds = 1700093000L, Nanos = 1000 };
+            message.EndTime = new global::Google.Protobuf.WellKnownTypes.Timestamp { Seconds = 1700093000L, Nanos = 1001 };
+            message.Metadata.Add(CreateKeyValuePairSample());
             return message;
         }
 
