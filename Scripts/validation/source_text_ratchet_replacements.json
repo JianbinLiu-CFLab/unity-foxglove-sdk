@@ -979,7 +979,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.HarnessCdrTimelineAndDataLoaderStructuralContractTests.RemoteTimelinePreflightCleanupAndExtractorContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/HarnessCdrTimelineAndDataLoaderStructuralContractTests.cs",
-          "sha256": "04b8df57d9840ab25816d01dfc66e835055b7d84eace630a8d1ff63e5e276ac9",
+          "sha256": "b4efc35fee6e1e28dbf3a75d1dc170ac47053a58d02c36e8b571b8d1d73e9b13",
           "lane": "sdk-xunit"
         }
       ]
@@ -3506,7 +3506,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/HarnessCdrTimelineAndDataLoaderStructuralContractTests.cs",
-          "sha256": "04b8df57d9840ab25816d01dfc66e835055b7d84eace630a8d1ff63e5e276ac9",
+          "sha256": "b4efc35fee6e1e28dbf3a75d1dc170ac47053a58d02c36e8b571b8d1d73e9b13",
           "lane": "sdk-xunit"
         }
       ]
@@ -11511,7 +11511,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.HarnessCdrTimelineAndDataLoaderStructuralContractTests.CdrWriterCapacityHintAndUncheckedGeometryContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/HarnessCdrTimelineAndDataLoaderStructuralContractTests.cs",
-          "sha256": "04b8df57d9840ab25816d01dfc66e835055b7d84eace630a8d1ff63e5e276ac9",
+          "sha256": "b4efc35fee6e1e28dbf3a75d1dc170ac47053a58d02c36e8b571b8d1d73e9b13",
           "lane": "sdk-xunit"
         }
       ]
@@ -11546,7 +11546,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.HarnessCdrTimelineAndDataLoaderStructuralContractTests.DataLoaderDecodeRegistryAndPhaseClosureContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/HarnessCdrTimelineAndDataLoaderStructuralContractTests.cs",
-          "sha256": "04b8df57d9840ab25816d01dfc66e835055b7d84eace630a8d1ff63e5e276ac9",
+          "sha256": "b4efc35fee6e1e28dbf3a75d1dc170ac47053a58d02c36e8b571b8d1d73e9b13",
           "lane": "sdk-xunit"
         }
       ]
@@ -11572,7 +11572,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/HarnessCdrTimelineAndDataLoaderStructuralContractTests.cs",
-          "sha256": "04b8df57d9840ab25816d01dfc66e835055b7d84eace630a8d1ff63e5e276ac9",
+          "sha256": "b4efc35fee6e1e28dbf3a75d1dc170ac47053a58d02c36e8b571b8d1d73e9b13",
           "lane": "sdk-xunit"
         }
       ]

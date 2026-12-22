@@ -31,16 +31,34 @@ def _find_function(module: ast.Module, name: str) -> ast.FunctionDef:
 class CdrCapacityHintContractTests(unittest.TestCase):
     """AST contract checks for ROS 2 CDR serializer capacity hints."""
 
+    def _assert_exact_single_arg_signature(
+        self,
+        fn: ast.FunctionDef,
+        arg_name: str,
+        arg_annotation: str,
+        return_annotation: str,
+    ) -> None:
+        """Assert a function has exactly one typed positional/keyword parameter and no extra params."""
+        self.assertEqual(fn.args.posonlyargs, [])
+        self.assertEqual([arg.arg for arg in fn.args.args], [arg_name])
+        self.assertEqual(fn.args.defaults, [])
+        self.assertIsNone(fn.args.vararg)
+        self.assertEqual(fn.args.kwonlyargs, [])
+        self.assertEqual(fn.args.kw_defaults, [])
+        self.assertIsNone(fn.args.kwarg)
+        self.assertIsNotNone(fn.args.args[0].annotation)
+        self.assertEqual(ast.unparse(fn.args.args[0].annotation), arg_annotation)
+        self.assertIsNotNone(fn.returns)
+        self.assertEqual(ast.unparse(fn.returns), return_annotation)
+
     def test_capacity_hint_helpers_and_serializer_emission(self) -> None:
         """Verify capacity_hint_for_schema delegates to fixed_size_floor and feeds Ros2CdrWriter."""
         helpers = _parse_module("Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py")
         fixed_floor_fn = _find_function(helpers, "fixed_size_floor")
-        self.assertEqual([arg.arg for arg in fixed_floor_fn.args.args], ["field"])
-        self.assertEqual(ast.unparse(fixed_floor_fn.returns) if fixed_floor_fn.returns else None, "int")
+        self._assert_exact_single_arg_signature(fixed_floor_fn, "field", "Field", "int")
 
         cap_fn = _find_function(helpers, "capacity_hint_for_schema")
-        self.assertEqual([arg.arg for arg in cap_fn.args.args], ["schema"])
-        self.assertEqual(ast.unparse(cap_fn.returns) if cap_fn.returns else None, "int")
+        self._assert_exact_single_arg_signature(cap_fn, "schema", "Schema", "int")
         self.assertTrue(
             any(
                 isinstance(node, ast.Call)
