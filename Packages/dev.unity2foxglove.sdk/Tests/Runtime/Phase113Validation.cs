@@ -191,47 +191,18 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(!writer.Contains(token, StringComparison.OrdinalIgnoreCase),
                     "113-D2: schema writer avoids second hash path or out-of-scope token: " + token);
             }
-            var codegen = ReadRepoText(CodeGeneratorPath);
-            Check(codegen.Contains("FoxRunSchemaInfoWriter.WriteGeneratedInfoFiles", StringComparison.Ordinal)
-                  && codegen.Contains("VerifyGeneratedSchemaInfoFiles", StringComparison.Ordinal),
-                "113-D3: code generator writes and verifies schema info from manifest objects");
-
+            // Positive checks (113-D3..D8) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
             var playModeHook = ReadRepoText(PlayModeHookPath);
-            Check(playModeHook.Contains("GenerateManifestFilesOnly", StringComparison.Ordinal)
-                  && codegen.Contains("GenerateManifestAndSchemaInfoFilesOnly", StringComparison.Ordinal)
-                  && !playModeHook.Contains("GenerateSourceFiles()", StringComparison.Ordinal),
+            Check(!playModeHook.Contains("GenerateSourceFiles()", StringComparison.Ordinal),
                 "113-D4: Editor Play Mode refresh writes manifest and schema info without physical publisher fallback files");
-
-            var buildPreprocess = ReadRepoText(BuildPreprocessPath);
-            Check(buildPreprocess.Contains("GenerateSourceFiles", StringComparison.Ordinal)
-                  && buildPreprocess.Contains("VerifyGeneratedSchemaInfoFiles", StringComparison.Ordinal)
-                  && buildPreprocess.IndexOf("GenerateSourceFiles", StringComparison.Ordinal) <
-                  buildPreprocess.IndexOf("VerifyGeneratedSchemaInfoFiles", StringComparison.Ordinal),
-                "113-D5: build drift gate verifies schema info after regeneration");
-
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs");
-            Check(registry.Contains("RuntimeInitializeLoadType.SubsystemRegistration", StringComparison.Ordinal)
-                  && registry.Contains("ResetForRuntimeLoad", StringComparison.Ordinal)
-                  && registry.Contains("ResetState", StringComparison.Ordinal),
-                "113-D6b: schema registry resets static state for each Unity runtime load");
 
             var playModeRefresh = PhaseValidationSourceHelpers.SourceMethod(
                 playModeHook,
                 "private static void OnPlayModeStateChanged");
-            Check(playModeHook.Contains("FoxRunSchemaInfo.g.cs changed before Play Mode", StringComparison.Ordinal)
-                  && playModeRefresh.Contains("EditorApplication.isPlaying = false", StringComparison.Ordinal)
-                  && playModeRefresh.Contains("QueueSchemaInfoRefreshAfterPlayCancellation", StringComparison.Ordinal)
-                  && !playModeRefresh.Contains("AssetDatabase.Refresh", StringComparison.Ordinal)
-                  && playModeHook.Contains("EditorApplication.delayCall", StringComparison.Ordinal)
-                  && playModeHook.Contains("ForceSynchronousImport", StringComparison.Ordinal),
+            Check(!playModeRefresh.Contains("AssetDatabase.Refresh", StringComparison.Ordinal),
                 "113-D6c: Play Mode refresh cancels before queueing the synchronous import in a stable Editor update");
 
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase113Validation.cs", StringComparison.Ordinal)
-                  && project.Contains("Runtime/Components/FoxRun/FoxRun*.cs", StringComparison.Ordinal)
-                  && project.Contains("FoxRunSchemaInfoWriter.cs", StringComparison.Ordinal),
-                "113-D7: runtime validation project compiles schema registry, writer, and Phase113 tests");
             Check(validationRegistry.Contains("--phase113", StringComparison.Ordinal)
                   && validationRegistry.Contains("Phase113Validation.Validate", StringComparison.Ordinal),
                 "113-D8: validation registry dispatches --phase113 and full validation includes Phase113");

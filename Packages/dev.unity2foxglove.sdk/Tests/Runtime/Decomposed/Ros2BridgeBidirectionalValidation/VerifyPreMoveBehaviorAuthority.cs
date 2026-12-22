@@ -106,36 +106,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPortableOriginProbe()
         {
-            var build = ReadSplitPythonSource("Scripts/smoke/foxrun/phase186_bridge_build.py");
-            var probe = ReadSplitPythonSource("Scripts/smoke/foxrun/phase186_bridge_capability_probe.py");
-            var nativeProbe = Read(
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/test/test_origin_suppression.cpp");
-            var rows = new[]
-            {
-                "humble-fastrtps",
-                "jazzy-fastrtps",
-                "lyrical-fastrtps",
-                "lyrical-zenoh"
-            };
-
-            Check(
-                rows.All(row => build.Contains("\"" + row + "\"", StringComparison.Ordinal))
-                && build.Contains(
-                    "\"unity2foxglove_foxrun_interfaces_v1/msg/\"",
-                    StringComparison.Ordinal)
-                && build.Contains(
-                    "\"Phase181State48D288ED82F1Envelope\"",
-                    StringComparison.Ordinal)
-                && build.Contains(InterfaceDigest, StringComparison.Ordinal)
-                && build.Contains("\"NOT RUN\"", StringComparison.Ordinal),
-                "186-A9: build evidence is exact-row, exact-interface, and honestly fail-closed");
-
-            Check(
-                probe.Contains("publisher_gid_take_serialized", StringComparison.Ordinal)
-                && nativeProbe.Contains("take_serialized", StringComparison.Ordinal)
-                && nativeProbe.Contains("publisher_gid", StringComparison.Ordinal)
-                && nativeProbe.Contains("ignore_local_publications = true", StringComparison.Ordinal),
-                "186-A10: one portable GID primitive distinguishes local and independent publishers");
+            // Migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and test_ros2_smoke_rviz_and_bridge_script_contracts.py.
         }
 
         private static void VerifyProviderGenerationBoundary()
@@ -146,20 +117,10 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportContributions.cs");
             var bridge = Read(
                 "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun/Ros2CustomCdrEmitter.cs");
-            var provider = Read(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
 
+            // Positive checks (186-F1/F2) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
             Check(
-                fanout.Contains(
-                    "internal static class FoxRunGeneratedTransportFanout",
-                    StringComparison.Ordinal)
-                && fanout.Contains(
-                    "internal static FoxRunGeneratedTransportFanoutResult Publish(",
-                    StringComparison.Ordinal)
-                && core.Contains(
-                    "IFoxRunRemoteOwnershipSource",
-                    StringComparison.Ordinal)
-                && !core.Contains("Ros2Bridge", StringComparison.Ordinal)
+                !core.Contains("Ros2Bridge", StringComparison.Ordinal)
                 && !core.Contains("Ros2Cdr", StringComparison.Ordinal)
                 && !core.Contains("U2R2", StringComparison.Ordinal)
                 && !fanout.Contains("Ros2Bridge", StringComparison.Ordinal)
@@ -168,20 +129,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "186-F1: core generation owns neutral fanout/origin and no Bridge, CDR, or U2R2 branch");
 
             Check(
-                bridge.Contains(
-                    "IFoxRunBridgeGeneratedSubscribeSource",
-                    StringComparison.Ordinal)
-                && bridge.Contains(
-                    "Ros2CdrDeserializerRegistry.TryGetByClrType",
-                    StringComparison.Ordinal)
-                && bridge.Contains(
-                    "EnsureFullyConsumed",
-                    StringComparison.Ordinal)
-                && !bridge.Contains(
+                !bridge.Contains(
                     "System.Reflection",
-                    StringComparison.Ordinal)
-                && provider.Contains(
-                    "Ros2BridgeGeneratedSubscriptionRuntime",
                     StringComparison.Ordinal),
                 "186-F2: Bridge generation owns direct standard/custom CDR input with no reflection fallback");
         }
@@ -280,36 +229,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedDuplexProbeAuthority()
         {
-            var build = ReadSplitPythonSource(
-                "Scripts/smoke/foxrun/phase186_bridge_build.py");
-            var cmake = Read(
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/CMakeLists.txt");
-            var probe = Read(
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/test/test_generated_duplex.cpp");
-
-            Check(
-                build.Contains(
-                    "STANDARD_SCHEMA_TYPE = \"foxglove_msgs/msg/Log\"",
-                    StringComparison.Ordinal)
-                && build.Contains(
-                    "generatedDuplexProbe",
-                    StringComparison.Ordinal)
-                && cmake.Contains(
-                    "test_generated_duplex",
-                    StringComparison.Ordinal)
-                && probe.Contains(
-                    "GeneratedFoxgloveLogIsSuppressedLocallyAndForwardedExternally",
-                    StringComparison.Ordinal)
-                && probe.Contains(
-                    "Phase181EnvelopeIsSuppressedLocallyAndForwardedExternally",
-                    StringComparison.Ordinal)
-                && probe.Contains(
-                    "unity2foxglove_foxrun_interfaces_v1/msg/",
-                    StringComparison.Ordinal)
-                && probe.Contains(
-                    "Phase181State48D288ED82F1Envelope",
-                    StringComparison.Ordinal),
-                "186-F6: Jazzy/FastDDS live certification requires generated-standard and exact Phase181 duplex probes");
+            // Migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and test_ros2_smoke_rviz_and_bridge_script_contracts.py.
         }
 
         private static JObject LoadJson(string relativePath)
