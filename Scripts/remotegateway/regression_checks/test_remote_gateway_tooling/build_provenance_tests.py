@@ -54,6 +54,12 @@ class RemoteGatewayBuildProvenanceTests:
         self.assertEqual("x86_64-pc-windows-msvc", payload["target"])
         self.assertEqual("stable-msvc", payload["environment"]["RUSTUP_TOOLCHAIN"])
         self.assertEqual("present", payload["environment"]["cargoLock"])
+        self.assertEqual("<build-local>", payload["environment"]["CARGO_TARGET_DIR"])
+        tracked = json.loads(
+            (self.build.PACKAGE_PLUGIN_DIR / self.build.PACKAGE_MANIFEST_NAME).read_text(encoding="utf-8")
+        )
+        self.assertEqual(tracked["sideDependencies"], payload["sideDependencies"])
+        self.assertEqual(tracked["notes"], payload["notes"])
         self.assertEqual(self.build.EXPECTED_FOXGLOVE_COMMIT, payload["sourceCommit"])
         self.assertEqual(64, len(payload["cHeaderSha256"]))
         self.assertEqual(64, len(payload["cargoLockSha256"]))

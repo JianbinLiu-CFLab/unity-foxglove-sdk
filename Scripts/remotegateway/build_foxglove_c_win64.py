@@ -268,6 +268,7 @@ def write_manifest(target_dir: Path, env: dict[str, str], artifact_names: tuple[
             "sizeBytes": artifact.stat().st_size,
         }
 
+    tracked = json.loads((PACKAGE_PLUGIN_DIR / PACKAGE_MANIFEST_NAME).read_text(encoding="utf-8"))
     manifest = {
         "artifact": "foxglove.dll",
         "platform": "windows-x64",
@@ -282,13 +283,15 @@ def write_manifest(target_dir: Path, env: dict[str, str], artifact_names: tuple[
         "cxxflags": env["CXXFLAGS_x86_64_pc_windows_msvc"],
         "environment": {
             "AWS_LC_SYS_PREBUILT_NASM": env["AWS_LC_SYS_PREBUILT_NASM"],
-            "CARGO_TARGET_DIR": Path(env["CARGO_TARGET_DIR"]).name or "target",
+            "CARGO_TARGET_DIR": "<build-local>",
             "RUSTUP_TOOLCHAIN": env.get("RUSTUP_TOOLCHAIN", "default"),
             "cargoLock": "present",
         },
         "sha256": sha256(dll),
         "sizeBytes": dll.stat().st_size,
         "artifacts": artifacts,
+        "sideDependencies": tracked["sideDependencies"],
+        "notes": tracked["notes"],
     }
 
     validate_repo_destination(STAGING, "staging")
@@ -390,6 +393,7 @@ def main() -> int:
             print(f"Copied approved artifacts to {PACKAGE_PLUGIN_DIR.relative_to(ROOT)}")
             if args.update_package_manifest:
                 print("Updated package manifest explicitly; review and commit it before using --skip-native-build.")
+                print("sideDependencies was kept from the old manifest; check it with dumpbin /dependents.")
         else:
             print("Package copy skipped; pass --copy-to-package after reviewing artifacts.")
 
