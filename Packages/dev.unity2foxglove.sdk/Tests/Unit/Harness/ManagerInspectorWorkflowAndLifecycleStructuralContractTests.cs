@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptContractTestPath =
             "Scripts/smoke/ros2/regression_checks/test_r2fu_build_and_smoke_script_contracts.py";
         private const string ExpectedScriptContractTestSha256 =
-            "801db522520e7a02cb6b3dc68e051f1671fb87cfe6f47140a30e9a6c6e2dedc6";
+            "fa4bad0776ed0248e44f439e64de87f3c7c08a4451af0bd8b85ce0c88c6ff4c7";
 
         /// <summary>
         /// Verifies top-level Inspector sections, Publish Data headings, transport mode,
@@ -266,6 +266,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var openReadDecl = analyzeWorker.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .First(v => v.Identifier.ValueText == "indexed"
                     && v.Initializer.Value.ToString() == "McapIndexedReader.OpenRead(path)");
+            var openReadStatement = (LocalDeclarationStatementSyntax)openReadDecl.Parent.Parent;
+            Assert.False(openReadStatement.UsingKeyword.IsKind(SyntaxKind.None));
             Assert.True(sizeDecl.SpanStart < openReadDecl.SpanStart);
 
             var findLatest = FindMethod(preflightClass, "FindLatestReadableRecordingWorker");
@@ -452,15 +454,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(cacheField.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
             Assert.Equal("Dictionary<string, string>", cacheField.Declaration.Type.ToString());
             var readRepoText = FindMethod(humbleHelpers, "ReadRepoText");
-            var tryGet = readRepoText.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "FileTextCache.TryGetValue"
-                    && i.ArgumentList.Arguments.Count == 2
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "path");
+            var cacheHitIf = readRepoText.DescendantNodes().OfType<IfStatementSyntax>()
+                .First(s => s.Condition is InvocationExpressionSyntax inv
+                    && inv.Expression.ToString() == "FileTextCache.TryGetValue"
+                    && inv.ArgumentList.Arguments.Count == 2
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "path"
+                    && inv.ArgumentList.Arguments[1].ToString() == "out var cached");
+            Assert.Contains(cacheHitIf.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
+                r => r.Expression != null && r.Expression.ToString() == "cached");
             var cacheAssign = readRepoText.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .First(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
                     && a.Left.ToString() == "FileTextCache[path]"
                     && a.Right.ToString() == "text");
-            Assert.True(tryGet.SpanStart < cacheAssign.SpanStart);
+            Assert.True(cacheHitIf.SpanStart < cacheAssign.SpanStart);
 
             var csprojPath = Path.Combine(RepoRoot, CoreRoot, "Tests", "Runtime", "FoxgloveSdk.Tests.csproj");
             var doc = XDocument.Load(csprojPath);

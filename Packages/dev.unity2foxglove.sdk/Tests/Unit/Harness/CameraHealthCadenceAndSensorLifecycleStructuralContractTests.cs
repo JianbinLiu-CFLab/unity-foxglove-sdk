@@ -51,6 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var healthField = FindFieldDeclarator(pubRoot, "_cameraHealthMode");
             var healthFieldDecl = (FieldDeclarationSyntax)healthField.Parent.Parent;
             Assert.Contains(healthFieldDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
+            Assert.DoesNotContain(healthFieldDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("CameraPipelineHealthMode", healthFieldDecl.Declaration.Type.ToString());
             Assert.Equal("CameraPipelineHealthMode.Balanced", healthField.Initializer.Value.ToString());
 
@@ -88,6 +89,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var editorHealthField = FindFieldDeclarator(camEditorRoot, "_cameraHealthMode");
             var editorHealthDecl = (FieldDeclarationSyntax)editorHealthField.Parent.Parent;
             Assert.Contains(editorHealthDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
+            Assert.DoesNotContain(editorHealthDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("SerializedProperty", editorHealthDecl.Declaration.Type.ToString());
             Assert.Contains(camEditorRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "EditorGUILayout.PropertyField"
@@ -132,6 +134,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var cadenceDecl = (FieldDeclarationSyntax)cadenceField.Parent.Parent;
             Assert.Contains(cadenceDecl.Modifiers, m => m.IsKind(SyntaxKind.InternalKeyword));
             Assert.Contains(cadenceDecl.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
+            Assert.DoesNotContain(cadenceDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("PublishCadenceDiagnostics", cadenceDecl.Declaration.Type.ToString());
             Assert.Equal("new()", cadenceField.Initializer.Value.ToString());
             var summaryLiterals = CollectStringLiterals(FindMethod(cadenceClass, "BuildSummary"));
@@ -178,6 +181,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var decl = (FieldDeclarationSyntax)FindFieldDeclarator(queueRoot, fieldName).Parent.Parent;
                 Assert.Contains(decl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
                 Assert.Contains(decl.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
+                Assert.DoesNotContain(decl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
                 Assert.Equal("Queue<QueuedFrame>", decl.Declaration.Type.ToString());
             }
             var queuedFrame = queueRoot.DescendantNodes().OfType<StructDeclarationSyntax>()
@@ -196,6 +200,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var pubBaseRoot = ParseTree(CoreRoot + "/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var fixedStateField = (FieldDeclarationSyntax)FindFieldDeclarator(pubBaseRoot, "_publishRateStateFixed").Parent.Parent;
             Assert.Contains(fixedStateField.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
+            Assert.DoesNotContain(fixedStateField.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("FixedRatePublishState", fixedStateField.Declaration.Type.ToString());
             var shouldPublishFixed = FindMethod(pubBaseRoot, "ShouldPublishNowFixed");
             var fixedDoc = LeadingDocTrivia(shouldPublishFixed);
@@ -262,6 +267,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var queueGate = (FieldDeclarationSyntax)FindFieldDeclarator(jpegPipeRoot, "_queueGate").Parent.Parent;
             Assert.Contains(queueGate.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
             Assert.Contains(queueGate.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
+            Assert.DoesNotContain(queueGate.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("object", queueGate.Declaration.Type.ToString());
             Assert.Contains(jpegPipeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "TryJoinOrphanedWorker");
@@ -303,6 +309,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dataField = (FieldDeclarationSyntax)FindFieldDeclarator(readbackSource, "_data").Parent.Parent;
             Assert.Contains(dataField.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
             Assert.Contains(dataField.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
+            Assert.DoesNotContain(dataField.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("NativeArray<byte>", dataField.Declaration.Type.ToString());
             var lengthProp = readbackSource.Members.OfType<PropertyDeclarationSyntax>()
                 .First(p => p.Identifier.ValueText == "Length");
@@ -333,15 +340,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var clockRoot = ParseTree(CoreRoot + "/Runtime/Sensors/Lidar/VirtualLidarScanClock.cs");
             var clockReset = FindMethod(clockRoot, "Reset");
             Assert.Contains(clockReset.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
-            var orderedResetFound = new[] { "Start", "RebuildScanConfiguration" }.Any(name =>
+            var startMethod = FindMethod(lidarRoot, "Start");
+            var startCalls = startMethod.DescendantNodes().OfType<InvocationExpressionSyntax>().ToList();
+            var startResetClock = startCalls.FirstOrDefault(i => i.ToString() == "_scanClock.Reset()");
+            var startResetState = startCalls.FirstOrDefault(i => i.ToString() == "ResetScanState(Time.fixedTimeAsDouble)");
+            if (startResetClock != null || startResetState != null)
             {
-                var method = FindMethod(lidarRoot, name);
-                var calls = method.DescendantNodes().OfType<InvocationExpressionSyntax>().ToList();
-                var resetClock = calls.FirstOrDefault(i => i.ToString() == "_scanClock.Reset()");
-                var resetState = calls.FirstOrDefault(i => i.ToString() == "ResetScanState(Time.fixedTimeAsDouble)");
-                return resetClock != null && resetState != null && resetClock.SpanStart < resetState.SpanStart;
-            });
-            Assert.True(orderedResetFound);
+                Assert.NotNull(startResetClock);
+                Assert.NotNull(startResetState);
+                Assert.True(startResetClock.SpanStart < startResetState.SpanStart);
+            }
+            else
+            {
+                var rebuildMethod = FindMethod(lidarRoot, "RebuildScanConfiguration");
+                var rebuildCalls = rebuildMethod.DescendantNodes().OfType<InvocationExpressionSyntax>().ToList();
+                var rebuildResetClock = rebuildCalls.FirstOrDefault(i => i.ToString() == "_scanClock.Reset()");
+                var rebuildResetState = rebuildCalls.FirstOrDefault(i => i.ToString() == "ResetScanState(Time.fixedTimeAsDouble)");
+                Assert.NotNull(rebuildResetClock);
+                Assert.NotNull(rebuildResetState);
+                Assert.True(rebuildResetClock.SpanStart < rebuildResetState.SpanStart);
+            }
             var lidarStrings = CollectInterpolatedAndStringText(lidarRoot);
             Assert.Contains(lidarStrings, s => s.Contains("Unknown built-in LiDAR model", StringComparison.Ordinal)
                 && s.Contains("using OS-1-32 fallback", StringComparison.Ordinal));
@@ -349,6 +367,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var imuRoot = ParseTree(CoreRoot + "/Runtime/Sensors/Imu/VirtualImu.cs");
             var overrideDecl = (FieldDeclarationSyntax)FindFieldDeclarator(imuRoot, "_globalPhysicsRateHzOverride").Parent.Parent;
             Assert.Contains(overrideDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
+            Assert.DoesNotContain(overrideDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("int", overrideDecl.Declaration.Type.ToString());
             var imuOnEnable = FindMethod(imuRoot, "OnEnable");
             var imuResets = imuOnEnable.DescendantNodes().OfType<AssignmentExpressionSyntax>()
@@ -402,7 +421,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 v => v.Identifier.ValueText == "publishJpegOutput"
                     && v.Initializer.Value.ToString() == "!profile.IsVideo && (publishWebSocket || publishProvider || publishNativeFrame)");
             Assert.Contains(pubRoot.DescendantNodes().OfType<EventFieldDeclarationSyntax>(),
-                e => e.Declaration.Variables.Any(v => v.Identifier.ValueText == "SensorRawImageReady"));
+                e => e.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
+                    && SyntaxFactory.AreEquivalent(
+                        e.Declaration.Type,
+                        SyntaxFactory.ParseTypeName("Action<SensorRawImageFrame>"))
+                    && e.Declaration.Variables.Any(v => v.Identifier.ValueText == "SensorRawImageReady"));
 
             var r2fuRawRoot = ParseTree(
                 R2fuRoot + "/Runtime/Native/Ros2ForUnityCameraRawImageBinding.cs",

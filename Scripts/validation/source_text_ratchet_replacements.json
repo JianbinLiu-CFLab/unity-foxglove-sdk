@@ -180,7 +180,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.RuntimeValidationCacheCsprojEntriesAndPythonPinHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerInspectorWorkflowAndLifecycleStructuralContractTests.cs",
-          "sha256": "f985204b6b5035d25ea6ae31621784e6bfd9ebbeb47b0cc0c492cf1fa84eb7bc",
+          "sha256": "7a5c50a987f1145a81680591233c2dfe920ee0ab8a5fff3169992ecdbfc07788",
           "lane": "sdk-xunit"
         }
       ]
@@ -1461,13 +1461,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.CameraPipelineConcurrencyAndReadbackContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
-          "sha256": "9082f48b04425b04a812c15b3a53836283d070c5eb6f277a70466805b652fd11",
+          "sha256": "380fde21d57309feeccb71506e7b4116942fe0491399827f61c3ab3c209f45bc",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.VirtualSensorLifecycleAndCameraReviewContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
-          "sha256": "9082f48b04425b04a812c15b3a53836283d070c5eb6f277a70466805b652fd11",
+          "sha256": "380fde21d57309feeccb71506e7b4116942fe0491399827f61c3ab3c209f45bc",
           "lane": "sdk-xunit"
         }
       ]
@@ -2615,7 +2615,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.ManagerInspectorWorkflowsAndPlaybackBoundsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerInspectorWorkflowAndLifecycleStructuralContractTests.cs",
-          "sha256": "f985204b6b5035d25ea6ae31621784e6bfd9ebbeb47b0cc0c492cf1fa84eb7bc",
+          "sha256": "7a5c50a987f1145a81680591233c2dfe920ee0ab8a5fff3169992ecdbfc07788",
           "lane": "sdk-xunit"
         }
       ]
@@ -3586,7 +3586,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.VirtualSensorLifecycleAndCameraReviewContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
-          "sha256": "9082f48b04425b04a812c15b3a53836283d070c5eb6f277a70466805b652fd11",
+          "sha256": "380fde21d57309feeccb71506e7b4116942fe0491399827f61c3ab3c209f45bc",
           "lane": "sdk-xunit"
         }
       ]
@@ -3730,7 +3730,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "80f148c146ee8934e74225b06af5c7bfbd8cfd0ce2e79e5fbea0b6f628f74638",
+          "sha256": "82df1c2197ae8ee37344dc8f394778758a9e68242f810c31f63b8e47106e56d0",
           "lane": "sdk-xunit"
         }
       ]
@@ -6408,7 +6408,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.RuntimeManagerLifecycleAndPublisherResolutionHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerInspectorWorkflowAndLifecycleStructuralContractTests.cs",
-          "sha256": "f985204b6b5035d25ea6ae31621784e6bfd9ebbeb47b0cc0c492cf1fa84eb7bc",
+          "sha256": "7a5c50a987f1145a81680591233c2dfe920ee0ab8a5fff3169992ecdbfc07788",
           "lane": "sdk-xunit"
         }
       ]
@@ -7559,13 +7559,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.InspectorLifecycleCleanupUndoAndStateGuardsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerInspectorWorkflowAndLifecycleStructuralContractTests.cs",
-          "sha256": "f985204b6b5035d25ea6ae31621784e6bfd9ebbeb47b0cc0c492cf1fa84eb7bc",
+          "sha256": "7a5c50a987f1145a81680591233c2dfe920ee0ab8a5fff3169992ecdbfc07788",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.RuntimeValidationCacheCsprojEntriesAndPythonPinHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerInspectorWorkflowAndLifecycleStructuralContractTests.cs",
-          "sha256": "f985204b6b5035d25ea6ae31621784e6bfd9ebbeb47b0cc0c492cf1fa84eb7bc",
+          "sha256": "7a5c50a987f1145a81680591233c2dfe920ee0ab8a5fff3169992ecdbfc07788",
           "lane": "sdk-xunit"
         }
       ]
@@ -8725,7 +8725,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.PublishCadenceDiagnosticsAndFixedSchedulerBoundariesHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
-          "sha256": "9082f48b04425b04a812c15b3a53836283d070c5eb6f277a70466805b652fd11",
+          "sha256": "380fde21d57309feeccb71506e7b4116942fe0491399827f61c3ab3c209f45bc",
           "lane": "sdk-xunit"
         }
       ]
@@ -8760,7 +8760,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.VirtualSensorLifecycleAndCameraReviewContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
-          "sha256": "9082f48b04425b04a812c15b3a53836283d070c5eb6f277a70466805b652fd11",
+          "sha256": "380fde21d57309feeccb71506e7b4116942fe0491399827f61c3ab3c209f45bc",
           "lane": "sdk-xunit"
         }
       ]
@@ -8963,13 +8963,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "80f148c146ee8934e74225b06af5c7bfbd8cfd0ce2e79e5fbea0b6f628f74638",
+          "sha256": "82df1c2197ae8ee37344dc8f394778758a9e68242f810c31f63b8e47106e56d0",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "80f148c146ee8934e74225b06af5c7bfbd8cfd0ce2e79e5fbea0b6f628f74638",
+          "sha256": "82df1c2197ae8ee37344dc8f394778758a9e68242f810c31f63b8e47106e56d0",
           "lane": "sdk-xunit"
         }
       ]
@@ -11125,7 +11125,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerInspectorWorkflowAndLifecycleStructuralContractTests.RuntimeValidationCacheCsprojEntriesAndPythonPinHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerInspectorWorkflowAndLifecycleStructuralContractTests.cs",
-          "sha256": "f985204b6b5035d25ea6ae31621784e6bfd9ebbeb47b0cc0c492cf1fa84eb7bc",
+          "sha256": "7a5c50a987f1145a81680591233c2dfe920ee0ab8a5fff3169992ecdbfc07788",
           "lane": "sdk-xunit"
         }
       ]
@@ -11151,7 +11151,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraHealthCadenceAndSensorLifecycleStructuralContractTests.CameraHealthAdmissionDiagnosticsAndQueueContinuityHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraHealthCadenceAndSensorLifecycleStructuralContractTests.cs",
-          "sha256": "9082f48b04425b04a812c15b3a53836283d070c5eb6f277a70466805b652fd11",
+          "sha256": "380fde21d57309feeccb71506e7b4116942fe0491399827f61c3ab3c209f45bc",
           "lane": "sdk-xunit"
         }
       ]
@@ -11186,13 +11186,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.FoxRunGenerationWritersStreamCompareAndReuseTypeLists",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "80f148c146ee8934e74225b06af5c7bfbd8cfd0ce2e79e5fbea0b6f628f74638",
+          "sha256": "82df1c2197ae8ee37344dc8f394778758a9e68242f810c31f63b8e47106e56d0",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "80f148c146ee8934e74225b06af5c7bfbd8cfd0ce2e79e5fbea0b6f628f74638",
+          "sha256": "82df1c2197ae8ee37344dc8f394778758a9e68242f810c31f63b8e47106e56d0",
           "lane": "sdk-xunit"
         }
       ]
@@ -11218,7 +11218,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "80f148c146ee8934e74225b06af5c7bfbd8cfd0ce2e79e5fbea0b6f628f74638",
+          "sha256": "82df1c2197ae8ee37344dc8f394778758a9e68242f810c31f63b8e47106e56d0",
           "lane": "sdk-xunit"
         }
       ]
@@ -11244,13 +11244,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "80f148c146ee8934e74225b06af5c7bfbd8cfd0ce2e79e5fbea0b6f628f74638",
+          "sha256": "82df1c2197ae8ee37344dc8f394778758a9e68242f810c31f63b8e47106e56d0",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "80f148c146ee8934e74225b06af5c7bfbd8cfd0ce2e79e5fbea0b6f628f74638",
+          "sha256": "82df1c2197ae8ee37344dc8f394778758a9e68242f810c31f63b8e47106e56d0",
           "lane": "sdk-xunit"
         }
       ]
