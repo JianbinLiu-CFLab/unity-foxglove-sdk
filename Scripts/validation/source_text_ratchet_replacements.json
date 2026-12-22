@@ -1758,10 +1758,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase110Validation/VerifyStringSmokeBatchAcceptance.cs",
       "validation_flag": "--phase110",
       "class": "HARNESS",
-      "base_signature": "6fcd901123846fe2153e57f43c885300e7ea5da6a3243ae23adf032d49bcb92b",
-      "head_signature": "db706fcb0584108151681072cbc42ce83a73b7096a1c6f4010d3ae2973e6b1d9",
-      "reason": "Plan 230-P5: sibling partial file harness signature updated after retiring Class C checks in its decomposed partial.",
-      "replacement": "No assertions changed in this sibling partial; updated harness hash mirrors decomposed partial Class C retirement."
+      "base_signature": "db706fcb0584108151681072cbc42ce83a73b7096a1c6f4010d3ae2973e6b1d9",
+      "head_signature": "05d8fdc2f3676bcac408f016e7c81b9da04f0b9267d1b87f9564be0bcea43697",
+      "reason": "Update harness signature for VerifyStringSmokeBatchAcceptance.cs after retiring 33 Class C assertions in Plan 230-P17.",
+      "replacement": "StringSmokeBatchAcceptanceContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase129Validation/VerifyReleaseValidatorAcceptsV1SampleSet.cs",
@@ -1953,24 +1953,30 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase110Validation.cs",
       "validation_flag": "--phase110",
       "class": "HARNESS",
-      "base_signature": "4fc189706261afe5aeba466cd013850fa97045351ef33fba948a47e4b91e76f8",
-      "head_signature": "f463f09f65df29e1a28b29fc23cd8b1a243c18a476f5d998f02a365e23311625",
-      "reason": "Plan 230-P5: bind exact validation harness after retiring 44 Class C checks in place while preserving all 8 Class A and 12 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: Phase110ExternalAdapterContracts."
+      "base_signature": "f463f09f65df29e1a28b29fc23cd8b1a243c18a476f5d998f02a365e23311625",
+      "head_signature": "f5e0fe489c30a165aac0c52d9390c9c37b67c7cd137702848d409765011d7a9f",
+      "reason": "Update shared partial-class harness signature for Phase110Validation.cs after retiring 33 Class C assertions in sibling VerifyStringSmokeBatchAcceptance.cs (Plan 230-P17).",
+      "replacement": "StringSmokeBatchAcceptanceContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase113Validation.cs",
       "validation_flag": "--phase113",
       "class": "C",
-      "base_signature": "e411e56b4b23c110e0e424901d98bb11db3b2843f8bf621b38c2e3752d150486",
-      "head_signature": "0c66b377f404491530c4ce7652f5415e73c8ce9d12e37767b3f0c83b6ef9bea3",
-      "reason": "Retire 1 covered source predicate (20 to 19 Class C records).",
-      "replacement": "Behavior coverage is provided by CanonicalManifestExposesSeparateSubscriptionBindingSection.",
+      "base_signature": "0c66b377f404491530c4ce7652f5415e73c8ce9d12e37767b3f0c83b6ef9bea3",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 19 Class C assertions in Phase113Validation.cs to FoxRunSchemaInfoGenerationAndDriftGateContractsHold while retaining all 3 Class A and 2 Class B checks.",
+      "replacement": "FoxRunSchemaInfoGenerationAndDriftGateContractsHold",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunProtobufContractTests.cs",
-          "sha256": "d0b44f250693c1560c40875e9e68200e6210db66c36851496cc1812acd2c720a",
+          "sha256": "56194f712c9fdf607c52ee7ddae35cb2b8687b4832ec4f1094eb68ade285b2cd",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunProtobufContractTests.CanonicalManifestExposesSeparateSubscriptionBindingSection",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.FoxRunSchemaInfoGenerationAndDriftGateContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
+          "sha256": "0f1d9b9c9ba83d71b39c9d0c91d929cc82fdc1bb48fb49b5dcb460c0b07311a7",
           "lane": "sdk-xunit"
         }
       ]
@@ -1979,10 +1985,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase113Validation.cs",
       "validation_flag": "--phase113",
       "class": "HARNESS",
-      "base_signature": "92592790f25b67490654851c784ef577bd5416f5b04e7f7cfa80c9382ae41dfa",
-      "head_signature": "544430b730626c664d9bf5c0d4273f997fe5c4605f01e450921df9f47bebe173",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+      "base_signature": "544430b730626c664d9bf5c0d4273f997fe5c4605f01e450921df9f47bebe173",
+      "head_signature": "06abdb53dd49e3af001fead91021f404045b9be22939ae722ca3fa70dae5fc7b",
+      "reason": "Update harness signature for Phase113Validation.cs after retiring 19 Class C assertions in Plan 230-P17.",
+      "replacement": "FoxRunSchemaInfoGenerationAndDriftGateContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase124Validation.cs",
@@ -3150,14 +3156,16 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase110Validation/VerifyStringSmokeBatchAcceptance.cs",
       "validation_flag": "--phase110",
       "class": "C",
-      "base_signature": "7da164f591c9e5f4ff6566747a1b088a6c21b558d4bd66bf1dd5795c7f81b630",
-      "head_signature": "6c952379cc8dd8b291ef9336348512a0021521f9d23bfee0fc96986d37756944",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
+      "base_signature": "6c952379cc8dd8b291ef9336348512a0021521f9d23bfee0fc96986d37756944",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 33 Class C assertions in VerifyStringSmokeBatchAcceptance.cs to StringSmokeBatchAcceptanceContractsHold and test_ros2_smoke_rviz_and_bridge_script_contracts.py while retaining all Class A and Class B checks.",
+      "replacement": "StringSmokeBatchAcceptanceContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py",
+      "behavior_tests": [
         {
-          "base_signature": "1fa5f1c1f238ab162be566bcef90d5b8fb0f0638b021bfa9fcd69ae4910f1063",
-          "head_signature": "7a6e96fb13a6c9fdd515f9e6a382df6eb5834709bc19400926c6ca4375f30973"
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.StringSmokeBatchAcceptanceContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
+          "sha256": "0f1d9b9c9ba83d71b39c9d0c91d929cc82fdc1bb48fb49b5dcb460c0b07311a7",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -8389,10 +8397,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase97Validation.cs",
       "validation_flag": "--phase97",
       "class": "C",
-      "base_signature": "b90319e2d7294b365e2679e152f2976251df065c962444925d0e108e163aa896",
-      "head_signature": "8a9d42e36f8bb129f99210ee023eb115ad9bb78737ee2079a6fd87091e0892e6",
-      "reason": "Plan 229C: retain all 27 Class C assertions unchanged while binding updated enclosing-method locals/context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "8a9d42e36f8bb129f99210ee023eb115ad9bb78737ee2079a6fd87091e0892e6",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 27 Class C assertions in Phase97Validation.cs to Ros2BridgeHealthSidecarInspectorAndCliContractsHold while retaining all 2 Class A and 2 Class B checks.",
+      "replacement": "Ros2BridgeHealthSidecarInspectorAndCliContractsHold",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.Ros2BridgeHealthSidecarInspectorAndCliContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
+          "sha256": "0f1d9b9c9ba83d71b39c9d0c91d929cc82fdc1bb48fb49b5dcb460c0b07311a7",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuActiveRuntimeSelectorValidation.cs",
@@ -8488,10 +8504,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_33Validation.cs",
       "validation_flag": "--phase163-33",
       "class": "HARNESS",
-      "base_signature": "a941929fb8077b2ce18df5d96b5520b81b6dda4a4b7e34cd2dcf15e847255d18",
-      "head_signature": "7e1eee72aea45ca7f776eff237c721b795a02ecfd0246448a313039caf4e98db",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "7e1eee72aea45ca7f776eff237c721b795a02ecfd0246448a313039caf4e98db",
+      "head_signature": "5e87bd6aaaa23443d6446caeb1962b870888f5e2c17e5928ed572e53ba8ecd72",
+      "reason": "Update harness signature for Phase163_33Validation.cs after retiring 17 Class C assertions in Plan 230-P17.",
+      "replacement": "R2fuTransformClampAndSampleHardeningContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_51Validation.cs",
@@ -8542,10 +8558,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase97Validation.cs",
       "validation_flag": "--phase97",
       "class": "HARNESS",
-      "base_signature": "ccfa071eacc4f4d2d5c34901f7373277c203901b1fe0c7b533e9c1231ce31262",
-      "head_signature": "ac578f8800750e336c83c605d8cdfdab6f38be4050c89255c78790c36c2386bd",
-      "reason": "Plan 238 PR-1: bind the exact harness after the foxglove-sdk ce6d8cd4 schema sync changes the expected schema count.",
-      "replacement": "Same checks with the new schema count or the catalog constant."
+      "base_signature": "ac578f8800750e336c83c605d8cdfdab6f38be4050c89255c78790c36c2386bd",
+      "head_signature": "ba8dac45664d4884bb5187b13fdbef73134f966421b613f6476969476db07d82",
+      "reason": "Update harness signature for Phase97Validation.cs after retiring 27 Class C assertions in Plan 230-P17 (based on origin/main 72fe75b2c).",
+      "replacement": "Ros2BridgeHealthSidecarInspectorAndCliContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase99Validation.cs",
@@ -9377,10 +9393,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Ros2BridgeBidirectionalValidation/VerifyPreMoveBehaviorAuthority.cs",
       "validation_flag": "--phase186",
       "class": "HARNESS",
-      "base_signature": "8a262356ac387bbd6c27aaeaab5000eb86d42b70fc4c37a60557501e4d69eb38",
-      "head_signature": "037fd7461ea9d1e3fb7ecb79c48d77ed9aea01ad0e7d10bc932a8391ca256427",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "037fd7461ea9d1e3fb7ecb79c48d77ed9aea01ad0e7d10bc932a8391ca256427",
+      "head_signature": "2edb9812a5c0d8b4514d7848e60239dd9fbf87e83808e75142b216af282b742e",
+      "reason": "Update harness signature for VerifyPreMoveBehaviorAuthority.cs after retiring 23 Class C assertions in Plan 230-P17.",
+      "replacement": "Ros2BridgeBidirectionalAuthorityAndDuplexProbeContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunDeclarationModelValidation.cs",
@@ -11301,6 +11317,85 @@
       "head_signature": "476266d1c99a008a8252c94bf3631105b658ba4e606ebbb18a03bf27a9649c5a",
       "reason": "Plan 238 PR-1: compare the sent frame count with the catalog constant in the live report.",
       "replacement": "Same live report check bound to the schema catalog."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase110Validation/VerifyStringSmokeBatchAcceptance.cs",
+      "validation_flag": "--phase110",
+      "class": "A",
+      "base_signature": "305b24838c76479f4236e4bed0a6a9303b53fd2a6c42b07e5387956a34d68d38",
+      "head_signature": "b39cae8746f3fb451589060dc5ab94e44c79fc4b51a5ae3194ae962d5f7ee2da",
+      "reason": "Retain the Class A assertion in VerifyStringSmokeBatchAcceptance.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "StringSmokeBatchAcceptanceContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase97Validation.cs",
+      "validation_flag": "--phase97",
+      "class": "A",
+      "base_signature": "4998b1af3359baf583c6b6329dae437ab992d42812d6704fcf87d635f53731c7",
+      "head_signature": "1c7c39899808afb1f9a2a9b52d25df56dc0d306cef00e13c5abb1eb083351bd6",
+      "reason": "Retain all 2 Class A assertions in Phase97Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "Ros2BridgeHealthSidecarInspectorAndCliContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Ros2BridgeBidirectionalValidation/VerifyPreMoveBehaviorAuthority.cs",
+      "validation_flag": "--phase186",
+      "class": "C",
+      "base_signature": "3fd7537dea481f7c8537188b4240ad07bf19eca720097278568dc28aaf5919ff",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate all 23 Class C assertions in VerifyPreMoveBehaviorAuthority.cs to Ros2BridgeBidirectionalAuthorityAndDuplexProbeContractsHold and test_ros2_smoke_rviz_and_bridge_script_contracts.py while retaining all 7 Class A and 3 Class B checks.",
+      "replacement": "Ros2BridgeBidirectionalAuthorityAndDuplexProbeContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.Ros2BridgeBidirectionalAuthorityAndDuplexProbeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
+          "sha256": "0f1d9b9c9ba83d71b39c9d0c91d929cc82fdc1bb48fb49b5dcb460c0b07311a7",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Ros2BridgeBidirectionalValidation/VerifyPreMoveBehaviorAuthority.cs",
+      "validation_flag": "--phase186",
+      "class": "A",
+      "base_signature": "b52b2e4670e9b55777d3eb3d79b67ce11157e311ce969c79fe8422557413afb4",
+      "head_signature": "769e2800009e07efa5a9d46e8731daa86e064909469b925bbbe7dec3f889b559",
+      "reason": "Retain all 7 Class A assertions in VerifyPreMoveBehaviorAuthority.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "Ros2BridgeBidirectionalAuthorityAndDuplexProbeContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_33Validation.cs",
+      "validation_flag": "--phase163-33",
+      "class": "C",
+      "base_signature": "c94c0ab06e8263936efbbbbfdcd8d5694b3eaa16441a1c967dbd415e074c5aa4",
+      "head_signature": "587252c78ab1db05724519d56e7a8f6533abc45d2f5a185e55ed9cf8fc115d68",
+      "reason": "Migrate 17 of 20 Class C assertions in Phase163_33Validation.cs to R2fuTransformClampAndSampleHardeningContractsHold and test_ros2_smoke_rviz_and_bridge_script_contracts.py while retaining 1 Class C operand in compound Class B check 163-33F, ExtractPythonFunction (2 rows), all 1 Class A, and all 6 Class B checks.",
+      "replacement": "R2fuTransformClampAndSampleHardeningContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.R2fuTransformClampAndSampleHardeningContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.cs",
+          "sha256": "0f1d9b9c9ba83d71b39c9d0c91d929cc82fdc1bb48fb49b5dcb460c0b07311a7",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_33Validation.cs",
+      "validation_flag": "--phase163-33",
+      "class": "A",
+      "base_signature": "58e8eeda7dcca6923905e6cea6e6fd5b5119103c966a439b57ee3b020556f8a6",
+      "head_signature": "af88f7e0ebe7764546091df7be81416c6ffa81f514ffa2c08d8b7360ba67f1cb",
+      "reason": "Retain the Class A assertion in Phase163_33Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "R2fuTransformClampAndSampleHardeningContractsHold + test_ros2_smoke_rviz_and_bridge_script_contracts.py"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase113Validation.cs",
+      "validation_flag": "--phase113",
+      "class": "A",
+      "base_signature": "25eba7f294b9c315d3dfcc60f72519887c3cbd3345ac4f0604b811d926f2079b",
+      "head_signature": "0f492e4665d1e085feac5197ebf1eb6d394316c06a8381e026b123e81ebfa5ef",
+      "reason": "Retain all 3 Class A assertions in Phase113Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
+      "replacement": "FoxRunSchemaInfoGenerationAndDriftGateContractsHold"
     }
   ],
   "required_behavior_runs": {
@@ -11864,7 +11959,12 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.FoxRunGenerationWritersStreamCompareAndReuseTypeLists",
       "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.ProtobufSchemaRegistryValidationTests.PublishedDescriptorSha256MatchesEmbeddedDescriptorBytes"
+      "Unity.FoxgloveSDK.UnitTests.ProtobufSchemaRegistryValidationTests.PublishedDescriptorSha256MatchesEmbeddedDescriptorBytes",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.StringSmokeBatchAcceptanceContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.Ros2BridgeHealthSidecarInspectorAndCliContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.Ros2BridgeBidirectionalAuthorityAndDuplexProbeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.R2fuTransformClampAndSampleHardeningContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.FoxRunSchemaInfoGenerationAndDriftGateContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
