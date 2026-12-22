@@ -25,6 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   refuses to start with an older DLL and logs how to rebuild it. Foxglove Cloud now receives lossy Draco point
   clouds, and messages over 100 KiB are dropped unless they are images. The
   local WebSocket connection and MCAP recordings are unchanged.
+- MCAP conformance checks now run against foxglove/mcap `d17c5956` (2026-12-21).
+  The MCAP reader and writer are unchanged.
 - The `/foxglove/topic-contracts` response schema now declares all claim fields
   and the `Live`/`Recording` scope enum, with all claim fields marked required.
 
