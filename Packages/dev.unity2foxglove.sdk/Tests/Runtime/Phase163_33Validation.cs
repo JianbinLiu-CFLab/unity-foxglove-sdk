@@ -56,7 +56,8 @@ namespace Unity.FoxgloveSDK.Tests
             var display = ExtractPythonFunction(script, "pointcloud_display");
 
             // Positive checks (163-33D) migrated to test_ros2_smoke_rviz_and_bridge_script_contracts.py.
-            Check(!display.Contains("Reliability Policy: Reliable", StringComparison.Ordinal),
+            Check(!string.IsNullOrEmpty(display)
+                  && !display.Contains("Reliability Policy: Reliable", StringComparison.Ordinal),
                 "163-33D: Phase160 RViz PointCloud2 display matches R2FU sensor-data QoS");
         }
 
