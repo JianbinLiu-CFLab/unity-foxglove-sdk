@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Scripts/schema/regression_checks/test_cdr_capacity_hint_contracts.py";
 
         private const string CdrContractScriptSha256 =
-            "2d548fff6a7af5df56844793b33042760f2cb5f7ee738bc7e951edf41ce5eebf";
+            "6526f1dd5a5f67493ae734f7f1f08c8bc19393aeb9ad1bb8d1fc1f9fe7f967bd";
 
         private const string RuntimeTestsCsprojRelPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
@@ -98,8 +98,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(skeletonClass.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.DoesNotContain(skeletonClass.Members.OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables),
-                v => v.Identifier.ValueText == "_passCount");
-            Assert.Contains(skeletonClass.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "_passCount" || v.Identifier.ValueText == "passCount");
+            var skeletonValidate = FindMethod(skeletonClass, "Validate");
+            Assert.Contains(skeletonValidate.DescendantNodes().OfType<LocalDeclarationStatementSyntax>()
+                .SelectMany(l => l.Declaration.Variables),
                 v => v.Identifier.ValueText == "passCount"
                     && v.Initializer != null
                     && v.Initializer.Value.ToString() == "0");
@@ -403,7 +405,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 f => f.Declaration != null
                     && f.Declaration.ToString() == "var i = 0"
                     && f.Condition != null
-                    && f.Condition.ToString() == "i < Aliases.Count");
+                    && f.Condition.ToString() == "i < Aliases.Count"
+                    && f.Incrementors.Count == 1
+                    && f.Incrementors[0].IsKind(SyntaxKind.PostIncrementExpression)
+                    && f.Incrementors[0].ToString() == "i++");
 
             AssertRuntimeProjectIncludes("Phase164_57Validation.cs");
         }

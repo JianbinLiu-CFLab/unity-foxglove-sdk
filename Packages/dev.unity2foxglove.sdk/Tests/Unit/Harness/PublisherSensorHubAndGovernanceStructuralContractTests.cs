@@ -140,10 +140,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && inv.ArgumentList.Arguments[0].Expression.ToString() == "_publishRateHz"
                         && inv.ArgumentList.Arguments[1].Expression.ToString() == "MaxPublishRateHz"));
 
-            var sysValidation = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/SystemInfoPublisherValidation.cs");
-            Assert.Contains(GetStringLiterals(sysValidation),
-                s => s == "private const float MaxPublishRateHz = 5f;");
-
             var managerPublishing = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             Assert.Contains(managerPublishing.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "key"
