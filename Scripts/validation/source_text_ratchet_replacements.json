@@ -2267,7 +2267,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Schemas/Ros2CdrSchemaHelperTests.cs",
-          "sha256": "fb8008055abf9660b521131609cfa2eb5c4e82e157d2d115fcf61866f479c050",
+          "sha256": "7ad22c061c05d6cb21b08ae7a7cc1f78f06541b20fcd23d497aaef681e94a211",
           "test": "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion",
           "lane": "bridge-xunit"
         },
