@@ -170,7 +170,7 @@ namespace Unity.FoxgloveSDK.RemoteGateway
             }
             catch (Exception exception) when (IsNativeStartupException(exception))
             {
-                RecordStartupFault("native binding threw " + exception.GetType().Name);
+                RecordStartupFault("native binding threw " + exception.GetType().Name + ": " + exception.Message);
             }
             finally
             {

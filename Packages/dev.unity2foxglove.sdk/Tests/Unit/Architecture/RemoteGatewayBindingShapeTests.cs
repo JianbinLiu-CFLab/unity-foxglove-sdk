@@ -100,12 +100,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Equal(0, Marshal.OffsetOf(qos, "Reliability").ToInt32());
             Assert.Equal(16, Marshal.SizeOf(stringType));
             Assert.Equal(104, Marshal.SizeOf(callbacks));
-            Assert.Equal(168, Marshal.SizeOf(options));
+            Assert.Equal(224, Marshal.SizeOf(options));
             Assert.Equal(48, Marshal.OffsetOf(options, "Capabilities").ToInt32());
             Assert.Equal(56, Marshal.OffsetOf(options, "SupportedEncodings").ToInt32());
-            Assert.Equal(136, Marshal.OffsetOf(options, "FoxgloveApiUrl").ToInt32());
-            Assert.Equal(152, Marshal.OffsetOf(options, "FoxgloveApiTimeoutSecs").ToInt32());
-            Assert.Equal(160, Marshal.OffsetOf(options, "MessageBacklogSize").ToInt32());
+            Assert.Equal(112, Marshal.OffsetOf(options, "QosClassifier").ToInt32());
+            Assert.Equal(120, Marshal.OffsetOf(options, "SuppressVideoTranscodeContext").ToInt32());
+            Assert.Equal(128, Marshal.OffsetOf(options, "SuppressVideoTranscode").ToInt32());
+            Assert.Equal(136, Marshal.OffsetOf(options, "FetchAssetContext").ToInt32());
+            Assert.Equal(144, Marshal.OffsetOf(options, "FetchAsset").ToInt32());
+            Assert.Equal(152, Marshal.OffsetOf(options, "FoxgloveApiUrl").ToInt32());
+            Assert.Equal(168, Marshal.OffsetOf(options, "FoxgloveApiTimeoutSecs").ToInt32());
+            Assert.Equal(176, Marshal.OffsetOf(options, "MessageBacklogSize").ToInt32());
+            Assert.Equal(184, Marshal.OffsetOf(options, "ParameterHandler").ToInt32());
+            Assert.Equal(192, Marshal.OffsetOf(options, "VideoEncoder").ToInt32());
+            Assert.Equal(200, Marshal.OffsetOf(options, "MaxDataTrackMessageSize").ToInt32());
+            Assert.Equal(208, Marshal.OffsetOf(options, "PointCloudCompressionContext").ToInt32());
+            Assert.Equal(216, Marshal.OffsetOf(options, "PointCloudCompression").ToInt32());
         }
 
         [Fact]

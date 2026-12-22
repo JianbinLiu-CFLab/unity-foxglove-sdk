@@ -146,7 +146,7 @@ packages resolved by that project's `Packages/manifest.json` are active.
 | --- | --- | --- |
 | Core | `dev.unity2foxglove.sdk` | Always. This is the normal and sufficient Foxglove installation. |
 | ROS2 Bridge | `dev.unity2foxglove.ros2bridge` | Loopback sidecar ROS2 publish and subscribe. It depends only on the core SDK and does not require R2FU. |
-| Remote gateway | `dev.unity2foxglove.remotegateway.win64` | Windows x64 Foxglove Cloud remote-access gateway. It depends on the core SDK. |
+| Remote gateway | `dev.unity2foxglove.remotegateway.win64` | Preview Windows x64 Foxglove Cloud remote-access gateway. It depends on the core SDK and needs a Foxglove Pro or Enterprise plan. |
 | ROS2 facade | `dev.unity2foxglove.ros2forunity` | Direct native ROS2 communication through ROS2 For Unity. It depends on the core SDK but has no runtime by itself. |
 | ROS2 runtime | One of `dev.unity2foxglove.ros2forunity.runtime.humble.win64`, `dev.unity2foxglove.ros2forunity.runtime.jazzy.win64`, or `dev.unity2foxglove.ros2forunity.runtime.lyrical.win64` | Direct native ROS2 on Windows x64. Select exactly one distro. Lyrical Fast DDS versus Zenoh is a communication-mode setting, not another package. |
 | Custom interface source | `dev.unity2foxglove.foxrun.ros2.interfaces` | Native ROS2 for generated custom FoxRun DTOs. This is a locked source and schema package, not a runtime. |
