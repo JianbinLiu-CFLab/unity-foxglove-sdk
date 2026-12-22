@@ -4,6 +4,7 @@
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ThreadPoolMinThreads>64</ThreadPoolMinThreads>
     <IsPackable>false</IsPackable>
     <IncludeRos2Bridge>true</IncludeRos2Bridge>
     <IncludeRos2ForUnityAdapter>false</IncludeRos2ForUnityAdapter>

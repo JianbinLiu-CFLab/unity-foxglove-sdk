@@ -59,11 +59,13 @@ CATEGORIES = {
     "CameraCalibration": "image",
     "CircleAnnotation": "annotation",
     "Color": "geometry",
+    "CompressedAudio": "audio",
     "CompressedImage": "image",
     "CompressedPointCloud": "point cloud",
     "CompressedVideo": "image",
     "CubePrimitive": "visualization",
     "CylinderPrimitive": "visualization",
+    "Event": "metadata",
     "FrameTransform": "transform",
     "FrameTransforms": "transform",
     "GeoJSON": "location",
@@ -255,7 +257,7 @@ def csharp_string(value: str) -> str:
 def csharp_base64_literal(value: str, indent: str) -> str:
     """Encode text as a wrapped base64 C# string literal."""
     encoded = base64.b64encode(value.encode("utf-8")).decode("ascii")
-    chunks = [encoded[i : i + 96] for i in range(0, len(encoded), 96)]
+    chunks = [encoded[i : i + 120] for i in range(0, len(encoded), 120)]
     if len(chunks) == 1:
         return csharp_string(chunks[0])
     lines = []

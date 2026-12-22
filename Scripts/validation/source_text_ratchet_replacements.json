@@ -2267,7 +2267,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Schemas/Ros2CdrSchemaHelperTests.cs",
-          "sha256": "fb8008055abf9660b521131609cfa2eb5c4e82e157d2d115fcf61866f479c050",
+          "sha256": "7ad22c061c05d6cb21b08ae7a7cc1f78f06541b20fcd23d497aaef681e94a211",
           "test": "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion",
           "lane": "bridge-xunit"
         },
@@ -3282,10 +3282,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase98Validation/VerifyAllSchemaFrameGeneration.cs",
       "validation_flag": "--phase98",
       "class": "HARNESS",
-      "base_signature": "edaeb45bc19d05bf4696e334633cb61cd5b651fc2c2cda95ba9cf4c3c4e3a220",
-      "head_signature": "a66a34d3698b0a86a0e7acc994cd12aa76c497f301d0aabfb3a7d7576c6de5db",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "a66a34d3698b0a86a0e7acc994cd12aa76c497f301d0aabfb3a7d7576c6de5db",
+      "head_signature": "dba4de1c0b14f41ae9ca8453a9b6250c8c9affd5c42670ae1ffe2cdcc8776c05",
+      "reason": "Plan 238 PR-1: bind the exact harness after the foxglove-sdk ce6d8cd4 schema sync changes the expected schema count.",
+      "replacement": "Same checks with the new schema count or the catalog constant."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase121Validation.cs",
@@ -3902,10 +3902,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs",
       "validation_flag": "--phase98",
       "class": "HARNESS",
-      "base_signature": "432ab2c524efac1532a2f12a764fb36a92553117f3eb2503ba6d4b91f56d4b76",
-      "head_signature": "f9a6d426b1b03566c42b997513a74a43621362b06e7c91fb21b9b38751e5f1a3",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "f9a6d426b1b03566c42b997513a74a43621362b06e7c91fb21b9b38751e5f1a3",
+      "head_signature": "beb70cfe0d599b66e58d76a11d43c0a6a1324f772efcb4f907dc190b2aa454bc",
+      "reason": "Plan 238 PR-1: bind the exact harness after the foxglove-sdk ce6d8cd4 schema sync changes the expected schema count.",
+      "replacement": "Same checks with the new schema count or the catalog constant."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/RemoteGatewayBoundaryValidation.cs",
@@ -5685,21 +5685,15 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_12Validation.cs",
       "validation_flag": "--phase164-12",
       "class": "C",
-      "base_signature": "3b05bf24408a51d1ebd1d1bc5bc19a093dcd44c9bb1ee5edff228522d26c4ce9",
-      "head_signature": "31c88ee3bbacef4f7c9a87d5cc81456ddb862de1850af272a098ed8be6e4097c",
-      "reason": "Retire 2 covered source predicates (12 to 10 Class C records).",
-      "replacement": "Cached schema content is reused and returned descriptor arrays have independent ownership.",
+      "base_signature": "31c88ee3bbacef4f7c9a87d5cc81456ddb862de1850af272a098ed8be6e4097c",
+      "head_signature": "5815c10fa55897887b59dea28f87f33dc8f3aef6b12084016f995dfe58f8f8aa",
+      "reason": "Plan 238 PR-1: retire the hard-coded descriptor hash text (10 to 9 Class C records) covered by a behavior test.",
+      "replacement": "PublishedDescriptorSha256MatchesEmbeddedDescriptorBytes",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/SchemaDescriptorImmutabilityTests.cs",
-          "sha256": "ee65fec87ea12333997fb741848b1cbb5ec6a4c9dc1efcc84a134ad38376d937",
-          "test": "Unity.FoxgloveSDK.UnitTests.SchemaDescriptorImmutabilityTests.ProtobufDescriptorLookupReturnsCopies",
-          "lane": "sdk-xunit"
-        },
-        {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/SchemaDescriptorImmutabilityTests.cs",
-          "sha256": "ee65fec87ea12333997fb741848b1cbb5ec6a4c9dc1efcc84a134ad38376d937",
-          "test": "Unity.FoxgloveSDK.UnitTests.SchemaDescriptorImmutabilityTests.ProtobufRegisterAllReusesCachedBase64Content",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/ProtobufSchemaRegistryValidationTests.cs",
+          "sha256": "c92f8c62cfb662b621907f8a29e412e5c0bc42d6c9ec30841f23f9b7f6441160",
+          "test": "Unity.FoxgloveSDK.UnitTests.ProtobufSchemaRegistryValidationTests.PublishedDescriptorSha256MatchesEmbeddedDescriptorBytes",
           "lane": "sdk-xunit"
         }
       ]
@@ -5708,10 +5702,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_12Validation.cs",
       "validation_flag": "--phase164-12",
       "class": "HARNESS",
-      "base_signature": "853a293ebafec02ec227538a7269b3c32f907de6fb1ad078a298dfa15e30950b",
-      "head_signature": "57b4d3e1eb067fc0b9b4a2f98aece5dcc7f8f84308f31b12d47f42882d17e7e2",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "57b4d3e1eb067fc0b9b4a2f98aece5dcc7f8f84308f31b12d47f42882d17e7e2",
+      "head_signature": "ff6f7a0a02109caa694b7578805aa84b1fc31635602ffb6d629b0ecdd4c85fcf",
+      "reason": "Plan 238 PR-1: bind the exact harness after the foxglove-sdk ce6d8cd4 schema sync changes the expected schema count.",
+      "replacement": "Same checks with the new schema count or the catalog constant."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBindingShapeTests.cs",
@@ -5734,19 +5728,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBindingShapeTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "b635c398836b4339aacb8aaade67d2851a622ec9a64085ba6236308d4bd896f3",
-      "head_signature": "e611105a07e2186cd3f2b5c1e44b3ef938837d95640ff06c1e34e3da8cf0d251",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "e611105a07e2186cd3f2b5c1e44b3ef938837d95640ff06c1e34e3da8cf0d251",
+      "head_signature": "d5d35f3bc5b97b66b516ae3620deafe46e0a3635bdbfaf4645cb4a4f63f019c9",
+      "reason": "Plan 238 PR-2: bind the exact harness after the managed layout test follows the foxglove-sdk ce6d8cd4 gateway options.",
+      "replacement": "Same layout checks with the new offsets and size, plus the added option fields."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Architecture/RemoteGatewayBindingShapeTests/MirrorSinkUsesCoreMirrorContractNotTransport.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "e95081392d4814b2ccfed48c9d9439dac16ec066daf2c438959809365d513c33",
-      "head_signature": "0310b493887acb3bb99052ad3f580455b49a70879de56d769b33e68223b277e2",
-      "reason": "Bind the exact validation harness after the covered predicates are removed.",
-      "replacement": "Only the reviewed candidate harness and retained checks are approved."
+      "base_signature": "0310b493887acb3bb99052ad3f580455b49a70879de56d769b33e68223b277e2",
+      "head_signature": "6c49ddd976683a289780b89342f9aa901f0212facc5cd7a207f3ea411167dd43",
+      "reason": "Plan 238 PR-2: bind the exact harness after the managed layout test follows the foxglove-sdk ce6d8cd4 gateway options.",
+      "replacement": "Same layout checks with the new offsets and size, plus the added option fields."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/DataTransportInspectorValidation.cs",
@@ -8431,10 +8425,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase99Validation/VerifyPhase98BoundaryAlignment.cs",
       "validation_flag": "--phase99",
       "class": "HARNESS",
-      "base_signature": "4a878843190b41b96933ba559df44cb4a47e4d6e83612b868dedc2b164fa62f8",
-      "head_signature": "13988e165d59adceb1a723258ec1c3df0db3cfb7c856726eb959d5ca81c671fd",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "13988e165d59adceb1a723258ec1c3df0db3cfb7c856726eb959d5ca81c671fd",
+      "head_signature": "2191ad19da9fa8e1e3c17844cb36ef22f026d40f1b20bf56f87feb3cf27985b7",
+      "reason": "Plan 238 PR-1: bind the exact harness after the foxglove-sdk ce6d8cd4 schema sync changes the expected schema count.",
+      "replacement": "Same checks with the new schema count or the catalog constant."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase106Validation.cs",
@@ -8548,19 +8542,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase97Validation.cs",
       "validation_flag": "--phase97",
       "class": "HARNESS",
-      "base_signature": "d81d5bd13952ed8daec326f86fd4260a1ea869ab0322b32e2d69cc7b380cc664",
-      "head_signature": "ccfa071eacc4f4d2d5c34901f7373277c203901b1fe0c7b533e9c1231ce31262",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "ccfa071eacc4f4d2d5c34901f7373277c203901b1fe0c7b533e9c1231ce31262",
+      "head_signature": "ac578f8800750e336c83c605d8cdfdab6f38be4050c89255c78790c36c2386bd",
+      "reason": "Plan 238 PR-1: bind the exact harness after the foxglove-sdk ce6d8cd4 schema sync changes the expected schema count.",
+      "replacement": "Same checks with the new schema count or the catalog constant."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase99Validation.cs",
       "validation_flag": "--phase99",
       "class": "HARNESS",
-      "base_signature": "5eb8cb835a1a0fe8d51d35cf7731701d38cd2b9237f0ca538a0699df05215f60",
-      "head_signature": "2919f4c39ed40aa0324c04fd6c8aa241bf971f433734a75f0c55a7a1b0fe4710",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "2919f4c39ed40aa0324c04fd6c8aa241bf971f433734a75f0c55a7a1b0fe4710",
+      "head_signature": "409feb153caee2380b36ef7950642bb5cee85e58677fe5a7537ae88708c9b6db",
+      "reason": "Plan 238 PR-1: bind the exact harness after the foxglove-sdk ce6d8cd4 schema sync changes the expected schema count.",
+      "replacement": "Same checks with the new schema count or the catalog constant."
     },
     {
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
@@ -11272,6 +11266,41 @@
       "head_signature": "ed1c4689fed4c2324188aa948a1ec1ad1ff7d5319dc9d079ba6f030a621742e2",
       "reason": "Retain all 5 Class A assertions in Phase163_50Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
       "replacement": "SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase90Validation.cs",
+      "validation_flag": "--phase90",
+      "class": "HARNESS",
+      "base_signature": "cba357940fa9969573f9b9a6f4c92c0f9cc3004b46c065f397ccb1312f5ed40e",
+      "head_signature": "4eb1f7b6b54065cc0dc9ea5fa01754847e4c4e48a45d1af88669fd7a86484867",
+      "reason": "Plan 238 PR-1: bind the exact harness after the foxglove-sdk ce6d8cd4 schema sync changes the expected schema count.",
+      "replacement": "Same checks with the new schema count or the catalog constant."
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase99Validation/VerifyPhase98BoundaryAlignment.cs",
+      "validation_flag": "--phase99",
+      "class": "C",
+      "base_signature": "b46f6c597bdd317bbb873dfa68f71ff84176be78008f82be6b9c1845bbceb0b6",
+      "head_signature": "94cd86348914721148a4fdafc41f16b04ba5b76900c44c19da314ca50cf775e3",
+      "reason": "Plan 238 PR-1: retire the hard-coded all-schema frame count text (10 to 9 Class C records) covered by a behavior test.",
+      "replacement": "EveryCatalogSchemaHasOneSampleThatRoundTripsThroughCdr",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Schemas/Ros2CdrSchemaHelperTests.cs",
+          "sha256": "7ad22c061c05d6cb21b08ae7a7cc1f78f06541b20fcd23d497aaef681e94a211",
+          "test": "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.EveryCatalogSchemaHasOneSampleThatRoundTripsThroughCdr",
+          "lane": "bridge-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase99Validation.cs",
+      "validation_flag": "GenerateLiveReport",
+      "class": "HELPER",
+      "base_signature": "6978e0af8d162f0a403267881a61f084fa5fd407878baf49e0b72ff4aff42334",
+      "head_signature": "476266d1c99a008a8252c94bf3631105b658ba4e606ebbb18a03bf27a9649c5a",
+      "reason": "Plan 238 PR-1: compare the sent frame count with the catalog constant in the live report.",
+      "replacement": "Same live report check bound to the schema catalog."
     }
   ],
   "required_behavior_runs": {
@@ -11834,7 +11863,8 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.FoxRunGenerationWritersStreamCompareAndReuseTypeLists",
       "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.ProtobufSchemaRegistryValidationTests.PublishedDescriptorSha256MatchesEmbeddedDescriptorBytes"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
@@ -11943,6 +11973,7 @@
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopAbandonsLateConnectCleanlyOnStopWithoutFrameFailure",
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopRetainsFilteredObjectDisposedShutdownClause",
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopTopLevelFailureGuardRecordsConnectSendAndOuterLoopFailuresCleanly",
+      "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.EveryCatalogSchemaHasOneSampleThatRoundTripsThroughCdr",
       "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion"
     ]
   }

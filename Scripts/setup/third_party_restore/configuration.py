@@ -9,7 +9,7 @@ from Scripts.smoke.foxrun.phase186_provenance.foundation import _REFERENCE_REMOT
 
 
 VENDOR_ROOTS = {
-    "third-party/foxglove-sdk": "b298c3d1649e6e5dfd77a53b12ab7c27f97c7aba",
+    "third-party/foxglove-sdk": "ce6d8cd4f8833a8a98c8f8aceff4717d10535711",
     "third-party/mcap": "c3cab6bd3ce79199e362766daec3a4689f3a0335",
     "third-party/ROS-TCP-Connector": "c27f00c6cf750d2d0564349b3039d19aa3925e7c",
     "external/ros2cs": "4252e38a5bafe6102c3f8f3dcb5cb591492ba087",

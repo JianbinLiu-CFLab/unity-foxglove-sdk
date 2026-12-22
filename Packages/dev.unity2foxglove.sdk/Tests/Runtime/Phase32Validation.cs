@@ -75,8 +75,8 @@ internal static class Phase32Validation
         var schemaRegistry = new DefaultSchemaRegistry();
         var protoRegistry = ProtobufSchemaRegistryLoader.FromDefault(schemaRegistry);
 
-        // 32B-3: Schema count matches expected (46 foxglove schemas)
-        Check(protoRegistry.Count >= 46, $"32B-3: ProtobufSchemaRegistry has {protoRegistry.Count} schemas (expected >= 46)");
+        // 32B-3: Schema count matches expected (48 foxglove schemas)
+        Check(protoRegistry.Count >= 48, $"32B-3: ProtobufSchemaRegistry has {protoRegistry.Count} schemas (expected >= 48)");
 
         // 32B-4: GetFileDescriptorSet returns valid bytes for FrameTransform
         var ftDescriptor = protoRegistry.GetFileDescriptorSet("foxglove.FrameTransform");

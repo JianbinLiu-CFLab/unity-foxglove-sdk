@@ -2,11 +2,39 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
 import unittest
 from unittest import mock
+
+
+class WorkflowFoxglovePinTests(unittest.TestCase):
+    """Keep every workflow checkout of foxglove-sdk on the commit its consumer expects."""
+
+    def test_foxglove_checkouts_match_consumer_pins(self) -> None:
+        """Schema checkouts follow the restore pin; the gateway source follows the build script."""
+        from Scripts.remotegateway import build_foxglove_c_win64 as gateway
+        from Scripts.setup.third_party_restore.configuration import VENDOR_ROOTS
+
+        expected = {
+            "third-party/foxglove-sdk": VENDOR_ROOTS["third-party/foxglove-sdk"],
+            gateway.FOXGLOVE_SOURCE_RELATIVE: gateway.EXPECTED_FOXGLOVE_COMMIT,
+        }
+        checkouts = []
+        for workflow in sorted((Path(__file__).resolve().parents[3] / ".github" / "workflows").glob("*.yml")):
+            for step in re.split(r"(?m)^\s*- (?=name:|uses:)", workflow.read_text(encoding="utf-8")):
+                if re.search(r"(?m)^\s*repository: foxglove/foxglove-sdk\s*$", step):
+                    ref = re.search(r"(?m)^\s*ref: (\S+)", step)
+                    path = re.search(r"(?m)^\s*path: (\S+)", step)
+                    self.assertIsNotNone(ref, workflow.name)
+                    self.assertIsNotNone(path, workflow.name)
+                    checkouts.append((path.group(1), ref.group(1)))
+
+        self.assertEqual(set(expected), {path for path, _ in checkouts})
+        for path, ref in checkouts:
+            self.assertEqual(expected[path], ref, path)
 
 
 class RestoreThirdPartyTests(unittest.TestCase):

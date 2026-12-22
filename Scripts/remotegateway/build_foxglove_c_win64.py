@@ -21,7 +21,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CRATE = ROOT / "third-party" / "foxglove-sdk" / "c"
+FOXGLOVE_SOURCE_RELATIVE = "third-party/foxglove-sdk-remotegateway"
+CRATE = ROOT / FOXGLOVE_SOURCE_RELATIVE / "c"
 STAGING_RELATIVE = "build/remotegateway/foxglove-c-win64"
 STAGING = ROOT / STAGING_RELATIVE
 PACKAGE_PLUGIN_RELATIVE = (
@@ -266,7 +267,7 @@ def write_manifest(target_dir: Path, env: dict[str, str], artifact_names: tuple[
         "artifact": "foxglove.dll",
         "platform": "windows-x64",
         "target": env.get("CARGO_BUILD_TARGET", TARGET_TRIPLE),
-        "source": "third-party/foxglove-sdk/c",
+        "source": f"{FOXGLOVE_SOURCE_RELATIVE}/c",
         "sourceCommit": source_commit,
         "cHeaderSha256": sha256_pinned_source(FOXGLOVE_HEADER),
         "cargoLockSha256": sha256_pinned_source(cargo_lock),

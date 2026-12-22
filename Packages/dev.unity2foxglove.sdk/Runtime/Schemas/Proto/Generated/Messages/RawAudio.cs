@@ -110,7 +110,19 @@ namespace Foxglove {
     public const int DataFieldNumber = 2;
     private pb::ByteString data_ = pb::ByteString.Empty;
     /// <summary>
-    /// Audio data. The samples in the data must be interleaved and little-endian
+    /// Raw audio data without WAV, container, or RTP headers. Samples must be interleaved. Multibyte samples must be little-endian.
+    /// 
+    /// For each `format` value, the `data` field contains audio sample data serialized as follows:
+    /// 
+    /// - `pcm-s16`:
+    ///   - Each sample is a signed 16-bit PCM value.
+    ///   - The byte length must be divisible by `2 * number_of_channels` so the block contains complete sample frames.
+    /// - `g711-alaw`:
+    ///   - Each byte is one G.711 A-law encoded sample.
+    ///   - The byte length must be divisible by `number_of_channels` so the block contains complete sample frames.
+    /// - `g711-ulaw`:
+    ///   - Each byte is one G.711 mu-law encoded sample.
+    ///   - The byte length must be divisible by `number_of_channels` so the block contains complete sample frames.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -125,7 +137,7 @@ namespace Foxglove {
     public const int FormatFieldNumber = 3;
     private string format_ = "";
     /// <summary>
-    /// Audio format. Only 'pcm-s16' is currently supported
+    /// Format of the audio data. See the `data` field description for supported values. Consumers may support a subset of these formats.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -140,7 +152,7 @@ namespace Foxglove {
     public const int SampleRateFieldNumber = 4;
     private uint sampleRate_;
     /// <summary>
-    /// Sample rate in Hz
+    /// Sample rate in Hz. This must be greater than zero.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -155,7 +167,7 @@ namespace Foxglove {
     public const int NumberOfChannelsFieldNumber = 5;
     private uint numberOfChannels_;
     /// <summary>
-    /// Number of channels in the audio block
+    /// Number of channels in the audio block. This must be greater than zero.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
