@@ -294,8 +294,37 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToList();
             Assert.Single(contentionCalls);
             Assert.Equal("Debug.Log", contentionCalls[0].Expression.ToString());
-            Assert.Contains("topic='{context.Topic}'", contentionCalls[0].ArgumentList.ToString(), StringComparison.Ordinal);
-            Assert.Contains("schema='{context.SchemaName}'", contentionCalls[0].ArgumentList.ToString(), StringComparison.Ordinal);
+            var contentionInterpolations = contentionCalls[0].ArgumentList
+                .DescendantNodes()
+                .OfType<InterpolatedStringExpressionSyntax>()
+                .ToList();
+            Assert.Contains(contentionInterpolations, expr =>
+                HasInterpolatedField(expr, "topic='", "context.Topic", "'"));
+            Assert.Contains(contentionInterpolations, expr =>
+                HasInterpolatedField(expr, "schema='", "context.SchemaName", "'"));
+        }
+
+        private static bool HasInterpolatedField(
+            InterpolatedStringExpressionSyntax expr,
+            string precedingSuffix,
+            string expressionText,
+            string followingPrefix)
+        {
+            var contents = expr.Contents;
+            for (var i = 1; i + 1 < contents.Count; i++)
+            {
+                if (contents[i - 1] is InterpolatedStringTextSyntax before
+                    && contents[i] is InterpolationSyntax interp
+                    && contents[i + 1] is InterpolatedStringTextSyntax after
+                    && before.TextToken.ValueText.EndsWith(precedingSuffix, StringComparison.Ordinal)
+                    && interp.Expression.ToString() == expressionText
+                    && after.TextToken.ValueText.StartsWith(followingPrefix, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
