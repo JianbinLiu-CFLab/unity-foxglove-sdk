@@ -16,7 +16,7 @@ class RemoteGatewayBuildProvenanceTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             source, header = self._create_source_fixture(root)
-            release = root / "target/release"
+            release = root / "target/x86_64-pc-windows-msvc/release"
             release.mkdir(parents=True)
             (release / "foxglove.dll").write_bytes(b"dll")
             staging = root / "staging"

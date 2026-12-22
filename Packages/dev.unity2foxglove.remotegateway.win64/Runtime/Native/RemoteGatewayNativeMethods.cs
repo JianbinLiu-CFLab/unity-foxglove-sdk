@@ -120,12 +120,19 @@ namespace Unity.FoxgloveSDK.RemoteGateway.Native
             public SinkChannelFilterCallback SinkChannelFilter;
             public IntPtr QosClassifierContext;
             public QosClassifierCallback QosClassifier;
+            public IntPtr SuppressVideoTranscodeContext;
+            public IntPtr SuppressVideoTranscode;
             public IntPtr FetchAssetContext;
             public FetchAssetCallback FetchAsset;
             public FoxgloveString FoxgloveApiUrl;
-            // Optional pointer-sized C ABI fields: IntPtr.Zero means "use the native default".
+            // Optional C ABI fields: zero means "use the native default".
             public IntPtr FoxgloveApiTimeoutSecs;
-            public IntPtr MessageBacklogSize;
+            public UIntPtr MessageBacklogSize;
+            public IntPtr ParameterHandler;
+            public byte VideoEncoder;
+            public UIntPtr MaxDataTrackMessageSize;
+            public IntPtr PointCloudCompressionContext;
+            public IntPtr PointCloudCompression;
         }
 
         [StructLayout(LayoutKind.Sequential)]

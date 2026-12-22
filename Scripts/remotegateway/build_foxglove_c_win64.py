@@ -40,9 +40,9 @@ PDB_ARTIFACT = "foxglove.pdb"
 ALLOWED_ARTIFACTS = frozenset((*APPROVED_ARTIFACTS, PDB_ARTIFACT))
 TARGET_TRIPLE = "x86_64-pc-windows-msvc"
 NATIVE_LOCK_WAIT_SECONDS = 30.0
-EXPECTED_FOXGLOVE_COMMIT = "b298c3d1649e6e5dfd77a53b12ab7c27f97c7aba"
-EXPECTED_FOXGLOVE_HEADER_SHA256 = "2de697436f8d561ed37dfda9bb5933ed98be88e43bbbcf51aa8ac68425a2690d"
-EXPECTED_FOXGLOVE_CARGO_LOCK_SHA256 = "e3780e30521aadc30035464aabf7d2206c572fea6559155f7e3c6ded33816bc4"
+EXPECTED_FOXGLOVE_COMMIT = "ce6d8cd4f8833a8a98c8f8aceff4717d10535711"
+EXPECTED_FOXGLOVE_HEADER_SHA256 = "cfb733bd2b8dd9aaad9abaeb7fc3b558bb7f25c6bcd4066dcc2263de59440605"
+EXPECTED_FOXGLOVE_CARGO_LOCK_SHA256 = "3ad70d13abbde8293e9ed31b94fd40e96cf44b4e3f851477f8470735dd09e7e9"
 FOXGLOVE_ROOT = CRATE.parent
 FOXGLOVE_HEADER = CRATE / "include" / "foxglove-c" / "foxglove-c.h"
 
@@ -93,12 +93,12 @@ def run(command: list[str], *, cwd: Path, env: dict[str, str]) -> None:
 
 
 def sha256(path: Path) -> str:
-    """Compute an uppercase SHA-256 digest for a file."""
+    """Compute a SHA-256 digest for a file."""
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
-    return digest.hexdigest().upper()
+    return digest.hexdigest()
 
 
 def sha256_pinned_source(path: Path) -> str:
@@ -115,7 +115,7 @@ def sha256_pinned_source(path: Path) -> str:
         check=True,
         capture_output=True,
     )
-    return hashlib.sha256(completed.stdout).hexdigest().upper()
+    return hashlib.sha256(completed.stdout).hexdigest()
 
 
 def foxglove_source_revision() -> str:
@@ -205,9 +205,14 @@ def selected_artifacts(include_pdb: bool) -> tuple[str, ...]:
     return APPROVED_ARTIFACTS + ((PDB_ARTIFACT,) if include_pdb else ())
 
 
+def release_dir(target_dir: Path) -> Path:
+    """Return the Cargo output directory for the pinned target triple."""
+    return target_dir / TARGET_TRIPLE / "release"
+
+
 def ensure_fresh_artifacts(target_dir: Path, artifact_names: tuple[str, ...], started_at: float) -> None:
     """Reject successful Cargo exits that leave stale artifacts in place."""
-    release = target_dir / "release"
+    release = release_dir(target_dir)
     for name in artifact_names:
         artifact = release / name
         if not artifact.is_file():
@@ -244,7 +249,7 @@ def native_build_lock():
 
 def write_manifest(target_dir: Path, env: dict[str, str], artifact_names: tuple[str, ...]) -> Path:
     """Write reviewed native artifact metadata into the staging directory."""
-    dll = target_dir / "release" / "foxglove.dll"
+    dll = release_dir(target_dir) / "foxglove.dll"
     if not dll.is_file():
         raise FileNotFoundError(dll)
     source_commit = foxglove_source_revision()
@@ -255,7 +260,7 @@ def write_manifest(target_dir: Path, env: dict[str, str], artifact_names: tuple[
         raise FileNotFoundError(FOXGLOVE_HEADER)
     artifacts = {}
     for name in artifact_names:
-        artifact = target_dir / "release" / name
+        artifact = release_dir(target_dir) / name
         if not artifact.is_file():
             raise FileNotFoundError(f"Missing selected artifact: {artifact}")
         artifacts[name] = {
@@ -330,7 +335,7 @@ def copy_approved_artifacts(
         if stale.is_file():
             stale.unlink()
     for name in artifact_names:
-        source = target_dir / "release" / name
+        source = release_dir(target_dir) / name
         if source.is_file():
             destination = PACKAGE_PLUGIN_DIR / name
             temporary_destination = destination.with_suffix(destination.suffix + ".tmp")

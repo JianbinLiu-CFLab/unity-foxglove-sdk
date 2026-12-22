@@ -24,7 +24,7 @@ class RemoteGatewayArtifactCopyTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             target = root / "target"
-            release = target / "release"
+            release = self.build.release_dir(target)
             package = root / "package"
             release.mkdir(parents=True)
             (release / "unreviewed.dll").write_bytes(b"unreviewed")
@@ -44,7 +44,7 @@ class RemoteGatewayArtifactCopyTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             target = root / "target"
-            release = target / "release"
+            release = self.build.release_dir(target)
             package = root / "package"
             release.mkdir(parents=True)
             package.mkdir()
@@ -67,7 +67,7 @@ class RemoteGatewayArtifactCopyTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             target = root / "target"
-            release = target / "release"
+            release = self.build.release_dir(target)
             package = root / "package"
             release.mkdir(parents=True)
             package.mkdir()
@@ -101,7 +101,7 @@ class RemoteGatewayArtifactCopyTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             source, header = self._create_source_fixture(root)
-            release = root / "target/release"
+            release = root / "target/x86_64-pc-windows-msvc/release"
             release.mkdir(parents=True)
             (release / "foxglove.dll").write_bytes(b"dll")
             staging = root / "staging"
@@ -142,7 +142,7 @@ class RemoteGatewayArtifactCopyTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             source, header = self._create_source_fixture(root)
-            release = root / "target/release"
+            release = root / "target/x86_64-pc-windows-msvc/release"
             release.mkdir(parents=True)
             (release / "foxglove.dll").write_bytes(b"dll")
             environment = {
@@ -192,7 +192,7 @@ class RemoteGatewayArtifactCopyTests:
     def test_stale_selected_artifact_is_rejected(self) -> None:
         """A successful no-op Cargo build cannot publish an older DLL."""
         with tempfile.TemporaryDirectory() as temp:
-            release = Path(temp) / "release"
+            release = self.build.release_dir(Path(temp))
             release.mkdir(parents=True)
             artifact = release / "foxglove.dll"
             artifact.write_bytes(b"stale")
@@ -203,7 +203,7 @@ class RemoteGatewayArtifactCopyTests:
         """Promotion verifies source and destination bytes against the manifest."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            release = root / "target/release"
+            release = root / "target/x86_64-pc-windows-msvc/release"
             package = root / "package"
             release.mkdir(parents=True)
             package.mkdir()
