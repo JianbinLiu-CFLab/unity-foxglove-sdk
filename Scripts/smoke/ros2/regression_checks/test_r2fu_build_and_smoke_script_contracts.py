@@ -477,6 +477,7 @@ class R2fuBuildAndSmokeScriptContractTests(unittest.TestCase):
                 isinstance(n, ast.AnnAssign)
                 and isinstance(n.target, ast.Name)
                 and n.target.id == "_QT_PLUGIN_PATH_CACHE"
+                and ast.unparse(n.annotation) == "dict[pathlib.Path, pathlib.Path | None]"
                 and n.value is not None
                 and isinstance(n.value, ast.Dict)
                 and not n.value.keys
