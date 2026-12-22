@@ -55,17 +55,12 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(!server.Contains("TimeSpan.FromSeconds(2)", StringComparison.Ordinal),
                 "140-11B-1: remote MCAP HTTP dispose no longer waits two seconds on shutdown");
-            Check(server.Contains("TimeSpan.FromMilliseconds(50)", StringComparison.Ordinal),
-                "140-11B-2: remote MCAP HTTP dispose uses a short main-thread-safe wait");
+            // 140-11B-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
         }
 
         private static void RemoteFileServerWarnsWhenCorsIsTokenless()
         {
-            var options = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpOptions.cs");
-
-            Check(options.Contains("wildcard CORS", StringComparison.Ordinal)
-                  && options.Contains("loopback MCAP", StringComparison.Ordinal),
-                "140-11C-2: RequiredBearerToken XML doc documents the tokenless wildcard-CORS risk");
+            // 140-11C-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
         }
 
         private static void DataLoaderStreamConstructorRejectsNullStream()
@@ -78,22 +73,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RemoteHostDocumentsWindowsAclBoundary()
         {
-            var options = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpOptions.cs");
-
-            Check(options.Contains("http.sys URL ACL", StringComparison.Ordinal)
-                  && options.Contains("non-loopback", StringComparison.Ordinal),
-                "140-11F-1: Host option documents the Windows non-loopback ACL boundary");
+            // 140-11F-1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
         }
 
         private static void DecodeRegistryResetsDiagnosticsForNoDomainReload()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
-
-            Check(registry.Contains("RuntimeInitializeOnLoadMethod", StringComparison.Ordinal)
-                  && registry.Contains("FactoryDiagnostics.Clear()", StringComparison.Ordinal),
-                "140-11G-1: decoder factory diagnostics reset across no-domain-reload Play Mode starts");
-            Check(registry.Contains("BuiltInFactories = CreateBuiltInFactoriesLazy()", StringComparison.Ordinal),
-                "140-11G-2: decoder registry refreshes built-in factory cache on Unity runtime reload");
+            // 140-11G-1 and 140-11G-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
         }
 
         private static void DecodeRegistryAvoidsDiscardedRawPayload()
@@ -108,58 +93,36 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var router = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs");
             var copy = PhaseValidationSourceHelpers.SourceMethodContaining(router, "CopyAndCloseAsync", "ArrayPool<byte>.Shared.Rent");
-            Check(copy.Contains("ArrayPool<byte>.Shared.Rent", StringComparison.Ordinal)
-                  && copy.Contains("ArrayPool<byte>.Shared.Return", StringComparison.Ordinal)
-                  && !copy.Contains("new byte[81920]", StringComparison.Ordinal),
+            Check(!copy.Contains("new byte[81920]", StringComparison.Ordinal),
                 "140-11I-2: ranged HTTP copies reuse an ArrayPool buffer");
         }
 
         private static void RemoteManifestCachesSerializedBytes()
         {
-            var dataSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
             var router = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs");
-            Check(dataSource.Contains("_cachedManifestBytes", StringComparison.Ordinal)
-                  && dataSource.Contains("GetManifestBytes(", StringComparison.Ordinal)
-                  && router.Contains("_source.GetManifestBytes(", StringComparison.Ordinal)
-                  && !router.Contains("RemoteMcapOfficialManifestSerializer.Serialize(manifest.Manifest)", StringComparison.Ordinal),
+            // Positive 140-11I-3 checks migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
+            Check(!router.Contains("RemoteMcapOfficialManifestSerializer.Serialize(manifest.Manifest)", StringComparison.Ordinal),
                 "140-11I-3: HTTP manifest responses reuse serialized bytes from the data source cache");
         }
 
         private static void DataLoaderUsesSharedEmptyArrays()
         {
-            var files = new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoaderMessage.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoaderSchema.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodedDataLoaderTypes.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapManifestMapper.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapModels.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/DataLoader/McapFoxgloveProtobufDecoderFactory.cs"
-            };
-
-            for (var i = 0; i < files.Length; i++)
-                Check(!ReadRepoText(files[i]).Contains("new byte[0]", StringComparison.Ordinal),
-                    "140-11I-4: " + Path.GetFileName(files[i]) + " uses shared empty byte arrays");
+            // 140-11I-4 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
         }
 
         private static void NoMatchQueriesUseSharedEmptyResults()
         {
             var loader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            Check(loader.Contains("return Array.Empty<McapDataLoaderMessage>();", StringComparison.Ordinal)
-                  && !loader.Contains("return new List<McapDataLoaderMessage>();", StringComparison.Ordinal),
+            // Positive 140-11I-5 check migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
+            Check(!loader.Contains("return new List<McapDataLoaderMessage>();", StringComparison.Ordinal),
                 "140-11I-5: no-match DataLoader queries return shared empty results");
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("Phase140_11Validation.cs", StringComparison.Ordinal),
-                "140-11H-1: test project compiles Phase140_11Validation");
+            // 140-11H-1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
             Check(registry.Contains("--phase140-11", StringComparison.Ordinal)
                   && registry.Contains("Phase140_11Validation.Validate", StringComparison.Ordinal),
                 "140-11H-2: validation registry exposes --phase140-11");

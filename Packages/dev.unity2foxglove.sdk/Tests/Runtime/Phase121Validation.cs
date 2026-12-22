@@ -65,95 +65,31 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("--phase121", StringComparison.Ordinal)
                   && registry.Contains("--phase121-conformance", StringComparison.Ordinal)
                   && registry.Contains("Phase121Validation.Validate", StringComparison.Ordinal)
                   && registry.Contains("Phase121Validation.ValidateConformance", StringComparison.Ordinal),
                 "121-A1: PhaseValidationRegistry wires --phase121 and --phase121-conformance");
-            Check(project.Contains("Phase121Validation.cs", StringComparison.Ordinal),
-                "121-A2: runtime test project compiles Phase121Validation");
+            // 121-A2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.McapConformanceConsoleAndWrapperContractsHold.
         }
 
         private static void VerifyConformanceConsole()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj");
-            Check(project.Contains("Microsoft.NET.Sdk", StringComparison.Ordinal)
-                  && project.Contains("Newtonsoft.Json", StringComparison.Ordinal)
-                  && project.Contains("ZstdSharp.Port", StringComparison.Ordinal),
-                "121-B1: C# conformance console project exists with required runtime dependencies");
-
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/Program.cs");
-            foreach (var required in new[] { "read-streamed", "read-indexed", "write" })
-            {
-                Check(program.Contains(required, StringComparison.Ordinal),
-                    "121-B2: conformance console exposes mode " + required);
-            }
-
-            var json = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceJson.cs");
-            foreach (var required in new[] { "\"records\"", "\"schemas\"", "\"channels\"", "\"messages\"", "\"statistics\"", "Field", "ByteArray" })
-            {
-                Check(json.Contains(required, StringComparison.Ordinal),
-                    "121-B3: JSON normalization contains " + required);
-            }
-
-            var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceReader.cs");
-            foreach (var required in new[] { "ReadStreamed", "ReadIndexed", "MessageIndex", "SummaryOffset", "McapIndexedReader", "McapSequentialReadLimits" })
-            {
-                Check(reader.Contains(required, StringComparison.Ordinal),
-                    "121-B4: reader normalization contains " + required);
-            }
-
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceWriter.cs");
-            Check(writer.Contains("UseChunking", StringComparison.Ordinal)
-                  && writer.Contains("Unsupported", StringComparison.Ordinal),
-                "121-B5: writer command exposes Phase 122 feature mapping with explicit unsupported exits");
+            // 121-B1..B5 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.McapConformanceConsoleAndWrapperContractsHold.
         }
 
         private static void VerifyHarnessOverlay()
         {
             var script = ReadRepoText("Scripts/mcap/conformance/run_phase121_conformance.py");
-            foreach (var required in new[]
-            {
-                "OFFICIAL_REPOSITORY_URL",
-                "prepare_official_checkout",
-                "prepare_data_directory",
-                "build/mcap-conformance",
-                "--report-path",
-                "phase121-conformance-report.json",
-                "externalToolingStatus",
-                "EXPECTED_OBSERVED_COMMIT",
-                "write_skipped_report",
-                "Scripts/mcap/conformance/csharp-runners"
-            })
-            {
-                Check(script.Contains(required, StringComparison.Ordinal),
-                    "121-C1: conformance wrapper contains " + required);
-            }
-
+            // 121-C1 and 121-C4 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.McapConformanceConsoleAndWrapperContractsHold.
             Check(!script.Contains("third-party/mcap/regression_checks/conformance/scripts/run-tests/runners/index.ts", StringComparison.Ordinal),
                 "121-C3: wrapper does not require editing tracked upstream runner index in place");
-            Check(script.Contains("git", StringComparison.Ordinal)
-                  && script.Contains("--depth", StringComparison.Ordinal)
-                  && script.Contains("EXPECTED_OBSERVED_COMMIT", StringComparison.Ordinal),
-                "121-C4: wrapper bootstraps the exact public official implementation in build output");
         }
 
         private static void VerifyReportContract()
         {
-            var script = ReadRepoText("Scripts/mcap/conformance/run_phase121_conformance.py");
             var observedCommit = ExpectedObservedCommit();
-            foreach (var required in new[]
-            {
-                "externalToolingStatus",
-                "phase121-conformance-report.json",
-                "write_skipped_report",
-                "EXPECTED_OBSERVED_COMMIT"
-            })
-            {
-                Check(script.Contains(required, StringComparison.Ordinal),
-                    "121-D1: conformance wrapper records " + required);
-            }
+            // 121-D1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.McapConformanceConsoleAndWrapperContractsHold.
             Check(observedCommit.Length == 40 && observedCommit.All(IsLowerHex),
                 "121-D1b: conformance wrapper pins a lowercase 40-character commit hash");
         }
