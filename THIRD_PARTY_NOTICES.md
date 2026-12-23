@@ -407,8 +407,8 @@ limitations under the License.
 
 - **Gooey**: https://github.com/chriskiehl/Gooey (MIT), version 1.0.8.2, Copyright (c) 2013-2017 Chris
 - **wxPython**: https://github.com/wxWidgets/Phoenix (wxWindows Library Licence: LGPL-2.0-or-later with an exception for binary distribution), version 4.4.0
-- **Usage**: Selected for the planned window of the dataset converter under `Tools/ros2_datasets/`. Gooey builds the window from command-line arguments and draws it with wxPython. They are developer tool dependencies; the Unity packages do not use them.
-- **Distribution**: Unity2Foxglove does not bundle or redistribute Gooey, wxPython or their dependencies.
+- **Usage**: The window of the dataset converter, `Tools/ros2_datasets/bag_converter_gui.py`, uses Gooey, which builds the window from command-line arguments and draws it with wxPython. They are developer tool dependencies; the Unity packages do not use them.
+- **Distribution**: Unity2Foxglove does not bundle or redistribute Gooey, wxPython or their dependencies. Users install them from PyPI with `Tools/ros2_datasets/requirements-gui.txt`.
 
 ---
 

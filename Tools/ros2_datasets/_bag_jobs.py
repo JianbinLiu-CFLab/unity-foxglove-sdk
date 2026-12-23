@@ -74,6 +74,8 @@ def convert_file(
         raise ConversionError(f"{source} already has this format")
     name = source.stem if source_format == ROS1 else source.parent.name
     output = folder.resolve() / (f"{name}.bag" if target == ROS1 else name)
+    if output == source.parent:
+        raise ConversionError(f"{output} is the source itself; save the new bag in another folder")
     if output.exists():
         raise ConversionError(f"{output} already exists; choose another folder or delete it first")
     try:

@@ -260,6 +260,11 @@ class RejectionTests(BagJobTestCase):
                 self.convert(source, target)
                 self.assert_rejected("already exists", source, target)
 
+    def test_nobody_is_told_to_delete_the_source(self):
+        source = self.ros2_bag("mcap")
+        self.results = source.parent.parent
+        self.assert_rejected("is the source itself; save", source, "sqlite3")
+
     def test_files_that_are_not_bags_are_rejected(self):
         self.assert_rejected("does not exist", self.sources / "missing.bag", "mcap")
         self.assert_rejected("does not exist", self.sources / "missing.mcap", "bag")

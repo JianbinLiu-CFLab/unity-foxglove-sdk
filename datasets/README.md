@@ -11,7 +11,7 @@ Git tracks only this README. Everything else in this folder is ignored.
 | --- | --- |
 | ROS 1 `.bag` file | Convert it once (see [Convert a ROS 1 Bag](#convert-a-ros-1-bag)) |
 | ROS 2 bag folder with `.mcap` | Use it as is |
-| ROS 2 bag folder with `.db3` | Convert it to `.mcap` with the official `ros2 bag convert` command |
+| ROS 2 bag folder with `.db3` | Use it as is, or [convert it to `.mcap`](../Tools/ros2_datasets/README.md#use-the-window) |
 
 Keep the original files and the converted bags apart. Create the folders you
 need:

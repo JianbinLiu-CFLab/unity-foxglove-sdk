@@ -1,0 +1,145 @@
+# Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+# SPDX-License-Identifier: Apache-2.0
+
+"""Tests for the fixes to Gooey; they need Gooey but no display."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import bag_converter_gui as gui
+
+STOP_FILE = "U2F_TEST_STOP_FILE"
+
+
+@unittest.skipUnless(importlib.util.find_spec("gooey"), "Gooey is not installed")
+class GooeyWindowTests(unittest.TestCase):
+    def setUp(self):
+        import _gooey_window
+        from gooey.gui import cli, events, formatters, processor
+
+        self.window, self.cli, self.formatters = _gooey_window, cli, formatters
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        controller, self.last_event = processor.ProcessController, events.EXECUTION_COMPLETE
+        for patch in (
+            mock.patch.dict(os.environ),
+            mock.patch.object(controller, "run", controller.run),
+            mock.patch.object(controller, "stop", controller.stop),
+            mock.patch.object(controller, "_forward_stdout", controller._forward_stdout),
+            mock.patch.object(formatters, "quote", formatters.quote),
+            mock.patch.object(processor.pub, "send_message", self.receive),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.text, self.progress, self.complete = "", [], False
+        self.window.fix_process_control(STOP_FILE)
+        self.new_controller = lambda: controller(r"^progress: (\d+)%", None, True, "utf-8", os.name != "nt")
+
+    def receive(self, event, **values):
+        self.text += values.get("msg", "")
+        if values.get("progress") is not None:
+            self.progress.append(values["progress"])
+        self.complete |= event == self.last_event
+
+    def start(self, code: str, *arguments: str):
+        script = self.root / "a script.py"
+        script.write_text(code, encoding="utf-8")
+        target = self.window.window_options(script)["target"]
+        controller = self.new_controller()
+        controller.run(self.cli.buildCliString(target, "page", [], arguments, suppress_gooey_flag=True))
+        self.addCleanup(controller.stop)
+        return controller
+
+    def wait_until(self, condition):
+        deadline = time.monotonic() + 10
+        while not condition():
+            self.assertLess(time.monotonic(), deadline, self.text)
+            time.sleep(0.02)
+
+    def test_the_form_has_both_pages_and_the_defaults(self):
+        from gooey import GooeyParser
+        from gooey.python_bindings import config_generator
+
+        roots = ["C:\\ros2_humble\\ros2-windows", "C:\\ros2_jazzy\\ros2-windows"]
+        with (
+            mock.patch.object(gui, "PLAYBACK", True),
+            mock.patch.object(gui, "installed_ros2", return_value=roots),
+            mock.patch.dict(os.environ),
+        ):
+            os.environ.pop("U2F_DATASET_ROOT", None)
+            parser = gui.build_parser(GooeyParser())
+            spec = config_generator.create_from_parser(
+                parser, "gui.py", **self.window.window_options(Path("gui.py"))
+            )
+        json.dumps(spec)
+        fields = {
+            item["data"]["display_name"]: item
+            for page in spec["widgets"].values()
+            for group in page["contents"]
+            for item in group["items"]
+        }
+        self.assertEqual(
+            list(fields),
+            ["Source", "Convert to", "Save in", "Images", "ROS 2 bag", "ROS 2 installation", "Repeat"],
+        )
+        self.assertEqual(fields["Source"]["type"], "FileChooser")
+        self.assertEqual(fields["Save in"]["data"]["default"], str(Path("datasets/mcap")))
+        self.assertEqual(fields["Convert to"]["data"]["choices"], list(gui.TARGETS))
+        self.assertEqual(fields["ROS 2 installation"]["data"]["default"], roots[1])
+
+    def test_every_value_of_the_form_reaches_the_program(self):
+        values = ["D:\\", "D:\\my data\\", "/a b/100%PATH%/x&y/$HOME", "it's", "\u6570\u636e/\u00e4.bag"]
+        arguments = [
+            self.formatters.general({"commands": ["--value"], "nargs": ""}, value) for value in values
+        ]
+        self.start("import json, sys; print(json.dumps(sys.argv[1:]))", *arguments)
+        self.wait_until(lambda: self.complete)
+        self.assertEqual(json.loads(self.text), ["page", *(x for v in values for x in ("--value", v))])
+
+    def test_stop_lets_the_program_finish_its_work(self):
+        code = f"""
+import os, pathlib, time
+print("progress: 5%", flush=True)
+while not os.path.exists(os.environ[{STOP_FILE!r}]):
+    time.sleep(0.01)
+print("cleaned up")
+raise SystemExit(1)
+"""
+        for _ in range(2):
+            self.text, self.progress, self.complete = "", [], False
+            controller = self.start(code)
+            self.wait_until(lambda: self.progress)
+            self.assertTrue(controller.running())
+            controller.stop()
+            self.wait_until(lambda: self.complete)
+            self.assertEqual((self.text.strip(), self.progress), ("cleaned up", [5.0]))
+            self.assertTrue(controller.wasForcefullyStopped)
+            self.assertFalse(controller.was_success())
+
+    def test_a_program_that_ignores_stop_is_killed(self):
+        controller = self.start("import time; print('progress: 5%', flush=True); time.sleep(60)")
+        self.wait_until(lambda: self.progress)
+        with mock.patch.object(self.window, "STOP_SECONDS", 0.3):
+            controller.stop()
+        self.wait_until(lambda: not controller.running())
+
+    def test_output_that_is_not_utf8_does_not_end_the_log(self):
+        self.start("import sys; sys.stdout.buffer.write(b'a \\xc4\\xe3 b\\nlast\\n')")
+        self.wait_until(lambda: self.complete)
+        self.assertIn("last", self.text)
+
+
+if __name__ == "__main__":
+    unittest.main()

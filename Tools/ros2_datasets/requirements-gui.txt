@@ -1,0 +1,3 @@
+-r requirements.txt
+Gooey==1.0.8.2
+wxPython==4.4.0
