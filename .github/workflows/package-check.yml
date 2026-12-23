@@ -107,3 +107,14 @@ jobs:
           python3 Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro jazzy --require-rmw rmw_fastrtps_cpp
           python3 Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_fastrtps_cpp
           python3 Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_zenoh_cpp
+
+      - name: Set up Python for the dataset tools
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dataset tool dependencies
+        run: python3 -m pip install --disable-pip-version-check --no-input -r Tools/ros2_datasets/requirements.txt
+
+      - name: Test ROS 2 dataset tools
+        run: python3 -m unittest discover -s Tools/ros2_datasets/tests -t Tools/ros2_datasets -v

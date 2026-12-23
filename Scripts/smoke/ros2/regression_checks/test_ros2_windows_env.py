@@ -304,6 +304,23 @@ class Ros2WindowsEnvTests(unittest.TestCase):
             self.assertIsNotNone(captured_stdout)
             self.assertTrue(captured_stdout.closed)
 
+    def test_launch_rviz_passes_extra_arguments_after_the_config(self) -> None:
+        """Callers can give RViz2 ROS arguments such as simulated time."""
+        with tempfile.TemporaryDirectory() as temp:
+            ros2_root = Path(temp) / "ros2_jazzy"
+            rviz_exe = ros2_root / "bin" / "rviz2.exe"
+            rviz_exe.parent.mkdir(parents=True)
+            rviz_exe.write_bytes(b"")
+            config = Path(temp) / "view.rviz"
+            config.write_text("Visualization Manager: {}\n", encoding="utf-8")
+            extra = ("--ros-args", "-p", "use_sim_time:=true")
+            with mock.patch.object(ros2env.subprocess, "Popen") as popen:
+                ros2env.launch_rviz(
+                    ros2_root, config, {}, "test", startup_check_seconds=0.0, extra_args=extra
+                )
+
+            self.assertEqual([str(rviz_exe), "-d", str(config), *extra], popen.call_args.args[0])
+
     def test_launch_rviz_registers_process_before_startup_checks(self) -> None:
         """A startup-check failure must leave RViz available to cleanup."""
         class FakeProcess:

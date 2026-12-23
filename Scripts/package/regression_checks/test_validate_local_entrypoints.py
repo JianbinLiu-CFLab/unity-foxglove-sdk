@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -44,6 +46,25 @@ class LocalEntrypointValidationTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(RuntimeError, "git executable"):
                 validator.git_grep_failures("label", re.compile("pattern"))
+
+    def test_dataset_tools_are_scanned_for_machine_local_paths(self) -> None:
+        """A hard-coded ROS2 root in the dataset tools must be reported."""
+        validator = load_module(
+            "validate_local_entrypoints_dataset_tools_under_test",
+            VALIDATOR_PATH,
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder)
+            tool = repo / "Tools" / "ros2_datasets" / "tests" / "tool.py"
+            tool.parent.mkdir(parents=True)
+            tool.write_text('ROOT = "C:/ros2_jazzy/ros2-windows"\n', encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "add", "."], cwd=repo, check=True)
+            label, pattern = validator.FORBIDDEN_PATTERNS[0]
+            with mock.patch.object(validator, "REPO_ROOT", repo):
+                failures = validator.git_grep_failures(label, pattern)
+        self.assertEqual(1, len(failures))
+        self.assertIn("Tools/ros2_datasets/tests/tool.py", failures[0])
 
     def test_pipe_retention_is_bounded_and_owned_tree_is_terminated(self) -> None:
         """A descendant-held pipe must become a bounded validation failure."""

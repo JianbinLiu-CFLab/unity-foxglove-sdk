@@ -53,6 +53,12 @@ ros2-windows/*
 !ros2-windows/
 !ros2-windows/README.md
 
+# Local recorded sensor data. Bags and converted outputs are large and stay on
+# the workstation; only the directory README is tracked.
+datasets/*
+!datasets/
+!datasets/README.md
+
 # ISG generated source files are rebuilt before IL2CPP/CI builds
 Unity2Foxglove/Assets/Scripts/Generated/*
 Unity2Foxglove/Assets/Scripts/Generated.meta
