@@ -394,5 +394,74 @@ namespace Unity.FoxgloveSDK.Components
             _replayState.LivePublishersDisabled = false;
             Debug.Log("[Foxglove] Restored live publishers");
         }
+
+        /// <summary>
+        /// Applies the Inspector profiler toggle before runtime work starts.
+        /// </summary>
+        private void ConfigureProfiler()
+        {
+            if (_profilingEnabled)
+            {
+                FoxgloveProfiler.SetGlobal(this, UnityProfilerAdapter.Instance);
+                return;
+            }
+
+            FoxgloveProfiler.ResetGlobal(this);
+        }
+
+        /// <summary>
+        /// Absolute path to the Unity project root that contains the Assets directory.
+        /// </summary>
+        private static string ProjectRoot => System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, ".."));
+
+        /// <summary>
+        /// Resolves a project-relative path against <see cref="ProjectRoot"/>.
+        /// </summary>
+        /// <param name="path">Absolute path, project-relative path, or an empty path.</param>
+        /// <returns>The original absolute/empty path, or an absolute project-root path.</returns>
+        private static string ResolveProjectPath(string path)
+        {
+            if (string.IsNullOrEmpty(path) || System.IO.Path.IsPathRooted(path))
+            {
+                return path;
+            }
+
+            return System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectRoot, path));
+        }
+
+        /// <summary>
+        /// Captures the first observed runtime output-mode state.
+        /// </summary>
+        private void InitializeOutputModeWatchers()
+        {
+            _connectionState.LastFoxgloveOutputEnabled = _foxgloveOutputEnabled;
+            _connectionState.OutputModeWatchInitialized = true;
+        }
+
+        /// <summary>
+        /// Applies live WebSocket output changes without recreating the runtime.
+        /// </summary>
+        private void ApplyLiveOutputModeWatchers()
+        {
+            if (!_connectionState.OutputModeWatchInitialized)
+            {
+                InitializeOutputModeWatchers();
+                return;
+            }
+
+            if (_connectionState.LastFoxgloveOutputEnabled != _foxgloveOutputEnabled)
+            {
+                if (_foxgloveOutputEnabled)
+                {
+                    StartServer();
+                }
+                else
+                {
+                    StopServer(restoreLivePublishers: true);
+                }
+            }
+
+            _connectionState.LastFoxgloveOutputEnabled = _foxgloveOutputEnabled;
+        }
     }
 }
