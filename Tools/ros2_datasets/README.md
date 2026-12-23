@@ -14,6 +14,16 @@ rosbag1/drive.bag  ->  convert_bag.py  ->  mcap/drive_15s/  ->  play_and_rviz.py
 
 If you already have a ROS 2 bag, skip the conversion and go to [Play](#play).
 
+### Do You Need This Converter?
+
+Other tools already cover the common cases:
+
+| What you want | Tool |
+| --- | --- |
+| Look into a `.bag`, `.db3` or `.mcap` file without installing anything | [BAGEL](https://github.com/Hussain004/BAGEL), an open-source viewer that runs in the browser |
+| Convert between `.bag`, `.db3` and `.mcap` | `rosbags-convert`, see [Convert Between Bag Formats](#convert-between-bag-formats) |
+| Show Livox `CustomMsg` clouds in RViz2, store images as JPEG, cut a short clip, or check a bag for Unity | `convert_bag.py` |
+
 ## Set Up Once
 
 Run all commands in PowerShell from the repository root, the folder that contains
@@ -190,6 +200,25 @@ publishes the data. Without `--loop`, it stops at the end of the bag. Add
 - Use `--domain-id <N>` to separate the playback from other ROS 2 programs on
   the same network. Set the same `ROS_DOMAIN_ID` for the programs that listen.
 - If Jazzy is installed elsewhere, add `--ros2-root <path>`.
+
+## Convert Between Bag Formats
+
+`rosbags-convert` is part of the [rosbags](https://pypi.org/project/rosbags/)
+package, so the setup above has installed it. [Activate the
+environment](#convert-and-watch-a-bag) first. The output must not exist yet.
+
+```powershell
+# ROS 1 .bag to ROS 2 .mcap
+rosbags-convert --src datasets/rosbag1/<name>.bag --dst datasets/mcap/<name> --dst-storage mcap --dst-typestore ros2_jazzy
+
+# ROS 2 bag back to a ROS 1 .bag
+rosbags-convert --src datasets/mcap/<name> --dst datasets/rosbag1/<name>_new.bag --dst-typestore ros1_noetic
+```
+
+Paths start at the repository root here, not at `datasets`. Messages are copied
+as they are: Livox clouds stay `CustomMsg`, which RViz2 cannot show without the
+Livox driver. To play the result, add `--fixed-frame <frame_id>` to
+`play_and_rviz.py`.
 
 ## ROS 2 Bags With SQLite Storage
 
