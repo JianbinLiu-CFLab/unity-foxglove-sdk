@@ -2886,19 +2886,45 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "6a8d789413191d149818fdc53ba202cb98554493e2bdb1c89b471de8966977a4",
-      "head_signature": "a8b2f3dc4829c2f5e6cf7f97a920df64c436ff2c5f7a30c99f48727ae2872fdd",
-      "reason": "Phase 222 rewrites this assertion for the corrected replay and remote MCAP contracts.",
-      "replacement": "Exact reviewed assertion transition in the same validation."
+      "base_signature": "a8b2f3dc4829c2f5e6cf7f97a920df64c436ff2c5f7a30c99f48727ae2872fdd",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 112 Class C checks from SampleToolingOptimizationTests.cs to SampleToolingAndExtensionContractsTests (Roslyn AST, isolated Python AST with -I, brace-extracted C++, and comment-stripped TS) while preserving all 39 Class A checks, all 5 Class B checks, AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader, and all Phase140xx removal assertions.",
+      "replacement": "SampleToolingAndExtensionContractsTests",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.SampleDemosAndBridgeControllerKeepCaches",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingAndExtensionContractsTests.cs",
+          "sha256": "2b5633228984b07ce06cee21bf02c791e48c2a07f2b017eea0788e00c2d77502",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.OpenH264ProbeReusesBuffersAndKeepsSidecarCopy",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingAndExtensionContractsTests.cs",
+          "sha256": "2b5633228984b07ce06cee21bf02c791e48c2a07f2b017eea0788e00c2d77502",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.PythonToolingAndSmokeScriptsKeepOptimizationContracts",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingAndExtensionContractsTests.cs",
+          "sha256": "2b5633228984b07ce06cee21bf02c791e48c2a07f2b017eea0788e00c2d77502",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.NativeProbesAndCursorBridgeExtensionContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingAndExtensionContractsTests.cs",
+          "sha256": "2b5633228984b07ce06cee21bf02c791e48c2a07f2b017eea0788e00c2d77502",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "aa0a8d834e897461c8e8d24e6035c1a200e98158b30acda85c1c4d0b594376ec",
-      "head_signature": "b5f34aa159a337161426d3baf195bb99f05f9fadf2a5a7c4214e793cd8384a0a",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "b5f34aa159a337161426d3baf195bb99f05f9fadf2a5a7c4214e793cd8384a0a",
+      "head_signature": "8bd89c8fe10076574c8617c75413ed83a44b2837fcf4b9c4c5de928c035cdc14",
+      "reason": "Update harness signature for SampleToolingOptimizationTests.cs after retiring 112 Class C checks in Plan 230-P26.",
+      "replacement": "SampleToolingAndExtensionContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
@@ -12654,7 +12680,11 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.CameraEditorManualFfmpegHelpUxContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.R2fuStandaloneAcceptanceComponentContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.RecordingOptionsAndConformanceWriterMappingContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.EarlyBaselineValidationHardeningContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.EarlyBaselineValidationHardeningContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.SampleDemosAndBridgeControllerKeepCaches",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.OpenH264ProbeReusesBuffersAndKeepsSidecarCopy",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.PythonToolingAndSmokeScriptsKeepOptimizationContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.NativeProbesAndCursorBridgeExtensionContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
