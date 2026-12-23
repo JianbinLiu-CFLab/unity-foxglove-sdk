@@ -220,6 +220,10 @@ class TopicSelectionTests(ConvertBagTestCase):
     def unsupported(self):
         return bags.T["std_msgs/msg/String"](data="hello")
 
+    def jpeg(self, value: int):
+        data = np.array([value], np.uint8)
+        return bags.T["sensor_msgs/msg/CompressedImage"](bags.header(), "jpeg", data)
+
     def test_publishers_sharing_a_topic_are_merged(self):
         topics = self.convert([("/imu", 0.0, bags.imu(1.0), "a"), ("/imu", 1.0, bags.imu(2.0), "b")])
         self.assertEqual([m.angular_velocity.x for _, m in topics["/imu"]], [1.0, 2.0])
@@ -258,13 +262,49 @@ class TopicSelectionTests(ConvertBagTestCase):
         )
         self.assertEqual(sorted(topics), ["/front", "/front/jpeg", "/livox/imu"])
 
+    def test_recorded_compressed_images_are_kept_and_not_made_again(self):
+        # JPEG cannot be made from this encoding.
+        raw = bags.image(bags.red()[:, :, :1], "bayer_rggb8")
+        events = [("/cam", 0.0, raw), ("/cam/compressed", 0.0, self.jpeg(7))]
+        jpeg_only, both = ["/cam/compressed"], ["/cam", "/cam/compressed"]
+        for options, expected in (([], jpeg_only), (["--keep-raw-image"], both)):
+            with self.subTest(options):
+                topics = self.convert(events, "--overwrite", *options)
+                self.assertEqual(sorted(topics), expected)
+                ((_, jpeg),) = topics["/cam/compressed"]
+                self.assertEqual(jpeg.data.tolist(), [7])
+                self.assertEqual(self.report["preflight_warnings"], [])
+                self.assertEqual("/cam is left out" in self.stdout.getvalue(), not options)
+        np.testing.assert_array_equal(topics["/cam"][0][1].data, raw.data)
+
+    def test_raw_images_are_only_left_out_if_all_of_them_are_also_compressed(self):
+        raw = [("/cam", seconds, bags.image(bags.red(), "rgb8")) for seconds in (1.0, 1.0, 2.0)]
+        clip = ("--duration-sec", "15")
+        for times, enough in (
+            ((1.0, 1.0, 2.0, 20.0), True),
+            ((1.0, 1.0), False),
+            ((1.0, 2.0, 2.0), False),
+            ((20.0, 21.0, 22.0), False),
+        ):
+            jpeg = [("/cam/compressed", seconds, self.jpeg(7)) for seconds in times]
+            events = [("/imu", 0.0, bags.imu()), *raw, *jpeg]
+            for options in ((), clip):
+                with self.subTest(times=times, options=options):
+                    topics = self.convert(events, "--keep-raw-image", "--overwrite", *options)
+                    self.assertEqual(len(topics["/cam"]), 3)
+                    if enough:
+                        topics = self.convert(events, "--overwrite", *options)
+                        self.assertEqual(len(topics["/cam/compressed"]), 3 if options else 4)
+                    else:
+                        self.assert_rejected("keep the raw images", "--src", "in.bag", *options)
+
     def test_two_sources_for_one_output_topic_are_rejected(self):
-        jpeg = bags.T["sensor_msgs/msg/CompressedImage"](bags.header(), "jpeg", np.zeros(3, np.uint8))
         bags.write_bag(
             self.root / "in.bag",
-            [("/cam", 0.0, bags.image(bags.red(), "rgb8")), ("/cam/compressed", 0.0, jpeg)],
+            [("/cam", 0.0, bags.image(bags.red(), "rgb8")), ("/other/compressed", 0.0, self.jpeg(7))],
         )
-        self.assert_rejected("/cam/compressed.*--topics", "--src", "in.bag")
+        remap = ("--topic-remap", "/other/compressed=/cam/compressed")
+        self.assert_rejected("/cam/compressed.*--topics", "--src", "in.bag", *remap, "--keep-raw-image")
 
     def test_raw_and_jpeg_images_need_different_topics(self):
         bags.write_bag(self.root / "in.bag", [("/cam", 0.0, bags.image(bags.red(), "rgb8"))])

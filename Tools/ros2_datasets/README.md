@@ -9,7 +9,7 @@ rosbag1/drive.bag  ->  convert  ->  mcap/drive/  ->  play  ->  RViz2 or Unity
 
 | Tool | What it does | What it needs |
 | --- | --- | --- |
-| `bag_converter_gui.py` | A window that converts a bag between ROS 1, MCAP and SQLite, and plays it in RViz2 | Python with a few packages; ROS 2 for Windows only to play |
+| `bag_converter_gui.py` | A window that converts a bag between ROS 1, MCAP and SQLite, and plays it in RViz2 | Nothing if you [download the program](#download-the-program); ROS 2 for Windows only to play |
 | `convert_bag.py` | Command line: turns a ROS 1 `.bag` file into a ROS 2 bag, with more options | Python with a few packages, no ROS |
 | `play_and_rviz.py` | Command line: plays a ROS 2 bag and can open RViz2 | ROS 2 for Windows |
 
@@ -18,8 +18,40 @@ can also cut a short clip, choose topics, and send data to Unity.
 
 ## Use the Window
 
-You need Python 3.12 or newer. The window runs on Windows and on Ubuntu 24.04 or
-newer. On older Ubuntu releases, use the command line.
+The window runs on Windows and on Ubuntu 24.04 or newer. On older Ubuntu
+releases, use the command line. You can download the window as a program, or run
+it with Python.
+
+### Download the Program
+
+The program contains Python and all packages. Releases that are older than the
+program do not have it; [run the window with Python](#run-it-with-python) instead.
+The newer [releases](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/releases)
+have an archive for each system:
+
+| System | Archive |
+| --- | --- |
+| Windows, 64-bit | `ros-bag-converter-windows-x64.zip` |
+| Ubuntu 24.04 or newer, 64-bit | `ros-bag-converter-ubuntu-x64.tar.gz` |
+
+**1. Extract the archive** to a folder of your choice. Do not start the program
+inside the archive, because it creates a `datasets` folder beside itself. If you
+extract it inside this repository, it uses the `datasets` folder of the repository.
+
+**2. Start `ros-bag-converter`.** The window appears after a few seconds. Windows may
+say that it protected your PC, because the program is not signed. Choose **More
+info** and then **Run anyway**. On Ubuntu, install these libraries once before you
+start it:
+
+```bash
+sudo apt install libgtk-3-0t64 libsdl2-2.0-0 libnotify4
+```
+
+Go on with [Convert and Play](#convert-and-play).
+
+### Run It With Python
+
+You need Python 3.12 or newer.
 
 **1. Install it once.** Open PowerShell in the repository root, the folder that
 contains `Tools` and `datasets`:
@@ -44,20 +76,22 @@ build/bag-gui-venv/bin/python -m pip install -r Tools/ros2_datasets/requirements
 build/bag-gui-venv/bin/python Tools/ros2_datasets/bag_converter_gui.py
 ```
 
-**3. Convert a bag.** Fill in the **Convert** page and press **Start**:
+### Convert and Play
+
+**1. Convert a bag.** Fill in the **Convert** page and press **Start**:
 
 | Field | What to enter |
 | --- | --- |
 | Source | A ROS 1 `.bag` file, or the `.mcap` or `.db3` file inside a ROS 2 bag folder. The type is detected |
 | Convert to | ROS 2 MCAP, ROS 2 SQLite, or ROS 1 bag |
-| Save in | The folder for the result, `datasets/mcap` by default. Relative paths start at the repository root |
-| Images | Tick it to see the raw images of a ROS 1 bag in RViz2. Otherwise they are stored as JPEG only |
+| Save in | The folder for the result, `datasets/mcap` by default. Relative paths start at the repository root, or at the folder of the downloaded program |
+| Images | Tick it to store the raw images of a ROS 1 bag only as JPEG. The file is smaller, but RViz2 on Windows cannot show them. Otherwise the new bag has both |
 
 The new bag gets the name of the source. The window never replaces an existing
 bag. **Stop** deletes the unfinished one. The log ends with everything that the
 new bag does not contain, such as topics with an unsupported type.
 
-**4. Play it in RViz2 (optional, Windows only).** Install ROS 2 Humble, Jazzy or
+**2. Play it in RViz2 (optional, Windows only).** Install ROS 2 Humble, Jazzy or
 Lyrical first, see [Install ROS 2 for Windows](#install-ros-2-for-windows). On
 the **Play in RViz2** page, choose the `.mcap` or `.db3` file and the
 installation. The list has those in `C:\ros2_<name>\ros2-windows` and those that
@@ -72,6 +106,33 @@ Good to know:
   as Ouster, record a missing return this way. The converter keeps these points.
 - RViz2 cannot show the Livox `CustomMsg` clouds of a ROS 2 bag. Those of a ROS 1
   bag become normal point clouds when you convert it.
+- RViz2 on Windows cannot show compressed images. If a bag has no raw images, the log
+  names their topics when you play it.
+- ROS 2 on Windows prints `Path is not a file` for a file larger than 2 GB, but it
+  plays the whole bag.
+
+### Build the Program
+
+You need Python from [python.org](https://www.python.org/downloads/). Anaconda does
+not work, because it lacks license texts that the program must contain. Use the
+environment from [Run It With Python](#run-it-with-python):
+
+```powershell
+build/bag-gui-venv/Scripts/python.exe -m pip install -r Tools/ros2_datasets/packaging/requirements-build.txt
+build/bag-gui-venv/Scripts/python.exe Tools/ros2_datasets/packaging/build_executable.py
+```
+
+This takes about two minutes and creates the program for your system in
+`Tools/ros2_datasets/bin`, which Git ignores. To test it:
+
+```powershell
+$env:U2F_BAG_CONVERTER = Resolve-Path Tools/ros2_datasets/bin/ros-bag-converter/ros-bag-converter.exe
+build/bag-gui-venv/Scripts/python.exe Tools/ros2_datasets/tests/test_executable.py
+```
+
+The archives of a release come from the workflow
+[bag-converter.yml](../../.github/workflows/bag-converter.yml), which builds, tests
+and attaches them when the release is published.
 
 ### Do You Need These Tools?
 
@@ -153,9 +214,10 @@ datasets/mcap/drive_15s/
 ```
 
 If the bag has raw camera images (`sensor_msgs/Image`) that you want to see in
-RViz2, add `--keep-raw-image`. They are stored as JPEG by default, and RViz2 on
-Windows cannot show those. The option does not help if the bag already contains
-compressed images (`sensor_msgs/CompressedImage`): they stay compressed.
+RViz2, add `--keep-raw-image`. Unlike the window, this command stores them only as
+JPEG by default, and RViz2 on Windows cannot show those. The option does not help if
+the bag already contains compressed images (`sensor_msgs/CompressedImage`): they stay
+compressed.
 
 **3. Check the result without playing it.** The topics and message counts should
 match the list from step 2.
@@ -225,6 +287,11 @@ What the converter keeps and changes:
   `--duration-sec`, and reach programs that start late.
 - Livox points keep all their data in a 24-byte layout: `x`, `y`, `z`,
   `intensity`, `t` (time offset in nanoseconds), `reflectivity`, `tag`, `line`.
+- If the bag already has the compressed images of a raw topic, on
+  `<topic>/compressed`, they are kept and no JPEG images are made. Without
+  `--keep-raw-image`, each raw image needs a compressed one with the same recording
+  time, as in a bag from this converter. Otherwise the conversion stops, so that no
+  images are lost.
 - Topics with other message types are skipped and listed.
 - The bag uses format version 8, so ROS 2 Humble, Jazzy and Lyrical can all read
   it. Humble cannot read version 9, which Jazzy and Lyrical write themselves.

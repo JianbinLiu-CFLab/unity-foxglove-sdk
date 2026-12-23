@@ -36,7 +36,7 @@ class BagJobTestCase(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.root = Path(folder.name)
+        self.root = Path(folder.name).resolve()
         self.sources = self.root / "sources"
         self.sources.mkdir()
         self.results = self.root / "results"

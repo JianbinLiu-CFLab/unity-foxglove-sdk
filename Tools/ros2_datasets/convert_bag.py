@@ -15,6 +15,7 @@ import math
 import sqlite3
 import sys
 import tempfile
+from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from heapq import merge
@@ -71,6 +72,10 @@ class Topic:
     def is_static(self) -> bool:
         return self.msgtype == TRANSFORMS and self.name.endswith("tf_static")
 
+    @property
+    def makes_jpeg(self) -> bool:
+        return self.msgtype == IMAGE and COMPRESSED_IMAGE in self.outputs.values()
+
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -104,6 +109,33 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
     parser.add_argument("--report-json", type=Path, help="write a report to this .json file")
     return parser.parse_args(argv)
+
+
+def message_times(reader: AnyReader, topic: Topic) -> Counter:
+    indexes = reader.readers[0].indexes
+    return Counter(entry.time for connection in topic.connections for entry in indexes[connection.id])
+
+
+def keep_recorded_images(
+    reader: AnyReader, topics: list[Topic], args: argparse.Namespace
+) -> list[Topic]:
+    """Make no JPEG images of a raw topic if the bag already has its compressed images.
+
+    A raw topic is only left out if each of its images has a compressed one with the same bag time.
+    """
+    by_name = {topic.name: topic for topic in topics}
+    for topic in topics:
+        jpeg = by_name.get(topic.name + args.compressed_suffix)
+        if not (topic.makes_jpeg and jpeg and jpeg.msgtype == COMPRESSED_IMAGE):
+            continue
+        (output,) = jpeg.outputs
+        if topic.outputs.get(output) != COMPRESSED_IMAGE:
+            continue
+        if args.keep_raw_image or not message_times(reader, topic) - message_times(reader, jpeg):
+            del topic.outputs[output]
+        if not topic.outputs:
+            print(f"{LOG_PREFIX} {topic.name} is left out: {jpeg.name} has its images")
+    return [topic for topic in topics if topic.outputs]
 
 
 def select_topics(reader: AnyReader, args: argparse.Namespace) -> tuple[list[Topic], list[dict]]:
@@ -148,13 +180,15 @@ def select_topics(reader: AnyReader, args: argparse.Namespace) -> tuple[list[Top
 
     if not topics:
         raise ConversionError("the bag has no supported topics")
+    topics = keep_recorded_images(reader, topics, args)
     writers: dict[str, str] = {}
     for topic in topics:
         for output in topic.outputs:
             if output in writers:
                 raise ConversionError(
                     f"{output} would be written by both {writers[output]} and {topic.name}; "
-                    "choose one with --topics, or change --topic-remap or --compressed-suffix"
+                    "choose one with --topics, keep the raw images, "
+                    "or change --topic-remap or --compressed-suffix"
                 )
             writers[output] = topic.name
     return topics, skipped
@@ -235,10 +269,12 @@ def convert_message(
     header.frame_id = ros2_frame(header.frame_id, report)
     topic.frame_ids.add(header.frame_id)
     for finding in converters.preflight(topic.name, bag_time, message):
+        if finding["id"] == "RAW_IMAGE_TO_COMPRESSED" and not topic.makes_jpeg:
+            continue
         topic.findings.setdefault(finding["id"], {**finding, "messages": 0})["messages"] += 1
     if message.__msgtype__ == CLOUD:
         report["fixed_frame"] = report["fixed_frame"] or header.frame_id
-    if topic.msgtype != IMAGE:
+    if not topic.makes_jpeg:
         return dict.fromkeys(topic.outputs, message)
 
     jpeg = converters.encode_jpeg(message, args.jpeg_quality)
