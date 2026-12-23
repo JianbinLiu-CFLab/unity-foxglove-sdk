@@ -6,9 +6,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -162,12 +164,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             })
             {
                 Assert.Contains(prepare.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                    a => a.Left.ToString() == "copy.Points.Capacity"
+                    a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                        && a.Left.ToString() == "copy.Points.Capacity"
                         && a.Right.ToString() == capExpr);
             }
 
             Assert.Contains(prepare.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.Left.ToString() == "packedLayout" && a.Right.ToString() == "sourceLayout");
+                a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    && a.Left.ToString() == "packedLayout"
+                    && a.Right.ToString() == "sourceLayout");
 
             var laser = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs");
             var toMutable = FindMethod(laser, "ToMutableList");
@@ -203,10 +208,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("List<QueuedFrame>", sendBatchDecl.Declaration.Type.ToString());
 
             var sendLoop = FindMethod(connection, "SendLoop");
-            Assert.Contains(GatherCommentTrivia(sendLoop),
-                c => c.IndexOf("_sendQueue.TryDequeue(out var nextFrame)", StringComparison.Ordinal) >= 0);
-            Assert.True(HasCall(sendLoop, "_sendQueue.TryDequeueForSend", "out var nextFrame"));
-            Assert.True(HasCall(sendLoop, "WriteFrameBatch", "_sendBatch"));
+            var batchLoop = Assert.Single(sendLoop.DescendantNodes().OfType<WhileStatementSyntax>(),
+                w => SyntaxFactory.AreEquivalent(
+                    w.Condition,
+                    SyntaxFactory.ParseExpression("_sendBatch.Count < MaxSendBatchFrames && _sendQueue.TryDequeueForSend(out var nextFrame)")));
+            Assert.True(HasCall(batchLoop.Statement, "_sendBatch.Add", "nextFrame"));
+            Assert.Contains(sendLoop.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.SpanStart > batchLoop.Span.End
+                    && i.Expression.ToString() == "WriteFrameBatch"
+                    && i.ArgumentList.Arguments.Count == 1
+                    && i.ArgumentList.Arguments[0].ToString() == "_sendBatch");
 
             var writeBatch = FindMethod(connection, "WriteFrameBatch");
             Assert.True(HasCall(writeBatch, "_stream.Flush"));
@@ -259,19 +270,53 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CoreSmokeLoaderAndSourceCacheContractsHold()
         {
-            var foundationLines = File.ReadAllLines(ResolveFile("Scripts/smoke/test_core_smoke_scripts/foundation.py"));
-            Assert.Contains(foundationLines, l => l.Trim() == "_MODULE_CACHE = {}");
-            Assert.Contains(foundationLines, l => l.Trim() == "_SOURCE_CACHE = {}");
-            Assert.Contains(foundationLines, l => l.Trim() == "cached = _MODULE_CACHE.get(path)");
-            Assert.Contains(foundationLines, l => l.Trim() == "sys.modules[name] = cached");
-            Assert.Contains(foundationLines, l => l.Trim() == "_MODULE_CACHE[path] = module");
-            Assert.Contains(foundationLines, l => l.Trim() == "def read_source(relative: str) -> str:");
-            Assert.Contains(foundationLines, l => l.Trim() == "def read_repo_source(relative: str) -> str:");
+            var foundationPath = ResolveFile("Scripts/smoke/test_core_smoke_scripts/foundation.py");
+            var testPath = ResolveFile("Scripts/smoke/test_core_smoke_scripts/phase110_fetch_tests.py");
+            const string smokeCacheProbe = @"
+import ast, pathlib, sys
+foundation_tree = ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))
+module_assigns = {
+    (ast.unparse(n.targets[0]), ast.unparse(n.value))
+    for n in foundation_tree.body
+    if isinstance(n, ast.Assign) and len(n.targets) == 1
+}
+assert ('_MODULE_CACHE', '{}') in module_assigns, 'missing _MODULE_CACHE = {}'
+assert ('_SOURCE_CACHE', '{}') in module_assigns, 'missing _SOURCE_CACHE = {}'
+fns = {n.name: n for n in foundation_tree.body if isinstance(n, ast.FunctionDef)}
+assert 'read_source' in fns and 'read_repo_source' in fns, 'missing read_source/read_repo_source'
+loader_fn = fns['load_smoke_module']
+loader_stmts = {ast.unparse(n) for n in ast.walk(loader_fn) if isinstance(n, ast.Assign)}
+assert 'cached = _MODULE_CACHE.get(path)' in loader_stmts, 'missing cache lookup in load_smoke_module'
+assert 'sys.modules[name] = cached' in loader_stmts, 'missing cache hit registration in load_smoke_module'
+assert '_MODULE_CACHE[path] = module' in loader_stmts, 'missing cache store in load_smoke_module'
 
-            var testLines = File.ReadAllLines(ResolveFile("Scripts/smoke/test_core_smoke_scripts/phase110_fetch_tests.py"));
-            Assert.Contains(testLines, l => l.IndexOf("load_smoke_module(", StringComparison.Ordinal) >= 0);
-            Assert.Contains(testLines, l => l.IndexOf("include_sibling_path=False", StringComparison.Ordinal) >= 0);
-            Assert.Contains(testLines, l => l.IndexOf("excluded_paths=(SMOKE / \"ros2\",)", StringComparison.Ordinal) >= 0);
+test_tree = ast.parse(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8'))
+target_fn = next(
+    (
+        n for n in ast.walk(test_tree)
+        if isinstance(n, ast.FunctionDef)
+        and n.name == 'test_phase110_import_does_not_exit_when_ros2_env_helper_is_missing'
+    ),
+    None,
+)
+assert target_fn is not None, 'missing test_phase110_import_does_not_exit_when_ros2_env_helper_is_missing'
+calls = [
+    n for n in ast.walk(target_fn)
+    if isinstance(n, ast.Call)
+    and isinstance(n.func, ast.Name)
+    and n.func.id == 'load_smoke_module'
+]
+assert any(
+    {kw.arg: ast.unparse(kw.value) for kw in c.keywords if kw.arg is not None}.get('include_sibling_path') == 'False'
+    and {kw.arg: ast.unparse(kw.value) for kw in c.keywords if kw.arg is not None}.get('excluded_paths') == ""(SMOKE / 'ros2',)""
+    for c in calls
+), f'missing expected load_smoke_module exclusions inside target test function: {[ast.unparse(c) for c in calls]}'
+print('OK')
+";
+            var (probeExit, probeOut, probeErr) = RunPythonProbe(smokeCacheProbe, foundationPath, testPath);
+            Assert.True(
+                probeExit == 0 && probeOut.Trim().EndsWith("OK", StringComparison.Ordinal),
+                $"Core smoke loader AST probe failed (exit={probeExit}): stdout={probeOut} stderr={probeErr}");
 
             AssertRuntimeProjectIncludes("Phase164_41Validation.cs");
         }
@@ -302,15 +347,62 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return results;
         }
 
-        private static List<string> GatherCommentTrivia(SyntaxNode root)
+        private static (int ExitCode, string Stdout, string Stderr) RunPythonProbe(string code, params string[] scriptPaths)
         {
-            return root.DescendantTrivia()
-                .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)
-                    || t.IsKind(SyntaxKind.MultiLineCommentTrivia)
-                    || t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
-                    || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
-                .Select(t => t.ToFullString())
-                .ToList();
+            var candidates = OperatingSystem.IsWindows()
+                ? new[] { "python", "python3" }
+                : new[] { "python3", "python" };
+            (int ExitCode, string Stdout, string Stderr)? lastResult = null;
+            Exception lastError = null;
+            foreach (var candidate in candidates)
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = candidate,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                    };
+                    psi.ArgumentList.Add("-c");
+                    psi.ArgumentList.Add(code);
+                    foreach (var path in scriptPaths)
+                        psi.ArgumentList.Add(path);
+                    using var proc = Process.Start(psi);
+                    if (proc == null)
+                        continue;
+                    var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                    var stderrTask = proc.StandardError.ReadToEndAsync();
+                    if (!proc.WaitForExit(30000))
+                    {
+                        try { proc.Kill(entireProcessTree: true); } catch { }
+                        Task.WaitAll(new Task[] { stdoutTask, stderrTask }, 5000);
+                        return (-1, stdoutTask.IsCompletedSuccessfully ? stdoutTask.Result : string.Empty,
+                            "Timed out waiting for " + candidate);
+                    }
+
+                    Task.WaitAll(new Task[] { stdoutTask, stderrTask }, 5000);
+                    var stdout = stdoutTask.IsCompletedSuccessfully ? stdoutTask.Result : string.Empty;
+                    var stderr = stderrTask.IsCompletedSuccessfully ? stderrTask.Result : string.Empty;
+                    if (proc.ExitCode == 9009)
+                    {
+                        lastResult = (proc.ExitCode, stdout, stderr);
+                        continue;
+                    }
+
+                    return (proc.ExitCode, stdout, stderr);
+                }
+                catch (Exception ex)
+                {
+                    lastError = ex;
+                }
+            }
+
+            if (lastResult.HasValue)
+                return lastResult.Value;
+            throw new InvalidOperationException("Could not launch python/python3 for structural contract probe.", lastError);
         }
 
         private static bool HasCall(SyntaxNode root, string expressionText, params string[] expectedArgs)
