@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import re
 import subprocess
@@ -127,11 +128,15 @@ def rviz_config(metadata: str, fixed_frame: str, any_qos: bool = False) -> dict:
 
 
 def write_view(bag: Path, config: dict) -> Path:
-    """Write the generated RViz2 file (RViz2 reads JSON as YAML)."""
-    path = VIEW_FOLDER / f"{bag.name}.rviz"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(config, indent=2), encoding="utf-8")
-    return path
+    """Write the generated RViz2 file (RViz2 reads JSON as YAML).
+
+    Every run gets its own, because another run may play a bag with the same name.
+    """
+    VIEW_FOLDER.mkdir(parents=True, exist_ok=True)
+    options = {"prefix": f"{bag.name}-", "suffix": ".rviz", "dir": VIEW_FOLDER, "delete": False}
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", **options) as file:
+        json.dump(config, file, indent=2)
+    return Path(file.name)
 
 
 def frame_command(fixed_frame: str) -> list[str]:
@@ -225,7 +230,7 @@ def run(args: argparse.Namespace, should_stop: Callable[[], bool] | None = None)
         return wait_for(subprocess.Popen([*ros2, "bag", "info", str(bag)], env=env))
 
     print(f"[{LOG_PREFIX}] Using ROS 2 {distro.capitalize()}", flush=True)
-    frame_publisher = rviz = None
+    frame_publisher = rviz = generated = None
     started: list[subprocess.Popen] = []
     try:
         if args.rviz:
@@ -235,11 +240,12 @@ def run(args: argparse.Namespace, should_stop: Callable[[], bool] | None = None)
                     f"{bag.name} does not name a frame for RViz2; add --fixed-frame <frame_id>"
                 )
             any_qos = args.qos_profile_overrides_path is not None
-            view = args.rviz_config or write_view(bag, rviz_config(metadata, fixed_frame, any_qos))
+            if not args.rviz_config:
+                generated = write_view(bag, rviz_config(metadata, fixed_frame, any_qos))
             with ros2env.cleanup_owned_processes_on_error(started):
                 rviz = ros2env.launch_rviz(
                     ros2_root,
-                    view.resolve(),
+                    (args.rviz_config or generated).resolve(),
                     env,
                     LOG_PREFIX,
                     window_wait_seconds=30.0,
@@ -271,6 +277,9 @@ def run(args: argparse.Namespace, should_stop: Callable[[], bool] | None = None)
             ros2env.terminate_owned_process(frame_publisher)
         if should_stop and rviz:
             ros2env.terminate_owned_process(rviz)
+        if should_stop and generated:
+            with contextlib.suppress(OSError):
+                generated.unlink()
 
 
 def main(argv: list[str] | None = None) -> int:
