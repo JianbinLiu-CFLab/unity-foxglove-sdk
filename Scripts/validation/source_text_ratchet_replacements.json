@@ -812,10 +812,10 @@
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
       "validation_flag": "",
       "class": "C",
-      "reason": "Exercise the installed sensor rate, frame owner, cleanup warning and repeated teardown on all distros.",
-      "replacement": "SensorRos2OptimizationTests RC compatibility C",
-      "base_signature": "24e75e179edb972aeebf01ff2b964323bf3cebf8a80d05f6d31b3a1c26197342",
-      "head_signature": "c753bbf4d6ed58222dc5634df23609778789d62681142489d5f0fdbbaa32f952",
+      "reason": "Migrate 82 Class C checks from SensorRos2OptimizationTests.cs to SensorCdrAndBridgeContractsTests (Roslyn AST, isolated Python AST with -I, and comment/string-stripped C++ blocks) while preserving all 22 Class A checks, Ros2BridgeConnectionSource(), behavioral tests, and Phase140xx removal assertions.",
+      "replacement": "SensorCdrAndBridgeContractsTests",
+      "base_signature": "c753bbf4d6ed58222dc5634df23609778789d62681142489d5f0fdbbaa32f952",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuOwnershipReviewTests.cs",
@@ -828,6 +828,30 @@
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuOwnershipReviewTests.SensorCleanupWarnsAndRebindingUsesTheNewFrameOwner",
           "sha256": "658325c288cf9d3890f4a00d602d07fd8e6c1be08b5a486a9b3ad1a34c449999",
           "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.PointCloudAndLaserScanReuseContractsHold",
+          "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorCdrAndBridgeContractsTests.cs",
+          "sha256": "8b897903846fd6abe06a3f1d1e892631f87c12f76ece1c6d5486867c343ee49a",
+          "lane": "bridge-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.VirtualLidarAndRegistryCachingContractsHold",
+          "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorCdrAndBridgeContractsTests.cs",
+          "sha256": "8b897903846fd6abe06a3f1d1e892631f87c12f76ece1c6d5486867c343ee49a",
+          "lane": "bridge-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.CdrWriterAndBuilderSpanContractsHold",
+          "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorCdrAndBridgeContractsTests.cs",
+          "sha256": "8b897903846fd6abe06a3f1d1e892631f87c12f76ece1c6d5486867c343ee49a",
+          "lane": "bridge-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.BridgePayloadStreamingDeadlineAndHealthContractsHold",
+          "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorCdrAndBridgeContractsTests.cs",
+          "sha256": "8b897903846fd6abe06a3f1d1e892631f87c12f76ece1c6d5486867c343ee49a",
+          "lane": "bridge-xunit"
         }
       ]
     },
@@ -861,10 +885,10 @@
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "386502f3e9c77c94bf7128c1ec8c1d04613b05be4e0539dc2e5a32a011b99f9a",
-      "head_signature": "7f68480d06877ea9e998faacff2839ff487fb54f8b6c6ef24d8e16ffb0bbec74",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "7f68480d06877ea9e998faacff2839ff487fb54f8b6c6ef24d8e16ffb0bbec74",
+      "head_signature": "6601a39acf01f7c62999b2022f6578c1dc9fdf5ea160f458d250c2c602b3122d",
+      "reason": "Update harness signature for SensorRos2OptimizationTests.cs after retiring 82 Class C checks in Plan 230-P27.",
+      "replacement": "SensorCdrAndBridgeContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs",
@@ -12794,7 +12818,11 @@
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopRetainsFilteredObjectDisposedShutdownClause",
       "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopTopLevelFailureGuardRecordsConnectSendAndOuterLoopFailuresCleanly",
       "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.EveryCatalogSchemaHasOneSampleThatRoundTripsThroughCdr",
-      "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion"
+      "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.PointCloudAndLaserScanReuseContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.VirtualLidarAndRegistryCachingContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.CdrWriterAndBuilderSpanContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.BridgePayloadStreamingDeadlineAndHealthContractsHold"
     ]
   }
 }
