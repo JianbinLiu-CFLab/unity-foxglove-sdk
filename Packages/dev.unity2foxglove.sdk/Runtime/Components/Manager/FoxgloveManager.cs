@@ -318,20 +318,6 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         /// <summary>
-        /// Applies the Inspector profiler toggle before runtime work starts.
-        /// </summary>
-        private void ConfigureProfiler()
-        {
-            if (_profilingEnabled)
-            {
-                FoxgloveProfiler.SetGlobal(this, UnityProfilerAdapter.Instance);
-                return;
-            }
-
-            FoxgloveProfiler.ResetGlobal(this);
-        }
-
-        /// <summary>
         /// Creates the runtime if Unity lifecycle callbacks reach StartServer before Awake initialization.
         /// </summary>
         private void EnsureRuntimeCreated()
@@ -493,122 +479,9 @@ namespace Unity.FoxgloveSDK.Components
                 () => FoxgloveProfiler.ResetGlobal(this));
         }
 
-        /// <summary>
-        /// Absolute path to the Unity project root that contains the Assets directory.
-        /// </summary>
-        private static string ProjectRoot => System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, ".."));
-
-        /// <summary>
-        /// Resolves a project-relative path against <see cref="ProjectRoot"/>.
-        /// </summary>
-        /// <param name="path">Absolute path, project-relative path, or an empty path.</param>
-        /// <returns>The original absolute/empty path, or an absolute project-root path.</returns>
-        private static string ResolveProjectPath(string path)
-        {
-            if (string.IsNullOrEmpty(path) || System.IO.Path.IsPathRooted(path))
-            {
-                return path;
-            }
-
-            return System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectRoot, path));
-        }
-
         private void InvalidateResolvedReplayFilePathCache()
         {
             _replayState.InvalidateResolvedReplayFilePathCache();
         }
-
-        /// <summary>
-        /// Captures the first observed runtime output-mode state.
-        /// </summary>
-        private void InitializeOutputModeWatchers()
-        {
-            _connectionState.LastFoxgloveOutputEnabled = _foxgloveOutputEnabled;
-            _connectionState.OutputModeWatchInitialized = true;
-        }
-
-        /// <summary>
-        /// Applies live WebSocket output changes without recreating the runtime.
-        /// </summary>
-        private void ApplyLiveOutputModeWatchers()
-        {
-            if (!_connectionState.OutputModeWatchInitialized)
-            {
-                InitializeOutputModeWatchers();
-                return;
-            }
-
-            if (_connectionState.LastFoxgloveOutputEnabled != _foxgloveOutputEnabled)
-            {
-                if (_foxgloveOutputEnabled)
-                {
-                    StartServer();
-                }
-                else
-                {
-                    StopServer(restoreLivePublishers: true);
-                }
-            }
-
-            _connectionState.LastFoxgloveOutputEnabled = _foxgloveOutputEnabled;
-        }
-
     }
-
-    /// <summary>
-    /// Defines an asset root mapping for fetchAsset requests.
-    /// </summary>
-    [System.Serializable]
-    public struct AssetRootDefinition
-    {
-        /// <summary>
-        /// Default maximum fetchable asset size in megabytes.
-        /// </summary>
-        private const double DefaultMaxMegabytes = 16d;
-
-        /// <summary>
-        /// Converts megabytes to kilobytes.
-        /// </summary>
-        private const double KilobytesPerMegabyte = 1024d;
-
-        /// <summary>
-        /// Converts kilobytes to bytes.
-        /// </summary>
-        private const double BytesPerKilobyte = 1024d;
-
-        /// <summary>
-        /// URI prefix associated with this asset root.
-        /// </summary>
-        [Tooltip("URI prefix, e.g. asset://demo/")]
-        public string uriPrefix;
-
-        /// <summary>
-        /// Local folder path, relative to the project root or absolute.
-        /// </summary>
-        [Tooltip("Local folder path (relative to project root or absolute)")]
-        public string localRoot;
-
-        /// <summary>
-        /// Maximum fetchable file size in megabytes.
-        /// </summary>
-        [Tooltip("Maximum file size in MB (16 MB recommended)")]
-        public float maxMB;
-
-        /// <summary>
-        /// Maximum fetchable file size in bytes.
-        /// </summary>
-        public long MaxBytesOrDefault
-        {
-            get
-            {
-                var megabytes = maxMB > 0 ? maxMB : DefaultMaxMegabytes;
-                var bytes = megabytes * KilobytesPerMegabyte * BytesPerKilobyte;
-                if (bytes >= long.MaxValue)
-                    return long.MaxValue;
-
-                return bytes <= 0 ? 0 : (long)bytes;
-            }
-        }
-    }
-
 }
