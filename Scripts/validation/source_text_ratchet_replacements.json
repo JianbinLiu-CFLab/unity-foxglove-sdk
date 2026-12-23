@@ -4320,22 +4320,34 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAttributionTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "5f93768668af0fd6467671652836c018e23cbda82fb9a57e658eb67ca1ac8f59",
-      "head_signature": "562ac175d4b27d7d41077b70093e3ba42ab6f8dfc758579168b57111f8832ceb",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
+      "base_signature": "562ac175d4b27d7d41077b70093e3ba42ab6f8dfc758579168b57111f8832ceb",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 63 Class C checks from CameraDiagnosticsAttributionTests.cs to CameraDiagnosticsAndGatingContractsTests (Roslyn AST with serialized initializer/mutability checks and method-scoped SpanStart ordering) while retaining all 7 Class A checks, CameraTimingSnapshot checks, and all 3 behavioral tests.",
+      "replacement": "CameraDiagnosticsAndGatingContractsTests",
+      "behavior_tests": [
         {
-          "base_signature": "788f0447e79072b46fcd7d5492eac828ecd8bfdbb78b3d7a30ece204735da80b",
-          "head_signature": "60984be98fcdcc7bade82edca2f95f8b57448227d063843727ffacf450a4dc49"
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.SlowStageAndVideoDiagnosticsContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAndGatingContractsTests.cs",
+          "sha256": "e2c95f30b3b20450f5511e7aaf7265986c8a71b9916a3e0d46eb7af676e13167",
+          "lane": "sdk-xunit"
         },
         {
-          "base_signature": "c2aff651453d6d36512c3cf76fb71c82895452a8cb808e43e6d069b81519fee0",
-          "head_signature": "9749171ffeb76f6bb4a53915102e619fab6eec0f52ddcbf4d2cf737773b37f45"
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.FrameStallAndHealthSkipDiagnosticsContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAndGatingContractsTests.cs",
+          "sha256": "e2c95f30b3b20450f5511e7aaf7265986c8a71b9916a3e0d46eb7af676e13167",
+          "lane": "sdk-xunit"
         },
         {
-          "base_signature": "ef315056c305f579f29c2253c610153e7d11e6d996f0ce9f105c118d176b2707",
-          "head_signature": "ef315056c305f579f29c2253c610153e7d11e6d996f0ce9f105c118d176b2707"
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.CameraSourceRateAndEditorDiagnosticsContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAndGatingContractsTests.cs",
+          "sha256": "e2c95f30b3b20450f5511e7aaf7265986c8a71b9916a3e0d46eb7af676e13167",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.CameraPipelineAndMainLoopHealthGateContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAndGatingContractsTests.cs",
+          "sha256": "e2c95f30b3b20450f5511e7aaf7265986c8a71b9916a3e0d46eb7af676e13167",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -4343,10 +4355,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAttributionTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "67955997041670093f503820963034063321e4436f59143bad684ff652269ec7",
-      "head_signature": "fe0c631cf27b999413fa553315395aab4d243169028efc910498e75d69028570",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "fe0c631cf27b999413fa553315395aab4d243169028efc910498e75d69028570",
+      "head_signature": "8ef1835c1b65570de53d952106d736bed31071be2c2c31d4706c98b914f3224d",
+      "reason": "Update harness signature for CameraDiagnosticsAttributionTests.cs after retiring 63 Class C checks in Plan 230-P29.",
+      "replacement": "CameraDiagnosticsAndGatingContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03ImuLifecycleTests.cs",
@@ -12754,7 +12766,11 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ManagerWiresCaptureAndRetryStateBoundaries",
       "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.RecordingRuntimeStatePreservesSerializedFieldLayout",
       "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ReplayRuntimeStatePreservesSerializedFieldLayout",
-      "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.StatisticsRuntimeStatePreservesSerializedFieldLayout"
+      "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.StatisticsRuntimeStatePreservesSerializedFieldLayout",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.SlowStageAndVideoDiagnosticsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.FrameStallAndHealthSkipDiagnosticsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.CameraSourceRateAndEditorDiagnosticsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.CameraPipelineAndMainLoopHealthGateContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
