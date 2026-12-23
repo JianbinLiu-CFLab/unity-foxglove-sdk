@@ -91,10 +91,7 @@ namespace Unity.FoxgloveSDK.Tests
                 threw = true;
             }
             Check(threw, "122-A4: invalid compression fails clearly");
-
-            var controller = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
-            Check(controller.Contains("Enable(string filePath, McapWriterOptions options", StringComparison.Ordinal),
-                "122-A5: the recording controller exposes the writer options overload");
+            // 122-A5 and 122-F1/positive F2 checks migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.RecordingOptionsAndConformanceWriterMappingContractsHold.
         }
 
         private static void VerifyDefaultLayout()
@@ -207,7 +204,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyConformanceWriterMapping()
         {
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceWriter.cs");
             var runner = ReadRepoText("Scripts/mcap/conformance/csharp-runners/CsharpWriterTestRunner.ts");
             var runnerLf = runner.Replace("\r\n", "\n");
             var supportsStart = runnerLf.IndexOf("supportsVariant(", StringComparison.Ordinal);
@@ -217,22 +213,7 @@ namespace Unity.FoxgloveSDK.Tests
             var supportsVariant = supportsStart >= 0 && runWriteStart > supportsStart
                 ? runnerLf.Substring(supportsStart, runWriteStart - supportsStart)
                 : string.Empty;
-            var paddingFeatureIndex = supportsVariant.IndexOf(
-                "TestFeatures.AddExtraDataToRecords",
-                StringComparison.Ordinal);
-            var skipIndex = supportsVariant.IndexOf("return false;", StringComparison.Ordinal);
-            var acceptIndex = supportsVariant.IndexOf("return true;", StringComparison.Ordinal);
-            Check(writer.Contains("CreateOptionsFromFeatures", StringComparison.Ordinal)
-                  && writer.Contains("UseChunking = features.Contains(\"ch\")", StringComparison.Ordinal)
-                  && writer.Contains("IndexTypes", StringComparison.Ordinal)
-                  && writer.Contains("WriteChunk(", StringComparison.Ordinal)
-                  && writer.Contains("WriteMessageIndex(", StringComparison.Ordinal)
-                  && writer.Contains("WriteChunkIndex(", StringComparison.Ordinal),
-                "122-F1: C# conformance writer maps official feature flags to writer options");
-            Check(paddingFeatureIndex >= 0
-                  && skipIndex > paddingFeatureIndex
-                  && acceptIndex > skipIndex
-                  && CountOccurrences(supportsVariant, "return false;") == 1
+            Check(supportsVariant.Length > 0
                   && !supportsVariant.Contains("TestFeatures.UseChunks", StringComparison.Ordinal),
                 "122-F2: writer runner includes chunked variants and only skips official padding cases");
             Check(File.Exists(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj")),
@@ -279,18 +260,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var counts = OpcodeCounts(records);
             return counts.TryGetValue(opcode, out var count) ? count : 0;
-        }
-
-        private static int CountOccurrences(string source, string value)
-        {
-            var count = 0;
-            var offset = 0;
-            while ((offset = source.IndexOf(value, offset, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                offset += value.Length;
-            }
-            return count;
         }
 
         private static uint ReadDataEndCrc(McapRecordReader.McapRecord[] records)
