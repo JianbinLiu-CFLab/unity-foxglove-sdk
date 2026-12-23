@@ -1067,7 +1067,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.SubscriptionDemandGatingAndPublisherPreflightContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.cs",
-          "sha256": "6e7a16e122e80dcae4c4d4581111f688c10198b43e8290be4c338703eaaddfee",
+          "sha256": "4619b8a575fd8277efbda7235f6131fa01f6fdeb8230db6b140b2ce4b0ad7669",
           "lane": "sdk-xunit"
         }
       ]
@@ -3744,7 +3744,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.RuntimeHarnessLifecycleTimerAndLegacyToolListingContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.cs",
-          "sha256": "6e7a16e122e80dcae4c4d4581111f688c10198b43e8290be4c338703eaaddfee",
+          "sha256": "4619b8a575fd8277efbda7235f6131fa01f6fdeb8230db6b140b2ce4b0ad7669",
           "lane": "sdk-xunit"
         }
       ]
@@ -7058,7 +7058,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.PointCloudDeskewOptionsAndBridgeTopicRoutingContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.cs",
-          "sha256": "6e7a16e122e80dcae4c4d4581111f688c10198b43e8290be4c338703eaaddfee",
+          "sha256": "4619b8a575fd8277efbda7235f6131fa01f6fdeb8230db6b140b2ce4b0ad7669",
           "lane": "sdk-xunit"
         }
       ]
@@ -8734,7 +8734,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.CameraRawOutputAndTransformNativeBridgeContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.cs",
-          "sha256": "6e7a16e122e80dcae4c4d4581111f688c10198b43e8290be4c338703eaaddfee",
+          "sha256": "4619b8a575fd8277efbda7235f6131fa01f6fdeb8230db6b140b2ce4b0ad7669",
           "lane": "sdk-xunit"
         }
       ]
@@ -9083,7 +9083,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.ReplayReuseAndCursorEndpointAllocationContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.cs",
-          "sha256": "6e7a16e122e80dcae4c4d4581111f688c10198b43e8290be4c338703eaaddfee",
+          "sha256": "4619b8a575fd8277efbda7235f6131fa01f6fdeb8230db6b140b2ce4b0ad7669",
           "lane": "sdk-xunit"
         }
       ]
