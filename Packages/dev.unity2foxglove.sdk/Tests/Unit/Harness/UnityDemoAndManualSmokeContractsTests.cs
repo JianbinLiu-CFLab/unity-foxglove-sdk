@@ -186,7 +186,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("(float)(_frameCount % 16777216L)")));
 
             var trigger = ParseTree("Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");
-            VerifyMutableInstanceField(trigger, "fixedCounter", "long", SyntaxKind.PublicKeyword);
+            var fixedCounter = VerifyMutableInstanceField(trigger, "fixedCounter", "long", SyntaxKind.PublicKeyword);
+            Assert.Null(fixedCounter.Initializer);
             Assert.Contains(trigger.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "LogTriggerResult"
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
