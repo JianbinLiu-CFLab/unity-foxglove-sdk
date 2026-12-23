@@ -158,8 +158,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var state = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ReplayRuntimeState.cs");
             VerifyInternalSealedClass(state, "ReplayRuntimeState");
-            VerifyInstanceField(state, "CachedReplayFilePathInput", "string", SyntaxKind.InternalKeyword);
-            VerifyInstanceField(state, "CachedResolvedReplayFilePath", "string", SyntaxKind.InternalKeyword);
+            var cachedInput = VerifyInstanceField(state, "CachedReplayFilePathInput", "string", SyntaxKind.InternalKeyword);
+            Assert.True(cachedInput.Initializer == null || cachedInput.Initializer.Value.IsKind(SyntaxKind.NullLiteralExpression));
+            var cachedResolved = VerifyInstanceField(state, "CachedResolvedReplayFilePath", "string", SyntaxKind.InternalKeyword);
+            Assert.True(cachedResolved.Initializer == null || cachedResolved.Initializer.Value.IsKind(SyntaxKind.NullLiteralExpression));
             VerifyInstanceField(state, "LivePublishersDisabled", "bool", SyntaxKind.InternalKeyword);
             VerifyMethod(state, "InvalidateResolvedReplayFilePathCache", SyntaxKind.InternalKeyword, "void", 0);
             AssertMonoImporterMeta("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ReplayRuntimeState.cs.meta");
@@ -205,8 +207,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(SyntaxFactory.AreEquivalent(
                 cadenceField.Initializer.Value,
                 SyntaxFactory.ParseExpression("new()")));
-            VerifyInstanceField(state, "NextPublishCadenceDiagnosticsSummaryTime", "double", SyntaxKind.InternalKeyword);
-            VerifyInstanceField(state, "LastFrameStallDiagnosticsTime", "double", SyntaxKind.InternalKeyword);
+            AssertDefaultZero(VerifyInstanceField(state, "NextPublishCadenceDiagnosticsSummaryTime", "double", SyntaxKind.InternalKeyword));
+            AssertDefaultZero(VerifyInstanceField(state, "LastFrameStallDiagnosticsTime", "double", SyntaxKind.InternalKeyword));
             VerifyInstanceField(state, "PublishCadenceDiagnosticsWasEnabled", "bool", SyntaxKind.InternalKeyword);
             VerifyInstanceField(state, "FrameStallDiagnosticsWasEnabled", "bool", SyntaxKind.InternalKeyword);
             VerifyMethod(state, "ResetFrameStallDiagnostics", SyntaxKind.InternalKeyword, "void", 0);
@@ -250,6 +252,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return declarator;
         }
 
+        private static void AssertDefaultZero(VariableDeclaratorSyntax declarator)
+        {
+            Assert.True(declarator.Initializer == null
+                || (declarator.Initializer.Value is LiteralExpressionSyntax literal
+                    && literal.IsKind(SyntaxKind.NumericLiteralExpression)
+                    && literal.Token.Value is IConvertible value
+                    && value.ToDouble(System.Globalization.CultureInfo.InvariantCulture) == 0d));
+        }
+
         private static void VerifySerializedInstanceField(
             SyntaxNode root,
             string fieldName,
@@ -258,6 +269,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var declarator = VerifyInstanceField(root, fieldName, expectedType, SyntaxKind.PrivateKeyword);
             var decl = Assert.IsType<FieldDeclarationSyntax>(declarator.Parent.Parent);
+            Assert.DoesNotContain(decl.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword) || m.IsKind(SyntaxKind.ConstKeyword));
             var attrs = decl.AttributeLists.SelectMany(a => a.Attributes).ToList();
             Assert.Contains(attrs, a => a.Name.ToString() == "SerializeField");
             if (requiredExtraAttribute != null)
