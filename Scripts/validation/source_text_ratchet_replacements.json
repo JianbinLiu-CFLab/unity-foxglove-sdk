@@ -6228,7 +6228,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.WebSocketBatchSendQueueClearAndMonotonicClockContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.cs",
-          "sha256": "dd08bc36a6d9de31d1db0ffd1c41deb4ebe1519bab52044d142280ab59a4fe64",
+          "sha256": "f2dd5b404cfac82b27a040d73863f17c6ed2530558eafc740838c2243297edc5",
           "lane": "sdk-xunit"
         }
       ]
@@ -6481,7 +6481,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.AssetReadSessionConcurrencyAndBudgetPolicyContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
@@ -9919,7 +9919,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.FoxRunAggregateAttributeAndSchemaInfoContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
@@ -11754,7 +11754,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.R2fuDefineInstallerSelectionAndFacadeDocContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
@@ -11780,7 +11780,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.EndToEndSmokeScriptSurfaceAndProjectWiringContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
@@ -11797,7 +11797,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.ValidationNamingGuardrailConstantsAndTestsContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
@@ -11841,7 +11841,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.R2fuTransportProviderBoundaryAndTypedBindingContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.cs",
-          "sha256": "dd08bc36a6d9de31d1db0ffd1c41deb4ebe1519bab52044d142280ab59a4fe64",
+          "sha256": "f2dd5b404cfac82b27a040d73863f17c6ed2530558eafc740838c2243297edc5",
           "lane": "sdk-xunit"
         }
       ]
@@ -11876,7 +11876,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.DescriptorSemanticFieldsRegistryAndChannelDiagnosticsContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.cs",
-          "sha256": "dd08bc36a6d9de31d1db0ffd1c41deb4ebe1519bab52044d142280ab59a4fe64",
+          "sha256": "f2dd5b404cfac82b27a040d73863f17c6ed2530558eafc740838c2243297edc5",
           "lane": "sdk-xunit"
         }
       ]
@@ -11902,7 +11902,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.PointCloudSamplingReuseAndLaserScanCopyContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.cs",
-          "sha256": "dd08bc36a6d9de31d1db0ffd1c41deb4ebe1519bab52044d142280ab59a4fe64",
+          "sha256": "f2dd5b404cfac82b27a040d73863f17c6ed2530558eafc740838c2243297edc5",
           "lane": "sdk-xunit"
         }
       ]
@@ -11937,7 +11937,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.CoreSmokeLoaderAndSourceCacheContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.cs",
-          "sha256": "dd08bc36a6d9de31d1db0ffd1c41deb4ebe1519bab52044d142280ab59a4fe64",
+          "sha256": "f2dd5b404cfac82b27a040d73863f17c6ed2530558eafc740838c2243297edc5",
           "lane": "sdk-xunit"
         }
       ]
