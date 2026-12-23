@@ -18,6 +18,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import bag_converter_gui as gui
+from tests import bag_fixtures as bags
 
 STOP_FILE = "U2F_TEST_STOP_FILE"
 
@@ -134,6 +135,29 @@ raise SystemExit(1)
         with mock.patch.object(self.window, "STOP_SECONDS", 0.3):
             controller.stop()
         self.wait_until(lambda: not controller.running())
+
+    def test_a_killed_conversion_leaves_no_unfinished_bag(self):
+        """The conversion hangs, so only the window can delete what it has written."""
+        bags.write_bag(self.root / "drive.bag", [("/imu", float(i), bags.imu()) for i in range(3)])
+        source, output = self.root / "drive.bag", self.root / "out"
+        code = f"""
+import sys, time
+sys.path.insert(0, {str(Path(gui.__file__).parent)!r})
+import bag_converter_gui as gui
+def hang():
+    print("progress: 1%", flush=True)
+    time.sleep(60)
+gui.STOP_FILE, gui.stop_requested = {STOP_FILE!r}, hang
+gui.main(["convert", "--source", {str(source)!r}, "--output-folder", {str(output)!r}])
+"""
+        controller = self.start(code)
+        self.wait_until(lambda: self.progress)
+        self.assertEqual([path.name for path in output.iterdir()], [".drive.partial"])
+        with mock.patch.object(self.window, "STOP_SECONDS", 0.3):
+            controller.stop()
+        self.wait_until(lambda: not controller.running())
+        self.assertEqual(list(output.iterdir()), [])
+        self.assertTrue(source.is_file())
 
     def test_output_that_is_not_utf8_does_not_end_the_log(self):
         self.start("import sys; sys.stdout.buffer.write(b'a \\xc4\\xe3 b\\nlast\\n')")

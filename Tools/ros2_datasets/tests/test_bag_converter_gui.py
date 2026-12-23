@@ -124,6 +124,56 @@ class ConvertPageTests(WindowTestCase):
         self.assertEqual(self.run_page("convert", "--source", "missing.bag"), 1)
         self.assertRegex(self.output, r"^Failed: .*missing\.bag does not exist\n$")
 
+    def test_a_late_stop_is_not_missed(self):
+        """Stop must also work while the last messages are converted and the file is closed."""
+        for source in (self.ros1_bag(), self.ros2_bag(("/imu", 0.0, bags.imu()), ("/imu", 1.0, bags.imu()))):
+            page = ("convert", "--source", source, "--format", "ROS 2 SQLite (.db3)", "--output-folder", "out")
+            for close in (False, True):
+                with self.subTest(source, close=close):
+                    self.stop_file.unlink(missing_ok=True)
+                    owner, name = (bags.rosbag2.Writer, "close") if close else (gui.time, "monotonic")
+                    original = getattr(owner, name)
+                    calls = []
+
+                    def stop_late(*args):
+                        calls.append(args)
+                        if close or len(calls) > 1:
+                            self.stop_file.touch()
+                        return original(*args) if close else 0.1
+
+                    with mock.patch.object(owner, name, stop_late):
+                        self.assertEqual(self.run_page(*page), 1)
+                    self.assertIn("Stopped.", self.output)
+                    self.assertEqual(list((self.repo / "out").iterdir()), [])
+
+    def test_the_window_can_find_the_unfinished_bag_after_a_kill(self):
+        """The record exists only while this run owns the folder, so nothing else is deleted."""
+        record = self.stop_file.with_name("unfinished")
+        partial = self.repo / "datasets" / "mcap" / ".drive.partial"
+        seen = []
+        copy = gui.convert_file
+
+        def convert_file(*args):
+            *others, on_progress = args
+
+            def spy(done, total):
+                on_progress(done, total)
+                seen.append((Path(record.read_text(encoding="utf-8")), partial.is_dir()))
+
+            return copy(*others, spy)
+
+        with mock.patch.object(gui, "convert_file", convert_file):
+            self.assertEqual(self.run_page("convert", "--source", self.ros1_bag()), 0)
+        self.assertEqual(set(seen), {(partial, True)})
+        self.assertFalse(record.exists())
+
+        (self.repo / "datasets" / "mcap" / "drive").rename(self.repo / "moved")
+        partial.mkdir()
+        self.assertEqual(self.run_page("convert", "--source", self.ros1_bag()), 1)
+        self.assertIn("another run is writing this bag", self.output)
+        self.assertFalse(record.exists())
+        self.assertTrue(partial.is_dir())
+
     def test_stop_deletes_the_unfinished_bag(self):
         self.stop_file.touch()
         self.assertEqual(self.run_page("convert", "--source", self.ros1_bag()), 1)
@@ -167,7 +217,16 @@ class PlayPageTests(WindowTestCase):
     def test_files_that_cannot_be_played_are_explained(self):
         self.assertEqual(self.play(self.ros1_bag()), 1)
         self.assertIn("Convert it first", self.output)
-        self.assertEqual(self.play("missing/record.mcap"), 1)
+        bag = self.repo / self.ros2_bag(("/imu", 0.0, bags.imu()))
+        for name in ("missing.mcap", "record.db3"):
+            self.assertEqual(self.play(str(bag.with_name(name))), 1)
+            self.assertRegex(self.output, rf"^Failed: .*{name} does not exist\n$")
+        other = bag.with_name("other.mcap")
+        other.touch()
+        self.assertEqual(self.play(str(other)), 1)
+        self.assertIn("does not list other.mcap", self.output)
+        bag.with_name("metadata.yaml").unlink()
+        self.assertEqual(self.play(str(bag)), 1)
         self.assertIn("metadata.yaml is missing", self.output)
         self.assertIsNone(self.args)
 

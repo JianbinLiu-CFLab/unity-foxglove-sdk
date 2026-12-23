@@ -20,7 +20,12 @@ ROS2_STORAGES = tuple(plugin.name.lower() for plugin in StoragePlugin)
 
 
 def with_progress(messages: Iterable, total: int, on_progress: Callable | None) -> Iterator:
-    """Call on_progress(done, total) after each message; an exception from it stops the conversion."""
+    """Call on_progress(done, total) at the start and after each message.
+
+    An exception from it stops the conversion.
+    """
+    if on_progress:
+        on_progress(0, total)
     for done, message in enumerate(messages, 1):
         yield message
         if on_progress:

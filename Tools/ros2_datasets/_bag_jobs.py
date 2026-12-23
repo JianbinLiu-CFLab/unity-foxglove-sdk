@@ -60,6 +60,8 @@ def convert_file(
     target is a value of FORMATS. A ROS 2 bag is selected by one of its storage files.
     Bags from releases before Humble are only converted if their messages fit the Humble types.
     keep_raw_image also writes the uncompressed images of a ROS 1 source.
+    on_progress(done, total) is called while the partial folder exists: at the start, after each
+    message, and again when the file is closed, just before the new bag gets its name.
     The only errors are ConversionError and Cancelled.
     """
     source = source.resolve()
@@ -72,8 +74,7 @@ def convert_file(
         raise ConversionError(f"the target must be {', '.join(FORMATS.values())}, not {target!r}")
     if source_format == target:
         raise ConversionError(f"{source} already has this format")
-    name = source.stem if source_format == ROS1 else source.parent.name
-    output = folder.resolve() / (f"{name}.bag" if target == ROS1 else name)
+    output = output_path(source, folder, target)
     if output == source.parent:
         raise ConversionError(f"{output} is the source itself; save the new bag in another folder")
     if output.exists():
@@ -92,6 +93,12 @@ def convert_file(
         raise ConversionError(
             f"{source} cannot be converted: {type(error).__name__}: {error}"
         ) from error
+
+
+def output_path(source: Path, folder: Path, target: str) -> Path:
+    """Return where convert_file writes the new bag."""
+    name = source.stem if FORMATS.get(source.suffix.lower()) == ROS1 else source.parent.name
+    return folder.resolve() / (f"{name}.bag" if target == ROS1 else name)
 
 
 def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable | None) -> list[str]:
@@ -134,6 +141,8 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
                     marks = custom if isinstance(custom, dict) else {}
                     for key, value in {**marks, CONVERTED_MARK: bag.name}.items():
                         writer.set_custom_data(key, value)
+            if on_progress:
+                on_progress(total, total)
     return lost
 
 

@@ -311,6 +311,17 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("player", stopped)
 
+    def test_a_crash_of_rviz_is_reported(self):
+        for player in ([None], [0]):
+            with self.subTest(player):
+                code, _, output = self.play_in_window(player, [None, None, 9])
+                self.assertEqual(code, 9)
+                self.assertIn("RViz2 ended with error 9", output)
+
+    def test_closing_rviz_does_not_hide_a_playback_error(self):
+        code, _, _ = self.play_in_window([3], [0])
+        self.assertEqual(code, 3)
+
     def test_a_playback_error_is_reported_and_closes_rviz(self):
         code, stopped, _ = self.play_in_window([None, 3], [None])
         self.assertEqual(code, 3)

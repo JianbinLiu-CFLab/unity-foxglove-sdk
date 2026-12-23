@@ -388,7 +388,7 @@ class ProgressTests(BagJobTestCase):
                 shutil.rmtree(self.results, ignore_errors=True)
                 steps = []
                 self.convert(source, target, on_progress=lambda *step: steps.append(step))
-                self.assertEqual(steps, [(1, 4), (2, 4), (3, 4), (4, 4)])
+                self.assertEqual(steps, [(0, 4), (1, 4), (2, 4), (3, 4), (4, 4), (4, 4)])
 
     def test_cancel_leaves_nothing_behind(self):
         def cancel(done, total):

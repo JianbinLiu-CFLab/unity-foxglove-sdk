@@ -21,13 +21,15 @@ from rosbags.highlevel import AnyReader
 from rosbags.typesys import Stores, get_typestore
 
 import play_and_rviz
-from _bag_jobs import Cancelled, convert_file
+from _bag_jobs import Cancelled, convert_file, output_path, read_metadata
+from _bag_output import partial_folder
 from _converters import CLOUD
 from _dataset_root import REPO_ROOT
 
 TARGETS = {"ROS 2 MCAP": "mcap", "ROS 2 SQLite (.db3)": "sqlite3", "ROS 1 bag": "bag"}
 ROS2_PARENT = Path("C:/")
-# The window creates the file that this variable names to stop a run.
+# The window creates the file that this variable names to stop a run. If it has to kill the run, it
+# deletes the folder that the run has written to the file "unfinished" next to it.
 STOP_FILE = "U2F_BAG_GUI_STOP_FILE"
 PLAYBACK = os.name == "nt"
 
@@ -138,28 +140,38 @@ def stop_requested() -> bool:
     return bool(path) and os.path.exists(path)
 
 
-def progress_printer() -> Callable[[int, int], None]:
+def progress_printer(partial: Path, record: Path | None) -> Callable[[int, int], None]:
     """Return a callback that reports the progress and stops the conversion when asked to."""
     next_time = 0.0
 
     def on_progress(done: int, total: int) -> None:
         nonlocal next_time
-        if (now := time.monotonic()) < next_time:
+        if done == 0 and record:
+            # Only now does the folder belong to this run.
+            record.write_text(str(partial), encoding="utf-8")
+        # Look at the clock first, because looking for the file after each message is slow.
+        if (now := time.monotonic()) < next_time and done < total:
             return
         next_time = now + 0.2
         if stop_requested():
             raise Cancelled
         # The bag is complete only after the last message.
-        print(f"progress: {min(99, done * 100 // total)}%", flush=True)
+        print(f"progress: {min(99, done * 100 // max(1, total))}%", flush=True)
 
     return on_progress
 
 
 def convert(args: argparse.Namespace) -> None:
     source, target = from_repo(args.source), TARGETS[args.format]
-    result = convert_file(
-        source, from_repo(args.output_folder), target, args.keep_raw_image, progress_printer()
-    )
+    folder = from_repo(args.output_folder)
+    stop_file = os.environ.get(STOP_FILE)
+    record = Path(stop_file).with_name("unfinished") if stop_file else None
+    on_progress = progress_printer(partial_folder(output_path(source, folder, target)), record)
+    try:
+        result = convert_file(source, folder, target, args.keep_raw_image, on_progress)
+    finally:
+        if record:
+            record.unlink(missing_ok=True)
     print("progress: 100%")
     if result.skipped_topics:
         print("\nNot in the new bag, because the type is not supported:")
@@ -169,12 +181,12 @@ def convert(args: argparse.Namespace) -> None:
         print("\nNot in the new bag, because ROS 1 does not have these fields:")
         for field in result.lost_fields:
             print(f"  {field}")
-    if target != "bag" and "/msg/CustomMsg" in read_metadata(result.output):
+    if target != "bag" and "/msg/CustomMsg" in metadata_text(result.output):
         print("\nRViz2 cannot show the Livox CustomMsg topics of this bag.")
     print(f"\nSaved to {result.output}")
 
 
-def read_metadata(bag: Path) -> str:
+def metadata_text(bag: Path) -> str:
     return (bag / "metadata.yaml").read_text(encoding="utf-8")
 
 
@@ -191,19 +203,23 @@ def play(args: argparse.Namespace) -> None:
     file = from_repo(args.bag)
     if file.suffix.lower() == ".bag":
         raise ValueError("RViz2 cannot play a ROS 1 bag. Convert it first.")
+    if not file.is_file():
+        raise ValueError(f"{file} does not exist")
     bag = file.parent
     if not (bag / "metadata.yaml").is_file():
         raise ValueError(f"metadata.yaml is missing in {bag}, so this is not a complete ROS 2 bag")
+    # ROS 2 plays the files that the metadata lists, which must include the selected one.
+    read_metadata(file)
     options = ["--bag", str(bag), "--ros2-root", str(from_repo(args.ros2)), "--rviz"]
     options += ["--loop"] * args.repeat
     options += ["--domain-id", os.environ.get("ROS_DOMAIN_ID") or "0"]
-    if not play_and_rviz.stored_fixed_frame(read_metadata(bag)):
+    if not play_and_rviz.stored_fixed_frame(metadata_text(bag)):
         options += ["--fixed-frame", first_cloud_frame(bag) or "map"]
     exit_code = play_and_rviz.run(play_and_rviz.parse_args(options), stop_requested)
     if stop_requested():
         raise Cancelled
     if exit_code:
-        raise ValueError("ROS 2 could not play this bag; its messages are above")
+        raise ValueError("ROS 2 could not play this bag, or RViz2 has crashed; see the messages above")
 
 
 def main(argv: list[str] | None = None) -> int:

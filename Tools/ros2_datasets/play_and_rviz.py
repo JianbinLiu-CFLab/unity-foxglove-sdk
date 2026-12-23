@@ -23,6 +23,7 @@ sys.path.insert(0, str(REPO_ROOT / "Scripts" / "smoke" / "ros2"))
 
 import _ros2_windows_env as ros2env
 
+STOPPED = 130
 LOG_PREFIX = "play-dataset"
 VIEW_FOLDER = REPO_ROOT / "build" / "ros2_datasets"
 TRANSFORMS = "tf2_msgs/msg/TFMessage"
@@ -181,13 +182,12 @@ def ros2_distro(ros2_root: Path, metadata: str) -> str:
 def wait_for(process: subprocess.Popen, should_stop: Callable[[], bool] | None = None) -> int:
     try:
         while should_stop:
-            if should_stop():
-                ros2env.terminate_owned_process(process)
-                return 130
             try:
                 return process.wait(timeout=0.2)
             except subprocess.TimeoutExpired:
-                pass
+                if should_stop():
+                    ros2env.terminate_owned_process(process)
+                    return STOPPED
         return process.wait()
     except KeyboardInterrupt:
         # ros2 receives the same Ctrl+C; give it time to close before stopping it.
@@ -249,8 +249,13 @@ def run(args: argparse.Namespace, should_stop: Callable[[], bool] | None = None)
         exit_code = wait_for(player, lambda: should_stop() or rviz.poll() is not None)
         if exit_code == 0:
             print(f"[{LOG_PREFIX}] Playback finished; close RViz2 or press Stop", flush=True)
-            wait_for(rviz, should_stop)
-        return 0 if rviz.poll() is not None else exit_code
+            exit_code = wait_for(rviz, should_stop)
+        elif exit_code == STOPPED and rviz.poll() is not None:
+            # Closing RViz2 has stopped playback, which is only an error if RViz2 has crashed.
+            exit_code = rviz.poll()
+        if rviz.poll():
+            print(f"[{LOG_PREFIX}] RViz2 ended with error {rviz.poll()}", flush=True)
+        return exit_code
     finally:
         if frame_publisher:
             ros2env.terminate_owned_process(frame_publisher)
