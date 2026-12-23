@@ -9,7 +9,7 @@ rosbag1/drive.bag  ->  convert_bag.py  ->  mcap/drive_15s/  ->  play_and_rviz.py
 
 | Tool | What it does | What it needs |
 | --- | --- | --- |
-| `convert_bag.py` | Turns a ROS 1 `.bag` file into a ROS 2 bag with MCAP storage | Python with a few packages, no ROS |
+| `convert_bag.py` | Turns a ROS 1 `.bag` file into a ROS 2 bag, stored as `.mcap` or `.db3` | Python with a few packages, no ROS |
 | `play_and_rviz.py` | Plays a ROS 2 bag and can open RViz2 | ROS 2 Jazzy for Windows |
 
 If you already have a ROS 2 bag, skip the conversion and go to [Play](#play).
@@ -147,6 +147,7 @@ Useful options:
 | `--camera-frame-id <frame>` | Set the `frame_id` of images that have none |
 | `--drop-zero-points` | Remove empty and invalid Livox points |
 | `--dst <folder>` | Choose the output folder. Without it, the result is `datasets/<name>/`, or `datasets/<name>_<N>s/` for a clip |
+| `--storage sqlite3` | Write a `.db3` file instead of `.mcap` |
 | `--overwrite` | Replace an existing converted bag |
 | `--report-json <file>.json` | Save message counts, frames, and warnings |
 
@@ -160,6 +161,8 @@ What the converter keeps and changes:
 - Livox points keep all their data in a 24-byte layout: `x`, `y`, `z`,
   `intensity`, `t` (time offset in nanoseconds), `reflectivity`, `tag`, `line`.
 - Topics with other message types are skipped and listed.
+- The bag uses format version 8, so ROS 2 Humble, Jazzy and Lyrical can all read
+  it. Humble cannot read version 9, which Jazzy and Lyrical write themselves.
 
 `--overwrite` replaces only bags that this tool has written, never your own
 ROS 2 recordings. While it works, the tool uses two folders next to the output:
@@ -253,7 +256,7 @@ environment](#convert-and-watch-a-bag) first. The output must not exist yet.
 
 ```powershell
 # ROS 1 .bag to ROS 2 .mcap
-rosbags-convert --src datasets/rosbag1/<name>.bag --dst datasets/mcap/<name> --dst-storage mcap --dst-typestore ros2_jazzy
+rosbags-convert --src datasets/rosbag1/<name>.bag --dst datasets/mcap/<name> --dst-storage mcap --dst-version 8 --dst-typestore ros2_jazzy
 
 # ROS 2 bag back to a ROS 1 .bag
 rosbags-convert --src datasets/mcap/<name> --dst datasets/rosbag1/<name>_new.bag --dst-typestore ros1_noetic
@@ -266,8 +269,9 @@ Livox driver. To play the result, add `--fixed-frame <frame_id>` to
 
 ## ROS 2 Bags With SQLite Storage
 
-RViz2 and `play_and_rviz.py` can play `.db3` bags directly. To get an `.mcap`
-file, use the official converter with an output file such as `convert.yaml`:
+RViz2 and `play_and_rviz.py` can play `.db3` bags directly. To turn an existing
+`.db3` bag into an `.mcap` file, use the official converter with an output file
+such as `convert.yaml`:
 
 ```yaml
 output_bags:

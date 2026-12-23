@@ -5,10 +5,11 @@
 
 from __future__ import annotations
 
+import io
 import struct
 
-import cv2
 import numpy as np
+from PIL import Image
 from rosbags.typesys import Stores, get_typestore
 
 CLOUD = "sensor_msgs/msg/PointCloud2"
@@ -60,7 +61,8 @@ _CLOUD_POINT = np.dtype(
 )
 _FIELD_WIDTHS = {1: 1, 2: 1, 3: 2, 4: 2, 5: 4, 6: 4, 7: 4, 8: 8}
 
-_IMAGE_CHANNELS = {"rgb8": 3, "bgr8": 3, "mono8": 1}
+# ROS encoding: (Pillow mode, order of the stored bytes)
+_IMAGE_MODES = {"rgb8": ("RGB", "RGB"), "bgr8": ("RGB", "BGR"), "mono8": ("L", "L")}
 
 
 class ConversionError(Exception):
@@ -111,34 +113,40 @@ def livox_to_pointcloud2(raw: bytes, drop_zero_points: bool = False):
 
 def encode_jpeg(image, quality: int):
     """Encode a raw rgb8, bgr8 or mono8 Image as a JPEG CompressedImage."""
-    channels = _IMAGE_CHANNELS.get(image.encoding)
-    if channels is None:
+    if image.encoding not in _IMAGE_MODES:
         raise ConversionError(
             f"image encoding {image.encoding!r} is not supported; "
-            f"supported encodings: {', '.join(_IMAGE_CHANNELS)}"
+            f"supported encodings: {', '.join(_IMAGE_MODES)}"
         )
-    row_bytes = image.width * channels
-    if not row_bytes or image.step < row_bytes or len(image.data) != image.step * image.height:
+    mode, stored = _IMAGE_MODES[image.encoding]
+    row_bytes = image.width * len(mode)
+    if (
+        not (row_bytes and image.height)
+        or image.step < row_bytes
+        or len(image.data) != image.step * image.height
+    ):
         raise ConversionError(
             f"image size is inconsistent: {image.width}x{image.height} {image.encoding}, "
             f"step={image.step}, bytes={len(image.data)}"
         )
-    pixels = image.data.reshape(image.height, image.step)[:, :row_bytes]
-    pixels = np.ascontiguousarray(pixels).reshape(image.height, image.width, channels)
-    if image.encoding == "rgb8":
-        pixels = cv2.cvtColor(pixels, cv2.COLOR_RGB2BGR)
-    encoded, data = cv2.imencode(".jpg", pixels, [cv2.IMWRITE_JPEG_QUALITY, quality])
-    if not encoded:
-        raise ConversionError("OpenCV could not encode the image as JPEG")
-    return _TYPES[COMPRESSED_IMAGE](header=image.header, format="jpeg", data=data.reshape(-1))
+    size, jpeg = (image.width, image.height), io.BytesIO()
+    try:
+        pixels = Image.frombuffer(mode, size, image.data, "raw", stored, image.step, 1)
+        pixels.save(jpeg, "JPEG", quality=quality)
+    except (OSError, ValueError) as error:
+        raise ConversionError(f"the image cannot be stored as JPEG: {error}") from error
+    data = np.frombuffer(jpeg.getvalue(), np.uint8)
+    return _TYPES[COMPRESSED_IMAGE](header=image.header, format="jpeg", data=data)
 
 
 def jpeg_size(message) -> tuple[int, int]:
     """Decode a JPEG CompressedImage and return its width and height."""
-    decoded = cv2.imdecode(np.asarray(message.data), cv2.IMREAD_UNCHANGED)
-    if decoded is None:
-        raise ConversionError("a written JPEG frame cannot be decoded")
-    return decoded.shape[1], decoded.shape[0]
+    try:
+        with Image.open(io.BytesIO(message.data)) as decoded:
+            decoded.load()
+            return decoded.size
+    except (OSError, Image.DecompressionBombError) as error:
+        raise ConversionError(f"a written JPEG frame cannot be decoded: {error}") from error
 
 
 def normalize_stamp(header) -> bool:

@@ -9,6 +9,7 @@ import contextlib
 import io
 import json
 import os
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -180,14 +181,39 @@ class StaticTransformTests(ConvertBagTestCase):
                 ("/imu", 0.0, bags.imu()),
             ]
         )
-        with AnyReader([self.root / "out"]) as reader:
-            profiles = {c.topic: c.ext.offered_qos_profiles for c in reader.connections}
-        self.assertEqual(profiles["/imu"], [])
-        (qos,) = profiles["/tf_static"]
+        self.assertEqual(self.run_tool("--src", "in.bag", "--dst", "db3", "--storage", "sqlite3"), 0)
+        for name in ("out", "db3"):
+            with self.subTest(name), AnyReader([self.root / name]) as reader:
+                profiles = {c.topic: c.ext.offered_qos_profiles for c in reader.connections}
+                self.assertEqual(profiles["/imu"], [])
+                (qos,) = profiles["/tf_static"]
+                self.assertEqual(
+                    (qos.durability.name, qos.reliability.name, qos.history.name, qos.depth),
+                    ("TRANSIENT_LOCAL", "RELIABLE", "KEEP_LAST", 2),
+                )
+
+
+class OutputFormatTests(ConvertBagTestCase):
+    def test_every_ros2_version_can_open_the_bag(self):
+        """Humble cannot read version 9; all newer releases can read version 8."""
+        self.convert([("/imu", 0.0, bags.imu())])
+        self.assertEqual(bags.format_version(self.root / "out"), 8)
+
+    def test_storage_can_be_sqlite(self):
+        self.convert([("/imu", 0.0, bags.imu(3.0))], "--storage", "sqlite3")
         self.assertEqual(
-            (qos.durability.name, qos.reliability.name, qos.history.name, qos.depth),
-            ("TRANSIENT_LOCAL", "RELIABLE", "KEEP_LAST", 2),
+            sorted(path.name for path in (self.root / "out").iterdir()), ["metadata.yaml", "out.db3"]
         )
+        self.assertEqual(self.messages[0][2].angular_velocity.x, 3.0)
+        self.assertEqual(self.convert_file("in.bag", 4.0, "--overwrite"), 0)
+        self.assertEqual(bags.read_bag(self.root / "out")[0][2].angular_velocity.x, 4.0)
+
+    def test_a_database_error_is_reported(self):
+        bags.write_bag(self.root / "in.bag", [("/imu", 0.0, bags.imu())])
+        error = sqlite3.OperationalError("disk full")
+        with mock.patch("rosbags.rosbag2.Writer.write", side_effect=error):
+            self.assert_rejected("disk full", "--src", "in.bag", "--storage", "sqlite3")
+        self.assertEqual(self.names(), ["in.bag"])
 
 
 class TopicSelectionTests(ConvertBagTestCase):
