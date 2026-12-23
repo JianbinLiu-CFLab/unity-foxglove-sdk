@@ -78,8 +78,10 @@ def restore(backup: Path, output: Path, cause: OSError) -> None:
 
 
 @contextmanager
-def new_bag(output: Path, overwrite: bool = False) -> Iterator[Path]:
+def new_bag(output: Path, storage: str, overwrite: bool = False) -> Iterator[Path]:
     """Yield a path next to the output, so a failure never leaves or destroys a bag."""
+    if storage == "sqlite3":
+        check_sqlite_path(output)
     partial, backup = partial_folder(output), backup_folder(output)
     partial.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -108,8 +110,6 @@ def check_sqlite_path(path: Path) -> None:
 
 def ros2_writer(path: Path, storage: str) -> Writer:
     """Write version 8: every ROS 2 release since Humble can read it, but Humble cannot read 9."""
-    if storage == "sqlite3":
-        check_sqlite_path(path.parent.parent / path.name)
     return Writer(path, version=8, storage_plugin=StoragePlugin[storage.upper()])
 
 

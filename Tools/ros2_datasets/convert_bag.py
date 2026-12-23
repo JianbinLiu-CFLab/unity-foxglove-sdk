@@ -388,8 +388,9 @@ def run(args: argparse.Namespace, on_progress: Callable | None = None) -> dict:
             if args.dry_run:
                 convert(reader, topics, args, report, None, on_progress)
             else:
-                with new_bag(output, args.overwrite) as path, ros2_writer(path, args.storage) as writer:
-                    convert(reader, topics, args, report, writer, on_progress)
+                with new_bag(output, args.storage, args.overwrite) as path:
+                    with ros2_writer(path, args.storage) as writer:
+                        convert(reader, topics, args, report, writer, on_progress)
     except AnyReaderError as error:
         hint = "; repair it with 'rosbag reindex' from ROS 1" if "not indexed" in str(error) else ""
         raise ConversionError(f"{source.name} cannot be read: {error}{hint}") from error

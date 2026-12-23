@@ -9,6 +9,7 @@ import io
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from PIL import Image
@@ -129,6 +130,14 @@ class JpegTests(unittest.TestCase):
         self.assertEqual(_converters.jpeg_size(message), (64, 64))
         message.data = message.data[: len(message.data) // 2]
         with self.assertRaises(_converters.ConversionError):
+            _converters.jpeg_size(message)
+
+    def test_a_jpeg_that_pillow_considers_too_large_is_reported(self):
+        message = _converters.encode_jpeg(bags.image(bags.red(), "rgb8"), 90)
+        with (
+            mock.patch.object(_converters.Image, "MAX_IMAGE_PIXELS", 10),
+            self.assertRaises(_converters.ConversionError),
+        ):
             _converters.jpeg_size(message)
 
 

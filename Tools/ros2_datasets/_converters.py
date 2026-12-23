@@ -145,7 +145,7 @@ def jpeg_size(message) -> tuple[int, int]:
         with Image.open(io.BytesIO(message.data)) as decoded:
             decoded.load()
             return decoded.size
-    except OSError as error:
+    except (OSError, Image.DecompressionBombError) as error:
         raise ConversionError(f"a written JPEG frame cannot be decoded: {error}") from error
 
 

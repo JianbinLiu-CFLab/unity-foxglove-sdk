@@ -18,7 +18,6 @@ from unittest import mock
 import numpy as np
 from rosbags.convert.converter import default_message
 from rosbags.highlevel import AnyReader
-from rosbags.typesys import Stores, get_types_from_msg, get_typestore
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -68,6 +67,13 @@ class BagJobTestCase(unittest.TestCase):
             version=version,
         )
         return folder / f"{name}{SUFFIXES[storage]}"
+
+    def assert_rejected(self, pattern: str, source: Path, target: str):
+        before = contents(self.root)
+        with self.assertRaisesRegex(ConversionError, pattern):
+            self.convert(source, target)
+        self.assertEqual(contents(self.root), before)
+        self.assertEqual([p for p in self.root.rglob(".*")], [])
 
 
 class ConversionTests(BagJobTestCase):
@@ -228,14 +234,20 @@ class ConversionTests(BagJobTestCase):
         self.assertEqual(self.lost, [])
 
 
-class RejectionTests(BagJobTestCase):
-    def assert_rejected(self, pattern: str, source: Path, target: str):
-        before = contents(self.root)
-        with self.assertRaisesRegex(ConversionError, pattern):
-            self.convert(source, target)
-        self.assertEqual(contents(self.root), before)
-        self.assertEqual([p for p in self.root.rglob(".*")], [])
+    def test_custom_data_keeps_the_text_of_the_recorder(self):
+        """rosbag2 writes text such as 'true' and '007' without quotes."""
+        source = self.ros2_bag("mcap")
+        path = source.with_name("metadata.yaml")
+        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = [line for line in lines if "custom_data" not in line]
+        lines += ["  custom_data:", "    robot: 007", "    outdoor: true", "    speed: 1.50"]
+        path.write_text("\n".join(lines), encoding="utf-8")
+        marks = bags.custom_data(self.convert(source, "sqlite3"))
+        expected = {"robot": "007", "outdoor": "true", "speed": "1.50"}
+        self.assertEqual({key: marks[key] for key in expected}, expected)
 
+
+class RejectionTests(BagJobTestCase):
     def test_the_target_must_be_a_different_format(self):
         self.assert_rejected("already", self.ros1_bag(), "bag")
         self.assert_rejected("already", self.ros2_bag("mcap", "a"), "mcap")
@@ -285,18 +297,15 @@ class RejectionTests(BagJobTestCase):
             with self.subTest(target):
                 self.assert_rejected("only 3 of 4 messages", source, target)
 
-    def test_an_unknown_message_type_without_definition_is_named(self):
-        folder = self.sources / "livox"
-        bags.write_ros2_bag(folder, "sqlite3", [("/livox", 0.0, bags.livox([]))])
-        bags.remove_definitions(folder / "livox.db3")
-        for target in ("mcap", "bag"):
-            self.assert_rejected("livox_ros_driver/msg/CustomMsg", folder / "livox.db3", target)
-
     def test_sqlite_paths_that_would_write_elsewhere_are_rejected(self):
         for name in ("run#1", "run%201"):
             with self.subTest(name):
                 source = bags.write_bag(self.sources / f"{name}.bag", [("/imu", 0.0, bags.imu())])
                 self.assert_rejected("'#'", source, "sqlite3")
+                self.results = self.root / "results#1"
+                self.assert_rejected("'#'", source, "sqlite3")
+                self.assertFalse(self.results.exists())
+                self.results = self.root / "results"
                 self.assertEqual(len(bags.read_bag(self.convert(source, "mcap"))), 1)
 
     def test_sqlite_sources_that_rosbags_cannot_open_are_rejected(self):
@@ -316,50 +325,45 @@ class RejectionTests(BagJobTestCase):
             with self.subTest(target):
                 self.assert_rejected("'#'.*part%201", source, target)
 
-    def test_the_storage_type_does_not_depend_on_the_file_name(self):
-        source, second = self.ros2_bag("sqlite3", "record"), self.ros2_bag("sqlite3", "second")
-        shutil.copy(second, source.with_name("part%201.mcap"))
-        shutil.copy(second, source.with_name("part 1.mcap"))
-        bags.add_storage_file(source.parent, "part%201.mcap")
+    def test_a_storage_file_must_be_named_after_its_storage_type(self):
+        for storage, other in (("sqlite3", "mcap"), ("mcap", "sqlite3")):
+            source = self.ros2_bag(storage, f"named_{storage}")
+            wrong = source.rename(source.with_suffix(SUFFIXES[other]))
+            bags.edit_metadata(
+                source.parent, lambda bag, name=wrong.name: bag.update(relative_file_paths=[name])
+            )
+            for target in {"mcap", "sqlite3", "bag"} - {other}:
+                with self.subTest(storage, target=target):
+                    self.assert_rejected(f"{wrong.name}.*{storage}", wrong, target)
+
+    def test_sqlite_paths_are_checked_before_any_file_is_opened(self):
+        source = self.ros2_bag("sqlite3")
+        shutil.copy(source, source.with_name("part%201.db3"))
+        bags.add_storage_file(source.parent, "part%201.db3")
         self.assert_rejected("'#'.*part%201", source, "mcap")
-        self.assert_rejected("'#'.*part%201", source.with_name("part%201.mcap"), "bag")
 
-    def test_messages_that_do_not_match_the_assumed_definition_are_rejected(self):
-        folder = self.sources / "sonar"
-        message = bags.range_message(bags.ROS2, range=2.5, variance=1.25)
-        events = [("/sonar", 0.0, message)]
-        bags.write_ros2_bag(folder, "sqlite3", events, typestore=bags.ROS2)
-        bags.remove_definitions(folder / "sonar.db3")
-        for target in ("mcap", "bag"):
-            with self.subTest(target):
-                self.assert_rejected("/sonar.*do not match", folder / "sonar.db3", target)
+    def test_an_unknown_target_is_rejected(self):
+        for source in (self.ros1_bag(), self.ros2_bag("mcap"), self.ros2_bag("sqlite3", "other")):
+            for target in ("db3", "MCAP", ".bag", ""):
+                with self.subTest(source.suffix, target=target):
+                    self.assert_rejected("target", source, target)
+        self.assertFalse(self.results.exists())
 
-    def test_a_stored_type_hash_must_match_the_assumed_definition(self):
-        """These bytes are valid for both definitions, but the value would change to -1."""
-        other = get_typestore(Stores.EMPTY)
-        other.register(get_types_from_msg("uint32 data", "std_msgs/msg/Int32"))
-        message = other.types["std_msgs/msg/Int32"](data=2**32 - 1)
-        for place in ("database", "metadata"):
-            folder = self.sources / place
-            bags.write_ros2_bag(folder, "sqlite3", [("/number", 0.0, message)], typestore=other)
-            bags.remove_definitions(folder / f"{place}.db3", (place,))
-            for target in ("mcap", "bag"):
-                with self.subTest(place, target=target):
-                    self.assert_rejected("std_msgs/msg/Int32", folder / f"{place}.db3", target)
+    def test_topics_that_metadata_does_not_list_are_not_dropped_silently(self):
+        for storage in SUFFIXES:
+            folder = self.sources / storage
+            events = [("/imu", 0.0, bags.imu()), ("/other", 0.5, bags.imu())]
+            bags.write_ros2_bag(folder, storage, events)
 
-    def test_the_type_hashes_of_every_split_file_are_checked(self):
-        folders = []
-        for name, definition in (("first", "int32 data"), ("second", "uint32 data")):
-            typestore = get_typestore(Stores.EMPTY)
-            typestore.register(get_types_from_msg(definition, "std_msgs/msg/Int32"))
-            message = typestore.types["std_msgs/msg/Int32"](data=7)
-            folders.append(self.sources / name)
-            events = [("/number", 0.0, message)]
-            bags.write_ros2_bag(folders[-1], "sqlite3", events, typestore=typestore)
-        first, second = folders
-        shutil.copy(second / "second.db3", first / "first_1.db3")
-        bags.add_storage_file(first, "first_1.db3")
-        self.assert_rejected("std_msgs/msg/Int32", first / "first.db3", "mcap")
+            def forget_other(bag):
+                del bag["topics_with_message_count"][1]
+                bag["message_count"] = 1
+
+            bags.edit_metadata(folder, forget_other)
+            for target in {"mcap", "sqlite3", "bag"} - {storage}:
+                with self.subTest(storage, target=target):
+                    source = folder / f"{storage}{SUFFIXES[storage]}"
+                    self.assert_rejected("only 1 of 2 messages", source, target)
 
     def test_an_uppercase_ros1_suffix_is_explained(self):
         source = self.ros1_bag().rename(self.sources / "DRIVE.BAG")

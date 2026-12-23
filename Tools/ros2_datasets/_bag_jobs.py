@@ -5,17 +5,24 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from itertools import chain
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import NamedTuple
 
 from rosbags import rosbag1, rosbag2
 from rosbags.convert.converter import create_connections_converters, is_same_wireformat
 from rosbags.highlevel import AnyReader, AnyReaderError
-from rosbags.interfaces import MessageDefinitionFormat, Nodetype
-from rosbags.rosbag2.storage_sqlite3 import Sqlite3Reader
-from rosbags.typesys import Stores, get_typestore
+from rosbags.interfaces import MessageDefinition, MessageDefinitionFormat, Nodetype
+from rosbags.typesys import (
+    Stores,
+    TypesysError,
+    get_types_from_idl,
+    get_types_from_msg,
+    get_typestore,
+)
+from ruamel.yaml import YAML
 
 import convert_bag
 from _bag_output import CONVERTED_MARK, check_sqlite_path, new_bag, ros2_writer, with_progress
@@ -61,6 +68,8 @@ def convert_file(
     source_format = FORMATS.get(source.suffix.lower())
     if source_format is None:
         raise ConversionError(f"{source} is not a {', '.join(list(FORMATS)[:-1])} or .db3 file")
+    if target not in FORMATS.values():
+        raise ConversionError(f"the target must be {', '.join(FORMATS.values())}, not {target!r}")
     if source_format == target:
         raise ConversionError(f"{source} already has this format")
     name = source.stem if source_format == ROS1 else source.parent.name
@@ -90,52 +99,88 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
         raise ConversionError(
             f"metadata.yaml is missing next to {source}; create it with 'ros2 bag reindex'"
         )
-    if FORMATS[source.suffix.lower()] == "sqlite3":
-        check_sqlite_path(source)
+    metadata = read_metadata(source)
     # Only Humble and older releases write .db3 files that contain no message definitions.
     with AnyReader([bag], default_typestore=get_typestore(Stores.ROS2_HUMBLE)) as reader:
-        storage = reader.readers[0].storage
-        if source.name not in {file.path.name for file in storage.storages}:
-            raise ConversionError(f"{bag / 'metadata.yaml'} does not list {source.name}")
-        for file in storage.storages:
-            if isinstance(file, Sqlite3Reader):
-                check_sqlite_path(file.path)
-        # metadata.yaml and the storage files each list types, and each can have type hashes.
-        # rosbags does not check a hash if the definition is missing.
-        listed = [*reader.connections, *chain(*(file.connections for file in storage.storages))]
+        # rosbags uses one definition for each type, but every storage file can have its own.
+        files = reader.readers[0].storage.storages
+        listed = [*reader.connections, *chain(*(file.connections for file in files))]
+        assumed = {c.msgtype for c in listed if c.msgdef.format == MessageDefinitionFormat.NONE}
+        total = max(reader.message_count, sum(file.metadata.message_count for file in files))
         unknown = {c.msgtype for c in listed} - reader.typestore.fielddefs.keys()
         if unknown:
             raise ConversionError(
                 f"{source} has no definition for these message types: {', '.join(sorted(unknown))}"
             )
+        for msgtype, definition in {(c.msgtype, c.msgdef) for c in listed}:
+            check_definition(reader.typestore, msgtype, definition)
         for msgtype, digest in {(c.msgtype, c.digest) for c in listed if c.digest}:
             if digest != reader.typestore.hash_rihs01(msgtype):
                 raise ConversionError(
                     f"{source}: a type hash of {msgtype} does not match its definition in the bag, "
                     "or the ROS 2 Humble definition if the bag has none"
                 )
-        with new_bag(output) as path:
+        with new_bag(output, target) as path:
             if target == ROS1:
                 with rosbag1.Writer(path) as writer:
-                    lost = copy_messages(reader, writer, on_progress)
+                    lost = copy_messages(reader, writer, assumed, total, on_progress)
             else:
                 with ros2_writer(path, target) as writer:
-                    lost = copy_messages(reader, writer, on_progress)
-                    marks = {**(storage.metadata.custom or {}), CONVERTED_MARK: bag.name}
-                    for key, value in marks.items():
+                    lost = copy_messages(reader, writer, assumed, total, on_progress)
+                    custom = metadata.get("custom_data")
+                    # An empty mapping is written as "~".
+                    marks = custom if isinstance(custom, dict) else {}
+                    for key, value in {**marks, CONVERTED_MARK: bag.name}.items():
                         writer.set_custom_data(key, value)
     return lost
 
 
+def read_metadata(source: Path) -> dict:
+    """Return the bag information as text, after checking the storage files that it lists.
+
+    rosbags opens a file by the storage type in metadata.yaml, so its suffix must be the same type.
+    """
+    path = source.with_name("metadata.yaml")
+    metadata = YAML(typ="base").load(path.read_text(encoding="utf-8"))
+    metadata = metadata["rosbag2_bagfile_information"]
+    storage = metadata["storage_identifier"]
+    names = [PurePath(name).name for name in metadata["relative_file_paths"]]
+    if source.name not in names:
+        raise ConversionError(f"{path} does not list {source.name}")
+    for name in names:
+        if FORMATS.get(PurePath(name).suffix.lower()) != storage:
+            raise ConversionError(f"{source.with_name(name)} is not named like a {storage} file")
+        if storage == "sqlite3":
+            check_sqlite_path(source.with_name(name))
+    return metadata
+
+
+def check_definition(typestore, msgtype: str, definition: MessageDefinition) -> None:
+    """Check that the types in a definition, also the nested ones, are those in the typestore."""
+    types = {}
+    if definition.format == MessageDefinitionFormat.MSG:
+        types = get_types_from_msg(definition.data, msgtype)
+    elif definition.format == MessageDefinitionFormat.IDL:
+        # Each part starts with a line of "=" and a line "IDL: <type>".
+        for part in re.split(r"^={80}\nIDL: .*\n", definition.data, flags=re.MULTILINE):
+            types.update(get_types_from_idl(part) if part.strip() else {})
+    try:
+        typestore.register(types)
+    except TypesysError as error:
+        raise ConversionError(f"the bag has different definitions for {msgtype}: {error}") from error
+
+
 def copy_messages(
-    reader: AnyReader, writer: rosbag1.Writer | rosbag2.Writer, on_progress: Callable | None
+    reader: AnyReader,
+    writer: rosbag1.Writer | rosbag2.Writer,
+    assumed: set[str],
+    total: int,
+    on_progress: Callable | None,
 ) -> list[str]:
-    assumed = {
-        c.msgtype for c in reader.connections if c.msgdef.format == MessageDefinitionFormat.NONE
-    }
+    """Copy all messages; those of an assumed type must match the definition in the typestore."""
     typestore = get_typestore(Stores.ROS1_NOETIC) if isinstance(writer, rosbag1.Writer) else None
     targets, converters = create_connections_converters(reader.connections, typestore, reader, writer)
-    copied, total = 0, reader.message_count
+    copied = 0
     for connection, bag_time, data in with_progress(reader.messages(), total, on_progress):
         if connection.msgtype in assumed:
             check_assumed_definition(reader, connection, data)
@@ -159,8 +204,9 @@ def check_assumed_definition(reader: AnyReader, connection, data: bytes) -> None
         reader.deserialize(data, connection.msgtype)
     except AnyReaderError as error:
         raise ConversionError(
-            f"{connection.topic}: the bag has no definition for {connection.msgtype}, and the "
-            f"messages do not match the ROS 2 Humble version of this type: {error}"
+            f"{connection.topic}: a file has no definition for {connection.msgtype}, and the "
+            "messages do not match the one of the other files or of ROS 2 Humble: "
+            f"{error}"
         ) from error
 
 
