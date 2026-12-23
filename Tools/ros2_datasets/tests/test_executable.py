@@ -30,6 +30,14 @@ def find_window() -> int:
     return int(subprocess.run(["xwininfo", "-name", TITLE], capture_output=True).returncode == 0)
 
 
+def end_program(process: subprocess.Popen) -> None:
+    if os.name == "nt":
+        # The window belongs to a child process.
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
+    process.kill()
+    process.wait()
+
+
 @unittest.skipUnless(PROGRAM, "U2F_BAG_CONVERTER does not name an executable")
 class ExecutableTests(unittest.TestCase):
     def setUp(self):
@@ -91,8 +99,7 @@ class ExecutableTests(unittest.TestCase):
     def test_the_window_opens_and_closes(self):
         self.assertFalse(find_window(), "another converter window is open")
         process = subprocess.Popen([self.program], env=self.environment)
-        self.addCleanup(process.wait)
-        self.addCleanup(process.kill)
+        self.addCleanup(end_program, process)
         end = time.monotonic() + 60
         while not (window := find_window()):
             self.assertIsNone(process.poll(), "the program ended")
