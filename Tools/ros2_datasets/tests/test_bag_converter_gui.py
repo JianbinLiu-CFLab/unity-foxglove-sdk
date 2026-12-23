@@ -108,6 +108,23 @@ class ConvertPageTests(WindowTestCase):
             names, ["drive.db3", "drive.mcap", "metadata.yaml", "metadata.yaml", "record.bag"]
         )
 
+    def test_a_converted_bag_can_be_converted_back_and_again(self):
+        raw = bags.image(bags.red(), "rgb8")
+        source = self.ros1_bag(("/cam", 2.0, raw))
+        self.assertEqual(self.run_page("convert", "--source", source, "--output-folder", "a"), 0)
+        first = {topic: message for topic, _, message in bags.read_bag(self.repo / "a" / "drive")}
+        page = ("convert", "--source", "a/drive/drive.mcap", "--format", "ROS 1 bag")
+        self.assertEqual(self.run_page(*page, "--output-folder", "b"), 0)
+        for option, expected in (([], ["/cam", "/cam/compressed"]), (["--jpeg-only"], ["/cam/compressed"])):
+            with self.subTest(option):
+                page = ("convert", "--source", "b/drive.bag", "--output-folder", f"c{len(option)}", *option)
+                self.assertEqual(self.run_page(*page), 0, self.output)
+                again = bags.read_bag(self.repo / f"c{len(option)}" / "drive")
+                images = {topic: message for topic, _, message in again if topic != "/imu"}
+                self.assertEqual(sorted(images), expected)
+                for topic, message in images.items():
+                    self.assertEqual(message.data.tobytes(), first[topic].data.tobytes())
+
     def test_paths_can_be_absolute_and_copied_with_quotes(self):
         source = f'"{self.repo / self.ros1_bag()}"'
         target = self.repo / "elsewhere"
@@ -309,6 +326,22 @@ class PlayPageTests(WindowTestCase):
                 self.assertEqual(self.play(f"{folder}/drive/drive.mcap"), 0)
                 self.assertEqual("RViz2 cannot show" in self.output, "/cam" not in topics)
                 self.assertEqual("/cam/compressed" in self.output, "/cam" not in topics)
+
+    def test_only_topics_with_messages_count_as_images(self):
+        raw, jpeg = bags.image(bags.red(), "rgb8"), bags.T["sensor_msgs/msg/CompressedImage"]
+        jpeg = jpeg(bags.header(), "jpeg", raw.data)
+        topics = {"/a": raw, "/a/compressed": jpeg, "/b": raw, "/b/compressed": jpeg}
+        bag = self.ros2_bag(*((topic, 0.0, message) for topic, message in topics.items()))
+        for empty, mentioned in (((), ()), (("/a",), ("/a/compressed",)), (("/a", "/a/compressed"), ())):
+            with self.subTest(empty):
+
+                def change(metadata):
+                    for entry in metadata["topics_with_message_count"]:
+                        entry["message_count"] = int(entry["topic_metadata"]["name"] not in empty)
+
+                bags.edit_metadata(self.repo / "datasets" / "mcap" / "record", change)
+                self.assertEqual(self.play(bag), 0)
+                self.assertEqual(tuple(name for name in topics if f"  {name}\n" in self.output), mentioned)
 
     def test_the_domain_of_the_user_is_used(self):
         bag = self.ros2_bag(("/imu", 0.0, bags.imu()))

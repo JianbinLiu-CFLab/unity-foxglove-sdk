@@ -230,7 +230,8 @@ def first_cloud_frame(file: Path, metadata: dict) -> str:
 
 def hidden_images(metadata: dict) -> list[str]:
     """Return the topics with compressed images that the bag does not also have uncompressed."""
-    topics = [entry["topic_metadata"] for entry in metadata["topics_with_message_count"]]
+    entries = metadata["topics_with_message_count"]
+    topics = [entry["topic_metadata"] for entry in entries if int(entry["message_count"])]
     raw = {topic["name"] for topic in topics if topic["type"] == IMAGE}
     compressed = [topic["name"] for topic in topics if topic["type"] == COMPRESSED_IMAGE]
     return [name for name in compressed if name.removesuffix("/compressed") not in raw]

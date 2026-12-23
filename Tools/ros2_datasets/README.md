@@ -287,6 +287,8 @@ What the converter keeps and changes:
   `--duration-sec`, and reach programs that start late.
 - Livox points keep all their data in a 24-byte layout: `x`, `y`, `z`,
   `intensity`, `t` (time offset in nanoseconds), `reflectivity`, `tag`, `line`.
+- If the bag already has the compressed images of a raw topic, on
+  `<topic>/compressed`, they are kept and no JPEG images are made.
 - Topics with other message types are skipped and listed.
 - The bag uses format version 8, so ROS 2 Humble, Jazzy and Lyrical can all read
   it. Humble cannot read version 9, which Jazzy and Lyrical write themselves.
