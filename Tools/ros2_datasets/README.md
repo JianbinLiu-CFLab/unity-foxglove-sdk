@@ -24,9 +24,10 @@ it with Python.
 
 ### Download the Program
 
-The program contains Python and all packages. The
-[releases](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/releases) after
-v1.9.7 have an archive for each system:
+The program contains Python and all packages. Releases that are older than the
+program do not have it; [run the window with Python](#run-it-with-python) instead.
+The newer [releases](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/releases)
+have an archive for each system:
 
 | System | Archive |
 | --- | --- |
