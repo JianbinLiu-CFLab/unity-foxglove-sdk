@@ -18,6 +18,7 @@ from unittest import mock
 import numpy as np
 from rosbags.convert.converter import default_message
 from rosbags.highlevel import AnyReader
+from rosbags.typesys import Stores, get_types_from_msg, get_typestore
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -193,9 +194,9 @@ class ConversionTests(BagJobTestCase):
     def test_missing_definitions_come_from_the_release_that_leaves_them_out(self):
         """Range has another field since Jazzy, which stores definitions; Humble does not."""
         source = self.range_bag(bags.HUMBLE)
-        bags.remove_definitions(source)
-        for target in ("mcap", "bag"):
+        for target, keep_hashes in (("mcap", True), ("bag", False)):
             with self.subTest(target):
+                bags.remove_definitions(source, keep_hashes)
                 ((_, _, message),) = bags.read_bag(self.convert(source, target))
                 self.assertEqual((message.range, message.max_range), (2.5, 8.0))
                 self.assertFalse(hasattr(message, "variance"))
@@ -315,6 +316,14 @@ class RejectionTests(BagJobTestCase):
             with self.subTest(target):
                 self.assert_rejected("'#'.*part%201", source, target)
 
+    def test_the_storage_type_does_not_depend_on_the_file_name(self):
+        source, second = self.ros2_bag("sqlite3", "record"), self.ros2_bag("sqlite3", "second")
+        shutil.copy(second, source.with_name("part%201.mcap"))
+        shutil.copy(second, source.with_name("part 1.mcap"))
+        bags.add_storage_file(source.parent, "part%201.mcap")
+        self.assert_rejected("'#'.*part%201", source, "mcap")
+        self.assert_rejected("'#'.*part%201", source.with_name("part%201.mcap"), "bag")
+
     def test_messages_that_do_not_match_the_assumed_definition_are_rejected(self):
         folder = self.sources / "sonar"
         message = bags.range_message(bags.ROS2, range=2.5, variance=1.25)
@@ -323,7 +332,19 @@ class RejectionTests(BagJobTestCase):
         bags.remove_definitions(folder / "sonar.db3")
         for target in ("mcap", "bag"):
             with self.subTest(target):
-                self.assert_rejected("/sonar.*no message definitions", folder / "sonar.db3", target)
+                self.assert_rejected("/sonar.*do not match", folder / "sonar.db3", target)
+
+    def test_a_stored_type_hash_must_match_the_assumed_definition(self):
+        """These bytes are valid for both definitions, but the value would change to -1."""
+        other = get_typestore(Stores.EMPTY)
+        other.register(get_types_from_msg("uint32 data", "std_msgs/msg/Int32"))
+        message = other.types["std_msgs/msg/Int32"](data=2**32 - 1)
+        folder = self.sources / "number"
+        bags.write_ros2_bag(folder, "sqlite3", [("/number", 0.0, message)], typestore=other)
+        bags.remove_definitions(folder / "number.db3", keep_hashes=True)
+        for target in ("mcap", "bag"):
+            with self.subTest(target):
+                self.assert_rejected("std_msgs/msg/Int32", folder / "number.db3", target)
 
     def test_an_uppercase_ros1_suffix_is_explained(self):
         source = self.ros1_bag().rename(self.sources / "DRIVE.BAG")

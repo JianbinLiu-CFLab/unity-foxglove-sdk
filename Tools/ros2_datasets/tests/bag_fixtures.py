@@ -204,17 +204,25 @@ def write_ros2_bag(folder: Path, storage: str, events, version: int = 9, typesto
             writer.write(connections[topic], BAG_START + round(seconds * SECOND), data)
 
 
-def add_storage_file(folder: Path, name: str) -> None:
-    """List another file in metadata.yaml, as in a recording that was split."""
+def edit_metadata(folder: Path, change) -> None:
+    """Apply change to the bag information in metadata.yaml."""
     yaml, path = YAML(typ="safe"), folder / "metadata.yaml"
     metadata = yaml.load(path.read_text(encoding="utf-8"))
-    information = metadata["rosbag2_bagfile_information"]
-    information["relative_file_paths"].append(name)
-    information["message_count"] *= 2
-    for topic in information["topics_with_message_count"]:
-        topic["message_count"] *= 2
+    change(metadata["rosbag2_bagfile_information"])
     with path.open("w", encoding="utf-8") as file:
         yaml.dump(metadata, file)
+
+
+def add_storage_file(folder: Path, name: str) -> None:
+    """List another file in metadata.yaml, as in a recording that was split."""
+
+    def change(information):
+        information["relative_file_paths"].append(name)
+        information["message_count"] *= 2
+        for topic in information["topics_with_message_count"]:
+            topic["message_count"] *= 2
+
+    edit_metadata(folder, change)
 
 
 def format_version(folder: Path) -> int:
@@ -227,11 +235,18 @@ def custom_data(folder: Path) -> dict[str, str]:
         return reader.storage.metadata.custom
 
 
-def remove_definitions(database: Path) -> None:
-    """Make a .db3 file look like one from ROS 2 Humble, which stores no message definitions."""
+def remove_definitions(database: Path, keep_hashes: bool = False) -> None:
+    """Make a .db3 bag look like one from ROS 2 Humble, which stores no definitions or hashes."""
     with closing(sqlite3.connect(database)) as connection:
         connection.execute("DELETE FROM message_definitions")
         connection.commit()
+
+    def change(information):
+        for topic in information["topics_with_message_count"]:
+            del topic["topic_metadata"]["type_description_hash"]
+
+    if not keep_hashes:
+        edit_metadata(database.parent, change)
 
 
 def read_bag(path: Path) -> list[tuple[str, float, object]]:

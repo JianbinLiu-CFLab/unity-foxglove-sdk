@@ -13,6 +13,7 @@ from rosbags import rosbag1, rosbag2
 from rosbags.convert.converter import create_connections_converters, is_same_wireformat
 from rosbags.highlevel import AnyReader, AnyReaderError
 from rosbags.interfaces import MessageDefinitionFormat, Nodetype
+from rosbags.rosbag2.storage_sqlite3 import Sqlite3Reader
 from rosbags.typesys import Stores, get_typestore
 
 import convert_bag
@@ -49,6 +50,7 @@ def convert_file(
     """Convert source into a new bag in folder, which is named after the source.
 
     target is a value of FORMATS. A ROS 2 bag is selected by one of its storage files.
+    Bags from releases before Humble are only converted if their messages fit the Humble types.
     keep_raw_image also writes the uncompressed images of a ROS 1 source.
     The only errors are ConversionError and Cancelled.
     """
@@ -92,17 +94,24 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
     # Only Humble and older releases write .db3 files that contain no message definitions.
     with AnyReader([bag], default_typestore=get_typestore(Stores.ROS2_HUMBLE)) as reader:
         storage = reader.readers[0].storage
-        files = [file.path for file in storage.storages]
-        if source.name not in {file.name for file in files}:
+        if source.name not in {file.path.name for file in storage.storages}:
             raise ConversionError(f"{bag / 'metadata.yaml'} does not list {source.name}")
-        for file in files:
-            if file.suffix.lower() != ".mcap":
-                check_sqlite_path(file)
+        for file in storage.storages:
+            if isinstance(file, Sqlite3Reader):
+                check_sqlite_path(file.path)
         unknown = {c.msgtype for c in reader.connections} - reader.typestore.fielddefs.keys()
         if unknown:
             raise ConversionError(
                 f"{source} has no definition for these message types: {', '.join(sorted(unknown))}"
             )
+        for connection in reader.connections:
+            if has_definition(connection) or not connection.digest:
+                continue
+            if connection.digest != reader.typestore.hash_rihs01(connection.msgtype):
+                raise ConversionError(
+                    f"{source} has no definition for {connection.msgtype}, and its type hash shows "
+                    "that it is not the ROS 2 Humble version of this type"
+                )
         with new_bag(output) as path:
             if target == ROS1:
                 with rosbag1.Writer(path) as writer:
@@ -119,12 +128,12 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
 def copy_messages(
     reader: AnyReader, writer: rosbag1.Writer | rosbag2.Writer, on_progress: Callable | None
 ) -> list[str]:
-    assumed = all(c.msgdef.format == MessageDefinitionFormat.NONE for c in reader.connections)
+    assumed = {c.msgtype for c in reader.connections if not has_definition(c)}
     typestore = get_typestore(Stores.ROS1_NOETIC) if isinstance(writer, rosbag1.Writer) else None
     targets, converters = create_connections_converters(reader.connections, typestore, reader, writer)
     copied, total = 0, reader.message_count
     for connection, bag_time, data in with_progress(reader.messages(), total, on_progress):
-        if assumed:
+        if connection.msgtype in assumed:
             check_assumed_definition(reader, connection, data)
         target = targets[connection.id, connection.owner]
         writer.write(target, bag_time, converters[connection.msgtype](data))
@@ -140,14 +149,18 @@ def copy_messages(
     return sorted(set().union(*(lost_fields(reader.typestore, typestore, name) for name in msgtypes)))
 
 
+def has_definition(connection) -> bool:
+    return connection.msgdef.format != MessageDefinitionFormat.NONE
+
+
 def check_assumed_definition(reader: AnyReader, connection, data: bytes) -> None:
     """Never store a definition that does not fit, because nothing could read the messages again."""
     try:
         reader.deserialize(data, connection.msgtype)
     except AnyReaderError as error:
         raise ConversionError(
-            f"{connection.topic}: the bag has no message definitions, and its messages do not match "
-            f"{connection.msgtype} of ROS 2 Humble: {error}"
+            f"{connection.topic}: the bag has no definition for {connection.msgtype}, and the "
+            f"messages do not match the ROS 2 Humble version of this type: {error}"
         ) from error
 
 
