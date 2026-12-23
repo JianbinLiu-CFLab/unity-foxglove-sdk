@@ -226,6 +226,7 @@ art_fn = find_fn(v_tree, 'check_package_build_artifacts')
 assert any(
     isinstance(n, ast.If)
     and isinstance(n.test, ast.BoolOp) and isinstance(n.test.op, ast.And)
+    and len(n.test.values) == 2
     and ast.unparse(n.test.values[0]) == 'path.name.casefold() in forbidden_dirs'
     and ast.unparse(n.test.values[1]) == 'path.is_dir()'
     for n in ast.walk(art_fn)
@@ -254,16 +255,21 @@ assert 'sorted(matches, key=lambda path: path.stat().st_mtime' in p68_src
 tr_src, tr_tree = parse('Scripts/smoke/websocket/topic_rate_probe.py')
 assert 'ordered = sorted(values)' in tr_src
 assert 'p50={percentile(values, 50):.2f}' in tr_src
-assert 'total_payload_bytes += max(len(frame) - MESSAGE_PAYLOAD_START, 0)' in tr_src
+assert any(
+    isinstance(n, ast.AugAssign)
+    and ast.unparse(n) == 'total_payload_bytes += max(len(frame) - MESSAGE_PAYLOAD_START, 0)'
+    for n in ast.walk(tr_tree)
+)
 for rel in (
     'Scripts/smoke/websocket/topic_rate_probe.py',
     'Scripts/smoke/websocket/pointcloud_qos_probe/connection_measurement.py',
     'Scripts/smoke/websocket/compressed_pointcloud_draco_probe/measurement.py',
 ):
     _, tree = parse(rel)
-    calls = {ast.unparse(n) for n in ast.walk(tree) if isinstance(n, ast.Subscript)}
-    assert ""struct.unpack_from('<I', frame, SUBSCRIPTION_ID_START)[0]"" in calls, rel
-    assert ""struct.unpack_from('<Q', frame, LOG_TIME_START)[0]"" in calls, rel
+    sub_vals = [ast.unparse(n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign) and len(n.targets) == 1 and ast.unparse(n.targets[0]) == 'sub_id']
+    log_vals = [ast.unparse(n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign) and len(n.targets) == 1 and ast.unparse(n.targets[0]) == 'log_ns']
+    assert sub_vals == [""struct.unpack_from('<I', frame, SUBSCRIPTION_ID_START)[0]""], (rel, sub_vals)
+    assert log_vals == [""struct.unpack_from('<Q', frame, LOG_TIME_START)[0]""], (rel, log_vals)
 
 env_f_src, _ = parse('Scripts/smoke/ros2/_ros2_windows_env/foundation.py')
 assert '_ENUM_WINDOWS_PROC_TYPE = ctypes.WINFUNCTYPE' in env_f_src
@@ -283,7 +289,12 @@ assert gen_seg.count('path.read_bytes()') == 1
 dec_fn = find_fn(cat_tree, 'decode_schema_text')
 assert [ast.unparse(a.annotation) for a in dec_fn.args.args] == ['bytes']
 assert ast.unparse(dec_fn.returns) == 'str'
-assert ""data.decode('utf-8').replace('\\r\\n', '\\n').replace('\\r', '\\n')"" in ast.unparse(dec_fn)
+assert any(
+    isinstance(n, ast.Return)
+    and n.value is not None
+    and ast.unparse(n.value) == ""data.decode('utf-8').replace('\\r\\n', '\\n').replace('\\r', '\\n')""
+    for n in dec_fn.body
+)
 assert 'source_sha = source_file_sha(content.encode(""utf-8""))' in cat_src
 sts_seg = ast.get_source_segment(cat_src, find_fn(cat_tree, 'source_tree_sha'))
 assert 'sha.update(canonical_source_bytes(file_bytes[path]))' in sts_seg
