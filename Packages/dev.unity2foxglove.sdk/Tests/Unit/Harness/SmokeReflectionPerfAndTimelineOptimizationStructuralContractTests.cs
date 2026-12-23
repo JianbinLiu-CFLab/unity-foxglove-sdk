@@ -231,6 +231,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer.Value.ToString() == "ScanServiceType(type)");
             Assert.True(HasCall(combined, "BuildFoxServiceScanResult", "serviceEntries"));
             var sharedVisit = FindMethod(scanner, "VisitLoadedFoxRunComponentTypes");
+            Assert.Single(sharedVisit.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression is MemberAccessExpressionSyntax access
+                    && access.Name.Identifier.ValueText == "GetAssemblies");
             Assert.Contains(sharedVisit.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "ReflectionTypeLoadException");
 
@@ -298,6 +301,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ParameterList.Parameters[3].Type.ToString() == "CorsDecision");
             Assert.Contains(tryWriteBytes.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "cors.ResponseOrigin");
+            Assert.DoesNotContain(tryWriteBytes.DescendantNodes().OfType<IdentifierNameSyntax>(),
+                id => id.Identifier.ValueText == "IsCorsOriginAllowed");
         }
 
         private static List<string> GatherStringValues(SyntaxNode root)
