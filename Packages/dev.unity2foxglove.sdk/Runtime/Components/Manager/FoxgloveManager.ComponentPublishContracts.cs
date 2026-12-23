@@ -97,27 +97,11 @@ namespace Unity.FoxgloveSDK.Components
 
             Debug.LogWarning(
                 "[Foxglove] Topic contract conflict for '"
-                + BoundTopicContractValue(topic)
+                + TopicContractResponseBuilder.Bound(topic)
                 + "': existing "
-                + DescribeTopicContract(result.Existing)
+                + TopicContractResponseBuilder.Describe(result.Existing)
                 + "; incoming "
-                + DescribeTopicContract(result.Incoming));
-        }
-
-        private static string DescribeTopicContract(TopicContract contract)
-            => "schema=" + BoundTopicContractValue(contract.SchemaName)
-               + ", encoding=" + BoundTopicContractValue(contract.Encoding)
-               + ", owner=" + BoundTopicContractValue(contract.OwnerKind)
-               + ", shape=" + BoundTopicContractValue(contract.ShapeIdentity)
-               + ", schemaEncoding=" + BoundTopicContractValue(contract.SchemaEncoding)
-               + ", schemaFingerprint=" + BoundTopicContractValue(contract.SchemaFingerprint)
-               + ", scope=" + contract.Scope;
-
-        private static string BoundTopicContractValue(string value)
-        {
-            if (string.IsNullOrEmpty(value) || value.Length <= 96)
-                return value ?? string.Empty;
-            return value.Substring(0, 96);
+                + TopicContractResponseBuilder.Describe(result.Incoming));
         }
 
         private void RegisterTopicContractService()
@@ -170,7 +154,7 @@ namespace Unity.FoxgloveSDK.Components
             var totalClaimCount = CountMatchingClaims(requestedTopic);
             var totalConflictCount = CountMatchingConflicts(requestedTopic);
             var responseTruncated = false;
-            var budget = CreateTopicContractResponse(
+            var budget = TopicContractResponseBuilder.Create(
                 TopicContractMaxResults,
                 TopicContractMaxResults,
                 totalClaimCount,
@@ -195,8 +179,8 @@ namespace Unity.FoxgloveSDK.Components
                 }
                 var projection = new JObject
                 {
-                    ["existing"] = ToTopicContractJson(conflict.Existing),
-                    ["incoming"] = ToTopicContractJson(conflict.Incoming)
+                    ["existing"] = TopicContractResponseBuilder.ToJson(conflict.Existing),
+                    ["incoming"] = TopicContractResponseBuilder.ToJson(conflict.Incoming)
                 };
                 var itemBytes = Encoding.UTF8.GetByteCount(
                     projection.ToString(Newtonsoft.Json.Formatting.None));
@@ -220,7 +204,7 @@ namespace Unity.FoxgloveSDK.Components
                     responseTruncated = true;
                     continue;
                 }
-                var projection = ToTopicContractJson(claim);
+                var projection = TopicContractResponseBuilder.ToJson(claim);
                 var itemBytes = Encoding.UTF8.GetByteCount(
                     projection.ToString(Newtonsoft.Json.Formatting.None));
                 var delta = itemBytes + (claims.Count == 0 ? 0 : 1);
@@ -233,7 +217,7 @@ namespace Unity.FoxgloveSDK.Components
                 claimBytes += delta;
             }
 
-            var response = CreateTopicContractResponse(
+            var response = TopicContractResponseBuilder.Create(
                 claims.Count,
                 conflicts.Count,
                 totalClaimCount,
@@ -243,7 +227,7 @@ namespace Unity.FoxgloveSDK.Components
                 conflicts);
             if (Encoding.UTF8.GetByteCount(response.ToString(Newtonsoft.Json.Formatting.None))
                 > ComponentPublisherContractCatalogLimits.MaxResponseBytes)
-                return CreateTopicContractErrorResponse(totalClaimCount, totalConflictCount);
+                return TopicContractResponseBuilder.CreateLimitExceeded(totalClaimCount, totalConflictCount);
             return response;
         }
 
@@ -271,57 +255,8 @@ namespace Unity.FoxgloveSDK.Components
             return count;
         }
 
-        private static JObject CreateTopicContractResponse(
-            int claimCount,
-            int conflictCount,
-            int totalClaimCount,
-            int totalConflictCount,
-            bool responseTruncated,
-            JArray claims,
-            JArray conflicts)
-            => new JObject
-            {
-                ["contractVersion"] = 1,
-                ["claimCount"] = claimCount,
-                ["conflictCount"] = conflictCount,
-                ["totalClaimCount"] = totalClaimCount,
-                ["totalConflictCount"] = totalConflictCount,
-                ["responseTruncated"] = responseTruncated,
-                ["claims"] = claims,
-                ["conflicts"] = conflicts
-            };
-
-        private static JObject CreateTopicContractErrorResponse(
-            int totalClaimCount,
-            int totalConflictCount)
-            => new JObject
-            {
-                ["contractVersion"] = 1,
-                ["claimCount"] = 0,
-                ["conflictCount"] = 0,
-                ["totalClaimCount"] = totalClaimCount,
-                ["totalConflictCount"] = totalConflictCount,
-                ["responseTruncated"] = true,
-                ["error"] = "response_limit_exceeded",
-                ["claims"] = new JArray(),
-                ["conflicts"] = new JArray()
-            };
-
         internal void ClearTopicContractSessionState()
             => _topicContractLedger.Clear();
-
-        private static JObject ToTopicContractJson(TopicContract contract)
-            => new JObject
-            {
-                ["topic"] = contract.Topic,
-                ["schemaName"] = contract.SchemaName,
-                ["encoding"] = contract.Encoding,
-                ["ownerKind"] = contract.OwnerKind,
-                ["shapeIdentity"] = contract.ShapeIdentity,
-                ["schemaEncoding"] = contract.SchemaEncoding,
-                ["schemaFingerprint"] = contract.SchemaFingerprint,
-                ["scope"] = contract.Scope.ToString()
-            };
 
         internal bool TryGetActiveComponentPublisherSessionEntry(
             object publisher,

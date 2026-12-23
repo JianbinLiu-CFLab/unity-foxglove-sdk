@@ -117,6 +117,11 @@ class GooeyWindowTests(unittest.TestCase):
         self.assertEqual(fields["Convert to"]["data"]["choices"], list(gui.TARGETS))
         self.assertEqual(fields["ROS 2 installation"]["data"]["default"], roots[1])
 
+    def test_the_executable_starts_itself(self):
+        with mock.patch.object(self.window, "FROZEN", True), mock.patch.object(sys, "executable", "/a b/gui"):
+            target = self.window.window_options(Path("gui.py"))["target"]
+        self.assertEqual(target, self.formatters.quote("/a b/gui"))
+
     def test_every_value_of_the_form_reaches_the_program(self):
         values = ["D:\\", "D:\\my data\\", "/a b/100%PATH%/x&y/$HOME", "it's", "\u6570\u636e/\u00e4.bag"]
         arguments = [

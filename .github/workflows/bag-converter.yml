@@ -1,0 +1,94 @@
+name: ROS bag converter executables
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - ".github/workflows/bag-converter.yml"
+      - "Scripts/smoke/ros2/_ros2_windows_env/**"
+      - "Tools/ros2_datasets/**/*.py"
+      - "Tools/ros2_datasets/packaging/**"
+      - "Tools/ros2_datasets/requirements*.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bag-converter-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    # Releases with other tags belong to other packages.
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Some paths in Packages are too long for Windows, and the build does not need them.
+          sparse-checkout: |
+            Scripts/smoke/ros2/_ros2_windows_env
+            Tools/ros2_datasets
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the libraries of the window
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-0t64 libsdl2-2.0-0 libnotify4 x11-utils xvfb
+
+      - name: Install the build requirements
+        run: python -m pip install --disable-pip-version-check --no-input --only-binary wxPython -r Tools/ros2_datasets/packaging/requirements-build.txt
+
+      - name: Build
+        run: python Tools/ros2_datasets/packaging/build_executable.py
+
+      - name: Test on Windows
+        if: runner.os == 'Windows'
+        env:
+          U2F_BAG_CONVERTER: ${{ github.workspace }}/Tools/ros2_datasets/bin/ros-bag-converter/ros-bag-converter.exe
+        run: python -m unittest discover -s Tools/ros2_datasets/tests -t Tools/ros2_datasets -v
+
+      - name: Test on Ubuntu
+        if: runner.os == 'Linux'
+        env:
+          U2F_BAG_CONVERTER: ${{ github.workspace }}/Tools/ros2_datasets/bin/ros-bag-converter/ros-bag-converter
+        run: xvfb-run -a python -m unittest discover -s Tools/ros2_datasets/tests -t Tools/ros2_datasets -v
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ros-bag-converter-${{ runner.os }}
+          path: Tools/ros2_datasets/bin/ros-bag-converter-*
+          if-no-files-found: error
+
+  release:
+    name: Attach to the release
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: archives
+
+      - name: Upload both archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" archives/*/ros-bag-converter-* --clobber
