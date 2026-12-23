@@ -44,26 +44,16 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCameraEditorSource()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+            // Positive 77D-2/3/6/7/8/9/10 checks migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.CameraEditorManualFfmpegHelpUxContractsHold.
             Check(!string.IsNullOrEmpty(source), "77D-1: camera editor source exists");
-            Check(source.Contains("FFmpeg Help..."), "77D-2: camera editor exposes manual FFmpeg help action");
-            Check(source.Contains("DrawFfmpegHelpAction") && source.Contains("FfmpegHelpWindow.ShowWindow"),
-                "77D-3: help action is always visible in FFmpeg video modes");
             Check(!source.Contains("FfmpegInstaller") && !source.Contains("FfmpegInstallManifest") && !source.Contains("DownloadFfmpeg"),
                 "77D-4: camera editor does not call automatic installer workflow");
             Check(!source.Contains("GUILayout.Button(\"Install FFmpeg\")")
                   && !source.Contains("FfmpegInstallLocation")
                   && !source.Contains("Download FFmpeg"),
                 "77D-5: FFmpeg help window has no one-click FFmpeg install controls");
-            Check(source.Contains("does not bundle, download, install, or modify PATH"),
-                "77D-6: help window explains why the SDK does not auto-install FFmpeg");
-            Check(source.Contains("GPL") && source.Contains("libx264") && source.Contains("libx265"),
-                "77D-7: help window warns about common GPL encoder components");
-            Check(source.Contains("Manual Download") && source.Contains("Open FFmpeg Legal") && !source.Contains("Download FFmpeg"),
+            Check(!source.Contains("Download FFmpeg"),
                 "77D-8: help window uses manual/legal actions only");
-            Check(source.Contains("Check FFmpeg") && source.Contains("Reveal Folder"),
-                "77D-9: existing check and reveal actions remain");
-            Check(source.Contains("Use ...") && source.Contains("FFmpeg Help"),
-                "77D-10: missing/invalid status text points to browse or help choices");
         }
 
         private static void VerifyDocsAndNotices()

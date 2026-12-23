@@ -94,28 +94,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var text = ReadRepoText(AcceptancePath);
 
-            Check(text.Contains(Define, StringComparison.Ordinal),
-                "106C-1: acceptance component is guarded by the ROS2 For Unity scripting define");
-            Check(text.Contains(OutTopic, StringComparison.Ordinal)
-                  && text.Contains(InTopic, StringComparison.Ordinal),
-                "106C-2: acceptance component uses deterministic Phase106 topics");
-            Check(text.Contains("GetComponent<ROS2UnityComponent>()", StringComparison.Ordinal)
-                  && text.Contains("gameObject.AddComponent<ROS2UnityComponent>()", StringComparison.Ordinal),
-                "106C-3: acceptance component gets or adds ROS2UnityComponent on the same GameObject");
-            Check(text.Contains("ros2Unity.Ok()", StringComparison.Ordinal)
-                  && !text.Contains("ROS2UnityComponent.Ok()", StringComparison.Ordinal),
+            // Positive 106C-1..106C-7a checks migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.R2fuStandaloneAcceptanceComponentContractsHold.
+            Check(!text.Contains("ROS2UnityComponent.Ok()", StringComparison.Ordinal),
                 "106C-4: acceptance component uses the ROS2UnityComponent instance Ok() method");
-            Check(text.Contains("CreateNode(\"unity2foxglove_phase106\")", StringComparison.Ordinal),
-                "106C-5: acceptance component creates the expected ROS2 node");
-            Check(text.Contains("CreatePublisher<std_msgs.msg.String>(\"" + OutTopic + "\")", StringComparison.Ordinal),
-                "106C-6: acceptance publisher uses default QoS");
-            Check(text.Contains("CreateSubscription<std_msgs.msg.String>", StringComparison.Ordinal)
-                  && text.Contains("\"" + InTopic + "\"", StringComparison.Ordinal),
-                "106C-7: acceptance subscriber uses default QoS");
-            var subscriptionIndex = text.IndexOf("CreateSubscription<std_msgs.msg.String>", StringComparison.Ordinal);
-            var publisherIndex = text.IndexOf("CreatePublisher<std_msgs.msg.String>", StringComparison.Ordinal);
-            Check(subscriptionIndex >= 0 && publisherIndex >= 0 && subscriptionIndex < publisherIndex,
-                "106C-7a: acceptance creates subscription before publisher so R2FU/Jazzy exposes both graph endpoints");
             Check(!text.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
                 "106C-8: acceptance component does not construct custom QoS");
             Check(!text.Contains("SpinOnce", StringComparison.Ordinal),

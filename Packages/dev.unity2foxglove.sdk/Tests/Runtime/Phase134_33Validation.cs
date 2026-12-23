@@ -27,21 +27,18 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyValidationWiring();
+            // Positive 134-33A..H checks migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.EarlyBaselineValidationHardeningContractsHold.
             VerifyProtocolAssertions();
             VerifySourceInspectionAnchoring();
             VerifyPhase16Robustness();
-            VerifyFakeTransportSnapshots();
 
             Console.WriteLine($"Phase 134-33: {_passed} checks passed.");
         }
 
         private static void VerifyValidationWiring()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("<Compile Include=\"Phase134_33Validation.cs\" />", StringComparison.Ordinal),
-                "134-33A-1: Phase134_33Validation is compiled by the runtime test project");
             Check(registry.Contains("Ci(\"--phase134-33\", \"Phase 134-33: regression coverage for early baseline validation hardening\", Phase134_33Validation.Validate", StringComparison.Ordinal),
                 "134-33A-2: Phase134_33Validation is wired into the validation registry");
         }
@@ -50,9 +47,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var phase13 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase13Validation.cs");
 
-            Check(phase13.Contains("TryDecodePlaybackState", StringComparison.Ordinal)
-                  && phase13.Contains("QuaternionRoundtripEquivalent", StringComparison.Ordinal)
-                  && !phase13.Contains("SentBinaryFrames(7)[0][14]", StringComparison.Ordinal),
+            Check(!phase13.Contains("SentBinaryFrames(7)[0][14]", StringComparison.Ordinal),
                 "134-33E-3: Phase 13 decodes PlaybackState and asserts quaternion equivalence");
         }
 
@@ -60,10 +55,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var phase13 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase13Validation.cs");
 
-            Check(phase13.Contains("TryReadRepoText(\"Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs\"", StringComparison.Ordinal)
-                  && phase13.Contains("PhaseValidationSourceHelpers.ReadReplayControllerSources()", StringComparison.Ordinal)
-                  && phase13.Contains("var root = FindRepoRoot();", StringComparison.Ordinal)
-                  && !phase13.Contains("File.ReadAllText(\"Packages/dev.unity2foxglove.sdk", StringComparison.Ordinal),
+            Check(!phase13.Contains("File.ReadAllText(\"Packages/dev.unity2foxglove.sdk", StringComparison.Ordinal),
                 "134-33F-1: Phase 13 source inspections are anchored through repository-root helpers");
         }
 
@@ -71,22 +63,8 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var phase16 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs");
 
-            Check(phase16.Contains("TryRunGitLsFiles", StringComparison.Ordinal)
-                  && phase16.Contains("Assert(false, \"git is available for tracked private workspace boundary checks\")", StringComparison.Ordinal)
-                  && !phase16.Contains("git unavailable; skipping tracked private workspace boundary checks", StringComparison.Ordinal),
+            Check(!phase16.Contains("git unavailable; skipping tracked private workspace boundary checks", StringComparison.Ordinal),
                 "134-33G-1: Phase 16 private-boundary git checks fail closed when git is unavailable");
-            Check(phase16.Contains("CountPythonParensOutsideStrings", StringComparison.Ordinal)
-                  && phase16.Contains("PythonLineEndsWithDeclarationColonOutsideStrings", StringComparison.Ordinal),
-                "134-33G-2: Phase 16 Python declaration parser ignores string literals and comments");
-        }
-
-        private static void VerifyFakeTransportSnapshots()
-        {
-            var phase13 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase13Validation.cs");
-
-            Check(phase13.Contains("private readonly object _gate", StringComparison.Ordinal)
-                  && phase13.Contains("frames.ToArray()", StringComparison.Ordinal),
-                "134-33H-1: Phase 13 fake transport snapshots binary frames under a lock");
         }
 
         private static string ReadRepoText(string relativePath)
