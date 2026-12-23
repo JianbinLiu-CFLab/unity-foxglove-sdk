@@ -1466,7 +1466,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceDataLoaderSessionAndSensorStructuralContractTests.ProtobufBuildersAndTypedPublisherContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceDataLoaderSessionAndSensorStructuralContractTests.cs",
-          "sha256": "4cc08d370f7402334e03874574daeb782ca3d34c7b10518961946460e3e59602",
+          "sha256": "625d3b9819120b52b4cacf47f6beafbfc1fbbc0c8a45377cfb0e18bc6407bc44",
           "lane": "sdk-xunit"
         }
       ]
@@ -2404,7 +2404,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceDataLoaderSessionAndSensorStructuralContractTests.VirtualLidarAndImuSafetyGuardContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceDataLoaderSessionAndSensorStructuralContractTests.cs",
-          "sha256": "4cc08d370f7402334e03874574daeb782ca3d34c7b10518961946460e3e59602",
+          "sha256": "625d3b9819120b52b4cacf47f6beafbfc1fbbc0c8a45377cfb0e18bc6407bc44",
           "lane": "sdk-xunit"
         }
       ]
@@ -3048,7 +3048,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceDataLoaderSessionAndSensorStructuralContractTests.cs",
-          "sha256": "4cc08d370f7402334e03874574daeb782ca3d34c7b10518961946460e3e59602",
+          "sha256": "625d3b9819120b52b4cacf47f6beafbfc1fbbc0c8a45377cfb0e18bc6407bc44",
           "lane": "sdk-xunit"
         }
       ]
@@ -3351,7 +3351,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceDataLoaderSessionAndSensorStructuralContractTests.McapConformanceConsoleAndWrapperContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceDataLoaderSessionAndSensorStructuralContractTests.cs",
-          "sha256": "4cc08d370f7402334e03874574daeb782ca3d34c7b10518961946460e3e59602",
+          "sha256": "625d3b9819120b52b4cacf47f6beafbfc1fbbc0c8a45377cfb0e18bc6407bc44",
           "lane": "sdk-xunit"
         }
       ]
@@ -6789,7 +6789,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceDataLoaderSessionAndSensorStructuralContractTests.SessionSynchronizationAndGraphAtomicityContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceDataLoaderSessionAndSensorStructuralContractTests.cs",
-          "sha256": "4cc08d370f7402334e03874574daeb782ca3d34c7b10518961946460e3e59602",
+          "sha256": "625d3b9819120b52b4cacf47f6beafbfc1fbbc0c8a45377cfb0e18bc6407bc44",
           "lane": "sdk-xunit"
         }
       ]
