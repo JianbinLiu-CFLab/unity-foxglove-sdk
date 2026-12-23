@@ -353,10 +353,13 @@ def print_summary(report: dict) -> None:
         )
 
 
-def run(args: argparse.Namespace, on_progress: Callable | None = None) -> None:
+def run(args: argparse.Namespace, on_progress: Callable | None = None) -> dict:
+    """Convert the bag and return the report. Progress is counted for full bags, not for clips."""
     source = resolve_dataset(args.src, args.dataset_root)
     if not source.exists():
         raise ConversionError(f"{source} does not exist")
+    if source.is_file() and source.suffix != ".bag" and source.suffix.lower() == ".bag":
+        raise ConversionError(f"{source} cannot be read; rename it to end with .bag in lower case")
     if not source.is_file() or source.suffix != ".bag":
         raise ConversionError(
             f"{source} is not a ROS 1 .bag file; ROS 2 bags do not need this tool "
@@ -396,6 +399,7 @@ def run(args: argparse.Namespace, on_progress: Callable | None = None) -> None:
     if args.report_json:
         write_report(args.report_json, report)
     print(f"{LOG_PREFIX} " + ("Dry run finished; no bag was written" if args.dry_run else f"Wrote {output}"))
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:

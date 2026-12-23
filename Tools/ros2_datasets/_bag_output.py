@@ -100,12 +100,16 @@ def new_bag(output: Path, overwrite: bool = False) -> Iterator[Path]:
         shutil.rmtree(partial, ignore_errors=True)
 
 
+def check_sqlite_path(path: Path) -> None:
+    """Reject paths that rosbags would open as a different file, because it uses SQLite URIs."""
+    if any(character in str(path) for character in "#%?"):
+        raise ConversionError(f"a .db3 file cannot be in a path with '#', '%' or '?': {path}")
+
+
 def ros2_writer(path: Path, storage: str) -> Writer:
     """Write version 8: every ROS 2 release since Humble can read it, but Humble cannot read 9."""
-    if storage == "sqlite3" and any(character in str(path) for character in "#%?"):
-        raise ConversionError(
-            f"rosbags cannot write a .db3 file to a path with '#', '%' or '?': {path.parent.parent}"
-        )
+    if storage == "sqlite3":
+        check_sqlite_path(path.parent.parent / path.name)
     return Writer(path, version=8, storage_plugin=StoragePlugin[storage.upper()])
 
 

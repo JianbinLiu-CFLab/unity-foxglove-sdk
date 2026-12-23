@@ -5,8 +5,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from pathlib import Path
+from typing import NamedTuple
 
 from rosbags import rosbag1, rosbag2
 from rosbags.convert.converter import create_connections_converters
@@ -14,7 +15,7 @@ from rosbags.highlevel import AnyReader
 from rosbags.typesys import Stores, get_typestore
 
 import convert_bag
-from _bag_output import CONVERTED_MARK, new_bag, ros2_writer, with_progress
+from _bag_output import CONVERTED_MARK, check_sqlite_path, new_bag, ros2_writer, with_progress
 from _converters import JAZZY, ConversionError
 
 ROS1 = "bag"
@@ -25,17 +26,24 @@ class Cancelled(Exception):
     """Raise this from on_progress to cancel a conversion."""
 
 
+class Converted(NamedTuple):
+    """The new bag, and the ROS 1 topics that are not in it because their type is not supported."""
+
+    output: Path
+    skipped_topics: list[dict]
+
+
 def convert_file(
     source: Path,
     folder: Path,
     target: str,
-    ros1_options: Sequence[str] = (),
+    keep_raw_image: bool = False,
     on_progress: Callable[[int, int], None] | None = None,
-) -> Path:
-    """Convert source into folder and return the new bag, which is named after the source.
+) -> Converted:
+    """Convert source into a new bag in folder, which is named after the source.
 
     target is a value of FORMATS. A ROS 2 bag is selected by one of its storage files.
-    ros1_options are convert_bag.py arguments for ROS 1 sources.
+    keep_raw_image also writes the uncompressed images of a ROS 1 source.
     The only errors are ConversionError and Cancelled.
     """
     source = source.resolve()
@@ -52,10 +60,12 @@ def convert_file(
         raise ConversionError(f"{output} already exists; choose another folder or delete it first")
     try:
         if source_format == ROS1:
-            args = ["--src", str(source), "--dst", str(output), "--storage", target, *ros1_options]
-            convert_bag.run(convert_bag.parse_args(args), on_progress)
-        else:
-            convert_ros2(source, output, target, on_progress)
+            args = ["--src", str(source), "--dst", str(output), "--storage", target]
+            args += ["--keep-raw-image"] * keep_raw_image
+            report = convert_bag.run(convert_bag.parse_args(args), on_progress)
+            return Converted(output, report["skipped_topics"])
+        convert_ros2(source, output, target, on_progress)
+        return Converted(output, [])
     except (ConversionError, Cancelled):
         raise
     except Exception as error:
@@ -63,7 +73,6 @@ def convert_file(
         raise ConversionError(
             f"{source} cannot be converted: {type(error).__name__}: {error}"
         ) from error
-    return output
 
 
 def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable | None) -> None:
@@ -73,6 +82,8 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
         raise ConversionError(
             f"metadata.yaml is missing next to {source}; create it with 'ros2 bag reindex'"
         )
+    if FORMATS[source.suffix.lower()] == "sqlite3":
+        check_sqlite_path(source)
     with AnyReader([bag], default_typestore=JAZZY) as reader:
         storage = reader.readers[0].storage
         if source.name not in {file.path.name for file in storage.storages}:

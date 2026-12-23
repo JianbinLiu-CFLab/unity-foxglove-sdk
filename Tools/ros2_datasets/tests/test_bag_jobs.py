@@ -40,9 +40,11 @@ class BagJobTestCase(unittest.TestCase):
         self.sources.mkdir()
         self.results = self.root / "results"
 
-    def convert(self, source: Path, target: str, *options, on_progress=None) -> Path:
-        with contextlib.redirect_stdout(io.StringIO()) as self.stdout:
-            return _bag_jobs.convert_file(source, self.results, target, options, on_progress)
+    def convert(self, source: Path, target: str, **options) -> Path:
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = _bag_jobs.convert_file(source, self.results, target, **options)
+        self.skipped = result.skipped_topics
+        return result.output
 
     def ros1_bag(self, count: int = 3) -> Path:
         events = [("/tf_static", 0.0, bags.static_transform("map", "base"))]
@@ -91,11 +93,27 @@ class ConversionTests(BagJobTestCase):
                 self.assertEqual(bags.format_version(output), 8)
                 self.assertEqual(len(bags.read_bag(output)), 4)
 
-    def test_options_reach_the_ros1_conversion(self):
+    def test_raw_images_are_kept_on_request(self):
         pixels = bags.image(bags.red(), "rgb8")
         source = bags.write_bag(self.sources / "camera.bag", [("/camera", 0.0, pixels)])
-        topics = {topic for topic, *_ in bags.read_bag(self.convert(source, "mcap", "--keep-raw-image"))}
-        self.assertEqual(topics, {"/camera", "/camera/compressed"})
+        for keep, expected in ((False, set()), (True, {"/camera"})):
+            with self.subTest(keep):
+                shutil.rmtree(self.results, ignore_errors=True)
+                output = self.convert(source, "mcap", keep_raw_image=keep)
+                topics = {topic for topic, *_ in bags.read_bag(output)}
+                self.assertEqual(topics, {"/camera/compressed", *expected})
+
+    def test_the_caller_learns_which_topics_were_left_out(self):
+        text = bags.T["std_msgs/msg/String"](data="hello")
+        source = bags.write_bag(
+            self.sources / "mixed.bag", [("/imu", 0.0, bags.imu()), ("/text", 1.0, text)]
+        )
+        self.assertEqual({topic for topic, *_ in bags.read_bag(self.convert(source, "mcap"))}, {"/imu"})
+        self.assertEqual(
+            self.skipped, [{"topic": "/text", "type": "std_msgs/msg/String", "messages": 1}]
+        )
+        self.convert(self.ros2_bag("mcap"), "sqlite3")
+        self.assertEqual(self.skipped, [])
 
     def test_a_ros2_bag_changes_storage_without_changing_messages(self):
         for storage, target in (("mcap", "sqlite3"), ("sqlite3", "mcap")):
@@ -236,6 +254,17 @@ class RejectionTests(BagJobTestCase):
                 source = bags.write_bag(self.sources / f"{name}.bag", [("/imu", 0.0, bags.imu())])
                 self.assert_rejected("'#'", source, "sqlite3")
                 self.assertEqual(len(bags.read_bag(self.convert(source, "mcap"))), 1)
+
+    def test_sqlite_sources_that_rosbags_cannot_open_are_rejected(self):
+        for name in ("run#1", "run%201"):
+            with self.subTest(name):
+                source = self.ros2_bag("sqlite3", "record")
+                source.parent.rename(self.sources / name)
+                self.assert_rejected("'#'", self.sources / name / source.name, "mcap")
+
+    def test_an_uppercase_ros1_suffix_is_explained(self):
+        source = self.ros1_bag().rename(self.sources / "DRIVE.BAG")
+        self.assert_rejected("lower case", source, "mcap")
 
 
 class ProgressTests(BagJobTestCase):
