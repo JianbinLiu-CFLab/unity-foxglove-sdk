@@ -2974,25 +2974,25 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.InteractiveSelectionTransactionAndCoordinatorContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBEditorClosureContractsTests.cs",
-          "sha256": "639832f8bfd426656c31c27c24420fcd9a4990cf834742c1f9a37a2cebb3ab5f",
+          "sha256": "74ba7ec6e337db692578fbea1835d37f2dedd84173efc744c96f2b84150627bb",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.InspectorDiagnosticsAndFrozenSessionNoticeContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBEditorClosureContractsTests.cs",
-          "sha256": "639832f8bfd426656c31c27c24420fcd9a4990cf834742c1f9a37a2cebb3ab5f",
+          "sha256": "74ba7ec6e337db692578fbea1835d37f2dedd84173efc744c96f2b84150627bb",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.AssemblyScannerFailClosedContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBEditorClosureContractsTests.cs",
-          "sha256": "639832f8bfd426656c31c27c24420fcd9a4990cf834742c1f9a37a2cebb3ab5f",
+          "sha256": "74ba7ec6e337db692578fbea1835d37f2dedd84173efc744c96f2b84150627bb",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.BuildPreprocessOpenH264AndBatchSelectionContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBEditorClosureContractsTests.cs",
-          "sha256": "639832f8bfd426656c31c27c24420fcd9a4990cf834742c1f9a37a2cebb3ab5f",
+          "sha256": "74ba7ec6e337db692578fbea1835d37f2dedd84173efc744c96f2b84150627bb",
           "lane": "sdk-xunit"
         }
       ]

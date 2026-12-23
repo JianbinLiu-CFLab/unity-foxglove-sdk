@@ -183,8 +183,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString().EndsWith(".RestoreManifest", StringComparison.Ordinal));
             var fail = batch.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "FailAndExit");
-            Assert.Contains(fail.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "RestoreOriginalManifestBeforeFailure");
+            var restoreCall = fail.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(i => i.Expression.ToString() == "RestoreOriginalManifestBeforeFailure"
+                    && i.ArgumentList.Arguments.Count == 0);
+            var clearCall = fail.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(i => i.Expression.ToString() == "ClearPendingSelection"
+                    && i.ArgumentList.Arguments.Count == 0);
+            var exitCall = fail.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(i => i.Expression.ToString() == "EditorApplication.Exit"
+                    && i.ArgumentList.Arguments.Count == 1);
+            Assert.True(restoreCall.SpanStart < clearCall.SpanStart);
+            Assert.True(clearCall.SpanStart < exitCall.SpanStart);
             Assert.Contains(batch.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.NotEqualsExpression)
                     && SyntaxFactory.AreEquivalent(
