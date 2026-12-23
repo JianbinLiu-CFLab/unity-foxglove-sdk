@@ -132,6 +132,7 @@ def git_grep_failures(label: str, pattern: re.Pattern[str]) -> list[str]:
             pattern.pattern,
             "--",
             ":(glob)Scripts/**/*.py",
+            ":(glob)Tools/ros2_datasets/**/*.py",
             ":(exclude,glob)Scripts/**/regression_checks/**/*.py",
             f":!{THIS_SCRIPT_RELATIVE_PATH}",
         ]

@@ -1,0 +1,3 @@
+rosbags==0.11.11
+numpy==2.5.5
+opencv-python-headless==5.1.0.95

@@ -1,0 +1,205 @@
+# Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+# SPDX-License-Identifier: Apache-2.0
+
+"""Message conversions and dataset checks that rosbags does not provide."""
+
+from __future__ import annotations
+
+import struct
+
+import cv2
+import numpy as np
+from rosbags.typesys import Stores, get_typestore
+
+CLOUD = "sensor_msgs/msg/PointCloud2"
+COMPRESSED_IMAGE = "sensor_msgs/msg/CompressedImage"
+IMAGE = "sensor_msgs/msg/Image"
+IMU = "sensor_msgs/msg/Imu"
+
+NANOSECONDS = 10**9
+CLOCK_OFFSET_LIMIT = 86_400 * NANOSECONDS
+UNITY_MAX_FRAME_BYTES = 4 * 1024 * 1024
+
+JAZZY = get_typestore(Stores.ROS2_JAZZY)
+_TYPES = JAZZY.types
+
+_LIVOX_POINT = np.dtype(
+    [
+        ("t", "<u4"),
+        ("x", "<f4"),
+        ("y", "<f4"),
+        ("z", "<f4"),
+        ("reflectivity", "u1"),
+        ("tag", "u1"),
+        ("line", "u1"),
+    ]
+)
+_CLOUD_FIELDS = (
+    ("x", 0, 7),
+    ("y", 4, 7),
+    ("z", 8, 7),
+    ("intensity", 12, 7),
+    ("t", 16, 6),
+    ("reflectivity", 20, 2),
+    ("tag", 21, 2),
+    ("line", 22, 2),
+)
+_NUMPY_FORMATS = {2: "u1", 6: "<u4", 7: "<f4"}
+_CLOUD_POINT = np.dtype(
+    {
+        "names": [name for name, _, _ in _CLOUD_FIELDS],
+        "formats": [_NUMPY_FORMATS[datatype] for _, _, datatype in _CLOUD_FIELDS],
+        "offsets": [offset for _, offset, _ in _CLOUD_FIELDS],
+        "itemsize": 24,
+    }
+)
+_FIELD_WIDTHS = {1: 1, 2: 1, 3: 2, 4: 2, 5: 4, 6: 4, 7: 4, 8: 8}
+
+_IMAGE_CHANNELS = {"rgb8": 3, "bgr8": 3, "mono8": 1}
+
+
+class ConversionError(Exception):
+    """A bag or message that cannot be converted safely."""
+
+
+def livox_to_pointcloud2(raw: bytes, drop_zero_points: bool = False):
+    """Convert a serialized ROS 1 Livox CustomMsg (driver v1 or v2) to PointCloud2.
+
+    The raw bytes are parsed directly because rosbags creates one Python object per point.
+    """
+    try:
+        sec, nanosec, name_length = struct.unpack_from("<4xiII", raw)
+        offset = 16 + name_length
+        frame_id = raw[16:offset].decode()
+        point_num, count = struct.unpack_from("<8xI4xI", raw, offset)
+    except (struct.error, UnicodeDecodeError) as error:
+        raise ConversionError(f"Livox message header is damaged: {error}") from error
+    offset += 20
+    if point_num != count or len(raw) != offset + count * _LIVOX_POINT.itemsize:
+        raise ConversionError(
+            f"Livox message is inconsistent: point_num={point_num}, points={count}, bytes={len(raw)}"
+        )
+
+    source = np.frombuffer(raw[offset:], _LIVOX_POINT)
+    if drop_zero_points:
+        xyz = np.stack([source["x"], source["y"], source["z"]])
+        source = source[np.isfinite(xyz).all(axis=0) & (xyz != 0).any(axis=0)]
+    points = np.zeros(len(source), _CLOUD_POINT)
+    for name in _LIVOX_POINT.names:
+        points[name] = source[name]
+    points["intensity"] = source["reflectivity"]
+
+    stamp = _TYPES["builtin_interfaces/msg/Time"](sec=sec, nanosec=nanosec)
+    field = _TYPES["sensor_msgs/msg/PointField"]
+    return _TYPES[CLOUD](
+        header=_TYPES["std_msgs/msg/Header"](stamp=stamp, frame_id=frame_id),
+        height=1,
+        width=len(points),
+        fields=[field(name=n, offset=o, datatype=d, count=1) for n, o, d in _CLOUD_FIELDS],
+        is_bigendian=False,
+        point_step=_CLOUD_POINT.itemsize,
+        row_step=points.nbytes,
+        data=np.frombuffer(points.tobytes(), np.uint8),
+        is_dense=drop_zero_points,
+    )
+
+
+def encode_jpeg(image, quality: int):
+    """Encode a raw rgb8, bgr8 or mono8 Image as a JPEG CompressedImage."""
+    channels = _IMAGE_CHANNELS.get(image.encoding)
+    if channels is None:
+        raise ConversionError(
+            f"image encoding {image.encoding!r} is not supported; "
+            f"supported encodings: {', '.join(_IMAGE_CHANNELS)}"
+        )
+    row_bytes = image.width * channels
+    if not row_bytes or image.step < row_bytes or len(image.data) != image.step * image.height:
+        raise ConversionError(
+            f"image size is inconsistent: {image.width}x{image.height} {image.encoding}, "
+            f"step={image.step}, bytes={len(image.data)}"
+        )
+    pixels = image.data.reshape(image.height, image.step)[:, :row_bytes]
+    pixels = np.ascontiguousarray(pixels).reshape(image.height, image.width, channels)
+    if image.encoding == "rgb8":
+        pixels = cv2.cvtColor(pixels, cv2.COLOR_RGB2BGR)
+    encoded, data = cv2.imencode(".jpg", pixels, [cv2.IMWRITE_JPEG_QUALITY, quality])
+    if not encoded:
+        raise ConversionError("OpenCV could not encode the image as JPEG")
+    return _TYPES[COMPRESSED_IMAGE](header=image.header, format="jpeg", data=data.reshape(-1))
+
+
+def jpeg_size(message) -> tuple[int, int]:
+    """Decode a JPEG CompressedImage and return its width and height."""
+    decoded = cv2.imdecode(np.asarray(message.data), cv2.IMREAD_UNCHANGED)
+    if decoded is None:
+        raise ConversionError("a written JPEG frame cannot be decoded")
+    return decoded.shape[1], decoded.shape[0]
+
+
+def normalize_stamp(header) -> bool:
+    """Carry nanoseconds beyond one second into seconds; return whether that was needed."""
+    stamp = header.stamp
+    if stamp.nanosec < NANOSECONDS:
+        return False
+    stamp.sec += stamp.nanosec // NANOSECONDS
+    stamp.nanosec %= NANOSECONDS
+    return True
+
+
+def preflight(topic: str, bag_time: int, message) -> list[dict[str, str]]:
+    """Report properties of one message that matter to RViz2 or Unity.
+
+    Pass a Livox message after its conversion to PointCloud2 and an Image before JPEG encoding.
+    """
+    findings = []
+
+    def add(finding_id: str, level: str, detail: str) -> None:
+        findings.append({"id": finding_id, "level": level, "topic": topic, "detail": detail})
+
+    if message.__msgtype__ == IMAGE:
+        add("RAW_IMAGE_TO_COMPRESSED", "INFO", f"{message.encoding} image is written as JPEG")
+    if not message.header.frame_id:
+        add("EMPTY_FRAME_ID", "WARN", "header.frame_id is empty")
+    if message.__msgtype__ == IMU:
+        q = message.orientation
+        norm = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w
+        if norm < 1e-12 and message.orientation_covariance[0] >= 0:
+            add(
+                "ZERO_IMU_ORIENTATION_WITH_ZERO_COV",
+                "WARN",
+                "orientation is all zero but marked available; check its length before using it",
+            )
+    stamp = message.header.stamp
+    offset = bag_time - (stamp.sec * NANOSECONDS + stamp.nanosec)
+    if abs(offset) > CLOCK_OFFSET_LIMIT:
+        add(
+            "HEADER_VS_BAG_CLOCK_OFFSET",
+            "INFO",
+            f"header.stamp and bag time differ by {abs(offset) / NANOSECONDS:.0f} s; both are kept",
+        )
+    if message.__msgtype__ == CLOUD and (problem := _unity_cloud_problem(message)):
+        add("POINTCLOUD2_INBOUND_INCOMPATIBLE", "WARN", f"Unity will reject this cloud: {problem}")
+    return findings
+
+
+def _unity_cloud_problem(cloud) -> str | None:
+    """Return the first rule of the Unity PointCloud2 bridge that this cloud breaks."""
+    for field in cloud.fields:
+        if field.count != 1:
+            return f"field {field.name!r} has count {field.count}"
+        width = _FIELD_WIDTHS.get(field.datatype)
+        if width is None:
+            return f"field {field.name!r} has unknown datatype {field.datatype}"
+        if field.offset + width > cloud.point_step:
+            return f"field {field.name!r} ends after point_step {cloud.point_step}"
+    if cloud.is_bigendian:
+        return "data is big-endian"
+    if not (cloud.height and cloud.width and cloud.point_step):
+        return "cloud is empty"
+    if cloud.row_step < cloud.width * cloud.point_step:
+        return "row_step is smaller than width * point_step"
+    if len(cloud.data) != cloud.height * cloud.row_step:
+        return "data length is not height * row_step"
+    if len(cloud.data) > UNITY_MAX_FRAME_BYTES:
+        return f"{len(cloud.data)} bytes exceed the default 4 MiB frame limit"
+    return None

@@ -1,0 +1,206 @@
+# Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+# SPDX-License-Identifier: Apache-2.0
+
+"""Tests for the playback command, the generated RViz2 view and error handling."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+TOOL_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOL_ROOT))
+
+import play_and_rviz
+
+METADATA = """\
+rosbag2_bagfile_information:
+  version: 9
+  storage_identifier: mcap
+  topics_with_message_count:
+    - topic_metadata:
+        name: /os/points
+        type: sensor_msgs/msg/PointCloud2
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 5
+            reliability: best_effort
+            durability: volatile
+        type_description_hash: RIHS01_00
+      message_count: 3
+    - topic_metadata:
+        name: /old/points
+        type: sensor_msgs/msg/PointCloud2
+        serialization_format: cdr
+        offered_qos_profiles: "- history: 1\\n  depth: 5\\n  reliability: 2\\n  durability: 2"
+      message_count: 3
+    - message_count: 2
+      topic_metadata:
+        offered_qos_profiles: []
+        name: /cam
+        type: sensor_msgs/msg/Image
+    - topic_metadata:
+        name: /cam/compressed
+        type: sensor_msgs/msg/CompressedImage
+        offered_qos_profiles: ""
+      message_count: 2
+  custom_data:
+    fixed_frame: os_sensor
+"""
+
+
+def displays(config: dict, kind: str) -> dict[str, str]:
+    """Return {topic: reliability} of all displays of one kind."""
+    return {
+        item["Topic"]["Value"]: item["Topic"]["Reliability Policy"]
+        for item in config["Visualization Manager"]["Displays"]
+        if item["Class"] == f"rviz_default_plugins/{kind}"
+    }
+
+
+class RvizViewTests(unittest.TestCase):
+    def test_every_cloud_and_raw_image_is_shown_with_a_matching_reliability(self):
+        config = play_and_rviz.rviz_config(METADATA, "map")
+        self.assertEqual(
+            displays(config, "PointCloud2"), {"/os/points": "Best Effort", "/old/points": "Best Effort"}
+        )
+        self.assertEqual(displays(config, "Image"), {"/cam": "Reliable"})
+        classes = [item["Class"] for item in config["Visualization Manager"]["Displays"]]
+        self.assertIn("rviz_default_plugins/TF", classes)
+        self.assertIn("rviz_default_plugins/Grid", classes)
+        self.assertEqual(config["Visualization Manager"]["Global Options"]["Fixed Frame"], "map")
+
+    def test_fixed_frame_comes_from_the_converted_bag(self):
+        self.assertEqual(play_and_rviz.stored_fixed_frame(METADATA), "os_sensor")
+        self.assertEqual(play_and_rviz.stored_fixed_frame(METADATA.replace("os_sensor", "'12'")), "12")
+        self.assertEqual(play_and_rviz.stored_fixed_frame("  custom_data:\n"), "")
+
+
+class PlaybackTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        self.bag = self.root / "drive"
+        self.bag.mkdir()
+        self.metadata = self.bag / "metadata.yaml"
+        self.metadata.write_text(METADATA, encoding="utf-8")
+
+    def add_transform_topic(self) -> None:
+        topic = "    - topic_metadata:\n        name: /tf\n        type: tf2_msgs/msg/TFMessage\n"
+        text = METADATA.replace("  custom_data:\n", topic + "  custom_data:\n")
+        self.metadata.write_text(text, encoding="utf-8")
+
+    def run_tool(self, *args, exit_code: int = 0) -> int:
+        """Run main with the ROS 2 processes replaced, and record how they are started."""
+        env = play_and_rviz.ros2env
+        self.events: list[tuple] = []
+        self.stderr = io.StringIO()
+
+        def start(command, env, **_kwargs):
+            self.events.append(("ros2", command[2:], env))
+            return mock.Mock(command=command[2:], **{"wait.return_value": exit_code})
+
+        def stop(process):
+            self.events.append(("stop", process.command, None))
+
+        def rviz(ros2_root, config, env, *_args, **_kwargs):
+            self.events.append(("rviz", json.loads(config.read_text(encoding="utf-8")), env))
+
+        with (
+            mock.patch.object(env, "validate_ros2_root", return_value=(Path("python"), Path("ros2"))),
+            mock.patch.object(env, "build_ros_env", side_effect=lambda *a, **k: {"args": a, **k}),
+            mock.patch.object(env, "launch_rviz", side_effect=rviz),
+            mock.patch.object(env, "terminate_owned_process", side_effect=stop),
+            mock.patch.object(play_and_rviz.subprocess, "Popen", side_effect=start),
+            mock.patch.object(play_and_rviz, "VIEW_FOLDER", self.root / "views"),
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(self.stderr),
+        ):
+            return play_and_rviz.main(
+                ["--ros2-root", str(self.root), "--dataset-root", str(self.root), *args]
+            )
+
+    def test_playback_uses_defaults(self):
+        self.assertEqual(self.run_tool("--bag", "drive"), 0)
+        ((_, command, env),) = self.events
+        self.assertEqual(command, ["bag", "play", str(self.bag), "--rate", "1.0"])
+        self.assertEqual(env["ros_distro"], "jazzy")
+        self.assertIsNone(env["fastdds_builtin_transports"])
+
+    def test_playback_options_reach_ros2_and_its_environment(self):
+        overrides = self.root / "qos.yaml"
+        overrides.write_text("{}")
+        self.run_tool(
+            *("--bag", "drive", "--rate", "0.5", "--loop", "--delay-sec", "3", "--domain-id", "7"),
+            *("--rmw", "rmw_fastrtps_cpp", "--fastdds-transports", "DEFAULT"),
+            *("--qos-profile-overrides-path", str(overrides)),
+        )
+        ((_, command, env),) = self.events
+        self.assertEqual(
+            command[3:],
+            ["--rate", "0.5", "--loop", "--delay", "3.0", "--qos-profile-overrides-path", str(overrides)],
+        )
+        self.assertEqual(
+            (env["rmw_implementation"], env["domain_id"], env["fastdds_builtin_transports"]),
+            ("rmw_fastrtps_cpp", "7", "DEFAULT"),
+        )
+
+    def test_info_only_does_not_play(self):
+        self.assertEqual(self.run_tool("--bag", "drive", "--info-only", exit_code=3), 3)
+        self.assertEqual([command for _, command, _ in self.events], [["bag", "info", str(self.bag)]])
+
+    def test_rviz_starts_before_playback_in_the_same_environment(self):
+        self.add_transform_topic()
+        self.run_tool("--bag", "drive", "--rviz")
+        rviz, play = self.events
+        self.assertEqual((rviz[0], play[0]), ("rviz", "ros2"))
+        self.assertEqual(rviz[1]["Visualization Manager"]["Global Options"]["Fixed Frame"], "os_sensor")
+        self.assertIs(rviz[2], play[2])
+        self.run_tool("--bag", "drive", "--rviz", "--fixed-frame", "map")
+        self.assertEqual(self.events[0][1]["Visualization Manager"]["Global Options"]["Fixed Frame"], "map")
+
+    def test_a_bag_without_transforms_gets_its_fixed_frame_while_it_plays(self):
+        self.run_tool("--bag", "drive", "--rviz")
+        rviz, frame, play, stop = self.events
+        self.assertEqual((rviz[0], play[1][:2]), ("rviz", ["bag", "play"]))
+        self.assertEqual(frame[1][:3], ["run", "tf2_ros", "static_transform_publisher"])
+        # As the parent, the sensor frame can still be placed by a localization program.
+        self.assertEqual(frame[1][3:5], ["--frame-id", "os_sensor"])
+        self.assertIs(frame[2], play[2])
+        self.assertEqual(stop[:2], ("stop", frame[1]))
+
+    def test_no_transform_is_published_without_a_generated_view(self):
+        view = self.root / "own.rviz"
+        view.write_text("{}")
+        self.run_tool("--bag", "drive", "--rviz", "--rviz-config", str(view))
+        self.assertEqual([kind for kind, *_ in self.events], ["rviz", "ros2"])
+
+    def test_problems_are_reported_before_anything_starts(self):
+        self.assertEqual(self.run_tool("--bag", "missing"), 1)
+        self.assertIn("missing", self.stderr.getvalue())
+        self.metadata.write_text(METADATA.replace("    fixed_frame: os_sensor\n", ""), encoding="utf-8")
+        self.assertEqual(self.run_tool("--bag", "drive", "--rviz"), 1)
+        self.assertIn("--fixed-frame", self.stderr.getvalue())
+        self.assertEqual(self.events, [])
+
+    def test_the_player_runs_without_third_party_packages(self):
+        result = subprocess.run(
+            [sys.executable, "-B", "-S", str(TOOL_ROOT / "play_and_rviz.py"), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

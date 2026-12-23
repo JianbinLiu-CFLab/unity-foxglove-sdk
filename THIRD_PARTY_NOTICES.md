@@ -382,6 +382,27 @@ limitations under the License.
 
 ---
 
+## rosbags
+
+- **URL**: https://gitlab.com/ternaris/rosbags
+- **PyPI**: https://pypi.org/project/rosbags/
+- **Version**: 0.11.11
+- **License**: Apache-2.0
+- **Copyright**: 2020-2026 Ternaris
+- **Usage**: The dataset converter under `Tools/ros2_datasets/` uses `rosbags` to read ROS 1 bags and write ROS 2 bags. It is a developer tool dependency; the Unity packages do not use it.
+- **Distribution**: Unity2Foxglove does not bundle or redistribute `rosbags` or its dependencies. Users install them from PyPI with `Tools/ros2_datasets/requirements.txt`.
+
+---
+
+## OpenCV and NumPy
+
+- **OpenCV**: https://github.com/opencv/opencv (Apache-2.0), installed through the `opencv-python-headless` package from https://github.com/opencv/opencv-python (MIT packaging code). The prebuilt package includes third-party libraries such as FFmpeg; their licenses are listed in the `LICENSE-3RD-PARTY.txt` file of that package.
+- **NumPy**: https://github.com/numpy/numpy (BSD-3-Clause)
+- **Usage**: The dataset converter under `Tools/ros2_datasets/` uses NumPy to convert Livox point data and OpenCV to encode camera images as JPEG. They are developer tool dependencies; the Unity packages do not use them.
+- **Distribution**: Unity2Foxglove does not bundle or redistribute OpenCV or NumPy. Users install them from PyPI with `Tools/ros2_datasets/requirements.txt`.
+
+---
+
 ## Newtonsoft.Json
 
 - **URL**: https://github.com/JamesNK/Newtonsoft.Json
