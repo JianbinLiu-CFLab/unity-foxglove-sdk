@@ -85,7 +85,7 @@ build/bag-gui-venv/bin/python Tools/ros2_datasets/bag_converter_gui.py
 | Source | A ROS 1 `.bag` file, or the `.mcap` or `.db3` file inside a ROS 2 bag folder. The type is detected |
 | Convert to | ROS 2 MCAP, ROS 2 SQLite, or ROS 1 bag |
 | Save in | The folder for the result, `datasets/mcap` by default. Relative paths start at the repository root, or at the folder of the downloaded program |
-| Images | Tick it to see the raw images of a ROS 1 bag in RViz2. Otherwise they are stored as JPEG only |
+| Images | Tick it to store the raw images of a ROS 1 bag only as JPEG. The file is smaller, but RViz2 on Windows cannot show them. Otherwise the new bag has both |
 
 The new bag gets the name of the source. The window never replaces an existing
 bag. **Stop** deletes the unfinished one. The log ends with everything that the
@@ -106,6 +106,10 @@ Good to know:
   as Ouster, record a missing return this way. The converter keeps these points.
 - RViz2 cannot show the Livox `CustomMsg` clouds of a ROS 2 bag. Those of a ROS 1
   bag become normal point clouds when you convert it.
+- RViz2 on Windows cannot show compressed images. If a bag has no raw images, the log
+  names their topics when you play it.
+- ROS 2 on Windows prints `Path is not a file` for a file larger than 2 GB, but it
+  plays the whole bag.
 
 ### Build the Program
 
@@ -210,9 +214,10 @@ datasets/mcap/drive_15s/
 ```
 
 If the bag has raw camera images (`sensor_msgs/Image`) that you want to see in
-RViz2, add `--keep-raw-image`. They are stored as JPEG by default, and RViz2 on
-Windows cannot show those. The option does not help if the bag already contains
-compressed images (`sensor_msgs/CompressedImage`): they stay compressed.
+RViz2, add `--keep-raw-image`. Unlike the window, this command stores them only as
+JPEG by default, and RViz2 on Windows cannot show those. The option does not help if
+the bag already contains compressed images (`sensor_msgs/CompressedImage`): they stay
+compressed.
 
 **3. Check the result without playing it.** The topics and message counts should
 match the list from step 2.

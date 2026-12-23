@@ -98,7 +98,8 @@ class ExecutableTests(unittest.TestCase):
                 self.assertEqual(self.code, 0, output)
                 self.assertIn(f"Saved to {self.home / result}", output)
                 messages = bags.read_bag(self.home / result)
-                self.assertEqual([m[0] for m in messages], ["/imu"] * 3 + ["/camera/compressed"])
+                self.assertEqual([m[0] for m in messages[:3]], ["/imu"] * 3)
+                self.assertCountEqual([m[0] for m in messages[3:]], ["/camera", "/camera/compressed"])
                 self.assertEqual([m[2].angular_velocity.x for m in messages[:3]], [0.0, 1.0, 2.0])
 
     @unittest.skipUnless(os.name == "nt", "playback is only available on Windows")

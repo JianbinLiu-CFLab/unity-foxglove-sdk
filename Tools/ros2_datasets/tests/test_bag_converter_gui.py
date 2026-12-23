@@ -298,6 +298,18 @@ class PlayPageTests(WindowTestCase):
         self.play("datasets/mcap/drive/drive.mcap")
         self.assertIsNone(self.args.fixed_frame)
 
+    def test_images_that_rviz_cannot_show_are_mentioned(self):
+        source = self.ros1_bag(("/cam", 0.5, bags.image(bags.red(), "rgb8")))
+        for options, topics in ([], {"/cam", "/cam/compressed"}), (["--jpeg-only"], {"/cam/compressed"}):
+            with self.subTest(options):
+                folder = f"out{len(options)}"
+                self.run_page("convert", "--source", source, "--output-folder", folder, *options)
+                images = {topic for topic, *_ in bags.read_bag(self.repo / folder / "drive")} - {"/imu"}
+                self.assertEqual(images, topics)
+                self.assertEqual(self.play(f"{folder}/drive/drive.mcap"), 0)
+                self.assertEqual("RViz2 cannot show" in self.output, "/cam" not in topics)
+                self.assertEqual("/cam/compressed" in self.output, "/cam" not in topics)
+
     def test_the_domain_of_the_user_is_used(self):
         bag = self.ros2_bag(("/imu", 0.0, bags.imu()))
         self.play(bag)
