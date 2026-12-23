@@ -155,12 +155,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/DataLoader/McapFoxgloveProtobufDecoderFactory.cs",
             })
             {
-                var tree = ParseTree(rel);
-                Assert.False(tree.DescendantNodes().OfType<ArrayCreationExpressionSyntax>().Any(
-                    a => a.Type.ElementType.ToString() == "byte"
-                        && a.Type.RankSpecifiers.Count == 1
-                        && a.Type.RankSpecifiers[0].Sizes.Count == 1
-                        && a.Type.RankSpecifiers[0].Sizes[0].ToString() == "0"));
+                foreach (var symbols in new[] { Array.Empty<string>(), new[] { "UNITY_5_3_OR_NEWER" } })
+                {
+                    var tree = ParseTree(rel, symbols);
+                    Assert.False(tree.DescendantNodes().OfType<ArrayCreationExpressionSyntax>().Any(
+                        a => a.Type.ElementType.ToString() == "byte"
+                            && a.Type.RankSpecifiers.Count == 1
+                            && a.Type.RankSpecifiers[0].Sizes.Count == 1
+                            && a.Type.RankSpecifiers[0].Sizes[0].ToString() == "0"));
+                }
             }
 
             var loader = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
@@ -182,6 +185,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(warnLockDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
             Assert.Contains(warnLockDecl.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
             Assert.DoesNotContain(warnLockDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
+            Assert.Equal("object", warnLockDecl.Declaration.Type.ToString());
+            Assert.NotNull(warnLock.Initializer);
+            Assert.True(
+                (warnLock.Initializer.Value is ImplicitObjectCreationExpressionSyntax implicitNew
+                    && implicitNew.ArgumentList.Arguments.Count == 0)
+                || (warnLock.Initializer.Value is ObjectCreationExpressionSyntax obj
+                    && obj.Type.ToString() == "object"
+                    && (obj.ArgumentList == null || obj.ArgumentList.Arguments.Count == 0)));
             var sessionLifecycle = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Lifecycle.cs");
             var sessionTransport = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs");
             Assert.Contains(sessionLifecycle.DescendantNodes().OfType<LockStatementSyntax>(),
@@ -222,6 +233,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var subAndSnap = FindMethod(graphReg, "SubscribeAndGetSnapshot");
             Assert.Contains(subAndSnap.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Equal("ConnectionGraphUpdate", subAndSnap.ReturnType.ToString());
+            Assert.Single(subAndSnap.ParameterList.Parameters);
+            Assert.Equal("uint", subAndSnap.ParameterList.Parameters[0].Type?.ToString());
+            Assert.Equal("clientId", subAndSnap.ParameterList.Parameters[0].Identifier.ValueText);
             Assert.Contains(subAndSnap.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null && r.Expression.ToString() == "BuildSnapshotLocked()");
 
