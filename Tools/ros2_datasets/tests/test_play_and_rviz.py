@@ -239,6 +239,13 @@ class PlaybackTests(unittest.TestCase):
         self.run_tool("--bag", "drive", "--rviz", "--rviz-config", str(view))
         self.assertEqual([kind for kind, *_ in self.events], ["rviz", "ros2"])
 
+    def test_runs_at_the_same_time_do_not_share_a_view(self):
+        for frame in ("one", "two"):
+            self.run_tool("--bag", "drive", "--rviz", "--fixed-frame", frame)
+        views = [json.loads(file.read_text(encoding="utf-8")) for file in (self.root / "views").iterdir()]
+        frames = [view["Visualization Manager"]["Global Options"]["Fixed Frame"] for view in views]
+        self.assertCountEqual(frames, ["one", "two"])
+
     def test_problems_are_reported_before_anything_starts(self):
         self.assertEqual(self.run_tool("--bag", "missing"), 1)
         self.assertIn("missing", self.stderr.getvalue())
@@ -325,6 +332,13 @@ class PlaybackTests(unittest.TestCase):
         with self.assertRaises(KeyboardInterrupt):
             self.play_in_window([None], [None], launch=interrupt)
         self.assertEqual(rviz.poll(), 1)
+
+    def test_the_window_leaves_no_view_behind(self):
+        self.play_in_window([0], [0])
+        self.assertEqual(list((self.root / "views").iterdir()), [])
+        with self.assertRaises(RuntimeError):
+            self.play_in_window([0], [0], launch=RuntimeError)
+        self.assertEqual(list((self.root / "views").iterdir()), [])
 
     def test_closing_rviz_ends_playback(self):
         code, stopped, _ = self.play_in_window([None], [None, None, 0])

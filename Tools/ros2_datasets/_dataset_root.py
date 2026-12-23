@@ -6,9 +6,20 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+# True in the executable, where these files have no folder of their own.
+FROZEN = getattr(sys, "frozen", False)
+
+
+def program_root(program: Path) -> Path:
+    """Return the repository that contains the executable, or else the folder of the executable."""
+    repositories = (path for path in program.parents if (path / "Tools" / "ros2_datasets").is_dir())
+    return next(repositories, program.parent)
+
+
+REPO_ROOT = program_root(Path(sys.executable).resolve()) if FROZEN else Path(__file__).resolve().parents[2]
 
 
 def resolve_dataset(name: str, dataset_root: str | None = None) -> Path:
