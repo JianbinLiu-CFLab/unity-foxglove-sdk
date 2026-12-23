@@ -42,8 +42,17 @@ because it lacks packages that the converter needs.
 
 **2. Install ROS 2 Jazzy and link it.** Download and extract the Jazzy archive as
 described in [ros2-windows](../../ros2-windows/README.md), so that
-`C:\ros2_jazzy\ros2-windows` exists. Then create the link that the player looks
-for. It copies nothing:
+`C:\ros2_jazzy\ros2-windows` exists.
+
+The archive does not contain the Python and the libraries that ROS 2 needs. Install
+[pixi](https://pixi.sh/latest/), open a new PowerShell window, and let pixi
+download them. They take about 3 GB on disk:
+
+```powershell
+pixi install --manifest-path C:\ros2_jazzy\ros2-windows\pixi.toml
+```
+
+Then create the link that the player looks for. It copies nothing:
 
 ```powershell
 New-Item -ItemType Junction -Path ros2-windows/ros2_jazzy -Target C:\ros2_jazzy\ros2-windows
@@ -113,7 +122,7 @@ python Tools/ros2_datasets/convert_bag.py --src rosbag1/drive.bag --dst mcap/dri
 | --- | --- |
 | `No module named 'rosbags'` | Activate the environment (step 1) |
 | `Activate.ps1 cannot be loaded` | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then activate again. It applies only to this window |
-| `Invalid ROS2 root` | Create the link from setup step 2, or add `--ros2-root <path>` |
+| `Invalid ROS2 root` | If the missing file is in `.pixi`, run `pixi install` from setup step 2. Otherwise create the link from that step, or add `--ros2-root <path>` |
 | `... does not exist` | Check the path. If `U2F_DATASET_ROOT` is set, the tools look there and not in `datasets` |
 | `... already exists; add --overwrite` | The bag was converted before. Play it, or add `--overwrite` to convert it again |
 
