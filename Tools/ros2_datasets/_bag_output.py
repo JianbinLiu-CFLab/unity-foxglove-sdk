@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+import contextlib
+import secrets
 import shutil
+import time
 from collections.abc import Callable, Iterable, Iterator
-from contextlib import contextmanager
 from pathlib import Path
 
 from rosbags.rosbag2 import Reader, StoragePlugin, Writer
@@ -16,6 +18,7 @@ from _converters import ConversionError
 
 LOG_PREFIX = "[convert-bag]"
 CONVERTED_MARK = "converted_from"
+RUN_ID = secrets.token_hex(8)
 ROS2_STORAGES = tuple(plugin.name.lower() for plugin in StoragePlugin)
 
 
@@ -30,6 +33,50 @@ def with_progress(messages: Iterable, total: int, on_progress: Callable | None) 
 def partial_folder(output: Path) -> Path:
     """Holds the new bag while it is written, and keeps other runs away from the output."""
     return output.with_name(f".{output.name}.partial")
+
+
+def owner_file(output: Path) -> Path:
+    """Holds the RUN_ID of the run that has created the partial folder."""
+    return partial_folder(output) / f"{output.name}.owner"
+
+
+def delete_partial(output: Path, run_id: str) -> None:
+    """Delete what a killed run has left, but never the folder of another run.
+
+    Call this only after the run has ended.
+    """
+    # Without the file, the run was killed before it had the folder, or while it deleted the folder.
+    with contextlib.suppress(OSError):
+        if owner_file(output).read_text(encoding="utf-8") == run_id:
+            move_away(output, run_id)
+    delete_moved(output, run_id)
+
+
+def moved_folder(output: Path, run_id: str) -> Path:
+    partial = partial_folder(output)
+    return partial.with_name(f"{partial.name}.{run_id}")
+
+
+def move_away(output: Path, run_id: str) -> None:
+    """Give the folder a name that only this run uses, so other runs can start before it is deleted."""
+    retry(lambda: partial_folder(output).rename(moved_folder(output, run_id)))
+
+
+def delete_moved(output: Path, run_id: str) -> None:
+    retry(lambda: shutil.rmtree(moved_folder(output, run_id)))
+
+
+def retry(action: Callable[[], object]) -> None:
+    """Another program, such as a virus scanner, can have a file open for a moment."""
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        try:
+            action()
+            return
+        except FileNotFoundError:
+            return
+        except OSError:
+            time.sleep(0.05)
 
 
 def backup_folder(output: Path) -> Path:
@@ -77,7 +124,7 @@ def restore(backup: Path, output: Path, cause: OSError) -> None:
         ) from error
 
 
-@contextmanager
+@contextlib.contextmanager
 def new_bag(output: Path, storage: str, overwrite: bool = False) -> Iterator[Path]:
     """Yield a path next to the output, so a failure never leaves or destroys a bag."""
     if storage == "sqlite3":
@@ -92,14 +139,16 @@ def new_bag(output: Path, storage: str, overwrite: bool = False) -> Iterator[Pat
             "delete the folder if no other run is active"
         ) from None
     try:
+        owner_file(output).write_text(RUN_ID, encoding="utf-8")
         check_output(output, overwrite)
         yield partial / output.name
         # Other programs may have changed the folder during a long conversion.
         check_output(output, overwrite)
         replace_bag(partial / output.name, output, backup)
     finally:
-        # Other runs can start as soon as this folder is gone, so this must be the last step.
-        shutil.rmtree(partial, ignore_errors=True)
+        # From here on, other runs can write this bag, so nothing after this may touch it.
+        move_away(output, RUN_ID)
+        delete_moved(output, RUN_ID)
 
 
 def check_sqlite_path(path: Path) -> None:

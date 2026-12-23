@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Purpose: Play a ROS 2 bag with the Windows Jazzy runtime, optionally with RViz2.
+# Purpose: Play a ROS 2 bag with ROS 2 for Windows, optionally with RViz2.
 # Usage:   python Tools/ros2_datasets/play_and_rviz.py --bag <name> --rviz
 
 """Play a ROS 2 bag as if its sensors were online, and optionally show it in RViz2."""
@@ -14,6 +14,7 @@ import json
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from _dataset_root import REPO_ROOT, resolve_dataset
@@ -22,6 +23,7 @@ sys.path.insert(0, str(REPO_ROOT / "Scripts" / "smoke" / "ros2"))
 
 import _ros2_windows_env as ros2env
 
+STOPPED = 130
 LOG_PREFIX = "play-dataset"
 VIEW_FOLDER = REPO_ROOT / "build" / "ros2_datasets"
 TRANSFORMS = "tf2_msgs/msg/TFMessage"
@@ -43,7 +45,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--dataset-root", help="folder with the bags; default: U2F_DATASET_ROOT or <repo>/datasets"
     )
-    parser.add_argument("--ros2-root", type=Path, default=ros2env.DEFAULT_JAZZY_ROS2_ROOT)
+    parser.add_argument(
+        "--ros2-root",
+        type=Path,
+        default=ros2env.DEFAULT_JAZZY_ROS2_ROOT,
+        help="ROS 2 Humble, Jazzy or Lyrical for Windows; default: ros2-windows/ros2_jazzy",
+    )
     parser.add_argument("--info-only", action="store_true", help="print 'ros2 bag info' and exit")
     parser.add_argument("--rate", type=float, default=1.0, help="playback speed")
     parser.add_argument("--loop", action="store_true", help="repeat until Ctrl+C")
@@ -134,13 +141,16 @@ def frame_command(fixed_frame: str) -> list[str]:
     ]
 
 
-def play_command(args: argparse.Namespace, bag: Path) -> list[str]:
+def play_command(args: argparse.Namespace, bag: Path, distro: str) -> list[str]:
     command = ["bag", "play", str(bag), "--rate", str(args.rate)]
     if args.loop:
         command.append("--loop")
         if args.rviz:
             # Each pass jumps back in time. RViz2 must notice that to drop its old transforms.
             command.append("--clock")
+    if distro == "lyrical" and not sys.stdout.isatty():
+        # Its progress bar moves the cursor, which fills a log with control characters.
+        command += ["--progress-bar-update-rate", "0"]
     if args.delay_sec is not None:
         command += ["--delay", str(args.delay_sec)]
     if args.qos_profile_overrides_path:
@@ -148,8 +158,36 @@ def play_command(args: argparse.Namespace, bag: Path) -> list[str]:
     return command
 
 
-def wait_for(process: subprocess.Popen) -> int:
+def pixi_python(ros2_root: Path) -> Path:
+    return ros2_root / ".pixi" / "envs" / "default" / "python.exe"
+
+
+def ros2_distro(ros2_root: Path, metadata: str) -> str:
+    """Return the ROS 2 release of an installation, after checking that it can play the bag."""
+    if (ros2_root / "pixi.toml").is_file() and not pixi_python(ros2_root).is_file():
+        raise FileNotFoundError(
+            f"{ros2_root} is extracted, but the Python that it needs is missing; "
+            f"run: pixi install --manifest-path {ros2_root / 'pixi.toml'}"
+        )
+    distro = ros2env.infer_ros_distro(ros2_root)
+    version = re.search(r"^ +version: *(\d+)", metadata, re.MULTILINE)
+    if distro == "humble" and version and int(version[1]) > 8:
+        raise ValueError(
+            "Humble cannot read this bag, because a newer ROS 2 release has written it; "
+            "convert it to another format, or play it with Jazzy or Lyrical"
+        )
+    return distro
+
+
+def wait_for(process: subprocess.Popen, should_stop: Callable[[], bool] | None = None) -> int:
     try:
+        while should_stop:
+            try:
+                return process.wait(timeout=0.2)
+            except subprocess.TimeoutExpired:
+                if should_stop():
+                    ros2env.terminate_owned_process(process)
+                    return STOPPED
         return process.wait()
     except KeyboardInterrupt:
         # ros2 receives the same Ctrl+C; give it time to close before stopping it.
@@ -160,7 +198,8 @@ def wait_for(process: subprocess.Popen) -> int:
         return 130
 
 
-def run(args: argparse.Namespace) -> int:
+def run(args: argparse.Namespace, should_stop: Callable[[], bool] | None = None) -> int:
+    """Play the bag. With should_stop, closing RViz2 also ends playback, and RViz2 never stays open."""
     bag = resolve_dataset(args.bag, args.dataset_root)
     metadata_path = bag / "metadata.yaml"
     if not metadata_path.is_file():
@@ -168,19 +207,22 @@ def run(args: argparse.Namespace) -> int:
     metadata = metadata_path.read_text(encoding="utf-8")
 
     ros2_root = args.ros2_root.resolve()
+    distro = ros2_distro(ros2_root, metadata)
     python, ros2_script = ros2env.validate_ros2_root(ros2_root)
     env = ros2env.build_ros_env(
         ros2_root,
         rmw_implementation=args.rmw,
         domain_id=args.domain_id,
-        ros_distro="jazzy",
+        ros_distro=distro,
         fastdds_builtin_transports=args.fastdds_transports,
     )
     ros2 = [str(python), str(ros2_script)]
     if args.info_only:
         return wait_for(subprocess.Popen([*ros2, "bag", "info", str(bag)], env=env))
 
-    frame_publisher = None
+    print(f"[{LOG_PREFIX}] Using ROS 2 {distro.capitalize()}", flush=True)
+    frame_publisher = rviz = None
+    started: list[subprocess.Popen] = []
     try:
         if args.rviz:
             fixed_frame = args.fixed_frame or stored_fixed_frame(metadata)
@@ -190,22 +232,41 @@ def run(args: argparse.Namespace) -> int:
                 )
             any_qos = args.qos_profile_overrides_path is not None
             view = args.rviz_config or write_view(bag, rviz_config(metadata, fixed_frame, any_qos))
-            ros2env.launch_rviz(
-                ros2_root,
-                view.resolve(),
-                env,
-                LOG_PREFIX,
-                window_wait_seconds=30.0,
-                extra_args=BAG_TIME if args.loop else (),
-            )
+            with ros2env.cleanup_owned_processes_on_error(started):
+                rviz = ros2env.launch_rviz(
+                    ros2_root,
+                    view.resolve(),
+                    env,
+                    LOG_PREFIX,
+                    window_wait_seconds=30.0,
+                    owned_processes=started,
+                    extra_args=BAG_TIME if args.loop else (),
+                    should_stop=should_stop,
+                )
+            if should_stop and should_stop():
+                return STOPPED
             if not args.rviz_config and TRANSFORMS not in metadata:
                 frame_publisher = subprocess.Popen(
                     [*ros2, *frame_command(fixed_frame)], env=env, stdout=subprocess.DEVNULL
                 )
-        return wait_for(subprocess.Popen([*ros2, *play_command(args, bag)], env=env))
+        player = subprocess.Popen([*ros2, *play_command(args, bag, distro)], env=env)
+        if not (should_stop and rviz):
+            return wait_for(player, should_stop)
+        exit_code = wait_for(player, lambda: should_stop() or rviz.poll() is not None)
+        if exit_code == 0:
+            print(f"[{LOG_PREFIX}] Playback finished; close RViz2 or press Stop", flush=True)
+            exit_code = wait_for(rviz, should_stop)
+        elif exit_code == STOPPED and rviz.poll() is not None:
+            # Closing RViz2 has stopped playback, which is only an error if RViz2 has crashed.
+            exit_code = rviz.poll()
+        if exit_code != STOPPED and rviz.poll():
+            print(f"[{LOG_PREFIX}] RViz2 ended with error {rviz.poll()}", flush=True)
+        return exit_code
     finally:
         if frame_publisher:
             ros2env.terminate_owned_process(frame_publisher)
+        if should_stop and rviz:
+            ros2env.terminate_owned_process(rviz)
 
 
 def main(argv: list[str] | None = None) -> int:

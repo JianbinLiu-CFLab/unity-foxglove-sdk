@@ -4,27 +4,86 @@ RViz2 for ROS 2 cannot open a ROS 1 `.bag` file. These tools convert the file
 once and then play it as if the sensors were online:
 
 ```text
-rosbag1/drive.bag  ->  convert_bag.py  ->  mcap/drive_15s/  ->  play_and_rviz.py  ->  RViz2 or Unity
+rosbag1/drive.bag  ->  convert  ->  mcap/drive/  ->  play  ->  RViz2 or Unity
 ```
 
 | Tool | What it does | What it needs |
 | --- | --- | --- |
-| `convert_bag.py` | Turns a ROS 1 `.bag` file into a ROS 2 bag, stored as `.mcap` or `.db3` | Python with a few packages, no ROS |
-| `play_and_rviz.py` | Plays a ROS 2 bag and can open RViz2 | ROS 2 Jazzy for Windows |
+| `bag_converter_gui.py` | A window that converts a bag between ROS 1, MCAP and SQLite, and plays it in RViz2 | Python with a few packages; ROS 2 for Windows only to play |
+| `convert_bag.py` | Command line: turns a ROS 1 `.bag` file into a ROS 2 bag, with more options | Python with a few packages, no ROS |
+| `play_and_rviz.py` | Command line: plays a ROS 2 bag and can open RViz2 | ROS 2 for Windows |
 
-If you already have a ROS 2 bag, skip the conversion and go to [Play](#play).
+Start with [the window](#use-the-window). The [command line](#set-up-the-command-line)
+can also cut a short clip, choose topics, and send data to Unity.
 
-### Do You Need This Converter?
+## Use the Window
+
+You need Python 3.12 or newer. The window runs on Windows and on Ubuntu 24.04 or
+newer. On older Ubuntu releases, use the command line.
+
+**1. Install it once.** Open PowerShell in the repository root, the folder that
+contains `Tools` and `datasets`:
+
+```powershell
+python -m venv build/bag-gui-venv
+build/bag-gui-venv/Scripts/python.exe -m pip install -r Tools/ros2_datasets/requirements-gui.txt
+```
+
+**2. Open the window.**
+
+```powershell
+build/bag-gui-venv/Scripts/python.exe Tools/ros2_datasets/bag_converter_gui.py
+```
+
+On Ubuntu, use these commands instead:
+
+```bash
+sudo apt install python3-venv libgtk-3-0t64 libsdl2-2.0-0 libnotify4
+python3 -m venv build/bag-gui-venv
+build/bag-gui-venv/bin/python -m pip install -r Tools/ros2_datasets/requirements-gui.txt
+build/bag-gui-venv/bin/python Tools/ros2_datasets/bag_converter_gui.py
+```
+
+**3. Convert a bag.** Fill in the **Convert** page and press **Start**:
+
+| Field | What to enter |
+| --- | --- |
+| Source | A ROS 1 `.bag` file, or the `.mcap` or `.db3` file inside a ROS 2 bag folder. The type is detected |
+| Convert to | ROS 2 MCAP, ROS 2 SQLite, or ROS 1 bag |
+| Save in | The folder for the result, `datasets/mcap` by default. Relative paths start at the repository root |
+| Images | Tick it to see the raw images of a ROS 1 bag in RViz2. Otherwise they are stored as JPEG only |
+
+The new bag gets the name of the source. The window never replaces an existing
+bag. **Stop** deletes the unfinished one. The log ends with everything that the
+new bag does not contain, such as topics with an unsupported type.
+
+**4. Play it in RViz2 (optional, Windows only).** Install ROS 2 Humble, Jazzy or
+Lyrical first, see [Install ROS 2 for Windows](#install-ros-2-for-windows). On
+the **Play in RViz2** page, choose the `.mcap` or `.db3` file and the
+installation. The list has those in `C:\ros2_<name>\ros2-windows` and those that
+are [linked](#set-up-the-command-line) in this repository. RViz2 stays open after
+the last message; **Stop** closes it.
+
+Good to know:
+
+- ROS 2 bags of Humble and later releases are supported. Older bags may be
+  rejected, because some message types have changed since then.
+- Foxglove may warn that a cloud has points with `NaN` values. Some sensors, such
+  as Ouster, record a missing return this way. The converter keeps these points.
+- RViz2 cannot show the Livox `CustomMsg` clouds of a ROS 2 bag. Those of a ROS 1
+  bag become normal point clouds when you convert it.
+
+### Do You Need These Tools?
 
 Other tools already cover the common cases:
 
 | What you want | Tool |
 | --- | --- |
 | Look into a `.bag`, `.db3` or `.mcap` file without ROS | BAGEL on your own computer, see [View a Bag With BAGEL](#view-a-bag-with-bagel) |
-| Convert between `.bag`, `.db3` and `.mcap` | `rosbags-convert`, see [Convert Between Bag Formats](#convert-between-bag-formats) |
-| Show Livox `CustomMsg` clouds in RViz2, store images as JPEG, cut a short clip, or check a bag for Unity | `convert_bag.py` |
+| Convert between `.bag`, `.db3` and `.mcap` in a script | `rosbags-convert`, see [Convert Between Bag Formats](#convert-between-bag-formats) |
+| Show Livox `CustomMsg` clouds in RViz2, store images as JPEG, or check a bag for Unity | The window or `convert_bag.py` |
 
-## Set Up Once
+## Set Up the Command Line
 
 Run all commands in PowerShell from the repository root, the folder that contains
 `Tools` and `datasets`.
@@ -40,19 +99,9 @@ This is your normal Python in a separate folder, so the packages do not change
 your other projects. The Python that comes with ROS 2 Jazzy does not work here,
 because it lacks packages that the converter needs.
 
-**2. Install ROS 2 Jazzy and link it.** Download and extract the Jazzy archive as
-described in [ros2-windows](../../ros2-windows/README.md), so that
-`C:\ros2_jazzy\ros2-windows` exists.
-
-The archive does not contain the Python and the libraries that ROS 2 needs. Install
-[pixi](https://pixi.sh/latest/), open a new PowerShell window, and let pixi
-download them. They take about 3 GB on disk:
-
-```powershell
-pixi install --manifest-path C:\ros2_jazzy\ros2-windows\pixi.toml
-```
-
-Then create the link that the player looks for. It copies nothing:
+**2. Install ROS 2 and link it.** Follow [Install ROS 2 for
+Windows](#install-ros-2-for-windows). Then create the link that the player looks
+for. It copies nothing:
 
 ```powershell
 New-Item -ItemType Junction -Path ros2-windows/ros2_jazzy -Target C:\ros2_jazzy\ros2-windows
@@ -62,6 +111,20 @@ New-Item -ItemType Junction -Path ros2-windows/ros2_jazzy -Target C:\ros2_jazzy\
 missing. The examples below use `datasets/rosbag1/drive.bag`. Replace `drive`
 with the name of your file. The [datasets README](../../datasets/README.md)
 explains the folder.
+
+### Install ROS 2 for Windows
+
+Download and extract the Jazzy archive as described in
+[ros2-windows](../../ros2-windows/README.md), so that
+`C:\ros2_jazzy\ros2-windows` exists. Humble and Lyrical work the same way.
+
+The archive does not contain the Python and the libraries that ROS 2 needs. Install
+[pixi](https://pixi.sh/latest/), open a new PowerShell window, and let pixi
+download them. They take about 3 GB on disk:
+
+```powershell
+pixi install --manifest-path C:\ros2_jazzy\ros2-windows\pixi.toml
+```
 
 ## Convert and Watch a Bag
 
@@ -123,7 +186,9 @@ python Tools/ros2_datasets/convert_bag.py --src rosbag1/drive.bag --dst mcap/dri
 | --- | --- |
 | `No module named 'rosbags'` | Activate the environment (step 1) |
 | `Activate.ps1 cannot be loaded` | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then activate again. It applies only to this window |
-| `Invalid ROS2 root` | If `ros2-script.py` is listed as missing, create the link from setup step 2, or add `--ros2-root <path>`. If only the file in `.pixi` is missing, run `pixi install` from that step |
+| `Cannot infer ROS_DISTRO` or `Invalid ROS2 root` | Create the link from setup step 2, or add `--ros2-root <path>`. The path must contain `humble`, `jazzy` or `lyrical` |
+| `... the Python that it needs is missing` | Run the `pixi install` command that the message shows |
+| `Humble cannot read this bag` | Convert the bag to another format, or play it with Jazzy or Lyrical |
 | `... does not exist` | Check the path. If `U2F_DATASET_ROOT` is set, the tools look there and not in `datasets` |
 | `... already exists; add --overwrite` | The bag was converted before. Play it, or add `--overwrite` to convert it again |
 
@@ -173,7 +238,8 @@ ROS 2 recordings. While it works, the tool uses two folders next to the output:
   bag is in place.
 
 If a run is stopped, these folders can stay behind. The next run does not touch
-them and tells you what to do.
+them and tells you what to do. You can always delete `.<name>.partial.<number>`,
+which is an unfinished bag that a run was deleting.
 
 ### Warnings
 
@@ -212,7 +278,8 @@ publishes the data. Without `--loop`, it stops at the end of the bag. Add
 - If large point clouds are lost, try `--fastdds-transports DEFAULT`.
 - Use `--domain-id <N>` to separate the playback from other ROS 2 programs on
   the same network. Set the same `ROS_DOMAIN_ID` for the programs that listen.
-- If Jazzy is installed elsewhere, add `--ros2-root <path>`.
+- To use another release or folder, add `--ros2-root <path>`, for example
+  `--ros2-root C:\ros2_humble\ros2-windows`.
 
 ## View a Bag With BAGEL
 
@@ -270,8 +337,8 @@ Livox driver. To play the result, add `--fixed-frame <frame_id>` to
 ## ROS 2 Bags With SQLite Storage
 
 RViz2 and `play_and_rviz.py` can play `.db3` bags directly. To turn an existing
-`.db3` bag into an `.mcap` file, use the official converter with an output file
-such as `convert.yaml`:
+`.db3` bag into an `.mcap` file, use [the window](#use-the-window), or the official
+converter with an output file such as `convert.yaml`:
 
 ```yaml
 output_bags:

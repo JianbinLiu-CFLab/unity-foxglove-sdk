@@ -62,7 +62,7 @@ class OutputSafetyTests(ConvertBagTestCase):
 
         def start_the_next_run(folder, **kwargs):
             remove(folder, **kwargs)
-            if Path(folder).name == ".out.partial":
+            if Path(folder).name.startswith(".out.partial"):
                 (self.root / "out").rename(self.root / ".out.old")
 
         with mock.patch.object(shutil, "rmtree", start_the_next_run):
@@ -145,7 +145,7 @@ class OutputSafetyTests(ConvertBagTestCase):
         rename = Path.rename
 
         def fail_after_the_first(path, target):
-            if path.name != "out" or path.parent != self.root.resolve():
+            if path.name == ".out.old" or path.parent.name == ".out.partial":
                 raise PermissionError("locked by another program")
             return rename(path, target)
 

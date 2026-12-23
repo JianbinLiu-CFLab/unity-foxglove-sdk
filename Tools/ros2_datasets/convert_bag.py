@@ -260,8 +260,8 @@ def convert(
     report: dict,
     writer: Writer | None,
     on_progress: Callable | None,
-) -> None:
-    """Convert all selected messages; without a writer they are only checked."""
+) -> int:
+    """Convert all selected messages and return the total; without a writer they are only checked."""
     targets = {}
     if writer:
         for topic in topics:
@@ -290,6 +290,7 @@ def convert(
         writer.set_custom_data(CONVERTED_MARK, report["source"])
         if report["fixed_frame"]:
             writer.set_custom_data("fixed_frame", report["fixed_frame"])
+    return total
 
 
 def check_report_path(report: Path, output: Path) -> None:
@@ -390,7 +391,9 @@ def run(args: argparse.Namespace, on_progress: Callable | None = None) -> dict:
             else:
                 with new_bag(output, args.storage, args.overwrite) as path:
                     with ros2_writer(path, args.storage) as writer:
-                        convert(reader, topics, args, report, writer, on_progress)
+                        total = convert(reader, topics, args, report, writer, on_progress)
+                    if on_progress:
+                        on_progress(total, total)
     except AnyReaderError as error:
         hint = "; repair it with 'rosbag reindex' from ROS 1" if "not indexed" in str(error) else ""
         raise ConversionError(f"{source.name} cannot be read: {error}{hint}") from error

@@ -226,6 +226,31 @@ class Ros2WindowsEnvTests(unittest.TestCase):
         self.assertIs(process, fake_process)
         visible.assert_called_once_with(1234)
 
+    def test_launch_rviz_stops_waiting_for_the_window_when_asked_to(self) -> None:
+        """A user who stops the start must not wait until RViz2 shows its window."""
+        rviz_module = sys.modules[ros2env.launch_rviz.__module__]
+        with tempfile.TemporaryDirectory() as temp:
+            ros2_root = Path(temp) / "ros2_jazzy"
+            rviz_exe = ros2_root / "bin" / "rviz2.exe"
+            rviz_exe.parent.mkdir(parents=True)
+            rviz_exe.write_bytes(b"")
+            config = Path(temp) / "view.rviz"
+            config.write_text("Visualization Manager: {}\n", encoding="utf-8")
+            process = mock.Mock(pid=1234, **{"poll.return_value": None})
+            with mock.patch.object(ros2env.subprocess, "Popen", return_value=process):
+                with mock.patch.object(rviz_module, "visible_windows_for_pid", return_value=[]) as visible:
+                    started = ros2env.launch_rviz(
+                        ros2_root,
+                        config,
+                        {},
+                        "test",
+                        startup_check_seconds=0.0,
+                        window_wait_seconds=5.0,
+                        should_stop=lambda: visible.call_count == 2,
+                    )
+        self.assertIs(started, process)
+        self.assertEqual(visible.call_count, 2)
+
     def test_launch_rviz_closes_parent_stdout_log_after_spawn(self) -> None:
         """The child owns redirection without leaking the parent's Python handle."""
         with tempfile.TemporaryDirectory() as temp:

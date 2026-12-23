@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from . import foundation as _foundation
 from .foundation import *
 
@@ -41,8 +43,12 @@ def launch_rviz(
     stdout_log_path: pathlib.Path | None = None,
     owned_processes: list[subprocess.Popen] | None = None,
     extra_args: tuple[str, ...] = (),
+    should_stop: Callable[[], bool] | None = None,
 ) -> subprocess.Popen:
-    """Launch RViz2 with the supplied config and optional visible-window timing."""
+    """Launch RViz2 with the supplied config and optional visible-window timing.
+
+    should_stop ends the wait for the window early; the caller then stops the returned process.
+    """
 
     launch_started = time.perf_counter()
 
@@ -152,6 +158,8 @@ def launch_rviz(
                     log_prefix,
                     f"RViz2 visible window detected elapsed={time.perf_counter() - launch_started:.3f}s title={titles[0]}",
                 )
+                break
+            if should_stop and should_stop():
                 break
 
             time.sleep(0.25)

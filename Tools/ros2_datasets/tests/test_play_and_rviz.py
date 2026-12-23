@@ -91,6 +91,7 @@ class PlaybackTests(unittest.TestCase):
         self.root = Path(folder.name).resolve()
         self.bag = self.root / "drive"
         self.bag.mkdir()
+        self.ros2_root = self.root / "ros2_jazzy"
         self.metadata = self.bag / "metadata.yaml"
         self.metadata.write_text(METADATA, encoding="utf-8")
 
@@ -98,6 +99,14 @@ class PlaybackTests(unittest.TestCase):
         topic = "    - topic_metadata:\n        name: /tf\n        type: tf2_msgs/msg/TFMessage\n"
         text = METADATA.replace("  custom_data:\n", topic + "  custom_data:\n")
         self.metadata.write_text(text, encoding="utf-8")
+
+    def install_ros2(self, distro: str, pixi: bool = True) -> None:
+        self.ros2_root = self.root / f"ros2_{distro}" / "ros2-windows"
+        python = play_and_rviz.pixi_python(self.ros2_root)
+        (python.parent if pixi else self.ros2_root).mkdir(parents=True)
+        if pixi:
+            python.touch()
+        (self.ros2_root / "pixi.toml").write_text(f'name = "pixi_ros2_{distro}"\n', encoding="utf-8")
 
     def run_tool(self, *args, exit_code: int = 0) -> int:
         """Run main with the ROS 2 processes replaced, and record how they are started."""
@@ -127,7 +136,7 @@ class PlaybackTests(unittest.TestCase):
             contextlib.redirect_stderr(self.stderr),
         ):
             return play_and_rviz.main(
-                ["--ros2-root", str(self.root), "--dataset-root", str(self.root), *args]
+                ["--ros2-root", str(self.ros2_root), "--dataset-root", str(self.root), *args]
             )
 
     def test_playback_uses_defaults(self):
@@ -136,6 +145,36 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual(command, ["bag", "play", str(self.bag), "--rate", "1.0"])
         self.assertEqual(env["ros_distro"], "jazzy")
         self.assertIsNone(env["fastdds_builtin_transports"])
+
+    def test_the_release_comes_from_the_installation(self):
+        self.metadata.write_text(METADATA.replace("version: 9", "version: 8"), encoding="utf-8")
+        for distro in ("humble", "jazzy", "lyrical"):
+            with self.subTest(distro):
+                self.install_ros2(distro)
+                self.assertEqual(self.run_tool("--bag", "drive"), 0)
+                ((_, command, env),) = self.events
+                self.assertEqual(env["ros_distro"], distro)
+                # Only Lyrical has this option, and its progress bar makes a log unreadable.
+                self.assertEqual("--progress-bar-update-rate" in command, distro == "lyrical")
+
+    def test_humble_cannot_play_a_bag_of_a_newer_release(self):
+        self.install_ros2("humble")
+        self.assertEqual(self.run_tool("--bag", "drive"), 1)
+        self.assertIn("Humble cannot read this bag", self.stderr.getvalue())
+        self.assertEqual(self.events, [])
+
+    def test_a_missing_installation_is_explained(self):
+        for name, message in (("ros2_jazzy", "Invalid ROS2 root"), ("ros2", "Cannot infer ROS_DISTRO")):
+            args = ["--bag", str(self.bag), "--ros2-root", str(self.root / name)]
+            with self.subTest(name), contextlib.redirect_stderr(io.StringIO()) as stderr:
+                self.assertEqual(play_and_rviz.main(args), 1)
+                self.assertIn(message, stderr.getvalue())
+
+    def test_an_installation_without_its_python_is_explained(self):
+        self.install_ros2("jazzy", pixi=False)
+        self.assertEqual(self.run_tool("--bag", "drive"), 1)
+        self.assertIn("pixi install --manifest-path", self.stderr.getvalue())
+        self.assertEqual(self.events, [])
 
     def test_playback_options_reach_ros2_and_its_environment(self):
         overrides = self.root / "qos.yaml"
@@ -207,6 +246,106 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual(self.run_tool("--bag", "drive", "--rviz"), 1)
         self.assertIn("--fixed-frame", self.stderr.getvalue())
         self.assertEqual(self.events, [])
+
+    def play_in_window(self, player: list, rviz: list, stop_after: int | None = None, launch=None):
+        """Run with should_stop. player and rviz are what poll() returns at each check."""
+        processes = {"player": self.process(player), "rviz": self.process(rviz)}
+        stopped = []
+
+        def stop(process):
+            name = next((name for name, item in processes.items() if item is process), "frame")
+            stopped.append(name)
+            process.poll.side_effect = lambda: 1
+
+        checks = iter(range(100))
+        env = play_and_rviz.ros2env
+        frame = mock.Mock()
+        with (
+            mock.patch.object(env, "validate_ros2_root", return_value=(Path("python"), Path("ros2"))),
+            mock.patch.object(env, "build_ros_env", return_value={}),
+            mock.patch.object(env, "launch_rviz", return_value=processes["rviz"], side_effect=launch),
+            mock.patch.object(env, "terminate_owned_process", side_effect=stop),
+            mock.patch.object(env.foundation, "terminate_owned_process", side_effect=stop),
+            mock.patch.object(
+                play_and_rviz.subprocess, "Popen", side_effect=[frame, processes["player"]]
+            ) as self.start,
+            mock.patch.object(play_and_rviz, "VIEW_FOLDER", self.root / "views"),
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
+            args = ["--bag", str(self.bag), "--ros2-root", str(self.ros2_root), "--rviz"]
+            code = play_and_rviz.run(
+                play_and_rviz.parse_args(args),
+                lambda: stop_after is not None and next(checks) >= stop_after,
+            )
+        return code, stopped, output.getvalue()
+
+    @staticmethod
+    def process(states: list) -> mock.Mock:
+        """Behave like a process whose state changes at each check and then stays the same."""
+        remaining = list(states)
+
+        def poll():
+            return remaining.pop(0) if len(remaining) > 1 else remaining[0]
+
+        def wait(timeout=None):
+            state = poll()
+            if state is None:
+                raise subprocess.TimeoutExpired("ros2", timeout)
+            return state
+
+        return mock.Mock(**{"poll.side_effect": poll, "wait.side_effect": wait})
+
+    def test_rviz_stays_open_after_playback_until_it_is_closed(self):
+        code, stopped, output = self.play_in_window([None, 0], [None, None, None, None, 0])
+        self.assertEqual(code, 0)
+        self.assertNotIn("player", stopped)
+        self.assertIn("Playback finished", output)
+
+    def test_stop_ends_playback_and_rviz(self):
+        for player in ([None], [0]):
+            with self.subTest(player):
+                code, stopped, output = self.play_in_window(player, [None], stop_after=3)
+                self.assertEqual(code, play_and_rviz.STOPPED)
+                self.assertEqual("player" in stopped, player == [None])
+                self.assertIn("rviz", stopped)
+                self.assertNotIn("error", output)
+
+    def test_stop_while_rviz_starts_does_not_start_playback(self):
+        code, stopped, _ = self.play_in_window([None], [None], stop_after=0)
+        self.assertEqual((code, stopped), (play_and_rviz.STOPPED, ["rviz"]))
+        self.start.assert_not_called()
+
+    def test_an_interrupted_start_closes_rviz(self):
+        rviz = self.process([None])
+
+        def interrupt(*_args, owned_processes, **_kwargs):
+            owned_processes.append(rviz)
+            raise KeyboardInterrupt
+
+        with self.assertRaises(KeyboardInterrupt):
+            self.play_in_window([None], [None], launch=interrupt)
+        self.assertEqual(rviz.poll(), 1)
+
+    def test_closing_rviz_ends_playback(self):
+        code, stopped, _ = self.play_in_window([None], [None, None, 0])
+        self.assertEqual(code, 0)
+        self.assertIn("player", stopped)
+
+    def test_a_crash_of_rviz_is_reported(self):
+        for player in ([None], [0]):
+            with self.subTest(player):
+                code, _, output = self.play_in_window(player, [None, None, 9])
+                self.assertEqual(code, 9)
+                self.assertIn("RViz2 ended with error 9", output)
+
+    def test_closing_rviz_does_not_hide_a_playback_error(self):
+        code, _, _ = self.play_in_window([3], [0])
+        self.assertEqual(code, 3)
+
+    def test_a_playback_error_is_reported_and_closes_rviz(self):
+        code, stopped, _ = self.play_in_window([None, 3], [None])
+        self.assertEqual(code, 3)
+        self.assertIn("rviz", stopped)
 
     def test_the_player_runs_without_third_party_packages(self):
         result = subprocess.run(
