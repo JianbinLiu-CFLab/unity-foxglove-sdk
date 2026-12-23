@@ -70,7 +70,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ReturnType.ToString() == "void"
                     && m.ParameterList.Parameters.Count == 0);
             var persistCall = cancel.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "PersistPending" && i.ArgumentList.Arguments.Count == 0);
+                .First(i => i.Expression.ToString() == "PersistPending"
+                    && i.ArgumentList.Arguments.Count == 0
+                    && !i.Ancestors().OfType<IfStatementSyntax>().Any());
             var resolveCall = cancel.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "Backend.Resolve" && i.ArgumentList.Arguments.Count == 0);
             Assert.True(persistCall.SpanStart < resolveCall.SpanStart);
@@ -175,10 +177,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 id => id.Identifier.ValueText == "Ros2ForUnityInteractiveSelectionCoordinatorCore");
             Assert.Contains(batch.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "Ros2ForUnitySelectionLifecycleDefaults.ResolveTimeout");
-            Assert.Contains(batch.DescendantNodes().OfType<MethodDeclarationSyntax>(),
-                m => m.Identifier.ValueText == "RestoreOriginalManifestBeforeFailure");
-            Assert.Contains(batch.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString().EndsWith("RestoreManifest", StringComparison.Ordinal));
+            var restore = batch.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "RestoreOriginalManifestBeforeFailure");
+            Assert.Contains(restore.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString().EndsWith(".RestoreManifest", StringComparison.Ordinal));
+            var fail = batch.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "FailAndExit");
+            Assert.Contains(fail.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "RestoreOriginalManifestBeforeFailure");
             Assert.Contains(batch.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.NotEqualsExpression)
                     && SyntaxFactory.AreEquivalent(
