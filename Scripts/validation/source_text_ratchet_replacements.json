@@ -12109,31 +12109,31 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ServerResourcePartialsKeepSeparateOwnership",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
-          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "sha256": "b0d75a229b1f9c6690f79b1955dd53fb73e1b7f66bf80737efede4d199796ad2",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ManagerWiresCaptureAndRetryStateBoundaries",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
-          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "sha256": "b0d75a229b1f9c6690f79b1955dd53fb73e1b7f66bf80737efede4d199796ad2",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.RecordingRuntimeStatePreservesSerializedFieldLayout",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
-          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "sha256": "b0d75a229b1f9c6690f79b1955dd53fb73e1b7f66bf80737efede4d199796ad2",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ReplayRuntimeStatePreservesSerializedFieldLayout",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
-          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "sha256": "b0d75a229b1f9c6690f79b1955dd53fb73e1b7f66bf80737efede4d199796ad2",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.StatisticsRuntimeStatePreservesSerializedFieldLayout",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
-          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "sha256": "b0d75a229b1f9c6690f79b1955dd53fb73e1b7f66bf80737efede4d199796ad2",
           "lane": "sdk-xunit"
         }
       ]
