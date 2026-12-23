@@ -227,6 +227,20 @@ def first_cloud_frame(file: Path, metadata: dict) -> str:
     return ""
 
 
+def prepare_executable() -> None:
+    """Let ROS 2 run as if Python had started it."""
+    import psutil
+
+    kernel32 = ctypes.windll.kernel32
+    # Otherwise ROS 2 looks for its libraries in the executable first.
+    kernel32.SetDllDirectoryW(None)
+    # The executable has no console, so each program of ROS 2 would open one and write its messages there.
+    # The window runs this process in a shell with a hidden console, which they can all share.
+    for parent in psutil.Process().parents():
+        if kernel32.AttachConsole(parent.pid):
+            break
+
+
 def play(args: argparse.Namespace) -> None:
     file = from_repo(args.bag)
     if file.suffix.lower() == ".bag":
@@ -244,8 +258,7 @@ def play(args: argparse.Namespace) -> None:
     if not play_and_rviz.stored_fixed_frame(metadata_text(bag)):
         options += ["--fixed-frame", first_cloud_frame(file, metadata) or "map"]
     if FROZEN:
-        # Otherwise ROS 2 looks for its libraries in the executable first.
-        ctypes.windll.kernel32.SetDllDirectoryW(None)
+        prepare_executable()
     exit_code = play_and_rviz.run(play_and_rviz.parse_args(options), stop_requested)
     if stop_requested():
         raise Cancelled

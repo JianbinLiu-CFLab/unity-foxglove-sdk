@@ -21,6 +21,19 @@ from tests import bag_fixtures as bags
 
 PROGRAM = os.environ.get("U2F_BAG_CONVERTER", "")
 TITLE = "ROS Bag Converter"
+FAKE_RVIZ = """
+import ctypes, os, sys, time
+if sys.executable.endswith("rviz2.exe"):
+    time.sleep(3)
+    ctypes.windll.user32.CreateWindowExW(0, "STATIC", "Fake RViz2", 0x10000000, 0, 0, 300, 200, 0, 0, 0, 0)
+    time.sleep(6)
+    os._exit(0)
+"""
+FAKE_ROS2 = """
+import ctypes, sys
+console = ctypes.windll.kernel32.GetConsoleWindow()
+print("fake ros2", sys.argv[1:3], "visible console:", ctypes.windll.user32.IsWindowVisible(console))
+"""
 
 
 def find_window() -> int:
@@ -49,7 +62,7 @@ class ExecutableTests(unittest.TestCase):
         self.program = Path(shutil.copy(PROGRAM, self.home))
         self.environment = {k: v for k, v in os.environ.items() if not k.startswith(("U2F_", "PYTHON"))}
 
-    def run_page(self, *arguments: str) -> str:
+    def run_page(self, *arguments: str, **options) -> str:
         """Run a page as the window does, from another folder, and return the output."""
         log = self.home / "output.txt"
         with log.open("wb") as output:
@@ -61,6 +74,7 @@ class ExecutableTests(unittest.TestCase):
                 stdout=output,
                 stderr=subprocess.STDOUT,
                 timeout=60,
+                **options,
             )
         self.code = result.returncode
         return log.read_text(encoding="utf-8")
@@ -95,6 +109,39 @@ class ExecutableTests(unittest.TestCase):
         self.assertEqual(self.code, 1, output)
         self.assertIn("Failed: ", output)
         self.assertIn(str(self.home / "no ros2"), output)
+
+    @unittest.skipUnless(os.name == "nt", "playback is only available on Windows")
+    def test_playback_opens_no_consoles_and_shows_the_messages_of_ros2(self):
+        self.ros1_bag()
+        self.run_page("convert", "--source", "drive.bag")
+        root = self.fake_ros2()
+        # Gooey starts the program in a shell, whose console is hidden.
+        hidden = {"shell": True, "creationflags": subprocess.CREATE_NEW_CONSOLE}
+        output = self.run_page("play", "--bag", "datasets/mcap/drive/drive.mcap", "--ros2", root, **hidden)
+        self.assertEqual(self.code, 0, output)
+        self.assertIn("title=Fake RViz2", output)
+        self.assertIn("fake ros2 ['bag', 'play'] visible console: 0", output)
+
+    def fake_ros2(self) -> str:
+        """Create an installation whose programs are copies of this Python."""
+        root = self.home / "ros2_jazzy" / "ros2-windows"
+        base = Path(sys.base_prefix)
+        for folder, name in (
+            (root / ".pixi" / "envs" / "default", "python.exe"),
+            (root / "bin", "rviz2.exe"),
+        ):
+            folder.mkdir(parents=True)
+            shutil.copy(base / "python.exe", folder / name)
+            for library in base.glob("*.dll"):
+                shutil.copy(library, folder)
+            (folder / "pyvenv.cfg").write_text(f"home = {base}\n", encoding="utf-8")
+        for file, text in (
+            ("Lib/site-packages/sitecustomize.py", FAKE_RVIZ),
+            ("Scripts/ros2-script.py", FAKE_ROS2),
+        ):
+            (root / file).parent.mkdir(parents=True)
+            (root / file).write_text(text, encoding="utf-8")
+        return str(root)
 
     def test_the_window_opens_and_closes(self):
         self.assertFalse(find_window(), "another converter window is open")
