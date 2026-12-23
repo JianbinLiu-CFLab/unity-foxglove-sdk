@@ -277,12 +277,26 @@ class TopicSelectionTests(ConvertBagTestCase):
                 self.assertEqual("/cam is left out" in self.stdout.getvalue(), not options)
         np.testing.assert_array_equal(topics["/cam"][0][1].data, raw.data)
 
-    def test_raw_images_are_not_dropped_for_fewer_compressed_images(self):
-        raw = bags.image(bags.red(), "rgb8")
-        events = [("/cam", 0.0, raw), ("/cam", 1.0, raw), ("/cam/compressed", 0.0, self.jpeg(7))]
-        topics = self.convert(events, "--keep-raw-image")
-        self.assertEqual((len(topics["/cam"]), len(topics["/cam/compressed"])), (2, 1))
-        self.assert_rejected("/cam/compressed.*keep the raw images", "--src", "in.bag")
+    def test_raw_images_are_only_left_out_if_all_of_them_are_also_compressed(self):
+        raw = [("/cam", seconds, bags.image(bags.red(), "rgb8")) for seconds in (1.0, 1.0, 2.0)]
+        clip = ("--duration-sec", "15")
+        for times, enough in (
+            ((1.0, 1.0, 2.0, 20.0), True),
+            ((1.0, 1.0), False),
+            ((1.0, 2.0, 2.0), False),
+            ((20.0, 21.0, 22.0), False),
+        ):
+            jpeg = [("/cam/compressed", seconds, self.jpeg(7)) for seconds in times]
+            events = [("/imu", 0.0, bags.imu()), *raw, *jpeg]
+            for options in ((), clip):
+                with self.subTest(times=times, options=options):
+                    topics = self.convert(events, "--keep-raw-image", "--overwrite", *options)
+                    self.assertEqual(len(topics["/cam"]), 3)
+                    if enough:
+                        topics = self.convert(events, "--overwrite", *options)
+                        self.assertEqual(len(topics["/cam/compressed"]), 3 if options else 4)
+                    else:
+                        self.assert_rejected("keep the raw images", "--src", "in.bag", *options)
 
     def test_two_sources_for_one_output_topic_are_rejected(self):
         bags.write_bag(

@@ -288,7 +288,10 @@ What the converter keeps and changes:
 - Livox points keep all their data in a 24-byte layout: `x`, `y`, `z`,
   `intensity`, `t` (time offset in nanoseconds), `reflectivity`, `tag`, `line`.
 - If the bag already has the compressed images of a raw topic, on
-  `<topic>/compressed`, they are kept and no JPEG images are made.
+  `<topic>/compressed`, they are kept and no JPEG images are made. Without
+  `--keep-raw-image`, each raw image needs a compressed one with the same recording
+  time, as in a bag from this converter. Otherwise the conversion stops, so that no
+  images are lost.
 - Topics with other message types are skipped and listed.
 - The bag uses format version 8, so ROS 2 Humble, Jazzy and Lyrical can all read
   it. Humble cannot read version 9, which Jazzy and Lyrical write themselves.

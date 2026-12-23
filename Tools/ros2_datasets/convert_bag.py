@@ -15,6 +15,7 @@ import math
 import sqlite3
 import sys
 import tempfile
+from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from heapq import merge
@@ -75,10 +76,6 @@ class Topic:
     def makes_jpeg(self) -> bool:
         return self.msgtype == IMAGE and COMPRESSED_IMAGE in self.outputs.values()
 
-    @property
-    def recorded(self) -> int:
-        return sum(connection.msgcount for connection in self.connections)
-
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -114,10 +111,17 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def keep_recorded_images(topics: list[Topic], args: argparse.Namespace) -> list[Topic]:
+def message_times(reader: AnyReader, topic: Topic) -> Counter:
+    indexes = reader.readers[0].indexes
+    return Counter(entry.time for connection in topic.connections for entry in indexes[connection.id])
+
+
+def keep_recorded_images(
+    reader: AnyReader, topics: list[Topic], args: argparse.Namespace
+) -> list[Topic]:
     """Make no JPEG images of a raw topic if the bag already has its compressed images.
 
-    A raw topic with more images than the compressed one is never left out.
+    A raw topic is only left out if each of its images has a compressed one with the same bag time.
     """
     by_name = {topic.name: topic for topic in topics}
     for topic in topics:
@@ -125,11 +129,12 @@ def keep_recorded_images(topics: list[Topic], args: argparse.Namespace) -> list[
         if not (topic.makes_jpeg and jpeg and jpeg.msgtype == COMPRESSED_IMAGE):
             continue
         (output,) = jpeg.outputs
-        enough = args.keep_raw_image or jpeg.recorded >= topic.recorded
-        if enough and topic.outputs.get(output) == COMPRESSED_IMAGE:
+        if topic.outputs.get(output) != COMPRESSED_IMAGE:
+            continue
+        if args.keep_raw_image or not message_times(reader, topic) - message_times(reader, jpeg):
             del topic.outputs[output]
-            if not topic.outputs:
-                print(f"{LOG_PREFIX} {topic.name} is left out: {jpeg.name} has its images")
+        if not topic.outputs:
+            print(f"{LOG_PREFIX} {topic.name} is left out: {jpeg.name} has its images")
     return [topic for topic in topics if topic.outputs]
 
 
@@ -175,7 +180,7 @@ def select_topics(reader: AnyReader, args: argparse.Namespace) -> tuple[list[Top
 
     if not topics:
         raise ConversionError("the bag has no supported topics")
-    topics = keep_recorded_images(topics, args)
+    topics = keep_recorded_images(reader, topics, args)
     writers: dict[str, str] = {}
     for topic in topics:
         for output in topic.outputs:
@@ -296,14 +301,15 @@ def convert(
     targets = {}
     if writer:
         for topic in topics:
-            qos = [static_transform_qos(topic.recorded)] if topic.is_static else []
+            depth = sum(connection.msgcount for connection in topic.connections)
+            qos = [static_transform_qos(depth)] if topic.is_static else []
             for output, msgtype in topic.outputs.items():
                 targets[output] = writer.add_connection(
                     output, msgtype, typestore=JAZZY, offered_qos_profiles=qos
                 )
     by_connection = {c.id: topic for topic in topics for c in topic.connections}
     messages = selected_messages(reader, topics, args.duration_sec)
-    total = sum(topic.recorded for topic in topics)
+    total = sum(connection.msgcount for topic in topics for connection in topic.connections)
     for connection, bag_time, raw in with_progress(messages, total, on_progress):
         topic = by_connection[connection.id]
         try:
