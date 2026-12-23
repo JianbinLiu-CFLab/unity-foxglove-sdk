@@ -19,6 +19,7 @@ namespace Unity.FoxgloveSDK.Components
         private double _epochPhysSeconds;
         private int _generation;
         public int Generation => _generation;
+        public bool IsInitialized => _initialized;
 
         /// <summary>
         /// Converts a Unity physics timestamp to a monotonic Unix nanosecond timestamp.

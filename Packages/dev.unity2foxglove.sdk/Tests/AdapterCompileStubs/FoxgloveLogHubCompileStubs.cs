@@ -108,6 +108,8 @@ namespace UnityEngine
     public static class Time
     {
         public static float deltaTime { get; set; }
+        public static float unscaledDeltaTime { get; set; }
+        public static double timeAsDouble { get; set; }
         public static float realtimeSinceStartup { get; set; }
         public static double realtimeSinceStartupAsDouble { get; set; }
     }
@@ -162,6 +164,7 @@ namespace Unity.FoxgloveSDK.Components
         public bool IsRunning { get; set; }
         public bool SuppressLivePublishersForReplay { get; set; }
         public ulong NowNs { get; set; }
+        public Transport.FoxgloveTimeSource TimeSource { get; set; }
         public FoxRunPublishSessionPolicy ActiveFoxRunPublishSessionPolicy { get; set; }
         public FoxRunTransportSessionSnapshot ActiveFoxRunTransportSession { get; set; }
         public IReadOnlyList<FoxRunTransportId> ConfiguredFoxRunPublishTransportIds { get; set; } =

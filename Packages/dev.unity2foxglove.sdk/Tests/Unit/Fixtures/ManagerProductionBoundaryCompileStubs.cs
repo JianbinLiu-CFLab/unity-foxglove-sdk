@@ -54,6 +54,7 @@ namespace UnityEngine
     {
         public static double realtimeSinceStartupAsDouble;
         public static double unscaledTimeAsDouble;
+        public static double timeAsDouble;
         public static double fixedTimeAsDouble;
     }
 
@@ -150,6 +151,18 @@ namespace UnityEngine
     }
 
     public sealed class SerializeField : Attribute { }
+
+    public enum RuntimeInitializeLoadType
+    {
+        SubsystemRegistration,
+        BeforeSceneLoad,
+        AfterSceneLoad
+    }
+
+    public sealed class RuntimeInitializeOnLoadMethodAttribute : Attribute
+    {
+        public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType loadType) { }
+    }
     public sealed class RangeAttribute : Attribute
     {
         public RangeAttribute(float minimum, float maximum) { }
@@ -225,6 +238,7 @@ namespace Unity.FoxgloveSDK.Components
 
         public bool IsRunning { get; set; } = true;
         public ulong NowNs { get; set; } = 1UL;
+        public FoxgloveTimeSource TimeSource { get; set; }
         public GlobalEncoding DefaultPublisherEncoding { get; set; } = GlobalEncoding.Json;
         public bool AllowPublisherOverride { get; set; } = true;
         public float DefaultPublishRateHz { get; set; } = 10f;

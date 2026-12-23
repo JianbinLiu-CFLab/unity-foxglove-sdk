@@ -28,13 +28,13 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("=== Phase 140-4: Publisher base lifecycle review fixes ===");
             _passed = 0;
 
-            PublisherRateSchedulerStaleStateRequiresReset();
+            PublisherRateSchedulerRestartsAfterTimeResets();
             PublisherOnEnableResetsRateStateAndWarningKeys();
 
             Console.WriteLine($"Phase 140-4: {_passed} checks passed.");
         }
 
-        private static void PublisherRateSchedulerStaleStateRequiresReset()
+        private static void PublisherRateSchedulerRestartsAfterTimeResets()
         {
             var staleState = new FixedRatePublishState
             {
@@ -43,12 +43,12 @@ namespace Unity.FoxgloveSDK.Tests
                 NextDueSec = 100.1d
             };
 
-            Check(!FixedRatePublishScheduler.ShouldPublish(
+            Check(FixedRatePublishScheduler.ShouldPublish(
                     0d,
                     10f,
                     ref staleState,
                     nonPositivePublishesEveryFrame: true),
-                "140-4A-1: stale fixed-rate state suppresses first publish after time resets");
+                "140-4A-1: stale fixed-rate state does not suppress the first publish after time resets");
 
             staleState = default;
             Check(FixedRatePublishScheduler.ShouldPublish(

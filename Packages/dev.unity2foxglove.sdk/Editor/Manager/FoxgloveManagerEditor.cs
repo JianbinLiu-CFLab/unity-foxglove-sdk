@@ -334,6 +334,8 @@ namespace Unity.FoxgloveSDK.Editor
             DrawProperty("_port");
             DrawProperty("_startOnEnable");
             DrawProperty("_runInBackground");
+            using (new EditorGUI.DisabledScope(Application.isPlaying))
+                DrawProperty("_timeSource");
 
             FoxgloveManagerInspectorLayout.Subheader("Web Access");
             DrawProperty("_allowHostedFoxgloveWeb");

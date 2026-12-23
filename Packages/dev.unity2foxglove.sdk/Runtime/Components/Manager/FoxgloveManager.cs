@@ -53,6 +53,8 @@ namespace Unity.FoxgloveSDK.Components
         [SerializeField] private int _port = 8765;
         [SerializeField] private bool _startOnEnable = true;
         [SerializeField] private bool _runInBackground = true;
+        [Tooltip("System: use it with real devices. Simulation: timestamps and publish rates follow Unity game time, including pause and Time.timeScale.")]
+        [SerializeField] private FoxgloveTimeSource _timeSource = FoxgloveTimeSource.System;
         [SerializeField] private FoxgloveTransportMode _transportMode = FoxgloveTransportMode.WebSocket;
         [SerializeField, HideInInspector] private FoxgloveTransportMode _transportModeBeforeOutputDisabled = FoxgloveTransportMode.WebSocket;
         [Tooltip("When unchecked, the WebSocket server is disabled (transport = None).")]
@@ -148,7 +150,10 @@ namespace Unity.FoxgloveSDK.Components
         private readonly FoxgloveSharedSensorClock _sharedSensorClock = new FoxgloveSharedSensorClock();
 
         /// <summary>Current nanosecond timestamp for publish calls.</summary>
-        public ulong NowNs => _runtime?.NowNs ?? Schemas.FoxgloveTimeUtil.NowUnixTimeNs();
+        public ulong NowNs => _runtime?.NowNs ?? ManagerTimeSource.NowNs(_timeSource);
+
+        /// <summary>Clock selected for timestamps and publish rates.</summary>
+        public FoxgloveTimeSource TimeSource => _timeSource;
 
         /// <summary>
         /// Convert a Unity physics timestamp to a shared, manager-level monotonic
@@ -158,7 +163,8 @@ namespace Unity.FoxgloveSDK.Components
         /// <param name="physicsTimeSeconds">Unity physics timeline time in seconds.</param>
         /// <returns>Nanoseconds, anchored once per play session.</returns>
         public ulong GetSharedSensorClockUnixTime(double physicsTimeSeconds)
-            => _sharedSensorClock.GetUnixTime(physicsTimeSeconds, NowNs);
+            => ManagerTimeSource.GetSensorUnixNs(
+                _timeSource, physicsTimeSeconds, NowNs, _runtime?.PlaybackEnabled == true, _sharedSensorClock);
 
         /// <summary>Generation increments whenever the shared sensor epoch is reset.</summary>
         internal int SharedSensorClockGeneration => _sharedSensorClock.Generation;
@@ -331,7 +337,8 @@ namespace Unity.FoxgloveSDK.Components
             // Runtime services remain available
             // even when Foxglove output is temporarily disabled.
             var transport = CreateTransport(logger);
-            _runtime = new Core.FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry(), logger);
+            var clock = ManagerTimeSource.CreatePublishClock(_timeSource);
+            _runtime = new Core.FoxgloveRuntime(transport, clock, new SystemClock(), new DefaultSchemaRegistry(), logger);
         }
 
         private void OnValidate()
@@ -392,6 +399,9 @@ namespace Unity.FoxgloveSDK.Components
         /// </summary>
         private void Update()
         {
+            // Reading NowNs also advances the simulation time that other threads get.
+            var nowNs = NowNs;
+            ManagerTimeSource.CheckSensorDrift(_timeSource, nowNs, _runtime?.PlaybackEnabled == true, _sharedSensorClock);
             SyncFoxRunSubscriptionSession();
             if (_startServerAfterTransportCapture
                 && _activeFoxRunTransportSession != null)

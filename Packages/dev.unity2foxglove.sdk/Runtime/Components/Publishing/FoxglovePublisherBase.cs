@@ -7,6 +7,7 @@
 // frame ID sanitization, encoding override, and publish helpers.
 
 using System;
+using Unity.FoxgloveSDK.Transport;
 using Unity.FoxgloveSDK.Util;
 using System.Collections.Generic;
 using UnityEngine;
@@ -317,7 +318,9 @@ namespace Unity.FoxgloveSDK.Components
             {
 #endif
             return FixedRatePublishScheduler.ShouldPublish(
-                Time.unscaledTimeAsDouble,
+                _manager != null && _manager.TimeSource == FoxgloveTimeSource.Simulation
+                    ? Time.timeAsDouble
+                    : Time.unscaledTimeAsDouble,
                 ResolveCachedPublishRateHz(),
                 ref _publishRateState,
                 nonPositivePublishesEveryFrame: true);
