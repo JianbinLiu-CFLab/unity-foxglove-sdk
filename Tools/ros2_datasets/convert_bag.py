@@ -12,7 +12,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import shutil
 import sys
 import tempfile
@@ -32,7 +31,7 @@ from rosbags.interfaces import (
     QosReliability,
     QosTime,
 )
-from rosbags.rosbag2 import StoragePlugin, Writer, WriterError
+from rosbags.rosbag2 import Reader, ReaderError, StoragePlugin, Writer, WriterError
 from rosbags.typesys import Stores, get_typestore
 
 import _converters as converters
@@ -276,7 +275,7 @@ def convert(
 
 
 def partial_folder(output: Path) -> Path:
-    """Holds the new bag while it is written; only the run that created the folder may delete it."""
+    """Holds the new bag while it is written, and keeps other runs away from the output."""
     return output.with_name(f".{output.name}.partial")
 
 
@@ -320,19 +319,20 @@ def check_output(output: Path, overwrite: bool) -> None:
 
 
 def is_converted_bag(folder: Path) -> bool:
-    """Tell a bag of this tool from a ROS 2 recording and from a folder with other files."""
-    metadata = folder / "metadata.yaml"
-    return (
-        metadata.is_file()
-        and sorted(path.suffix for path in folder.iterdir()) == [".mcap", ".yaml"]
-        and re.search(rf"^ +{CONVERTED_MARK}: ", metadata.read_text(encoding="utf-8"), re.MULTILINE)
-        is not None
-    )
+    """Accept only a marked bag that holds exactly the files listed in its metadata."""
+    entries = {path.name: path.is_file() for path in folder.iterdir()} if folder.is_dir() else {}
+    if "metadata.yaml" not in entries or not all(entries.values()):
+        return False
+    try:
+        with Reader(folder) as bag:
+            files = {"metadata.yaml", *(file["path"] for file in bag.storage.files)}
+            marks = bag.storage.metadata.custom or {}
+            return CONVERTED_MARK in marks and entries.keys() == files
+    except ReaderError:
+        return False
 
 
 def restore(backup: Path, output: Path, cause: OSError) -> None:
-    if not backup.exists():
-        return
     try:
         backup.rename(output)
     except OSError as error:
@@ -355,23 +355,32 @@ def write_bag(
             "delete the folder if no other run is active"
         ) from None
     try:
+        check_output(output, args.overwrite)
         with Writer(partial / output.name, version=9, storage_plugin=StoragePlugin.MCAP) as writer:
             convert(reader, topics, args, report, writer)
-        # The folder may have changed during a long conversion.
+        # Other programs may have changed the folder during a long conversion.
         check_output(output, args.overwrite)
-        # Moving fails without damage when the old bag is in use; deleting would not.
-        if output.exists():
-            output.rename(backup)
-        try:
-            (partial / output.name).rename(output)
-        except OSError as error:
-            restore(backup, output, error)
-            raise
+        replace_bag(partial / output.name, output, backup)
     finally:
+        # Other runs can start as soon as this folder is gone, so this must be the last step.
         shutil.rmtree(partial, ignore_errors=True)
-    shutil.rmtree(backup, ignore_errors=True)
-    if backup.exists():
-        print(f"{LOG_PREFIX} The new bag is complete, but delete the old one yourself: {backup}")
+
+
+def replace_bag(new: Path, output: Path, backup: Path) -> None:
+    has_old_bag = output.exists()
+    # Moving fails without damage when the old bag is in use; deleting would not.
+    if has_old_bag:
+        output.rename(backup)
+    try:
+        new.rename(output)
+    except OSError as error:
+        if has_old_bag:
+            restore(backup, output, error)
+        raise
+    if has_old_bag:
+        shutil.rmtree(backup, ignore_errors=True)
+        if backup.exists():
+            print(f"{LOG_PREFIX} The new bag is complete, but delete the old one yourself: {backup}")
 
 
 def finish_report(report: dict, topics: list[Topic]) -> None:
@@ -432,8 +441,6 @@ def run(args: argparse.Namespace) -> None:
     output = resolve_dataset(args.dst or source.stem + suffix, args.dataset_root)
     if args.report_json:
         check_report_path(args.report_json.resolve(), output)
-    if not args.dry_run:
-        check_output(output, args.overwrite)
 
     report = {
         "source": source.name,
