@@ -390,7 +390,7 @@ limitations under the License.
 - **License**: Apache-2.0
 - **Copyright**: 2020-2026 Ternaris
 - **Usage**: The dataset converter under `Tools/ros2_datasets/` uses `rosbags` to read ROS 1 bags and write ROS 2 bags. It is a developer tool dependency; the Unity packages do not use it.
-- **Distribution**: Unity2Foxglove does not bundle or redistribute `rosbags` or its dependencies. Users install them from PyPI with `Tools/ros2_datasets/requirements.txt`.
+- **Distribution**: The Unity packages and this repository do not contain `rosbags` or its dependencies. The converter programs that are attached to GitHub releases contain them, and `THIRD_PARTY_LICENSES.txt` in the same archive has the license texts. Users who run the converter with Python install them from PyPI with `Tools/ros2_datasets/requirements.txt`.
 
 ---
 
@@ -399,7 +399,7 @@ limitations under the License.
 - **Pillow**: https://github.com/python-pillow/Pillow (MIT-CMU)
 - **NumPy**: https://github.com/numpy/numpy (BSD-3-Clause)
 - **Usage**: The dataset converter under `Tools/ros2_datasets/` uses NumPy to convert Livox point data and Pillow to encode camera images as JPEG. They are developer tool dependencies; the Unity packages do not use them.
-- **Distribution**: Unity2Foxglove does not bundle or redistribute Pillow or NumPy. Users install them from PyPI with `Tools/ros2_datasets/requirements.txt`.
+- **Distribution**: The Unity packages and this repository do not contain Pillow or NumPy. The converter programs that are attached to GitHub releases contain them, and `THIRD_PARTY_LICENSES.txt` in the same archive has the license texts. Users who run the converter with Python install them from PyPI with `Tools/ros2_datasets/requirements.txt`.
 
 ---
 
@@ -408,7 +408,16 @@ limitations under the License.
 - **Gooey**: https://github.com/chriskiehl/Gooey (MIT), version 1.0.8.2, Copyright (c) 2013-2017 Chris
 - **wxPython**: https://github.com/wxWidgets/Phoenix (wxWindows Library Licence: LGPL-2.0-or-later with an exception for binary distribution), version 4.4.0
 - **Usage**: The window of the dataset converter, `Tools/ros2_datasets/bag_converter_gui.py`, uses Gooey, which builds the window from command-line arguments and draws it with wxPython. They are developer tool dependencies; the Unity packages do not use them.
-- **Distribution**: Unity2Foxglove does not bundle or redistribute Gooey, wxPython or their dependencies. Users install them from PyPI with `Tools/ros2_datasets/requirements-gui.txt`.
+- **Distribution**: The Unity packages and this repository do not contain Gooey, wxPython or their dependencies. The converter programs that are attached to GitHub releases contain them, and `THIRD_PARTY_LICENSES.txt` in the same archive has the license texts. Users who run the converter with Python install them from PyPI with `Tools/ros2_datasets/requirements-gui.txt`.
+
+---
+
+## Python and PyInstaller
+
+- **Python**: https://www.python.org/ (PSF-2.0)
+- **PyInstaller**: https://github.com/pyinstaller/pyinstaller (GPL-2.0-or-later with an exception for the programs that it builds), version 6.22.3
+- **Usage**: `Tools/ros2_datasets/packaging/build_executable.py` uses PyInstaller to build the converter programs. They contain Python and the start code of PyInstaller. The Unity packages use neither.
+- **Distribution**: The Unity packages and this repository do not contain Python or PyInstaller. The license texts for the converter programs are in `THIRD_PARTY_LICENSES.txt` in the same archive.
 
 ---
 
