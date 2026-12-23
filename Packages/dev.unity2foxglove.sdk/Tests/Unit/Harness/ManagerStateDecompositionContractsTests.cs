@@ -242,6 +242,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(decl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             foreach (var modifier in requiredModifiers)
                 Assert.Contains(decl.Modifiers, m => m.IsKind(modifier));
+            if (expectedType == "bool")
+            {
+                Assert.True(declarator.Initializer == null
+                    || declarator.Initializer.Value.IsKind(SyntaxKind.FalseLiteralExpression));
+            }
             return declarator;
         }
 
