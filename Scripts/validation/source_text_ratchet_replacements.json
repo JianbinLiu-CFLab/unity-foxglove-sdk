@@ -8144,10 +8144,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "dad0fd1b8f69068087f170711bdd0f3793f4e778b93ee9eceedb325f8cb3219a",
-      "head_signature": "8f1d777288338de70b277e21edf5986eaca67e2575fdfd88c2902272eb3d7eef",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "8f1d777288338de70b277e21edf5986eaca67e2575fdfd88c2902272eb3d7eef",
+      "head_signature": "7a0806a7c0ba1dbc5fa9df98f976e23ca0d83e6f9bd3e87f2eaae88f85148b3e",
+      "reason": "Update harness signature for UnityDemoRuntimeScriptTests.cs after retiring 43 Class C checks in Plan 230-P30.",
+      "replacement": "UnityDemoAndManualSmokeContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/OptionalRos2ValidationOptimizationTests.cs",
@@ -12149,6 +12149,50 @@
           "lane": "sdk-xunit"
         }
       ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "00f16cd37518a6120df56273039595256b8458a6eeffed02f7ff63ceee0aefe1",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 43 Class C checks from UnityDemoRuntimeScriptTests.cs to UnityDemoAndManualSmokeContractsTests (Roslyn AST with preprocessor defines, Unity YAML block checks, and JsonDocument asmdef checks) while retaining all 13 Class A checks, all 8 Class B ledger checks, Phase14027MigratedConsolePhaseIsRemoved, and all 13 VerifyRunInBackgroundRestore checks.",
+      "replacement": "UnityDemoAndManualSmokeContractsTests",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.FullDemoRuntimeAndInputContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnityDemoAndManualSmokeContractsTests.cs",
+          "sha256": "f5f817f6f20098d8888a0e07e61d84635a6b433ac08aea2894cdcf0f5cc3fc9b",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.DemoScenesAndDotNetTestAsmdefContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnityDemoAndManualSmokeContractsTests.cs",
+          "sha256": "f5f817f6f20098d8888a0e07e61d84635a6b433ac08aea2894cdcf0f5cc3fc9b",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.OverlaySmokeAndMissingHookGuardContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnityDemoAndManualSmokeContractsTests.cs",
+          "sha256": "f5f817f6f20098d8888a0e07e61d84635a6b433ac08aea2894cdcf0f5cc3fc9b",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.ManualProbeCounterAndContextContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnityDemoAndManualSmokeContractsTests.cs",
+          "sha256": "f5f817f6f20098d8888a0e07e61d84635a6b433ac08aea2894cdcf0f5cc3fc9b",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "2c00d91dc03e1a56a57dbb428d4a42c12352e300181e8639c6e1ce73e68c759d",
+      "head_signature": "4cf676bb1bcfb46caa3d149628052900f3b037de32c8e41efa902f8b3945d946",
+      "reason": "Retain all 13 Class A negative assertions in UnityDemoRuntimeScriptTests.cs while scoping IsAvailable negative checks via Roslyn AST and updating enclosing-context signatures.",
+      "replacement": "UnityDemoAndManualSmokeContractsTests"
     }
   ],
   "required_behavior_runs": {
@@ -12770,7 +12814,11 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.SlowStageAndVideoDiagnosticsContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.FrameStallAndHealthSkipDiagnosticsContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.CameraSourceRateAndEditorDiagnosticsContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.CameraPipelineAndMainLoopHealthGateContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAndGatingContractsTests.CameraPipelineAndMainLoopHealthGateContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.FullDemoRuntimeAndInputContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.DemoScenesAndDotNetTestAsmdefContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.OverlaySmokeAndMissingHookGuardContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.ManualProbeCounterAndContextContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
