@@ -22,30 +22,11 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("\n--- Phase 154 Tests ---");
             _passCount = 0;
 
-            VerifyAggregationAttributeSurface();
             VerifyGeneratedAggregationPublishPath();
             VerifySchemaInferenceRegistrationBoundary();
             VerifyValidationRegistryEntry();
 
             Console.WriteLine("Phase 154: " + _passCount + " checks passed.\n");
-        }
-
-        private static void VerifyAggregationAttributeSurface()
-        {
-            var message = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunMessageAttribute.cs");
-            var field = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunFieldAttribute.cs");
-
-            Check(message.Contains("public sealed class FoxRunMessageAttribute", StringComparison.Ordinal)
-                  && message.Contains("AttributeTargets.Class", StringComparison.Ordinal)
-                  && message.Contains("AllowMultiple = false", StringComparison.Ordinal)
-                  && message.Contains("public string Topic { get; }", StringComparison.Ordinal)
-                  && message.Contains("public FoxRunPolicy Policy", StringComparison.Ordinal),
-                "FoxRunMessage is a single class-level aggregate topic attribute with cadence options");
-
-            Check(field.Contains("public sealed class FoxRunFieldAttribute", StringComparison.Ordinal)
-                  && field.Contains("AttributeTargets.Field | AttributeTargets.Property", StringComparison.Ordinal)
-                  && field.Contains("public string JsonName { get; }", StringComparison.Ordinal),
-                "FoxRunField marks aggregate members and supports explicit JSON names");
         }
 
         private static void VerifyGeneratedAggregationPublishPath()
@@ -60,7 +41,6 @@ namespace Unity.FoxgloveSDK.Tests
                 roslynLowerer,
                 "Lower");
             var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
 
             Check(Regex.IsMatch(
                       lower,
@@ -74,30 +54,17 @@ namespace Unity.FoxgloveSDK.Tests
                 "Source generator derives an aggregate schema name from its declaring type");
 
             // Invalid aggregate message shape diagnostics (FOXRUN018/019/020/022) are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
-
-            Check(publish.Contains("PublishFoxRunJsonBytes", StringComparison.Ordinal)
-                  && !publish.Contains("JsonConvert.SerializeObject", StringComparison.Ordinal),
+            // Positive attribute, PublishFoxRunJsonBytes, Manager cadence, and Aggregate metadata checks migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.FoxRunAggregateAttributeAndSchemaInfoContractsHold.
+            Check(!publish.Contains("JsonConvert.SerializeObject", StringComparison.Ordinal),
                 "Aggregate publish path emits explicit JSON bytes without runtime reflection serialization");
-
-            Check(manager.Contains("public void PublishFoxRunJsonBytes", StringComparison.Ordinal)
-                  && manager.Contains("_runtime.Publish(channelId, payload ?? System.Array.Empty<byte>(), logTimeNs)", StringComparison.Ordinal)
-                  && manager.Contains("RecordPublishCadence(topic, JsonEncoding)", StringComparison.Ordinal),
-                "FoxgloveManager publishes aggregate JSON bytes directly while preserving channel cadence accounting");
         }
 
         private static void VerifySchemaInferenceRegistrationBoundary()
         {
             var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunJsonSchemaBuilder.cs");
-            var registrySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs");
-            var schemaField = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaFieldInfo.cs");
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
 
             Check(!builder.Contains("default:\r\n                    sb.Append(\"{\\\"type\\\":\\\"string\\\"}\");", StringComparison.Ordinal),
                 "FoxRun JSON schema builder emits inline Unity shapes and rejects unsupported aggregate field types");
-
-            Check(schemaField.Contains("public bool Aggregate { get; }", StringComparison.Ordinal)
-                  && writer.Contains("field.Aggregate", StringComparison.Ordinal),
-                "Generated schema metadata records aggregate fields and schema registration requires aggregate contracts");
 
             FoxRunSchemaInfoRegistry.ClearForTests();
             try
