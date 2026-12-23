@@ -27,7 +27,7 @@ from rosbags.typesys import Stores, get_typestore
 import play_and_rviz
 from _bag_jobs import Cancelled, check_storage_files, convert_file, output_path, read_metadata
 from _bag_output import RUN_ID, delete_partial
-from _converters import CLOUD
+from _converters import CLOUD, COMPRESSED_IMAGE, IMAGE
 from _dataset_root import FROZEN, REPO_ROOT
 from convert_bag import LIVOX
 
@@ -110,10 +110,10 @@ def build_parser(window: argparse.ArgumentParser | None = None) -> argparse.Argu
     )
     add(
         page,
-        "--keep-raw-image",
+        "--jpeg-only",
         {"metavar": "Images"},
         action="store_true",
-        help="Also keep uncompressed images of a ROS 1 bag, which RViz2 needs (large files)",
+        help="Store raw images of a ROS 1 bag only as JPEG (smaller file, but RViz2 cannot show them)",
     )
 
     if PLAYBACK:
@@ -193,7 +193,7 @@ def convert(args: argparse.Namespace) -> None:
     if record := unfinished_record():
         output = str(output_path(source, folder, target))
         record.write_text(json.dumps([output, RUN_ID]), encoding="utf-8")
-    result = convert_file(source, folder, target, args.keep_raw_image, progress_printer())
+    result = convert_file(source, folder, target, not args.jpeg_only, progress_printer())
     print("progress: 100%")
     if result.skipped_topics:
         print("\nNot in the new bag, because the type is not supported:")
@@ -226,6 +226,15 @@ def first_cloud_frame(file: Path, metadata: dict) -> str:
         print(f"The frame of the clouds is unknown ({error}).")
         print("If RViz2 does not show them, change its Fixed Frame.")
     return ""
+
+
+def hidden_images(metadata: dict) -> list[str]:
+    """Return the topics with compressed images that the bag does not also have uncompressed."""
+    entries = metadata["topics_with_message_count"]
+    topics = [entry["topic_metadata"] for entry in entries if int(entry["message_count"])]
+    raw = {topic["name"] for topic in topics if topic["type"] == IMAGE}
+    compressed = [topic["name"] for topic in topics if topic["type"] == COMPRESSED_IMAGE]
+    return [name for name in compressed if name.removesuffix("/compressed") not in raw]
 
 
 def prepare_executable() -> None:
@@ -261,6 +270,11 @@ def play(args: argparse.Namespace) -> None:
     options += ["--domain-id", os.environ.get("ROS_DOMAIN_ID") or "0"]
     if not play_and_rviz.stored_fixed_frame(metadata_text(bag)):
         options += ["--fixed-frame", first_cloud_frame(file, metadata) or "map"]
+    if hidden := hidden_images(metadata):
+        print("RViz2 cannot show the compressed images of this bag:", *hidden, sep="\n  ")
+        print(
+            'Foxglove can. To see the raw images of a ROS 1 bag, convert it again with "Images" unticked.\n'
+        )
     if FROZEN:
         prepare_executable()
     exit_code = play_and_rviz.run(play_and_rviz.parse_args(options), stop_requested)
