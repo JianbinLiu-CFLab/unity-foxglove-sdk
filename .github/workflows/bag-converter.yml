@@ -24,6 +24,7 @@ jobs:
     # Releases with other tags belong to other packages.
     if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
@@ -32,6 +33,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Some paths in Packages are too long for Windows, and the build does not need them.
+          sparse-checkout: |
+            Scripts/smoke/ros2/_ros2_windows_env
+            Tools/ros2_datasets
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
