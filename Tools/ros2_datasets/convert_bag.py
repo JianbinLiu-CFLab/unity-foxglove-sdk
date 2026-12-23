@@ -2,20 +2,20 @@
 # Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Purpose: Convert a ROS 1 bag into a ROS 2 Jazzy MCAP bag for RViz2 and Unity.
+# Purpose: Convert a ROS 1 bag into a ROS 2 bag for RViz2 and Unity.
 # Usage:   python Tools/ros2_datasets/convert_bag.py --src <name>.bag
 
-"""Convert a ROS 1 bag into a ROS 2 Jazzy MCAP bag."""
+"""Convert a ROS 1 bag into a ROS 2 bag."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import math
-import shutil
+import sqlite3
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from heapq import merge
 from itertools import chain, takewhile
@@ -31,19 +31,27 @@ from rosbags.interfaces import (
     QosReliability,
     QosTime,
 )
-from rosbags.rosbag2 import Reader, ReaderError, StoragePlugin, Writer, WriterError
+from rosbags.rosbag2 import Writer, WriterError
 from rosbags.typesys import Stores, get_typestore
 
 import _converters as converters
+from _bag_output import (
+    CONVERTED_MARK,
+    LOG_PREFIX,
+    ROS2_STORAGES,
+    backup_folder,
+    new_bag,
+    partial_folder,
+    ros2_writer,
+    with_progress,
+)
 from _converters import CLOUD, COMPRESSED_IMAGE, IMAGE, IMU, JAZZY, NANOSECONDS, ConversionError
 from _dataset_root import resolve_dataset
 
-LOG_PREFIX = "[convert-bag]"
 TRANSFORMS = "tf2_msgs/msg/TFMessage"
 LIVOX = ("livox_ros_driver/msg/CustomMsg", "livox_ros_driver2/msg/CustomMsg")
 SUPPORTED_TYPES = (CLOUD, IMU, IMAGE, COMPRESSED_IMAGE, TRANSFORMS, *LIVOX)
 CHECKED_JPEG_FRAMES = 5
-CONVERTED_MARK = "converted_from"
 
 
 @dataclass
@@ -70,6 +78,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--dst", help="output bag folder; default: <name> or <name>_<N>s")
     parser.add_argument(
         "--dataset-root", help="folder with the bags; default: U2F_DATASET_ROOT or <repo>/datasets"
+    )
+    parser.add_argument(
+        "--storage", choices=ROS2_STORAGES, default="mcap", help="file format of the output bag"
     )
     parser.add_argument("--topics", nargs="+", help="convert only these source topics")
     parser.add_argument(
@@ -243,7 +254,12 @@ def convert_message(
 
 
 def convert(
-    reader: AnyReader, topics: list[Topic], args: argparse.Namespace, report: dict, writer: Writer | None
+    reader: AnyReader,
+    topics: list[Topic],
+    args: argparse.Namespace,
+    report: dict,
+    writer: Writer | None,
+    on_progress: Callable | None,
 ) -> None:
     """Convert all selected messages; without a writer they are only checked."""
     targets = {}
@@ -256,32 +272,24 @@ def convert(
                     output, msgtype, typestore=JAZZY, offered_qos_profiles=qos
                 )
     by_connection = {c.id: topic for topic in topics for c in topic.connections}
-    for connection, bag_time, raw in selected_messages(reader, topics, args.duration_sec):
+    messages = selected_messages(reader, topics, args.duration_sec)
+    total = sum(connection.msgcount for topic in topics for connection in topic.connections)
+    for connection, bag_time, raw in with_progress(messages, total, on_progress):
         topic = by_connection[connection.id]
         try:
-            messages = convert_message(reader, topic, bag_time, raw, args, report)
+            converted = convert_message(reader, topic, bag_time, raw, args, report)
         except ConversionError as error:
             raise ConversionError(
                 f"{topic.name}: {error} (use --topics to leave this topic out)"
             ) from error
         if writer:
-            for output, message in messages.items():
+            for output, message in converted.items():
                 data = JAZZY.serialize_cdr(message, topic.outputs[output])
                 writer.write(targets[output], bag_time, data)
     if writer:
         writer.set_custom_data(CONVERTED_MARK, report["source"])
         if report["fixed_frame"]:
             writer.set_custom_data("fixed_frame", report["fixed_frame"])
-
-
-def partial_folder(output: Path) -> Path:
-    """Holds the new bag while it is written, and keeps other runs away from the output."""
-    return output.with_name(f".{output.name}.partial")
-
-
-def backup_folder(output: Path) -> Path:
-    """Holds the old bag while it is replaced; deleted only after the new bag is in place."""
-    return output.with_name(f".{output.name}.old")
 
 
 def check_report_path(report: Path, output: Path) -> None:
@@ -300,87 +308,6 @@ def write_report(path: Path, report: dict) -> None:
         new = Path(folder) / path.name
         new.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         new.replace(path)
-
-
-def check_output(output: Path, overwrite: bool) -> None:
-    """Refuse to replace anything except a converted bag, and only when asked to."""
-    backup = backup_folder(output)
-    if backup.exists():
-        raise ConversionError(
-            f"{backup} is the old bag of an interrupted run; "
-            f"rename it to {output.name} if that is missing, or delete it"
-        )
-    if not output.exists():
-        return
-    if not overwrite:
-        raise ConversionError(f"{output} already exists; add --overwrite to replace it")
-    if not is_converted_bag(output):
-        raise ConversionError(f"{output} is not a converted bag, so it is not replaced")
-
-
-def is_converted_bag(folder: Path) -> bool:
-    """Accept only a marked bag that holds exactly the files listed in its metadata."""
-    entries = {path.name: path.is_file() for path in folder.iterdir()} if folder.is_dir() else {}
-    if "metadata.yaml" not in entries or not all(entries.values()):
-        return False
-    try:
-        with Reader(folder) as bag:
-            files = {"metadata.yaml", *(file["path"] for file in bag.storage.files)}
-            marks = bag.storage.metadata.custom or {}
-            return CONVERTED_MARK in marks and entries.keys() == files
-    except ReaderError:
-        return False
-
-
-def restore(backup: Path, output: Path, cause: OSError) -> None:
-    try:
-        backup.rename(output)
-    except OSError as error:
-        raise ConversionError(
-            f"{cause}; the old bag is safe in {backup}, rename it to {output.name}"
-        ) from error
-
-
-def write_bag(
-    reader: AnyReader, topics: list[Topic], args: argparse.Namespace, report: dict, output: Path
-) -> None:
-    """Write next to the output first, so a failure never leaves or destroys a bag."""
-    partial, backup = partial_folder(output), backup_folder(output)
-    partial.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        partial.mkdir()
-    except FileExistsError:
-        raise ConversionError(
-            f"{partial} already exists: another run is writing this bag, or a run was stopped; "
-            "delete the folder if no other run is active"
-        ) from None
-    try:
-        check_output(output, args.overwrite)
-        with Writer(partial / output.name, version=9, storage_plugin=StoragePlugin.MCAP) as writer:
-            convert(reader, topics, args, report, writer)
-        # Other programs may have changed the folder during a long conversion.
-        check_output(output, args.overwrite)
-        replace_bag(partial / output.name, output, backup)
-    finally:
-        # Other runs can start as soon as this folder is gone, so this must be the last step.
-        shutil.rmtree(partial, ignore_errors=True)
-
-
-def replace_bag(new: Path, output: Path, backup: Path) -> None:
-    has_old_bag = output.exists()
-    # Moving fails without damage when the old bag is in use; deleting would not.
-    if has_old_bag:
-        output.rename(backup)
-    try:
-        new.rename(output)
-    except OSError as error:
-        if has_old_bag:
-            restore(backup, output, error)
-        raise
-    if has_old_bag:
-        shutil.rmtree(backup, ignore_errors=True)
-        if backup.exists():
-            print(f"{LOG_PREFIX} The new bag is complete, but delete the old one yourself: {backup}")
 
 
 def finish_report(report: dict, topics: list[Topic]) -> None:
@@ -426,7 +353,7 @@ def print_summary(report: dict) -> None:
         )
 
 
-def run(args: argparse.Namespace) -> None:
+def run(args: argparse.Namespace, on_progress: Callable | None = None) -> None:
     source = resolve_dataset(args.src, args.dataset_root)
     if not source.exists():
         raise ConversionError(f"{source} does not exist")
@@ -456,9 +383,10 @@ def run(args: argparse.Namespace) -> None:
         with AnyReader([source], default_typestore=get_typestore(Stores.ROS1_NOETIC)) as reader:
             topics, report["skipped_topics"] = select_topics(reader, args)
             if args.dry_run:
-                convert(reader, topics, args, report, None)
+                convert(reader, topics, args, report, None, on_progress)
             else:
-                write_bag(reader, topics, args, report, output)
+                with new_bag(output, args.overwrite) as path, ros2_writer(path, args.storage) as writer:
+                    convert(reader, topics, args, report, writer, on_progress)
     except AnyReaderError as error:
         hint = "; repair it with 'rosbag reindex' from ROS 1" if "not indexed" in str(error) else ""
         raise ConversionError(f"{source.name} cannot be read: {error}{hint}") from error
@@ -473,7 +401,7 @@ def run(args: argparse.Namespace) -> None:
 def main(argv: list[str] | None = None) -> int:
     try:
         run(parse_args(sys.argv[1:] if argv is None else argv))
-    except (ConversionError, WriterError, OSError) as error:
+    except (ConversionError, WriterError, sqlite3.Error, OSError) as error:
         print(f"{LOG_PREFIX} FAIL: {error}", file=sys.stderr)
         return 1
     return 0

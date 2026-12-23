@@ -5,13 +5,25 @@
 
 from __future__ import annotations
 
+import sqlite3
 import struct
+from contextlib import closing
 from pathlib import Path
 
 import numpy as np
+from rosbags import rosbag2
 from rosbags.highlevel import AnyReader
+from rosbags.interfaces import (
+    Qos,
+    QosDurability,
+    QosHistory,
+    QosLiveliness,
+    QosReliability,
+    QosTime,
+)
 from rosbags.rosbag1 import Writer
 from rosbags.typesys import Stores, get_types_from_msg, get_typestore
+from ruamel.yaml import YAML
 
 SECOND = 10**9
 BAG_START = 1_700_000_000 * SECOND
@@ -38,6 +50,8 @@ for _driver in ("livox_ros_driver", "livox_ros_driver2"):
         )
     )
 T = ROS1.types
+ROS2 = get_typestore(Stores.ROS2_JAZZY)
+ROS2.register({name: ROS1.fielddefs[name] for name in ROS1.fielddefs if name.startswith("livox")})
 
 
 def header(frame_id: str = "sensor", sec: int = STAMP_SEC, nanosec: int = 0):
@@ -79,7 +93,7 @@ def image(pixels: np.ndarray, encoding: str, padding: int = 0, **head):
     """Build an image; pixels is height x width x channels, padding is bytes per row."""
     height, width, channels = pixels.shape
     rows = np.full((height, width * channels + padding), 255, np.uint8)
-    rows[:, : width * channels] = pixels.reshape(height, -1)
+    rows[:, : width * channels] = pixels.reshape(height, width * channels)
     return T["sensor_msgs/msg/Image"](
         header=header(**head),
         height=height,
@@ -139,6 +153,69 @@ def write_bag(path: Path, events) -> Path:
                 )
             writer.write(connections[key], BAG_START + round(seconds * SECOND), raw(message))
     return path
+
+
+def recorder_qos(topic: str) -> Qos:
+    """The settings that a ROS 2 recorder stores for a sensor or a static transform topic."""
+    static, forever = topic == "/tf_static", QosTime(9223372036, 854775807)
+    return Qos(
+        QosHistory.KEEP_LAST,
+        3 if static else 5,
+        QosReliability.RELIABLE if static else QosReliability.BEST_EFFORT,
+        QosDurability.TRANSIENT_LOCAL if static else QosDurability.VOLATILE,
+        forever,
+        forever,
+        QosLiveliness.AUTOMATIC,
+        forever,
+        False,
+    )
+
+
+def write_ros2_bag(folder: Path, storage: str, events, version: int = 9) -> None:
+    """Write (topic, seconds after BAG_START, message) events as a ROS 2 bag."""
+    connections = {}
+    plugin = rosbag2.StoragePlugin[storage.upper()]
+    with rosbag2.Writer(folder, version=version, storage_plugin=plugin) as writer:
+        for topic, seconds, message in events:
+            if topic not in connections:
+                connections[topic] = writer.add_connection(
+                    topic,
+                    message.__msgtype__,
+                    typestore=ROS2,
+                    offered_qos_profiles=[recorder_qos(topic)],
+                )
+            data = ROS2.ros1_to_cdr(raw(message), message.__msgtype__)
+            writer.write(connections[topic], BAG_START + round(seconds * SECOND), data)
+
+
+def add_storage_file(folder: Path, name: str) -> None:
+    """List another file in metadata.yaml, as in a recording that was split."""
+    yaml, path = YAML(typ="safe"), folder / "metadata.yaml"
+    metadata = yaml.load(path.read_text(encoding="utf-8"))
+    information = metadata["rosbag2_bagfile_information"]
+    information["relative_file_paths"].append(name)
+    information["message_count"] *= 2
+    for topic in information["topics_with_message_count"]:
+        topic["message_count"] *= 2
+    with path.open("w", encoding="utf-8") as file:
+        yaml.dump(metadata, file)
+
+
+def format_version(folder: Path) -> int:
+    metadata = YAML(typ="safe").load((folder / "metadata.yaml").read_text(encoding="utf-8"))
+    return metadata["rosbag2_bagfile_information"]["version"]
+
+
+def custom_data(folder: Path) -> dict[str, str]:
+    with rosbag2.Reader(folder) as reader:
+        return reader.storage.metadata.custom
+
+
+def remove_definitions(database: Path) -> None:
+    """Make a .db3 file look like one from ROS 2 Humble, which stores no message definitions."""
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute("DELETE FROM message_definitions")
+        connection.commit()
 
 
 def read_bag(path: Path) -> list[tuple[str, float, object]]:

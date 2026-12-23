@@ -65,7 +65,7 @@ class OutputSafetyTests(ConvertBagTestCase):
             if Path(folder).name == ".out.partial":
                 (self.root / "out").rename(self.root / ".out.old")
 
-        with mock.patch.object(convert_bag.shutil, "rmtree", start_the_next_run):
+        with mock.patch.object(shutil, "rmtree", start_the_next_run):
             self.convert_file("in.bag", 1.0)
         self.assertEqual(bags.read_bag(self.root / ".out.old")[0][2].angular_velocity.x, 1.0)
 
@@ -98,6 +98,18 @@ class OutputSafetyTests(ConvertBagTestCase):
             writer.set_custom_data("fixed_frame", "map")
         self.assert_rejected("not a converted bag", "--src", "in.bag", "--dst", "out", "--overwrite")
         self.assertTrue((self.root / "out" / "out.mcap").is_file())
+
+    def test_a_damaged_bag_is_not_replaced(self):
+        for storage, suffix in (("mcap", "mcap"), ("sqlite3", "db3")):
+            with self.subTest(storage):
+                shutil.rmtree(self.root / "out", ignore_errors=True)
+                self.convert_file("in.bag", 1.0, "--storage", storage)
+                stored = self.root / "out" / f"out.{suffix}"
+                stored.write_bytes(stored.read_bytes().replace(b"/imu", b"/im\xff"))
+                self.assert_rejected(
+                    "not a converted bag", "--src", "in.bag", "--dst", "out", "--overwrite"
+                )
+                self.assertEqual(self.names(), ["in.bag", "out"])
 
     def test_existing_output_is_replaced_only_with_overwrite(self):
         self.convert([("/imu", 0.0, bags.imu(1.0))])
