@@ -295,19 +295,5 @@ namespace Unity.FoxgloveSDK.Editor
                 return path;
             return Path.GetFullPath(Path.Combine(GetDefaultDir(), path));
         }
-
-        private static void NormalizeProjectRelativePath(SerializedProperty prop)
-        {
-            if (prop == null || prop.propertyType != SerializedPropertyType.String)
-                return;
-
-            var value = prop.stringValue;
-            if (string.IsNullOrEmpty(value) || !Path.IsPathRooted(value))
-                return;
-
-            var relative = MakeRelative(value);
-            if (relative != value)
-                prop.stringValue = relative;
-        }
     }
 }
