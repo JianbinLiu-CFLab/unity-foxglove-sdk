@@ -37,13 +37,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPackageDependencyDirection()
         {
             var coreAsmdef = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef");
-            var optionalAsmdef = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef");
 
+            // Positive 156-2..156-6 checks migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.R2fuTransportProviderBoundaryAndTypedBindingContractsHold.
             Check(!coreAsmdef.Contains("Unity2Foxglove.Ros2ForUnity", StringComparison.Ordinal),
                 "156-1: core SDK asmdef remains free of optional R2FU package references");
-
-            Check(optionalAsmdef.Contains("\"Unity.FoxgloveSDK\"", StringComparison.Ordinal),
-                "156-2: optional R2FU package may depend on the core SDK Provider interface");
         }
 
         private static void VerifyProviderRequiresRealManagerAttachment()
@@ -51,36 +48,17 @@ namespace Unity.FoxgloveSDK.Tests
             var provider = ReadRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
 
-            Check(provider.Contains("GetComponent<FoxgloveManager>()", StringComparison.Ordinal)
-                  && provider.Contains("The R2FU Provider must share a GameObject with one FoxgloveManager.", StringComparison.Ordinal)
-                  && !provider.Contains("Unity2FoxgloveRos2ContextFactory.Create()", StringComparison.Ordinal),
+            Check(!provider.Contains("Unity2FoxgloveRos2ContextFactory.Create()", StringComparison.Ordinal),
                 "156-3: the R2FU Provider requires a real same-GameObject Manager instead of the unavailable facade factory");
-
-            Check(provider.Contains("_manager.RegisterFoxRunTransportProvider(this)", StringComparison.Ordinal)
-                  && provider.Contains("manager.UnregisterFoxRunTransportProvider(this)", StringComparison.Ordinal)
-                  && provider.Contains("private void OnDisable() => Detach();", StringComparison.Ordinal),
-                "156-4: the optional Provider attaches and detaches through the neutral Manager registry");
         }
 
         private static void VerifyProviderUsesTypedBindingsAndFailsClosed()
         {
-            var provider = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
             var binding = ReadRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs");
 
-            Check(provider.Contains("IFoxRunTransportProvider", StringComparison.Ordinal)
-                  && provider.Contains("FoxRunRos2CustomPublisherHub", StringComparison.Ordinal)
-                  && binding.Contains("IFoxRunRos2NativePublisherBackend", StringComparison.Ordinal)
-                  && binding.Contains("_backend.TryPublish(token, mapped)", StringComparison.Ordinal)
-                  && !binding.Contains("byte[] payload", StringComparison.Ordinal),
+            Check(!binding.Contains("byte[] payload", StringComparison.Ordinal),
                 "156-5: the R2FU Provider publishes through generated typed bindings instead of serialized core-SDK bytes");
-
-            Check(provider.Contains("R2FU routes are emitted as generated typed ROS2 bindings, not untyped byte payloads.", StringComparison.Ordinal)
-                  && provider.Contains("R2FU subscriptions are emitted as generated typed ROS2 bindings.", StringComparison.Ordinal)
-                  && provider.Contains("FoxRunTransportPublishResult.Rejected", StringComparison.Ordinal)
-                  && provider.Contains("FoxRunTransportSubscribeResult.Rejected", StringComparison.Ordinal),
-                "156-6: the neutral Provider session fails closed instead of accepting untyped publish or subscribe routes");
         }
 
         private static void VerifyValidationRegistryEntry()
