@@ -4554,7 +4554,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.SensorValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "944249a7a3fe06c80af283ca1fb74fa6a49d6b8600a57b866436dd51a0c4c802",
+          "sha256": "a6f6a226504de94ae326f81d036c9df73cc0b66fb7b4c0ce0b81552a0f82464f",
           "lane": "sdk-xunit"
         }
       ]
@@ -5262,7 +5262,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CursorEndpointPreencodedResponseAndCorsCacheContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "944249a7a3fe06c80af283ca1fb74fa6a49d6b8600a57b866436dd51a0c4c802",
+          "sha256": "a6f6a226504de94ae326f81d036c9df73cc0b66fb7b4c0ce0b81552a0f82464f",
           "lane": "sdk-xunit"
         }
       ]
@@ -5752,7 +5752,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.ServeCiGuardAndPerformanceScopeMetadataContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "944249a7a3fe06c80af283ca1fb74fa6a49d6b8600a57b866436dd51a0c4c802",
+          "sha256": "a6f6a226504de94ae326f81d036c9df73cc0b66fb7b4c0ce0b81552a0f82464f",
           "lane": "sdk-xunit"
         }
       ]
@@ -8502,7 +8502,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.RealProjectSmokeAndTypedPublisherBindingContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "944249a7a3fe06c80af283ca1fb74fa6a49d6b8600a57b866436dd51a0c4c802",
+          "sha256": "a6f6a226504de94ae326f81d036c9df73cc0b66fb7b4c0ce0b81552a0f82464f",
           "lane": "sdk-xunit"
         }
       ]
@@ -11696,7 +11696,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CombinedReflectionScanAndGeneratorFreshnessContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "944249a7a3fe06c80af283ca1fb74fa6a49d6b8600a57b866436dd51a0c4c802",
+          "sha256": "a6f6a226504de94ae326f81d036c9df73cc0b66fb7b4c0ce0b81552a0f82464f",
           "lane": "sdk-xunit"
         }
       ]
