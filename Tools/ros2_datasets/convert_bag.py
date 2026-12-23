@@ -12,8 +12,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import shutil
 import sys
+import tempfile
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from heapq import merge
@@ -42,6 +44,7 @@ TRANSFORMS = "tf2_msgs/msg/TFMessage"
 LIVOX = ("livox_ros_driver/msg/CustomMsg", "livox_ros_driver2/msg/CustomMsg")
 SUPPORTED_TYPES = (CLOUD, IMU, IMAGE, COMPRESSED_IMAGE, TRANSFORMS, *LIVOX)
 CHECKED_JPEG_FRAMES = 5
+CONVERTED_MARK = "converted_from"
 
 
 @dataclass
@@ -266,12 +269,14 @@ def convert(
             for output, message in messages.items():
                 data = JAZZY.serialize_cdr(message, topic.outputs[output])
                 writer.write(targets[output], bag_time, data)
-    if writer and report["fixed_frame"]:
-        writer.set_custom_data("fixed_frame", report["fixed_frame"])
+    if writer:
+        writer.set_custom_data(CONVERTED_MARK, report["source"])
+        if report["fixed_frame"]:
+            writer.set_custom_data("fixed_frame", report["fixed_frame"])
 
 
 def partial_folder(output: Path) -> Path:
-    """Holds only new data, so it can always be deleted."""
+    """Holds the new bag while it is written; only the run that created the folder may delete it."""
     return output.with_name(f".{output.name}.partial")
 
 
@@ -289,6 +294,15 @@ def check_report_path(report: Path, output: Path) -> None:
             raise ConversionError(f"--report-json cannot write into {folder}")
 
 
+def write_report(path: Path, report: dict) -> None:
+    """Replace the file instead of writing into it, because it can be a hard link to a recording."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".report-", dir=path.parent) as folder:
+        new = Path(folder) / path.name
+        new.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        new.replace(path)
+
+
 def check_output(output: Path, overwrite: bool) -> None:
     """Refuse to replace anything except a converted bag, and only when asked to."""
     backup = backup_folder(output)
@@ -301,11 +315,19 @@ def check_output(output: Path, overwrite: bool) -> None:
         return
     if not overwrite:
         raise ConversionError(f"{output} already exists; add --overwrite to replace it")
-    names = {path.name for path in output.iterdir()} if output.is_dir() else set()
-    if "metadata.yaml" not in names or any(
-        name != "metadata.yaml" and not name.endswith(".mcap") for name in names
-    ):
+    if not is_converted_bag(output):
         raise ConversionError(f"{output} is not a converted bag, so it is not replaced")
+
+
+def is_converted_bag(folder: Path) -> bool:
+    """Tell a bag of this tool from a ROS 2 recording and from a folder with other files."""
+    metadata = folder / "metadata.yaml"
+    return (
+        metadata.is_file()
+        and sorted(path.suffix for path in folder.iterdir()) == [".mcap", ".yaml"]
+        and re.search(rf"^ +{CONVERTED_MARK}: ", metadata.read_text(encoding="utf-8"), re.MULTILINE)
+        is not None
+    )
 
 
 def restore(backup: Path, output: Path, cause: OSError) -> None:
@@ -324,7 +346,14 @@ def write_bag(
 ) -> None:
     """Write next to the output first, so a failure never leaves or destroys a bag."""
     partial, backup = partial_folder(output), backup_folder(output)
-    shutil.rmtree(partial, ignore_errors=True)
+    partial.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        partial.mkdir()
+    except FileExistsError:
+        raise ConversionError(
+            f"{partial} already exists: another run is writing this bag, or a run was stopped; "
+            "delete the folder if no other run is active"
+        ) from None
     try:
         with Writer(partial / output.name, version=9, storage_plugin=StoragePlugin.MCAP) as writer:
             convert(reader, topics, args, report, writer)
@@ -430,8 +459,7 @@ def run(args: argparse.Namespace) -> None:
     finish_report(report, topics)
     print_summary(report)
     if args.report_json:
-        args.report_json.parent.mkdir(parents=True, exist_ok=True)
-        args.report_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        write_report(args.report_json, report)
     print(f"{LOG_PREFIX} " + ("Dry run finished; no bag was written" if args.dry_run else f"Wrote {output}"))
 
 

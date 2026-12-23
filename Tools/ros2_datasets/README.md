@@ -64,9 +64,16 @@ What the converter keeps and changes:
   `intensity`, `t` (time offset in nanoseconds), `reflectivity`, `tag`, `line`.
 - Topics with other message types are skipped and listed.
 
-A bag that is replaced with `--overwrite` is first moved to `.<name>.old`. It is
-deleted after the new bag is in place. If a run is stopped in between, the next
-run keeps that folder and tells you what to do with it.
+`--overwrite` replaces only bags that this tool has written, never your own
+ROS 2 recordings. While it works, the tool uses two folders next to the output:
+
+- `.<name>.partial` holds the new bag until it is complete. Only one run at a
+  time can write the same bag.
+- `.<name>.old` holds the bag that is being replaced. It is deleted after the new
+  bag is in place.
+
+If a run is stopped, these folders can stay behind. The next run does not touch
+them and tells you what to do.
 
 ### Warnings
 
