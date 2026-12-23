@@ -2894,25 +2894,25 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.SampleDemosAndBridgeControllerKeepCaches",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingAndExtensionContractsTests.cs",
-          "sha256": "cc89e8b1bda6bd27c6cf075b5edd7f6a4acb3a13d79aa798ab3d2d97a1a74eb2",
+          "sha256": "fbce3f0d19b77b1f1be1d578f6323599c49c39931e7c726b76d66cfc768a988a",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.OpenH264ProbeReusesBuffersAndKeepsSidecarCopy",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingAndExtensionContractsTests.cs",
-          "sha256": "cc89e8b1bda6bd27c6cf075b5edd7f6a4acb3a13d79aa798ab3d2d97a1a74eb2",
+          "sha256": "fbce3f0d19b77b1f1be1d578f6323599c49c39931e7c726b76d66cfc768a988a",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.PythonToolingAndSmokeScriptsKeepOptimizationContracts",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingAndExtensionContractsTests.cs",
-          "sha256": "cc89e8b1bda6bd27c6cf075b5edd7f6a4acb3a13d79aa798ab3d2d97a1a74eb2",
+          "sha256": "fbce3f0d19b77b1f1be1d578f6323599c49c39931e7c726b76d66cfc768a988a",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.NativeProbesAndCursorBridgeExtensionContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingAndExtensionContractsTests.cs",
-          "sha256": "cc89e8b1bda6bd27c6cf075b5edd7f6a4acb3a13d79aa798ab3d2d97a1a74eb2",
+          "sha256": "fbce3f0d19b77b1f1be1d578f6323599c49c39931e7c726b76d66cfc768a988a",
           "lane": "sdk-xunit"
         }
       ]
