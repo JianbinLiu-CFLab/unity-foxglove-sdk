@@ -14,18 +14,22 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
-from _dataset_root import REPO_ROOT, resolve_dataset
+from _dataset_root import FROZEN, REPO_ROOT, resolve_dataset
 
-sys.path.insert(0, str(REPO_ROOT / "Scripts" / "smoke" / "ros2"))
+if not FROZEN:
+    sys.path.insert(0, str(REPO_ROOT / "Scripts" / "smoke" / "ros2"))
 
 import _ros2_windows_env as ros2env
 
 STOPPED = 130
 LOG_PREFIX = "play-dataset"
-VIEW_FOLDER = REPO_ROOT / "build" / "ros2_datasets"
+VIEW_FOLDER = (
+    Path(tempfile.gettempdir(), "ros-bag-converter") if FROZEN else REPO_ROOT / "build" / "ros2_datasets"
+)
 TRANSFORMS = "tf2_msgs/msg/TFMessage"
 BAG_TIME = ("--ros-args", "-p", "use_sim_time:=true")
 DISPLAYS = {

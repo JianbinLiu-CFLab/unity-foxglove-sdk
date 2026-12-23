@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import ctypes
 import json
 import os
 import sys
@@ -26,7 +27,7 @@ import play_and_rviz
 from _bag_jobs import Cancelled, check_storage_files, convert_file, output_path, read_metadata
 from _bag_output import RUN_ID, delete_partial
 from _converters import CLOUD
-from _dataset_root import REPO_ROOT
+from _dataset_root import FROZEN, REPO_ROOT
 from convert_bag import LIVOX
 
 TARGETS = {"ROS 2 MCAP": "mcap", "ROS 2 SQLite (.db3)": "sqlite3", "ROS 1 bag": "bag"}
@@ -242,6 +243,9 @@ def play(args: argparse.Namespace) -> None:
     options += ["--domain-id", os.environ.get("ROS_DOMAIN_ID") or "0"]
     if not play_and_rviz.stored_fixed_frame(metadata_text(bag)):
         options += ["--fixed-frame", first_cloud_frame(file, metadata) or "map"]
+    if FROZEN:
+        # Otherwise ROS 2 looks for its libraries in the executable first.
+        ctypes.windll.kernel32.SetDllDirectoryW(None)
     exit_code = play_and_rviz.run(play_and_rviz.parse_args(options), stop_requested)
     if stop_requested():
         raise Cancelled
