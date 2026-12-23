@@ -235,17 +235,22 @@ def custom_data(folder: Path) -> dict[str, str]:
         return reader.storage.metadata.custom
 
 
-def remove_definitions(database: Path, keep_hashes: bool = False) -> None:
-    """Make a .db3 bag look like one from ROS 2 Humble, which stores no definitions or hashes."""
+def remove_definitions(database: Path, keep_hashes_in: tuple[str, ...] = ()) -> None:
+    """Make a .db3 bag look like one from ROS 2 Humble, which stores no definitions or hashes.
+
+    keep_hashes_in names the places that keep the type hashes: "database" and "metadata".
+    """
     with closing(sqlite3.connect(database)) as connection:
         connection.execute("DELETE FROM message_definitions")
+        if "database" not in keep_hashes_in:
+            connection.execute("UPDATE topics SET type_description_hash = ''")
         connection.commit()
 
     def change(information):
         for topic in information["topics_with_message_count"]:
             del topic["topic_metadata"]["type_description_hash"]
 
-    if not keep_hashes:
+    if "metadata" not in keep_hashes_in:
         edit_metadata(database.parent, change)
 
 

@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from itertools import chain
 from pathlib import Path
 from typing import NamedTuple
 
@@ -99,18 +100,19 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
         for file in storage.storages:
             if isinstance(file, Sqlite3Reader):
                 check_sqlite_path(file.path)
-        unknown = {c.msgtype for c in reader.connections} - reader.typestore.fielddefs.keys()
+        # metadata.yaml and the storage files each list types, and each can have type hashes.
+        # rosbags does not check a hash if the definition is missing.
+        listed = [*reader.connections, *chain(*(file.connections for file in storage.storages))]
+        unknown = {c.msgtype for c in listed} - reader.typestore.fielddefs.keys()
         if unknown:
             raise ConversionError(
                 f"{source} has no definition for these message types: {', '.join(sorted(unknown))}"
             )
-        for connection in reader.connections:
-            if has_definition(connection) or not connection.digest:
-                continue
-            if connection.digest != reader.typestore.hash_rihs01(connection.msgtype):
+        for msgtype, digest in {(c.msgtype, c.digest) for c in listed if c.digest}:
+            if digest != reader.typestore.hash_rihs01(msgtype):
                 raise ConversionError(
-                    f"{source} has no definition for {connection.msgtype}, and its type hash shows "
-                    "that it is not the ROS 2 Humble version of this type"
+                    f"{source}: a type hash of {msgtype} does not match its definition in the bag, "
+                    "or the ROS 2 Humble definition if the bag has none"
                 )
         with new_bag(output) as path:
             if target == ROS1:
@@ -128,7 +130,9 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
 def copy_messages(
     reader: AnyReader, writer: rosbag1.Writer | rosbag2.Writer, on_progress: Callable | None
 ) -> list[str]:
-    assumed = {c.msgtype for c in reader.connections if not has_definition(c)}
+    assumed = {
+        c.msgtype for c in reader.connections if c.msgdef.format == MessageDefinitionFormat.NONE
+    }
     typestore = get_typestore(Stores.ROS1_NOETIC) if isinstance(writer, rosbag1.Writer) else None
     targets, converters = create_connections_converters(reader.connections, typestore, reader, writer)
     copied, total = 0, reader.message_count
@@ -147,10 +151,6 @@ def copy_messages(
         return []
     msgtypes = {connection.msgtype for connection in writer.connections}
     return sorted(set().union(*(lost_fields(reader.typestore, typestore, name) for name in msgtypes)))
-
-
-def has_definition(connection) -> bool:
-    return connection.msgdef.format != MessageDefinitionFormat.NONE
 
 
 def check_assumed_definition(reader: AnyReader, connection, data: bytes) -> None:

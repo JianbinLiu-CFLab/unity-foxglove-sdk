@@ -194,9 +194,9 @@ class ConversionTests(BagJobTestCase):
     def test_missing_definitions_come_from_the_release_that_leaves_them_out(self):
         """Range has another field since Jazzy, which stores definitions; Humble does not."""
         source = self.range_bag(bags.HUMBLE)
-        for target, keep_hashes in (("mcap", True), ("bag", False)):
+        for target, hashes in (("mcap", ("database", "metadata")), ("bag", ())):
             with self.subTest(target):
-                bags.remove_definitions(source, keep_hashes)
+                bags.remove_definitions(source, hashes)
                 ((_, _, message),) = bags.read_bag(self.convert(source, target))
                 self.assertEqual((message.range, message.max_range), (2.5, 8.0))
                 self.assertFalse(hasattr(message, "variance"))
@@ -339,12 +339,27 @@ class RejectionTests(BagJobTestCase):
         other = get_typestore(Stores.EMPTY)
         other.register(get_types_from_msg("uint32 data", "std_msgs/msg/Int32"))
         message = other.types["std_msgs/msg/Int32"](data=2**32 - 1)
-        folder = self.sources / "number"
-        bags.write_ros2_bag(folder, "sqlite3", [("/number", 0.0, message)], typestore=other)
-        bags.remove_definitions(folder / "number.db3", keep_hashes=True)
-        for target in ("mcap", "bag"):
-            with self.subTest(target):
-                self.assert_rejected("std_msgs/msg/Int32", folder / "number.db3", target)
+        for place in ("database", "metadata"):
+            folder = self.sources / place
+            bags.write_ros2_bag(folder, "sqlite3", [("/number", 0.0, message)], typestore=other)
+            bags.remove_definitions(folder / f"{place}.db3", (place,))
+            for target in ("mcap", "bag"):
+                with self.subTest(place, target=target):
+                    self.assert_rejected("std_msgs/msg/Int32", folder / f"{place}.db3", target)
+
+    def test_the_type_hashes_of_every_split_file_are_checked(self):
+        folders = []
+        for name, definition in (("first", "int32 data"), ("second", "uint32 data")):
+            typestore = get_typestore(Stores.EMPTY)
+            typestore.register(get_types_from_msg(definition, "std_msgs/msg/Int32"))
+            message = typestore.types["std_msgs/msg/Int32"](data=7)
+            folders.append(self.sources / name)
+            events = [("/number", 0.0, message)]
+            bags.write_ros2_bag(folders[-1], "sqlite3", events, typestore=typestore)
+        first, second = folders
+        shutil.copy(second / "second.db3", first / "first_1.db3")
+        bags.add_storage_file(first, "first_1.db3")
+        self.assert_rejected("std_msgs/msg/Int32", first / "first.db3", "mcap")
 
     def test_an_uppercase_ros1_suffix_is_explained(self):
         source = self.ros1_bag().rename(self.sources / "DRIVE.BAG")
