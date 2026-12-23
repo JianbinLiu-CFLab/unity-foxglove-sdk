@@ -89,9 +89,10 @@ datasets/mcap/drive_15s/
   metadata.yaml       # topics, message counts and times
 ```
 
-If the bag has camera images that you want to see in RViz2, add
-`--keep-raw-image`. Images are stored as JPEG by default, and RViz2 on Windows
-cannot show those.
+If the bag has raw camera images (`sensor_msgs/Image`) that you want to see in
+RViz2, add `--keep-raw-image`. They are stored as JPEG by default, and RViz2 on
+Windows cannot show those. The option does not help if the bag already contains
+compressed images (`sensor_msgs/CompressedImage`): they stay compressed.
 
 **3. Check the result without playing it.** The topics and message counts should
 match the list from step 2.
@@ -122,7 +123,7 @@ python Tools/ros2_datasets/convert_bag.py --src rosbag1/drive.bag --dst mcap/dri
 | --- | --- |
 | `No module named 'rosbags'` | Activate the environment (step 1) |
 | `Activate.ps1 cannot be loaded` | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then activate again. It applies only to this window |
-| `Invalid ROS2 root` | If the missing file is in `.pixi`, run `pixi install` from setup step 2. Otherwise create the link from that step, or add `--ros2-root <path>` |
+| `Invalid ROS2 root` | If `ros2-script.py` is listed as missing, create the link from setup step 2, or add `--ros2-root <path>`. If only the file in `.pixi` is missing, run `pixi install` from that step |
 | `... does not exist` | Check the path. If `U2F_DATASET_ROOT` is set, the tools look there and not in `datasets` |
 | `... already exists; add --overwrite` | The bag was converted before. Play it, or add `--overwrite` to convert it again |
 
@@ -142,7 +143,7 @@ Useful options:
 | `--duration-sec <N>` | Convert only the first N seconds |
 | `--topics /a /b` | Convert only these topics |
 | `--topic-remap /old=/new` | Rename a topic; repeat it for more topics |
-| `--keep-raw-image` | Also write the uncompressed images, for example to view them in RViz2 |
+| `--keep-raw-image` | Also write raw images uncompressed, for example to view them in RViz2. Images that are already compressed stay compressed |
 | `--camera-frame-id <frame>` | Set the `frame_id` of images that have none |
 | `--drop-zero-points` | Remove empty and invalid Livox points |
 | `--dst <folder>` | Choose the output folder. Without it, the result is `datasets/<name>/`, or `datasets/<name>_<N>s/` for a clip |
