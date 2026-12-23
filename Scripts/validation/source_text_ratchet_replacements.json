@@ -6469,7 +6469,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.AssetReadSessionConcurrencyAndBudgetPolicyContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
@@ -9907,7 +9907,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.FoxRunAggregateAttributeAndSchemaInfoContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
@@ -11742,7 +11742,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.R2fuDefineInstallerSelectionAndFacadeDocContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
@@ -11768,7 +11768,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.EndToEndSmokeScriptSurfaceAndProjectWiringContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
@@ -11785,7 +11785,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.ValidationNamingGuardrailConstantsAndTestsContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.cs",
-          "sha256": "8fc0c8a36d8f0a3a6488e9394c6d42268bb40840976539c986076a5ddcede6b2",
+          "sha256": "ed3d42aa381f9c083eb3b978c15575cd49d77b4d64f976fa8f92b43ae6369fcd",
           "lane": "sdk-xunit"
         }
       ]
