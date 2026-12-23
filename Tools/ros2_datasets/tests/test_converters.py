@@ -5,12 +5,13 @@
 
 from __future__ import annotations
 
+import io
 import sys
 import unittest
 from pathlib import Path
 
-import cv2
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -86,7 +87,7 @@ class LivoxTests(unittest.TestCase):
 
 class JpegTests(unittest.TestCase):
     def decode(self, message):
-        return cv2.imdecode(np.asarray(message.data), cv2.IMREAD_UNCHANGED)
+        return np.asarray(Image.open(io.BytesIO(message.data)))
 
     def test_colors_survive_for_each_encoding_and_row_padding(self):
         for encoding, order in (("rgb8", "rgb"), ("bgr8", "bgr")):
@@ -96,7 +97,7 @@ class JpegTests(unittest.TestCase):
                     result = _converters.encode_jpeg(source, 90)
                     self.assertEqual(result.format, "jpeg")
                     self.assertEqual((result.header.frame_id, result.header.stamp.nanosec), ("cam", 9))
-                    blue, green, red = self.decode(result).reshape(-1, 3).mean(axis=0)
+                    red, green, blue = self.decode(result).reshape(-1, 3).mean(axis=0)
                     self.assertGreater(red, 240)
                     self.assertLess(max(blue, green), 15)
 
@@ -116,6 +117,19 @@ class JpegTests(unittest.TestCase):
         source.data = source.data[:-1]
         with self.assertRaises(_converters.ConversionError):
             _converters.encode_jpeg(source, 90)
+
+    def test_sizes_that_jpeg_cannot_store_are_rejected(self):
+        for size in ((0, 4), (4, 0), (1, 65_536)):
+            with self.subTest(size), self.assertRaises(_converters.ConversionError):
+                _converters.encode_jpeg(bags.image(np.zeros((*size, 1), np.uint8), "mono8"), 90)
+
+    def test_a_damaged_jpeg_is_detected(self):
+        noise = np.random.default_rng(0).integers(0, 256, (64, 64, 1), np.uint8)
+        message = _converters.encode_jpeg(bags.image(noise, "mono8"), 90)
+        self.assertEqual(_converters.jpeg_size(message), (64, 64))
+        message.data = message.data[: len(message.data) // 2]
+        with self.assertRaises(_converters.ConversionError):
+            _converters.jpeg_size(message)
 
 
 class StampTests(unittest.TestCase):
