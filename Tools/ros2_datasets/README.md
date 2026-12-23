@@ -237,7 +237,8 @@ ROS 2 recordings. While it works, the tool uses two folders next to the output:
   bag is in place.
 
 If a run is stopped, these folders can stay behind. The next run does not touch
-them and tells you what to do.
+them and tells you what to do. You can always delete `.<name>.partial.<number>`,
+which is an unfinished bag that a run was deleting.
 
 ### Warnings
 

@@ -36,6 +36,7 @@ class GooeyWindowTests(unittest.TestCase):
         controller, self.last_event = processor.ProcessController, events.EXECUTION_COMPLETE
         for patch in (
             mock.patch.dict(os.environ),
+            mock.patch.object(gui, "STOP_FILE", STOP_FILE),
             mock.patch.object(controller, "run", controller.run),
             mock.patch.object(controller, "stop", controller.stop),
             mock.patch.object(controller, "_forward_stdout", controller._forward_stdout),
@@ -45,7 +46,7 @@ class GooeyWindowTests(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
         self.text, self.progress, self.complete = "", [], False
-        self.window.fix_process_control(STOP_FILE)
+        self.window.fix_process_control(STOP_FILE, gui.delete_unfinished)
         self.new_controller = lambda: controller(r"^progress: (\d+)%", None, True, "utf-8", os.name != "nt")
 
     def receive(self, event, **values):
@@ -140,24 +141,41 @@ raise SystemExit(1)
         """The conversion hangs, so only the window can delete what it has written."""
         bags.write_bag(self.root / "drive.bag", [("/imu", float(i), bags.imu()) for i in range(3)])
         source, output = self.root / "drive.bag", self.root / "out"
-        code = f"""
+        for place in ("open", "write", "close"):
+            code = f"""
 import sys, time
+from unittest import mock
 sys.path.insert(0, {str(Path(gui.__file__).parent)!r})
 import bag_converter_gui as gui
-def hang():
-    print("progress: 1%", flush=True)
+def hang(*args, **options):
+    print("progress: 50%", flush=True)
     time.sleep(60)
-gui.STOP_FILE, gui.stop_requested = {STOP_FILE!r}, hang
-gui.main(["convert", "--source", {str(source)!r}, "--output-folder", {str(output)!r}])
+gui.STOP_FILE = {STOP_FILE!r}
+with mock.patch("rosbags.rosbag2.Writer.{place}", hang):
+    gui.main(["convert", "--source", {str(source)!r}, "--output-folder", {str(output)!r}])
 """
-        controller = self.start(code)
+            with self.subTest(place):
+                self.text, self.progress, self.complete = "", [], False
+                controller = self.start(code)
+                self.wait_until(lambda: 50.0 in self.progress)
+                self.assertEqual([path.name for path in output.iterdir()], [".drive.partial"])
+                with mock.patch.object(self.window, "STOP_SECONDS", 0.3):
+                    controller.stop()
+                self.wait_until(lambda: self.complete)
+                self.assertEqual(list(output.iterdir()), [])
+                self.assertTrue(source.is_file())
+
+    def test_nothing_is_deleted_while_a_part_of_the_program_still_runs(self):
+        deleted = []
+        self.window.fix_process_control(STOP_FILE, lambda: deleted.append(True))
+        controller = self.start("print('progress: 1%', flush=True); import time; time.sleep(60)")
         self.wait_until(lambda: self.progress)
-        self.assertEqual([path.name for path in output.iterdir()], [".drive.partial"])
-        with mock.patch.object(self.window, "STOP_SECONDS", 0.3):
+        with (
+            mock.patch.object(self.window, "STOP_SECONDS", 0.3),
+            mock.patch.object(self.window.psutil, "wait_procs", return_value=([], ["running"])),
+        ):
             controller.stop()
-        self.wait_until(lambda: not controller.running())
-        self.assertEqual(list(output.iterdir()), [])
-        self.assertTrue(source.is_file())
+        self.assertEqual(deleted, [])
 
     def test_output_that_is_not_utf8_does_not_end_the_log(self):
         self.start("import sys; sys.stdout.buffer.write(b'a \\xc4\\xe3 b\\nlast\\n')")

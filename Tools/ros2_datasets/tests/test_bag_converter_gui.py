@@ -9,6 +9,7 @@ import contextlib
 import io
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -146,33 +147,71 @@ class ConvertPageTests(WindowTestCase):
                     self.assertIn("Stopped.", self.output)
                     self.assertEqual(list((self.repo / "out").iterdir()), [])
 
-    def test_the_window_can_find_the_unfinished_bag_after_a_kill(self):
-        """The record exists only while this run owns the folder, so nothing else is deleted."""
+    def kill_a_conversion(self, *not_reached: str) -> Path:
+        """Leave everything as it is when the program is killed before it does these last steps."""
+        with (
+            contextlib.ExitStack() as patches,
+            mock.patch("rosbags.rosbag2.Writer.write", side_effect=KeyboardInterrupt),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            for name in not_reached or ("move_away", "delete_moved"):
+                patches.enter_context(mock.patch(f"_bag_output.{name}"))
+            self.run_page("convert", "--source", self.ros1_bag())
+        return self.repo / "datasets" / "mcap" / ".drive.partial"
+
+    def test_after_a_kill_the_window_deletes_the_unfinished_bag(self):
+        for not_reached in ((), ("delete_moved",)):
+            with self.subTest(not_reached):
+                folder = self.kill_a_conversion(*not_reached).parent
+                self.assertEqual(len(list(folder.iterdir())), 1)
+                gui.delete_unfinished()
+                self.assertEqual(list(folder.iterdir()), [])
+
+    def test_an_incomplete_record_deletes_nothing(self):
+        partial = self.kill_a_conversion()
         record = self.stop_file.with_name("unfinished")
-        partial = self.repo / "datasets" / "mcap" / ".drive.partial"
-        seen = []
-        copy = gui.convert_file
+        text = record.read_text(encoding="utf-8")
+        work = self.repo / "work"
+        work.mkdir()
+        (work / "mine.txt").touch()
+        with contextlib.chdir(work):
+            for length in range(len(text)):
+                record.write_text(text[:length], encoding="utf-8")
+                gui.delete_unfinished()
+            record.unlink()
+            gui.delete_unfinished()
+        self.assertTrue((work / "mine.txt").is_file())
+        self.assertTrue(partial.is_dir())
 
-        def convert_file(*args):
-            *others, on_progress = args
-
-            def spy(done, total):
-                on_progress(done, total)
-                seen.append((Path(record.read_text(encoding="utf-8")), partial.is_dir()))
-
-            return copy(*others, spy)
-
-        with mock.patch.object(gui, "convert_file", convert_file):
-            self.assertEqual(self.run_page("convert", "--source", self.ros1_bag()), 0)
-        self.assertEqual(set(seen), {(partial, True)})
-        self.assertFalse(record.exists())
-
-        (self.repo / "datasets" / "mcap" / "drive").rename(self.repo / "moved")
-        partial.mkdir()
+    def test_the_folder_of_another_run_is_not_deleted(self):
+        """The other run can take the name before or after the killed run has created its folder."""
+        partial = self.kill_a_conversion()
+        shutil.rmtree(partial)
+        with mock.patch("_bag_output.RUN_ID", "other"):
+            self.kill_a_conversion()
+            record = self.stop_file.with_name("unfinished")
         self.assertEqual(self.run_page("convert", "--source", self.ros1_bag()), 1)
         self.assertIn("another run is writing this bag", self.output)
-        self.assertFalse(record.exists())
-        self.assertTrue(partial.is_dir())
+        self.assertNotIn("other", record.read_text(encoding="utf-8"))
+        before = sorted(partial.rglob("*"))
+        gui.delete_unfinished()
+        self.assertEqual(sorted(partial.rglob("*")), before)
+
+    def test_another_run_can_start_while_the_window_deletes(self):
+        partial = self.kill_a_conversion()
+        remove, calls = shutil.rmtree, []
+
+        def start_the_other_run(folder, *args, **options):
+            calls.append(folder)
+            remove(folder, *args, **options)
+            partial.mkdir()
+            raise PermissionError("in use")
+
+        with mock.patch("_bag_output.shutil.rmtree", start_the_other_run):
+            gui.delete_unfinished()
+        self.assertTrue(calls)
+        self.assertNotIn(partial, calls)
+        self.assertEqual(list(partial.parent.iterdir()), [partial])
 
     def test_stop_deletes_the_unfinished_bag(self):
         self.stop_file.touch()

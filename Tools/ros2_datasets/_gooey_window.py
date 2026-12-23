@@ -6,16 +6,17 @@
 from __future__ import annotations
 
 import atexit
+import contextlib
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 
+import psutil
 from gooey import Gooey, GooeyParser
 from gooey.gui import formatters, processor
 
@@ -25,15 +26,18 @@ WINDOWS = os.name == "nt"
 
 
 def show(
-    title: str, build_parser: Callable[[GooeyParser], object], script: Path, stop_variable: str
+    title: str,
+    build_parser: Callable[[GooeyParser], object],
+    script: Path,
+    stop_variable: str,
+    after_kill: Callable[[], None],
 ) -> None:
     """Show the window. Start runs script with the values of the form as arguments.
 
     Stop creates the file that the environment variable stop_variable names. A script that does not
-    react is killed. Then the window deletes the folder that the script has written to the file
-    "unfinished" next to the stop file.
+    react is killed, and after_kill is called when it has ended.
     """
-    fix_process_control(stop_variable)
+    fix_process_control(stop_variable, after_kill)
     fix_dropdowns()
     fix_bold_text()
     window = Gooey(program_name=title, **window_options(script))
@@ -61,18 +65,17 @@ def window_options(script: Path) -> dict:
     }
 
 
-def fix_process_control(stop_variable: str) -> None:
+def fix_process_control(stop_variable: str, after_kill: Callable[[], None]) -> None:
     """Let a run finish cleanly on Stop, and accept every path and every output."""
     folder = tempfile.mkdtemp(prefix="bag-gui-")
     atexit.register(shutil.rmtree, folder, ignore_errors=True)
-    stop_file, unfinished = Path(folder) / "stop", Path(folder) / "unfinished"
+    stop_file = Path(folder) / "stop"
     os.environ[stop_variable] = str(stop_file)
     controller = processor.ProcessController
     run, forward = controller.run, controller._forward_stdout
 
     def clean_run(self, command):
         stop_file.unlink(missing_ok=True)
-        unfinished.unlink(missing_ok=True)
         run(self, command)
 
     def stop(self):
@@ -84,9 +87,8 @@ def fix_process_control(stop_variable: str) -> None:
         try:
             self._process.wait(STOP_SECONDS)
         except subprocess.TimeoutExpired:
-            processor.taskkill(self._process.pid)
-            if unfinished.is_file():
-                delete_folder(Path(unfinished.read_text(encoding="utf-8")))
+            if kill(self._process.pid):
+                after_kill()
 
     def forward_any_text(self, process):
         """One undecodable byte would end the output, and the window would never show the end."""
@@ -103,12 +105,17 @@ def fix_process_control(stop_variable: str) -> None:
         formatters.quote = lambda value: subprocess.list2cmdline([str(value)])
 
 
-def delete_folder(folder: Path) -> None:
-    """Delete the folder of a killed program, which can keep its files open for a moment."""
-    deadline = time.monotonic() + KILL_SECONDS
-    while folder.exists() and time.monotonic() < deadline:
-        shutil.rmtree(folder, ignore_errors=True)
-        time.sleep(0.05)
+def kill(pid: int) -> bool:
+    """Kill a program with everything it has started, and return whether all of it has ended."""
+    try:
+        program = psutil.Process(pid)
+        processes = [program, *program.children(recursive=True)]
+    except psutil.NoSuchProcess:
+        # It has ended by itself just now, so it has also cleaned up.
+        return False
+    with contextlib.suppress(psutil.NoSuchProcess):
+        processor.taskkill(pid)
+    return not psutil.wait_procs(processes, KILL_SECONDS)[1]
 
 
 def fix_dropdowns() -> None:

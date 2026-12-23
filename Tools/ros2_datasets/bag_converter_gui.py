@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import json
 import os
 import sys
 import time
@@ -22,14 +23,13 @@ from rosbags.typesys import Stores, get_typestore
 
 import play_and_rviz
 from _bag_jobs import Cancelled, convert_file, output_path, read_metadata
-from _bag_output import partial_folder
+from _bag_output import RUN_ID, delete_partial
 from _converters import CLOUD
 from _dataset_root import REPO_ROOT
 
 TARGETS = {"ROS 2 MCAP": "mcap", "ROS 2 SQLite (.db3)": "sqlite3", "ROS 1 bag": "bag"}
 ROS2_PARENT = Path("C:/")
-# The window creates the file that this variable names to stop a run. If it has to kill the run, it
-# deletes the folder that the run has written to the file "unfinished" next to it.
+# The window creates the file that this variable names to stop a run.
 STOP_FILE = "U2F_BAG_GUI_STOP_FILE"
 PLAYBACK = os.name == "nt"
 
@@ -140,15 +140,28 @@ def stop_requested() -> bool:
     return bool(path) and os.path.exists(path)
 
 
-def progress_printer(partial: Path, record: Path | None) -> Callable[[int, int], None]:
+def unfinished_record() -> Path | None:
+    """Return the file that tells the window which bag a run is writing."""
+    path = os.environ.get(STOP_FILE)
+    return Path(path).with_name("unfinished") if path else None
+
+
+def delete_unfinished() -> None:
+    """Delete the unfinished bag of a run that the window had to kill."""
+    try:
+        output, run_id = json.loads(unfinished_record().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        # Without a complete record, the run has not created anything yet.
+        return
+    delete_partial(Path(output), run_id)
+
+
+def progress_printer() -> Callable[[int, int], None]:
     """Return a callback that reports the progress and stops the conversion when asked to."""
     next_time = 0.0
 
     def on_progress(done: int, total: int) -> None:
         nonlocal next_time
-        if done == 0 and record:
-            # Only now does the folder belong to this run.
-            record.write_text(str(partial), encoding="utf-8")
         # Look at the clock first, because looking for the file after each message is slow.
         if (now := time.monotonic()) < next_time and done < total:
             return
@@ -164,14 +177,10 @@ def progress_printer(partial: Path, record: Path | None) -> Callable[[int, int],
 def convert(args: argparse.Namespace) -> None:
     source, target = from_repo(args.source), TARGETS[args.format]
     folder = from_repo(args.output_folder)
-    stop_file = os.environ.get(STOP_FILE)
-    record = Path(stop_file).with_name("unfinished") if stop_file else None
-    on_progress = progress_printer(partial_folder(output_path(source, folder, target)), record)
-    try:
-        result = convert_file(source, folder, target, args.keep_raw_image, on_progress)
-    finally:
-        if record:
-            record.unlink(missing_ok=True)
+    if record := unfinished_record():
+        output = str(output_path(source, folder, target))
+        record.write_text(json.dumps([output, RUN_ID]), encoding="utf-8")
+    result = convert_file(source, folder, target, args.keep_raw_image, progress_printer())
     print("progress: 100%")
     if result.skipped_topics:
         print("\nNot in the new bag, because the type is not supported:")
@@ -252,7 +261,9 @@ def show_window() -> int:
         # A file dialog opens somewhere else if its folder does not exist.
         with contextlib.suppress(OSError):
             (REPO_ROOT / dataset_root() / folder).mkdir(parents=True, exist_ok=True)
-    _gooey_window.show("ROS Bag Converter", build_parser, Path(__file__).resolve(), STOP_FILE)
+    _gooey_window.show(
+        "ROS Bag Converter", build_parser, Path(__file__).resolve(), STOP_FILE, delete_unfinished
+    )
     return 0
 
 
