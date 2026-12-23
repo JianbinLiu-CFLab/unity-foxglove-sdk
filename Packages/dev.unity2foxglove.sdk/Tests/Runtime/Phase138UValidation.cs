@@ -50,35 +50,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(options.ReferenceTime == PointCloudMotionCompensationReferenceTime.ScanStart,
                 "138U-1Ea: default deskewed visualization uses scan-start reference time");
 
-            var publisher =
-                Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs")
-                + Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
-            Check(publisher.Contains("_enableMotionCompensation", StringComparison.Ordinal),
-                "138U-1F: point cloud publisher stores default-off deskew flag");
-            Check(publisher.Contains("_deskewedPackedPointCloudTopic", StringComparison.Ordinal),
-                "138U-1G: point cloud publisher stores deskewed topic");
-            Check(publisher.Contains("_deskewedPackedPointCloudMaxPublishRateHz = 2f", StringComparison.Ordinal)
-                  && publisher.Contains("ShouldQueueDeskewedPackedPointCloudFrame", StringComparison.Ordinal),
-                "138U-1Ga: point cloud publisher rate-gates deskewed visualization before worker request construction");
-            Check(publisher.Contains("PointCloudMotionCompensationInputConvention.ScanReferenceSensorFrame", StringComparison.Ordinal),
-                "138U-1H: publisher routes VirtualLidar deskew through scan-reference coordinates");
-            Check(publisher.Contains("FixedUpdate()", StringComparison.Ordinal)
-                  && publisher.Contains("_motionPoseHistory.Add", StringComparison.Ordinal),
-                "138U-1I: pose history is sampled on FixedUpdate/main-thread cadence");
-            Check(publisher.Contains("GetSharedSensorClockUnixTime(Time.fixedTimeAsDouble)", StringComparison.Ordinal),
-                "138U-1J: pose history uses the same shared physics clock as VirtualLidar scans");
-            Check(publisher.Contains("CoordinateConverter.UnityToFoxglovePosition", StringComparison.Ordinal)
-                  && publisher.Contains("CoordinateConverter.UnityToFoxgloveRotation", StringComparison.Ordinal),
-                "138U-1K: pose history uses the same Foxglove coordinate system as native points");
-
-            var pointData = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/VirtualLidarPointData.cs");
-            Check(pointData.Contains("AcquisitionX", StringComparison.Ordinal)
-                  && pointData.Contains("HasAcquisitionFrame", StringComparison.Ordinal),
-                "138U-1L: native LiDAR point data keeps acquisition-time coordinates");
-
-            var buildJob = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs");
-            Check(buildJob.Contains("AcquisitionWorldToLocal", StringComparison.Ordinal),
-                "138U-1M: build job records per-batch acquisition-frame coordinates");
+            // 138U-1F..1M migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.PointCloudDeskewOptionsAndBridgeTopicRoutingContractsHold.
         }
 
         private static void PoseHistoryInterpolation()
@@ -352,14 +324,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(frame.IsMotionCompensatedVisualization,
                 "138U-4B: native PointCloud2 frame marks visualization deskew output");
 
-            var bridge = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
-            Check(bridge.Contains("ResolveFrameTopic", StringComparison.Ordinal)
-                  && bridge.Contains("frame.Topic", StringComparison.Ordinal),
-                "138U-4C: R2FU PointCloud2 bridge resolves per-frame topics");
-            Check(bridge.Contains("Dictionary<string, IPublisher<sensor_msgs.msg.PointCloud2>>", StringComparison.Ordinal),
-                "138U-4D: R2FU PointCloud2 bridge reuses one node with per-topic publishers");
-            Check(bridge.Contains("CreateSensorPublisher<sensor_msgs.msg.PointCloud2>(topic)", StringComparison.Ordinal),
-                "138U-4E: R2FU PointCloud2 bridge uses sensor-data QoS for high-bandwidth clouds");
+            // 138U-4C..4E migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.PointCloudDeskewOptionsAndBridgeTopicRoutingContractsHold.
         }
 
         private static void RegistryIncludesPhase138u()
