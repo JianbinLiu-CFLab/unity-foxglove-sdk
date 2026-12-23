@@ -403,6 +403,15 @@ limitations under the License.
 
 ---
 
+## Gooey and wxPython
+
+- **Gooey**: https://github.com/chriskiehl/Gooey (MIT), version 1.0.8.2, Copyright (c) 2013-2017 Chris
+- **wxPython**: https://github.com/wxWidgets/Phoenix (wxWindows Library Licence: LGPL-2.0-or-later with an exception for binary distribution), version 4.4.0
+- **Usage**: Selected for the planned window of the dataset converter under `Tools/ros2_datasets/`. Gooey builds the window from command-line arguments and draws it with wxPython. They are developer tool dependencies; the Unity packages do not use them.
+- **Distribution**: Unity2Foxglove does not bundle or redistribute Gooey, wxPython or their dependencies.
+
+---
+
 ## Newtonsoft.Json
 
 - **URL**: https://github.com/JamesNK/Newtonsoft.Json
