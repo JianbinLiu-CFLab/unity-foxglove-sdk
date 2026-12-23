@@ -21,6 +21,7 @@ from rosbags.typesys import Stores, get_types_from_msg, get_typestore
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import _dataset_root
 import bag_converter_gui as gui
 from tests import bag_fixtures as bags
 
@@ -71,6 +72,12 @@ class WindowTestCase(unittest.TestCase):
 
 
 class StartTests(WindowTestCase):
+    def test_the_executable_uses_the_repository_around_it_or_its_own_folder(self):
+        program = self.repo / "Tools" / "ros2_datasets" / "bin" / "converter.exe"
+        self.assertEqual(_dataset_root.program_root(program), program.parent)
+        (self.repo / "Tools" / "ros2_datasets").mkdir(parents=True)
+        self.assertEqual(_dataset_root.program_root(program), self.repo)
+
     def test_opening_the_window_creates_the_default_folders(self):
         for root in (None, self.repo / "other"):
             with self.subTest(root), mock.patch.dict(os.environ, {"U2F_DATASET_ROOT": str(root or "")}):

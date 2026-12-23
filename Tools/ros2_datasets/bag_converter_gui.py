@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import ctypes
 import json
 import os
+import subprocess
 import sys
 import time
 from collections.abc import Callable
@@ -26,7 +28,7 @@ import play_and_rviz
 from _bag_jobs import Cancelled, check_storage_files, convert_file, output_path, read_metadata
 from _bag_output import RUN_ID, delete_partial
 from _converters import CLOUD
-from _dataset_root import REPO_ROOT
+from _dataset_root import FROZEN, REPO_ROOT
 from convert_bag import LIVOX
 
 TARGETS = {"ROS 2 MCAP": "mcap", "ROS 2 SQLite (.db3)": "sqlite3", "ROS 1 bag": "bag"}
@@ -226,6 +228,23 @@ def first_cloud_frame(file: Path, metadata: dict) -> str:
     return ""
 
 
+def prepare_executable() -> None:
+    """Let ROS 2 run as if Python had started it."""
+    kernel32 = ctypes.windll.kernel32
+    # Otherwise ROS 2 looks for its libraries in the executable first.
+    kernel32.SetDllDirectoryW(None)
+    # The executable has no console, so each program of ROS 2 would open one and write its messages there.
+    # Instead, they share the console of this command, which has no window and stays when the command ends.
+    with subprocess.Popen(
+        [os.environ["COMSPEC"], "/d"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    ) as command:
+        command.stdout.readline()
+        kernel32.AttachConsole(command.pid)
+
+
 def play(args: argparse.Namespace) -> None:
     file = from_repo(args.bag)
     if file.suffix.lower() == ".bag":
@@ -242,6 +261,8 @@ def play(args: argparse.Namespace) -> None:
     options += ["--domain-id", os.environ.get("ROS_DOMAIN_ID") or "0"]
     if not play_and_rviz.stored_fixed_frame(metadata_text(bag)):
         options += ["--fixed-frame", first_cloud_frame(file, metadata) or "map"]
+    if FROZEN:
+        prepare_executable()
     exit_code = play_and_rviz.run(play_and_rviz.parse_args(options), stop_requested)
     if stop_requested():
         raise Cancelled

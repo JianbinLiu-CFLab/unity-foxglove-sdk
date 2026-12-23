@@ -21,6 +21,8 @@ import psutil
 from gooey import Gooey, GooeyParser
 from gooey.gui import formatters, processor
 
+from _dataset_root import FROZEN
+
 STOP_SECONDS = 8.0
 KILL_SECONDS = 3.0
 WINDOWS = os.name == "nt"
@@ -47,7 +49,7 @@ def show(
 
 def window_options(script: Path) -> dict:
     # rosbags reads metadata.yaml with the system encoding, which is not UTF-8 on Windows.
-    command = [sys.executable, "-X", "utf8", "-u", str(script)]
+    command = [sys.executable] if FROZEN else [sys.executable, "-X", "utf8", "-u", str(script)]
     return {
         "target": " ".join(formatters.quote(part) for part in command),
         "suppress_gooey_flag": True,
