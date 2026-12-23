@@ -73,10 +73,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(tokenBytesDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
             Assert.DoesNotContain(tokenBytesDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("byte[]", tokenBytesDecl.Declaration.Type.ToString());
-            Assert.Contains(options.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.Left.ToString() == "_sharedTokenBytes"
+            var sharedTokenProp = options.DescendantNodes().OfType<PropertyDeclarationSyntax>()
+                .First(p => p.Identifier.ValueText == "SharedToken");
+            Assert.NotNull(sharedTokenProp.AccessorList);
+            var sharedTokenSetter = sharedTokenProp.AccessorList.Accessors
+                .First(a => a.IsKind(SyntaxKind.SetAccessorDeclaration));
+            Assert.Contains(sharedTokenSetter.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    && a.Left.ToString() == "_sharedTokenBytes"
                     && a.Right.ToString() == "Encoding.UTF8.GetBytes(_sharedToken)");
-            Assert.True(HasCall(options, "FixedTimeEqualsUtf8", "_sharedTokenBytes", "providedToken"));
+            var isTokenAccepted = FindMethod(options, "IsTokenAccepted");
+            Assert.Contains(isTokenAccepted.DescendantNodes().OfType<ReturnStatementSyntax>(),
+                r => r.Expression != null
+                    && SyntaxFactory.AreEquivalent(
+                        r.Expression,
+                        SyntaxFactory.ParseExpression("FixedTimeEqualsUtf8(_sharedTokenBytes, providedToken)")));
 
             var p50 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs");
             var sendRaw = FindMethod(p50, "SendRawHandshake");
@@ -141,16 +152,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCall(tree, "ros2Unity.Ok"));
             Assert.True(HasCall(tree, "ros2Unity.CreateNode", "\"unity2foxglove_phase106\""));
 
-            var subCall = tree.DescendantNodes().OfType<InvocationExpressionSyntax>()
+            var ensureEndpoints = FindMethod(tree, "EnsureNodeAndEndpoints");
+            var firstSub = ensureEndpoints.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "_ros2Node.CreateSubscription<std_msgs.msg.String>");
-            Assert.Contains(subCall.ArgumentList.Arguments, a => a.ToString() == "\"/unity2foxglove/phase106/in\"");
+            Assert.Contains(firstSub.ArgumentList.Arguments, a => a.ToString() == "\"/unity2foxglove/phase106/in\"");
 
-            var pubCall = tree.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "_ros2Node.CreatePublisher<std_msgs.msg.String>"
+            var firstPub = ensureEndpoints.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .First(i => i.Expression.ToString() == "_ros2Node.CreatePublisher<std_msgs.msg.String>");
+            Assert.Contains(ensureEndpoints.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "_ros2Node.CreatePublisher<std_msgs.msg.String>"
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].ToString() == "\"/unity2foxglove/phase106/out\"");
 
-            Assert.True(subCall.SpanStart < pubCall.SpanStart);
+            Assert.True(firstSub.SpanStart < firstPub.SpanStart);
         }
 
         /// <summary>
@@ -181,6 +195,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var falseIdx = supportsBody.IndexOf("return false;", StringComparison.Ordinal);
             var trueIdx = supportsBody.IndexOf("return true;", StringComparison.Ordinal);
             Assert.True(paddingIdx >= 0 && falseIdx > paddingIdx && trueIdx > falseIdx);
+            Assert.Equal(1, CountTextOccurrences(supportsBody, "return false;"));
 
             var writer = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceWriter.cs");
             Assert.NotNull(FindMethod(writer, "CreateOptionsFromFeatures"));
@@ -243,6 +258,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].ToString() == "\"git is available for tracked private workspace boundary checks\"");
             Assert.NotNull(FindMethod(p16Main, "CountPythonParensOutsideStrings"));
             Assert.NotNull(FindMethod(p16Main, "PythonLineEndsWithDeclarationColonOutsideStrings"));
+        }
+
+        private static int CountTextOccurrences(string text, string value)
+        {
+            var count = 0;
+            var index = 0;
+            while ((index = text.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
+            {
+                count++;
+                index += value.Length;
+            }
+
+            return count;
         }
 
         private static void AssertRuntimeProjectIncludes(string fileName)
