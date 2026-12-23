@@ -10,13 +10,14 @@ from pathlib import Path
 from typing import NamedTuple
 
 from rosbags import rosbag1, rosbag2
-from rosbags.convert.converter import create_connections_converters
-from rosbags.highlevel import AnyReader
+from rosbags.convert.converter import create_connections_converters, is_same_wireformat
+from rosbags.highlevel import AnyReader, AnyReaderError
+from rosbags.interfaces import MessageDefinitionFormat, Nodetype
 from rosbags.typesys import Stores, get_typestore
 
 import convert_bag
 from _bag_output import CONVERTED_MARK, check_sqlite_path, new_bag, ros2_writer, with_progress
-from _converters import JAZZY, ConversionError
+from _converters import ConversionError
 
 ROS1 = "bag"
 FORMATS = {".bag": ROS1, ".mcap": "mcap", ".db3": "sqlite3"}
@@ -27,10 +28,15 @@ class Cancelled(Exception):
 
 
 class Converted(NamedTuple):
-    """The new bag, and the ROS 1 topics that are not in it because their type is not supported."""
+    """The new bag and what it does not contain.
+
+    skipped_topics are ROS 1 topics with an unsupported type. lost_fields are the fields, such as
+    "sensor_msgs/msg/Range.variance", that a ROS 2 message has but the same ROS 1 message has not.
+    """
 
     output: Path
     skipped_topics: list[dict]
+    lost_fields: list[str]
 
 
 def convert_file(
@@ -63,9 +69,8 @@ def convert_file(
             args = ["--src", str(source), "--dst", str(output), "--storage", target]
             args += ["--keep-raw-image"] * keep_raw_image
             report = convert_bag.run(convert_bag.parse_args(args), on_progress)
-            return Converted(output, report["skipped_topics"])
-        convert_ros2(source, output, target, on_progress)
-        return Converted(output, [])
+            return Converted(output, report["skipped_topics"], [])
+        return Converted(output, [], convert_ros2(source, output, target, on_progress))
     except (ConversionError, Cancelled):
         raise
     except Exception as error:
@@ -75,8 +80,8 @@ def convert_file(
         ) from error
 
 
-def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable | None) -> None:
-    """Copy the messages of a ROS 2 bag; only a ROS 1 target changes their encoding."""
+def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable | None) -> list[str]:
+    """Copy the messages of a ROS 2 bag and return the lost fields, which only a ROS 1 bag has."""
     bag = source.parent
     if not (bag / "metadata.yaml").is_file():
         raise ConversionError(
@@ -84,10 +89,15 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
         )
     if FORMATS[source.suffix.lower()] == "sqlite3":
         check_sqlite_path(source)
-    with AnyReader([bag], default_typestore=JAZZY) as reader:
+    # Only Humble and older releases write .db3 files that contain no message definitions.
+    with AnyReader([bag], default_typestore=get_typestore(Stores.ROS2_HUMBLE)) as reader:
         storage = reader.readers[0].storage
-        if source.name not in {file.path.name for file in storage.storages}:
+        files = [file.path for file in storage.storages]
+        if source.name not in {file.name for file in files}:
             raise ConversionError(f"{bag / 'metadata.yaml'} does not list {source.name}")
+        for file in files:
+            if file.suffix.lower() != ".mcap":
+                check_sqlite_path(file)
         unknown = {c.msgtype for c in reader.connections} - reader.typestore.fielddefs.keys()
         if unknown:
             raise ConversionError(
@@ -96,22 +106,26 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
         with new_bag(output) as path:
             if target == ROS1:
                 with rosbag1.Writer(path) as writer:
-                    copy_messages(reader, writer, on_progress)
+                    lost = copy_messages(reader, writer, on_progress)
             else:
                 with ros2_writer(path, target) as writer:
-                    copy_messages(reader, writer, on_progress)
+                    lost = copy_messages(reader, writer, on_progress)
                     marks = {**(storage.metadata.custom or {}), CONVERTED_MARK: bag.name}
                     for key, value in marks.items():
                         writer.set_custom_data(key, value)
+    return lost
 
 
 def copy_messages(
     reader: AnyReader, writer: rosbag1.Writer | rosbag2.Writer, on_progress: Callable | None
-) -> None:
+) -> list[str]:
+    assumed = all(c.msgdef.format == MessageDefinitionFormat.NONE for c in reader.connections)
     typestore = get_typestore(Stores.ROS1_NOETIC) if isinstance(writer, rosbag1.Writer) else None
     targets, converters = create_connections_converters(reader.connections, typestore, reader, writer)
     copied, total = 0, reader.message_count
     for connection, bag_time, data in with_progress(reader.messages(), total, on_progress):
+        if assumed:
+            check_assumed_definition(reader, connection, data)
         target = targets[connection.id, connection.owner]
         writer.write(target, bag_time, converters[connection.msgtype](data))
         copied += 1
@@ -120,3 +134,34 @@ def copy_messages(
             f"only {copied} of {total} messages could be read: the file is damaged, "
             "or metadata.yaml is outdated and needs 'ros2 bag reindex'"
         )
+    if typestore is None:
+        return []
+    msgtypes = {connection.msgtype for connection in writer.connections}
+    return sorted(set().union(*(lost_fields(reader.typestore, typestore, name) for name in msgtypes)))
+
+
+def check_assumed_definition(reader: AnyReader, connection, data: bytes) -> None:
+    """Never store a definition that does not fit, because nothing could read the messages again."""
+    try:
+        reader.deserialize(data, connection.msgtype)
+    except AnyReaderError as error:
+        raise ConversionError(
+            f"{connection.topic}: the bag has no message definitions, and its messages do not match "
+            f"{connection.msgtype} of ROS 2 Humble: {error}"
+        ) from error
+
+
+def lost_fields(source, target, msgtype: str) -> set[str]:
+    """Return the fields of a message, and of the messages in it, that the target type has not."""
+    if is_same_wireformat(source, target, msgtype, msgtype):
+        return set()
+    kept = {name for name, _ in target.fielddefs[msgtype][1]}
+    lost = set()
+    for name, (kind, details) in source.fielddefs[msgtype][1]:
+        if kind in (Nodetype.ARRAY, Nodetype.SEQUENCE):
+            kind, details = details[0]
+        if name not in kept:
+            lost.add(f"{msgtype}.{name}")
+        elif kind == Nodetype.NAME:
+            lost |= lost_fields(source, target, details)
+    return lost

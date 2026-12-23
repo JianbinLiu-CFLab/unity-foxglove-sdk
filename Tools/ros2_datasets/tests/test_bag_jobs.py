@@ -16,6 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
+from rosbags.convert.converter import default_message
 from rosbags.highlevel import AnyReader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -43,7 +44,7 @@ class BagJobTestCase(unittest.TestCase):
     def convert(self, source: Path, target: str, **options) -> Path:
         with contextlib.redirect_stdout(io.StringIO()):
             result = _bag_jobs.convert_file(source, self.results, target, **options)
-        self.skipped = result.skipped_topics
+        self.skipped, self.lost = result.skipped_topics, result.lost_fields
         return result.output
 
     def ros1_bag(self, count: int = 3) -> Path:
@@ -183,6 +184,48 @@ class ConversionTests(BagJobTestCase):
         bags.remove_definitions(source)
         self.assert_same_messages(self.ros2_bag("mcap", "same"), self.convert(source, "mcap"))
 
+    def range_bag(self, typestore, **fields) -> Path:
+        message = bags.range_message(typestore, range=2.5, **fields)
+        folder = self.sources / "sonar"
+        bags.write_ros2_bag(folder, "sqlite3", [("/sonar", 0.0, message)], 8, typestore)
+        return folder / "sonar.db3"
+
+    def test_missing_definitions_come_from_the_release_that_leaves_them_out(self):
+        """Range has another field since Jazzy, which stores definitions; Humble does not."""
+        source = self.range_bag(bags.HUMBLE)
+        bags.remove_definitions(source)
+        for target in ("mcap", "bag"):
+            with self.subTest(target):
+                ((_, _, message),) = bags.read_bag(self.convert(source, target))
+                self.assertEqual((message.range, message.max_range), (2.5, 8.0))
+                self.assertFalse(hasattr(message, "variance"))
+
+    def test_the_caller_learns_which_fields_ros1_does_not_have(self):
+        source = self.range_bag(bags.ROS2, variance=1.25)
+        ((_, _, message),) = bags.read_bag(self.convert(source, "bag"))
+        self.assertEqual((message.range, message.max_range), (2.5, 8.0))
+        self.assertEqual(self.lost, ["sensor_msgs/msg/Range.variance"])
+        self.convert(source, "mcap")
+        self.assertEqual(self.lost, [])
+
+    def test_lost_fields_of_nested_messages_are_reported(self):
+        marker = default_message(bags.ROS2, "visualization_msgs/msg/Marker")
+        markers = bags.ROS2.types["visualization_msgs/msg/MarkerArray"](markers=[marker])
+        folder = self.sources / "markers"
+        bags.write_ros2_bag(folder, "mcap", [("/markers", 0.0, markers)], typestore=bags.ROS2)
+        self.convert(folder / "markers.mcap", "bag")
+        fields = ("mesh_file", "texture", "texture_resource", "uv_coordinates")
+        self.assertEqual(self.lost, [f"visualization_msgs/msg/Marker.{name}" for name in fields])
+
+    def test_fields_that_only_changed_their_name_are_not_lost(self):
+        camera = default_message(bags.ROS2, "sensor_msgs/msg/CameraInfo")
+        camera.k[0] = 500.0
+        folder = self.sources / "camera"
+        bags.write_ros2_bag(folder, "mcap", [("/info", 0.0, camera)], typestore=bags.ROS2)
+        ((_, _, message),) = bags.read_bag(self.convert(folder / "camera.mcap", "bag"))
+        self.assertEqual(message.K[0], 500.0)
+        self.assertEqual(self.lost, [])
+
 
 class RejectionTests(BagJobTestCase):
     def assert_rejected(self, pattern: str, source: Path, target: str):
@@ -261,6 +304,26 @@ class RejectionTests(BagJobTestCase):
                 source = self.ros2_bag("sqlite3", "record")
                 source.parent.rename(self.sources / name)
                 self.assert_rejected("'#'", self.sources / name / source.name, "mcap")
+
+    def test_a_split_file_that_rosbags_would_mix_up_is_rejected(self):
+        """rosbags opens 'part 1.db3' instead of 'part%201.db3'."""
+        source, second = self.ros2_bag("sqlite3", "record"), self.ros2_bag("sqlite3", "second")
+        shutil.copy(second, source.with_name("part%201.db3"))
+        shutil.copy(second, source.with_name("part 1.db3"))
+        bags.add_storage_file(source.parent, "part%201.db3")
+        for target in ("mcap", "bag"):
+            with self.subTest(target):
+                self.assert_rejected("'#'.*part%201", source, target)
+
+    def test_messages_that_do_not_match_the_assumed_definition_are_rejected(self):
+        folder = self.sources / "sonar"
+        message = bags.range_message(bags.ROS2, range=2.5, variance=1.25)
+        events = [("/sonar", 0.0, message)]
+        bags.write_ros2_bag(folder, "sqlite3", events, typestore=bags.ROS2)
+        bags.remove_definitions(folder / "sonar.db3")
+        for target in ("mcap", "bag"):
+            with self.subTest(target):
+                self.assert_rejected("/sonar.*no message definitions", folder / "sonar.db3", target)
 
     def test_an_uppercase_ros1_suffix_is_explained(self):
         source = self.ros1_bag().rename(self.sources / "DRIVE.BAG")

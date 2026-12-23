@@ -50,6 +50,7 @@ for _driver in ("livox_ros_driver", "livox_ros_driver2"):
         )
     )
 T = ROS1.types
+HUMBLE = get_typestore(Stores.ROS2_HUMBLE)
 ROS2 = get_typestore(Stores.ROS2_JAZZY)
 ROS2.register({name: ROS1.fielddefs[name] for name in ROS1.fielddefs if name.startswith("livox")})
 
@@ -171,8 +172,20 @@ def recorder_qos(topic: str) -> Qos:
     )
 
 
-def write_ros2_bag(folder: Path, storage: str, events, version: int = 9) -> None:
-    """Write (topic, seconds after BAG_START, message) events as a ROS 2 bag."""
+def range_message(typestore, **fields):
+    """Build a Range, whose fields differ between ROS 2 releases."""
+    types = typestore.types
+    stamp = types["builtin_interfaces/msg/Time"](sec=STAMP_SEC, nanosec=0)
+    head = types["std_msgs/msg/Header"](stamp=stamp, frame_id="sonar")
+    limits = {"field_of_view": 0.5, "min_range": 0.25, "max_range": 8.0}
+    return types["sensor_msgs/msg/Range"](header=head, radiation_type=0, **limits, **fields)
+
+
+def write_ros2_bag(folder: Path, storage: str, events, version: int = 9, typestore=None) -> None:
+    """Write (topic, seconds after BAG_START, message) events as a ROS 2 bag.
+
+    The messages are ROS 1 messages, or belong to typestore if there is one.
+    """
     connections = {}
     plugin = rosbag2.StoragePlugin[storage.upper()]
     with rosbag2.Writer(folder, version=version, storage_plugin=plugin) as writer:
@@ -181,10 +194,13 @@ def write_ros2_bag(folder: Path, storage: str, events, version: int = 9) -> None
                 connections[topic] = writer.add_connection(
                     topic,
                     message.__msgtype__,
-                    typestore=ROS2,
+                    typestore=typestore or ROS2,
                     offered_qos_profiles=[recorder_qos(topic)],
                 )
-            data = ROS2.ros1_to_cdr(raw(message), message.__msgtype__)
+            if typestore:
+                data = typestore.serialize_cdr(message, message.__msgtype__)
+            else:
+                data = ROS2.ros1_to_cdr(raw(message), message.__msgtype__)
             writer.write(connections[topic], BAG_START + round(seconds * SECOND), data)
 
 
