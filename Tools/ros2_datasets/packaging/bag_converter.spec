@@ -24,6 +24,13 @@ if os.name != "nt":
     analysis.binaries = [
         entry for entry in analysis.binaries if "libpython" in entry[0] or not entry[1].startswith(system)
     ]
+    # wxPython brings its own JBIG-KIT, which is under the GPL. GTK needs the one of Ubuntu anyway.
+    analysis.binaries = [
+        (name, "/usr/lib/x86_64-linux-gnu/libjbig.so.0", "SYMLINK")
+        if name.startswith("wxpython.libs/libjbig")
+        else (name, source, kind)
+        for name, source, kind in analysis.binaries
+    ]
 
 EXE(
     PYZ(analysis.pure),
