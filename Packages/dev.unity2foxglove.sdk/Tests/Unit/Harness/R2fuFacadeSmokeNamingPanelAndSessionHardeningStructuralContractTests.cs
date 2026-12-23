@@ -6,9 +6,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -117,40 +119,51 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void EndToEndSmokeScriptSurfaceAndProjectWiringContractsHold()
         {
-            var entryLines = File.ReadAllLines(ResolveFile("Scripts/smoke/replay/phase139_e2e_integration_smoke.py"));
-            var splitDir = Path.Combine(
-                Path.GetDirectoryName(ResolveFile("Scripts/smoke/replay/phase139_e2e_integration_smoke.py")),
-                "phase139_e2e_integration_smoke");
-            var allLines = entryLines
-                .Concat(Directory.GetFiles(splitDir, "*.py")
-                    .OrderBy(p => p, StringComparer.Ordinal)
-                    .SelectMany(p => File.ReadAllLines(p)))
-                .ToList();
-
-            foreach (var needle in new[]
-            {
-                "foxglove.sdk.v1",
-                "\"--mode\"",
-                "\"websocket-core\"",
-                "\"ros2-native\"",
-                "\"--scenario\"",
-                "maze-websocket-default",
-                "\"--json-out\"",
-                "\"--self-test\"",
-                "/imu/data",
-                "/unity/point_cloud2",
-                "/unity/point_cloud2_deskewed",
-                "/unity/sensor/camera/image",
-                "_ros2_windows_env",
-                "rclpy",
-            })
-            {
-                Assert.Contains(allLines, l => l.IndexOf(needle, StringComparison.Ordinal) >= 0);
-            }
-
-            Assert.Contains(allLines, l =>
-                l.IndexOf("not SLAM input", StringComparison.Ordinal) >= 0
-                || l.IndexOf("not a SLAM input", StringComparison.Ordinal) >= 0);
+            var facadePath = ResolveFile("Scripts/smoke/replay/phase139_e2e_integration_smoke.py");
+            const string smokeSurfaceProbe = @"
+import ast, pathlib, sys
+facade = pathlib.Path(sys.argv[1])
+pkg_dir = facade.with_suffix('')
+init_path = pkg_dir / '__init__.py'
+init_tree = ast.parse(init_path.read_text(encoding='utf-8'))
+exported = []
+seen = set()
+for node in init_tree.body:
+    if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module is None:
+        for alias in node.names:
+            sec = pkg_dir / f'{alias.name}.py'
+            assert sec.is_file(), f'missing exported section: {sec}'
+            if sec not in seen:
+                seen.add(sec)
+                exported.append(sec)
+assert exported, f'no exported sections in {init_path}'
+chunks = [facade.read_text(encoding='utf-8')] + [p.read_text(encoding='utf-8') for p in exported]
+combined = '\n'.join(chunks)
+needles = [
+    'foxglove.sdk.v1',
+    '""--mode""',
+    '""websocket-core""',
+    '""ros2-native""',
+    '""--scenario""',
+    'maze-websocket-default',
+    '""--json-out""',
+    '""--self-test""',
+    '/imu/data',
+    '/unity/point_cloud2',
+    '/unity/point_cloud2_deskewed',
+    '/unity/sensor/camera/image',
+    '_ros2_windows_env',
+    'rclpy',
+]
+for needle in needles:
+    assert needle in combined, f'missing {needle!r} in active Phase139 smoke sources'
+assert ('not SLAM input' in combined) or ('not a SLAM input' in combined), 'missing visualization-only note'
+print('OK')
+";
+            var (smokeExit, smokeOut, smokeErr) = RunPythonProbe(smokeSurfaceProbe, facadePath);
+            Assert.True(
+                smokeExit == 0 && smokeOut.Trim().EndsWith("OK", StringComparison.Ordinal),
+                $"Phase139 smoke surface probe failed (exit={smokeExit}): stdout={smokeOut} stderr={smokeErr}");
 
             AssertRuntimeProjectIncludes("Phase139Validation.cs");
         }
@@ -168,14 +181,60 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(foundationLines, l => l.Trim() == "LEGACY_VALIDATION_FILENAME_CUTOFF_PHASE = 164");
             Assert.Contains(foundationLines, l => l.Trim() == "LEGACY_VALIDATION_FILENAME_CUTOFF_INDEX = 58");
 
-            var contentLines = File.ReadAllLines(ResolveFile("Scripts/package/validate_unity_package/content_contracts.py"));
-            Assert.Contains(contentLines, l => l.Trim().StartsWith("def check_validation_naming(", StringComparison.Ordinal));
-            Assert.Contains(contentLines, l => l.IndexOf("runtime validation source filenames are descriptive", StringComparison.Ordinal) >= 0);
-            Assert.Contains(contentLines, l => l.IndexOf("index >= LEGACY_VALIDATION_FILENAME_CUTOFF_INDEX", StringComparison.Ordinal) >= 0);
+            var contentPath = ResolveFile("Scripts/package/validate_unity_package/content_contracts.py");
+            var cliPath = ResolveFile("Scripts/package/validate_unity_package/cli.py");
+            const string namingAstProbe = @"
+import ast, pathlib, sys
+content_src = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')
+content_tree = ast.parse(content_src)
+naming_fn = next(
+    (n for n in content_tree.body if isinstance(n, ast.FunctionDef) and n.name == 'check_validation_naming'),
+    None,
+)
+assert naming_fn is not None, 'missing check_validation_naming()'
+assert any(
+    isinstance(n, ast.Constant) and n.value == 'runtime validation source filenames are descriptive'
+    for n in ast.walk(naming_fn)
+), 'missing descriptive filename check label inside check_validation_naming()'
+assert any(
+    isinstance(n, ast.Compare)
+    and isinstance(n.left, ast.Name) and n.left.id == 'index'
+    and len(n.ops) == 1 and isinstance(n.ops[0], ast.GtE)
+    and len(n.comparators) == 1
+    and isinstance(n.comparators[0], ast.Name)
+    and n.comparators[0].id == 'LEGACY_VALIDATION_FILENAME_CUTOFF_INDEX'
+    for n in ast.walk(naming_fn)
+), 'missing cutoff index comparison inside check_validation_naming()'
 
-            var cliLines = File.ReadAllLines(ResolveFile("Scripts/package/validate_unity_package/cli.py"));
-            Assert.Contains(cliLines, l => l.Trim() == "package_files = [path for path in package_entries if path.is_file()]");
-            Assert.Contains(cliLines, l => l.Trim() == "check_validation_naming(results, package_files)");
+cli_src = pathlib.Path(sys.argv[2]).read_text(encoding='utf-8')
+cli_tree = ast.parse(cli_src)
+main_fn = next(
+    (n for n in cli_tree.body if isinstance(n, ast.FunctionDef) and n.name == 'main'),
+    None,
+)
+assert main_fn is not None, 'missing main()'
+assert any(
+    isinstance(n, ast.Assign)
+    and len(n.targets) == 1
+    and isinstance(n.targets[0], ast.Name) and n.targets[0].id == 'package_files'
+    and ast.unparse(n.value) == '[path for path in package_entries if path.is_file()]'
+    for n in ast.walk(main_fn)
+), 'missing package_files assignment inside main()'
+assert any(
+    isinstance(n, ast.Call)
+    and isinstance(n.func, ast.Name) and n.func.id == 'check_validation_naming'
+    and len(n.args) == 2
+    and isinstance(n.args[0], ast.Name) and n.args[0].id == 'results'
+    and isinstance(n.args[1], ast.Name) and n.args[1].id == 'package_files'
+    and not n.keywords
+    for n in ast.walk(main_fn)
+), 'missing check_validation_naming(results, package_files) call inside main()'
+print('OK')
+";
+            var (exitCode, stdout, stderr) = RunPythonProbe(namingAstProbe, contentPath, cliPath);
+            Assert.True(
+                exitCode == 0 && stdout.Trim().EndsWith("OK", StringComparison.Ordinal),
+                $"Validation naming AST probe failed (exit={exitCode}): stdout={stdout} stderr={stderr}");
 
             var policyTestLines = File.ReadAllLines(ResolveFile("Scripts/package/regression_checks/test_validate_unity_package/content_policy_tests.py"));
             Assert.Contains(policyTestLines, l => l.Trim().StartsWith("def test_validation_naming_allows_legacy_phase_files(", StringComparison.Ordinal));
@@ -207,7 +266,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(msgClass.Members.OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && p.Type.ToString() == "string"
-                    && p.Identifier.ValueText == "Topic");
+                    && p.Identifier.ValueText == "Topic"
+                    && IsGetOnlyProperty(p));
             Assert.Contains(msgClass.Members.OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && p.Type.ToString() == "FoxRunPolicy"
@@ -229,7 +289,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(fieldClass.Members.OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && p.Type.ToString() == "string"
-                    && p.Identifier.ValueText == "JsonName");
+                    && p.Identifier.ValueText == "JsonName"
+                    && IsGetOnlyProperty(p));
 
             var emitter = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
             Assert.Contains(emitter.DescendantTokens(), t =>
@@ -252,7 +313,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(schemaField.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && p.Type.ToString() == "bool"
-                    && p.Identifier.ValueText == "Aggregate");
+                    && p.Identifier.ValueText == "Aggregate"
+                    && IsGetOnlyProperty(p));
 
             var writer = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
             Assert.Contains(writer.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
@@ -312,6 +374,71 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var sessionConnection = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs");
             Assert.True(HasCall(sessionConnection, "WarnSubscriptionBudgetRejected", "clientId", "error"));
+        }
+
+        private static bool IsGetOnlyProperty(PropertyDeclarationSyntax property)
+        {
+            return property.AccessorList != null
+                && property.AccessorList.Accessors.Count == 1
+                && property.AccessorList.Accessors[0].IsKind(SyntaxKind.GetAccessorDeclaration);
+        }
+
+        private static (int ExitCode, string Stdout, string Stderr) RunPythonProbe(string code, params string[] scriptPaths)
+        {
+            var candidates = OperatingSystem.IsWindows()
+                ? new[] { "python", "python3" }
+                : new[] { "python3", "python" };
+            (int ExitCode, string Stdout, string Stderr)? lastResult = null;
+            Exception lastError = null;
+            foreach (var candidate in candidates)
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = candidate,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                    };
+                    psi.ArgumentList.Add("-c");
+                    psi.ArgumentList.Add(code);
+                    foreach (var path in scriptPaths)
+                        psi.ArgumentList.Add(path);
+                    using var proc = Process.Start(psi);
+                    if (proc == null)
+                        continue;
+                    var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                    var stderrTask = proc.StandardError.ReadToEndAsync();
+                    if (!proc.WaitForExit(30000))
+                    {
+                        try { proc.Kill(entireProcessTree: true); } catch { }
+                        Task.WaitAll(new Task[] { stdoutTask, stderrTask }, 5000);
+                        return (-1, stdoutTask.IsCompletedSuccessfully ? stdoutTask.Result : string.Empty,
+                            "Timed out waiting for " + candidate);
+                    }
+
+                    Task.WaitAll(new Task[] { stdoutTask, stderrTask }, 5000);
+                    var stdout = stdoutTask.IsCompletedSuccessfully ? stdoutTask.Result : string.Empty;
+                    var stderr = stderrTask.IsCompletedSuccessfully ? stderrTask.Result : string.Empty;
+                    if (proc.ExitCode == 9009)
+                    {
+                        lastResult = (proc.ExitCode, stdout, stderr);
+                        continue;
+                    }
+
+                    return (proc.ExitCode, stdout, stderr);
+                }
+                catch (Exception ex)
+                {
+                    lastError = ex;
+                }
+            }
+
+            if (lastResult.HasValue)
+                return lastResult.Value;
+            throw new InvalidOperationException("Could not launch python/python3 for structural contract probe.", lastError);
         }
 
         private static void AssertRuntimeProjectIncludes(string fileName)
