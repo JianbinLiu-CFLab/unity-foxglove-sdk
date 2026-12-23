@@ -205,7 +205,16 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyConformanceWriterMapping()
         {
             var runner = ReadRepoText("Scripts/mcap/conformance/csharp-runners/CsharpWriterTestRunner.ts");
-            Check(!runner.Contains("TestFeatures.UseChunks", StringComparison.Ordinal),
+            var runnerLf = runner.Replace("\r\n", "\n");
+            var supportsStart = runnerLf.IndexOf("supportsVariant(", StringComparison.Ordinal);
+            var runWriteStart = supportsStart >= 0
+                ? runnerLf.IndexOf("async runWriteTest(", supportsStart, StringComparison.Ordinal)
+                : -1;
+            var supportsVariant = supportsStart >= 0 && runWriteStart > supportsStart
+                ? runnerLf.Substring(supportsStart, runWriteStart - supportsStart)
+                : string.Empty;
+            Check(supportsVariant.Length > 0
+                  && !supportsVariant.Contains("TestFeatures.UseChunks", StringComparison.Ordinal),
                 "122-F2: writer runner includes chunked variants and only skips official padding cases");
             Check(File.Exists(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj")),
                 "122-F3: C# conformance console project remains present for writer byte checks");
