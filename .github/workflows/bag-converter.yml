@@ -7,9 +7,10 @@ on:
   pull_request:
     paths:
       - ".github/workflows/bag-converter.yml"
+      - "Scripts/smoke/ros2/_ros2_windows_env/**"
+      - "Tools/ros2_datasets/**/*.py"
       - "Tools/ros2_datasets/packaging/**"
       - "Tools/ros2_datasets/requirements*.txt"
-      - "Tools/ros2_datasets/tests/test_executable.py"
 
 permissions:
   contents: read
@@ -77,16 +78,17 @@ jobs:
     if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      actions: read
       contents: write
     steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: archives
+
       - name: Upload both archives
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name }}
-          RUN: ${{ github.run_id }}
-        run: |
-          gh run download "$RUN" --dir archives
-          gh release upload "$TAG" archives/*/ros-bag-converter-* --clobber
+        run: gh release upload "$TAG" archives/*/ros-bag-converter-* --clobber

@@ -26,7 +26,9 @@ LICENSE_FILE = re.compile(r"licen[cs]e|copying|notice", re.IGNORECASE)
 
 def bundled_packages() -> list[metadata.Distribution]:
     """Return the packages in the requirements files and everything that those need."""
-    texts = [(TOOLS / name).read_text() for name in ("requirements.txt", "requirements-gui.txt")]
+    texts = [
+        (TOOLS / name).read_text(encoding="utf-8") for name in ("requirements.txt", "requirements-gui.txt")
+    ]
     # PyInstaller adds its own start program, but not the packages that it needs.
     found = {"pyinstaller": metadata.distribution("pyinstaller")}
     names = re.findall(r"^([\w.-]+)==", "\n".join(texts), re.MULTILINE)
@@ -50,7 +52,9 @@ def license_texts() -> str:
         files = [f for f in package.files if ".dist-info" in f.parts[0] and LICENSE_FILE.search(str(f.name))]
         if not files:
             raise SystemExit(f"{package.name} has no license file")
-        texts += [(f"{package.name} {package.version}", file.read_text(encoding="utf-8")) for file in files]
+        for file in files:
+            title = f"{package.name} {package.version}: {file.relative_to(file.parts[0])}"
+            texts.append((title, file.read_text(encoding="utf-8")))
     texts.append(("Libraries in wxPython", (HERE / "WXPYTHON_LIBRARIES.txt").read_text(encoding="utf-8")))
     line = "=" * 80
     return "\n".join(f"{line}\n{title}\n{line}\n\n{text.strip()}\n" for title, text in texts)

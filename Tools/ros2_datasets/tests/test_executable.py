@@ -21,6 +21,7 @@ from tests import bag_fixtures as bags
 
 PROGRAM = os.environ.get("U2F_BAG_CONVERTER", "")
 TITLE = "ROS Bag Converter"
+START_AND_LEAVE = "import subprocess, sys; sys.exit(subprocess.Popen(sys.argv[1:], stdout=1, stderr=1).pid)"
 FAKE_RVIZ = """
 import ctypes, os, sys, time
 if sys.executable.endswith("rviz2.exe"):
@@ -62,7 +63,7 @@ class ExecutableTests(unittest.TestCase):
         self.program = Path(shutil.copy(PROGRAM, self.home))
         self.environment = {k: v for k, v in os.environ.items() if not k.startswith(("U2F_", "PYTHON"))}
 
-    def run_page(self, *arguments: str, **options) -> str:
+    def run_page(self, *arguments: str) -> str:
         """Run a page as the window does, from another folder, and return the output."""
         log = self.home / "output.txt"
         with log.open("wb") as output:
@@ -74,7 +75,6 @@ class ExecutableTests(unittest.TestCase):
                 stdout=output,
                 stderr=subprocess.STDOUT,
                 timeout=60,
-                **options,
             )
         self.code = result.returncode
         return log.read_text(encoding="utf-8")
@@ -112,13 +112,25 @@ class ExecutableTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "playback is only available on Windows")
     def test_playback_opens_no_consoles_and_shows_the_messages_of_ros2(self):
+        import psutil
+
         self.ros1_bag()
         self.run_page("convert", "--source", "drive.bag")
         root = self.fake_ros2()
-        # Gooey starts the program in a shell, whose console is hidden.
-        hidden = {"shell": True, "creationflags": subprocess.CREATE_NEW_CONSOLE}
-        output = self.run_page("play", "--bag", "datasets/mcap/drive/drive.mcap", "--ros2", root, **hidden)
-        self.assertEqual(self.code, 0, output)
+        # After a double click, no process above the program has a console that ROS 2 could use.
+        page = [self.program, "play", "--bag", "datasets/mcap/drive/drive.mcap", "--ros2", root]
+        log = self.home / "playback.txt"
+        with log.open("wb") as file:
+            starter = subprocess.run(
+                [sys.executable, "-c", START_AND_LEAVE, *page],
+                env=self.environment,
+                stdout=file,
+                stderr=subprocess.STDOUT,
+                creationflags=subprocess.DETACHED_PROCESS,
+            )
+        exit_code = psutil.Process(starter.returncode).wait(60)
+        output = log.read_text(encoding="utf-8")
+        self.assertEqual(exit_code, 0, output)
         self.assertIn("title=Fake RViz2", output)
         self.assertIn("fake ros2 ['bag', 'play'] visible console: 0", output)
 
