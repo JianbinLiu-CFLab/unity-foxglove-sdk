@@ -187,8 +187,17 @@ j_src, j_tree = parse('Scripts/ros2forunity/windows/jazzy/inspect_r2fu_runtime_a
 sha_fn = find_fn(j_tree, 'sha256_zip_entry')
 assert [ast.unparse(a.annotation) for a in sha_fn.args.args] == ['zipfile.ZipFile', 'zipfile.ZipInfo']
 assert ast.unparse(sha_fn.returns) == 'str'
-assert any(isinstance(n, ast.Call) and ast.unparse(n.func) == 'archive.open' for n in ast.walk(sha_fn))
-assert any('1024 * 1024' in ast.unparse(n) and 'stream.read' in ast.unparse(n) for n in ast.walk(sha_fn))
+with_node = next(
+    n for n in ast.walk(sha_fn)
+    if isinstance(n, ast.With) and [ast.unparse(i) for i in n.items] == ['archive.open(info) as stream']
+)
+for_node = next(
+    n for n in ast.walk(with_node)
+    if isinstance(n, ast.For)
+    and ast.unparse(n.target) == 'chunk'
+    and ast.unparse(n.iter) == ""iter(lambda: stream.read(1024 * 1024), b'')""
+)
+assert any(isinstance(n, ast.Call) and ast.unparse(n) == 'digest.update(chunk)' for stmt in for_node.body for n in ast.walk(stmt))
 sum_fn = find_fn(j_tree, 'summarize_components')
 sum_seg = ast.get_source_segment(j_src, sum_fn)
 assert 'lower_names = [(name, name.lower()) for name in names]' in sum_seg
