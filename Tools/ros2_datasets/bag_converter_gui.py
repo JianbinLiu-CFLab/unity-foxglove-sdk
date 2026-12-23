@@ -16,16 +16,18 @@ import os
 import sys
 import time
 from collections.abc import Callable
+from itertools import chain, islice
 from pathlib import Path
 
 from rosbags.highlevel import AnyReader
 from rosbags.typesys import Stores, get_typestore
 
 import play_and_rviz
-from _bag_jobs import Cancelled, convert_file, output_path, read_metadata
+from _bag_jobs import Cancelled, check_storage_files, convert_file, output_path, read_metadata
 from _bag_output import RUN_ID, delete_partial
 from _converters import CLOUD
 from _dataset_root import REPO_ROOT
+from convert_bag import LIVOX
 
 TARGETS = {"ROS 2 MCAP": "mcap", "ROS 2 SQLite (.db3)": "sqlite3", "ROS 1 bag": "bag"}
 ROS2_PARENT = Path("C:/")
@@ -42,12 +44,21 @@ def dataset_root() -> Path:
 
 def from_repo(text: str) -> Path:
     """Read a path from the form; Windows copies paths with quotes around them."""
-    return (REPO_ROOT / text.strip().strip('"')).resolve()
+    path = text.strip().strip('"')
+    if not path:
+        raise ValueError("a path is empty")
+    return (REPO_ROOT / path).resolve()
 
 
 def installed_ros2() -> list[str]:
-    roots = sorted(ROS2_PARENT.glob("ros2_*/ros2-windows"))
-    return [str(root) for root in roots if play_and_rviz.pixi_python(root).is_file()]
+    """Return the installations in C:/ and the linked ones, if they are complete and supported."""
+    linked = (REPO_ROOT / "ros2-windows").glob("ros2_*")
+    found = []
+    for root in sorted({path.resolve() for path in chain(ROS2_PARENT.glob("ros2_*/ros2-windows"), linked)}):
+        with contextlib.suppress(ValueError):
+            play_and_rviz.ros2env.infer_ros_distro(root)
+            found += [str(root)] * play_and_rviz.pixi_python(root).is_file()
+    return found
 
 
 def build_parser(window: argparse.ArgumentParser | None = None) -> argparse.ArgumentParser:
@@ -115,7 +126,7 @@ def build_parser(window: argparse.ArgumentParser | None = None) -> argparse.Argu
             help="The .mcap or .db3 file inside the bag folder",
         )
         found = installed_ros2()
-        jazzy = next((root for root in found if "jazzy" in root), found[-1] if found else None)
+        jazzy = next((root for root in found if "jazzy" in root.lower()), found[-1] if found else None)
         add(
             page,
             "--ros2",
@@ -190,7 +201,7 @@ def convert(args: argparse.Namespace) -> None:
         print("\nNot in the new bag, because ROS 1 does not have these fields:")
         for field in result.lost_fields:
             print(f"  {field}")
-    if target != "bag" and "/msg/CustomMsg" in metadata_text(result.output):
+    if target != "bag" and any(name in metadata_text(result.output) for name in LIVOX):
         print("\nRViz2 cannot show the Livox CustomMsg topics of this bag.")
     print(f"\nSaved to {result.output}")
 
@@ -199,12 +210,19 @@ def metadata_text(bag: Path) -> str:
     return (bag / "metadata.yaml").read_text(encoding="utf-8")
 
 
-def first_cloud_frame(bag: Path) -> str:
-    """Return the frame of the first point cloud, or an empty string."""
-    with AnyReader([bag], default_typestore=get_typestore(Stores.ROS2_HUMBLE)) as reader:
-        clouds = [c for c in reader.connections if c.msgtype == CLOUD]
-        for connection, _, data in reader.messages(clouds) if clouds else ():
-            return reader.deserialize(data, connection.msgtype).header.frame_id
+def first_cloud_frame(file: Path, metadata: dict) -> str:
+    """Return the first frame that one of the first point clouds has, or an empty string."""
+    try:
+        check_storage_files(file, metadata)
+        with AnyReader([file.parent], default_typestore=get_typestore(Stores.ROS2_HUMBLE)) as reader:
+            clouds = [c for c in reader.connections if c.msgtype == CLOUD]
+            for connection, _, data in islice(reader.messages(clouds), 100) if clouds else ():
+                if frame := reader.deserialize(data, connection.msgtype).header.frame_id:
+                    return frame
+    except Exception as error:
+        # ROS 2 can also play bags that rosbags cannot read.
+        print(f"The frame of the clouds is unknown ({error}).")
+        print("If RViz2 does not show them, change its Fixed Frame.")
     return ""
 
 
@@ -218,12 +236,12 @@ def play(args: argparse.Namespace) -> None:
     if not (bag / "metadata.yaml").is_file():
         raise ValueError(f"metadata.yaml is missing in {bag}, so this is not a complete ROS 2 bag")
     # ROS 2 plays the files that the metadata lists, which must include the selected one.
-    read_metadata(file)
+    metadata = read_metadata(file)
     options = ["--bag", str(bag), "--ros2-root", str(from_repo(args.ros2)), "--rviz"]
     options += ["--loop"] * args.repeat
     options += ["--domain-id", os.environ.get("ROS_DOMAIN_ID") or "0"]
     if not play_and_rviz.stored_fixed_frame(metadata_text(bag)):
-        options += ["--fixed-frame", first_cloud_frame(bag) or "map"]
+        options += ["--fixed-frame", first_cloud_frame(file, metadata) or "map"]
     exit_code = play_and_rviz.run(play_and_rviz.parse_args(options), stop_requested)
     if stop_requested():
         raise Cancelled

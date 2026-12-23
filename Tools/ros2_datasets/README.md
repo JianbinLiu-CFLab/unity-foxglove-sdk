@@ -60,8 +60,9 @@ new bag does not contain, such as topics with an unsupported type.
 **4. Play it in RViz2 (optional, Windows only).** Install ROS 2 Humble, Jazzy or
 Lyrical first, see [Install ROS 2 for Windows](#install-ros-2-for-windows). On
 the **Play in RViz2** page, choose the `.mcap` or `.db3` file and the
-installation. Installations in `C:\ros2_<name>\ros2-windows` are listed. RViz2
-stays open after the last message; **Stop** closes it.
+installation. The list has those in `C:\ros2_<name>\ros2-windows` and those that
+are [linked](#set-up-the-command-line) in this repository. RViz2 stays open after
+the last message; **Stop** closes it.
 
 Good to know:
 

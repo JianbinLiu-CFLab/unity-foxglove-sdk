@@ -10,16 +10,29 @@ import io
 import os
 import re
 import shutil
+import sqlite3
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+from rosbags.typesys import Stores, get_types_from_msg, get_typestore
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import bag_converter_gui as gui
 from tests import bag_fixtures as bags
+
+
+def link_folder(target: Path, link: Path) -> None:
+    """Create a junction on Windows, where a symbolic link needs special rights."""
+    if os.name == "nt":
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
 
 
 class WindowTestCase(unittest.TestCase):
@@ -120,6 +133,22 @@ class ConvertPageTests(WindowTestCase):
         self.assertIn("RViz2 cannot show the Livox", self.output)
         self.run_page("convert", "--source", self.ros1_bag(cloud))
         self.assertNotIn("RViz2 cannot show the Livox", self.output)
+
+    def test_other_types_with_the_name_of_a_livox_type_are_not_mentioned(self):
+        types, name = get_typestore(Stores.ROS2_HUMBLE), "my_robot/msg/CustomMsg"
+        types.register(get_types_from_msg("int32 value", name))
+        source = self.ros2_bag(("/state", 0.0, types.types[name](value=1)), typestore=types)
+        page = ("convert", "--source", source, "--output-folder", "out")
+        self.assertEqual(self.run_page(*page, "--format", "ROS 2 SQLite (.db3)"), 0)
+        self.assertNotIn("Livox", self.output)
+
+    def test_an_empty_path_is_not_the_repository(self):
+        source = self.ros1_bag()
+        for text in ('""', " "):
+            with self.subTest(text):
+                self.assertEqual(self.run_page("convert", "--source", source, "--output-folder", text), 1)
+                self.assertIn("Failed: a path is empty", self.output)
+        self.assertEqual([path.name for path in self.repo.iterdir()], ["datasets"])
 
     def test_a_problem_is_explained_without_a_traceback(self):
         self.assertEqual(self.run_page("convert", "--source", "missing.bag"), 1)
@@ -240,6 +269,23 @@ class PlayPageTests(WindowTestCase):
         self.play(self.ros2_bag(("/imu", 0.0, bags.imu())))
         self.assertEqual(self.args.fixed_frame, "map")
 
+    def test_clouds_without_a_frame_are_skipped(self):
+        clouds = [("/points", 0.1 * i, bags.cloud(frame_id=name)) for i, name in enumerate(("", "lidar"))]
+        self.play(self.ros2_bag(*clouds))
+        self.assertEqual(self.args.fixed_frame, "lidar")
+
+    def test_a_bag_that_only_ros2_can_read_is_played(self):
+        damaged = self.ros2_bag(("/points", 0.0, bags.cloud(frame_id="lidar")), storage="sqlite3")
+        # rosbags reads "%41" as "A", which would be the wrong bag.
+        special, _ = (shutil.copytree((self.repo / damaged).parent, self.repo / n) for n in ("%41", "A"))
+        with contextlib.closing(sqlite3.connect(self.repo / damaged)) as database, database:
+            database.execute("UPDATE messages SET data = x'00010000'")
+        for bag in (damaged, str(special / "record.db3")):
+            with self.subTest(bag):
+                self.assertEqual(self.play(bag), 0, self.output)
+                self.assertEqual(self.args.fixed_frame, "map")
+                self.assertIn("Fixed Frame", self.output)
+
     def test_the_frame_that_the_converter_stored_is_kept(self):
         self.run_page("convert", "--source", self.ros1_bag(("/points", 0.5, bags.cloud(frame_id="os"))))
         self.play("datasets/mcap/drive/drive.mcap")
@@ -289,6 +335,21 @@ class PlayPageTests(WindowTestCase):
         self.assertEqual(gui.installed_ros2(), found)
         args = gui.build_parser().parse_args(["play", "--bag", "a.mcap", "--ros2", "D:/my/ros2_jazzy"])
         self.assertEqual(args.ros2, "D:/my/ros2_jazzy")
+
+    def test_supported_and_linked_installations_are_offered(self):
+        places = ["ros2_Jazzy/ros2-windows", "ros2_humble/ros2-windows", "ros2_rolling/ros2-windows"]
+        for place in (*places, "elsewhere/lyrical"):
+            python = gui.play_and_rviz.pixi_python(self.repo / place)
+            python.parent.mkdir(parents=True)
+            python.touch()
+        links = self.repo / "ros2-windows"
+        links.mkdir()
+        for name, place in (("ros2_jazzy", places[0]), ("ros2_lyrical", "elsewhere/lyrical")):
+            link_folder(self.repo / place, links / name)
+        found = [str(self.repo / place) for place in ("elsewhere/lyrical", *places[:2])]
+        self.assertEqual(sorted(gui.installed_ros2()), sorted(found))
+        args = gui.build_parser().parse_args(["play", "--bag", "a.mcap"])
+        self.assertEqual(args.ros2, str(self.repo / places[0]))
 
 
 if __name__ == "__main__":

@@ -8,8 +8,10 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -21,6 +23,8 @@ import bag_converter_gui as gui
 from tests import bag_fixtures as bags
 
 STOP_FILE = "U2F_TEST_STOP_FILE"
+
+HANG = "import time; print('progress: 5%', flush=True); time.sleep(60)"
 
 
 @unittest.skipUnless(importlib.util.find_spec("gooey"), "Gooey is not installed")
@@ -61,8 +65,20 @@ class GooeyWindowTests(unittest.TestCase):
         target = self.window.window_options(script)["target"]
         controller = self.new_controller()
         controller.run(self.cli.buildCliString(target, "page", [], arguments, suppress_gooey_flag=True))
-        self.addCleanup(controller.stop)
+        self.addCleanup(self.stop, controller)
         return controller
+
+    def stop(self, controller):
+        """Stop the program and wait for its last event, which the next test must not receive."""
+        controller.stop()
+        for thread in threading.enumerate():
+            if thread is not threading.current_thread():
+                thread.join()
+
+    def kill_after(self, seconds: float):
+        patch = mock.patch.object(self.window, "STOP_SECONDS", seconds)
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def wait_until(self, condition):
         deadline = time.monotonic() + 10
@@ -131,16 +147,59 @@ raise SystemExit(1)
             self.assertFalse(controller.was_success())
 
     def test_a_program_that_ignores_stop_is_killed(self):
-        controller = self.start("import time; print('progress: 5%', flush=True); time.sleep(60)")
+        self.kill_after(0.5)
+        controller = self.start(HANG)
         self.wait_until(lambda: self.progress)
-        with mock.patch.object(self.window, "STOP_SECONDS", 0.3):
+        for _ in range(2):
             controller.stop()
+            # The window must not wait for the program, or it cannot react to the user.
+            self.assertTrue(controller.running())
         self.wait_until(lambda: not controller.running())
+
+    def test_a_killed_program_is_cleaned_up_before_the_next_one_starts(self):
+        def clean_up():
+            time.sleep(0.5)
+            cleaned.append(controller.running())
+
+        cleaned = []
+        self.window.fix_process_control(STOP_FILE, clean_up)
+        self.kill_after(0.1)
+        controller = self.start(HANG)
+        self.wait_until(lambda: self.progress)
+        controller.stop()
+        self.wait_until(lambda: self.complete)
+        controller.run(controller._process.args)
+        self.assertEqual(cleaned, [False])
+
+    def test_a_program_starts_without_files_of_the_previous_one(self):
+        code = f"""
+import os, pathlib
+folder = pathlib.Path(os.environ[{STOP_FILE!r}]).parent
+print([path.name for path in folder.iterdir()])
+(folder / "unfinished").touch()
+"""
+        for _ in range(2):
+            self.text, self.complete = "", False
+            self.start(code)
+            self.wait_until(lambda: self.complete)
+            self.assertEqual(self.text.strip(), "[]")
+
+    def test_a_part_that_has_just_ended_does_not_save_the_others(self):
+        Process = self.window.psutil.Process
+        with subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE) as part:
+            ended = Process(part.pid)
+            part.communicate(b"\n")
+        controller, children = self.start(HANG), Process.children
+        self.wait_until(lambda: self.progress)
+        with mock.patch.object(Process, "children", lambda *a, **k: [ended, *children(*a, **k)]):
+            self.assertTrue(self.window.kill(controller._process.pid))
+        self.wait_until(lambda: self.complete)
 
     def test_a_killed_conversion_leaves_no_unfinished_bag(self):
         """The conversion hangs, so only the window can delete what it has written."""
         bags.write_bag(self.root / "drive.bag", [("/imu", float(i), bags.imu()) for i in range(3)])
         source, output = self.root / "drive.bag", self.root / "out"
+        self.kill_after(0.3)
         for place in ("open", "write", "close"):
             code = f"""
 import sys, time
@@ -159,8 +218,7 @@ with mock.patch("rosbags.rosbag2.Writer.{place}", hang):
                 controller = self.start(code)
                 self.wait_until(lambda: 50.0 in self.progress)
                 self.assertEqual([path.name for path in output.iterdir()], [".drive.partial"])
-                with mock.patch.object(self.window, "STOP_SECONDS", 0.3):
-                    controller.stop()
+                self.stop(controller)
                 self.wait_until(lambda: self.complete)
                 self.assertEqual(list(output.iterdir()), [])
                 self.assertTrue(source.is_file())
@@ -168,13 +226,11 @@ with mock.patch("rosbags.rosbag2.Writer.{place}", hang):
     def test_nothing_is_deleted_while_a_part_of_the_program_still_runs(self):
         deleted = []
         self.window.fix_process_control(STOP_FILE, lambda: deleted.append(True))
-        controller = self.start("print('progress: 1%', flush=True); import time; time.sleep(60)")
+        self.kill_after(0.3)
+        controller = self.start(HANG)
         self.wait_until(lambda: self.progress)
-        with (
-            mock.patch.object(self.window, "STOP_SECONDS", 0.3),
-            mock.patch.object(self.window.psutil, "wait_procs", return_value=([], ["running"])),
-        ):
-            controller.stop()
+        with mock.patch.object(self.window.psutil, "wait_procs", return_value=([], ["running"])):
+            self.stop(controller)
         self.assertEqual(deleted, [])
 
     def test_output_that_is_not_utf8_does_not_end_the_log(self):

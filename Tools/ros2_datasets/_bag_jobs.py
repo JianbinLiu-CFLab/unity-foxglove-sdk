@@ -60,8 +60,8 @@ def convert_file(
     target is a value of FORMATS. A ROS 2 bag is selected by one of its storage files.
     Bags from releases before Humble are only converted if their messages fit the Humble types.
     keep_raw_image also writes the uncompressed images of a ROS 1 source.
-    on_progress(done, total) is called while the partial folder exists: at the start, after each
-    message, and again when the file is closed, just before the new bag gets its name.
+    on_progress(done, total) is called while the partial folder exists: after each message, and
+    again when the file is closed, just before the new bag gets its name.
     The only errors are ConversionError and Cancelled.
     """
     source = source.resolve()
@@ -109,6 +109,7 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
             f"metadata.yaml is missing next to {source}; create it with 'ros2 bag reindex'"
         )
     metadata = read_metadata(source)
+    check_storage_files(source, metadata)
     # Only Humble and older releases write .db3 files that contain no message definitions.
     with AnyReader([bag], default_typestore=get_typestore(Stores.ROS2_HUMBLE)) as reader:
         # rosbags uses one definition for each type, but every storage file can have its own.
@@ -147,23 +148,30 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
 
 
 def read_metadata(source: Path) -> dict:
-    """Return the bag information as text, after checking the storage files that it lists.
-
-    rosbags opens a file by the storage type in metadata.yaml, so its suffix must be the same type.
-    """
+    """Return the bag information as text, after checking that it lists source."""
     path = source.with_name("metadata.yaml")
     metadata = YAML(typ="base").load(path.read_text(encoding="utf-8"))
     metadata = metadata["rosbag2_bagfile_information"]
-    storage = metadata["storage_identifier"]
-    names = [PurePath(name).name for name in metadata["relative_file_paths"]]
-    if source.name not in names:
+    if source.name not in storage_names(metadata):
         raise ConversionError(f"{path} does not list {source.name}")
-    for name in names:
+    return metadata
+
+
+def storage_names(metadata: dict) -> list[str]:
+    return [PurePath(name).name for name in metadata["relative_file_paths"]]
+
+
+def check_storage_files(source: Path, metadata: dict) -> None:
+    """Check that rosbags opens the files of this bag, and opens them as the right type.
+
+    It uses the storage type in metadata.yaml, so the suffix of a file must be the same type.
+    """
+    storage = metadata["storage_identifier"]
+    for name in storage_names(metadata):
         if FORMATS.get(PurePath(name).suffix.lower()) != storage:
             raise ConversionError(f"{source.with_name(name)} is not named like a {storage} file")
         if storage == "sqlite3":
             check_sqlite_path(source.with_name(name))
-    return metadata
 
 
 def check_definition(typestore, msgtype: str, definition: MessageDefinition) -> None:

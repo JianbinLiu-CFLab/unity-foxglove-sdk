@@ -247,7 +247,7 @@ class PlaybackTests(unittest.TestCase):
         self.assertIn("--fixed-frame", self.stderr.getvalue())
         self.assertEqual(self.events, [])
 
-    def play_in_window(self, player: list, rviz: list, stop_after: int | None = None):
+    def play_in_window(self, player: list, rviz: list, stop_after: int | None = None, launch=None):
         """Run with should_stop. player and rviz are what poll() returns at each check."""
         processes = {"player": self.process(player), "rviz": self.process(rviz)}
         stopped = []
@@ -259,14 +259,16 @@ class PlaybackTests(unittest.TestCase):
 
         checks = iter(range(100))
         env = play_and_rviz.ros2env
+        frame = mock.Mock()
         with (
             mock.patch.object(env, "validate_ros2_root", return_value=(Path("python"), Path("ros2"))),
             mock.patch.object(env, "build_ros_env", return_value={}),
-            mock.patch.object(env, "launch_rviz", return_value=processes["rviz"]),
+            mock.patch.object(env, "launch_rviz", return_value=processes["rviz"], side_effect=launch),
             mock.patch.object(env, "terminate_owned_process", side_effect=stop),
+            mock.patch.object(env.foundation, "terminate_owned_process", side_effect=stop),
             mock.patch.object(
-                play_and_rviz.subprocess, "Popen", side_effect=[mock.Mock(), processes["player"]]
-            ),
+                play_and_rviz.subprocess, "Popen", side_effect=[frame, processes["player"]]
+            ) as self.start,
             mock.patch.object(play_and_rviz, "VIEW_FOLDER", self.root / "views"),
             contextlib.redirect_stdout(io.StringIO()) as output,
         ):
@@ -302,9 +304,27 @@ class PlaybackTests(unittest.TestCase):
     def test_stop_ends_playback_and_rviz(self):
         for player in ([None], [0]):
             with self.subTest(player):
-                code, stopped, _ = self.play_in_window(player, [None], stop_after=3)
+                code, stopped, output = self.play_in_window(player, [None], stop_after=3)
+                self.assertEqual(code, play_and_rviz.STOPPED)
                 self.assertEqual("player" in stopped, player == [None])
                 self.assertIn("rviz", stopped)
+                self.assertNotIn("error", output)
+
+    def test_stop_while_rviz_starts_does_not_start_playback(self):
+        code, stopped, _ = self.play_in_window([None], [None], stop_after=0)
+        self.assertEqual((code, stopped), (play_and_rviz.STOPPED, ["rviz"]))
+        self.start.assert_not_called()
+
+    def test_an_interrupted_start_closes_rviz(self):
+        rviz = self.process([None])
+
+        def interrupt(*_args, owned_processes, **_kwargs):
+            owned_processes.append(rviz)
+            raise KeyboardInterrupt
+
+        with self.assertRaises(KeyboardInterrupt):
+            self.play_in_window([None], [None], launch=interrupt)
+        self.assertEqual(rviz.poll(), 1)
 
     def test_closing_rviz_ends_playback(self):
         code, stopped, _ = self.play_in_window([None], [None, None, 0])

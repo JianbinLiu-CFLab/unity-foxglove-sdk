@@ -222,6 +222,7 @@ def run(args: argparse.Namespace, should_stop: Callable[[], bool] | None = None)
 
     print(f"[{LOG_PREFIX}] Using ROS 2 {distro.capitalize()}", flush=True)
     frame_publisher = rviz = None
+    started: list[subprocess.Popen] = []
     try:
         if args.rviz:
             fixed_frame = args.fixed_frame or stored_fixed_frame(metadata)
@@ -231,14 +232,19 @@ def run(args: argparse.Namespace, should_stop: Callable[[], bool] | None = None)
                 )
             any_qos = args.qos_profile_overrides_path is not None
             view = args.rviz_config or write_view(bag, rviz_config(metadata, fixed_frame, any_qos))
-            rviz = ros2env.launch_rviz(
-                ros2_root,
-                view.resolve(),
-                env,
-                LOG_PREFIX,
-                window_wait_seconds=30.0,
-                extra_args=BAG_TIME if args.loop else (),
-            )
+            with ros2env.cleanup_owned_processes_on_error(started):
+                rviz = ros2env.launch_rviz(
+                    ros2_root,
+                    view.resolve(),
+                    env,
+                    LOG_PREFIX,
+                    window_wait_seconds=30.0,
+                    owned_processes=started,
+                    extra_args=BAG_TIME if args.loop else (),
+                    should_stop=should_stop,
+                )
+            if should_stop and should_stop():
+                return STOPPED
             if not args.rviz_config and TRANSFORMS not in metadata:
                 frame_publisher = subprocess.Popen(
                     [*ros2, *frame_command(fixed_frame)], env=env, stdout=subprocess.DEVNULL
@@ -253,7 +259,7 @@ def run(args: argparse.Namespace, should_stop: Callable[[], bool] | None = None)
         elif exit_code == STOPPED and rviz.poll() is not None:
             # Closing RViz2 has stopped playback, which is only an error if RViz2 has crashed.
             exit_code = rviz.poll()
-        if rviz.poll():
+        if exit_code != STOPPED and rviz.poll():
             print(f"[{LOG_PREFIX}] RViz2 ended with error {rviz.poll()}", flush=True)
         return exit_code
     finally:

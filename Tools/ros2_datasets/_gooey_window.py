@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -75,19 +76,26 @@ def fix_process_control(stop_variable: str, after_kill: Callable[[], None]) -> N
     run, forward = controller.run, controller._forward_stdout
 
     def clean_run(self, command):
-        stop_file.unlink(missing_ok=True)
+        if self.stopping:
+            self.stopping.join()
+        for file in Path(folder).iterdir():
+            file.unlink()
         run(self, command)
 
     def stop(self):
         """Gooey only kills the program, which leaves partial files behind."""
-        if not self.running():
-            return
-        self.wasForcefullyStopped = True
-        stop_file.touch()
+        if self.running() and not self.wasForcefullyStopped:
+            self.wasForcefullyStopped = True
+            stop_file.touch()
+            # The window stays usable meanwhile. If it is closed, Python still waits for the thread.
+            self.stopping = threading.Thread(target=wait_or_kill, args=(self._process,))
+            self.stopping.start()
+
+    def wait_or_kill(process):
         try:
-            self._process.wait(STOP_SECONDS)
+            process.wait(STOP_SECONDS)
         except subprocess.TimeoutExpired:
-            if kill(self._process.pid):
+            if kill(process.pid):
                 after_kill()
 
     def forward_any_text(self, process):
@@ -98,7 +106,7 @@ def fix_process_control(stop_variable: str, after_kill: Callable[[], None]) -> N
 
         forward(self, SimpleNamespace(stdout=SimpleNamespace(readline=readline)))
 
-    controller.run, controller.stop = clean_run, stop
+    controller.run, controller.stop, controller.stopping = clean_run, stop, None
     controller._forward_stdout = forward_any_text
     if WINDOWS:
         # Gooey writes D:\ as "D:\", where the last quote belongs to the path.
@@ -113,8 +121,9 @@ def kill(pid: int) -> bool:
     except psutil.NoSuchProcess:
         # It has ended by itself just now, so it has also cleaned up.
         return False
-    with contextlib.suppress(psutil.NoSuchProcess):
-        processor.taskkill(pid)
+    for process in processes:
+        with contextlib.suppress(psutil.Error):
+            process.kill()
     return not psutil.wait_procs(processes, KILL_SECONDS)[1]
 
 
