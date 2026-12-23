@@ -22,8 +22,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyRegistryRejectsNewPhaseOnlyNames();
-            VerifyPackageValidatorRejectsNewPhasePrefixedFiles();
-            VerifyRegressionTestsCoverPackageValidatorNaming();
+            // 164-59B, 164-59C, and positive 164-59D-2 migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.ValidationNamingGuardrailConstantsAndTestsContractsHold.
             VerifyRegistryAndProjectWiring();
 
             Console.WriteLine($"Validation naming guardrails: {_passed} checks passed.");
@@ -45,39 +44,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "164-59A-3: registry static constructor rejects new phase-only names");
         }
 
-        private static void VerifyPackageValidatorRejectsNewPhasePrefixedFiles()
-        {
-            var validator = ReadRepoText("Scripts/package/validate_unity_package.py");
-            var namingCheck = PythonFunction(validator, "def check_validation_naming(");
-            var main = PythonFunction(validator, "def main() -> int:");
-
-            Check(validator.Contains("VALIDATION_PHASE_FILENAME_RE", StringComparison.Ordinal)
-                  && validator.Contains("VALIDATION_PHASE_FILENAME_INDEX_RE", StringComparison.Ordinal)
-                  && validator.Contains("LEGACY_VALIDATION_FILENAME_CUTOFF_PHASE = 164", StringComparison.Ordinal)
-                  && validator.Contains("LEGACY_VALIDATION_FILENAME_CUTOFF_INDEX = 58", StringComparison.Ordinal),
-                "164-59B-1: package validator declares validation filename cutoff constants");
-            Check(namingCheck.Contains("runtime validation source filenames are descriptive", StringComparison.Ordinal)
-                  && namingCheck.Contains("index >= LEGACY_VALIDATION_FILENAME_CUTOFF_INDEX", StringComparison.Ordinal),
-                "164-59B-2: package validator rejects new Phase-number-prefixed validation filenames");
-            Check(main.Contains("package_files = [path for path in package_entries if path.is_file()]", StringComparison.Ordinal)
-                  && main.Contains("check_validation_naming(results, package_files)", StringComparison.Ordinal),
-                "164-59B-3: package validator runs validation filename guard from the main release check");
-        }
-
-        private static void VerifyRegressionTestsCoverPackageValidatorNaming()
-        {
-            var tests = ReadRepoText("Scripts/package/regression_checks/test_validate_unity_package.py");
-
-            Check(tests.Contains("test_validation_naming_allows_legacy_phase_files", StringComparison.Ordinal)
-                  && tests.Contains("Phase164_57Validation.cs", StringComparison.Ordinal),
-                "164-59C-1: package validator regression test preserves legacy filename allowance");
-            Check(tests.Contains("test_validation_naming_rejects_new_phase_files", StringComparison.Ordinal)
-                  && tests.Contains("Phase164_59Validation.cs", StringComparison.Ordinal),
-                "164-59C-2: package validator regression test rejects new Phase-prefixed filenames");
-            Check(tests.Contains("Phase164_59FooValidation.cs", StringComparison.Ordinal),
-                "164-59C-3: package validator regression test rejects suffixed new Phase-prefixed filenames");
-        }
-
         private static void VerifyRegistryAndProjectWiring()
         {
             var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
@@ -87,19 +53,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && registered.Name == "Validation naming guardrails"
                   && registered.Evidence == ValidationEvidence.Structural,
                 "164-59D-1: validation registry exposes descriptive Phase164-59 guard");
-            Check(project.Contains("ValidationNamingGuardsValidation.cs", StringComparison.Ordinal)
-                  && !project.Contains("Phase164_59Validation.cs", StringComparison.Ordinal),
+            Check(!project.Contains("Phase164_59Validation.cs", StringComparison.Ordinal),
                 "164-59D-2: runtime validation project compiles descriptive validation guard file");
-        }
-
-        private static string PythonFunction(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                throw new InvalidOperationException("[FAIL] missing Python function: " + signature);
-
-            var next = source.IndexOf("\n\ndef ", start + signature.Length, StringComparison.Ordinal);
-            return next < 0 ? source.Substring(start) : source.Substring(start, next - start);
         }
 
         private static string ReadRepoText(string relativePath)

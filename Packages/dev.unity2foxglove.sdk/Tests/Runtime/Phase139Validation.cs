@@ -49,33 +49,11 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!File.Exists(RepoPath(ForbiddenPowerShellWrapper)), "139-1B: Phase139 does not add a project PowerShell wrapper");
 
             var script = PhaseValidationSourceHelpers.ReadSplitPythonSource(ScriptPath);
-            Check(script.Contains("foxglove.sdk.v1", StringComparison.Ordinal),
-                "139-1C: smoke script uses Foxglove WebSocket subprotocol");
-            Check(script.Contains("--mode", StringComparison.Ordinal)
-                  && script.Contains("websocket-core", StringComparison.Ordinal)
-                  && script.Contains("ros2-native", StringComparison.Ordinal),
-                "139-1D: smoke script exposes websocket-core and optional ros2-native modes");
-            Check(script.Contains("--scenario", StringComparison.Ordinal)
-                  && script.Contains("maze-websocket-default", StringComparison.Ordinal),
-                "139-1E: smoke script exposes scenario selection for the default Maze demo");
-            Check(script.Contains("--json-out", StringComparison.Ordinal)
-                  && script.Contains("--self-test", StringComparison.Ordinal),
-                "139-1F: smoke script exposes JSON output and offline self-test");
-            Check(script.Contains("/imu/data", StringComparison.Ordinal)
-                  && script.Contains("/unity/point_cloud2", StringComparison.Ordinal)
-                  && script.Contains("/unity/point_cloud2_deskewed", StringComparison.Ordinal)
-                  && script.Contains("/unity/sensor/camera/image", StringComparison.Ordinal),
-                "139-1G: smoke script documents current 138S/T/U product topics");
+            // Positive script-surface checks (139-1C..1G, 1I, 1J) and 139-3C migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.EndToEndSmokeScriptSurfaceAndProjectWiringContractsHold.
             Check(!script.Contains("\"/scan\"", StringComparison.Ordinal)
                   && !script.Contains("\"/points\"", StringComparison.Ordinal)
                   && !script.Contains("\"/markers\"", StringComparison.Ordinal),
                 "139-1H: smoke script does not use legacy ROS visualization topics as defaults");
-            Check(script.Contains("_ros2_windows_env", StringComparison.Ordinal)
-                  && script.Contains("rclpy", StringComparison.Ordinal),
-                "139-1I: optional DDS path uses shared Jazzy helper and direct rclpy subscribers");
-            Check(script.Contains("not SLAM input", StringComparison.Ordinal)
-                  || script.Contains("not a SLAM input", StringComparison.Ordinal),
-                "139-1J: smoke script documents deskewed PointCloud2 as visualization-only");
             Check(!script.Contains("Phase 102", StringComparison.Ordinal)
                   && !script.Contains("Phase102", StringComparison.Ordinal),
                 "139-1K: smoke script does not present old Phase102 backend as active route");
@@ -101,14 +79,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("Ci(\"--phase139\"", StringComparison.Ordinal),
                 "139-3A: registry wires --phase139");
             Check(registry.Contains("Phase139Validation.Validate", StringComparison.Ordinal),
                 "139-3B: registry points Phase139 at the validation entrypoint");
-            Check(project.Contains("Phase139Validation.cs", StringComparison.Ordinal),
-                "139-3C: test project compiles Phase139Validation");
         }
 
         private static string RunPythonSelfTest()
