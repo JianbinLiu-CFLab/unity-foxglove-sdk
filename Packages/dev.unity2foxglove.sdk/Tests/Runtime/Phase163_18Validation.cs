@@ -159,58 +159,29 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualLidarWarnsWhenOwnLayerIsIncluded()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            var start = PhaseValidationSourceHelpers.SourceMethod(source, "private void Start");
-            var warning = PhaseValidationSourceHelpers.SourceMethod(source, "private void WarnIfOwnLayerIncludedInRaycastMask");
-
-            Check(source.Contains("Physics layers included in LiDAR raycasts", StringComparison.Ordinal)
-                  && source.Contains("own layer to avoid self-collision returns", StringComparison.Ordinal),
-                "architecture guard: 163-18G-1: VirtualLidar Inspector tooltip documents self-hit risk");
-            Check(start.Contains("WarnIfOwnLayerIncludedInRaycastMask();", StringComparison.Ordinal),
-                "architecture guard: 163-18G-2: VirtualLidar checks the self-layer mask during startup");
-            Check(warning.Contains("1 << gameObject.layer", StringComparison.Ordinal)
-                  && warning.Contains("includes this GameObject's layer", StringComparison.Ordinal),
-                "architecture guard: 163-18G-3: VirtualLidar emits a contextual warning when its own layer is included");
+            // 163-18G-1..3 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.VirtualLidarAndImuSafetyGuardContractsHold.
         }
 
         private static void VirtualLidarSchedulerDoesNotConsumePartialColumns()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
-            var schedule = PhaseValidationSourceHelpers.SourceMethod(source, "public void SchedulePendingScan");
-
-            Check(schedule.Contains("var commandBudget = Math.Max(1, maxRaycastCommandsPerFixedUpdate);", StringComparison.Ordinal)
-                  && schedule.Contains("batchCount < commandBudget", StringComparison.Ordinal)
-                  && schedule.Contains("scanColumnCursor++;", StringComparison.Ordinal),
-                "architecture guard: 163-18H-1: VirtualLidar scheduler caps commands without advancing a partial column");
-            Check(source.Contains("profileInvalidation: true", StringComparison.Ordinal)
-                  && source.Contains("timingOverrun={8} profileInvalidation={9}", StringComparison.Ordinal),
-                "architecture guard: 163-18H-2: VirtualLidar scheduler reports profile invalidations separately from timing overruns");
+            // 163-18H-1 and 163-18H-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.VirtualLidarAndImuSafetyGuardContractsHold.
         }
 
         private static void VirtualImuGuardsConflictingPhysicsOverrides()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var fixedUpdate = PhaseValidationSourceHelpers.SourceMethod(source, "private void FixedUpdate");
-            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update");
 
-            Check(source.Contains("NormalizeRateHz(_globalPhysicsRateHzOverride)", StringComparison.Ordinal)
-                  && !source.Contains("_fixedDeltaOverrideTargetHz", StringComparison.Ordinal)
+            // Positive 163-18I-1, 163-18I-4 and 163-18I-5 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.VirtualLidarAndImuSafetyGuardContractsHold.
+            Check(!source.Contains("_fixedDeltaOverrideTargetHz", StringComparison.Ordinal)
                   && !source.Contains("Time.fixedDeltaTime =", StringComparison.Ordinal),
                 "architecture guard: 163-18I-1: VirtualImu treats the configured rate as local sampling state without global conflict ownership");
-            Check(fixedUpdate.Contains("initializedEpochThisTick ? linearBody : _lastBodyAcceleration", StringComparison.Ordinal),
-                "architecture guard: 163-18I-4: VirtualImu first sub-step starts from the current tick sample instead of zero");
-            Check(update.Contains("LogDroppedSamplesIfNeeded();", StringComparison.Ordinal)
-                  && source.Contains("_queue.DroppedCount", StringComparison.Ordinal),
-                "architecture guard: 163-18I-5: VirtualImu surfaces bounded-queue drops during publish drain");
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("Phase163_18Validation.cs", StringComparison.Ordinal),
-                "163-18J-1: runtime test project compiles Phase163_18Validation");
+            // 163-18J-1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.VirtualLidarAndImuSafetyGuardContractsHold.
             Check(registry.Contains("--phase163-18", StringComparison.Ordinal)
                   && registry.Contains("Phase163_18Validation.Validate", StringComparison.Ordinal),
                 "163-18J-2: validation registry exposes --phase163-18");

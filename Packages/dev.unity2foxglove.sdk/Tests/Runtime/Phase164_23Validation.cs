@@ -99,7 +99,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyEditorFallbackUsesCombinedScan()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-            var scanner = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
             // Anchor the overload with a stable body statement that is not
             // itself one of the assertions below; tuple formatting is not
             // part of the selector.
@@ -107,23 +106,11 @@ namespace Unity.FoxgloveSDK.Tests
                 source,
                 "GenerateSourceFiles",
                 "var byClass = scan.ByClass;");
-            var combined = PhaseValidationSourceHelpers.SourceMethod(scanner, "private static FoxRunAndServiceScanResult ScanFoxRunMembersAndServices");
-            var sharedTraversal = PhaseValidationSourceHelpers.SourceMethod(scanner, "private static void VisitLoadedFoxRunComponentTypes");
 
-            Check(generate.Contains("var editorScan = ScanFoxRunMembersAndServices(ignoreReflectionTypeLoadExceptions: false);", StringComparison.Ordinal)
-                  && generate.Contains("var scan = editorScan.FoxRun;", StringComparison.Ordinal)
-                  && generate.Contains("var serviceScan = editorScan.Services;", StringComparison.Ordinal)
-                  && generate.Contains("foxRunTypes = editorScan.FoxRunTypes;", StringComparison.Ordinal)
-                   && !generate.Contains("ScanFoxRunMembers(ignoreReflectionTypeLoadExceptions: true);", StringComparison.Ordinal)
+            // Positive 164-23B-1 and 164-23B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CombinedReflectionScanAndGeneratorFreshnessContractsHold.
+            Check(!generate.Contains("ScanFoxRunMembers(ignoreReflectionTypeLoadExceptions: true);", StringComparison.Ordinal)
                    && !generate.Contains("ScanFoxServiceMethods(ignoreReflectionTypeLoadExceptions: true);", StringComparison.Ordinal),
                 "164-23B-1: source-file generation uses one fail-closed combined FoxRun/FoxService reflection scan");
-            Check(combined.Contains("VisitLoadedFoxRunComponentTypes(ignoreReflectionTypeLoadExceptions", StringComparison.Ordinal)
-                  && Count(sharedTraversal, "AppDomain.CurrentDomain.GetAssemblies()") == 1
-                  && sharedTraversal.Contains("ReflectionTypeLoadException", StringComparison.Ordinal)
-                  && combined.Contains("var members = ScanType(type);", StringComparison.Ordinal)
-                  && combined.Contains("var methods = ScanServiceType(type);", StringComparison.Ordinal)
-                  && combined.Contains("BuildFoxServiceScanResult(serviceEntries)", StringComparison.Ordinal),
-                "164-23B-2: combined scan collects members and services inside the shared assembly/type traversal");
         }
 
         private static void VerifyPayloadExprAvoidsJsonNameList()
@@ -131,8 +118,7 @@ namespace Unity.FoxgloveSDK.Tests
             var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var payloadExpr = PhaseValidationSourceHelpers.SourceMethod(source, "private static string PayloadExpr");
 
-            Check(payloadExpr.Contains("fields[j].JsonFieldName", StringComparison.Ordinal)
-                  && !payloadExpr.Contains("fields.Select", StringComparison.Ordinal)
+            Check(!payloadExpr.Contains("fields.Select", StringComparison.Ordinal)
                   && !payloadExpr.Contains("jsonNames", StringComparison.Ordinal)
                   && !payloadExpr.Contains(".ToList()", StringComparison.Ordinal),
                 "164-23C-1: payload expression emission avoids intermediate JSON-name list allocation");
@@ -142,22 +128,18 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var validator = Read("Scripts/package/validate_source_generator_dll.py");
 
-            Check(validator.Contains("built_hash = sha256(built_artifacts[name])", StringComparison.Ordinal)
-                  && validator.Contains("checked_hash = sha256(checked_in)", StringComparison.Ordinal)
-                  && validator.Contains("if built_hash != checked_hash:", StringComparison.Ordinal)
-                  && !validator.Contains("read_bytes() !=", StringComparison.Ordinal),
+            Check(!validator.Contains("read_bytes() !=", StringComparison.Ordinal),
                 "164-23D-1: source generator freshness validator avoids redundant full-DLL byte reads");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-23\"", StringComparison.Ordinal)
                   && PhaseValidationRegistry.DefaultValidations(false)
                       .Any(item => item.Flag == "--phase164-23"),
                 "164-23E-1: validation registry executes Phase164-23 in the default lane");
-            Check(project.Contains("Phase164_23Validation.cs", StringComparison.Ordinal), "164-23E-2: runtime validation project compiles Phase164-23");
+            // 164-23E-2 covered by the runtime csproj itself.
         }
 
         private static bool MatchesAttributedCandidateConjunction(MethodDeclarationSyntax method, string declarationTypeName)
@@ -185,18 +167,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             return false;
-        }
-
-        private static int Count(string haystack, string needle)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = haystack.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += needle.Length;
-            }
-            return count;
         }
 
         private static string Read(string relativePath)

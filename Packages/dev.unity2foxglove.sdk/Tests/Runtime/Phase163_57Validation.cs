@@ -29,13 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyServeModeIsCiGuarded()
         {
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-
-            Check(program.Contains("IsCiEnvironment()", StringComparison.Ordinal)
-                  && program.Contains("--serve is manual-only", StringComparison.Ordinal)
-                  && program.Contains("\"GITHUB_ACTIONS\"", StringComparison.Ordinal)
-                  && program.Contains("\"TF_BUILD\"", StringComparison.Ordinal),
-                "163-57A-1: --serve is blocked in CI-like environments before starting the manual server");
+            // 163-57A-1 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.ServeCiGuardAndPerformanceScopeMetadataContractsHold.
         }
 
         private static void VerifyMcapConformanceIsVisibleInCi()
@@ -55,27 +49,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPerformanceThresholdsDeclareScope()
         {
-            var result = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceResult.cs");
-            var runner = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Performance/Program.cs");
-            var json = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Performance/performance-thresholds.json");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Performance/FoxgloveSdk.Performance.csproj");
-
-            Check(result.Contains("public string transportScope", StringComparison.Ordinal)
-                  && result.Contains("public string calibratedOn", StringComparison.Ordinal),
-                "163-57C-1: performance threshold config carries transport and calibration metadata");
-            Check(runner.Contains("DefaultTransportScope", StringComparison.Ordinal)
-                  && runner.Contains("FakePerformanceTransport serialization/dispatch path only", StringComparison.Ordinal),
-                "163-57C-2: built-in performance thresholds identify the fake transport scope");
-            Check(program.Contains("Performance transport:", StringComparison.Ordinal)
-                  && program.Contains("thresholdCalibratedOn", StringComparison.Ordinal),
-                "163-57C-3: performance runs print and serialize threshold scope metadata");
-            Check(json.Contains("\"transportScope\"", StringComparison.Ordinal)
-                  && json.Contains("\"calibratedOn\"", StringComparison.Ordinal)
-                  && json.Contains("excludes ManagedWsBackend sockets and TLS", StringComparison.Ordinal),
-                "163-57C-4: checked-in performance thresholds document their transport boundary");
-            Check(project.Contains("UnityEngineMathTypes.cs", StringComparison.Ordinal),
-                "163-57C-5: performance project carries UnityEngine math stubs required by its shared test surface");
+            // 163-57C-1..5 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.ServeCiGuardAndPerformanceScopeMetadataContractsHold.
         }
 
         private static void VerifyDualTrackValidationRemainsInCi()
@@ -96,13 +70,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRegistryAndCompileEntry()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("Ci(\"--phase163-57\"", StringComparison.Ordinal)
                   && registry.Contains("Phase163_57Validation.Validate", StringComparison.Ordinal),
                 "163-57E-1: validation registry exposes Phase163-57");
-            Check(project.Contains("<Compile Include=\"Phase163_57Validation.cs\" />", StringComparison.Ordinal),
-                "163-57E-2: runtime validation project compiles Phase163-57");
+            // 163-57E-2 covered by the runtime csproj itself.
         }
 
         private static string ReadRepoText(string relativePath)

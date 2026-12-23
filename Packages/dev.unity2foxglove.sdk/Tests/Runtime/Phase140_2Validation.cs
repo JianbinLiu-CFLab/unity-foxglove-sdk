@@ -47,16 +47,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySubscriptionBudgetWarningIsLockedAndRuntimeReadIsVolatile()
         {
-            var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
             var connection = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs");
 
-            Check(session.Contains("private readonly object _subscriptionBudgetWarnedClientsLock = new();", StringComparison.Ordinal),
-                "140-2A-1: subscription budget warning set has a dedicated lock");
-            Check(connection.Contains("lock (_subscriptionBudgetWarnedClientsLock)", StringComparison.Ordinal)
-                  && session.Contains("lock (_subscriptionBudgetWarnedClientsLock)", StringComparison.Ordinal),
-                "140-2A-2: subscription budget warning add/remove/clear paths are synchronized");
-            Check(connection.Contains("Volatile.Read(ref _runtime)?.RequestReplaySubscriberBackfill()", StringComparison.Ordinal)
-                  && !connection.Contains("_runtime?.RequestReplaySubscriberBackfill()", StringComparison.Ordinal),
+            // 140-2A-1, 140-2A-2 and positive 140-2A-3 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.SessionSynchronizationAndGraphAtomicityContractsHold.
+            Check(!connection.Contains("_runtime?.RequestReplaySubscriberBackfill()", StringComparison.Ordinal),
                 "140-2A-3: subscribe backfill request uses the volatile runtime publication contract");
             Check(!connection.Contains("subscribe error: {ex.Message}", StringComparison.Ordinal)
                   && !connection.Contains("unsubscribe error: {ex.Message}", StringComparison.Ordinal),
@@ -65,14 +59,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBroadcastTimeUsesInterlockedThrottle()
         {
-            var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionTimeBroadcaster.cs");
             var method = PhaseValidationSourceHelpers.SourceMethod(source, "internal bool TryReserveBroadcast(long nowTicks, float rateHz)");
 
-            Check(session.Contains("_timeBroadcaster.TryReserveBroadcast(DateTime.UtcNow.Ticks, rateHz)", StringComparison.Ordinal)
-                  && method.Contains("Interlocked.Read(ref _lastBroadcastTicks)", StringComparison.Ordinal)
-                  && method.Contains("Interlocked.CompareExchange(ref _lastBroadcastTicks", StringComparison.Ordinal),
-                "140-2B-1: BroadcastTime protects its throttle timestamp with interlocked operations");
+            // 140-2B-1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.SessionSynchronizationAndGraphAtomicityContractsHold.
             Check(!method.Contains("_lastBroadcastTicks = nowTicks;", StringComparison.Ordinal),
                 "140-2B-2: BroadcastTime no longer writes the throttle timestamp as a plain long field");
         }
@@ -105,27 +95,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyClientPublishRemovalDoesNotMutateGraphUnderClientLock()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs");
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public void RemoveClient(uint clientId)");
-            var lockIndex = method.IndexOf("lock (_clientChannelsLock)", StringComparison.Ordinal);
-            var graphIndex = method.IndexOf("_graph.RemoveClientPublishedTopic", StringComparison.Ordinal);
-
-            Check(method.Contains("removedGraphTopics", StringComparison.Ordinal),
-                "140-2D-1: RemoveClient snapshots graph removals while holding the client-channel lock");
-            Check(lockIndex >= 0 && graphIndex > method.IndexOf("}", lockIndex, StringComparison.Ordinal),
-                "140-2D-2: RemoveClient applies graph removals after releasing the client-channel lock");
+            // 140-2D-1 and 140-2D-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.SessionSynchronizationAndGraphAtomicityContractsHold.
         }
 
         private static void VerifyConnectionGraphSubscribeUsesAtomicSnapshot()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ConnectionGraphRegistry.cs");
-            var graph = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
-
-            Check(registry.Contains("public ConnectionGraphUpdate SubscribeAndGetSnapshot(uint clientId)", StringComparison.Ordinal)
-                  && registry.Contains("return BuildSnapshotLocked();", StringComparison.Ordinal),
-                "140-2E-1: connection graph registry can subscribe and snapshot from one lock epoch");
-            Check(graph.Contains("_graph.SubscribeAndGetSnapshot(clientId)", StringComparison.Ordinal),
-                "140-2E-2: graph subscribe handler uses the atomic subscribe-and-snapshot path");
+            // 140-2E-1 and 140-2E-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.SessionSynchronizationAndGraphAtomicityContractsHold.
         }
 
         private static void VerifyDeadSnapshotBroadcastHelperWasRemoved()
@@ -137,10 +112,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyParameterSubscribeAllBehaviorIsDocumented()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ParameterSubscriptionRegistry.cs");
-            Check(source.Contains("cannot narrow the subscription", StringComparison.Ordinal)
-                  && source.Contains("unsubscribe first", StringComparison.Ordinal),
-                "140-2G-1: subscribe-all parameter behavior is documented for callers");
+            // 140-2G-1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.SessionSynchronizationAndGraphAtomicityContractsHold.
         }
 
         private static byte[] BuildPlaybackControlFrame(string requestId, bool hasSeek)
