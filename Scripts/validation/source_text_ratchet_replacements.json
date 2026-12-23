@@ -12186,25 +12186,25 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.FullDemoRuntimeAndInputContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnityDemoAndManualSmokeContractsTests.cs",
-          "sha256": "246de7fdbd1f9035450602694db7aa7dde0fd1fc8125f985aa4d5e0d74ff7cb3",
+          "sha256": "f5f817f6f20098d8888a0e07e61d84635a6b433ac08aea2894cdcf0f5cc3fc9b",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.DemoScenesAndDotNetTestAsmdefContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnityDemoAndManualSmokeContractsTests.cs",
-          "sha256": "246de7fdbd1f9035450602694db7aa7dde0fd1fc8125f985aa4d5e0d74ff7cb3",
+          "sha256": "f5f817f6f20098d8888a0e07e61d84635a6b433ac08aea2894cdcf0f5cc3fc9b",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.OverlaySmokeAndMissingHookGuardContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnityDemoAndManualSmokeContractsTests.cs",
-          "sha256": "246de7fdbd1f9035450602694db7aa7dde0fd1fc8125f985aa4d5e0d74ff7cb3",
+          "sha256": "f5f817f6f20098d8888a0e07e61d84635a6b433ac08aea2894cdcf0f5cc3fc9b",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.ManualProbeCounterAndContextContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnityDemoAndManualSmokeContractsTests.cs",
-          "sha256": "246de7fdbd1f9035450602694db7aa7dde0fd1fc8125f985aa4d5e0d74ff7cb3",
+          "sha256": "f5f817f6f20098d8888a0e07e61d84635a6b433ac08aea2894cdcf0f5cc3fc9b",
           "lane": "sdk-xunit"
         }
       ]
