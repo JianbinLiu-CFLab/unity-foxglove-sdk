@@ -366,6 +366,7 @@ print('OK')
                         UseShellExecute = false,
                         CreateNoWindow = true,
                     };
+                    psi.ArgumentList.Add("-I");
                     psi.ArgumentList.Add("-c");
                     psi.ArgumentList.Add(code);
                     foreach (var path in scriptPaths)
