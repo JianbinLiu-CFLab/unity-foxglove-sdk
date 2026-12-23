@@ -13,33 +13,25 @@ Git tracks only this README. Everything else in this folder is ignored.
 | ROS 2 bag folder with `.mcap` | Use it as is |
 | ROS 2 bag folder with `.db3` | Convert it to `.mcap` with the official `ros2 bag convert` command |
 
-Put bags directly in this folder. Do not add `raw/` or `ros2/` subfolders:
+Keep the original files and the converted bags apart. Create the folders you
+need:
 
 ```text
 datasets/
   README.md
-  <name>.bag          # your ROS 1 bag
-  <name>_15s/         # converted 15-second clip (.mcap + metadata.yaml)
-  <name>/             # full converted bag, or your own ROS 2 bag folder
+  rosbag1/
+    <name>.bag        # your ROS 1 bags
+  mcap/
+    <name>_15s/       # converted 15-second clip (.mcap + metadata.yaml)
+    <name>/           # full converted bag, or your own ROS 2 bag folder
 ```
 
 The original `.bag` file is only read, never changed.
 
 ## Convert a ROS 1 Bag
 
-Follow `Tools/ros2_datasets/README.md` to set up the converter, then run these
-commands from the repository root:
-
-```powershell
-# 1. Check the bag. This writes no bag files.
-python Tools/ros2_datasets/convert_bag.py --src <name>.bag --dry-run
-
-# 2. Convert a short clip and check it before converting everything.
-python Tools/ros2_datasets/convert_bag.py --src <name>.bag --duration-sec 15
-
-# 3. Convert the full bag.
-python Tools/ros2_datasets/convert_bag.py --src <name>.bag
-```
+Follow the [step-by-step guide](../Tools/ros2_datasets/README.md). It covers the
+setup, the conversion, and playback in RViz2.
 
 The converter finds topics by message type, so topic names do not matter:
 
