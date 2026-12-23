@@ -8169,7 +8169,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "8f1d777288338de70b277e21edf5986eaca67e2575fdfd88c2902272eb3d7eef",
-      "head_signature": "2fc37a2232210d1cba5175d4d17c72d86b45907934b3ae794d410f4a06130f55",
+      "head_signature": "7a0806a7c0ba1dbc5fa9df98f976e23ca0d83e6f9bd3e87f2eaae88f85148b3e",
       "reason": "Update harness signature for UnityDemoRuntimeScriptTests.cs after retiring 43 Class C checks in Plan 230-P30.",
       "replacement": "UnityDemoAndManualSmokeContractsTests"
     },
@@ -12214,7 +12214,7 @@
       "validation_flag": "",
       "class": "A",
       "base_signature": "2c00d91dc03e1a56a57dbb428d4a42c12352e300181e8639c6e1ce73e68c759d",
-      "head_signature": "d912a9b081c846a55f187127c61bf3e7a457d872ae462390a4d89d495ff195a9",
+      "head_signature": "4cf676bb1bcfb46caa3d149628052900f3b037de32c8e41efa902f8b3945d946",
       "reason": "Retain all 13 Class A negative assertions in UnityDemoRuntimeScriptTests.cs while scoping IsAvailable negative checks via Roslyn AST and updating enclosing-context signatures.",
       "replacement": "UnityDemoAndManualSmokeContractsTests"
     }
