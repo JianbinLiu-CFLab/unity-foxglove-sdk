@@ -20,7 +20,7 @@ Other tools already cover the common cases:
 
 | What you want | Tool |
 | --- | --- |
-| Look into a `.bag`, `.db3` or `.mcap` file without installing anything | [BAGEL](https://github.com/Hussain004/BAGEL), an open-source viewer that runs in the browser |
+| Look into a `.bag`, `.db3` or `.mcap` file without ROS | BAGEL on your own computer, see [View a Bag With BAGEL](#view-a-bag-with-bagel) |
 | Convert between `.bag`, `.db3` and `.mcap` | `rosbags-convert`, see [Convert Between Bag Formats](#convert-between-bag-formats) |
 | Show Livox `CustomMsg` clouds in RViz2, store images as JPEG, cut a short clip, or check a bag for Unity | `convert_bag.py` |
 
@@ -200,6 +200,40 @@ publishes the data. Without `--loop`, it stops at the end of the bag. Add
 - Use `--domain-id <N>` to separate the playback from other ROS 2 programs on
   the same network. Set the same `ROS_DOMAIN_ID` for the programs that listen.
 - If Jazzy is installed elsewhere, add `--ros2-root <path>`.
+
+## View a Bag With BAGEL
+
+[BAGEL](https://github.com/Hussain004/BAGEL) is an open-source viewer that shows
+point clouds, images and plots in the browser. Run it on your own computer. Do
+not use its public website for sensitive recordings: the site can change at any
+time, while a local copy stays at the version you installed.
+
+You need Git and [Node.js](https://nodejs.org) 22. Install it once from the
+repository root; this needs internet access:
+
+```powershell
+git clone https://github.com/Hussain004/BAGEL.git build/bagel
+cd build/bagel
+git checkout 6de69d22de12d8419f7ef7803b4a75a3a6ed1dde
+corepack pnpm@11 install --frozen-lockfile
+```
+
+Start it from `build/bagel`, open <http://localhost:5173> and drag a bag onto the
+page. Stop it with Ctrl+C.
+
+```powershell
+corepack pnpm@11 dev
+```
+
+To keep a recording private:
+
+- Leave the map under GPS tracks off, which is the default. It loads map images
+  from OpenStreetMap, which reveals where the recording was made.
+- Open local files only. BAGEL connects to any bag URL or robot address you enter.
+
+BAGEL is a viewer, not a full converter. Its **Edit** button cuts the time range,
+drops topics and always saves a single `.mcap` file. A `.bag` file saved this way
+still holds ROS 1 messages, so use the converters on this page for RViz2.
 
 ## Convert Between Bag Formats
 
