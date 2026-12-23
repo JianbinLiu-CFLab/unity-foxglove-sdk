@@ -8213,10 +8213,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxgloveManagerStateDecompositionTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "a4afeaec0d2c57c2cf9001a4749dbf04a491aba6c60e043cfacc3fe6e641fb88",
-      "head_signature": "0075a3c5379517b35d592856c448712494d11c75ef7cd1ed0e342c1a73623788",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "0075a3c5379517b35d592856c448712494d11c75ef7cd1ed0e342c1a73623788",
+      "head_signature": "4ee8acf6aa6d5160694742a59456133cf3eafecc52615fe60f86b68c337ef6ef",
+      "reason": "Update harness signature for FoxgloveManagerStateDecompositionTests.cs after retiring 71 Class C checks in Plan 230-P28.",
+      "replacement": "ManagerStateDecompositionContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunEncodingInspectorTests.cs",
@@ -12096,6 +12096,47 @@
       "head_signature": "0b802c44fac6295a5d2d265351d8de87bc4b3585249fdb39253861009052a055",
       "reason": "Retain all 3 Class A assertions in Phase106Validation.cs while updating enclosing-context signatures after retiring sibling Class C operand.",
       "replacement": "R2fuStandaloneAcceptanceComponentContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxgloveManagerStateDecompositionTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "0e1a891858569a67d4b154006095b215faece8bae4e610d1c21a4ebd790c21bb",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 71 Class C checks from FoxgloveManagerStateDecompositionTests.cs to ManagerStateDecompositionContractsTests (Roslyn AST and YAML MonoImporter meta checks) while preserving all 20 Class A negative checks and all 4 behavioral state tests.",
+      "replacement": "ManagerStateDecompositionContractsTests",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ServerResourcePartialsKeepSeparateOwnership",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
+          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ManagerWiresCaptureAndRetryStateBoundaries",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
+          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.RecordingRuntimeStatePreservesSerializedFieldLayout",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
+          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ReplayRuntimeStatePreservesSerializedFieldLayout",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
+          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.StatisticsRuntimeStatePreservesSerializedFieldLayout",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerStateDecompositionContractsTests.cs",
+          "sha256": "f6e4710e9ec70ab4a77f2720a3feb684e08687313945b3931f549c439d252dfc",
+          "lane": "sdk-xunit"
+        }
+      ]
     }
   ],
   "required_behavior_runs": {
@@ -12708,7 +12749,12 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.SampleDemosAndBridgeControllerKeepCaches",
       "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.OpenH264ProbeReusesBuffersAndKeepsSidecarCopy",
       "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.PythonToolingAndSmokeScriptsKeepOptimizationContracts",
-      "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.NativeProbesAndCursorBridgeExtensionContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.SampleToolingAndExtensionContractsTests.NativeProbesAndCursorBridgeExtensionContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ServerResourcePartialsKeepSeparateOwnership",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ManagerWiresCaptureAndRetryStateBoundaries",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.RecordingRuntimeStatePreservesSerializedFieldLayout",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.ReplayRuntimeStatePreservesSerializedFieldLayout",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ManagerStateDecompositionContractsTests.StatisticsRuntimeStatePreservesSerializedFieldLayout"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
