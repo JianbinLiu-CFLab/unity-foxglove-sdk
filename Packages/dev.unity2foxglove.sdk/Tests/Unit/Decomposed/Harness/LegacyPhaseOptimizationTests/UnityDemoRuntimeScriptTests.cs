@@ -118,11 +118,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     "UNITY_EDITOR",
                     "UNITY_EDITOR_WIN",
                     "UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetRoot();
-            var isAvailableProp = isAvailableRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>()
-                .First(p => p.Identifier.ValueText == "IsAvailable");
-            var isAvailableText = isAvailableProp.ToFullString();
-            Assert.DoesNotContain("TryEnsureReady()", isAvailableText, StringComparison.Ordinal);
-            Assert.DoesNotContain("AddComponent<ROS2UnityComponent>()", isAvailableText, StringComparison.Ordinal);
+            foreach (var name in new[] { "IsAvailable", "Status", "StatusMessage" })
+            {
+                var getterText = isAvailableRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>()
+                    .First(p => p.Identifier.ValueText == name)
+                    .ToFullString();
+                Assert.DoesNotContain("TryEnsureReady()", getterText, StringComparison.Ordinal);
+                Assert.DoesNotContain("AddComponent<ROS2UnityComponent>()", getterText, StringComparison.Ordinal);
+            }
         }
 
         [Fact]
