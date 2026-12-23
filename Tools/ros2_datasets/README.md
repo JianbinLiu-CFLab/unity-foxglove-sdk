@@ -1,55 +1,132 @@
 # ROS 2 Dataset Tools
 
-Convert recorded ROS 1 bags for ROS 2 Jazzy, and play them as if the sensors
-were online.
+RViz2 for ROS 2 cannot open a ROS 1 `.bag` file. These tools convert the file
+once and then play it as if the sensors were online:
 
-- `convert_bag.py` turns a ROS 1 `.bag` file into a ROS 2 bag with MCAP storage.
-  It does not need a ROS installation.
-- `play_and_rviz.py` plays a ROS 2 bag with the Windows Jazzy runtime and can
-  open RViz2. It needs only Python and `ros2-windows/ros2_jazzy`.
+```text
+rosbag1/drive.bag  ->  convert_bag.py  ->  mcap/drive_15s/  ->  play_and_rviz.py  ->  RViz2 or Unity
+```
 
-Bags belong in the [datasets folder](../../datasets/README.md).
+| Tool | What it does | What it needs |
+| --- | --- | --- |
+| `convert_bag.py` | Turns a ROS 1 `.bag` file into a ROS 2 bag with MCAP storage | Python with a few packages, no ROS |
+| `play_and_rviz.py` | Plays a ROS 2 bag and can open RViz2 | ROS 2 Jazzy for Windows |
 
-## Set Up the Converter
+If you already have a ROS 2 bag, skip the conversion and go to [Play](#play).
 
-Use Python 3.12 or newer. Run this once from the repository root:
+## Set Up Once
+
+Run all commands in PowerShell from the repository root, the folder that contains
+`Tools` and `datasets`.
+
+**1. Create a Python environment for the converter.** Use Python 3.12 or newer.
 
 ```powershell
 python -m venv build/ros2-datasets-venv
 build/ros2-datasets-venv/Scripts/python.exe -m pip install -r Tools/ros2_datasets/requirements.txt
 ```
 
-Use the Python of this environment for `convert_bag.py`:
+This is your normal Python in a separate folder, so the packages do not change
+your other projects. The Python that comes with ROS 2 Jazzy does not work here,
+because it lacks packages that the converter needs.
+
+**2. Install ROS 2 Jazzy and link it.** Download and extract the Jazzy archive as
+described in [ros2-windows](../../ros2-windows/README.md), so that
+`C:\ros2_jazzy\ros2-windows` exists. Then create the link that the player looks
+for. It copies nothing:
+
+```powershell
+New-Item -ItemType Junction -Path ros2-windows/ros2_jazzy -Target C:\ros2_jazzy\ros2-windows
+```
+
+**3. Copy your `.bag` file into `datasets/rosbag1`.** Create the folder if it is
+missing. The examples below use `datasets/rosbag1/drive.bag`. Replace `drive`
+with the name of your file. The [datasets README](../../datasets/README.md)
+explains the folder.
+
+## Convert and Watch a Bag
+
+**1. Activate the environment.** Do this in every new PowerShell window. The
+prompt then starts with `(ros2-datasets-venv)`, and `python` means the Python
+from the setup.
 
 ```powershell
 build/ros2-datasets-venv/Scripts/Activate.ps1
 ```
 
-Do not use the Python that comes with ROS 2 Jazzy; it lacks packages that the
-converter needs.
+**2. Convert the first 15 seconds.** `--src` is the file to read and `--dst` is
+the folder to write, both inside `datasets`.
+
+```powershell
+python Tools/ros2_datasets/convert_bag.py --src rosbag1/drive.bag --dst mcap/drive_15s --duration-sec 15
+```
+
+The tool lists the topics and warnings. The last line, `Wrote ...`, shows where
+the result is:
+
+```text
+datasets/mcap/drive_15s/
+  drive_15s.mcap      # the sensor data
+  metadata.yaml       # topics, message counts and times
+```
+
+If the bag has camera images that you want to see in RViz2, add
+`--keep-raw-image`. Images are stored as JPEG by default, and RViz2 on Windows
+cannot show those.
+
+**3. Check the result without playing it.** The topics and message counts should
+match the list from step 2.
+
+```powershell
+python Tools/ros2_datasets/play_and_rviz.py --bag mcap/drive_15s --info-only
+```
+
+**4. Play it in RViz2.** `--bag` is the folder from step 2.
+
+```powershell
+python Tools/ros2_datasets/play_and_rviz.py --bag mcap/drive_15s --rviz --loop
+```
+
+RViz2 opens with every point cloud and raw image topic of the bag, and
+`Global Status: Ok` on the left. Drag with the left mouse button to rotate and
+use the wheel to zoom. To stop, press `Ctrl+C` in PowerShell and close RViz2.
+
+**5. Convert the full bag** when the clip looks right.
+
+```powershell
+python Tools/ros2_datasets/convert_bag.py --src rosbag1/drive.bag --dst mcap/drive
+```
+
+### If Something Goes Wrong
+
+| Message | What to do |
+| --- | --- |
+| `No module named 'rosbags'` | Activate the environment (step 1) |
+| `Activate.ps1 cannot be loaded` | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then activate again. It applies only to this window |
+| `Invalid ROS2 root` | Create the link from setup step 2, or add `--ros2-root <path>` |
+| `... does not exist` | Check the path. If `U2F_DATASET_ROOT` is set, the tools look there and not in `datasets` |
+| `... already exists; add --overwrite` | The bag was converted before. Play it, or add `--overwrite` to convert it again |
 
 ## Convert
 
-```powershell
-python Tools/ros2_datasets/convert_bag.py --src <name>.bag --dry-run
-python Tools/ros2_datasets/convert_bag.py --src <name>.bag --duration-sec 15
-python Tools/ros2_datasets/convert_bag.py --src <name>.bag
-```
+To find problems before a long conversion, use `--dry-run`. It converts every
+message without writing a bag:
 
-The dry run converts every message without writing a bag, so it finds problems
-that would stop the real conversion. The other commands write `<name>_15s/` and
-`<name>/`.
+```powershell
+python Tools/ros2_datasets/convert_bag.py --src rosbag1/<name>.bag --dry-run
+```
 
 Useful options:
 
 | Option | Effect |
 | --- | --- |
+| `--duration-sec <N>` | Convert only the first N seconds |
 | `--topics /a /b` | Convert only these topics |
 | `--topic-remap /old=/new` | Rename a topic; repeat it for more topics |
 | `--keep-raw-image` | Also write the uncompressed images, for example to view them in RViz2 |
 | `--camera-frame-id <frame>` | Set the `frame_id` of images that have none |
 | `--drop-zero-points` | Remove empty and invalid Livox points |
-| `--dst <folder>` | Choose the output folder |
+| `--dst <folder>` | Choose the output folder. Without it, the result is `datasets/<name>/`, or `datasets/<name>_<N>s/` for a clip |
 | `--overwrite` | Replace an existing converted bag |
 | `--report-json <file>.json` | Save message counts, frames, and warnings |
 
@@ -91,14 +168,15 @@ describes the first one.
 ## Play
 
 ```powershell
-python Tools/ros2_datasets/play_and_rviz.py --bag <name>_15s --info-only
-python Tools/ros2_datasets/play_and_rviz.py --bag <name>_15s --rviz --loop
+python Tools/ros2_datasets/play_and_rviz.py --bag mcap/<name> --rviz --loop
 ```
 
-RViz2 opens with transforms and every point cloud and raw image topic of the
-bag. The Windows Jazzy runtime cannot show JPEG or IMU topics; check those with
-`ros2 topic hz <topic>`.
+`--bag` is a ROS 2 bag folder in `datasets`. Without `--rviz`, the tool only
+publishes the data. Without `--loop`, it stops at the end of the bag. Add
+`--rate 0.5` to play at half speed.
 
+- RViz2 on Windows cannot show JPEG or IMU topics; check those with
+  `ros2 topic hz <topic>`.
 - RViz2 warns "No tf data" when a bag has no transforms. During playback of such
   a bag with `--rviz`, the tool publishes one static transform from the fixed
   frame to `<fixed frame>_rviz` on `/tf_static`.
