@@ -72,7 +72,7 @@ class GooeyWindowTests(unittest.TestCase):
         from gooey import GooeyParser
         from gooey.python_bindings import config_generator
 
-        roots = ["C:\\ros2_humble\\ros2-windows", "C:\\ros2_jazzy\\ros2-windows"]
+        roots = ["D:\\humble", "D:\\jazzy"]
         with (
             mock.patch.object(gui, "PLAYBACK", True),
             mock.patch.object(gui, "installed_ros2", return_value=roots),
