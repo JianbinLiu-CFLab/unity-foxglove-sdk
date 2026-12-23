@@ -51,19 +51,27 @@ Useful options:
 | `--drop-zero-points` | Remove empty and invalid Livox points |
 | `--dst <folder>` | Choose the output folder |
 | `--overwrite` | Replace an existing converted bag |
-| `--report-json <file>` | Save message counts, frames, and warnings |
+| `--report-json <file>.json` | Save message counts, frames, and warnings |
 
 What the converter keeps and changes:
 
 - Message headers, values, and recording times stay the same. Messages are
   written in recording order.
+- A leading `/` is removed from frame names, because ROS 2 transforms reject it.
 - Static transforms on `/tf_static` are always kept, also with
   `--duration-sec`, and reach programs that start late.
 - Livox points keep all their data in a 24-byte layout: `x`, `y`, `z`,
   `intensity`, `t` (time offset in nanoseconds), `reflectivity`, `tag`, `line`.
 - Topics with other message types are skipped and listed.
 
+A bag that is replaced with `--overwrite` is first moved to `.<name>.old`. It is
+deleted after the new bag is in place. If a run is stopped in between, the next
+run keeps that folder and tells you what to do with it.
+
 ### Warnings
+
+Every message is checked. A warning shows how many messages are affected and
+describes the first one.
 
 | ID | Meaning |
 | --- | --- |
@@ -87,6 +95,8 @@ bag. The Windows Jazzy runtime cannot show JPEG or IMU topics; check those with
 - RViz2 warns "No tf data" when a bag has no transforms. During playback of such
   a bag with `--rviz`, the tool publishes one static transform from the fixed
   frame to `<fixed frame>_rviz` on `/tf_static`.
+- With `--rviz --loop`, the tool also publishes the bag time on `/clock`. RViz2
+  uses it to drop old transforms when a new pass starts.
 - Your own ROS 2 bags do not store a frame for RViz2. Add
   `--fixed-frame <frame_id>`.
 - To send data to Unity, add `--rmw rmw_fastrtps_cpp`. Start Play Mode first, or

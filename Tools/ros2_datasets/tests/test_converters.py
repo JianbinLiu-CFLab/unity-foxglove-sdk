@@ -184,6 +184,38 @@ class PreflightTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.ids(message), {"POINTCLOUD2_INBOUND_INCOMPATIBLE": "WARN"})
 
+    def test_unity_limits_are_exact(self):
+        def cloud(height=1, width=1, padding=0, names=("x",)):
+            message = bags.cloud()
+            field = type(message.fields[0])
+            message.fields = [field(name=n, offset=0, datatype=2, count=1) for n in names]
+            message.height, message.width, message.point_step = height, width, 1
+            message.row_step = width + padding
+            message.data = np.zeros(height * message.row_step, np.uint8)
+            return message
+
+        rows = 1_048_576
+        frame = 4 * 1024 * 1024
+        cases = {
+            "field count": (cloud(names=["f"] * 128), cloud(names=["f"] * 129)),
+            "name bytes": (cloud(names=["\u00e9" * 128]), cloud(names=["\u00e9" * 128 + "a"])),
+            "all field data": (
+                cloud(names=["n" * 240] * 64),
+                cloud(names=["n" * 240] * 63 + ["n" * 241]),
+            ),
+            "padded rows": (cloud(height=rows, padding=1), cloud(height=rows + 1, padding=1)),
+            "frame bytes": (cloud(width=frame), cloud(width=frame + 1)),
+        }
+        for name, (allowed, rejected) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.ids(allowed), {})
+                self.assertEqual(self.ids(rejected), {"POINTCLOUD2_INBOUND_INCOMPATIBLE": "WARN"})
+        self.assertEqual(self.ids(cloud(height=rows + 1)), {}, "only padded rows are limited")
+
+    def test_a_cloud_before_1970_is_rejected_by_unity(self):
+        self.assertIn("POINTCLOUD2_INBOUND_INCOMPATIBLE", self.ids(bags.cloud(sec=-1)))
+        self.assertNotIn("POINTCLOUD2_INBOUND_INCOMPATIBLE", self.ids(bags.cloud(sec=0)))
+
 
 if __name__ == "__main__":
     unittest.main()

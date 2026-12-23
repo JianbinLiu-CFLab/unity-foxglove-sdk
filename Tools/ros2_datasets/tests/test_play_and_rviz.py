@@ -112,7 +112,8 @@ class PlaybackTests(unittest.TestCase):
         def stop(process):
             self.events.append(("stop", process.command, None))
 
-        def rviz(ros2_root, config, env, *_args, **_kwargs):
+        def rviz(ros2_root, config, env, *_args, extra_args=(), **_kwargs):
+            self.rviz_args = list(extra_args)
             self.events.append(("rviz", json.loads(config.read_text(encoding="utf-8")), env))
 
         with (
@@ -177,6 +178,21 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual(frame[1][3:5], ["--frame-id", "os_sensor"])
         self.assertIs(frame[2], play[2])
         self.assertEqual(stop[:2], ("stop", frame[1]))
+
+    def test_looping_with_rviz_uses_bag_time_so_that_old_transforms_are_dropped(self):
+        self.add_transform_topic()
+        self.run_tool("--bag", "drive", "--rviz", "--loop")
+        self.assertIn("--clock", self.events[-1][1])
+        self.assertEqual(self.rviz_args, ["--ros-args", "-p", "use_sim_time:=true"])
+        self.run_tool("--bag", "drive", "--rviz")
+        self.assertNotIn("--clock", self.events[-1][1])
+        self.assertEqual(self.rviz_args, [])
+
+    def test_the_view_fits_any_publisher_when_qos_is_overridden(self):
+        overrides = self.root / "qos.yaml"
+        overrides.write_text("{}")
+        self.run_tool("--bag", "drive", "--rviz", "--qos-profile-overrides-path", str(overrides))
+        self.assertEqual(displays(self.events[0][1], "Image"), {"/cam": "Best Effort"})
 
     def test_no_transform_is_published_without_a_generated_view(self):
         view = self.root / "own.rviz"

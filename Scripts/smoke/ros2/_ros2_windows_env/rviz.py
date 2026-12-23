@@ -40,6 +40,7 @@ def launch_rviz(
     window_wait_seconds: float = 0.0,
     stdout_log_path: pathlib.Path | None = None,
     owned_processes: list[subprocess.Popen] | None = None,
+    extra_args: tuple[str, ...] = (),
 ) -> subprocess.Popen:
     """Launch RViz2 with the supplied config and optional visible-window timing."""
 
@@ -98,7 +99,7 @@ def launch_rviz(
     popen_started = time.perf_counter()
     try:
         process = subprocess.Popen(
-            [str(rviz_exe), "-d", str(config)],
+            [str(rviz_exe), "-d", str(config), *extra_args],
             cwd=str(ros2_root),
             env=rviz_env,
             stdout=stdout_target,

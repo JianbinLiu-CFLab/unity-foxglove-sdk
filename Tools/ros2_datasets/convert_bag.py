@@ -55,6 +55,7 @@ class Topic:
     messages: int = 0
     frame_ids: set[str] = field(default_factory=set)
     jpeg_check: dict | None = None
+    findings: dict[str, dict] = field(default_factory=dict)
 
     @property
     def is_static(self) -> bool:
@@ -88,7 +89,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--dry-run", action="store_true", help="check every message without writing a bag"
     )
-    parser.add_argument("--report-json", type=Path, help="write a JSON report to this file")
+    parser.add_argument("--report-json", type=Path, help="write a report to this .json file")
     return parser.parse_args(argv)
 
 
@@ -125,6 +126,8 @@ def select_topics(reader: AnyReader, args: argparse.Namespace) -> tuple[list[Top
         if msgtype == IMAGE:
             outputs = {target + args.compressed_suffix: COMPRESSED_IMAGE}
             if args.keep_raw_image:
+                if target in outputs:
+                    raise ConversionError("--keep-raw-image needs a non-empty --compressed-suffix")
                 outputs[target] = IMAGE
         else:
             outputs = {target: CLOUD if msgtype in LIVOX else msgtype}
@@ -184,6 +187,14 @@ def static_transform_qos(depth: int) -> Qos:
     )
 
 
+def ros2_frame(name: str, report: dict) -> str:
+    """Remove leading slashes: ROS 2 transforms reject such names."""
+    stripped = name.lstrip("/")
+    if stripped != name:
+        report["renamed_frames"][name] = stripped
+    return stripped
+
+
 def convert_message(
     reader: AnyReader, topic: Topic, bag_time: int, raw: bytes, args: argparse.Namespace, report: dict
 ) -> dict[str, object]:
@@ -197,6 +208,8 @@ def convert_message(
     if topic.msgtype == TRANSFORMS:
         for transform in message.transforms:
             report["normalized_stamps"] += converters.normalize_stamp(transform.header)
+            transform.header.frame_id = ros2_frame(transform.header.frame_id, report)
+            transform.child_frame_id = ros2_frame(transform.child_frame_id, report)
             edge = [transform.header.frame_id, transform.child_frame_id]
             if topic.is_static and edge not in report["static_transforms"]:
                 report["static_transforms"].append(edge)
@@ -206,11 +219,12 @@ def convert_message(
     report["normalized_stamps"] += converters.normalize_stamp(header)
     if topic.msgtype == IMAGE and args.camera_frame_id and not header.frame_id:
         header.frame_id = args.camera_frame_id
+    header.frame_id = ros2_frame(header.frame_id, report)
     topic.frame_ids.add(header.frame_id)
-    if topic.messages == 1:
-        report["preflight_warnings"] += converters.preflight(topic.name, bag_time, message)
-        if message.__msgtype__ == CLOUD:
-            report["fixed_frame"] = report["fixed_frame"] or header.frame_id
+    for finding in converters.preflight(topic.name, bag_time, message):
+        topic.findings.setdefault(finding["id"], {**finding, "messages": 0})["messages"] += 1
+    if message.__msgtype__ == CLOUD:
+        report["fixed_frame"] = report["fixed_frame"] or header.frame_id
     if topic.msgtype != IMAGE:
         return dict.fromkeys(topic.outputs, message)
 
@@ -256,8 +270,33 @@ def convert(
         writer.set_custom_data("fixed_frame", report["fixed_frame"])
 
 
+def partial_folder(output: Path) -> Path:
+    """Holds only new data, so it can always be deleted."""
+    return output.with_name(f".{output.name}.partial")
+
+
+def backup_folder(output: Path) -> Path:
+    """Holds the old bag while it is replaced; deleted only after the new bag is in place."""
+    return output.with_name(f".{output.name}.old")
+
+
+def check_report_path(report: Path, output: Path) -> None:
+    """Keep the report away from recordings and converted bags."""
+    if report.suffix.lower() != ".json":
+        raise ConversionError(f"--report-json needs a .json file, got {report}")
+    for folder in (output, partial_folder(output), backup_folder(output)):
+        if report.is_relative_to(folder):
+            raise ConversionError(f"--report-json cannot write into {folder}")
+
+
 def check_output(output: Path, overwrite: bool) -> None:
     """Refuse to replace anything except a converted bag, and only when asked to."""
+    backup = backup_folder(output)
+    if backup.exists():
+        raise ConversionError(
+            f"{backup} is the old bag of an interrupted run; "
+            f"rename it to {output.name} if that is missing, or delete it"
+        )
     if not output.exists():
         return
     if not overwrite:
@@ -269,27 +308,41 @@ def check_output(output: Path, overwrite: bool) -> None:
         raise ConversionError(f"{output} is not a converted bag, so it is not replaced")
 
 
+def restore(backup: Path, output: Path, cause: OSError) -> None:
+    if not backup.exists():
+        return
+    try:
+        backup.rename(output)
+    except OSError as error:
+        raise ConversionError(
+            f"{cause}; the old bag is safe in {backup}, rename it to {output.name}"
+        ) from error
+
+
 def write_bag(
     reader: AnyReader, topics: list[Topic], args: argparse.Namespace, report: dict, output: Path
 ) -> None:
     """Write next to the output first, so a failure never leaves or destroys a bag."""
-    partial = output.with_name(f".{output.name}.partial")
+    partial, backup = partial_folder(output), backup_folder(output)
     shutil.rmtree(partial, ignore_errors=True)
     try:
         with Writer(partial / output.name, version=9, storage_plugin=StoragePlugin.MCAP) as writer:
             convert(reader, topics, args, report, writer)
+        # The folder may have changed during a long conversion.
+        check_output(output, args.overwrite)
         # Moving fails without damage when the old bag is in use; deleting would not.
-        old = partial / f"{output.name}.old"
         if output.exists():
-            output.rename(old)
+            output.rename(backup)
         try:
             (partial / output.name).rename(output)
-        except OSError:
-            if old.exists():
-                old.rename(output)
+        except OSError as error:
+            restore(backup, output, error)
             raise
     finally:
         shutil.rmtree(partial, ignore_errors=True)
+    shutil.rmtree(backup, ignore_errors=True)
+    if backup.exists():
+        print(f"{LOG_PREFIX} The new bag is complete, but delete the old one yourself: {backup}")
 
 
 def finish_report(report: dict, topics: list[Topic]) -> None:
@@ -305,6 +358,11 @@ def finish_report(report: dict, topics: list[Topic]) -> None:
         for topic in topics
         for output, msgtype in topic.outputs.items()
     ]
+    report["preflight_warnings"] = [
+        {**finding, "topic_messages": topic.messages}
+        for topic in topics
+        for finding in topic.findings.values()
+    ]
     report["jpeg_checks"] = [
         {"topic": next(iter(topic.outputs)), **topic.jpeg_check} for topic in topics if topic.jpeg_check
     ]
@@ -319,10 +377,15 @@ def print_summary(report: dict) -> None:
         )
     for parent, child in report["static_transforms"]:
         print(f"  static transform: {parent} -> {child}")
+    for old, new in report["renamed_frames"].items():
+        print(f"  frame {old!r} is written as {new!r}")
     for topic in report["skipped_topics"]:
         print(f"  skipped: {topic['topic']}  {topic['type']} is not supported")
     for warning in report["preflight_warnings"]:
-        print(f"  {warning['level']} {warning['id']} {warning['topic']}: {warning['detail']}")
+        print(
+            f"  {warning['level']} {warning['id']} {warning['topic']}: {warning['detail']} "
+            f"({warning['messages']} of {warning['topic_messages']} messages)"
+        )
 
 
 def run(args: argparse.Namespace) -> None:
@@ -338,6 +401,8 @@ def run(args: argparse.Namespace) -> None:
         raise ConversionError("--duration-sec must be a positive number")
     suffix = "" if args.duration_sec is None else f"_{args.duration_sec:g}s"
     output = resolve_dataset(args.dst or source.stem + suffix, args.dataset_root)
+    if args.report_json:
+        check_report_path(args.report_json.resolve(), output)
     if not args.dry_run:
         check_output(output, args.overwrite)
 
@@ -347,8 +412,8 @@ def run(args: argparse.Namespace) -> None:
         "duration_sec": args.duration_sec,
         "fixed_frame": "",
         "normalized_stamps": 0,
+        "renamed_frames": {},
         "static_transforms": [],
-        "preflight_warnings": [],
     }
     print(f"{LOG_PREFIX} Reading {source}")
     try:

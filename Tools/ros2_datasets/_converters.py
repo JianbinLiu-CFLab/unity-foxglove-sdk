@@ -18,7 +18,12 @@ IMU = "sensor_msgs/msg/Imu"
 
 NANOSECONDS = 10**9
 CLOCK_OFFSET_LIMIT = 86_400 * NANOSECONDS
+# Limits of the Unity PointCloud2 bridge and its PointCloud2InboundMapper.
 UNITY_MAX_FRAME_BYTES = 4 * 1024 * 1024
+UNITY_MAX_FIELDS = 128
+UNITY_MAX_FIELD_NAME_BYTES = 256
+UNITY_MAX_FIELD_METADATA_BYTES = 16 * 1024
+UNITY_MAX_PADDED_ROWS = 1_048_576
 
 JAZZY = get_typestore(Stores.ROS2_JAZZY)
 _TYPES = JAZZY.types
@@ -184,7 +189,16 @@ def preflight(topic: str, bag_time: int, message) -> list[dict[str, str]]:
 
 def _unity_cloud_problem(cloud) -> str | None:
     """Return the first rule of the Unity PointCloud2 bridge that this cloud breaks."""
+    if len(cloud.fields) > UNITY_MAX_FIELDS:
+        return f"{len(cloud.fields)} fields exceed the limit of {UNITY_MAX_FIELDS}"
+    metadata_bytes = 0
     for field in cloud.fields:
+        name_bytes = len(field.name.encode())
+        if name_bytes > UNITY_MAX_FIELD_NAME_BYTES:
+            return f"a field name has more than {UNITY_MAX_FIELD_NAME_BYTES} bytes"
+        metadata_bytes += name_bytes + 16
+        if metadata_bytes > UNITY_MAX_FIELD_METADATA_BYTES:
+            return f"field descriptions exceed {UNITY_MAX_FIELD_METADATA_BYTES} bytes"
         if field.count != 1:
             return f"field {field.name!r} has count {field.count}"
         width = _FIELD_WIDTHS.get(field.datatype)
@@ -198,8 +212,12 @@ def _unity_cloud_problem(cloud) -> str | None:
         return "cloud is empty"
     if cloud.row_step < cloud.width * cloud.point_step:
         return "row_step is smaller than width * point_step"
+    if cloud.row_step > cloud.width * cloud.point_step and cloud.height > UNITY_MAX_PADDED_ROWS:
+        return f"{cloud.height} padded rows exceed the limit of {UNITY_MAX_PADDED_ROWS}"
     if len(cloud.data) != cloud.height * cloud.row_step:
         return "data length is not height * row_step"
     if len(cloud.data) > UNITY_MAX_FRAME_BYTES:
         return f"{len(cloud.data)} bytes exceed the default 4 MiB frame limit"
+    if cloud.header.stamp.sec < 0:
+        return "header.stamp is negative"
     return None

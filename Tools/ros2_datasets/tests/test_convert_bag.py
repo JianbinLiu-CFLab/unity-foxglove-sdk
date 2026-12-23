@@ -121,6 +121,28 @@ class ContentTests(ConvertBagTestCase):
         self.assertEqual(topics["/lidar"][0][1].header.stamp.nanosec, 3)
         self.assertEqual(self.report["normalized_stamps"], 3)
 
+    def test_leading_slashes_are_removed_from_frame_names_everywhere(self):
+        topics = self.convert(
+            [
+                ("/tf_static", 0.0, bags.static_transform("/map", "/lidar")),
+                ("/points", 0.0, bags.cloud(frame_id="/lidar")),
+                ("/cam", 0.0, bags.image(bags.red(), "rgb8", frame_id="")),
+                ("/imu", 0.0, bags.imu(frame_id="imu/link")),
+            ],
+            *("--camera-frame-id", "/camera"),
+        )
+        transform = topics["/tf_static"][0][1].transforms[0]
+        self.assertEqual((transform.header.frame_id, transform.child_frame_id), ("map", "lidar"))
+        self.assertEqual(topics["/points"][0][1].header.frame_id, "lidar")
+        self.assertEqual(topics["/cam/compressed"][0][1].header.frame_id, "camera")
+        self.assertEqual(topics["/imu"][0][1].header.frame_id, "imu/link")
+        self.assertEqual(self.report["fixed_frame"], "lidar")
+        self.assertEqual(self.report["static_transforms"], [["map", "lidar"]])
+        self.assertEqual(
+            self.report["renamed_frames"], {"/map": "map", "/lidar": "lidar", "/camera": "camera"}
+        )
+        self.assertIn("'/lidar'", self.stdout.getvalue())
+
 
 class StaticTransformTests(ConvertBagTestCase):
     def test_duration_is_half_open_and_keeps_every_static_transform(self):
@@ -215,6 +237,13 @@ class TopicSelectionTests(ConvertBagTestCase):
         self.assert_rejected("/cam/compressed.*--topics", "--src", "in.bag")
 
 
+    def test_raw_and_jpeg_images_need_different_topics(self):
+        bags.write_bag(self.root / "in.bag", [("/cam", 0.0, bags.image(bags.red(), "rgb8"))])
+        self.assert_rejected(
+            "--compressed-suffix", "--src", "in.bag", "--keep-raw-image", "--compressed-suffix", ""
+        )
+
+
 class OutputSafetyTests(ConvertBagTestCase):
     def test_failure_keeps_the_previous_output_and_leaves_nothing_behind(self):
         self.convert([("/imu", 0.0, bags.imu(7.0))])
@@ -258,6 +287,48 @@ class OutputSafetyTests(ConvertBagTestCase):
         self.assertEqual(bags.read_bag(self.root / "out")[0][2].angular_velocity.x, 1.0)
         self.assertEqual(self.names(), ["in.bag", "out"])
 
+    def test_the_old_bag_is_kept_when_it_cannot_be_moved_back(self):
+        self.convert([("/imu", 0.0, bags.imu(1.0))])
+        rename = Path.rename
+
+        def fail_after_the_first(path, target):
+            if path.name != "out" or path.parent != self.root.resolve():
+                raise PermissionError("locked by another program")
+            return rename(path, target)
+
+        with mock.patch.object(Path, "rename", fail_after_the_first):
+            self.assert_rejected(r"\.out\.old", "--src", "in.bag", "--dst", "out", "--overwrite")
+        self.assertEqual(self.names(), [".out.old", "in.bag"])
+        # The next run must neither delete the only copy nor hide it behind a new bag.
+        self.assert_rejected(r"\.out\.old", "--src", "in.bag", "--dst", "out", "--overwrite")
+        self.assertEqual(self.names(), [".out.old", "in.bag"])
+        self.assertTrue((self.root / ".out.old" / "metadata.yaml").is_file())
+
+    def test_a_folder_created_during_the_conversion_is_not_replaced(self):
+        bags.write_bag(self.root / "in.bag", [("/imu", 0.0, bags.imu())])
+        convert = convert_bag.convert
+
+        def convert_slowly(*args):
+            convert(*args)
+            (self.root / "out").mkdir()
+            (self.root / "out" / "notes.txt").write_text("mine")
+
+        with mock.patch.object(convert_bag, "convert", convert_slowly):
+            self.assert_rejected("already exists", "--src", "in.bag", "--dst", "out")
+        self.assertEqual((self.root / "out" / "notes.txt").read_text(), "mine")
+
+    def test_the_report_cannot_replace_a_bag(self):
+        self.convert([("/imu", 0.0, bags.imu())])
+        files = [self.root / "in.bag", self.root / "out" / "metadata.yaml", self.root / "out" / "out.mcap"]
+        before = [path.read_bytes() for path in files]
+        for path in (*files, self.root / "out" / "r.json", self.root / ".out.partial" / "r.json"):
+            with self.subTest(path.name):
+                self.assert_rejected(
+                    "--report-json", "--src", "in.bag", "--dst", "out", "--dry-run", "--report-json", str(path)
+                )
+        self.assertEqual([path.read_bytes() for path in files], before)
+        self.assertEqual(self.names(), ["in.bag", "out"])
+
     def test_overwrite_never_deletes_a_folder_that_is_not_a_converted_bag(self):
         bags.write_bag(self.root / "in.bag", [("/imu", 0.0, bags.imu())])
         self.assert_rejected("not a converted bag", "--src", "in.bag", "--dst", ".", "--overwrite")
@@ -282,6 +353,17 @@ class OutputSafetyTests(ConvertBagTestCase):
         topics = {t["output_topic"]: t for t in self.report["topics"]}
         self.assertEqual((topics["/imu"]["messages"], topics["/imu"]["frame_ids"]), (1, ["sensor"]))
         self.assertEqual(topics["/cam/compressed"]["source_topic"], "/cam")
+
+    def test_every_message_is_checked_and_findings_are_counted(self):
+        too_big = bags.cloud(points=350_000)
+        clouds = [bags.cloud(), too_big, bags.cloud(), too_big]
+        bags.write_bag(self.root / "in.bag", [("/points", float(i), c) for i, c in enumerate(clouds)])
+        self.assertEqual(self.run_tool("--src", "in.bag", "--dry-run"), 0)
+        (warning,) = self.report["preflight_warnings"]
+        self.assertEqual(warning["id"], "POINTCLOUD2_INBOUND_INCOMPATIBLE")
+        self.assertEqual((warning["topic"], warning["messages"]), ("/points", 2))
+        self.assertIn("4200000 bytes", warning["detail"])
+        self.assertIn("2 of 4 messages", self.stdout.getvalue())
 
     def test_dry_run_finds_an_unsupported_image(self):
         depth = bags.image(np.zeros((4, 4, 2), np.uint8), "16UC1")

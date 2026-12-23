@@ -25,6 +25,7 @@ import _ros2_windows_env as ros2env
 LOG_PREFIX = "play-dataset"
 VIEW_FOLDER = REPO_ROOT / "build" / "ros2_datasets"
 TRANSFORMS = "tf2_msgs/msg/TFMessage"
+BAG_TIME = ("--ros-args", "-p", "use_sim_time:=true")
 DISPLAYS = {
     "sensor_msgs/msg/PointCloud2": {
         "Class": "rviz_default_plugins/PointCloud2",
@@ -66,7 +67,7 @@ def stored_fixed_frame(metadata: str) -> str:
     return match[1] if match else ""
 
 
-def rviz_config(metadata: str, fixed_frame: str) -> dict:
+def rviz_config(metadata: str, fixed_frame: str, any_qos: bool = False) -> dict:
     """Build a view with TF and every point cloud and raw image topic of the bag."""
     displays = [
         {"Class": "rviz_default_plugins/Grid", "Name": "Grid", "Enabled": True},
@@ -78,7 +79,7 @@ def rviz_config(metadata: str, fixed_frame: str) -> dict:
         if not (name and msgtype and msgtype[1] in DISPLAYS):
             continue
         # A reliable subscriber receives nothing from a best-effort publisher.
-        best_effort = re.search(r"reliability: *(best_effort|2)\b", topic)
+        best_effort = any_qos or re.search(r"reliability: *(best_effort|2)\b", topic)
         displays.append(
             {
                 **DISPLAYS[msgtype[1]],
@@ -114,11 +115,11 @@ def rviz_config(metadata: str, fixed_frame: str) -> dict:
     }
 
 
-def write_view(bag: Path, metadata: str, fixed_frame: str) -> Path:
+def write_view(bag: Path, config: dict) -> Path:
     """Write the generated RViz2 file (RViz2 reads JSON as YAML)."""
     path = VIEW_FOLDER / f"{bag.name}.rviz"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(rviz_config(metadata, fixed_frame), indent=2), encoding="utf-8")
+    path.write_text(json.dumps(config, indent=2), encoding="utf-8")
     return path
 
 
@@ -137,6 +138,9 @@ def play_command(args: argparse.Namespace, bag: Path) -> list[str]:
     command = ["bag", "play", str(bag), "--rate", str(args.rate)]
     if args.loop:
         command.append("--loop")
+        if args.rviz:
+            # Each pass jumps back in time. RViz2 must notice that to drop its old transforms.
+            command.append("--clock")
     if args.delay_sec is not None:
         command += ["--delay", str(args.delay_sec)]
     if args.qos_profile_overrides_path:
@@ -184,8 +188,16 @@ def run(args: argparse.Namespace) -> int:
                 raise ValueError(
                     f"{bag.name} does not name a frame for RViz2; add --fixed-frame <frame_id>"
                 )
-            view = args.rviz_config or write_view(bag, metadata, fixed_frame)
-            ros2env.launch_rviz(ros2_root, view.resolve(), env, LOG_PREFIX, window_wait_seconds=30.0)
+            any_qos = args.qos_profile_overrides_path is not None
+            view = args.rviz_config or write_view(bag, rviz_config(metadata, fixed_frame, any_qos))
+            ros2env.launch_rviz(
+                ros2_root,
+                view.resolve(),
+                env,
+                LOG_PREFIX,
+                window_wait_seconds=30.0,
+                extra_args=BAG_TIME if args.loop else (),
+            )
             if not args.rviz_config and TRANSFORMS not in metadata:
                 frame_publisher = subprocess.Popen(
                     [*ros2, *frame_command(fixed_frame)], env=env, stdout=subprocess.DEVNULL
