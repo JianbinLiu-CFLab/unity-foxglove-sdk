@@ -35,7 +35,7 @@ namespace Unity.FoxgloveSDK.Tests
             ChannelRegistryReportsConflictingOverwrite();
             ArrayTopicFingerprintUsesCanonicalElementType();
             JsonWritersEscapeSurrogatePairs();
-            SourceShapeGuardsArePresent();
+            // 163-22G and 163-22H-1 migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.DescriptorSemanticFieldsRegistryAndChannelDiagnosticsContractsHold.
             PhaseWiringIsPresent();
             DefaultRunnerAggregatesEveryValidationFailure();
 
@@ -309,44 +309,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-22F-2: FoxRun JSON schema writer escapes surrogate pairs and remains parseable");
         }
 
-        private static void SourceShapeGuardsArePresent()
-        {
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorJsonWriter.cs");
-            var comparer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorComparer.cs");
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs");
-            var topicEmitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
-            var channelRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ChannelRegistry.cs");
-
-            Check(writer.Contains("\"onlyIf\"", StringComparison.Ordinal)
-                  && writer.Contains("\"onlyIfMemberKind\"", StringComparison.Ordinal)
-                  && writer.Contains("\"isAggregateMember\"", StringComparison.Ordinal)
-                  && writer.Contains("\"isStream\"", StringComparison.Ordinal)
-                  && writer.Contains("\"jsonFieldName\"", StringComparison.Ordinal),
-                "163-22G-1: descriptor writer includes all semantic policy fields");
-            Check(comparer.Contains("member.CanonicalType", StringComparison.Ordinal)
-                  && comparer.Contains("\"jsonFieldName\"", StringComparison.Ordinal),
-                "163-22G-2: descriptor comparer keys and compares semantic identity fields");
-            Check(registry.Contains("GeneratedSchemaRegistrationFailed", StringComparison.Ordinal)
-                  && registry.Contains("IsRecoverableSchemaException", StringComparison.Ordinal),
-                "163-22G-3: schema registry isolates recoverable generated schema build failures");
-            Check(topicEmitter.Contains("field.CanonicalType", StringComparison.Ordinal)
-                  && topicEmitter.Contains("field.JsonFieldName", StringComparison.Ordinal),
-                "163-22G-4: topic metadata emitter uses model-provided canonical type and JSON field names");
-            Check(channelRegistry.Contains("ChannelOverwritten", StringComparison.Ordinal)
-                  && channelRegistry.Contains("IsConflictingDescriptor", StringComparison.Ordinal),
-                "163-22G-5: channel registry exposes conflicting overwrite diagnostics");
-        }
-
         private static void PhaseWiringIsPresent()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             var defaultFlags = PhaseValidationRegistry.DefaultValidations(false)
                 .Select(item => item.Flag)
                 .ToHashSet(StringComparer.Ordinal);
 
-            Check(project.Contains("Phase163_22Validation.cs", StringComparison.Ordinal),
-                "163-22H-1: runtime test project compiles Phase163_22Validation");
             Check(registry.Contains("--phase163-22", StringComparison.Ordinal)
                   && registry.Contains("Phase163_22Validation.Validate", StringComparison.Ordinal)
                   && defaultFlags.Contains("--phase163-22"),
