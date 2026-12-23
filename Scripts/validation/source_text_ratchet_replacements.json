@@ -2954,21 +2954,45 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "26e1b1404e20f24a6d3dab289f8911853bd315154e3a22cd35eb3c7f1c7e943e",
-      "head_signature": "d08d7698188a1db377295563b42a338fd9e3c9e9d8ad3a65490c9d81e5a7d50d",
-      "reason": "Retire 3 covered source predicates (41 to 38 Class C records).",
-      "replacement": "Existing SDK behavior tests verify IncompleteCanonicalArtifactGateNeverInvokesWriter, IncompleteDiscoveryThroughPublicGenerationLeavesCanonicalArtifactsUnchanged.",
+      "base_signature": "d08d7698188a1db377295563b42a338fd9e3c9e9d8ad3a65490c9d81e5a7d50d",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 38 Class C checks from WorkstreamBClosureTests.cs to WorkstreamBEditorClosureContractsTests (Roslyn AST with UNITY_EDITOR defines and method-scoped SpanStart ordering) while retaining all 4 Class A checks, existing 2 behavior_tests, and all 4 behavioral lifecycle/coordinator/state/diagnostics tests.",
+      "replacement": "WorkstreamBEditorClosureContractsTests",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxrunAssemblyScannerTests.cs",
-          "sha256": "a511e490a85329336215e627e07d710faf4ad0b0c3f4144396803a15e4d27247",
+          "sha256": "166ba7b9abf26dcc36cb492fe31429265b9f560d5173a596505ac4c264b5ae62",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.IncompleteCanonicalArtifactGateNeverInvokesWriter",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxrunAssemblyScannerTests.cs",
-          "sha256": "a511e490a85329336215e627e07d710faf4ad0b0c3f4144396803a15e4d27247",
+          "sha256": "166ba7b9abf26dcc36cb492fe31429265b9f560d5173a596505ac4c264b5ae62",
           "test": "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxrunAssemblyScannerTests.IncompleteDiscoveryThroughPublicGenerationLeavesCanonicalArtifactsUnchanged",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.InteractiveSelectionTransactionAndCoordinatorContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBEditorClosureContractsTests.cs",
+          "sha256": "74ba7ec6e337db692578fbea1835d37f2dedd84173efc744c96f2b84150627bb",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.InspectorDiagnosticsAndFrozenSessionNoticeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBEditorClosureContractsTests.cs",
+          "sha256": "74ba7ec6e337db692578fbea1835d37f2dedd84173efc744c96f2b84150627bb",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.AssemblyScannerFailClosedContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBEditorClosureContractsTests.cs",
+          "sha256": "74ba7ec6e337db692578fbea1835d37f2dedd84173efc744c96f2b84150627bb",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.BuildPreprocessOpenH264AndBatchSelectionContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBEditorClosureContractsTests.cs",
+          "sha256": "74ba7ec6e337db692578fbea1835d37f2dedd84173efc744c96f2b84150627bb",
           "lane": "sdk-xunit"
         }
       ]
@@ -2977,10 +3001,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamBClosureTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "6e72616d548caefd3bdbd9873e4e92f5b09365f673fb124068a427f3d96b0019",
-      "head_signature": "063f37bce45a36dbba74e0d6c22f40b0f7c118b89cc24609dad0b70d01c59d10",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "063f37bce45a36dbba74e0d6c22f40b0f7c118b89cc24609dad0b70d01c59d10",
+      "head_signature": "c7c85f16d6e372f7f959c0476acbd1f7aabfb609a6d60fd285cd428dff6f9ee5",
+      "reason": "Update harness signature for WorkstreamBClosureTests.cs after retiring 38 Class C checks in Plan 230-P31.",
+      "replacement": "WorkstreamBEditorClosureContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase140_3Validation/VerifyPhase173024SessionLockBoundaries.cs",
@@ -12818,7 +12842,11 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.FullDemoRuntimeAndInputContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.DemoScenesAndDotNetTestAsmdefContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.OverlaySmokeAndMissingHookGuardContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.ManualProbeCounterAndContextContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnityDemoAndManualSmokeContractsTests.ManualProbeCounterAndContextContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.InteractiveSelectionTransactionAndCoordinatorContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.InspectorDiagnosticsAndFrozenSessionNoticeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.AssemblyScannerFailClosedContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.BuildPreprocessOpenH264AndBatchSelectionContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
