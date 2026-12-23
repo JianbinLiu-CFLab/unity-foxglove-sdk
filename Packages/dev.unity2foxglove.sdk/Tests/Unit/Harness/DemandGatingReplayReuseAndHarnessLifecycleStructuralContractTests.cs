@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(copySubs.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.DoesNotContain(copySubs.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             var hasSubs = FindMethod(registry, "HasSubscribersForChannel");
-            Assert.True(HasCall(hasSubs, "_byChannel.TryGetValue"));
+            Assert.True(HasCallAnyArgs(hasSubs, "_byChannel.TryGetValue"));
 
             var session = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
             var sessionDemand = FindMethod(session, "HasChannelDemand");
@@ -108,7 +108,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ParameterList.Parameters.Count == 2);
             Assert.NotNull(sharedPreflight);
             Assert.True(HasCall(sharedPreflight, "WarnIfEncodingFallback", "resolution"));
-            Assert.True(HasCall(sharedPreflight, "WarnEncodingMismatch"));
+            Assert.True(HasCallAnyArgs(sharedPreflight, "WarnEncodingMismatch"));
             Assert.True(HasCall(sharedPreflight, "PublisherEncodingPolicy.ToProtocolEncoding", "attemptedEncoding"));
             Assert.Contains(sharedPreflight.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_manager.TryPrepareSchemaPublish"
@@ -156,6 +156,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var applyDefaults = FindMethod(resolver, "ApplyDefaults");
             Assert.Contains(applyDefaults.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Contains(applyDefaults.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
+            Assert.Equal("void", applyDefaults.ReturnType.ToString());
             Assert.Contains(applyDefaults.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition.ToString() == "string.IsNullOrWhiteSpace(topic) || topic == activeDefaultTopic"
                     && s.Statement.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(
@@ -337,10 +338,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("2f", rateField.Initializer.Value.ToString());
 
             var fixedUpdate = FindMethod(pub, "FixedUpdate");
+            Assert.Empty(fixedUpdate.ParameterList.Parameters);
+            Assert.Equal("void", fixedUpdate.ReturnType.ToString());
+            Assert.DoesNotContain(fixedUpdate.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.True(HasCall(fixedUpdate, "_manager.GetSharedSensorClockUnixTime", "Time.fixedTimeAsDouble"));
-            Assert.True(HasCall(fixedUpdate, "CoordinateConverter.UnityToFoxglovePosition"));
-            Assert.True(HasCall(fixedUpdate, "CoordinateConverter.UnityToFoxgloveRotation"));
-            Assert.True(HasCall(fixedUpdate, "_motionPoseHistory.Add"));
+            Assert.True(HasCallAnyArgs(fixedUpdate, "CoordinateConverter.UnityToFoxglovePosition"));
+            Assert.True(HasCallAnyArgs(fixedUpdate, "CoordinateConverter.UnityToFoxgloveRotation"));
+            Assert.True(HasCallAnyArgs(fixedUpdate, "_motionPoseHistory.Add"));
 
             var motion = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
             Assert.Contains(motion.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
@@ -468,9 +472,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             return root.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(i => i.Expression.ToString() == expressionText
-                    && (expectedArgs.Length == 0
-                        || (i.ArgumentList.Arguments.Count == expectedArgs.Length
-                            && expectedArgs.Select((arg, idx) => i.ArgumentList.Arguments[idx].ToString() == arg).All(ok => ok))));
+                    && i.ArgumentList.Arguments.Count == expectedArgs.Length
+                    && expectedArgs.Select((arg, idx) => i.ArgumentList.Arguments[idx].ToString() == arg).All(ok => ok));
+        }
+
+        private static bool HasCallAnyArgs(SyntaxNode root, string expressionText)
+        {
+            return root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(i => i.Expression.ToString() == expressionText);
         }
 
         private static string ExtractString(ExpressionSyntax expr)
