@@ -39,7 +39,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyReregisterChannelRemovesStaleGraphTopic();
             VerifyAssetReadsFailClosedAndStayBounded();
             VerifySessionRegistryConcurrencyGuards();
-            VerifySourceDeclaresBudgetPolicies();
             VerifyAtomicBudgetRejectionIsDocumented();
 
             Console.WriteLine($"Phase 134-2: {_passed} checks passed.");
@@ -211,18 +210,13 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySessionRegistryConcurrencyGuards()
         {
             var assetRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
-            var graphHandler = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
             var serviceRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             var parameterStore = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/FoxgloveParameterStore.cs");
 
-            Check(assetRegistry.Contains("TryReadResolvedFile", StringComparison.Ordinal)
-                  && assetRegistry.Contains("FileShare.ReadWrite | FileShare.Delete", StringComparison.Ordinal)
-                  && !assetRegistry.Contains("return File.ReadAllBytes(path);", StringComparison.Ordinal),
+            // Positive 134-2F-1, 134-2F-2, positive 134-2F-3, and 134-2G migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.AssetReadSessionConcurrencyAndBudgetPolicyContractsHold.
+            Check(!assetRegistry.Contains("return File.ReadAllBytes(path);", StringComparison.Ordinal),
                 "134-2F-1: fetchAsset uses bounded read-time enforcement instead of naked File.ReadAllBytes");
-            Check(graphHandler.Contains("Interlocked.CompareExchange(ref _dirty, 0, 1)", StringComparison.Ordinal),
-                "134-2F-2: graph metadata atomically claims the dirty flag");
-            Check(!serviceRegistry.Contains("var id = Register(descriptor);", StringComparison.Ordinal)
-                  && serviceRegistry.Contains("if (handler != null)", StringComparison.Ordinal),
+            Check(!serviceRegistry.Contains("var id = Register(descriptor);", StringComparison.Ordinal),
                 "134-2F-3: service descriptor and handler registration share a single critical section");
             var foreachIndex = parameterStore.IndexOf("foreach (var name in names)", StringComparison.Ordinal);
             var getWireIndex = parameterStore.IndexOf("GetWireParameters", StringComparison.Ordinal);
@@ -231,24 +225,6 @@ namespace Unity.FoxgloveSDK.Tests
                 : -1;
             Check(foreachIndex >= 0 && lockIndex >= 0 && foreachIndex < lockIndex,
                 "134-2F-4: parameter name enumeration is materialized before taking the parameter store lock");
-        }
-
-        private static void VerifySourceDeclaresBudgetPolicies()
-        {
-            var clientPublish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs");
-            var subscriptions = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
-            var sessionConnection = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs");
-
-            Check(clientPublish.Contains("MaxClientPublishedChannelsPerClient", StringComparison.Ordinal)
-                  && clientPublish.Contains("MaxTotalClientPublishedChannels", StringComparison.Ordinal)
-                  && clientPublish.Contains("MaxClientPublishedSchemaBytes", StringComparison.Ordinal),
-                "134-2G-1: client publish handler declares per-client, total, and schema budgets");
-            Check(subscriptions.Contains("MaxSubscriptionsPerClient", StringComparison.Ordinal)
-                  && subscriptions.Contains("MaxTotalSubscriptions", StringComparison.Ordinal)
-                  && subscriptions.Contains("TryAddSubscriptions", StringComparison.Ordinal),
-                "134-2G-2: subscription registry declares bounded batch subscription API");
-            Check(sessionConnection.Contains("WarnSubscriptionBudgetRejected", StringComparison.Ordinal),
-                "134-2G-3: subscribe overflow path emits a bounded warning instead of partial state");
         }
 
         private static void VerifyAtomicBudgetRejectionIsDocumented()
