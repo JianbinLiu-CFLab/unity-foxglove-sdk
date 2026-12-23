@@ -114,9 +114,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCall(p138m, "AppDomain.CurrentDomain.GetAssemblies"));
 
             var p138i = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs");
+            var verifySelfHits = FindMethod(p138i, "VerifyVirtualLidarIgnoresDemoVehicleSelfHits");
+            Assert.True(HasCall(verifySelfHits, "smokeScene.Contains", "\"m_Layer: 2\"", "StringComparison.Ordinal"));
+            Assert.True(HasCall(verifySelfHits, "smokeScene.Contains", "\"m_Name: Vehicle\"", "StringComparison.Ordinal"));
             var p138iStrings = GatherStringValues(p138i);
-            Assert.Contains("m_Layer: 2", p138iStrings);
-            Assert.Contains("m_Name: Vehicle", p138iStrings);
             Assert.NotNull(FindMethod(p138i, "ReadPointCloudPublisherSources"));
             Assert.Contains("FoxglovePointCloudPublisher*.cs", p138iStrings);
 
