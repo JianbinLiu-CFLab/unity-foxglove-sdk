@@ -587,7 +587,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Phase173087ReviewTests.Ros2TimeSourcesThrottleUnavailableWarningsAcrossRuntimePackages",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
-          "sha256": "ae0f0baed39045cce1a6074ef52cffe00f0a29f41b557b059144a19b283177d5",
+          "sha256": "6a1c827664631f97e58739dafdf4b88338c2d2224494873b74fb6c67cce6c446",
           "lane": "sdk-xunit"
         },
         {
