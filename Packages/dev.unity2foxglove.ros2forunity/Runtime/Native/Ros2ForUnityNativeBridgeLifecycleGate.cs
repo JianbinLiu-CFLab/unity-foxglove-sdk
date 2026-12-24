@@ -68,9 +68,16 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         }
 
         internal static bool IsShuttingDownForBridge(Scene ownerScene)
-            => _nativeReloadWindow
-               || !_isStablePlayModeScene
-               || IsBridgeSceneUnsafe(ownerScene);
+        {
+            // A hierarchy change only makes the cached state outdated. It is not a shutdown, and a bridge that
+            // treated it as one would destroy and recreate all of its publishers.
+            if (_sceneStateDirty)
+                RefreshSceneState();
+
+            return _nativeReloadWindow
+                   || !_isStablePlayModeScene
+                   || IsBridgeSceneUnsafe(ownerScene);
+        }
 
         internal static bool IsBridgeSceneUnsafe(Scene scene)
         {

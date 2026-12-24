@@ -101,6 +101,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             Set(lidar, "_manager", manager);
 
             Time.timeScale = 0f;
+            yield return null; // The LiDAR reads the time in Start.
             yield return new WaitForSecondsRealtime(0.3f);
             Assert.That(LidarNs(lidar), Is.LessThan(manager.NowNs - 200_000_000UL));
 

@@ -48,6 +48,8 @@ Save the following as `$policyFile`. The `ns="/" node="*"` profiles deliberately
 
 The `publisher` and `untrusted` profiles also match the node created by `ros2 topic pub`. They only reply to their own parameter-service requests and cannot request parameter changes from other nodes. The untrusted profile has no publish rule for the inbound topics. Add every exact FoxRun topic used by the scene before generating permissions. If the same Unity scene publishes any other outbound topics, add those exact topics to the Unity `publish="ALLOW"` list as well. Otherwise treat this template as an inbound-only policy, not a complete policy for that scene.
 
+If the scene uses the Clock Publisher component, enable the commented `/clock` publish rule in the Unity profile. Keep it disabled otherwise: a process that can publish `/clock` controls the time of every `use_sim_time` node in the domain.
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <policy version="0.2.0">
@@ -58,6 +60,7 @@ The `publisher` and `untrusted` profiles also match the node created by `ros2 to
           <topics publish="ALLOW">
             <topic>rosout</topic>
             <topic>/parameter_events</topic>
+            <!-- Only for a scene with the Clock Publisher component: <topic>/clock</topic> -->
           </topics>
           <topics subscribe="ALLOW">
             <topic>/parameter_events</topic>

@@ -44,11 +44,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             ApplyPublishSessionPolicy(
                 _manager.ActiveFoxRunPublishSessionPolicy);
 
-            // Hierarchy notifications deliberately make the cheap shutdown
-            // read fail closed without rebuilding the scene cache. Refresh
-            // that dirty cache before deciding the window is still unsafe,
-            // otherwise one recoverable hierarchy change can stop native
-            // publishers for the remainder of Play Mode.
+            // The shutdown read trusts the cached scene state. The second
+            // check also compares the active scene and the scene count, so a
+            // cache that missed a scene change cannot stop native publishers
+            // for the remainder of Play Mode.
             var bridgeLifecycleIsShuttingDown =
                 Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge(
                     gameObject.scene)
