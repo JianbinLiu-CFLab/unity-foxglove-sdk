@@ -56,29 +56,31 @@ RequestReplayAuthority::~RequestReplayAuthority() = default;
 
 ReplayAdmission RequestReplayAuthority::admit(
   uint64_t request_id,
-  const std::vector<uint8_t> & canonical_request,
+  std::vector<uint8_t> canonical_request,
   uint64_t maximum_response_bytes,
   BoundedOutboundScheduler & scheduler)
 {
   return admit_impl(
-    request_id, canonical_request, maximum_response_bytes, scheduler, nullptr, std::nullopt);
+    request_id, std::move(canonical_request), maximum_response_bytes, scheduler,
+    nullptr, std::nullopt);
 }
 
 ReplayAdmission RequestReplayAuthority::admit_contract(
   uint64_t request_id,
-  const std::vector<uint8_t> & canonical_request,
+  std::vector<uint8_t> canonical_request,
   uint64_t maximum_response_bytes,
   BoundedOutboundScheduler & scheduler,
   const ContractIdentity & identity,
   Operation operation)
 {
   return admit_impl(
-    request_id, canonical_request, maximum_response_bytes, scheduler, &identity, operation);
+    request_id, std::move(canonical_request), maximum_response_bytes, scheduler,
+    &identity, operation);
 }
 
 ReplayAdmission RequestReplayAuthority::admit_impl(
   uint64_t request_id,
-  const std::vector<uint8_t> & canonical_request,
+  std::vector<uint8_t> canonical_request,
   uint64_t maximum_response_bytes,
   BoundedOutboundScheduler & scheduler,
   const ContractIdentity * bound_identity,
@@ -208,7 +210,7 @@ ReplayAdmission RequestReplayAuthority::admit_impl(
   auto reservation = std::make_shared<ControlReservation>(
     std::move(*response_reservation));
   typename Impl::Entry entry{
-    canonical_request,
+    std::move(canonical_request),
     maximum_response_bytes,
     {},
     false,

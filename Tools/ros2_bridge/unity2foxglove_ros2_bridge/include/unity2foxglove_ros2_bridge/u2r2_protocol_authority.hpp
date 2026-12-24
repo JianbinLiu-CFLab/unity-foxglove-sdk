@@ -425,12 +425,12 @@ public:
 
   ReplayAdmission admit(
     uint64_t request_id,
-    const std::vector<uint8_t> & canonical_request,
+    std::vector<uint8_t> canonical_request,
     uint64_t maximum_response_bytes,
     BoundedOutboundScheduler & scheduler);
   ReplayAdmission admit_contract(
     uint64_t request_id,
-    const std::vector<uint8_t> & canonical_request,
+    std::vector<uint8_t> canonical_request,
     uint64_t maximum_response_bytes,
     BoundedOutboundScheduler & scheduler,
     const ContractIdentity & identity,
@@ -489,7 +489,7 @@ private:
     bool require_claimed) noexcept;
   ReplayAdmission admit_impl(
     uint64_t request_id,
-    const std::vector<uint8_t> & canonical_request,
+    std::vector<uint8_t> canonical_request,
     uint64_t maximum_response_bytes,
     BoundedOutboundScheduler & scheduler,
     const ContractIdentity * identity,

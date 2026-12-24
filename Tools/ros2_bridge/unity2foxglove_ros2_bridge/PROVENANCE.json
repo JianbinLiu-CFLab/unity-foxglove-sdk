@@ -199,7 +199,7 @@
         },
         {
           "path": "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/u2r2_protocol_authority/RequestReplay.inl",
-          "sha256": "22cd12e07e38bddec80a5f8dfebac54e51590b39c241d905b09c81c3e2a1b383",
+          "sha256": "49d0616ce4253be83f931b1404a825a7be11c37d864ef58a8ed0eb782d40073d",
           "movedRange": {
             "startLine": 1895,
             "endLine": 2474
@@ -465,7 +465,7 @@
     },
     {
       "path": "Tools/ros2_bridge/unity2foxglove_ros2_bridge/include/unity2foxglove_ros2_bridge/u2r2_protocol_authority.hpp",
-      "sha256": "1008c2171fb6a866008846ac21d9c7136a28c901ff5ccbe79e6e65a065fba46a",
+      "sha256": "283b216fd1bda1977cd610b4f61c4fb9c63374e6747f0848dbb0edc47a3e7d5a",
       "classification": "original",
       "influence": "Original C++ replay, ordering, queue, limit, and contract authority declarations.",
       "introducedIn": "3f1b47e973713bf77fe149d04472f4a8ecbe8b71"

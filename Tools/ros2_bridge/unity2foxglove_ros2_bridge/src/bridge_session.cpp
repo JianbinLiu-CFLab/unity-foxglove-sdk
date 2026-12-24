@@ -513,14 +513,16 @@ u2r2::ReplayDecision BridgeSessionProtocol::execute_replayable(
   if (!mutation) {
     throw std::invalid_argument("replayable mutation callback is required");
   }
-  const auto frame = u2r2::decode_frame(request_wire, impl_->limits);
+  auto frame = u2r2::decode_frame(request_wire, impl_->limits);
   const auto parsed = impl_->parse_active_v2_request(frame);
   ValidateSameRequest(request, parsed);
-  const auto canonical =
+  auto canonical =
     u2r2::encode_frame(frame.header, frame.payload, impl_->limits);
+  // The payload can be large, and the mutation needs only the caller's copy.
+  frame = {};
   auto admission = impl_->replay.admit(
     parsed.request_id,
-    canonical,
+    std::move(canonical),
     maximum_response_bytes,
     impl_->writer.scheduler());
   if (admission.decision() == u2r2::ReplayDecision::replay_cached) {
