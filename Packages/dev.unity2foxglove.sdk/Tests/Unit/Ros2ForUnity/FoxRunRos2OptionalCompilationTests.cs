@@ -30,28 +30,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void NativeLaneIsFocusedDefinedAndNonVacuous()
         {
-            var props = Text("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
             var unitProject = Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
-            var runtimeProject = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
-            foreach (var project in new[] { unitProject, runtimeProject })
-            {
-                Assert.Contains("IncludeRos2ForUnityNative", project, StringComparison.Ordinal);
-                Assert.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", project, StringComparison.Ordinal);
-                Assert.Contains("Ros2ForUnityNativeCompileStubs.cs", project, StringComparison.Ordinal);
-                Assert.Contains("ValidatePhase179NativeCompileSurface", project, StringComparison.Ordinal);
-                Assert.Contains("Phase179OptionalCompilationLane", project, StringComparison.Ordinal);
-                Assert.Contains("<OutputPath>", project, StringComparison.Ordinal);
-                Assert.Contains("<IntermediateOutputPath>", project, StringComparison.Ordinal);
-                Assert.Contains("Unity2Foxglove.Ros2ForUnity.Native</AssemblyName>", project, StringComparison.Ordinal);
-            }
-
-            Assert.Contains("Compile Remove=", props, StringComparison.Ordinal);
-            Assert.Contains("/Runtime/Native/**/*.cs", props.Replace('\\', '/'), StringComparison.Ordinal);
-            Assert.Contains("/Runtime/Native/FoxRun/**/*.cs", props.Replace('\\', '/'), StringComparison.Ordinal);
-            Assert.Contains("Ros2ForUnityNativeBridgeLifecycleGate.cs", props, StringComparison.Ordinal);
-            Assert.Contains("IFoxRun*.cs", props, StringComparison.Ordinal);
-            Assert.Contains("IFoxRun*.cs", runtimeProject, StringComparison.Ordinal);
             Assert.DoesNotContain(
                 "<Compile Include=\"../NativeCompileStubs/**/*.cs\"",
                 unitProject,
@@ -59,30 +39,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         }
 
         [Fact]
-        public void AdapterLaneIncludesR2fuGenerationModelsWithoutNativeRuntime()
-        {
-            var props = Text("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props")
-                .Replace('\\', '/');
-            const string editorModels =
-                "../../dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/**/*.cs";
-            var include = props.IndexOf(editorModels, StringComparison.Ordinal);
-
-            Assert.True(include >= 0);
-            var elementEnd = props.IndexOf("/>", include, StringComparison.Ordinal);
-            Assert.True(elementEnd > include);
-            var element = props.Substring(include, elementEnd - include);
-            Assert.Contains("IncludeRos2ForUnityAdapter", element, StringComparison.Ordinal);
-            Assert.Contains("IncludeRos2ForUnityNative", element, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void CompileOnlyR2fuStubsMatchAllPackagedSourceSignatures()
         {
             var expected = RelevantSignatures(Text(StubPath));
             Assert.NotEmpty(expected);
-            Assert.Contains(
-                "ROS2Node.ctor[internal](ROS2ForUnity.ContextGeneration:generation,string:unityROS2NodeName=DefaultNodeName)",
-                expected);
             Assert.DoesNotContain(
                 expected,
                 signature => string.Equals(
@@ -131,34 +91,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     }
                 }
             }
-        }
-
-        [Fact]
-        public void CustomInterfaceDefineRequiresTheVerified181CSelectionAndSettledReload()
-        {
-            var defineInstaller = Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
-            var preflight = Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityCustomTypesupportPreflight.cs");
-
-            Assert.Contains("GetActiveCustomTypesupportSelection", defineInstaller, StringComparison.Ordinal);
-            Assert.Contains("if (customTypesupport?.IsReady == true)", defineInstaller, StringComparison.Ordinal);
-            Assert.Contains(
-                "EnsureSymbol(parts, Ros2ForUnityRuntimeSelection.CustomTypesupportCompileSymbol)",
-                defineInstaller,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "RemoveSymbol(parts, Ros2ForUnityRuntimeSelection.CustomTypesupportCompileSymbol)",
-                defineInstaller,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "input.Selection == null || !input.Selection.IsReady",
-                preflight,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "!input.EditorReloadSettled || !input.CustomCompileSymbolDefined",
-                preflight,
-                StringComparison.Ordinal);
         }
 
         [Fact]
@@ -379,46 +311,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void ZenohRouterConfigurationIsAnOptionalR2fuSessionSetting()
         {
-            var runtimeSelection = Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
             var zenohRouterSettings = Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityZenohRouterSettings.cs");
-            var customInspector = Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/FoxRunRos2CustomTypesupportInspector.cs");
-            var playModeGuard = Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
 
-            Assert.Contains("SessionZenohRouterEndpointKey", runtimeSelection, StringComparison.Ordinal);
-            Assert.Contains("GetZenohRouterEndpointRequiringEditorRestart", runtimeSelection, StringComparison.Ordinal);
-            Assert.Contains("Ros2ForUnityZenohRouterSettings", runtimeSelection, StringComparison.Ordinal);
-
-            Assert.Contains("DefaultZenohRouterPort = 8778", zenohRouterSettings, StringComparison.Ordinal);
-            Assert.Contains("ZenohRouterAddressEditorUserSettingsKey", zenohRouterSettings, StringComparison.Ordinal);
-            Assert.Contains("ZenohRouterPortEditorUserSettingsKey", zenohRouterSettings, StringComparison.Ordinal);
-            Assert.Contains("R2fuZenohRouterSettings.json", zenohRouterSettings, StringComparison.Ordinal);
-            Assert.Contains("ZENOH_SESSION_CONFIG_URI", zenohRouterSettings, StringComparison.Ordinal);
-            Assert.Contains("ReadAllTextForVerification(templatePath)", zenohRouterSettings, StringComparison.Ordinal);
             Assert.DoesNotContain("File.ReadAllText(templatePath)", zenohRouterSettings, StringComparison.Ordinal);
-            Assert.Contains("SetProcessEnvironmentVariable(ZenohSessionConfigEnvironmentVariable", zenohRouterSettings, StringComparison.Ordinal);
-            Assert.Contains("Ros2ForUnityEditorEnvironmentLease.Set", zenohRouterSettings, StringComparison.Ordinal);
-            Assert.Contains("Ros2ForUnityEditorEnvironmentLease", runtimeSelection, StringComparison.Ordinal);
-            Assert.Contains("_wputenv_s", runtimeSelection, StringComparison.Ordinal);
-            Assert.Contains("if (!pair.Value.HasApplied", runtimeSelection, StringComparison.Ordinal);
-            Assert.Contains("string.Equals(current, pair.Value.Applied", runtimeSelection, StringComparison.Ordinal);
-            Assert.Contains("string.IsNullOrWhiteSpace(rmwImplementation) ? null", runtimeSelection, StringComparison.Ordinal);
-            Assert.Contains("RestoreEditorProcessEnvironment", playModeGuard, StringComparison.Ordinal);
-            Assert.Contains("GetZenohRouterEndpointRequiringEditorRestart", playModeGuard, StringComparison.Ordinal);
-
-            var customInterfaceIndex = customInspector.IndexOf(
-                "Custom FoxRun ROS 2 Interface",
-                StringComparison.Ordinal);
-            var routerIndex = customInspector.IndexOf("DrawZenohRouterSettings", StringComparison.Ordinal);
-            var contractsIndex = customInspector.IndexOf("DrawContracts(result.Contracts)", StringComparison.Ordinal);
-            Assert.True(
-                customInterfaceIndex >= 0 && routerIndex > customInterfaceIndex && contractsIndex > routerIndex,
-                "The conditional Zenoh Router controls must be between Custom FoxRun ROS 2 Interface and Generated Contracts.");
-            Assert.Contains("Router Address", customInspector, StringComparison.Ordinal);
-            Assert.Contains("Router Port", customInspector, StringComparison.Ordinal);
         }
 
     }

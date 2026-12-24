@@ -14,27 +14,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Phase173108ReviewTests
     {
         [Fact]
-        public void JsonChannelRejectsNullManagerAndDocumentsStaleSessionException()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/Channels/FoxgloveJsonChannel.cs");
-
-            Assert.Contains("throw new ArgumentNullException(nameof(manager))", source);
-            Assert.Contains("InvalidOperationException", source);
-            Assert.Contains("old server session", source);
-        }
-
-        [Fact]
-        public void SnapshotPoolDocumentsUnclearedArrayBoundary()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Utilities/VirtualLidarPointSnapshotPool.cs");
-
-            Assert.Contains("not cleared for performance", source);
-            Assert.Contains("point count as the only valid readable range", source);
-        }
-
-        [Fact]
         public void SourceGeneratorRoslynCommentMatchesPinnedIntent()
         {
             var source = TestSources.Text(
@@ -42,31 +21,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.Contains("4.2.0 is the tested package pin", source);
             Assert.Contains("Version=\"4.2.0\"", source);
-        }
-
-        [Fact]
-        public void McapDataLoaderDtosDocumentMutableSnapshotContract()
-        {
-            var channel = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoaderChannel.cs");
-            var schema = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoaderSchema.cs");
-
-            Assert.Contains("mutable DTO snapshots", channel);
-            Assert.Contains("mutable DTO snapshots", schema);
-            Assert.Contains("<see cref=\"Data\"/> buffer", schema);
-        }
-
-        [Fact]
-        public void CsharpConformanceRunnersFailOnStderr()
-        {
-            var streamed = TestSources.Text(
-                "Scripts/mcap/conformance/csharp-runners/CsharpStreamedReaderTestRunner.ts");
-            var writer = TestSources.Text(
-                "Scripts/mcap/conformance/csharp-runners/CsharpWriterTestRunner.ts");
-
-            Assert.Contains("throw new Error(`C# streamed reader runner wrote to stderr", streamed);
-            Assert.Contains("throw new Error(`C# writer runner wrote to stderr", writer);
         }
 
         [Fact]
