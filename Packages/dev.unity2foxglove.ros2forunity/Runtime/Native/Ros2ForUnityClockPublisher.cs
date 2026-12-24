@@ -78,16 +78,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             return true;
         }
 
-        protected override void ReleasePublisher()
+        protected override bool TryReleasePublisher()
         {
             _publisher = null;
             _message?.Dispose();
             _message = null;
-            if (_node == null)
-                return;
-
-            RemoveNode(_ros2Unity, _node);
+            if (_node != null)
+                RemoveNode(_ros2Unity, _node);
             _node = null;
+            return true;
         }
 
         /// <summary>

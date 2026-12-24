@@ -52,7 +52,7 @@ namespace Unity2Foxglove.Ros2Bridge
                             "ROS2 Bridge stopped while publisher preparation was pending.";
                         return false;
                     }
-                    if (outboundLease.IsOutdatedClock(_connectionGeneration))
+                    if (frame.ClockClaim?.IsReleased == true)
                         return false;
                     reconnectRequired = !_connected || _sink == null;
                     if (!_preparations.TryGetValue(key, out var entry))

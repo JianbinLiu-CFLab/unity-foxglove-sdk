@@ -122,7 +122,8 @@ second, so nodes that start later still get a valid time.
   current time after a reconnect. Another Clock Publisher can take over in the
   meantime and then keeps `/clock` until it stops.
 - If the sidecar runs with `--allowed-topic`, add `/clock` to the list. Otherwise
-  the component logs a warning and tries again.
+  the sidecar refuses it and the component logs a warning. A refusal is valid until
+  the sidecar restarts. `/clock` then starts by itself.
 
 ## Protocol, CDR, and bounds
 

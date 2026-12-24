@@ -22,9 +22,11 @@ namespace Unity2Foxglove.Ros2Bridge
     public sealed class Ros2BridgeClockPublisher : GameTimeClockPublisher
     {
         private const string PublisherId = Ros2BridgeTransportProvider.ProviderId + ".clock";
+        private const string ClockSchemaName = "rosgraph_msgs/msg/Clock";
         private const int ClockCdrBytes = 12;
 
         private ulong _sequence;
+        private Ros2BridgeClockClaim _claim;
 
         protected override string TransportName => "ROS2 Bridge";
 
@@ -36,27 +38,26 @@ namespace Unity2Foxglove.Ros2Bridge
         }
 
         protected override bool CanPublish(FoxgloveManager manager)
-            => TryGetSession(manager, out _)
-                && manager.TryGetComponent<Ros2BridgeTransportProvider>(out var provider)
-                && provider.GetStatsSnapshot().Connected;
+            => TryGetProvider(manager, out var provider) && provider.GetStatsSnapshot().Connected;
 
         protected override bool TryPublish(FoxgloveManager manager, ulong unixNanoseconds)
         {
-            if (!TryGetSession(manager, out var session))
+            if (!TryGetProvider(manager, out var provider))
                 return false;
 
+            _claim ??= new Ros2BridgeClockClaim();
             var clock = new Ros2CdrWriter(ClockCdrBytes);
             Ros2CdrGeometryWriter.WriteTime(clock, unixNanoseconds);
             var route = new FoxRunTransportPublishRoute(
                 PublisherId,
                 ClockTopic,
-                Ros2BridgeFrame.ClockSchemaName,
+                ClockSchemaName,
                 clock.ToArray(),
                 unixNanoseconds,
                 ++_sequence,
                 FoxRunDeliveryPolicy.ProviderDefault,
                 Ros2BridgeMcapCodecs.MessageEncoding);
-            var result = session.Publish(in route);
+            var result = provider.PublishClock(in route, _claim);
             switch (result.State)
             {
                 case FoxRunTransportRouteResultState.Accepted:
@@ -69,12 +70,21 @@ namespace Unity2Foxglove.Ros2Bridge
             }
         }
 
-        private static bool TryGetSession(FoxgloveManager manager, out IFoxRunTransportSession session)
+        protected override bool TryReleasePublisher()
         {
-            session = null;
+            if (_claim?.TryRelease() == false)
+                return false;
+
+            _claim = null;
+            return true;
+        }
+
+        private static bool TryGetProvider(FoxgloveManager manager, out Ros2BridgeTransportProvider provider)
+        {
+            provider = null;
             return manager.ActiveFoxRunTransportSession?.TryGetPublishTransport(
-                new FoxRunTransportId(Ros2BridgeTransportProvider.ProviderId),
-                out session) == true;
+                       new FoxRunTransportId(Ros2BridgeTransportProvider.ProviderId), out _) == true
+                   && manager.TryGetComponent(out provider);
         }
     }
 }

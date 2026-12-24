@@ -207,35 +207,35 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         }
 
         [Fact]
-        public void ClockFrameFromBeforeAReconnectIsDropped()
+        public void OnlyFramesOfAStoppedClockPublisherAreDroppedAfterAReconnect()
         {
-            const string clockSchema = "rosgraph_msgs/msg/Clock";
             using var transport = new ScriptedTransport(ScriptMode.ReconnectBeforePublish);
             using var runtime = Runtime(transport);
             runtime.Start(enabled: true, autoConnect: true);
             runtime.PreparePublisher(Topic, Schema, Qos, out _);
             Assert.True(transport.SecondConnectEntered.Wait(TimeSpan.FromSeconds(3)), "The first connection did not end.");
 
-            Assert.True(runtime.TryEnqueue(Ros2BridgeFrame.CreateOwned(
-                "/clock", clockSchema, Ros2BridgeFrame.CdrEncoding, 1, 1, new byte[] { 0, 1, 0, 0 }, Qos), out _));
-            Assert.True(runtime.TryEnqueue(Frame(sequence: 10), out _));
+            var stopped = new Ros2BridgeClockClaim();
+            Assert.True(runtime.TryEnqueue(ClockFrame("/clock", sequence: 1, stopped), out _));
+            Assert.True(runtime.TryEnqueue(ClockFrame("/sim/clock", sequence: 2), out _));
+            Assert.True(runtime.TryEnqueue(Frame(sequence: 3), out _));
+            Assert.True(stopped.TryRelease());
+            Assert.True(runtime.TryEnqueue(ClockFrame("/clock", sequence: 4, new Ros2BridgeClockClaim()), out _));
             transport.AllowSecondConnect.Set();
-            WaitFor(() => runtime.GetStatsSnapshot().SentFrames + runtime.GetStatsSnapshot().DroppedFrames == 2,
+            WaitFor(() => runtime.GetStatsSnapshot().SentFrames + runtime.GetStatsSnapshot().DroppedFrames == 4,
                 "The queued frames were not processed after the reconnect.");
-            Assert.True(runtime.TryEnqueue(Ros2BridgeFrame.CreateOwned(
-                "/clock", clockSchema, Ros2BridgeFrame.CdrEncoding, 2, 2, new byte[] { 0, 1, 0, 0 }, Qos), out _));
-            WaitFor(() => runtime.GetStatsSnapshot().SentFrames == 2, "The new clock frame was not sent.");
 
             Assert.Equal(1, runtime.GetStatsSnapshot().DroppedFrames);
             Assert.Equal(
-                new[] { (Topic, 10UL), ("/clock", 2UL) },
+                new[] { ("/clock", 4UL), (Topic, 3UL), ("/sim/clock", 2UL) },
                 transport.V2Requests
                     .Where(item => item.Message.Operation == U2R2Operation.Publish)
-                    .Select(item => (item.Message.Topic, item.Message.Sequence)));
+                    .Select(item => (item.Message.Topic, item.Message.Sequence))
+                    .OrderBy(item => item.Topic, StringComparer.Ordinal));
         }
 
         [Fact]
-        public void ClockFrameFromBeforeAReconnectIsNoFailureIfTheTopicIsNowRefused()
+        public void FrameOfAStoppedClockPublisherIsNoFailureIfTheTopicIsNowRefused()
         {
             using var transport = new ScriptedTransport(ScriptMode.ReconnectBeforePublish) { RefusedTopic = "/clock" };
             using var runtime = Runtime(transport);
@@ -243,12 +243,32 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             runtime.PreparePublisher(Topic, Schema, Qos, out _);
             Assert.True(transport.SecondConnectEntered.Wait(TimeSpan.FromSeconds(3)), "The first connection did not end.");
 
-            Assert.True(runtime.TryEnqueue(Ros2BridgeFrame.CreateOwned(
-                "/clock", "rosgraph_msgs/msg/Clock", Ros2BridgeFrame.CdrEncoding, 1, 1, new byte[] { 0, 1, 0, 0 }, Qos), out _));
+            var stopped = new Ros2BridgeClockClaim();
+            Assert.True(runtime.TryEnqueue(ClockFrame("/clock", sequence: 1, stopped), out _));
+            Assert.True(stopped.TryRelease());
             transport.AllowSecondConnect.Set();
             WaitFor(() => runtime.GetStatsSnapshot().DroppedFrames == 1, "The old clock frame was not dropped.");
 
             Assert.Equal(0, runtime.GetStatsSnapshot().FailedFrames);
+        }
+
+        [Fact]
+        public void ClockClaimIsReleasedOnlyAfterTheSidecarConfirmedTheFrameOnItsWay()
+        {
+            using var transport = new ScriptedTransport(ScriptMode.HoldPublish);
+            using var runtime = Runtime(transport);
+            runtime.Start(enabled: true, autoConnect: true);
+            var claim = new Ros2BridgeClockClaim();
+            Assert.True(runtime.TryEnqueue(ClockFrame("/clock", sequence: 1, claim), out _));
+            Assert.True(transport.PublishEntered.Wait(TimeSpan.FromSeconds(3)), "The clock frame was not sent.");
+            Assert.True(runtime.TryEnqueue(ClockFrame("/clock", sequence: 2, claim), out _));
+
+            Assert.False(claim.TryRelease());
+            transport.AllowPublishResult.Set();
+            WaitFor(() => claim.TryRelease(), "The confirmed clock frame still held the claim.");
+            WaitFor(() => runtime.GetStatsSnapshot().DroppedFrames == 1, "The queued clock frame was not dropped.");
+
+            Assert.Equal(1, runtime.GetStatsSnapshot().SentFrames);
         }
 
         [Fact]

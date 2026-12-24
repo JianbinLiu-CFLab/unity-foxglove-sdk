@@ -22,7 +22,10 @@ namespace Unity.FoxgloveSDK.Components
         private const double RetryIntervalSeconds = 1d;
         private const int WarningInterval = 10;
 
-        /// <summary>The instance whose last publish succeeded. The others wait until it stops or fails.</summary>
+        /// <summary>
+        /// The instance whose last publish succeeded. The others wait until it stops or fails.
+        /// It can be disabled or destroyed while its last message is on its way.
+        /// </summary>
         private static GameTimeClockPublisher _active;
 
         [Tooltip("The FoxgloveManager whose game time is published. Only needed if several Managers use the same transport.")]
@@ -33,6 +36,7 @@ namespace Unity.FoxgloveSDK.Components
         private double _retryAt;
         private int _failureCount;
         private string _inactiveReason;
+        private bool _isStopping;
 
         /// <summary>Name of the transport in log messages.</summary>
         protected abstract string TransportName { get; }
@@ -50,10 +54,12 @@ namespace Unity.FoxgloveSDK.Components
         /// <returns>False if the transport cannot take the message yet.</returns>
         protected abstract bool TryPublish(FoxgloveManager manager, ulong unixNanoseconds);
 
-        /// <summary>Releases what <see cref="TryPublish"/> created. Called repeatedly while nothing is published.</summary>
-        protected virtual void ReleasePublisher()
-        {
-        }
+        /// <summary>
+        /// Releases what <see cref="TryPublish"/> created and discards messages that are not sent yet.
+        /// Called repeatedly while nothing is published, also after this component is destroyed.
+        /// </summary>
+        /// <returns>False while a message is on its way. No other instance publishes until this returns true.</returns>
+        protected virtual bool TryReleasePublisher() => true;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _active = null;
@@ -94,6 +100,7 @@ namespace Unity.FoxgloveSDK.Components
                     return;
 
                 _active = this;
+                _isStopping = false;
                 _lastNs = nowNs;
                 _nextRepeatAt = now + RepeatIntervalSeconds;
                 _failureCount = 0;
@@ -129,7 +136,12 @@ namespace Unity.FoxgloveSDK.Components
                 return false;
             }
 
-            if (_active != null && _active != this)
+            // A disabled instance gets no updates, so it cannot finish its stop by itself.
+            if (_active is { _isStopping: true })
+                _active.StopPublishing();
+            if (_active is { _isStopping: true })
+                return false;
+            if (!(_active is null) && !ReferenceEquals(_active, this))
             {
                 WarnInactive("Another Clock Publisher already publishes /clock. This one waits until the other one stops.");
                 return false;
@@ -140,11 +152,11 @@ namespace Unity.FoxgloveSDK.Components
             return true;
         }
 
-        /// <summary>Releases the publisher and lets another instance publish.</summary>
+        /// <summary>Releases the publisher. Another instance can publish after the last message has arrived.</summary>
         protected void StopPublishing()
         {
-            ReleasePublisher();
-            if (_active == this)
+            _isStopping = !TryReleasePublisher();
+            if (!_isStopping && ReferenceEquals(_active, this))
                 _active = null;
         }
 

@@ -110,6 +110,13 @@ namespace Unity2Foxglove.Ros2Bridge
 
         internal FoxgloveManager Manager => _manager;
 
+        /// <summary>Publishes a <c>/clock</c> message that is not sent once <paramref name="claim"/> is released.</summary>
+        internal FoxRunTransportPublishResult PublishClock(
+            in FoxRunTransportPublishRoute route,
+            Ros2BridgeClockClaim claim)
+            => _activeSession?.Publish(in route, claim)
+               ?? FoxRunTransportPublishResult.Unavailable("ROS2 Bridge session has ended.");
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Current = null;
 

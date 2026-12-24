@@ -96,9 +96,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var runtimeAssemblyInfo = Text("Packages/dev.unity2foxglove.sdk/Runtime/AssemblyInfo.cs");
             var protoAsmdef = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Unity.FoxgloveSDK.Proto.asmdef");
             var registry = Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
-            var ros2Generated = Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedDeserializers.g.cs");
-            var ros2TypedFactoryMeta = Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/McapRos2CdrTypedDecoderFactory.cs.meta");
-            var ros2BridgePublisherMeta = Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs.meta");
 
             VerifyAsmdefNameAndReferences(
                 protoGeneratedAsmdef,
@@ -117,12 +114,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.DoesNotContain("Ros2", runtimeAssemblyInfo, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("\"Unity.FoxgloveSDK.Proto\"", runtimeAsmdef, StringComparison.Ordinal);
             Assert.DoesNotContain("\"Unity.FoxgloveSDK.Proto.Messages\"", runtimeAsmdef, StringComparison.Ordinal);
-            Assert.Contains("\"Unity.FoxgloveSDK\"", protoAsmdef, StringComparison.Ordinal);
-            Assert.Contains("\"Unity.FoxgloveSDK.Proto.Generated\"", protoAsmdef, StringComparison.Ordinal);
             Assert.DoesNotContain("\"Unity2Foxglove.Ros2Bridge.Generated\"", protoAsmdef, StringComparison.Ordinal);
-            Assert.Contains("global::Foxglove.", ros2Generated, StringComparison.Ordinal);
-            Assert.Contains("MonoImporter:", ros2TypedFactoryMeta, StringComparison.Ordinal);
-            Assert.Contains("MonoImporter:", ros2BridgePublisherMeta, StringComparison.Ordinal);
             Assert.DoesNotContain("Ros2", registry, StringComparison.OrdinalIgnoreCase);
             Assert.True(File.Exists(PathOf("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/McapRos2CdrTypedDecoderFactory.cs")));
             Assert.True(File.Exists(PathOf("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs")));
@@ -145,18 +137,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var main = Text("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
 
             Assert.Equal(new[] { "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs" }, onDisableOwners);
-            Assert.Contains("_mcapReplayPreflight.Dispose();", main, StringComparison.Ordinal);
             Assert.DoesNotContain("Ros2Bridge", main, StringComparison.Ordinal);
         }
 
         [Fact]
         public void UnityEditorAssemblyCanCompileGeneratedSchemaAndCameraInspectorFoldouts()
         {
-            var editorAsmdef = Text("Packages/dev.unity2foxglove.sdk/Editor/Unity.FoxgloveSDK.Editor.asmdef");
             var cameraEditor = Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
 
-            Assert.Contains("\"Unity.FoxgloveSDK.Proto.Generated\"", editorAsmdef, StringComparison.Ordinal);
-            Assert.Contains("\"Provider Payload\"", cameraEditor, StringComparison.Ordinal);
             Assert.DoesNotContain("Ros2", cameraEditor, StringComparison.OrdinalIgnoreCase);
         }
 

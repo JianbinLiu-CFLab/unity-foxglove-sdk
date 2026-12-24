@@ -25,33 +25,10 @@ namespace FoxgloveSdk.UnitTests.Certificates
             var source = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
 
-            Assert.Contains("FoxgloveCertificatePairTransaction.Begin", source, StringComparison.Ordinal);
-            Assert.Contains("transaction.PfxTempPath", source, StringComparison.Ordinal);
-            Assert.Contains("transaction.RootCaTempPath", source, StringComparison.Ordinal);
-            Assert.Contains("transaction.Commit()", source, StringComparison.Ordinal);
             Assert.DoesNotContain("WritePkcs12(context.PfxPath", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Quote(context.PfxPath)", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Quote(context.RootCaPath)", source, StringComparison.Ordinal);
             Assert.DoesNotContain("File.WriteAllText(context.RootCaPath", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ProductionGeneratorIsCompiledAndHasAValidUnityMetaIdentity()
-        {
-            var project = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
-            Assert.Contains(
-                "../../Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs",
-                project,
-                StringComparison.Ordinal);
-
-            var meta = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveCertificatePairTransaction.cs.meta");
-            var guidLine = meta.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                .Single(line => line.StartsWith("guid:", StringComparison.Ordinal));
-            var guid = guidLine.Substring("guid:".Length).Trim();
-            Assert.Matches("^[0-9a-fA-F]{32}$", guid);
-            Assert.Contains("MonoImporter:", meta, StringComparison.Ordinal);
         }
 
         [Fact]

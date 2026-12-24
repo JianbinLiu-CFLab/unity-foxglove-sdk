@@ -142,6 +142,16 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         private static Ros2ForUnityClockPublisher AddClockPublisher()
             => new GameObject("NativeClock").AddComponent<Ros2ForUnityClockPublisher>();
 
+        /// <summary>The gate derives its other states from this one again after every hierarchy change.</summary>
+        private static void SetApplicationQuitting(bool value)
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var gate = typeof(Ros2ForUnityClockPublisher).Assembly
+                .GetType("Unity2Foxglove.Ros2ForUnity.Native.Ros2ForUnityNativeBridgeLifecycleGate", throwOnError: true);
+            gate.GetField("_applicationQuitting", flags).SetValue(null, value);
+            gate.GetField("_sceneStateDirty", flags).SetValue(null, true);
+        }
+
         private static IPublisherBase NativePublisher(Ros2ForUnityClockPublisher clock)
             => (IPublisherBase)Get(clock, "_publisher");
 
