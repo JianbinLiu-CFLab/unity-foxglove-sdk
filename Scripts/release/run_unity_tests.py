@@ -24,6 +24,7 @@ DEFAULT_UNITY = Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unit
 REQUIRED_ENVIRONMENT = ("ALLUSERSPROFILE", "ProgramData", "APPDATA", "LOCALAPPDATA", "USERPROFILE")
 DEFAULT_TIMEOUT_SECONDS = 60 * 60
 VALID_PLATFORMS = ("EditMode", "PlayMode")
+LICENSING_CLIENT = "Unity.Licensing.Client.exe"
 
 
 def parse_nunit_results(results_path: Path) -> tuple[str, list[str], dict[str, int]]:
@@ -95,15 +96,27 @@ def _describe_processes(pids: list[int]) -> list[dict[str, object]]:
 
     described: list[dict[str, object]] = []
     for pid in pids:
-        entry: dict[str, object] = {"pid": pid, "name": None, "cmdline": None}
+        entry: dict[str, object] = {"pid": pid, "ppid": None, "name": None, "cmdline": None}
         try:
             process = psutil.Process(pid)
+            entry["ppid"] = process.ppid()
             entry["name"] = process.name()
             entry["cmdline"] = " ".join(process.cmdline())[:300]
         except (psutil.Error, OSError):
             pass
         described.append(entry)
     return described
+
+
+def _unexpected_residuals(processes: list[dict[str, object]]) -> list[int]:
+    """Leave out Unity's licensing client and its console host. The client ends by its own timer."""
+    clients = {entry["pid"] for entry in processes if entry["name"] == LICENSING_CLIENT}
+    return [
+        entry["pid"]
+        for entry in processes
+        if entry["pid"] not in clients
+        and not (entry["name"] == "conhost.exe" and entry["ppid"] in clients)
+    ]
 
 
 def _write_result(result_path: Path, result: dict) -> None:
@@ -200,8 +213,8 @@ def run(
             observed_residual = await_tree_quiescence(tree, 10.0)
             if observed_residual:
                 residual_processes = _describe_processes(observed_residual)
-                terminated_residual = tree.terminate()
-                residual = list(dict.fromkeys([*observed_residual, *terminated_residual]))
+                unexpected = _unexpected_residuals(residual_processes)
+                residual = list(dict.fromkeys([*unexpected, *tree.terminate()]))
     finally:
         tree.close()
 
