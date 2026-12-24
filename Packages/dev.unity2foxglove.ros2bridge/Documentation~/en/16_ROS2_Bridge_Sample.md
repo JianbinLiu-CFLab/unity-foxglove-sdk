@@ -148,6 +148,24 @@ All header, payload, queue, contract, replay, tombstone, transient/in-flight,
 handshake, read/write, join, and shutdown limits are immutable and listed in
 [U2R2_PROTOCOL.md](U2R2_PROTOCOL.md).
 
+One message can have up to 64 MiB. A sidecar from before this limit was raised
+rejects messages above about 3.9 MiB, for example dense point clouds. Unity then
+counts them as failed frames with the error `the request and response reservation
+exceed replay bytes`. Build the sidecar again from the same version as the package.
+
+Large messages also slow Unity down, because it copies each one several times. In
+the Unity Editor, 4 MiB point clouds at 10 Hz all arrived. With 12 MiB clouds at
+10 Hz, the frame rate fell from 100 to about 33 fps and two to three clouds per
+second arrived. Reduce the points or the rate if Unity must keep its frame rate.
+
+64 MiB is the limit of the protocol, not a size that the default settings can send.
+A message has to reach ROS 2 within **Send Timeout (ms)** of the Bridge settings,
+1000 ms by default. A single 64 MiB message took longer in the Unity Editor. Unity
+then counts it as a failed frame and connects again, which also interrupts all other
+topics. Increase the timeout for messages of this size. The sidecar holds several
+copies of a message while it publishes it, so its memory use grows with the largest
+message.
+
 ## Lifecycle and diagnostics
 
 The hidden serialized `Ros2BridgeTransportProvider` companion is created only

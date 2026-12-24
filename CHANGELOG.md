@@ -60,6 +60,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   WebSocket protocol `MessageSchema` fields.
 - FoxRun, FoxService, and optional ROS2 Native hubs now find a new Manager or new
   sources while `Time.timeScale` is `0`.
+- The ROS2 Bridge sidecar now accepts messages up to the protocol limit of 64 MiB.
+  It rejected everything above about 3.9 MiB, for example point clouds of a
+  128-line LiDAR with 2048 columns. Build the sidecar again to get the fix.
 
 ## 1.9.7 - 2026-11-02
 
