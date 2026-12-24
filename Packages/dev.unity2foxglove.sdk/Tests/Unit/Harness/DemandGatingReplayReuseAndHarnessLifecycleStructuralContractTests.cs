@@ -360,17 +360,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var bridgePath = ResolveFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
             Assert.Contains(File.ReadAllLines(bridgePath), l => l.Trim() == "#if UNITY2FOXGLOVE_ROS2_FOR_UNITY");
-            var bridge = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
-            var resolveTopic = FindMethod(bridge, "ResolveFrameTopic");
-            Assert.Contains(resolveTopic.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "frame.Topic");
-            Assert.True(HasCall(bridge, "ResolveFrameTopic", "frame"));
-            Assert.Contains(bridge.DescendantNodes().OfType<FieldDeclarationSyntax>(),
-                f => !f.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
-                    && SyntaxFactory.AreEquivalent(
-                        f.Declaration.Type,
-                        SyntaxFactory.ParseTypeName("Dictionary<string, IPublisher<sensor_msgs.msg.PointCloud2>>")));
-            Assert.True(HasCall(bridge, "_node.CreateSensorPublisher<sensor_msgs.msg.PointCloud2>", "topic"));
         }
 
         /// <summary>

@@ -240,7 +240,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInvokedMethod(GetMethod(pcClass, "ScanScene"), "RegisterPublisherBinding");
             Assert.Contains(GetMethod(pcClass, "RegisterPublisherBinding").DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => IsInvokedMethodName(i.Expression, "PrewarmPublishers") && i.ArgumentList.Arguments.Single().ToString() == "_ros2Unity");
-            var bindingClass = Assert.Single(pcClass.DescendantNodes().OfType<ClassDeclarationSyntax>(),
+            var bindingRoot = ParseCSharp(NativeDir + "/Ros2ForUnityPackedPointCloudBridge.Publishing.cs", ParseMode.WindowsEditor);
+            var bindingClass = Assert.Single(bindingRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                 c => c.Members.OfType<MethodDeclarationSyntax>().Any(m => m.Identifier.ValueText == "PrewarmPublishers"));
             var prewarm = GetMethod(bindingClass, "PrewarmPublishers");
             Assert.Contains(prewarm.DescendantNodes().OfType<InvocationExpressionSyntax>(),
