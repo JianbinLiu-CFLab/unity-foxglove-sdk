@@ -165,8 +165,8 @@ namespace Unity.FoxgloveSDK.Components
         public ulong GetSharedSensorClockUnixTime(double physicsTimeSeconds)
             => ManagerTimeSource.GetSensorUnixNs(FollowsGameTime, physicsTimeSeconds, NowNs, _sharedSensorClock);
 
-        /// <summary>Generation increments whenever the shared sensor epoch is reset.</summary>
-        internal int SharedSensorClockGeneration => _sharedSensorClock.Generation;
+        /// <summary>Generation increments whenever the shared sensor epoch is reset or changes its timeline.</summary>
+        internal int SharedSensorClockGeneration => ManagerTimeSource.GetSensorGeneration(FollowsGameTime, _sharedSensorClock);
 
         /// <summary>Fires when a Foxglove client connects on the main thread.</summary>
         public event System.Action<uint> OnClientConnected;

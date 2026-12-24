@@ -48,6 +48,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         }
 
         [Fact]
+        public void TimeThatIsNotANumberGivesTheLastTime()
+        {
+            var unitySeconds = 0d;
+            var clock = StartedClock(() => unitySeconds, EpochNs);
+            unitySeconds = double.NaN;
+
+            Assert.Equal(EpochNs, clock.ToUnixNs(double.NaN));
+            Assert.Equal(EpochNs, clock.NowNs);
+
+            unitySeconds = 1d;
+            Assert.Equal(EpochNs + 1_000_000_000UL, clock.NowNs);
+        }
+
+        [Fact]
         public void NowFollowsUnityTimeAndNeverGoesBack()
         {
             var unitySeconds = 3d;

@@ -52,16 +52,31 @@ namespace Unity.FoxgloveSDK.Components
 
         /// <summary>
         /// Converts a Unity physics time for sensors. If the Manager does not follow game time,
-        /// the first call ties the physics time to <paramref name="nowNs"/>.
+        /// or simulation time has not started, the first call ties the physics time to
+        /// <paramref name="nowNs"/>.
         /// </summary>
         internal static ulong GetSensorUnixNs(
             bool followsGameTime,
             double physicsTimeSeconds,
             ulong nowNs,
             FoxgloveSharedSensorClock systemSensorClock)
-            => followsGameTime && _simulationClock != null
+            => SelectSensorTimeline(followsGameTime, systemSensorClock)
                 ? _simulationClock.ToUnixNs(physicsTimeSeconds)
                 : systemSensorClock.GetUnixTime(physicsTimeSeconds, nowNs);
+
+        /// <summary>Changes whenever sensors must read the time again.</summary>
+        internal static int GetSensorGeneration(bool followsGameTime, FoxgloveSharedSensorClock systemSensorClock)
+        {
+            SelectSensorTimeline(followsGameTime, systemSensorClock);
+            return systemSensorClock.Generation;
+        }
+
+        private static bool SelectSensorTimeline(bool followsGameTime, FoxgloveSharedSensorClock systemSensorClock)
+        {
+            var usesSimulationTime = followsGameTime && _simulationClock?.IsStarted == true;
+            systemSensorClock.SelectTimeline(usesSimulationTime);
+            return usesSimulationTime;
+        }
 
         /// <summary>
         /// Warns once when sensors and other messages no longer share one timeline. Call it every

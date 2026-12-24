@@ -88,6 +88,35 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         }
 
         [Fact]
+        public void SensorsReadTheTimeAgainAfterEveryChangeOfTheTimeline()
+        {
+            var clock = ManagerTimeSource.CreatePublishClock(FoxgloveTimeSource.Simulation);
+            SensorNs(0d, 1_000UL, followsGameTime: true);
+            var beforeStart = SensorGeneration(followsGameTime: true);
+
+            ManagerTimeSource.StartSimulation();
+            var inSimulation = SensorGeneration(followsGameTime: true);
+            Assert.NotEqual(beforeStart, inSimulation);
+            Assert.Equal(clock.NowNs, SensorNs(0d, 9_000UL, followsGameTime: true));
+
+            Assert.NotEqual(inSimulation, SensorGeneration(followsGameTime: false));
+            Assert.Equal(5_000UL, SensorNs(8d, 5_000UL));
+        }
+
+        [Fact]
+        public void SensorsKeepTheirEpochWhileTheTimelineStays()
+        {
+            var system = SensorGeneration(followsGameTime: false);
+            SensorNs(1d, 1_000UL);
+            Assert.Equal(system, SensorGeneration(followsGameTime: false));
+
+            StartSimulationClock();
+            var simulation = SensorGeneration(followsGameTime: true);
+            SensorNs(2d, 1_000UL, followsGameTime: true);
+            Assert.Equal(simulation, SensorGeneration(followsGameTime: true));
+        }
+
+        [Fact]
         public void SensorThatReadsTimeOnlyOnceStillGetsOneDriftWarning()
         {
             const ulong startNs = 1_000_000_000_000UL;
@@ -189,6 +218,9 @@ namespace Unity.FoxgloveSDK.Tests.Manager
 
         private ulong SensorNs(double physicsTimeSeconds, ulong nowNs, bool followsGameTime = false)
             => ManagerTimeSource.GetSensorUnixNs(followsGameTime, physicsTimeSeconds, nowNs, _systemSensorClock);
+
+        private int SensorGeneration(bool followsGameTime)
+            => ManagerTimeSource.GetSensorGeneration(followsGameTime, _systemSensorClock);
 
         private int WarningsAfterFrame(
             FoxgloveTimeSource source, double physicsTimeSeconds, ulong nowNs, bool playbackOwnsTime = false)

@@ -23,7 +23,6 @@ namespace Unity.FoxgloveSDK.Transport
         private readonly int _ownerThreadId;
         private double _epochUnitySeconds;
         private ulong _epochUnixNs;
-        private bool _started;
         private ulong _lastNs;
 
         internal SimulationClock(Func<double> unitySeconds, IFoxgloveClock systemClock)
@@ -40,13 +39,16 @@ namespace Unity.FoxgloveSDK.Transport
         /// </summary>
         internal void Start()
         {
-            if (_started)
+            if (IsStarted)
                 return;
 
             _epochUnixNs = NowNs;
             _epochUnitySeconds = _unitySeconds();
-            _started = true;
+            IsStarted = true;
         }
+
+        /// <summary>True from the first <see cref="Start"/> on.</summary>
+        internal bool IsStarted { get; private set; }
 
         /// <summary>Current time. It never goes back.</summary>
         public ulong NowNs
@@ -55,7 +57,7 @@ namespace Unity.FoxgloveSDK.Transport
             {
                 if (Environment.CurrentManagedThreadId == _ownerThreadId)
                 {
-                    var nowNs = _started ? ToUnixNs(_unitySeconds()) : _systemClock.NowNs;
+                    var nowNs = IsStarted ? ToUnixNs(_unitySeconds()) : _systemClock.NowNs;
                     if (nowNs > _lastNs)
                         Volatile.Write(ref _lastNs, nowNs);
                 }
@@ -65,13 +67,13 @@ namespace Unity.FoxgloveSDK.Transport
         }
 
         /// <summary>
-        /// Converts a Unity timestamp, which may be older than the start.
-        /// Before the start it gives the current time.
+        /// Converts a Unity timestamp, which may be older than the start. Before the
+        /// start, and for a value that is not a number, it gives the last time.
         /// </summary>
         internal ulong ToUnixNs(double unitySeconds)
         {
-            if (!_started)
-                return NowNs;
+            if (!IsStarted || double.IsNaN(unitySeconds))
+                return Volatile.Read(ref _lastNs);
 
             var deltaNs = Math.Round((unitySeconds - _epochUnitySeconds) * NanosPerSecond);
             if (deltaNs < 0d)

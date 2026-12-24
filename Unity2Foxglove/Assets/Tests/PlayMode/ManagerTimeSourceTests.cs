@@ -23,6 +23,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic;
 
         private GameObject _managerObject;
+        private GameObject _lidarObject;
 
         [SetUp]
         public void StartNewTimeline()
@@ -35,6 +36,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         public IEnumerator RestoreTime()
         {
             Time.timeScale = 1f;
+            Object.Destroy(_lidarObject);
             Object.Destroy(_managerObject);
             yield return null;
         }
@@ -82,9 +84,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             Assert.That(manager.FollowsGameTime, Is.True);
             var beforeNs = manager.NowNs;
 
-            Set(manager, "_playbackStartOffsetSeconds", 100f);
-            Set(manager, "_enablePlaybackControl", true);
-            typeof(FoxgloveManager).GetMethod("SetupPlaybackControl", NonPublic).Invoke(manager, null);
+            EnablePlaybackControl(manager);
 
             var playbackNs = manager.NowNs;
             Assert.That(playbackNs, Is.GreaterThan(beforeNs + 50_000_000_000UL));
@@ -92,18 +92,61 @@ namespace Unity2Foxglove.Tests.PlayMode
             Assert.That(manager.GetSharedSensorClockUnixTime(Time.fixedTimeAsDouble), Is.EqualTo(playbackNs));
         }
 
-        private FoxgloveManager CreateManager(FoxgloveTimeSource source)
+        [UnityTest]
+        public IEnumerator LidarThatStartsBeforeTheManagerFollowsEveryChangeOfTheTimeline()
+        {
+            var manager = CreateManager(FoxgloveTimeSource.Simulation, enabled: false);
+            _lidarObject = new GameObject("ManagerTimeSourceLidar");
+            var lidar = _lidarObject.AddComponent<VirtualLidar>();
+            Set(lidar, "_manager", manager);
+
+            Time.timeScale = 0f;
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.That(LidarNs(lidar), Is.LessThan(manager.NowNs - 200_000_000UL));
+
+            manager.enabled = true;
+            yield return null;
+            Time.timeScale = 1f;
+            yield return new WaitForFixedUpdate();
+            AssertLidarSharesTheSensorTime(lidar, manager);
+
+            EnablePlaybackControl(manager);
+            yield return new WaitForFixedUpdate();
+            AssertLidarSharesTheSensorTime(lidar, manager);
+        }
+
+        private static void AssertLidarSharesTheSensorTime(VirtualLidar lidar, FoxgloveManager manager)
+            => Assert.That(
+                (double)LidarNs(lidar) - manager.GetSharedSensorClockUnixTime(Time.fixedTimeAsDouble),
+                Is.EqualTo(0d).Within(1000d));
+
+        private static ulong LidarNs(VirtualLidar lidar)
+        {
+            var clock = typeof(VirtualLidar).GetField("_scanClock", NonPublic).GetValue(lidar);
+            return (ulong)clock.GetType().GetMethod("GetScanStartUnixNs")
+                .Invoke(clock, new object[] { Time.fixedTimeAsDouble });
+        }
+
+        private static void EnablePlaybackControl(FoxgloveManager manager)
+        {
+            Set(manager, "_playbackStartOffsetSeconds", 100f);
+            Set(manager, "_enablePlaybackControl", true);
+            typeof(FoxgloveManager).GetMethod("SetupPlaybackControl", NonPublic).Invoke(manager, null);
+        }
+
+        private FoxgloveManager CreateManager(FoxgloveTimeSource source, bool enabled = true)
         {
             _managerObject = new GameObject("ManagerTimeSource");
             _managerObject.SetActive(false);
             var manager = _managerObject.AddComponent<FoxgloveManager>();
             Set(manager, "_startOnEnable", false);
             Set(manager, "_timeSource", source);
+            manager.enabled = enabled;
             _managerObject.SetActive(true);
             return manager;
         }
 
-        private static void Set(FoxgloveManager manager, string field, object value)
-            => typeof(FoxgloveManager).GetField(field, NonPublic).SetValue(manager, value);
+        private static void Set(MonoBehaviour component, string field, object value)
+            => component.GetType().GetField(field, NonPublic).SetValue(component, value);
     }
 }

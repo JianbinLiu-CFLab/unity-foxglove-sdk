@@ -57,7 +57,7 @@ namespace Unity2Foxglove.Tests.EditMode
             Assert.That(manager.FollowsGameTime, Is.True);
             Assert.That(
                 (FoxgloveTimeUtil.NowUnixTimeNs() - (double)manager.NowNs) / 1e9,
-                Is.InRange(0d, 60d));
+                Is.EqualTo(0d).Within(60d));
 
             var startNs = manager.NowNs;
             var startSeconds = Time.timeAsDouble;
