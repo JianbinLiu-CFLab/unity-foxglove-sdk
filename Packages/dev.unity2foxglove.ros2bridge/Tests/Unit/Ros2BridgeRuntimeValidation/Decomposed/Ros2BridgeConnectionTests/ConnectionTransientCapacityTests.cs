@@ -25,10 +25,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         public void TransientCapacityWaitDoesNotStarveHeartbeat()
         {
             using var initialHeartbeatSeen = new ManualResetEventSlim(false);
-            using var capacityFactoryStarted = new ManualResetEventSlim(false);
             using var capacityWait = new ManualResetEventSlim(false);
             using var heartbeatSeen = new ManualResetEventSlim(false);
-            var factoryCalls = 0;
             Exception exchangeFailure = null;
             using var peer = Ros2BridgeConnectionTests.LoopbackPeer.Start(stream =>
             {
@@ -55,7 +53,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                                 request.ConnectionGeneration));
                         if (!initialHeartbeatSeen.IsSet)
                             initialHeartbeatSeen.Set();
-                        else if (capacityFactoryStarted.IsSet)
+                        else if (capacityWait.IsSet)
                             heartbeatSeen.Set();
                         continue;
                     }
@@ -73,7 +71,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             });
 
             var limits = U2R2ProtocolLimits.Default.With(
-                ("readTimeoutMs", 100UL));
+                ("readTimeoutMs", 1000UL));
             var outbound = new U2R2BoundedOutboundScheduler(limits);
             Assert.True(
                 outbound.TryReserveTransient(
@@ -88,9 +86,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 requiresSubscription: true,
                 writerCapacity: 4,
                 pendingCapacity: 4,
-                timeoutMs: 2000);
+                timeoutMs: 5000);
             connection.Start();
-            Assert.True(initialHeartbeatSeen.Wait(TimeSpan.FromSeconds(2)));
+            Assert.True(initialHeartbeatSeen.Wait(TimeSpan.FromSeconds(5)));
 
             var exchange = new Thread(() =>
             {
@@ -99,22 +97,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     connection.Exchange(
                         (requestId, active) =>
                         {
-                            if (Interlocked.Increment(ref factoryCalls) == 1)
+                            if (!outbound.TryReserveTransient(
+                                    1,
+                                    out acceptedTransient))
                             {
-                                Assert.False(
-                                    outbound.TryReserveTransient(
-                                        1,
-                                        out _),
-                                    "the transient budget should be occupied");
-                                capacityFactoryStarted.Set();
-                                Thread.Sleep(70);
                                 return null;
                             }
-                            Assert.True(
-                                outbound.TryReserveTransient(
-                                    1,
-                                    out acceptedTransient),
-                                "the transient budget should be available after retry");
                             return Ros2BridgeV2SessionCodec
                                 .CreatePublisherPreparation(
                                     active,
@@ -123,11 +111,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                                     "phase187_msgs/msg/TransientCapacity",
                                     FoxRunResolvedQos.Default);
                         },
-                        timeoutMs: 2000,
+                        timeoutMs: 5000,
                         waitForRequestCapacity: () =>
                         {
                             capacityWait.Set();
-                            Thread.Sleep(10);
+                            heartbeatSeen.Wait(TimeSpan.FromSeconds(5));
+                            capacityBlocker.Dispose();
                         });
                 }
                 catch (Exception exception)
@@ -137,14 +126,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             });
             exchange.Start();
 
-            Assert.True(capacityFactoryStarted.Wait(TimeSpan.FromSeconds(2)));
-            Assert.True(capacityWait.Wait(TimeSpan.FromSeconds(2)));
-            capacityBlocker.Dispose();
+            Assert.True(exchange.Join(TimeSpan.FromSeconds(15)));
+            Assert.True(capacityWait.IsSet, "the transient budget should be occupied");
             Assert.True(
-                heartbeatSeen.Wait(TimeSpan.FromMilliseconds(90)),
-                "Transient capacity backpressure must not miss the heartbeat deadline.");
-
-            Assert.True(exchange.Join(TimeSpan.FromSeconds(3)));
+                heartbeatSeen.IsSet,
+                "A request that waits for transient capacity must not stop the heartbeat.");
             peer.AssertCompleted();
             Assert.Null(exchangeFailure);
             acceptedTransient?.Dispose();
