@@ -48,6 +48,7 @@ namespace UnityEngine
         public static string dataPath => "Project/Assets";
         public static RuntimePlatform platform => RuntimePlatform.WindowsEditor;
         public static bool isPlaying => true;
+        public static string unityVersion => string.Empty;
     }
 
     public static class Time
@@ -56,6 +57,21 @@ namespace UnityEngine
         public static double unscaledTimeAsDouble;
         public static double timeAsDouble;
         public static double fixedTimeAsDouble;
+        public static float unscaledDeltaTime => 0.02f;
+    }
+
+    public static class Mathf
+    {
+        public static float Min(float a, float b) => Math.Min(a, b);
+    }
+
+    public static class SystemInfo
+    {
+        public static int systemMemorySize => 0;
+        public static int processorCount => 1;
+        public static string processorType => string.Empty;
+        public static string graphicsDeviceName => string.Empty;
+        public static int graphicsMemorySize => 0;
     }
 
     public static class Debug
@@ -176,6 +192,16 @@ namespace UnityEngine
     public sealed class DisallowMultipleComponentAttribute : Attribute { }
 }
 
+namespace UnityEngine.Profiling
+{
+    public static class Profiler
+    {
+        public static long GetMonoUsedSizeLong() => 0L;
+        public static long GetTotalAllocatedMemoryLong() => 0L;
+        public static long GetTotalReservedMemoryLong() => 0L;
+    }
+}
+
 namespace UnityEngine.Scripting
 {
     [AttributeUsage(AttributeTargets.All)]
@@ -238,7 +264,9 @@ namespace Unity.FoxgloveSDK.Components
 
         public bool IsRunning { get; set; } = true;
         public ulong NowNs { get; set; } = 1UL;
-        public FoxgloveTimeSource TimeSource { get; set; }
+        public bool FollowsGameTime { get; set; }
+        internal BoundaryRuntime Runtime => _runtime;
+        public int JsonPublishCalls { get; private set; }
         public GlobalEncoding DefaultPublisherEncoding { get; set; } = GlobalEncoding.Json;
         public bool AllowPublisherOverride { get; set; } = true;
         public float DefaultPublishRateHz { get; set; } = 10f;
@@ -271,7 +299,7 @@ namespace Unity.FoxgloveSDK.Components
             return true;
         }
 
-        public void PublishJson<T>(string topic, string schemaName, T payload, ulong logTimeNs) { }
+        public void PublishJson<T>(string topic, string schemaName, T payload, ulong logTimeNs) => JsonPublishCalls++;
         public void PublishProto<T>(string topic, string schemaName, T payload, ulong logTimeNs) { }
         public void PublishFoxRunJsonBytes(string topic, string schemaName, byte[] payload, ulong logTimeNs) { }
         public void PublishFoxRunMessagePackBytes(string topic, byte[] payload, ulong logTimeNs) { }
@@ -539,6 +567,7 @@ namespace Unity.FoxgloveSDK.Components
         internal FoxgloveSession CleanupSession => _runtime.CleanupSession;
         internal IReadOnlyCollection<ServiceDescriptor> ServicesForTest => _runtime.GetServicesSnapshot();
         internal bool HasPendingSessionCleanup => _runtime.HasPendingSessionCleanup;
+        internal bool ReplayEnabled => _runtime.ReplayEnabled;
         internal int StartCount { get; private set; }
         internal Exception StopFailure { get; set; }
         internal void EnableMessageEncoding(string encoding) => _runtime.EnableMessageEncoding(encoding);

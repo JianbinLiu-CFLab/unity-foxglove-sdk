@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         [InlineData(86410d, EpochNs + 86_400_000_000_000UL)]
         public void ConvertsUnityTimeRelativeToTheAnchor(double unitySeconds, ulong expectedNs)
         {
-            var clock = new SimulationClock(() => 10d, EpochNs);
+            var clock = StartedClock(() => 10d, EpochNs);
 
             Assert.Equal(expectedNs, clock.ToUnixNs(unitySeconds));
         }
@@ -39,7 +39,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         [Fact]
         public void ConversionStaysInsideTheTimestampRange()
         {
-            var clock = new SimulationClock(() => 0d, 5UL);
+            var clock = StartedClock(() => 0d, 5UL);
 
             Assert.Equal(0UL, clock.ToUnixNs(-1d));
             Assert.Equal(0UL, clock.ToUnixNs(double.NegativeInfinity));
@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         public void NowFollowsUnityTimeAndNeverGoesBack()
         {
             var unitySeconds = 3d;
-            var clock = new SimulationClock(() => unitySeconds, EpochNs);
+            var clock = StartedClock(() => unitySeconds, EpochNs);
             Assert.Equal(EpochNs, clock.NowNs);
 
             unitySeconds = 3.5d;
@@ -63,12 +63,54 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         }
 
         [Fact]
+        public void SystemTimeIsUsedAndUnityTimeIsNotReadUntilTheClockStarts()
+        {
+            var system = new SteppedClock { NowNs = EpochNs };
+            var clock = new SimulationClock(
+                () => throw new InvalidOperationException("Unity time is not defined in Awake."), system);
+
+            Assert.Equal(EpochNs, clock.NowNs);
+            system.NowNs += 700UL;
+            Assert.Equal(EpochNs + 700UL, clock.NowNs);
+            Assert.Equal(EpochNs + 700UL, clock.ToUnixNs(4d));
+        }
+
+        [Fact]
+        public void StartContinuesFromSystemTimeOnlyOnce()
+        {
+            var unitySeconds = 0d;
+            var system = new SteppedClock { NowNs = EpochNs };
+            var clock = new SimulationClock(() => unitySeconds, system);
+            system.NowNs += 2_000_000_000UL;
+            clock.Start();
+            Assert.Equal(EpochNs + 2_000_000_000UL, clock.NowNs);
+
+            unitySeconds = 1d;
+            system.NowNs += 60_000_000_000UL;
+            clock.Start();
+            Assert.Equal(EpochNs + 3_000_000_000UL, clock.NowNs);
+        }
+
+        [Fact]
+        public void StartDoesNotGoBackWhenSystemTimeWasCorrected()
+        {
+            var system = new SteppedClock { NowNs = EpochNs };
+            var clock = new SimulationClock(() => 0d, system);
+            Assert.Equal(EpochNs, clock.NowNs);
+
+            system.NowNs -= 1_000_000_000UL;
+            clock.Start();
+
+            Assert.Equal(EpochNs, clock.NowNs);
+        }
+
+        [Fact]
         public void OtherThreadsReadTheLastValueWithoutCallingUnity()
         {
             var ownerThread = Environment.CurrentManagedThreadId;
             var foreignReads = 0;
             var unitySeconds = 0d;
-            var clock = new SimulationClock(
+            var clock = StartedClock(
                 () =>
                 {
                     if (Environment.CurrentManagedThreadId != ownerThread)
@@ -133,15 +175,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         }
 
         [Fact]
-        public void PublishScheduleRestartsWhenAnotherTimeSourceIsFarBehind()
+        public void PublishScheduleRestartsWhenItChangesBetweenRealTimeAndGameTime()
         {
             var state = default(FixedRatePublishState);
-            Assert.True(IsDue(5_000d, ref state));
-            Assert.False(IsDue(5_000.5d, ref state));
+            Assert.True(IsDue(false, gameSeconds: 3d, realSeconds: 5_000d, ref state));
+            Assert.False(IsDue(false, 3.5d, 5_000.5d, ref state));
 
-            Assert.True(IsDue(3d, ref state));
-            Assert.False(IsDue(3.5d, ref state));
-            Assert.True(IsDue(4d, ref state));
+            Assert.True(IsDue(true, 3.6d, 5_000.6d, ref state));
+            Assert.False(IsDue(true, 4d, 5_001.6d, ref state));
+            Assert.True(IsDue(true, 4.6d, 5_002d, ref state));
+
+            Assert.True(IsDue(false, 4.7d, 5_002.1d, ref state));
+            Assert.False(IsDue(false, 9d, 5_003d, ref state));
         }
 
         [Fact]
@@ -152,8 +197,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.True(HeartbeatIsDue(3d, 5_000d));
         }
 
-        private static bool IsDue(double nowSeconds, ref FixedRatePublishState state)
-            => FixedRatePublishScheduler.ShouldPublish(nowSeconds, 1f, ref state, nonPositivePublishesEveryFrame: false);
+        private static SimulationClock StartedClock(Func<double> unitySeconds, ulong startNs)
+        {
+            var clock = new SimulationClock(unitySeconds, new SteppedClock { NowNs = startNs });
+            clock.Start();
+            return clock;
+        }
+
+        private static bool IsDue(
+            bool followsGameTime, double gameSeconds, double realSeconds, ref FixedRatePublishState state)
+            => FixedRatePublishScheduler.ShouldPublish(
+                FixedRatePublishScheduler.SelectTime(followsGameTime, gameSeconds, realSeconds, ref state),
+                1f, ref state, nonPositivePublishesEveryFrame: false);
 
         private static bool HeartbeatIsDue(double nowSeconds, double lastPublishSeconds)
             => FoxRunUpdatePolicy.ShouldPublish(

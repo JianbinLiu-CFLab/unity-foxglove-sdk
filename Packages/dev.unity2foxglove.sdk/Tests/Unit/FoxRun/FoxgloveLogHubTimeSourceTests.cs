@@ -9,7 +9,6 @@ using System;
 using System.Collections;
 using System.Reflection;
 using Unity.FoxgloveSDK.Components;
-using Unity.FoxgloveSDK.Transport;
 using UnityEngine;
 using Xunit;
 
@@ -39,11 +38,11 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
         }
 
         [Theory]
-        [InlineData(FoxgloveTimeSource.System, 4)]
-        [InlineData(FoxgloveTimeSource.Simulation, 2)]
-        public void FixedRateFollowsTheSelectedTimeSource(FoxgloveTimeSource source, int expectedPublishes)
+        [InlineData(false, 4)]
+        [InlineData(true, 2)]
+        public void FixedRateFollowsTheTimeOfTheManager(bool followsGameTime, int expectedPublishes)
         {
-            UseHubManager(source);
+            UseHubManager(followsGameTime);
             var topic = AddOneHertzTopic();
 
             for (var second = 0; second < 4; second++)
@@ -55,7 +54,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
         [Fact]
         public void SimulationStopsFixedRateWhileGameTimeStopsAndResumesWithoutABurst()
         {
-            UseHubManager(FoxgloveTimeSource.Simulation);
+            UseHubManager(followsGameTime: true);
             var topic = AddOneHertzTopic();
             RunHubFrame(0d, 5d);
 
@@ -75,7 +74,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             RunHubFrame(systemSeconds: 5_000d, gameSeconds: 3d);
             Assert.Equal(1, topic.Evaluations);
 
-            UseHubManager(FoxgloveTimeSource.Simulation);
+            UseHubManager(followsGameTime: true);
             RunHubFrame(5_001d, 4d);
 
             Assert.Equal(2, topic.Evaluations);
@@ -84,7 +83,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
         [Fact]
         public void SceneScanFindsSourcesWhileGameTimeStops()
         {
-            UseHubManager(FoxgloveTimeSource.System);
+            UseHubManager(followsGameTime: false);
             SetHubMember("_enableFallbackSceneScan", true);
             SetHubMember("_scanTimer", 2f);
             Time.deltaTime = 0f;
@@ -100,8 +99,8 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
 
         private IDictionary RegisteredSources => (IDictionary)HubMember("_sources").GetValue(_hub);
 
-        private void UseHubManager(FoxgloveTimeSource source)
-            => SetHubMember("_manager", new FoxgloveManager { TimeSource = source });
+        private void UseHubManager(bool followsGameTime)
+            => SetHubMember("_manager", new FoxgloveManager { FollowsGameTime = followsGameTime });
 
         private OneHertzTopic AddOneHertzTopic()
         {

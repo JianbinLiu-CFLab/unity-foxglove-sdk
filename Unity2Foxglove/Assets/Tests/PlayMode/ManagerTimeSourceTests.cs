@@ -43,6 +43,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         public IEnumerator SimulationKeepsOneTimelineAcrossStoppedTimeAndManagers()
         {
             var manager = CreateManager(FoxgloveTimeSource.Simulation);
+            yield return null;
             var startNs = manager.NowNs;
             var startSeconds = Time.timeAsDouble;
 
@@ -71,6 +72,24 @@ namespace Unity2Foxglove.Tests.PlayMode
 
             Time.timeScale = 0f;
             yield return new WaitForSecondsRealtime(0.7f);
+        }
+
+        [UnityTest]
+        public IEnumerator PlaybackControlWithoutReplayHasPriorityOverSimulation()
+        {
+            var manager = CreateManager(FoxgloveTimeSource.Simulation);
+            yield return null;
+            Assert.That(manager.FollowsGameTime, Is.True);
+            var beforeNs = manager.NowNs;
+
+            Set(manager, "_playbackStartOffsetSeconds", 100f);
+            Set(manager, "_enablePlaybackControl", true);
+            typeof(FoxgloveManager).GetMethod("SetupPlaybackControl", NonPublic).Invoke(manager, null);
+
+            var playbackNs = manager.NowNs;
+            Assert.That(playbackNs, Is.GreaterThan(beforeNs + 50_000_000_000UL));
+            Assert.That(manager.FollowsGameTime, Is.False);
+            Assert.That(manager.GetSharedSensorClockUnixTime(Time.fixedTimeAsDouble), Is.EqualTo(playbackNs));
         }
 
         private FoxgloveManager CreateManager(FoxgloveTimeSource source)

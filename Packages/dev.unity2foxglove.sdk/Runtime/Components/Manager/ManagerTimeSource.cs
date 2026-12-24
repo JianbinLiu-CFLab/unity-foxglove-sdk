@@ -35,9 +35,14 @@ namespace Unity.FoxgloveSDK.Components
             if (source != FoxgloveTimeSource.Simulation)
                 return new SystemClock();
 
-            return _simulationClock ??= new SimulationClock(
-                () => Time.timeAsDouble, FoxgloveTimeUtil.NowUnixTimeNs());
+            return _simulationClock ??= new SimulationClock(() => Time.timeAsDouble, new SystemClock());
         }
+
+        /// <summary>
+        /// Moves the simulation clock from system time to Unity game time. Call it from
+        /// Start, because Unity time is not defined in Awake.
+        /// </summary>
+        internal static void StartSimulation() => _simulationClock?.Start();
 
         /// <summary>Current time when no runtime exists.</summary>
         internal static ulong NowNs(FoxgloveTimeSource source)
@@ -46,16 +51,15 @@ namespace Unity.FoxgloveSDK.Components
                 : FoxgloveTimeUtil.NowUnixTimeNs();
 
         /// <summary>
-        /// Converts a Unity physics time for sensors. While playback owns the time,
-        /// sensors follow <paramref name="nowNs"/> in both modes.
+        /// Converts a Unity physics time for sensors. If the Manager does not follow game time,
+        /// the first call ties the physics time to <paramref name="nowNs"/>.
         /// </summary>
         internal static ulong GetSensorUnixNs(
-            FoxgloveTimeSource source,
+            bool followsGameTime,
             double physicsTimeSeconds,
             ulong nowNs,
-            bool playbackOwnsTime,
             FoxgloveSharedSensorClock systemSensorClock)
-            => source == FoxgloveTimeSource.Simulation && !playbackOwnsTime && _simulationClock != null
+            => followsGameTime && _simulationClock != null
                 ? _simulationClock.ToUnixNs(physicsTimeSeconds)
                 : systemSensorClock.GetUnixTime(physicsTimeSeconds, nowNs);
 

@@ -19,6 +19,7 @@ namespace Unity.FoxgloveSDK.Tests.Manager
     public sealed class ManagerTimeSourceTests : IDisposable
     {
         private const ulong HalfSecondNs = 500_000_000UL;
+        private const BindingFlags PublisherMembers = BindingFlags.Instance | BindingFlags.NonPublic;
         private readonly FoxgloveSharedSensorClock _systemSensorClock = new FoxgloveSharedSensorClock();
 
         public ManagerTimeSourceTests() => ResetUnityTime();
@@ -42,6 +43,11 @@ namespace Unity.FoxgloveSDK.Tests.Manager
             AssertCloseToSystemTime(ManagerTimeSource.NowNs(FoxgloveTimeSource.Simulation));
 
             var clock = ManagerTimeSource.CreatePublishClock(FoxgloveTimeSource.Simulation);
+            Time.timeAsDouble = 4_000d;
+            AssertCloseToSystemTime(clock.NowNs);
+
+            Time.timeAsDouble = 4d;
+            ManagerTimeSource.StartSimulation();
             var startNs = clock.NowNs;
             AssertCloseToSystemTime(startNs);
 
@@ -53,11 +59,10 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         [Fact]
         public void SecondRuntimeContinuesTheSameSimulationTime()
         {
-            var first = ManagerTimeSource.CreatePublishClock(FoxgloveTimeSource.Simulation);
-            var startNs = first.NowNs;
+            var startNs = StartSimulationClock().NowNs;
             Time.timeAsDouble = 60d;
 
-            var second = ManagerTimeSource.CreatePublishClock(FoxgloveTimeSource.Simulation);
+            var second = StartSimulationClock();
 
             Assert.Equal(startNs + 60_000_000_000UL, second.NowNs);
         }
@@ -65,37 +70,28 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         [Fact]
         public void SensorTimeSharesTheTimelineOfPublishedMessages()
         {
-            var clock = ManagerTimeSource.CreatePublishClock(FoxgloveTimeSource.Simulation);
+            var clock = StartSimulationClock();
             Time.timeAsDouble = 2.013d;
 
-            var sensorNs = SensorNs(FoxgloveTimeSource.Simulation, 2d, clock.NowNs);
+            var sensorNs = SensorNs(2d, clock.NowNs, followsGameTime: true);
 
             Assert.Equal(clock.NowNs - 13_000_000UL, sensorNs);
         }
 
-        [Theory]
-        [InlineData(FoxgloveTimeSource.System)]
-        [InlineData(FoxgloveTimeSource.Simulation)]
-        public void SensorTimeFollowsThePlaybackPosition(FoxgloveTimeSource source)
-        {
-            ManagerTimeSource.CreatePublishClock(source);
-
-            Assert.Equal(5_000UL, SensorNs(source, 2d, 5_000UL, playbackOwnsTime: true));
-            Assert.Equal(5_000UL + HalfSecondNs, SensorNs(source, 2.5d, 9_000_000_000UL, playbackOwnsTime: true));
-        }
-
         [Fact]
-        public void SystemSensorTimeKeepsItsAnchor()
+        public void SensorTimeKeepsItsAnchorWhileTheManagerDoesNotFollowGameTime()
         {
-            Assert.Equal(1_000UL, SensorNs(FoxgloveTimeSource.System, 1d, 1_000UL));
-            Assert.Equal(1_000UL + HalfSecondNs, SensorNs(FoxgloveTimeSource.System, 1.5d, 9 * HalfSecondNs));
+            StartSimulationClock();
+
+            Assert.Equal(1_000UL, SensorNs(1d, 1_000UL));
+            Assert.Equal(1_000UL + HalfSecondNs, SensorNs(1.5d, 9 * HalfSecondNs));
         }
 
         [Fact]
         public void SensorThatReadsTimeOnlyOnceStillGetsOneDriftWarning()
         {
             const ulong startNs = 1_000_000_000_000UL;
-            SensorNs(FoxgloveTimeSource.System, 1d, startNs);
+            SensorNs(1d, startNs);
 
             Assert.Equal(0, WarningsAfterFrame(FoxgloveTimeSource.System, 1.5d, startNs + 2 * HalfSecondNs));
             Assert.Equal(1, WarningsAfterFrame(FoxgloveTimeSource.System, 1.5d, startNs + 2 * HalfSecondNs + 1UL));
@@ -107,7 +103,7 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         [Fact]
         public void SensorTimeThatRunsAheadGetsTheDriftWarning()
         {
-            SensorNs(FoxgloveTimeSource.System, 0d, 1_000UL);
+            SensorNs(0d, 1_000UL);
 
             Assert.Equal(1, WarningsAfterFrame(FoxgloveTimeSource.System, 10d, 1_000_000_000UL));
             Assert.Contains("ahead of", Debug.LastWarning);
@@ -118,7 +114,7 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         {
             Assert.Equal(0, WarningsAfterFrame(FoxgloveTimeSource.System, 10d, 1_000UL));
 
-            SensorNs(FoxgloveTimeSource.System, 0d, 1_000UL);
+            SensorNs(0d, 1_000UL);
             Assert.Equal(0, WarningsAfterFrame(FoxgloveTimeSource.Simulation, 10d, 1_000UL));
             Assert.Equal(0, WarningsAfterFrame(FoxgloveTimeSource.System, 10d, 1_000UL, playbackOwnsTime: true));
         }
@@ -126,31 +122,52 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         [Fact]
         public void NewPlaySessionStartsANewClock()
         {
-            ManagerTimeSource.CreatePublishClock(FoxgloveTimeSource.Simulation);
+            StartSimulationClock();
             Time.timeAsDouble = 3600d;
             Assert.True(ManagerTimeSource.NowNs(FoxgloveTimeSource.Simulation)
                         > FoxgloveTimeUtil.NowUnixTimeNs() + 3_000_000_000_000UL);
 
             ResetUnityTime();
 
-            AssertCloseToSystemTime(
-                ManagerTimeSource.CreatePublishClock(FoxgloveTimeSource.Simulation).NowNs);
+            AssertCloseToSystemTime(StartSimulationClock().NowNs);
         }
 
         [Theory]
-        [InlineData(FoxgloveTimeSource.System, true)]
-        [InlineData(FoxgloveTimeSource.Simulation, false)]
-        public void PublisherCadenceFollowsTheSelectedSource(FoxgloveTimeSource source, bool publishesWhileGameTimeStops)
+        [InlineData(false)]
+        [InlineData(true)]
+        public void PublisherCadenceFollowsTheTimeOfTheManager(bool followsGameTime)
         {
-            var publisher = new CadencePublisher(new FoxgloveManager { TimeSource = source });
+            var publisher = new CadencePublisher(new FoxgloveManager { FollowsGameTime = followsGameTime });
             Assert.True(publisher.IsDue());
 
             Time.unscaledTimeAsDouble = 10d;
-            Assert.Equal(publishesWhileGameTimeStops, publisher.IsDue());
+            Assert.Equal(!followsGameTime, publisher.IsDue());
 
             Time.unscaledTimeAsDouble = 20d;
             Time.timeAsDouble = 10d;
             Assert.True(publisher.IsDue());
+        }
+
+        [Theory]
+        [InlineData(false, 2)]
+        [InlineData(true, 1)]
+        public void SystemInfoCadenceFollowsTheTimeOfTheManager(bool followsGameTime, int publishesWhileGameTimeStops)
+        {
+            var manager = new FoxgloveManager { FollowsGameTime = followsGameTime };
+            var publisher = new FoxgloveSystemInfoPublisher();
+            SetPublisherField(publisher, "_manager", manager);
+            RunPublisherMethod(publisher, "OnEnable");
+            RunPublisherMethod(publisher, "Update");
+            Assert.Equal(1, manager.JsonPublishCalls);
+
+            Time.unscaledTimeAsDouble = 10d;
+            RunPublisherMethod(publisher, "Update");
+            Assert.Equal(publishesWhileGameTimeStops, manager.JsonPublishCalls);
+
+            Time.unscaledTimeAsDouble = 20d;
+            Time.timeAsDouble = 10d;
+            RunPublisherMethod(publisher, "Update");
+            Assert.Equal(publishesWhileGameTimeStops + 1, manager.JsonPublishCalls);
         }
 
         [Fact]
@@ -163,10 +180,15 @@ namespace Unity.FoxgloveSDK.Tests.Manager
             Assert.True(publisher.IsDue());
         }
 
-        private ulong SensorNs(
-            FoxgloveTimeSource source, double physicsTimeSeconds, ulong nowNs, bool playbackOwnsTime = false)
-            => ManagerTimeSource.GetSensorUnixNs(
-                source, physicsTimeSeconds, nowNs, playbackOwnsTime, _systemSensorClock);
+        private static IFoxgloveClock StartSimulationClock()
+        {
+            var clock = ManagerTimeSource.CreatePublishClock(FoxgloveTimeSource.Simulation);
+            ManagerTimeSource.StartSimulation();
+            return clock;
+        }
+
+        private ulong SensorNs(double physicsTimeSeconds, ulong nowNs, bool followsGameTime = false)
+            => ManagerTimeSource.GetSensorUnixNs(followsGameTime, physicsTimeSeconds, nowNs, _systemSensorClock);
 
         private int WarningsAfterFrame(
             FoxgloveTimeSource source, double physicsTimeSeconds, ulong nowNs, bool playbackOwnsTime = false)
@@ -186,6 +208,12 @@ namespace Unity.FoxgloveSDK.Tests.Manager
                 .GetMethod("ResetStaticState", BindingFlags.Static | BindingFlags.NonPublic)
                 .Invoke(null, null);
         }
+
+        private static void SetPublisherField(FoxglovePublisherBase publisher, string name, object value)
+            => typeof(FoxglovePublisherBase).GetField(name, PublisherMembers).SetValue(publisher, value);
+
+        private static void RunPublisherMethod(FoxglovePublisherBase publisher, string name)
+            => publisher.GetType().GetMethod(name, PublisherMembers).Invoke(publisher, null);
 
         private static void AssertCloseToSystemTime(ulong unixNs)
         {

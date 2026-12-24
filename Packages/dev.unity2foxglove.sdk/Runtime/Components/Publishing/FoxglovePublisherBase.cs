@@ -7,7 +7,6 @@
 // frame ID sanitization, encoding override, and publish helpers.
 
 using System;
-using Unity.FoxgloveSDK.Transport;
 using Unity.FoxgloveSDK.Util;
 using System.Collections.Generic;
 using UnityEngine;
@@ -317,16 +316,19 @@ namespace Unity.FoxgloveSDK.Components
             using (PublisherTickMarker.Auto())
             {
 #endif
-            return FixedRatePublishScheduler.ShouldPublish(
-                _manager != null && _manager.TimeSource == FoxgloveTimeSource.Simulation
-                    ? Time.timeAsDouble
-                    : Time.unscaledTimeAsDouble,
-                ResolveCachedPublishRateHz(),
-                ref _publishRateState,
-                nonPositivePublishesEveryFrame: true);
+            return IsPublishDue(Time.unscaledTimeAsDouble, ResolveCachedPublishRateHz(), ref _publishRateState);
 #if UNITY_2020_3_OR_NEWER
             }
 #endif
+        }
+
+        /// <summary>Applies a publish rate in game time if the Manager follows it, otherwise in real time.</summary>
+        private protected bool IsPublishDue(double realTimeSeconds, float rateHz, ref FixedRatePublishState state)
+        {
+            var nowSeconds = FixedRatePublishScheduler.SelectTime(
+                _manager != null && _manager.FollowsGameTime, Time.timeAsDouble, realTimeSeconds, ref state);
+            return FixedRatePublishScheduler.ShouldPublish(
+                nowSeconds, rateHz, ref state, nonPositivePublishesEveryFrame: true);
         }
 
         /// <summary>

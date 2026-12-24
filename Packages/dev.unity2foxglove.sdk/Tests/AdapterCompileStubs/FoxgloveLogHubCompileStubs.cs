@@ -164,7 +164,7 @@ namespace Unity.FoxgloveSDK.Components
         public bool IsRunning { get; set; }
         public bool SuppressLivePublishersForReplay { get; set; }
         public ulong NowNs { get; set; }
-        public Transport.FoxgloveTimeSource TimeSource { get; set; }
+        public bool FollowsGameTime { get; set; }
         public FoxRunPublishSessionPolicy ActiveFoxRunPublishSessionPolicy { get; set; }
         public FoxRunTransportSessionSnapshot ActiveFoxRunTransportSession { get; set; }
         public IReadOnlyList<FoxRunTransportId> ConfiguredFoxRunPublishTransportIds { get; set; } =

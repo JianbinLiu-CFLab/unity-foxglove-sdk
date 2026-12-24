@@ -26,10 +26,11 @@ namespace Unity.FoxgloveSDK.Components
             }
 
             var nowSeconds =
-                _manager != null
-                && _manager.TimeSource == Transport.FoxgloveTimeSource.Simulation
-                    ? Time.timeAsDouble
-                    : Time.realtimeSinceStartupAsDouble;
+                FixedRatePublishScheduler.SelectTime(
+                    _manager != null && _manager.FollowsGameTime,
+                    Time.timeAsDouble,
+                    Time.realtimeSinceStartupAsDouble,
+                    ref timer);
             if (info.Policy == FoxRunPolicy.FixedRate)
             {
                 var inheritedRate = _manager != null

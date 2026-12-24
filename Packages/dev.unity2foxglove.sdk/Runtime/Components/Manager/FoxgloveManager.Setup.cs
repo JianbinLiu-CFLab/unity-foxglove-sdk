@@ -84,9 +84,7 @@ namespace Unity.FoxgloveSDK.Components
         private void SetupPlaybackControl()
         {
             if (!_enablePlaybackControl)
-            {
                 return;
-            }
 
             var nowMs = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             if (_playbackDurationSeconds <= 0f || float.IsNaN(_playbackDurationSeconds) || float.IsInfinity(_playbackDurationSeconds))

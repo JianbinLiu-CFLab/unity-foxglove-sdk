@@ -22,8 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `FoxgloveManager` has a **Time Source** option. `Simulation` makes all
   timestamps and publish rates follow Unity game time, so sensor data and other
   messages stay aligned when Unity pauses, changes `Time.timeScale`, or drops
-  frames. The default `System` keeps the previous behavior and now logs one
-  warning when sensor timestamps differ from system time by more than 0.5 s.
+  frames. MCAP replay and playback control have priority over it. The default
+  `System` keeps the previous behavior and now logs one warning when sensor
+  timestamps differ from system time by more than 0.5 s.
 
 ### Changed
 

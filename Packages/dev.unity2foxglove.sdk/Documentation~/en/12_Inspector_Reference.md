@@ -37,8 +37,10 @@ difference is more than 0.5 seconds.
 
 With `Simulation`, all timestamps follow Unity game time. They start at the system time of the
 moment Play Mode starts, stop while the game is paused, and follow `Time.timeScale`. A server
-restart or a scene load does not move them. During MCAP replay, timestamps follow the replay
-position in both modes.
+restart or a scene load does not move them.
+
+MCAP replay and **Enable Playback Control** have priority over Time Source, also when no MCAP file
+is loaded. They set the timestamps, and publish rates follow real time as in `System` mode.
 
 While `Time.timeScale` is `0` in `Simulation` mode:
 

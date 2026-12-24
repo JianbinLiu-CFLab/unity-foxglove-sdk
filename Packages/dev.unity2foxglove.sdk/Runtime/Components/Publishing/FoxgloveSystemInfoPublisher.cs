@@ -67,14 +67,8 @@ namespace Unity.FoxgloveSDK.Components
             if (_manager.Runtime?.ReplayEnabled == true) return;
 
             var effectiveRateHz = Mathf.Min(EffectivePublishRateHz, MaxPublishRateHz);
-            if (!FixedRatePublishScheduler.ShouldPublish(
-                    Time.unscaledTimeAsDouble,
-                    effectiveRateHz,
-                    ref _systemInfoRateState,
-                    nonPositivePublishesEveryFrame: true))
-            {
+            if (!IsPublishDue(Time.unscaledTimeAsDouble, effectiveRateHz, ref _systemInfoRateState))
                 return;
-            }
 
             if (!TryPreparePublishPayload(out var resolution))
                 return;

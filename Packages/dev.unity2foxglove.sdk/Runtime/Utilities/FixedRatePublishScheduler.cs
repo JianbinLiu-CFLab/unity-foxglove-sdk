@@ -16,6 +16,7 @@ namespace Unity.FoxgloveSDK.Util
         public double NextDueSec;
         public float LastRateHz;
         public bool HasSchedule;
+        internal bool FollowsGameTime;
     }
 
     /// <summary>
@@ -26,11 +27,24 @@ namespace Unity.FoxgloveSDK.Util
         private const double EpsilonSeconds = 1e-9;
 
         /// <summary>
+        /// Picks the time for a schedule. A schedule that changes between real time and
+        /// game time starts again, because the two can be hours apart.
+        /// </summary>
+        internal static double SelectTime(
+            bool followsGameTime,
+            double gameTimeSec,
+            double realTimeSec,
+            ref FixedRatePublishState state)
+        {
+            if (state.FollowsGameTime != followsGameTime)
+                state = new FixedRatePublishState { FollowsGameTime = followsGameTime };
+            return followsGameTime ? gameTimeSec : realTimeSec;
+        }
+
+        /// <summary>
         /// Returns true when one publish is due at <paramref name="nowSec"/>.
         /// The first call for a topic, and any rate change, publishes
         /// immediately and schedules the next due time at one interval later.
-        /// So does a time that is far behind the schedule, because the caller
-        /// switched to another time source.
         /// Missed intervals advance the schedule without producing bursts.
         /// </summary>
         public static bool ShouldPublish(
@@ -55,9 +69,7 @@ namespace Unity.FoxgloveSDK.Util
             }
 
             var intervalSec = 1d / rateHz;
-            if (!state.HasSchedule
-                || state.LastRateHz != rateHz
-                || state.NextDueSec - nowSec > 2d * intervalSec)
+            if (!state.HasSchedule || state.LastRateHz != rateHz)
             {
                 state.HasSchedule = true;
                 state.LastRateHz = rateHz;

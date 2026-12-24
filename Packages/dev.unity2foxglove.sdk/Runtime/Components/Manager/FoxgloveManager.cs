@@ -152,8 +152,8 @@ namespace Unity.FoxgloveSDK.Components
         /// <summary>Current nanosecond timestamp for publish calls.</summary>
         public ulong NowNs => _runtime?.NowNs ?? ManagerTimeSource.NowNs(_timeSource);
 
-        /// <summary>Clock selected for timestamps and publish rates.</summary>
-        public FoxgloveTimeSource TimeSource => _timeSource;
+        /// <summary>True while timestamps and publish rates follow Unity game time. False while replay or playback control sets the time.</summary>
+        public bool FollowsGameTime => _timeSource == FoxgloveTimeSource.Simulation && _runtime?.PlaybackEnabled != true;
 
         /// <summary>
         /// Convert a Unity physics timestamp to a shared, manager-level monotonic
@@ -163,8 +163,7 @@ namespace Unity.FoxgloveSDK.Components
         /// <param name="physicsTimeSeconds">Unity physics timeline time in seconds.</param>
         /// <returns>Nanoseconds, anchored once per play session.</returns>
         public ulong GetSharedSensorClockUnixTime(double physicsTimeSeconds)
-            => ManagerTimeSource.GetSensorUnixNs(
-                _timeSource, physicsTimeSeconds, NowNs, _runtime?.PlaybackEnabled == true, _sharedSensorClock);
+            => ManagerTimeSource.GetSensorUnixNs(FollowsGameTime, physicsTimeSeconds, NowNs, _sharedSensorClock);
 
         /// <summary>Generation increments whenever the shared sensor epoch is reset.</summary>
         internal int SharedSensorClockGeneration => _sharedSensorClock.Generation;
@@ -393,6 +392,9 @@ namespace Unity.FoxgloveSDK.Components
 
             InitializeOutputModeWatchers();
         }
+
+        /// <summary>Starts simulation time here, because Unity time is not defined in Awake.</summary>
+        private void Start() => ManagerTimeSource.StartSimulation();
 
         /// <summary>
         /// Ticks the runtime and drains transport-thread events onto the Unity main thread.
