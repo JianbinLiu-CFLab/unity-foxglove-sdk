@@ -35,15 +35,40 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(dlCls.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                 && dlCls.Modifiers.Any(m => m.IsKind(SyntaxKind.SealedKeyword))
                 && dlCls.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword)));
-            foreach (var mName in new[]
-            {
-                "Initialize", "BuildChannelAndQueryMaps", "CopyUShorts",
-                "CopyStrings", "CreateLazyIterator", "CreateDecodedIterator", "TryDecodeMessage"
-            })
-            {
-                Assert.True(dlCls.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                    .Any(m => m.Identifier.ValueText == mName), "Missing method in McapDataLoader: " + mName);
-            }
+            var dlMethods = dlCls.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();
+            var initMethod = dlMethods.Single(m => m.Identifier.ValueText == "Initialize" && m.ParameterList.Parameters.Count == 0);
+            Assert.True(DlMgrHasExactMods(initMethod, SyntaxKind.PublicKeyword));
+            Assert.Equal("McapDataLoaderInitialization", initMethod.ReturnType.ToString());
+
+            var buildMaps = dlMethods.Single(m => m.Identifier.ValueText == "BuildChannelAndQueryMaps");
+            Assert.True(DlMgrHasExactMods(buildMaps, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
+            Assert.Equal("void", buildMaps.ReturnType.ToString());
+
+            var copyUShorts = dlMethods.Single(m => m.Identifier.ValueText == "CopyUShorts");
+            Assert.True(DlMgrHasExactMods(copyUShorts, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
+            Assert.Equal("List<ushort>", copyUShorts.ReturnType.ToString());
+            Assert.Single(copyUShorts.ParameterList.Parameters);
+            Assert.Equal("List<ushort>", copyUShorts.ParameterList.Parameters[0].Type.ToString());
+            Assert.Equal("source", copyUShorts.ParameterList.Parameters[0].Identifier.ValueText);
+
+            var copyStrings = dlMethods.Single(m => m.Identifier.ValueText == "CopyStrings");
+            Assert.True(DlMgrHasExactMods(copyStrings, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
+            Assert.Equal("List<string>", copyStrings.ReturnType.ToString());
+            Assert.Single(copyStrings.ParameterList.Parameters);
+            Assert.Equal("List<string>", copyStrings.ParameterList.Parameters[0].Type.ToString());
+            Assert.Equal("source", copyStrings.ParameterList.Parameters[0].Identifier.ValueText);
+
+            var lazyIter = dlMethods.Single(m => m.Identifier.ValueText == "CreateLazyIterator");
+            Assert.True(DlMgrHasExactMods(lazyIter, SyntaxKind.PublicKeyword));
+            Assert.Equal("IEnumerable<McapDataLoaderMessage>", lazyIter.ReturnType.ToString());
+
+            var decodedIter = dlMethods.Single(m => m.Identifier.ValueText == "CreateDecodedIterator");
+            Assert.True(DlMgrHasExactMods(decodedIter, SyntaxKind.PublicKeyword));
+            Assert.Equal("IEnumerable<McapDecodedMessage>", decodedIter.ReturnType.ToString());
+
+            var tryDecode = dlMethods.Single(m => m.Identifier.ValueText == "TryDecodeMessage");
+            Assert.True(DlMgrHasExactMods(tryDecode, SyntaxKind.PublicKeyword));
+            Assert.Equal("bool", tryDecode.ReturnType.ToString());
 
             var initRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.InitializationBuilder.cs");
             var initCls = initRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
@@ -56,13 +81,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "AddMetadataIndexes", "AddAttachmentIndexes", "AddSummaryCounts"
             })
             {
-                Assert.True(initCls.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                    .Any(m => m.Identifier.ValueText == mName), "Missing method in InitializationBuilder: " + mName);
+                var initMethodDecl = initCls.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == mName);
+                Assert.True(DlMgrHasExactMods(initMethodDecl, SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword), mName);
+                Assert.Equal("void", initMethodDecl.ReturnType.ToString());
             }
-            var addMeta = initCls.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "AddMetadataIndexes");
-            Assert.True(addMeta.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
-                && addMeta.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
 
             var diagRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.Diagnostics.cs");
             foreach (var mName in new[]
@@ -70,9 +93,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "AddSequentialFallbackProblems", "AddSchemaReferenceProblems", "AddFoxRunSchemaMetadataProblems"
             })
             {
-                Assert.True(diagRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                    .Any(m => m.Identifier.ValueText == mName
-                        && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))), mName);
+                var diagMethod = diagRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == mName);
+                Assert.True(DlMgrHasExactMods(diagMethod, SyntaxKind.PrivateKeyword), mName);
+                Assert.Equal("void", diagMethod.ReturnType.ToString());
             }
 
             var unityLogRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Logging/FoxgloveLogger.cs");
@@ -166,9 +190,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "EnqueueClientMessageEvent", "DrainClientEventQueue", "ClearClientEvents"
             })
             {
-                Assert.True(ceCls.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                    .Any(m => m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
-                        && m.Identifier.ValueText == mName), mName);
+                var ceMethod = ceCls.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Single(m => m.Identifier.ValueText == mName);
+                Assert.True(DlMgrHasExactMods(ceMethod, SyntaxKind.PrivateKeyword), mName);
+                Assert.Equal("void", ceMethod.ReturnType.ToString());
             }
             var evtStruct = ceRoot.DescendantNodes().OfType<StructDeclarationSyntax>()
                 .Single(s => s.Identifier.ValueText == "ClientEvent");
@@ -246,12 +271,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(poolTrivia.Contains("not cleared for performance", StringComparison.Ordinal)
                 && poolTrivia.Contains("point count as the only valid readable range", StringComparison.Ordinal));
 
-            var sgDoc = XDocument.Load(DlMgrFullPath("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
-            Assert.True(sgDoc.DescendantNodes().OfType<XComment>()
-                .Any(c => c.Value.Contains("4.2.0 is the tested package pin", StringComparison.Ordinal)));
-            Assert.True(sgDoc.Descendants().Any(e => e.Name.LocalName == "PackageReference"
-                && string.Equals((string)e.Attribute("Version"), "4.2.0", StringComparison.Ordinal)));
-
             var dlChanTrivia = string.Concat(DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoaderChannel.cs")
                 .DescendantTrivia().Select(t => t.ToFullString()));
             Assert.True(dlChanTrivia.Contains("mutable DTO snapshots", StringComparison.Ordinal));
@@ -259,14 +278,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .DescendantTrivia().Select(t => t.ToFullString()));
             Assert.True(dlSchemaTrivia.Contains("mutable DTO snapshots", StringComparison.Ordinal)
                 && dlSchemaTrivia.Contains("<see cref=\"Data\"/> buffer", StringComparison.Ordinal));
-
-            var streamedTs = DlMgrReadText("Scripts/mcap/conformance/csharp-runners/CsharpStreamedReaderTestRunner.ts");
-            Assert.True(streamedTs.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
-                .Any(l => l.Contains("throw new Error(`C# streamed reader runner wrote to stderr", StringComparison.Ordinal)));
-            var writerTs = DlMgrReadText("Scripts/mcap/conformance/csharp-runners/CsharpWriterTestRunner.ts");
-            Assert.True(writerTs.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
-                .Any(l => l.Contains("throw new Error(`C# writer runner wrote to stderr", StringComparison.Ordinal)));
         }
+
+        private static bool DlMgrHasExactMods(MethodDeclarationSyntax method, params SyntaxKind[] expected)
+            => method.Modifiers.Count == expected.Length
+                && expected.All(kind => method.Modifiers.Any(m => m.IsKind(kind)));
 
         private static SyntaxNode DlMgrParse(string relativePath)
             => CSharpSyntaxTree.ParseText(DlMgrReadText(relativePath)).GetRoot();

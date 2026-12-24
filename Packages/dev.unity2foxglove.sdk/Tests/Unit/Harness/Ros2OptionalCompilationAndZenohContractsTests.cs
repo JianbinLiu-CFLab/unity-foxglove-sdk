@@ -68,10 +68,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var nodeCls = stubRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "ROS2Node");
             var internalCtor = nodeCls.DescendantNodes().OfType<ConstructorDeclarationSyntax>()
-                .Single(c => c.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword))
+                .Single(c => c.Modifiers.Count == 1
+                    && c.Modifiers[0].IsKind(SyntaxKind.InternalKeyword)
                     && c.ParameterList.Parameters.Count == 2);
             Assert.Equal("ROS2ForUnity.ContextGeneration", internalCtor.ParameterList.Parameters[0].Type.ToString());
             Assert.Equal("generation", internalCtor.ParameterList.Parameters[0].Identifier.ValueText);
+            Assert.Null(internalCtor.ParameterList.Parameters[0].Default);
             Assert.Equal("string", internalCtor.ParameterList.Parameters[1].Type.ToString());
             Assert.Equal("unityROS2NodeName", internalCtor.ParameterList.Parameters[1].Identifier.ValueText);
             Assert.Equal("DefaultNodeName", internalCtor.ParameterList.Parameters[1].Default.Value.ToString());
