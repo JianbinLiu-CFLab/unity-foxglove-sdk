@@ -228,7 +228,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             internal volatile bool RefusesPublishers;
             private readonly ConcurrentQueue<string> _prepared = new ConcurrentQueue<string>();
             private TcpListener _listener;
-            private TcpClient _client;
+            private volatile TcpClient _client;
 
             internal Sidecar() => Start();
 
@@ -283,6 +283,11 @@ namespace Unity2Foxglove.Tests.PlayMode
                         catch (Exception exception) when (exception is IOException || exception is InvalidOperationException)
                         {
                             // Unity or Stop closed the connection.
+                        }
+                        catch (Exception exception)
+                        {
+                            // The logged exception fails the test. NUnit does not see it on this thread.
+                            Debug.LogException(exception);
                         }
                     }
                 }

@@ -333,6 +333,25 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         }
 
         [UnityTest]
+        public IEnumerator ShutdownGivesNoWarningAboutSeveralManagers()
+        {
+            CreateManager(FoxgloveTimeSource.Simulation);
+            CreateManager(FoxgloveTimeSource.Simulation);
+            var ambiguous = CountWarnings("several FoxgloveManagers");
+            var shuttingDown = typeof(Ros2ForUnityClockPublisher).Assembly
+                .GetType("Unity2Foxglove.Ros2ForUnity.Native.Ros2ForUnityNativeBridgeLifecycleGate", throwOnError: true)
+                .GetField("_nativeReloadWindow", BindingFlags.Static | BindingFlags.NonPublic);
+            _cleanup += () => shuttingDown.SetValue(null, false);
+            shuttingDown.SetValue(null, true);
+            AddClockPublisher();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(ambiguous(), Is.Zero);
+
+            shuttingDown.SetValue(null, false);
+            yield return WaitUntil(() => ambiguous() == 1, "Several Managers gave no warning.");
+        }
+
+        [UnityTest]
         public IEnumerator InstanceThatCannotPublishDoesNotBlockAnother()
         {
             var system = CreateManager(FoxgloveTimeSource.System);

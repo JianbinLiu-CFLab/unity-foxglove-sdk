@@ -235,6 +235,23 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         }
 
         [Fact]
+        public void ClockFrameFromBeforeAReconnectIsNoFailureIfTheTopicIsNowRefused()
+        {
+            using var transport = new ScriptedTransport(ScriptMode.ReconnectBeforePublish) { RefusedTopic = "/clock" };
+            using var runtime = Runtime(transport);
+            runtime.Start(enabled: true, autoConnect: true);
+            runtime.PreparePublisher(Topic, Schema, Qos, out _);
+            Assert.True(transport.SecondConnectEntered.Wait(TimeSpan.FromSeconds(3)), "The first connection did not end.");
+
+            Assert.True(runtime.TryEnqueue(Ros2BridgeFrame.CreateOwned(
+                "/clock", "rosgraph_msgs/msg/Clock", Ros2BridgeFrame.CdrEncoding, 1, 1, new byte[] { 0, 1, 0, 0 }, Qos), out _));
+            transport.AllowSecondConnect.Set();
+            WaitFor(() => runtime.GetStatsSnapshot().DroppedFrames == 1, "The old clock frame was not dropped.");
+
+            Assert.Equal(0, runtime.GetStatsSnapshot().FailedFrames);
+        }
+
+        [Fact]
         public void SynchronousSendQueuesPreparationBeforeV2Publish()
         {
             using var transport = new ScriptedTransport(
