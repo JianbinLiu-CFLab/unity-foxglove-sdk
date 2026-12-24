@@ -134,7 +134,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraInfoPublisherUsesSensorClockAndStandardCameraInfo()
         {
-            var publisherBase = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+            var publisherBase = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs")
+                + Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Publishing.cs");
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
 
             Check(!source.Contains("Ros2Cdr", StringComparison.Ordinal)
