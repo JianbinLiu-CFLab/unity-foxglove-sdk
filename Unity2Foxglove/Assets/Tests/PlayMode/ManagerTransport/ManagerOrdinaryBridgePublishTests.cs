@@ -140,7 +140,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             return (publish, publishFrame.Payload.ToArray());
         }
 
-        private static JObject BridgeSuccess(U2R2Message request, string operation)
+        internal static JObject BridgeSuccess(U2R2Message request, string operation)
             => new JObject
             {
                 ["protocolVersion"] = 2,
@@ -151,13 +151,13 @@ namespace Unity2Foxglove.Tests.PlayMode
                 ["status"] = "ok"
             };
 
-        private static void WriteBridgeReply(Stream stream, JObject header)
+        internal static void WriteBridgeReply(Stream stream, JObject header)
         {
             var bytes = U2R2ProtocolCodec.EncodeFrame(header, Array.Empty<byte>());
             stream.Write(bytes, 0, bytes.Length);
         }
 
-        private static U2R2Frame ReadBridgeFrame(Stream stream)
+        internal static U2R2Frame ReadBridgeFrame(Stream stream)
         {
             var fixedHeader = new byte[16];
             ReadBridgeBytes(stream, fixedHeader, 0);

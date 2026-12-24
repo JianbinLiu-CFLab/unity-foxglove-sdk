@@ -17,6 +17,8 @@ namespace Unity2Foxglove.Ros2Bridge
         /// <summary>Message encoding label used for ROS2 CDR payloads in U2R2 frames.</summary>
         public const string CdrEncoding = "cdr";
 
+        internal const string ClockSchemaName = "rosgraph_msgs/msg/Clock";
+
         private readonly byte[] _payload;
         private readonly int _payloadOffset;
         private readonly int _payloadLength;

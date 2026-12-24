@@ -49,10 +49,9 @@ While `Time.timeScale` is `0` in `Simulation` mode:
 - Publishers with a rate of `0` or less still publish every frame with the same timestamp. ROS 2 `tf2`
   reports this as repeated data.
 
-ROS 2 nodes can follow the same time through `/clock`. See
-[Simulation Time on `/clock`](../../../dev.unity2foxglove.ros2forunity/README.md#simulation-time-on-clock).
-This needs ROS 2 Native (R2FU). The ROS2 Bridge sends the same message timestamps but does not publish
-`/clock`.
+ROS 2 nodes can follow the same time through `/clock`. See the Clock Publisher of
+[ROS 2 Native (R2FU)](../../../dev.unity2foxglove.ros2forunity/README.md#simulation-time-on-clock) or the
+[ROS2 Bridge](../../../dev.unity2foxglove.ros2bridge/Documentation~/en/16_ROS2_Bridge_Sample.md#simulation-time-on-clock).
 
 You can change Time Source only while Unity is not in Play Mode.
 

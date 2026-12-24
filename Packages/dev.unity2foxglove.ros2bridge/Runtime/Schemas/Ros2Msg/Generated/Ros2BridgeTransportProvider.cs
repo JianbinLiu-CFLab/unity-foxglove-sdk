@@ -105,6 +105,11 @@ namespace Unity2Foxglove.Ros2Bridge
             => _activeSession?.GetStatsSnapshot()
                ?? Ros2BridgeStatsSnapshot.Disabled;
 
+        /// <summary>The Provider that has the Bridge session, or null. A process has at most one Bridge session.</summary>
+        internal static Ros2BridgeTransportProvider Current { get; private set; }
+
+        internal FoxgloveManager Manager => _manager;
+
         private void Reset()
         {
             _manager = GetComponent<FoxgloveManager>();
@@ -204,6 +209,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     Math.Max(1, _sendTimeoutMs));
                 session = captured;
                 _activeSession = captured;
+                Current = this;
                 _activeGeneration = generation;
                 reason = string.Empty;
                 return true;

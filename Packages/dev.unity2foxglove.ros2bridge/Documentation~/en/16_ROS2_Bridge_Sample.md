@@ -83,6 +83,47 @@ accepted peer family and address. Arbitrary remote hosts, wildcard/LAN/public
 peers, TLS, ROS services, ROS actions, and ROS parameters are outside this
 product boundary.
 
+## Simulation time on `/clock`
+
+The **Clock Publisher** component publishes Unity game time on `/clock` as
+`rosgraph_msgs/msg/Clock`. ROS 2 nodes that set `use_sim_time` then use the same
+time as the Unity sensors, also when Unity pauses, runs in slow motion, or drops
+frames.
+
+`/clock` changes the time of every `use_sim_time` node in the ROS domain, so
+Unity never starts it by itself. Configure the scene before entering Play Mode.
+
+1. On `FoxgloveManager`, set **Time Source** to `Simulation`. See the
+   [Time Source reference](../../../dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md#311-time-source).
+2. In **Data Transport > Publish Data > Publish Destinations**, select the ROS2
+   Bridge.
+3. On a GameObject, choose
+   **Add Component > Foxglove > ROS2 Bridge > Clock Publisher**.
+4. Start the sidecar, then the ROS 2 nodes with `use_sim_time`.
+
+```bash
+ros2 topic echo /clock
+```
+
+The component publishes after every physics step and every frame in which game
+time advances. While `Time.timeScale` is `0`, it repeats the last time once per
+second, so nodes that start later still get a valid time.
+
+- Use only one `/clock` publisher in a ROS domain. Do not use this component
+  together with `ros2 bag play --clock`. If the scene also has the R2FU Clock
+  Publisher, only one of the two publishes. The other one logs a warning and
+  waits.
+- With `System` time, MCAP replay, or **Enable Playback Control**, the component
+  publishes nothing and logs a warning.
+- The sidecar publishes one message at a time, so a large message delays
+  `/clock`. With a 2 MB point cloud at 10 Hz, pauses of about 0.1 s were measured
+  between two `/clock` messages. Use R2FU if the nodes need a steadier clock.
+- `/clock` stops while the sidecar is not connected and continues with the
+  current time after a reconnect. Another Clock Publisher can take over in the
+  meantime and then keeps `/clock` until it stops.
+- If the sidecar runs with `--allowed-topic`, add `/clock` to the list. Otherwise
+  the component logs a warning and tries again.
+
 ## Protocol, CDR, and bounds
 
 The package and C++ sidecar consume the same U2R2 v1/v2 byte authority. v1

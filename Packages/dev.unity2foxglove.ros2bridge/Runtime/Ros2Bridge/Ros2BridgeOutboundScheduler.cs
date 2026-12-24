@@ -129,6 +129,14 @@ namespace Unity2Foxglove.Ros2Bridge
         internal long EnqueueConnectionGeneration =>
             _entry?.EnqueueConnectionGeneration ?? 0;
 
+        /// <summary>
+        /// Other data stays valid after a reconnect. An old time does not: another transport can have continued
+        /// <c>/clock</c>, and nodes would see the time jump back.
+        /// </summary>
+        internal bool IsOutdatedClock(long connectionGeneration)
+            => SourceFrame?.SchemaName == Ros2BridgeFrame.ClockSchemaName
+               && EnqueueConnectionGeneration != connectionGeneration;
+
         internal bool TryReserveTransient(
             ulong bytes,
             out U2R2ByteLease lease)

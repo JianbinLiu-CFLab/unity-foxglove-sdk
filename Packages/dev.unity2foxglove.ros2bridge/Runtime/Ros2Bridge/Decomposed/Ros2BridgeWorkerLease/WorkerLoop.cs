@@ -82,6 +82,16 @@ namespace Unity2Foxglove.Ros2Bridge
                             continue;
                         }
 
+                        lock (_gate)
+                        {
+                            if (outboundLease.IsOutdatedClock(_connectionGeneration))
+                            {
+                                outboundLease.Drop();
+                                _droppedFrames++;
+                                continue;
+                            }
+                        }
+
                         if (sink == null)
                         {
                             outboundLease.Fault(
@@ -144,15 +154,8 @@ namespace Unity2Foxglove.Ros2Bridge
                                                             snapshot,
                                                             requestId,
                                                             messageId);
-                                                var responseReserve = U2R2FrameSize.Create(
-                                                    snapshot.Limits,
-                                                    snapshot.Limits.MaxHeaderBytes,
-                                                    payloadBytes: 0);
-                                                var transientBytes = checked(
-                                                    (ulong)measurement.TotalWireBytes
-                                                    + responseReserve.TotalBytes);
                                                 if (!outboundLease.TryReserveTransient(
-                                                        transientBytes,
+                                                        measurement.TransientBytes,
                                                         out transient))
                                                     return null;
 
@@ -197,16 +200,9 @@ namespace Unity2Foxglove.Ros2Bridge
                                             v2Session,
                                             requestId,
                                             messageId);
-                                    var responseReserve = U2R2FrameSize.Create(
-                                        v2Session.Limits,
-                                        v2Session.Limits.MaxHeaderBytes,
-                                        payloadBytes: 0);
-                                    var transientBytes = checked(
-                                        (ulong)measurement.TotalWireBytes
-                                        + responseReserve.TotalBytes);
                                     U2R2ByteLease transient;
                                     while (!outboundLease.TryReserveTransient(
-                                               transientBytes,
+                                               measurement.TransientBytes,
                                                out transient))
                                     {
                                         if (ShouldStop(generation))
