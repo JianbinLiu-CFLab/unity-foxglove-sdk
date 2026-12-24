@@ -30,6 +30,8 @@ namespace Unity2Foxglove.Ros2Bridge
             ClearGeneratedSources();
             _activeSession = null;
             _activeGeneration = 0;
+            if (Current == this)
+                Current = null;
         }
 
         private void SynchronizeGeneratedSources(Session session)

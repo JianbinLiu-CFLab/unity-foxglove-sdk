@@ -25,9 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   frames. MCAP replay and playback control have priority over it. The default
   `System` keeps the previous behavior and now logs one warning when sensor
   timestamps differ from system time by more than 0.5 s.
-- The ROS 2 For Unity adapter has a **Clock Publisher** component that publishes
-  Unity game time on `/clock` for ROS 2 nodes with `use_sim_time`. Add it to a
-  scene by hand. It needs `Simulation` as the **Time Source**.
+- The ROS 2 For Unity adapter and the ROS2 Bridge each have a **Clock Publisher**
+  component that publishes Unity game time on `/clock` for ROS 2 nodes with
+  `use_sim_time`. Add one of them to a scene by hand. It needs `Simulation` as
+  the **Time Source**.
 
 ### Changed
 

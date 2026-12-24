@@ -129,6 +129,8 @@ namespace Unity2Foxglove.Ros2Bridge
         internal long EnqueueConnectionGeneration =>
             _entry?.EnqueueConnectionGeneration ?? 0;
 
+        internal bool IsSettled => Volatile.Read(ref _settled) != 0;
+
         internal bool TryReserveTransient(
             ulong bytes,
             out U2R2ByteLease lease)

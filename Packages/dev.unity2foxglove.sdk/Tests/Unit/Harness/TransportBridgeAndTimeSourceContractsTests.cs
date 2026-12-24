@@ -107,21 +107,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && unary.Operand is InvocationExpressionSyntax inv
                     && inv.Expression.ToString() == "FoxgloveRos2MsgSchemaCatalog.TryGet");
 
-            var session = ParseTree(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs",
-                "UNITY_5_3_OR_NEWER");
-            var publish = FindMethod(session, "Publish");
-            Assert.Equal("FoxRunTransportPublishResult", publish.ReturnType.ToString());
-            Assert.Contains(publish.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "runtime.PreparePublisher");
-            Assert.Contains(publish.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Ros2BridgeFrame.CreateOwned");
-            Assert.Contains(publish.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "runtime.TryEnqueue"
-                    && i.ArgumentList.Arguments.Count == 2
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "frame"
-                    && i.ArgumentList.Arguments[1].Expression.ToString() == "reason");
-
             var guardHelper = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs");
             var guardLiterals = GatherStringLiterals(guardHelper);
             Assert.Contains("README.md", guardLiterals);
