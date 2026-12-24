@@ -66,10 +66,18 @@ namespace Unity2Foxglove.Ros2Bridge
                             sink = _sink;
                         }
 
-                        if (!TryAwaitScheduledPreparation(
-                                outboundLease,
-                                generation,
-                                out var preparationFailure))
+                        var isPrepared = TryAwaitScheduledPreparation(
+                            outboundLease, generation, out var preparationFailure);
+                        lock (_gate)
+                        {
+                            if (outboundLease.IsOutdatedClock(_connectionGeneration))
+                            {
+                                outboundLease.Drop();
+                                _droppedFrames++;
+                                continue;
+                            }
+                        }
+                        if (!isPrepared)
                         {
                             outboundLease.Drop();
                             lock (_gate)
@@ -80,16 +88,6 @@ namespace Unity2Foxglove.Ros2Bridge
                                     preparationFailure);
                             }
                             continue;
-                        }
-
-                        lock (_gate)
-                        {
-                            if (outboundLease.IsOutdatedClock(_connectionGeneration))
-                            {
-                                outboundLease.Drop();
-                                _droppedFrames++;
-                                continue;
-                            }
                         }
 
                         if (sink == null)

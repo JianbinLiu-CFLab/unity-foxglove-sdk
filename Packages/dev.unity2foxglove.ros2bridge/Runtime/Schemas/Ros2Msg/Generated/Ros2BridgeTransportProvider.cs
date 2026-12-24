@@ -110,6 +110,9 @@ namespace Unity2Foxglove.Ros2Bridge
 
         internal FoxgloveManager Manager => _manager;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Current = null;
+
         private void Reset()
         {
             _manager = GetComponent<FoxgloveManager>();
@@ -209,6 +212,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     Math.Max(1, _sendTimeoutMs));
                 session = captured;
                 _activeSession = captured;
+                ResolveManager();
                 Current = this;
                 _activeGeneration = generation;
                 reason = string.Empty;

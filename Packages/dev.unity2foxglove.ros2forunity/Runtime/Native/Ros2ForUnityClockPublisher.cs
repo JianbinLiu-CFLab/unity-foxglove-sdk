@@ -31,12 +31,17 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         protected override string TransportName => "R2FU";
 
+        private bool IsShuttingDown
+            => Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge(gameObject.scene);
+
         protected override int CountManagers(out FoxgloveManager manager)
-            => Ros2NativeOutputPolicy.CountActiveManagers(out manager);
+        {
+            manager = null;
+            return IsShuttingDown ? 0 : Ros2NativeOutputPolicy.CountActiveManagers(out manager);
+        }
 
         protected override bool CanPublish(FoxgloveManager manager)
-            => !Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge(gameObject.scene)
-                && Ros2NativeOutputPolicy.HasActiveProvider(manager);
+            => !IsShuttingDown && Ros2NativeOutputPolicy.HasActiveProvider(manager);
 
         protected override bool TryPublish(FoxgloveManager manager, ulong unixNanoseconds)
         {

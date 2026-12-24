@@ -357,6 +357,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     AllowPreparationAck.Set();
             }
 
+            /// <summary>The second connection refuses a publisher for this topic.</summary>
+            internal string RefusedTopic { get; set; }
+
             internal ManualResetEventSlim HelloEntered { get; } =
                 new ManualResetEventSlim(false);
 
@@ -627,7 +630,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 var response = PublisherReady(
                     request,
                     request.ConnectionGeneration,
-                    limits);
+                    limits,
+                    refused: connection == 2 && request.Topic == RefusedTopic);
                 if (_mode == ScriptMode.ReconnectBeforePublish)
                 {
                     if (connection == 1)
@@ -670,19 +674,26 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             private static byte[] PublisherReady(
                 U2R2Message request,
                 ulong generation,
-                U2R2ProtocolLimits limits)
-                => U2R2ProtocolCodec.EncodeFrame(
-                    new JObject
-                    {
-                        ["op"] = "publisher_ready",
-                        ["protocolVersion"] = 2,
-                        ["requestId"] = request.RequestId,
-                        ["status"] = "ok",
-                        ["sessionId"] = request.SessionId,
-                        ["connectionGeneration"] = generation,
-                    },
-                    Array.Empty<byte>(),
-                    limits);
+                U2R2ProtocolLimits limits,
+                bool refused = false)
+            {
+                var header = new JObject
+                {
+                    ["op"] = "publisher_ready",
+                    ["protocolVersion"] = 2,
+                    ["requestId"] = request.RequestId,
+                    ["status"] = refused ? "error" : "ok",
+                    ["sessionId"] = request.SessionId,
+                    ["connectionGeneration"] = generation,
+                };
+                if (refused)
+                {
+                    header["errorCode"] = "publisher_unavailable";
+                    header["message"] = "The topic is not allowed.";
+                    header["terminal"] = false;
+                }
+                return U2R2ProtocolCodec.EncodeFrame(header, Array.Empty<byte>(), limits);
+            }
 
             private static byte[] PublishResult(
                 U2R2Message request,
