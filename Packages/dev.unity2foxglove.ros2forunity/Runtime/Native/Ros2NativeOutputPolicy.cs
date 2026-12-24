@@ -51,6 +51,11 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         }
 
         /// <summary>
+        /// The Manager whose local R2FU Provider companion is active, or null.
+        /// </summary>
+        internal static FoxgloveManager ActiveManager => Enabled ? _manager : null;
+
+        /// <summary>
         /// True for standalone R2FU scenes, or when the Manager's local R2FU
         /// Provider companion is present and active.
         /// </summary>
