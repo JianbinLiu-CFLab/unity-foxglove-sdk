@@ -51,9 +51,30 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         }
 
         /// <summary>
-        /// The Manager whose local R2FU Provider companion is active, or null.
+        /// Counts the Managers whose local R2FU Provider companion is active.
         /// </summary>
-        internal static FoxgloveManager ActiveManager => Enabled ? _manager : null;
+        /// <param name="manager">One of these Managers, or null.</param>
+        internal static int CountActiveManagers(out FoxgloveManager manager)
+        {
+            manager = Enabled ? _manager : null;
+            if (manager == null)
+                return 0;
+
+            var count = 0;
+            foreach (var candidate in _managers)
+            {
+                if (HasActiveProvider(candidate))
+                    count++;
+            }
+            return count;
+        }
+
+        internal static bool HasActiveProvider(FoxgloveManager manager)
+            => manager != null
+                && manager.isActiveAndEnabled
+                && manager.TryGetComponent<FoxRunRos2TransportProvider>(out var provider)
+                && provider.isActiveAndEnabled
+                && provider.LifecycleState != FoxRunTransportLifecycleState.Unavailable;
 
         /// <summary>
         /// True for standalone R2FU scenes, or when the Manager's local R2FU

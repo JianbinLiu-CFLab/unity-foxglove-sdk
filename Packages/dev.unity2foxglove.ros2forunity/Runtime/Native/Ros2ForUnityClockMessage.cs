@@ -23,40 +23,80 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private const string TypeSupportLibrary = "rosgraph_msgs__rosidl_typesupport_c";
         private const int NanosecondsOffset = 4;
 
-        private IntPtr _handle = CreateNative();
+        private readonly object _mutex = new object();
+        private IntPtr _handle;
+        private bool _disposed;
 
         /// <summary>The time in Unix nanoseconds. ROS stores the seconds as int32, so later times are clamped.</summary>
         public ulong UnixNanoseconds { get; set; }
 
-        public bool IsDisposed => _handle == IntPtr.Zero;
+        public bool IsDisposed
+        {
+            get
+            {
+                lock (_mutex)
+                    return _disposed;
+            }
+        }
 
-        IntPtr MessageInternals.Handle => _handle;
+        IntPtr MessageInternals.Handle
+        {
+            get
+            {
+                lock (_mutex)
+                    return EnsureHandle();
+            }
+        }
 
         IntPtr MessageInternals.TypeSupportHandle => GetNativeTypeSupport();
 
         void MessageInternals.ReadNativeMessage()
         {
-            Ros2ForUnityInboundTimestamp.TryCreateUnixNanoseconds(
-                Marshal.ReadInt32(_handle),
-                unchecked((uint)Marshal.ReadInt32(_handle, NanosecondsOffset)),
-                out var unixNanoseconds);
-            UnixNanoseconds = unixNanoseconds;
+            lock (_mutex)
+            {
+                var handle = EnsureHandle();
+                Ros2ForUnityInboundTimestamp.TryCreateUnixNanoseconds(
+                    Marshal.ReadInt32(handle),
+                    unchecked((uint)Marshal.ReadInt32(handle, NanosecondsOffset)),
+                    out var unixNanoseconds);
+                UnixNanoseconds = unixNanoseconds;
+            }
         }
 
         void MessageInternals.WriteNativeMessage()
         {
-            var time = Ros2ForUnityRosTime.SplitUnixNanoseconds(UnixNanoseconds);
-            Marshal.WriteInt32(_handle, time.Seconds);
-            Marshal.WriteInt32(_handle, NanosecondsOffset, unchecked((int)time.Nanoseconds));
+            lock (_mutex)
+            {
+                var handle = EnsureHandle();
+                var time = Ros2ForUnityRosTime.SplitUnixNanoseconds(UnixNanoseconds);
+                Marshal.WriteInt32(handle, time.Seconds);
+                Marshal.WriteInt32(handle, NanosecondsOffset, unchecked((int)time.Nanoseconds));
+            }
         }
 
         public void Dispose()
         {
-            if (IsDisposed)
-                return;
+            lock (_mutex)
+            {
+                _disposed = true;
+                if (_handle == IntPtr.Zero)
+                    return;
 
-            DestroyNative(_handle);
-            _handle = IntPtr.Zero;
+                DestroyNative(_handle);
+                _handle = IntPtr.Zero;
+            }
+        }
+
+        // Like the generated messages, this allocates native memory only when ros2cs first uses the message.
+        private IntPtr EnsureHandle()
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(nameof(Ros2ForUnityClockMessage));
+            if (_handle == IntPtr.Zero)
+                _handle = CreateNative();
+            if (_handle == IntPtr.Zero)
+                throw new InvalidOperationException("Failed to create the native rosgraph_msgs/msg/Clock message.");
+            return _handle;
         }
 
         [DllImport(GeneratorLibrary, EntryPoint = "rosgraph_msgs__msg__Clock__create", CallingConvention = CallingConvention.Cdecl)]

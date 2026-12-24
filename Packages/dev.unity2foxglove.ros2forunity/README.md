@@ -370,7 +370,8 @@ rviz2 --ros-args -p use_sim_time:=true
 The component publishes after every physics step and every frame in which game time advances. While `Time.timeScale` is `0`, it repeats the last time once per second, so nodes that start later still get a valid time.
 
 - Use only one `/clock` publisher in a ROS domain. Do not use this component together with `ros2 bag play --clock`. If a Unity process has several Clock Publishers, only one publishes. The others log a warning and wait.
-- With `System` time, MCAP replay, or **Enable Playback Control**, the component publishes nothing and logs one warning.
+- With `System` time, MCAP replay, or **Enable Playback Control**, the component publishes nothing and logs a warning.
+- If several `FoxgloveManager` components use ROS 2 Native (R2FU), assign the one to follow to **Manager** on the Clock Publisher. Without it, the component publishes nothing and logs a warning.
 - While the Unity Editor is paused, Unity runs no component code and `/clock` sends nothing. A `use_sim_time` node that you start during that pause waits until you continue.
 - For SROS2, allow the Unity enclave to publish `/clock`. See the [trust guide](Documentation~/SROS2-Inbound-Publisher-Trust.md#2-create-a-self-contained-policy).
 

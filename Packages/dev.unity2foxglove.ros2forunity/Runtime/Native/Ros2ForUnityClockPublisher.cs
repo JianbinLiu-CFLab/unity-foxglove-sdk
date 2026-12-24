@@ -6,7 +6,9 @@
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
+using System.Threading.Tasks;
 using ROS2;
+using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
 namespace Unity2Foxglove.Ros2ForUnity.Native
@@ -23,8 +25,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private const string ClockTopic = "/clock";
         private const double RepeatIntervalSeconds = 1d;
         private const int WarningInterval = 240;
+        private const int NodeRemovalRetryMilliseconds = 1000;
 
         private static Ros2ForUnityClockPublisher _active;
+
+        [Tooltip("The FoxgloveManager whose game time is published. Only needed if several Managers use ROS2 For Unity.")]
+        [SerializeField] private FoxgloveManager _manager;
 
         private ROS2UnityComponent _ros2Unity;
         private ROS2Node _node;
@@ -33,7 +39,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private ulong _lastNs;
         private double _nextRepeatAt;
         private int _failureCount;
-        private bool _warnedInactive;
+        private string _inactiveReason;
 
         private bool IsShuttingDown
             => Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge(gameObject.scene);
@@ -43,7 +49,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         private void OnEnable()
         {
-            _warnedInactive = false;
+            _inactiveReason = null;
             Application.quitting += CleanupNative;
         }
 
@@ -100,8 +106,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 return false;
             }
 
-            var manager = Ros2NativeOutputPolicy.ActiveManager;
-            if (manager == null)
+            var manager = _manager;
+            if (manager == null && Ros2NativeOutputPolicy.CountActiveManagers(out manager) > 1)
+            {
+                WarnInactive(
+                    "/clock is not published because several FoxgloveManagers use ROS2 For Unity. "
+                    + "Assign the one to follow to Manager on this Clock Publisher.");
+                return false;
+            }
+            if (!Ros2NativeOutputPolicy.HasActiveProvider(manager))
                 return false;
             if (!manager.FollowsGameTime)
             {
@@ -111,6 +124,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 return false;
             }
 
+            _inactiveReason = null;
             nowNs = manager.NowNs;
             return true;
         }
@@ -123,8 +137,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     return true;
 
                 CleanupNative();
-                if (_node != null
-                    || !Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene))
+                if (!Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene))
                     return false;
 
                 if (_ros2Unity == null && !TryGetComponent(out _ros2Unity))
@@ -140,9 +153,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     return false;
                 }
 
-                _message ??= new Ros2ForUnityClockMessage();
                 _node = _ros2Unity.CreateNode("u2f_clock_" + unchecked((uint)GetInstanceID()).ToString("x8"));
                 _publisher = _node.CreatePublisher<Ros2ForUnityClockMessage>(ClockTopic);
+                _message = new Ros2ForUnityClockMessage();
                 return true;
             }
             catch (Exception exception)
@@ -154,33 +167,37 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         private void CleanupNative()
         {
+            _publisher = null;
+            _message?.Dispose();
+            _message = null;
             if (_node == null)
                 return;
 
-            try
-            {
-                if (_publisher != null && !_node.RemovePublisher(_publisher))
-                    return;
-                _publisher = null;
-                _message?.Dispose();
-                _message = null;
-                if (_ros2Unity != null && _ros2Unity.TryRemoveNode(_node))
-                    _node = null;
-            }
-            catch (Exception exception)
-            {
-                if (!IsShuttingDown)
-                    RecordFailure("/clock cleanup failed: " + exception.Message);
-            }
+            RemoveNode(_ros2Unity, _node);
+            _node = null;
         }
 
-        private void WarnInactive(string message)
+        /// <summary>
+        /// Removes the node together with its publisher. A callback on the same executor can hold them for any time,
+        /// so this keeps trying, also after the Clock Publisher is disabled or destroyed.
+        /// </summary>
+        private static async void RemoveNode(ROS2UnityComponent ros2Unity, ROS2Node node)
         {
-            if (_warnedInactive)
+            if (ros2Unity != null)
+                ros2Unity.TryRemoveNode(node);
+
+            // A node without a clock is released, also if TryDispose reports a native error.
+            while (!node.TryDispose() && node.clock != null)
+                await Task.Delay(NodeRemovalRetryMilliseconds);
+        }
+
+        private void WarnInactive(string reason)
+        {
+            if (_inactiveReason == reason)
                 return;
 
-            _warnedInactive = true;
-            Debug.LogWarning("[Foxglove][R2FU] " + message, this);
+            _inactiveReason = reason;
+            Debug.LogWarning("[Foxglove][R2FU] " + reason, this);
         }
 
         private void RecordFailure(string message)
