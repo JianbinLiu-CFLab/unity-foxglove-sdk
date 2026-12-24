@@ -63,6 +63,7 @@
     <Compile Remove="Harness/OpenH264InstallLocationTests.cs"
              Condition="'$(IncludeOpenH264EditorSurface)' != 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Publishing/FoxglovePublisherBase.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Publishing/FoxglovePublisherBase.Publishing.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.ComponentPublishContracts.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />

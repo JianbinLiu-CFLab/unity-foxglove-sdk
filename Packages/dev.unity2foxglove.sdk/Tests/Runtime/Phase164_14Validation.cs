@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyWarningDedupUsesIntegerKeysForFallbacks()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Publishing.cs");
             var fallback = PhaseValidationSourceHelpers.SourceMethod(source, "private void WarnIfEncodingFallback");
             var mismatch = PhaseValidationSourceHelpers.SourceMethod(source, "private void WarnEncodingMismatch");
 

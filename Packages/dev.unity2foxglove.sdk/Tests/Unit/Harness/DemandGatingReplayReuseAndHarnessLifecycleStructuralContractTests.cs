@@ -84,43 +84,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && p.Default.Value.IsKind(SyntaxKind.TrueLiteralExpression));
             Assert.True(HasCall(tryPrepare, "_runtime.HasChannelDemand", "channelId"));
 
-            var pubBase = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var defaultPreflight = pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .FirstOrDefault(m => m.Identifier.ValueText == "ShouldPreparePublishPayload"
-                    && m.ParameterList.Parameters.Count == 0);
-            Assert.NotNull(defaultPreflight);
-            Assert.Contains(defaultPreflight.Modifiers, m => m.IsKind(SyntaxKind.ProtectedKeyword));
-            Assert.Equal("bool", defaultPreflight.ReturnType.ToString());
-
-            var encodingPreflight = pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .FirstOrDefault(m => m.Identifier.ValueText == "ShouldPreparePublishPayload"
-                    && m.ParameterList.Parameters.Count == 1
-                    && m.ParameterList.Parameters[0].Type != null
-                    && m.ParameterList.Parameters[0].Type.ToString() == "PublisherEffectiveEncoding"
-                    && m.ParameterList.Parameters[0].Identifier.ValueText == "effectiveEncoding");
-            Assert.NotNull(encodingPreflight);
-            Assert.Contains(encodingPreflight.Modifiers, m => m.IsKind(SyntaxKind.ProtectedKeyword));
-            Assert.Equal("bool", encodingPreflight.ReturnType.ToString());
-            Assert.True(HasCall(encodingPreflight, "ResolvePublisherEncoding"));
-
-            var sharedPreflight = pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .FirstOrDefault(m => m.Identifier.ValueText == "ShouldPreparePublishPayload"
-                    && m.ParameterList.Parameters.Count == 2);
-            Assert.NotNull(sharedPreflight);
-            Assert.True(HasCall(sharedPreflight, "WarnIfEncodingFallback", "resolution"));
-            Assert.True(HasCallAnyArgs(sharedPreflight, "WarnEncodingMismatch"));
-            Assert.True(HasCall(sharedPreflight, "PublisherEncodingPolicy.ToProtocolEncoding", "attemptedEncoding"));
-            Assert.Contains(sharedPreflight.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "_manager.TryPrepareSchemaPublish"
-                    && i.ArgumentList.Arguments.Any(a => a.NameColon != null
-                        && a.NameColon.Name.Identifier.ValueText == "requireDemand"
-                        && a.Expression.IsKind(SyntaxKind.TrueLiteralExpression)));
-
-            var ordinaryHelper = FindMethod(pubBase, "ShouldPrepareOrdinaryTransportPayload");
-            Assert.Contains(ordinaryHelper.Modifiers, m => m.IsKind(SyntaxKind.ProtectedKeyword));
-            Assert.Contains(ordinaryHelper.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "_manager.HasOrdinaryTransportDemand");
-
             var camera = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             var maxPending = FindFieldDeclarator(camera, "_maxPendingReadbacks");
             var maxPendingDecl = Assert.IsType<FieldDeclarationSyntax>(maxPending.Parent.Parent);

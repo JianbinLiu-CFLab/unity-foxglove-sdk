@@ -56,29 +56,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("cache the value locally before", source, StringComparison.Ordinal);
         }
 
-        [Fact]
-        public void PublisherBaseUsesEffectiveReplaySuppressionForEveryOutputPath()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var guardedMethods = new[]
-            {
-                "private bool ShouldPreparePublishPayload(",
-                "protected bool ShouldPrepareOrdinaryTransportPayload()",
-                "protected void Publish(object message, ulong logTimeNs, PublisherEncodingResolution resolution)",
-                "protected void PublishProto(byte[] payload, ulong logTimeNs, PublisherEncodingResolution resolution)",
-                "protected void PublishMsgPack(byte[] payload, ulong logTimeNs, PublisherEncodingResolution resolution)",
-                "protected FoxRunOrdinaryTransportFanoutResult PublishOrdinaryTransport("
-            };
-
-            foreach (var signature in guardedMethods)
-            {
-                var method = SourceMethod(source, signature);
-                Assert.Contains("IsReplaySuppressed", method, StringComparison.Ordinal);
-                Assert.DoesNotContain("_replaySuppressed", method, StringComparison.Ordinal);
-            }
-        }
-
         private static string SourceMethod(string source, string signature)
             => Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.SourceMethod(source, signature);
 

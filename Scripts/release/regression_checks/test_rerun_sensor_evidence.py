@@ -26,6 +26,7 @@ class SensorEvidenceTests(unittest.TestCase):
             runtime + "Schemas/Proto/Publishers/CameraCaptureResources.cs",
             runtime + "Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs",
             runtime + "Components/Publishing/FoxglovePublisherBase.cs",
+            runtime + "Components/Publishing/FoxglovePublisherBase.Publishing.cs",
             runtime + "Schemas/PointCloud/PackedPointCloudDataBuilder.cs",
             runtime + "Schemas/PointCloud/PackedPointCloudFrame.cs",
             runtime + "Schemas/Imu/ImuNativeFrame.cs",

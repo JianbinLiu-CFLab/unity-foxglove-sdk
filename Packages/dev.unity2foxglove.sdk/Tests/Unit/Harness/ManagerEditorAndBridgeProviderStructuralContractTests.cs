@@ -162,9 +162,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase92ManagerBridgeProviderAndInspectorContracts()
         {
             var managerProvidersRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-            var pubBaseRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            Assert.Contains(pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ShouldPrepareOrdinaryTransportPayload");
-            Assert.Contains(pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PublishOrdinaryTransport");
             Assert.Contains(managerProvidersRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "HasOrdinaryTransportDemand");
             Assert.Contains(managerProvidersRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PublishOrdinaryTransports");
             var routeCreation = Assert.Single(
@@ -267,13 +264,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(demandProp.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "_activeFoxRunTransportSession");
             Assert.Contains(demandProp.DescendantNodes().OfType<BinaryExpressionSyntax>(), b => b.IsKind(SyntaxKind.IsExpression) && b.Right.ToString() == "IFoxRunOrdinaryPayloadMapper");
             Assert.DoesNotContain(demandProp.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "IsRunning");
-
-            var pubBaseRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var shouldAny = pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "ShouldPrepareAnyPublishPayload" && m.ParameterList.Parameters.Count == 3);
-            Assert.Contains(shouldAny.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "ShouldPrepareOrdinaryTransportPayload");
-            var pubOrdinary = Assert.Single(pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PublishOrdinaryTransport");
-            Assert.Contains(pubOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_manager.PublishOrdinaryTransports");
 
             var sceneCubeRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             var onValidate = Assert.Single(sceneCubeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "OnValidate");

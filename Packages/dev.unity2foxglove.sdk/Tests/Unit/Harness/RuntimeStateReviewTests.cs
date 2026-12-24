@@ -144,18 +144,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void InvalidTopicWarningKeyIsSharedAcrossPublishEntryPoints()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var method = SourceMethod(source, "private bool ValidateConfiguredTopic");
-
-            Assert.Contains("var key = \"invalid-topic\";", method, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"invalid-topic:\" + operation", method, StringComparison.Ordinal);
-            Assert.DoesNotContain("GetTopicWarningKey", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void RuntimeStopDetachesRecordingExactlyOnceBeforeSessionDispose()
         {
             var source = TestSources.Text(

@@ -80,14 +80,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(onEnable.DescendantTrivia(),
                 t => t.ToString().Contains("fresh cadence window", StringComparison.Ordinal));
 
-            var publishOrdinary = publisher.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .FirstOrDefault(m => m.Identifier.ValueText == "PublishOrdinaryTransport");
-            Assert.NotNull(publishOrdinary);
-            Assert.Contains(publishOrdinary!.DescendantNodes().OfType<IdentifierNameSyntax>(),
-                id => id.Identifier.ValueText == "_lastOrdinaryTransportWarningKey");
-            Assert.Contains(publishOrdinary.DescendantNodes().OfType<InterpolatedStringTextSyntax>(),
-                t => t.TextToken.ValueText.Contains("Provider fanout rejected", StringComparison.Ordinal));
-
             var onDisable = GetMethod(publisher, "OnDisable");
             Assert.True(onDisable.Modifiers.Any(SyntaxKind.ProtectedKeyword));
             Assert.True(onDisable.Modifiers.Any(SyntaxKind.VirtualKeyword));

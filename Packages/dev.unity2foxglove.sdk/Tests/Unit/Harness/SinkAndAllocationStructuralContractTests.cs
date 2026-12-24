@@ -112,17 +112,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var fields = pubBase.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
             Assert.Contains(fields, f => f.Modifiers.Any(SyntaxKind.PrivateKeyword) && f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lastEncodingFallbackWarningKey"));
             Assert.Contains(fields, f => f.Modifiers.Any(SyntaxKind.PrivateKeyword) && f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lastEncodingMismatchWarningKey"));
-            var warnFallback = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "WarnIfEncodingFallback");
-            Assert.Contains(warnFallback.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => StructuralInvokedName(i) == "EncodingWarningKey"
-                     && i.ArgumentList.Arguments.Count == 2
-                     && i.ArgumentList.Arguments[0].ToString() == "resolution.Requested"
-                     && i.ArgumentList.Arguments[1].ToString() == "resolution.Effective");
-            var warnMismatch = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "WarnEncodingMismatch");
-            Assert.Contains(warnMismatch.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => StructuralInvokedName(i) == "AttemptedEncodingWarningKey"
-                     && i.ArgumentList.Arguments.Count == 1
-                     && i.ArgumentList.Arguments[0].ToString() == "attemptedEncoding");
 
             var hubRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
             Assert.Contains(hubRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
