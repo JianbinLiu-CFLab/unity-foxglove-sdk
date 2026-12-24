@@ -123,10 +123,17 @@ namespace Unity.FoxgloveSDK.Core
 
         /// <summary>Full-injection constructor for custom transport, clock, schema registry, and logger.</summary>
         public FoxgloveRuntime(IFoxgloveTransport transport, IFoxgloveClock clock, ISchemaRegistry schemaRegistry, IFoxgloveLogger logger = null)
+            : this(transport, clock, clock, schemaRegistry, logger) { }
+
+        /// <summary>
+        /// Uses <paramref name="clock"/> for timestamps and <paramref name="wallClock"/> for replay debounce,
+        /// so a stopped simulation clock does not hold back replay.
+        /// </summary>
+        internal FoxgloveRuntime(IFoxgloveTransport transport, IFoxgloveClock clock, IFoxgloveClock wallClock, ISchemaRegistry schemaRegistry, IFoxgloveLogger logger)
         {
             _transport = transport ?? throw new ArgumentNullException(nameof(transport));
-            _wallClock = clock ?? new SystemClock();
-            _playbackClock = new PlaybackClock(_wallClock);
+            _wallClock = wallClock ?? new SystemClock();
+            _playbackClock = new PlaybackClock(clock);
             _schemaRegistry = schemaRegistry ?? throw new ArgumentNullException(nameof(schemaRegistry));
             _logger = logger ?? new ConsoleLogger();
             _parameters = new FoxgloveParameterStore(_logger, () => _sessionPendingCleanup == null);

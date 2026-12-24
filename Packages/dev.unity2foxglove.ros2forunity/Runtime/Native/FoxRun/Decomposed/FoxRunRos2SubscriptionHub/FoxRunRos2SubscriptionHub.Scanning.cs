@@ -52,7 +52,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             if (_policy == null || !_policy.SubscriptionsEnabled)
                 return;
 
-            _scanCooldown -= Time.deltaTime;
+            _scanCooldown -= Time.unscaledDeltaTime;
             if (_scanCooldown <= 0f)
             {
                 _scanCooldown = ScanIntervalSeconds;

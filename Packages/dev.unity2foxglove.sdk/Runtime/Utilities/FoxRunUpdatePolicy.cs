@@ -55,7 +55,8 @@ namespace Unity.FoxgloveSDK.Util
                     if (IsFinite(lastPublishSec)
                         && IsFinite(heartbeatIntervalSec)
                         && heartbeatIntervalSec > 0d
-                        && nowSec - lastPublishSec >= heartbeatIntervalSec) return true;
+                        && (nowSec - lastPublishSec >= heartbeatIntervalSec
+                            || nowSec < lastPublishSec)) return true;
                     return false;
 
                 case FoxRunPolicy.Trigger:

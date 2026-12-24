@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The WebSocket server supports `foxglove.sdk.v1.1`, which sends each schema once
   per connection instead of once per channel. Clients that offer it, such as
   Foxglove 3.7.0, use it automatically. Other clients are unchanged.
+- `FoxgloveManager` has a **Time Source** option. `Simulation` makes all
+  timestamps and publish rates follow Unity game time, so sensor data and other
+  messages stay aligned when Unity pauses, changes `Time.timeScale`, or drops
+  frames. MCAP replay and playback control have priority over it. The default
+  `System` keeps the previous behavior and now logs one warning when sensor
+  timestamps differ from system time by more than 0.5 s.
 
 ### Changed
 
@@ -42,6 +48,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Service `advertiseServices` request and response schemas now include
   `schemaEncoding` (`jsonschema` for `json` payloads), matching the Foxglove
   WebSocket protocol `MessageSchema` fields.
+- FoxRun, FoxService, and optional ROS2 Native hubs now find a new Manager or new
+  sources while `Time.timeScale` is `0`.
 
 ## 1.9.7 - 2026-11-02
 

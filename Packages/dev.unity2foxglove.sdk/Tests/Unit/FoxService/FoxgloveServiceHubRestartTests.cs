@@ -65,6 +65,20 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxService
             Assert.Equal(1, result[2]);
         }
 
+        [Fact]
+        public void ManagerSearchContinuesWhileGameTimeStops()
+        {
+            var probeType = ProbeAssembly.Value.GetType(
+                "Unity.FoxgloveSDK.Components.FoxgloveServiceHubRestartProbe",
+                throwOnError: true);
+            var result = (int[])probeType
+                .GetMethod("RunManagerSearchWithStoppedGameTime", BindingFlags.Public | BindingFlags.Static)
+                .Invoke(null, null);
+
+            Assert.Equal(0, result[0]);
+            Assert.Equal(1, result[1]);
+        }
+
         private static Assembly CompileProbeAssembly()
         {
             var productionSources = new[]
@@ -124,13 +138,15 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxService
         private const string ProbeSource = @"
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 
 namespace UnityEngine
 {
     public class Object
     {
-        public static T FindFirstObjectByType<T>() where T : Object => null;
+        public static Object[] SceneObjects = Array.Empty<Object>();
+        public static T FindFirstObjectByType<T>() where T : Object => SceneObjects.OfType<T>().FirstOrDefault();
         public static T[] FindObjectsByType<T>(FindObjectsInactive inactive, FindObjectsSortMode sortMode)
             where T : Object => Array.Empty<T>();
         public static void DontDestroyOnLoad(Object target) {}
@@ -175,7 +191,8 @@ namespace UnityEngine
 
     public static class Time
     {
-        public static float deltaTime => 0.1f;
+        public static float deltaTime => 0f;
+        public static float unscaledDeltaTime => 0.1f;
     }
 
     public static class Debug
@@ -333,6 +350,27 @@ namespace Unity.FoxgloveSDK.Components
 
             var result = new[] { manager.RegisterCalls, manager.UnregisterCalls, manager.ActiveCount };
             FoxgloveServiceHub.UnregisterSource(source);
+            hub.DestroyForProbe();
+            return result;
+        }
+
+        public static int[] RunManagerSearchWithStoppedGameTime()
+        {
+            FoxgloveServiceHub.ResetForProbe();
+            var manager = new FoxgloveManager();
+            var hub = new FoxgloveServiceHub();
+            hub.ConfigureForProbe(null);
+            FoxgloveServiceHub.RegisterSource(new ProbeSource(""/time-source/late-manager""));
+            hub.TickForProbe();
+
+            UnityEngine.Object.SceneObjects = new UnityEngine.Object[] { manager };
+            hub.TickForProbe();
+            var beforeInterval = manager.ActiveCount;
+            for (var frame = 0; frame < 35; frame++)
+                hub.TickForProbe();
+
+            var result = new[] { beforeInterval, manager.ActiveCount };
+            UnityEngine.Object.SceneObjects = Array.Empty<UnityEngine.Object>();
             hub.DestroyForProbe();
             return result;
         }

@@ -22,7 +22,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         private void Update()
         {
-            _cleanupRetryCooldown -= Time.deltaTime;
+            _cleanupRetryCooldown -= Time.unscaledDeltaTime;
             if (_cleanupRetryCooldown <= 0f)
             {
                 _cleanupRetryCooldown = ScanIntervalSeconds;
@@ -67,7 +67,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 return;
             }
 
-            _scanCooldown -= Time.deltaTime;
+            _scanCooldown -= Time.unscaledDeltaTime;
             if (_scanCooldown > 0f)
                 return;
             _scanCooldown = ScanIntervalSeconds;
