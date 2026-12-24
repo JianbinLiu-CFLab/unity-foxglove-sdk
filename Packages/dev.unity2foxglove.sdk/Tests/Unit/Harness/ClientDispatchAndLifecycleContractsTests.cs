@@ -77,19 +77,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var runStop = stopMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "FoxgloveManagerTeardownState.RunStopServer");
             var args = runStop.ArgumentList.Arguments;
-            Assert.Contains(args, a => a.Expression.ToString() == "ClearClientEvents");
-            Assert.Contains(args, a =>
-                a.Expression is ParenthesizedLambdaExpressionSyntax lam
-                && lam.ParameterList.Parameters.Count == 0
-                && lam.Body.ToString() == "_connectionState.ResetChannelIds(FirstAutoChannelId)");
-            Assert.Contains(args, a =>
-                a.Expression is ParenthesizedLambdaExpressionSyntax lam
-                && lam.ParameterList.Parameters.Count == 0
-                && lam.Body.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
-                    inv.Expression.ToString() == "RunComponentPublisherSessionStopTail"
-                    && inv.ArgumentList.Arguments.Count == 2
-                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "restoreLivePublishers"
-                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "RestoreLivePublishers"));
+            Assert.Equal(9, args.Count);
+            Assert.Equal("ClearClientEvents", args[6].Expression.ToString());
+
+            var resetLambda = Assert.IsType<ParenthesizedLambdaExpressionSyntax>(args[7].Expression);
+            Assert.Empty(resetLambda.ParameterList.Parameters);
+            Assert.Equal("_connectionState.ResetChannelIds(FirstAutoChannelId)", resetLambda.Body.ToString());
+
+            var tailLambda = Assert.IsType<ParenthesizedLambdaExpressionSyntax>(args[8].Expression);
+            Assert.Empty(tailLambda.ParameterList.Parameters);
+            var tailBlock = Assert.IsType<BlockSyntax>(tailLambda.Body);
+            var tailStmt = Assert.IsType<ExpressionStatementSyntax>(Assert.Single(tailBlock.Statements));
+            var tailCall = Assert.IsType<InvocationExpressionSyntax>(tailStmt.Expression);
+            Assert.Equal("RunComponentPublisherSessionStopTail", tailCall.Expression.ToString());
+            Assert.Equal(2, tailCall.ArgumentList.Arguments.Count);
+            Assert.Equal("restoreLivePublishers", tailCall.ArgumentList.Arguments[0].Expression.ToString());
+            Assert.Equal("RestoreLivePublishers", tailCall.ArgumentList.Arguments[1].Expression.ToString());
 
             var flushCall = stopMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .FirstOrDefault(inv => inv.Expression.ToString() == "FlushClientEventRetirementDrops"

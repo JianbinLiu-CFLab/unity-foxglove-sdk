@@ -581,7 +581,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Phase173085ReviewTests.ScalableClockAcquiresItsOffsetWithoutHoldingTheUnitySnapshotLock",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",
-          "sha256": "75e0b16bdc8dcc63ff33c24584c7ed926868a5f084950862bfa6c97fe3e8a51b",
+          "sha256": "b884712b61aaba78d84e6dbf6919117028d2ed9b264aee371dc36057d9dcb9fd",
           "lane": "sdk-xunit"
         },
         {
@@ -12446,7 +12446,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ClientDispatchAndLifecycleContractsTests.ManagerClientDispatchAndStopTailContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ClientDispatchAndLifecycleContractsTests.cs",
-          "sha256": "74dca4f7bb1f05156da6956aa5870134869eb80b74cdf0ab99ddaf1405ebbe7f",
+          "sha256": "95a8142e80cf22ae0d2bf80d857a515ae6744e72c576b86f6ba277a00a89e4f5",
           "lane": "sdk-xunit"
         }
       ]
@@ -12463,7 +12463,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ClientDispatchAndLifecycleContractsTests.MirrorSinkTrackedCubeFrameBuilderTlsAndWorkerContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ClientDispatchAndLifecycleContractsTests.cs",
-          "sha256": "74dca4f7bb1f05156da6956aa5870134869eb80b74cdf0ab99ddaf1405ebbe7f",
+          "sha256": "95a8142e80cf22ae0d2bf80d857a515ae6744e72c576b86f6ba277a00a89e4f5",
           "lane": "sdk-xunit"
         }
       ]
