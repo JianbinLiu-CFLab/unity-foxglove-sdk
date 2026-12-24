@@ -45,8 +45,12 @@ namespace Unity2Foxglove.Ros2Bridge
             ulong logTimeNs,
             ulong sequence,
             byte[] payload,
-            FoxRunResolvedQos? qos = null)
-            => new Ros2BridgeFrame(topic, schemaName, encoding, logTimeNs, sequence, payload, qos, clonePayload: false, validateSchema: false);
+            FoxRunResolvedQos? qos = null,
+            Ros2BridgeClockClaim clockClaim = null)
+            => new Ros2BridgeFrame(topic, schemaName, encoding, logTimeNs, sequence, payload, qos, clonePayload: false, validateSchema: false)
+            {
+                ClockClaim = clockClaim
+            };
 
         internal static Ros2BridgeFrame CreateValidated(
             string topic,
@@ -159,6 +163,7 @@ namespace Unity2Foxglove.Ros2Bridge
             LogTimeNs = source.LogTimeNs;
             Sequence = source.Sequence;
             Qos = source.Qos;
+            ClockClaim = source.ClockClaim;
             _payload = wireBytes;
             _payloadOffset = payloadOffset;
             _payloadLength = payloadLength;
@@ -187,6 +192,9 @@ namespace Unity2Foxglove.Ros2Bridge
         [Obsolete("Payload returns a defensive copy on every call. Use PayloadMemory for a non-allocating read-only view, or cache Payload if a mutable copy is required.")]
         public byte[] Payload => PayloadMemory.ToArray();
         public FoxRunResolvedQos? Qos { get; }
+
+        /// <summary>Set only for the <c>/clock</c> messages of a Clock Publisher.</summary>
+        internal Ros2BridgeClockClaim ClockClaim { get; private set; }
 
         internal int PayloadLength => _payloadLength;
 
