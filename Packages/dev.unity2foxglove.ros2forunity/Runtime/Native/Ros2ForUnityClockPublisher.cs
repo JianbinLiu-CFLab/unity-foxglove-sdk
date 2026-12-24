@@ -183,22 +183,34 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         /// <summary>
         /// Removes the node together with its publisher. A callback on the same executor can hold them for any time,
-        /// so this keeps trying, also after the Clock Publisher is disabled or destroyed. Unity continues it on the
-        /// main thread, which owns the node.
+        /// so this keeps trying, also after the Clock Publisher is disabled or destroyed.
         /// </summary>
         private static async void RemoveNode(ROS2UnityComponent ros2Unity, ROS2Node node)
         {
-            if (ros2Unity != null)
-                ros2Unity.TryRemoveNode(node);
-            else
-                node.TryDispose();
-
-            // The component releases a node in use later, but only while it is active. TryDispose can block for a
-            // moment, so it is not called at once. A released node has no clock, also after a native error.
-            while (node.clock != null)
+            try
             {
-                await Task.Delay(NodeRemovalRetryMilliseconds);
-                node.TryDispose();
+                var ownerThreadId = Environment.CurrentManagedThreadId;
+                if (ros2Unity != null)
+                    ros2Unity.TryRemoveNode(node);
+                else
+                    node.TryDispose();
+
+                // The component releases a node in use later, but only while it is active. TryDispose can block for
+                // a moment, so it is not called at once. A released node has no clock, also after a native error.
+                while (node.clock != null)
+                {
+                    await Task.Delay(NodeRemovalRetryMilliseconds);
+
+                    // Unity continues on the main thread. No other thread can release the node.
+                    if (Environment.CurrentManagedThreadId != ownerThreadId)
+                        return;
+
+                    node.TryDispose();
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
             }
         }
 

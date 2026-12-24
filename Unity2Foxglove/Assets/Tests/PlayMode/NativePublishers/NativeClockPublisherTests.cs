@@ -231,6 +231,24 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         }
 
         [UnityTest]
+        public IEnumerator NodeRemovalEndsWhenItLeavesTheMainThread()
+        {
+            CreateManager(FoxgloveTimeSource.Simulation);
+            var clock = AddClockPublisher();
+            yield return WaitForMessages(5);
+            yield return KeepExecutorBusy(clock, new ManualResetEventSlim());
+
+            var unityContext = SynchronizationContext.Current;
+            var otherThreads = new ThreadPoolContext();
+            SynchronizationContext.SetSynchronizationContext(otherThreads);
+            clock.enabled = false;
+            SynchronizationContext.SetSynchronizationContext(unityContext);
+
+            Assert.That(otherThreads.Completed, Is.False);
+            yield return WaitUntil(() => otherThreads.Completed, "The removal still runs on another thread.");
+        }
+
+        [UnityTest]
         public IEnumerator ClockContinuesAfterItsNativeObjectsAreGone([Values] bool destroyRos2Component)
         {
             CreateManager(FoxgloveTimeSource.Simulation);
@@ -457,6 +475,14 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             Application.logMessageReceived += OnLog;
             _cleanup += () => Application.logMessageReceived -= OnLog;
             return () => count;
+        }
+
+        /// <summary>Continues async methods on the thread pool, as without a context, and tells when they end.</summary>
+        private sealed class ThreadPoolContext : SynchronizationContext
+        {
+            internal volatile bool Completed;
+
+            public override void OperationCompleted() => Completed = true;
         }
 
         private static FoxgloveManager CreateManager(FoxgloveTimeSource source)
