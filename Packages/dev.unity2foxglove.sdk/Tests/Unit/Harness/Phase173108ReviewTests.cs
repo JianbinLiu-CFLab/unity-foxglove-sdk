@@ -24,6 +24,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
+        public void CsharpConformanceRunnersFailOnStderr()
+        {
+            var streamed = TestSources.Text(
+                "Scripts/mcap/conformance/csharp-runners/CsharpStreamedReaderTestRunner.ts");
+            var writer = TestSources.Text(
+                "Scripts/mcap/conformance/csharp-runners/CsharpWriterTestRunner.ts");
+
+            Assert.Contains("throw new Error(`C# streamed reader runner wrote to stderr", streamed);
+            Assert.Contains("throw new Error(`C# writer runner wrote to stderr", writer);
+        }
+
+        [Fact]
         public void ManagerConfigValidatorRejectsUnsupportedBindHostsBeforeStartup()
         {
             Assert.True(ManagerConfigValidator.IsSupportedBindHost("localhost"));
