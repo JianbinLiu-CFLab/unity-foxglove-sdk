@@ -144,7 +144,7 @@ namespace Unity.FoxgloveSDK.Components
 
             if (_enableFallbackSceneScan)
             {
-                _scanTimer -= Time.deltaTime;
+                _scanTimer -= Time.unscaledDeltaTime;
                 if (_fallbackSceneScanDirty && _scanTimer <= 0f)
                 {
                     _scanTimer = ScanIntervalSeconds;
@@ -173,7 +173,7 @@ namespace Unity.FoxgloveSDK.Components
             if (_manager != null)
                 return;
 
-            _managerSearchCooldown -= Time.deltaTime;
+            _managerSearchCooldown -= Time.unscaledDeltaTime;
             if (_managerSearchCooldown > 0f)
                 return;
 

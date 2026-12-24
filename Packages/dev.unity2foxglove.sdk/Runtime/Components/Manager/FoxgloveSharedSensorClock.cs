@@ -14,11 +14,26 @@ namespace Unity.FoxgloveSDK.Components
     {
         private const ulong NanosPerSecond = 1_000_000_000UL;
 
+        private bool _usesSimulationTime;
         private bool _initialized;
         private ulong _epochUnixNs;
         private double _epochPhysSeconds;
         private int _generation;
         public int Generation => _generation;
+        public bool IsInitialized => _initialized;
+
+        /// <summary>
+        /// Selects the timeline of the sensors. A change resets the clock, so sensors
+        /// that keep an epoch of their own read the time again.
+        /// </summary>
+        internal void SelectTimeline(bool usesSimulationTime)
+        {
+            if (_usesSimulationTime == usesSimulationTime)
+                return;
+
+            _usesSimulationTime = usesSimulationTime;
+            Reset();
+        }
 
         /// <summary>
         /// Converts a Unity physics timestamp to a monotonic Unix nanosecond timestamp.

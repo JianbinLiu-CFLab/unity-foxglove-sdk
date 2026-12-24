@@ -18,6 +18,38 @@ You will learn what the main Inspector fields do, when to change them, and which
 | Port | `8765` | WebSocket port. | Change if another process uses `8765`. | Connecting Foxglove to the old port after changing it. |
 | Start On Enable | Enabled | Starts the server when the component is enabled. | Disable if another script controls lifecycle. | Disabling it and never calling `StartServer()`. |
 | Run In Background | Enabled | Keeps Unity running when focus changes. | Usually keep enabled for Foxglove tests. | Disabling it and wondering why updates pause. |
+| Time Source | `System` | Chooses the clock for message timestamps and publish rates. | Use `Simulation` when Unity is the simulator. See [Time Source](#311-time-source). | Using `Simulation` together with real sensors, whose timestamps follow system time. |
+
+### 3.1.1 Time Source
+
+| Use case | Time Source |
+|---|---|
+| Virtual sensors in Unity feed SLAM, Nav2, `tf2`, or `robot_localization` | `Simulation` |
+| Slow motion, fast forward, or pausing to debug | `Simulation` |
+| Offline MCAP recording with `Time.captureDeltaTime` | `Simulation` |
+| Real sensors or devices are connected to Unity | `System` |
+| You only watch live data in Foxglove | `System` |
+
+With `System`, most messages use system time, but the virtual IMU, LiDAR, camera, and Transform
+publishers follow Unity physics time. If Unity pauses, changes `Time.timeScale`, or has a very long
+frame, these timestamps move apart and stay apart. The console shows one warning when the
+difference is more than 0.5 seconds.
+
+With `Simulation`, all timestamps follow Unity game time. They start at the system time of the
+moment Play Mode starts, stop while the game is paused, and follow `Time.timeScale`. A server
+restart or a scene load does not move them.
+
+MCAP replay and **Enable Playback Control** have priority over Time Source, also when no MCAP file
+is loaded. They set the timestamps, and publish rates follow real time as in `System` mode.
+
+While `Time.timeScale` is `0` in `Simulation` mode:
+
+- Publishers with a fixed rate stop. They continue without a burst when game time continues.
+- FoxRun topics with the `Change` policy still publish when a value changes. The timestamp stays the same.
+- Publishers with a rate of `0` or less still publish every frame with the same timestamp. ROS 2 `tf2`
+  reports this as repeated data.
+
+You can change Time Source only while Unity is not in Play Mode.
 
 ### 3.2 Coordinate System
 

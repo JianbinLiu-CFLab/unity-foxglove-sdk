@@ -317,7 +317,7 @@ namespace Unity.FoxgloveSDK.Components
             {
 #endif
             return FixedRatePublishScheduler.ShouldPublish(
-                Time.unscaledTimeAsDouble,
+                SelectPublishTime(Time.unscaledTimeAsDouble, ref _publishRateState),
                 ResolveCachedPublishRateHz(),
                 ref _publishRateState,
                 nonPositivePublishesEveryFrame: true);
@@ -325,6 +325,11 @@ namespace Unity.FoxgloveSDK.Components
             }
 #endif
         }
+
+        /// <summary>Gives a publish schedule game time if the Manager follows it, otherwise real time.</summary>
+        private protected double SelectPublishTime(double realTimeSeconds, ref FixedRatePublishState state)
+            => FixedRatePublishScheduler.SelectTime(
+                _manager != null && _manager.FollowsGameTime, Time.timeAsDouble, realTimeSeconds, ref state);
 
         /// <summary>
         /// True if enough fixed-time scheduler time has elapsed since last publish.

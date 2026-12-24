@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.Components
 
             var effectiveRateHz = Mathf.Min(EffectivePublishRateHz, MaxPublishRateHz);
             if (!FixedRatePublishScheduler.ShouldPublish(
-                    Time.unscaledTimeAsDouble,
+                    SelectPublishTime(Time.unscaledTimeAsDouble, ref _systemInfoRateState),
                     effectiveRateHz,
                     ref _systemInfoRateState,
                     nonPositivePublishesEveryFrame: true))

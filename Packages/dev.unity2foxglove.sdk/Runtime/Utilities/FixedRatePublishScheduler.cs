@@ -16,6 +16,7 @@ namespace Unity.FoxgloveSDK.Util
         public double NextDueSec;
         public float LastRateHz;
         public bool HasSchedule;
+        internal bool FollowsGameTime;
     }
 
     /// <summary>
@@ -24,6 +25,21 @@ namespace Unity.FoxgloveSDK.Util
     public static class FixedRatePublishScheduler
     {
         private const double EpsilonSeconds = 1e-9;
+
+        /// <summary>
+        /// Picks the time for a schedule. A schedule that changes between real time and
+        /// game time starts again, because the two can be hours apart.
+        /// </summary>
+        internal static double SelectTime(
+            bool followsGameTime,
+            double gameTimeSec,
+            double realTimeSec,
+            ref FixedRatePublishState state)
+        {
+            if (state.FollowsGameTime != followsGameTime)
+                state = new FixedRatePublishState { FollowsGameTime = followsGameTime };
+            return followsGameTime ? gameTimeSec : realTimeSec;
+        }
 
         /// <summary>
         /// Returns true when one publish is due at <paramref name="nowSec"/>.

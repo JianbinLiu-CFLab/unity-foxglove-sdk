@@ -53,6 +53,8 @@ namespace Unity.FoxgloveSDK.Components
         [SerializeField] private int _port = 8765;
         [SerializeField] private bool _startOnEnable = true;
         [SerializeField] private bool _runInBackground = true;
+        [Tooltip("System: use it with real devices. Simulation: timestamps and publish rates follow Unity game time, including pause and Time.timeScale.")]
+        [SerializeField] private FoxgloveTimeSource _timeSource = FoxgloveTimeSource.System;
         [SerializeField] private FoxgloveTransportMode _transportMode = FoxgloveTransportMode.WebSocket;
         [SerializeField, HideInInspector] private FoxgloveTransportMode _transportModeBeforeOutputDisabled = FoxgloveTransportMode.WebSocket;
         [Tooltip("When unchecked, the WebSocket server is disabled (transport = None).")]
@@ -148,7 +150,10 @@ namespace Unity.FoxgloveSDK.Components
         private readonly FoxgloveSharedSensorClock _sharedSensorClock = new FoxgloveSharedSensorClock();
 
         /// <summary>Current nanosecond timestamp for publish calls.</summary>
-        public ulong NowNs => _runtime?.NowNs ?? Schemas.FoxgloveTimeUtil.NowUnixTimeNs();
+        public ulong NowNs => _runtime?.NowNs ?? ManagerTimeSource.NowNs(_timeSource);
+
+        /// <summary>True while timestamps and publish rates follow Unity game time. False while replay or playback control sets the time.</summary>
+        public bool FollowsGameTime => _timeSource == FoxgloveTimeSource.Simulation && _runtime?.PlaybackEnabled != true;
 
         /// <summary>
         /// Convert a Unity physics timestamp to a shared, manager-level monotonic
@@ -158,10 +163,10 @@ namespace Unity.FoxgloveSDK.Components
         /// <param name="physicsTimeSeconds">Unity physics timeline time in seconds.</param>
         /// <returns>Nanoseconds, anchored once per play session.</returns>
         public ulong GetSharedSensorClockUnixTime(double physicsTimeSeconds)
-            => _sharedSensorClock.GetUnixTime(physicsTimeSeconds, NowNs);
+            => ManagerTimeSource.GetSensorUnixNs(FollowsGameTime, physicsTimeSeconds, NowNs, _sharedSensorClock);
 
-        /// <summary>Generation increments whenever the shared sensor epoch is reset.</summary>
-        internal int SharedSensorClockGeneration => _sharedSensorClock.Generation;
+        /// <summary>Generation increments whenever the shared sensor epoch is reset or changes its timeline.</summary>
+        internal int SharedSensorClockGeneration => ManagerTimeSource.GetSensorGeneration(FollowsGameTime, _sharedSensorClock);
 
         /// <summary>Fires when a Foxglove client connects on the main thread.</summary>
         public event System.Action<uint> OnClientConnected;
@@ -331,7 +336,8 @@ namespace Unity.FoxgloveSDK.Components
             // Runtime services remain available
             // even when Foxglove output is temporarily disabled.
             var transport = CreateTransport(logger);
-            _runtime = new Core.FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry(), logger);
+            var clock = ManagerTimeSource.CreatePublishClock(_timeSource);
+            _runtime = new Core.FoxgloveRuntime(transport, clock, new SystemClock(), new DefaultSchemaRegistry(), logger);
         }
 
         private void OnValidate()
@@ -387,11 +393,17 @@ namespace Unity.FoxgloveSDK.Components
             InitializeOutputModeWatchers();
         }
 
+        /// <summary>Starts simulation time here, because Unity time is not defined in Awake.</summary>
+        private void Start() => ManagerTimeSource.StartSimulation();
+
         /// <summary>
         /// Ticks the runtime and drains transport-thread events onto the Unity main thread.
         /// </summary>
         private void Update()
         {
+            // Reading NowNs also advances the simulation time that other threads get.
+            var nowNs = NowNs;
+            ManagerTimeSource.CheckSensorDrift(_timeSource, nowNs, _runtime?.PlaybackEnabled == true, _sharedSensorClock);
             SyncFoxRunSubscriptionSession();
             if (_startServerAfterTransportCapture
                 && _activeFoxRunTransportSession != null)
