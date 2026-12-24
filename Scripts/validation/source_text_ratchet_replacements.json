@@ -4295,19 +4295,19 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.CameraSourceFallbackGenerationOrientationAndIdentityContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorReviewAndAuthorityContractsTests.cs",
-          "sha256": "4dc0370f1b73c5c0ca095ee1d093f88194019350e2e07b125afc55c7606d50f1",
+          "sha256": "90e680d2b9822bbbc5941221c9f80c9fea9e45e900ed007fe1b8a9190877d335",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.CameraInfoAuthorityAndOrthographicSuppressionContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorReviewAndAuthorityContractsTests.cs",
-          "sha256": "4dc0370f1b73c5c0ca095ee1d093f88194019350e2e07b125afc55c7606d50f1",
+          "sha256": "90e680d2b9822bbbc5941221c9f80c9fea9e45e900ed007fe1b8a9190877d335",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.SensorClockGenerationLifecycleAndLidarConfigContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorReviewAndAuthorityContractsTests.cs",
-          "sha256": "4dc0370f1b73c5c0ca095ee1d093f88194019350e2e07b125afc55c7606d50f1",
+          "sha256": "90e680d2b9822bbbc5941221c9f80c9fea9e45e900ed007fe1b8a9190877d335",
           "lane": "sdk-xunit"
         }
       ]
@@ -6010,7 +6010,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RemoteGatewayAbiAndLifecycleContractsTests.NativeMethodsHandleCallbacksQueueAndLifecycleGateContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RemoteGatewayAbiAndLifecycleContractsTests.cs",
-          "sha256": "ffcce3c5d905341fe894d8d8d9778c972f058811ac2f9614669c67f69d8e4510",
+          "sha256": "ad63cd4f7f909dd8e0d11e7a9cc7e78563c63a296fd013f20ad69337155e2a96",
           "lane": "sdk-xunit"
         }
       ]
@@ -12842,7 +12842,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RemoteGatewayAbiAndLifecycleContractsTests.MirrorSinkRegistryControllerAndCapabilityContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RemoteGatewayAbiAndLifecycleContractsTests.cs",
-          "sha256": "ffcce3c5d905341fe894d8d8d9778c972f058811ac2f9614669c67f69d8e4510",
+          "sha256": "ad63cd4f7f909dd8e0d11e7a9cc7e78563c63a296fd013f20ad69337155e2a96",
           "lane": "sdk-xunit"
         }
       ]
@@ -12859,13 +12859,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.CameraSourceFallbackGenerationOrientationAndIdentityContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorReviewAndAuthorityContractsTests.cs",
-          "sha256": "4dc0370f1b73c5c0ca095ee1d093f88194019350e2e07b125afc55c7606d50f1",
+          "sha256": "90e680d2b9822bbbc5941221c9f80c9fea9e45e900ed007fe1b8a9190877d335",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.SensorClockGenerationLifecycleAndLidarConfigContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorReviewAndAuthorityContractsTests.cs",
-          "sha256": "4dc0370f1b73c5c0ca095ee1d093f88194019350e2e07b125afc55c7606d50f1",
+          "sha256": "90e680d2b9822bbbc5941221c9f80c9fea9e45e900ed007fe1b8a9190877d335",
           "lane": "sdk-xunit"
         }
       ]
@@ -12882,13 +12882,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.CameraSourceFallbackGenerationOrientationAndIdentityContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorReviewAndAuthorityContractsTests.cs",
-          "sha256": "4dc0370f1b73c5c0ca095ee1d093f88194019350e2e07b125afc55c7606d50f1",
+          "sha256": "90e680d2b9822bbbc5941221c9f80c9fea9e45e900ed007fe1b8a9190877d335",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.SensorClockGenerationLifecycleAndLidarConfigContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorReviewAndAuthorityContractsTests.cs",
-          "sha256": "4dc0370f1b73c5c0ca095ee1d093f88194019350e2e07b125afc55c7606d50f1",
+          "sha256": "90e680d2b9822bbbc5941221c9f80c9fea9e45e900ed007fe1b8a9190877d335",
           "lane": "sdk-xunit"
         }
       ]
