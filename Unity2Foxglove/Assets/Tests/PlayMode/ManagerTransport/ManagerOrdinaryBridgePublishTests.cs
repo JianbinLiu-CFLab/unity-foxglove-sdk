@@ -201,7 +201,8 @@ namespace Unity2Foxglove.Tests.PlayMode
 
                 var route = new FoxRunTransportPublishRoute("source", topic, "sensor_msgs/msg/PointCloud2",
                     source, 7, 1, FoxRunDeliveryPolicy.ProviderDefault, "cdr");
-                return manager.ActiveFoxRunTransportSession.TryGetPublishTransport(id, out var session)
+                return manager.ActiveFoxRunTransportSession is { } active
+                       && active.TryGetPublishTransport(id, out var session)
                        && session.Publish(in route).State == FoxRunTransportRouteResultState.Accepted;
             }
         }
