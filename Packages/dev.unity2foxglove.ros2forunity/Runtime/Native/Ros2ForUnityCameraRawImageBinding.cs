@@ -22,6 +22,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 => base.CleanupComplete && _publisher == null;
             private bool _subscribed;
 
+            internal override bool IsActive => _subscribed;
+
             public RawImageBinding(Ros2ForUnityCameraNativeBridge owner, FoxgloveCameraPublisher source, string topic)
                 : base(owner, topic)
             {

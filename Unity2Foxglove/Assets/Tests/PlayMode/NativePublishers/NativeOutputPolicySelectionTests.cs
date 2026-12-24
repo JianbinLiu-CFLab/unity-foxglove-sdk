@@ -90,6 +90,8 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 var managerA = managerAObject.AddComponent<FoxgloveManager>();
                 ConfigureManagerStartup(managerA);
                 managerAObject.SetActive(true);
+                // A bridge may already have cached the standalone result for the frame without a Manager.
+                yield return null;
                 Assert.That(Ros2NativeOutputPolicy.Enabled, Is.False);
 
                 var managerB = managerBObject.AddComponent<FoxgloveManager>();
