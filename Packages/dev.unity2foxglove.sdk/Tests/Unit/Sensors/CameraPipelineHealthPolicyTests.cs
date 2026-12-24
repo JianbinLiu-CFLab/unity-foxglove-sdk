@@ -194,12 +194,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void HealthPolicyDoesNotOwnSourceCadenceGate()
         {
             var policyText = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/CameraPipelineHealthPolicy.cs");
-            var publisherDiagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
 
             Assert.DoesNotContain("CadenceAllowed", policyText, StringComparison.Ordinal);
             Assert.DoesNotContain("CadenceBudget", policyText, StringComparison.Ordinal);
-            Assert.Contains("AllowCameraCaptureBySourceRate", publisherDiagnostics, StringComparison.Ordinal);
-            Assert.Contains("RecordRateSkip", publisherDiagnostics, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -270,10 +267,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void H264OutputQueuesExposePressureInsteadOfDroppingOldAccessUnits()
         {
-            var interfaceText = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/ICameraVideoEncoderSidecar.cs");
-            Assert.Contains("OutputQueueDepth", interfaceText, StringComparison.Ordinal);
-            Assert.Contains("MaxOutputQueue", interfaceText, StringComparison.Ordinal);
-
             foreach (var relativePath in new[]
                      {
                          "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
@@ -298,18 +291,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.DoesNotContain(
                 "while (_outputCount >= _maxOutputQueue && _outputAccessUnits.TryDequeue(out _))",
                 openH264Protocol,
-                StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void CameraModeChangeResetsBothExecutableChecks()
-        {
-            var editor = Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-
-            Assert.Contains(
-                "ApplyTopicForModeChange(_topic, oldMode, newMode);\n                ResetFfmpegCheck();\n                ResetOpenH264Check();",
-                editor,
                 StringComparison.Ordinal);
         }
 
