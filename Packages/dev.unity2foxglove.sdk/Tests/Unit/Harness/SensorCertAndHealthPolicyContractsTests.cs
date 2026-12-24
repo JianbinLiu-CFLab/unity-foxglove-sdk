@@ -66,6 +66,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var metaLines = SensorCertHealthReadText("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveCertificatePairTransaction.cs.meta")
                 .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+            var guidLine = Assert.Single(metaLines, l => l.StartsWith("guid:", StringComparison.Ordinal));
+            var guid = guidLine.Substring("guid:".Length).Trim();
+            Assert.True(Guid.TryParseExact(guid, "N", out _), "Expected valid 32-hex GUID in FoxgloveCertificatePairTransaction.cs.meta.");
             Assert.True(metaLines.Any(l => string.Equals(l, "MonoImporter:", StringComparison.Ordinal)));
         }
 

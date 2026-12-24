@@ -12656,7 +12656,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorCertAndHealthPolicyContractsTests.VirtualImuOverrideQueueAndDispatchContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorCertAndHealthPolicyContractsTests.cs",
-          "sha256": "1babc06ca5eb4c373625a37916671d8b77cc987bdfe67ecc1406bd8b21540ae5",
+          "sha256": "6a26d85fc6fa4b9953fd2279c50df65e4c96e22b617696541f139973432a7c2c",
           "lane": "sdk-xunit"
         }
       ]
@@ -12673,7 +12673,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorCertAndHealthPolicyContractsTests.CertificateGeneratorUsesPairTransactionAndValidMeta",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorCertAndHealthPolicyContractsTests.cs",
-          "sha256": "1babc06ca5eb4c373625a37916671d8b77cc987bdfe67ecc1406bd8b21540ae5",
+          "sha256": "6a26d85fc6fa4b9953fd2279c50df65e4c96e22b617696541f139973432a7c2c",
           "lane": "sdk-xunit"
         }
       ]
@@ -12690,7 +12690,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorCertAndHealthPolicyContractsTests.CameraHealthDiagnosticsSidecarAndModeResetContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorCertAndHealthPolicyContractsTests.cs",
-          "sha256": "1babc06ca5eb4c373625a37916671d8b77cc987bdfe67ecc1406bd8b21540ae5",
+          "sha256": "6a26d85fc6fa4b9953fd2279c50df65e4c96e22b617696541f139973432a7c2c",
           "lane": "sdk-xunit"
         }
       ]
