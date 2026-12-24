@@ -453,12 +453,12 @@ jobs:
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
             "base_revision": "f3cfc3e6b20251b27c36bfa402e134824a715f57",
-            "checker_sha256": "dfeda20eb7bf768609058ce105879130486aded48297af1ec517b2622794495b",
+            "checker_sha256": "b5deea2ec68a6cf1370434b35d05cd64dc22d7fed989bd5c0441850885fd7eea",
             "base_inventory_sha256": "a7eea2b0294c057c776c13f516e2011e27b5c5082e33c80724739a7fba562c38",
             "current_inventory_sha256": "a7eea2b0294c057c776c13f516e2011e27b5c5082e33c80724739a7fba562c38",
             "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "scope": "versioned-parser-maintenance",
-            "reason": "Reviewed parser maintenance: allow an exact trusted HARNESS_BLOB pair to retire a base-row file to zero rows while retaining other assertions, without changing parser inventory rows."
+            "reason": "Reviewed parser maintenance: allow an exact trusted HARNESS_BLOB pair and matching HARNESS approvals to retire a base-row file to zero rows while retaining other assertions, without changing parser inventory rows."
           }
           MIGRATION_APPROVAL
           elif [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then

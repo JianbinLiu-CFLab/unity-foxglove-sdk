@@ -648,6 +648,31 @@ def _file_has_source_assertion(path: Path) -> bool:
     return re.search(r"\.(?:Contains|IndexOf|DoesNotContain)\s*\(|\bAssert\.", text) is not None
 
 
+def _has_exact_zero_row_harness_approvals(
+    base_rows: list[dict[str, object]],
+    path: str,
+    harness_approvals: dict[tuple[str, str], dict[str, object]],
+) -> bool:
+    """Require an exact base-to-empty HARNESS approval for every flag on a retired file."""
+    flags = {
+        str(row.get("validation_flag", "")).strip()
+        for row in base_rows
+        if _ratchet_path(row.get("file", "")) == path
+    }
+    if not flags:
+        return False
+    for flag in flags:
+        key = (path, flag)
+        entry = harness_approvals.get(key)
+        if entry is None:
+            return False
+        if (
+            entry["base_signature"] != _ratchet_harness_signature(base_rows, key)
+            or entry["head_signature"] != _ratchet_harness_signature([], key)
+        ):
+            return False
+    return True
+
 def _first_missing_live_assertion(
     root: Path,
     base_rows: list[dict[str, object]],
@@ -661,6 +686,7 @@ def _first_missing_live_assertion(
         original = str(row.get("file", "")).strip().replace("\\", "/")
         base_file_paths.setdefault(normalized, original)
     approved_blobs: dict[str, dict[str, object]] | None = None
+    harness_approvals: dict[tuple[str, str], dict[str, object]] = {}
     for path in sorted(base_file_paths.keys() - head_files):
         original = base_file_paths[path]
         if not _file_has_source_assertion(root / original):
@@ -668,17 +694,25 @@ def _first_missing_live_assertion(
         if revision is not None:
             if approved_blobs is None:
                 replacements, errors = _load_ratchet_replacements(root, revision)
-                approved_blobs = (
-                    {}
-                    if errors
-                    else {
+                if errors:
+                    approved_blobs = {}
+                else:
+                    approved_blobs = {
                         str(entry["file"]): entry
                         for entry in replacements
                         if entry["class"] == "HARNESS_BLOB"
                     }
-                )
+                    harness_approvals = {
+                        (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip()): entry
+                        for entry in replacements
+                        if entry["class"] == "HARNESS"
+                    }
             entry = approved_blobs.get(original)
-            if entry is not None and _matches_empty_harness_blob(root, revision, entry):
+            if (
+                entry is not None
+                and _matches_empty_harness_blob(root, revision, entry)
+                and _has_exact_zero_row_harness_approvals(base_rows, path, harness_approvals)
+            ):
                 continue
         return path
     return None
