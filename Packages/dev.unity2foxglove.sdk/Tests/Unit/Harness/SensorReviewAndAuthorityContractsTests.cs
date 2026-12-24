@@ -60,11 +60,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(renderCall.SpanStart > gateCall.SpanStart);
 
             var resRoot = SrAuthParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
-            var retireCall = resRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(inv => inv.Expression.ToString() == "RetireRenderTexture" && inv.ArgumentList.Arguments.Count == 0);
+            var ensureMethod = resRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "Ensure");
+            var retireCall = ensureMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(inv => inv.Expression.ToString() == "RetireRenderTexture" && inv.ArgumentList.Arguments.Count == 0);
+            Assert.DoesNotContain(ensureMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "ReleaseRetiredRenderTextures"
+                    && inv.SpanStart < retireCall.SpanStart);
+            var completeReadback = resRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "CompleteReadback");
+            var completeCall = completeReadback.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(inv => inv.Expression.ToString() == "_readbackGenerations.Complete");
+            var releaseCall = completeReadback.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(inv => inv.Expression.ToString() == "ReleaseRetiredRenderTextures"
+                    && inv.ArgumentList.Arguments.Count == 0);
+            Assert.True(completeCall.SpanStart < releaseCall.SpanStart);
             var releaseMethod = resRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "ReleaseRetiredRenderTextures");
-            Assert.True(releaseMethod.SpanStart > retireCall.SpanStart);
+            Assert.True(releaseMethod.DescendantNodes().OfType<IfStatementSyntax>()
+                .Any(ifs => ifs.Condition.ToString() == "!_readbackGenerations.IsDrained(retired.Generation)"
+                    && ifs.Statement is ContinueStatementSyntax));
             Assert.True(resRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
                     && f.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword))
@@ -74,8 +89,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Any(f => f.Declaration.Type.ToString() == "CameraReadbackGenerationTracker"));
             Assert.True(resRoot.DescendantNodes().OfType<IfStatementSyntax>()
                 .Any(ifs => ifs.Condition.ToString() == "_sourceCamera == null"));
-            Assert.True(resRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(inv => inv.Expression.ToString() == "_readbackGenerations.IsDrained"));
             Assert.True(resRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "Rgb24Orientation.FlipRowsInPlace"));
 

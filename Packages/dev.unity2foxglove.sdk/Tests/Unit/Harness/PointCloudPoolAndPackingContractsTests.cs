@@ -4,9 +4,11 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -194,9 +196,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var encodePacked = PcPoolFindMethod(workerRoot, "EncodePackedPointCloudRequest");
             var scanRef = PcPoolFindMethod(workerRoot, "BuildScanReferenceDeskewedPackedPointCloudFrame");
 
-            var packedInv = encodePacked.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                .Single(v => v.Identifier.ValueText == "packed")
-                .Initializer.Value as InvocationExpressionSyntax;
+            var rawPackStartDecl = encodePacked.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Single(v => v.Identifier.ValueText == "rawPackStart");
+            var packedDecl = encodePacked.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Single(v => v.Identifier.ValueText == "packed");
+            var motionIf = encodePacked.DescendantNodes().OfType<IfStatementSyntax>()
+                .Single(s => s.Condition.ToString() == "request.HasMotionCompensation");
+            Assert.True(rawPackStartDecl.SpanStart < packedDecl.SpanStart);
+            Assert.True(packedDecl.SpanStart < motionIf.SpanStart);
+            Assert.DoesNotContain(packedDecl, motionIf.DescendantNodes());
+            var packedInv = packedDecl.Initializer.Value as InvocationExpressionSyntax;
             Assert.NotNull(packedInv);
             Assert.Equal("PackedPointCloudDataBuilder.BuildVirtualLidarFullStridePooled", packedInv.Expression.ToString());
             Assert.True(PcPoolHasNamedBoolArg(packedInv, "useAcquisitionFrameCoordinates", "true"));
@@ -208,22 +217,46 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(scanRefInv);
             Assert.True(PcPoolHasNamedBoolArg(scanRefInv, "preserveSourcePointCount", "true"));
 
-            var compPackedInv = encodePacked.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                .Single(v => v.Identifier.ValueText == "compensatedPacked")
-                .Initializer.Value as InvocationExpressionSyntax;
+            var conventionIf = motionIf.Statement.DescendantNodes().OfType<IfStatementSyntax>()
+                .Single(s => s.Condition.ToString() == "request.MotionCompensation.InputConvention == PointCloudMotionCompensationInputConvention.ScanReferenceSensorFrame");
+            Assert.NotNull(conventionIf.Else);
+            var legacyElse = conventionIf.Else.Statement;
+            var scratchRentAssign = legacyElse.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Single(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    && a.Left.ToString() == "compensatedScratch"
+                    && a.Right is InvocationExpressionSyntax ri
+                    && ri.Expression.ToString() == "ArrayPool<VirtualLidarPointData>.Shared.Rent");
+            var legacyCompIf = legacyElse.DescendantNodes().OfType<IfStatementSyntax>()
+                .Single(s => s.Condition is PrefixUnaryExpressionSyntax notExpr
+                    && notExpr.IsKind(SyntaxKind.LogicalNotExpression)
+                    && notExpr.Operand is InvocationExpressionSyntax ci
+                    && ci.Expression.ToString() == "PointCloudMotionCompensator.TryCompensateVirtualLidarInto");
+            var tryCompInv = (InvocationExpressionSyntax)((PrefixUnaryExpressionSyntax)legacyCompIf.Condition).Operand;
+            Assert.NotNull(legacyCompIf.Else);
+            var legacySuccessElse = legacyCompIf.Else.Statement;
+            var compPackedDecl = legacySuccessElse.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Single(v => v.Identifier.ValueText == "compensatedPacked");
+            var compPackedInv = compPackedDecl.Initializer.Value as InvocationExpressionSyntax;
             Assert.NotNull(compPackedInv);
             Assert.Equal("PackedPointCloudDataBuilder.BuildVirtualLidarFullStridePooled", compPackedInv.Expression.ToString());
             Assert.True(PcPoolHasNamedBoolArg(compPackedInv, "preserveSourcePointCount", "true"));
             Assert.True(PcPoolHasNamedBoolArg(compPackedInv, "preferPooledBufferRetention", "true"));
+            var legacyFrameBuild = legacySuccessElse.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Single(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    && a.Left.ToString() == "motionCompensatedNativeFrame"
+                    && a.Right is InvocationExpressionSyntax fi
+                    && fi.Expression.ToString() == "BuildPackedPointCloudFrame");
+            Assert.True(scratchRentAssign.SpanStart < tryCompInv.SpanStart);
+            Assert.True(tryCompInv.SpanStart < compPackedDecl.SpanStart);
+            Assert.True(compPackedDecl.SpanStart < legacyFrameBuild.SpanStart);
 
-            Assert.True(encodePacked.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(inv => inv.Expression.ToString() == "ArrayPool<VirtualLidarPointData>.Shared.Rent"));
             Assert.True(encodePacked.DescendantNodes().OfType<TryStatementSyntax>()
                 .Any(t => t.Finally != null && t.Finally.DescendantNodes().OfType<InvocationExpressionSyntax>()
                     .Any(inv => inv.Expression.ToString() == "ArrayPool<VirtualLidarPointData>.Shared.Return"
+                        && inv.ArgumentList.Arguments.Count == 2
+                        && inv.ArgumentList.Arguments[0].Expression.ToString() == "compensatedScratch"
                         && PcPoolHasNamedBoolArg(inv, "clearArray", "false"))));
-            Assert.True(encodePacked.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(inv => inv.Expression.ToString() == "PointCloudMotionCompensator.TryCompensateVirtualLidarInto"));
+            Assert.False(RuntimeHelpers.IsReferenceOrContainsReferences<VirtualLidarPointData>());
             Assert.True(encodePacked.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .Any(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
                     && a.Left.ToString() == "success"

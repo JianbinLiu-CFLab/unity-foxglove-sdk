@@ -178,7 +178,7 @@ The Phase186-B authority freezes exactly 27 positive limits:
 | `maxContracts` | 64 |
 | `maxOutstandingRequests` | 8 |
 | `maxReplayEntries` | 16 |
-| `maxReplayBytes` | 4194304 |
+| `maxReplayBytes` | 67239968 |
 | `maxTombstones` | 32 |
 | `fixedFrameBytes` | 16 |
 | `maxHeaderBytes` | 65536 |

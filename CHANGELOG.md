@@ -25,9 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   frames. MCAP replay and playback control have priority over it. The default
   `System` keeps the previous behavior and now logs one warning when sensor
   timestamps differ from system time by more than 0.5 s.
-- The ROS 2 For Unity adapter has a **Clock Publisher** component that publishes
-  Unity game time on `/clock` for ROS 2 nodes with `use_sim_time`. Add it to a
-  scene by hand. It needs `Simulation` as the **Time Source**.
+- The ROS 2 For Unity adapter and the ROS2 Bridge each have a **Clock Publisher**
+  component that publishes Unity game time on `/clock` for ROS 2 nodes with
+  `use_sim_time`. Add one of them to a scene by hand. It needs `Simulation` as
+  the **Time Source**.
 
 ### Changed
 
@@ -59,6 +60,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   WebSocket protocol `MessageSchema` fields.
 - FoxRun, FoxService, and optional ROS2 Native hubs now find a new Manager or new
   sources while `Time.timeScale` is `0`.
+- The ROS2 Bridge sidecar now accepts messages up to the protocol limit of 64 MiB.
+  It rejected everything above about 3.9 MiB, for example point clouds of a
+  128-line LiDAR with 2048 columns. Build the sidecar again to get the fix.
 
 ## 1.9.7 - 2026-11-02
 
