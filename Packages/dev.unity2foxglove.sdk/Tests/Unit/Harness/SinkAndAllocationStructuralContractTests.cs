@@ -90,14 +90,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase164_14PublisherRateCacheWarningKeysAndHubMetadataContracts()
         {
             var pubBase = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var effectiveProp = Assert.Single(pubBase.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "EffectivePublishRateHz");
+            var pubBaseConfiguration = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
+            var effectiveProp = Assert.Single(pubBaseConfiguration.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "EffectivePublishRateHz");
             Assert.Equal("ResolvePublishRateHz()", effectiveProp.ExpressionBody?.Expression.ToString());
             foreach (var cadenceName in new[] { "ShouldPublishNow", "ShouldPublishNowFixed" })
             {
                 var method = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == cadenceName);
                 Assert.Contains(method.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => StructuralInvokedName(i) == "ResolveCachedPublishRateHz");
             }
-            var cachedMethod = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ResolveCachedPublishRateHz");
+            var cachedMethod = Assert.Single(pubBaseConfiguration.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ResolveCachedPublishRateHz");
             var notEqualsChecks = cachedMethod.DescendantNodes().OfType<BinaryExpressionSyntax>()
                 .Where(b => b.IsKind(SyntaxKind.NotEqualsExpression))
                 .ToArray();
