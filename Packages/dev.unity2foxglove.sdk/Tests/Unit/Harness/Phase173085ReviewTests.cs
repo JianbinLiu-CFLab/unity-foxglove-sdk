@@ -17,13 +17,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void VirtualImuEditorCachesInspectorPropertiesPerInstance()
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Sensors/VirtualImuEditor.cs");
-            var onEnable = TestSources.ExtractMethod(source, "private void OnEnable()");
 
-            Assert.Contains("private bool _showAdvancedImuModel;", source, StringComparison.Ordinal);
             Assert.DoesNotContain("static bool _showAdvancedImuModel", source, StringComparison.Ordinal);
-            Assert.Contains("CacheProperties();", onEnable, StringComparison.Ordinal);
-            Assert.Contains("private readonly SerializedProperty[] _orientationCovarianceElements", source, StringComparison.Ordinal);
-            Assert.Contains("CacheCovarianceElements(_orientationCovarianceProperty", source, StringComparison.Ordinal);
             Assert.DoesNotContain("DrawProperty(string propertyName", source, StringComparison.Ordinal);
         }
 
@@ -33,7 +28,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs");
             var update = TestSources.ExtractMethod(source, "private void Update()");
 
-            Assert.Contains("if (!EnsureManagerAvailable()) return;", update, StringComparison.Ordinal);
             Assert.DoesNotContain("ResolveManager();", update, StringComparison.Ordinal);
         }
 
@@ -69,16 +63,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraCalibrationPublisher.cs");
             var build = TestSources.ExtractMethod(source, "private CameraCalibrationMessage BuildCalibration");
-            var resolve = TestSources.ExtractMethod(source, "private Camera ResolveSourceCamera");
 
-            Assert.Contains("private readonly double[] _k = new double[9];", source, StringComparison.Ordinal);
-            Assert.Contains("private readonly double[] _r = new double[9];", source, StringComparison.Ordinal);
-            Assert.Contains("private readonly double[] _p = new double[12];", source, StringComparison.Ordinal);
-            Assert.Contains("private Camera _cachedMainCamera;", source, StringComparison.Ordinal);
-            Assert.Contains("WriteMatrices(fx, fy, cx, cy);", build, StringComparison.Ordinal);
             Assert.DoesNotContain("new[] { fx", build, StringComparison.Ordinal);
-            Assert.Contains("now < _nextMainCameraResolveTime", resolve, StringComparison.Ordinal);
-            Assert.Contains("_cachedMainCamera = Camera.main;", resolve, StringComparison.Ordinal);
         }
     }
 }

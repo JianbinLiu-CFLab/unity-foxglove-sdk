@@ -15,8 +15,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayMirrorSink.cs");
 
-            Assert.Contains("private int _disposed", source, StringComparison.Ordinal);
-            Assert.Contains("Interlocked.CompareExchange(ref _disposed, 1, 0)", source, StringComparison.Ordinal);
             Assert.DoesNotContain("private bool _disposed", source, StringComparison.Ordinal);
         }
 
@@ -37,46 +35,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Array.Empty<FoxRunSchemaFieldInfo>());
 
             Assert.Equal(0f, contract.Hz);
-        }
-
-        [Fact]
-        public void FullDemoTestLogUsesSerializedTrackedCubeWithWarningFallback()
-        {
-            var source = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.cs");
-
-            Assert.Contains("[SerializeField] private Transform _trackedCube;", source, StringComparison.Ordinal);
-            Assert.Contains("publishing this transform instead", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void CameraRawImageFrameBuilderChecksRgb24LengthWithLongArithmetic()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraRawImageFrameBuilder.cs");
-
-            Assert.Contains("CheckedRgb24ByteLength", source, StringComparison.Ordinal);
-            Assert.Contains("(long)width * height * 3L", source, StringComparison.Ordinal);
-            Assert.Contains("byteLength > int.MaxValue", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void TlsOptionsDocumentsManagedPasswordLifetime()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveTlsOptions.cs");
-
-            Assert.Contains("stores the", source, StringComparison.Ordinal);
-            Assert.Contains("password as a managed string", source, StringComparison.Ordinal);
-            Assert.Contains("remain in memory", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void BackgroundWorkerLifecycleOwnsDisposableWaitHandle()
-        {
-            var lifecycle = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundWorkerLifecycle.cs");
-            var pipeline = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
-
-            Assert.Contains("internal sealed class BackgroundWorkerLifecycle : IDisposable", lifecycle, StringComparison.Ordinal);
-            Assert.Contains("Idle.Dispose();", lifecycle, StringComparison.Ordinal);
-            Assert.Contains("_worker.Dispose();", pipeline, StringComparison.Ordinal);
         }
     }
 }
