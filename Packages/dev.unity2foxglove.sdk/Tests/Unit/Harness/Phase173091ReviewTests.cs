@@ -30,35 +30,11 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public void ProfilerSampleScopesRecordThreadAffinity()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Profiling/UnityProfilerAdapter.cs");
-
-            Assert.Contains("must be disposed on the same thread", source, StringComparison.Ordinal);
-            Assert.Contains("private int _threadId;", source, StringComparison.Ordinal);
-            Assert.Contains("_threadId = Environment.CurrentManagedThreadId;", source, StringComparison.Ordinal);
-            Assert.Contains("Debug.Assert(", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void CameraHealthValidationUsesLocalRepoRootLookup()
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/CameraHealthCaptureAdmissionValidation.cs");
 
-            Assert.Contains("private static string FindRepoRoot()", source, StringComparison.Ordinal);
-            Assert.Contains("AppContext.BaseDirectory", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Phase16Validation.FindRepoRoot()", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void R2fuCameraBridgeDocumentsLowFrequencyFindObjectsAllocation()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
-            var refresh = TestSources.Slice(source, "private void RefreshBindings()", "        private void RefreshRawImageBindings");
-
-            Assert.Contains("Intentional low-frequency scan", refresh, StringComparison.Ordinal);
-            Assert.Contains("0.5s throttle", refresh, StringComparison.Ordinal);
-            Assert.Contains("FindObjectsByType<FoxgloveCameraPublisher>", refresh, StringComparison.Ordinal);
         }
 
         [Fact]

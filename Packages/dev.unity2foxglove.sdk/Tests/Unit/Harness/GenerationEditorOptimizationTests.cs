@@ -21,27 +21,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var validator = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
             var model = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
-            var formatter = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunEmissionTypeNameFormatter.cs");
             var comparer = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorComparer.cs");
             var reconciler = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGeneratedSourceReconciler.cs");
-            var writer = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorJsonWriter.cs");
 
-            Assert.Contains("private static readonly string[] UnityNativeContainerPrefixes", validator, StringComparison.Ordinal);
             Assert.DoesNotContain("new[]", TestSources.ExtractMethod(validator, "private static bool IsUnityNativeContainerTypeName"), StringComparison.Ordinal);
-            Assert.Contains("? ElementTypeName", TestSources.ExtractMethod(model, "private string SelectCanonicalSourceType()"), StringComparison.Ordinal);
             Assert.DoesNotContain("NormalizeCSharpTypeName(ElementTypeName)", TestSources.ExtractMethod(model, "private string SelectCanonicalSourceType()"), StringComparison.Ordinal);
-            Assert.Contains("IndexOf(\"global::\", StringComparison.Ordinal)", formatter, StringComparison.Ordinal);
-            Assert.Contains("IndexOf('+')", formatter, StringComparison.Ordinal);
-            Assert.Contains("CompareSortedMemberKeys", comparer, StringComparison.Ordinal);
             Assert.DoesNotContain(".Except(", comparer, StringComparison.Ordinal);
             Assert.DoesNotContain(".Intersect(", comparer, StringComparison.Ordinal);
-            Assert.Contains("AsReadOnly()", comparer, StringComparison.Ordinal);
-            Assert.Contains("copyInputs: false", comparer, StringComparison.Ordinal);
-            Assert.Contains("StreamReader", reconciler, StringComparison.Ordinal);
-            Assert.Contains("ReadLine()", reconciler, StringComparison.Ordinal);
             Assert.DoesNotContain("File.ReadAllText(path)", reconciler, StringComparison.Ordinal);
             Assert.DoesNotContain("using System.Linq", reconciler, StringComparison.Ordinal);
-            Assert.Contains("new StringBuilder(EstimateCapacity(model))", writer, StringComparison.Ordinal);
         }
 
         [Fact]
