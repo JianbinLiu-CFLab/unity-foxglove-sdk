@@ -270,6 +270,11 @@ namespace Unity2Foxglove.Ros2Bridge
 
             public FoxRunTransportPublishResult Publish(
                 in FoxRunTransportPublishRoute route)
+                => Publish(in route, clockClaim: null);
+
+            internal FoxRunTransportPublishResult Publish(
+                in FoxRunTransportPublishRoute route,
+                Ros2BridgeClockClaim clockClaim)
             {
                 var runtime = _runtime;
                 if (runtime == null)
@@ -320,7 +325,8 @@ namespace Unity2Foxglove.Ros2Bridge
                         route.LogTimeNs,
                         route.Sequence,
                         payload,
-                        qos);
+                        qos,
+                        clockClaim);
                     return runtime.TryEnqueue(frame, out reason)
                         ? FoxRunTransportPublishResult.Accepted()
                         : FoxRunTransportPublishResult.Unavailable(reason);
