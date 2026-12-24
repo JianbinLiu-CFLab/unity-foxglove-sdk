@@ -102,7 +102,8 @@ std::vector<uint8_t> V2Publish(
   const runtime::BridgeSessionProtocol & session,
   uint64_t request_id,
   uint64_t message_id,
-  const std::string & topic = "/phase186/v2/state")
+  const std::string & topic = "/phase186/v2/state",
+  const std::vector<uint8_t> & payload = {0x00, 0x01, 0x00, 0x00, 0x01})
 {
   auto header = SessionHeader(session, "publish", request_id);
   header["messageId"] = message_id;
@@ -118,7 +119,7 @@ std::vector<uint8_t> V2Publish(
     {"history", "keep_last"},
     {"depth", 10},
   };
-  return u2r2::encode_frame(header, {0x00, 0x01, 0x00, 0x00, 0x01});
+  return u2r2::encode_frame(header, payload);
 }
 
 std::vector<uint8_t> V2Register(
@@ -734,6 +735,37 @@ TEST(BridgeV2Session, ReplayReservationOccursBeforeMutationAndDuplicatesDoNotMut
       }),
     u2r2::ProtocolError);
   EXPECT_EQ(1U, mutations);
+}
+
+TEST(BridgeV2Session, PublishesOfTheMaximumSizeAreAccepted)
+{
+  runtime::ProcessConnectionAuthority process(
+    u2r2::ProtocolLimits::defaults());
+  auto session = ActiveV2Session(process);
+  const std::vector<uint8_t> payload(
+    u2r2::ProtocolLimits::defaults().max_payload_bytes());
+
+  for (uint64_t message_id = 1; message_id <= 2; ++message_id) {
+    const auto wire =
+      V2Publish(session, message_id + 1, message_id, "/phase186/v2/state", payload);
+    const auto request = session.parse_v2_request(wire);
+    auto response_header = SessionHeader(session, "publish_result", message_id + 1);
+    response_header["messageId"] = message_id;
+    response_header["status"] = "ok";
+
+    EXPECT_EQ(
+      u2r2::ReplayDecision::begin_mutation,
+      session.execute_replayable(
+        wire,
+        request,
+        65552,
+        [&]() {
+          return runtime::ReplayMutationResult::success(Encode(response_header));
+        }));
+    auto response = session.try_begin_write();
+    ASSERT_TRUE(response.has_value());
+    response->release();
+  }
 }
 
 TEST(BridgeV2Session, ExhaustedControlCapacityPreventsMutation)
