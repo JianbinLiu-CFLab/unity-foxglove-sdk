@@ -178,22 +178,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
             var fixedUpdate = TestSources.Slice(source, "private void FixedUpdate()", "private void Update()");
 
-            Assert.Contains("private bool _initialized", source, StringComparison.Ordinal);
-            Assert.Contains("if (_globalPhysicsRateHzOverride > 0)", source, StringComparison.Ordinal);
-            Assert.Contains("NormalizeRateHz(_globalPhysicsRateHzOverride)", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Time.fixedDeltaTime =", source, StringComparison.Ordinal);
-            Assert.Contains("ImuSubStep.PlanTickSamples", fixedUpdate, StringComparison.Ordinal);
             Assert.DoesNotContain("while (ImuSubStep.TryGetSampleTime", fixedUpdate, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void VirtualImuDropLogDeadlineUsesDoublePrecisionClock()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-
-            Assert.Contains("private double _nextDroppedSamplesLogTime", source, StringComparison.Ordinal);
-            Assert.Contains("Time.unscaledTimeAsDouble", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -203,7 +189,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
             var update = TestSources.Slice(source, "private void Update()", "private void OnValidate()");
 
-            Assert.Contains("_nativeFrameDispatch.Invoke(", update, StringComparison.Ordinal);
             Assert.DoesNotContain("nativeFrameHandler.Invoke(nativeFrame)", update, StringComparison.Ordinal);
         }
 

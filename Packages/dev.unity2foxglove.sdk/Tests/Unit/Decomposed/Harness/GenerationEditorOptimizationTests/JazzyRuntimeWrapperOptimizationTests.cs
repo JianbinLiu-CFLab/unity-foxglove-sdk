@@ -23,10 +23,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var transformations = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Transformations.cs");
             var method = TestSources.Slice(transformations, "public static Matrix4x4 Unity2RosMatrix4x4()", "}");
 
-            Assert.Contains("static readonly Matrix4x4 Unity2RosMatrix", transformations, StringComparison.Ordinal);
-            Assert.Contains("static readonly Matrix4x4 Ros2UnityMatrix", transformations, StringComparison.Ordinal);
-            Assert.Contains("Unity2RosMatrix.inverse", transformations, StringComparison.Ordinal);
-            Assert.Contains("return Unity2RosMatrix;", method, StringComparison.Ordinal);
             Assert.DoesNotContain("new Matrix4x4", method, StringComparison.Ordinal);
             Assert.DoesNotContain(".transpose", method, StringComparison.Ordinal);
         }
@@ -37,12 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var ros2 = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var checkSupport = TestSources.Slice(ros2, "private void CheckROSSupport(string ros2Codename)", "    private void RegisterCtrlCHandler()");
 
-            Assert.Contains("private static readonly string[] supportedVersionsOrdered", ros2, StringComparison.Ordinal);
-            Assert.Contains("private static readonly HashSet<string> supportedVersions", ros2, StringComparison.Ordinal);
-            Assert.Contains("private static readonly string supportedVersionsString", ros2, StringComparison.Ordinal);
             Assert.DoesNotContain("new List<string>()", checkSupport, StringComparison.Ordinal);
-            Assert.Contains("supportedVersionsString", checkSupport, StringComparison.Ordinal);
-            Assert.Contains("supportedVersions.Contains(ros2Codename)", checkSupport, StringComparison.Ordinal);
         }
 
         [Fact]

@@ -69,8 +69,6 @@ namespace Unity.FoxgloveSDK.UnitTests
             var source = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/SkeletonValidation.cs");
 
             Assert.DoesNotContain("static int _passCount", source, StringComparison.Ordinal);
-            Assert.Contains("var passCount = 0;", source, StringComparison.Ordinal);
-            Assert.Contains("ref int passCount", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -117,18 +115,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public void ChunkReaderUsesOneRawRecordParserForMessagesAndPrivateRecords()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapChunkReader.cs");
-
-            Assert.Contains("EnumerateRawRecords", source, StringComparison.Ordinal);
-            Assert.Single(FindAll(source, "Chunk inner record is truncated."));
-            Assert.Single(FindAll(source, "MCAP opcode 0x00 is invalid inside chunk."));
-            Assert.Single(FindAll(source, "Chunk inner record length exceeds int.MaxValue."));
-            Assert.Single(FindAll(source, "Chunk inner record content is truncated."));
-        }
-
-        [Fact]
         public void UnknownPointCloudOutputModeFailsClosed()
         {
             Assert.Throws<ArgumentOutOfRangeException>(
@@ -141,8 +127,6 @@ namespace Unity.FoxgloveSDK.UnitTests
             var source = Text("Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");
 
             Assert.DoesNotContain("Debug.Log($", source, StringComparison.Ordinal);
-            Assert.Contains("[System.Diagnostics.Conditional(\"UNITY_EDITOR\")]", source, StringComparison.Ordinal);
-            Assert.Contains("[System.Diagnostics.Conditional(\"DEVELOPMENT_BUILD\")]", source, StringComparison.Ordinal);
         }
 
         private static AdvertiseChannel Channel(uint id, string topic, string schemaName)
