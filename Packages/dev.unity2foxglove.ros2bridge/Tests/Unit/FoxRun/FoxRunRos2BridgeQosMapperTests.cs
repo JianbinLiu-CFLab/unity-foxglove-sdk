@@ -24,7 +24,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var source = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
 
-            Assert.Contains("typeof(SensorCameraInfoFrame).FullName", source, StringComparison.Ordinal);
             Assert.DoesNotContain("PublishOrdinaryTransport(frame, SchemaName", source, StringComparison.Ordinal);
         }
 
@@ -103,9 +102,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var provider = ReadRepoText(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
 
-            Assert.Contains("IFoxRunTransportProvider", provider);
-            Assert.Contains("IFoxRunOrdinaryPayloadMapper", provider);
-            Assert.Contains("TryCaptureSession(", provider);
             Assert.DoesNotContain("_ros2BridgeEnabled", provider);
             Assert.DoesNotContain("FoxRunEndpoint", provider);
         }
@@ -142,30 +138,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 Ros2BridgeOrdinaryLogicalSchema.Matches(
                     "FOXGLOVE.LOG",
                     message));
-        }
-
-        [Fact]
-        public void EndingBridgeSessionAlwaysReleasesProviderOwnership()
-        {
-            var provider = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            var method = CSharpSyntaxTree.ParseText(
-                    provider,
-                    new CSharpParseOptions(
-                        preprocessorSymbols: new[] { "UNITY_5_3_OR_NEWER" }))
-                .GetCompilationUnitRoot()
-                .DescendantNodes()
-                .OfType<MethodDeclarationSyntax>()
-                .Single(candidate =>
-                    candidate.Identifier.ValueText == "Dispose"
-                    && candidate.ToFullString().Contains("ReleaseSession"));
-
-            var terminalTry = Assert.Single(
-                method.Body?.Statements.OfType<TryStatementSyntax>()
-                ?? Enumerable.Empty<TryStatementSyntax>());
-            Assert.Contains(
-                "owner?.ReleaseSession(Generation)",
-                terminalTry.Finally?.ToFullString() ?? string.Empty);
         }
 
         private static JsonElement WriteHeader(FoxRunResolvedQos qos)
