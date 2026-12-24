@@ -8,6 +8,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using ROS2;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
@@ -590,8 +591,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 if (_node != null && _publishers.TryGetValue(topic, out publisher) && publisher != null)
                     return true;
 
-                // A node that still has publishers is in use: the raw and the deskewed topic share it.
-                if (_publishers.Count == 0 && (_node != null || _tfAnchorPublisher != null))
+                // The raw and the deskewed topic share the node, so a missing publisher alone does not replace it.
+                var nodeIsInUse = _publishers.Count > 0 && _publishers.Keys.All(IsKnownFrameTopic);
+                if (!nodeIsInUse && (_node != null || _publishers.Count > 0 || _tfAnchorPublisher != null))
                 {
                     CleanupRos2();
                     if (!CleanupComplete)
