@@ -198,11 +198,15 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     if (message.Header.Frame_id == cameraId)
                         calibration.Enqueue((message.Width, message.Height, message.K[0], message.Distortion_model));
                 });
-                foreach (var topic in new[] { cloudTopic, deskewedTopic })
+                using (var sensorQos = new QualityOfServiceProfile(QosPresetProfile.SENSOR_DATA))
                 {
-                    node.CreateSubscription<sensor_msgs.msg.PointCloud2>(topic, message =>
-                        clouds.Enqueue((topic, message.Header.Stamp.Sec, message.Height, message.Width, message.Point_step,
-                            string.Join(",", message.Fields.Select(field => field.Name + field.Offset)), message.Data.ToArray())));
+                    foreach (var topic in new[] { cloudTopic, deskewedTopic })
+                    {
+                        node.CreateSubscription<sensor_msgs.msg.PointCloud2>(topic, message =>
+                            clouds.Enqueue((topic, message.Header.Stamp.Sec, message.Height, message.Width, message.Point_step,
+                                string.Join(",", message.Fields.Select(field => field.Name + field.Offset)), message.Data.ToArray())),
+                            sensorQos);
+                    }
                 }
                 node.CreateSubscription<tf2_msgs.msg.TFMessage>("/tf", message =>
                 {
