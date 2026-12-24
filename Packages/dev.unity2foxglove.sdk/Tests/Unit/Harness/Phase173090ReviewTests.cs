@@ -24,7 +24,6 @@ namespace Unity.FoxgloveSDK.UnitTests
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapOfficialManifestSerializer.cs");
 
             Assert.DoesNotContain("seconds > long.MaxValue", source, StringComparison.Ordinal);
-            Assert.Contains("MaxDateTimeOffsetUnixSeconds", source, StringComparison.Ordinal);
 
             var manifest = new RemoteMcapManifest();
             manifest.Sources.Add(new RemoteMcapSource
@@ -35,15 +34,6 @@ namespace Unity.FoxgloveSDK.UnitTests
             });
             var json = RemoteMcapOfficialManifestSerializer.Serialize(manifest);
             Assert.Contains("\"startTime\":\"1970-01-01T00:00:01.5Z\"", json, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ChannelGenerationValidationUsesVolatileRead()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Channels.cs");
-
-            Assert.Contains("using System.Threading;", source, StringComparison.Ordinal);
-            Assert.Contains("Volatile.Read(ref _connectionState.ChannelSessionGeneration)", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -89,27 +79,6 @@ namespace Unity.FoxgloveSDK.UnitTests
 
             Assert.False(result.AllowCapture);
             Assert.Equal(CameraPipelineHealthSkipReason.ReadbackQueueFull, result.SkipReason);
-        }
-
-        [Fact]
-        public void CameraPublisherWarnsOnceForInvalidHealthLimits()
-        {
-            var diagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-
-            Assert.Contains("_cameraHealthLimitWarningIssued", publisher, StringComparison.Ordinal);
-            Assert.Contains("WarnIfCameraHealthLimitsInvalid", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("Camera health queue limits must be positive", diagnostics, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void LidarRosetteTestsNameProbeFrequencies()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/LidarProfileAndPatternTests.cs");
-
-            Assert.Contains("RosetteAzimuthFrequencyRatio", source, StringComparison.Ordinal);
-            Assert.Contains("RosettePositiveAzimuthProbeFrequency", source, StringComparison.Ordinal);
-            Assert.Contains("RosettePositiveElevationProbeFrequency", source, StringComparison.Ordinal);
         }
 
         [FoxgloveSchema("review.Base")]

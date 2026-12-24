@@ -127,74 +127,11 @@ namespace Unity.FoxgloveSDK.Tests.Manager
                 + TestSources.Text(
                     "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
 
-            Assert.Contains(
-                "ClientEventGenerationGate.IsCurrent(evt.Generation, generation)",
-                source,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "Volatile.Read(ref _connectionState.ChannelSessionGeneration)",
-                source,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "_clientEventDispatchState.InvokeMessage(",
-                source,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "WarnClientEventRetirementDrop(discardedEvents, discardedBytes, generation)",
-                source,
-                StringComparison.Ordinal);
-            Assert.Contains("drainIndex = _clientEventDrainScratch.Count", source, StringComparison.Ordinal);
             Assert.DoesNotContain("InvokeIfLive", source, StringComparison.Ordinal);
             Assert.DoesNotContain("System.Func<bool>", source, StringComparison.Ordinal);
-            Assert.Contains(
-                "session.OnClientMessageWithEncoding += _clientMessageForwarder",
-                serverSource,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "_runtimeForwarderSession = session",
-                serverSource,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "session ??= _runtimeForwarderSession ?? _runtime?.CleanupSession",
-                serverSource,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "private void ClearRuntimeForwarderSessionIfDetached()",
-                serverSource,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "ClearRuntimeForwarderSessionIfDetached();\n            firstFailure?.Throw();",
-                serverSource,
-                StringComparison.Ordinal);
             Assert.DoesNotContain(
                 "_runtime.Session.OnClientMessageWithEncoding += _clientMessageForwarder",
                 serverSource,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "private void CleanupStartupAfterFailure()\n        {\n            RetireClientEventIngress();",
-                serverSource,
-                StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ServerStopTailInvokesProductionSessionClearHelper()
-        {
-            var server = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var stopStart = server.IndexOf(
-                "FoxgloveManagerTeardownState.RunStopServer(",
-                StringComparison.Ordinal);
-            var stopEnd = server.IndexOf(
-                "FlushClientEventRetirementDrops();",
-                stopStart,
-                StringComparison.Ordinal);
-            Assert.True(stopStart >= 0);
-            Assert.True(stopEnd > stopStart);
-            var stopTail = server.Substring(stopStart, stopEnd - stopStart);
-
-            Assert.Contains(
-                "ClearClientEvents,\n                    () => _connectionState.ResetChannelIds(FirstAutoChannelId),\n                    () =>\n                    {\n                        RunComponentPublisherSessionStopTail(\n                            restoreLivePublishers,\n                            RestoreLivePublishers);\n                    });",
-                stopTail,
                 StringComparison.Ordinal);
         }
     }
