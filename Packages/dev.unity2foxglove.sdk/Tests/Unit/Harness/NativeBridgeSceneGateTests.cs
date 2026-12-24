@@ -124,6 +124,14 @@ public static class SceneHost
         if (!Closed(asset)) return ""before editor update"";
         EditorApplication.update();
         if (!Open(asset)) return ""asset"";
+        EditorApplication.hierarchyChanged();
+        if (Gate.IsShuttingDownForBridge(asset)) return ""hierarchy change stopped the bridges"";
+        SceneManager.loaded = new[] { asset, backup };
+        EditorApplication.hierarchyChanged();
+        if (!Gate.IsShuttingDownForBridge(asset)) return ""hierarchy change missed the backup scene"";
+        SceneManager.loaded = new[] { asset };
+        EditorApplication.hierarchyChanged();
+        if (!Open(asset)) return ""backup scene closed"";
         SceneManager.loaded = new[] { package };
         SceneManager.activeSceneChanged(asset, package);
         if (!Open(package)) return ""package"";

@@ -9,6 +9,7 @@ using NUnit.Framework;
 using ROS2;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.Camera;
+using Unity.FoxgloveSDK.Schemas.Imu;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -112,6 +113,14 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 var transformSource = host.AddComponent<FoxgloveTransformPublisher>();
                 SetNativeFixtureField(typeof(FoxglovePublisherBase), transformSource, "_manager", manager);
                 SetNativeFixtureField(typeof(FoxgloveTransformPublisher), transformSource, "_childFrameId", transformId);
+                host.AddComponent<Rigidbody>().isKinematic = true;
+                var imu = host.AddComponent<VirtualImu>();
+                SetNativeFixtureField(typeof(VirtualImu), imu, "_topic", prefix + "/imu");
+                var pointCloud = host.AddComponent<FoxglovePointCloudPublisher>();
+                SetNativeFixtureField(typeof(FoxglovePublisherBase), pointCloud, "_publishOnEnable", false);
+                SetNativeFixtureField(typeof(FoxglovePublisherBase), pointCloud, "_topic", prefix + "/points");
+                SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_outputMode",
+                    PointCloudOutputMode.PackedPointCloud);
                 host.SetActive(true);
                 Assert.That(Ros2NativeOutputPolicy.Enabled, Is.False);
                 Assert.That(CameraFrameHandler<SensorRawImageFrame>(camera, nameof(camera.SensorRawImageReady)), Is.Null);
@@ -127,6 +136,8 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
 
                 StartNativeBridge("Ros2ForUnityCameraNativeBridge", createdBridges, activeBridges);
                 StartNativeBridge("Ros2ForUnityTransformNativeBridge", createdBridges, activeBridges);
+                StartNativeBridge("Ros2ForUnityImuNativeBridge", createdBridges, activeBridges);
+                StartNativeBridge("Ros2ForUnityPackedPointCloudBridge", createdBridges, activeBridges);
 
                 executor = Object.FindFirstObjectByType<ROS2UnityComponent>();
                 if (executor == null)
@@ -219,6 +230,23 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 Assert.That(transforms.Any(frame => frame == ("unity_world", transformId, 1d)), Is.True,
                     "The Transform binding did not publish its /tf frame.");
 
+                var imuFrame = new ImuNativeFrame(stamp, "imu", System.Numerics.Vector3.Zero,
+                    System.Numerics.Vector3.Zero, System.Numerics.Quaternion.Identity, true);
+                var imuHandler = (Action<ImuNativeFrame>)typeof(VirtualImu)
+                    .GetField(nameof(imu.ImuNativeFrameReady), BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(imu);
+                Assert.That(imuHandler, Is.Not.Null, "The IMU binding is not subscribed.");
+                imuHandler.Invoke(imuFrame);
+                var nativeNodes = NativeNodes(activeBridges, host);
+                Assert.That(nativeNodes, Has.Length.EqualTo(6).And.None.Null);
+                for (var scan = 0; scan < 3; scan++)
+                {
+                    Object.Destroy(new GameObject("NativeBridgeHierarchyChange"));
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    Assert.That(NativeNodes(activeBridges, host), Is.EqualTo(nativeNodes),
+                        "A scan or a hierarchy change replaced a native publisher that was in use.");
+                }
+
                 provider.enabled = false;
                 var retireDeadline = Time.realtimeSinceStartupAsDouble + 5;
                 while (Time.realtimeSinceStartupAsDouble < retireDeadline
@@ -283,6 +311,20 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             Assert.That(refresh, Is.Not.Null, type.Name);
             Assert.That((bool)ensure.Invoke(bridge.GetComponent(type), null), Is.True, type.Name);
             refresh.Invoke(bridge.GetComponent(type), null);
+        }
+
+        private static object[] NativeNodes(IEnumerable<GameObject> bridges, GameObject host)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            return bridges.Select(bridge => bridge.GetComponent<MonoBehaviour>())
+                .SelectMany(bridge => bridge.GetType().GetFields(flags).Select(field => field.GetValue(bridge)))
+                .OfType<IDictionary>()
+                .SelectMany(bindings => bindings.Values.Cast<object>())
+                .Where(binding => ((Component)binding.GetType().GetField("_source", flags).GetValue(binding))
+                    .gameObject == host)
+                .Select(binding => (binding.GetType().GetField("_node", flags)
+                    ?? binding.GetType().GetField("Node", flags)).GetValue(binding))
+                .ToArray();
         }
 
         private static Action<Unity.FoxgloveSDK.Schemas.FrameTransformMessage> FrameTransformHandler(

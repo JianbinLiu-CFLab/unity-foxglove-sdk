@@ -146,22 +146,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 var topic = NormalizeTopic(publisher.SensorCameraRawImageTopic, DefaultRawImageTopic);
                 if (_rawImageBindings.TryGetValue(instanceId, out var existing))
                 {
-                    if (existing.Topic == topic)
-                    {
-                        if (existing.CleanupComplete)
-                            continue;
-                        if (!existing.TryDispose())
-                            continue;
-                        _rawImageBindings.Remove(instanceId);
-                    }
-
-                    else
-                    {
-                        if (!existing.TryDispose())
-                            continue;
-
-                        _rawImageBindings.Remove(instanceId);
-                    }
+                    if (existing.IsActive && existing.Topic == topic)
+                        continue;
+                    // The topic changed, or an earlier native cleanup has not succeeded yet.
+                    if (!existing.TryDispose())
+                        continue;
+                    _rawImageBindings.Remove(instanceId);
                 }
 
                 var binding = new RawImageBinding(this, publisher, topic);
@@ -186,22 +176,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 var topic = NormalizeTopic(publisher.SensorCameraImageTopic, DefaultCompressedImageTopic);
                 if (_imageBindings.TryGetValue(instanceId, out var existing))
                 {
-                    if (existing.Topic == topic)
-                    {
-                        if (existing.CleanupComplete)
-                            continue;
-                        if (!existing.TryDispose())
-                            continue;
-                        _imageBindings.Remove(instanceId);
-                    }
-
-                    else
-                    {
-                        if (!existing.TryDispose())
-                            continue;
-
-                        _imageBindings.Remove(instanceId);
-                    }
+                    if (existing.IsActive && existing.Topic == topic)
+                        continue;
+                    // The topic changed, or an earlier native cleanup has not succeeded yet.
+                    if (!existing.TryDispose())
+                        continue;
+                    _imageBindings.Remove(instanceId);
                 }
 
                 var binding = new ImageBinding(this, publisher, topic);
@@ -229,27 +209,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 var topic = NormalizeTopic(publisher.SensorCameraInfoTopic, DefaultCameraInfoTopic);
                 if (_infoBindings.TryGetValue(instanceId, out var existing))
                 {
-                    if (existing.Topic == topic)
+                    if (existing.IsActive && existing.Topic == topic)
                     {
-                        if (!existing.CleanupComplete)
-                        {
-                            if (!existing.TryDispose())
-                                continue;
-                            _infoBindings.Remove(instanceId);
-                        }
-                        else
-                        {
-                            existing.PrewarmPublisher(_ros2Unity);
-                            continue;
-                        }
+                        existing.PrewarmPublisher(_ros2Unity);
+                        continue;
                     }
-                    else
-                    {
-                        if (!existing.TryDispose())
-                            continue;
-
-                        _infoBindings.Remove(instanceId);
-                    }
+                    // The topic changed, or an earlier native cleanup has not succeeded yet.
+                    if (!existing.TryDispose())
+                        continue;
+                    _infoBindings.Remove(instanceId);
                 }
 
                 var binding = new InfoBinding(this, publisher, topic);

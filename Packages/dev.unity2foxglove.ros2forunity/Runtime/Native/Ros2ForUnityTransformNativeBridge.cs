@@ -138,8 +138,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 _seen.Add(instanceId);
                 if (_bindings.TryGetValue(instanceId, out var existing))
                 {
-                    if (existing.CleanupComplete)
+                    if (existing.IsActive)
                         continue;
+                    // The binding was disposed, but its native cleanup has not succeeded yet.
                     if (!existing.TryDispose())
                         continue;
                     _bindings.Remove(instanceId);
@@ -322,6 +323,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
             public bool IsStillEligible()
                 => IsEligible(_source);
+
+            internal bool IsActive => _subscribed;
 
             internal bool CleanupComplete
                 => _node == null && _publisher == null;

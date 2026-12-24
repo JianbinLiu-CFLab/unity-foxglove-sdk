@@ -63,6 +63,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 return true;
             }
 
+            internal abstract bool IsActive { get; }
             internal virtual bool CleanupComplete => Node == null;
 
             internal bool TryDispose()
