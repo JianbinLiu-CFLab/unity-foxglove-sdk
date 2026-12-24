@@ -65,7 +65,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var panelSource = McapTimelineReadText("Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts");
             var panelTokens = McapTimelineTokenizeTs(panelSource);
             Assert.True(McapTimelineHasTokenSequence(panelTokens, "let", "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz", ";"));
-            Assert.True(McapTimelineHasTokenSequence(panelTokens, "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz", ";"));
+            var maxHzHandlerTokens = McapTimelineSliceTsBlockTokens(
+                panelTokens, "panel", ".", "maxHzInput", ".", "addEventListener", "(", "<str>", ",");
+            Assert.True(McapTimelineHasNonDeclarationTokenSequence(
+                maxHzHandlerTokens, "minIntervalMs", "=", "1000", "/", "state", ".", "maxHz", ";"));
 
             var renderTokens = McapTimelineSliceTsBlockTokens(panelTokens, "context", ".", "onRender", "=");
             Assert.True(McapTimelineHasTokenSequence(renderTokens, "panel", ".", "replayTime", ".", "textContent", "="));
@@ -100,6 +103,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static bool McapTimelineHasCall(SyntaxNode scope, string expr)
             => scope.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == expr);
+
+        private static bool McapTimelineHasNonDeclarationTokenSequence(IReadOnlyList<string> tokens, params string[] expected)
+        {
+            for (var i = 0; i <= tokens.Count - expected.Length; i++)
+            {
+                if (i > 0 && (string.Equals(tokens[i - 1], "let", StringComparison.Ordinal)
+                    || string.Equals(tokens[i - 1], "const", StringComparison.Ordinal)
+                    || string.Equals(tokens[i - 1], "var", StringComparison.Ordinal)))
+                    continue;
+                var matched = true;
+                for (var j = 0; j < expected.Length; j++)
+                {
+                    if (!string.Equals(tokens[i + j], expected[j], StringComparison.Ordinal))
+                    {
+                        matched = false;
+                        break;
+                    }
+                }
+                if (matched)
+                    return true;
+            }
+            return false;
+        }
 
         private static bool McapTimelineHasTokenSequence(IReadOnlyList<string> tokens, params string[] expected)
         {

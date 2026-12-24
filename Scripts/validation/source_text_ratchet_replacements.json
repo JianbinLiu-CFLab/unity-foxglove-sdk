@@ -12357,7 +12357,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapReaderAndTimelineContractsTests.McapReaderSummaryAndChunkDelegationContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapReaderAndTimelineContractsTests.cs",
-          "sha256": "3e2799ca35b7333b8ec3c8c201f83d22e56394b484aee8b2ea8de7ac96c2bb59",
+          "sha256": "0f1729be414814d6809f66db207898a8c36c9c06331ccb1c9bdac34269bf605f",
           "lane": "sdk-xunit"
         }
       ]
@@ -12374,7 +12374,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapReaderAndTimelineContractsTests.CursorBridgeRenderLoopRateAndDomContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapReaderAndTimelineContractsTests.cs",
-          "sha256": "3e2799ca35b7333b8ec3c8c201f83d22e56394b484aee8b2ea8de7ac96c2bb59",
+          "sha256": "0f1729be414814d6809f66db207898a8c36c9c06331ccb1c9bdac34269bf605f",
           "lane": "sdk-xunit"
         }
       ]
