@@ -70,7 +70,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         }
 
         [Fact]
-        public void EnqueueReservesOneOwnedWireBufferAndLeaseKeepsRawWireAndSource()
+        public void QueuedFrameKeepsItsPayloadAndCountsWithItsWireSize()
         {
             var frame = Frame("/phase186/scheduler/wire", 1);
             var measurement = Ros2BridgeFrameWriter.Measure(frame);
@@ -88,28 +88,44 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     frame,
                     U2R2QueueOverflowPolicy.Reject));
             Assert.Equal(0UL, accepted.TransientBytes);
+            Assert.Equal(requiredTransient, accepted.QueuedBytes);
             Assert.True(accepted.TryBeginWrite(out var lease));
             using (lease)
             {
-                Assert.NotSame(frame, lease.SourceFrame);
-                Assert.Equal(frame.Topic, lease.SourceFrame.Topic);
-                Assert.Equal(frame.SchemaName, lease.SourceFrame.SchemaName);
-                Assert.Equal(frame.Qos, lease.SourceFrame.Qos);
-                Assert.Equal(
-                    frame.PayloadMemory.ToArray(),
-                    lease.SourceFrame.PayloadMemory.ToArray());
-                Assert.True(MemoryMarshal.TryGetArray(
-                    lease.WireBytes,
-                    out ArraySegment<byte> wireSegment));
-                Assert.True(MemoryMarshal.TryGetArray(
-                    lease.SourceFrame.PayloadMemory,
-                    out ArraySegment<byte> payloadSegment));
-                Assert.Same(wireSegment.Array, payloadSegment.Array);
+                Assert.Same(frame, lease.SourceFrame);
                 Assert.Equal(
                     Ros2BridgeFrameWriter.Write(frame),
-                    lease.WireBytes.ToArray());
+                    lease.EncodeV1Wire().ToArray());
                 lease.Complete();
             }
+        }
+
+        [Fact]
+        public void PublicFrameCopiesItsPayloadAndOwnedFrameUsesTheGivenPart()
+        {
+            var callerBytes = new byte[] { 9, 0, 1, 0, 0, 7, 9 };
+            ReadOnlyMemory<byte> part = callerBytes.AsMemory(1, 5);
+            var owned = Ros2BridgeFrame.CreateOwned(
+                "/phase186/scheduler/owned",
+                "phase186_msgs/msg/State",
+                Ros2BridgeFrame.CdrEncoding,
+                logTimeNs: 1,
+                sequence: 1,
+                part);
+            Assert.Equal(part, owned.PayloadMemory);
+            Assert.Equal(
+                part.ToArray(),
+                Ros2BridgeFrameWriter.Write(owned)[^part.Length..]);
+
+            var copied = new Ros2BridgeFrame(
+                "/phase186/scheduler/copied",
+                "foxglove_msgs/msg/Log",
+                Ros2BridgeFrame.CdrEncoding,
+                logTimeNs: 1,
+                sequence: 1,
+                callerBytes);
+            callerBytes[5] = 8;
+            Assert.Equal(7, copied.PayloadMemory.Span[5]);
         }
 
         [Fact]
@@ -146,19 +162,16 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         }
 
         [Fact]
-        public void TrustedAuthorityPathTakesOwnershipButPublicFactoryClones()
+        public void SizedFrameHasNoContentAndPublicFactoryClones()
         {
             var key = new U2R2ContractKey(1, 1);
-            var ownedBytes = new byte[] { 0x01, 0x02 };
-            var owned = U2R2OutboundFrame.DataOwned(
-                "owned",
+            var sized = U2R2OutboundFrame.DataSized(
+                "sized",
                 key,
                 1,
-                ownedBytes);
-            Assert.True(MemoryMarshal.TryGetArray(
-                owned.Bytes,
-                out ArraySegment<byte> ownedSegment));
-            Assert.Same(ownedBytes, ownedSegment.Array);
+                byteCount: 12);
+            Assert.Equal(12UL, sized.ByteCount);
+            Assert.True(sized.Bytes.IsEmpty);
 
             var callerBytes = new byte[] { 0x03, 0x04 };
             var defensive = U2R2OutboundFrame.Data(

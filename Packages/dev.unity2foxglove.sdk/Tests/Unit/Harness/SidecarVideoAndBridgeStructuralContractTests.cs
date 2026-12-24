@@ -81,29 +81,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var frameRoot = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
             var frameClass = Assert.Single(frameRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Ros2BridgeFrame");
-            AssertField(frameClass, "_payload", "byte[]", isPrivate: true, isStatic: false, isReadOnly: true);
-            AssertField(frameClass, "_payloadOffset", "int", isPrivate: true, isStatic: false, isReadOnly: true);
-            AssertField(frameClass, "_payloadLength", "int", isPrivate: true, isStatic: false, isReadOnly: true);
-            Assert.Contains(
-                frameClass.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.Left.ToString() == "_payload"
-                     && a.Right is ConditionalExpressionSyntax cond
-                     && cond.Condition.ToString() == "clonePayload"
-                     && cond.WhenTrue.ToString() == "(byte[])payload.Clone()"
-                     && cond.WhenFalse.ToString() == "payload");
             var createOwned = Assert.Single(frameClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CreateOwned");
             Assert.True(HasModifier(createOwned.Modifiers, SyntaxKind.InternalKeyword));
             Assert.True(HasModifier(createOwned.Modifiers, SyntaxKind.StaticKeyword));
             Assert.Equal("Ros2BridgeFrame", createOwned.ReturnType.ToString());
-            Assert.Contains(
-                createOwned.DescendantNodes().OfType<ArgumentSyntax>(),
-                arg => arg.NameColon?.Name.Identifier.ValueText == "clonePayload"
-                       && arg.Expression is LiteralExpressionSyntax lit
-                       && lit.IsKind(SyntaxKind.FalseLiteralExpression));
-            var createWireView = Assert.Single(frameClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CreateWireOwnedView");
-            Assert.True(HasModifier(createWireView.Modifiers, SyntaxKind.InternalKeyword));
-            Assert.True(HasModifier(createWireView.Modifiers, SyntaxKind.StaticKeyword));
-            Assert.Equal("Ros2BridgeFrame", createWireView.ReturnType.ToString());
             var payloadMemory = Assert.Single(frameClass.Members.OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "PayloadMemory");
             Assert.True(HasModifier(payloadMemory.Modifiers, SyntaxKind.PublicKeyword));
             Assert.Equal("ReadOnlyMemory<byte>", payloadMemory.Type.ToString());

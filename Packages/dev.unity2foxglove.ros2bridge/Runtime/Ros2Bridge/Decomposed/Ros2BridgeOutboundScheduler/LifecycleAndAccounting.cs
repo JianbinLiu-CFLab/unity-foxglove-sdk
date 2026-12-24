@@ -22,32 +22,13 @@ namespace Unity2Foxglove.Ros2Bridge
             bool requiresPreparation,
             long enqueueConnectionGeneration)
         {
-            var frame = prepared.Frame;
-            var measurement = prepared.Measurement;
             var token = NextToken();
             var sequence = NextSequence(contract);
-            var outbound = U2R2OutboundFrame.DataOwned(
+            var outbound = U2R2OutboundFrame.DataSized(
                 token,
                 contract.Key,
                 sequence,
-                prepared.EncodedWire);
-            if (!MemoryMarshal.TryGetArray(
-                    outbound.Bytes,
-                    out ArraySegment<byte> ownedWire)
-                || ownedWire.Array == null
-                || ownedWire.Count != measurement.TotalWireBytes)
-            {
-                throw new InvalidOperationException(
-                    "The U2R2 outbound authority did not retain an array-backed owned frame.");
-            }
-            var ownedFrame = Ros2BridgeFrame.CreateWireOwnedView(
-                frame,
-                ownedWire.Array,
-                checked(
-                    ownedWire.Offset
-                    + 16
-                    + measurement.HeaderBytes),
-                measurement.PayloadBytes);
+                checked((ulong)prepared.Measurement.TotalWireBytes));
             var innerDisposition = _inner.EnqueueData(
                 outbound,
                 overflowPolicy);
@@ -60,7 +41,7 @@ namespace Unity2Foxglove.Ros2Bridge
             var entry = new QueueEntry(
                 token,
                 contract,
-                ownedFrame,
+                prepared.Frame,
                 outbound.ByteCount,
                 requiresPreparation,
                 enqueueConnectionGeneration);

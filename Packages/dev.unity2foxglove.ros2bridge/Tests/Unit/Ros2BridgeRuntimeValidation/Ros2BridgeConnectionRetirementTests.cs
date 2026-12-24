@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Linq;
 using System.Threading;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
@@ -96,12 +97,13 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             public void WriteV2(
                 ReadOnlyMemory<byte> wireBytes,
+                ReadOnlyMemory<byte> payload,
                 U2R2ProtocolLimits limits,
                 int timeoutMs)
             {
                 var request = U2R2ProtocolCodec.ParseV2(
                     U2R2ProtocolCodec.DecodeFrame(
-                        wireBytes.ToArray(),
+                        wireBytes.ToArray().Concat(payload.ToArray()).ToArray(),
                         limits));
                 if (request.Operation != U2R2Operation.Hello)
                     return;

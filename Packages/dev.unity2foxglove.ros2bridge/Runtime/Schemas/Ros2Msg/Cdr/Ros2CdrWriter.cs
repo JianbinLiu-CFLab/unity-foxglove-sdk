@@ -235,6 +235,14 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             }
         }
 
+        /// <summary>Hands over the completed payload without copying it. The writer cannot be used afterwards.</summary>
+        internal ReadOnlyMemory<byte> Detach()
+        {
+            var result = new ReadOnlyMemory<byte>(_buffer, 0, _position);
+            _buffer = null;
+            return result;
+        }
+
         private void Align(int alignment)
         {
             var relative = (_position - AlignmentOrigin) % alignment;

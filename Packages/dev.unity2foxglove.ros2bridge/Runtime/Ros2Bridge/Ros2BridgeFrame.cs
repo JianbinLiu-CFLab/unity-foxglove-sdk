@@ -6,6 +6,7 @@
 
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 
@@ -17,9 +18,7 @@ namespace Unity2Foxglove.Ros2Bridge
         /// <summary>Message encoding label used for ROS2 CDR payloads in U2R2 frames.</summary>
         public const string CdrEncoding = "cdr";
 
-        private readonly byte[] _payload;
-        private readonly int _payloadOffset;
-        private readonly int _payloadLength;
+        private readonly ArraySegment<byte> _payload;
 
         public Ros2BridgeFrame(string topic, string schemaName, string encoding, ulong logTimeNs, ulong sequence, byte[] payload)
             : this(topic, schemaName, encoding, logTimeNs, sequence, payload, null)
@@ -44,10 +43,10 @@ namespace Unity2Foxglove.Ros2Bridge
             string encoding,
             ulong logTimeNs,
             ulong sequence,
-            byte[] payload,
+            ReadOnlyMemory<byte> payload,
             FoxRunResolvedQos? qos = null,
             Ros2BridgeClockClaim clockClaim = null)
-            => new Ros2BridgeFrame(topic, schemaName, encoding, logTimeNs, sequence, payload, qos, clonePayload: false, validateSchema: false)
+            => new Ros2BridgeFrame(topic, schemaName, encoding, logTimeNs, sequence, ArrayOf(payload), qos, clonePayload: false, validateSchema: false)
             {
                 ClockClaim = clockClaim
             };
@@ -62,16 +61,10 @@ namespace Unity2Foxglove.Ros2Bridge
             FoxRunResolvedQos? qos = null)
             => new Ros2BridgeFrame(topic, schemaName, encoding, logTimeNs, sequence, payload, qos, clonePayload: true, validateSchema: false);
 
-        internal static Ros2BridgeFrame CreateWireOwnedView(
-            Ros2BridgeFrame source,
-            byte[] wireBytes,
-            int payloadOffset,
-            int payloadLength)
-            => new Ros2BridgeFrame(
-                source,
-                wireBytes,
-                payloadOffset,
-                payloadLength);
+        private static ArraySegment<byte> ArrayOf(ReadOnlyMemory<byte> payload)
+            => MemoryMarshal.TryGetArray(payload, out var array)
+                ? array
+                : throw new ArgumentException("ROS 2 bridge payload must be backed by an array.", nameof(payload));
 
         private Ros2BridgeFrame(
             string topic,
@@ -92,7 +85,7 @@ namespace Unity2Foxglove.Ros2Bridge
             string encoding,
             ulong logTimeNs,
             ulong sequence,
-            byte[] payload,
+            ArraySegment<byte> payload,
             FoxRunResolvedQos? qos,
             bool clonePayload,
             bool validateSchema)
@@ -117,7 +110,7 @@ namespace Unity2Foxglove.Ros2Bridge
             }
             if (!string.Equals(encoding, CdrEncoding, StringComparison.Ordinal))
                 throw new ArgumentException("ROS 2 bridge encoding must be exactly 'cdr'.", nameof(encoding));
-            if (payload == null || payload.Length == 0)
+            if (payload.Count == 0)
                 throw new ArgumentException("ROS 2 bridge payload must be non-empty.", nameof(payload));
             if (qos.HasValue && !IsValidResolvedQos(qos.Value))
             {
@@ -131,42 +124,8 @@ namespace Unity2Foxglove.Ros2Bridge
             Encoding = encoding;
             LogTimeNs = logTimeNs;
             Sequence = sequence;
-            _payload = clonePayload ? (byte[])payload.Clone() : payload;
-            _payloadOffset = 0;
-            _payloadLength = payload.Length;
+            _payload = clonePayload ? new ArraySegment<byte>(payload.ToArray()) : payload;
             Qos = qos;
-        }
-
-        private Ros2BridgeFrame(
-            Ros2BridgeFrame source,
-            byte[] wireBytes,
-            int payloadOffset,
-            int payloadLength)
-        {
-            if (source == null)
-                throw new ArgumentNullException(nameof(source));
-            if (wireBytes == null)
-                throw new ArgumentNullException(nameof(wireBytes));
-            if (payloadOffset < 0
-                || payloadLength <= 0
-                || payloadLength != source.PayloadLength
-                || payloadOffset > wireBytes.Length - payloadLength)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(payloadOffset),
-                    "ROS 2 bridge wire payload view is outside its owned buffer.");
-            }
-
-            Topic = source.Topic;
-            SchemaName = source.SchemaName;
-            Encoding = source.Encoding;
-            LogTimeNs = source.LogTimeNs;
-            Sequence = source.Sequence;
-            Qos = source.Qos;
-            ClockClaim = source.ClockClaim;
-            _payload = wireBytes;
-            _payloadOffset = payloadOffset;
-            _payloadLength = payloadLength;
         }
 
         internal static bool IsValidResolvedQos(FoxRunResolvedQos qos)
@@ -184,11 +143,7 @@ namespace Unity2Foxglove.Ros2Bridge
         public ulong LogTimeNs { get; }
         public ulong Sequence { get; }
         /// <summary>Read-only view of the serialized payload without allocating a defensive copy.</summary>
-        public ReadOnlyMemory<byte> PayloadMemory =>
-            new ReadOnlyMemory<byte>(
-                _payload,
-                _payloadOffset,
-                _payloadLength);
+        public ReadOnlyMemory<byte> PayloadMemory => _payload;
         [Obsolete("Payload returns a defensive copy on every call. Use PayloadMemory for a non-allocating read-only view, or cache Payload if a mutable copy is required.")]
         public byte[] Payload => PayloadMemory.ToArray();
         public FoxRunResolvedQos? Qos { get; }
@@ -196,17 +151,14 @@ namespace Unity2Foxglove.Ros2Bridge
         /// <summary>Set only for the <c>/clock</c> messages of a Clock Publisher.</summary>
         internal Ros2BridgeClockClaim ClockClaim { get; private set; }
 
-        internal int PayloadLength => _payloadLength;
+        internal int PayloadLength => _payload.Count;
 
         internal void WritePayloadTo(Stream stream)
         {
             if (stream == null)
                 throw new ArgumentNullException(nameof(stream));
 
-            stream.Write(
-                _payload,
-                _payloadOffset,
-                _payloadLength);
+            stream.Write(_payload.Array, _payload.Offset, _payload.Count);
         }
     }
 }

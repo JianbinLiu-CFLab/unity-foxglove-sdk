@@ -221,7 +221,7 @@ namespace Unity2Foxglove.Ros2Bridge
                                             messageId,
                                             measurement);
                                     var response = v2Transport.ExchangeV2(
-                                        request.WireBytes,
+                                        request.ToArray(),
                                         v2Session.Limits,
                                         _sendTimeoutMs);
                                     Ros2BridgeV2SessionCodec.ValidateResponse(
@@ -242,7 +242,7 @@ namespace Unity2Foxglove.Ros2Bridge
                                 if (sink is IRos2BridgeRawWireSink rawWireSink)
                                 {
                                     rawWireSink.SendWire(
-                                        outboundLease.WireBytes,
+                                        outboundLease.EncodeV1Wire(),
                                         _sendTimeoutMs);
                                 }
                                 else if (outboundLease.SourceFrame != null)

@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Mapping.cs",
                 "UNITY_5_3_OR_NEWER");
             var serializeCall = mapping.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "Ros2CdrSensorPointCloud2Builder.Serialize");
+                .First(i => i.Expression.ToString() == "Ros2CdrSensorPointCloud2Builder.SerializeOwned");
             Assert.Contains(serializeCall.ArgumentList.Arguments, a => a.ToString() == "pointCloud2.Fields");
             Assert.Contains(serializeCall.ArgumentList.Arguments, a => a.ToString() == "pointCloud2.Data");
 
@@ -235,17 +235,6 @@ print('OK')
         [Fact]
         public void BridgePayloadStreamingDeadlineAndHealthContractsHold()
         {
-            var bridgeFrame = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
-            var createOwned = bridgeFrame.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .First(m => m.Identifier.ValueText == "CreateOwned"
-                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.InternalKeyword))
-                    && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
-                    && m.ReturnType.ToString() == "Ros2BridgeFrame");
-            Assert.Contains(createOwned.DescendantNodes().OfType<ArgumentSyntax>(),
-                a => a.NameColon?.Name.Identifier.ValueText == "clonePayload" && a.Expression.ToString() == "false");
-            Assert.Contains(bridgeFrame.DescendantNodes().OfType<ConditionalExpressionSyntax>(),
-                c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("clonePayload ? (byte[])payload.Clone() : payload")));
-
             var publisher = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs");
             Assert.Contains(publisher.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Ros2BridgeFrame.CreateOwned");

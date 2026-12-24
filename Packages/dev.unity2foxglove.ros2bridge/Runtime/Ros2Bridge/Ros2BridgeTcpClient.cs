@@ -238,6 +238,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
         void IRos2BridgeSessionTransport.WriteV2(
             ReadOnlyMemory<byte> wireBytes,
+            ReadOnlyMemory<byte> payload,
             U2R2ProtocolLimits limits,
             int timeoutMs)
         {
@@ -255,6 +256,8 @@ namespace Unity2Foxglove.Ros2Bridge
             var deadline = new ExchangeDeadline(timeoutMs);
             deadline.BeginPhase(limits.WriteTimeoutMs);
             WriteMemory(client.Client, wireBytes, deadline);
+            if (!payload.IsEmpty)
+                WriteMemory(client.Client, payload, deadline);
         }
 
         byte[] IRos2BridgeSessionTransport.ReadV2(

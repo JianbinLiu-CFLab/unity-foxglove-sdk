@@ -96,6 +96,18 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             uint pointStep,
             byte[] data,
             bool isDense)
+            => SerializeOwned(unixNs, frameId, height, width, fields, pointStep, data, isDense).ToArray();
+
+        /// <summary>Like <c>Serialize</c>, but returns the only copy of the payload.</summary>
+        internal static ReadOnlyMemory<byte> SerializeOwned(
+            ulong unixNs,
+            string frameId,
+            uint height,
+            uint width,
+            IReadOnlyList<PointCloudPackedField> fields,
+            uint pointStep,
+            byte[] data,
+            bool isDense)
         {
             fields ??= Array.Empty<PointCloudPackedField>();
             data ??= Array.Empty<byte>();
@@ -117,7 +129,7 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
                 writer.WriteUInt32(checked(pointStep * width));
                 writer.WriteByteArray(data);
                 writer.WriteBool(isDense);
-                return writer.ToArray();
+                return writer.Detach();
             }
             finally
             {

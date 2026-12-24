@@ -72,21 +72,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void WriterAndSchedulerUseOwnedPayloadSnapshot()
         {
-            var frameSource = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
             var writerSource = File.ReadAllText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
 
-            Check(frameSource.Contains("private readonly byte[] _payload", StringComparison.Ordinal)
-                  && frameSource.Contains("private readonly int _payloadOffset", StringComparison.Ordinal)
-                  && frameSource.Contains("private readonly int _payloadLength", StringComparison.Ordinal)
-                  && frameSource.Contains("clonePayload: true", StringComparison.Ordinal)
-                  && frameSource.Contains("Ros2BridgeFrame CreateOwned", StringComparison.Ordinal)
-                  && frameSource.Contains("clonePayload: false", StringComparison.Ordinal)
-                  && frameSource.Contains("_payload = clonePayload ? (byte[])payload.Clone() : payload", StringComparison.Ordinal)
-                  && frameSource.Contains("new ReadOnlyMemory<byte>(", StringComparison.Ordinal)
-                  && frameSource.Contains("_payloadOffset,", StringComparison.Ordinal)
-                  && frameSource.Contains("_payloadLength);", StringComparison.Ordinal)
-                  && frameSource.Contains("public byte[] Payload => PayloadMemory.ToArray()", StringComparison.Ordinal),
-                "134-16C-1: public frames clone payloads while owned offset/length views remain explicit");
+            var callerPayload = new byte[] { 0, 1, 0, 0, 1, 2 };
+            var frame = CreateFrame(callerPayload);
+            callerPayload[4] = 200;
+            Check(frame.PayloadMemory.Span[4] == 1,
+                "134-16C-1: public frames keep their own copy of the payload");
             Check(writerSource.Contains("frame.PayloadLength", StringComparison.Ordinal)
                   && writerSource.Contains("frame.WritePayloadTo(destination)", StringComparison.Ordinal)
                   && !writerSource.Contains("stream.Write(frame.Payload", StringComparison.Ordinal),

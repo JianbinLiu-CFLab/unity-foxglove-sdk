@@ -36,6 +36,8 @@ namespace Unity2Foxglove.Ros2Bridge
             private Ros2BridgeGeneratedSubscriptionRuntime
                 _subscriptions;
             private readonly int _sendTimeoutMs;
+            // The payload TryMap made last. Nobody else can change it, so Publish does not copy it.
+            private ReadOnlyMemory<byte> _mappedPayload;
 
             internal Session(
                 Ros2BridgeTransportProvider owner,
@@ -98,10 +100,12 @@ namespace Unity2Foxglove.Ros2Bridge
             {
                 try
                 {
-                    return TryMapOrdinary(
+                    var isMapped = TryMapOrdinary(
                         in request,
                         out contribution,
                         out reason);
+                    _mappedPayload = contribution.Payload;
+                    return isMapped;
                 }
                 catch (Exception exception) when (
                     exception is ArgumentException
@@ -307,7 +311,10 @@ namespace Unity2Foxglove.Ros2Bridge
 
                 try
                 {
-                    var payload = route.Payload.ToArray();
+                    var payload = route.Payload.Equals(_mappedPayload)
+                        ? route.Payload
+                        : route.Payload.ToArray();
+                    _mappedPayload = default;
                     Ros2CdrPayloadValidator.Validate(payload);
                     var qos = ResolveQos(route.DeliveryPolicy);
                     var readiness = runtime.PreparePublisher(

@@ -29,7 +29,7 @@ namespace Unity2Foxglove.Ros2Bridge
             out string reason)
         {
             string schemaName;
-            byte[] payload;
+            ReadOnlyMemory<byte> payload;
             if (request.Value is SensorCompressedImageFrame compressedImage)
             {
                 if (!MatchesLogicalType<SensorCompressedImageFrame>(
@@ -43,7 +43,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
 
                 schemaName = Ros2PublisherSchemaNames.SensorCompressedImage;
-                payload = Ros2CdrSensorCompressedImageBuilder.Serialize(
+                payload = Ros2CdrSensorCompressedImageBuilder.SerializeOwned(
                     compressedImage.UnixNs,
                     compressedImage.FrameId,
                     compressedImage.Data,
@@ -86,7 +86,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
 
                 schemaName = Ros2PublisherSchemaNames.SensorPointCloud2;
-                payload = Ros2CdrSensorPointCloud2Builder.Serialize(
+                payload = Ros2CdrSensorPointCloud2Builder.SerializeOwned(
                     pointCloud2.UnixNs,
                     pointCloud2.FrameId,
                     pointCloud2.Height,
