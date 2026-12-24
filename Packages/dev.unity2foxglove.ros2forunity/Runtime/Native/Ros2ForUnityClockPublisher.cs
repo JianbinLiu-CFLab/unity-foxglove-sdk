@@ -24,9 +24,11 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     {
         private const string ClockTopic = "/clock";
         private const double RepeatIntervalSeconds = 1d;
-        private const int WarningInterval = 240;
+        private const double RetryIntervalSeconds = 1d;
+        private const int WarningInterval = 10;
         private const int NodeRemovalRetryMilliseconds = 1000;
 
+        /// <summary>The instance whose last publish succeeded. The others wait until it stops or fails.</summary>
         private static Ros2ForUnityClockPublisher _active;
 
         [Tooltip("The FoxgloveManager whose game time is published. Only needed if several Managers use ROS2 For Unity.")]
@@ -38,6 +40,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private Ros2ForUnityClockMessage _message;
         private ulong _lastNs;
         private double _nextRepeatAt;
+        private double _retryAt;
         private int _failureCount;
         private string _inactiveReason;
 
@@ -72,21 +75,30 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             }
 
             // Nodes that start while game time is stopped also need one message to get a valid time.
-            var repeats = _lastNs != 0UL && Time.realtimeSinceStartupAsDouble >= _nextRepeatAt;
-            if ((nowNs <= _lastNs && !repeats) || !EnsurePublisher())
+            var now = Time.realtimeSinceStartupAsDouble;
+            var repeats = _lastNs != 0UL && now >= _nextRepeatAt;
+            if ((nowNs <= _lastNs && !repeats) || now < _retryAt)
                 return;
 
             try
             {
+                if (!EnsurePublisher())
+                    return;
+
                 _message.UnixNanoseconds = nowNs;
                 _publisher.Publish(_message);
+                _active = this;
                 _lastNs = nowNs;
-                _nextRepeatAt = Time.realtimeSinceStartupAsDouble + RepeatIntervalSeconds;
+                _nextRepeatAt = now + RepeatIntervalSeconds;
                 _failureCount = 0;
             }
             catch (Exception exception)
             {
-                RecordFailure("/clock publish failed: " + exception.Message);
+                // Another instance can take over until this one tries again.
+                StopPublishing();
+                _retryAt = now + RetryIntervalSeconds;
+                if (_failureCount++ % WarningInterval == 0)
+                    Debug.LogWarning("[Foxglove][R2FU] Publishing /clock failed: " + exception.Message, this);
             }
         }
 
@@ -114,10 +126,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 return false;
             }
 
-            // Only an instance that can publish takes /clock, so it never blocks another one.
-            if (_active == null)
-                _active = this;
-            if (_active != this)
+            if (_active != null && _active != this)
             {
                 WarnInactive("Another Clock Publisher already publishes /clock. This one waits until the other one stops.");
                 return false;
@@ -130,38 +139,27 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         private bool EnsurePublisher()
         {
-            try
-            {
-                if (_publisher != null && _ros2Unity != null && _ros2Unity.Ok())
-                    return true;
-
-                CleanupNative();
-                if (!Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene))
-                    return false;
-
-                if (_ros2Unity == null && !TryGetComponent(out _ros2Unity))
-                {
-                    // Let Unity call Start on the new component before it creates a node.
-                    _ros2Unity = gameObject.AddComponent<ROS2UnityComponent>();
-                    return false;
-                }
-
-                if (!_ros2Unity.Ok())
-                {
-                    RecordFailure("ROS2 For Unity runtime is not ready; /clock output is paused.");
-                    return false;
-                }
-
-                _node = _ros2Unity.CreateNode("u2f_clock_" + unchecked((uint)GetInstanceID()).ToString("x8"));
-                _publisher = _node.CreatePublisher<Ros2ForUnityClockMessage>(ClockTopic);
-                _message = new Ros2ForUnityClockMessage();
+            if (_publisher != null && !_publisher.IsDisposed && _ros2Unity != null && _ros2Unity.Ok())
                 return true;
-            }
-            catch (Exception exception)
+
+            StopPublishing();
+            if (!Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene))
+                return false;
+
+            if (_ros2Unity == null && !TryGetComponent(out _ros2Unity))
             {
-                RecordFailure("Unable to create the /clock publisher: " + exception.Message);
+                // Let Unity call Start on the new component before it creates a node.
+                _ros2Unity = gameObject.AddComponent<ROS2UnityComponent>();
                 return false;
             }
+
+            if (!_ros2Unity.Ok())
+                throw new InvalidOperationException("The ROS2 For Unity runtime is not ready.");
+
+            _node = _ros2Unity.CreateNode("u2f_clock_" + unchecked((uint)GetInstanceID()).ToString("x8"));
+            _publisher = _node.CreatePublisher<Ros2ForUnityClockMessage>(ClockTopic);
+            _message = new Ros2ForUnityClockMessage();
+            return true;
         }
 
         private void StopPublishing()
@@ -185,16 +183,23 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         /// <summary>
         /// Removes the node together with its publisher. A callback on the same executor can hold them for any time,
-        /// so this keeps trying, also after the Clock Publisher is disabled or destroyed.
+        /// so this keeps trying, also after the Clock Publisher is disabled or destroyed. Unity continues it on the
+        /// main thread, which owns the node.
         /// </summary>
         private static async void RemoveNode(ROS2UnityComponent ros2Unity, ROS2Node node)
         {
             if (ros2Unity != null)
                 ros2Unity.TryRemoveNode(node);
+            else
+                node.TryDispose();
 
-            // A node without a clock is released, also if TryDispose reports a native error.
-            while (!node.TryDispose() && node.clock != null)
+            // The component releases a node in use later, but only while it is active. TryDispose can block for a
+            // moment, so it is not called at once. A released node has no clock, also after a native error.
+            while (node.clock != null)
+            {
                 await Task.Delay(NodeRemovalRetryMilliseconds);
+                node.TryDispose();
+            }
         }
 
         private void WarnInactive(string reason)
@@ -204,12 +209,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
             _inactiveReason = reason;
             Debug.LogWarning("[Foxglove][R2FU] " + reason, this);
-        }
-
-        private void RecordFailure(string message)
-        {
-            if (_failureCount++ % WarningInterval == 0)
-                Debug.LogWarning("[Foxglove][R2FU] " + message, this);
         }
     }
 }

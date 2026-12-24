@@ -79,6 +79,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     yield return null;
                 fixtureScene = SceneManager.GetSceneByPath(FixtureScenePath);
                 Assert.That(fixtureScene.IsValid() && fixtureScene.isLoaded, Is.True, FixtureScenePath);
+                DisableSceneCameras(fixtureScene);
                 host = new GameObject(nameof(NativePublisherDeliveryTests));
                 host.SetActive(false);
                 Assert.That(SceneManager.SetActiveScene(fixtureScene), Is.True);
@@ -354,6 +355,16 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             var field = owner.GetField(eventName, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null, eventName);
             return (Action<T>)field.GetValue(source);
+        }
+
+        /// <summary>The native bridges would make the cameras of the scene render, which needs a graphics device.</summary>
+        internal static void DisableSceneCameras(Scene scene)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                foreach (var camera in root.GetComponentsInChildren<FoxgloveCameraPublisher>(true))
+                    camera.enabled = false;
+            }
         }
 
         private static void SetNativeFixtureField(Type owner, object target, string name, object value)

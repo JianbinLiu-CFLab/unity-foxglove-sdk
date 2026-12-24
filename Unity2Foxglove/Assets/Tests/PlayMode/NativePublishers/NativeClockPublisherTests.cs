@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -188,32 +189,15 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             var first = AddClockPublisher();
             yield return WaitForMessages(5);
             var oldPublisher = NativePublisher(first);
-
-            // Another component can use the same executor. Its callback holds the ROS 2 handles while it runs.
-            var topic = "/u2f_clock_busy_" + Guid.NewGuid().ToString("N");
-            var entered = new ManualResetEventSlim();
             var release = new ManualResetEventSlim();
-            _cleanup += release.Set;
-            var busyNode = first.GetComponent<ROS2UnityComponent>().CreateNode(topic.Substring(1));
-            busyNode.CreateSubscription<std_msgs.msg.Empty>(topic, _ =>
-            {
-                entered.Set();
-                release.Wait(TimeSpan.FromSeconds(30));
-            });
-            var trigger = _listenerNode.CreatePublisher<std_msgs.msg.Empty>(topic);
-            using (var message = new std_msgs.msg.Empty())
-            {
-                yield return WaitUntil(() =>
-                {
-                    trigger.Publish(message);
-                    return entered.IsSet;
-                }, "The callback did not start.");
-            }
+            yield return KeepExecutorBusy(first, release);
 
+            var stopwatch = Stopwatch.StartNew();
             if (deactivateGameObject)
                 first.gameObject.SetActive(false);
             else
                 first.enabled = false;
+            Assert.That(stopwatch.ElapsedMilliseconds, Is.LessThan(200), "Unity waited for the callback.");
             Assert.That(oldPublisher.IsDisposed, Is.False);
             Drain();
             AddClockPublisher();
@@ -225,14 +209,39 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         }
 
         [UnityTest]
-        public IEnumerator ClockContinuesAfterItsRos2ComponentIsDestroyed()
+        public IEnumerator ClockRestartsWhileAndAfterItsExecutorIsBusy()
+        {
+            CreateManager(FoxgloveTimeSource.Simulation);
+            var clock = AddClockPublisher();
+            yield return WaitForMessages(5);
+            var release = new ManualResetEventSlim();
+            yield return KeepExecutorBusy(clock, release);
+
+            clock.enabled = false;
+            clock.enabled = true;
+            Drain();
+            yield return WaitForMessages(5);
+
+            // The executor has not seen the new node yet, so the component keeps it and its name for now.
+            clock.enabled = false;
+            clock.enabled = true;
+            yield return WaitUntilClockStops();
+            release.Set();
+            yield return WaitForMessages(5);
+        }
+
+        [UnityTest]
+        public IEnumerator ClockContinuesAfterItsNativeObjectsAreGone([Values] bool destroyRos2Component)
         {
             CreateManager(FoxgloveTimeSource.Simulation);
             var clock = AddClockPublisher();
             yield return WaitForMessages(5);
             var publisher = NativePublisher(clock);
 
-            Object.Destroy(clock.GetComponent<ROS2UnityComponent>());
+            if (destroyRos2Component)
+                Object.Destroy(clock.GetComponent<ROS2UnityComponent>());
+            else
+                publisher.Dispose();
             yield return WaitUntil(
                 () => NativePublisher(clock) != null && NativePublisher(clock) != publisher,
                 "The clock did not create a new publisher.");
@@ -241,18 +250,40 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         }
 
         [UnityTest]
-        public IEnumerator FailedNodeHoldsNoMessageAndIsRetried()
+        public IEnumerator InstanceWithoutANodeDoesNotBlockAnotherAndTriesAgain()
         {
             CreateManager(FoxgloveTimeSource.Simulation);
-            var failures = CountWarnings("Unable to create the /clock publisher");
-            var clock = AddClockPublisher();
-            var ros2Unity = clock.gameObject.AddComponent<ROS2UnityComponent>();
-            var sameName = ros2Unity.CreateNode("u2f_clock_" + unchecked((uint)clock.GetInstanceID()).ToString("x8"));
+            var failures = CountWarnings("already exists");
+            var first = AddClockPublisher();
+            var ros2Unity = first.gameObject.AddComponent<ROS2UnityComponent>();
+            var sameName = ros2Unity.CreateNode("u2f_clock_" + unchecked((uint)first.GetInstanceID()).ToString("x8"));
             yield return WaitUntil(() => failures() > 0, "Creating the node did not fail.");
-            Assert.That(Get(clock, "_message"), Is.Null);
+            Assert.That(Get(first, "_message"), Is.Null);
+
+            var second = AddClockPublisher();
+            yield return WaitForMessages(5);
+            Assert.That(NativePublisher(first), Is.Null);
 
             ros2Unity.RemoveNode(sameName);
+            Object.Destroy(second.gameObject);
+            yield return WaitUntil(() => NativePublisher(first) != null, "The first instance did not try again.");
+            Drain();
             yield return WaitForMessages(5);
+        }
+
+        [UnityTest]
+        public IEnumerator InstanceThatFailsToPublishDoesNotBlockAnother()
+        {
+            CreateManager(FoxgloveTimeSource.Simulation);
+            var first = AddClockPublisher();
+            yield return WaitForMessages(5);
+            var second = AddClockPublisher();
+
+            ((IDisposable)Get(first, "_message")).Dispose();
+            yield return WaitUntil(() => NativePublisher(second) != null, "The second instance did not take over.");
+            Drain();
+            yield return WaitForMessages(5);
+            Assert.That(NativePublisher(first), Is.Null);
         }
 
         [UnityTest]
@@ -338,6 +369,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 if (manager.gameObject.scene == _scene)
                     manager.gameObject.SetActive(false);
             }
+            NativePublisherDeliveryTests.DisableSceneCameras(_scene);
             yield return null;
         }
 
@@ -349,6 +381,31 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 yield return SceneManager.UnloadSceneAsync(_scene);
             }
             yield return null;
+        }
+
+        /// <summary>
+        /// Another component can use the same executor. Its callback holds the ROS 2 handles while it runs.
+        /// </summary>
+        private IEnumerator KeepExecutorBusy(Ros2ForUnityClockPublisher clock, ManualResetEventSlim release)
+        {
+            var topic = "/u2f_clock_busy_" + Guid.NewGuid().ToString("N");
+            var entered = new ManualResetEventSlim();
+            _cleanup += release.Set;
+            var busyNode = clock.GetComponent<ROS2UnityComponent>().CreateNode(topic.Substring(1));
+            busyNode.CreateSubscription<std_msgs.msg.Empty>(topic, _ =>
+            {
+                entered.Set();
+                release.Wait(TimeSpan.FromSeconds(30));
+            });
+            var trigger = _listenerNode.CreatePublisher<std_msgs.msg.Empty>(topic);
+            using (var message = new std_msgs.msg.Empty())
+            {
+                yield return WaitUntil(() =>
+                {
+                    trigger.Publish(message);
+                    return entered.IsSet;
+                }, "The callback did not start.");
+            }
         }
 
         private IEnumerator WaitForMessages(int count)
