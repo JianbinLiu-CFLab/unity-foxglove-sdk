@@ -62,8 +62,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(update.DescendantTokens(), token => token.ValueText == "FindObjectsByType");
             Assert.DoesNotContain(update.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 member => SyntaxFactory.AreEquivalent(member, SyntaxFactory.ParseExpression("Time.unscaledTime")));
-            foreach (var part in new[] { type, binding })
+            foreach (var file in Directory.GetFiles(NativeSourceDirectory, bridge + "*.cs"))
             {
+                var part = ParseNativeBridgeType(Path.GetFileNameWithoutExtension(file), bridge);
                 Assert.DoesNotContain(part.DescendantTokens(), token => token.ValueText is
                     "Ros2ForUnityNativeBridgeSceneGate" or "InitializeEditorPlayModeGate" or "IsEditorPlayModeTransition" or "IsBackupScene");
                 Assert.DoesNotContain(part.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
@@ -123,9 +124,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertNoBridgeSceneQuery(NativeBridgeMethod(gate, "IsBridgeSceneUnsafe"));
         }
 
+        private static string NativeSourceDirectory
+            => Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native");
+
         private static ClassDeclarationSyntax ParseNativeBridgeType(string name, string owner = null)
         {
-            var path = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native", name + ".cs");
+            var path = Path.Combine(NativeSourceDirectory, name + ".cs");
             var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN", "UNITY_EDITOR")).GetRoot();
             Assert.DoesNotContain(root.GetDiagnostics(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
