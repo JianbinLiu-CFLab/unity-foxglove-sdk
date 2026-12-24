@@ -56,9 +56,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private void OnDisable()
         {
             Application.quitting -= CleanupNative;
-            CleanupNative();
-            if (_active == this)
-                _active = null;
+            StopPublishing();
         }
 
         private void FixedUpdate() => PublishIfDue();
@@ -69,7 +67,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         {
             if (!TryGetClockTime(out var nowNs))
             {
-                CleanupNative();
+                StopPublishing();
                 return;
             }
 
@@ -98,14 +96,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             if (IsShuttingDown)
                 return false;
 
-            if (_active == null)
-                _active = this;
-            if (_active != this)
-            {
-                WarnInactive("Another Clock Publisher already publishes /clock. This one waits until the other one is disabled.");
-                return false;
-            }
-
             var manager = _manager;
             if (manager == null && Ros2NativeOutputPolicy.CountActiveManagers(out manager) > 1)
             {
@@ -121,6 +111,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 WarnInactive(
                     "/clock is not published because FoxgloveManager does not follow Unity game time. "
                     + "Set Time Source to Simulation, and do not use MCAP replay or playback control.");
+                return false;
+            }
+
+            // Only an instance that can publish takes /clock, so it never blocks another one.
+            if (_active == null)
+                _active = this;
+            if (_active != this)
+            {
+                WarnInactive("Another Clock Publisher already publishes /clock. This one waits until the other one stops.");
                 return false;
             }
 
@@ -163,6 +162,13 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 RecordFailure("Unable to create the /clock publisher: " + exception.Message);
                 return false;
             }
+        }
+
+        private void StopPublishing()
+        {
+            CleanupNative();
+            if (_active == this)
+                _active = null;
         }
 
         private void CleanupNative()

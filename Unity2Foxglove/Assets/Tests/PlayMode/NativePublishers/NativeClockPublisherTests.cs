@@ -284,6 +284,30 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             yield return WaitUntilClockStops();
         }
 
+        [UnityTest]
+        public IEnumerator InstanceThatCannotPublishDoesNotBlockAnother()
+        {
+            var system = CreateManager(FoxgloveTimeSource.System);
+            var simulation = CreateManager(FoxgloveTimeSource.Simulation);
+            var first = AddClockPublisher();
+            Set(first, "_manager", system);
+            yield return new WaitForSecondsRealtime(0.5f);
+            var second = AddClockPublisher();
+            Set(second, "_manager", simulation);
+            yield return WaitForMessages(5);
+
+            Set(first, "_manager", simulation);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(NativePublisher(first), Is.Null);
+
+            // The publishing instance stays enabled but can no longer publish.
+            Set(second, "_manager", system);
+            yield return WaitUntil(() => NativePublisher(first) != null, "The first instance did not take over.");
+            Drain();
+            yield return WaitForMessages(5);
+            Assert.That(NativePublisher(second), Is.Null);
+        }
+
         [Test]
         public void DisposedMessageRefusesNativeAccess()
         {
