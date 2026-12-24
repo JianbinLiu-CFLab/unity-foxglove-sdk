@@ -177,10 +177,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count >= 1
                     && i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
                     && lit.Token.ValueText == "^[0-9a-f]{64}$");
-            var rgLiterals = GatherStringLiterals(rgShape);
-            Assert.Contains("Packages", rgLiterals);
-            Assert.Contains("dev.unity2foxglove.sdk", rgLiterals);
-            Assert.Contains("package.json", rgLiterals);
+            var findRepoRoot = FindMethod(rgShape, "FindRepoRoot");
+            Assert.Contains(findRepoRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "File.Exists"
+                    && i.ArgumentList.Arguments.Count == 1
+                    && i.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax combine
+                    && combine.Expression.ToString() == "Path.Combine"
+                    && combine.ArgumentList.Arguments.Count == 4
+                    && combine.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax p1
+                    && p1.Token.ValueText == "Packages"
+                    && combine.ArgumentList.Arguments[2].Expression is LiteralExpressionSyntax p2
+                    && p2.Token.ValueText == "dev.unity2foxglove.sdk"
+                    && combine.ArgumentList.Arguments[3].Expression is LiteralExpressionSyntax p3
+                    && p3.Token.ValueText == "package.json");
 
             var emitter = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TriggerEmitter.cs");
             var emitApply = FindMethod(emitter, "EmitApplyMethods");

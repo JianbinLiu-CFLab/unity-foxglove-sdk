@@ -4141,13 +4141,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ComponentTopicContractIntegrationContractsTests.TopicContractSchemaAndLedgerContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ComponentTopicContractIntegrationContractsTests.cs",
-          "sha256": "03b5624b1ec3c745f954089e318484b2a472a610e6c8079124904230739cca1d",
+          "sha256": "124bda0a957dfef4b44ead32f7bf01d17d76f0891a1ca93370743ecde608d769",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ComponentTopicContractIntegrationContractsTests.ManagerPublishingAndLifecycleIntegrationContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ComponentTopicContractIntegrationContractsTests.cs",
-          "sha256": "03b5624b1ec3c745f954089e318484b2a472a610e6c8079124904230739cca1d",
+          "sha256": "124bda0a957dfef4b44ead32f7bf01d17d76f0891a1ca93370743ecde608d769",
           "lane": "sdk-xunit"
         }
       ]
@@ -7030,14 +7030,14 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173095ReviewTests.cs",
-          "sha256": "0fae3915cd03c8abce33927b4c068ef625ea925786151c5358174c45e8bad8b3",
+          "sha256": "d27d2eb04169aa24253654191e43e6acf0183a6147b084b7c714c6764058d81c",
           "test": "Unity.FoxgloveSDK.UnitTests.Phase173095ReviewTests.FoxServiceSchemaRejectsEmptyJsonTypes",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.TransportBridgeAndTimeSourceContractsTests.TransportStatsMetaCameraAliasAndR2fuBuildersContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/TransportBridgeAndTimeSourceContractsTests.cs",
-          "sha256": "dfc7e551ae2f6194f9632f06e9c161253c02b745b2fd68ab7b5a0638dfb371d4",
+          "sha256": "5742881ae3362be6d96e94f66b1b2020be0bd4fb313587b60f2eaebb38e77d70",
           "lane": "sdk-xunit"
         }
       ]
@@ -12302,7 +12302,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.TransportBridgeAndTimeSourceContractsTests.TimeSourceDiagnosticsEmitterAndValidatorsContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/TransportBridgeAndTimeSourceContractsTests.cs",
-          "sha256": "dfc7e551ae2f6194f9632f06e9c161253c02b745b2fd68ab7b5a0638dfb371d4",
+          "sha256": "5742881ae3362be6d96e94f66b1b2020be0bd4fb313587b60f2eaebb38e77d70",
           "lane": "sdk-xunit"
         }
       ]

@@ -81,24 +81,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var publishing = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             var schemaCore = FindMethod(publishing, "GetOrRegisterSchemaChannelCore");
-            Assert.Contains(schemaCore.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "RecordTopicContract"
-                    && i.ArgumentList.Arguments.Count == 4);
+            var schemaRecord = VerifyCacheCheckedBeforeRecord(schemaCore, expectedRecordArgCount: 4);
+            Assert.Equal("topic", schemaRecord.ArgumentList.Arguments[0].Expression.ToString());
 
             var msgPackCore = publishing.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "GetOrRegisterChannel" && m.ParameterList.Parameters.Count == 5);
-            var cacheIf = msgPackCore.DescendantNodes().OfType<IfStatementSyntax>()
-                .Single(s => s.Condition is InvocationExpressionSyntax inv
-                    && inv.Expression.ToString() == "_channelCache.TryGetValue"
-                    && inv.ArgumentList.Arguments.Count == 2
-                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "key");
-            var recordCall = msgPackCore.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Single(i => i.Expression.ToString() == "RecordTopicContract"
-                    && i.ArgumentList.Arguments.Count == 5
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "topic"
-                    && i.ArgumentList.Arguments[1].Expression.ToString() == "key.schemaName"
-                    && i.ArgumentList.Arguments[4].Expression.ToString() == "key.shapeIdentity");
-            Assert.True(cacheIf.SpanStart < recordCall.SpanStart);
+            var msgPackRecord = VerifyCacheCheckedBeforeRecord(msgPackCore, expectedRecordArgCount: 5);
+            Assert.Equal("topic", msgPackRecord.ArgumentList.Arguments[0].Expression.ToString());
+            Assert.Equal("key.schemaName", msgPackRecord.ArgumentList.Arguments[1].Expression.ToString());
+            Assert.Equal("key.shapeIdentity", msgPackRecord.ArgumentList.Arguments[4].Expression.ToString());
 
             var rawRecording = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs");
             var tryPrepare = FindMethod(rawRecording, "TryPrepareFoxRunRawRecording");
@@ -159,6 +150,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(foxRun.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression is MemberAccessExpressionSyntax ma
                     && ma.Name.Identifier.ValueText == "PublishProtoFromFoxRun");
+        }
+
+        private static InvocationExpressionSyntax VerifyCacheCheckedBeforeRecord(
+            MethodDeclarationSyntax method,
+            int expectedRecordArgCount)
+        {
+            var cacheIf = method.DescendantNodes().OfType<IfStatementSyntax>()
+                .Single(s => s.Condition is InvocationExpressionSyntax inv
+                    && inv.Expression.ToString() == "_channelCache.TryGetValue"
+                    && inv.ArgumentList.Arguments.Count == 2
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "key");
+            var returnStmt = cacheIf.Statement is BlockSyntax block
+                ? Assert.IsType<ReturnStatementSyntax>(block.Statements.Single())
+                : Assert.IsType<ReturnStatementSyntax>(cacheIf.Statement);
+            Assert.Equal("id", returnStmt.Expression?.ToString());
+            var recordCall = method.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(i => i.Expression.ToString() == "RecordTopicContract"
+                    && i.ArgumentList.Arguments.Count == expectedRecordArgCount);
+            Assert.True(cacheIf.Span.End <= recordCall.SpanStart);
+            return recordCall;
         }
 
         private static void VerifyInternalReadOnlyStruct(SyntaxNode root, string structName)
