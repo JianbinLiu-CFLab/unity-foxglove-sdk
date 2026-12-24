@@ -210,7 +210,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(enableField.AttributeLists.SelectMany(al => al.Attributes)
                 .Any(a => a.Name.ToString() == "SerializeField"));
             Assert.True(enableField.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
+            Assert.DoesNotContain(enableField.Modifiers, m =>
+                m.IsKind(SyntaxKind.ReadOnlyKeyword)
+                || m.IsKind(SyntaxKind.ConstKeyword)
+                || m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("bool", enableField.Declaration.Type.ToString());
+            var enableVar = enableField.Declaration.Variables
+                .Single(v => v.Identifier.ValueText == "_enableRemoteGateway");
+            Assert.True(enableVar.Initializer == null
+                || enableVar.Initializer.Value.IsKind(SyntaxKind.FalseLiteralExpression),
+                "Remote Gateway must be disabled by default.");
             Assert.True(ctrlRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
                     && l.Token.ValueText == "FOXGLOVE_DEVICE_TOKEN"));

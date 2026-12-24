@@ -167,6 +167,11 @@ namespace Unity2Foxglove.Ros2Bridge
         internal string HeaderJson { get; }
         internal int HeaderBytes { get; }
         internal int TotalWireBytes { get; }
+
+        /// <summary>Bytes of the request plus the largest possible response.</summary>
+        internal ulong TransientBytes => checked(
+            (ulong)TotalWireBytes
+            + U2R2FrameSize.Create(Snapshot.Limits, Snapshot.Limits.MaxHeaderBytes, payloadBytes: 0).TotalBytes);
     }
 
     internal static class Ros2BridgeV2SessionCodec

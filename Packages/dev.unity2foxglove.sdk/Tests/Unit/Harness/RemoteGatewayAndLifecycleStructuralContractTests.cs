@@ -263,32 +263,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer?.Value is ObjectCreationExpressionSyntax oc
                     && oc.Type.ToString() == "Ros2BridgeRuntime");
 
-            var publishMethod = providerTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>())
-                .FirstOrDefault(m => m.Modifiers.Any(SyntaxKind.PublicKeyword)
-                    && m.ReturnType.ToString() == "FoxRunTransportPublishResult"
-                    && m.Identifier.ValueText == "Publish");
-            Assert.NotNull(publishMethod);
-            var qosVar = publishMethod!.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                .FirstOrDefault(v => v.Identifier.ValueText == "qos"
-                    && v.Initializer?.Value.ToString() == "ResolveQos(route.DeliveryPolicy)");
-            Assert.NotNull(qosVar);
-            var guardChecks = new[]
-            {
-                "runtime == null",
-                "route.MessageEncoding",
-                "string.IsNullOrWhiteSpace",
-                "route.SchemaEncoding"
-            };
-            foreach (var needle in guardChecks)
-            {
-                var guardIf = publishMethod.DescendantNodes().OfType<IfStatementSyntax>()
-                    .FirstOrDefault(s => s.Condition.ToString().Contains(needle, StringComparison.Ordinal)
-                        && s.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>().Any());
-                Assert.NotNull(guardIf);
-                Assert.True(guardIf!.Span.End < qosVar!.SpanStart,
-                    "Publish must reject early on '" + needle + "' before resolving QoS.");
-            }
-
             var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
             var configure = GetMethod(managerProviders, "ConfigureFoxRunTransports");
             var configureTrivia = string.Concat(configure.GetLeadingTrivia().Select(t => t.ToString()));

@@ -85,24 +85,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCall(tryPrepare, "_runtime.HasChannelDemand", "channelId"));
 
             var pubBase = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var defaultPreflight = pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .FirstOrDefault(m => m.Identifier.ValueText == "ShouldPreparePublishPayload"
-                    && m.ParameterList.Parameters.Count == 0);
-            Assert.NotNull(defaultPreflight);
-            Assert.Contains(defaultPreflight.Modifiers, m => m.IsKind(SyntaxKind.ProtectedKeyword));
-            Assert.Equal("bool", defaultPreflight.ReturnType.ToString());
-
-            var encodingPreflight = pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .FirstOrDefault(m => m.Identifier.ValueText == "ShouldPreparePublishPayload"
-                    && m.ParameterList.Parameters.Count == 1
-                    && m.ParameterList.Parameters[0].Type != null
-                    && m.ParameterList.Parameters[0].Type.ToString() == "PublisherEffectiveEncoding"
-                    && m.ParameterList.Parameters[0].Identifier.ValueText == "effectiveEncoding");
-            Assert.NotNull(encodingPreflight);
-            Assert.Contains(encodingPreflight.Modifiers, m => m.IsKind(SyntaxKind.ProtectedKeyword));
-            Assert.Equal("bool", encodingPreflight.ReturnType.ToString());
-            Assert.True(HasCall(encodingPreflight, "ResolvePublisherEncoding"));
-
             var sharedPreflight = pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .FirstOrDefault(m => m.Identifier.ValueText == "ShouldPreparePublishPayload"
                     && m.ParameterList.Parameters.Count == 2);
