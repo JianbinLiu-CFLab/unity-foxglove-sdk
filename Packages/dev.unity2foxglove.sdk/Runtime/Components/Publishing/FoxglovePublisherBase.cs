@@ -316,20 +316,20 @@ namespace Unity.FoxgloveSDK.Components
             using (PublisherTickMarker.Auto())
             {
 #endif
-            return IsPublishDue(Time.unscaledTimeAsDouble, ResolveCachedPublishRateHz(), ref _publishRateState);
+            return FixedRatePublishScheduler.ShouldPublish(
+                SelectPublishTime(Time.unscaledTimeAsDouble, ref _publishRateState),
+                ResolveCachedPublishRateHz(),
+                ref _publishRateState,
+                nonPositivePublishesEveryFrame: true);
 #if UNITY_2020_3_OR_NEWER
             }
 #endif
         }
 
-        /// <summary>Applies a publish rate in game time if the Manager follows it, otherwise in real time.</summary>
-        private protected bool IsPublishDue(double realTimeSeconds, float rateHz, ref FixedRatePublishState state)
-        {
-            var nowSeconds = FixedRatePublishScheduler.SelectTime(
+        /// <summary>Gives a publish schedule game time if the Manager follows it, otherwise real time.</summary>
+        private protected double SelectPublishTime(double realTimeSeconds, ref FixedRatePublishState state)
+            => FixedRatePublishScheduler.SelectTime(
                 _manager != null && _manager.FollowsGameTime, Time.timeAsDouble, realTimeSeconds, ref state);
-            return FixedRatePublishScheduler.ShouldPublish(
-                nowSeconds, rateHz, ref state, nonPositivePublishesEveryFrame: true);
-        }
 
         /// <summary>
         /// True if enough fixed-time scheduler time has elapsed since last publish.
