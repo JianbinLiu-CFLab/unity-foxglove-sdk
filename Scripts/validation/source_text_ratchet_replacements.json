@@ -4162,6 +4162,15 @@
       "replacement": "ComponentTopicContractIntegrationContractsTests"
     },
     {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/ComponentMessagePack/ComponentPublisherSerializationBoundaryTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "5d11a9e177242f9455597efc2670287314c6c6a6",
+      "head_signature": "0daed836f95c3182cae2b080bfa1de3cbc02f4f3",
+      "reason": "Pin exact base and head Git blobs for retiring ComponentPublisherSerializationBoundaryTests.cs to zero inventory rows in Plan 230-P33.",
+      "replacement": "ComponentTopicContractIntegrationContractsTests"
+    },
+    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs",
       "validation_flag": "",
       "class": "C",
