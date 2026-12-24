@@ -689,7 +689,7 @@ def _verify_count_ratchet(
         return 1
 
     head_files = {_ratchet_path(row.get("file", "")) for row in rows}
-    missing_file = _first_missing_live_assertion(root, base_rows, head_files)
+    missing_file = _first_missing_live_assertion(root, base_rows, head_files, revision)
     if missing_file is not None:
         print(f"SOURCE_TEXT_RATCHET_INVENTORY_INCOMPLETE file={missing_file} live_assertion_without_inventory_row")
         return 1

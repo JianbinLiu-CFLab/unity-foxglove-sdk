@@ -551,6 +551,122 @@ class SourceTextInventoryReviewTests(_FixtureSupport, unittest.TestCase):
                 marker = "SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED"
                 self.assertEqual(case == "exact", marker in output.getvalue(), output.getvalue())
 
+    def test_base_row_file_retired_to_zero_rows_requires_exact_harness_blob(self):
+        """Allow a base-row file to reach zero rows with live Assert calls only under exact trusted approvals."""
+        from Scripts.validation.source_text_inventory import main
+        import contextlib
+        import io
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _ratchet_assertion_semantics,
+            _ratchet_change_tokens,
+            _ratchet_harness_signature,
+            _ratchet_key_signature,
+        )
+
+        target = "Packages/dev.unity2foxglove.sdk/Tests/Unit/ComponentMessagePack/ComponentPublisherSerializationBoundaryTests.cs"
+        before = (
+            "using Xunit;\n"
+            "public static class FixtureTests {\n"
+            "    public static void Validate() {\n"
+            '        var source = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+            '        Check(source.Contains("Product"));\n'
+            "    }\n"
+            "    [Fact] public static void ChecksBehavior() { Assert.True(true); }\n"
+            "}\n"
+        ).encode()
+        after = (
+            "using Xunit;\n"
+            "public static class FixtureTests {\n"
+            "    [Fact] public static void ChecksBehavior() { Assert.True(true); }\n"
+            "}\n"
+        ).encode()
+        cases = ("exact", "wrong-head", "wrong-base", "missing-blob", "dirty-tree", "missing-c-approval")
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                root = self._harness_replacement_fixture(directory)
+                product = root / "Packages/fixture/Runtime/Product.cs"
+                product.parent.mkdir(parents=True, exist_ok=True)
+                product.write_text("public sealed class Product {}\n", encoding="utf-8")
+                source = root / target
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes(before)
+                contract = root / "Scripts/validation/source_text_ratchet_replacements.json"
+                repl = root / "Packages/fixture/Tests/Unit/ReplacementTests.cs"
+                repl.parent.mkdir(parents=True, exist_ok=True)
+                repl.write_bytes(b"public sealed class ReplacementTests {}\n")
+
+                def git(*args, data=None):
+                    """Run Git in this isolated fixture and return its output."""
+                    return subprocess.check_output(["git", *args], cwd=root, input=data).decode().strip()
+
+                git("add", "-A")
+                git("commit", "-qm", "seed")
+
+                out_dir = root / "build/seed"
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(0, main(["--root", str(root), "--output", str(out_dir)]))
+                import csv
+                with (out_dir / "source_text_inventory.csv").open(encoding="utf-8", newline="") as handle:
+                    base_rows = list(csv.DictReader(handle))
+                for row in base_rows:
+                    row["line"] = int(row["line"])
+                    row["comment_only"] = row.get("comment_only", "") == "True"
+                key = (target.casefold(), "<unit>", "C")
+                harness_key = (target.casefold(), "<unit>")
+                base_c_sig = _ratchet_key_signature(
+                    _ratchet_change_tokens(base_rows).get(key),
+                    _ratchet_assertion_semantics(base_rows).get(key),
+                )
+                head_c_sig = _ratchet_key_signature(None, None)
+                base_h_sig = _ratchet_harness_signature(base_rows, harness_key)
+                head_h_sig = _ratchet_harness_signature([], harness_key)
+                repl_sha = hashlib.sha256(repl.read_bytes()).hexdigest()
+                document = json.loads(contract.read_bytes())
+                document.setdefault("required_behavior_runs", {}).setdefault("sdk-xunit", []).append("Fixture.Replacement")
+                entries = []
+                document["replacements"] = entries
+                entries.append({
+                    "file": target, "validation_flag": "<unit>", "class": "HARNESS",
+                    "base_signature": base_h_sig, "head_signature": head_h_sig,
+                    "reason": "Approve exact harness transition for zero-row fixture.",
+                    "replacement": "ReplacementTests",
+                })
+                if case != "missing-c-approval":
+                    entries.append({
+                        "file": target, "validation_flag": "<unit>", "class": "C",
+                        "base_signature": base_c_sig, "head_signature": head_c_sig,
+                        "reason": "Migrate single Class C check to ReplacementTests.",
+                        "replacement": "ReplacementTests",
+                        "behavior_tests": [{
+                            "test": "Fixture.Replacement",
+                            "file": "Packages/fixture/Tests/Unit/ReplacementTests.cs",
+                            "sha256": repl_sha, "lane": "sdk-xunit",
+                        }],
+                    })
+                if case != "missing-blob":
+                    entries.append({
+                        "file": target, "validation_flag": "", "class": "HARNESS_BLOB",
+                        "base_signature": "0" * 40 if case == "wrong-base" else git("hash-object", "--stdin", data=before),
+                        "head_signature": "0" * 40 if case == "wrong-head" else git("hash-object", "--stdin", data=after),
+                        "reason": "Pin exact base and head Git blobs for zero-row transition.",
+                        "replacement": "ReplacementTests",
+                    })
+                contract.write_text(json.dumps(document), encoding="utf-8")
+                git("add", str(contract))
+                git("commit", "-qm", "approve")
+                trusted = git("rev-parse", "HEAD")
+                source.write_bytes(after)
+                git("add", str(source))
+                git("commit", "-qm", "migrate")
+                if case == "dirty-tree":
+                    source.write_bytes(after + b"// dirty\n")
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = main(["--root", str(root), "--base-ref", trusted, "--output", str(root / "build/head")])
+                self.assertEqual(0 if case == "exact" else 1, code, output.getvalue())
+                if case == "exact":
+                    self.assertIn("SOURCE_TEXT_RATCHET_REPLACEMENT_APPROVED", output.getvalue())
+
     def test_harness_replacements_cover_several_validation_files(self):
         """Allow exact harness approvals for every changed validation file in one change."""
         with tempfile.TemporaryDirectory() as directory:
