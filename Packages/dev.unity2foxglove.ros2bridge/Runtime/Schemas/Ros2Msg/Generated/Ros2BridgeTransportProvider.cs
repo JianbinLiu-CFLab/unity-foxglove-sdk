@@ -105,6 +105,21 @@ namespace Unity2Foxglove.Ros2Bridge
             => _activeSession?.GetStatsSnapshot()
                ?? Ros2BridgeStatsSnapshot.Disabled;
 
+        /// <summary>The Provider that has the Bridge session, or null. A process has at most one Bridge session.</summary>
+        internal static Ros2BridgeTransportProvider Current { get; private set; }
+
+        internal FoxgloveManager Manager => _manager;
+
+        /// <summary>Publishes a <c>/clock</c> message that is not sent once <paramref name="claim"/> is released.</summary>
+        internal FoxRunTransportPublishResult PublishClock(
+            in FoxRunTransportPublishRoute route,
+            Ros2BridgeClockClaim claim)
+            => _activeSession?.Publish(in route, claim)
+               ?? FoxRunTransportPublishResult.Unavailable("ROS2 Bridge session has ended.");
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Current = null;
+
         private void Reset()
         {
             _manager = GetComponent<FoxgloveManager>();
@@ -204,6 +219,8 @@ namespace Unity2Foxglove.Ros2Bridge
                     Math.Max(1, _sendTimeoutMs));
                 session = captured;
                 _activeSession = captured;
+                ResolveManager();
+                Current = this;
                 _activeGeneration = generation;
                 reason = string.Empty;
                 return true;
