@@ -8,8 +8,10 @@ using System.Reflection;
 using NUnit.Framework;
 using ROS2;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Schemas.Camera;
 using Unity.FoxgloveSDK.Schemas.Imu;
+using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -50,6 +52,9 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             var compressedTopic = prefix + "/image/compressed";
             var rawTopic = prefix + "/image";
             var infoTopic = prefix + "/camera_info";
+            var cloudId = "cloud_" + suffix;
+            var cloudTopic = prefix + "/points";
+            var deskewedTopic = prefix + "/points_deskewed";
             const string anchorParent = "test_vehicle";
             const ulong stamp = 1_702_345_678_456_000_000;
             var originalScene = SceneManager.GetActiveScene();
@@ -66,6 +71,8 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             var raw = new ConcurrentQueue<(uint Width, uint Height, uint Step, byte Endian, string Encoding, byte[] Data)>();
             var calibration = new ConcurrentQueue<(uint Width, uint Height, double Fx, string Distortion)>();
             var transforms = new ConcurrentQueue<(string Parent, string Child, double W)>();
+            var clouds = new ConcurrentQueue<(string Topic, int Sec, uint Height, uint Width, uint PointStep, string Fields, byte[] Data)>();
+            var cloudAnchors = new ConcurrentQueue<(string Parent, int Sec, Vector3 Translation, Quaternion Rotation)>();
             ROS2UnityComponent executor = null;
             ROS2Node node = null;
 
@@ -119,7 +126,16 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 SetNativeFixtureField(typeof(VirtualImu), imu, "_topic", prefix + "/imu");
                 var pointCloud = host.AddComponent<FoxglovePointCloudPublisher>();
                 SetNativeFixtureField(typeof(FoxglovePublisherBase), pointCloud, "_publishOnEnable", false);
-                SetNativeFixtureField(typeof(FoxglovePublisherBase), pointCloud, "_topic", prefix + "/points");
+                SetNativeFixtureField(typeof(FoxglovePublisherBase), pointCloud, "_topic", cloudTopic);
+                SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_enableMotionCompensation", true);
+                SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_deskewedPackedPointCloudTopic", deskewedTopic);
+                SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_publishPackedPointCloudTfAnchor", true);
+                SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_packedPointCloudTfParentFrame", anchorParent);
+                SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_packedPointCloudTfChildFrame", cloudId);
+                SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_packedPointCloudTfTranslation",
+                    new Vector3(0.25f, 0.5f, 0.75f));
+                SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_packedPointCloudTfRotationEuler",
+                    new Vector3(10f, 20f, 30f));
                 SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_outputMode",
                     PointCloudOutputMode.PackedPointCloud);
                 host.SetActive(true);
@@ -178,12 +194,29 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     if (message.Header.Frame_id == cameraId)
                         calibration.Enqueue((message.Width, message.Height, message.K[0], message.Distortion_model));
                 });
+                using (var sensorQos = new QualityOfServiceProfile(QosPresetProfile.SENSOR_DATA))
+                {
+                    foreach (var topic in new[] { cloudTopic, deskewedTopic })
+                    {
+                        node.CreateSubscription<sensor_msgs.msg.PointCloud2>(topic, message =>
+                            clouds.Enqueue((topic, message.Header.Stamp.Sec, message.Height, message.Width, message.Point_step,
+                                string.Join(",", message.Fields.Select(field => field.Name + field.Offset)), message.Data.ToArray())),
+                            sensorQos);
+                    }
+                }
                 node.CreateSubscription<tf2_msgs.msg.TFMessage>("/tf", message =>
                 {
                     foreach (var pose in message.Transforms)
                     {
                         if (pose.Child_frame_id == cameraId || pose.Child_frame_id == transformId)
                             transforms.Enqueue((pose.Header.Frame_id, pose.Child_frame_id, pose.Transform.Rotation.W));
+                        if (pose.Child_frame_id == cloudId)
+                        {
+                            var (translation, rotation) = (pose.Transform.Translation, pose.Transform.Rotation);
+                            cloudAnchors.Enqueue((pose.Header.Frame_id, pose.Header.Stamp.Sec,
+                                new Vector3((float)translation.X, (float)translation.Y, (float)translation.Z),
+                                new Quaternion((float)rotation.X, (float)rotation.Y, (float)rotation.Z, (float)rotation.W)));
+                        }
                     }
                 });
 
@@ -238,6 +271,45 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     .GetValue(imu);
                 Assert.That(imuHandler, Is.Not.Null, "The IMU binding is not subscribed.");
                 imuHandler.Invoke(imuFrame);
+
+                host.transform.SetPositionAndRotation(new Vector3(1f, 2f, 3f), Quaternion.Euler(40f, 50f, 60f));
+                var fields = new[]
+                {
+                    new PointCloudPackedField("x", 0, PointCloudPackedNumericType.Float32),
+                    new PointCloudPackedField("y", 4, PointCloudPackedNumericType.Float32)
+                };
+                var points = Enumerable.Range(1, 16).Select(value => (byte)value).ToArray();
+                var deskewedPoints = points.Reverse().ToArray();
+                var cloudHandler = (Action<PackedPointCloudFrame>)typeof(FoxglovePointCloudPublisher)
+                    .GetField(nameof(pointCloud.PackedPointCloudFrameReady), BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(pointCloud);
+                Assert.That(cloudHandler, Is.Not.Null, "The PointCloud2 binding is not subscribed.");
+                deadline = Time.realtimeSinceStartupAsDouble + 10;
+                while ((clouds.Select(cloud => cloud.Topic).Distinct().Count() < 2 || cloudAnchors.IsEmpty)
+                    && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    // A frame without a topic uses the configured one.
+                    cloudHandler.Invoke(new PackedPointCloudFrame(stamp, cloudId, 1, 2, fields, 8, points, true));
+                    cloudHandler.Invoke(new PackedPointCloudFrame(stamp, cloudId, 1, 2, fields, 8, deskewedPoints, true, deskewedTopic));
+                    yield return new WaitForSecondsRealtime(0.05f);
+                }
+                foreach (var (topic, data) in new[] { (cloudTopic, points), (deskewedTopic, deskewedPoints) })
+                {
+                    var cloud = clouds.FirstOrDefault(received => received.Topic == topic);
+                    Assert.That((cloud.Topic, cloud.Sec, cloud.Height, cloud.Width, cloud.PointStep, cloud.Fields),
+                        Is.EqualTo((topic, 1702345678, 1u, 2u, 8u, "x0,y4")));
+                    Assert.That(cloud.Data, Is.EqualTo(data), topic);
+                }
+                var (position, orientation) = (host.transform.position, host.transform.rotation);
+                var (offset, turn) = (pointCloud.PackedPointCloudTfTranslation, pointCloud.PackedPointCloudTfRotationRos);
+                var anchor = PackedPointCloudTfAnchorResolver.Resolve(
+                    position.x, position.y, position.z, orientation.x, orientation.y, orientation.z, orientation.w,
+                    offset.x, offset.y, offset.z, turn.x, turn.y, turn.z, turn.w);
+                Assert.That(cloudAnchors.TryDequeue(out var cloudAnchor), Is.True, "The PointCloud2 binding did not publish its /tf anchor.");
+                Assert.That(cloudAnchor, Is.EqualTo((anchorParent, 1702345678,
+                    new Vector3(anchor.TranslationX, anchor.TranslationY, anchor.TranslationZ),
+                    new Quaternion(anchor.RotationX, anchor.RotationY, anchor.RotationZ, anchor.RotationW))));
+
                 var nativeNodes = NativeNodes(activeBridges, host);
                 Assert.That(nativeNodes, Has.Length.EqualTo(6).And.None.Null);
                 for (var scan = 0; scan < 3; scan++)
@@ -328,14 +400,14 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 .ToArray();
         }
 
-        private static Action<Unity.FoxgloveSDK.Schemas.FrameTransformMessage> FrameTransformHandler(
+        private static Action<FrameTransformMessage> FrameTransformHandler(
             FoxgloveTransformPublisher source)
         {
             var field = typeof(FoxgloveTransformPublisher).GetField(
                 nameof(source.FrameTransformReady),
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null, nameof(source.FrameTransformReady));
-            return (Action<Unity.FoxgloveSDK.Schemas.FrameTransformMessage>)field.GetValue(source);
+            return (Action<FrameTransformMessage>)field.GetValue(source);
         }
 
         private static void InvokeTransformUpdate(FoxgloveTransformPublisher source)
