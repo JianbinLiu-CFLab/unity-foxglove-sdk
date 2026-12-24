@@ -31,20 +31,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var paths = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs");
             var startFfmpeg = FindMethod(paths, "StartFfmpegCheck");
-            Assert.Contains(startFfmpeg.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Task.Run"
-                    && i.ArgumentList.Arguments.Any(a => a.Expression is ParenthesizedLambdaExpressionSyntax l
-                        && l.ToString().Contains("FfmpegExecutableCheck.Check", StringComparison.Ordinal)));
+            Assert.True(TaskRunInvokes(startFfmpeg, "FfmpegExecutableCheck.Check"));
             Assert.Contains(startFfmpeg.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression)
                     && a.Left.ToString() == "EditorApplication.update"
                     && a.Right.ToString() == "CompleteFfmpegCheckIfReady");
 
             var startOpenH264 = FindMethod(paths, "StartOpenH264Check");
-            Assert.Contains(startOpenH264.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Task.Run"
-                    && i.ArgumentList.Arguments.Any(a => a.Expression is ParenthesizedLambdaExpressionSyntax l
-                        && l.ToString().Contains("OpenH264ExecutableCheck.Check", StringComparison.Ordinal)));
+            Assert.True(TaskRunInvokes(startOpenH264, "OpenH264ExecutableCheck.Check"));
             Assert.Contains(startOpenH264.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression)
                     && a.Left.ToString() == "EditorApplication.update"
@@ -93,10 +87,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void McapPreflightAndEvidenceEditorContractsHold()
         {
             var preflight = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/McapReplayPreflightDrawer.cs");
-            Assert.Contains(preflight.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Task.Run"
-                    && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("AnalyzeReplayMcapWorker", StringComparison.Ordinal)));
-            Assert.Contains(preflight.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+            var startAnalyze = FindMethod(preflight, "StartAnalyzeReplayMcap");
+            Assert.True(TaskRunInvokes(startAnalyze, "AnalyzeReplayMcapWorker"));
+            Assert.Contains(startAnalyze.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression)
                     && a.Left.ToString() == "EditorApplication.update"
                     && a.Right.ToString() == "CompleteAnalyzeReplayMcapIfReady");
@@ -104,14 +97,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression)
                     && a.Left.ToString() == "AssemblyReloadEvents.beforeAssemblyReload"
                     && a.Right.ToString() == "CancelPendingWork");
+            var startFindLatest = FindMethod(preflight, "StartFindLatestReadableRecording");
             Assert.Contains(preflight.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
                     && a.Left.ToString() == "EditorApplication.update"
                     && a.Right.ToString() == "CompleteFindLatestRecordingIfReady");
-            Assert.Contains(preflight.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Task.Run"
-                    && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("FindLatestReadableRecordingWorker", StringComparison.Ordinal)));
-            Assert.Contains(preflight.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+            Assert.True(TaskRunInvokes(startFindLatest, "FindLatestReadableRecordingWorker"));
+            Assert.Contains(startFindLatest.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression)
                     && a.Left.ToString() == "EditorApplication.update"
                     && a.Right.ToString() == "CompleteFindLatestRecordingIfReady");
@@ -166,6 +158,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(expectedType, decl.Declaration.Type.ToString());
             Assert.Contains(decl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
             Assert.Equal(isStatic, decl.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
+        }
+
+        private static bool TaskRunInvokes(MethodDeclarationSyntax method, string targetExpression)
+        {
+            return method.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i =>
+                i.Expression.ToString() == "Task.Run"
+                && i.ArgumentList.Arguments.Count >= 1
+                && i.ArgumentList.Arguments[0].Expression is LambdaExpressionSyntax lambda
+                && lambda.Body.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>()
+                    .Any(inner => inner.Expression.ToString() == targetExpression));
         }
 
         private static MethodDeclarationSyntax FindMethod(SyntaxNode root, string methodName)
