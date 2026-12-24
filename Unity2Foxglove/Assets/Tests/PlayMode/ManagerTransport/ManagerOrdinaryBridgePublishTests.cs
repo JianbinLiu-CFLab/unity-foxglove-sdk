@@ -98,6 +98,52 @@ namespace Unity2Foxglove.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator BridgeRefusesRoutesThatAreNotRos2Cdr()
+        {
+            var host = new GameObject(nameof(ManagerOrdinaryBridgePublishTests));
+            host.SetActive(false);
+            try
+            {
+                var manager = host.AddComponent<FoxgloveManager>();
+                var provider = host.AddComponent<Ros2BridgeTransportProvider>();
+                SetTransportConfiguration(manager, "_startOnEnable", false);
+                SetTransportConfiguration(provider, "_port", 1);
+                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+                    subscriptionsEnabled: false, subscribeTransportId: null);
+                host.SetActive(true);
+                yield return null;
+                Assert.That(manager.ActiveFoxRunTransportSession.TryGetPublishTransport(provider.Id, out var session), Is.True);
+
+                FoxRunTransportPublishResult Publish(string schema, string encoding, string schemaEncoding)
+                {
+                    var route = new FoxRunTransportPublishRoute("route", "/u2f_test/route", schema,
+                        new byte[] { 0, 1, 0, 0, 1 }, 1, 1, FoxRunDeliveryPolicy.ProviderDefault, encoding, schemaEncoding);
+                    return session.Publish(in route);
+                }
+
+                const string image = "sensor_msgs/msg/CompressedImage";
+                foreach (var (result, reason) in new[]
+                         {
+                             (Publish(image, "json", "ros2msg"), "'cdr' payloads"),
+                             (Publish(" ", "cdr", "ros2msg"), "canonical schema name"),
+                             (Publish(image, "cdr", "protobuf"), "'ros2msg'")
+                         })
+                {
+                    Assert.That(result.State, Is.EqualTo(FoxRunTransportRouteResultState.Rejected));
+                    Assert.That(result.Reason, Does.Contain(reason));
+                }
+
+                host.SetActive(false);
+                Assert.That(Publish(image, "cdr", "ros2msg").State, Is.EqualTo(FoxRunTransportRouteResultState.Unavailable));
+            }
+            finally
+            {
+                host.SetActive(false);
+                Object.Destroy(host);
+            }
+        }
+
         private static void SetTransportConfiguration(object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
@@ -140,7 +186,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             return (publish, publishFrame.Payload.ToArray());
         }
 
-        private static JObject BridgeSuccess(U2R2Message request, string operation)
+        internal static JObject BridgeSuccess(U2R2Message request, string operation)
             => new JObject
             {
                 ["protocolVersion"] = 2,
@@ -151,13 +197,13 @@ namespace Unity2Foxglove.Tests.PlayMode
                 ["status"] = "ok"
             };
 
-        private static void WriteBridgeReply(Stream stream, JObject header)
+        internal static void WriteBridgeReply(Stream stream, JObject header)
         {
             var bytes = U2R2ProtocolCodec.EncodeFrame(header, Array.Empty<byte>());
             stream.Write(bytes, 0, bytes.Length);
         }
 
-        private static U2R2Frame ReadBridgeFrame(Stream stream)
+        internal static U2R2Frame ReadBridgeFrame(Stream stream)
         {
             var fixedHeader = new byte[16];
             ReadBridgeBytes(stream, fixedHeader, 0);

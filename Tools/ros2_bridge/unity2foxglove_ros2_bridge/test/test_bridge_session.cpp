@@ -102,7 +102,8 @@ std::vector<uint8_t> V2Publish(
   const runtime::BridgeSessionProtocol & session,
   uint64_t request_id,
   uint64_t message_id,
-  const std::string & topic = "/phase186/v2/state")
+  const std::string & topic = "/phase186/v2/state",
+  const std::vector<uint8_t> & payload = {0x00, 0x01, 0x00, 0x00, 0x01})
 {
   auto header = SessionHeader(session, "publish", request_id);
   header["messageId"] = message_id;
@@ -118,7 +119,7 @@ std::vector<uint8_t> V2Publish(
     {"history", "keep_last"},
     {"depth", 10},
   };
-  return u2r2::encode_frame(header, {0x00, 0x01, 0x00, 0x00, 0x01});
+  return u2r2::encode_frame(header, payload);
 }
 
 std::vector<uint8_t> V2Register(
@@ -734,6 +735,73 @@ TEST(BridgeV2Session, ReplayReservationOccursBeforeMutationAndDuplicatesDoNotMut
       }),
     u2r2::ProtocolError);
   EXPECT_EQ(1U, mutations);
+}
+
+TEST(BridgeV2Session, PublishesOfTheMaximumSizeAreAcceptedAndReplayed)
+{
+  const auto limits = u2r2::ProtocolLimits::defaults();
+  runtime::ProcessConnectionAuthority process(limits);
+  auto session = ActiveV2Session(process);
+  const std::vector<uint8_t> payload(limits.max_payload_bytes());
+  const auto maximum_response_bytes =
+    limits.fixed_frame_bytes() + limits.max_header_bytes();
+  uint64_t mutations = 0;
+
+  const auto publish = [&](uint64_t message_id, uint64_t response_bytes) {
+      auto header = u2r2::decode_frame(
+        V2Publish(session, message_id + 1, message_id)).header;
+      header["padding"] = "";
+      header["padding"] =
+        std::string(limits.max_header_bytes() - header.dump().size(), 'x');
+      const auto wire = u2r2::encode_frame(header, payload);
+      EXPECT_EQ(
+        maximum_response_bytes + limits.max_payload_bytes(), wire.size());
+      auto response_header =
+        SessionHeader(session, "publish_result", message_id + 1);
+      response_header["messageId"] = message_id;
+      response_header["status"] = "ok";
+      return session.execute_replayable(
+        wire,
+        session.parse_v2_request(wire),
+        response_bytes,
+        [&]() {
+          ++mutations;
+          return runtime::ReplayMutationResult::success(
+            Encode(response_header));
+        });
+    };
+  const auto publish_error = [&](uint64_t message_id, uint64_t response_bytes) {
+      try {
+        (void)publish(message_id, response_bytes);
+      } catch (const u2r2::ProtocolError & error) {
+        return error.code();
+      }
+      return std::string("no error");
+    };
+
+  std::vector<uint8_t> last_response;
+  for (uint64_t message_id = 1; message_id <= 2; ++message_id) {
+    EXPECT_EQ(
+      u2r2::ReplayDecision::begin_mutation,
+      publish(message_id, maximum_response_bytes));
+    auto response = session.try_begin_write();
+    ASSERT_TRUE(response.has_value());
+    last_response = response->frame().bytes();
+    response->release();
+  }
+
+  // The second message replaced the first one in the replay cache.
+  EXPECT_EQ(
+    u2r2::ReplayDecision::replay_cached,
+    publish(2, maximum_response_bytes));
+  auto replayed = session.try_begin_write();
+  ASSERT_TRUE(replayed.has_value());
+  EXPECT_EQ(last_response, replayed->frame().bytes());
+  replayed->release();
+  EXPECT_EQ("stale_request", publish_error(1, maximum_response_bytes));
+
+  EXPECT_EQ("capacity_exceeded", publish_error(3, maximum_response_bytes + 1));
+  EXPECT_EQ(2U, mutations);
 }
 
 TEST(BridgeV2Session, ExhaustedControlCapacityPreventsMutation)

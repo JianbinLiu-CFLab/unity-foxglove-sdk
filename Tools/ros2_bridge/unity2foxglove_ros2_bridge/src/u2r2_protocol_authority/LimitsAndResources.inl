@@ -18,7 +18,7 @@ ProtocolLimits ProtocolLimits::defaults()
     {"maxContracts", 64},
     {"maxOutstandingRequests", 8},
     {"maxReplayEntries", 16},
-    {"maxReplayBytes", 4U * 1024U * 1024U},
+    {"maxReplayBytes", maximum_frame + fixed + header},
     {"maxTombstones", 32},
     {"fixedFrameBytes", fixed},
     {"maxHeaderBytes", header},

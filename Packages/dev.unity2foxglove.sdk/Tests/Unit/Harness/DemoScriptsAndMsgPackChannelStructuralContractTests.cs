@@ -243,7 +243,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ParameterList.Parameters[0].Identifier.ValueText == "writer");
 
             var pubBase = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            Assert.Contains(pubBase.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
+            var pubBaseConfiguration = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
+            Assert.Contains(pubBaseConfiguration.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(SyntaxKind.PublicKeyword)
                     && p.Modifiers.Any(SyntaxKind.VirtualKeyword)
                     && p.Type.ToString() == "bool"
