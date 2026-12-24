@@ -87,6 +87,11 @@ namespace Unity.FoxgloveSDK.Tests.Manager
 
             _manager.HasOrdinaryTransportDemand = false;
             Assert.Equal((false, false, false), _publisher.ShouldPrepareAnyForTest());
+
+            _manager.HasWebSocketDemandForTest = true;
+            _manager.HasOrdinaryTransportDemand = false;
+            Assert.Equal((true, true, false), _publisher.ShouldPrepareAnyForTest());
+            Assert.True(_publisher.ShouldPrepareForTest());
             Assert.Equal(0, Debug.WarningCount);
         }
 
