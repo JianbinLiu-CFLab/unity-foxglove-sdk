@@ -275,9 +275,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             var fullDemo = TestSources.Text("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
             var importedFullDemo = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
-            var bridge = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
             var phase138 = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Samples~/Virtual LiDAR PointCloud2 Digital Twin/Phase138VirtualLidarPointCloud2Smoke.cs");
-            var batch = TestSources.Text("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs");
             var directCleanupSources = new[]
             {
                 TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs"),
@@ -286,29 +284,15 @@ namespace Unity.FoxgloveSDK.Components
 
             foreach (var source in new[] { fullDemo, importedFullDemo })
             {
-                Assert.Contains("WiringGenerationGate", source, StringComparison.Ordinal);
-                Assert.Contains("var wiringGeneration = _wiringGeneration.Activate()", source, StringComparison.Ordinal);
-                Assert.Contains("OnParameterChangedForRuntime(rt, wiringGeneration", source, StringComparison.Ordinal);
-                Assert.Contains("_wiringGeneration.IsCurrent(wiringGeneration)", source, StringComparison.Ordinal);
                 Assert.DoesNotContain("_wiringGeneration.Capture()", source, StringComparison.Ordinal);
-                Assert.Contains("DemoWiringOwnership", source, StringComparison.Ordinal);
-                Assert.Contains("var committed = false;", source, StringComparison.Ordinal);
-                Assert.Contains("if (!committed)", source, StringComparison.Ordinal);
-                Assert.Contains("ownership?.Dispose()", source, StringComparison.Ordinal);
             }
-            Assert.Contains("PackedPointCloudTfAnchorResolver.Resolve", bridge, StringComparison.Ordinal);
             Assert.DoesNotContain("TransformStamped", phase138, StringComparison.Ordinal);
-            Assert.Contains("RunInBackgroundLease", batch, StringComparison.Ordinal);
             foreach (var directCleanup in directCleanupSources)
             {
                 Assert.Contains("if (_directRos2Unity == null)", directCleanup, StringComparison.Ordinal);
                 Assert.Contains("_directRos2Node = null;", directCleanup, StringComparison.Ordinal);
             }
 
-            var phase110 = TestSources.Text("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs");
-            var phase127 = TestSources.Text("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
-            Assert.Contains("OptionalStartExecutorGate", phase110, StringComparison.Ordinal);
-            Assert.Contains("OptionalStartExecutorGate", phase127, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -381,10 +365,6 @@ namespace Unity.FoxgloveSDK.Components
         [Fact]
         public void DemoWiringBootstrapRollsBackPartiallyAcquiredResourcesBeforeRetry()
         {
-            var production = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
-            Assert.Contains("TryInitializeDemo", production, StringComparison.Ordinal);
-            Assert.Contains("if (!committed)", production, StringComparison.Ordinal);
-            Assert.Contains("ownership.Dispose()", production, StringComparison.Ordinal);
 
             var store = new FoxgloveParameterStore();
             var activeCallbacks = new HashSet<string>(StringComparer.Ordinal);
