@@ -59,11 +59,6 @@ namespace Unity.FoxgloveSDK.Components
         private const string NoCompressionName = "";
 
         /// <summary>
-        /// Unix epoch used for playback-control wall-clock conversion.
-        /// </summary>
-        private static readonly System.DateTime UnixEpochUtc = new System.DateTime(1970, 1, 1);
-
-        /// <summary>
         /// Registers asset roots from the Inspector list with the runtime.
         /// </summary>
         private void RegisterAssetRoots()
@@ -75,15 +70,10 @@ namespace Unity.FoxgloveSDK.Components
 
             foreach (var ar in _assetRoots)
             {
-                if (ar.uriPrefix == null || ar.localRoot == null
-                    || string.IsNullOrEmpty(ar.uriPrefix) || string.IsNullOrEmpty(ar.localRoot))
-                {
+                if (string.IsNullOrEmpty(ar.uriPrefix) || string.IsNullOrEmpty(ar.localRoot))
                     continue;
-                }
 
-                var absRoot = Path.IsPathRooted(ar.localRoot)
-                    ? ar.localRoot
-                    : Path.GetFullPath(Path.Combine(Application.dataPath, "..", ar.localRoot));
+                var absRoot = ResolveProjectPath(ar.localRoot);
                 _runtime.RegisterAssetRoot(ar.uriPrefix, absRoot, ar.MaxBytesOrDefault);
             }
         }
@@ -94,11 +84,9 @@ namespace Unity.FoxgloveSDK.Components
         private void SetupPlaybackControl()
         {
             if (!_enablePlaybackControl)
-            {
                 return;
-            }
 
-            var nowMs = (long)(System.DateTime.UtcNow - UnixEpochUtc).TotalMilliseconds;
+            var nowMs = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             if (_playbackDurationSeconds <= 0f || float.IsNaN(_playbackDurationSeconds) || float.IsInfinity(_playbackDurationSeconds))
             {
                 Debug.LogWarning("[Foxglove] Playback control disabled because Playback Duration Seconds must be positive.");

@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.Components
 
             ApplyManagerPolicy();
 
-            _scanTimer -= Time.deltaTime;
+            _scanTimer -= Time.unscaledDeltaTime;
             if (_scanTimer <= 0f)
             {
                 _scanTimer = ScanIntervalSeconds;
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             if (_manager != null)
                 return;
-            _managerSearchCooldown -= Time.deltaTime;
+            _managerSearchCooldown -= Time.unscaledDeltaTime;
             if (_managerSearchCooldown > 0f)
                 return;
             _managerSearchCooldown = ManagerSearchIntervalSeconds;

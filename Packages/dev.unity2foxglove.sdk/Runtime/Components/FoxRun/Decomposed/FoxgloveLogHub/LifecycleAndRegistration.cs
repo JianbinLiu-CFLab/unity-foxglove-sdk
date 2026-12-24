@@ -163,7 +163,7 @@ namespace Unity.FoxgloveSDK.Components
             ApplyDeferred();
             if (_enableFallbackSceneScan)
             {
-                _scanTimer -= Time.deltaTime;
+                _scanTimer -= Time.unscaledDeltaTime;
                 if (_scanTimer <= 0f)
                 {
                     var added = Scan();
@@ -224,7 +224,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             if (_manager != null)
                 return;
-            _managerSearchCooldown -= Time.deltaTime;
+            _managerSearchCooldown -= Time.unscaledDeltaTime;
             if (_managerSearchCooldown > 0f)
                 return;
             _managerSearchCooldown =

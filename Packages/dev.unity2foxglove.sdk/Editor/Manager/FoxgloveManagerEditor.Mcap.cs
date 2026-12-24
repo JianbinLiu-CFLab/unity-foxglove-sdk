@@ -142,15 +142,6 @@ namespace Unity.FoxgloveSDK.Editor
             EditorGUI.indentLevel--;
         }
 
-        private string BuildRemoteMcapBaseUrl()
-        {
-            RefreshRemoteMcapUrlCache(
-                GetString("_remoteMcapFileServerHost", "127.0.0.1"),
-                GetInt("_remoteMcapFileServerPort", 8891),
-                GetString("_remoteMcapFileServerSourceId", "local-mcap"));
-            return _cachedRemoteBaseUrl;
-        }
-
         private string BuildRemoteMcapDirectFileUrl()
         {
             RefreshRemoteMcapUrlCache(
