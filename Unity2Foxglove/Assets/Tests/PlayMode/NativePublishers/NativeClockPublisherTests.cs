@@ -338,16 +338,18 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             CreateManager(FoxgloveTimeSource.Simulation);
             CreateManager(FoxgloveTimeSource.Simulation);
             var ambiguous = CountWarnings("several FoxgloveManagers");
-            var shuttingDown = typeof(Ros2ForUnityClockPublisher).Assembly
-                .GetType("Unity2Foxglove.Ros2ForUnity.Native.Ros2ForUnityNativeBridgeLifecycleGate", throwOnError: true)
-                .GetField("_nativeReloadWindow", BindingFlags.Static | BindingFlags.NonPublic);
-            _cleanup += () => shuttingDown.SetValue(null, false);
-            shuttingDown.SetValue(null, true);
+            _cleanup += () => SetApplicationQuitting(false);
+            SetApplicationQuitting(true);
+            var hierarchyChanged = false;
+            void OnHierarchyChanged() => hierarchyChanged = true;
+            EditorApplication.hierarchyChanged += OnHierarchyChanged;
+            _cleanup += () => EditorApplication.hierarchyChanged -= OnHierarchyChanged;
             AddClockPublisher();
+            yield return WaitUntil(() => hierarchyChanged, "The Editor did not report a hierarchy change.");
             yield return new WaitForSecondsRealtime(0.5f);
             Assert.That(ambiguous(), Is.Zero);
 
-            shuttingDown.SetValue(null, false);
+            SetApplicationQuitting(false);
             yield return WaitUntil(() => ambiguous() == 1, "Several Managers gave no warning.");
         }
 
