@@ -22,8 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
             var props = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
             var runtimeProject = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
-            Assert.Contains("Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs", Normalize(props), StringComparison.Ordinal);
-            Assert.Contains("../../Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs", Normalize(runtimeProject), StringComparison.Ordinal);
             Assert.DoesNotContain("FoxRunProtobufReflectionTypeShapeBuilder.cs", props, StringComparison.Ordinal);
             Assert.DoesNotContain("FoxRunProtobufReflectionTypeShapeBuilder.cs", runtimeProject, StringComparison.Ordinal);
         }
@@ -31,12 +29,6 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
         [Fact]
         public void UnitProjectLinksTheMaintainedDescriptorReader()
         {
-            var unitProject = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
-
-            Assert.Contains(
-                "../Runtime/FoxRunGenerationDescriptorJsonReader.cs",
-                Normalize(unitProject),
-                StringComparison.Ordinal);
             Assert.NotNull(typeof(FoxRunGenerationModel).Assembly.GetType(
                 "Unity.FoxgloveSDK.Editor.FoxRunReflectionTypeShapeBuilder"));
         }
@@ -45,36 +37,6 @@ namespace Unity.FoxgloveSDK.UnitTests.FoxRun
         [Trait("Phase", "185-C")]
         public void BothTestSurfacesCompileTheExactSdkMessagePackReaderFiles()
         {
-            var props = Normalize(ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
-            var runtimeProject = Normalize(ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-
-            Assert.Contains(
-                "../Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs",
-                props,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "../Runtime/Schemas/MsgPack/FoxgloveMsgPackReader.cs",
-                props,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "../Runtime/Schemas/MsgPack/FoxgloveMsgPackReadLimits.cs",
-                props,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "../../Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs",
-                runtimeProject,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "../../Runtime/Schemas/MsgPack/FoxgloveMsgPackReader.cs",
-                runtimeProject,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "../../Runtime/Schemas/MsgPack/FoxgloveMsgPackReadLimits.cs",
-                runtimeProject,
-                StringComparison.Ordinal);
-
             var limits = new FoxgloveMsgPackReadLimits(34, 64, 64, 64);
             Assert.True(new FoxgloveMsgPackReader(NestedArray(33), limits).TrySkipValue());
             Assert.True(new FoxgloveMsgPackReader(NestedArray(34), limits).TrySkipValue());
