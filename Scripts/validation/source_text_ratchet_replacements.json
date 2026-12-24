@@ -7418,24 +7418,48 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PackedPointCloudFrameTracksValidCountSeparatelyFromPublishedPointSlots.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "86ee84e3c797bde798c27feeb5859bc13fa25d4d258d760e4e569b9750279cbc",
-      "head_signature": "c443caf0e662a484c6df772d0660cf7a15ba8d89a4fa19bc4461bb897953c691",
-      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
-      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+      "base_signature": "c443caf0e662a484c6df772d0660cf7a15ba8d89a4fa19bc4461bb897953c691",
+      "head_signature": "a9af7baa3948e7bd366847007b745199033f7db7f8b7d3a314dab057f2219881",
+      "reason": "Update harness signature for PackedPointCloudFrameTracksValidCountSeparatelyFromPublishedPointSlots.cs after retiring 8 Class C checks in Plan 230-P37.",
+      "replacement": "PointCloudPoolAndPackingContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PointCloudPackedByteBufferPoolRemovesEmptyExactSizeBuckets.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "e02669ddfab07b22ac48378f2d387557f7d622b47c7d29abe46feb58779bd2d4",
-      "head_signature": "0e7e58af07e06742b6b3b8cf7f71395a31b80641d7e1c1d586c017ed9accaad5",
-      "reason": "Retire 5 covered source predicates (60 to 55 Class C records).",
-      "replacement": "Behavior coverage is provided by PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled.",
+      "base_signature": "0e7e58af07e06742b6b3b8cf7f71395a31b80641d7e1c1d586c017ed9accaad5",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire 5 covered source predicates (60 to 55 Class C records). | Plan 230-P37: Migrate 55 Class C checks from PointCloudPackedByteBufferPoolRemovesEmptyExactSizeBuckets.cs to PointCloudPoolAndPackingContractsTests and PointCloudPipelineAndRateGateContractsTests (Roslyn AST) while keeping all 9 Class A checks and runtime behavior tests.",
+      "replacement": "Behavior coverage is provided by PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled. | PointCloudPoolAndPackingContractsTests;PointCloudPipelineAndRateGateContractsTests",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
-          "sha256": "873dcbbf330189f9701eacb79db65459850b8ebd7ad3c042cef25bd74d433587",
+          "sha256": "f88239584acd2205399e6c59da186cee0e1da81abe801c81bf15902b0fc9c243",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.ByteBufferPoolEvictionAndPreferredRetentionContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
+          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.PackedDataBuildersAndWorkerSlotWidthContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
+          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPipelineAndRateGateContractsTests.VirtualLidarSnapshotPoolingAndRepresentationContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPipelineAndRateGateContractsTests.cs",
+          "sha256": "bde2ec545c94282cf8c8470b5ebfabd7ce1a21c427fe1a27084fbaebd941e74b",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPipelineAndRateGateContractsTests.EncodeWorkerWarmSignalAndDropDiagnosticsContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPipelineAndRateGateContractsTests.cs",
+          "sha256": "bde2ec545c94282cf8c8470b5ebfabd7ce1a21c427fe1a27084fbaebd941e74b",
           "lane": "sdk-xunit"
         }
       ]
@@ -7444,10 +7468,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PointCloudPackedByteBufferPoolRemovesEmptyExactSizeBuckets.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "3ac26e54fccd14f767cadae62601230b8ff6f2ad22e2948b6ee53e959909cd4a",
-      "head_signature": "dfb64ae25cce4966676ce6fb48f5b372d35a593524369562724617d18ef7dc8d",
-      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
-      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+      "base_signature": "dfb64ae25cce4966676ce6fb48f5b372d35a593524369562724617d18ef7dc8d",
+      "head_signature": "2d3118e1b6926471934aa677e6f48ea5649f6e26e1a3fd93a1155fd896f7e578",
+      "reason": "Update harness signature for PointCloudPackedByteBufferPoolRemovesEmptyExactSizeBuckets.cs after retiring 55 Class C checks in Plan 230-P37.",
+      "replacement": "PointCloudPoolAndPackingContractsTests;PointCloudPipelineAndRateGateContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunProtobufContractTests.cs",
@@ -7598,15 +7622,33 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "7a5461fcb7dec9f703e41c4170c41a58d33c3a2ae65b1f25765f6262f032b0fe",
-      "head_signature": "299eeb7828a19015e2cdb8755d7949f851ae13246aea23b4f8386322098d4bf4",
-      "reason": "Retire 1 covered source predicates (60 to 59 Class C records).",
-      "replacement": "Behavior coverage is provided by PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled.",
+      "base_signature": "299eeb7828a19015e2cdb8755d7949f851ae13246aea23b4f8386322098d4bf4",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire 1 covered source predicates (60 to 59 Class C records). | Plan 230-P37: Migrate 59 Class C checks from PointCloudHotPathAllocationTests.cs to PointCloudPoolAndPackingContractsTests and PointCloudPipelineAndRateGateContractsTests (Roslyn AST) while keeping all 11 Class A checks and runtime behavior tests.",
+      "replacement": "Behavior coverage is provided by PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled. | PointCloudPoolAndPackingContractsTests;PointCloudPipelineAndRateGateContractsTests",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
-          "sha256": "873dcbbf330189f9701eacb79db65459850b8ebd7ad3c042cef25bd74d433587",
+          "sha256": "f88239584acd2205399e6c59da186cee0e1da81abe801c81bf15902b0fc9c243",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.ByteBufferPoolEvictionAndPreferredRetentionContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
+          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.PackedDataBuildersAndWorkerSlotWidthContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
+          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPipelineAndRateGateContractsTests.PointCloudRateGatesDiagnosticsAndDracoSidecarContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPipelineAndRateGateContractsTests.cs",
+          "sha256": "bde2ec545c94282cf8c8470b5ebfabd7ce1a21c427fe1a27084fbaebd941e74b",
           "lane": "sdk-xunit"
         }
       ]
@@ -7615,10 +7657,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "92e20e9eca6e7ddd9fb2e8a1ddc21b9abdecfb8dc92bdb8edfb7d6018973f1bb",
-      "head_signature": "29c9d74aa87aad6dffd45279c30bd09eb121d9bf220ae620b7842b30f6cac17a",
-      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
-      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+      "base_signature": "29c9d74aa87aad6dffd45279c30bd09eb121d9bf220ae620b7842b30f6cac17a",
+      "head_signature": "9ea0d324334cbdf8ef833f8ebab2ea2b99a16a61bdd4302e57d249648599ec4d",
+      "reason": "Update harness signature for PointCloudHotPathAllocationTests.cs after retiring 59 Class C checks in Plan 230-P37.",
+      "replacement": "PointCloudPoolAndPackingContractsTests;PointCloudPipelineAndRateGateContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/VideoTimestampIntegrityTests.cs",
@@ -12754,6 +12796,23 @@
           "lane": "sdk-xunit"
         }
       ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PackedPointCloudFrameTracksValidCountSeparatelyFromPublishedPointSlots.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "7a6852db8e19ac090a2c336516f0c896fc1ffc6031600a872e5a0bb358e8c2d4",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 8 Class C checks from PackedPointCloudFrameTracksValidCountSeparatelyFromPublishedPointSlots.cs to PointCloudPoolAndPackingContractsTests (Roslyn AST) while keeping all 3 Class A checks and runtime behavior tests.",
+      "replacement": "PointCloudPoolAndPackingContractsTests",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.DracoNativeEncoderAndMsgPackContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
+          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "lane": "sdk-xunit"
+        }
+      ]
     }
   ],
   "required_behavior_runs": {
@@ -13428,7 +13487,13 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.SensorCertAndHealthPolicyContractsTests.CameraHealthDiagnosticsSidecarAndModeResetContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.ReviewBridgeAndOwnershipContractsTests.ProviderOwnershipAngularVelocityManifestAndImageContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.ReviewBridgeAndOwnershipContractsTests.SkeletonChunkReaderAndTelemetryConditionalContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.ReviewBridgeAndOwnershipContractsTests.BridgeCameraInfoAndProviderSessionContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.ReviewBridgeAndOwnershipContractsTests.BridgeCameraInfoAndProviderSessionContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.ByteBufferPoolEvictionAndPreferredRetentionContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.PackedDataBuildersAndWorkerSlotWidthContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPipelineAndRateGateContractsTests.PointCloudRateGatesDiagnosticsAndDracoSidecarContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPipelineAndRateGateContractsTests.VirtualLidarSnapshotPoolingAndRepresentationContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPipelineAndRateGateContractsTests.EncodeWorkerWarmSignalAndDropDiagnosticsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.DracoNativeEncoderAndMsgPackContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
