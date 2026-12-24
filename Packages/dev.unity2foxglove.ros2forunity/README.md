@@ -350,6 +350,31 @@ optional diagnostic harness, but it is not required for product acceptance. This
 path does not replace the Draco Foxglove visualization path and does not add a
 ROS2 dependency to the core SDK.
 
+## Simulation Time on `/clock`
+
+The **Clock Publisher** component publishes Unity game time on `/clock` as `rosgraph_msgs/msg/Clock`. ROS 2 nodes that set `use_sim_time` then use the same time as the Unity sensors, also when Unity pauses, runs in slow motion, or drops frames. Use it when Unity is the simulator for SLAM, Nav2, `tf2`, or `robot_localization`.
+
+`/clock` changes the time of every `use_sim_time` node in the ROS domain, so Unity never starts it by itself. Configure the scene before entering Play Mode.
+
+1. On `FoxgloveManager`, set **Time Source** to `Simulation`. See the [Time Source reference](../dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md#311-time-source).
+2. In **Data Transport > Publish Data > Publish Destinations**, select **ROS 2 Native (R2FU)**.
+3. On a GameObject, choose **Add Component > Foxglove > ROS2 For Unity > Clock Publisher**.
+4. Start the ROS 2 nodes with `use_sim_time`.
+
+```bash
+ros2 topic echo /clock
+ros2 run tf2_ros tf2_echo unity_world base_link --ros-args -p use_sim_time:=true
+rviz2 --ros-args -p use_sim_time:=true
+```
+
+The component publishes after every physics step and every frame in which game time advances. While `Time.timeScale` is `0`, it repeats the last time once per second, so nodes that start later still get a valid time.
+
+- Use only one `/clock` publisher in a ROS domain. Do not use this component together with `ros2 bag play --clock`. If a Unity process has several Clock Publishers, only one publishes. The others log a warning and wait.
+- With `System` time, MCAP replay, or **Enable Playback Control**, the component publishes nothing and logs a warning.
+- If several `FoxgloveManager` components use ROS 2 Native (R2FU), assign the one to follow to **Manager** on the Clock Publisher. Without it, the component publishes nothing and logs a warning.
+- While the Unity Editor is paused, Unity runs no component code and `/clock` sends nothing. A `use_sim_time` node that you start during that pause waits until you continue.
+- For SROS2, allow the Unity enclave to publish `/clock`. See the [trust guide](Documentation~/SROS2-Inbound-Publisher-Trust.md#2-create-a-self-contained-policy).
+
 ## Attribution Boundary
 
 RobotecAI ROS2 For Unity is an upstream Apache-2.0 project:

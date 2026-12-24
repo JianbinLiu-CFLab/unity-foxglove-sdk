@@ -131,22 +131,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 var topic = NormalizeTopic(source.ImuNativeTopic);
                 if (_bindings.TryGetValue(instanceId, out var existing))
                 {
-                    if (existing.Topic == topic)
-                    {
-                        if (existing.CleanupComplete)
-                            continue;
-                        if (!existing.TryDispose())
-                            continue;
-                        _bindings.Remove(instanceId);
-                    }
-
-                    else
-                    {
-                        if (!existing.TryDispose())
-                            continue;
-
-                        _bindings.Remove(instanceId);
-                    }
+                    if (existing.IsActive && existing.Topic == topic)
+                        continue;
+                    // The topic changed, or an earlier native cleanup has not succeeded yet.
+                    if (!existing.TryDispose())
+                        continue;
+                    _bindings.Remove(instanceId);
                 }
 
                 var binding = new ImuBinding(this, source, topic);
@@ -326,6 +316,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
             public bool IsStillEligible()
                 => IsEligible(_source) && NormalizeTopic(_source.ImuNativeTopic) == Topic;
+
+            internal bool IsActive => _subscribed;
 
             internal bool CleanupComplete
                 => _node == null && _publisher == null;

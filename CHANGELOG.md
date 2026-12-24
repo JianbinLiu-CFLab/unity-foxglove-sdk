@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   frames. MCAP replay and playback control have priority over it. The default
   `System` keeps the previous behavior and now logs one warning when sensor
   timestamps differ from system time by more than 0.5 s.
+- The ROS 2 For Unity adapter has a **Clock Publisher** component that publishes
+  Unity game time on `/clock` for ROS 2 nodes with `use_sim_time`. Add it to a
+  scene by hand. It needs `Simulation` as the **Time Source**.
 
 ### Changed
 
@@ -41,6 +44,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- The ROS 2 For Unity adapter keeps its transform, camera, IMU and point cloud
+  publishers for as long as they are in use. Since 1.9.7 it destroyed and
+  recreated each ROS 2 node and publisher every 0.5 s, so subscribers had to
+  discover them again and could miss messages.
+- In the Unity Editor, a new or removed GameObject no longer makes the ROS 2 For
+  Unity bridges drop their publishers and subscriptions.
 - `FoxgloveManager` clears topic contracts and publishing channel caches when
   startup fails or the server stops while not running, so a restarted session
   does not inherit stale claims or channel IDs. Every server session now starts

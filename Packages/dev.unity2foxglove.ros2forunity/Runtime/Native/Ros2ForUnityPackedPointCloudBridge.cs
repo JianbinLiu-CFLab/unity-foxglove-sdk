@@ -178,21 +178,14 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             var topic = NormalizeTopic(publisher.PackedPointCloudTopic);
             if (_bindings.TryGetValue(instanceId, out var existing))
             {
-                if (existing.Topic == topic)
+                if (existing.IsActive && existing.Topic == topic)
                 {
-                    if (existing.CleanupComplete)
-                    {
-                        existing.PrewarmPublishers(_ros2Unity);
-                        return;
-                    }
-
-                    if (!existing.TryDispose())
-                        return;
-                }
-                else if (!existing.TryDispose())
-                {
+                    existing.PrewarmPublishers(_ros2Unity);
                     return;
                 }
+                // The topic changed, or an earlier native cleanup has not succeeded yet.
+                if (!existing.TryDispose())
+                    return;
                 _bindings.Remove(instanceId);
             }
 
@@ -392,6 +385,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             public bool IsStillEligible()
                 => IsEligible(_source)
                    && NormalizeTopic(_source.PackedPointCloudTopic) == Topic;
+
+            internal bool IsActive => _subscribed;
 
             internal bool CleanupComplete
                 => _node == null && _publishers.Count == 0 && _tfAnchorPublisher == null;

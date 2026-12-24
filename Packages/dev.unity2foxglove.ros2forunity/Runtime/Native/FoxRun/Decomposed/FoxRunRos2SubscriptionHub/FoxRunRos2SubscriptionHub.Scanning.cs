@@ -35,10 +35,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 return;
             }
 
-            // A hierarchy or scene notification deliberately marks the shared
-            // gate dirty before its next refresh. Do not turn that recoverable
-            // window into a permanent host shutdown: refreshing the bootstrap
-            // gate may prove that the active user scene is stable again.
+            // The shutdown read trusts the cached scene state. The bootstrap
+            // gate also compares the active scene and the scene count, so a
+            // cache that missed a scene change cannot become a permanent host
+            // shutdown.
             if (Ros2ForUnityNativeBridgeLifecycleGate.IsShuttingDownForBridge(gameObject.scene)
                 && !Ros2ForUnityNativeBridgeLifecycleGate.CanBootstrapBridge)
             {

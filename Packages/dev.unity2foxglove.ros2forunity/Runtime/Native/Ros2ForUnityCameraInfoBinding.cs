@@ -25,6 +25,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                    && _tfAnchorPublisher == null;
             private bool _subscribed;
 
+            internal override bool IsActive => _subscribed;
+
             public InfoBinding(Ros2ForUnityCameraNativeBridge owner, FoxgloveCameraInfoPublisher source, string topic)
                 : base(owner, topic)
             {
