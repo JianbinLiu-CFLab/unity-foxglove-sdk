@@ -888,10 +888,30 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2OptionalCompilationTests.cs",
       "validation_flag": "",
       "class": "C",
-      "reason": "Pin the internal generation-aware constructor shared by the RC packages and compile stub.",
-      "replacement": "FoxRunRos2OptionalCompilationTests RC compatibility C",
-      "base_signature": "e4c062403975f31cbfaa497d5b0f82755953c5df924371f0fd0addb42ab28169",
-      "head_signature": "017ec91b3ed7983a921656b9bb7a4b481fe6f745185b53aaa0d86db7d1ce8b94"
+      "reason": "Pin the internal generation-aware constructor shared by the RC packages and compile stub. | Plan 230-P39: Migrate 48 Class C checks from FoxRunRos2OptionalCompilationTests.cs to Ros2OptionalCompilationAndZenohContractsTests (XML/Roslyn AST) while keeping all 3 Class A checks and runtime signature/compile checks.",
+      "replacement": "FoxRunRos2OptionalCompilationTests RC compatibility C | Ros2OptionalCompilationAndZenohContractsTests",
+      "base_signature": "017ec91b3ed7983a921656b9bb7a4b481fe6f745185b53aaa0d86db7d1ce8b94",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2OptionalCompilationAndZenohContractsTests.OptionalNativeAndAdapterLanePropsContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2OptionalCompilationAndZenohContractsTests.cs",
+          "sha256": "3c4206f0e2e27f8f1b41400262a501ac596c205e101178202712ccad26d6e0d7",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2OptionalCompilationAndZenohContractsTests.CustomInterfaceDefineAndPreflightContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2OptionalCompilationAndZenohContractsTests.cs",
+          "sha256": "3c4206f0e2e27f8f1b41400262a501ac596c205e101178202712ccad26d6e0d7",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2OptionalCompilationAndZenohContractsTests.ZenohRouterSettingsEnvLeaseAndInspectorOrderContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2OptionalCompilationAndZenohContractsTests.cs",
+          "sha256": "3c4206f0e2e27f8f1b41400262a501ac596c205e101178202712ccad26d6e0d7",
+          "lane": "sdk-xunit"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
@@ -915,10 +935,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2OptionalCompilationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "a6a1b9d8f7315d483b01fdc23d7c564851b336c0617fadb7224923a2497f361c",
-      "head_signature": "3d0c81c99531df9d9ab9f7f864132ab594665a45f8a643dc428755e2c503813b",
-      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
-      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+      "base_signature": "3d0c81c99531df9d9ab9f7f864132ab594665a45f8a643dc428755e2c503813b",
+      "head_signature": "6f7daacd362784bb3517212417c68b94b0a8acf49c40694626c4975452afa8d7",
+      "reason": "Update harness signature for FoxRunRos2OptionalCompilationTests.cs after retiring 48 Class C checks in Plan 230-P39.",
+      "replacement": "Ros2OptionalCompilationAndZenohContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
@@ -8336,10 +8356,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/NativeEditorSchemaEvidenceHardeningTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "f1c34530c908c13efeab3cf374f8b62e5f09d366fd9264923e1f59119c061394",
-      "head_signature": "b0938984868df02891e9cb9655cb8268ef96c6f3a8bfdafab5b23f789a3035ef",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "b0938984868df02891e9cb9655cb8268ef96c6f3a8bfdafab5b23f789a3035ef",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Update harness signature for NativeEditorSchemaEvidenceHardeningTests.cs after retiring 13 Class C checks in Plan 230-P39.",
+      "replacement": "DataLoaderManagerEvidenceAndDocContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
@@ -8543,19 +8563,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173108ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "09b78d88011e5fdb14fa6b5e3cf2dfc48f90ec45858357e088e879b07e816e3a",
-      "head_signature": "f2c1fa9173b37e0ea705f3dec39bf26ad3ec50effe99e7a8e617bdc196dac412",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "f2c1fa9173b37e0ea705f3dec39bf26ad3ec50effe99e7a8e617bdc196dac412",
+      "head_signature": "b7551242a2745e799f5b34fb0c58708f840ebf6703316c7063c553cd6d04042c",
+      "reason": "Update harness signature for Phase173108ReviewTests.cs after retiring 10 Class C checks in Plan 230-P39.",
+      "replacement": "DataLoaderManagerEvidenceAndDocContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173109ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "960d6866037bedf5c989cbb2e37d3dbe050d95e10b3d85835c4c856d8d4cdab8",
-      "head_signature": "fc19582f66266d1c2328e7cb87f27f7cf9faa6712a3c1f620d84af6c4946ed44",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "fc19582f66266d1c2328e7cb87f27f7cf9faa6712a3c1f620d84af6c4946ed44",
+      "head_signature": "0d9614d330553c8888fe96306e1269c4cb5231128b8117c3465481fbd6397fa2",
+      "reason": "Update harness signature for Phase173109ReviewTests.cs after retiring 27 Class C checks in Plan 230-P39.",
+      "replacement": "DataLoaderManagerEvidenceAndDocContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeValidationOptimizationTests.cs",
@@ -9659,10 +9679,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxgloveManagerStructureTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "ea755f2410a2abe0dd22ef165037cb524b6a7fe999524e47602c7d1467fff40d",
-      "head_signature": "15e6a6d272a4e28b6dd28bea98fab76bc3e159bee85c5ece8287d6980e230a2f",
-      "reason": "Plan 229F: bind exact test harness after migrating 293 UNRESOLVED assertions across 33 SDK unit test files.",
-      "replacement": "Plan 229F in-place SDK unit test structural/AST contracts (sdk-xunit)."
+      "base_signature": "15e6a6d272a4e28b6dd28bea98fab76bc3e159bee85c5ece8287d6980e230a2f",
+      "head_signature": "c64c7c9211afa459b7e4c591d17eaf7d6ab829c7a1fabd6540b49d580b3e70d5",
+      "reason": "Update harness signature for FoxgloveManagerStructureTests.cs after retiring 22 Class C checks in Plan 230-P39.",
+      "replacement": "DataLoaderManagerEvidenceAndDocContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPublisherStructureTests.cs",
@@ -12892,6 +12912,74 @@
           "lane": "sdk-xunit"
         }
       ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173109ReviewTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "ed4fe0a127a168b9882c57e16c65907cc024d0ef682bf04460e798cba7c99e3a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 27 Class C checks from Phase173109ReviewTests.cs to DataLoaderManagerEvidenceAndDocContractsTests (Roslyn AST and trivia) while keeping all 6 Class A, all 6 Class B, and READER checks.",
+      "replacement": "DataLoaderManagerEvidenceAndDocContractsTests",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.DataLoaderManagerEvidenceAndDocContractsTests.DataLoaderPartitionLoggerManagerTooltipsAndDocsContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DataLoaderManagerEvidenceAndDocContractsTests.cs",
+          "sha256": "07f14015169f9cca417a9a4696b390994d8c09a5880d2199b2ca2fb7d0e1eae2",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxgloveManagerStructureTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "e2d7202aafd91ddf861f7dc0a24650c32222a83dda284ac86058754e345307a5",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 22 Class C checks from FoxgloveManagerStructureTests.cs to DataLoaderManagerEvidenceAndDocContractsTests (Roslyn AST and header trivia) while keeping all 12 Class A checks and meta checks.",
+      "replacement": "DataLoaderManagerEvidenceAndDocContractsTests",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.DataLoaderManagerEvidenceAndDocContractsTests.ManagerFocusedPartialsHoldServicesAndClientEventsContracts",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DataLoaderManagerEvidenceAndDocContractsTests.cs",
+          "sha256": "07f14015169f9cca417a9a4696b390994d8c09a5880d2199b2ca2fb7d0e1eae2",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/NativeEditorSchemaEvidenceHardeningTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "75a2fcf86ffeef03d941192132498e888032d75b564f5e94c095881cfced36c4",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 13 Class C checks from NativeEditorSchemaEvidenceHardeningTests.cs to DataLoaderManagerEvidenceAndDocContractsTests (Roslyn AST) while keeping the console-removal check.",
+      "replacement": "DataLoaderManagerEvidenceAndDocContractsTests",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.DataLoaderManagerEvidenceAndDocContractsTests.SchemaEvidenceWritersChannelDocsAndRunnersContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DataLoaderManagerEvidenceAndDocContractsTests.cs",
+          "sha256": "07f14015169f9cca417a9a4696b390994d8c09a5880d2199b2ca2fb7d0e1eae2",
+          "lane": "sdk-xunit"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173108ReviewTests.cs",
+      "validation_flag": "",
+      "class": "C",
+      "base_signature": "95f45c3e35586ef8ec411d7904d08cf0878c8b53f8727697508ab4aae03da2b8",
+      "head_signature": "511ebdcafafd66fa2d4acf4a267203d28bc3e5c44cb475fda13b0014af9583c7",
+      "reason": "Migrate 10 Class C checks from Phase173108ReviewTests.cs to DataLoaderManagerEvidenceAndDocContractsTests (Roslyn AST, trivia, and TypeScript error checks) while keeping SourceGeneratorRoslynCommentMatchesPinnedIntent (2 C, reader-helper preserved) and runtime behavior tests.",
+      "replacement": "DataLoaderManagerEvidenceAndDocContractsTests",
+      "behavior_tests": [
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.DataLoaderManagerEvidenceAndDocContractsTests.SchemaEvidenceWritersChannelDocsAndRunnersContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DataLoaderManagerEvidenceAndDocContractsTests.cs",
+          "sha256": "07f14015169f9cca417a9a4696b390994d8c09a5880d2199b2ca2fb7d0e1eae2",
+          "lane": "sdk-xunit"
+        }
+      ]
     }
   ],
   "required_behavior_runs": {
@@ -13577,7 +13665,13 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.RemoteGatewayAbiAndLifecycleContractsTests.MirrorSinkRegistryControllerAndCapabilityContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.CameraSourceFallbackGenerationOrientationAndIdentityContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.SensorClockGenerationLifecycleAndLidarConfigContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.CameraInfoAuthorityAndOrthographicSuppressionContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.CameraInfoAuthorityAndOrthographicSuppressionContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Ros2OptionalCompilationAndZenohContractsTests.OptionalNativeAndAdapterLanePropsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Ros2OptionalCompilationAndZenohContractsTests.CustomInterfaceDefineAndPreflightContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.Ros2OptionalCompilationAndZenohContractsTests.ZenohRouterSettingsEnvLeaseAndInspectorOrderContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.DataLoaderManagerEvidenceAndDocContractsTests.DataLoaderPartitionLoggerManagerTooltipsAndDocsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.DataLoaderManagerEvidenceAndDocContractsTests.ManagerFocusedPartialsHoldServicesAndClientEventsContracts",
+      "Unity.FoxgloveSDK.UnitTests.Harness.DataLoaderManagerEvidenceAndDocContractsTests.SchemaEvidenceWritersChannelDocsAndRunnersContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
