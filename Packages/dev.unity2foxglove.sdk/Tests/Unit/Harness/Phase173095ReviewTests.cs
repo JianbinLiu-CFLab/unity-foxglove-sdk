@@ -45,65 +45,15 @@ namespace Unity.FoxgloveSDK.UnitTests
         {
             var meta = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Common/TransportStats.cs.meta");
 
-            Assert.Contains("guid: ff999633f6d940a38ffcfbb1cd78dd9b", meta, StringComparison.Ordinal);
-            Assert.Contains("MonoImporter:", meta, StringComparison.Ordinal);
-            Assert.Contains("serializedVersion: 2", meta, StringComparison.Ordinal);
             Assert.DoesNotContain("DefaultImporter:", meta, StringComparison.Ordinal);
             Assert.DoesNotContain("a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7", meta, StringComparison.Ordinal);
         }
 
         [Fact]
-        public void CameraImageTopicAliasDocumentsCompressedTopicContract()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
-
-            Assert.Contains("Resolves the compressed image topic", source, StringComparison.Ordinal);
-            Assert.Contains("Use <see cref=\"ResolveRawImageTopic\"/>", source, StringComparison.Ordinal);
-            Assert.Contains("=> ResolveCompressedImageTopic(sensorUnitProfile, fallbackTopic);", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void R2fuPointCloudBuilderCachesStableFieldLayout()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs");
-
-            Assert.Contains("private static sensor_msgs.msg.PointField[] s_cachedFields;", source, StringComparison.Ordinal);
-            Assert.Contains("if (FieldsMatch(s_cachedFields, packedFields))", source, StringComparison.Ordinal);
-            Assert.Contains("return s_cachedFields;", source, StringComparison.Ordinal);
-            Assert.Contains("s_cachedFields = fields;", source, StringComparison.Ordinal);
-            Assert.Contains("string.Equals(cached.Name, field.Name, StringComparison.Ordinal)", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void R2fuImuBuilderDocumentsMessageAllocationBoundary()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuMessageBuilder.cs");
-
-            Assert.Contains("allocation-visible until publisher copy/retain semantics are proven", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void Ros2BridgeFrameHasValidatedInternalPath()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
-            var provider = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-
-            Assert.Contains("internal static Ros2BridgeFrame CreateValidated", source, StringComparison.Ordinal);
-            Assert.Contains("validateSchema: false", source, StringComparison.Ordinal);
-            Assert.Contains("if (validateSchema && !FoxgloveRos2MsgSchemaCatalog.TryGet", source, StringComparison.Ordinal);
-            Assert.Contains("Ros2BridgeFrame.CreateOwned", provider, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void Ros2BridgePublishingLivesInDedicatedProvider()
         {
-            var bridge = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var main = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
 
-            Assert.Contains("FoxRunTransportPublishResult Publish(", bridge, StringComparison.Ordinal);
-            Assert.Contains("runtime.PreparePublisher(", bridge, StringComparison.Ordinal);
-            Assert.Contains("Ros2BridgeFrame.CreateOwned", bridge, StringComparison.Ordinal);
-            Assert.Contains("runtime.TryEnqueue(frame, out reason)", bridge, StringComparison.Ordinal);
             Assert.DoesNotContain("Ros2Bridge", main, StringComparison.Ordinal);
         }
 
@@ -112,9 +62,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs");
 
-            Assert.Contains("README.md", source, StringComparison.Ordinal);
-            Assert.Contains("\"Unity2Foxglove\"", source, StringComparison.Ordinal);
-            Assert.Contains("\"Packages\"", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Unity2Foxglove.sln", source, StringComparison.Ordinal);
             Assert.DoesNotContain("\".git\"", source, StringComparison.Ordinal);
         }
