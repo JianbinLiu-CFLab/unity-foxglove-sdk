@@ -126,7 +126,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Any(inv => inv.Expression.ToString() == "Debug.LogFormat"
                     && inv.ArgumentList.Arguments.Count == 5
                     && inv.ArgumentList.Arguments[0].ToString() == "LogType.Log"
-                    && inv.ArgumentList.Arguments[1].ToString() == "LogOption.NoStacktrace"));
+                    && inv.ArgumentList.Arguments[1].ToString() == "LogOption.NoStacktrace"
+                    && inv.ArgumentList.Arguments[2].ToString() == "null"
+                    && inv.ArgumentList.Arguments[3].ToString() == "\"{0}\""
+                    && inv.ArgumentList.Arguments[4].ToString() == "message ?? string.Empty"));
 
             var ensurePipelines = PcPipeFindMethod(pubRoot, "EnsureEncodePipelines");
             var ctors = ensurePipelines.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()

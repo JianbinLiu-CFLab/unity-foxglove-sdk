@@ -7441,25 +7441,25 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.ByteBufferPoolEvictionAndPreferredRetentionContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
-          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "sha256": "9dad9a5ae10707c614f49fb83fd2517ba5e427f7d8113c22dd649bd7bdbfe29c",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.PackedDataBuildersAndWorkerSlotWidthContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
-          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "sha256": "9dad9a5ae10707c614f49fb83fd2517ba5e427f7d8113c22dd649bd7bdbfe29c",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPipelineAndRateGateContractsTests.VirtualLidarSnapshotPoolingAndRepresentationContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPipelineAndRateGateContractsTests.cs",
-          "sha256": "bde2ec545c94282cf8c8470b5ebfabd7ce1a21c427fe1a27084fbaebd941e74b",
+          "sha256": "3bd2ada94f43b100f3c2f66d5fbb801c2e1970f0e011e85589f900c9d45f04db",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPipelineAndRateGateContractsTests.EncodeWorkerWarmSignalAndDropDiagnosticsContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPipelineAndRateGateContractsTests.cs",
-          "sha256": "bde2ec545c94282cf8c8470b5ebfabd7ce1a21c427fe1a27084fbaebd941e74b",
+          "sha256": "3bd2ada94f43b100f3c2f66d5fbb801c2e1970f0e011e85589f900c9d45f04db",
           "lane": "sdk-xunit"
         }
       ]
@@ -7636,19 +7636,19 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.ByteBufferPoolEvictionAndPreferredRetentionContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
-          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "sha256": "9dad9a5ae10707c614f49fb83fd2517ba5e427f7d8113c22dd649bd7bdbfe29c",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.PackedDataBuildersAndWorkerSlotWidthContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
-          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "sha256": "9dad9a5ae10707c614f49fb83fd2517ba5e427f7d8113c22dd649bd7bdbfe29c",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPipelineAndRateGateContractsTests.PointCloudRateGatesDiagnosticsAndDracoSidecarContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPipelineAndRateGateContractsTests.cs",
-          "sha256": "bde2ec545c94282cf8c8470b5ebfabd7ce1a21c427fe1a27084fbaebd941e74b",
+          "sha256": "3bd2ada94f43b100f3c2f66d5fbb801c2e1970f0e011e85589f900c9d45f04db",
           "lane": "sdk-xunit"
         }
       ]
@@ -12809,7 +12809,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudPoolAndPackingContractsTests.DracoNativeEncoderAndMsgPackContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs",
-          "sha256": "eae58e4d08219801e4beabd86d6d5e6079ca4d5b4061f77c84d5f6d57feb6a90",
+          "sha256": "9dad9a5ae10707c614f49fb83fd2517ba5e427f7d8113c22dd649bd7bdbfe29c",
           "lane": "sdk-xunit"
         }
       ]
