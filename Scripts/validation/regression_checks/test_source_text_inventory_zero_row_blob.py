@@ -12,8 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from Scripts.validation.regression_checks.test_source_text_inventory_review import (
-    SourceTextInventoryReviewTests,
+from Scripts.validation.regression_checks import (
+    test_source_text_inventory_review as _review_tests,
 )
 from Scripts.validation.source_text_inventory import main
 from Scripts.validation.source_text_inventory_ratchet_helpers import (
@@ -56,7 +56,7 @@ class SourceTextInventoryZeroRowBlobTests(unittest.TestCase):
             "missing-harness",
             "wrong-harness",
         )
-        helper = SourceTextInventoryReviewTests()
+        helper = _review_tests.SourceTextInventoryReviewTests()
         for case in cases:
             with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
                 root = helper._harness_replacement_fixture(directory)
