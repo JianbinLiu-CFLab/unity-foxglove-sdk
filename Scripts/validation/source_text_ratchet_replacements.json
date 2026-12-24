@@ -1545,15 +1545,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ReviewTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "b8617cbe923c39f675bd902c60f2cdb4f1a01b91145af1af2650fc432610c800",
-      "head_signature": "1c2341730d1d3e55c6192926fbde281ba8a81a584aa739166b6e184b3de59a09",
-      "reason": "Migrate redundant SDK video source checks with direct behavior evidence.",
-      "replacement": "Existing SDK video behavior tests covering the removed checks.",
+      "base_signature": "1c2341730d1d3e55c6192926fbde281ba8a81a584aa739166b6e184b3de59a09",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 32 Class C checks from Phase173093ReviewTests.cs to PointCloudReplayDescriptorAndRuntimeContractsTests (Roslyn AST with UNITY_5_3_OR_NEWER/UNITY_EDITOR defines, isolated Python AST with -I, and XDocument csproj XML) while retaining all 7 Class A checks and existing behavior_tests.",
+      "replacement": "PointCloudReplayDescriptorAndRuntimeContractsTests",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/OpenH264EncoderSidecarTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Sensors.OpenH264EncoderSidecarTests.OpenH264ArgumentsUseWindowsCommandLineEscaping",
-          "sha256": "b28570038daba8287bcc406c3dc31e704701d8f265016df5bef4d69620812e4b",
+          "sha256": "fd10e9a3afbfd1175edcb010eef2e8fffde418c4ef739956f6baa9ff621d7148",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudReplayDescriptorAndRuntimeContractsTests.PointCloudManagerReplayAndOpenH264ContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudReplayDescriptorAndRuntimeContractsTests.cs",
+          "sha256": "af4d66ab0fa059b13d512c0962cb5ede53d64b516735029f95580acc0a9f372c",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudReplayDescriptorAndRuntimeContractsTests.DescriptorSmokeNamingAndRuntimeSelectionContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudReplayDescriptorAndRuntimeContractsTests.cs",
+          "sha256": "af4d66ab0fa059b13d512c0962cb5ede53d64b516735029f95580acc0a9f372c",
           "lane": "sdk-xunit"
         }
       ]
@@ -1625,10 +1637,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ReviewTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "603bb8327841c115f6b25a18e139a5a9c4aa05169e1454e5ac13d7196c07fa52",
-      "head_signature": "cf14a905c7074c6038c5848a085fc4749843947cb4983dcfbc51cad95d63da05",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "cf14a905c7074c6038c5848a085fc4749843947cb4983dcfbc51cad95d63da05",
+      "head_signature": "0bd8fcd573ad3908a75ddf1977a32deedb7e40fc32681d27614de7f4bef0c88c",
+      "reason": "Update harness signature for Phase173093ReviewTests.cs after retiring 32 Class C checks in Plan 230-P32.",
+      "replacement": "PointCloudReplayDescriptorAndRuntimeContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
@@ -4083,25 +4095,39 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "3b8312bb2a247f8158b37c6b00fa57b0c13f4f4c0f07345c85512f6bfcbf65cd",
-      "head_signature": "b9a8251fd5447037fa0781ce7c57c93834601d9c784aa05332144280b139688f",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
+      "base_signature": "b9a8251fd5447037fa0781ce7c57c93834601d9c784aa05332144280b139688f",
+      "head_signature": "129ace8affb5d58f4093bb08c757629c2002ba15d471738846e762b15a16c76a",
+      "reason": "Migrate 30 Class C checks from RemoteGatewayPackageShapeTests.cs to RemoteGatewayBoundaryContractsTests (JsonDocument, isolated Python AST with -I, and Roslyn LockStatementSyntax) while retaining all 6 Class A checks, all 5 Class B checks, FindRepoRoot, and MethodBody (2 Class C IndexOf operands kept to avoid helper churn).",
+      "replacement": "RemoteGatewayBoundaryContractsTests",
+      "behavior_tests": [
         {
-          "base_signature": "8d01ad61426dafe3d3ed4ca48d3eb316c6d4983302745362eb22a952551bd0ac",
-          "head_signature": "8cee87dc1014b8a5ed9b804c9182b3de3d9f4709bf6aa7b6a53daafd48e17603"
+          "test": "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.RemoteGatewayAsmdefAndManifestContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBoundaryContractsTests.cs",
+          "sha256": "073ac5488692bd1e239d4fe6444cec934f578194ebcc871d703667b05d8cea76",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.BuildAndCloudAcceptanceScriptsContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBoundaryContractsTests.cs",
+          "sha256": "073ac5488692bd1e239d4fe6444cec934f578194ebcc871d703667b05d8cea76",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.ChannelRegistryLockingContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBoundaryContractsTests.cs",
+          "sha256": "073ac5488692bd1e239d4fe6444cec934f578194ebcc871d703667b05d8cea76",
+          "lane": "sdk-xunit"
         }
       ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs",
       "validation_flag": "",
-      "reason": "Plan 219 MCAP retirement (#904) deletes Phase119, Phase149A, Phase163_7, Phase163_9, Phase164_7 and Phase164_9 validations; this consumer's unresolved-receiver helper calls were bound to helpers in those files.",
-      "replacement": "Unchanged validation source; only the bound helper candidates from the retired files disappear.",
+      "reason": "Update harness signature for RemoteGatewayPackageShapeTests.cs after retiring 30 Class C checks in Plan 230-P32.",
+      "replacement": "RemoteGatewayBoundaryContractsTests",
       "class": "HARNESS",
-      "base_signature": "3437272b77ec5f9e14186fa0a1ec47216c037d8f6b6f0fcdaa2906407e2ea46d",
-      "head_signature": "8ad33b730968eb994f9e7f5bb1f0e0f25c36cff2e23b67532a2920222ee503d3"
+      "base_signature": "8ad33b730968eb994f9e7f5bb1f0e0f25c36cff2e23b67532a2920222ee503d3",
+      "head_signature": "73518e659e9984c4de8d97236f7adb7ea83d19acef2cd72041d46aafa5cbdfd9"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/ComponentMessagePack/ComponentPublisherSerializationBoundaryTests.cs",
@@ -4164,14 +4190,28 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/InspectorPublisherHardeningTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "f0e1bcd437612786a36d3473a43eff082223154df87e96eb97b791d317f2836f",
-      "head_signature": "a9d8a41ded57a0552bcf22ddc70a2e5a949b85e7b4556379ae74d0329867e8fc",
-      "reason": "Remove only checks implied by the retained mandatory validation assertions.",
-      "replacement": "Retained source checks pinned by reviewed predicate and reader scope.",
-      "retained_assertions": [
+      "base_signature": "a9d8a41ded57a0552bcf22ddc70a2e5a949b85e7b4556379ae74d0329867e8fc",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Migrate 34 Class C checks from InspectorPublisherHardeningTests.cs to InspectorPublisherHardeningContractsTests (Roslyn AST scoped to editor partial methods/fields) while retaining all 8 Class A checks and Phase14022MigratedConsolePhaseIsRemoved.",
+      "replacement": "InspectorPublisherHardeningContractsTests",
+      "behavior_tests": [
         {
-          "base_signature": "11c338185a60725917535f791b69b030c2702e3b85ce20d7b887960a112cbdd4",
-          "head_signature": "11c338185a60725917535f791b69b030c2702e3b85ce20d7b887960a112cbdd4"
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.InspectorPublisherHardeningContractsTests.CameraPublisherEditorAsyncAndBrowseContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InspectorPublisherHardeningContractsTests.cs",
+          "sha256": "32a707c3c38bdcf6d2c583d09f8ed042d1285b396fc4514c918089c134ac92aa",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.InspectorPublisherHardeningContractsTests.McapPreflightAndEvidenceEditorContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InspectorPublisherHardeningContractsTests.cs",
+          "sha256": "32a707c3c38bdcf6d2c583d09f8ed042d1285b396fc4514c918089c134ac92aa",
+          "lane": "sdk-xunit"
+        },
+        {
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.InspectorPublisherHardeningContractsTests.ManagerRootCaAndCameraInfoCacheContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InspectorPublisherHardeningContractsTests.cs",
+          "sha256": "32a707c3c38bdcf6d2c583d09f8ed042d1285b396fc4514c918089c134ac92aa",
+          "lane": "sdk-xunit"
         }
       ]
     },
@@ -4179,10 +4219,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/InspectorPublisherHardeningTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "559b6ceb1091cb789235feee475054722f04ed974c0df3768b84d4a2a881edda",
-      "head_signature": "470f972b5afa3a924a3a54a7b176e54030b13b115ba32b8d73da09bf318e7e8a",
-      "reason": "Plan 229G: bind exact test harness after closing all 329 remaining UNRESOLVED assertions across 25 files.",
-      "replacement": "Plan 229G structural/Roslyn AST contract suites."
+      "base_signature": "470f972b5afa3a924a3a54a7b176e54030b13b115ba32b8d73da09bf318e7e8a",
+      "head_signature": "8d02d8ae7c5e1b12008ed749df2f3a1dc1dd7fbf9185733999fc276759fd35ec",
+      "reason": "Update harness signature for InspectorPublisherHardeningTests.cs after retiring 34 Class C checks in Plan 230-P32.",
+      "replacement": "InspectorPublisherHardeningContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
@@ -12846,7 +12886,15 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.InteractiveSelectionTransactionAndCoordinatorContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.InspectorDiagnosticsAndFrozenSessionNoticeContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.AssemblyScannerFailClosedContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.BuildPreprocessOpenH264AndBatchSelectionContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.WorkstreamBEditorClosureContractsTests.BuildPreprocessOpenH264AndBatchSelectionContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.InspectorPublisherHardeningContractsTests.CameraPublisherEditorAsyncAndBrowseContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.InspectorPublisherHardeningContractsTests.McapPreflightAndEvidenceEditorContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.InspectorPublisherHardeningContractsTests.ManagerRootCaAndCameraInfoCacheContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.RemoteGatewayAsmdefAndManifestContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.BuildAndCloudAcceptanceScriptsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.ChannelRegistryLockingContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudReplayDescriptorAndRuntimeContractsTests.PointCloudManagerReplayAndOpenH264ContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudReplayDescriptorAndRuntimeContractsTests.DescriptorSmokeNamingAndRuntimeSelectionContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
