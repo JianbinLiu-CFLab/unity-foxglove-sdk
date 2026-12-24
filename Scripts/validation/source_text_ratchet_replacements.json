@@ -1547,8 +1547,8 @@
       "class": "C",
       "base_signature": "1c2341730d1d3e55c6192926fbde281ba8a81a584aa739166b6e184b3de59a09",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Migrate 32 Class C checks from Phase173093ReviewTests.cs to Phase173093ContractsTests (Roslyn AST with UNITY_5_3_OR_NEWER/UNITY_EDITOR defines, isolated Python AST with -I, and XDocument csproj XML) while retaining all 7 Class A checks and existing behavior_tests.",
-      "replacement": "Phase173093ContractsTests",
+      "reason": "Migrate 32 Class C checks from Phase173093ReviewTests.cs to PointCloudReplayDescriptorAndRuntimeContractsTests (Roslyn AST with UNITY_5_3_OR_NEWER/UNITY_EDITOR defines, isolated Python AST with -I, and XDocument csproj XML) while retaining all 7 Class A checks and existing behavior_tests.",
+      "replacement": "PointCloudReplayDescriptorAndRuntimeContractsTests",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/OpenH264EncoderSidecarTests.cs",
@@ -1557,15 +1557,15 @@
           "lane": "sdk-xunit"
         },
         {
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Phase173093ContractsTests.PointCloudManagerReplayAndOpenH264ContractsHold",
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ContractsTests.cs",
-          "sha256": "e21bf0421f502ffa2433175c3a6335ea17cfa513d9e877e782b42424514c62c1",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudReplayDescriptorAndRuntimeContractsTests.PointCloudManagerReplayAndOpenH264ContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudReplayDescriptorAndRuntimeContractsTests.cs",
+          "sha256": "af4d66ab0fa059b13d512c0962cb5ede53d64b516735029f95580acc0a9f372c",
           "lane": "sdk-xunit"
         },
         {
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Phase173093ContractsTests.DescriptorSmokeNamingAndRuntimeSelectionContractsHold",
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ContractsTests.cs",
-          "sha256": "e21bf0421f502ffa2433175c3a6335ea17cfa513d9e877e782b42424514c62c1",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudReplayDescriptorAndRuntimeContractsTests.DescriptorSmokeNamingAndRuntimeSelectionContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudReplayDescriptorAndRuntimeContractsTests.cs",
+          "sha256": "af4d66ab0fa059b13d512c0962cb5ede53d64b516735029f95580acc0a9f372c",
           "lane": "sdk-xunit"
         }
       ]
@@ -1640,7 +1640,7 @@
       "base_signature": "cf14a905c7074c6038c5848a085fc4749843947cb4983dcfbc51cad95d63da05",
       "head_signature": "0bd8fcd573ad3908a75ddf1977a32deedb7e40fc32681d27614de7f4bef0c88c",
       "reason": "Update harness signature for Phase173093ReviewTests.cs after retiring 32 Class C checks in Plan 230-P32.",
-      "replacement": "Phase173093ContractsTests"
+      "replacement": "PointCloudReplayDescriptorAndRuntimeContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
@@ -12893,8 +12893,8 @@
       "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.RemoteGatewayAsmdefAndManifestContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.BuildAndCloudAcceptanceScriptsContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.ChannelRegistryLockingContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.Phase173093ContractsTests.PointCloudManagerReplayAndOpenH264ContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.Phase173093ContractsTests.DescriptorSmokeNamingAndRuntimeSelectionContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudReplayDescriptorAndRuntimeContractsTests.PointCloudManagerReplayAndOpenH264ContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.PointCloudReplayDescriptorAndRuntimeContractsTests.DescriptorSmokeNamingAndRuntimeSelectionContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
