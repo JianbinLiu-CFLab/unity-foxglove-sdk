@@ -89,6 +89,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var chunkRoot = ReviewBridgeParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapChunkReader.cs");
             var enumerateRaw = ReviewBridgeFindMethod(chunkRoot, "EnumerateRawRecords");
+            foreach (var caller in new[] { "EnumerateMessages", "EnumeratePrivateRecords" })
+            {
+                Assert.True(ReviewBridgeFindMethod(chunkRoot, caller).DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Any(inv => inv.Expression.ToString() == "EnumerateRawRecords"));
+            }
             foreach (var message in new[]
                      {
                          "Chunk inner record is truncated.",
@@ -97,7 +103,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                          "Chunk inner record content is truncated."
                      })
             {
-                var matches = enumerateRaw.DescendantNodes().OfType<ThrowStatementSyntax>().Count(t =>
+                var scopedMatches = enumerateRaw.DescendantNodes().OfType<ThrowStatementSyntax>().Count(t =>
                     t.Expression is ObjectCreationExpressionSyntax oc
                     && oc.Type.ToString() == "InvalidDataException"
                     && oc.ArgumentList != null
@@ -105,7 +111,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && oc.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
                     && lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && lit.Token.ValueText == message);
-                Assert.Equal(1, matches);
+                Assert.Equal(1, scopedMatches);
+                var fileMatches = chunkRoot.DescendantNodes().OfType<LiteralExpressionSyntax>().Count(lit =>
+                    lit.IsKind(SyntaxKind.StringLiteralExpression)
+                    && lit.Token.ValueText == message);
+                Assert.Equal(1, fileMatches);
             }
 
             var smokeRoot = ReviewBridgeParse("Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");

@@ -12707,7 +12707,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReviewBridgeAndOwnershipContractsTests.ProviderOwnershipAngularVelocityManifestAndImageContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReviewBridgeAndOwnershipContractsTests.cs",
-          "sha256": "319dd593d30214d8a60aed709d98991f06b8e7c11b4c30513f54da83b72b89fb",
+          "sha256": "fdcaf911e3b30bf70067d0e06ed45743f3fac22b1a0704ce7a41d31c703c525c",
           "lane": "sdk-xunit"
         }
       ]
@@ -12724,7 +12724,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReviewBridgeAndOwnershipContractsTests.SkeletonChunkReaderAndTelemetryConditionalContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReviewBridgeAndOwnershipContractsTests.cs",
-          "sha256": "319dd593d30214d8a60aed709d98991f06b8e7c11b4c30513f54da83b72b89fb",
+          "sha256": "fdcaf911e3b30bf70067d0e06ed45743f3fac22b1a0704ce7a41d31c703c525c",
           "lane": "sdk-xunit"
         }
       ]
@@ -12750,7 +12750,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReviewBridgeAndOwnershipContractsTests.BridgeCameraInfoAndProviderSessionContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReviewBridgeAndOwnershipContractsTests.cs",
-          "sha256": "319dd593d30214d8a60aed709d98991f06b8e7c11b4c30513f54da83b72b89fb",
+          "sha256": "fdcaf911e3b30bf70067d0e06ed45743f3fac22b1a0704ce7a41d31c703c525c",
           "lane": "sdk-xunit"
         }
       ]
