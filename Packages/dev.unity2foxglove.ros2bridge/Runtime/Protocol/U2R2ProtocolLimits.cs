@@ -139,7 +139,8 @@ namespace Unity2Foxglove.Ros2Bridge.Protocol
                     ["maxContracts"] = 64,
                     ["maxOutstandingRequests"] = 8,
                     ["maxReplayEntries"] = 16,
-                    ["maxReplayBytes"] = 4 * 1024 * 1024,
+                    ["maxReplayBytes"] = checked(
+                        maximumFrame + fixedFrameBytes + maxHeaderBytes),
                     ["maxTombstones"] = 32,
                     ["fixedFrameBytes"] = fixedFrameBytes,
                     ["maxHeaderBytes"] = maxHeaderBytes,

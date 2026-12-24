@@ -8,7 +8,6 @@
 
 using System;
 using Unity.FoxgloveSDK.Util;
-using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_2020_3_OR_NEWER
 using Unity.Profiling;
@@ -21,7 +20,7 @@ namespace Unity.FoxgloveSDK.Components
     /// Handles manager resolution, FPS throttling, frame ID sanitization,
     /// encoding override policy, and publish helpers.
     /// </summary>
-    public abstract class FoxglovePublisherBase : MonoBehaviour
+    public abstract partial class FoxglovePublisherBase : MonoBehaviour
     {
 #if UNITY_2020_3_OR_NEWER
         private static readonly ProfilerMarker PublisherTickMarker = new ProfilerMarker("FoxglovePublisher.Tick");
@@ -85,27 +84,6 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         /// <summary>
-        /// True when this publisher can serialize JSON-compatible Foxglove messages.
-        /// </summary>
-        public virtual bool SupportsJsonEncoding => true;
-
-        /// <summary>
-        /// True when this publisher can serialize protobuf payload bytes.
-        /// </summary>
-        public virtual bool SupportsProtobufEncoding => false;
-
-        /// <summary>
-        /// True when this publisher can serialize pre-encoded MessagePack payload bytes.
-        /// </summary>
-        public virtual bool SupportsMsgPackEncoding => false;
-
-        /// <summary>
-        /// Return true when a fallback is the intentional product encoding for
-        /// this publisher mode and should not be surfaced as a warning.
-        /// </summary>
-        protected virtual bool IsExpectedEncodingFallback(PublisherEncodingResolution resolution) => false;
-
-        /// <summary>
         /// Resolved effective encoding for this publisher.
         /// Reads global default, override permission, publisher override, and capabilities.
         /// This property resolves on each access; cache the value locally before
@@ -120,57 +98,8 @@ namespace Unity.FoxgloveSDK.Components
         /// </summary>
         public PublisherEncodingResolution EncodingResolution => ResolvePublisherEncoding();
 
-        /// <summary>
-        /// Publisher override selected in the Inspector.
-        /// </summary>
-        public PublisherEncodingOverride EncodingOverride => _encodingOverride;
-
-        /// <summary>
-        /// Configured Foxglove topic for this publisher.
-        /// </summary>
-        public string Topic => _topic;
-
-        /// <summary>
-        /// True when the configured topic can be advertised to Foxglove.
-        /// </summary>
-        public bool HasValidTopic => HasValidPublisherTopic(_topic);
-
-        /// <summary>
-        /// Return whether a publisher topic is valid for channel registration.
-        /// </summary>
-        public static bool HasValidPublisherTopic(string topic)
-            => !string.IsNullOrWhiteSpace(topic);
-
-        /// <summary>
-        /// Source used to resolve this publisher's effective publish rate.
-        /// </summary>
-        public PublisherRateSource PublishRateSource => _publishRateSource;
-
-        /// <summary>
-        /// Publisher-local publish rate used when local override is selected
-        /// or when no manager is available.
-        /// </summary>
-        public float LocalPublishRateHz => _publishRateHz;
-
-        /// <summary>
-        /// Resolved publish rate after applying manager default and local
-        /// override policy.
-        /// </summary>
-        public float EffectivePublishRateHz => ResolvePublishRateHz();
-
-        /// <summary>
-        /// Manager explicitly assigned to this publisher, if any.
-        /// </summary>
-        public FoxgloveManager ConfiguredManager => _manager;
-
         protected bool IsReplaySuppressed =>
             _replaySuppressed || _manager?.SuppressLivePublishersForReplay == true;
-
-        internal FoxgloveManager ResolveManagerForComponentSession()
-        {
-            ResolveManager();
-            return _manager;
-        }
 
         /// <summary>
         /// Human-readable capability summary for custom Inspectors.
@@ -225,33 +154,6 @@ namespace Unity.FoxgloveSDK.Components
             InvalidateSupportedEncodingSummaryCache();
         }
 
-        protected void ResolveManager()
-        {
-            if (_manager != null)
-            {
-                _managerWasResolved = true;
-                return;
-            }
-
-            var managers = FindObjectsByType<FoxgloveManager>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            _manager = ResolveManagerFromCandidates(managers);
-            if (_manager != null)
-            {
-                _managerWasResolved = true;
-                _warnedManagerMissing = false;
-                return;
-            }
-
-            if (_manager == null && _warnIfManagerMissing && !_warnedManagerMissing)
-            {
-                var hasAmbiguousManagers = managers.Length > 1;
-                Debug.LogWarning(hasAmbiguousManagers
-                    ? $"[Foxglove] {GetType().Name}: Multiple FoxgloveManager instances found; assign Manager explicitly."
-                    : $"[Foxglove] {GetType().Name}: No FoxgloveManager found in scene.");
-                _warnedManagerMissing = true;
-            }
-        }
-
         protected bool EnsureManagerAvailable()
         {
             if (_manager != null)
@@ -270,40 +172,6 @@ namespace Unity.FoxgloveSDK.Components
             _nextManagerResolveTime = now + 1.0;
             ResolveManager();
             return _manager != null;
-        }
-
-        private FoxgloveManager ResolveManagerFromCandidates(FoxgloveManager[] managers)
-        {
-            if (managers == null || managers.Length == 0)
-            {
-                return null;
-            }
-
-            var publisherScene = gameObject.scene;
-            FoxgloveManager sameSceneManager = null;
-            var sameSceneCount = 0;
-            foreach (var candidate in managers)
-            {
-                if (candidate == null)
-                {
-                    continue;
-                }
-
-                if (publisherScene.IsValid()
-                    && candidate.gameObject.scene.IsValid()
-                    && candidate.gameObject.scene.handle == publisherScene.handle)
-                {
-                    sameSceneManager = candidate;
-                    sameSceneCount++;
-                }
-            }
-
-            if (sameSceneCount == 1)
-            {
-                return sameSceneManager;
-            }
-
-            return managers.Length == 1 ? managers[0] : null;
         }
 
         /// <summary>True if enough time has elapsed since last publish.</summary>
@@ -362,69 +230,6 @@ namespace Unity.FoxgloveSDK.Components
             return sanitized.Contains(' ') ? sanitized.Replace(' ', '_') : sanitized;
         }
 
-        /// <summary>
-        /// Return whether this publisher should prepare payload data for its effective encoding.
-        /// </summary>
-        protected bool ShouldPreparePublishPayload()
-        {
-            if (IsReplaySuppressed)
-                return false;
-            return TryPreparePublishPayload(out _);
-        }
-
-        /// <summary>
-        /// Return whether this publisher should prepare payload data for the web
-        /// socket output path using a pre-resolved encoding and return it to
-        /// callers that need to reuse the same resolution.
-        /// </summary>
-        protected bool TryPreparePublishPayload(out PublisherEncodingResolution resolution)
-        {
-            resolution = default;
-            if (IsReplaySuppressed || !EnsureManagerAvailable())
-                return false;
-
-            resolution = ResolvePublisherEncoding();
-            return ShouldPreparePublishPayload(resolution, resolution.Effective);
-        }
-
-        /// <summary>
-        /// Return whether any enabled output path needs this publisher to
-        /// prepare payload data.
-        /// </summary>
-        protected bool ShouldPrepareAnyPublishPayload(
-            out PublisherEncodingResolution encodingResolution)
-        {
-            return ShouldPrepareAnyPublishPayload(
-                out _,
-                out _,
-                out encodingResolution);
-        }
-
-        /// <summary>
-        /// Return whether this publisher should prepare payload data for any output path and
-        /// return which paths are actually enabled, as well as the resolved output resolutions.
-        /// </summary>
-        protected bool ShouldPrepareAnyPublishPayload(
-            out bool shouldPrepareWebSocket,
-            out bool shouldPrepareOrdinaryTransport,
-            out PublisherEncodingResolution encodingResolution)
-        {
-            shouldPrepareWebSocket = TryPreparePublishPayload(out encodingResolution);
-            shouldPrepareOrdinaryTransport =
-                ShouldPrepareOrdinaryTransportPayload();
-            return shouldPrepareWebSocket
-                   || shouldPrepareOrdinaryTransport;
-        }
-
-        /// <summary>
-        /// Return whether this publisher should prepare payload data for an attempted encoding.
-        /// </summary>
-        protected bool ShouldPreparePublishPayload(PublisherEffectiveEncoding effectiveEncoding)
-        {
-            var resolution = ResolvePublisherEncoding();
-            return ShouldPreparePublishPayload(resolution, effectiveEncoding);
-        }
-
         private bool ShouldPreparePublishPayload(
             PublisherEncodingResolution resolution,
             PublisherEffectiveEncoding attemptedEncoding)
@@ -460,14 +265,6 @@ namespace Unity.FoxgloveSDK.Components
             if (!EnsureManagerAvailable()) return false;
             if (!ValidateConfiguredTopic("Provider publish")) return false;
             return _manager.HasOrdinaryTransportDemand;
-        }
-
-        /// <summary>
-        /// Return whether any enabled output path needs this publisher to prepare payload data.
-        /// </summary>
-        protected bool ShouldPrepareAnyPublishPayload()
-        {
-            return ShouldPrepareAnyPublishPayload(out _);
         }
 
         /// <summary>Publish a message through the manager. Safe no-op if manager is null.</summary>
@@ -620,36 +417,6 @@ namespace Unity.FoxgloveSDK.Components
             return _ordinaryTransportPublisherId;
         }
 
-        [NonSerialized] private bool _capturingComponentSessionEncoding;
-
-        protected virtual PublisherEncodingResolution ResolvePublisherEncoding()
-        {
-            if (!_capturingComponentSessionEncoding
-                && _manager != null
-                && _manager.TryGetActiveComponentPublisherSessionEntry(this, out var frozen))
-            {
-                return new PublisherEncodingResolution(
-                    frozen.RequestedEncoding,
-                    frozen.EffectiveEncoding,
-                    fellBack: false);
-            }
-
-            return ResolvePublisherEncodingFromConfiguration();
-        }
-
-        internal PublisherEncodingResolution ResolveComponentSessionEncoding()
-        {
-            _capturingComponentSessionEncoding = true;
-            try
-            {
-                return ResolvePublisherEncoding();
-            }
-            finally
-            {
-                _capturingComponentSessionEncoding = false;
-            }
-        }
-
         private PublisherEncodingResolution ResolvePublisherEncodingFromConfiguration()
         {
             var managerDefault = _manager != null ? _manager.DefaultPublisherEncoding : GlobalEncoding.Json;
@@ -661,71 +428,6 @@ namespace Unity.FoxgloveSDK.Components
                 SupportsJsonEncoding,
                 SupportsProtobufEncoding,
                 SupportsMsgPackEncoding);
-        }
-
-        private float ResolvePublishRateHz()
-        {
-            var manager = _manager;
-#if UNITY_EDITOR
-            if (manager == null && !Application.isPlaying)
-                manager = FindAnyObjectByType<FoxgloveManager>();
-#endif
-
-            return PublisherRatePolicy.Resolve(
-                _publishRateSource,
-                manager != null ? manager.DefaultPublishRateHz : _publishRateHz,
-                _publishRateHz,
-                manager != null);
-        }
-
-        private float ResolveCachedPublishRateHz()
-        {
-            var manager = _manager;
-#if UNITY_EDITOR
-            if (manager == null && !Application.isPlaying)
-                manager = FindAnyObjectByType<FoxgloveManager>();
-#endif
-            var hasManager = manager != null;
-            var managerRateHz = hasManager ? manager.DefaultPublishRateHz : _publishRateHz;
-
-            if (!_publishRateCacheValid
-                || _cachedPublishRateSource != _publishRateSource
-                || _cachedLocalPublishRateHz != _publishRateHz
-                || _cachedManagerPublishRateHz != managerRateHz
-                || _cachedPublishRateHasManager != hasManager)
-            {
-                _cachedPublishRateHz = PublisherRatePolicy.Resolve(
-                    _publishRateSource,
-                    managerRateHz,
-                    _publishRateHz,
-                    hasManager);
-                _cachedPublishRateSource = _publishRateSource;
-                _cachedLocalPublishRateHz = _publishRateHz;
-                _cachedManagerPublishRateHz = managerRateHz;
-                _cachedPublishRateHasManager = hasManager;
-                _publishRateCacheValid = true;
-            }
-
-            return _cachedPublishRateHz;
-        }
-
-        private void InvalidatePublishRateCache()
-        {
-            _publishRateCacheValid = false;
-        }
-
-        private void InvalidateSupportedEncodingSummaryCache()
-        {
-            _supportedEncodingSummaryCache = null;
-        }
-
-        private string BuildSupportedEncodingSummary()
-        {
-            var labels = new List<string>(4);
-            if (SupportsJsonEncoding) labels.Add("JSON");
-            if (SupportsProtobufEncoding) labels.Add("Protobuf");
-            if (SupportsMsgPackEncoding) labels.Add("MsgPack");
-            return labels.Count == 0 ? "none" : string.Join(", ", labels);
         }
 
         private void WarnIfEncodingFallback(PublisherEncodingResolution resolution)

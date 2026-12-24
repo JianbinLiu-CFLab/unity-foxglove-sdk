@@ -267,6 +267,9 @@ namespace Unity.FoxgloveSDK.Components
         public bool FollowsGameTime { get; set; }
         internal BoundaryRuntime Runtime => _runtime;
         public int JsonPublishCalls { get; private set; }
+        internal bool HasWebSocketDemandForTest { get; set; } = true;
+        internal List<string> PublishedEncodingsForTest { get; } = new List<string>();
+        internal FoxRunOrdinaryTransportFanoutResult OrdinaryTransportResultForTest { get; set; }
         public GlobalEncoding DefaultPublisherEncoding { get; set; } = GlobalEncoding.Json;
         public bool AllowPublisherOverride { get; set; } = true;
         public float DefaultPublishRateHz { get; set; } = 10f;
@@ -279,7 +282,7 @@ namespace Unity.FoxgloveSDK.Components
         internal bool TryPrepareMsgPackPublish(string topic, out uint channelId, bool requireDemand)
         {
             channelId = 1U;
-            return true;
+            return HasWebSocketDemandForTest || !requireDemand;
         }
 
         internal bool TryPrepareMsgPackPublish(
@@ -296,14 +299,21 @@ namespace Unity.FoxgloveSDK.Components
             bool requireDemand)
         {
             channelId = 1U;
-            return true;
+            return HasWebSocketDemandForTest || !requireDemand;
         }
 
-        public void PublishJson<T>(string topic, string schemaName, T payload, ulong logTimeNs) => JsonPublishCalls++;
-        public void PublishProto<T>(string topic, string schemaName, T payload, ulong logTimeNs) { }
+        public void PublishJson<T>(string topic, string schemaName, T payload, ulong logTimeNs)
+        {
+            JsonPublishCalls++;
+            PublishedEncodingsForTest.Add("json");
+        }
+
+        public void PublishProto<T>(string topic, string schemaName, T payload, ulong logTimeNs)
+            => PublishedEncodingsForTest.Add("protobuf");
         public void PublishFoxRunJsonBytes(string topic, string schemaName, byte[] payload, ulong logTimeNs) { }
         public void PublishFoxRunMessagePackBytes(string topic, byte[] payload, ulong logTimeNs) { }
-        internal void PublishMsgPack(string topic, byte[] payload, ulong logTimeNs) { }
+        internal void PublishMsgPack(string topic, byte[] payload, ulong logTimeNs)
+            => PublishedEncodingsForTest.Add("msgpack");
         internal void PublishMsgPack(FoxglovePublisherBase publisher, byte[] payload, ulong logTimeNs)
             => PublishMsgPack(publisher?.Topic, payload, logTimeNs);
 
@@ -311,7 +321,7 @@ namespace Unity.FoxgloveSDK.Components
             in FoxRunOrdinaryPayloadRequest request)
         {
             OrdinaryTransportPublishCalls++;
-            return default;
+            return OrdinaryTransportResultForTest;
         }
 
         public bool TryPrepareFoxRunMessagePackRecording(

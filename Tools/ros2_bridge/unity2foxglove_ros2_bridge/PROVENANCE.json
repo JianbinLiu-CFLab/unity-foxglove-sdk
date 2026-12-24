@@ -191,7 +191,7 @@
         },
         {
           "path": "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/u2r2_protocol_authority/LimitsAndResources.inl",
-          "sha256": "40e9d2336c06a15df0921e8cd9cf1fd75bc77d096ae1997fec8bb6802577682a",
+          "sha256": "16e76a8503534e469a9e60ea92db7cca5b69306cbcaa0139b017b6f4cff2bb1a",
           "movedRange": {
             "startLine": 508,
             "endLine": 1117
@@ -199,7 +199,7 @@
         },
         {
           "path": "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/u2r2_protocol_authority/RequestReplay.inl",
-          "sha256": "22cd12e07e38bddec80a5f8dfebac54e51590b39c241d905b09c81c3e2a1b383",
+          "sha256": "49d0616ce4253be83f931b1404a825a7be11c37d864ef58a8ed0eb782d40073d",
           "movedRange": {
             "startLine": 1895,
             "endLine": 2474
@@ -282,7 +282,7 @@
   "implementations": [
     {
       "path": "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/U2R2_PROTOCOL.md",
-      "sha256": "8a8d6c575d97425c7741bf186d1f959b7837e45f6dd4017611d3bf6082bf0f63",
+      "sha256": "32c08ca47d861339041b2058aa36be8295c9180cb0df040a0e4d017d9bec6bd5",
       "classification": "original",
       "influence": "Original package-facing protocol, limits, compatibility, and clean-room documentation."
     },
@@ -309,7 +309,7 @@
     },
     {
       "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2ProtocolLimits.cs",
-      "sha256": "66b64a1531ac580352122c6b9cbb866ad61a8394c6600d349969674a8b32c671",
+      "sha256": "5ade991641109fea1dca91a6a350d8567739c5226aade5485d201665cad5da56",
       "classification": "original",
       "influence": "Original immutable C# protocol limit snapshot.",
       "introducedIn": "3f1b47e973713bf77fe149d04472f4a8ecbe8b71"
@@ -452,7 +452,7 @@
     },
     {
       "path": "Tools/ros2_bridge/unity2foxglove_ros2_bridge/U2R2_PROTOCOL.md",
-      "sha256": "9e092034898fdffbe920762686c0ea3590e5322075436cf050418e67d92b3335",
+      "sha256": "868a8a95162df67772c65be225b238a9f4c5b570fe138207a9a06c71e1ab6d3c",
       "classification": "original",
       "influence": "Original sidecar protocol, limits, compatibility, and clean-room documentation."
     },
@@ -465,7 +465,7 @@
     },
     {
       "path": "Tools/ros2_bridge/unity2foxglove_ros2_bridge/include/unity2foxglove_ros2_bridge/u2r2_protocol_authority.hpp",
-      "sha256": "1008c2171fb6a866008846ac21d9c7136a28c901ff5ccbe79e6e65a065fba46a",
+      "sha256": "283b216fd1bda1977cd610b4f61c4fb9c63374e6747f0848dbb0edc47a3e7d5a",
       "classification": "original",
       "influence": "Original C++ replay, ordering, queue, limit, and contract authority declarations.",
       "introducedIn": "3f1b47e973713bf77fe149d04472f4a8ecbe8b71"
@@ -486,7 +486,7 @@
     },
     {
       "path": "Tools/ros2_bridge/unity2foxglove_ros2_bridge/test/fixtures/u2r2_protocol_vectors.json",
-      "sha256": "7520a612dad43ad646c9afe320d9a6e6f9d4033a2bd4751f560fb9da1c206f72",
+      "sha256": "c6a3e569165b38dad9cbca0318609bb199037dd12a1f4267d70f3036b56d1613",
       "classification": "original",
       "influence": "Original shared v1 compatibility and v2 byte/state authority fixture."
     },
