@@ -590,7 +590,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 if (_node != null && _publishers.TryGetValue(topic, out publisher) && publisher != null)
                     return true;
 
-                if (_node != null || _publishers.Count > 0 || _tfAnchorPublisher != null)
+                // A node that still has publishers is in use: the raw and the deskewed topic share it.
+                if (_publishers.Count == 0 && (_node != null || _tfAnchorPublisher != null))
                 {
                     CleanupRos2();
                     if (!CleanupComplete)
