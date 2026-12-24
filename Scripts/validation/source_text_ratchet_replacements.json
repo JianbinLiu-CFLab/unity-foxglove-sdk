@@ -4103,19 +4103,19 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.RemoteGatewayAsmdefAndManifestContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBoundaryContractsTests.cs",
-          "sha256": "d8c01159f5b418d8f5852abba47480d4541d62c4d542a625dad794578aa5f60e",
+          "sha256": "073ac5488692bd1e239d4fe6444cec934f578194ebcc871d703667b05d8cea76",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.BuildAndCloudAcceptanceScriptsContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBoundaryContractsTests.cs",
-          "sha256": "d8c01159f5b418d8f5852abba47480d4541d62c4d542a625dad794578aa5f60e",
+          "sha256": "073ac5488692bd1e239d4fe6444cec934f578194ebcc871d703667b05d8cea76",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBoundaryContractsTests.ChannelRegistryLockingContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBoundaryContractsTests.cs",
-          "sha256": "d8c01159f5b418d8f5852abba47480d4541d62c4d542a625dad794578aa5f60e",
+          "sha256": "073ac5488692bd1e239d4fe6444cec934f578194ebcc871d703667b05d8cea76",
           "lane": "sdk-xunit"
         }
       ]
@@ -4198,19 +4198,19 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.InspectorPublisherHardeningContractsTests.CameraPublisherEditorAsyncAndBrowseContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InspectorPublisherHardeningContractsTests.cs",
-          "sha256": "d479b904e7ae1a82d174438f5c77489e019421872be9a07664187c73b3a13042",
+          "sha256": "32a707c3c38bdcf6d2c583d09f8ed042d1285b396fc4514c918089c134ac92aa",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.InspectorPublisherHardeningContractsTests.McapPreflightAndEvidenceEditorContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InspectorPublisherHardeningContractsTests.cs",
-          "sha256": "d479b904e7ae1a82d174438f5c77489e019421872be9a07664187c73b3a13042",
+          "sha256": "32a707c3c38bdcf6d2c583d09f8ed042d1285b396fc4514c918089c134ac92aa",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.InspectorPublisherHardeningContractsTests.ManagerRootCaAndCameraInfoCacheContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/InspectorPublisherHardeningContractsTests.cs",
-          "sha256": "d479b904e7ae1a82d174438f5c77489e019421872be9a07664187c73b3a13042",
+          "sha256": "32a707c3c38bdcf6d2c583d09f8ed042d1285b396fc4514c918089c134ac92aa",
           "lane": "sdk-xunit"
         }
       ]

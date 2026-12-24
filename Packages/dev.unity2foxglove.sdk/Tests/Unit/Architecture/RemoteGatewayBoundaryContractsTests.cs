@@ -61,51 +61,82 @@ import ast, pathlib, sys
 repo = pathlib.Path(sys.argv[1])
 
 def parse(rel):
-    src = (repo / rel).read_text(encoding='utf-8')
-    return src, ast.parse(src)
+    return ast.parse((repo / rel).read_text(encoding='utf-8'))
 
 def find_fn(tree, name):
     return next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name)
 
-def top_assigns(tree):
+def top_assign_nodes(tree):
     out = {}
     for n in tree.body:
-        if isinstance(n, ast.Assign) and len(n.targets) == 1:
-            out[ast.unparse(n.targets[0])] = ast.unparse(n.value)
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
+            out[n.targets[0].id] = n.value
     return out
 
-b_src, b_tree = parse('Scripts/remotegateway/build_foxglove_c_win64.py')
-b_top = top_assigns(b_tree)
-assert 'build/remotegateway' in b_top.get('STAGING_RELATIVE', ''), b_top
-assert 'Runtime/Plugins/Windows/x86_64' in b_src.replace('\\', '/')
+def const_str(node):
+    return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
+
+def str_constants(node):
+    return [n.value for n in ast.walk(node) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+
+def is_call(node, name):
+    return isinstance(node, ast.Call) and ast.unparse(node.func) == name
+
+b_tree = parse('Scripts/remotegateway/build_foxglove_c_win64.py')
+b_top = top_assign_nodes(b_tree)
+assert 'build/remotegateway' in (const_str(b_top.get('STAGING_RELATIVE')) or ''), b_top
+assert 'Runtime/Plugins/Windows/x86_64' in (const_str(b_top.get('PACKAGE_PLUGIN_RELATIVE')) or '').replace('\\', '/')
 b_env = find_fn(b_tree, 'build_environment')
-b_env_assigns = {ast.unparse(n.targets[0]): ast.unparse(n.value) for n in ast.walk(b_env) if isinstance(n, ast.Assign) and len(n.targets) == 1}
+b_env_assigns = {ast.unparse(n.targets[0]): n.value for n in ast.walk(b_env) if isinstance(n, ast.Assign) and len(n.targets) == 1}
 assert ""env['CARGO_TARGET_DIR']"" in b_env_assigns
-assert b_env_assigns.get(""env['AWS_LC_SYS_PREBUILT_NASM']"") == ""'1'""
-assert b_env_assigns.get(""env['RUSTFLAGS']"") == ""'-C target-feature=+crt-static'""
-b_args = ast.get_source_segment(b_src, find_fn(b_tree, 'parse_args'))
-assert '--update-package-manifest' in b_args
+assert const_str(b_env_assigns.get(""env['AWS_LC_SYS_PREBUILT_NASM']"")) == '1'
+assert const_str(b_env_assigns.get(""env['RUSTFLAGS']"")) == '-C target-feature=+crt-static'
+b_parse_args = find_fn(b_tree, 'parse_args')
+assert any(
+    is_call(n, 'parser.add_argument') and n.args and const_str(n.args[0]) == '--update-package-manifest'
+    for n in ast.walk(b_parse_args)
+)
 b_doc = (ast.get_docstring(b_tree) or '').lower()
 assert 'committed package' in b_doc
 assert 'trust anchor' in b_doc
 
-c_src, c_tree = parse('Scripts/remotegateway/run_cloud_acceptance.py')
-c_top = top_assigns(c_tree)
-assert c_top.get('TOKEN_ENV') == ""'FOXGLOVE_DEVICE_TOKEN'""
-assert 'build_foxglove_c_win64.py' in c_top.get('BUILD_SCRIPT', '')
-assert 'Remote gateway started. Publishing to Foxglove Cloud.' in c_top.get('EXPECTED_START_LOG', '')
-assert 'ClientPublish' in c_top.get('UNSUPPORTED_V1', '')
-c_build = ast.get_source_segment(c_src, find_fn(c_tree, 'build_and_copy_native'))
-assert '--copy-to-package' in c_build
+c_tree = parse('Scripts/remotegateway/run_cloud_acceptance.py')
+c_top = top_assign_nodes(c_tree)
+assert const_str(c_top.get('TOKEN_ENV')) == 'FOXGLOVE_DEVICE_TOKEN'
+assert 'build_foxglove_c_win64.py' in str_constants(c_top['BUILD_SCRIPT'])
+assert 'Remote gateway started. Publishing to Foxglove Cloud.' in (const_str(c_top.get('EXPECTED_START_LOG')) or '')
+assert 'ClientPublish' in (const_str(c_top.get('UNSUPPORTED_V1')) or '')
+c_build = find_fn(c_tree, 'build_and_copy_native')
+c_sub_runs = [n for n in ast.walk(c_build) if is_call(n, 'subprocess.run')]
+assert any(
+    n.args
+    and isinstance(n.args[0], ast.List)
+    and any(const_str(e) == '--copy-to-package' for e in n.args[0].elts)
+    and any(is_call(e, 'str') and len(e.args) == 1 and isinstance(e.args[0], ast.Name) and e.args[0].id == 'BUILD_SCRIPT' for e in n.args[0].elts)
+    for n in c_sub_runs
+)
 c_ensure = find_fn(c_tree, 'ensure_native_artifact')
-assert any(isinstance(n, ast.Call) and ast.unparse(n.func) == 'read_committed_manifest' for n in ast.walk(c_ensure))
+assert any(is_call(n, 'read_committed_manifest') for n in ast.walk(c_ensure))
 assert 'staged' in (ast.get_docstring(c_ensure) or '').lower()
 c_main = find_fn(c_tree, 'main')
-c_main_seg = ast.get_source_segment(c_src, c_main)
-assert '-projectPath' in c_main_seg
-assert any(isinstance(n, ast.Call) and ast.unparse(n.func) == 'subprocess.Popen' for n in ast.walk(c_main))
-c_find = ast.get_source_segment(c_src, find_fn(c_tree, 'find_unity_exe'))
-assert 'Unity.exe' in c_find
+c_cmd_assigns = [
+    n.value for n in ast.walk(c_main)
+    if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and n.targets[0].id == 'command'
+]
+assert any(
+    isinstance(v, ast.BinOp) and isinstance(v.op, ast.Add) and isinstance(v.left, ast.List)
+    and any(const_str(e) == '-projectPath' for e in v.left.elts)
+    for v in c_cmd_assigns
+)
+assert any(
+    is_call(n, 'subprocess.Popen') and n.args and isinstance(n.args[0], ast.Name) and n.args[0].id == 'command'
+    for n in ast.walk(c_main)
+)
+c_find = find_fn(c_tree, 'find_unity_exe')
+assert any(
+    is_call(n, 'root.glob') and n.args and (const_str(n.args[0]) or '').endswith('Unity.exe')
+    for n in ast.walk(c_find)
+)
 print('OK')
 ";
             var repoRoot = Path.GetDirectoryName(ResolveFile("README.md"));
@@ -133,15 +164,34 @@ print('OK')
                     && m.ReturnType.ToString() == "bool");
             var gateLock = publish.DescendantNodes().OfType<LockStatementSyntax>()
                 .Single(l => l.Expression.ToString() == "_gate");
-            var channelLogCall = gateLock.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Single(i => i.Expression.ToString() == "RemoteGatewayNativeMethods.ChannelLog");
-            Assert.True(gateLock.SpanStart < channelLogCall.SpanStart && channelLogCall.Span.End <= gateLock.Span.End);
-            Assert.Contains(gateLock.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "GCHandle.Alloc");
-            Assert.Contains(gateLock.Statement.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+            var logTimeHandleDecl = gateLock.Statement.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Single(v => v.Initializer?.Value is InvocationExpressionSyntax inv
+                    && inv.Expression.ToString() == "GCHandle.Alloc"
+                    && inv.ArgumentList.Arguments.Count == 2
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "_logTimeScratch"
+                    && inv.ArgumentList.Arguments[1].Expression.ToString() == "GCHandleType.Pinned");
+            var logTimeHandleName = logTimeHandleDecl.Identifier.ValueText;
+            var scratchAssign = gateLock.Statement.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Single(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
                     && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("_logTimeScratch[0]"))
                     && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("logTimeNs")));
+            var tryStmt = gateLock.Statement.DescendantNodes().OfType<TryStatementSyntax>()
+                .Single(t => t.Block.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(i => i.Expression.ToString() == "RemoteGatewayNativeMethods.ChannelLog"));
+            var channelLogCall = tryStmt.Block.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(i => i.Expression.ToString() == "RemoteGatewayNativeMethods.ChannelLog");
+            Assert.True(scratchAssign.SpanStart < channelLogCall.SpanStart);
+            Assert.True(logTimeHandleDecl.SpanStart < tryStmt.SpanStart);
+            Assert.NotNull(tryStmt.Finally);
+            var freeCall = tryStmt.Finally.Block.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(i => i.Expression.ToString() == logTimeHandleName + ".Free"
+                    && i.ArgumentList.Arguments.Count == 0);
+            var clearScratch = tryStmt.Finally.Block.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Single(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("_logTimeScratch[0]"))
+                    && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("0UL")));
+            Assert.True(freeCall.SpanStart < clearScratch.SpanStart);
+            Assert.True(clearScratch.Span.End <= gateLock.Span.End);
         }
 
         private static void VerifyPrivateReadOnlyField(
