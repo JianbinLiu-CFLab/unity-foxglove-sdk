@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     [Trait("Phase", "173-093")]
     [Trait("Domain", "Review")]
-    public sealed class Phase173093ContractsTests
+    public sealed class PointCloudReplayDescriptorAndRuntimeContractsTests
     {
         /// <summary>
         /// Verifies point cloud smoke buffer reuse, manager client-label caching, JSON catch
