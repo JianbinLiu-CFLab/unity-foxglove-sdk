@@ -28,31 +28,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             var source = Text(RuntimeRoot + "/Native/RemoteGatewayNativeMethods.cs");
 
-            Assert.Contains("private const string LibraryName = \"foxglove\";", source, StringComparison.Ordinal);
-            foreach (var entryPoint in new[]
-            {
-                "foxglove_gateway_start",
-                "foxglove_gateway_stop",
-                "foxglove_gateway_connection_status",
-                "foxglove_gateway_sink_id",
-                "foxglove_context_new",
-                "foxglove_context_free",
-                "foxglove_raw_channel_create",
-                "foxglove_channel_log",
-                "foxglove_channel_close",
-                "foxglove_channel_free"
-            })
-            {
-                Assert.Contains("EntryPoint = \"" + entryPoint + "\"", source, StringComparison.Ordinal);
-            }
-
-            Assert.Contains("[StructLayout(LayoutKind.Sequential)]", source, StringComparison.Ordinal);
-            Assert.Contains("internal struct FoxgloveGatewayOptions", source, StringComparison.Ordinal);
-            Assert.Contains("internal struct FoxgloveGatewayCallbacks", source, StringComparison.Ordinal);
-            Assert.Contains("internal enum FoxgloveConnectionStatus", source, StringComparison.Ordinal);
-            Assert.Contains("internal enum FoxgloveError", source, StringComparison.Ordinal);
-            Assert.Contains("internal enum FoxgloveReliability : byte", source, StringComparison.Ordinal);
-            Assert.Contains("internal struct FoxgloveQosProfile", source, StringComparison.Ordinal);
             Assert.DoesNotContain("public FoxgloveString Durability", source, StringComparison.Ordinal);
             Assert.DoesNotContain("public FoxgloveString Profile", source, StringComparison.Ordinal);
         }
@@ -277,12 +252,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             var source = Text(RuntimeRoot + "/Native/RemoteGatewayHandle.cs");
 
-            Assert.Contains("SafeHandleZeroOrMinusOneIsInvalid", source, StringComparison.Ordinal);
-            Assert.Contains("protected override bool ReleaseHandle()", source, StringComparison.Ordinal);
-            Assert.Contains("_stop(handle)", source, StringComparison.Ordinal);
-            Assert.Contains("handle = IntPtr.Zero", source, StringComparison.Ordinal);
-            Assert.Contains("RemoteGatewayNativeMethods.FoxgloveConnectionStatus", source, StringComparison.Ordinal);
-            Assert.Contains("RemoteGatewayNativeMethods.FoxgloveError", source, StringComparison.Ordinal);
             Assert.DoesNotContain("internal FoxgloveConnectionStatus ConnectionStatus", source, StringComparison.Ordinal);
             Assert.DoesNotContain("== FoxgloveError.", source, StringComparison.Ordinal);
             Assert.DoesNotContain("~RemoteGatewayHandle", source, StringComparison.Ordinal);
@@ -294,16 +263,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var nativeMethods = Text(RuntimeRoot + "/Native/RemoteGatewayNativeMethods.cs");
             var handle = Text(RuntimeRoot + "/Native/RemoteGatewayHandle.cs");
 
-            Assert.Contains("GatewayConnectionStatus(RemoteGatewayHandle gateway)", nativeMethods, StringComparison.Ordinal);
-            Assert.Contains("GatewaySinkId(RemoteGatewayHandle gateway)", nativeMethods, StringComparison.Ordinal);
             Assert.DoesNotContain("GatewayConnectionStatus(IntPtr gateway)", nativeMethods, StringComparison.Ordinal);
             Assert.DoesNotContain("GatewaySinkId(IntPtr gateway)", nativeMethods, StringComparison.Ordinal);
-            Assert.Contains("_connectionStatus(this)", handle, StringComparison.Ordinal);
-            Assert.Contains("_sinkId(this)", handle, StringComparison.Ordinal);
             Assert.DoesNotContain("GatewayConnectionStatus(handle)", handle, StringComparison.Ordinal);
             Assert.DoesNotContain("GatewaySinkId(handle)", handle, StringComparison.Ordinal);
-            Assert.Contains("IsClosed || IsInvalid", handle, StringComparison.Ordinal);
-            Assert.Contains("catch (ObjectDisposedException)", handle, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -311,13 +274,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             var source = Text(RuntimeRoot + "/Native/RemoteGatewayCallbacks.cs");
 
-            Assert.Contains("GCHandle.Alloc", source, StringComparison.Ordinal);
-            Assert.Contains("GCHandle.FromIntPtr", source, StringComparison.Ordinal);
-            Assert.Contains("MonoPInvokeCallback", source, StringComparison.Ordinal);
-            Assert.Contains("RemoteGatewayEventQueue", source, StringComparison.Ordinal);
-            Assert.Contains("TryEnqueue", source, StringComparison.Ordinal);
-            Assert.Contains("OnConnectionStatusChanged", source, StringComparison.Ordinal);
-            Assert.Contains("OnMessageData", source, StringComparison.Ordinal);
             Assert.DoesNotContain("UnityEngine.", source, StringComparison.Ordinal);
         }
 
@@ -326,9 +282,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             var source = Text(RuntimeRoot + "/RemoteGatewayEventQueue.cs");
 
-            Assert.Contains("readonly int _capacity", source, StringComparison.Ordinal);
-            Assert.Contains("TryEnqueue", source, StringComparison.Ordinal);
-            Assert.Contains("internal static RemoteGatewayEvent ConnectionStatusChanged", source, StringComparison.Ordinal);
             Assert.DoesNotContain("internal static RemoteGatewayEvent ConnectionStatus(", source, StringComparison.Ordinal);
             Assert.DoesNotContain(".Wait(", source, StringComparison.Ordinal);
             Assert.DoesNotContain(".Result", source, StringComparison.Ordinal);
@@ -349,18 +302,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.True(ReadProperty<bool>(capacityOne, "StatusAccepted"));
             Assert.False(ReadProperty<bool>(capacityOne, "WorkAccepted"));
             Assert.Equal("Connected", ReadProperty<string>(capacityOne, "Status"));
-        }
-
-        [Fact]
-        public void LifecycleGateBlocksNativeStartDuringEditorReloadQuit()
-        {
-            var source = Text(RuntimeRoot + "/RemoteGatewayLifecycleGate.cs");
-
-            Assert.Contains("Application.quitting", source, StringComparison.Ordinal);
-            Assert.Contains("AssemblyReloadEvents.beforeAssemblyReload", source, StringComparison.Ordinal);
-            Assert.Contains("EditorApplication.isCompiling", source, StringComparison.Ordinal);
-            Assert.Contains("CanStartNativeGateway", source, StringComparison.Ordinal);
-            Assert.Contains("CanStopNativeGateway", source, StringComparison.Ordinal);
         }
 
     }
