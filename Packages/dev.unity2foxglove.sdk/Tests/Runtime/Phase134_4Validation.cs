@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.Tests
     public static class Phase134_4Validation
     {
         private const string PublisherBasePath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Publishing.cs";
+            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs";
         private const string ManagerPublishingPath =
             "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs";
         private const string ManagerPath =

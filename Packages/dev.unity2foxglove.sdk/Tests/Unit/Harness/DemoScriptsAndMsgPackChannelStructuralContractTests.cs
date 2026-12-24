@@ -243,13 +243,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ParameterList.Parameters[0].Identifier.ValueText == "writer");
 
             var pubBase = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            Assert.Contains(pubBase.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
+            var pubBaseConfiguration = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
+            Assert.Contains(pubBaseConfiguration.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(SyntaxKind.PublicKeyword)
                     && p.Modifiers.Any(SyntaxKind.VirtualKeyword)
                     && p.Type.ToString() == "bool"
                     && p.Identifier.ValueText == "SupportsMsgPackEncoding"
                     && p.ExpressionBody?.Expression is LiteralExpressionSyntax lit
                     && lit.IsKind(SyntaxKind.FalseLiteralExpression));
+            Assert.Contains(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Modifiers.Any(SyntaxKind.ProtectedKeyword)
+                    && m.ReturnType.ToString() == "void"
+                    && m.Identifier.ValueText == "PublishMsgPack"
+                    && m.ParameterList.Parameters.Count >= 1
+                    && m.ParameterList.Parameters[0].Type?.ToString() == "byte[]");
+            Assert.Contains(pubBase.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "_manager.TryPrepareMsgPackPublish"
+                    && inv.ArgumentList.Arguments.Count == 3
+                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "this"
+                    && inv.ArgumentList.Arguments[1].ToString() == "out channelId"
+                    && inv.ArgumentList.Arguments[2].NameColon?.Name.Identifier.ValueText == "requireDemand"
+                    && inv.ArgumentList.Arguments[2].Expression.ToString() == "true");
 
             var pubGeneric = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisher.cs");
             Assert.Contains(pubGeneric.DescendantNodes().OfType<MethodDeclarationSyntax>(),

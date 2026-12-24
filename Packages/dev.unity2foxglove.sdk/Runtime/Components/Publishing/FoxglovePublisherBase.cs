@@ -8,7 +8,6 @@
 
 using System;
 using Unity.FoxgloveSDK.Util;
-using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_2020_3_OR_NEWER
 using Unity.Profiling;
@@ -85,27 +84,6 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         /// <summary>
-        /// True when this publisher can serialize JSON-compatible Foxglove messages.
-        /// </summary>
-        public virtual bool SupportsJsonEncoding => true;
-
-        /// <summary>
-        /// True when this publisher can serialize protobuf payload bytes.
-        /// </summary>
-        public virtual bool SupportsProtobufEncoding => false;
-
-        /// <summary>
-        /// True when this publisher can serialize pre-encoded MessagePack payload bytes.
-        /// </summary>
-        public virtual bool SupportsMsgPackEncoding => false;
-
-        /// <summary>
-        /// Return true when a fallback is the intentional product encoding for
-        /// this publisher mode and should not be surfaced as a warning.
-        /// </summary>
-        protected virtual bool IsExpectedEncodingFallback(PublisherEncodingResolution resolution) => false;
-
-        /// <summary>
         /// Resolved effective encoding for this publisher.
         /// Reads global default, override permission, publisher override, and capabilities.
         /// This property resolves on each access; cache the value locally before
@@ -120,57 +98,8 @@ namespace Unity.FoxgloveSDK.Components
         /// </summary>
         public PublisherEncodingResolution EncodingResolution => ResolvePublisherEncoding();
 
-        /// <summary>
-        /// Publisher override selected in the Inspector.
-        /// </summary>
-        public PublisherEncodingOverride EncodingOverride => _encodingOverride;
-
-        /// <summary>
-        /// Configured Foxglove topic for this publisher.
-        /// </summary>
-        public string Topic => _topic;
-
-        /// <summary>
-        /// True when the configured topic can be advertised to Foxglove.
-        /// </summary>
-        public bool HasValidTopic => HasValidPublisherTopic(_topic);
-
-        /// <summary>
-        /// Return whether a publisher topic is valid for channel registration.
-        /// </summary>
-        public static bool HasValidPublisherTopic(string topic)
-            => !string.IsNullOrWhiteSpace(topic);
-
-        /// <summary>
-        /// Source used to resolve this publisher's effective publish rate.
-        /// </summary>
-        public PublisherRateSource PublishRateSource => _publishRateSource;
-
-        /// <summary>
-        /// Publisher-local publish rate used when local override is selected
-        /// or when no manager is available.
-        /// </summary>
-        public float LocalPublishRateHz => _publishRateHz;
-
-        /// <summary>
-        /// Resolved publish rate after applying manager default and local
-        /// override policy.
-        /// </summary>
-        public float EffectivePublishRateHz => ResolvePublishRateHz();
-
-        /// <summary>
-        /// Manager explicitly assigned to this publisher, if any.
-        /// </summary>
-        public FoxgloveManager ConfiguredManager => _manager;
-
         protected bool IsReplaySuppressed =>
             _replaySuppressed || _manager?.SuppressLivePublishersForReplay == true;
-
-        internal FoxgloveManager ResolveManagerForComponentSession()
-        {
-            ResolveManager();
-            return _manager;
-        }
 
         /// <summary>
         /// Human-readable capability summary for custom Inspectors.
@@ -225,33 +154,6 @@ namespace Unity.FoxgloveSDK.Components
             InvalidateSupportedEncodingSummaryCache();
         }
 
-        protected void ResolveManager()
-        {
-            if (_manager != null)
-            {
-                _managerWasResolved = true;
-                return;
-            }
-
-            var managers = FindObjectsByType<FoxgloveManager>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            _manager = ResolveManagerFromCandidates(managers);
-            if (_manager != null)
-            {
-                _managerWasResolved = true;
-                _warnedManagerMissing = false;
-                return;
-            }
-
-            if (_manager == null && _warnIfManagerMissing && !_warnedManagerMissing)
-            {
-                var hasAmbiguousManagers = managers.Length > 1;
-                Debug.LogWarning(hasAmbiguousManagers
-                    ? $"[Foxglove] {GetType().Name}: Multiple FoxgloveManager instances found; assign Manager explicitly."
-                    : $"[Foxglove] {GetType().Name}: No FoxgloveManager found in scene.");
-                _warnedManagerMissing = true;
-            }
-        }
-
         protected bool EnsureManagerAvailable()
         {
             if (_manager != null)
@@ -270,40 +172,6 @@ namespace Unity.FoxgloveSDK.Components
             _nextManagerResolveTime = now + 1.0;
             ResolveManager();
             return _manager != null;
-        }
-
-        private FoxgloveManager ResolveManagerFromCandidates(FoxgloveManager[] managers)
-        {
-            if (managers == null || managers.Length == 0)
-            {
-                return null;
-            }
-
-            var publisherScene = gameObject.scene;
-            FoxgloveManager sameSceneManager = null;
-            var sameSceneCount = 0;
-            foreach (var candidate in managers)
-            {
-                if (candidate == null)
-                {
-                    continue;
-                }
-
-                if (publisherScene.IsValid()
-                    && candidate.gameObject.scene.IsValid()
-                    && candidate.gameObject.scene.handle == publisherScene.handle)
-                {
-                    sameSceneManager = candidate;
-                    sameSceneCount++;
-                }
-            }
-
-            if (sameSceneCount == 1)
-            {
-                return sameSceneManager;
-            }
-
-            return managers.Length == 1 ? managers[0] : null;
         }
 
         /// <summary>True if enough time has elapsed since last publish.</summary>
@@ -362,34 +230,191 @@ namespace Unity.FoxgloveSDK.Components
             return sanitized.Contains(' ') ? sanitized.Replace(' ', '_') : sanitized;
         }
 
-        [NonSerialized] private bool _capturingComponentSessionEncoding;
-
-        protected virtual PublisherEncodingResolution ResolvePublisherEncoding()
+        private bool ShouldPreparePublishPayload(
+            PublisherEncodingResolution resolution,
+            PublisherEffectiveEncoding attemptedEncoding)
         {
-            if (!_capturingComponentSessionEncoding
-                && _manager != null
-                && _manager.TryGetActiveComponentPublisherSessionEntry(this, out var frozen))
+            if (IsReplaySuppressed) return false;
+            if (!EnsureManagerAvailable()) return false;
+            if (!ValidateConfiguredTopic("publish")) return false;
+
+            WarnIfEncodingFallback(resolution);
+            if (!resolution.IsSupported) return false;
+            if (resolution.Effective != attemptedEncoding)
             {
-                return new PublisherEncodingResolution(
-                    frozen.RequestedEncoding,
-                    frozen.EffectiveEncoding,
-                    fellBack: false);
+                WarnEncodingMismatch(resolution, PublisherEncodingPolicy.ToDisplayEncoding(attemptedEncoding));
+                return false;
             }
 
-            return ResolvePublisherEncodingFromConfiguration();
+            if (attemptedEncoding == PublisherEffectiveEncoding.MsgPack)
+            {
+                return TryPrepareMsgPackPublish(out _);
+            }
+
+            var wireEncoding = PublisherEncodingPolicy.ToProtocolEncoding(attemptedEncoding);
+            return _manager.TryPrepareSchemaPublish(_topic, SchemaName, wireEncoding, out _, requireDemand: true);
         }
 
-        internal PublisherEncodingResolution ResolveComponentSessionEncoding()
+        /// <summary>
+        /// Return whether any selected optional Provider needs an ordinary
+        /// publisher value. The wire mapping remains Provider-owned.
+        /// </summary>
+        protected bool ShouldPrepareOrdinaryTransportPayload()
         {
-            _capturingComponentSessionEncoding = true;
-            try
+            if (IsReplaySuppressed) return false;
+            if (!EnsureManagerAvailable()) return false;
+            if (!ValidateConfiguredTopic("Provider publish")) return false;
+            return _manager.HasOrdinaryTransportDemand;
+        }
+
+        /// <summary>Publish a message through the manager. Safe no-op if manager is null.</summary>
+        protected void Publish(object message, ulong logTimeNs)
+        {
+            var resolution = ResolvePublisherEncoding();
+            Publish(message, logTimeNs, resolution);
+        }
+
+        /// <summary>Publish a message using a previously resolved encoding. Safe no-op if manager is null.</summary>
+        protected void Publish(object message, ulong logTimeNs, PublisherEncodingResolution resolution)
+        {
+            if (IsReplaySuppressed) return;
+            if (!EnsureManagerAvailable()) return;
+            if (!ValidateConfiguredTopic("publish")) return;
+
+            WarnIfEncodingFallback(resolution);
+            if (!resolution.IsSupported) return;
+            if (resolution.Effective != PublisherEffectiveEncoding.Json)
             {
-                return ResolvePublisherEncoding();
+                WarnEncodingMismatch(resolution, "JSON");
+                return;
             }
-            finally
+
+            _manager.PublishJson(_topic, SchemaName, message, logTimeNs);
+        }
+
+        /// <summary>Publish protobuf bytes through the manager. Safe no-op if manager is null.</summary>
+        protected void PublishProto(byte[] payload, ulong logTimeNs)
+        {
+            var resolution = ResolvePublisherEncoding();
+            PublishProto(payload, logTimeNs, resolution);
+        }
+
+        /// <summary>Publish protobuf bytes through the manager using an already resolved encoding. Safe no-op if manager is null.</summary>
+        protected void PublishProto(byte[] payload, ulong logTimeNs, PublisherEncodingResolution resolution)
+        {
+            if (IsReplaySuppressed) return;
+            if (!EnsureManagerAvailable()) return;
+            if (!ValidateConfiguredTopic("publish")) return;
+
+            WarnIfEncodingFallback(resolution);
+            if (!resolution.IsSupported) return;
+            if (resolution.Effective != PublisherEffectiveEncoding.Protobuf)
             {
-                _capturingComponentSessionEncoding = false;
+                WarnEncodingMismatch(resolution, "Protobuf");
+                return;
             }
+
+            _manager.PublishProto(_topic, SchemaName, payload, logTimeNs);
+        }
+
+        /// <summary>Publish MessagePack bytes through the manager. Safe no-op if manager is null.</summary>
+        protected void PublishMsgPack(byte[] payload, ulong logTimeNs)
+        {
+            var resolution = ResolvePublisherEncoding();
+            PublishMsgPack(payload, logTimeNs, resolution);
+        }
+
+        /// <summary>Publish MessagePack bytes through the manager using an already resolved encoding. Safe no-op if manager is null.</summary>
+        protected void PublishMsgPack(byte[] payload, ulong logTimeNs, PublisherEncodingResolution resolution)
+        {
+            if (IsReplaySuppressed) return;
+            if (!EnsureManagerAvailable()) return;
+            if (!ValidateConfiguredTopic("publish")) return;
+
+            WarnIfEncodingFallback(resolution);
+            if (!resolution.IsSupported) return;
+            if (resolution.Effective != PublisherEffectiveEncoding.MsgPack)
+            {
+                WarnEncodingMismatch(resolution, "MsgPack");
+                return;
+            }
+
+            PublishMsgPackToManager(payload, logTimeNs);
+        }
+
+        private bool TryPrepareMsgPackPublish(out uint channelId)
+        {
+            return _manager.TryPrepareMsgPackPublish(this, out channelId, requireDemand: true);
+        }
+
+        private void PublishMsgPackToManager(byte[] payload, ulong logTimeNs)
+        {
+            _manager.PublishMsgPack(this, payload, logTimeNs);
+        }
+        /// <summary>
+        /// Publish one already captured logical value through every selected
+        /// ordinary-payload Provider.
+        /// </summary>
+        protected FoxRunOrdinaryTransportFanoutResult PublishOrdinaryTransport(
+            object value,
+            string logicalSchemaName,
+            ulong logTimeNs)
+        {
+            if (IsReplaySuppressed)
+                return default;
+            if (!EnsureManagerAvailable()
+                || !ValidateConfiguredTopic("Provider publish"))
+            {
+                return default;
+            }
+            if (value == null)
+                throw new System.ArgumentNullException(nameof(value));
+            if (_ordinaryTransportSequence == ulong.MaxValue)
+                throw new System.InvalidOperationException(
+                    "Ordinary Provider sequence is exhausted.");
+
+            var request = new FoxRunOrdinaryPayloadRequest(
+                EnsureOrdinaryTransportPublisherId(),
+                _topic,
+                logicalSchemaName,
+                value,
+                logTimeNs,
+                ++_ordinaryTransportSequence,
+                FoxRunDeliveryPolicy.ProviderDefault,
+                OrdinaryTransportUsesUnityCoordinates);
+            var result = _manager.PublishOrdinaryTransports(in request);
+            if (result.Matched > 0
+                && result.Accepted == 0
+                && result.Failed + result.Rejected > 0)
+            {
+                var key = logicalSchemaName + ":"
+                          + result.Rejected + ":"
+                          + result.Failed;
+                if (!string.Equals(
+                        _lastOrdinaryTransportWarningKey,
+                        key,
+                        System.StringComparison.Ordinal))
+                {
+                    _lastOrdinaryTransportWarningKey = key;
+                    Debug.LogWarning(
+                        $"[Foxglove] {GetType().Name} Provider fanout rejected "
+                        + $"logical schema '{logicalSchemaName}'.");
+                }
+            }
+            return result;
+        }
+
+        protected virtual bool OrdinaryTransportUsesUnityCoordinates => false;
+
+        private string EnsureOrdinaryTransportPublisherId()
+        {
+            if (string.IsNullOrWhiteSpace(_ordinaryTransportPublisherId))
+            {
+                _ordinaryTransportPublisherId =
+                    "ordinary-" + System.Guid.NewGuid().ToString("N");
+            }
+
+            return _ordinaryTransportPublisherId;
         }
 
         private PublisherEncodingResolution ResolvePublisherEncodingFromConfiguration()
@@ -405,69 +430,67 @@ namespace Unity.FoxgloveSDK.Components
                 SupportsMsgPackEncoding);
         }
 
-        private float ResolvePublishRateHz()
+        private void WarnIfEncodingFallback(PublisherEncodingResolution resolution)
         {
-            var manager = _manager;
-#if UNITY_EDITOR
-            if (manager == null && !Application.isPlaying)
-                manager = FindAnyObjectByType<FoxgloveManager>();
-#endif
+            if (!resolution.FellBack) return;
+            if (resolution.IsSupported && IsExpectedEncodingFallback(resolution)) return;
 
-            return PublisherRatePolicy.Resolve(
-                _publishRateSource,
-                manager != null ? manager.DefaultPublishRateHz : _publishRateHz,
-                _publishRateHz,
-                manager != null);
-        }
+            var key = EncodingWarningKey(resolution.Requested, resolution.Effective);
+            if (_lastEncodingFallbackWarningKey == key) return;
+            _lastEncodingFallbackWarningKey = key;
 
-        private float ResolveCachedPublishRateHz()
-        {
-            var manager = _manager;
-#if UNITY_EDITOR
-            if (manager == null && !Application.isPlaying)
-                manager = FindAnyObjectByType<FoxgloveManager>();
-#endif
-            var hasManager = manager != null;
-            var managerRateHz = hasManager ? manager.DefaultPublishRateHz : _publishRateHz;
-
-            if (!_publishRateCacheValid
-                || _cachedPublishRateSource != _publishRateSource
-                || _cachedLocalPublishRateHz != _publishRateHz
-                || _cachedManagerPublishRateHz != managerRateHz
-                || _cachedPublishRateHasManager != hasManager)
+            if (resolution.Effective == PublisherEffectiveEncoding.Unsupported)
             {
-                _cachedPublishRateHz = PublisherRatePolicy.Resolve(
-                    _publishRateSource,
-                    managerRateHz,
-                    _publishRateHz,
-                    hasManager);
-                _cachedPublishRateSource = _publishRateSource;
-                _cachedLocalPublishRateHz = _publishRateHz;
-                _cachedManagerPublishRateHz = managerRateHz;
-                _cachedPublishRateHasManager = hasManager;
-                _publishRateCacheValid = true;
+                Debug.LogWarning($"[Foxglove] {GetType().Name} does not support JSON, Protobuf, or MsgPack; dropping messages.");
+                return;
             }
 
-            return _cachedPublishRateHz;
+            Debug.LogWarning(
+                $"[Foxglove] {GetType().Name} does not support {resolution.RequestedLabel}; publishing {resolution.EffectiveLabel}.");
         }
 
-        private void InvalidatePublishRateCache()
+        private bool ValidateConfiguredTopic(string operation)
         {
-            _publishRateCacheValid = false;
+            if (HasValidPublisherTopic(_topic))
+                return true;
+
+            var key = "invalid-topic";
+            if (_lastPublishTopicWarningKey != key)
+            {
+                _lastPublishTopicWarningKey = key;
+                Debug.LogWarning(
+                    $"[Foxglove] {GetType().Name} cannot {operation}: Topic is empty. Configure a non-empty topic before publishing.");
+            }
+
+            return false;
         }
 
-        private void InvalidateSupportedEncodingSummaryCache()
+        private void WarnEncodingMismatch(PublisherEncodingResolution resolution, string attemptedEncoding)
         {
-            _supportedEncodingSummaryCache = null;
+            var key = EncodingWarningKey(AttemptedEncodingWarningKey(attemptedEncoding), resolution.Effective);
+            if (_lastEncodingMismatchWarningKey == key) return;
+            _lastEncodingMismatchWarningKey = key;
+
+            Debug.LogWarning(
+                $"[Foxglove] {GetType().Name} resolved to {resolution.EffectiveLabel} but attempted to publish {attemptedEncoding}; dropping message.");
         }
 
-        private string BuildSupportedEncodingSummary()
+        private static int EncodingWarningKey(PublisherEffectiveEncoding requested, PublisherEffectiveEncoding effective)
+            => (((int)requested + 1) << 8) | ((int)effective + 1);
+
+        private static int EncodingWarningKey(int attemptedEncoding, PublisherEffectiveEncoding effective)
+            => (attemptedEncoding << 8) | ((int)effective + 1);
+
+        private static int AttemptedEncodingWarningKey(string attemptedEncoding)
         {
-            var labels = new List<string>(4);
-            if (SupportsJsonEncoding) labels.Add("JSON");
-            if (SupportsProtobufEncoding) labels.Add("Protobuf");
-            if (SupportsMsgPackEncoding) labels.Add("MsgPack");
-            return labels.Count == 0 ? "none" : string.Join(", ", labels);
+            if (string.Equals(attemptedEncoding, "JSON", System.StringComparison.Ordinal))
+                return 1;
+            if (string.Equals(attemptedEncoding, "Protobuf", System.StringComparison.Ordinal))
+                return 2;
+            if (string.Equals(attemptedEncoding, "MsgPack", System.StringComparison.Ordinal))
+                return 3;
+            return 4;
         }
+
     }
 }

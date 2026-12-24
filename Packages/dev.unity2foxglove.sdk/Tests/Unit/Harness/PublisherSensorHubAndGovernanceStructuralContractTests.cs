@@ -52,7 +52,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && c.WhenTrue.ToString() == "_manager.DefaultPublisherEncoding"
                     && c.WhenFalse.ToString() == "GlobalEncoding.Json");
 
-            var resolveRate = GetMethod(publisher, "ResolvePublishRateHz");
+            var configuration = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs", UnityEditorSymbols);
+            var resolveRate = GetMethod(configuration, "ResolvePublishRateHz");
             Assert.Contains(resolveRate.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression is GenericNameSyntax g
                     && g.Identifier.ValueText == "FindAnyObjectByType"
@@ -79,6 +80,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var onEnable = GetMethod(publisher, "OnEnable");
             Assert.Contains(onEnable.DescendantTrivia(),
                 t => t.ToString().Contains("fresh cadence window", StringComparison.Ordinal));
+
+            var publishOrdinary = publisher.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .FirstOrDefault(m => m.Identifier.ValueText == "PublishOrdinaryTransport");
+            Assert.NotNull(publishOrdinary);
+            Assert.Contains(publishOrdinary!.DescendantNodes().OfType<IdentifierNameSyntax>(),
+                id => id.Identifier.ValueText == "_lastOrdinaryTransportWarningKey");
+            Assert.Contains(publishOrdinary.DescendantNodes().OfType<InterpolatedStringTextSyntax>(),
+                t => t.TextToken.ValueText.Contains("Provider fanout rejected", StringComparison.Ordinal));
 
             var onDisable = GetMethod(publisher, "OnDisable");
             Assert.True(onDisable.Modifiers.Any(SyntaxKind.ProtectedKeyword));

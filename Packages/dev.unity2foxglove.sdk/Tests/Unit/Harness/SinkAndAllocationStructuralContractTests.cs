@@ -90,14 +90,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase164_14PublisherRateCacheWarningKeysAndHubMetadataContracts()
         {
             var pubBase = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var effectiveProp = Assert.Single(pubBase.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "EffectivePublishRateHz");
+            var pubBaseConfiguration = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
+            var effectiveProp = Assert.Single(pubBaseConfiguration.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "EffectivePublishRateHz");
             Assert.Equal("ResolvePublishRateHz()", effectiveProp.ExpressionBody?.Expression.ToString());
             foreach (var cadenceName in new[] { "ShouldPublishNow", "ShouldPublishNowFixed" })
             {
                 var method = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == cadenceName);
                 Assert.Contains(method.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => StructuralInvokedName(i) == "ResolveCachedPublishRateHz");
             }
-            var cachedMethod = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ResolveCachedPublishRateHz");
+            var cachedMethod = Assert.Single(pubBaseConfiguration.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ResolveCachedPublishRateHz");
             var notEqualsChecks = cachedMethod.DescendantNodes().OfType<BinaryExpressionSyntax>()
                 .Where(b => b.IsKind(SyntaxKind.NotEqualsExpression))
                 .ToArray();
@@ -112,6 +113,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var fields = pubBase.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
             Assert.Contains(fields, f => f.Modifiers.Any(SyntaxKind.PrivateKeyword) && f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lastEncodingFallbackWarningKey"));
             Assert.Contains(fields, f => f.Modifiers.Any(SyntaxKind.PrivateKeyword) && f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lastEncodingMismatchWarningKey"));
+            var warnFallback = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "WarnIfEncodingFallback");
+            Assert.Contains(warnFallback.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => StructuralInvokedName(i) == "EncodingWarningKey"
+                     && i.ArgumentList.Arguments.Count == 2
+                     && i.ArgumentList.Arguments[0].ToString() == "resolution.Requested"
+                     && i.ArgumentList.Arguments[1].ToString() == "resolution.Effective");
+            var warnMismatch = Assert.Single(pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "WarnEncodingMismatch");
+            Assert.Contains(warnMismatch.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => StructuralInvokedName(i) == "AttemptedEncodingWarningKey"
+                     && i.ArgumentList.Arguments.Count == 1
+                     && i.ArgumentList.Arguments[0].ToString() == "attemptedEncoding");
 
             var hubRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
             Assert.Contains(hubRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),

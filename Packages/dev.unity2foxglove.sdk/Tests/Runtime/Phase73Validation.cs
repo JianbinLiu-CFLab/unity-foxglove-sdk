@@ -203,7 +203,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublisherPreflightSurface()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Publishing.cs");
+            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
 
             // 73E-1..73E-5, 73E-7 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.SubscriptionDemandGatingAndPublisherPreflightContractsHold.
             Check(!source.Contains("PublisherEffectiveEncoding.Ros2")
