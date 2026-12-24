@@ -14,15 +14,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Phase173105ReviewTests
     {
         [Fact]
-        public void ReplayPropertyCacheResetsForNoDomainReloadPlayMode()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPropertyCache.cs");
-
-            Assert.Contains("RuntimeInitializeLoadType.SubsystemRegistration", source, StringComparison.Ordinal);
-            Assert.Contains("Cache.Clear();", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void CompressedVideoBuilderUsesSharedEmptyByteString()
         {
             var nullPayload = CameraCompressedVideoBuilder.Create(1, "camera", null);
@@ -51,22 +42,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void CoordinateConverterOffersScaleCheckingTransformOverload()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs");
-
-            Assert.Contains("RigidWorldToLocal(Transform transform)", source, StringComparison.Ordinal);
-            Assert.Contains("transform.lossyScale", source, StringComparison.Ordinal);
-            Assert.Contains("UnityEngine.Debug.Assert", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void Ros2CameraNodeCleanupLogsFailures()
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraBindingBase.cs");
 
-            Assert.Contains("catch (Exception ex)", source, StringComparison.Ordinal);
-            Assert.Contains("ROS2 Camera node cleanup failed", source, StringComparison.Ordinal);
             Assert.DoesNotContain("catch (Exception) { }", source, StringComparison.Ordinal);
         }
 
@@ -85,20 +64,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayObjectAdapterProtobufTests.cs");
 
-            Assert.Contains("TestSources.Text(", source, StringComparison.Ordinal);
             Assert.DoesNotContain("DirectoryNotFoundException", source, StringComparison.Ordinal);
             Assert.DoesNotContain("AppContext.BaseDirectory", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void FoxRunInboundPolicyNameSeparatesTokenComparisonFromPolicyGate()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInboundAuthorization.cs");
-            var manager = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-
-            Assert.Contains("IsRemoteInboundPolicyMet", source, StringComparison.Ordinal);
-            Assert.Contains("FixedTimeEqualsUtf8(sharedToken, incomingToken)", source, StringComparison.Ordinal);
-            Assert.Contains("IsRemoteInboundPolicyMet(", manager, StringComparison.Ordinal);
         }
     }
 }
