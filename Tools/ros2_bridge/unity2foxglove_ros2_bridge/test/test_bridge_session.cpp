@@ -737,7 +737,7 @@ TEST(BridgeV2Session, ReplayReservationOccursBeforeMutationAndDuplicatesDoNotMut
   EXPECT_EQ(1U, mutations);
 }
 
-TEST(BridgeV2Session, PublishesOfTheMaximumSizeAreAccepted)
+TEST(BridgeV2Session, PublishesOfTheMaximumSizeAreAcceptedAndReplayed)
 {
   const auto limits = u2r2::ProtocolLimits::defaults();
   runtime::ProcessConnectionAuthority process(limits);
@@ -770,22 +770,37 @@ TEST(BridgeV2Session, PublishesOfTheMaximumSizeAreAccepted)
             Encode(response_header));
         });
     };
+  const auto publish_error = [&](uint64_t message_id, uint64_t response_bytes) {
+      try {
+        (void)publish(message_id, response_bytes);
+      } catch (const u2r2::ProtocolError & error) {
+        return error.code();
+      }
+      return std::string("no error");
+    };
 
+  std::vector<uint8_t> last_response;
   for (uint64_t message_id = 1; message_id <= 2; ++message_id) {
     EXPECT_EQ(
       u2r2::ReplayDecision::begin_mutation,
       publish(message_id, maximum_response_bytes));
     auto response = session.try_begin_write();
     ASSERT_TRUE(response.has_value());
+    last_response = response->frame().bytes();
     response->release();
   }
 
-  try {
-    (void)publish(3, maximum_response_bytes + 1);
-    FAIL() << "one byte more than the replay limit was accepted";
-  } catch (const u2r2::ProtocolError & error) {
-    EXPECT_EQ("capacity_exceeded", error.code());
-  }
+  // The second message replaced the first one in the replay cache.
+  EXPECT_EQ(
+    u2r2::ReplayDecision::replay_cached,
+    publish(2, maximum_response_bytes));
+  auto replayed = session.try_begin_write();
+  ASSERT_TRUE(replayed.has_value());
+  EXPECT_EQ(last_response, replayed->frame().bytes());
+  replayed->release();
+  EXPECT_EQ("stale_request", publish_error(1, maximum_response_bytes));
+
+  EXPECT_EQ("capacity_exceeded", publish_error(3, maximum_response_bytes + 1));
   EXPECT_EQ(2U, mutations);
 }
 
