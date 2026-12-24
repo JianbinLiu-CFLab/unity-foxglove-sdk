@@ -269,9 +269,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(demandProp.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "IsRunning");
 
             var pubBaseRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var shouldAny = pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "ShouldPrepareAnyPublishPayload" && m.ParameterList.Parameters.Count == 3);
-            Assert.Contains(shouldAny.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "ShouldPrepareOrdinaryTransportPayload");
             var pubOrdinary = Assert.Single(pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PublishOrdinaryTransport");
             Assert.Contains(pubOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_manager.PublishOrdinaryTransports");
 

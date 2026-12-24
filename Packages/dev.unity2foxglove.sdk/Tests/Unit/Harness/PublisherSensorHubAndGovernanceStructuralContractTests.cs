@@ -52,13 +52,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && c.WhenTrue.ToString() == "_manager.DefaultPublisherEncoding"
                     && c.WhenFalse.ToString() == "GlobalEncoding.Json");
 
-            var resolveRate = GetMethod(publisher, "ResolvePublishRateHz");
-            Assert.Contains(resolveRate.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression is GenericNameSyntax g
-                    && g.Identifier.ValueText == "FindAnyObjectByType"
-                    && g.TypeArgumentList.Arguments.Count == 1
-                    && g.TypeArgumentList.Arguments[0].ToString() == "FoxgloveManager"
-                    && inv.ArgumentList.Arguments.Count == 0);
+            var configuration = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs", UnityEditorSymbols);
+            foreach (var rateMethodName in new[] { "ResolvePublishRateHz", "ResolveCachedPublishRateHz" })
+            {
+                var rateMethod = GetMethod(configuration, rateMethodName);
+                Assert.Contains(rateMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    inv => inv.Expression is GenericNameSyntax g
+                        && g.Identifier.ValueText == "FindAnyObjectByType"
+                        && g.TypeArgumentList.Arguments.Count == 1
+                        && g.TypeArgumentList.Arguments[0].ToString() == "FoxgloveManager"
+                        && inv.ArgumentList.Arguments.Count == 0);
+                Assert.DoesNotContain(rateMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    inv => inv.Expression is GenericNameSyntax g
+                        && g.Identifier.ValueText == "FindFirstObjectByType");
+            }
 
             var publisherFields = new HashSet<string>(
                 publisher.DescendantNodes().OfType<FieldDeclarationSyntax>()
