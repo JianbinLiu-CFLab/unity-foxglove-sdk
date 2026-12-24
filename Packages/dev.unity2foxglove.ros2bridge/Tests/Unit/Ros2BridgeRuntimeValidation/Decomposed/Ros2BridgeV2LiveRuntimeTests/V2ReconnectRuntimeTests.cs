@@ -235,6 +235,10 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 payload: new byte[] { 0x00, 0x01, 0x00, 0x00 },
                 Qos);
 
+        private static Ros2BridgeFrame ClockFrame(string topic, ulong sequence, Ros2BridgeClockClaim claim = null)
+            => Ros2BridgeFrame.CreateOwned(topic, "rosgraph_msgs/msg/Clock", Ros2BridgeFrame.CdrEncoding,
+                logTimeNs: sequence, sequence, payload: new byte[] { 0x00, 0x01, 0x00, 0x00 }, Qos, claim);
+
         private static U2R2ByteLease ReserveAllRuntimeTransient(
             Ros2BridgeRuntime runtime)
         {
@@ -292,6 +296,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             ReconnectBeforePublish = 9,
             HoldPreparation = 10,
             DisconnectDuringLeasedPreparation = 11,
+            HoldPublish = 12,
         }
 
         private sealed class CapturedV2Request
@@ -355,6 +360,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     AllowSecondConnect.Set();
                 if (mode != ScriptMode.HoldPreparation)
                     AllowPreparationAck.Set();
+                if (mode != ScriptMode.HoldPublish)
+                    AllowPublishResult.Set();
             }
 
             /// <summary>The second connection refuses a publisher for this topic.</summary>
@@ -379,6 +386,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 new ManualResetEventSlim(false);
 
             internal ManualResetEventSlim AllowPreparationAck { get; } =
+                new ManualResetEventSlim(false);
+
+            internal ManualResetEventSlim PublishEntered { get; } =
+                new ManualResetEventSlim(false);
+
+            internal ManualResetEventSlim AllowPublishResult { get; } =
                 new ManualResetEventSlim(false);
 
             public bool IsConnected => Volatile.Read(ref _connected) != 0;
@@ -523,6 +536,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                             limits,
                             connection);
                     case U2R2Operation.Publish:
+                        PublishEntered.Set();
+                        if (!AllowPublishResult.Wait(TimeSpan.FromSeconds(5)))
+                            throw new TimeoutException("The test did not release the publish result.");
                         return PublishResult(message, limits);
                     default:
                         throw new InvalidOperationException(
@@ -542,6 +558,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 AllowHelloAck.Set();
                 AllowSecondConnect.Set();
                 AllowPreparationAck.Set();
+                AllowPublishResult.Set();
                 Disconnect();
                 HelloEntered.Dispose();
                 AllowHelloAck.Dispose();
@@ -550,6 +567,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 SecondPreparationObserved.Dispose();
                 PreparationEntered.Dispose();
                 AllowPreparationAck.Dispose();
+                PublishEntered.Dispose();
+                AllowPublishResult.Dispose();
             }
 
             private byte[] RespondToHello(

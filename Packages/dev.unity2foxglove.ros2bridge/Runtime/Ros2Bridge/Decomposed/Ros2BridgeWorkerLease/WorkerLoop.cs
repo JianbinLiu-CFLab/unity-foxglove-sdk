@@ -68,14 +68,12 @@ namespace Unity2Foxglove.Ros2Bridge
 
                         var isPrepared = TryAwaitScheduledPreparation(
                             outboundLease, generation, out var preparationFailure);
-                        lock (_gate)
+                        if (outboundLease.SourceFrame?.ClockClaim?.TryBeginSend(outboundLease) == false)
                         {
-                            if (outboundLease.IsOutdatedClock(_connectionGeneration))
-                            {
-                                outboundLease.Drop();
+                            outboundLease.Drop();
+                            lock (_gate)
                                 _droppedFrames++;
-                                continue;
-                            }
+                            continue;
                         }
                         if (!isPrepared)
                         {

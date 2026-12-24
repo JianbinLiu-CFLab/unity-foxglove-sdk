@@ -8,6 +8,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -103,6 +104,34 @@ namespace Unity2Foxglove.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator AnotherTransportContinuesTheClockAfterTheLastMessageOfAStoppedPublisher([Values] bool destroyed)
+        {
+            var manager = CreateManager(FoxgloveTimeSource.Simulation, _sidecar);
+            var clock = AddClockPublisher();
+            yield return WaitForMessages(5);
+            _sidecar.AllowPublishResults.Reset();
+            yield return WaitUntil(() => _sidecar.HoldsPublishResult, "The sidecar did not receive another message.");
+            var held = _sidecar.Received.Last();
+            yield return WaitUntil(() => Stats(manager).QueuedFrames > 5, "No messages were queued.");
+
+            if (destroyed)
+                Object.Destroy(clock.gameObject);
+            else
+                clock.enabled = false;
+            yield return null;
+            var other = AddOtherTransport(manager);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(other.Published, Is.Empty, "The last message of the Bridge was still on its way.");
+
+            _sidecar.AllowPublishResults.Set();
+            yield return WaitUntil(() => other.Published.Count > 5, "The other transport did not take over.");
+            yield return WaitUntil(() => Stats(manager).QueuedFrames == 0, "The old messages stayed in the queue.");
+            Assert.That(_sidecar.Received.Last(), Is.EqualTo(held), "The Bridge sent an old time after it had stopped.");
+            Assert.That(other.Published[0], Is.GreaterThan(held));
+            Assert.That(Stats(manager).FailedFrames, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator ClockContinuesWithoutOldTimesAfterASidecarRestart()
         {
             var manager = CreateManager(FoxgloveTimeSource.Simulation, _sidecar);
@@ -136,6 +165,21 @@ namespace Unity2Foxglove.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator RefusedTopicIsPublishedAfterTheSidecarRestartsAndAllowsIt()
+        {
+            var refused = CountWarnings("Publishing /clock failed");
+            _sidecar.RefusesPublishers = true;
+            CreateManager(FoxgloveTimeSource.Simulation, _sidecar);
+            AddClockPublisher();
+            yield return WaitUntil(() => refused() == 1, "The refused topic gave no warning.");
+
+            _sidecar.Stop();
+            _sidecar.RefusesPublishers = false;
+            _sidecar.Start();
+            yield return WaitForMessages(5);
+        }
+
+        [UnityTest]
         public IEnumerator OnlyAManagerThatPublishesThroughTheBridgeWithGameTimeStartsTheClock()
         {
             var warnings = CountWarnings("/clock is not published");
@@ -163,6 +207,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             var provider = host.AddComponent<Ros2BridgeTransportProvider>();
             Set(provider, "_port", sidecar.Port);
             Set(provider, "_reconnectIntervalMs", 100);
+            Set(provider, "_sendTimeoutMs", 10000);
             manager.ConfigureFoxRunTransports(new[] { publishTransport },
                 subscriptionsEnabled: false, subscribeTransportId: null);
             host.SetActive(true);
@@ -225,7 +270,9 @@ namespace Unity2Foxglove.Tests.PlayMode
         private sealed class Sidecar : IDisposable
         {
             internal readonly ConcurrentQueue<ulong> Received = new ConcurrentQueue<ulong>();
+            internal readonly ManualResetEventSlim AllowPublishResults = new ManualResetEventSlim(true);
             internal volatile bool RefusesPublishers;
+            internal volatile bool HoldsPublishResult;
             private readonly ConcurrentQueue<string> _prepared = new ConcurrentQueue<string>();
             private TcpListener _listener;
             private volatile TcpClient _client;
@@ -246,6 +293,7 @@ namespace Unity2Foxglove.Tests.PlayMode
 
             internal void Stop()
             {
+                AllowPublishResults.Set();
                 _listener.Stop();
                 _client?.Close();
             }
@@ -332,6 +380,9 @@ namespace Unity2Foxglove.Tests.PlayMode
                             Assert.That(payload.RemainingBytes, Is.Zero);
                             reply = ManagerOrdinaryBridgePublishTests.BridgeSuccess(message, "publish_result");
                             reply["messageId"] = message.MessageId;
+                            HoldsPublishResult = !AllowPublishResults.IsSet;
+                            AllowPublishResults.Wait();
+                            HoldsPublishResult = false;
                             break;
                     }
                     ManagerOrdinaryBridgePublishTests.WriteBridgeReply(stream, reply);
