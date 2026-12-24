@@ -407,7 +407,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && b.Left.ToString() == "publisher.gameObject.scene.handle"
                     && b.Right.ToString() == "gameObject.scene.handle");
 
-            var pubBase = ParseTree(CoreRoot + "/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+            var pubBase = ParseTree(CoreRoot + "/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
             var resolveMgr = FindMethod(pubBase, "ResolveManager");
             Assert.Contains(resolveMgr.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "ResolveManagerFromCandidates"

@@ -273,19 +273,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.Identifier.ValueText == "Resolve" && m.Modifiers.Any(SyntaxKind.PublicKeyword) && m.Modifiers.Any(SyntaxKind.StaticKeyword) && m.ReturnType.ToString() == "float");
 
             var pubBaseRoot = ParseCursorWaveCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+            var pubConfigurationRoot = ParseCursorWaveCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
             var pubRateField = Assert.Single(pubBaseRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_publishRateSource"));
             Assert.Equal("PublisherRateSource.UseManagerDefault", Assert.Single(pubRateField.Declaration.Variables).Initializer?.Value.ToString());
             var resetMethod = Assert.Single(pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Reset");
             Assert.Contains(resetMethod.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "_publishRateSource" && a.Right.ToString() == "PublisherRateSource.UseManagerDefault");
-            Assert.Contains(pubBaseRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
+            Assert.Contains(pubConfigurationRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "PublishRateSource" && p.Modifiers.Any(SyntaxKind.PublicKeyword) && p.ExpressionBody?.Expression.ToString() == "_publishRateSource");
-            Assert.Contains(pubBaseRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
+            Assert.Contains(pubConfigurationRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "LocalPublishRateHz" && p.Modifiers.Any(SyntaxKind.PublicKeyword) && p.ExpressionBody?.Expression.ToString() == "_publishRateHz");
-            Assert.Contains(pubBaseRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
+            Assert.Contains(pubConfigurationRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "EffectivePublishRateHz" && p.Modifiers.Any(SyntaxKind.PublicKeyword) && p.ExpressionBody?.Expression.ToString() == "ResolvePublishRateHz()");
-            var resolveRate = Assert.Single(pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ResolvePublishRateHz");
+            var resolveRate = Assert.Single(pubConfigurationRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ResolvePublishRateHz");
             Assert.Contains(resolveRate.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "PublisherRatePolicy.Resolve");
             Assert.Contains(resolveRate.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "FindAnyObjectByType<FoxgloveManager>");
             var shouldPublish = Assert.Single(pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ShouldPublishNow");
