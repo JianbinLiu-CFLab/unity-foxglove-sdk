@@ -25,6 +25,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 if (ros2Unity == null || _source == null || _owner.IsShuttingDown)
                     return;
 
+                RemoveUnusedPublishers();
                 if (!TryEnsurePublisher(ros2Unity, Topic, out _))
                     return;
 
@@ -189,9 +190,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 if (_node != null && _publishers.TryGetValue(topic, out publisher) && publisher != null)
                     return true;
 
-                // The raw and the deskewed topic share the node, so a missing publisher alone does not replace it.
-                var nodeIsInUse = _publishers.Count > 0 && _publishers.Keys.All(IsKnownFrameTopic);
-                if (!nodeIsInUse && (_node != null || _publishers.Count > 0 || _tfAnchorPublisher != null))
+                // The raw and the deskewed topic share the node. It is only removed after its last publisher,
+                // so without one an earlier cleanup did not finish.
+                if (_publishers.Count == 0 && (_node != null || _tfAnchorPublisher != null))
                 {
                     CleanupRos2();
                     if (!CleanupComplete)
@@ -227,6 +228,29 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     "Unable to create ROS2 PointCloud2 publisher for " + topic + ": "
                     + (lastException == null ? "unknown failure" : lastException.Message));
                 return false;
+            }
+
+            /// <summary>
+            /// Removes the publishers of topics that the settings no longer use. The node and its other publishers stay.
+            /// A publisher that cannot be removed now is tried again with the next scan.
+            /// </summary>
+            private void RemoveUnusedPublishers()
+            {
+                foreach (var topic in _publishers.Keys.Where(topic => !IsKnownFrameTopic(topic)).ToArray())
+                {
+                    try
+                    {
+                        if (!_node.RemovePublisher<sensor_msgs.msg.PointCloud2>(_publishers[topic]))
+                            continue;
+
+                        _publishers.Remove(topic);
+                        _readyLoggedTopics.Remove(topic);
+                    }
+                    catch (Exception ex)
+                    {
+                        RecordPublishFailure("Unable to remove the ROS2 PointCloud2 publisher for " + topic + ": " + ex.Message);
+                    }
+                }
             }
 
             private string ResolveFrameTopic(PackedPointCloudFrame frame)
