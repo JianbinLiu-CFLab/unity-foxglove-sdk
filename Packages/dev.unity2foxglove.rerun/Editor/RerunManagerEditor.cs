@@ -40,7 +40,8 @@ namespace Unity.RerunSDK.Editor
         /// <summary>
         /// Requests repainting while status values are changing.
         /// </summary>
-        public override bool RequiresConstantRepaint() => Application.isPlaying || IsOpeningViewer;
+        public override bool RequiresConstantRepaint()
+            => Application.isPlaying || IsOpeningViewer || _openingShown;
 
         /// <summary>
         /// Draws the custom Unity Inspector for the selected component.
@@ -50,7 +51,7 @@ namespace Unity.RerunSDK.Editor
             var manager = (RerunManager)target;
 
             serializedObject.Update();
-            if (Event.current.type == EventType.Layout)
+            if (Event.current.type == EventType.Layout || _status.Recording == null)
                 ReadStatus(manager);
             DrawStatus(manager);
             EditorGUILayout.Space();
@@ -132,7 +133,7 @@ namespace Unity.RerunSDK.Editor
                 try
                 {
                     var endpoint = (launcher ?? new RerunViewerLauncher()).EnsureReady(request, token);
-                    return $"Opened the Rerun Viewer on port {endpoint.Port}.";
+                    return $"The Rerun Viewer answered on port {endpoint.Port}.";
                 }
                 catch (Exception error) when (!(error is OperationCanceledException))
                 {
