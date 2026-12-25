@@ -42,8 +42,8 @@ class ValidateRerunPackageTests(unittest.TestCase):
         """The package cannot depend on the Foxglove SDK again."""
         validator = load_validator()
         for dependencies, accepted in (
-            ({"com.unity.collections": "2.5.5"}, True),
-            ({"com.unity.collections": "2.5.5", "dev.unity2foxglove.sdk": "1.0.0"}, False),
+            ({"com.unity.collections": "2.5.7"}, True),
+            ({"com.unity.collections": "2.5.7", "dev.unity2foxglove.sdk": "1.0.0"}, False),
             ({}, False),
         ):
             with self.subTest(dependencies=dependencies):
@@ -94,7 +94,7 @@ class ValidateRerunPackageTests(unittest.TestCase):
             sdk = packages / "dev.unity2foxglove.sdk"
             bridge = packages / "dev.unity2foxglove.ros2bridge"
             write_json(rerun / "package.json", {
-                "dependencies": {"com.unity.collections": "2.5.5"},
+                "dependencies": {"com.unity.collections": "2.5.7"},
                 "unity2foxgloveConflicts": ["dev.unity2foxglove.sdk"],
             })
             write_json(rerun / "Runtime/Unity.RerunSDK.asmdef", {
