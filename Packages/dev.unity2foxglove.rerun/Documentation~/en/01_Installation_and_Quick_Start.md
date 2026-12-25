@@ -7,6 +7,10 @@
 3. Select `Packages/dev.unity2foxglove.rerun/package.json`
 4. Click `Open`. Unity also installs `com.unity.collections`
 
+Do not install this package in the same project as the Foxglove SDK (`dev.unity2foxglove.sdk`). When both are present, Unity stops compiling and the Console explains why. Remove one of them.
+
+If the project contains the old package `dev.unity2rerun.sdk`, remove it first, then install this one. Do not keep both: they contain the same scripts. Component references in scenes and prefabs stay valid.
+
 ## Quick Start (No Code)
 
 1. Create an empty GameObject, name it `Rerun`
