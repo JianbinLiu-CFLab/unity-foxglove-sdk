@@ -14,7 +14,10 @@ from Scripts.release.regression_checks import test_ci_scope as ci_scope_tests
 def _catalog_with_native(native_runs: list[str] | None = None) -> str:
     return ci_scope_tests._catalog_json(
         windows_native=native_runs
-        or ["Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.Sample"]
+        or [
+            "Unity.FoxgloveSDK.Tests.FoxRun.FoxRunRos2CustomDtoShapeTests.Sample",
+            "A.B.RegisteredTests.T",
+        ]
     )
 
 
@@ -26,7 +29,7 @@ def _commit(repo: Path, files: dict[str, str | bytes], message: str) -> str:
             target.write_bytes(content)
         else:
             target.write_text(content, encoding="utf-8", newline="\n")
-    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-A"], cwd=repo, check=True)
     subprocess.run(
         [
             "git",
@@ -55,7 +58,20 @@ class CiScopeUnitNativeTests(unittest.TestCase):
             repo,
             {
                 ci_scope.CATALOG_PATH: _catalog_with_native(),
+                f"{sdk_unit}/FoxgloveSdk.UnitTests.csproj": (
+                    "<Project>\n"
+                    "  <ItemGroup>\n"
+                    '    <Compile Remove="Ros2ForUnity/**/*.cs;FoxRun/FoxRunRos2*.cs" '
+                    'Condition="\'$(IncludeRos2ForUnityAdapter)\' != \'true\' '
+                    'and \'$(IncludeRos2ForUnityNative)\' != \'true\'" />\n'
+                    "  </ItemGroup>\n"
+                    "</Project>\n"
+                ),
                 f"{sdk_unit}/Harness/TestSources.cs": "namespace H { static class TestSources {} }\n",
+                f"{sdk_unit}/Harness/RuntimeHarnessTests.cs": (
+                    "[assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]\n"
+                    "namespace H { public sealed class RuntimeHarnessTests {} }\n"
+                ),
                 f"{sdk_unit}/Harness/OpenH264SafePairPublisherTests.cs": (
                     "namespace H { public class OpenH264SafePairPublisherTests "
                     "{ void F() { _ = typeof(WrapperHelper); } } }\n"
@@ -70,6 +86,29 @@ class CiScopeUnitNativeTests(unittest.TestCase):
                     "{ public sealed class OtherTests { void Run() { _ = typeof(IndirectLeaf); } } }\n"
                 ),
                 f"{sdk_unit}/Harness/IndirectLeaf.cs": "namespace H { public static class IndirectLeaf {} }\n",
+                f"{sdk_unit}/Harness/InterpHelper.cs": "namespace H { public static class InterpHelper { public static string V() => \"x\"; } }\n",
+                f"{sdk_unit}/Harness/NestedInterpHelper.cs": "namespace H { public static class NestedInterpHelper { public static string V() => \"y\"; } }\n",
+                f"{sdk_unit}/Harness/NativeInterpUserTests.cs": (
+                    "namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity "
+                    "{ public sealed class NativeInterpUserTests "
+                    "{ string S(bool c) => $\"a={InterpHelper.V()}:b={$@\"inner={NestedInterpHelper.V()}\"}\"; "
+                    "string F(int x) => $\"{(c_ok ? x : 0):N2}\"; bool c_ok; } }\n"
+                ),
+                f"{sdk_unit}/Harness/PathHelpers.cs": (
+                    "namespace H { public static class PathHelpers "
+                    "{ public static bool CheckPath(this string value) => value.Length > 0; } }\n"
+                ),
+                f"{sdk_unit}/Harness/CustomTagAttribute.cs": (
+                    "namespace H { public sealed class CustomTagAttribute : System.Attribute {} }\n"
+                ),
+                f"{sdk_unit}/Harness/NestedRegistered.cs": (
+                    "namespace A { namespace B { public sealed class RegisteredTests { public void T() {} } } }\n"
+                ),
+                f"{sdk_unit}/Harness/中文NativeTests.cs": (
+                    "namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity "
+                    "{ public sealed class UnicodeNativeTests { void Run() { _ = typeof(UnicodeHelper); } } }\n"
+                ),
+                f"{sdk_unit}/Harness/UnicodeHelper.cs": "namespace H { public static class UnicodeHelper {} }\n",
                 f"{sdk_unit}/Harness/PureHarnessContractTests.cs": (
                     "namespace H { public sealed class PureHarnessContractTests {} }\n"
                 ),
@@ -123,11 +162,17 @@ class CiScopeUnitNativeTests(unittest.TestCase):
                 repo,
                 {
                     f"{sdk_unit}/Harness/StringOnlyContractTests.cs": (
-                        'namespace H { public sealed class StringOnlyContractTests '
-                        '{ const string A = "DllImport UNITY_EDITOR_WIN UNITY2FOXGLOVE_ROS2_FOR_UNITY class SharedHelper"; } }\n'
+                        "namespace H {\n"
+                        "#region Don't treat apostrophe as char literal\n"
+                        "public sealed class StringOnlyContractTests {\n"
+                        '  const string A = "DllImport UNITY_EDITOR_WIN UNITY2FOXGLOVE_ROS2_FOR_UNITY class SharedHelper";\n'
+                        '  string B(int x) => $"pure={x:N2} {(x > 0 ? "a" : "b")}";\n'
+                        "}\n"
+                        "#endregion\n"
+                        "}\n"
                     ),
                 },
-                "string literals only",
+                "string literals and pure interp",
             )
             self.assertFalse(self._eval(repo, h_meta, h_str))
 
@@ -140,6 +185,21 @@ class CiScopeUnitNativeTests(unittest.TestCase):
             ("native_namespace_unrelated_path", {f"{sdk_unit}/Harness/OtherTests.cs": "namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity { public sealed class OtherTests {} }\n"}),
             ("native_filter_substring", {f"{sdk_unit}/Harness/PrefixTests.cs": "namespace X { public sealed class MyOpenH264WindowsSafeFileHelperTests {} }\n"}),
             ("dep_of_mismatched_filename_native_class", {f"{sdk_unit}/Harness/IndirectLeaf.cs": "namespace H { public static class IndirectLeaf { public static int Z; } }\n"}),
+            ("extension_method_helper", {f"{sdk_unit}/Harness/PathHelpers.cs": "namespace H { public static class PathHelpers { public static bool CheckPath(this string value) => value.Length >= 0; } }\n"}),
+            ("interpolated_string_helper", {f"{sdk_unit}/Harness/InterpHelper.cs": "namespace H { public static class InterpHelper { public static string V() => \"z\"; } }\n"}),
+            ("nested_interpolated_string_helper", {f"{sdk_unit}/Harness/NestedInterpHelper.cs": "namespace H { public static class NestedInterpHelper { public static string V() => \"w\"; } }\n"}),
+            ("attribute_shorthand_decl", {f"{sdk_unit}/Harness/CustomTagAttribute.cs": "namespace H { public sealed class CustomTagAttribute : System.Attribute { int X; } }\n"}),
+            ("nested_namespace_registered", {f"{sdk_unit}/Harness/NestedRegistered.cs": "namespace A { namespace B { public sealed class RegisteredTests { public void T() { int Y = 1; } } } }\n"}),
+            ("unicode_path_native_test", {f"{sdk_unit}/Harness/中文NativeTests.cs": "namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity { public sealed class UnicodeNativeTests { int Q; void Run() { _ = typeof(UnicodeHelper); } } }\n"}),
+            ("unicode_path_shared_helper", {f"{sdk_unit}/Harness/UnicodeHelper.cs": "namespace H { public static class UnicodeHelper { public static int V; } }\n"}),
+            ("delegate_decl", {f"{sdk_unit}/Harness/DelTests.cs": "namespace H { public delegate void MyCb(); public class DelTests {} }\n"}),
+            ("operator_decl", {f"{sdk_unit}/Harness/OpTests.cs": "namespace H { public class OpTests { public static int operator +(OpTests a, OpTests b) => 0; } }\n"}),
+            ("assembly_attribute", {f"{sdk_unit}/Harness/RuntimeHarnessTests.cs": "namespace H { public sealed class RuntimeHarnessTests {} }\n"}),
+            ("csproj_native_only_glob", {f"{sdk_unit}/FoxRun/FoxRunRos2NewTests.cs": "namespace Unity.FoxgloveSDK.Tests.FoxRun { public sealed class FoxRunRos2NewTests {} }\n"}),
+            ("interpolated_windows_marker", {f"{sdk_unit}/Harness/InterpMarkerTests.cs": "namespace H { public sealed class InterpMarkerTests { string S() => $\"{OperatingSystem.IsWindows()}\"; } }\n"}),
+            ("windows_symlink_fact_usage", {f"{sdk_unit}/Harness/SymlinkUserTests.cs": "namespace H { public sealed class SymlinkUserTests { [WindowsSymlinkFact] public void T() {} } }\n"}),
+            ("windows_safe_file_fact_usage", {f"{sdk_unit}/Harness/SafeFileUserTests.cs": "namespace H { public sealed class SafeFileUserTests { [WindowsSafeFileFact] public void T() {} } }\n"}),
+            ("unbalanced_brace", {f"{sdk_unit}/Harness/BrokenTests.cs": "namespace H { public class BrokenTests { \n"}),
             ("r2fu_conditional_compile", {f"{sdk_unit}/Harness/PathContractTests.cs": "namespace P { public sealed class PathContractTests {\n#if UNITY2FOXGLOVE_ROS2_FOR_UNITY\nvoid T(){}\n#endif\n} }\n"}),
             ("any_if_directive", {f"{sdk_unit}/Harness/CustomCondTests.cs": "namespace P { public sealed class CustomCondTests {\n#if SOME_FUTURE_SYMBOL\nvoid T(){}\n#endif\n} }\n"}),
             ("raw_string_literal", {f"{sdk_unit}/Harness/RawStrTests.cs": 'namespace P { public sealed class RawStrTests { const string S = """hi"""; } }\n'}),

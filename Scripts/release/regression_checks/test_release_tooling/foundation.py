@@ -153,7 +153,9 @@ def commit_unity_scope_paths(repo: Path, changes: dict[str, str | None]) -> str:
 def unity_scope_fixture_files() -> dict[str, str]:
     """Install the checked-in isolated-mode classifier and catalog reader in a Git fixture."""
     return {name: (ROOT / name).read_text(encoding="utf-8") for name in (
-        "Scripts/release/ci_scope.py", "Scripts/validation/source_text_inventory_behavior.py",
+        "Scripts/release/ci_scope.py",
+        "Scripts/release/ci_scope_unit_native.py",
+        "Scripts/validation/source_text_inventory_behavior.py",
     )}
 
 
