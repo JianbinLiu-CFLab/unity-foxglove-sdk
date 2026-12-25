@@ -32,9 +32,15 @@ public sealed class RerunBusyThreadPoolTests
 
         using var release = new ManualResetEventSlim();
         ThreadPool.GetMinThreads(out var threads, out _);
-        var busy = Enumerable.Range(0, threads + 64).Select(_ => Task.Run(() => release.Wait())).ToArray();
+        var started = 0;
+        var busy = Enumerable.Range(0, threads + 64).Select(_ => Task.Run(() =>
+        {
+            Interlocked.Increment(ref started);
+            release.Wait();
+        })).ToArray();
         try
         {
+            Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref started) >= threads, 10000));
             var error = Assert.Throws<InvalidOperationException>(
                 () => launcher.EnsureReady(request, CancellationToken.None));
             Assert.StartsWith($"Port {port} is used by another program.", error.Message);
