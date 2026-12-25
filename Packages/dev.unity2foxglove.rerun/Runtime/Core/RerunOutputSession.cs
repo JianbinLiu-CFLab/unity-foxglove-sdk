@@ -358,6 +358,17 @@ namespace Unity.RerunSDK.Core
                 Math.Max(1024L, (long)points.Count * 32L));
         }
 
+        /// <summary>Writes points that are already converted. The list is only read during the call.</summary>
+        internal bool WritePointBatch(
+            string entityPath, IReadOnlyList<RerunPoint3D> points, RerunTimelineSnapshot snapshot)
+        {
+            if (string.IsNullOrWhiteSpace(entityPath) || points == null || snapshot == null)
+                return Reject("Entity path, points, and timeline snapshot are required.");
+            return Enqueue(() => _encoder.EncodePoints3DMessage(
+                _recordingId, _options.ApplicationId, entityPath, points, snapshot.Clone().ToEntries()),
+                Math.Max(1024L, points.Count * 32L));
+        }
+
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         public bool WritePinhole(string entityPath, RerunPinhole pinhole, RerunTimelineSnapshot snapshot)
