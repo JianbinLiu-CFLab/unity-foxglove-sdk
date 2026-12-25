@@ -286,6 +286,8 @@ namespace Unity.RerunSDK.Editor.Tests
             Assert.IsTrue(manager.IsRecording);
             Assert.AreNotEqual(firstFile, manager.ResolvedOutputPath);
             yield return new ExitPlayMode();
+            // Leaving Play reloads the scripts too; without this the Manager stays in the scene for later tests.
+            _tested = UnityEngine.Object.FindObjectOfType<RerunManager>();
         }
 
         /// <summary>One point; asking for the count runs an action first.</summary>
