@@ -148,6 +148,20 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 holder.Wait(TimeSpan.FromSeconds(5));
             }
 
+            // The node of ros2cs keeps a reference to a disposed publisher until it is removed there.
+            var ros2csNode = typeof(ROS2Node).GetField("node", flags).GetValue(node);
+            int PublishersOfTheNode()
+                => ((ICollection<IPublisherBase>)ros2csNode.GetType().GetField("publishers", flags).GetValue(ros2csNode)).Count;
+            for (var change = 0; change < 200; change++)
+            {
+                Set("_enableMotionCompensation", change % 2 == 0);
+                PrepareNativeBridge(bridge.gameObject);
+            }
+            var forgetDeadline = Time.realtimeSinceStartupAsDouble + 5;
+            while (PublishersOfTheNode() > 2 && Time.realtimeSinceStartupAsDouble < forgetDeadline)
+                yield return null;
+            Assert.That(PublishersOfTheNode(), Is.EqualTo(2), "The node should have only the raw topic and /tf.");
+
             foreach (var topics in new[] { rawOnly, new[] { rawTopic, renamedTopic } })
             {
                 Set("_enableMotionCompensation", topics.Length > 1);

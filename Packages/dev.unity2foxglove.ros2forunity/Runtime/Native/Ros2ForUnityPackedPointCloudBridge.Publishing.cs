@@ -6,8 +6,10 @@
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using ROS2;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
@@ -21,6 +23,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private sealed partial class Binding
         {
             private readonly List<string> _unusedTopics = new List<string>();
+            private ConcurrentQueue<IPublisherBase> _disposedPublishers = new ConcurrentQueue<IPublisherBase>();
+            private Task _forgetPublishers = Task.CompletedTask;
 
             public void PrewarmPublishers(ROS2UnityComponent ros2Unity)
             {
@@ -239,8 +243,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             /// <summary>
             /// Disposes the publishers of topics that the settings no longer use. The node and its other publishers stay.
             /// ROS2Node.RemovePublisher would wait up to 250 ms on the main thread while a callback of the executor runs.
-            /// The executor does not wait on publishers, so disposing one is safe at any time. The node keeps only the
-            /// disposed object until it is removed itself.
+            /// The executor does not wait on publishers, so disposing one is safe at any time.
             /// </summary>
             private void RemoveUnusedPublishers()
             {
@@ -264,7 +267,28 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     {
                         RecordPublishFailure("Unable to remove the ROS2 PointCloud2 publisher for " + topic + ": " + ex.Message);
                     }
+                    _disposedPublishers.Enqueue(publisher);
                 }
+
+                ForgetDisposedPublishers();
+            }
+
+            /// <summary>
+            /// Removes the disposed publishers from the node, which would keep a reference to each of them.
+            /// This can wait for the executor, so it runs on another thread. The next scan tries again what is left.
+            /// </summary>
+            private void ForgetDisposedPublishers()
+            {
+                if (_disposedPublishers.IsEmpty || !_forgetPublishers.IsCompleted)
+                    return;
+
+                var node = _node;
+                var publishers = _disposedPublishers;
+                _forgetPublishers = Task.Run(() =>
+                {
+                    while (publishers.TryPeek(out var publisher) && node.RemovePublisher(publisher))
+                        publishers.TryDequeue(out _);
+                });
             }
 
             private string ResolveFrameTopic(PackedPointCloudFrame frame)
