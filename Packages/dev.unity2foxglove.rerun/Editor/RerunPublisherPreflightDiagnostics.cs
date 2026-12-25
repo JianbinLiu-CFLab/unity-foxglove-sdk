@@ -36,7 +36,7 @@ namespace Unity.RerunSDK.Editor
 
             AddManagerDiagnostics(serializedObject, diagnostics);
             AddEntityPathDiagnostics(serializedObject, publisher, diagnostics);
-            AddPublishRateDiagnostics(serializedObject, publisher, diagnostics);
+            AddPublishRateDiagnostics(publisher, diagnostics);
             AddPublisherSpecificDiagnostics(serializedObject, publisher, diagnostics);
 
             if (diagnostics.Count == 0)
@@ -145,11 +145,10 @@ namespace Unity.RerunSDK.Editor
         }
 
         private static void AddPublishRateDiagnostics(
-            SerializedObject serializedObject,
             RerunPublisherBase publisher,
             List<RerunInspectorDiagnostic> diagnostics)
         {
-            var publishRateHz = RerunInspectorDiagnostics.FloatValue(serializedObject, "_publishRateHz");
+            var publishRateHz = publisher.EffectivePublishRateHz;
             if (publishRateHz <= 0f)
             {
                 var severity = IsHeavyPublisher(publisher)

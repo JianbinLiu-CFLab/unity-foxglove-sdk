@@ -549,6 +549,7 @@ namespace Unity.RerunSDK.Editor.Tests
             var cameraPublisher = new GameObject("Camera Publisher").AddComponent<RerunCameraImagePublisher>();
             var serialized = new SerializedObject(cameraPublisher);
             serialized.FindProperty("_entityPath").stringValue = "world//camera";
+            serialized.FindProperty("_publishRateSource").enumValueIndex = (int)RerunPublishRateSource.OverrideLocal;
             serialized.FindProperty("_publishRateHz").floatValue = 0f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 

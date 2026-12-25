@@ -4,6 +4,7 @@
 // Module: Editor
 // Purpose: Renders shared Unity Editor Inspector diagnostics for Unity2Rerun.
 
+using System;
 using System.Collections.Generic;
 using Unity.RerunSDK.Unity;
 using UnityEditor;
@@ -20,6 +21,33 @@ namespace Unity.RerunSDK.Editor
             DrawDiagnostics(
                 serializedObject,
                 RerunInspectorDiagnostics.CollectManagerDiagnostics(serializedObject, manager));
+        }
+
+        /// <summary>
+        /// Draws the serialized fields of a publisher. A publisher that follows the Manager shows the Manager's rate.
+        /// </summary>
+        public static void DrawPublisherFields(
+            SerializedObject serializedObject,
+            RerunPublisherBase publisher,
+            params string[] excluded)
+        {
+            var property = serializedObject.GetIterator();
+            for (var enterChildren = true; property.NextVisible(enterChildren); enterChildren = false)
+            {
+                if (property.name == "m_Script" || Array.IndexOf(excluded, property.name) >= 0)
+                    continue;
+
+                if (property.name == "_publishRateHz"
+                    && publisher.PublishRateSource == RerunPublishRateSource.UseManagerDefault)
+                {
+                    using (new EditorGUI.DisabledScope(true))
+                        EditorGUILayout.FloatField("Publish Rate Hz", publisher.EffectivePublishRateHz);
+                }
+                else
+                {
+                    EditorGUILayout.PropertyField(property, true);
+                }
+            }
         }
 
         public static void DrawPublisherPreflight(
