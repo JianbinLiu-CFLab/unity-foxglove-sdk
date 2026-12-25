@@ -80,5 +80,37 @@ namespace Unity.RerunSDK.Editor.Tests
             publisher.PublishRateSource = RerunPublishRateSource.UseManagerDefault;
             Assert.AreEqual(25f, publisher.EffectivePublishRateHz);
         }
+
+        [Test]
+        public void PreflightShowsTheRateBeingEdited()
+        {
+            var serialized = new SerializedObject(CreateFollowingPublisher());
+            Assert.AreEqual("Publish Rate: 25 Hz (~40 ms).", PreviewedRate(serialized));
+
+            serialized.FindProperty("_publishRateSource").intValue = (int)RerunPublishRateSource.OverrideLocal;
+            serialized.FindProperty("_publishRateHz").floatValue = 4f;
+            Assert.AreEqual("Publish Rate: 4 Hz (~250 ms).", PreviewedRate(serialized));
+        }
+
+        [Test]
+        public void PreflightShowsNoRateWhenTheManagerIsNotClear()
+        {
+            var publisher = CreateFollowingPublisher();
+            publisher.Manager = null;
+            var serialized = new SerializedObject(publisher);
+            Assert.AreEqual("Publish Rate: 25 Hz (~40 ms).", PreviewedRate(serialized));
+
+            var second = new GameObject("Second Rerun").AddComponent<RerunManager>();
+            try
+            {
+                second.DefaultPublishRateHz = 5f;
+                Assert.AreEqual("Publish Rate: set by the Manager.", PreviewedRate(serialized));
+            }
+            finally { Object.DestroyImmediate(second.gameObject); }
+        }
+
+        private static string PreviewedRate(SerializedObject serialized) => RerunInspectorDiagnostics
+            .CollectPublisherDiagnostics(serialized, (RerunPublisherBase)serialized.targetObject)
+            .Single(diagnostic => diagnostic.Message.StartsWith("Publish Rate:")).Message;
     }
 }
