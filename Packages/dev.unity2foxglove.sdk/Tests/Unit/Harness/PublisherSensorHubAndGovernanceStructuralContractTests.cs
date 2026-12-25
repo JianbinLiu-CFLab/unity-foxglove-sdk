@@ -469,7 +469,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && (r.Expression.ToString() == "string.Empty"
                             || r.Expression.ToString() == "String.Empty"
                             || IsStringLiteral(r.Expression, string.Empty)));
-                if (phaseFile == "Phase84Validation.cs")
+                var hasSourceHelper = trees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>())
+                    .Any(m => m.Identifier.ValueText == "Slice" || m.Identifier.ValueText == "ReadRepoText");
+                if (hasSourceHelper)
                 {
                     Assert.Contains(trees.SelectMany(t => t.DescendantNodes().OfType<ThrowStatementSyntax>()),
                         th => th.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(l =>
