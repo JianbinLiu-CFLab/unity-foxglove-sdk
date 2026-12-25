@@ -34,6 +34,7 @@
     <Compile Include="../../../Runtime/Core/RerunOutputSessionOptions.cs" Link="Core/RerunOutputSessionOptions.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputDiagnostics.cs" Link="Core/RerunOutputDiagnostics.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.cs" Link="Core/RerunOutputSession.cs" />
+    <Compile Include="../../../Runtime/Core/RerunOutputSession.Rows.cs" Link="Core/RerunOutputSession.Rows.cs" />
     <Compile Include="../../../Runtime/Core/RerunPoint3DValue.cs" Link="Core/RerunPoint3DValue.cs" />
     <Compile Include="../../../Runtime/Core/RerunBackgroundRows.cs" Link="Core/RerunBackgroundRows.cs" />
     <Compile Include="../../../Runtime/Core/RerunPointReduction.cs" Link="Core/RerunPointReduction.cs" />
@@ -54,6 +55,7 @@
     <Compile Include="../../../Runtime/Transport/Grpc/Protos/Generated/SdkComms.cs" Link="Grpc/SdkComms.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/Protos/Generated/SdkCommsGrpc.cs" Link="Grpc/SdkCommsGrpc.cs" />
     <Compile Include="../../../Runtime/Encoding/RerunArrowIpcEncoder.cs" Link="Encoding/RerunArrowIpcEncoder.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunArrowIpcEncoder.Columns.cs" Link="Encoding/RerunArrowIpcEncoder.Columns.cs" />
     <Compile Include="../../../Runtime/Encoding/ManagedRerunEncoder.cs" Link="Encoding/ManagedRerunEncoder.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdWriter.cs" Link="IO/RrdWriter.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdPayloadSpan.cs" Link="IO/RrdPayloadSpan.cs" />
