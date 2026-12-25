@@ -20,7 +20,6 @@ namespace Unity.FoxgloveSDK.Tests
     public static partial class DataTransportInspectorValidation
     {
         private static void VerifyLazyProviderCompanions(
-            string managerEditor,
             MethodDeclarationSyntax extensions,
             MethodDeclarationSyntax shouldEnsureProvider)
         {
