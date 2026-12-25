@@ -13884,7 +13884,7 @@
       "validation_flag": "--phase120",
       "class": "HARNESS",
       "base_signature": "f04d1fa73c5ce70cfcc1605706c10636452101ae92ae67a674af500db61b4d63",
-      "head_signature": "01c1c63f48f82fe522dfca7daaef39debcd901267c8646e4232cfa2db58b6dbb",
+      "head_signature": "c6a3567940072fa6e8bfc930286e7cb9d0d2f79e3549af03c664b533f78fb29f",
       "reason": "Update harness signature for Phase120Validation.cs after retiring 4 Class C checks in Plan 230-P44.",
       "replacement": "McapReplayRemoteAndDecodeRegistryContractsTests"
     },
@@ -14032,7 +14032,7 @@
       "validation_flag": "SourceTreeContains",
       "class": "READER",
       "base_signature": "2f197f3f64fbbf3cce7c8645e60b378f65488b32d00cc43482a4abd738b80cb5",
-      "head_signature": "7da520ba9144364e2fa93a902906c028f852f9731a1d3fc471450167fbb97514",
+      "head_signature": "2cf243ce700879466a7dde8b73fdcfbfe77bf285257e3ef49aced3c87e8bf53f",
       "reason": "Rewrite SourceTreeContains with Regex.IsMatch in VerifyWebSocketAndMcap.cs so zero-row file retains no scanned Contains call in Plan 230-P44.",
       "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests"
     }
