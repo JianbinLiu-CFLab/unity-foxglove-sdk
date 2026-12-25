@@ -101,13 +101,36 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
         private static void WaitUntil(
             Func<bool> predicate,
-            string failure)
+            string failure,
+            int seconds = 5)
         {
             Assert.True(
                 SpinWait.SpinUntil(
                     predicate,
-                    TimeSpan.FromSeconds(5)),
+                    TimeSpan.FromSeconds(seconds)),
                 failure);
+        }
+
+        /// <summary>
+        /// Reserves the three workers of the previous owner. A worker that misses the join limit on a busy computer
+        /// keeps its slot until it ends, so this waits for it.
+        /// </summary>
+        private static FoxRunTransportRetirementReservation ReserveAllWorkers(
+            FoxRunTransportRetirementOwner owner,
+            FoxRunTransportId providerId,
+            string failure)
+        {
+            FoxRunTransportRetirementReservation reservation = null;
+            WaitUntil(
+                () => owner.TryReserveExclusive(
+                    providerId,
+                    FoxRunTransportDirection.Publish,
+                    generation: 2,
+                    workerCount: 3,
+                    out reservation),
+                failure,
+                seconds: 15);
+            return reservation;
         }
 
         private static U2R2ByteLease ReserveAllRuntimeTransient(
@@ -371,9 +394,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             public void SendWire(
                 ReadOnlyMemory<byte> wireBytes,
+                ReadOnlyMemory<byte> payload,
                 int timeoutMs)
             {
                 _ = wireBytes;
+                _ = payload;
                 _ = timeoutMs;
                 lock (_gate)
                 {
@@ -411,13 +436,14 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             public void WriteV2(
                 ReadOnlyMemory<byte> wireBytes,
+                ReadOnlyMemory<byte> payload,
                 U2R2ProtocolLimits limits,
                 int timeoutMs)
             {
                 _ = timeoutMs;
                 var request = U2R2ProtocolCodec.ParseV2(
                     U2R2ProtocolCodec.DecodeFrame(
-                        wireBytes.ToArray(),
+                        wireBytes.ToArray().Concat(payload.ToArray()).ToArray(),
                         limits));
                 SessionChannel channel;
                 var connection = ConnectCount;

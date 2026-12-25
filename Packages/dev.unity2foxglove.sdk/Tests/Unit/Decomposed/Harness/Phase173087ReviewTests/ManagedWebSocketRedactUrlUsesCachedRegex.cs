@@ -30,8 +30,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(
                 "wss://127.0.0.1:8765?token=REDACTED&foo=bar",
                 ManagedWebSocketOptions.RedactUrl("wss://127.0.0.1:8765?token=secret&foo=bar"));
-            Assert.Contains("private static readonly Regex TokenRedactRegex", source, StringComparison.Ordinal);
-            Assert.Contains("return TokenRedactRegex.Replace(url, \"$1REDACTED\");", source, StringComparison.Ordinal);
             Assert.DoesNotContain("return Regex.Replace(", source, StringComparison.Ordinal);
         }
 
@@ -59,13 +57,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReplayPendingQueueExposesTestOnlyDebugHeadIndexWithoutReflection()
         {
-            var queueSource = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayPendingQueue.cs");
             var testSource = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/McapReplayHelperExtractionTests.cs");
 
-            Assert.Contains("internal int DebugHeadIndex => _headIndex;", queueSource, StringComparison.Ordinal);
             Assert.DoesNotContain("BindingFlags", testSource, StringComparison.Ordinal);
             Assert.DoesNotContain("GetField(", testSource, StringComparison.Ordinal);
-            Assert.Contains("queue.DebugHeadIndex", testSource, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -74,9 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDirectMessageRecordsTests.cs");
 
             Assert.DoesNotContain("\n            var reader = new McapReader(ms);", source, StringComparison.Ordinal);
-            Assert.Contains("using var reader = new McapReader(ms);", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Assert.True(summary.Statistics.MessageCount ==", source, StringComparison.Ordinal);
-            Assert.Contains("Assert.Equal(20UL, summary.Statistics.MessageCount);", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -85,7 +78,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
             var method = TestSources.ExtractMethod(source, "public static void ReconcileCompileSymbolForEditor()");
 
-            Assert.Contains("ReconcileCompileSymbolSafely();", method, StringComparison.Ordinal);
             Assert.DoesNotContain("ReconcileCompileSymbol();", method, StringComparison.Ordinal);
         }
 

@@ -75,17 +75,14 @@ namespace Unity2Foxglove.Ros2Bridge.Protocol
             U2R2ContractKey contract,
             ulong sequence,
             byte[] bytes,
-            bool cloneBytes)
+            ulong? byteCount = null)
         {
             Token = token ?? throw new ArgumentNullException(nameof(token));
             IsControl = isControl;
             Contract = contract;
             Sequence = sequence;
-            _bytes = bytes == null
-                ? Array.Empty<byte>()
-                : cloneBytes
-                    ? (byte[])bytes.Clone()
-                    : bytes;
+            _bytes = (byte[])bytes?.Clone() ?? Array.Empty<byte>();
+            ByteCount = byteCount ?? checked((ulong)_bytes.LongLength);
         }
 
         public string Token { get; }
@@ -93,7 +90,7 @@ namespace Unity2Foxglove.Ros2Bridge.Protocol
         public U2R2ContractKey Contract { get; }
         public ulong Sequence { get; }
         public ReadOnlyMemory<byte> Bytes => new(_bytes);
-        public ulong ByteCount => checked((ulong)_bytes.LongLength);
+        public ulong ByteCount { get; }
 
         public static U2R2OutboundFrame Control(string token, byte[] bytes)
             => new U2R2OutboundFrame(
@@ -101,8 +98,7 @@ namespace Unity2Foxglove.Ros2Bridge.Protocol
                 isControl: true,
                 default,
                 0,
-                bytes,
-                cloneBytes: true);
+                bytes);
 
         public static U2R2OutboundFrame Data(
             string token,
@@ -113,27 +109,27 @@ namespace Unity2Foxglove.Ros2Bridge.Protocol
                 token,
                 contract,
                 sequence,
-                bytes,
-                cloneBytes: true);
+                bytes);
 
-        internal static U2R2OutboundFrame DataOwned(
+        /// <summary>A data frame that only counts towards the limits; the caller keeps its content.</summary>
+        internal static U2R2OutboundFrame DataSized(
             string token,
             U2R2ContractKey contract,
             ulong sequence,
-            byte[] bytes)
+            ulong byteCount)
             => CreateData(
                 token,
                 contract,
                 sequence,
-                bytes,
-                cloneBytes: false);
+                bytes: null,
+                byteCount);
 
         private static U2R2OutboundFrame CreateData(
             string token,
             U2R2ContractKey contract,
             ulong sequence,
             byte[] bytes,
-            bool cloneBytes)
+            ulong? byteCount = null)
         {
             if (sequence == 0)
             {
@@ -148,7 +144,7 @@ namespace Unity2Foxglove.Ros2Bridge.Protocol
                 contract,
                 sequence,
                 bytes,
-                cloneBytes);
+                byteCount);
         }
     }
 

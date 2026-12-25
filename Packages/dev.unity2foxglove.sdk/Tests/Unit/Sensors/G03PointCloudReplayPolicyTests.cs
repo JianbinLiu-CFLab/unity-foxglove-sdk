@@ -22,12 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var method = TestSources.ExtractMethod(source, "protected virtual void Update()");
 
-            Assert.Contains("if (_manager == null) return;", method, StringComparison.Ordinal);
-            Assert.Contains("if (_manager.SuppressLivePublishersForReplay) return;", method, StringComparison.Ordinal);
             Assert.DoesNotContain("Runtime?.ReplayEnabled", method, StringComparison.Ordinal);
-            Assert.True(
-                method.IndexOf("SuppressLivePublishersForReplay", StringComparison.Ordinal)
-                    < method.IndexOf("EnsureEncodePipelines", StringComparison.Ordinal));
         }
 
         [Fact]

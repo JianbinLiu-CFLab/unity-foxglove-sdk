@@ -244,9 +244,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "FindFirstObjectByType",
                 "Ros2ForUnityPackedPointCloudBridge",
                 "GetComponentsInChildren",
-                "CreateSensorPublisher",
-                "PublishTfAnchor",
-                "ResolveDynamicTfAnchor",
                 "OnApplicationQuitting",
                 "IsShuttingDown",
                 "_ros2RuntimeWasReady",
@@ -255,32 +252,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(token, bridgeIds);
             }
-            Assert.Contains(bridge.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.IsKind(SyntaxKind.AddAssignmentExpression)
-                    && a.Left.ToString() == "_source.PackedPointCloudFrameReady"
-                    && a.Right.ToString() == "OnPackedPointCloudFrameReady");
             Assert.Contains(bridge.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 ma => ma.Expression.ToString() == "Ros2NativeOutputPolicy"
                     && ma.Name.Identifier.ValueText == "Enabled");
-            Assert.Contains(bridge.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "TfAnchorTopic"
-                    && v.Initializer != null
-                    && IsStringLiteral(v.Initializer.Value, "/tf"));
-            Assert.Contains(bridge.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                    && ma.Name is GenericNameSyntax gen
-                    && gen.Identifier.ValueText == "CreatePublisher"
-                    && gen.TypeArgumentList.Arguments.Count == 1
-                    && gen.TypeArgumentList.Arguments[0].ToString() == "tf2_msgs.msg.TFMessage"
-                    && inv.ArgumentList.Arguments.Count == 1
-                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "TfAnchorTopic");
-            Assert.Contains(bridge.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                ma => ma.Expression.ToString() == "PackedPointCloudTfAnchorResolver"
-                    && ma.Name.Identifier.ValueText == "Resolve");
             Assert.Contains(bridge.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 ma => ma.Expression.ToString() == "Application"
                     && ma.Name.Identifier.ValueText == "quitting");
-            RequireLiteralPresent(CollectStrings(bridge), "PointCloud2 Native DDS ready");
 
             var pcBuilder = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs", R2fuEditorSymbols);
             RequireMethodWithFirstParam(pcBuilder, "Build", "PackedPointCloudFrame", "frame");

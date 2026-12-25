@@ -131,8 +131,10 @@ namespace Unity2Foxglove.Ros2Bridge
 
                 try
                 {
+                    var outgoing = (request ?? heartbeat).Request;
                     _transport.WriteV2(
-                        (request ?? heartbeat).Request.WireBytes,
+                        outgoing.WireBytes,
+                        outgoing.Payload,
                         _limits,
                         EffectiveTimeout(
                             _timeoutMs,
@@ -223,6 +225,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 {
                     _transport.WriteV2(
                         queued.Request.WireBytes,
+                        queued.Request.Payload,
                         _limits,
                         Math.Min(
                             remainingMilliseconds,

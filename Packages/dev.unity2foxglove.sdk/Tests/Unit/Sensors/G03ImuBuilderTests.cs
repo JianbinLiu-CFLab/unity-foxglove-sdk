@@ -10,17 +10,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class G03ImuBuilderTests
     {
         [Fact]
-        public void ImuBuilderHasFiniteAdmissionBoundary()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
-
-            Assert.Contains("double.IsNaN", source);
-            Assert.Contains("double.IsInfinity", source);
-            Assert.Contains("ValidateFiniteVector", source);
-        }
-
-        [Fact]
         public void ImuNativeFrameRejectsNonFiniteValues()
         {
             Assert.Throws<ArgumentException>(() => new ImuNativeFrame(

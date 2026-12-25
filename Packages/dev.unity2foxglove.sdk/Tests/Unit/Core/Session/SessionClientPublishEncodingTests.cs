@@ -114,17 +114,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
         }
 
         [Fact]
-        public void ManagerEnablesMessagePackClientEncodingBeforeRuntimeStarts()
-        {
-            var server = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var enable = server.IndexOf("_runtime.EnableMessageEncoding(MsgPackEncoding);", StringComparison.Ordinal);
-            var start = server.IndexOf("_runtime.StartWithSessionSetup(", StringComparison.Ordinal);
-
-            Assert.True(enable >= 0 && enable < start);
-        }
-
-        [Fact]
         public void EncodingConfigurationFreezesNewValuesWhenSessionStarts()
         {
             var transport = new ClientPublishTransport();

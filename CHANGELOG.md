@@ -48,6 +48,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   The MCAP reader and writer are unchanged.
 - The `/foxglove/topic-contracts` response schema now declares all claim fields
   and the `Live`/`Recording` scope enum, with all claim fields marked required.
+- The ROS2 Bridge copies a message fewer times while publishing it, so large point
+  clouds and images cost Unity less frame rate. `Publish` still copies data that
+  comes from other code.
 
 ### Fixed
 

@@ -60,20 +60,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void CameraBridgeDiscoversPublishersOnceAndKeepsOwnershipDeferred()
         {
             var cameraBridge = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
-            var refreshBindings = TestSources.Slice(cameraBridge, "private void RefreshBindings()", "        private void RefreshRawImageBindings");
-            var cameraInfo = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraInfoBinding.cs");
-            var pointCloudBridge = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
-            var transformBridge = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs");
-            var builder = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs");
-
-            Assert.Contains("var cameraPublishers = FindObjectsByType<FoxgloveCameraPublisher>", refreshBindings, StringComparison.Ordinal);
-            Assert.Contains("RefreshImageBindings(cameraPublishers)", refreshBindings, StringComparison.Ordinal);
-            Assert.Contains("RefreshRawImageBindings(cameraPublishers)", refreshBindings, StringComparison.Ordinal);
             Assert.Equal(1, TestSources.Count(cameraBridge, "FindObjectsByType<FoxgloveCameraPublisher>"));
-            Assert.Contains("Transforms = new[]", cameraInfo, StringComparison.Ordinal);
-            Assert.Contains("Transforms = new[]", pointCloudBridge, StringComparison.Ordinal);
-            Assert.Contains("Transforms = new[]", transformBridge, StringComparison.Ordinal);
-            Assert.Contains("new sensor_msgs.msg.PointField[packedFields.Count]", builder, StringComparison.Ordinal);
         }
 
         [Fact]

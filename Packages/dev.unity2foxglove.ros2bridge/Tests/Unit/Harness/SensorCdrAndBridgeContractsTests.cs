@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Mapping.cs",
                 "UNITY_5_3_OR_NEWER");
             var serializeCall = mapping.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "Ros2CdrSensorPointCloud2Builder.Serialize");
+                .First(i => i.Expression.ToString() == "Ros2CdrSensorPointCloud2Builder.SerializeOwned");
             Assert.Contains(serializeCall.ArgumentList.Arguments, a => a.ToString() == "pointCloud2.Fields");
             Assert.Contains(serializeCall.ArgumentList.Arguments, a => a.ToString() == "pointCloud2.Data");
 
