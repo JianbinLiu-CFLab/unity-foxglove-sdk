@@ -8,7 +8,6 @@ import importlib.util
 import json
 from pathlib import Path
 import re
-import sys
 import xml.etree.ElementTree as ET
 
 
@@ -23,6 +22,7 @@ _NATIVE_TEST_GROUPS = (
     ".FoxRunRos2NativeBoundaryTests.",
     ".FoxgloveLogHubProviderSessionTests.",
     ".FoxgloveLogHubSchedulingTests.",
+    ".FoxgloveLogHubTimeSourceTests.",
     ".ImuInboundTests.",
     ".PointCloud2InboundTests.",
     ".R2fuGuardHelperOptimizationTests.",
@@ -158,7 +158,7 @@ def main() -> int:
     try:
         verify_coverage(*options.verify_coverage)
     except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as error:
-        print(f"Windows Native coverage is unproven: {error}", file=sys.stderr)
+        print(f"::warning title=Windows Native runs the full suite::Windows Native coverage is unproven: {error}")
         return 1
     return 0
 

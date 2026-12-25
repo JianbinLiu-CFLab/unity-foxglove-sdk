@@ -24,6 +24,7 @@ CATALOG = Path("Scripts/validation/source_text_ratchet_replacements.json")
 FILTER_SCRIPT = ROOT / "Scripts/release/windows_ros2_native_filter.py"
 SDK_UNIT = ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit"
 DEFERRED = "Draft pull request: self-hosted windows-ros2-native deferred until ready_for_review"
+NATIVE_ONLY_FILE = re.compile(r"(?:\s*//[^\n]*\n|\s*\n)*#if UNITY2FOXGLOVE_ROS2_FOR_UNITY\b")
 
 
 def _run_filter(repo: Path) -> subprocess.CompletedProcess[str]:
@@ -119,7 +120,9 @@ class WindowsNativeCoverageTests(unittest.TestCase):
         self.discovered.append(test)
         self.assertNotEqual(self._verify_coverage().returncode, 0)
         self.native.append((*test, test[1], "Passed"))
-        self.assertNotEqual(self._verify_coverage().returncode, 0)
+        fallback = self._verify_coverage()
+        self.assertNotEqual(fallback.returncode, 0)
+        self.assertRegex(fallback.stdout, rf"(?m)^::warning title=[^:]+::.*{re.escape(test[1])}")
         self.windows.append((*test, test[1], "Passed"))
         self.assertEqual(self._verify_coverage().returncode, 0)
 
@@ -242,8 +245,11 @@ class WindowsRos2NativeTests(unittest.TestCase):
             with self.subTest(method=method):
                 self.assertTrue(_selected(expression, method))
 
-        sources = [*(SDK_UNIT / "Ros2ForUnity").rglob("*.cs"),
-                   *(SDK_UNIT / "Decomposed/Ros2ForUnity").rglob("*.cs"), SDK_UNIT / "Sensors/ImuInboundTests.cs"]
+        native_only = [path for path in SDK_UNIT.rglob("*.cs")
+                       if NATIVE_ONLY_FILE.match(path.read_text(encoding="utf-8-sig"))]
+        self.assertTrue(native_only)
+        sources = [*(SDK_UNIT / "Ros2ForUnity").rglob("*.cs"), *(SDK_UNIT / "Decomposed/Ros2ForUnity").rglob("*.cs"),
+                   *native_only, SDK_UNIT / "Sensors/ImuInboundTests.cs"]
         self.assertGreater(len(sources), 1)
         for path in sources:
             source = path.read_text(encoding="utf-8-sig")
