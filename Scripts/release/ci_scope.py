@@ -60,7 +60,7 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Scripts/validation/source_text_delegate_targets\.tsv$"),
     re.compile(r"^NuGet\.config$"),
     re.compile(r"^Scripts/validation/source_text_inventory_behavior\.py$"),
-    re.compile(r"^Scripts/release/(?:ci_scope|push_evidence|windows_ros2_native_filter)\.py$"),
+    re.compile(r"^Scripts/release/(?:ci_scope|ci_scope_unit_native|push_evidence|windows_ros2_native_filter)\.py$"),
     re.compile(r"^\.github/workflows/(?:dotnet-tests|windows-ros2-native)\.yml$"),
 )
 
@@ -92,6 +92,7 @@ _SHARED_TYPESUPPORT_PATTERN = re.compile(
 _UNITY_GATE_INPUTS = frozenset({
     UNITY_WORKFLOW_PATH,
     "Scripts/release/ci_scope.py",
+    "Scripts/release/ci_scope_unit_native.py",
     "Scripts/release/push_evidence.py",
 })
 _SHARED_DISTRO_EXACT_PATHS = _UNITY_GATE_INPUTS | frozenset(
@@ -207,6 +208,17 @@ def _read_changed_entries(repo: Path, diff_base: str, head: str) -> list[tuple[s
         path = tokens[index + 1].decode("utf-8", errors="strict")
         entries.append((status, path))
     return entries
+
+
+def _load_unit_native_scope_helper():
+    """Load ci_scope_unit_native without relying on sys.path."""
+    helper_path = Path(__file__).resolve().parent / "ci_scope_unit_native.py"
+    spec = importlib.util.spec_from_file_location("_u2f_ci_scope_unit_native", helper_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load unit native scope helper from {helper_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _load_behavior_catalog_validator():
@@ -373,13 +385,18 @@ def evaluate_scope(
     rerun_integration = False
     rerun_il2cpp = "none"
     catalog_status: str | None = None
+    unit_native_candidates: list[tuple[str, str]] = []
+    unit_native_helper = _load_unit_native_scope_helper()
 
     for status, path in entries:
         if path == CATALOG_PATH:
             catalog_status = status
 
         if matches_windows_ros2_native(path):
-            windows_ros2_native = True
+            if unit_native_helper.is_sdk_unit_cs_or_meta(path):
+                unit_native_candidates.append((status, path))
+            else:
+                windows_ros2_native = True
 
         if not _is_sdk_non_import_test_change(status, path) and _UNITY_IMPORT_SENSITIVE_PATTERN.search(path):
             unity_required = True
@@ -425,6 +442,25 @@ def evaluate_scope(
         ):
             unity_required = True
         if base_runs.get("windows-ros2-native", set()) != head_runs.get("windows-ros2-native", set()):
+            windows_ros2_native = True
+        registered_native_runs: set[str] | None = (
+            base_runs.get("windows-ros2-native", set())
+            | head_runs.get("windows-ros2-native", set())
+        )
+    else:
+        registered_native_runs = None
+
+    if not windows_ros2_native and unit_native_candidates:
+        if registered_native_runs is None:
+            try:
+                registered_native_runs = _read_catalog_lanes(repo, head.strip(), True).get(
+                    "windows-ros2-native", set()
+                )
+            except Exception:
+                registered_native_runs = None
+        if unit_native_helper.any_candidate_requires_native(
+            repo, diff_base, head.strip(), unit_native_candidates, registered_native_runs
+        ):
             windows_ros2_native = True
 
     if rerun_integration or graphics_required:
