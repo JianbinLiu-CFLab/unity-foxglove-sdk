@@ -256,46 +256,45 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static HashSet<string> P41RpcDeclaredFoxRunTopics(params string[] relativePaths)
         {
-            var constants = new Dictionary<string, string>(StringComparer.Ordinal);
-            var roots = relativePaths.Select(path => P41RpcParse(path)).ToArray();
-            foreach (var root in roots)
-            {
-                foreach (var field in root.DescendantNodes().OfType<FieldDeclarationSyntax>())
-                {
-                    if (!field.Modifiers.Any(SyntaxKind.ConstKeyword)
-                        || field.Declaration.Type.ToString() != "string")
-                    {
-                        continue;
-                    }
+            var trees = relativePaths
+                .Select(path => CSharpSyntaxTree.ParseText(
+                    File.ReadAllText(P41RpcPath(path)),
+                    path: path))
+                .ToArray();
+            foreach (var tree in trees)
+                Assert.DoesNotContain(tree.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
 
-                    foreach (var variable in field.Declaration.Variables)
-                    {
-                        if (variable.Initializer?.Value is LiteralExpressionSyntax lit
-                            && lit.IsKind(SyntaxKind.StringLiteralExpression))
-                        {
-                            constants[variable.Identifier.ValueText] = lit.Token.ValueText;
-                        }
-                    }
-                }
-            }
+            var compilation = CSharpCompilation.Create(
+                "DeclarativeRpcTopicResolution",
+                trees,
+                new[] { MetadataReference.CreateFromFile(typeof(object).Assembly.Location) },
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
             var topics = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var root in roots)
+            foreach (var tree in trees)
             {
+                var model = compilation.GetSemanticModel(tree);
+                var root = tree.GetCompilationUnitRoot();
                 foreach (var attr in root.DescendantNodes().OfType<AttributeSyntax>())
                 {
-                    if (attr.Name.ToString() != "FoxRun"
-                        || attr.ArgumentList == null
-                        || attr.ArgumentList.Arguments.Count == 0)
+                    var name = attr.Name.ToString();
+                    if (name != "FoxRun"
+                        && name != "FoxRunAttribute"
+                        && !name.EndsWith(".FoxRun", StringComparison.Ordinal)
+                        && !name.EndsWith(".FoxRunAttribute", StringComparison.Ordinal))
                     {
                         continue;
                     }
 
+                    Assert.True(
+                        attr.ArgumentList != null && attr.ArgumentList.Arguments.Count > 0,
+                        $"Missing [FoxRun] topic argument in {tree.FilePath}.");
                     var first = attr.ArgumentList.Arguments[0].Expression;
-                    if (first is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.StringLiteralExpression))
-                        topics.Add(lit.Token.ValueText);
-                    else if (first is IdentifierNameSyntax id && constants.TryGetValue(id.Identifier.ValueText, out var value))
-                        topics.Add(value);
+                    var constant = model.GetConstantValue(first);
+                    Assert.True(
+                        constant.HasValue && constant.Value is string resolved && !string.IsNullOrEmpty(resolved),
+                        $"Could not resolve constant [FoxRun] topic expression '{first}' in {tree.FilePath}.");
+                    topics.Add((string)constant.Value);
                 }
             }
 
