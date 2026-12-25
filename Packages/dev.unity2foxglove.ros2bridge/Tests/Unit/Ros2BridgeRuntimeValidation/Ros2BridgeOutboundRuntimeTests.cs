@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -164,6 +165,37 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(1, stopped.RejectedAfterStopFrames);
             Assert.Equal(0, stopped.FaultedFrames);
             Assert.Equal(0, stopped.DisposalFailures);
+        }
+
+        [Fact]
+        public void FailedVersion1SendReturnsItsBytesAndTheNextFrameFollowsTheReconnect()
+        {
+            var sink = new RawWireRecordingSink { FailingSends = 1 };
+            using var runtime = Runtime(sink, queueCapacity: 8);
+            sink.ReleaseConnect.Set();
+            runtime.Start(enabled: true, autoConnect: true);
+
+            Enqueue(runtime, Frame("/phase186/raw/retry", 1));
+            Assert.True(
+                SpinWait.SpinUntil(
+                    () => runtime.GetStatsSnapshot().FailedFrames == 1,
+                    TimeSpan.FromSeconds(5)),
+                "worker did not report the failed send");
+            Assert.Equal(0, runtime.GetStatsSnapshot().QueuedBytes);
+
+            var next = Frame("/phase186/raw/retry", 2);
+            Enqueue(runtime, next);
+            Assert.True(
+                SpinWait.SpinUntil(
+                    () => runtime.GetStatsSnapshot().SentFrames == 1,
+                    TimeSpan.FromSeconds(5)),
+                "worker did not send after the reconnect");
+            Assert.Equal(Ros2BridgeFrameWriter.Write(next), sink.CaptureWire());
+            var settled = runtime.GetStatsSnapshot();
+            Assert.Equal(2, settled.AcceptedFrames);
+            Assert.Equal(1, settled.FailedFrames);
+            Assert.Equal(0, settled.QueuedFrames);
+            Assert.Equal(0, settled.QueuedBytes);
         }
 
         [Fact]
@@ -421,6 +453,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             private int _legacySendCount;
             private int _rawSendCount;
 
+            internal int FailingSends;
+
             internal ManualResetEventSlim ConnectEntered { get; } =
                 new ManualResetEventSlim(false);
 
@@ -467,6 +501,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 int timeoutMs)
             {
                 _ = timeoutMs;
+                if (Interlocked.Decrement(ref FailingSends) >= 0)
+                    throw new IOException("The peer closed the connection.");
                 lock (_gate)
                     _wire = wireBytes.ToArray();
                 Interlocked.Increment(ref _rawSendCount);

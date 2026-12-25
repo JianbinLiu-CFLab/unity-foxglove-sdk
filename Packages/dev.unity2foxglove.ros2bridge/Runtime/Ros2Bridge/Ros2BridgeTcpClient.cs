@@ -378,19 +378,28 @@ namespace Unity2Foxglove.Ros2Bridge
                         "The peer closed during a U2R2 request.",
                         terminal: true);
                 }
-                if (sent >= remaining.Count)
-                {
-                    sent -= remaining.Count;
-                    remaining = next;
-                    next = default;
-                }
-                if (sent > 0)
-                {
-                    remaining = new ArraySegment<byte>(
-                        remaining.Array,
-                        remaining.Offset + sent,
-                        remaining.Count - sent);
-                }
+                SkipSent(ref remaining, ref next, sent);
+            }
+        }
+
+        /// <summary>Removes the bytes that the socket accepted from the two parts of a message.</summary>
+        internal static void SkipSent(
+            ref ArraySegment<byte> remaining,
+            ref ArraySegment<byte> next,
+            int sent)
+        {
+            if (sent >= remaining.Count)
+            {
+                sent -= remaining.Count;
+                remaining = next;
+                next = default;
+            }
+            if (sent > 0)
+            {
+                remaining = new ArraySegment<byte>(
+                    remaining.Array,
+                    remaining.Offset + sent,
+                    remaining.Count - sent);
             }
         }
 

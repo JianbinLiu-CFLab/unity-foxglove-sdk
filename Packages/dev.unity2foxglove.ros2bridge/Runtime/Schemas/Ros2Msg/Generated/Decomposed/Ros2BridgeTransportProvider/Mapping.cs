@@ -23,6 +23,13 @@ namespace Unity2Foxglove.Ros2Bridge
 #if UNITY_5_3_OR_NEWER
     public sealed partial class Ros2BridgeTransportProvider
     {
+        /// <summary>The value types that <see cref="TryMapOrdinary"/> accepts.</summary>
+        private static bool MapsOrdinary(Type valueType)
+            => valueType == typeof(SensorCompressedImageFrame)
+               || valueType == typeof(SensorCameraInfoFrame)
+               || valueType == typeof(PackedPointCloudFrame)
+               || Ros2CdrSerializerRegistry.TryGetByClrType(valueType, out _);
+
         private static bool TryMapOrdinary(
             in FoxRunOrdinaryPayloadRequest request,
             out FoxRunOrdinaryPayloadContribution contribution,

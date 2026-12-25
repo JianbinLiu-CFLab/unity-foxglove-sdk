@@ -5,6 +5,7 @@
 // Purpose: RED-first coverage for the live Bridge v2 publish session.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -224,12 +225,36 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             }
         }
 
+        /// <summary>The socket can accept less than the header, exactly the header, or a part of the payload.</summary>
         [Fact]
-        public void LongNamesDoNotEnlargeTheBufferOfALargeMessage()
+        public void PartlySentMessageContinuesWithTheNextByte()
         {
-            var name = string.Concat(Enumerable.Repeat("/caméra", 30));
+            var buffer = Enumerable.Range(0, 32).Select(index => (byte)index).ToArray();
+            var expected = buffer.Skip(3).Take(5).Concat(buffer.Skip(20).Take(7)).ToArray();
+            for (var size = 1; size <= expected.Length; size++)
+            {
+                var remaining = new ArraySegment<byte>(buffer, 3, 5);
+                var next = new ArraySegment<byte>(buffer, 20, 7);
+                var sent = new List<byte>();
+                while (remaining.Count > 0)
+                {
+                    var accepted = remaining.Concat(next.Count == 0 ? Array.Empty<byte>() : next).Take(size).ToArray();
+                    sent.AddRange(accepted);
+                    Ros2BridgeTcpClient.SkipSent(ref remaining, ref next, accepted.Length);
+                }
+                Assert.Equal(expected, sent);
+            }
+        }
+
+        [Theory]
+        [InlineData("/caméra", 8)]
+        [InlineData("点云", 200)]
+        [InlineData("\U0001F4F7", 200)]
+        public void LongNamesDoNotEnlargeTheBufferOfALargeMessage(string part, int fieldCount)
+        {
+            var name = string.Concat(Enumerable.Repeat(part, 30));
             var data = new byte[1024 * 1024];
-            var fields = Enumerable.Range(0, 8)
+            var fields = Enumerable.Range(0, fieldCount)
                 .Select(index => new PointCloudPackedField(name + index, 0, PointCloudPackedNumericType.Uint8))
                 .ToArray();
             foreach (var payload in new[]
@@ -240,7 +265,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                      })
             {
                 Assert.True(MemoryMarshal.TryGetArray(payload, out var buffer));
-                Assert.InRange(buffer.Array.Length, payload.Length, payload.Length + 128);
+                Assert.InRange(buffer.Array.Length, payload.Length, payload.Length + 128 + 8 * fieldCount);
             }
         }
 
