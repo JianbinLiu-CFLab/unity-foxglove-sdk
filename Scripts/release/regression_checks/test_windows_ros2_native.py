@@ -269,11 +269,15 @@ class WindowsRos2NativeTests(unittest.TestCase):
         self.assertTrue(exempt)
         for path in exempt:
             source = path.read_text(encoding="utf-8-sig")
-            with self.subTest(path=path):
-                self.assertIsNone(re.search(r"(?m)^\s*#\s*if\b", source),
-                                  "Exempt contract tests cannot use #if; move the conditional tests to another file.")
             namespace = re.search(r"(?m)^namespace ([\w.]+)", source)
-            for name in re.findall(r"(?m)^\s*public (?:sealed |partial )*class (\w+Tests)\b", source):
+            names = re.findall(r"(?m)^\s*public (?:sealed |partial )*class (\w+Tests)\b", source)
+            with self.subTest(path=path):
+                self.assertTrue(names)
+                self.assertEqual(
+                    [], re.findall(r"(?m)^\s*#\s*if\b|[\[,]\s*(?!Fact\b|Theory\b)\w+(?:Fact|Theory)\b", source),
+                    "Exempt contract tests use only [Fact] and [Theory], without #if. Move other tests to another file.",
+                )
+            for name in names:
                 for method in ["Fact", *re.findall(r"(?m)^\s*public (?:async )?(?:void|Task) (\w+)\(", source)]:
                     with self.subTest(path=path, method=method):
                         self.assertIsNotNone(namespace)
