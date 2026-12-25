@@ -18,7 +18,9 @@ public sealed class RerunSessionStartupTests : IDisposable
 
     public void Dispose()
     {
-        if (File.Exists(_path)) File.Delete(_path);
+        foreach (var file in Directory.GetFiles(
+            Path.GetTempPath(), Path.GetFileNameWithoutExtension(_path) + "*.rrd"))
+            File.Delete(file);
     }
 
     [Fact]
@@ -53,6 +55,59 @@ public sealed class RerunSessionStartupTests : IDisposable
         Assert.Equal(1, session.Diagnostics.Faulted);
         Assert.NotEmpty(session.Diagnostics.LastError);
         Assert.False(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+    }
+
+    [Fact]
+    public void RecordingsWithTheSameNameAreAllKept()
+    {
+        var options = StartupSettings(RerunOutputMode.FileOnly);
+        options.KeepExistingFiles = true;
+        var finished = new RerunOutputSession(options);
+        Assert.True(finished.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        finished.Stop();
+        var finishedBytes = File.ReadAllBytes(_path);
+
+        using var second = new RerunOutputSession(options);
+        using var third = new RerunOutputSession(options);
+        Assert.True(second.WriteScalar("value", 2, RerunTimelineSnapshot.Create(2, 2)));
+        Assert.True(third.WriteScalar("value", 3, RerunTimelineSnapshot.Create(3, 3)));
+        second.Stop();
+        third.Stop();
+
+        Assert.Equal(_path, finished.FilePath);
+        Assert.Equal(finishedBytes, File.ReadAllBytes(_path));
+        var numbered = Path.ChangeExtension(_path, null);
+        Assert.Equal(new[] { numbered + "_2.rrd", numbered + "_3.rrd" },
+            new[] { second.FilePath, third.FilePath }.OrderBy(path => path, StringComparer.Ordinal));
+        Assert.Equal(1, RrdInspector.InspectFile(second.FilePath).ArrowMsgCount);
+        Assert.Equal(1, RrdInspector.InspectFile(third.FilePath).ArrowMsgCount);
+    }
+
+    [Fact]
+    public void ExplicitPathIsReplaced()
+    {
+        File.WriteAllText(_path, "older content");
+        using var session = new RerunOutputSession(StartupSettings(RerunOutputMode.FileOnly));
+        Assert.True(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        session.Stop();
+        Assert.Equal(_path, session.FilePath);
+        Assert.Equal(1, RrdInspector.InspectFile(_path).ArrowMsgCount);
+    }
+
+    [Fact]
+    public void InvalidRecordingFolderDoesNotStopLiveOutput()
+    {
+        var stream = new MessageOrderStream();
+        var options = StartupSettings(RerunOutputMode.FileAndLive);
+        options.RrdPath = RerunRecordingPath.Build(
+            "bad\0folder", "run", Path.GetTempPath(), Path.GetTempPath(), DateTime.UtcNow);
+        using var session = new RerunOutputSession(options, null, ScriptedClient(null, stream));
+        Assert.True(SpinWait.SpinUntil(() => session.Diagnostics.IsFaulted, 5000));
+        Assert.True(session.IsRunning);
+        Assert.True(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        Assert.True(SpinWait.SpinUntil(() => stream.Received.Count == 2, 5000));
+        Assert.Equal(new[] { "SetStoreInfo", "Scalars" }, stream.Received);
+        Assert.NotEmpty(session.Diagnostics.LastError);
     }
 
     [Fact]

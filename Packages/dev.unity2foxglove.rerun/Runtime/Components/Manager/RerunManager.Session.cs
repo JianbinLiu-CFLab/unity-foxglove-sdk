@@ -58,7 +58,6 @@ namespace Unity.RerunSDK.Unity
             try
             {
                 MigrateLegacyOutputPath();
-                _resolvedPath = _outputMode == RerunOutputMode.LiveOnly ? string.Empty : ResolvePath();
                 _session = new RerunOutputSession(CreateSessionOptions());
                 _sessionOpen = IsRecording;
                 if (!_sessionOpen)
@@ -79,7 +78,8 @@ namespace Unity.RerunSDK.Unity
         }
 
         /// <summary>
-        /// Stops both outputs. The recording file is complete when this method returns.
+        /// Stops both outputs and waits at most 3 seconds until the recording file is complete.
+        /// After a timeout the file may be incomplete; <see cref="LastError"/> then says so.
         /// </summary>
         public void StopRecording()
         {
@@ -110,7 +110,8 @@ namespace Unity.RerunSDK.Unity
         {
             OutputMode = _outputMode,
             ApplicationId = string.IsNullOrWhiteSpace(_applicationId) ? "unity_app" : _applicationId,
-            RrdPath = _resolvedPath,
+            RrdPath = _outputMode == RerunOutputMode.LiveOnly ? string.Empty : ResolvePath(),
+            KeepExistingFiles = true,
             RecordingCompression = _recordingCompression,
             WriteViewCoordinates = _writeViewCoordinates,
             MaximumQueueMessages = FileQueueMessages,
@@ -142,7 +143,7 @@ namespace Unity.RerunSDK.Unity
             };
         }
 
-        private string PathForLog() => string.IsNullOrEmpty(_resolvedPath) ? string.Empty : $" -> {_resolvedPath}";
+        private string PathForLog() => string.IsNullOrEmpty(ResolvedOutputPath) ? string.Empty : $" -> {ResolvedOutputPath}";
 
         private void ReportOutputProblems()
         {
@@ -152,7 +153,7 @@ namespace Unity.RerunSDK.Unity
             if (file.IsFaulted && !_fileProblemReported)
             {
                 _fileProblemReported = true;
-                Debug.LogError($"[Rerun] Recording to {_resolvedPath} failed: {file.LastError}");
+                Debug.LogError($"[Rerun] Recording to {ResolvedOutputPath} failed: {file.LastError}");
             }
             if (file.Dropped > 0 && !file.IsFaulted && !_fileDropReported
                 && _session.OutputMode != RerunOutputMode.LiveOnly)

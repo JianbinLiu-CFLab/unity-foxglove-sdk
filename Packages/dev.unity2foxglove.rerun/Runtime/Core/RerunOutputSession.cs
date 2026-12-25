@@ -54,6 +54,7 @@ namespace Unity.RerunSDK.Core
         private readonly RerunGrpcClient _live;
         private readonly string _liveError = string.Empty;
         private long _liveUnavailable;
+        private volatile string _filePath;
         private bool _fileFailed;
         private bool _fileReady;
         private volatile bool _liveStopTimedOut;
@@ -65,6 +66,7 @@ namespace Unity.RerunSDK.Core
         {
             _options = options?.Snapshot() ?? throw new ArgumentNullException(nameof(options));
             _options.Validate();
+            _filePath = _options.RrdPath;
             _recordingId = Guid.NewGuid().ToString();
             var targets = HasFile ? RerunPayloadTargets.Rrd : RerunPayloadTargets.Grpc;
             if (HasLive) targets |= RerunPayloadTargets.Grpc;
@@ -129,7 +131,7 @@ namespace Unity.RerunSDK.Core
                 var directory = Path.GetDirectoryName(Path.GetFullPath(_options.RrdPath));
                 if (!string.IsNullOrEmpty(directory))
                     Directory.CreateDirectory(directory);
-                _fileStream = new FileStream(_options.RrdPath, FileMode.Create, FileAccess.Write, FileShare.Read);
+                _fileStream = OpenRecordingStream();
                 _backend = backendFactory != null
                     ? backendFactory(_fileStream)
                     : new RrdRerunBackend(new RrdWriter(_fileStream));
@@ -147,6 +149,25 @@ namespace Unity.RerunSDK.Core
             {
                 FailFile(exception);
                 return false;
+            }
+        }
+
+        private FileStream OpenRecordingStream()
+        {
+            if (!_options.KeepExistingFiles)
+                return new FileStream(_filePath, FileMode.Create, FileAccess.Write, FileShare.Read);
+
+            for (var number = 2; ; number++)
+            {
+                try
+                {
+                    return new FileStream(_filePath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+                }
+                catch (IOException) when (File.Exists(_filePath))
+                {
+                    _filePath = Path.ChangeExtension(_options.RrdPath, null) + "_" + number
+                        + Path.GetExtension(_options.RrdPath);
+                }
             }
         }
 
@@ -168,6 +189,9 @@ namespace Unity.RerunSDK.Core
                     return _accepting && ((HasFile && !_fileFailed) || LiveRunning);
             }
         }
+
+        /// <summary>The path of the recording. A number can be added until the file is open.</summary>
+        internal string FilePath => _filePath;
 
         public RerunOutputMode OutputMode => _options.OutputMode;
         public long LiveUnsent => _live?.UnsentCount ?? 0;

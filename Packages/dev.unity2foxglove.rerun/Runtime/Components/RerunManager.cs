@@ -105,7 +105,6 @@ namespace Unity.RerunSDK.Unity
         private bool _fileDropReported;
         private bool _liveProblemReported;
         private string _startError = "";
-        private string _resolvedPath = "";
         private readonly Dictionary<IRerunGeneratedLogSource, float[]> _generatedLogTimers = new();
         private readonly List<IRerunGeneratedLogSource> _generatedLogSnapshot = new();
         private readonly List<IRerunGeneratedLogSource> _generatedLogStale = new();
@@ -132,7 +131,10 @@ namespace Unity.RerunSDK.Unity
 
         public RerunLiveState LiveState => GetTransportStatsSnapshot().LiveState;
 
-        public string ResolvedOutputPath => _resolvedPath;
+        /// <summary>
+        /// The path of the current or last recording. Until its file is open, a number can be added to the name.
+        /// </summary>
+        public string ResolvedOutputPath => _session?.FilePath ?? string.Empty;
 
         /// <summary>The latest file or live problem of the current or last recording, or an empty string.</summary>
         public string LastError

@@ -23,12 +23,23 @@ namespace Unity.RerunSDK.Core
         private const string LegacyPersistentPath = PersistentToken + "/unity_recording.rrd";
         private const string LegacyDefaultDirectory = "../build/RRD";
 
+        /// <summary>
+        /// Never throws for a wrong folder or prefix: opening the returned path fails and names the problem.
+        /// </summary>
         internal static string Build(string directory, string prefix, string projectRoot,
             string persistentDataPath, DateTime utcNow)
         {
             var stamp = utcNow.ToString("yyyyMMdd_HHmmss_fffffff'Z'", CultureInfo.InvariantCulture);
             var name = string.IsNullOrWhiteSpace(prefix) ? stamp : prefix.Trim() + "_" + stamp;
-            return Path.Combine(Folder(directory, projectRoot, persistentDataPath, stamp), name + ".rrd");
+            try
+            {
+                return Path.Combine(Folder(directory, projectRoot, persistentDataPath, stamp), name + ".rrd");
+            }
+            catch (Exception error) when (error is ArgumentException || error is NotSupportedException
+                || error is PathTooLongException)
+            {
+                return string.Join("/", projectRoot, directory, name + ".rrd");
+            }
         }
 
         internal static string Folder(string directory, string projectRoot, string persistentDataPath, string stamp)
