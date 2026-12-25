@@ -55,7 +55,6 @@ namespace Unity.RerunSDK.Editor
             RerunPublisherBase publisher)
         {
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Preflight", EditorStyles.boldLabel);
             DrawDiagnostics(
                 serializedObject,
                 RerunInspectorDiagnostics.CollectPublisherDiagnostics(serializedObject, publisher));
@@ -65,6 +64,13 @@ namespace Unity.RerunSDK.Editor
             SerializedObject serializedObject,
             IReadOnlyList<RerunInspectorDiagnostic> diagnostics)
         {
+            if (diagnostics.Count == 1 && diagnostics[0].Message == RerunInspectorDiagnostics.NoIssues)
+            {
+                EditorGUILayout.LabelField("Preflight", diagnostics[0].Message);
+                return;
+            }
+
+            EditorGUILayout.LabelField("Preflight", EditorStyles.boldLabel);
             for (var i = 0; i < diagnostics.Count; i++)
             {
                 var diagnostic = diagnostics[i];

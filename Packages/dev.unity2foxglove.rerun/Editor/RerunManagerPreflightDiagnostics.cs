@@ -71,7 +71,7 @@ namespace Unity.RerunSDK.Editor
             {
                 diagnostics.Add(new RerunInspectorDiagnostic(
                     RerunInspectorDiagnosticSeverity.Info,
-                    "No preflight issues detected."));
+                    RerunInspectorDiagnostics.NoIssues));
             }
 
             return diagnostics;
