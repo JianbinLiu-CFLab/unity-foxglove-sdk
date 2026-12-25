@@ -16,6 +16,12 @@ namespace Unity.RerunSDK.Unity
     public partial class RerunManager
     {
         // -- Logging API --
+        // Methods with isStatic can write data that belongs to no time, such as a map or a fixed sensor pose. The
+        // Viewer shows it at every time and ignores rows with a time for the same component of that entity.
+
+        private RerunTimelineSnapshot TimelinesFor(bool isStatic)
+            => isStatic ? new RerunTimelineSnapshot() : CaptureTimelines();
+
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
@@ -35,24 +41,32 @@ namespace Unity.RerunSDK.Unity
             session.WriteScalar(entityPath, value, CaptureTimelines());
         }
         /// <summary>
-        /// Logs the requested data under a Rerun entity path.
+        /// Empties the entity from now on and, if recursive, everything below it. Earlier times keep their data.
+        /// Static rows are not affected.
         /// </summary>
-        public void LogTransform(string entityPath, Transform transform)
+        public void LogClear(string entityPath, bool recursive = false)
         {
-            if (transform == null) return;
-            LogTransform(entityPath, transform.position, transform.rotation);
+            RunningSession?.WriteClear(entityPath, recursive, CaptureTimelines());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
-        public void LogTransform(string entityPath, Vector3 position, Quaternion rotation)
+        public void LogTransform(string entityPath, Transform transform, bool isStatic = false)
+        {
+            if (transform == null) return;
+            LogTransform(entityPath, transform.position, transform.rotation, isStatic);
+        }
+        /// <summary>
+        /// Logs the requested data under a Rerun entity path.
+        /// </summary>
+        public void LogTransform(string entityPath, Vector3 position, Quaternion rotation, bool isStatic = false)
         {
             var session = RunningSession;
             if (session == null) return;
             var pos = RerunCoordinateConverter.ToRerunPosition(position);
             var rot = RerunCoordinateConverter.ToRerunRotation(rotation);
             session.WriteTransform3D(
-                entityPath, pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, rot.w, CaptureTimelines());
+                entityPath, pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, rot.w, TimelinesFor(isStatic));
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
@@ -67,52 +81,54 @@ namespace Unity.RerunSDK.Unity
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
-        public void LogPinhole(string entityPath, RerunPinhole pinhole)
+        public void LogPinhole(string entityPath, RerunPinhole pinhole, bool isStatic = false)
         {
             var session = RunningSession;
             if (session == null) return;
-            session.WritePinhole(entityPath, pinhole, CaptureTimelines());
+            session.WritePinhole(entityPath, pinhole, TimelinesFor(isStatic));
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
-        public void LogBox3D(string entityPath, Transform target, Color color)
+        public void LogBox3D(string entityPath, Transform target, Color color, bool isStatic = false)
         {
             if (target == null) return;
             var halfSize = new Vector3(
                 Mathf.Abs(target.lossyScale.x) * 0.5f,
                 Mathf.Abs(target.lossyScale.y) * 0.5f,
                 Mathf.Abs(target.lossyScale.z) * 0.5f);
-            LogBox3D(entityPath, target.position, halfSize, target.rotation, color);
+            LogBox3D(entityPath, target.position, halfSize, target.rotation, color, isStatic);
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
-        public void LogBox3D(string entityPath, Vector3 center, Vector3 halfSize, Quaternion rotation, Color color)
+        public void LogBox3D(
+            string entityPath, Vector3 center, Vector3 halfSize, Quaternion rotation, Color color, bool isStatic = false)
         {
             LogBoxes3D(
                 entityPath,
                 new[] { center },
                 new[] { halfSize },
                 new[] { rotation },
-                new[] { color });
+                new[] { color },
+                isStatic);
         }
         /// <summary>
-        /// Logs the requested data under a Rerun entity path.
+        /// Logs the requested data under a Rerun entity path. An empty list empties the entity.
         /// </summary>
         public void LogBoxes3D(
             string entityPath,
             IReadOnlyList<Vector3> centers,
             IReadOnlyList<Vector3> halfSizes,
             IReadOnlyList<Quaternion> rotations = null,
-            IReadOnlyList<Color> colors = null)
+            IReadOnlyList<Color> colors = null,
+            bool isStatic = false)
         {
             var session = RunningSession;
             if (session == null) return;
             if (centers == null || halfSizes == null) return;
 
             var count = Math.Min(centers.Count, halfSizes.Count);
-            if (count <= 0) return;
 
             if (rotations != null && rotations.Count != count && !_warnedBoxes3DRotationLengthMismatch)
             {
@@ -143,19 +159,19 @@ namespace Unity.RerunSDK.Unity
                     ToRgba32(color)));
             }
 
-            session.WriteBoxes3D(entityPath, boxes, CaptureTimelines());
+            session.WriteBoxes3D(entityPath, boxes, TimelinesFor(isStatic));
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
-        public void LogLineStrip3D(string entityPath, IReadOnlyList<Vector3> points, Color color)
+        public void LogLineStrip3D(string entityPath, IReadOnlyList<Vector3> points, Color color, bool isStatic = false)
         {
-            LogLineStrips3D(entityPath, points, color);
+            LogLineStrips3D(entityPath, points, color, isStatic);
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
-        public void LogLineStrips3D(string entityPath, IReadOnlyList<Vector3> points, Color color)
+        public void LogLineStrips3D(string entityPath, IReadOnlyList<Vector3> points, Color color, bool isStatic = false)
         {
             var session = RunningSession;
             if (session == null) return;
@@ -166,31 +182,33 @@ namespace Unity.RerunSDK.Unity
                 convertedPoints.Add(ToRerunVec3(RerunCoordinateConverter.ToRerunPosition(points[i])));
 
             var strip = new RerunLineStrip3D(convertedPoints, ToRgba32(color));
-            session.WriteLineStrips3D(entityPath, new[] { strip }, CaptureTimelines());
+            session.WriteLineStrips3D(entityPath, new[] { strip }, TimelinesFor(isStatic));
         }
         /// <summary>
-        /// Logs the requested data under a Rerun entity path.
+        /// Logs the requested data under a Rerun entity path. An empty list empties the entity.
         /// </summary>
-        public void LogPoints3D(string entityPath, IReadOnlyList<Vector3> positions, Color color, float radius = 0.03f)
+        public void LogPoints3D(
+            string entityPath, IReadOnlyList<Vector3> positions, Color color, float radius = 0.03f, bool isStatic = false)
         {
             var session = RunningSession;
             if (session == null) return;
-            if (positions == null || positions.Count == 0) return;
+            if (positions == null) return;
             session.WritePoints3D(
-                entityPath, new UnityPoints(positions, null, null, color, radius), CaptureTimelines());
+                entityPath, new UnityPoints(positions, null, null, color, radius), TimelinesFor(isStatic));
         }
         /// <summary>
-        /// Logs the requested data under a Rerun entity path.
+        /// Logs the requested data under a Rerun entity path. An empty list empties the entity.
         /// </summary>
         public void LogPoints3D(
             string entityPath,
             IReadOnlyList<Vector3> positions,
             IReadOnlyList<Color> colors = null,
-            IReadOnlyList<float> radii = null)
+            IReadOnlyList<float> radii = null,
+            bool isStatic = false)
         {
             var session = RunningSession;
             if (session == null) return;
-            if (positions == null || positions.Count == 0) return;
+            if (positions == null) return;
             if (colors != null && colors.Count != positions.Count && !_warnedPoints3DColorLengthMismatch)
             {
                 Debug.LogWarning($"[Rerun] LogPoints3D('{entityPath}') colors count {colors.Count} does not match point count {positions.Count}; missing colors use cyan.");
@@ -204,7 +222,7 @@ namespace Unity.RerunSDK.Unity
             }
 
             session.WritePoints3D(
-                entityPath, new UnityPoints(positions, colors, radii, Color.cyan, 0.03f), CaptureTimelines());
+                entityPath, new UnityPoints(positions, colors, radii, Color.cyan, 0.03f), TimelinesFor(isStatic));
         }
 
         /// <summary>
