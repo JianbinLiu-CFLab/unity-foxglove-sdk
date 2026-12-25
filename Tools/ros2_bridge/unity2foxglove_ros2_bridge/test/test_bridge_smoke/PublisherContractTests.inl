@@ -551,9 +551,10 @@ TEST(
 std::atomic<size_t> large_block_size{0};
 std::atomic<int> large_blocks{0};
 
-void * operator new(size_t size)
+// Without inlining, because GCC would report free() as a mismatch for new.
+[[gnu::noinline]] void * operator new(size_t size)
 {
-  const auto large = large_block_size.load();
+  const auto large = large_block_size.load(std::memory_order_relaxed);
   if (large != 0U && size >= large) {
     ++large_blocks;
   }
@@ -563,8 +564,18 @@ void * operator new(size_t size)
   throw std::bad_alloc();
 }
 
-void operator delete(void * block) noexcept {std::free(block);}
-void operator delete(void * block, size_t) noexcept {std::free(block);}
+[[gnu::noinline]] void operator delete(void * block) noexcept {std::free(block);}
+[[gnu::noinline]] void operator delete(void * block, size_t) noexcept {std::free(block);}
+
+struct LargeBlockCounter
+{
+  explicit LargeBlockCounter(size_t size)
+  {
+    large_blocks = 0;
+    large_block_size = size;
+  }
+  ~LargeBlockCounter() {large_block_size = 0U;}
+};
 
 TEST(
   Unity2FoxgloveRos2BridgeProtocol,
@@ -664,10 +675,11 @@ TEST(
   header["sequence"] = 1;
   header["logTimeNs"] = 1;
   const auto request = u2r2::encode_frame(header, payload);
-  large_blocks = 0;
-  large_block_size = payload.size();
-  const auto response = exchange(request);
-  large_block_size = 0U;
+  std::vector<uint8_t> response;
+  {
+    const LargeBlockCounter counter(payload.size());
+    response = exchange(request);
+  }
   EXPECT_EQ("ok", u2r2::parse_v2(u2r2::decode_frame(response)).status);
   // One each for the received frame, the decoded frame and the replay store.
   EXPECT_EQ(3, large_blocks.load());

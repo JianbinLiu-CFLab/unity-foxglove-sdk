@@ -510,10 +510,10 @@ void BridgeSessionProtocol::require_publisher_ready(
 }
 
 u2r2::ReplayDecision BridgeSessionProtocol::execute_replayable(
-  const u2r2::Frame & request_frame,
+  u2r2::Frame request_frame,
   const u2r2::Message & request,
   uint64_t maximum_response_bytes,
-  const std::function<ReplayMutationResult()> & mutation)
+  const std::function<ReplayMutationResult(std::vector<uint8_t>)> & mutation)
 {
   if (!mutation) {
     throw std::invalid_argument("replayable mutation callback is required");
@@ -534,7 +534,7 @@ u2r2::ReplayDecision BridgeSessionProtocol::execute_replayable(
   }
 
   try {
-    auto result = mutation();
+    auto result = mutation(std::move(request_frame.payload));
     if (result.exact_response.empty()) {
       throw std::invalid_argument(
               "a replayable command requires an exact response");

@@ -412,12 +412,12 @@ void run_owned_v2_data_session(
               request.operation));
         }
         (void)protocol.execute_replayable(
-          frame,
+          std::move(frame),
           request,
           kControlResponseReservationBytes,
-          [&]() {
+          [&](std::vector<uint8_t> payload) {
             if (request.operation == u2r2::Operation::Publish) {
-              bridge_frame->payload = std::move(frame.payload);
+              bridge_frame->payload = std::move(payload);
             }
             return dispatch_owned_v2_request(
               request,
