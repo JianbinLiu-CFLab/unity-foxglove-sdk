@@ -35,6 +35,7 @@
     <Compile Include="../../../Runtime/Core/RerunOutputDiagnostics.cs" Link="Core/RerunOutputDiagnostics.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.cs" Link="Core/RerunOutputSession.cs" />
     <Compile Include="../../../Runtime/Core/RerunPoint3DValue.cs" Link="Core/RerunPoint3DValue.cs" />
+    <Compile Include="../../../Runtime/Core/RerunBackgroundRows.cs" Link="Core/RerunBackgroundRows.cs" />
     <Compile Include="../../../Runtime/Core/RerunLiveState.cs" Link="Core/RerunLiveState.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputMode.cs" Link="Core/RerunOutputMode.cs" />
     <Compile Include="../../../Runtime/Core/RerunRecordingCompression.cs" Link="Core/RerunRecordingCompression.cs" />
