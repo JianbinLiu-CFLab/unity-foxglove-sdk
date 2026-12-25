@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
@@ -108,6 +109,21 @@ namespace Unity.RerunSDK.Editor.Tests
             var status = RerunManagerStatus.From(_inspected, _settings);
             Assert.AreEqual("Failed", status.Recording);
             Assert.AreEqual(_inspected.LastError, status.Problem);
+            Assert.IsNotEmpty(status.Problem);
+            Assert.IsFalse(status.CanOpenFolder);
+        }
+
+        [Test, UnityPlatform(RuntimePlatform.WindowsEditor)]
+        public void StatusExplainsAFolderNameThatIsNotAllowed()
+        {
+            StatusWith(settings => settings.FindProperty("_recordingDirectory").stringValue = "<not allowed>");
+            LogAssert.Expect(LogType.Error, new Regex(@"^\[Rerun\] Recording to "));
+            _inspected.StartRecording();
+            Assert.IsTrue(System.Threading.SpinWait.SpinUntil(() => !_inspected.IsRecording, 5000));
+            _inspected.StopRecording();
+
+            var status = RerunManagerStatus.From(_inspected, _settings);
+            Assert.AreEqual("Failed", status.Recording);
             Assert.IsNotEmpty(status.Problem);
             Assert.IsFalse(status.CanOpenFolder);
         }
@@ -230,7 +246,7 @@ namespace Unity.RerunSDK.Editor.Tests
             StringAssert.Contains(
                 "9876", RerunManagerEditor.OpenViewerAsync(request, default, running).GetAwaiter().GetResult());
 
-            request.Endpoint = request.Endpoint.WithPort(RerunGrpcViewerProbe.FindAvailableLoopbackPort());
+            request.Endpoint = request.Endpoint.WithPort(RerunGrpcViewerProbe.FindAvailableLoopbackPort(IPAddress.Loopback));
             request.ExecutablePath = "Z:/missing/rerun.exe";
             StringAssert.Contains(
                 "Z:/missing/rerun.exe", RerunManagerEditor.OpenViewerAsync(request, default).GetAwaiter().GetResult());

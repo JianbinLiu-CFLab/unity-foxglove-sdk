@@ -107,12 +107,12 @@ namespace Unity.RerunSDK.Editor
 
         private static string FolderFor(SerializedObject settings, RerunOutputMode mode, string file)
         {
-            if (file.Length > 0)
-                return Path.GetDirectoryName(Path.GetFullPath(file));
-            if (mode == RerunOutputMode.LiveOnly)
+            if (file.Length == 0 && mode == RerunOutputMode.LiveOnly)
                 return string.Empty;
             try
             {
+                if (file.Length > 0)
+                    return Path.GetDirectoryName(Path.GetFullPath(file));
                 return RerunRecordingPath.Folder(
                     RerunInspectorDiagnostics.StringValue(settings, "_recordingDirectory"),
                     Path.Combine(Application.dataPath, ".."),
