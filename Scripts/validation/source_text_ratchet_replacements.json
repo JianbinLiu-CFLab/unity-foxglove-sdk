@@ -7172,7 +7172,7 @@
       "validation_flag": "--phase140-6",
       "class": "HARNESS",
       "base_signature": "ba992c60f28e3b5c295e9ab40f59013f907e78986dcf3e4f0e29aa20d446c582",
-      "head_signature": "29ef83cc96d1c4480c8d5c0ecf9eb9309b85757c2a8e789ed59db427b757637e",
+      "head_signature": "e39c68fe39c2466d11868e436985471d6bce5aa095877f0f42d96234aa48d59d",
       "reason": "Update harness signature for Phase140_6Validation.cs after retiring 17 Class C checks in Plan 230-P48.",
       "replacement": "SessionReplayAndTransportSecurityContractsTests"
     },
@@ -8060,7 +8060,7 @@
       "validation_flag": "--phase140-6",
       "class": "A",
       "base_signature": "c091bf221722df4abd67bb3e99959a5704d7a852c92b2c6b3f16897872f2d8ff",
-      "head_signature": "1333e4a1c6e3d0d88c04acb9a76503bbf6d5428502f9518a8c27b93cbc68f177",
+      "head_signature": "5e6e32aabd5971bab62c26c343a3a7bd46094efbd3169d24b8f2408e3a01cf39",
       "reason": "Update Class A signature for Phase140_6Validation.cs after removing retired Class C clauses in Plan 230-P48; all 6 Class A checks remain.",
       "replacement": "Retained Class A checks in Phase140_6Validation.cs and SessionReplayAndTransportSecurityContractsTests."
     },
@@ -13721,7 +13721,7 @@
       "validation_flag": "--phase140-10",
       "class": "A",
       "base_signature": "9c0329ba5d670af4a16d8f107d99ea8a89120d42effc8be8585f6bb20a1669bc",
-      "head_signature": "0c3dde46eb9b3045b8976e6b2bc51556ca81ca5275c6a334497c8d99a3b98d1a",
+      "head_signature": "f3b392f6138f953198bc9bcce42230e33036ce90b6ae790cea55cee5b67526e4",
       "reason": "Update Class A signature for Phase140_10Validation.cs after removing retired Class C clauses in Plan 230-P48; all 7 Class A checks remain.",
       "replacement": "Retained Class A checks in Phase140_10Validation.cs and SessionReplayAndTransportSecurityContractsTests."
     },
@@ -13730,7 +13730,7 @@
       "validation_flag": "--phase140-10",
       "class": "HARNESS",
       "base_signature": "15e5f515fe04858d83f661d3cde283279188bdd3b31ba3a04c1d0557aded5143",
-      "head_signature": "7c19fe640aca1d2bfbd0580039721288e3cfbd1e9291f32af96bee4f19e2b3c4",
+      "head_signature": "2717e92e8c1da50b27614a523543bfcedc751566c5942f6710d95e97812ef86d",
       "reason": "Update harness signature for Phase140_10Validation.cs after retiring 4 Class C checks in Plan 230-P48.",
       "replacement": "SessionReplayAndTransportSecurityContractsTests"
     },
