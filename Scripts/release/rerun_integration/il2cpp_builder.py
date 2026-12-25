@@ -20,7 +20,8 @@ _RERUN_SCENE = """        var host = new GameObject("RerunIl2CppHost");
         var arm = new GameObject("Arm");
         arm.transform.position = new Vector3(1, 2, 3);
         arm.AddComponent<Unity.RerunSDK.Unity.RerunTransformPublisher>();
-        new GameObject("Camera", typeof(Camera), typeof(Unity.RerunSDK.Unity.Publishers.RerunCameraImagePublisher));
+        new GameObject("Camera", typeof(Camera), typeof(Unity.RerunSDK.Unity.Publishers.RerunCameraImagePublisher))
+            .tag = "MainCamera";
 """
 
 _CAPTURE_PLAYER = """using System.Collections;
