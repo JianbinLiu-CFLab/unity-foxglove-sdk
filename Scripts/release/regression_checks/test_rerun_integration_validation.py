@@ -91,6 +91,7 @@ class RerunIntegrationValidationTests(unittest.TestCase):
         self.assertTrue(declared)
         self.assertEqual(set(), set(declared) & set(manifest["dependencies"]))
         self.assertNotIn("com.unity.burst", manifest["dependencies"])
+        self.assertNotIn("scopedRegistries", manifest)
         self.assertEqual([_RERUN], manifest["testables"])
 
     def test_create_project_adds_live_transport_and_samples(self) -> None:
@@ -101,7 +102,10 @@ class RerunIntegrationValidationTests(unittest.TestCase):
                 self.assertEqual(0, runner.main([
                     "--unity", str(Path(temp) / "missing.exe"), "--create-project", str(project)]))
             run_mode.assert_not_called()
-            dependencies = _manifest(project)["dependencies"]
+            manifest = _manifest(project)
+            self.assertEqual([["org.nuget"]], [registry["scopes"] for registry in manifest["scopedRegistries"]])
+            self.assertEqual("https://unitynuget-registry.openupm.com", manifest["scopedRegistries"][0]["url"])
+            dependencies = manifest["dependencies"]
             for name in ("com.cysharp.yetanotherhttphandler", "com.cysharp.yetanotherhttphandler.dependencies"):
                 self.assertTrue(dependencies[name].endswith("#1.11.5"), dependencies[name])
             shipped = {path.name for path in (_REPO_ROOT / "Packages" / _RERUN / "Samples~").iterdir() if path.is_dir()}

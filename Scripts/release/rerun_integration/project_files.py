@@ -9,7 +9,14 @@ from pathlib import Path
 import re
 import shutil
 
-from .common import LIVE_TRANSPORT_PACKAGES, REPO_ROOT, RERUN_PACKAGE, STANDARD_UNITY_PACKAGES, write_json
+from .common import (
+    LIVE_TRANSPORT_PACKAGES,
+    LIVE_TRANSPORT_REGISTRY,
+    REPO_ROOT,
+    RERUN_PACKAGE,
+    STANDARD_UNITY_PACKAGES,
+    write_json,
+)
 
 
 def write_project_settings(source: Path, destination: Path) -> None:
@@ -41,6 +48,8 @@ def create_project(project: Path, package: str, live_transport: bool = False) ->
         **(LIVE_TRANSPORT_PACKAGES if live_transport else {}),
         package: "file:" + source.resolve().as_posix(),
     }}
+    if live_transport:
+        manifest["scopedRegistries"] = [LIVE_TRANSPORT_REGISTRY]
     if package == RERUN_PACKAGE:
         shutil.copytree(source / "Samples~", project / "Assets" / "Samples" / "Rerun")
         manifest["testables"] = [package]

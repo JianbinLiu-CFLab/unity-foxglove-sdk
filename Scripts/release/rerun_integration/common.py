@@ -36,6 +36,11 @@ LIVE_TRANSPORT_PACKAGES = {
     "com.cysharp.yetanotherhttphandler": (
         "https://github.com/Cysharp/YetAnotherHttpHandler.git?path=src/YetAnotherHttpHandler#1.11.5"),
 }
+LIVE_TRANSPORT_REGISTRY = {
+    "name": "Unity NuGet",
+    "url": "https://unitynuget-registry.openupm.com",
+    "scopes": ["org.nuget"],
+}
 
 
 def write_json(path: Path, value: dict) -> None:
