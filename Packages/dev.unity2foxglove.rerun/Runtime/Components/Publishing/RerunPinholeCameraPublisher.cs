@@ -17,7 +17,7 @@ namespace Unity.RerunSDK.Unity.Publishers
     [AddComponentMenu("Rerun/Publishers/Rerun Pinhole Camera Publisher")]
     public class RerunPinholeCameraPublisher : RerunPublisherBase
     {
-        /// <summary>Default entity path for static pinhole camera calibration data.</summary>
+        /// <summary>Default entity path for pinhole camera calibration data.</summary>
         private const string DefaultCameraEntityPath = "world/camera";
 
         internal override string DefaultEntityPathOnEnable => DefaultCameraEntityPath;
@@ -43,8 +43,6 @@ namespace Unity.RerunSDK.Unity.Publishers
         [SerializeField, Tooltip("Publish the camera transform on the same entity path.")]
         private bool _publishCameraPose = true;
 
-        private bool _pinholePublished;
-
         public Camera TargetCamera
         {
             get => _camera;
@@ -63,26 +61,15 @@ namespace Unity.RerunSDK.Unity.Publishers
             set => _height = Mathf.Max(1, value);
         }
         /// <summary>
-        /// Handles the RepublishPinhole workflow for this component.
+        /// Publishes the camera settings and pose now instead of at the next publish tick.
         /// </summary>
-        public void RepublishPinhole()
-        {
-            _pinholePublished = false;
-            PublishOnce();
-        }
+        public void RepublishPinhole() => PublishOnce();
 
         protected override void OnEnable()
         {
             if (string.IsNullOrEmpty(_entityPath))
                 _entityPath = DefaultCameraEntityPath;
-            _pinholePublished = false;
             base.OnEnable();
-        }
-
-        protected override void OnDisable()
-        {
-            base.OnDisable();
-            _pinholePublished = false;
         }
 
         protected override void PublishNowCore(RerunManager manager, string entityPath)
@@ -91,18 +78,13 @@ namespace Unity.RerunSDK.Unity.Publishers
             if (cam == null)
                 return;
 
-            if (!_pinholePublished)
-            {
-                var pinhole = RerunPinhole.FromUnityCamera(
-                    cam,
-                    Mathf.Max(1, _width),
-                    Mathf.Max(1, _height),
-                    Mathf.Max(0f, _imagePlaneDistance),
-                    ToRgba32(_frustumColor),
-                    Mathf.Max(0f, _lineWidth));
-                manager.LogPinhole(entityPath, pinhole);
-                _pinholePublished = true;
-            }
+            manager.LogPinhole(entityPath, RerunPinhole.FromUnityCamera(
+                cam,
+                Mathf.Max(1, _width),
+                Mathf.Max(1, _height),
+                Mathf.Max(0f, _imagePlaneDistance),
+                ToRgba32(_frustumColor),
+                Mathf.Max(0f, _lineWidth)));
 
             if (_publishCameraPose)
                 manager.LogTransform(entityPath, cam.transform);

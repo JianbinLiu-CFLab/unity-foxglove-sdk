@@ -21,6 +21,7 @@
 #include <exception>
 #include <fstream>
 #include <limits>
+#include <new>
 #include <sstream>
 #include <string>
 #include <thread>
