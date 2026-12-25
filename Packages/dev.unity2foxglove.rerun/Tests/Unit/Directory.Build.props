@@ -1,9 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\build\Tests\RerunUnit\</BaseOutputPath>
-    <BaseOutputPath Condition="'$(IncludeRos2ForUnityNative)' == 'true'">$(BaseOutputPath)Native\</BaseOutputPath>
-    <BaseIntermediateOutputPath>$(BaseOutputPath)obj\</BaseIntermediateOutputPath>
-    <MSBuildProjectExtensionsPath>$(BaseOutputPath)obj\</MSBuildProjectExtensionsPath>
-    <RestoreOutputPath>$(BaseOutputPath)obj\</RestoreOutputPath>
-  </PropertyGroup>
-</Project>

@@ -29,6 +29,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   component that publishes Unity game time on `/clock` for ROS 2 nodes with
   `use_sim_time`. Add one of them to a scene by hand. It needs `Simulation` as
   the **Time Source**.
+- `dev.unity2foxglove.rerun` is a complete Rerun SDK for Unity: it records `.rrd`
+  files and streams to Rerun Viewer without Foxglove. It replaces
+  `dev.unity2rerun.sdk` 0.4.0. It is a separate product with its own
+  `RerunManager`, and it cannot be installed in the same project as
+  `dev.unity2foxglove.sdk`. The earlier, never released adapter that sent FoxRun
+  data to Rerun is gone.
 
 ### Changed
 
@@ -70,6 +76,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The ROS2 Bridge sidecar now accepts messages up to the protocol limit of 64 MiB.
   It rejected everything above about 3.9 MiB, for example point clouds of a
   128-line LiDAR with 2048 columns. Build the sidecar again to get the fix.
+- The SDK now depends on `com.unity.collections` 2.5.7. It named 2.5.5, which
+  Unity never published, so Package Manager could not find it unless the Editor
+  supplied its own version of the package.
 
 ## 1.9.7 - 2026-11-02
 

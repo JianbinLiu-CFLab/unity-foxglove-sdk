@@ -83,8 +83,7 @@ class _RunCiTestsPart2:
             "Scripts.architecture.regression_checks.test_structure_guards",
             "Scripts.release.regression_checks.test_regression_inventory",
             "Scripts.release.regression_checks.test_unity_workspace_recovery",
-            "Scripts.release.regression_checks.test_rerun_dependency_gates",
-            "Scripts.release.regression_checks.test_rerun_sensor_evidence",
+            "Scripts.release.regression_checks.test_rerun_integration_validation",
             "Scripts.release.regression_checks.test_push_evidence",
             "Scripts.release.regression_checks.test_ci_scope",
             "Scripts.release.regression_checks.test_windows_ros2_native",
@@ -465,15 +464,18 @@ class _RunCiTestsPart2:
             "distro_compile": "false",
             "packaged_typesupport": "false",
             "rerun_integration": "false",
+            "rerun_modes": "",
             "rerun_il2cpp": "none",
         }
         unity = {**skip, "unity_required": "true"}
-        rerun = {**unity, "rerun_integration": "true"}
-        rerun_adapter = {**rerun, "rerun_il2cpp": "combined-positive"}
-        rerun_players = {**rerun, "rerun_il2cpp": "all"}
+        both = {"rerun_integration": "true", "rerun_modes": "foxglove-only,rerun-only"}
+        rerun = {**skip, "rerun_integration": "true", "rerun_modes": "rerun-only"}
+        rerun_player = {**rerun, "rerun_il2cpp": "all"}
+        foxglove_player = {**unity, "rerun_integration": "true", "rerun_modes": "foxglove-only", "rerun_il2cpp": "all"}
+        both_players = {**both, "rerun_il2cpp": "all"}
         packaged = {**unity, "packaged_typesupport": "true"}
         full_unity = {**packaged, "distro_compile": "true"}
-        full_editor = {**full_unity, "rerun_integration": "true"}
+        full_editor = {**full_unity, **both}
         full_matrix = {**full_editor, "rerun_il2cpp": "all"}
         cases = [
             ("batch 9", batch_changes, skip),
@@ -510,41 +512,48 @@ class _RunCiTestsPart2:
             path = f"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{distro}.win64/Runtime/Foo.cs"
             cases.append((path, {path: "new"}, expected))
         for path in (
-            "Packages/dev.unity2foxglove.rerun/Tests/Runtime/RerunAdapterContractTests.cs",
-            "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_uniqueness_tests.py",
-            "Scripts/release/regression_checks/test_rerun_dependency_gates.py",
-            "Scripts/release/regression_checks/test_rerun_sensor_evidence.py",
+            "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",
+            "Packages/dev.unity2foxglove.rerun/Editor/RerunManagerEditor.cs",
         ):
             cases.append((path, {path: "new"}, rerun))
         for path in (
-            "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
-            "Packages/dev.unity2foxglove.rerun/Runtime/Unity.FoxgloveSDK.Rerun.asmdef",
+            "Packages/dev.unity2foxglove.rerun/Runtime/Core/RerunRuntime.cs",
+            "Packages/dev.unity2foxglove.rerun/Runtime/Unity.RerunSDK.asmdef",
             "Packages/dev.unity2foxglove.rerun/package.json",
-            f"{sdk}/Runtime/Components/FoxRun/Transport/FoxRunTransportContracts.cs",
-            f"{sdk}/Runtime/Components/Manager/FoxRunTransportCoordinator.cs",
-            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs",
-            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs",
         ):
-            cases.append((path, {path: "new"}, rerun_adapter))
+            cases.append((path, {path: "new"}, rerun_player))
         for path in (
             f"{sdk}/Plugins/Google.Protobuf.dll",
             f"{sdk}/package.json",
             f"{sdk}/Runtime/Unity.FoxgloveSDK.asmdef",
             f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll",
             f"{sdk}/Runtime/Plugins/compression/K4os.Compression.LZ4.dll",
+        ):
+            cases.append((path, {path: "new"}, foxglove_player))
+        for path in (
+            f"{sdk}/Runtime/Components/FoxRun/Transport/FoxRunTransportContracts.cs",
+            f"{sdk}/Runtime/Components/Manager/FoxRunTransportCoordinator.cs",
+            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs",
+        ):
+            cases.append((path, {path: "new"}, unity))
+        for path in (
             "Scripts/release/run_rerun_integration_validation.py",
             "Scripts/release/rerun_integration/checks.py",
-            "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json",
+        ):
+            cases.append((path, {path: "new"}, {**skip, **both_players}))
+        for path in (
             "Unity2Foxglove/ProjectSettings/ProjectSettings.asset",
             "Unity2Foxglove/ProjectSettings/ProjectVersion.txt",
         ):
-            cases.append((path, {path: "new"}, rerun_players))
-        cases.append(("adapter and shared plugin", {
-            "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs": "new",
+            cases.append((path, {path: "new"}, {**unity, **both_players}))
+        cases.append(("both products", {
+            "Packages/dev.unity2foxglove.rerun/Tests/Runtime/New.cs": "new",
             f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll": "new",
-        }, rerun_players))
+        }, {**unity, **both_players}))
         cases.extend((path, {path: "new"}, skip) for path in (
             "README.md", "Scripts/release/run_ci.py", ".github/workflows/test.yml",
+            "Packages/dev.unity2foxglove.rerun/README.md",
+            "Packages/dev.unity2foxglove.rerun/Documentation~/zh/00_Prerequisites.md",
         ))
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / "repo"
@@ -652,6 +661,7 @@ class _RunCiTestsPart2:
             "UNITY_REQUIRED": "true", "DISTRO_REQUIRED": "true", "RERUN_REQUIRED": "true", "GRAPHICS_REQUIRED": "true",
         }
         no_work = dict.fromkeys(("UNITY_REQUIRED", "DISTRO_REQUIRED", "RERUN_REQUIRED", "GRAPHICS_REQUIRED"), "false")
+        rerun_only = no_work | dict.fromkeys(("UNITY_RESULT", "TEST_RESULT", "DISTRO_RESULT"), "skipped") | {"RERUN_REQUIRED": "true"}
         deferred = "Draft pull request: Unity self-hosted gate deferred until ready_for_review"
         cases = [
             ("Ready", {}, 0, "UNITY_GATE_PASS"),
@@ -660,6 +670,8 @@ class _RunCiTestsPart2:
             ("disabled runner", {"EVENT_NAME": "push", "RUNNER_ENABLED": "disabled"}, 1, "UNITY_SELF_HOSTED_RUNNER is not enabled"),
             ("missing distro", {"DISTRO_RESULT": "skipped"}, 1, "unity-distro-compile result: skipped"),
             ("fork", {"HEAD_REPOSITORY": "fork/r"}, 1, "self-hosted execution is blocked"),
+            ("Rerun only", rerun_only, 0, "UNITY_GATE_PASS"),
+            ("Rerun only failed", rerun_only | {"RERUN_RESULT": "failure"}, 1, "unity-rerun-integration result: failure"),
         ]
         for flag in no_work:
             cases.append((flag, no_work | {flag: ""}, 1, "missing or invalid required flag"))
@@ -727,7 +739,7 @@ class _RunCiTestsPart2:
         self.assertIn("cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}", workflow)
 
     def test_unity_rerun_integration_job_is_path_gated_and_required_when_triggered(self) -> None:
-        """Rerun four-mode Unity integration must run on self-hosted CI only for Rerun/shared-DLL changes."""
+        """Each product's Unity integration must run on self-hosted CI only when that product changed."""
         workflow = UNITY_COMPILE_WORKFLOW_PATH.read_text(encoding="utf-8")
         job = workflow.split("  unity_rerun_integration:\n", 1)[1].split("  unity_required:\n", 1)[0]
         self.assertIn("needs.unity_scope.outputs.rerun_integration == 'true'", job)
