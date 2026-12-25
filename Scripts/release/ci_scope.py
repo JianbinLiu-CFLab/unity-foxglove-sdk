@@ -64,6 +64,12 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^\.github/workflows/(?:dotnet-tests|windows-ros2-native)\.yml$"),
 )
 
+# Both hosted xUnit configurations run these contract tests, and the nightly matrix repeats them on Windows.
+_HOSTED_CONTRACT_TEST_PATTERN = re.compile(
+    r"^Packages/dev\.unity2foxglove\.sdk/Tests/Unit/(?:Architecture|Harness|Sensors)/"
+    r"(?!RosSimulationTimestamp)\w+Contracts?Tests\.cs(?:\.meta)?$"
+)
+
 _UNITY_IMPORT_SENSITIVE_PATTERN = re.compile(
     r"^(?:Packages/[^/]+/(?:Runtime|Editor|Plugins|Tests/(?:Runtime|Unit))/|"
     r"Packages/[^/]+/package\.json$|"
@@ -272,7 +278,9 @@ def _rerun_workflow_build_changed(repo: Path, base: str, head: str, status: str)
 
 def matches_windows_ros2_native(path: str) -> bool:
     """Return True when path is an input to Windows: ROS2 Native xUnit."""
-    return any(pattern.search(path) for pattern in _WINDOWS_ROS2_NATIVE_PATTERNS)
+    return not _HOSTED_CONTRACT_TEST_PATTERN.search(path) and any(
+        pattern.search(path) for pattern in _WINDOWS_ROS2_NATIVE_PATTERNS
+    )
 
 
 def _is_sdk_non_import_test_change(status: str, path: str) -> bool:

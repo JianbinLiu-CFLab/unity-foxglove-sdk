@@ -12,6 +12,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
+from Scripts.release import ci_scope
 from Scripts.release.regression_checks.test_ci_scope import (
     DOTNET_WORKFLOW_PATH, ROOT, _catalog_json, _commit_changes,
 )
@@ -258,6 +259,22 @@ class WindowsRos2NativeTests(unittest.TestCase):
                 with self.subTest(path=path, test_type=name):
                     self.assertIsNotNone(namespace)
                     self.assertTrue(_selected(expression, f"{namespace[1]}.{name}.Fact"))
+
+    def test_scope_exempt_contract_tests_are_never_selected_for_windows(self) -> None:
+        """A contract test file that the Native filter selects must keep its Windows Native trigger."""
+        result = _run_filter(ROOT)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        exempt = [path for path in SDK_UNIT.rglob("*.cs")
+                  if not ci_scope.matches_windows_ros2_native(path.relative_to(ROOT).as_posix())]
+        self.assertTrue(exempt)
+        for path in exempt:
+            source = path.read_text(encoding="utf-8-sig")
+            namespace = re.search(r"(?m)^namespace ([\w.]+)", source)
+            for name in re.findall(r"(?m)^\s*public (?:sealed |partial )*class (\w+Tests)\b", source):
+                for method in ["Fact", *re.findall(r"(?m)^\s*public (?:async )?(?:void|Task) (\w+)\(", source)]:
+                    with self.subTest(path=path, method=method):
+                        self.assertIsNotNone(namespace)
+                        self.assertFalse(_selected(result.stdout.strip(), f"{namespace[1]}.{name}.{method}"))
 
     def test_filter_reads_new_catalog_entry_and_fails_on_invalid_catalog(self) -> None:
         """Repository catalog changes reach the isolated CLI and invalid input emits no filter."""
