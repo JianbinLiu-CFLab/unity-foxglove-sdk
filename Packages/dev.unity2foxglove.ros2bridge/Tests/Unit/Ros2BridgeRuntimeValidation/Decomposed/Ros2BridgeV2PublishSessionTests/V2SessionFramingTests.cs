@@ -182,6 +182,45 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.InRange(allocated, 0, payload.Length / 8);
         }
 
+        /// <summary>
+        /// A relay such as the one of WSL delays the second part of a small message that is sent in two parts.
+        /// </summary>
+        [Fact]
+        public void SmallMessageIsSentInOnePart()
+        {
+            var limits = Snapshot().Limits;
+            var header = Enumerable.Repeat((byte)1, 300).ToArray();
+            var payload = Enumerable.Repeat((byte)2, 28).ToArray();
+            var expected = header.Concat(payload).ToArray();
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start(1);
+            using var client = new Ros2BridgeTcpClient();
+            client.Connect(
+                "127.0.0.1",
+                ((IPEndPoint)listener.LocalEndpoint).Port,
+                timeoutMs: 5000);
+            using var accepted = listener.AcceptTcpClient();
+            accepted.ReceiveTimeout = 5000;
+            var transport = (IRos2BridgeSessionTransport)client;
+            transport.BeginV2(limits, timeoutMs: 5000);
+
+            for (var message = 0; message < 20; message++)
+            {
+                using var reading = new ManualResetEventSlim();
+                var received = Task.Run(() =>
+                {
+                    var buffer = new byte[4096];
+                    reading.Set();
+                    var count = accepted.Client.Receive(buffer);
+                    return buffer.Take(count).ToArray();
+                });
+                Assert.True(reading.Wait(TimeSpan.FromSeconds(5)));
+                Thread.Sleep(5);
+                transport.WriteV2(header, payload, limits, timeoutMs: 5000);
+                Assert.Equal(expected, received.Result);
+            }
+        }
+
         [Fact]
         public void WrongCorrelationGenerationAndBusyAreTerminal()
         {
