@@ -2331,7 +2331,7 @@
       "validation_flag": "--phase138m",
       "class": "HARNESS",
       "base_signature": "2eba460771d339c54ee2a2f278b760c16d1abee48704920b2d5dde240f50ad81",
-      "head_signature": "04a3d44b1c03b843ac34c9b5e68d248a9960df7b33d389fe755caeefa2c34146",
+      "head_signature": "a7a849ac2c1d2424c949962e89a3ce056c25ef953c42ec4e2aa36a55ebeda602",
       "reason": "Update harness signature for Phase138MValidation.cs after retiring 12 Class C checks in Plan 230-P43.",
       "replacement": "SensorImuPointCloudAndDemoContractsTests"
     },
@@ -8259,7 +8259,7 @@
       "validation_flag": "--phase140-7",
       "class": "HARNESS",
       "base_signature": "1b80d8db9ba1c807a116513c7e47db7b7ced45150f41f33aa7b79948e4572692",
-      "head_signature": "60083a02a888908bd7d4f69a25710a17f65349f829c8659507e20ba3967c3ef2",
+      "head_signature": "e8782591dcb4ff1f25c4aa54fc83e94642374da6e5d814c1a4dfc13d270fa783",
       "reason": "Update harness signature for Phase140_7Validation.cs after retiring 8 Class C checks in Plan 230-P43.",
       "replacement": "BinaryEncodingServicesReplayAndDescriptorContractsTests"
     },
