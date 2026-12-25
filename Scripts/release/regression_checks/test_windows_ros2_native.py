@@ -12,6 +12,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
+from Scripts.release import ci_scope
 from Scripts.release.regression_checks.test_ci_scope import (
     DOTNET_WORKFLOW_PATH, ROOT, _catalog_json, _commit_changes,
 )
@@ -24,6 +25,7 @@ CATALOG = Path("Scripts/validation/source_text_ratchet_replacements.json")
 FILTER_SCRIPT = ROOT / "Scripts/release/windows_ros2_native_filter.py"
 SDK_UNIT = ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit"
 DEFERRED = "Draft pull request: self-hosted windows-ros2-native deferred until ready_for_review"
+NATIVE_ONLY_FILE = re.compile(r"(?:\s*//[^\n]*\n|\s*\n)*#if UNITY2FOXGLOVE_ROS2_FOR_UNITY\b")
 
 
 def _run_filter(repo: Path) -> subprocess.CompletedProcess[str]:
@@ -119,7 +121,9 @@ class WindowsNativeCoverageTests(unittest.TestCase):
         self.discovered.append(test)
         self.assertNotEqual(self._verify_coverage().returncode, 0)
         self.native.append((*test, test[1], "Passed"))
-        self.assertNotEqual(self._verify_coverage().returncode, 0)
+        fallback = self._verify_coverage()
+        self.assertNotEqual(fallback.returncode, 0)
+        self.assertRegex(fallback.stdout, rf"(?m)^::warning title=[^:]+::.*{re.escape(test[1])}")
         self.windows.append((*test, test[1], "Passed"))
         self.assertEqual(self._verify_coverage().returncode, 0)
 
@@ -242,8 +246,11 @@ class WindowsRos2NativeTests(unittest.TestCase):
             with self.subTest(method=method):
                 self.assertTrue(_selected(expression, method))
 
-        sources = [*(SDK_UNIT / "Ros2ForUnity").rglob("*.cs"),
-                   *(SDK_UNIT / "Decomposed/Ros2ForUnity").rglob("*.cs"), SDK_UNIT / "Sensors/ImuInboundTests.cs"]
+        native_only = [path for path in SDK_UNIT.rglob("*.cs")
+                       if NATIVE_ONLY_FILE.match(path.read_text(encoding="utf-8-sig"))]
+        self.assertTrue(native_only)
+        sources = [*(SDK_UNIT / "Ros2ForUnity").rglob("*.cs"), *(SDK_UNIT / "Decomposed/Ros2ForUnity").rglob("*.cs"),
+                   *native_only, SDK_UNIT / "Sensors/ImuInboundTests.cs"]
         self.assertGreater(len(sources), 1)
         for path in sources:
             source = path.read_text(encoding="utf-8-sig")
@@ -252,6 +259,29 @@ class WindowsRos2NativeTests(unittest.TestCase):
                 with self.subTest(path=path, test_type=name):
                     self.assertIsNotNone(namespace)
                     self.assertTrue(_selected(expression, f"{namespace[1]}.{name}.Fact"))
+
+    def test_scope_exempt_contract_tests_run_fully_in_hosted_lanes(self) -> None:
+        """An exempt file needs no Native selection and hides no test from the hosted Windows xUnit lane."""
+        result = _run_filter(ROOT)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        exempt = [path for path in SDK_UNIT.rglob("*.cs")
+                  if not ci_scope.matches_windows_ros2_native(path.relative_to(ROOT).as_posix())]
+        self.assertTrue(exempt)
+        for path in exempt:
+            source = path.read_text(encoding="utf-8-sig")
+            namespace = re.search(r"(?m)^namespace ([\w.]+)", source)
+            names = re.findall(r"(?m)^\s*public (?:sealed |partial )*class (\w+Tests)\b", source)
+            with self.subTest(path=path):
+                self.assertTrue(names)
+                self.assertEqual(
+                    [], re.findall(r"(?m)^\s*#\s*if\b|[\[,]\s*(?!Fact\b|Theory\b)\w+(?:Fact|Theory)\b", source),
+                    "Exempt contract tests use only [Fact] and [Theory], without #if. Move other tests to another file.",
+                )
+            for name in names:
+                for method in ["Fact", *re.findall(r"(?m)^\s*public (?:async )?(?:void|Task) (\w+)\(", source)]:
+                    with self.subTest(path=path, method=method):
+                        self.assertIsNotNone(namespace)
+                        self.assertFalse(_selected(result.stdout.strip(), f"{namespace[1]}.{name}.{method}"))
 
     def test_filter_reads_new_catalog_entry_and_fails_on_invalid_catalog(self) -> None:
         """Repository catalog changes reach the isolated CLI and invalid input emits no filter."""
