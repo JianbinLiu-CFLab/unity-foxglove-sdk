@@ -116,6 +116,7 @@ namespace Unity.RerunSDK.Transport
                     if (viewer != null)
                         return WaitUntilReady(request, last, viewer, token);
                 }
+                // Without its process nobody knows which program holds the port, so only AllowAttach may use it.
                 if (!IsTaken(last))
                     return Launch(request, last, token);
             }

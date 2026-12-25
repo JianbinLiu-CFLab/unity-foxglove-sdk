@@ -85,6 +85,7 @@ namespace Unity.RerunSDK.Transport.Grpc
         private bool _hasPendingStoreInfo;
 
         private Task? _backgroundTask;
+        private Task? _prepareTask;
         private long _droppedCount;
         private long _writeTimeoutCount;
         private long _sentStoreInfoCount;
@@ -282,6 +283,7 @@ namespace Unity.RerunSDK.Transport.Grpc
             {
                 var prepare = Task.Factory.StartNew(
                     () => _prepareEndpoint(ct), ct, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                _prepareTask = prepare;
                 if (!await WaitForTask(prepare, ct).ConfigureAwait(false))
                 {
                     ObserveFault(prepare);
@@ -433,7 +435,10 @@ namespace Unity.RerunSDK.Transport.Grpc
                 if (_hasOpeningMessage
                     && !await WriteWithDeadlineAsync(streamAdapter, _openingMessage, _connectTimeoutMs, streamCts, ct)
                         .ConfigureAwait(false))
+                {
+                    Interlocked.Increment(ref _writeTimeoutCount);
                     throw new TimeoutException($"no answer within {_connectTimeoutMs} ms");
+                }
                 MarkConnected();
                 LogInfo($"[RerunGrpcClient] WriteMessages stream opened to {_endpoint.GrpcAddress}");
 
@@ -736,8 +741,12 @@ namespace Unity.RerunSDK.Transport.Grpc
 
         private void ReleaseSignals()
         {
-            _shutdownCts.Dispose();
             _messageSignal.Dispose();
+            // A preparation step that is still running keeps using the token.
+            if (_prepareTask != null && !_prepareTask.IsCompleted)
+                _ = _prepareTask.ContinueWith(_ => _shutdownCts.Dispose(), TaskScheduler.Default);
+            else
+                _shutdownCts.Dispose();
         }
 
         private sealed class GrpcCallWriteStreamAdapter : IWriteStreamAdapter

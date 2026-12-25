@@ -21,7 +21,7 @@ Starting never waits for the file or the Viewer: both are opened in the backgrou
 
 With `Auto Launch Viewer` on, the first start opens one Rerun Viewer on a free port of this computer. It stays open after recording stops, and the next start uses it again. Close its window when you no longer need it; the next start then opens a new one on the same port. Unity finds this Viewer only until Unity itself is closed: after a restart, the first start opens another one, and the old window stays open until you close it.
 
-- `Allow Attach To Existing Viewer`: first look for a Viewer that you started yourself at `Live Endpoint`. Without one, a Viewer is opened on the port of that endpoint.
+- `Allow Attach To Existing Viewer`: first look for a Viewer that you started yourself at `Live Endpoint`. Without one, a Viewer is opened on the port of that endpoint. Turn it on if `Viewer Executable Path` is a script that ends while the Viewer keeps running: otherwise every start opens another Viewer.
 - `Auto Launch Viewer` off, or an endpoint on another computer: no program is started. The connection is tried again every `Reconnect Delay Ms` until the Viewer answers.
 - `Reconnect` off: the first failed or lost connection ends live output for this recording.
 

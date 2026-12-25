@@ -21,7 +21,7 @@
 
 启用 `Auto Launch Viewer` 后，第一次开始录制会在本机空闲端口打开一个 Rerun Viewer。停止录制后它保持打开，下次开始时继续使用。不需要时直接关闭窗口，下次开始会在同一端口重新打开。重启 Unity 后，第一次开始录制会另开一个 Viewer；旧窗口保持打开，需要自己关闭。
 
-- `Allow Attach To Existing Viewer`：先连接你自己在 `Live Endpoint` 上打开的 Viewer；没有时在该地址的端口上打开一个。
+- `Allow Attach To Existing Viewer`：先连接你自己在 `Live Endpoint` 上打开的 Viewer；没有时在该地址的端口上打开一个。如果 `Viewer Executable Path` 是脚本，而且脚本结束后 Viewer 仍在运行，请启用此项，否则每次开始录制都会另开一个 Viewer。
 - 关闭 `Auto Launch Viewer`，或地址在另一台电脑上：不启动任何程序，每隔 `Reconnect Delay Ms` 重试一次，直到 Viewer 响应。
 - 关闭 `Reconnect`：第一次连接失败或断开后，本次录制不再有实时输出。
 
