@@ -168,10 +168,9 @@ TEST(
     {},
     limits);
 
-  const auto frame = bridge_frame_from_v2_wire(
-    wire,
-    u2r2::Operation::PreparePublisher,
-    limits);
+  const auto frame = bridge_frame_from_v2_header(
+    u2r2::decode_frame(wire, limits).header,
+    u2r2::Operation::PreparePublisher);
   EXPECT_EQ(expected_depth, frame.depth);
   EXPECT_EQ(
     static_cast<size_t>(expected_depth),
