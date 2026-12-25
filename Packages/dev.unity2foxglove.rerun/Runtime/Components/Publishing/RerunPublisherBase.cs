@@ -154,10 +154,12 @@ namespace Unity.RerunSDK.Unity
 
         private float PublishRateFor(RerunManager manager)
         {
-            return _publishRateSource == RerunPublishRateSource.UseManagerDefault && manager != null
+            return LimitPublishRate(_publishRateSource == RerunPublishRateSource.UseManagerDefault && manager != null
                 ? manager.DefaultPublishRateHz
-                : _publishRateHz;
+                : _publishRateHz);
         }
+
+        internal virtual float LimitPublishRate(float hz) => hz;
 
         private RerunManager ResolveManager()
         {

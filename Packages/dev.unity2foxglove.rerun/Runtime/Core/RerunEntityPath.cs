@@ -52,6 +52,16 @@ namespace Unity.RerunSDK.Core
         }
 #endif
 
+        /// <summary>The path of an object below an entity, escaped like the paths of <see cref="FromString"/>.</summary>
+        internal static string Child(string parent, string name)
+        {
+            var path = new StringBuilder(parent.TrimEnd('/'));
+            var parts = name.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) path.Append("/_");
+            foreach (var part in parts) path.Append('/').Append(EscapePart(part));
+            return path.ToString();
+        }
+
         private static string Normalize(string raw)
         {
             raw = raw.Trim('/');

@@ -12,16 +12,12 @@ using UnityEngine;
 namespace Unity.RerunSDK.Unity.Publishers
 {
     /// <summary>
-    /// Provides Rerun Pinhole Camera Publisher support for Unity2Rerun.
+    /// Publishes the lens settings of a camera and, if wanted, its pose. The default entity path is the path of the
+    /// camera, like the path of RerunCameraImagePublisher, so that the Viewer draws the image into the frustum.
     /// </summary>
     [AddComponentMenu("Rerun/Publishers/Rerun Pinhole Camera Publisher")]
     public class RerunPinholeCameraPublisher : RerunPublisherBase
     {
-        /// <summary>Default entity path for pinhole camera calibration data.</summary>
-        private const string DefaultCameraEntityPath = "world/camera";
-
-        internal override string DefaultEntityPathOnEnable => DefaultCameraEntityPath;
-
         [SerializeField, Tooltip("Camera to describe. Leave empty to use Camera.main.")]
         private Camera _camera;
 
@@ -65,13 +61,6 @@ namespace Unity.RerunSDK.Unity.Publishers
         /// </summary>
         public void RepublishPinhole() => PublishOnce();
 
-        protected override void OnEnable()
-        {
-            if (string.IsNullOrEmpty(_entityPath))
-                _entityPath = DefaultCameraEntityPath;
-            base.OnEnable();
-        }
-
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
             var cam = ResolveCamera();
@@ -87,7 +76,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                 Mathf.Max(0f, _lineWidth)));
 
             if (_publishCameraPose)
-                manager.LogTransform(entityPath, cam.transform);
+                RerunPublishedPoses.WriteIfMissing(manager, entityPath, cam.transform);
         }
 
         protected override GameObject ResolveDefaultEntityPathGameObject()

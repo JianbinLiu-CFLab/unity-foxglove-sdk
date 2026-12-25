@@ -340,7 +340,7 @@ namespace Unity.RerunSDK.Editor.Tests
             Assert.That(explicitCamImgDiags, Has.Some.Matches<RerunInspectorDiagnostic>(
                 d => d.Message.Contains(expectedExplicitCamImgPath)));
 
-            // 4. PinholeCamera, PointCloud, and LaserScan assign default entity paths in OnEnable when left empty.
+            // 4. PinholeCamera follows its camera like CameraImage.
             var pinholePub = new GameObject("PinholeHost").AddComponent<RerunPinholeCameraPublisher>();
             var pinholeSo = new SerializedObject(pinholePub);
             pinholeSo.FindProperty("_entityPath").stringValue = string.Empty;
@@ -348,9 +348,9 @@ namespace Unity.RerunSDK.Editor.Tests
             pinholeSo.ApplyModifiedPropertiesWithoutUndo();
             var pinholePreEnableDiags = RerunInspectorDiagnostics.CollectPublisherDiagnostics(pinholeSo, pinholePub).ToList();
             Assert.That(pinholePreEnableDiags, Has.Some.Matches<RerunInspectorDiagnostic>(
-                d => d.Severity == RerunInspectorDiagnosticSeverity.Info && d.Message.Contains("Entity Path: world/camera") && d.Message.Contains("OnEnable")));
+                d => d.Severity == RerunInspectorDiagnosticSeverity.Info && d.Message.Contains(expectedExplicitCamImgPath)));
             InvokeOnEnable(pinholePub);
-            Assert.AreEqual("world/camera", pinholePub.ResolveEntityPath());
+            Assert.AreEqual(expectedExplicitCamImgPath, pinholePub.ResolveEntityPath());
         }
 
         [Test]
@@ -358,11 +358,11 @@ namespace Unity.RerunSDK.Editor.Tests
         {
             new GameObject("Rerun").AddComponent<RerunManager>();
 
-            var pinhole = new GameObject("PinholeNode").AddComponent<RerunPinholeCameraPublisher>();
+            var system = new GameObject("SystemNode").AddComponent<RerunSystemInfoPublisher>();
             var cloud = new GameObject("PointCloudNode").AddComponent<RerunPointCloudPublisher>();
             var scan = new GameObject("LaserScanNode").AddComponent<RerunLaserScanPublisher>();
 
-            AssertOnEnableDefaultPreviewParity(pinhole, "world/camera", "sensors/custom_camera");
+            AssertOnEnableDefaultPreviewParity(system, "system", "sensors/custom_system");
             AssertOnEnableDefaultPreviewParity(cloud, "world/point_cloud", "sensors/custom_cloud");
             AssertOnEnableDefaultPreviewParity(scan, "world/laser_scan", "sensors/custom_scan");
         }

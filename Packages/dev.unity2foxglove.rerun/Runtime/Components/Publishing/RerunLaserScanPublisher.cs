@@ -12,7 +12,8 @@ using UnityEngine;
 namespace Unity.RerunSDK.Unity.Publishers
 {
     /// <summary>
-    /// Provides Rerun Laser Scan Publisher support for Unity2Rerun.
+    /// Publishes ranges from a script as a planar scan. It casts no rays itself: without ranges it draws a generated
+    /// demo scan.
     /// </summary>
     [AddComponentMenu("Rerun/Publishers/Rerun Laser Scan Publisher")]
     public class RerunLaserScanPublisher : RerunPublisherBase
@@ -60,6 +61,7 @@ namespace Unity.RerunSDK.Unity.Publishers
         private readonly List<Color> _colors = new();
         private readonly List<float> _radii = new();
         private bool _hasExternalRanges;
+        private bool _hasPublishedScan;
         /// <summary>
         /// Sets runtime input used by subsequent publishing.
         /// </summary>
@@ -75,6 +77,18 @@ namespace Unity.RerunSDK.Unity.Publishers
             for (var i = 0; i < ranges.Count; i++)
                 _ranges.Add(ranges[i]);
             _hasExternalRanges = true;
+        }
+        /// <summary>
+        /// Sets measured ranges and publishes them right away, independent of the publish rate. Returns false without
+        /// a recording.
+        /// </summary>
+        public bool PublishRanges(IReadOnlyList<float> ranges)
+        {
+            SetRanges(ranges);
+            if (!_hasExternalRanges || !TryGetRecording(out var manager, out var entityPath))
+                return false;
+            PublishNowCore(manager, entityPath);
+            return true;
         }
         /// <summary>
         /// Clears runtime input so the default publishing path is used again.
@@ -99,7 +113,16 @@ namespace Unity.RerunSDK.Unity.Publishers
 
             BuildWorldPoints();
             if (_worldPoints.Count == 0)
+            {
+                // Remove the last scan from the Viewer.
+                if (_hasPublishedScan && _publishPoints)
+                    manager.LogPoints3D(entityPath, _worldPoints, _colors, _radii);
+                if (_hasPublishedScan && _publishLineStrip)
+                    manager.LogClear(entityPath + "_outline");
+                _hasPublishedScan = false;
                 return;
+            }
+            _hasPublishedScan = true;
 
             if (_publishPoints)
                 manager.LogPoints3D(entityPath, _worldPoints, _colors, _radii);

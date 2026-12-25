@@ -217,8 +217,13 @@ namespace Unity.RerunSDK.Editor
                 case RerunScalarPublisher:
                     AddScalarDiagnostics(serializedObject, diagnostics);
                     break;
-                case RerunTransformPublisher:
+                case RerunBoxPublisher:
+                    AddTargetFallbackDiagnostic(serializedObject, "_target", "Box Target", diagnostics);
+                    break;
+                case RerunTransformPublisher poses:
                     AddTargetFallbackDiagnostic(serializedObject, "_target", "Transform Target", diagnostics);
+                    RerunPublisherRelationDiagnostics.AddPoseMessages(
+                        poses, publisher.ResolveEntityPath(), diagnostics);
                     break;
                 case RerunCameraImagePublisher:
                     AddCameraImageDiagnostics(serializedObject, diagnostics);

@@ -120,7 +120,7 @@ namespace Unity.RerunSDK.Unity
         public bool IsRecording => RunningSession != null;
 
         /// <summary>The session that accepts data, or null. Read it once per call: rows may be logged from any thread.</summary>
-        private RerunOutputSession RunningSession
+        internal RerunOutputSession RunningSession
         {
             get
             {
