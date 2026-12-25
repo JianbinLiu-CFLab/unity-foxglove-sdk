@@ -123,8 +123,8 @@ namespace Unity.RerunSDK.Transport
                 if (!IsTaken(last))
                     return Launch(request, last, token);
             }
-            return Launch(
-                request, request.Endpoint.WithPort(RerunGrpcViewerProbe.FindAvailableLoopbackPort()), token);
+            var freePort = RerunGrpcViewerProbe.FindAvailableLoopbackPort(LoopbackAddress(request.Endpoint));
+            return Launch(request, request.Endpoint.WithPort(freePort), token);
         }
 
         private RerunGrpcEndpoint Launch(

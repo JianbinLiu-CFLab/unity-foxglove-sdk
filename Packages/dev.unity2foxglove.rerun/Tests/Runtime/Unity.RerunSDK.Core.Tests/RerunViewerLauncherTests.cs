@@ -44,6 +44,36 @@ public sealed class RerunViewerLauncherTests : IDisposable
         Assert.Equal($"http://127.0.0.1:{endpoint.Port}/proxy", endpoint.GrpcAddress);
     }
 
+    [Theory]
+    [InlineData("127.0.0.1")]
+    [InlineData("[::1]")]
+    public void NewViewerGetsAPortThatIsFreeOnItsAddress(string host)
+    {
+        var address = IPAddress.Parse(host);
+        var request = LocalRequest();
+        request.Endpoint = RerunGrpcEndpoint.Parse($"rerun+http://{host}:9876/proxy");
+        var launcher = new RerunViewerLauncher(_ => null, (_, _, _) => true, () => _bin);
+        var others = new List<Socket>();
+        try
+        {
+            // Linux can hand out a port that is only free on another address; Windows never does. With 1000 used
+            // ports, 200 starts would hit one of them.
+            for (var i = 0; i < 1000; i++)
+            {
+                var other = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+                others.Add(other);
+                other.Bind(new IPEndPoint(address, 0));
+            }
+            var used = others.Select(other => ((IPEndPoint)other.LocalEndPoint!).Port).ToHashSet();
+            for (var i = 0; i < 200; i++)
+                Assert.DoesNotContain(launcher.EnsureReady(request, CancellationToken.None).Port, used);
+        }
+        finally
+        {
+            others.ForEach(other => other.Dispose());
+        }
+    }
+
     [Fact]
     public void OnlyWindowsUsesTheShell()
     {

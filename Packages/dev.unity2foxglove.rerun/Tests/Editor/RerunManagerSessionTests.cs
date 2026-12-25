@@ -8,6 +8,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Net;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
@@ -177,7 +178,7 @@ namespace Unity.RerunSDK.Editor.Tests
             var manager = CreateTestedManager(serialized =>
             {
                 serialized.FindProperty("_liveEndpoint").stringValue =
-                    $"rerun+http://127.0.0.1:{RerunGrpcViewerProbe.FindAvailableLoopbackPort()}/proxy";
+                    $"rerun+http://127.0.0.1:{RerunGrpcViewerProbe.FindAvailableLoopbackPort(IPAddress.Loopback)}/proxy";
                 serialized.FindProperty("_allowAttachToExistingViewer").boolValue = true;
                 serialized.FindProperty("_viewerExecutablePath").stringValue = "missing/first/rerun.exe";
             });

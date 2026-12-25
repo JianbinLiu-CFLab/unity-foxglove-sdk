@@ -111,11 +111,11 @@ namespace Unity.RerunSDK.Transport.Grpc
         }
 
         /// <summary>
-        /// Allocates a currently unused ephemeral loopback port for launching an owned Viewer instance.
+        /// Allocates an ephemeral port that is currently unused on the loopback address a new Viewer will listen on.
         /// </summary>
-        internal static int FindAvailableLoopbackPort()
+        internal static int FindAvailableLoopbackPort(IPAddress address)
         {
-            var listener = new TcpListener(IPAddress.Loopback, 0);
+            var listener = new TcpListener(address, 0);
             try
             {
                 listener.Start();
