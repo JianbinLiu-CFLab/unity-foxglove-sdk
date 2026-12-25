@@ -157,7 +157,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RuntimeStopDetachesRecordingExactlyOnceBeforeSessionDispose()
             => new UnitFoxRunAndCodegenContractsTests()
-                .ClientEventsTeardownRuntimeStopClockAndMsgPackContractsHold();
+                .RuntimeStopCleanupContractHolds();
 
         [Fact]
         public void RuntimeStopDetachesSessionHandlersWhenTransportStopThrowsAndRestartDoesNotDuplicate()

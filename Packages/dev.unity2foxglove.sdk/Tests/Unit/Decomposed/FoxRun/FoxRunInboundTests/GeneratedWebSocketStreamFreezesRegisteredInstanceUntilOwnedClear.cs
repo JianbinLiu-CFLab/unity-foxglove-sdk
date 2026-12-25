@@ -330,7 +330,7 @@ namespace Demo
         [Fact]
         public void InputHubSafelyRebindsSessionPolicyAndAppliesTheCurrentSnapshotImmediately()
             => new Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunAndCodegenContractsTests()
-                .InputHubRouterTransportAndManifestContractsHold();
+                .InputHubSessionRebindContractHolds();
 
         [Fact]
         public void InputHubRefreshesSessionPolicyBeforeFirstMessageDispatch()
