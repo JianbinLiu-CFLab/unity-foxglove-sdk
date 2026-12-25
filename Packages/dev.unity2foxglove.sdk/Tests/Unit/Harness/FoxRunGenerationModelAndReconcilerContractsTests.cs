@@ -13,12 +13,12 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     [Trait("Domain", "Harness")]
-    public sealed class Phase115FAnd134ContractsTests
+    public sealed class FoxRunGenerationModelAndReconcilerContractsTests
     {
         private static readonly string P41GenRepoRoot = P41GenFindRepoRoot();
 
         [Fact]
-        public void Phase115FTypeIdentityProjectAndFixtureContractsHold()
+        public void FoxRunTypeIdentityProjectAndFixtureContractsHold()
         {
             var memberRoot = P41GenParse(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModel/GenerationMember.cs");
@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void Phase13417ValidatorWriterAndDocCommentContractsHold()
+        public void FoxRunValidatorWriterAndDocCommentContractsHold()
         {
             var codeGen = P41GenParse(
                 "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
@@ -143,7 +143,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void Phase13418ReconcilerSchemaInfoAndBuildPreprocessContractsHold()
+        public void FoxRunReconcilerSchemaInfoAndBuildPreprocessContractsHold()
         {
             var codeGen = P41GenParse(
                 "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
