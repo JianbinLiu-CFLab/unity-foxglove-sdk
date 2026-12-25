@@ -7,6 +7,10 @@
 3. 选择 `Packages/dev.unity2foxglove.rerun/package.json`
 4. 点击 `Open`。Unity 会同时安装 `com.unity.collections`
 
+本包不能和 Foxglove SDK（`dev.unity2foxglove.sdk`）装在同一个工程里。两者同时存在时，Unity 会停止编译并在 Console 说明原因，移除其中一个即可。
+
+如果工程里装过旧包 `dev.unity2rerun.sdk`，请先移除它，再安装本包。两个包含有相同的脚本，不能同时保留。场景和 Prefab 里的组件引用不受影响。
+
 ## 快速上手（无需写代码）
 
 1. 创建空的 GameObject，命名为 `Rerun`

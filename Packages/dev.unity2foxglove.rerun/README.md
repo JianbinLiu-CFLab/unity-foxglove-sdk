@@ -132,7 +132,7 @@ See [Documentation~/README.md](Documentation~/README.md).
 
 ## Citation / Research Positioning
 
-If you use Unity2Rerun in research, please cite the repository-level [`CITATION.cff`](../../CITATION.cff). A concise research-positioning note is available in [`PAPER.md`](../../PAPER.md).
+If you use Unity2Rerun in research, please cite the [`CITATION.cff`](https://github.com/JianbinLiu-CFLab/unity-rerun-sdk/blob/main/CITATION.cff) of the original Unity2Rerun repository. Its [`PAPER.md`](https://github.com/JianbinLiu-CFLab/unity-rerun-sdk/blob/main/PAPER.md) has a concise research-positioning note. The files at the root of this repository describe Unity2Foxglove.
 
 ## License
 
