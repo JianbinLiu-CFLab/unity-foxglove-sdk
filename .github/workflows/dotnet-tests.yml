@@ -461,15 +461,15 @@ jobs:
             "reason": "Reviewed parser maintenance: allow an exact trusted HARNESS_BLOB pair and matching HARNESS approvals to retire a base-row file to zero rows while retaining other assertions, without changing parser inventory rows."
           }
           MIGRATION_APPROVAL
-          elif [ "$trusted_revision" = "f4de660cd972946f69d16368c385036740290479" ] &&
+          elif [ "$trusted_revision" = "a0007ff89323f9c4d0b8f67dce369795c2f63cfe" ] &&
                [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
-            "base_revision": "f4de660cd972946f69d16368c385036740290479",
+            "base_revision": "a0007ff89323f9c4d0b8f67dce369795c2f63cfe",
             "checker_sha256": "aff9bedc7e9733e7144c22b0ad3d4c1b4001d6b5225aa3b23fc875a188d4c5e9",
-            "base_inventory_sha256": "e46f57d958848f857d5ae33b23c75934a75b965bcc2cf914249959bcb02e26df",
-            "current_inventory_sha256": "e46f57d958848f857d5ae33b23c75934a75b965bcc2cf914249959bcb02e26df",
+            "base_inventory_sha256": "d5f60cdc48bb86bb16b6bf69e57b89b316215c854238d0ccc3805a457c15ae86",
+            "current_inventory_sha256": "d5f60cdc48bb86bb16b6bf69e57b89b316215c854238d0ccc3805a457c15ae86",
             "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "scope": "versioned-parser-maintenance",
             "reason": "Reviewed parser maintenance: allowlist 13 Plan 230-P40 zero-row test paths in EMPTY_HARNESS_SOURCES without changing parser inventory rows."
