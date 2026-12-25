@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Write the host-project EditMode behavior tests for each package combination."""
+"""Write the host-project EditMode behavior tests for each product."""
 
 from __future__ import annotations
 
@@ -11,16 +11,13 @@ from .common import write_json
 
 
 def write_integration_tests(project: Path, mode: str) -> None:
-    """Write the host-project EditMode behavior tests for one package combination."""
+    """Write the host-project EditMode behavior tests for one product."""
     if mode == "foxglove-only":
         references = ["Unity.FoxgloveSDK"]
         expected = "Unity.FoxgloveSDK"
-    elif mode == "rerun-only":
+    else:
         references = ["Unity.RerunSDK"]
         expected = "Unity.RerunSDK"
-    else:
-        references = ["Unity.FoxgloveSDK.Rerun", "Unity.FoxgloveSDK", "Unity.RerunSDK"]
-        expected = "Unity.FoxgloveSDK.Rerun"
     tests = project / "Assets" / "Tests"
     tests.mkdir(parents=True, exist_ok=True)
     write_json(
@@ -77,7 +74,7 @@ def write_integration_tests(project: Path, mode: str) -> None:
                 "    }",
             ]
         )
-    elif mode == "rerun-only":
+    else:
         source.extend(
             [
                 "",
@@ -112,58 +109,6 @@ def write_integration_tests(project: Path, mode: str) -> None:
                 "        finally",
                 "        {",
                 "            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);",
-                "        }",
-                "    }",
-            ]
-        )
-    elif mode == "combined-positive":
-        source.extend(
-            [
-                "",
-                "    [Test]",
-                "    public void ProviderReportsOneReadyPublishContract()",
-                "    {",
-                "        var tempDir = Path.Combine(Path.GetTempPath(), \"u2f-rerun-int-\" + Guid.NewGuid().ToString(\"N\"));",
-                "        Directory.CreateDirectory(tempDir);",
-                "        var gameObject = new GameObject(\"RerunIntegration\");",
-                "        try",
-                "        {",
-                "            var provider = gameObject.AddComponent<Unity.FoxgloveSDK.Rerun.RerunTransportProvider>();",
-                "            provider.ConfigureFileOnly(\"integration-smoke\", Path.Combine(tempDir, \"smoke.rrd\"), 32, 1, 5000);",
-                "            Assert.That(provider.TryCaptureSession(1, out var session, out var reason), Is.True, reason);",
-                "            try",
-                "            {",
-                "                var status = ((Unity.FoxgloveSDK.Components.IFoxRunTransportStatusSource)session).CaptureStatus(Unity.FoxgloveSDK.Components.FoxRunTransportCapabilities.Publish);",
-                "                Assert.That(status.Publish.ObservedContractCount, Is.EqualTo(1));",
-                "                Assert.That(status.Publish.ReadyContractCount, Is.EqualTo(1));",
-                "            }",
-                "            finally",
-                "            {",
-                "                session.Dispose();",
-                "            }",
-                "        }",
-                "        finally",
-                "        {",
-                "            UnityEngine.Object.DestroyImmediate(gameObject);",
-                "            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);",
-                "        }",
-                "    }",
-                "",
-                "    [Test]",
-                "    public void ProviderRejectsInvalidOutputInitialization()",
-                "    {",
-                "        var gameObject = new GameObject(\"RerunIntegrationInvalid\");",
-                "        try",
-                "        {",
-                "            var provider = gameObject.AddComponent<Unity.FoxgloveSDK.Rerun.RerunTransportProvider>();",
-                "            provider.ConfigureFileOnly(string.Empty, Path.Combine(Path.GetTempPath(), \"invalid.rrd\"));",
-                "            Assert.That(provider.TryCaptureSession(2, out var session, out var reason), Is.False);",
-                "            Assert.That(session, Is.Null);",
-                "            Assert.That(reason, Is.Not.Empty);",
-                "        }",
-                "        finally",
-                "        {",
-                "            UnityEngine.Object.DestroyImmediate(gameObject);",
                 "        }",
                 "    }",
             ]

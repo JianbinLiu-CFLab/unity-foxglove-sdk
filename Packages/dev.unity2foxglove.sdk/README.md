@@ -6,7 +6,7 @@ Stream Unity real-time data (Transforms, scene entities, camera frames, custom f
 
 - Unity 6000.0 LTSC or later (developed on 6000.3.14f1 LTSC; compatible with 6000.0.74f1 LTSC)
 - Editor + Standalone Player. Windows is verified for v1.9.7; macOS/Linux are intended targets but not yet verified.
-- The [package manifest](package.json) declares four direct UPM dependencies: `com.unity.nuget.newtonsoft-json` 3.2.1, `com.unity.burst` 1.8.18, `com.unity.collections` 2.5.5 and `com.unity.mathematics` 1.3.2. Package Manager resolves these when you install the SDK.
+- The [package manifest](package.json) declares four direct UPM dependencies: `com.unity.nuget.newtonsoft-json` 3.2.1, `com.unity.burst` 1.8.18, `com.unity.collections` 2.5.7 and `com.unity.mathematics` 1.3.2. Package Manager resolves these when you install the SDK.
 
 ## Quick install
 

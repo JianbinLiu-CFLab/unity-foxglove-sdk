@@ -55,6 +55,7 @@ jobs:
       distro_matrix: ${{ steps.scope.outputs.distro_matrix }}
       packaged_typesupport: ${{ steps.scope.outputs.packaged_typesupport }}
       rerun_integration: ${{ steps.scope.outputs.rerun_integration }}
+      rerun_modes: ${{ steps.scope.outputs.rerun_modes }}
       rerun_il2cpp: ${{ steps.scope.outputs.rerun_il2cpp }}
     steps:
       - name: Checkout comparison tree
@@ -518,10 +519,9 @@ jobs:
 
   unity_rerun_integration:
     name: unity-rerun-integration
-    needs: [unity_scope, unity_compile]
+    needs: unity_scope
     if: >-
       needs.unity_scope.outputs.rerun_integration == 'true'
-      && needs.unity_compile.result == 'success'
       && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
       && (github.event_name != 'pull_request'
           || (github.event.pull_request.draft != true
@@ -569,25 +569,17 @@ jobs:
         shell: pwsh
         run: git clean -ffdx -e 'Unity2Foxglove/Library/' -e 'Unity2Foxglove/Library-*/' -e 'Unity2Foxglove/.u2f-distro-swap/'
 
-      - name: Checkout pinned Unity2Rerun dependency reference
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: JianbinLiu-CFLab/unity-rerun-sdk
-          ref: 2f302f1a567fd9a4068ea9dc3a479c2c1f09079f
-          path: build/external/unity-rerun-sdk
-          persist-credentials: false
-
       - name: Install pinned Rerun gate Python dependencies
         shell: pwsh
-        run: python -m pip install --disable-pip-version-check --no-input dnfile==0.18.0 psutil==7.0.0 rerun-sdk==0.31.4
+        run: python -m pip install --disable-pip-version-check --no-input psutil==7.0.0 rerun-sdk==0.31.4
 
-      - name: Run four-mode Unity Rerun integration gate
+      - name: Validate each changed product in its own Unity project
         shell: pwsh
         run: >-
           python -B Scripts/release/run_rerun_integration_validation.py
-          --rerun-sdk-path build/external/unity-rerun-sdk
           --output build/226b/rerun-integration
           --timeout-seconds 3600
+          --modes ${{ needs.unity_scope.outputs.rerun_modes }}
           --il2cpp ${{ needs.unity_scope.outputs.rerun_il2cpp }}
 
       - name: Upload Unity Rerun integration diagnostics
@@ -599,10 +591,7 @@ jobs:
             build/226b/rerun-integration/summary.json
             build/226b/rerun-integration/*/*.log
             build/226b/rerun-integration/*/editmode-results.xml
-            build/226b/rerun-integration/*/sensors-*/playmode-results.xml
             build/226b/rerun-integration/**/*.rrd
-            build/226b/rerun-integration/**/*.mcap
-            build/226b/rerun-integration/**/*.cdr
           if-no-files-found: warn
 
       - name: Clean temporary Rerun integration artifacts
@@ -610,7 +599,6 @@ jobs:
         shell: pwsh
         run: |
           Remove-Item -LiteralPath 'build/226b/rerun-integration' -Recurse -Force -ErrorAction SilentlyContinue
-          Remove-Item -LiteralPath 'build/external/unity-rerun-sdk' -Recurse -Force -ErrorAction SilentlyContinue
 
   unity_required:
     name: unity-required

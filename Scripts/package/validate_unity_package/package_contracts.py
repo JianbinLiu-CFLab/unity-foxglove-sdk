@@ -9,7 +9,7 @@ def _package_matrix_specs() -> tuple[tuple[str, str, Path, str, dict[str, str]],
         ("sdk", "dev.unity2foxglove.sdk", PACKAGE, "1.9.7", {
             "com.unity.nuget.newtonsoft-json": "3.2.1",
             "com.unity.burst": "1.8.18",
-            "com.unity.collections": "2.5.5",
+            "com.unity.collections": "2.5.7",
             "com.unity.mathematics": "1.3.2",
         }),
         ("r2fu", "dev.unity2foxglove.ros2forunity", ROS2_FOR_UNITY_PACKAGE, "0.1.0-preview.1", {

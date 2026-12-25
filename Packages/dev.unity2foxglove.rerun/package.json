@@ -1,23 +1,43 @@
 {
   "name": "dev.unity2foxglove.rerun",
-  "version": "0.1.0",
-  "displayName": "Unity2Foxglove Rerun Adapter",
+  "version": "0.4.0",
+  "displayName": "Unity2Rerun SDK",
   "license": "Apache-2.0",
-  "description": "Optional Rerun live telemetry and RRD recording for Unity2Foxglove.",
+  "description": "Unity native SDK for Rerun - log Unity runtime data to .rrd files and Rerun Viewer without external bridge processes.",
   "unity": "6000.0",
   "dependencies": {
-    "dev.unity2foxglove.sdk": "1.9.7",
-    "dev.unity2rerun.sdk": "0.4.0"
+    "com.unity.collections": "2.5.7"
+  },
+  "unity2foxgloveConflicts": ["dev.unity2foxglove.sdk"],
+  "keywords": ["rerun", "visualization", "robotics", "debugging", "rrd"],
+  "author": {
+    "name": "Unity2Rerun"
   },
   "samples": [
     {
-      "displayName": "Multi-Endpoint Telemetry",
-      "description": "Switch between Foxglove with Rerun, Rerun alone and optional ROS2 Native output on a rotating sensor rig.",
-      "path": "Samples~/MultiEndpointTelemetry"
+      "displayName": "Basic Rrd Recording",
+      "description": "Minimal Unity scene that saves a TextLog .rrd file via RerunManager.",
+      "path": "Samples~/BasicRrdRecording"
+    },
+    {
+      "displayName": "Publisher Components",
+      "description": "Inspector-driven recording: Transform, Scalar, and TextLog publishers without writing code.",
+      "path": "Samples~/PublisherComponents"
+    },
+    {
+      "displayName": "Live Viewer",
+      "description": "FileAndLive recording with live Rerun Viewer transport. Requires YetAnotherHttpHandler.",
+      "path": "Samples~/LiveViewer"
+    },
+    {
+      "displayName": "Generated RerunLog",
+      "description": "Attribute-driven TextLog, Scalar, and Transform3D publishing via source generation.",
+      "path": "Samples~/GeneratedRerunLog"
+    },
+    {
+      "displayName": "Interactive 3D Control",
+      "description": "Interactive cube sample with EncodedImage, Pinhole, Boxes3D, Points3D, laser scan, trajectory, metrics, logs, and loopback sidecar control.",
+      "path": "Samples~/Interactive3DControl"
     }
-  ],
-  "keywords": ["foxglove", "rerun", "telemetry"],
-  "author": {
-    "name": "Unity2Foxglove"
-  }
+  ]
 }

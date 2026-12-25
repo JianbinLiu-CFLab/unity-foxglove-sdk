@@ -16,7 +16,7 @@ class Phase186PackageManifestTests:
                 {
                     "com.unity.nuget.newtonsoft-json": "3.2.1",
                     "com.unity.burst": "1.8.18",
-                    "com.unity.collections": "2.5.5",
+                    "com.unity.collections": "2.5.7",
                     "com.unity.mathematics": "1.3.2",
                 },
             ),
