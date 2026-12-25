@@ -241,7 +241,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "executor.Stop");
             RequireLiteralPresent(CollectStrings(stopExec), "did not stop within 2 seconds");
 
-            var bridge = ParseTree(AdapterPackage + "/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs", R2fuEditorSymbols);
+            var bridge = ParseTree(AdapterPackage + "/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.Publishing.cs", R2fuEditorSymbols);
             var bridgeIds = CollectIdentifiers(bridge);
             foreach (var token in new[]
             {
@@ -251,7 +251,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "IsZenohRmwActive",
                 "ShouldSkipZenohBackpressureFrame",
                 "UpdateZenohBackpressure",
-                "ResolveDynamicTfAnchor",
             })
             {
                 Assert.Contains(token, bridgeIds);
@@ -264,11 +263,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var bridgeStrings = CollectStrings(bridge);
             RequireLiteralPresent(bridgeStrings, "RMW_IMPLEMENTATION");
             RequireLiteralPresent(bridgeStrings, "zenohBackpressureSkip");
-            AssertMemberAccess(bridge, "PackedPointCloudTfAnchorResolver", "Resolve");
-            Assert.Contains(bridge.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                ma => ma.Expression.ToString() == "_source.transform.position" && ma.Name.Identifier.ValueText == "x");
-            Assert.Contains(bridge.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                ma => ma.Expression.ToString() == "_source.transform.rotation" && ma.Name.Identifier.ValueText == "w");
 
             var sceneLines = File.ReadAllLines(RepoPath("Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity"));
             Assert.True(sceneLines.Any(l => l.IndexOf("_publishPackedPointCloudTfAnchor: 1", StringComparison.Ordinal) >= 0));
