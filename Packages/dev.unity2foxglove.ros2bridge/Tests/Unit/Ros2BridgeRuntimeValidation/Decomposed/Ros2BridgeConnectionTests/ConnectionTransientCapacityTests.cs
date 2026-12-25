@@ -26,7 +26,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         {
             using var initialHeartbeatSeen = new ManualResetEventSlim(false);
             using var capacityWait = new ManualResetEventSlim(false);
-            using var heartbeatSeen = new ManualResetEventSlim(false);
+            using var heartbeatSentDuringWait = new ManualResetEventSlim(false);
             Exception exchangeFailure = null;
             using var peer = Ros2BridgeConnectionTests.LoopbackPeer.Start(stream =>
             {
@@ -38,12 +38,14 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                         hello.RequestId,
                         includeSubscribe: true));
 
+                var heartbeatsDuringWait = 0;
                 while (true)
                 {
                     var request = Ros2BridgeConnectionTests.Parse(
                         Ros2BridgeConnectionTests.ReadWireFrame(stream));
                     if (request.Operation == U2R2Operation.HealthPing)
                     {
+                        var waiting = capacityWait.IsSet;
                         Ros2BridgeConnectionTests.WriteFrame(
                             stream,
                             Ros2BridgeConnectionTests.Response(
@@ -51,10 +53,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                                 request.RequestId,
                                 request.SessionId,
                                 request.ConnectionGeneration));
-                        if (!initialHeartbeatSeen.IsSet)
-                            initialHeartbeatSeen.Set();
-                        else if (capacityWait.IsSet)
-                            heartbeatSeen.Set();
+                        initialHeartbeatSeen.Set();
+                        // The first heartbeat can be older than the wait. The bridge sends the next one only
+                        // after this answer, so the second one was sent during the wait.
+                        if (waiting && ++heartbeatsDuringWait == 2)
+                            heartbeatSentDuringWait.Set();
                         continue;
                     }
 
@@ -78,6 +81,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     limits.MaxTransientBytes,
                     out var capacityBlocker));
             U2R2ByteLease acceptedTransient = null;
+            var heartbeatContinued = false;
             using var transport = new Ros2BridgeTcpClient();
             transport.Connect("127.0.0.1", peer.Port, 5000);
             using var connection = new Ros2BridgeConnection(
@@ -115,8 +119,14 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                         waitForRequestCapacity: () =>
                         {
                             capacityWait.Set();
-                            heartbeatSeen.Wait(TimeSpan.FromSeconds(5));
-                            capacityBlocker.Dispose();
+                            try
+                            {
+                                heartbeatContinued = heartbeatSentDuringWait.Wait(TimeSpan.FromSeconds(5));
+                            }
+                            finally
+                            {
+                                capacityBlocker.Dispose();
+                            }
                         });
                 }
                 catch (Exception exception)
@@ -129,7 +139,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.True(exchange.Join(TimeSpan.FromSeconds(15)));
             Assert.True(capacityWait.IsSet, "the transient budget should be occupied");
             Assert.True(
-                heartbeatSeen.IsSet,
+                heartbeatContinued,
                 "A request that waits for transient capacity must not stop the heartbeat.");
             peer.AssertCompleted();
             Assert.Null(exchangeFailure);

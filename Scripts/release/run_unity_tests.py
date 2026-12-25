@@ -25,6 +25,7 @@ REQUIRED_ENVIRONMENT = ("ALLUSERSPROFILE", "ProgramData", "APPDATA", "LOCALAPPDA
 DEFAULT_TIMEOUT_SECONDS = 60 * 60
 VALID_PLATFORMS = ("EditMode", "PlayMode")
 LICENSING_CLIENT = "Unity.Licensing.Client.exe"
+CONSOLE_HOST = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "conhost.exe"
 
 
 def parse_nunit_results(results_path: Path) -> tuple[str, list[str], dict[str, int]]:
@@ -122,7 +123,7 @@ def unexpected_residuals(processes: list[dict[str, object]], unity: Path) -> lis
         entry["pid"]
         for entry in processes
         if entry["pid"] not in clients
-        and not (entry["name"] == "conhost.exe" and entry["ppid"] in clients)
+        and not (entry["ppid"] in clients and entry["exe"] and Path(str(entry["exe"])) == CONSOLE_HOST)
     ]
 
 
