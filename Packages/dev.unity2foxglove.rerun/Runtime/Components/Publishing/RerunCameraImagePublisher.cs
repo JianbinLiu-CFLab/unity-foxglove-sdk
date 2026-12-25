@@ -5,9 +5,13 @@
 // Purpose: Provides a Unity Inspector publisher component for Rerun visualization data.
 
 using System;
-using UnityEngine;
-using UnityEngine.Profiling;
+using System.Collections.Concurrent;
+using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Unity;
+using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Profiling;
+using UnityEngine.Rendering;
 
 namespace Unity.RerunSDK.Unity.Publishers
 {
@@ -43,9 +47,9 @@ namespace Unity.RerunSDK.Unity.Publishers
         [SerializeField, Tooltip("Drop encoded frames larger than this size in bytes. 0 disables the limit.")]
         private int _maxEncodedBytes = 512 * 1024;
 
-        private Texture2D _texture;
-        private int _lastWidth;
-        private int _lastHeight;
+        private readonly RerunBackgroundRows _rows = new RerunBackgroundRows(Debug.LogException);
+        private readonly ConcurrentBag<byte[]> _freePixels = new ConcurrentBag<byte[]>();
+        private bool _warnedNoReadback;
 
         public Camera TargetCamera
         {
@@ -71,26 +75,31 @@ namespace Unity.RerunSDK.Unity.Publishers
             set => _maxEncodedBytes = Mathf.Max(0, value);
         }
 
+        /// <summary>Images left out because earlier ones were still being read back or encoded.</summary>
+        public long SkippedFrames => _rows.Skipped;
+
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
             var cam = ResolveCamera();
             if (cam == null)
                 return;
 
-            Profiler.BeginSample("RerunCameraImagePublisher.Update");
+            if (!SystemInfo.supportsAsyncGPUReadback)
+            {
+                if (!_warnedNoReadback)
+                    Debug.LogWarning("[Rerun] Camera images need a graphics device with asynchronous GPU readback. "
+                        + "No images are published.");
+                _warnedNoReadback = true;
+                return;
+            }
+
+            if (!manager.TryBeginRow(_rows, out var row))
+                return;
+
+            Profiler.BeginSample("RerunCameraImagePublisher.Capture");
             try
             {
-                var bytes = CaptureEncoded(cam);
-                if (bytes == null || bytes.Length == 0)
-                    return;
-
-                if (_maxEncodedBytes > 0 && bytes.Length > _maxEncodedBytes)
-                {
-                    manager.LogText("logs/rerun/image", $"Dropped encoded image frame: {bytes.Length} bytes > {_maxEncodedBytes}", "WARN");
-                    return;
-                }
-
-                manager.LogEncodedImage(entityPath, bytes, MediaType);
+                Capture(cam, row, entityPath);
             }
             finally
             {
@@ -127,61 +136,79 @@ namespace Unity.RerunSDK.Unity.Publishers
             return cam != null ? cam.gameObject : self;
         }
 
-        private byte[] CaptureEncoded(Camera cam)
+        private void Capture(Camera cam, RerunRow row, string entityPath)
         {
-            EnsureTexture();
+            // Changes made to the component while the image is on its way belong to the next image.
+            var width = Mathf.Max(1, _width);
+            var height = Mathf.Max(1, _height);
+            var format = _format;
+            var quality = Mathf.Clamp(_jpegQuality, 1, 100);
+            var maxBytes = _maxEncodedBytes;
 
-            Profiler.BeginSample("RerunCameraImagePublisher.ImageEncode");
+            var target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             var previousTarget = cam.targetTexture;
-            var previousActive = RenderTexture.active;
-            var rt = RenderTexture.GetTemporary(_width, _height, 24, RenderTextureFormat.ARGB32);
             try
             {
-                cam.targetTexture = rt;
+                cam.targetTexture = target;
                 cam.Render();
-                RenderTexture.active = rt;
-                _texture.ReadPixels(new Rect(0, 0, _width, _height), 0, 0, false);
-                _texture.Apply(false);
-                return _format == RerunEncodedImageFormat.Png
-                    ? _texture.EncodeToPNG()
-                    : _texture.EncodeToJPG(Mathf.Clamp(_jpegQuality, 1, 100));
+                AsyncGPUReadback.Request(target, 0, TextureFormat.RGBA32, image =>
+                {
+                    RenderTexture.ReleaseTemporary(target);
+                    if (image.hasError)
+                    {
+                        _rows.Cancel();
+                        return;
+                    }
+
+                    var data = image.GetData<byte>();
+                    if (!_freePixels.TryTake(out var pixels) || pixels.Length != data.Length)
+                        pixels = new byte[data.Length];
+                    data.CopyTo(pixels);
+                    _rows.Run(() => EncodeAndWrite(row, entityPath, pixels, width, height, format, quality, maxBytes));
+                });
+            }
+            catch
+            {
+                RenderTexture.ReleaseTemporary(target);
+                _rows.Cancel();
+                throw;
             }
             finally
             {
                 cam.targetTexture = previousTarget;
-                RenderTexture.active = previousActive;
-                RenderTexture.ReleaseTemporary(rt);
-                Profiler.EndSample();
             }
         }
 
-        private void EnsureTexture()
+        private void EncodeAndWrite(RerunRow row, string entityPath, byte[] pixels, int width, int height,
+            RerunEncodedImageFormat format, int quality, int maxBytes)
         {
-            if (_texture != null && _lastWidth == _width && _lastHeight == _height)
-                return;
+            // Runs in the background. The first row of the pixels and of Unity's encoders is the bottom of the image.
+            var png = format == RerunEncodedImageFormat.Png;
+            var encoded = png
+                ? ImageConversion.EncodeArrayToPNG(
+                    WithoutAlpha(pixels), GraphicsFormat.R8G8B8_UNorm, (uint)width, (uint)height)
+                : ImageConversion.EncodeArrayToJPG(
+                    pixels, GraphicsFormat.R8G8B8A8_UNorm, (uint)width, (uint)height, 0, quality);
+            _freePixels.Add(pixels);
 
-            if (_texture != null)
-                Destroy(_texture);
-
-            _lastWidth = Mathf.Max(1, _width);
-            _lastHeight = Mathf.Max(1, _height);
-            _width = _lastWidth;
-            _height = _lastHeight;
-            _texture = new Texture2D(_width, _height, TextureFormat.RGB24, false);
+            if (maxBytes > 0 && encoded.Length > maxBytes)
+                row.Session.WriteTextLog("logs/rerun/image",
+                    $"Dropped encoded image frame: {encoded.Length} bytes > {maxBytes}", "WARN", row.Timelines);
+            else
+                row.Session.WriteEncodedImage(
+                    entityPath, encoded, png ? "image/png" : "image/jpeg", row.Timelines);
         }
 
-        private string MediaType => _format == RerunEncodedImageFormat.Png
-            ? "image/png"
-            : "image/jpeg";
-
-        protected override void OnDisable()
+        private static byte[] WithoutAlpha(byte[] rgba)
         {
-            base.OnDisable();
-            if (_texture != null)
+            var rgb = new byte[rgba.Length / 4 * 3];
+            for (int from = 0, to = 0; to < rgb.Length; from += 4, to += 3)
             {
-                Destroy(_texture);
-                _texture = null;
+                rgb[to] = rgba[from];
+                rgb[to + 1] = rgba[from + 1];
+                rgb[to + 2] = rgba[from + 2];
             }
+            return rgb;
         }
     }
 }

@@ -86,7 +86,7 @@ namespace Unity.RerunSDK.Unity
             if (!_sessionOpen) return;
             _sessionOpen = false;
             _generatedLogTimers.Clear();
-            _session.Stop();
+            _session.Stop(StopTimeoutMilliseconds - FinishBackgroundRows());
             ReportOutputProblems();
             Debug.Log("[Rerun] Recording stopped" + PathForLog());
         }

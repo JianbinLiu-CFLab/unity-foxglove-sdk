@@ -430,13 +430,15 @@ namespace Unity.RerunSDK.Core
             }
         }
 
-        public void Stop()
+        public void Stop() => Stop(_options.ShutdownTimeoutMilliseconds);
+
+        internal void Stop(int timeoutMilliseconds)
         {
             lock (_stopGate)
-                StopOnce();
+                StopOnce(timeoutMilliseconds);
         }
 
-        private void StopOnce()
+        private void StopOnce(int timeoutMilliseconds)
         {
             var wait = Stopwatch.StartNew();
             lock (_queueGate)
@@ -448,7 +450,7 @@ namespace Unity.RerunSDK.Core
                 _live?.RequestStop();
             }
 
-            if (_worker != null && !_worker.Wait(_options.ShutdownTimeoutMilliseconds))
+            if (_worker != null && !_worker.Wait(timeoutMilliseconds))
             {
                 lock (_queueGate)
                 {
@@ -466,7 +468,7 @@ namespace Unity.RerunSDK.Core
 
             if (_live != null)
             {
-                var left = Math.Max(0L, _options.ShutdownTimeoutMilliseconds - wait.ElapsedMilliseconds);
+                var left = Math.Max(0L, timeoutMilliseconds - wait.ElapsedMilliseconds);
                 _liveStopTimedOut = !_live.Stop((int)left);
             }
         }
