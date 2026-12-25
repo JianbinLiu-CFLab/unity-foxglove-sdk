@@ -44,8 +44,10 @@ This disables the duplicate copies of `Google.Protobuf` (`3.29.3`), `K4os.Compre
 
 ## FoxRun output
 
-Add the Rerun Transport Provider to the Manager GameObject. Select
-`unity2foxglove.rerun` in the Manager publish list, or select it on a topic.
+Select the Foxglove Manager and tick **Rerun** under **Data Transport →
+Publish Data → Publish Destinations**. The Manager adds the Rerun Transport
+Provider to its GameObject and shows the provider settings there. You can also
+select `unity2foxglove.rerun` on a topic.
 A topic without explicit IDs inherits the Manager defaults. The following
 declaration selects both outputs even when the Manager defaults to WebSocket.
 
@@ -111,9 +113,11 @@ Disable the Manager to retire all outputs before changing the selection.
 
 `FileOnly` is the default. To send data to a Viewer, install the native
 dependencies for Cysharp YetAnotherHttpHandler 1.11.5 in the host project
-as described in the Rerun SDK prerequisites. Start the Viewer manually.
-Configure the provider before starting the Manager. The provider never
-launches or closes a Viewer process.
+as described in the Rerun SDK prerequisites. Configure the provider before
+starting the Manager. In the Editor, **Open Rerun Viewer** starts the installed
+`rerun` command for a `rerun+http` endpoint on this computer. Start a Viewer on
+another computer yourself. The provider never launches or closes a Viewer
+process at runtime.
 
 ```csharp
 provider.ConfigureOutput(

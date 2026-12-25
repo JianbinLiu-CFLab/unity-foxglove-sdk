@@ -1,6 +1,6 @@
 # Choose outputs for a scene
 
-Add **Rerun Transport Provider** to the same GameObject as **Foxglove Manager**. Choose the Manager's default publish providers before enabling it. Rerun accepts publication only. Leave the subscribe provider empty unless another transport owns inbound commands.
+Select **Foxglove Manager** and tick **Rerun** under **Data Transport → Publish Data → Publish Destinations**. The Manager adds **Rerun Transport Provider** to the same GameObject and shows its settings. Choose the destinations before enabling the Manager. Rerun accepts publication only. Leave the subscribe provider empty unless another transport owns inbound commands.
 
 | Goal | Manager publish IDs | Foxglove output | Rerun mode |
 | --- | --- | --- | --- |

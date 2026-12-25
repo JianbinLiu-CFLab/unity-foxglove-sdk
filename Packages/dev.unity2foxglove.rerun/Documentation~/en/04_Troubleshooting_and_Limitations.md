@@ -8,6 +8,8 @@ Choose FileOnly, use a writable directory, and check the active session in the p
 | --- | --- |
 | Duplicate shared assemblies | Apply `UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS` on the active build target and check for additional NuGet copies. |
 | Provider unselected | Check the Manager default publish list and the topic's explicit IDs. Restart the Manager after editing. |
+| `rerun` command not found | Install the Viewer as described in [Installation](01_Installation_and_Dependencies.md), then restart Unity Hub and Unity so they read the new `PATH`. |
+| No window after **Open Rerun Viewer** | Another program already uses the endpoint port. It may be a Viewer that is already open. Close it or choose another port. |
 | No Viewer data | Check the server address, the HTTP/2 handler and both prerequisite packages. Compare reconnects with completed local sends. |
 | RRD missing or empty | Check file faults, write permission, the actual generation-specific filename and the number written after stop. Check whether replay is suppressing live sources. |
 | No DDS | Confirm the Native package, runtime, scripting define, domain and QoS. Check the bridge topic and router result. |
