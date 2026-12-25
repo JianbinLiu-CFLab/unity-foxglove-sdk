@@ -99,7 +99,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void InputHubRouterTransportAndManifestContractsHold()
+        public void InputHubDispatchAuthorizationContractHolds()
         {
             var hubRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
             var dispatch = UfcSingleMethod(hubRoot, "OnClientMessage");
@@ -111,6 +111,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(refreshCall.SpanStart < enabledGate.SpanStart);
             Assert.True(dispatch.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Any(ma => ma.ToString() == "_manager.IsFoxRunInboundAuthorized"));
+        }
+
+        [Fact]
+        public void InputHubRouterTransportAndManifestContractsHold()
+        {
+            var hubRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
+            var dispatch = UfcSingleMethod(hubRoot, "OnClientMessage");
             var diagIf = dispatch.DescendantNodes().OfType<IfStatementSyntax>().Single(ifs =>
                 ifs.Condition.DescendantNodes().OfType<BinaryExpressionSyntax>().Any(b =>
                     b.IsKind(SyntaxKind.NotEqualsExpression)
