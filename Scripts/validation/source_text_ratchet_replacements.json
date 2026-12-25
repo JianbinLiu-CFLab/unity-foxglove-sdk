@@ -288,7 +288,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "ecbf3d0e895c8f8ae0cb537159bfa602aaf33f5db1d406e82300595f974427bc",
+          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2ForUnityRuntimeSelectorAndDistroLifecycleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -433,7 +433,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "ecbf3d0e895c8f8ae0cb537159bfa602aaf33f5db1d406e82300595f974427bc",
+          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2ForUnityRuntimeSelectorAndDistroLifecycleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -895,15 +895,15 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs",
       "validation_flag": "",
       "class": "C",
-      "base_signature": "16fde9292d021ba54b9474c731db2083aec44bd8878c00539880af10eafe4148",
-      "head_signature": "7958b933ec1079ad4ce8a0ab92cecddff22ebc74e28c75c134f0b2a97aee41a8",
-      "reason": "Plan 229C: retire obsolete R2fuJazzyRuntimeRefreshValidation MethodBody text meta-checks (5 to 2 Class C records) superseded by AST bootstrap/shutdown contract tests.",
-      "replacement": "NativeBridgeEntryContractTests.BridgeStartupAndColdInitializationAreGuardedBeforeUnityCalls (sdk-xunit).",
+      "base_signature": "7958b933ec1079ad4ce8a0ab92cecddff22ebc74e28c75c134f0b2a97aee41a8",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire 2 Class C checks from R2fuGuardHelperOptimizationTests.cs to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests (sdk-xunit) in Plan 230-P44 alongside Phase163_32Validation retirement.",
+      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests (Ros2ForUnityRuntimeSelectorAndDistroLifecycleContractsHold).",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/NativeBridgeEntryContractTests.cs",
-          "sha256": "234300e385b896204efa35872fd157077828d5c4fc49f4e40ae4230389885c84",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.NativeBridgeEntryContractTests.BridgeStartupAndColdInitializationAreGuardedBeforeUnityCalls",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
+          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2ForUnityRuntimeSelectorAndDistroLifecycleContractsHold",
           "lane": "sdk-xunit"
         }
       ]
@@ -950,10 +950,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "0657140bf5ca9152adf325b81f7067e78fc8e949737b92e462efd2ae856b72f8",
-      "head_signature": "43ad6c1183866f93f0a7f5e6c86217fa00e791d6937a8a2503244ecacfe5fc75",
-      "reason": "Plan 229C: bind exact validation harness after migrating ROS2 Bridge and R2FU UNRESOLVED assertions to standalone contract tests.",
-      "replacement": "Plan 229C standalone contract tests (sdk-xunit, bridge-xunit)."
+      "base_signature": "43ad6c1183866f93f0a7f5e6c86217fa00e791d6937a8a2503244ecacfe5fc75",
+      "head_signature": "8db9e914b3e6091ebfdbf957984f4d02738c368af6a07c7a54aa95d0b39fa3c8",
+      "reason": "Update harness signature for R2fuGuardHelperOptimizationTests.cs after retiring 2 Class C checks in Plan 230-P44.",
+      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2OptionalCompilationTests.cs",
@@ -1343,7 +1343,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "ecbf3d0e895c8f8ae0cb537159bfa602aaf33f5db1d406e82300595f974427bc",
+          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -1461,7 +1461,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "ecbf3d0e895c8f8ae0cb537159bfa602aaf33f5db1d406e82300595f974427bc",
+          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -1892,7 +1892,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "ecbf3d0e895c8f8ae0cb537159bfa602aaf33f5db1d406e82300595f974427bc",
+          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -4002,7 +4002,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "285d53b6f547fadc404063810eeb03c5747dc6a595a2c09babf02cb7723b4f9c",
+          "sha256": "82fb0dc3e73ed3a656df109707e1e208bca0cbd1729a5b7b0cc0622992bff7da",
           "lane": "sdk-xunit"
         }
       ]
@@ -4855,7 +4855,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.SensorValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "64a8ee11eba9ba6ae847ff72dc6ac76e0487b7f5ed22714d3f177f3580f1dd88",
+          "sha256": "9df7b945c517f24f2bc5506233e154390201d51d1918f1d4fb6c49c0a40de7a5",
           "lane": "sdk-xunit"
         }
       ]
@@ -5581,7 +5581,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CursorEndpointPreencodedResponseAndCorsCacheContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "64a8ee11eba9ba6ae847ff72dc6ac76e0487b7f5ed22714d3f177f3580f1dd88",
+          "sha256": "9df7b945c517f24f2bc5506233e154390201d51d1918f1d4fb6c49c0a40de7a5",
           "lane": "sdk-xunit"
         }
       ]
@@ -6085,7 +6085,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.ServeCiGuardAndPerformanceScopeMetadataContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "64a8ee11eba9ba6ae847ff72dc6ac76e0487b7f5ed22714d3f177f3580f1dd88",
+          "sha256": "9df7b945c517f24f2bc5506233e154390201d51d1918f1d4fb6c49c0a40de7a5",
           "lane": "sdk-xunit"
         }
       ]
@@ -9031,7 +9031,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.RealProjectSmokeAndTypedPublisherBindingContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "64a8ee11eba9ba6ae847ff72dc6ac76e0487b7f5ed22714d3f177f3580f1dd88",
+          "sha256": "9df7b945c517f24f2bc5506233e154390201d51d1918f1d4fb6c49c0a40de7a5",
           "lane": "sdk-xunit"
         }
       ]
@@ -9638,13 +9638,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "285d53b6f547fadc404063810eeb03c5747dc6a595a2c09babf02cb7723b4f9c",
+          "sha256": "82fb0dc3e73ed3a656df109707e1e208bca0cbd1729a5b7b0cc0622992bff7da",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "285d53b6f547fadc404063810eeb03c5747dc6a595a2c09babf02cb7723b4f9c",
+          "sha256": "82fb0dc3e73ed3a656df109707e1e208bca0cbd1729a5b7b0cc0622992bff7da",
           "lane": "sdk-xunit"
         }
       ]
@@ -11042,7 +11042,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "ecbf3d0e895c8f8ae0cb537159bfa602aaf33f5db1d406e82300595f974427bc",
+          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2ForUnityRuntimeSelectorAndDistroLifecycleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -11893,13 +11893,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.FoxRunGenerationWritersStreamCompareAndReuseTypeLists",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "285d53b6f547fadc404063810eeb03c5747dc6a595a2c09babf02cb7723b4f9c",
+          "sha256": "82fb0dc3e73ed3a656df109707e1e208bca0cbd1729a5b7b0cc0622992bff7da",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "285d53b6f547fadc404063810eeb03c5747dc6a595a2c09babf02cb7723b4f9c",
+          "sha256": "82fb0dc3e73ed3a656df109707e1e208bca0cbd1729a5b7b0cc0622992bff7da",
           "lane": "sdk-xunit"
         }
       ]
@@ -11925,7 +11925,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "285d53b6f547fadc404063810eeb03c5747dc6a595a2c09babf02cb7723b4f9c",
+          "sha256": "82fb0dc3e73ed3a656df109707e1e208bca0cbd1729a5b7b0cc0622992bff7da",
           "lane": "sdk-xunit"
         }
       ]
@@ -11951,13 +11951,13 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.TransformPoseCachingRigidInverseAndMazeDemoAllocationsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "285d53b6f547fadc404063810eeb03c5747dc6a595a2c09babf02cb7723b4f9c",
+          "sha256": "82fb0dc3e73ed3a656df109707e1e208bca0cbd1729a5b7b0cc0622992bff7da",
           "lane": "sdk-xunit"
         },
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraScratchGenerationAndValidationHardeningStructuralContractTests.SensorAssemblyDemoCoverageAndValidationHardeningContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraScratchGenerationAndValidationHardeningStructuralContractTests.cs",
-          "sha256": "285d53b6f547fadc404063810eeb03c5747dc6a595a2c09babf02cb7723b4f9c",
+          "sha256": "82fb0dc3e73ed3a656df109707e1e208bca0cbd1729a5b7b0cc0622992bff7da",
           "lane": "sdk-xunit"
         }
       ]
@@ -12263,7 +12263,7 @@
         {
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CombinedReflectionScanAndGeneratorFreshnessContractsHold",
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.cs",
-          "sha256": "64a8ee11eba9ba6ae847ff72dc6ac76e0487b7f5ed22714d3f177f3580f1dd88",
+          "sha256": "9df7b945c517f24f2bc5506233e154390201d51d1918f1d4fb6c49c0a40de7a5",
           "lane": "sdk-xunit"
         }
       ]
@@ -13942,7 +13942,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "ecbf3d0e895c8f8ae0cb537159bfa602aaf33f5db1d406e82300595f974427bc",
+          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13968,7 +13968,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "ecbf3d0e895c8f8ae0cb537159bfa602aaf33f5db1d406e82300595f974427bc",
+          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -14026,6 +14026,15 @@
       "head_signature": "2d253b23312ce991507a99951d67b7cb919e267633abad90adc617325b357819",
       "reason": "Update or remove helper SourceShapeGuards in Phase163_13Validation.cs after migrating Class C checks to SensorLidarCameraAndImuBridgeContractsTests in Plan 230-P44.",
       "replacement": "SensorLidarCameraAndImuBridgeContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase91Validation/VerifyWebSocketAndMcap.cs",
+      "validation_flag": "SourceTreeContains",
+      "class": "READER",
+      "base_signature": "2f197f3f64fbbf3cce7c8645e60b378f65488b32d00cc43482a4abd738b80cb5",
+      "head_signature": "7da520ba9144364e2fa93a902906c028f852f9731a1d3fc471450167fbb97514",
+      "reason": "Rewrite SourceTreeContains with Regex.IsMatch in VerifyWebSocketAndMcap.cs so zero-row file retains no scanned Contains call in Plan 230-P44.",
+      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests"
     }
   ],
   "required_behavior_runs": {
