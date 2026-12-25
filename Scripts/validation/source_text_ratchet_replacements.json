@@ -6103,7 +6103,7 @@
       "validation_flag": "--phase180",
       "class": "HARNESS",
       "base_signature": "f18333c09c5e8054e158e0f0380d630651655c21b35b79d7feaa66b6f5e93660",
-      "head_signature": "221da0784984de7aae059fd67546f7ee25b87d66b6df3ae5dfbbc617cf3e4f69",
+      "head_signature": "9d7cb9a4444c997b1113a2af33d267dec6cb8395b8d3967da47449503a4a4362",
       "reason": "Update harness signature for VerifyDrawerContract.cs after retiring Class C checks in Plan 230-P41.",
       "replacement": "DataTransportInspectorAndReplayAdapterContractsTests"
     },
@@ -6147,7 +6147,7 @@
       "validation_flag": "--phase180",
       "class": "HARNESS",
       "base_signature": "5bf20b71566a1918bfc2e69fb0a57837bafb8ee46cd5e0193d701948567bd0b0",
-      "head_signature": "e74b24e46d3d868f20e50dbbafbe0cd10948ec12379c36da0fc606a417ca2231",
+      "head_signature": "43e98426485e9d9c305d7d29fb839d7ed9f181105ca85ff007bab2e7483e8823",
       "reason": "Update harness signature for VerifyNeutralSerialization.cs after retiring Class C checks in Plan 230-P41.",
       "replacement": "DataTransportInspectorAndReplayAdapterContractsTests"
     },
