@@ -56,12 +56,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyManagerCachesSchemaChannelsOnlyAfterSuccessfulRegistration()
         {
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-            var registerIndex = manager.IndexOf("_runtime.RegisterSchemaChannel", StringComparison.Ordinal);
-            var cacheIndex = manager.IndexOf("_channelCache[key]", registerIndex, StringComparison.Ordinal);
-
-            Check(registerIndex >= 0 && cacheIndex > registerIndex,
-                "57B-1: FoxgloveManager caches schema channel IDs only after runtime registration succeeds");
+            // 57B-1 migrated to SensorImuPointCloudAndDemoContractsTests.
         }
 
         private static void VerifyNullMessageDataPayloadsEncodeAsEmptyFrames()
@@ -78,18 +73,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPointCloudPublisherAppliesProgrammaticPointBudget()
         {
-            var publisher = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var qosReducer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
-            var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
-            var sharedBuilder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-
-            Check(publisher.Contains("_qosReducer.PrepareFrameForQoS")
-                  && publisher.Contains("_maxPoints")
-                  && publisher.Contains("_maxPackedBytes")
-                  && qosReducer.Contains("PointCloudQoS.ComputeEffectivePointBudget"),
-                "57E-1: point cloud publisher applies serialized point/byte budgets to programmatic frames");
-            Check(builder.Contains("MaxPackedDataBytes") && sharedBuilder.Contains("ValidatePackedDataBudget"),
-                "57E-2: point cloud builder preflights packed data size before allocating the byte buffer");
+            // 57E-1 and 57E-2 migrated to SensorImuPointCloudAndDemoContractsTests.
         }
 
         private static void Check(bool condition, string label)
