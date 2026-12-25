@@ -64,7 +64,7 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^\.github/workflows/(?:dotnet-tests|windows-ros2-native)\.yml$"),
 )
 
-# Both hosted xUnit configurations run these contract tests, and the nightly matrix repeats them on Windows.
+# These files have no conditional compilation, so the hosted Linux and Windows xUnit lanes run all their tests.
 _HOSTED_CONTRACT_TEST_PATTERN = re.compile(
     r"^Packages/dev\.unity2foxglove\.sdk/Tests/Unit/(?:Architecture|Harness|Sensors)/"
     r"(?!RosSimulationTimestamp)\w+Contracts?Tests\.cs(?:\.meta)?$"

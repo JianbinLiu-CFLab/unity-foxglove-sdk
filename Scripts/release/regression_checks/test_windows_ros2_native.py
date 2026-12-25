@@ -260,8 +260,8 @@ class WindowsRos2NativeTests(unittest.TestCase):
                     self.assertIsNotNone(namespace)
                     self.assertTrue(_selected(expression, f"{namespace[1]}.{name}.Fact"))
 
-    def test_scope_exempt_contract_tests_are_never_selected_for_windows(self) -> None:
-        """A contract test file that the Native filter selects must keep its Windows Native trigger."""
+    def test_scope_exempt_contract_tests_run_fully_in_hosted_lanes(self) -> None:
+        """An exempt file needs no Native selection and hides no test from the hosted Windows xUnit lane."""
         result = _run_filter(ROOT)
         self.assertEqual(result.returncode, 0, result.stderr)
         exempt = [path for path in SDK_UNIT.rglob("*.cs")
@@ -269,6 +269,9 @@ class WindowsRos2NativeTests(unittest.TestCase):
         self.assertTrue(exempt)
         for path in exempt:
             source = path.read_text(encoding="utf-8-sig")
+            with self.subTest(path=path):
+                self.assertIsNone(re.search(r"(?m)^\s*#\s*if\b", source),
+                                  "Exempt contract tests cannot use #if; move the conditional tests to another file.")
             namespace = re.search(r"(?m)^namespace ([\w.]+)", source)
             for name in re.findall(r"(?m)^\s*public (?:sealed |partial )*class (\w+Tests)\b", source):
                 for method in ["Fact", *re.findall(r"(?m)^\s*public (?:async )?(?:void|Task) (\w+)\(", source)]:
