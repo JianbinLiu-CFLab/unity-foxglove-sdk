@@ -14,7 +14,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     [Trait("Domain", "Harness")]
-    public sealed class Phase141BAndPhase50ContractsTests
+    public sealed class DeclarativeRpcAndCoreRuntimeContractsTests
     {
         private static readonly string P41RpcRepoRoot = P41RpcFindRepoRoot();
 
@@ -128,7 +128,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void Phase50TickWebSocketSessionGeneratedAndResetContractsHold()
+        public void CoreTickWebSocketSessionGeneratedAndResetContractsHold()
         {
             var tickRoot = P41RpcParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");

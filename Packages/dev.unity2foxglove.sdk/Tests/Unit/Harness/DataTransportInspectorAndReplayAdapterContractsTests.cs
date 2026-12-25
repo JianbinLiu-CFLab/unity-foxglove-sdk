@@ -12,7 +12,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     [Trait("Domain", "Harness")]
-    public sealed class Phase180AndPhase115GContractsTests
+    public sealed class DataTransportInspectorAndReplayAdapterContractsTests
     {
         private static readonly string P41InspRepoRoot = P41InspFindRepoRoot();
 
@@ -152,7 +152,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void Phase115GReplayBoundaryFallbackAndValidatorContractsHold()
+        public void ReplayBatchFallbackLifetimeAndValidatorContractsHold()
         {
             var forwardersRoot = P41InspParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs");
