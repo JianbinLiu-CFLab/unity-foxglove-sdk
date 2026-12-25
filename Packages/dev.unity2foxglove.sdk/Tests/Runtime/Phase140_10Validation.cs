@@ -137,13 +137,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void HistorySortsOnceBeforeTrimmingCappedQueries()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var history = SourceBetween(
-                source,
-                "public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages)",
-                "public void Play()");
-            Check(AppearsBefore(history, "result.Sort(CompareMessages)", "TrimHistoryToLatestMessages(result, maxMessages)")
-                  && !history.Contains("result.Insert(", StringComparison.Ordinal),
+            var history = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/History.cs");
+            // Positive Sort-before-Trim ordering check migrated to SessionReplayAndTransportSecurityContractsTests.
+            Check(!history.Contains("result.Insert(", StringComparison.Ordinal),
                 "140-10F-1: capped History sorts once before retaining its latest-message window");
         }
 
@@ -180,23 +176,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ReplayFiltersBeforeCopyingPayloads()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var tick = SourceBetween(source, "public List<McapMessage> Tick(ulong nowNs, List<McapMessage> result)", "public List<McapMessage> Snapshot");
-            var snapshot = SourceBetween(source, "public List<McapMessage> Snapshot", "public List<McapMessage> History");
-            var history = SourceBetween(source, "public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages)", "public void Play()");
-
-            Check(AppearsBefore(tick, "if (logNs < emitAfter)", "var data = new byte[dataLen]"),
-                "140-10I-1: Tick rejects stale messages before copying payloads");
-            Check(AppearsBefore(snapshot, "if (logNs > clampedTime)", "var data = new byte[dataLen]"),
-                "140-10I-2: Snapshot rejects future messages before copying payloads");
-            Check(AppearsBefore(history, "if (logNs < clampedFrom || logNs > clampedTo)", "var data = new byte[dataLen]"),
-                "140-10I-3: History rejects out-of-range messages before copying payloads");
+            // 140-10I-1..3 migrated to SessionReplayAndTransportSecurityContractsTests.
         }
 
         private static void SnapshotAvoidsLinqSorting()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var snapshot = SourceBetween(source, "public List<McapMessage> Snapshot", "public List<McapMessage> History");
+            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/Load.cs");
+            var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Snapshot(ulong timeNs, List<McapMessage> result)");
             Check(!snapshot.Contains(".OrderBy(", StringComparison.Ordinal)
                   && !snapshot.Contains(".ThenBy(", StringComparison.Ordinal),
                 "140-10J-1: Snapshot sorts its caller-owned result without LINQ sorting");
@@ -338,22 +324,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static string ReadRepoText(string relativePath)
         {
             return PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
-        }
-
-        private static string SourceBetween(string source, string startMarker, string endMarker)
-        {
-            var start = source.IndexOf(startMarker, StringComparison.Ordinal);
-            var end = source.IndexOf(endMarker, start + startMarker.Length, StringComparison.Ordinal);
-            if (start < 0 || end < 0)
-                throw new InvalidOperationException("Could not locate source markers for Phase140-10 validation.");
-            return source.Substring(start, end - start);
-        }
-
-        private static bool AppearsBefore(string source, string firstMarker, string secondMarker)
-        {
-            var first = source.IndexOf(firstMarker, StringComparison.Ordinal);
-            var second = source.IndexOf(secondMarker, StringComparison.Ordinal);
-            return first >= 0 && second >= 0 && first < second;
         }
 
         private static void CheckThrows<TException>(Action action, string message)

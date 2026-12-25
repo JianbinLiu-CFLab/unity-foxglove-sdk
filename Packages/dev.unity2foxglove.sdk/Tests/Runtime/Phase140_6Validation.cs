@@ -51,9 +51,8 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText(WsSendQueuePath);
             var wait = PhaseValidationSourceHelpers.SourceMethod(source, "public bool WaitUntilEmpty");
 
-            Check(source.Contains("using System.Diagnostics;", StringComparison.Ordinal)
-                  && wait.Contains("Stopwatch.GetTimestamp()", StringComparison.Ordinal)
-                  && !wait.Contains("DateTime.UtcNow", StringComparison.Ordinal),
+            // Positive Stopwatch/Diagnostics checks migrated to SessionReplayAndTransportSecurityContractsTests.
+            Check(!wait.Contains("DateTime.UtcNow", StringComparison.Ordinal),
                 "140-6C-1: WsSendQueue.WaitUntilEmpty measures timeout with a monotonic clock");
         }
 
@@ -78,36 +77,16 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CertificateDistributorHonorsCancellationAndAvoidsSizeCheckRace()
         {
             var source = ReadRepoText(CertificateDistributorPath);
-            var handleClient = PhaseValidationSourceHelpers.SourceMethod(source, "private void HandleClient");
             var writeFile = PhaseValidationSourceHelpers.TrySourceMethod(source, "private static void WriteFile") ?? string.Empty;
 
-            Check(handleClient.Contains("ct.ThrowIfCancellationRequested();", StringComparison.Ordinal)
-                  && source.Contains("catch (OperationCanceledException)", StringComparison.Ordinal),
-                "140-6E-1: certificate distributor client handling observes cancellation without error logging");
-            Check(!writeFile.Contains("new FileInfo(path)", StringComparison.Ordinal)
-                  && source.Contains("ReadFileWithinLimit", StringComparison.Ordinal),
+            // Positive cancellation and ReadFileWithinLimit checks migrated to SessionReplayAndTransportSecurityContractsTests.
+            Check(!writeFile.Contains("new FileInfo(path)", StringComparison.Ordinal),
                 "140-6E-2: certificate distributor enforces response size while reading the file");
         }
 
         private static void CertificateDistributorStopDrainsAcceptLoopAndCountsReadLineBytes()
         {
-            var source = ReadRepoText(CertificateDistributorPath);
-            var start = PhaseValidationSourceHelpers.SourceMethod(source, "public void Start");
-            var stop = PhaseValidationSourceHelpers.SourceMethod(source, "public void Stop");
-            var stopNoLock = PhaseValidationSourceHelpers.TrySourceMethod(source, "private void StopNoLock") ?? string.Empty;
-            var readLine = PhaseValidationSourceHelpers.TrySourceMethod(source, "private static string ReadLine") ?? string.Empty;
-
-            Check(source.Contains("private Task _acceptLoopTask;", StringComparison.Ordinal)
-                  && start.Contains("_acceptLoopTask = Task.Run", StringComparison.Ordinal)
-                  && stop.Contains("StopNoLock();", StringComparison.Ordinal)
-                  && stopNoLock.Contains("WaitForShutdownTask(_acceptLoopTask", StringComparison.Ordinal)
-                  && stopNoLock.Contains("_clientHandlersIdle.Wait", StringComparison.Ordinal),
-                "173-065A: certificate distributor Stop drains the accept loop and active handlers");
-            Check(readLine.Contains("var next = stream.ReadByte();", StringComparison.Ordinal)
-                  && readLine.Contains("bytesRead++;", StringComparison.Ordinal)
-                  && readLine.Contains("if (bytesRead > maxBytes)", StringComparison.Ordinal),
-                "173-065B: certificate distributor ReadLine counts CR lookahead bytes against the limit");
-
+            // 173-065A and 173-065B positive checks migrated to SessionReplayAndTransportSecurityContractsTests.
             var method = typeof(Unity.FoxgloveSDK.Transport.FoxgloveCertificateDistributor).GetMethod(
                 "ReadLine",
                 BindingFlags.NonPublic | BindingFlags.Static);
@@ -122,8 +101,8 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText(TlsOptionsPath);
 
-            Check(!source.Contains("X509KeyStorageFlags.Exportable", StringComparison.Ordinal)
-                  && source.Contains("X509KeyStorageFlags.DefaultKeySet", StringComparison.Ordinal),
+            // Positive DefaultKeySet check migrated to SessionReplayAndTransportSecurityContractsTests.
+            Check(!source.Contains("X509KeyStorageFlags.Exportable", StringComparison.Ordinal),
                 "140-6F-1: TLS PFX loading avoids marking private keys exportable");
         }
 
@@ -132,10 +111,8 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText(WsFrameCodecPath);
             var readFrame = PhaseValidationSourceHelpers.SourceMethod(source, "internal static bool TryReadFrame");
 
-            Check(readFrame.Contains("stackalloc byte[2]", StringComparison.Ordinal)
-                  && readFrame.Contains("stackalloc byte[4]", StringComparison.Ordinal)
-                  && readFrame.Contains("stackalloc byte[8]", StringComparison.Ordinal)
-                  && !readFrame.Contains("new byte[2]", StringComparison.Ordinal)
+            // Positive stackalloc checks migrated to SessionReplayAndTransportSecurityContractsTests.
+            Check(!readFrame.Contains("new byte[2]", StringComparison.Ordinal)
                   && !readFrame.Contains("new byte[4]", StringComparison.Ordinal)
                   && !readFrame.Contains("new byte[8]", StringComparison.Ordinal),
                 "140-6G-1: inbound frame fixed-size headers use stack buffers");
