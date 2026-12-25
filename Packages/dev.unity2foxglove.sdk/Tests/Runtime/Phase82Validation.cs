@@ -34,8 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyModeProfile();
             VerifyH264AccessUnitNormalizer();
             VerifyMediaFoundationOptionsAndSidecar();
-            VerifyCameraIntegrationSource();
-            VerifyInspectorUxSource();
+            // 82D-1..82D-3, 82D-7, and 82E-1..82E-4 source checks migrated to CameraVideoAndPointCloudContractsTests.
 
             Console.WriteLine($"Phase 82: {_passed} checks passed.");
         }

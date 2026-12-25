@@ -28,8 +28,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             ReplayControllerRecordsRecordingConflictFailure();
             ReplayCursorStateExplainsUnavailableReasons();
-            SetupReplaySurfacesNonSchemaFailure();
-            ManagerWarnsOnceForReplayUnavailableCursor();
+            // 140J-3A..140J-3C, 140J-4A, and 140J-4C source checks migrated to ManagerReplayAndTransportSecurityContractsTests.
             ValidationRegistryExposesPhase140J();
 
             Console.WriteLine($"Phase 140J: {_passed} checks passed.");
@@ -118,16 +117,6 @@ namespace Unity.FoxgloveSDK.Tests
             var ended = ReplayCursorState.FromPlayback(true, true, endedSnapshot, 10, 20);
             Check(!ended.Playing && ended.Ended,
                 "140J-2F: cursor state maps playback status 3 to ended");
-        }
-
-        private static void SetupReplaySurfacesNonSchemaFailure()
-        {
-            // 140J-3A..140J-3C source checks migrated to ManagerReplayAndTransportSecurityContractsTests.
-        }
-
-        private static void ManagerWarnsOnceForReplayUnavailableCursor()
-        {
-            // 140J-4A and 140J-4C source checks migrated to ManagerReplayAndTransportSecurityContractsTests.
         }
 
         private static void ValidationRegistryExposesPhase140J()

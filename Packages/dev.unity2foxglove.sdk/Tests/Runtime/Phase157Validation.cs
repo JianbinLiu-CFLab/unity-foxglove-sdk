@@ -21,8 +21,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyOptionalPackagePresent();
             VerifyGeneratedInputSurface();
-            VerifyMainThreadAndSecurityBoundary();
-            VerifyExistingServiceHubExtension();
+            // Queue/dispatcher, rate/payload limit, and local service TimedOut checks migrated to FoxRunInboundHubAndPublishingContractsTests.
             VerifyValidationRegistryEntry();
 
             Console.WriteLine("Phase 157: " + _passCount + " checks passed.\n");
@@ -40,16 +39,6 @@ namespace Unity.FoxgloveSDK.Tests
             // IFoxgloveInputSource and positive ContainsForbiddenTypeHint checks migrated to FoxRunInboundHubAndPublishingContractsTests.
             Check(!decoder.Contains("TypeNameHandling.Auto", StringComparison.Ordinal),
                 "inbound JSON never enables runtime-selected types");
-        }
-
-        private static void VerifyMainThreadAndSecurityBoundary()
-        {
-            // Queue/dispatcher and rate/payload limit checks migrated to FoxRunInboundHubAndPublishingContractsTests.
-        }
-
-        private static void VerifyExistingServiceHubExtension()
-        {
-            // Local service TimedOut enum check migrated to FoxRunInboundHubAndPublishingContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()
