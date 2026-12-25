@@ -3679,7 +3679,7 @@
       "base_signature": "73a76e7a96315a3444c95abb6b455aad21fcc2634407501de1fb7caef8571e62",
       "head_signature": "56f329778f8752a43acc83f0b8f033ef259393fe3a2792c829a4696f19da55ca",
       "reason": "Plan 230-P2: retire 64 Class C checks (66 to 2) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
-      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): ScanStartUsesScanStartWhenLeadingSlotsAreInvalid, DistinctPoseHistoryTransformsAcquisitionPointAndClearsTimingMetadata, LidarDeskewBindsMotionCompensationToSensorTransform, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
+      "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): ScanStartUsesScanStartWhenLeadingSlotsAreInvalid, DistinctPoseHistoryTransformsAcquisitionPointAndClearsTimingMetadata, SensorClockGenerationLifecycleAndLidarConfigContractsHold, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudMotionCompensationTimestampTests.cs",
@@ -3694,9 +3694,9 @@
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/RuntimeReviewFindingTests.cs",
-          "sha256": "ea9ee1b8851e9ef0ea47ada818cac008f2c2de785d4930037eeba933fe0ffc22",
-          "test": "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.LidarDeskewBindsMotionCompensationToSensorTransform",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorReviewAndAuthorityContractsTests.cs",
+          "sha256": "90e680d2b9822bbbc5941221c9f80c9fea9e45e900ed007fe1b8a9190877d335",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorReviewAndAuthorityContractsTests.SensorClockGenerationLifecycleAndLidarConfigContractsHold",
           "lane": "sdk-xunit"
         },
         {
@@ -13373,7 +13373,6 @@
       "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.ConversionMatchesLegacyOutputForRepresentativeFrames",
       "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.InvalidInputsReturnFalseWithError",
       "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToNv12ConverterTests.ConversionMatchesLegacyMediaFoundationOutput",
-      "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.LidarDeskewBindsMotionCompensationToSensorTransform",
       "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.RetiredReadbackTrackerReleasesEachGenerationAfterItsOwnDrain",
       "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.SharedSensorClockResetReanchorsAndAdvancesGeneration",
       "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainCountsTimestampedUnitsWithoutTimestampsAgainstBudget",
