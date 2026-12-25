@@ -335,6 +335,8 @@ namespace Demo
         [Fact]
         public void InputHubRefreshesSessionPolicyBeforeFirstMessageDispatch()
         {
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunAndCodegenContractsTests()
+                .InputHubDispatchAuthorizationContractHolds();
             var source = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
             var dispatch = TestSources.ExtractMethod(
