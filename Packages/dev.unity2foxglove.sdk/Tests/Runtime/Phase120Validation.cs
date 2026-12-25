@@ -89,14 +89,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("--phase120", StringComparison.Ordinal)
                   && registry.Contains("--phase120-official", StringComparison.Ordinal)
                   && registry.Contains("Phase120Validation.Validate", StringComparison.Ordinal)
                   && registry.Contains("Phase120Validation.ValidateOfficial", StringComparison.Ordinal),
                 "120-B1: PhaseValidationRegistry wires --phase120 and --phase120-official");
-            Check(project.Contains("Phase120Validation.cs", StringComparison.Ordinal),
-                "120-B2: runtime test project compiles Phase120Validation");
+            // 120-B2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
             AddCore("phase120-wiring", "passed", "Phase 120 validation entry points are wired.");
         }
 
@@ -114,32 +112,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublicParitySurface()
         {
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Writer/McapWriter.cs");
-            foreach (var required in new[]
-            {
-                "WriteHeader",
-                "WriteSchema",
-                "WriteChannel",
-                "WriteMessage",
-                "WriteChunk",
-                "WriteMessageIndex",
-                "WriteChunkIndex",
-                "WriteAttachment",
-                "WriteMetadata",
-                "WriteStatistics",
-                "WriteSummaryOffset",
-                "WriteDataEnd",
-                "WriteFooter"
-            })
-            {
-                Check(writer.Contains(required, StringComparison.Ordinal),
-                    "120-D1: public MCAP writer exposes " + required);
-            }
-
-            var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
-            Check(reader.Contains("DefaultRecordSizeLimit", StringComparison.Ordinal)
-                  && reader.Contains("MCAP opcode 0x00 is invalid", StringComparison.Ordinal),
-                "120-D2: public MCAP reader enforces record-size and invalid-opcode guards");
+            // 120-D1 and 120-D2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
             AddCore("public-mcap-parity-surface", "passed", "Tracked MCAP reader/writer surface covers the compatibility gate.");
         }
 

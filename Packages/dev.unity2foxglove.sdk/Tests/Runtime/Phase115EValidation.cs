@@ -143,17 +143,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "115E-B2: shared generation descriptor writer source exists");
             Check(File.Exists(RepoPath("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunCanonicalTypeNormalizer.cs")),
                 "115E-B3: shared canonical type normalizer source exists");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj")
-                      .Contains("FoxRunDescriptor", StringComparison.Ordinal)
-                  && ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj")
-                      .Contains("FoxRunDescriptor", StringComparison.Ordinal),
-                "115E-B4: source-generator and runtime tests explicitly link shared descriptor sources");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs")
-                      .Contains("FoxRunReflectionGenerationModelLowerer.Lower", StringComparison.Ordinal),
-                "115E-B5: build-time host lowers into FoxRunGenerationModel before emission");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs")
-                      .Contains("EmitClass(FoxRunGenerationType type)", StringComparison.Ordinal),
-                "115E-B6: shared emitter accepts FoxRunGenerationModel type input");
+            // 115E-B4..B6 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
         }
 
         private static void VerifyCanonicalTypeNormalizer()

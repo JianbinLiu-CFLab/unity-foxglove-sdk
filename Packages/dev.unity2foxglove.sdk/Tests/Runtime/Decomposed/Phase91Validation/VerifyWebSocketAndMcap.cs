@@ -103,12 +103,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "91G-1: Phase91 does not add publisher or global CDR output modes");
             Check(SourceTreeAvoids(publishersRoot, "PublishRos2Cdr"),
                 "91G-2: product publishers do not call the low-level ROS2 CDR helper directly");
-            Check(bridgeCodecs.Contains("RegisterRos2MsgSchemaChannel")
-                  && bridgeCodecs.Contains("runtime.RegisterSchemaChannel")
-                  && bridgeCodecs.Contains("session.RegisterSchemaChannel")
-                  && bridgeCodecs.Contains("MessageEncoding")
-                  && bridgeCodecs.Contains("SchemaEncoding"),
-                "91G-3: Bridge package owns explicit ros2msg CDR channel helpers");
+            // 91G-3 migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
             var publishRos2CdrSignatures = new[]
             {
                 "public static void PublishRos2Cdr( this FoxgloveRuntime runtime, uint channelId, byte[] payload)",

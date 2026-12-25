@@ -73,15 +73,18 @@ namespace Unity.FoxgloveSDK.Tests
         private static void LyricalRuntimeAvoidsDuplicateWindowsStandaloneSetup()
         {
             var runtime = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-            var constructor = ExtractCSharpMethod(runtime, "ROS2ForUnity");
-            var windowsBlockStart = constructor.IndexOf("if (GetOS() == Platform.Windows)", StringComparison.Ordinal);
-            var windowsBlockEnd = constructor.IndexOf("} else {", windowsBlockStart, StringComparison.Ordinal);
-            var windowsBlock = windowsBlockStart >= 0 && windowsBlockEnd > windowsBlockStart
-                ? constructor.Substring(windowsBlockStart, windowsBlockEnd - windowsBlockStart)
-                : string.Empty;
+            var parsed = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(runtime).GetRoot();
+            var ctorNode = System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.ConstructorDeclarationSyntax>(parsed.DescendantNodes()),
+                c => c.Identifier.ValueText == "ROS2ForUnity");
+            var windowsIf = ctorNode == null
+                ? null
+                : System.Linq.Enumerable.FirstOrDefault(
+                    System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.IfStatementSyntax>(ctorNode.DescendantNodes()),
+                    s => s.Condition.ToString() == "GetOS() == Platform.Windows" && s.Else != null);
+            var windowsBlock = windowsIf?.Statement.ToFullString() ?? string.Empty;
 
-            Check(windowsBlockStart >= 0
-                  && windowsBlockEnd > windowsBlockStart
+            Check(windowsIf != null
                   && !windowsBlock.Contains("SetStandaloneRosDistro(currentRos2Version)", StringComparison.Ordinal)
                   && !windowsBlock.Contains("SetStandalonePrefixPath();", StringComparison.Ordinal)
                   && !windowsBlock.Contains("SetStandaloneRmwImplementation();", StringComparison.Ordinal)
@@ -91,13 +94,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void LyricalRuntimeDoesNotRestartAfterSharedShutdown()
         {
-            var runtime = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-            var completeShutdown = ExtractCSharpMethod(runtime, "CompleteShutdownShared");
-
-            Check(completeShutdown.Contains("ROS2UnityComponent.StopAllExecutorsForRosShutdown()", StringComparison.Ordinal)
-                  && completeShutdown.Contains("CompleteNativeShutdownLocked();", StringComparison.Ordinal)
-                  && runtime.Contains("TryReleaseNativeContextLocked", StringComparison.Ordinal),
-                "163-32E-1: Lyrical runtime stops component executors before shared ROS2 shutdown");
+            // 163-32E-1 migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
         }
 
         private static void LyricalZenohPlayModeRequiresRunningRouter()

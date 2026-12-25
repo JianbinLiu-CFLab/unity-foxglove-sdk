@@ -66,11 +66,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "124-A4: decoded payload kind enum covers JSON, protobuf, and explicit Provider decoders");
             Check(new McapDecodeOptions().FailurePolicy == McapDecodeFailurePolicy.RawWithProblem,
                 "124-A5: default decode failure policy is non-breaking RawWithProblem");
-
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            Check(source.Contains("CreateDecodedIterator", StringComparison.Ordinal)
-                  && source.Contains("TryDecodeMessage", StringComparison.Ordinal),
-                "124-A6: DataLoader source wires decoded iterator APIs");
+            // 124-A6 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void VerifyBuiltInDecoders()
@@ -238,10 +234,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBuiltInFactoryCache()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
-            Check(registry.Contains("Lazy<List<IMcapMessageDecoderFactory>>", StringComparison.Ordinal)
-                  && registry.Contains("AddRange(GetBuiltInFactories()", StringComparison.Ordinal),
-                "124-F1: built-in decoder factories are cached instead of rescanning assemblies per registry");
+            // 124-F1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static string CreateDecodedFixture()
