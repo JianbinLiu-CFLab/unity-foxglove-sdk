@@ -1745,7 +1745,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase164_21FoxRunHubOptimizationContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
           "lane": "sdk-xunit"
         }
       ]
@@ -2320,7 +2320,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorImuPointCloudAndDemoContractsTests.cs",
-          "sha256": "75085fbf293bbaaf80acb5f417b8f4554083724b0f5d591e5c945bc31c535702",
+          "sha256": "31a149921129e45b19afb153248c9dec75b0c2908a08c47f8a7a30abb1514459",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorImuPointCloudAndDemoContractsTests.MazeDemoSampleAndR2fuNativeBridgeContractsHold",
           "lane": "sdk-xunit"
         }
@@ -2695,13 +2695,13 @@
       "class": "C",
       "base_signature": "c73a51dab7b0476226811edad7361468543d34e505ded1574a78e873d2cdd905",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Retire 10 Class C checks from Phase51Validation.cs to SensorImuPointCloudAndDemoContractsTests (sdk-xunit) in Plan 230-P43.",
-      "replacement": "SensorImuPointCloudAndDemoContractsTests (ImuSerializerQueueAndPointCloudBudgetVoxelContractsHold).",
+      "reason": "Retire 10 Class C checks from Phase51Validation.cs to BinaryEncodingServicesReplayAndDescriptorContractsTests (sdk-xunit) in Plan 230-P43.",
+      "replacement": "BinaryEncodingServicesReplayAndDescriptorContractsTests (BinaryEncodingServiceRegistryAndPriorityContractsHold).",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorImuPointCloudAndDemoContractsTests.cs",
-          "sha256": "75085fbf293bbaaf80acb5f417b8f4554083724b0f5d591e5c945bc31c535702",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorImuPointCloudAndDemoContractsTests.ImuSerializerQueueAndPointCloudBudgetVoxelContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BinaryEncodingServicesReplayAndDescriptorContractsTests.cs",
+          "sha256": "c5f26f38116cbfc82645eaf78c45e18e1f9bf13bcbf871f2032cc0c01b174731",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.BinaryEncodingServicesReplayAndDescriptorContractsTests.BinaryEncodingServiceRegistryAndPriorityContractsHold",
           "lane": "sdk-xunit"
         }
       ]
@@ -2713,7 +2713,7 @@
       "base_signature": "4c63796ed27bad21850cdda812049800db69c1a4ea57d88c7233fc5d41a2838c",
       "head_signature": "ded4ee0a974955d7d3be3a83b013c3814e426b6f06dbed28eaae28f7d9ab3c71",
       "reason": "Update harness signature for Phase51Validation.cs after retiring 10 Class C checks in Plan 230-P43.",
-      "replacement": "SensorImuPointCloudAndDemoContractsTests"
+      "replacement": "BinaryEncodingServicesReplayAndDescriptorContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase57Validation.cs",
@@ -2721,13 +2721,13 @@
       "class": "C",
       "base_signature": "dd2fa2b10a4435bc3a02b79e93bdfba98393bc4289bbd0cfb4c17cc34062aafb",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Retire 8 Class C checks from Phase57Validation.cs to BinaryEncodingServicesReplayAndDescriptorContractsTests (sdk-xunit) in Plan 230-P43.",
-      "replacement": "BinaryEncodingServicesReplayAndDescriptorContractsTests (ReplaySnapshotCacheAndProtobufDescriptorContractsHold).",
+      "reason": "Retire 8 Class C checks from Phase57Validation.cs to SensorImuPointCloudAndDemoContractsTests (sdk-xunit) in Plan 230-P43.",
+      "replacement": "SensorImuPointCloudAndDemoContractsTests (ImuSerializerQueueAndPointCloudBudgetVoxelContractsHold).",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BinaryEncodingServicesReplayAndDescriptorContractsTests.cs",
-          "sha256": "c5f26f38116cbfc82645eaf78c45e18e1f9bf13bcbf871f2032cc0c01b174731",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.BinaryEncodingServicesReplayAndDescriptorContractsTests.ReplaySnapshotCacheAndProtobufDescriptorContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorImuPointCloudAndDemoContractsTests.cs",
+          "sha256": "31a149921129e45b19afb153248c9dec75b0c2908a08c47f8a7a30abb1514459",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorImuPointCloudAndDemoContractsTests.ImuSerializerQueueAndPointCloudBudgetVoxelContractsHold",
           "lane": "sdk-xunit"
         }
       ]
@@ -2739,7 +2739,7 @@
       "base_signature": "b7fea3ec93d9712e51fdd41edfb662a274295509b9582518650382f6dc4169d5",
       "head_signature": "dca6e66e1a246354e13e6591b54e85d44dbd7f19015a2e0176de1eaa9167104d",
       "reason": "Update harness signature for Phase57Validation.cs after retiring 8 Class C checks in Plan 230-P43.",
-      "replacement": "BinaryEncodingServicesReplayAndDescriptorContractsTests"
+      "replacement": "SensorImuPointCloudAndDemoContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase70Validation.cs",
@@ -6662,7 +6662,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorImuPointCloudAndDemoContractsTests.cs",
-          "sha256": "75085fbf293bbaaf80acb5f417b8f4554083724b0f5d591e5c945bc31c535702",
+          "sha256": "31a149921129e45b19afb153248c9dec75b0c2908a08c47f8a7a30abb1514459",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorImuPointCloudAndDemoContractsTests.ImuSerializerQueueAndPointCloudBudgetVoxelContractsHold",
           "lane": "sdk-xunit"
         }
@@ -6887,7 +6887,7 @@
       "base_signature": "aea63c4d3d1b91c0a5344664068431a7a1e2e18961fd62229dd27b7eca4a77ce",
       "head_signature": "93b39afb9b97c57fd4ab66f09ae10076a391685a618b80960f38df0a7e4bc713",
       "reason": "Update Class A signature for Phase51Validation.cs after removing retired Class C clauses in Plan 230-P43; all 10 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase51Validation.cs and SensorImuPointCloudAndDemoContractsTests."
+      "replacement": "Retained Class A checks in Phase51Validation.cs and BinaryEncodingServicesReplayAndDescriptorContractsTests."
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase92Validation.cs",
@@ -8944,7 +8944,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorImuPointCloudAndDemoContractsTests.cs",
-          "sha256": "75085fbf293bbaaf80acb5f417b8f4554083724b0f5d591e5c945bc31c535702",
+          "sha256": "31a149921129e45b19afb153248c9dec75b0c2908a08c47f8a7a30abb1514459",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorImuPointCloudAndDemoContractsTests.MazeDemoSampleAndR2fuNativeBridgeContractsHold",
           "lane": "sdk-xunit"
         }
@@ -11404,7 +11404,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase163_14PublisherAndChannelLifecycleContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
           "lane": "sdk-xunit"
         }
       ]
@@ -11430,7 +11430,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase164_18SensorOptimizationContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
           "lane": "sdk-xunit"
         }
       ]
@@ -11474,7 +11474,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase163_49ValidationHardeningContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
           "lane": "sdk-xunit"
         }
       ]
@@ -11509,7 +11509,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase126GovernanceAndRegistryContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
           "lane": "sdk-xunit"
         }
       ]
@@ -13799,7 +13799,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorImuPointCloudAndDemoContractsTests.cs",
-          "sha256": "75085fbf293bbaaf80acb5f417b8f4554083724b0f5d591e5c945bc31c535702",
+          "sha256": "31a149921129e45b19afb153248c9dec75b0c2908a08c47f8a7a30abb1514459",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorImuPointCloudAndDemoContractsTests.ImuSerializerQueueAndPointCloudBudgetVoxelContractsHold",
           "lane": "sdk-xunit"
         }

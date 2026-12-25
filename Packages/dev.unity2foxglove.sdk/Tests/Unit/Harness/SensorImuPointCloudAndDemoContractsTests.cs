@@ -20,10 +20,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void MazeDemoSampleAndR2fuNativeBridgeContractsHold()
         {
-            var importedBootstrap = P43SpParse(
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs");
-            var importedBuilder = P43SpParse(
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs");
+            var sdkSamplesBase = P43SpPath("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK");
+            var versionDirs = Directory.GetDirectories(sdkSamplesBase)
+                .Where(d => Directory.Exists(Path.Combine(d, "Virtual LiDAR Maze Demo")))
+                .ToArray();
+            Assert.Single(versionDirs);
+            var versionName = Path.GetFileName(versionDirs[0]);
+            var importedDemoRoot = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/" + versionName + "/Virtual LiDAR Maze Demo";
+
+            var importedBootstrap = P43SpParse(importedDemoRoot + "/Phase138MazeDemoBootstrap.cs");
+            var importedBuilder = P43SpParse(importedDemoRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs");
 
             foreach (var tree in new[] { importedBootstrap, importedBuilder })
             {
@@ -59,8 +65,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 importedBuilder.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.ToString() == "camGo.AddComponent<FoxgloveCameraPublisher>()");
 
-            var importedReadmePath = P43SpPath(
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/README.md");
+            var importedReadmePath = P43SpPath(importedDemoRoot + "/README.md");
             Assert.Contains(
                 File.ReadLines(importedReadmePath),
                 line => line.IndexOf("/unity/sensor/camera/camera_info", StringComparison.Ordinal) >= 0);
