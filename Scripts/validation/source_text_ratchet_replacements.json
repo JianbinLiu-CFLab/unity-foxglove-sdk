@@ -13500,6 +13500,24 @@
       "head_signature": "1d51ba6421e6142411dbc79e0e272264b8ae5280",
       "reason": "Retire all remaining Class C source checks from VideoTimestampIntegrityTests.cs to zero inventory rows in Plan 230-P40.",
       "replacement": "UnitSensorAndVideoContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/OpenH264ProbeTimestampTests.cs",
+      "validation_flag": "Read",
+      "class": "READER",
+      "base_signature": "c866ff3364ee9e42876972e7507e120a804f6fcc92fd95c7961f452a867acac9",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Remove unused private Read helper from zero-row OpenH264ProbeTimestampTests.cs shell in Plan 230-P40.",
+      "replacement": "UnitSensorAndVideoContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudAsyncHandoffTests.cs",
+      "validation_flag": "Read",
+      "class": "READER",
+      "base_signature": "c866ff3364ee9e42876972e7507e120a804f6fcc92fd95c7961f452a867acac9",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Remove unused private Read helper from zero-row PointCloudAsyncHandoffTests.cs shell in Plan 230-P40.",
+      "replacement": "UnitSensorAndVideoContractsTests"
     }
   ],
   "required_behavior_runs": {

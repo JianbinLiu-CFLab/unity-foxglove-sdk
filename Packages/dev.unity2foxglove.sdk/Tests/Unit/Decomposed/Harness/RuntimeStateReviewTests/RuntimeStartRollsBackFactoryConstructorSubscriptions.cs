@@ -262,21 +262,6 @@ public sealed partial class RuntimeStateReviewTests
             }
         }
 
-        [Fact]
-        public void ManagerDestroyUsesTestableRuntimeDisposeRetryAndReleasesReference()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            var method = SourceMethod(source, "private void OnDestroy()");
-
-            Assert.Contains(
-                "FoxgloveManagerTeardownState.RunRuntimeDisposeWithRetry(",
-                method,
-                StringComparison.Ordinal);
-            Assert.Contains("() => _runtime?.Dispose()", method, StringComparison.Ordinal);
-            Assert.Contains("() => _runtime = null", method, StringComparison.Ordinal);
-        }
-
         private static T ReadPrivateField<T>(object target, string name)
         {
             var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);

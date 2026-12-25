@@ -64,9 +64,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             Assert.NotNull(typeof(FoxRunManifestMember).GetProperty("PublishTransportIds"));
             Assert.NotNull(typeof(FoxRunManifestMember).GetProperty("GeneratesWebSocketCodec"));
 
-            var writerSource = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs");
-            Assert.Contains("CurrentManifestVersion", writerSource, StringComparison.Ordinal);
             Assert.NotNull(typeof(FoxRunSchemaManifestInfo).GetProperty("SubscriptionBindings"));
             Assert.NotNull(typeof(FoxRunSchemaManifestInfo).Assembly.GetType(
                 "Unity.FoxgloveSDK.Components.FoxRunSchemaSubscriptionBindingInfo"));

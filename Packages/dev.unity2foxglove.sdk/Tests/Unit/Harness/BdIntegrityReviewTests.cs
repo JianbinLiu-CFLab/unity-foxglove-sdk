@@ -31,11 +31,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ClientEventsExposeAnEpochStampAndStampedFactory()
         {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
-            Assert.Contains("public readonly ulong Generation", source, StringComparison.Ordinal);
-            Assert.Contains("public static ClientEvent Connect(ulong generation", source, StringComparison.Ordinal);
-            Assert.Contains("ClientEventGenerationGate.IsCurrent(evt.Generation, generation)", source, StringComparison.Ordinal);
             Assert.True(ClientEventGenerationGate.IsCurrent(7, 7));
             Assert.False(ClientEventGenerationGate.IsCurrent(6, 7));
         }

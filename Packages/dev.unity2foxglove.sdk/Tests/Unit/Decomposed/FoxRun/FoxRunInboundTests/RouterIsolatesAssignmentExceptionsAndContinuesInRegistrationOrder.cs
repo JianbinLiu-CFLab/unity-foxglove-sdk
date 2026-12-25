@@ -149,7 +149,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 "public FoxRunInputDispatchResult Dispatch",
                 "        private void AddSourceSnapshotEntry");
 
-            Assert.Contains("Dictionary<string, Registration[]> _registrationSnapshots", source, StringComparison.Ordinal);
             Assert.DoesNotContain(".ToArray()", dispatch, StringComparison.Ordinal);
         }
 

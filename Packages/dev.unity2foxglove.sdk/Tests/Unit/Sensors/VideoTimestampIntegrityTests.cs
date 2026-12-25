@@ -102,13 +102,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 Assert.Equal(1, ((FfmpegH265EncoderSidecar)sidecar).TimestampQueueUnderflows);
         }
 
-        [Fact]
-        public void TimestampedDrainPathsRejectZeroBeforePublicationFallback()
-        {
-            var legacy = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
-            Assert.Contains("if (accessUnit.TimestampNs == 0UL)", legacy, StringComparison.Ordinal);
-        }
-
         private static void Append(object packetizer, byte[] data)
             => packetizer.GetType().GetMethod("Append", new[] { typeof(byte[]) }).Invoke(packetizer, new object[] { data });
 
