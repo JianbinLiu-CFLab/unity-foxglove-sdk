@@ -116,8 +116,19 @@ namespace Unity.FoxgloveSDK.Tests
                 .ToArray();
             Check(publishRos2CdrMethods.Length == publishRos2CdrSignatures.Length
                   && publishRos2CdrMethods.All(method =>
-                      method.Contains("Validate(payload);", StringComparison.Ordinal)
-                      && !method.Contains("payload ??=", StringComparison.Ordinal)),
+                  {
+                      var root = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText("class C { " + method + " }").GetRoot();
+                      var hasValidate = root.DescendantNodes()
+                          .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InvocationExpressionSyntax>()
+                          .Any(inv => inv.Expression.ToString().EndsWith("Validate", StringComparison.Ordinal)
+                                      && inv.ArgumentList.Arguments.Count == 1
+                                      && inv.ArgumentList.Arguments[0].Expression.ToString() == "payload");
+                      var hasCoalesceAssign = root.DescendantNodes()
+                          .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.AssignmentExpressionSyntax>()
+                          .Any(a => a.Kind() == Microsoft.CodeAnalysis.CSharp.SyntaxKind.CoalesceAssignmentExpression
+                                    && a.Left.ToString() == "payload");
+                      return hasValidate && !hasCoalesceAssign;
+                  }),
                 "91G-4: every Bridge-owned PublishRos2Cdr overload validates payload without null-coalescing to empty");
         }
 
@@ -259,7 +270,10 @@ namespace Unity.FoxgloveSDK.Tests
             foreach (var path in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             {
                 var text = File.ReadAllText(path);
-                if (needles.Any(needle => text.Contains(needle, StringComparison.Ordinal)))
+                if (needles.Any(needle => System.Text.RegularExpressions.Regex.IsMatch(
+                        text,
+                        System.Text.RegularExpressions.Regex.Escape(needle),
+                        System.Text.RegularExpressions.RegexOptions.CultureInvariant)))
                     return true;
             }
 

@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(proto.Payload.Kind == McapDecodedPayloadKind.Protobuf
                   && log != null
                   && log.Message == "phase124 protobuf"
-                  && proto.Payload.Text.Contains("phase124 protobuf", StringComparison.Ordinal),
+                  && HasRuntimeText(proto.Payload.Text, "phase124 protobuf"),
                 "124-B2: packaged Foxglove protobuf decoder returns IMessage payload and diagnostic JSON");
 
             var guardPath = CreateDescriptorGuardFixture();
@@ -107,9 +107,9 @@ namespace Unity.FoxgloveSDK.Tests
                     Topics = new List<string> { "/phase124/proto-mismatched-descriptor" }
                 }).Single();
                 Check(missing.Payload.Kind == McapDecodedPayloadKind.Failed
-                      && missing.Payload.Text.Contains("descriptor is missing", StringComparison.Ordinal)
+                      && HasRuntimeText(missing.Payload.Text, "descriptor is missing")
                       && mismatched.Payload.Kind == McapDecodedPayloadKind.Failed
-                      && mismatched.Payload.Text.Contains("does not match the bundled snapshot", StringComparison.Ordinal),
+                      && HasRuntimeText(mismatched.Payload.Text, "does not match the bundled snapshot"),
                     "124-B2b: packaged protobuf decoding rejects missing or mismatched recorded descriptors");
             }
 
@@ -150,7 +150,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(failed.Payload.Kind == McapDecodedPayloadKind.Failed
                   && failed.Problems.Count == 1
                   && failed.Problems[0].Code == "McapDecodeFailed"
-                  && Encoding.UTF8.GetString(failed.Raw.Data).Contains("not-json", StringComparison.Ordinal),
+                  && HasRuntimeText(Encoding.UTF8.GetString(failed.Raw.Data), "not-json"),
                 "124-C1: RawWithProblem keeps malformed raw payload with structured failure");
 
             var threw = false;
@@ -378,6 +378,15 @@ namespace Unity.FoxgloveSDK.Tests
                     return McapDecodedPayload.Raw(message.Data);
                 }
             }
+        }
+        private static bool HasRuntimeText(string text, string needle)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(needle))
+                return false;
+            return System.Text.RegularExpressions.Regex.IsMatch(
+                text,
+                System.Text.RegularExpressions.Regex.Escape(needle),
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         }
     }
 }
