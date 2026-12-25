@@ -11,11 +11,14 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity2Foxglove.Ros2Bridge.Protocol;
+using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
 namespace Unity2Foxglove.Ros2Bridge.Tests
@@ -218,6 +221,26 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 Thread.Sleep(5);
                 transport.WriteV2(header, payload, limits, timeoutMs: 5000);
                 Assert.Equal(expected, received.Result);
+            }
+        }
+
+        [Fact]
+        public void LongNamesDoNotEnlargeTheBufferOfALargeMessage()
+        {
+            var name = string.Concat(Enumerable.Repeat("/caméra", 30));
+            var data = new byte[1024 * 1024];
+            var fields = Enumerable.Range(0, 8)
+                .Select(index => new PointCloudPackedField(name + index, 0, PointCloudPackedNumericType.Uint8))
+                .ToArray();
+            foreach (var payload in new[]
+                     {
+                         Ros2CdrSensorCompressedImageBuilder.SerializeOwned(1, name, data, name),
+                         Ros2CdrSensorPointCloud2Builder.SerializeOwned(
+                             1, name, 1, (uint)data.Length, fields, 1, data, isDense: true)
+                     })
+            {
+                Assert.True(MemoryMarshal.TryGetArray(payload, out var buffer));
+                Assert.InRange(buffer.Array.Length, payload.Length, payload.Length + 128);
             }
         }
 

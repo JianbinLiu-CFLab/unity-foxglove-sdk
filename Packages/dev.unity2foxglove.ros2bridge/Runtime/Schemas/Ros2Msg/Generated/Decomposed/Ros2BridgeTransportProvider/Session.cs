@@ -7,6 +7,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
 using Google.Protobuf;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.IO;
@@ -36,8 +38,8 @@ namespace Unity2Foxglove.Ros2Bridge
             private Ros2BridgeGeneratedSubscriptionRuntime
                 _subscriptions;
             private readonly int _sendTimeoutMs;
-            // The payload TryMap made last. Nobody else can change it, so Publish does not copy it.
-            private ReadOnlyMemory<byte> _mappedPayload;
+            // The buffer TryMap filled last. Nobody else can change it, so the next Publish does not copy it.
+            private byte[] _mappedBuffer;
 
             internal Session(
                 Ros2BridgeTransportProvider owner,
@@ -98,13 +100,15 @@ namespace Unity2Foxglove.Ros2Bridge
                 out FoxRunOrdinaryPayloadContribution contribution,
                 out string reason)
             {
+                Interlocked.Exchange(ref _mappedBuffer, null);
                 try
                 {
                     var isMapped = TryMapOrdinary(
                         in request,
                         out contribution,
                         out reason);
-                    _mappedPayload = contribution.Payload;
+                    if (isMapped)
+                        Interlocked.Exchange(ref _mappedBuffer, GetBuffer(contribution.Payload));
                     return isMapped;
                 }
                 catch (Exception exception) when (
@@ -280,6 +284,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 in FoxRunTransportPublishRoute route,
                 Ros2BridgeClockClaim clockClaim)
             {
+                var mappedBuffer = Interlocked.Exchange(ref _mappedBuffer, null);
                 var runtime = _runtime;
                 if (runtime == null)
                 {
@@ -311,10 +316,10 @@ namespace Unity2Foxglove.Ros2Bridge
 
                 try
                 {
-                    var payload = route.Payload.Equals(_mappedPayload)
+                    var payload = mappedBuffer != null
+                                  && ReferenceEquals(GetBuffer(route.Payload), mappedBuffer)
                         ? route.Payload
                         : route.Payload.ToArray();
-                    _mappedPayload = default;
                     Ros2CdrPayloadValidator.Validate(payload);
                     var qos = ResolveQos(route.DeliveryPolicy);
                     var readiness = runtime.PreparePublisher(
@@ -369,6 +374,7 @@ namespace Unity2Foxglove.Ros2Bridge
             {
                 var runtime = _runtime;
                 _runtime = null;
+                Interlocked.Exchange(ref _mappedBuffer, null);
                 var subscriptions = _subscriptions;
                 _subscriptions = null;
                 var owner = _owner;
@@ -389,6 +395,11 @@ namespace Unity2Foxglove.Ros2Bridge
                     }
                 }
             }
+
+            private static byte[] GetBuffer(ReadOnlyMemory<byte> payload)
+                => MemoryMarshal.TryGetArray(payload, out var buffer)
+                    ? buffer.Array
+                    : null;
 
             private static FoxRunResolvedQos ResolveQos(
                 FoxRunDeliveryPolicy policy)

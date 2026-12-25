@@ -116,7 +116,11 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             FoxgloveProfiler.Global.BeginSample("CdrBuild.PointCloud2");
             try
             {
-                var writer = new Ros2CdrWriter(128 + (fields.Count * 32) + data.Length);
+                // The payload keeps this buffer, so it must not grow.
+                var capacity = 64 + Ros2CdrWriter.GetMaximumStringBytes(frameId) + data.Length;
+                for (var i = 0; i < fields.Count; i++)
+                    capacity += Ros2CdrWriter.GetMaximumStringBytes(fields[i]?.Name) + 12;
+                var writer = new Ros2CdrWriter(capacity);
                 Ros2CdrGeometryWriter.WriteTime(writer, unixNs);
                 writer.WriteString(frameId);
                 writer.WriteUInt32(height);

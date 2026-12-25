@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -145,13 +146,20 @@ namespace Unity2Foxglove.Tests.PlayMode
             }
         }
 
+        public enum ContentSource
+        {
+            Value,
+            Payload,
+            PayloadOfRejectedMessage
+        }
+
         [UnityTest]
-        public IEnumerator PublishedContentDoesNotFollowLaterChangesOfItsSource([Values] bool isMapped)
+        public IEnumerator PublishedContentDoesNotFollowLaterChangesOfItsSource([Values] ContentSource contentSource)
         {
             var fields = new[] { new PointCloudPackedField("x", 0, PointCloudPackedNumericType.Float32) };
             var points = Enumerable.Range(1, 32).Select(value => (byte)value).ToArray();
             var expected = Ros2CdrSensorPointCloud2Builder.Serialize(7, "source", 1, 8, fields, 4, points, true);
-            var source = isMapped ? points : expected.ToArray();
+            var source = contentSource == ContentSource.Value ? points : expected.ToArray();
             var receiver = new TcpListener(IPAddress.Loopback, 0);
             var host = new GameObject(nameof(ManagerOrdinaryBridgePublishTests));
             host.SetActive(false);
@@ -191,19 +199,34 @@ namespace Unity2Foxglove.Tests.PlayMode
             bool Publish(FoxgloveManager manager, FoxRunTransportId id)
             {
                 const string topic = "/u2f_test/source";
-                if (isMapped)
-                {
-                    var frame = new PackedPointCloudFrame(7, "source", 1, 8, fields, 4, source, true);
-                    var request = new FoxRunOrdinaryPayloadRequest("source", topic,
-                        typeof(PackedPointCloudFrame).FullName, frame, 7, 1, FoxRunDeliveryPolicy.ProviderDefault);
+                var frame = new PackedPointCloudFrame(7, "source", 1, 8, fields, 4, points, true);
+                var request = new FoxRunOrdinaryPayloadRequest("source", topic,
+                    typeof(PackedPointCloudFrame).FullName, frame, 7, 1, FoxRunDeliveryPolicy.ProviderDefault);
+                if (contentSource == ContentSource.Value)
                     return manager.PublishOrdinaryTransports(in request).AnyAccepted;
-                }
 
-                var route = new FoxRunTransportPublishRoute("source", topic, "sensor_msgs/msg/PointCloud2",
-                    source, 7, 1, FoxRunDeliveryPolicy.ProviderDefault, "cdr");
-                return manager.ActiveFoxRunTransportSession is { } active
-                       && active.TryGetPublishTransport(id, out var session)
-                       && session.Publish(in route).State == FoxRunTransportRouteResultState.Accepted;
+                if (manager.ActiveFoxRunTransportSession is not { } active
+                    || !active.TryGetPublishTransport(id, out var session))
+                {
+                    return false;
+                }
+                if (contentSource == ContentSource.PayloadOfRejectedMessage)
+                {
+                    Assert.That(((IFoxRunOrdinaryPayloadMapper)session).TryMap(in request, out var mapped, out var reason),
+                        Is.True, reason);
+                    Assert.That(MemoryMarshal.TryGetArray(mapped.Payload, out var buffer), Is.True);
+                    source = buffer.Array;
+                    Assert.That(PublishAs("json", mapped.Payload), Is.EqualTo(FoxRunTransportRouteResultState.Rejected));
+                    return PublishAs("cdr", mapped.Payload) == FoxRunTransportRouteResultState.Accepted;
+                }
+                return PublishAs("cdr", source) == FoxRunTransportRouteResultState.Accepted;
+
+                FoxRunTransportRouteResultState PublishAs(string encoding, ReadOnlyMemory<byte> payload)
+                {
+                    var route = new FoxRunTransportPublishRoute("source", topic, "sensor_msgs/msg/PointCloud2",
+                        payload, 7, 1, FoxRunDeliveryPolicy.ProviderDefault, encoding);
+                    return session.Publish(in route).State;
+                }
             }
         }
 
