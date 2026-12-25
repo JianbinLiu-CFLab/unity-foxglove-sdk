@@ -295,7 +295,7 @@
     },
     {
       "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2OutboundAuthority.cs",
-      "sha256": "905c1135d7e0272ea9edd3dcf5903ad88512f4dd14f268537ccd3205c8799b96",
+      "sha256": "ef7da12178b264d2f16a9b256232cb89035aa14a80af23f2473329cf475997a2",
       "classification": "original",
       "influence": "Original C# bounded outbound scheduling authority.",
       "introducedIn": "3f1b47e973713bf77fe149d04472f4a8ecbe8b71"
