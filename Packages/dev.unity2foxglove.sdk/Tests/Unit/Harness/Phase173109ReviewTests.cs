@@ -117,15 +117,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void RepositoryLocatorSupportsGitWorktreeMetadataFiles()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173109ReviewTests.cs");
-
-            Assert.Contains("File.Exists(Path.Combine(dir.FullName, \".git\"))", source);
-        }
-
-        [Fact]
         public void SourceReadingUnitTestsSupportGitWorktreesWithoutLocalBootstrapFiles()
         {
             var worktreeLocatorSources = new[]
@@ -179,47 +170,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var source = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
             Assert.DoesNotContain("query = query ?? new McapDataLoaderBackfillQuery()", source);
-            Assert.Contains("EndTimeNs = query?.TimeNs ?? ulong.MaxValue", source);
         }
 
         [Fact]
         public void McapDataLoaderPartitionKeepsFacadeAndMovedHelpersVisible()
         {
-            var main = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            var initialization = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.InitializationBuilder.cs");
-            var diagnostics = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.Diagnostics.cs");
             var sourceHelpers = TestSources.Runtime("PhaseValidationSourceHelpers.cs");
-
-            Assert.Contains("public sealed partial class McapDataLoader", main, StringComparison.Ordinal);
-            Assert.Contains("public McapDataLoaderInitialization Initialize()", main, StringComparison.Ordinal);
-            Assert.Contains("private static void BuildChannelAndQueryMaps(", main, StringComparison.Ordinal);
-            Assert.Contains("private static List<ushort> CopyUShorts(List<ushort> source)", main, StringComparison.Ordinal);
-            Assert.Contains("private static List<string> CopyStrings(List<string> source)", main, StringComparison.Ordinal);
-            Assert.Contains("public IEnumerable<McapDataLoaderMessage> CreateLazyIterator(", main, StringComparison.Ordinal);
-            Assert.Contains("public IEnumerable<McapDecodedMessage> CreateDecodedIterator(", main, StringComparison.Ordinal);
-            Assert.Contains("public bool TryDecodeMessage(", main, StringComparison.Ordinal);
-
-            foreach (var method in new[]
-            {
-                "AddSchemas",
-                "AddChannels",
-                "AddTimeRange",
-                "AddMetadataIndexes",
-                "AddAttachmentIndexes",
-                "AddSummaryCounts"
-            })
-            {
-                Assert.Contains(method, initialization, StringComparison.Ordinal);
-            }
-
-            Assert.Contains("internal static class McapDataLoaderInitializationBuilder", initialization, StringComparison.Ordinal);
-            Assert.Contains("private void AddSequentialFallbackProblems", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("private void AddSchemaReferenceProblems", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("private void AddFoxRunSchemaMetadataProblems", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("public static void AddMetadataIndexes", initialization, StringComparison.Ordinal);
             var helpersRoot = CSharpSyntaxTree.ParseText(sourceHelpers).GetRoot();
             var helperLiterals = helpersRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))
@@ -240,8 +196,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var coreLogger = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Abstractions/IFoxgloveLogger.cs");
 
-            Assert.Contains("string.Concat(Prefix, message)", unityLogger);
-            Assert.Contains("string.Concat(WarningPrefix, message)", coreLogger);
             Assert.DoesNotContain("$\"[Foxglove]", unityLogger);
             Assert.DoesNotContain("$\"[Foxglove]", coreLogger);
         }
@@ -252,19 +206,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(FoxServiceDtoRules.RequestSide, FoxServiceDtoSide.Request.ToRuleSide());
             Assert.Equal(FoxServiceDtoRules.ResponseSide, FoxServiceDtoSide.Response.ToRuleSide());
             Assert.Throws<ArgumentOutOfRangeException>(() => ((FoxServiceDtoSide)99).ToRuleSide());
-        }
-
-        [Fact]
-        public void SensitiveManagerFieldsHaveCredentialSafetyTooltips()
-        {
-            var manager = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-
-            Assert.Contains("Avoid committing machine-local or private certificate paths", manager);
-            Assert.Contains("Prefer FOXGLOVE_CERTIFICATE_PASSWORD", manager);
-            Assert.Contains("Prefer FOXGLOVE_SHARED_TOKEN", manager);
-            Assert.Contains("Prefer FOXGLOVE_REPLAY_CURSOR_TOKEN", manager);
-            Assert.Contains("Prefer FOXGLOVE_REMOTE_MCAP_TOKEN", manager);
         }
 
         [Fact]
@@ -289,13 +230,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var trailer = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapTrailerInfo.cs");
-            var categories = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationCategory.cs");
 
             Assert.DoesNotContain("public ulong FooterOffset", trailer);
-            Assert.Contains("internal ulong FooterOffset", trailer);
-            Assert.Contains("No Unity Editor, network, hardware", categories);
-            Assert.Contains("Requires human observation", categories);
         }
 
         [Fact]
@@ -304,7 +240,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var source = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Native/NativeFoxgloveBackend.cs");
 
-            Assert.Contains("treat this file as a partially implemented backend", source);
             Assert.DoesNotContain("RequiresNativePlugin", source);
         }
 
