@@ -25,6 +25,8 @@ manager.LogEncodedImage("camera/main", bytes, "image/jpeg");
 
 sample 默认配置为 `640x480`、JPEG quality `70`、`10Hz`，并带最大 encoded payload 限制。
 
+相机在主线程渲染。从显卡读回图像和编码都不阻塞主线程。每个组件最多同时处理三张图像，因此跳过的图像数记在 `SkippedFrames`。PNG 的编码时间是 JPEG 的数倍，高频率时请用 JPEG。显卡接口不支持异步读回时（例如使用 `-nographics`），组件不发布图像。
+
 ## 3D Publishing
 
 Unity cube 需要使用 half-extent：
@@ -43,8 +45,7 @@ trajectory 会保留最近的点，并作为一个 `LineStrips3D` entity 发布�
 
 使用 Unity Profiler markers：
 
-- `RerunCameraImagePublisher.Update`
-- `RerunCameraImagePublisher.ImageEncode`
+- `RerunCameraImagePublisher.Capture`
 - `RerunInteractive3DPublisher.Spatial`
 
 在 Phase 8 acceptance note 中记录平均/峰值单帧耗时、GC alloc 和 encoded payload size。
