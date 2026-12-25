@@ -1,0 +1,16 @@
+{
+  "name": "Unity.RerunSDK.DotNetTests",
+  "rootNamespace": "Unity.RerunSDK.Core.Tests",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY2FOXGLOVE_DOTNET_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": true
+}
