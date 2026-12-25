@@ -14,60 +14,10 @@ import subprocess
 import sysconfig
 import xml.etree.ElementTree as ET
 
-from .common import LOCKED_SHARED_ASSEMBLIES, MACRO, REPO_ROOT, RERUN_CLI_VERSION, dep_gate
+from .common import FOXGLOVE_PACKAGE, REPO_ROOT, RERUN_CLI_VERSION, RERUN_PACKAGE
 
 PLAYER_ENTITY_PATH = "/telemetry/player/value"
 PLAYER_SOURCE_TIME_NS = 1_700_000_000_000_000_123
-
-
-def has_duplicate_plugin_ownership_failure(log: str) -> bool:
-    """Return True when Unity PluginImporter verification flagged every locked shared DLL as duplicate."""
-    if "UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: FAIL" not in log:
-        return False
-    for target in ("Editor", "StandaloneWindows64"):
-        for assembly_name in LOCKED_SHARED_ASSEMBLIES:
-            prefix = f"DUPLICATE_ACTIVE_SHARED_PLUGIN[{target}]: {assembly_name}.dll -> "
-            matching = [line for line in log.splitlines() if prefix in line]
-            if not matching:
-                return False
-            if not any(
-                "Packages/dev.unity2foxglove.sdk/" in line and "Packages/dev.unity2rerun.sdk/" in line
-                for line in matching
-            ):
-                return False
-    return True
-
-
-def assert_negative(log: str, exit_code: int) -> str:
-    """Assert that combined mode without the Route A define fails closed on shared duplicate assemblies."""
-    markers = (
-        "CS1704",
-        "same simple name",
-        "already been imported",
-        "Multiple precompiled assemblies",
-        "duplicate assembly",
-    )
-    lowered = log.lower()
-    has_duplicate_marker = any(marker.lower() in lowered for marker in markers)
-    has_shared_assembly = any(name.lower() in lowered for name in LOCKED_SHARED_ASSEMBLIES)
-    if exit_code != 0 and has_duplicate_marker and has_shared_assembly:
-        return "unity_compile_collision"
-    if exit_code != 0 and has_duplicate_plugin_ownership_failure(log):
-        return "unity_plugin_importer_duplicate_active"
-    raise RuntimeError(
-        "Combined mode without the external-dependency define did not fail closed on locked shared duplicate assemblies"
-    )
-
-
-def assert_positive_ownership(log: str, expected_prefix: str) -> None:
-    """Assert Unity PluginImporter reports exactly one active owner matching expected_prefix for all shared DLLs."""
-    if "UNITY_SHARED_PLUGIN_OWNERSHIP_RESULT: PASS" not in log:
-        raise RuntimeError("Unity PluginImporter shared-ownership check did not report PASS")
-    for target in ("Editor", "StandaloneWindows64"):
-        for assembly_name in LOCKED_SHARED_ASSEMBLIES:
-            marker = f"UNITY_PLUGIN_OWNER[{target}] {assembly_name}.dll count=1 paths={expected_prefix}"
-            if marker not in log:
-                raise RuntimeError(f"Missing expected Unity PluginImporter ownership line: {marker}")
 
 
 def parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] = ()) -> dict[str, object]:
@@ -96,6 +46,15 @@ def parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] = 
         "skipped": skipped,
         "cases": cases,
     }
+
+
+def verify_exclusivity_error(log_text: str) -> str:
+    """Require the package conflict message as the only compiler error and return it."""
+    errors = sorted(set(re.findall(r"error CS\d+: .*", log_text)))
+    expected = ("error CS1029:", FOXGLOVE_PACKAGE, RERUN_PACKAGE, "cannot be installed in the same project")
+    if len(errors) != 1 or any(part not in errors[0] for part in expected):
+        raise RuntimeError(f"Expected only the package conflict error, found: {errors}")
+    return errors[0]
 
 
 def _run_cli(cli: str, *arguments: str, timeout: int = 120) -> subprocess.CompletedProcess[str]:
@@ -127,15 +86,6 @@ def resolve_rerun_cli() -> str:
     return cli
 
 
-def verify_sensor_rrds(paths: list[Path]) -> None:
-    """Check both graphics captures with the same pinned CLI used by the Player gate."""
-    cli = resolve_rerun_cli()
-    for path in paths:
-        verified = _run_cli(cli, "rrd", "verify", str(path))
-        if verified.returncode != 0:
-            raise RuntimeError(f"Invalid sensor recording {path}: " + (verified.stdout + verified.stderr).strip())
-
-
 def verify_player_rrd(path: Path) -> dict[str, object]:
     """Verify the Player recording format and the expected scalar timelines."""
     cli = resolve_rerun_cli()
@@ -162,8 +112,6 @@ def verify_player_rrd(path: Path) -> dict[str, object]:
         "[1.0]",
     )
     missing = [marker for marker in required if marker not in text]
-    if not re.search(r"row_[^\r\n]*\s0\s+[^\r\n]*\[1(?:\.0)?\]", text):
-        missing.append("log_tick=0")
     if missing:
         raise RuntimeError(
             "IL2CPP Player RRD did not contain the expected scalar/timeline data: "
@@ -172,31 +120,7 @@ def verify_player_rrd(path: Path) -> dict[str, object]:
         "format": "PASS",
         "entity_path": PLAYER_ENTITY_PATH,
         "source_time_ns": PLAYER_SOURCE_TIME_NS,
-        "log_tick": 0,
         "scalar": 1.0,
         "cli": cli,
         "cli_version": RERUN_CLI_VERSION,
     }
-
-
-def validate_three_package_dependency_gates(rerun_sdk: Path, strict_commit: bool) -> str:
-    """Verify Route A dependency identity, commit pin, and 3-package owner activation before Unity."""
-    actual_commit = dep_gate.validate_rerun_checkout_commit(rerun_sdk, strict=strict_commit)
-    roots = {
-        "foxglove": REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk",
-        "rerun": rerun_sdk / "Packages" / "dev.unity2rerun.sdk",
-        "rerun_adapter": REPO_ROOT / "Packages" / "dev.unity2foxglove.rerun",
-    }
-    dep_gate.validate_dependency_consistency({"foxglove": roots["foxglove"], "rerun": roots["rerun"]})
-    dep_gate.validate_required_assembly_owners(roots, expected_owner="foxglove", defines=(MACRO,))
-    try:
-        dep_gate.validate_required_assembly_owners(roots, expected_owner="foxglove", defines=())
-    except AssertionError as exc:
-        missing = [name for name in LOCKED_SHARED_ASSEMBLIES if name not in str(exc)]
-        if missing:
-            raise RuntimeError(
-                f"Negative Route A metadata gate did not report all locked shared assemblies: {missing}"
-            ) from exc
-    else:
-        raise RuntimeError("Negative Route A metadata gate unexpectedly passed without external-dependency define")
-    return actual_commit

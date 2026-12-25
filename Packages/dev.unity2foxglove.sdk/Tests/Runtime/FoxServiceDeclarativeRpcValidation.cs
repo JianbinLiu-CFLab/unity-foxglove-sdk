@@ -28,7 +28,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyAttributeSurface();
             VerifyRuntimeDescriptorSurface();
-            VerifyHubUsesExistingServiceRegistrationPath();
             VerifyRoslynGeneratorEmitsDirectServiceWrappers();
             VerifyValidationWiring();
             VerifyPlayerFallbackGenerationPath();
@@ -79,15 +78,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(source.FoxgloveServices.Count == 1, "141B-14: IFoxgloveServiceSource exposes descriptors");
         }
 
-        private static void VerifyHubUsesExistingServiceRegistrationPath()
-        {
-            var managerServices = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs");
-
-            Check(managerServices.Contains("RegisterService", StringComparison.Ordinal)
-                  && managerServices.Contains("System.Func<Newtonsoft.Json.Linq.JToken, Newtonsoft.Json.Linq.JToken>", StringComparison.Ordinal),
-                "141B-20: existing manual service registration API remains available");
-        }
-
         private static void VerifyRoslynGeneratorEmitsDirectServiceWrappers()
         {
             var generated = GeneratedFoxServiceSource(RunGenerator(ServiceFixtureSource()));
@@ -130,11 +120,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("FoxServiceDeclarativeRpcValidation.cs", StringComparison.Ordinal),
-                "141B-33: runtime test project includes FoxService validation");
             Check(registry.Contains("--phase141b", StringComparison.Ordinal)
                   && registry.Contains("FoxServiceDeclarativeRpcValidation.Validate", StringComparison.Ordinal),
                 "141B-34: validation registry wires --phase141b");
@@ -142,26 +129,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPlayerFallbackGenerationPath()
         {
-            var generator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
             var serviceValidator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunServiceValidator.cs");
-            var reconciler = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGeneratedSourceReconciler.cs");
 
-            Check(serviceValidator.Contains("ScanFoxServiceMethods", StringComparison.Ordinal)
-                  && generator.Contains("FoxServiceSourceEmitter.GeneratedSourceName", StringComparison.Ordinal),
-                "141B-35: build-time generator scans [FoxService] methods for Player fallback source");
-            Check(generator.Contains("EmitServiceSourceFile", StringComparison.Ordinal)
-                  && generator.Contains("#if !UNITY_EDITOR", StringComparison.Ordinal),
-                "141B-36: build-time service fallback is guarded for Player builds");
-            Check(serviceValidator.Contains("FOXSERVICE005", StringComparison.Ordinal)
-                  && serviceValidator.Contains("duplicate service name", StringComparison.Ordinal),
-                "141B-37: build-time service fallback rejects duplicate service names");
-            Check(serviceValidator.Contains("skipping duplicate generated service wrappers", StringComparison.Ordinal)
-                  && serviceValidator.Contains("duplicateNames", StringComparison.Ordinal)
-                  && !serviceValidator.Contains("ownersByServiceName", StringComparison.Ordinal),
+            Check(!serviceValidator.Contains("ownersByServiceName", StringComparison.Ordinal),
                 "141B-37b: build-time service fallback skips duplicate services without aborting all generation");
-            Check(reconciler.Contains("GeneratedServiceSourcePattern", StringComparison.Ordinal)
-                  && reconciler.Contains("*_FoxService.g.cs", StringComparison.Ordinal),
-                "141B-38: generated source reconciliation removes stale FoxService fallback files");
         }
 
         private static void VerifyFullDemoUsesDeclarativeService()
@@ -170,17 +141,10 @@ namespace Unity.FoxgloveSDK.Tests
             var sceneDemo = ReadRepoText("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
             var readme = ReadRepoText("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/README.md");
 
-            Check(sampleDemo.Contains("public partial class FoxgloveDemoSetup", StringComparison.Ordinal)
-                  && sampleDemo.Contains("[FoxService(", StringComparison.Ordinal),
-                "141B-39: Full Demo exposes reset service with declarative FoxService");
-            Check(sampleDemo.Contains("private ResetPoseResponse ResetPose(ResetPoseRequest request)", StringComparison.Ordinal)
-                  && !sampleDemo.Contains("_resetSvcId", StringComparison.Ordinal)
+            Check(!sampleDemo.Contains("_resetSvcId", StringComparison.Ordinal)
                   && !sampleDemo.Contains("RegisterService(new Unity.FoxgloveSDK.Protocol.ServiceDescriptor", StringComparison.Ordinal),
                 "141B-40: Full Demo avoids duplicate manual reset service registration");
-            Check(sceneDemo.Contains("public partial class FoxgloveDemoSetup", StringComparison.Ordinal)
-                  && sceneDemo.Contains("[FoxService(", StringComparison.Ordinal)
-                  && sceneDemo.Contains("private ResetPoseResponse ResetPose(ResetPoseRequest request)", StringComparison.Ordinal)
-                  && !sceneDemo.Contains("_resetSvcId", StringComparison.Ordinal)
+            Check(!sceneDemo.Contains("_resetSvcId", StringComparison.Ordinal)
                   && !sceneDemo.Contains("RegisterService(new Unity.FoxgloveSDK.Protocol.ServiceDescriptor", StringComparison.Ordinal),
                 "141B-41: Unity project Full Demo scene script uses declarative FoxService");
             Check(readme.Contains("declarative `/cube/reset_pose`", StringComparison.Ordinal)

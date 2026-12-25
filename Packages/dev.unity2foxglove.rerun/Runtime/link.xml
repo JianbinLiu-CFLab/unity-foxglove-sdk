@@ -1,0 +1,13 @@
+<linker>
+  <assembly fullname="Unity.RerunSDK" preserve="all" />
+  <assembly fullname="Apache.Arrow" preserve="all" />
+  <assembly fullname="Google.Protobuf" preserve="all" />
+  <assembly fullname="Grpc.Net.Client" preserve="all" />
+  <assembly fullname="Grpc.Core.Api" preserve="all" />
+  <assembly fullname="Grpc.Net.Common" preserve="all" />
+  <assembly fullname="System.Threading.Channels" preserve="all" />
+  <assembly fullname="Microsoft.Extensions.Logging.Abstractions" preserve="all" />
+  <assembly fullname="Microsoft.Extensions.DependencyInjection.Abstractions" preserve="all" />
+  <assembly fullname="Microsoft.Bcl.AsyncInterfaces" preserve="all" />
+  <assembly fullname="System.Diagnostics.DiagnosticSource" preserve="all" />
+</linker>

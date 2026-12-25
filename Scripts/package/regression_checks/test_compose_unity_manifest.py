@@ -123,6 +123,21 @@ class ComposeUnityManifestTests(unittest.TestCase):
                     dependencies = self._read_manifest(project)["dependencies"]
                     self.assertNotIn("dev.unity2foxglove.ros2forunity", dependencies)
 
+    def test_core_profile_removes_an_installed_rerun_package(self) -> None:
+        """Selecting the Foxglove SDK removes the mutually exclusive Rerun package."""
+        with self._project() as project:
+            manifest_path = project / "Packages" / "manifest.json"
+            manifest = self._read_manifest(project)
+            manifest["dependencies"]["dev.unity2foxglove.rerun"] = "file:" + os.path.relpath(
+                ROOT / "Packages" / "dev.unity2foxglove.rerun", manifest_path.parent
+            ).replace(os.sep, "/")
+            manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+            result = self._run(project, "core", None)
+            self.assertEqual(0, result.returncode, result.stderr)
+            dependencies = self._read_manifest(project)["dependencies"]
+            self.assertNotIn("dev.unity2foxglove.rerun", dependencies)
+            self.assertIn("dev.unity2foxglove.sdk", dependencies)
+
     def test_atomic_replace_preserves_manifest_mode(self) -> None:
         """Atomic composition retains the existing POSIX manifest mode."""
         if os.name == "nt":

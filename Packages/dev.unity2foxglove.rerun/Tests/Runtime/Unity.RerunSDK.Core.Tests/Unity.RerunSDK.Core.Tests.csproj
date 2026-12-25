@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Apache.Arrow" Version="19.0.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.29.3" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.76.0" />
+    <PackageReference Include="Grpc.Core.Api" Version="2.76.0" />
+    <PackageReference Include="Grpc.Net.Common" Version="2.76.0" />
+    <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.2.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Compile non-UnityEngine SDK source files directly -->
+  <ItemGroup>
+    <Compile Include="../../../Runtime/Core/IRerunBackend.cs" Link="Core/IRerunBackend.cs" />
+    <Compile Include="../../../Runtime/Core/RerunRuntime.cs" Link="Core/RerunRuntime.cs" />
+    <Compile Include="../../../Runtime/Core/RerunEntityPath.cs" Link="Core/RerunEntityPath.cs" />
+    <Compile Include="../../../Runtime/Core/RerunTimeline.cs" Link="Core/RerunTimeline.cs" />
+    <Compile Include="../../../Runtime/Core/RerunTimelineEntry.cs" Link="Core/RerunTimelineEntry.cs" />
+    <Compile Include="../../../Runtime/Core/RerunOutputSessionOptions.cs" Link="Core/RerunOutputSessionOptions.cs" />
+    <Compile Include="../../../Runtime/Core/RerunOutputDiagnostics.cs" Link="Core/RerunOutputDiagnostics.cs" />
+    <Compile Include="../../../Runtime/Core/RerunOutputSession.cs" Link="Core/RerunOutputSession.cs" />
+    <Compile Include="../../../Runtime/Core/RerunPoint3DValue.cs" Link="Core/RerunPoint3DValue.cs" />
+    <Compile Include="../../../Runtime/Core/RerunLiveState.cs" Link="Core/RerunLiveState.cs" />
+    <Compile Include="../../../Runtime/Core/RerunOutputMode.cs" Link="Core/RerunOutputMode.cs" />
+    <Compile Include="../../../Runtime/Core/RerunRecordingCompression.cs" Link="Core/RerunRecordingCompression.cs" />
+    <Compile Include="../../../Runtime/Encoding/IRerunEncoder.cs" Link="Encoding/IRerunEncoder.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunTuidGenerator.cs" Link="Encoding/RerunTuidGenerator.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunGeometry.cs" Link="Encoding/RerunGeometry.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunPinhole.cs" Link="Encoding/RerunPinhole.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunLaserScanProjection.cs" Link="Encoding/RerunLaserScanProjection.cs" />
+    <Compile Include="../../../Runtime/Encoding/Protos/Generated/Common.cs" Link="Encoding/Common.cs" />
+    <Compile Include="../../../Runtime/Encoding/Protos/Generated/LogMsg.cs" Link="Encoding/LogMsg.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunProtobufEncoding.cs" Link="Encoding/RerunProtobufEncoding.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunArrowPayloadCompression.cs" Link="Encoding/RerunArrowPayloadCompression.cs" />
+    <Compile Include="../../../Runtime/Encoding/EncodedRerunMessage.cs" Link="Encoding/EncodedRerunMessage.cs" />
+    <Compile Include="../../../Runtime/Encoding/RrdManifestChunkInfo.cs" Link="Encoding/RrdManifestChunkInfo.cs" />
+    <Compile Include="../../../Runtime/Transport/Grpc/Protos/Generated/SdkComms.cs" Link="Grpc/SdkComms.cs" />
+    <Compile Include="../../../Runtime/Transport/Grpc/Protos/Generated/SdkCommsGrpc.cs" Link="Grpc/SdkCommsGrpc.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunArrowIpcEncoder.cs" Link="Encoding/RerunArrowIpcEncoder.cs" />
+    <Compile Include="../../../Runtime/Encoding/ManagedRerunEncoder.cs" Link="Encoding/ManagedRerunEncoder.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdWriter.cs" Link="IO/RrdWriter.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdPayloadSpan.cs" Link="IO/RrdPayloadSpan.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.cs" Link="IO/RrdFooterBuilder.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdRerunBackend.cs" Link="IO/RrdRerunBackend.cs" />
+    <Compile Include="../../../Runtime/Transport/CompositeRerunBackend.cs" Link="Transport/CompositeRerunBackend.cs" />
+    <Compile Include="../../../Runtime/Transport/RerunLiveBackendInit.cs" Link="Transport/RerunLiveBackendInit.cs" />
+    <Compile Include="../../../Runtime/Transport/RerunTransportStatsSnapshot.cs" Link="Transport/RerunTransportStatsSnapshot.cs" />
+    <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcEndpoint.cs" Link="Transport/RerunGrpcEndpoint.cs" />
+    <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcViewerProbe.cs" Link="Transport/RerunGrpcViewerProbe.cs" />
+    <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcClient.cs" Link="Transport/RerunGrpcClient.cs" />
+    <Compile Include="../../../Runtime/Components/Publishing/RerunPublishRateLimiter.cs" Link="Components/Publishing/RerunPublishRateLimiter.cs" />
+    <Compile Include="../../../Runtime/Components/Control/RerunControlContracts.cs" Link="Components/Control/RerunControlContracts.cs" />
+    <Compile Include="../../../Runtime/Components/Control/RerunControlHttpParser.cs" Link="Components/Control/RerunControlHttpParser.cs" />
+    <Compile Include="../../../Runtime/Components/Control/RerunControlServer.cs" Link="Components/Control/RerunControlServer.cs" />
+    <Compile Include="../../../Runtime/Components/Publishing/RerunScalarSource.cs" Link="Components/Publishing/RerunScalarSource.cs" />
+    <Compile Include="../../../Runtime/Components/Publishing/RerunScalarSourceEvaluator.cs" Link="Components/Publishing/RerunScalarSourceEvaluator.cs" />
+    <Compile Include="../../../Runtime/Utilities/XxHash32.cs" Link="Utilities/XxHash32.cs" />
+    <Compile Include="../../../Editor/Shared/RerunSourceEmitter.cs" Link="Editor/RerunSourceEmitter.cs" />
+    <Compile Include="../../../Editor/SourceGenerators/src/RerunLogSourceGenerator.cs" Link="Editor/RerunLogSourceGenerator.cs" />
+  </ItemGroup>
+
+</Project>
