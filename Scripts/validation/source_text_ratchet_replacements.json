@@ -4256,7 +4256,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "4057d0fca5fd6c9e3ceadf018fdec6b93d332bca31446baaa9f27f5fdb430afc",
-      "head_signature": "f6f7bd88cd1177a1f94448a64ec84c4204c1c666dc8274190ca5c1e71ef7ac27",
+      "head_signature": "dbfe20c34bfbaf5b6364c618aa594f8d083194890796ec3ec02ee6a2042121d6",
       "reason": "Update harness signature for GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs after retiring 13 Class C checks in Plan 230-P40.",
       "replacement": "UnitFoxRunAndCodegenContractsTests"
     },
@@ -4265,7 +4265,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "42364bf2baf7429f7d264be540050917fd2319abbf35b662f2bdfeb1ad46df26",
-      "head_signature": "7a68f0a05727f5bb64b32a9e519b68b62d0bfecc369d26442ce2b2f0eb126b00",
+      "head_signature": "22db348fc5113be7805238aad87f875de6ae0748a5978e242ead4c857b55d4e1",
       "reason": "Update harness signature for RouterIsolatesAssignmentExceptionsAndContinuesInRegistrationOrder.cs after retiring 1 Class C checks in Plan 230-P40.",
       "replacement": "UnitFoxRunAndCodegenContractsTests"
     },
