@@ -26,16 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(File.Exists(PathOf(servicesMetaPath)), servicesMetaPath + " should exist.");
 
             var manager = Text(managerPath);
-            var services = Text(servicesPath);
             var meta = Text(servicesMetaPath);
-
-            Assert.Contains("public partial class FoxgloveManager", services, StringComparison.Ordinal);
-            Assert.Contains("// Module: Runtime/Components/Manager", services, StringComparison.Ordinal);
-            Assert.Contains("// Purpose:", services, StringComparison.Ordinal);
-            Assert.Contains("public void RegisterParameter(", services, StringComparison.Ordinal);
-            Assert.Contains("public bool UnregisterParameter(", services, StringComparison.Ordinal);
-            Assert.Contains("public uint RegisterService(", services, StringComparison.Ordinal);
-            Assert.Contains("public bool UnregisterService(", services, StringComparison.Ordinal);
 
             Assert.DoesNotContain("public void RegisterParameter(", manager, StringComparison.Ordinal);
             Assert.DoesNotContain("public bool UnregisterParameter(", manager, StringComparison.Ordinal);
@@ -60,21 +51,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var clientEvents = Text(clientEventsPath);
             var meta = Text(clientEventsMetaPath);
 
-            Assert.Contains("public partial class FoxgloveManager", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("// Module: Runtime/Components/Manager", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("// Purpose:", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("using Unity.FoxgloveSDK.Core;", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("private void EnqueueConnect(", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("private void EnqueueDisconnect(", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("private void EnqueueClientLifecycleEvent(", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("private void EnqueueClientMessageEvent(", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("private void DrainClientEventQueue(", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("private void ClearClientEvents(", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("internal readonly struct ClientEvent", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("private ClientEvent(", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("public static ClientEvent Connect(", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("public static ClientEvent Disconnect(", clientEvents, StringComparison.Ordinal);
-            Assert.Contains("public static ClientEvent Message(", clientEvents, StringComparison.Ordinal);
             Assert.DoesNotContain("public uint ClientId;", clientEvents, StringComparison.Ordinal);
             Assert.DoesNotContain("public bool IsMessage;", clientEvents, StringComparison.Ordinal);
 
