@@ -159,6 +159,10 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             _buffer[_position++] = 0x00;
         }
 
+        /// <summary>The largest number of bytes <see cref="WriteString"/> and the alignment after it can need.</summary>
+        internal static int GetMaximumStringBytes(string value)
+            => sizeof(uint) + Encoding.UTF8.GetByteCount(value ?? string.Empty) + 1 + 3;
+
         /// <summary>Write a required uint8 sequence from an array.</summary>
         public void WriteByteArray(byte[] value)
         {
@@ -233,6 +237,14 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             {
                 FoxgloveProfiler.Global.EndSample();
             }
+        }
+
+        /// <summary>Hands over the completed payload without copying it. The writer cannot be used afterwards.</summary>
+        internal ReadOnlyMemory<byte> Detach()
+        {
+            var result = new ReadOnlyMemory<byte>(_buffer, 0, _position);
+            _buffer = null;
+            return result;
         }
 
         private void Align(int alignment)

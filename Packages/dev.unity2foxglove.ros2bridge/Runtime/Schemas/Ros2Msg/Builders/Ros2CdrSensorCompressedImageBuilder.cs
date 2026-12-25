@@ -16,16 +16,26 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
 
         /// <summary>Serialize a compressed image with a ROS 2 Header, format, and byte data.</summary>
         public static byte[] Serialize(ulong unixNs, string frameId, byte[] data, string format)
+            => SerializeOwned(unixNs, frameId, data, format).ToArray();
+
+        /// <summary>Like <c>Serialize</c>, but returns the only copy of the payload.</summary>
+        internal static ReadOnlyMemory<byte> SerializeOwned(ulong unixNs, string frameId, byte[] data, string format)
         {
             if (data == null)
                 throw new ArgumentNullException(nameof(data));
 
-            var writer = new Ros2CdrWriter(64 + data.Length);
+            format = string.IsNullOrWhiteSpace(format) ? "jpeg" : format;
+            // The payload keeps this buffer, so it must not grow.
+            var writer = new Ros2CdrWriter(
+                32
+                + Ros2CdrWriter.GetMaximumStringBytes(frameId)
+                + Ros2CdrWriter.GetMaximumStringBytes(format)
+                + data.Length);
             Ros2CdrGeometryWriter.WriteTime(writer, unixNs);
             writer.WriteString(frameId);
-            writer.WriteString(string.IsNullOrWhiteSpace(format) ? "jpeg" : format);
+            writer.WriteString(format);
             writer.WriteByteArray(data);
-            return writer.ToArray();
+            return writer.Detach();
         }
     }
 }

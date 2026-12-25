@@ -165,8 +165,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var runtimeLifecycle = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs");
             var runStop = UfcSingleMethod(runtimeLifecycle, "RunStopCleanup");
-            Assert.Equal(1, runStop.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .Count(ma => ma.ToString() == "_recording.DetachFromSession"));
+            var detachAccess = Assert.Single(runStop.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Where(ma => ma.ToString() == "_recording.DetachFromSession"));
             var detachCall = runStop.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "_stopCleanup.TryCleanup"
                     && inv.ArgumentList.Arguments.Count == 3
@@ -175,6 +175,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Single(inv => inv.Expression.ToString() == "_stopCleanup.TryCleanup"
                     && inv.ArgumentList.Arguments.Count == 3
                     && inv.ArgumentList.Arguments[1].ToString() == "() => session?.Dispose()");
+            var sessionDisposes = runStop.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>()
+                .Where(ca => ca.Expression.ToString() == "session"
+                    && ca.WhenNotNull is InvocationExpressionSyntax inv
+                    && inv.Expression is MemberBindingExpressionSyntax mb
+                    && mb.Name.Identifier.ValueText == "Dispose")
+                .ToArray();
+            Assert.NotEmpty(sessionDisposes);
+            Assert.True(detachAccess.SpanStart < sessionDisposes.Min(ca => ca.SpanStart));
             Assert.True(detachCall.SpanStart < disposeCall.SpanStart);
         }
 

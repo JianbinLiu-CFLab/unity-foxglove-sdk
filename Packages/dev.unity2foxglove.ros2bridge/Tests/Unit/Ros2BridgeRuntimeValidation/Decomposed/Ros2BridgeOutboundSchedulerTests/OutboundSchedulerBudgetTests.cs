@@ -160,10 +160,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             Assert.True(lease.RequiresPreparation);
             Assert.Equal(42L, lease.EnqueueConnectionGeneration);
-            Assert.NotSame(frame, lease.SourceFrame);
-            Assert.Equal(
-                Identity(frame),
-                Identity(lease.SourceFrame));
+            Assert.Same(frame, lease.SourceFrame);
             lease.Drop();
 
             Assert.Equal(1UL, scheduler.Counters.Accepted);

@@ -193,7 +193,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 p => p.Expression.ToString() == "request.Value"
                      && p.Pattern is DeclarationPatternSyntax dp
                      && dp.Type.ToString() == "PackedPointCloudFrame");
-            Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2CdrSensorPointCloud2Builder.Serialize");
+            Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2CdrSensorPointCloud2Builder.SerializeOwned");
 
             var schemaNamesRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Publishing/Ros2PublisherSchemaNames.cs");
             var schemaNamesClass = Assert.Single(schemaNamesRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Ros2PublisherSchemaNames");

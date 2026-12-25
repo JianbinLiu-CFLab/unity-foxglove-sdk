@@ -5,16 +5,21 @@
 // Purpose: RED-first coverage for the live Bridge v2 publish session.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity2Foxglove.Ros2Bridge.Protocol;
+using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
 namespace Unity2Foxglove.Ros2Bridge.Tests
@@ -100,7 +105,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 requestId: 3,
                 messageId: 1,
                 measurement);
-            var parsedPublish = Parse(publish.WireBytes);
+            var parsedPublish = Parse(publish.ToArray());
 
             Assert.Equal(U2R2Operation.Publish, parsedPublish.Operation);
             Assert.Equal(3UL, parsedPublish.RequestId);
@@ -111,10 +116,143 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 parsedPublish.ConnectionGeneration);
             Assert.Equal(frame.Topic, parsedPublish.Topic);
             Assert.Equal(frame.SchemaName, parsedPublish.SchemaName);
-            Assert.Equal(frame.PayloadMemory.ToArray(), publish.Payload);
+            Assert.Equal(frame.PayloadMemory, publish.Payload);
             Assert.Equal(
-                publish.WireBytes.Length,
+                publish.WireBytes.Length + publish.Payload.Length,
                 measurement.TotalWireBytes);
+        }
+
+        [Fact]
+        public void LargePublishReachesTheSocketWithoutACopyOfItsPayload()
+        {
+            const string topic = "/phase186/v2/cloud";
+            var payload = Enumerable.Range(0, 4 * 1024 * 1024)
+                .Select(index => (byte)(index * 31 >> 3))
+                .ToArray();
+            var snapshot = Snapshot();
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start(1);
+            using var client = new Ros2BridgeTcpClient();
+            client.Connect(
+                "127.0.0.1",
+                ((IPEndPoint)listener.LocalEndpoint).Port,
+                timeoutMs: 5000);
+            using var accepted = listener.AcceptTcpClient();
+            accepted.ReceiveTimeout = 5000;
+            var received = Task.Run(
+                () => ReadWireFrame(accepted.GetStream()));
+            using var scheduler = new Ros2BridgeOutboundScheduler(
+                snapshot.Limits,
+                sessionGeneration: 1);
+            var transport = (IRos2BridgeSessionTransport)client;
+            transport.BeginV2(snapshot.Limits, timeoutMs: 5000);
+
+            var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+            var frame = Ros2BridgeFrame.CreateOwned(
+                topic,
+                "phase186_msgs/msg/State",
+                Ros2BridgeFrame.CdrEncoding,
+                logTimeNs: 123,
+                sequence: 4,
+                payload,
+                FoxRunResolvedQos.Default);
+            Assert.Equal(
+                Ros2BridgeOutboundEnqueueDisposition.Accepted,
+                scheduler.Enqueue(frame, U2R2QueueOverflowPolicy.Reject));
+            Assert.True(scheduler.TryBeginWrite(out var lease));
+            var publish = Ros2BridgeV2SessionCodec.EncodePublish(
+                lease.SourceFrame,
+                snapshot,
+                requestId: 3,
+                messageId: 1,
+                Ros2BridgeV2SessionCodec.MeasurePublish(
+                    lease.SourceFrame,
+                    snapshot,
+                    requestId: 3,
+                    messageId: 1));
+            transport.WriteV2(
+                publish.WireBytes,
+                publish.Payload,
+                snapshot.Limits,
+                timeoutMs: 5000);
+            lease.Complete();
+            var allocated =
+                GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+
+            Assert.True(received.Wait(TimeSpan.FromSeconds(10)));
+            var decoded = U2R2ProtocolCodec.DecodeFrame(received.Result);
+            Assert.Equal(topic, U2R2ProtocolCodec.ParseV2(decoded).Topic);
+            Assert.True(decoded.Payload.Span.SequenceEqual(payload));
+            Assert.InRange(allocated, 0, payload.Length / 8);
+        }
+
+        /// <summary>
+        /// A relay such as the one of WSL delays the second part of a small message that is sent in two parts, so the
+        /// first call of the socket gets the whole message. The socket can accept any number of bytes of it.
+        /// </summary>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        public void SocketGetsTheWholeMessageAndContinuesWithTheNextByte(int version)
+        {
+            var limits = Snapshot().Limits;
+            var buffer = Enumerable.Range(0, 32).Select(index => (byte)index).ToArray();
+            var header = new ReadOnlyMemory<byte>(buffer, 3, 5);
+            var payload = new ReadOnlyMemory<byte>(buffer, 20, 7);
+            var expected = header.ToArray().Concat(payload.ToArray()).ToArray();
+            var calls = new List<byte[]>();
+            var accepted = 0;
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start(1);
+            using var client = new Ros2BridgeTcpClient((socket, parts) =>
+            {
+                calls.Add(parts.SelectMany(part => part).ToArray());
+                return socket.Send(calls[^1], 0, Math.Min(accepted, calls[^1].Length), SocketFlags.None);
+            });
+            client.Connect(
+                "127.0.0.1",
+                ((IPEndPoint)listener.LocalEndpoint).Port,
+                timeoutMs: 5000);
+            using var peer = listener.AcceptTcpClient();
+            peer.ReceiveTimeout = 5000;
+
+            for (accepted = 1; accepted <= expected.Length; accepted++)
+            {
+                calls.Clear();
+                if (version == 1)
+                    ((IRos2BridgeRawWireSink)client).SendWire(header, payload, timeoutMs: 5000);
+                else
+                    ((IRos2BridgeSessionTransport)client).WriteV2(header, payload, limits, timeoutMs: 5000);
+
+                Assert.Equal(expected, calls[0]);
+                Assert.Equal((expected.Length + accepted - 1) / accepted, calls.Count);
+                var received = new byte[expected.Length];
+                peer.GetStream().ReadExactly(received);
+                Assert.Equal(expected, received);
+            }
+        }
+
+        [Theory]
+        [InlineData("/caméra", 8)]
+        [InlineData("点云", 200)]
+        [InlineData("\U0001F4F7", 200)]
+        public void LongNamesDoNotEnlargeTheBufferOfALargeMessage(string part, int fieldCount)
+        {
+            var name = string.Concat(Enumerable.Repeat(part, 30));
+            var data = new byte[1024 * 1024];
+            var fields = Enumerable.Range(0, fieldCount)
+                .Select(index => new PointCloudPackedField(name + index, 0, PointCloudPackedNumericType.Uint8))
+                .ToArray();
+            foreach (var payload in new[]
+                     {
+                         Ros2CdrSensorCompressedImageBuilder.SerializeOwned(1, name, data, name),
+                         Ros2CdrSensorPointCloud2Builder.SerializeOwned(
+                             1, name, 1, (uint)data.Length, fields, 1, data, isDense: true)
+                     })
+            {
+                Assert.True(MemoryMarshal.TryGetArray(payload, out var buffer));
+                Assert.InRange(buffer.Array.Length, payload.Length, payload.Length + 128 + 8 * fieldCount);
+            }
         }
 
         [Fact]
