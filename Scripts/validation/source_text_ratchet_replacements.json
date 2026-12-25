@@ -1745,7 +1745,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase164_21FoxRunHubOptimizationContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "3c98ff02130061c40357a6ef1f48e96422d95a4647d454f454e4a658a176cd8c",
           "lane": "sdk-xunit"
         }
       ]
@@ -11400,7 +11400,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase163_14PublisherAndChannelLifecycleContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "3c98ff02130061c40357a6ef1f48e96422d95a4647d454f454e4a658a176cd8c",
           "lane": "sdk-xunit"
         }
       ]
@@ -11426,7 +11426,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase164_18SensorOptimizationContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "3c98ff02130061c40357a6ef1f48e96422d95a4647d454f454e4a658a176cd8c",
           "lane": "sdk-xunit"
         }
       ]
@@ -11470,7 +11470,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase163_49ValidationHardeningContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "3c98ff02130061c40357a6ef1f48e96422d95a4647d454f454e4a658a176cd8c",
           "lane": "sdk-xunit"
         }
       ]
@@ -11505,7 +11505,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase126GovernanceAndRegistryContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "3c98ff02130061c40357a6ef1f48e96422d95a4647d454f454e4a658a176cd8c",
           "lane": "sdk-xunit"
         }
       ]
