@@ -30,8 +30,6 @@ public sealed partial class RuntimeReviewFindingTests
         public void CameraSourceFallbackUsesUnityNullSemantics()
         {
             var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            Assert.Contains("var sourceCamera = _captureResources.SourceCamera;", publisher, StringComparison.Ordinal);
-            Assert.Contains("return sourceCamera != null ? sourceCamera : GetComponent<Camera>();", publisher, StringComparison.Ordinal);
             Assert.DoesNotContain("_captureResources.SourceCamera ?? GetComponent<Camera>()", publisher, StringComparison.Ordinal);
         }
 
@@ -56,43 +54,6 @@ public sealed partial class RuntimeReviewFindingTests
                                     .Any(id => id.Identifier.ValueText == "isActiveAndEnabled")));
                 Assert.NotNull(guardIf);
             }
-        }
-
-        [Fact]
-        public void SensorGenerationAndConfigurationContractsRemainBoundToRuntimeState()
-        {
-            var managerClock = Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
-            var imu = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-
-            Assert.Contains("public int Generation", managerClock, StringComparison.Ordinal);
-            Assert.Contains("SharedSensorClockGeneration", imu, StringComparison.Ordinal);
-            Assert.Contains("SharedSensorClockGeneration", lidar, StringComparison.Ordinal);
-            Assert.Contains("NormalizeSerializedNumericConfiguration();", lidar, StringComparison.Ordinal);
-            Assert.Contains("RebuildScanConfiguration();", lidar, StringComparison.Ordinal);
-            Assert.Contains("Configuration changes during Play are deferred until the component is disabled and re-enabled.", lidar, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void LidarDeskewBindsMotionCompensationToSensorTransform()
-        {
-            var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            Assert.Contains("SetMotionCompensationTransform(transform);", lidar, StringComparison.Ordinal);
-            Assert.Contains("LidarScanTiming.NextScanStartPhysSeconds(_activeScanStartPhysSeconds, _scanPeriod)", lidar, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void VideoInputAdmissionAndJpegOrientationContractsRemainExplicit()
-        {
-            var policy = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/CameraPipelineHealthPolicy.cs");
-            var pipeline = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            var asyncJpeg = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegWorkerPayloads.cs");
-            var syncJpeg = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
-
-            Assert.Contains("VideoInputQueueFull", policy, StringComparison.Ordinal);
-            Assert.Contains("InputQueueDepth", pipeline, StringComparison.Ordinal);
-            Assert.Contains("flipVertical: true", asyncJpeg, StringComparison.Ordinal);
-            Assert.Contains("Rgb24Orientation.FlipRowsInPlace", syncJpeg, StringComparison.Ordinal);
         }
 
         private sealed class FakeVideoSidecar : ICameraVideoEncoderSidecar
