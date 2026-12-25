@@ -92,25 +92,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
         private static string MethodBody(string source, string signature)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(start >= 0, "Missing method signature: " + signature);
-            var open = source.IndexOf('{', start);
-            Assert.True(open >= 0, "Missing method body: " + signature);
-
-            var depth = 0;
-            for (var i = open; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(open, i - open + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unterminated method body: " + signature);
+            var parts = signature.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var methodName = parts[parts.Length - 1];
+            var method = System.Linq.Enumerable.Single(
+                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>(
+                    Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes()),
+                m => m.Identifier.ValueText == methodName);
+            return method.ToFullString();
         }
 
         private static readonly Lazy<string> RepoRoot = new Lazy<string>(FindRepoRoot);

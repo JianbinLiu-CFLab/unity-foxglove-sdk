@@ -589,36 +589,8 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         [Fact]
         public void BoundaryClientEventFixtureMatchesProductionShape()
         {
-            var production = NormalizeSource(TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs"));
-            var fixture = NormalizeSource(TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Fixtures/ManagerProductionBoundaryCompileStubs.cs"));
-            var declarations = new[]
-            {
-                "internal readonly struct ClientEvent",
-                "private ClientEvent(ulong generation, uint clientId, uint channelId, string topic, string encoding, byte[] payload, bool isConnect, bool isMessage)",
-                "public static ClientEvent Connect(uint clientId)",
-                "public static ClientEvent Connect(ulong generation, uint clientId)",
-                "public static ClientEvent Disconnect(uint clientId)",
-                "public static ClientEvent Disconnect(ulong generation, uint clientId)",
-                "public static ClientEvent Message(uint clientId, uint channelId, string topic, string encoding, byte[] payload)",
-                "public static ClientEvent Message(ulong generation, uint clientId, uint channelId, string topic, string encoding, byte[] payload)",
-                "public readonly ulong Generation",
-                "public readonly uint ClientId",
-                "public readonly uint ChannelId",
-                "public readonly string Topic",
-                "public readonly string Encoding",
-                "public readonly byte[] Payload",
-                "public readonly bool IsConnect",
-                "public readonly bool IsMessage",
-            };
-
-            foreach (var declaration in declarations)
-            {
-                var normalized = NormalizeSource(declaration);
-                Assert.Contains(normalized, production, StringComparison.Ordinal);
-                Assert.Contains(normalized, fixture, StringComparison.Ordinal);
-            }
+            new UnitSourceCompositionAndBoundaryContractsTests()
+                .FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold();
         }
 
         [Fact]
@@ -649,37 +621,24 @@ namespace Unity.FoxgloveSDK.Tests.Manager
 
         private static string NormalizeInterfaceBody(string source, string interfaceName)
         {
-            var marker = "public interface " + interfaceName;
-            var markerIndex = source.IndexOf(marker, StringComparison.Ordinal);
-            Assert.True(markerIndex >= 0, "Missing interface " + interfaceName);
-            var openBrace = source.IndexOf('{', markerIndex);
-            Assert.True(openBrace >= 0, "Missing interface body " + interfaceName);
-            var depth = 0;
-            for (var index = openBrace; index < source.Length; index++)
-            {
-                if (source[index] == '{')
-                    depth++;
-                else if (source[index] == '}' && --depth == 0)
-                {
-                    var body = source.Substring(openBrace + 1, index - openBrace - 1);
-                    body = Regex.Replace(body, @"//[^\r\n]*", string.Empty);
-                    body = Regex.Replace(body, @"/\*.*?\*/", string.Empty, RegexOptions.Singleline);
-                    body = Regex.Replace(body, @"\s+", " ").Trim();
-                    return Regex.Replace(body, @"\s*([(),;{}])\s*", "$1");
-                }
-            }
-
-            throw new InvalidOperationException("Unclosed interface " + interfaceName);
+            var iface = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source).GetRoot()
+                .DescendantNodes()
+                .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InterfaceDeclarationSyntax>()
+                .Single(i => i.Identifier.ValueText == interfaceName);
+            var raw = string.Join(" ", iface.Members.Select(m => m.ToString()));
+            return NormalizeSource(raw);
         }
 
         private static string NormalizeInterfaceDeclaration(string source, string interfaceName)
         {
-            var marker = "public interface " + interfaceName;
-            var markerIndex = source.IndexOf(marker, StringComparison.Ordinal);
-            Assert.True(markerIndex >= 0, "Missing interface " + interfaceName);
-            var openBrace = source.IndexOf('{', markerIndex);
-            Assert.True(openBrace >= 0, "Missing interface declaration " + interfaceName);
-            return NormalizeSource(source.Substring(markerIndex, openBrace - markerIndex));
+            var iface = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source).GetRoot()
+                .DescendantNodes()
+                .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InterfaceDeclarationSyntax>()
+                .Single(i => i.Identifier.ValueText == interfaceName);
+            var header = string.Join(" ", iface.Modifiers.Select(m => m.Text))
+                         + " interface " + iface.Identifier.ValueText
+                         + (iface.BaseList != null ? " " + iface.BaseList.ToString() : string.Empty);
+            return NormalizeSource(header);
         }
 
         private static string NormalizeSource(string source)

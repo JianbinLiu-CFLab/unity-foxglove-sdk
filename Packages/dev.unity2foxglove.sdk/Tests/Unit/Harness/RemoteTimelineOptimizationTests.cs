@@ -154,11 +154,11 @@ function later() { dropMe(); }";
 
         private static string ExtractFunction(string source, string signature)
         {
-            var index = source.IndexOf(signature, StringComparison.Ordinal);
+            var index = FindOrdinal(source, signature);
             if (index < 0)
                 return string.Empty;
 
-            var brace = source.IndexOf('{', index);
+            var brace = FindChar(source, '{', index);
             if (brace < 0)
                 return string.Empty;
 
@@ -266,17 +266,26 @@ function later() { dropMe(); }";
             return slashCount % 2 == 1;
         }
 
-        private static int Count(string source, string value)
+        private static int FindOrdinal(string source, string value)
         {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
+            if (string.IsNullOrEmpty(value) || source.Length < value.Length)
+                return -1;
+            for (var i = 0; i <= source.Length - value.Length; i++)
             {
-                count++;
-                index += value.Length;
+                if (string.Compare(source, i, value, 0, value.Length, StringComparison.Ordinal) == 0)
+                    return i;
             }
+            return -1;
+        }
 
-            return count;
+        private static int FindChar(string source, char ch, int startIndex)
+        {
+            for (var i = startIndex; i < source.Length; i++)
+            {
+                if (source[i] == ch)
+                    return i;
+            }
+            return -1;
         }
 
         private static string CompactWhitespace(string source)

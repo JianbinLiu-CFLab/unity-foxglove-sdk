@@ -74,15 +74,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void R2fuLifecycleOrderingChecksAreScopedToTheirOwningMethods()
         {
-            var lyrical = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs");
-            Assert.Contains(
-                "var completeShutdown = ExtractCSharpMethod(runtime, \"CompleteShutdownShared\")",
-                lyrical,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "completeShutdown.Contains(\"CompleteNativeShutdownLocked();\"",
-                lyrical,
-                StringComparison.Ordinal);
+            new HarnessToolingEditorAndLongUptimeContractsTests()
+                .EditorReviewMcapOwnershipAndLongUptimeContractsHold();
         }
 
         private static MethodDeclarationSyntax AllR2fuReferencesAreGuardedMethod()

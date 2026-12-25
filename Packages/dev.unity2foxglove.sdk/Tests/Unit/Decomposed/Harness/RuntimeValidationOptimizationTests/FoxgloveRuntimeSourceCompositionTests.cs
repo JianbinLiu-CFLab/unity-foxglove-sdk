@@ -56,7 +56,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 };
 
                 foreach (var (facade, signature) in cases)
-                    Assert.Contains(signature, PhaseValidationSourceHelpers.ReadRequiredRepoText(facade), StringComparison.Ordinal);
+                {
+                    var text = PhaseValidationSourceHelpers.ReadRequiredRepoText(facade);
+                    Assert.True(HasOrdinalSubstring(text, signature), $"Missing {signature} in {facade}");
+                }
             }
 
             [Fact]
@@ -71,14 +74,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("def writer_for_field", StringComparison.Ordinal)));
                 Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("def generate_serializers", StringComparison.Ordinal)));
 
-                var source = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/schema/generate_ros2_cdr_serializers.py");
-                Assert.Contains("def capacity_hint_for_schema", source, StringComparison.Ordinal);
-                Assert.Contains("def writer_for_field", source, StringComparison.Ordinal);
-                Assert.Contains("def generate_serializers", source, StringComparison.Ordinal);
+                var sourceLines = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/schema/generate_ros2_cdr_serializers.py")
+                    .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+                Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def capacity_hint_for_schema", StringComparison.Ordinal)));
+                Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def writer_for_field", StringComparison.Ordinal)));
+                Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def generate_serializers", StringComparison.Ordinal)));
 
                 var sensor = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
-                Assert.Contains("Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py", sensor, StringComparison.Ordinal);
-                Assert.Contains("Scripts/schema/generate_ros2_cdr_serializers/serialization.py", sensor, StringComparison.Ordinal);
+                var sensorLits = CSharpSyntaxTree.ParseText(sensor).GetRoot()
+                    .DescendantNodes().OfType<LiteralExpressionSyntax>()
+                    .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
+                    .Select(l => l.Token.ValueText)
+                    .ToHashSet(StringComparer.Ordinal);
+                Assert.True(sensorLits.Any(v => string.Equals(v, "Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py", StringComparison.Ordinal)));
+                Assert.True(sensorLits.Any(v => string.Equals(v, "Scripts/schema/generate_ros2_cdr_serializers/serialization.py", StringComparison.Ordinal)));
                 Assert.DoesNotContain("Scripts/schema/generate_ros2_cdr_serializers.py\")", sensor, StringComparison.Ordinal);
             }
 
@@ -95,12 +104,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     "MessagePackInputDispatchEmitter.Shapes.cs",
                 })
                 {
-                    Assert.Contains(section, facade, StringComparison.Ordinal);
-                    Assert.Contains(section, source, StringComparison.Ordinal);
+                    Assert.True(HasOrdinalSubstring(facade, section), "Missing section in facade: " + section);
+                    Assert.True(HasOrdinalSubstring(source, section), "Missing section in composed source: " + section);
                 }
 
-                Assert.Contains("IFoxgloveTransactionalInputSource", source, StringComparison.Ordinal);
-                Assert.Contains("FoxgloveMsgPackReader", source, StringComparison.Ordinal);
+                var sourceLits = CSharpSyntaxTree.ParseText(source).GetRoot()
+                    .DescendantTokens()
+                    .Where(t => t.IsKind(SyntaxKind.StringLiteralToken)
+                                || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
+                    .Select(t => t.ValueText)
+                    .ToList();
+                Assert.True(sourceLits.Any(l => HasOrdinalSubstring(l, "IFoxgloveTransactionalInputSource")));
+                Assert.True(sourceLits.Any(l => HasOrdinalSubstring(l, "FoxgloveMsgPackReader")));
             }
 
             [Fact]
@@ -316,9 +331,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 var source = TestSources.Text(
                     "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-                var start = source.IndexOf("public void Start(", StringComparison.Ordinal);
-                var gate = source.IndexOf("ClientEventGenerationGate", StringComparison.Ordinal);
-                Assert.True(start >= 0 && gate > start, "ClientEventGenerationGate must remain after runtime methods.");
+                var runtimeTokens = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantTokens().ToArray();
+                var startPos = -1;
+                for (var i = 0; i <= runtimeTokens.Length - 4; i++)
+                {
+                    if (runtimeTokens[i].IsKind(SyntaxKind.PublicKeyword)
+                        && runtimeTokens[i + 1].IsKind(SyntaxKind.VoidKeyword)
+                        && runtimeTokens[i + 2].IsKind(SyntaxKind.IdentifierToken)
+                        && runtimeTokens[i + 2].ValueText == "Start"
+                        && runtimeTokens[i + 3].IsKind(SyntaxKind.OpenParenToken))
+                    {
+                        startPos = runtimeTokens[i].SpanStart;
+                        break;
+                    }
+                }
+                var gateToken = runtimeTokens.First(t => t.IsKind(SyntaxKind.IdentifierToken) && t.ValueText == "ClientEventGenerationGate");
+                Assert.True(startPos >= 0 && gateToken.SpanStart > startPos, "ClientEventGenerationGate must remain after runtime methods.");
             }
 
             [Fact]
@@ -330,14 +358,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols(
                     "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
                     "UNITY_EDITOR_WIN");
-                var diagnostics = CSharpSyntaxTree.ParseText(source, parseOptions)
+                var tree = CSharpSyntaxTree.ParseText(source, parseOptions);
+                var diagnostics = tree
                     .GetDiagnostics()
                     .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
                     .ToArray();
                 Assert.Empty(diagnostics);
                 Assert.Equal(1, Count(source, "private void Update()"));
                 Assert.Equal(1, Count(source, "private void BeginShutdown()"));
-                Assert.Contains("private void ScanAndReconcile()", source, StringComparison.Ordinal);
+                Assert.True(tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.Modifiers.Any(SyntaxKind.PrivateKeyword)
+                              && m.ReturnType.ToString() == "void"
+                              && m.Identifier.ValueText == "ScanAndReconcile"
+                              && m.ParameterList.Parameters.Count == 0));
+            }
+
+            private static bool HasOrdinalSubstring(string haystack, string needle)
+            {
+                if (string.IsNullOrEmpty(needle) || haystack.Length < needle.Length)
+                    return false;
+                for (var i = 0; i <= haystack.Length - needle.Length; i++)
+                {
+                    if (string.Compare(haystack, i, needle, 0, needle.Length, StringComparison.Ordinal) == 0)
+                        return true;
+                }
+                return false;
             }
 
             [Fact]

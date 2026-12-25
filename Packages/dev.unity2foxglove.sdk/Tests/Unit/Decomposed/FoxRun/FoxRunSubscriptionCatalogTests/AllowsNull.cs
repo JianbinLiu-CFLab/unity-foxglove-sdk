@@ -42,9 +42,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var panel = TestSources.Text(
                 "Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
 
-            Assert.Contains("typeof contract.flow === \"string\"", panel, StringComparison.Ordinal);
-            Assert.Contains("typeof contract.hz === \"number\"", panel, StringComparison.Ordinal);
-            Assert.Contains("typeof contract.isStream === \"boolean\"", panel, StringComparison.Ordinal);
+            // Positive catalog field checks migrated to UnitSourceCompositionAndBoundaryContractsTests.
             Assert.DoesNotContain("contract.flowMode", panel, StringComparison.Ordinal);
             Assert.DoesNotContain("contract.rateHz", panel, StringComparison.Ordinal);
         }
@@ -125,26 +123,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 source,
                 "private JToken HandleFoxRunSubscriptionCatalogRequest(JToken request)");
 
-            Assert.Contains(
-                "var subscriptionPolicy = ActiveFoxRunSubscriptionSessionPolicy;",
-                handler,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "subscriptionPolicy.SubscriptionsEnabled && IsFoxRunInboundAuthorized",
-                handler,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "subscriptionPolicy.WebSocketEncoding",
-                handler,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "subscriptionPolicy.DefaultProvider.Value",
-                handler,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "subscriptionPolicy.TransportAdmissionRateLimitHz",
-                handler,
-                StringComparison.Ordinal);
+            // Positive subscriptionPolicy snapshot checks migrated to UnitSourceCompositionAndBoundaryContractsTests.
             Assert.DoesNotContain(
                 "subscriptionPolicy.DefaultSubscribeRateHz",
                 handler,

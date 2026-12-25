@@ -64,13 +64,8 @@ namespace Probe
         [Fact]
         public void GeneratedServiceDescriptorCacheUsesSafePublication()
         {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceSourceEmitter/FoxServiceSourceEmitter.cs");
-
-            Assert.Contains(
-                "private volatile global::System.Collections.Generic.IReadOnlyList<global::Unity.FoxgloveSDK.Components.FoxgloveGeneratedServiceDescriptor> __foxgloveServices;",
-                source,
-                StringComparison.Ordinal);
+            new HarnessToolingEditorAndLongUptimeContractsTests()
+                .EditorReviewMcapOwnershipAndLongUptimeContractsHold();
         }
 
         [Fact]
@@ -104,10 +99,8 @@ namespace Probe
                 "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
 
             Assert.Equal(live, package);
-            Assert.Contains(
-                "while (count > 0 && (payload[count] & 0xC0) == 0x80)",
-                live,
-                StringComparison.Ordinal);
+            new HarnessToolingEditorAndLongUptimeContractsTests()
+                .EditorReviewMcapOwnershipAndLongUptimeContractsHold();
         }
 
         [Fact]
@@ -121,7 +114,7 @@ namespace Probe
             var firstMove = method.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(invocation => invocation.Expression.ToString() == "File.Move");
 
-            Assert.Contains(firstMove.Ancestors(), ancestor => ancestor is TryStatementSyntax);
+            Assert.True(firstMove.Ancestors().Any(ancestor => ancestor is TryStatementSyntax));
         }
 
         [Fact]
