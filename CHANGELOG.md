@@ -67,6 +67,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The ROS2 Bridge sidecar now accepts messages up to the protocol limit of 64 MiB.
   It rejected everything above about 3.9 MiB, for example point clouds of a
   128-line LiDAR with 2048 columns. Build the sidecar again to get the fix.
+- The SDK now depends on `com.unity.collections` 2.5.7. It named 2.5.5, which
+  Unity never published, so Package Manager could not find it unless the Editor
+  supplied its own version of the package.
 
 ## 1.9.7 - 2026-11-02
 
