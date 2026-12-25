@@ -60,7 +60,13 @@ namespace Unity.RerunSDK.Unity
                 MigrateLegacyOutputPath();
                 _resolvedPath = _outputMode == RerunOutputMode.LiveOnly ? string.Empty : ResolvePath();
                 _session = new RerunOutputSession(CreateSessionOptions());
-                _sessionOpen = true;
+                _sessionOpen = IsRecording;
+                if (!_sessionOpen)
+                {
+                    _session.Stop();
+                    ReportOutputProblems();
+                    return;
+                }
                 _generatedLogDiscoveryTimer = 0f;
                 DiscoverGeneratedLogSources();
                 Debug.Log($"[Rerun] Recording started mode={_outputMode}" + PathForLog());
@@ -88,16 +94,19 @@ namespace Unity.RerunSDK.Unity
         /// <summary>
         /// Describes the Viewer for this Manager. A user who asks for the Viewer gets one even without auto-launch.
         /// </summary>
-        internal RerunViewerRequest CreateViewerRequest(bool openedByUser) => new RerunViewerRequest
+        internal RerunViewerRequest CreateViewerRequest(bool openedByUser)
+            => CreateViewerRequest(openedByUser, RerunGrpcEndpoint.Parse(_liveEndpoint));
+
+        private RerunViewerRequest CreateViewerRequest(bool openedByUser, RerunGrpcEndpoint endpoint) => new RerunViewerRequest
         {
-            Endpoint = RerunGrpcEndpoint.Parse(_liveEndpoint),
+            Endpoint = endpoint,
             ExecutablePath = _viewerExecutablePath,
             AutoLaunch = _autoLaunchViewer || openedByUser,
             AllowAttach = _allowAttachToExistingViewer || !_autoLaunchViewer,
             ExpectedServerCertSha256 = _liveExpectedServerCertSha256
         };
 
-        private RerunOutputSessionOptions CreateSessionOptions() => new RerunOutputSessionOptions
+        internal RerunOutputSessionOptions CreateSessionOptions() => new RerunOutputSessionOptions
         {
             OutputMode = _outputMode,
             ApplicationId = string.IsNullOrWhiteSpace(_applicationId) ? "unity_app" : _applicationId,
@@ -118,10 +127,20 @@ namespace Unity.RerunSDK.Unity
             MaximumLiveQueueMessages = Math.Max(1, _maxLiveQueueMessages),
             MaximumLiveQueueBytes = Math.Max(1024L, _maxLiveQueueBytes),
             MaximumLiveMessageBytes = Math.Max(1024L, _maxLiveSingleMessageBytes),
-            PrepareLiveEndpoint = _autoLaunchViewer
-                ? token => new RerunViewerLauncher().EnsureReady(CreateViewerRequest(openedByUser: false), token)
-                : null
+            PrepareLiveEndpoint = _autoLaunchViewer ? CreateViewerPreparation() : null
         };
+
+        private Func<CancellationToken, RerunGrpcEndpoint> CreateViewerPreparation()
+        {
+            // Runs in the background, so it gets copies. The session reports an invalid address and keeps the file.
+            var address = _liveEndpoint;
+            var request = CreateViewerRequest(openedByUser: false, endpoint: default);
+            return token =>
+            {
+                request.Endpoint = RerunGrpcEndpoint.Parse(address);
+                return new RerunViewerLauncher().EnsureReady(request, token);
+            };
+        }
 
         private string PathForLog() => string.IsNullOrEmpty(_resolvedPath) ? string.Empty : $" -> {_resolvedPath}";
 

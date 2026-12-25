@@ -96,7 +96,7 @@ namespace Unity.RerunSDK.Unity
         private string _liveAuthToken = "";
 
         private readonly RerunTimelineClock _timelines = new RerunTimelineClock();
-        private RerunOutputSession _session;
+        private volatile RerunOutputSession _session;
         [System.NonSerialized] private bool _sessionOpen;
         private bool _startedOnce;
         private bool _playing;
@@ -118,7 +118,17 @@ namespace Unity.RerunSDK.Unity
         private bool _warnedPoints3DRadiusLengthMismatch;
 
         /// <summary>True while at least one output accepts data.</summary>
-        public bool IsRecording => _session != null && _session.IsRunning;
+        public bool IsRecording => RunningSession != null;
+
+        /// <summary>The session that accepts data, or null. Read it once per call: rows may be logged from any thread.</summary>
+        private RerunOutputSession RunningSession
+        {
+            get
+            {
+                var session = _session;
+                return session != null && session.IsRunning ? session : null;
+            }
+        }
 
         public RerunLiveState LiveState => GetTransportStatsSnapshot().LiveState;
 
@@ -129,10 +139,11 @@ namespace Unity.RerunSDK.Unity
         {
             get
             {
-                if (_session == null) return _startError;
-                var file = _session.Diagnostics.LastError;
-                var live = _session.LiveDiagnostics.LastError;
-                return _session.OutputMode == RerunOutputMode.LiveOnly
+                var session = _session;
+                if (session == null) return _startError;
+                var file = session.Diagnostics.LastError;
+                var live = session.LiveDiagnostics.LastError;
+                return session.OutputMode == RerunOutputMode.LiveOnly
                     ? (live.Length > 0 ? live : file)
                     : (file.Length > 0 ? file : live);
             }
