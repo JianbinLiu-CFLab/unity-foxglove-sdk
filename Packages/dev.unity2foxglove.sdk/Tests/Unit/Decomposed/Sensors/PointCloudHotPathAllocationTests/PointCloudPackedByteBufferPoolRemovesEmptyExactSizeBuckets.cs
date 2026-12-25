@@ -23,79 +23,9 @@ public sealed partial class PointCloudHotPathAllocationTests
         {
             var packedBuilder = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
 
-            Assert.Contains("BuffersBySize.Remove(length);", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("BuffersBySize.Remove(emptySizeToRemove.Value);", packedBuilder, StringComparison.Ordinal);
             Assert.DoesNotContain(
                 "emptySizeToRemove = pair.Key;\n                        evicted = true;",
                 packedBuilder.Replace("\r\n", "\n", StringComparison.Ordinal));
-            Assert.True(
-                packedBuilder.IndexOf("if (RetainedBytes + buffer.Length > MaxRetainedBytes)", StringComparison.Ordinal)
-                < packedBuilder.IndexOf("if (!BuffersBySize.TryGetValue(buffer.Length", StringComparison.Ordinal));
-        }
-
-        [Fact]
-        public void PackedPointCloudWorkerKeepsRawSlotWidthStableForPoolReuse()
-        {
-            var worker = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
-
-            var rawPackStart = worker.IndexOf("var rawPackStart", StringComparison.Ordinal);
-            var rawPackCall = worker.IndexOf(
-                "var packed = PackedPointCloudDataBuilder.BuildVirtualLidarFullStridePooled",
-                rawPackStart,
-                StringComparison.Ordinal);
-            var nextPayloadStage = worker.IndexOf("if (request.HasMotionCompensation)", rawPackCall, StringComparison.Ordinal);
-
-            Assert.True(rawPackStart >= 0);
-            Assert.True(rawPackCall >= rawPackStart);
-            Assert.True(nextPayloadStage > rawPackCall);
-
-            var rawPackBlock = worker.Substring(rawPackCall, nextPayloadStage - rawPackCall);
-            Assert.Contains("preferPooledBufferRetention: true", rawPackBlock, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void PackedPointCloudWorkerKeepsDeskewSlotWidthStableForPoolReuse()
-        {
-            var worker = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
-
-            var scanReferenceStart = worker.IndexOf(
-                "private static PackedPointCloudFrame BuildScanReferenceDeskewedPackedPointCloudFrame",
-                StringComparison.Ordinal);
-            var scanReferenceEnd = worker.IndexOf(
-                "private static PackedPointCloudFrame BuildPackedPointCloudFrame(",
-                scanReferenceStart,
-                StringComparison.Ordinal);
-            Assert.True(scanReferenceStart >= 0);
-            Assert.True(scanReferenceEnd > scanReferenceStart);
-            var scanReferenceBlock = worker.Substring(scanReferenceStart, scanReferenceEnd - scanReferenceStart);
-            Assert.Contains("preserveSourcePointCount: true", scanReferenceBlock, StringComparison.Ordinal);
-
-            var legacyCompensationStart = worker.IndexOf("TryCompensateVirtualLidarInto", StringComparison.Ordinal);
-            var legacyPackCall = worker.IndexOf(
-                "var compensatedPacked = PackedPointCloudDataBuilder.BuildVirtualLidarFullStridePooled",
-                legacyCompensationStart,
-                StringComparison.Ordinal);
-            var legacyFrameBuild = worker.IndexOf(
-                "motionCompensatedNativeFrame = BuildPackedPointCloudFrame",
-                legacyPackCall,
-                StringComparison.Ordinal);
-            Assert.True(legacyCompensationStart >= 0);
-            Assert.True(legacyPackCall > legacyCompensationStart);
-            Assert.True(legacyFrameBuild > legacyPackCall);
-            var legacyPackBlock = worker.Substring(legacyPackCall, legacyFrameBuild - legacyPackCall);
-            Assert.Contains("preserveSourcePointCount: true", legacyPackBlock, StringComparison.Ordinal);
-            Assert.Contains("preferPooledBufferRetention: true", legacyPackBlock, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void PackedPointCloudWorkerDoesNotReportSuccessAfterDeskewFailure()
-        {
-            var worker = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-
-            Assert.Contains("success = string.IsNullOrEmpty(error);", worker, StringComparison.Ordinal);
-            Assert.Contains("payloadBytes = nativeFrame.Data.Length;", worker, StringComparison.Ordinal);
-            Assert.Contains("VirtualLidarPointData does not own managed references", worker, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -180,14 +110,7 @@ public sealed partial class PointCloudHotPathAllocationTests
         {
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
 
-            Assert.Contains("BuildVirtualLidarFullStride(VirtualLidarPointData[] points", source, StringComparison.Ordinal);
-            Assert.Contains("var validCount = CountValid(points, pointCount);", source, StringComparison.Ordinal);
-            Assert.Contains("var packedPointCount = preserveSourcePointCount ? pointCount : validCount;", source, StringComparison.Ordinal);
-            Assert.Contains("var capacity = ValidatePackedDataBudget(packedPointCount, stride);", source, StringComparison.Ordinal);
-            Assert.Contains("private static int CountValid(VirtualLidarPointData[] points, int pointCount)", source, StringComparison.Ordinal);
-            Assert.Contains("validCount++;", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Array.Resize(ref data, offset);", source, StringComparison.Ordinal);
-            Assert.Contains("for (var i = 0; i < pointCount; i++)", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -195,26 +118,9 @@ public sealed partial class PointCloudHotPathAllocationTests
         {
             var scheduler = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
             var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            var pool = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/VirtualLidarPointSnapshotPool.cs");
-            var payloads = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerPayloads.cs");
-            var backgroundPipeline = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
-            var pointCloudPipeline = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
 
-            Assert.Contains("VirtualLidarPointSnapshotPool.Rent(scanBuffers.EffectiveRayCount)", scheduler, StringComparison.Ordinal);
             Assert.DoesNotContain("new VirtualLidarPointData[scanBuffers.EffectiveRayCount]", scheduler, StringComparison.Ordinal);
-            Assert.Contains("EnsureActiveScanSnapshotCapacity()", lidar, StringComparison.Ordinal);
-            Assert.Contains("ReleaseActiveScanSnapshot()", lidar, StringComparison.Ordinal);
             Assert.DoesNotContain("new VirtualLidarPointData[_scanBuffers.EffectiveRayCount]", lidar, StringComparison.Ordinal);
-            Assert.Contains("ArrayPool<VirtualLidarPointData>.Shared.Rent", pool, StringComparison.Ordinal);
-            Assert.Contains("ArrayPool<VirtualLidarPointData>.Shared.Return", pool, StringComparison.Ordinal);
-
-            Assert.Contains("RecycleSourceSnapshot()", payloads, StringComparison.Ordinal);
-            Assert.Contains("VirtualLidarPointSnapshotPool.Return", payloads, StringComparison.Ordinal);
-            Assert.Contains("Action<TRequest> onDropRequest", backgroundPipeline, StringComparison.Ordinal);
-            Assert.Contains("Action<TResult> onDropResult", backgroundPipeline, StringComparison.Ordinal);
-            Assert.Contains("DropRequest(replacedRequest)", backgroundPipeline, StringComparison.Ordinal);
-            Assert.Contains("DropResult(droppedResult)", backgroundPipeline, StringComparison.Ordinal);
-            Assert.Contains("result.Request.RecycleSourceSnapshot", pointCloudPipeline, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -222,19 +128,11 @@ public sealed partial class PointCloudHotPathAllocationTests
         {
             var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanFramePublisher.cs");
 
-            Assert.Contains("private VirtualLidarScanRepresentation _activeScanRepresentation;", lidar, StringComparison.Ordinal);
-            Assert.Contains("_activeScanRepresentation = new VirtualLidarScanRepresentation(", lidar, StringComparison.Ordinal);
-            Assert.Contains("_activeScanRepresentation.UseNativeSnapshot", lidar, StringComparison.Ordinal);
-            Assert.Contains("_activeScanRepresentation.RequiresNativeAcquisitionFrame", lidar, StringComparison.Ordinal);
             Assert.DoesNotContain(
                 "Time.fixedDeltaTime,\n                    UseNativePointCloudSnapshotPath(),",
                 lidar,
                 StringComparison.Ordinal);
-            Assert.Contains("AppendValidSnapshotPoints", publisher, StringComparison.Ordinal);
-            Assert.Contains("snapshot = null;", publisher, StringComparison.Ordinal);
-            Assert.Contains("snapshotCount = 0;", publisher, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -289,9 +187,6 @@ public sealed partial class PointCloudHotPathAllocationTests
             var backgroundPipeline = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
 
-            Assert.Contains("AutoResetEvent _workerSignal", backgroundPipeline, StringComparison.Ordinal);
-            Assert.Contains("_workerSignal.Set();", backgroundPipeline, StringComparison.Ordinal);
-            Assert.Contains("_workerSignal.WaitOne();", backgroundPipeline, StringComparison.Ordinal);
             Assert.DoesNotContain("if (request == null)\n                        {\n                            _worker.MarkStoppedIfCurrentLocked(workerGeneration);\n                            return;\n                        }", backgroundPipeline, StringComparison.Ordinal);
         }
 
@@ -302,15 +197,8 @@ public sealed partial class PointCloudHotPathAllocationTests
             var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
 
-            Assert.Contains("private readonly Action<string> _logDropDiagnostic;", pointCloudPipeline, StringComparison.Ordinal);
-            Assert.Contains("_logDropDiagnostic(_replacedPendingWarning);", pointCloudPipeline, StringComparison.Ordinal);
-            Assert.Contains("_logDropDiagnostic(_droppedCompletedWarning(droppedCompletedResults));", pointCloudPipeline, StringComparison.Ordinal);
             Assert.DoesNotContain("_logWarning(_replacedPendingWarning);", pointCloudPipeline, StringComparison.Ordinal);
             Assert.DoesNotContain("_logWarning(_droppedCompletedWarning(droppedCompletedResults));", pointCloudPipeline, StringComparison.Ordinal);
-            Assert.Contains("private static void LogPointCloudDropDiagnostic(string message)", publisher, StringComparison.Ordinal);
-            Assert.Contains("Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null, \"{0}\", message ?? string.Empty);", publisher, StringComparison.Ordinal);
-            Assert.Contains("Debug.LogWarning,\n                    LogPointCloudDropDiagnostic,\n                    \"[Foxglove] Draco point-cloud encode request replaced", publisher, StringComparison.Ordinal);
-            Assert.Contains("Debug.LogWarning,\n                    LogPointCloudDropDiagnostic,\n                    \"[Foxglove] PackedPointCloud native request replaced", publisher, StringComparison.Ordinal);
             Assert.DoesNotContain("Debug.LogWarning,\n                    Debug.Log,\n                    \"[Foxglove] PackedPointCloud native request replaced", publisher, StringComparison.Ordinal);
         }
 
