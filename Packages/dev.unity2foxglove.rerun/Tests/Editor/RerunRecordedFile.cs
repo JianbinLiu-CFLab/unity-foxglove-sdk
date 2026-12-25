@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using Apache.Arrow;
 using Apache.Arrow.Ipc;
+using Apache.Arrow.Types;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.IO.Rrd;
@@ -22,32 +23,47 @@ namespace Unity.RerunSDK.Editor.Tests
     internal sealed class RerunRecordedRow
     {
         private readonly RecordBatch _batch;
+        private readonly int _row;
 
-        private RerunRecordedRow(RecordBatch batch, bool isStatic)
+        private RerunRecordedRow(RecordBatch batch, int row, bool isStatic)
         {
             _batch = batch;
+            _row = row;
             IsStatic = isStatic;
         }
 
         internal bool IsStatic { get; }
         internal string Path => _batch.Schema.Metadata["rerun:entity_path"];
-        internal long SourceTime => ((TimestampArray)_batch.Column("source_time")).Values[0];
+        internal long SourceTime => ((TimestampArray)_batch.Column("source_time")).Values[_row];
 
         internal bool HasColumn(string name) => _batch.Schema.FieldsList.Any(field => field.Name == name);
 
-        internal int CountOf(string column) => ((ListArray)_batch.Column(column)).GetValueLength(0);
+        internal int CountOf(string column) => ((ListArray)_batch.Column(column)).GetValueLength(_row);
 
-        internal bool FlagOf(string column) => ((BooleanArray)((ListArray)_batch.Column(column)).Values).GetValue(0).Value;
+        internal bool FlagOf(string column) => ((BooleanArray)ItemsOf(column)).GetValue(0).Value;
 
-        internal double NumberOf(string column) => ((DoubleArray)((ListArray)_batch.Column(column)).Values).GetValue(0).Value;
+        internal double NumberOf(string column) => ((DoubleArray)ItemsOf(column)).GetValue(0).Value;
 
-        internal string TextOf(string column) => ((StringArray)((ListArray)_batch.Column(column)).Values).GetString(0);
+        internal string TextOf(string column) => ((StringArray)ItemsOf(column)).GetString(0);
 
         internal float[] VectorOf(string column)
-            => ((FloatArray)((FixedSizeListArray)((ListArray)_batch.Column(column)).Values).Values).Values.ToArray();
+            => ((FloatArray)TuplesOf(column, out var start, out var length)).Values.Slice(start, length).ToArray();
 
         internal byte[] AxesOf(string column)
-            => ((UInt8Array)((FixedSizeListArray)((ListArray)_batch.Column(column)).Values).Values).Values.ToArray();
+            => ((UInt8Array)TuplesOf(column, out var start, out var length)).Values.Slice(start, length).ToArray();
+
+        private IArrowArray ItemsOf(string column) => ((ListArray)_batch.Column(column)).GetSlicedValues(_row);
+
+        /// Returns the numbers of all rows, and the part that belongs to this row.
+        private IArrowArray TuplesOf(string column, out int start, out int length)
+        {
+            var list = (ListArray)_batch.Column(column);
+            var tuples = (FixedSizeListArray)list.Values;
+            var size = ((FixedSizeListType)tuples.Data.DataType).ListSize;
+            start = list.ValueOffsets[_row] * size;
+            length = list.GetValueLength(_row) * size;
+            return tuples.Values;
+        }
 
         internal static List<RerunRecordedRow> RowsIn(string file)
         {
@@ -62,7 +78,9 @@ namespace Unity.RerunSDK.Editor.Tests
                 if (kind != RrdConstants.MsgKindArrowMsg) continue;
                 var arrow = Log.ArrowMsg.Parser.ParseFrom(payload);
                 using var reader = new ArrowStreamReader(new MemoryStream(arrow.Payload.ToByteArray()));
-                rows.Add(new RerunRecordedRow(reader.ReadNextRecordBatch(), arrow.IsStatic));
+                var batch = reader.ReadNextRecordBatch();
+                for (var row = 0; row < batch.Length; row++)
+                    rows.Add(new RerunRecordedRow(batch, row, arrow.IsStatic));
             }
         }
     }

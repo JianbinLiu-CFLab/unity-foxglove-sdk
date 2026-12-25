@@ -58,7 +58,7 @@ public sealed partial class RerunOutputSessionTests
 
             var inspection = RrdInspector.InspectFile(path);
             Assert.True(inspection.SawStreamFooter);
-            Assert.Equal(100, inspection.ArrowMsgCount);
+            Assert.Equal(100, inspection.RowCount);
             Assert.True(inspection.IsReleaseEvidenceAccepted);
         }
         finally

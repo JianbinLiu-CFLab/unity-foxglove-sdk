@@ -44,6 +44,9 @@ namespace Unity.RerunSDK.Encoding
         /// Manifest metadata for ArrowMsg chunks, filled by the encoder side.
         public RrdManifestChunkInfo? ManifestChunkInfo { get; }
 
+        /// A small row that the file thread encodes later. RrdPayload is empty then.
+        public RerunRow? Row { get; }
+
         /// <summary>
         /// Total retained byte count across both payload buffers.
         /// </summary>
@@ -56,7 +59,8 @@ namespace Unity.RerunSDK.Encoding
             byte[] grpcLogMsgBytes,
             bool isStoreInfo,
             bool isStatic,
-            RrdManifestChunkInfo? manifestChunkInfo = null)
+            RrdManifestChunkInfo? manifestChunkInfo = null,
+            RerunRow? row = null)
         {
             RrdKind = rrdKind;
             RrdPayload = rrdPayload;
@@ -64,6 +68,7 @@ namespace Unity.RerunSDK.Encoding
             IsStoreInfo = isStoreInfo;
             IsStatic = isStatic;
             ManifestChunkInfo = manifestChunkInfo;
+            Row = row;
         }
 
         /// <summary>

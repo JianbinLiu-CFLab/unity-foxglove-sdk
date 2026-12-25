@@ -11,6 +11,9 @@ using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
 using Unity.RerunSDK.IO.Rrd;
 using Unity.RerunSDK.Util;
+using System.Linq;
+using Apache.Arrow;
+using Apache.Arrow.Ipc;
 using Xunit;
 using RerunLogMsg = Rerun.LogMsg.V1Alpha1;
 /// <summary>
@@ -36,7 +39,7 @@ public class RrdFooterTests
         Assert.True(footer.Length > 0);
 
         var footerPayload = new byte[footer.Length];
-        Array.Copy(bytes, (long)footer.Start, footerPayload, 0, footerPayload.Length);
+        System.Array.Copy(bytes, (long)footer.Start, footerPayload, 0, footerPayload.Length);
         Assert.Equal(footer.Crc, XxHash32.Compute(footerPayload, StreamFooterCrcSeed));
 
         var endHeaderOffset = (long)footer.Start - RrdConstants.MessageHeaderSize;
@@ -60,6 +63,33 @@ public class RrdFooterTests
         var footer = ReadStreamFooter(bytes);
         Assert.True(footer.Start > StreamHeaderSize);
         Assert.True(footer.Length > 0);
+    }
+
+    [Fact]
+    public void FooterHasTheFirstAndLastTime()
+    {
+        var encoder = new ManagedRerunEncoder(RerunRecordingCompression.None, RerunPayloadTargets.Rrd, keepSmallRows: true);
+        var rows = new long[] { 7, 3, 5 }.Select(frame => encoder.EncodeScalarMessage(
+            "rec", "app", "a", frame, new[] { new RerunTimelineEntry("frame", frame, RerunTimelineKind.Sequence) }).Row!);
+        using var file = new MemoryStream();
+        var backend = new RrdRerunBackend(new RrdWriter(file));
+        backend.Initialize(new RerunRuntime("app", backend));
+        backend.Write(encoder.EncodeSetStoreInfoMessage("rec", "app"));
+        backend.Write(encoder.EncodeRows(rows.ToList()));
+        backend.Shutdown();
+
+        var place = ReadStreamFooter(file.ToArray());
+        var manifest = RerunLogMsg.RrdFooter.Parser.ParseFrom(
+            file.ToArray(), (int)place.Start, (int)place.Length).Manifests.Single();
+        using var reader = new ArrowStreamReader(new MemoryStream(manifest.Data.Payload.ToByteArray()));
+        using var index = reader.ReadNextRecordBatch();
+        Assert.Equal(1, index.Length);
+        Assert.Equal(3ul, ((UInt64Array)index.Column("chunk_num_rows")).GetValue(0));
+        foreach (var column in new[] { "frame", "frame:Scalars:scalars" })
+        {
+            Assert.Equal(3, ((Int64Array)index.Column(column + ":start")).GetValue(0));
+            Assert.Equal(7, ((Int64Array)index.Column(column + ":end")).GetValue(0));
+        }
     }
 
     private static byte[] WriteScalarRrd(bool callFlushBeforeShutdown)
