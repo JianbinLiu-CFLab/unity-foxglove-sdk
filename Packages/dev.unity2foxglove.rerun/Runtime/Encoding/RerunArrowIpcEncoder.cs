@@ -235,8 +235,8 @@ namespace Unity.RerunSDK.Encoding
                 CreateFloatVectorComponentColumn(pinhole.Width, pinhole.Height),
                 CreateByteVectorComponentColumn(
                     RerunPinhole.CameraXyzRight,
-                    RerunPinhole.CameraXyzDown,
-                    RerunPinhole.CameraXyzForward),
+                    RerunPinhole.CameraXyzUp,
+                    RerunPinhole.CameraXyzBack),
                 CreateFloatComponentColumn(pinhole.ImagePlaneDistance),
                 CreateUInt32ComponentColumn(pinhole.ColorRgba),
                 CreateFloatComponentColumn(pinhole.LineWidth),

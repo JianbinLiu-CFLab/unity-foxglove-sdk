@@ -82,6 +82,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   not affected.
 - Object names with spaces, punctuation or letters outside of English appeared as numbers in the
   Viewer. `Demo Points` was `Demo32Points`. Their entity paths change in new recordings.
+- The camera frustum and its image pointed backwards in the 3D view of the Viewer.
 
 ## 0.4.0 - 2026-05-17
 

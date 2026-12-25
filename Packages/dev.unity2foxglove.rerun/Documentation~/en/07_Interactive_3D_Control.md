@@ -68,7 +68,7 @@ For Inspector-driven smoke tests, add `RerunPoints3DPublisher` to a GameObject. 
 
 ## Sensor Typed Publishers
 
-For camera metadata, add `RerunPinholeCameraPublisher` to the same camera used by `RerunCameraImagePublisher`. Both use the path of the camera object by default, so the Rerun Viewer draws the image into the camera frustum. If you set one entity path yourself, set the other one too. The pinhole camera space uses Rerun `RDF` (`[3, 2, 5]`: right, down, forward), while the world entity remains `RIGHT_HAND_Y_UP` (`[3, 1, 6]`).
+For camera metadata, add `RerunPinholeCameraPublisher` to the same camera used by `RerunCameraImagePublisher`. Both use the path of the camera object by default, so the Rerun Viewer draws the image into the camera frustum. If you set one entity path yourself, set the other one too. The pinhole camera space has the same axes as the world entity: `[3, 1, 6]` (right, up, back).
 
 For point-cloud data, use `RerunPointCloudPublisher.PublishPoints(...)` or `SetFrame(...)` from code, or assign Transform sources in the Inspector for smoke testing. For scan data, use `RerunLaserScanPublisher.PublishRanges(...)` or `SetRanges(...)`; samples outside the configured range window are skipped before publishing.
 

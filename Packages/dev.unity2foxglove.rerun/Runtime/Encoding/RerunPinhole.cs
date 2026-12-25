@@ -18,13 +18,13 @@ namespace Unity.RerunSDK.Encoding
         /// </summary>
         public const byte CameraXyzRight = 3;
         /// <summary>
-        /// Rerun ViewCoordinates code for the camera-space down axis.
+        /// Rerun ViewCoordinates code for the camera-space up axis.
         /// </summary>
-        public const byte CameraXyzDown = 2;
+        public const byte CameraXyzUp = 1;
         /// <summary>
-        /// Rerun ViewCoordinates code for the camera-space forward axis.
+        /// Rerun ViewCoordinates code for the camera-space back axis.
         /// </summary>
-        public const byte CameraXyzForward = 5;
+        public const byte CameraXyzBack = 6;
 
         public RerunPinhole(
             int width,

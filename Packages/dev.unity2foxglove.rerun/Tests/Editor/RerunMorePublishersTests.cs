@@ -108,6 +108,58 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void PinholeMatchesTheUnityCamera()
+        {
+            _part.SetParent(null);
+            _part.localScale = Vector3.one;
+            try
+            {
+                var camera = _part.gameObject.AddComponent<Camera>();
+                camera.aspect = 2;
+                var pinhole = PublisherAt<RerunPinholeCameraPublisher>(_part);
+                pinhole.TargetCamera = camera;
+                var settings = new SerializedObject(pinhole);
+                settings.FindProperty("_width").intValue = 800;
+                settings.FindProperty("_height").intValue = 400;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                pinhole.PublishOnce();
+                var seen = _part.TransformPoint(new Vector3(1, -0.5f, 5));
+                var row = FinishMoreRows().Single(r => r.HasColumn("Pinhole:image_from_camera"));
+
+                var pose = RerunRecordedPoses.In(_moreRecorder.ResolvedOutputPath)[row.Path];
+                var pixel = PixelOf(pose.inverse.MultiplyPoint3x4(RerunCoordinateConverter.ToRerunPosition(seen)), row);
+                var expected = camera.WorldToViewportPoint(seen);
+                Assert.AreEqual(5, pixel.z, 1e-3f, "distance in front of the camera");
+                Assert.AreEqual(expected.x * 800, pixel.x, 0.1f);
+                Assert.AreEqual((1 - expected.y) * 400, pixel.y, 0.1f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(_part.gameObject);
+            }
+        }
+
+        /// Projects a point of the camera space like the Viewer: x right, y down, z forward, then the intrinsics.
+        private static Vector3 PixelOf(Vector3 point, RerunRecordedRow pinhole)
+        {
+            const int up = 1, down = 2, right = 3, left = 4, forward = 5, back = 6;
+            var axes = pinhole.AxesOf("Pinhole:camera_xyz");
+            float Along(int axis, int opposite)
+            {
+                var sum = 0f;
+                for (var i = 0; i < 3; i++)
+                    sum += axes[i] == axis ? point[i] : axes[i] == opposite ? -point[i] : 0f;
+                return sum;
+            }
+            var k = pinhole.VectorOf("Pinhole:image_from_camera");
+            var depth = Along(forward, back);
+            return new Vector3(
+                k[0] * Along(right, left) / depth + k[6],
+                k[4] * Along(down, up) / depth + k[7],
+                depth);
+        }
+
+        [Test]
         public void ImageAndPinholeShareTheirPath()
         {
             var camera = _part.gameObject.AddComponent<Camera>();

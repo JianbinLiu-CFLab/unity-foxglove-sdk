@@ -119,7 +119,7 @@ Publishes Rerun `Pinhole` camera metadata, optionally with the camera pose on th
 | Line Width | Wireframe radius used by Rerun `Radius` |
 | Publish Camera Pose | Also publish `Transform3D` on the camera entity, unless a `RerunTransformPublisher` already does |
 
-The camera space uses Rerun `RDF` (`[3, 2, 5]`: right, down, forward). This intentionally differs from the world entity's `RIGHT_HAND_Y_UP` (`[3, 1, 6]`). The first implementation derives `fx` and `fy` from Unity's vertical FOV and assumes `fx == fy`, which is suitable for visualization but not calibrated camera intrinsics.
+The camera space has the same axes as the world entity: `[3, 1, 6]` (right, up, back). It matches the camera pose, so the frustum looks where the camera looks. The first implementation derives `fx` and `fy` from Unity's vertical FOV and assumes `fx == fy`, which is suitable for visualization but not calibrated camera intrinsics.
 
 ## RerunPointCloudPublisher
 

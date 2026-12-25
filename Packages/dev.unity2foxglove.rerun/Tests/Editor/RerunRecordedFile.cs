@@ -46,6 +46,9 @@ namespace Unity.RerunSDK.Editor.Tests
         internal float[] VectorOf(string column)
             => ((FloatArray)((FixedSizeListArray)((ListArray)_batch.Column(column)).Values).Values).Values.ToArray();
 
+        internal byte[] AxesOf(string column)
+            => ((UInt8Array)((FixedSizeListArray)((ListArray)_batch.Column(column)).Values).Values).Values.ToArray();
+
         internal static List<RerunRecordedRow> RowsIn(string file)
         {
             var rows = new List<RerunRecordedRow>();
