@@ -76,6 +76,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   projects that also contained the Foxglove SDK. The two packages can no longer
   share a project.
 
+### Fixed
+
+- Recordings of IL2CPP builds stopped after the first row, without an error. The Editor was
+  not affected.
+
 ## 0.4.0 - 2026-05-17
 
 ### Added
