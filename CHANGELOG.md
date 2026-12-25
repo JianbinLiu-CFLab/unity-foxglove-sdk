@@ -52,8 +52,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   clouds and images cost Unity less frame rate. `Publish` still copies data that
   comes from other code.
 - The ROS2 Bridge sidecar decodes each message once instead of three times and holds
-  fewer copies of it, so large messages pass faster. Build the sidecar again to get
-  the change.
+  fewer copies of it. A message of several MiB passes a few milliseconds faster and
+  needs less memory. Build the sidecar again to get the change.
 
 ### Fixed
 
