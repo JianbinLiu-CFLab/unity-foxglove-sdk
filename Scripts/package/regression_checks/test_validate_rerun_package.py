@@ -85,6 +85,26 @@ class ValidateRerunPackageTests(unittest.TestCase):
                     validator._check_exclusivity(results, {"unity2foxgloveConflicts": declared})
                 self.assertEqual(accepted, results[-1][1])
 
+    def test_stale_source_generator_is_rejected_until_updated(self) -> None:
+        """Unity loads the checked-in DLL, so it must equal a fresh build of its sources."""
+        validator = load_validator()
+        with tempfile.TemporaryDirectory() as temporary:
+            checked_in = Path(temporary) / "RerunLogSourceGenerator.dll"
+            checked_in.write_bytes(b"old")
+
+            def build(command: list[str], **_options: object) -> None:
+                """Write the fresh generator where the real build would."""
+                (Path(command[command.index("-o") + 1]) / checked_in.name).write_bytes(b"new")
+
+            with mock.patch.object(validator, "GENERATOR", checked_in), \
+                    mock.patch.object(validator.subprocess, "run", side_effect=build), \
+                    mock.patch("builtins.print"):
+                self.assertEqual(1, validator.main(["--generator", "check"]))
+                self.assertEqual(b"old", checked_in.read_bytes())
+                self.assertEqual(0, validator.main(["--generator", "update"]))
+                self.assertEqual(b"new", checked_in.read_bytes())
+                self.assertEqual(0, validator.main(["--generator", "check"]))
+
     def test_cross_references_are_reported(self) -> None:
         """References in either direction are found by name, GUID, and package dependency."""
         validator = load_validator()

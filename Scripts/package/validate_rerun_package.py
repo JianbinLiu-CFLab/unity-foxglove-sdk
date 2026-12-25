@@ -6,14 +6,20 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.rerun"
 PACKAGE_VERSION = "0.4.0"
 FOXGLOVE_PACKAGE = "dev.unity2foxglove.sdk"
+GENERATOR_PROJECT = PACKAGE / "Editor/SourceGenerators/RerunLogSourceGenerator.csproj"
+GENERATOR = PACKAGE / "Editor/SourceGenerators/analyzers/dotnet/cs/RerunLogSourceGenerator.dll"
 GUID_RE = re.compile(r"(?m)^guid:\s*([0-9a-f]{32})\s*$")
 FILE_FORMAT_RE = re.compile(r"(?m)^fileFormatVersion:\s*2\s*$")
 FOLDER_ASSET_RE = re.compile(r"(?m)^folderAsset:\s*yes\s*$")
@@ -182,8 +188,31 @@ def validate() -> list[tuple[str, bool, str]]:
     return results
 
 
-def main() -> int:
+def check_generator(update: bool) -> int:
+    """Compare the source generator that Unity loads with a fresh Release build, or replace it."""
+    with tempfile.TemporaryDirectory() as output:
+        subprocess.run(
+            ["dotnet", "build", str(GENERATOR_PROJECT), "-c", "Release", "--no-incremental", "-o", output, "-v:minimal"],
+            cwd=ROOT, check=True)
+        built = Path(output) / GENERATOR.name
+        if update:
+            shutil.copyfile(built, GENERATOR)
+        current = built.read_bytes() == GENERATOR.read_bytes()
+    print(f"[{'PASS' if current else 'FAIL'}] source generator matches its sources: {GENERATOR}")
+    if not current:
+        print("       Run: python -B Scripts/package/validate_rerun_package.py --generator update")
+    return 0 if current else 1
+
+
+def main(argv: list[str] | None = None) -> int:
     """Print validation results and return a process status."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--generator", choices=("check", "update"),
+        help="build the RerunLog source generator and compare it with, or copy it over, the checked-in DLL")
+    args = parser.parse_args(argv)
+    if args.generator:
+        return check_generator(args.generator == "update")
     results = validate()
     for name, ok, detail in results:
         print(f"[{'PASS' if ok else 'FAIL'}] {name}: {detail}")

@@ -10,12 +10,15 @@ Run from the repository root:
 
 ```powershell
 python -B Scripts/package/validate_rerun_package.py
+python -B Scripts/package/validate_rerun_package.py --generator check
 dotnet test Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj
 python -B Scripts/release/run_rerun_integration_validation.py --modes rerun-only --il2cpp all --output build/rerun-integration
 git diff --check
 ```
 
-The third command needs Unity 6000.3.14f1 with Windows IL2CPP support, and the Rerun CLI. It creates a new Unity project that contains only this package, runs the EditMode tests, builds a Player and verifies the file that the Player recorded.
+The second command builds the `[RerunLog]` source generator and compares it with the DLL that Unity loads. If you changed the generator, run it with `--generator update` and commit the new DLL.
+
+The integration command needs Unity 6000.3.14f1 with Windows IL2CPP support, and the Rerun CLI. It creates a new Unity project that contains only this package, runs the EditMode tests, builds a Player and verifies the file that the Player recorded. Then it adds the Foxglove SDK, checks that Unity reports only the package conflict, removes the SDK and checks that the project compiles again.
 
 Expected pass signals:
 

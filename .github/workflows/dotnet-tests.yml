@@ -892,6 +892,10 @@ jobs:
         if: always()
         run: python Scripts/package/validate_source_generator_dll.py
 
+      - name: Validate Rerun source generator DLL freshness
+        if: always()
+        run: python -B Scripts/package/validate_rerun_package.py --generator check
+
       - name: Restore runtime test project
         run: dotnet restore Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj
 
