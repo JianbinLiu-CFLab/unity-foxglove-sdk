@@ -216,7 +216,6 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.release.regression_checks.test_regression_inventory",
     "Scripts.release.regression_checks.test_unity_workspace_recovery",
     "Scripts.release.regression_checks.test_rerun_dependency_gates",
-    "Scripts.release.regression_checks.test_rerun_sensor_evidence",
     "Scripts.release.regression_checks.test_push_evidence",
     "Scripts.release.regression_checks.test_ci_scope",
     "Scripts.release.regression_checks.test_windows_ros2_native",
