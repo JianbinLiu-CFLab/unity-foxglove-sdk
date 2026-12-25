@@ -3478,7 +3478,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2BridgeSampleSidecarAndReleaseGateContractsTests.cs",
-          "sha256": "73b4fb7c6d1b144eaadde5363cbe0984826f2d0fdbb09dd9b12a39ce2d2bd2c1",
+          "sha256": "1a856916fd9fd53404cd5ddbe998b21188736083ef4aa0edad83db86790715c0",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BridgeSampleSidecarAndReleaseGateContractsTests.Ros2BridgeSampleSceneLayoutAndLaunchKitContractsHold",
           "lane": "sdk-xunit"
         }
@@ -6676,7 +6676,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2BridgeSampleSidecarAndReleaseGateContractsTests.cs",
-          "sha256": "73b4fb7c6d1b144eaadde5363cbe0984826f2d0fdbb09dd9b12a39ce2d2bd2c1",
+          "sha256": "1a856916fd9fd53404cd5ddbe998b21188736083ef4aa0edad83db86790715c0",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BridgeSampleSidecarAndReleaseGateContractsTests.Ros2BridgeSampleSceneLayoutAndLaunchKitContractsHold",
           "lane": "sdk-xunit"
         }
@@ -7298,7 +7298,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2BridgeSampleSidecarAndReleaseGateContractsTests.cs",
-          "sha256": "73b4fb7c6d1b144eaadde5363cbe0984826f2d0fdbb09dd9b12a39ce2d2bd2c1",
+          "sha256": "1a856916fd9fd53404cd5ddbe998b21188736083ef4aa0edad83db86790715c0",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BridgeSampleSidecarAndReleaseGateContractsTests.Ros2BridgeSampleSceneLayoutAndLaunchKitContractsHold",
           "lane": "sdk-xunit"
         }
@@ -11874,7 +11874,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2BridgeSampleSidecarAndReleaseGateContractsTests.cs",
-          "sha256": "73b4fb7c6d1b144eaadde5363cbe0984826f2d0fdbb09dd9b12a39ce2d2bd2c1",
+          "sha256": "1a856916fd9fd53404cd5ddbe998b21188736083ef4aa0edad83db86790715c0",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BridgeSampleSidecarAndReleaseGateContractsTests.ReleaseGateEvidenceAndCliWiringContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13721,7 +13721,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2BridgeSampleSidecarAndReleaseGateContractsTests.cs",
-          "sha256": "73b4fb7c6d1b144eaadde5363cbe0984826f2d0fdbb09dd9b12a39ce2d2bd2c1",
+          "sha256": "1a856916fd9fd53404cd5ddbe998b21188736083ef4aa0edad83db86790715c0",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BridgeSampleSidecarAndReleaseGateContractsTests.ReleaseGateEvidenceAndCliWiringContractsHold",
           "lane": "sdk-xunit"
         }
