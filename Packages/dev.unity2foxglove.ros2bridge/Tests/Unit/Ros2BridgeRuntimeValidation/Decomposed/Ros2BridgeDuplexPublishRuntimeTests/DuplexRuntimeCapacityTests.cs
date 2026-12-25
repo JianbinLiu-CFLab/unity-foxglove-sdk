@@ -394,9 +394,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             public void SendWire(
                 ReadOnlyMemory<byte> wireBytes,
+                ReadOnlyMemory<byte> payload,
                 int timeoutMs)
             {
                 _ = wireBytes;
+                _ = payload;
                 _ = timeoutMs;
                 lock (_gate)
                 {
@@ -434,13 +436,14 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             public void WriteV2(
                 ReadOnlyMemory<byte> wireBytes,
+                ReadOnlyMemory<byte> payload,
                 U2R2ProtocolLimits limits,
                 int timeoutMs)
             {
                 _ = timeoutMs;
                 var request = U2R2ProtocolCodec.ParseV2(
                     U2R2ProtocolCodec.DecodeFrame(
-                        wireBytes.ToArray(),
+                        wireBytes.ToArray().Concat(payload.ToArray()).ToArray(),
                         limits));
                 SessionChannel channel;
                 var connection = ConnectCount;

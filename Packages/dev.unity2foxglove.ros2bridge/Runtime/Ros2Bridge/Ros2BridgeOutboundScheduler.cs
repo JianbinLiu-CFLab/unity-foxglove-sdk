@@ -118,8 +118,17 @@ namespace Unity2Foxglove.Ros2Bridge
         internal U2R2ContractKey ContractKey =>
             _entry == null ? default : _entry.Contract.Key;
 
-        internal ReadOnlyMemory<byte> WireBytes =>
-            _inner?.Frame.Bytes ?? ReadOnlyMemory<byte>.Empty;
+        /// <summary>
+        /// Encodes a control frame, or what precedes the payload of a data frame in protocol version 1.
+        /// The queue already counts the header and the payload, so sending needs no other budget.
+        /// </summary>
+        internal ReadOnlyMemory<byte> EncodeV1WithoutPayload()
+            => _entry == null
+                ? _inner?.Frame.Bytes ?? ReadOnlyMemory<byte>.Empty
+                : Ros2BridgeFrameWriter.EncodeHeader(_entry.Frame);
+
+        internal ReadOnlyMemory<byte> Payload =>
+            _entry?.Frame.PayloadMemory ?? ReadOnlyMemory<byte>.Empty;
 
         internal Ros2BridgeFrame SourceFrame => _entry?.Frame;
 
@@ -213,21 +222,17 @@ namespace Unity2Foxglove.Ros2Bridge
             Ros2BridgeOutboundScheduler owner,
             Ros2BridgeFrame frame,
             Ros2BridgeFrameMeasurement measurement,
-            byte[] encodedWire,
             U2R2ByteLease transientLease)
         {
             _owner = owner ?? throw new ArgumentNullException(nameof(owner));
             Frame = frame ?? throw new ArgumentNullException(nameof(frame));
             Measurement = measurement;
-            EncodedWire = encodedWire
-                          ?? throw new ArgumentNullException(nameof(encodedWire));
             _transientLease = transientLease
                               ?? throw new ArgumentNullException(nameof(transientLease));
         }
 
         internal Ros2BridgeFrame Frame { get; }
         internal Ros2BridgeFrameMeasurement Measurement { get; }
-        internal byte[] EncodedWire { get; }
 
         internal U2R2ByteLease TakeForCommit(
             Ros2BridgeOutboundScheduler owner)

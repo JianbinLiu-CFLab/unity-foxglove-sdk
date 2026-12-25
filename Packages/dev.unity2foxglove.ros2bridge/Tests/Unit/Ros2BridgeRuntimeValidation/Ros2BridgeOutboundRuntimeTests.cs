@@ -14,7 +14,7 @@ using Xunit;
 
 namespace Unity2Foxglove.Ros2Bridge.Tests
 {
-    public sealed class Ros2BridgeOutboundRuntimeTests
+    public sealed partial class Ros2BridgeOutboundRuntimeTests
     {
         [Fact]
         public void WorkerDrainsContractsRoundRobinWithoutReorderingEachContract()
@@ -113,57 +113,6 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(2, drained.DroppedFrames);
             Assert.Equal(0, drained.QueuedFrames);
             Assert.Equal(0, drained.QueuedBytes);
-        }
-
-        [Fact]
-        public void ProviderStatsExposeFullWireOwnershipAndPersistAfterStop()
-        {
-            var sink = new RawWireRecordingSink();
-            using var runtime = Runtime(sink, queueCapacity: 8);
-            runtime.Start(enabled: true, autoConnect: true);
-            Assert.True(
-                sink.ConnectEntered.Wait(TimeSpan.FromSeconds(2)),
-                "worker did not enter Connect");
-            var frame = Frame("/phase186/stats/raw", 1);
-            var expectedWire = Ros2BridgeFrameWriter.Write(frame);
-
-            Enqueue(runtime, frame);
-            var queued = runtime.GetStatsSnapshot();
-            Assert.Equal(1, queued.AcceptedFrames);
-            Assert.Equal(1, queued.QueuedFrames);
-            Assert.Equal(expectedWire.Length, queued.QueuedBytes);
-            Assert.Equal(0, queued.TransientBytes);
-            Assert.Equal(0, queued.InFlightBytes);
-
-            sink.ReleaseConnect.Set();
-            Assert.True(
-                SpinWait.SpinUntil(
-                    () => sink.RawSendCount == 1,
-                    TimeSpan.FromSeconds(3)),
-                "worker did not write the owned wire frame");
-            Assert.Equal(expectedWire, sink.CaptureWire());
-            Assert.Equal(0, sink.LegacySendCount);
-
-            runtime.Stop();
-            Assert.False(
-                runtime.TryEnqueue(frame, out var afterStopReason));
-            Assert.Contains(
-                "disabled",
-                afterStopReason,
-                StringComparison.OrdinalIgnoreCase);
-            var stopped = runtime.GetStatsSnapshot();
-            Assert.Equal(1, stopped.AcceptedFrames);
-            Assert.Equal(1, stopped.SentFrames);
-            Assert.Equal(0, stopped.QueuedFrames);
-            Assert.Equal(0, stopped.QueuedBytes);
-            Assert.Equal(0, stopped.TransientBytes);
-            Assert.Equal(0, stopped.InFlightBytes);
-            Assert.Equal(0, stopped.ReplacedFrames);
-            Assert.Equal(0, stopped.OversizeFrames);
-            Assert.Equal(0, stopped.BackpressureRejectedFrames);
-            Assert.Equal(1, stopped.RejectedAfterStopFrames);
-            Assert.Equal(0, stopped.FaultedFrames);
-            Assert.Equal(0, stopped.DisposalFailures);
         }
 
         [Fact]
@@ -408,87 +357,6 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                             frame.Topic + ":" + frame.Sequence)
                         .ToArray();
                 }
-            }
-        }
-
-        private sealed class RawWireRecordingSink :
-            IRos2BridgeSink,
-            IRos2BridgeRawWireSink
-        {
-            private readonly object _gate = new object();
-            private byte[] _wire;
-            private int _connected;
-            private int _legacySendCount;
-            private int _rawSendCount;
-
-            internal ManualResetEventSlim ConnectEntered { get; } =
-                new ManualResetEventSlim(false);
-
-            internal ManualResetEventSlim ReleaseConnect { get; } =
-                new ManualResetEventSlim(false);
-
-            public bool IsConnected =>
-                Volatile.Read(ref _connected) != 0;
-
-            internal int LegacySendCount =>
-                Volatile.Read(ref _legacySendCount);
-
-            internal int RawSendCount =>
-                Volatile.Read(ref _rawSendCount);
-
-            public void Connect(
-                string host,
-                int port,
-                int timeoutMs)
-            {
-                _ = host;
-                _ = port;
-                _ = timeoutMs;
-                ConnectEntered.Set();
-                if (!ReleaseConnect.Wait(TimeSpan.FromSeconds(3)))
-                {
-                    throw new TimeoutException(
-                        "test did not release Bridge connect");
-                }
-                Volatile.Write(ref _connected, 1);
-            }
-
-            public void Send(
-                Ros2BridgeFrame frame,
-                int timeoutMs)
-            {
-                _ = frame;
-                _ = timeoutMs;
-                Interlocked.Increment(ref _legacySendCount);
-            }
-
-            public void SendWire(
-                ReadOnlyMemory<byte> wireBytes,
-                int timeoutMs)
-            {
-                _ = timeoutMs;
-                lock (_gate)
-                    _wire = wireBytes.ToArray();
-                Interlocked.Increment(ref _rawSendCount);
-            }
-
-            public void Disconnect()
-            {
-                Volatile.Write(ref _connected, 0);
-                ReleaseConnect.Set();
-            }
-
-            public void Dispose()
-            {
-                Disconnect();
-                ConnectEntered.Dispose();
-                ReleaseConnect.Dispose();
-            }
-
-            internal byte[] CaptureWire()
-            {
-                lock (_gate)
-                    return _wire == null ? Array.Empty<byte>() : (byte[])_wire.Clone();
             }
         }
     }
