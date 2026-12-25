@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 
+using System;
 using Unity.FoxgloveSDK.Components;
 using Unity.RerunSDK.Core;
 using UnityEditor;
@@ -11,6 +12,10 @@ namespace Unity.FoxgloveSDK.Rerun.Editor
     internal static class RerunProviderInspector
     {
         private const string LimitsFoldoutKey = "Unity2Foxglove.RerunProvider.Foldout.Limits";
+
+        private static string _viewerEndpoint;
+        private static string _viewerMessage;
+        private static bool _viewerStarted;
 
         internal static void Draw(
             RerunTransportProvider provider, SerializedObject providerObject, FoxgloveManager manager)
@@ -41,13 +46,35 @@ namespace Unity.FoxgloveSDK.Rerun.Editor
             }
             if ((RerunOutputMode)mode.intValue != RerunOutputMode.FileOnly)
             {
-                EditorGUILayout.PropertyField(providerObject.FindProperty("_grpcEndpoint"), new GUIContent("gRPC endpoint"));
+                var endpoint = providerObject.FindProperty("_grpcEndpoint");
+                EditorGUILayout.PropertyField(endpoint, new GUIContent("gRPC endpoint"));
                 EditorGUILayout.PropertyField(providerObject.FindProperty("_reconnect"));
-                EditorGUILayout.HelpBox("Start the Viewer separately. Unity live streaming needs YetAnotherHttpHandler and its native dependencies.", MessageType.Info);
+                DrawOpenViewer(endpoint.stringValue);
+                EditorGUILayout.HelpBox("Unity live streaming needs YetAnotherHttpHandler and its native dependencies.", MessageType.Info);
             }
             EditorGUILayout.Space();
             DrawLimits(providerObject);
             providerObject.ApplyModifiedProperties();
+        }
+
+        private static void DrawOpenViewer(string endpoint)
+        {
+            var available = RerunViewerCommand.TryCreate(endpoint, out var startInfo, out var reason);
+            using (new EditorGUI.DisabledScope(!available))
+            {
+                if (GUILayout.Button("Open Rerun Viewer"))
+                {
+                    _viewerEndpoint = endpoint;
+                    _viewerStarted = RerunViewerCommand.TryStart(startInfo, out var error);
+                    _viewerMessage = _viewerStarted
+                        ? $"If no Viewer window opens, another program already uses port {new Uri(endpoint).Port}."
+                        : error;
+                }
+            }
+            if (!available)
+                EditorGUILayout.HelpBox(reason, MessageType.Info);
+            else if (_viewerEndpoint == endpoint)
+                EditorGUILayout.HelpBox(_viewerMessage, _viewerStarted ? MessageType.Info : MessageType.Warning);
         }
 
         private static void DrawLimits(SerializedObject providerObject)
