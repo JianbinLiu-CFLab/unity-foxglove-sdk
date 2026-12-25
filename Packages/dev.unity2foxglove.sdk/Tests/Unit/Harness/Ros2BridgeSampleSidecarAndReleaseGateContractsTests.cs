@@ -126,7 +126,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var bashTokens = P46BrLexBashWords("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.sh");
             Assert.True(P46BrHasSeq(bashTokens, "ros2", "interface", "package", "foxglove_msgs"));
             foreach (var schema in RequiredRos2Schemas)
-                Assert.Contains(schema, bashTokens);
+                Assert.True(P46BrHasSeq(bashTokens, schema), schema);
 
             var (ps1Tokens, ps1Strings) = P46BrLexPs1("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.ps1");
             Assert.True(P46BrHasSeq(ps1Tokens, "\"interface\"", ",", "\"package\"", ",", "\"foxglove_msgs\""));
