@@ -290,9 +290,14 @@ namespace Unity.RerunSDK.Transport.Grpc
                 return true;
             try
             {
-                _endpoint = await Task.Factory.StartNew(
-                    () => _prepareEndpoint(ct), ct, TaskCreationOptions.LongRunning, TaskScheduler.Default)
-                    .ConfigureAwait(false);
+                var prepare = Task.Factory.StartNew(
+                    () => _prepareEndpoint(ct), ct, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                if (!await WaitForTask(prepare, ct).ConfigureAwait(false))
+                {
+                    ObserveFault(prepare);
+                    return false;
+                }
+                _endpoint = await prepare.ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -503,7 +508,7 @@ namespace Unity.RerunSDK.Transport.Grpc
             {
                 if (!await WaitForTask(writeTask, writeTimeoutCts.Token).ConfigureAwait(false))
                 {
-                    ObserveFaultedWrite(writeTask);
+                    ObserveFault(writeTask);
                     shutdownToken.ThrowIfCancellationRequested();
                     // Cancel the stalled stream so the peer cannot retain the active call indefinitely.
                     try { streamCts.Cancel(); }
@@ -521,7 +526,7 @@ namespace Unity.RerunSDK.Transport.Grpc
             }
         }
 
-        private static void ObserveFaultedWrite(Task task)
+        private static void ObserveFault(Task task)
         {
             _ = task.ContinueWith(
                 static t => _ = t.Exception,

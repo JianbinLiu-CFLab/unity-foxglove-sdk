@@ -126,6 +126,29 @@ public sealed class RerunSessionStartupTests : IDisposable
     }
 
     [Fact]
+    public void StopDoesNotWaitForAPreparationStepThatIsStillRunning()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var client = ScriptedClient(_ =>
+        {
+            entered.Set();
+            release.Wait(TimeSpan.FromSeconds(10));
+            return RerunGrpcEndpoint.Default;
+        }, new MessageOrderStream());
+        using var session = new RerunOutputSession(StartupSettings(RerunOutputMode.LiveOnly), null, client);
+        try
+        {
+            Assert.True(entered.Wait(5000));
+            var clock = Stopwatch.StartNew();
+            session.Stop();
+            Assert.True(clock.ElapsedMilliseconds < 1000, $"Stop took {clock.ElapsedMilliseconds} ms.");
+            Assert.False(session.LiveStopTimedOut);
+        }
+        finally { release.Set(); }
+    }
+
+    [Fact]
     public void StopIsQuickWhenNothingListens()
     {
         var closedPort = new TcpListener(IPAddress.Loopback, 0);

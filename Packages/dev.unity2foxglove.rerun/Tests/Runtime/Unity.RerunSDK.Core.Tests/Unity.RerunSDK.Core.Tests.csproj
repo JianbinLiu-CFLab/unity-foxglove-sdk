@@ -60,6 +60,7 @@
     <Compile Include="../../../Runtime/Transport/CompositeRerunBackend.cs" Link="Transport/CompositeRerunBackend.cs" />
     <Compile Include="../../../Runtime/Transport/RerunLiveBackendInit.cs" Link="Transport/RerunLiveBackendInit.cs" />
     <Compile Include="../../../Runtime/Transport/RerunTransportStatsSnapshot.cs" Link="Transport/RerunTransportStatsSnapshot.cs" />
+    <Compile Include="../../../Runtime/Transport/RerunViewerLauncher.cs" Link="Transport/RerunViewerLauncher.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcEndpoint.cs" Link="Transport/RerunGrpcEndpoint.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcViewerProbe.cs" Link="Transport/RerunGrpcViewerProbe.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcClient.cs" Link="Transport/RerunGrpcClient.cs" />
