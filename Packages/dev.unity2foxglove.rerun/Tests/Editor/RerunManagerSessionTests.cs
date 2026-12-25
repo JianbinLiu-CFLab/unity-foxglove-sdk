@@ -6,7 +6,9 @@
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using System.Net;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
@@ -130,6 +132,69 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void RowStaysWithTheRecordingItStartedIn()
+        {
+            var manager = CreateFileManager();
+            manager.StartRecording();
+            manager.LogPoints3D("world/points", new RestartingPoints(() =>
+            {
+                manager.StopRecording();
+                manager.StartRecording();
+            }), Color.red);
+            manager.StopRecording();
+
+            Assert.AreEqual(2, Directory.GetFiles(ScratchFolder, "*.rrd").Length);
+            Assert.AreEqual(0, manager.GetRecordingDiagnostics().Written);
+        }
+
+        [Test]
+        public void RefusedLiveEndpointIsNotAnnouncedAsARecording()
+        {
+            var manager = CreateTestedManager(serialized =>
+            {
+                serialized.FindProperty("_outputMode").intValue = (int)RerunOutputMode.LiveOnly;
+                serialized.FindProperty("_liveEndpoint").stringValue = "rerun+http://10.0.0.5:9876/proxy";
+            });
+            var messages = new List<string>();
+            void Remember(string message, string stackTrace, LogType type) => messages.Add(message);
+
+            LogAssert.Expect(LogType.Warning, new Regex("Live output stopped: Plaintext live transport"));
+            Application.logMessageReceived += Remember;
+            try
+            {
+                manager.StartRecording();
+                Assert.IsFalse(manager.IsRecording);
+                manager.StopRecording();
+            }
+            finally { Application.logMessageReceived -= Remember; }
+
+            Assert.AreEqual(1, messages.Count, string.Join("\n", messages));
+            StringAssert.Contains("Plaintext live transport", manager.LastError);
+        }
+
+        [Test]
+        public void ViewerSettingsAreTakenWhenTheRecordingStarts()
+        {
+            var manager = CreateTestedManager(serialized =>
+            {
+                serialized.FindProperty("_liveEndpoint").stringValue =
+                    $"rerun+http://127.0.0.1:{RerunGrpcViewerProbe.FindAvailableLoopbackPort(IPAddress.Loopback)}/proxy";
+                serialized.FindProperty("_allowAttachToExistingViewer").boolValue = true;
+                serialized.FindProperty("_viewerExecutablePath").stringValue = "missing/first/rerun.exe";
+            });
+            var prepare = manager.CreateSessionOptions().PrepareLiveEndpoint;
+
+            var edited = new SerializedObject(manager);
+            edited.FindProperty("_liveEndpoint").stringValue = "not an address";
+            edited.FindProperty("_viewerExecutablePath").stringValue = "missing/second/rerun.exe";
+            edited.ApplyModifiedPropertiesWithoutUndo();
+
+            var error = Assert.Throws<InvalidOperationException>(
+                () => prepare(System.Threading.CancellationToken.None));
+            StringAssert.Contains("missing/first/rerun.exe", error.Message);
+        }
+
+        [Test]
         public void MissingHttpPackageIsExplained()
         {
             if (RerunGrpcHttpHandler.MissingReason(RerunGrpcEndpoint.Default, null) == null)
@@ -221,6 +286,36 @@ namespace Unity.RerunSDK.Editor.Tests
             Assert.IsTrue(manager.IsRecording);
             Assert.AreNotEqual(firstFile, manager.ResolvedOutputPath);
             yield return new ExitPlayMode();
+            // Leaving Play reloads the scripts too; without this the Manager stays in the scene for later tests.
+            _tested = UnityEngine.Object.FindObjectOfType<RerunManager>();
+        }
+
+        /// <summary>One point; asking for the count runs an action first.</summary>
+        private sealed class RestartingPoints : IReadOnlyList<Vector3>
+        {
+            private Action _whenCounted;
+
+            internal RestartingPoints(Action whenCounted) => _whenCounted = whenCounted;
+
+            public int Count
+            {
+                get
+                {
+                    var action = _whenCounted;
+                    _whenCounted = null;
+                    action?.Invoke();
+                    return 1;
+                }
+            }
+
+            public Vector3 this[int index] => Vector3.one;
+
+            public IEnumerator<Vector3> GetEnumerator()
+            {
+                yield return Vector3.one;
+            }
+
+            IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
         }
     }
 }

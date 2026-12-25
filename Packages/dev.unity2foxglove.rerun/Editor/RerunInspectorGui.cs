@@ -28,7 +28,6 @@ namespace Unity.RerunSDK.Editor
         /// </summary>
         public static void DrawPublisherFields(
             SerializedObject serializedObject,
-            RerunPublisherBase publisher,
             params string[] excluded)
         {
             var property = serializedObject.GetIterator();
@@ -38,10 +37,15 @@ namespace Unity.RerunSDK.Editor
                     continue;
 
                 if (property.name == "_publishRateHz"
-                    && publisher.PublishRateSource == RerunPublishRateSource.UseManagerDefault)
+                    && RerunPublisherPreflightDiagnostics.FollowsManagerRate(serializedObject))
                 {
                     using (new EditorGUI.DisabledScope(true))
-                        EditorGUILayout.FloatField("Publish Rate Hz", publisher.EffectivePublishRateHz);
+                    {
+                        if (RerunPublisherPreflightDiagnostics.TryReadPublishRate(serializedObject, out var rate))
+                            EditorGUILayout.FloatField("Publish Rate Hz", rate);
+                        else
+                            EditorGUILayout.TextField("Publish Rate Hz", "Set by the Manager");
+                    }
                 }
                 else
                 {

@@ -72,7 +72,7 @@ The Inspector starts with the state of the recording. The settings follow in sec
 
 | Field | Meaning | Notes |
 | --- | --- | --- |
-| Recording Prefix | Start of the file name. | The UTC start time is added, for example `unity_recording_20261225_143000_1234567Z.rrd`. |
+| Recording Prefix | Start of the file name. | The UTC start time is added, for example `unity_recording_20261225_143000_1234567Z.rrd`. If that file already exists, a number is added. |
 | Recording Directory | Folder for `.rrd` files. | Empty means `Recordings` in the Unity project. Relative folders start at the project; `{PERSISTENT}` and `{TIMESTAMP}` are replaced. |
 | Recording Compression | Compression for file recording. | Applies to `.rrd` Arrow payloads only; live gRPC remains uncompressed. |
 
@@ -94,7 +94,7 @@ All `RerunPublisherBase` publishers share these fields:
 | --- | --- | --- |
 | Manager | Target `RerunManager`. | Leave empty to auto-detect one in the scene. |
 | Entity Path | Rerun entity path. | Leave empty to derive from the GameObject hierarchy where supported. |
-| Publish Rate Source | Follows the Manager's Default Publish Rate Hz, or uses the rate of this component. | New components follow the Manager. Components from older scenes keep their own rate. |
+| Publish Rate Source | Follows the Manager's Default Publish Rate Hz, or uses the rate of this component. | Components added in the Editor follow the Manager. Components from older scenes, and components a script adds at runtime, use their own rate. In a script, set `PublishRateSource` to `UseManagerDefault` to follow the Manager. |
 | Publish Rate Hz | Publish cadence. | `0` or negative means every frame. Setting it from code selects Override Local. |
 | Publish On Enable | Starts publishing when enabled. | Disable for manual `PublishOnce()` workflows. |
 | Warn If Manager Missing | Logs a warning if no manager is found. | Useful while setting up scenes. |

@@ -23,7 +23,7 @@
 
 `RerunManager` Inspector 中的 **Open Rerun Viewer** 按钮不用录制也能打开同一个 Viewer，例如在进入 Play Mode 之前。
 
-- `Allow Attach To Existing Viewer`：先连接你自己在 `Live Endpoint` 上打开的 Viewer；没有时在该地址的端口上打开一个。
+- `Allow Attach To Existing Viewer`：先连接你自己在 `Live Endpoint` 上打开的 Viewer；没有时在该地址的端口上打开一个。如果 `Viewer Executable Path` 是脚本，而且脚本结束后 Viewer 仍在运行，请启用此项，否则每次开始录制都会另开一个 Viewer。
 - 关闭 `Auto Launch Viewer`，或地址在另一台电脑上：不启动任何程序，每隔 `Reconnect Delay Ms` 重试一次，直到 Viewer 响应。
 - 关闭 `Reconnect`：第一次连接失败或断开后，本次录制不再有实时输出。
 

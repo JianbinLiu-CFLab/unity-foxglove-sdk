@@ -23,7 +23,7 @@ With `Auto Launch Viewer` on, the first start opens one Rerun Viewer on a free p
 
 **Open Rerun Viewer** in the `RerunManager` Inspector opens the same Viewer without recording, for example before entering Play Mode.
 
-- `Allow Attach To Existing Viewer`: first look for a Viewer that you started yourself at `Live Endpoint`. Without one, a Viewer is opened on the port of that endpoint.
+- `Allow Attach To Existing Viewer`: first look for a Viewer that you started yourself at `Live Endpoint`. Without one, a Viewer is opened on the port of that endpoint. Turn it on if `Viewer Executable Path` is a script that ends while the Viewer keeps running: otherwise every start opens another Viewer.
 - `Auto Launch Viewer` off, or an endpoint on another computer: no program is started. The connection is tried again every `Reconnect Delay Ms` until the Viewer answers.
 - `Reconnect` off: the first failed or lost connection ends live output for this recording.
 

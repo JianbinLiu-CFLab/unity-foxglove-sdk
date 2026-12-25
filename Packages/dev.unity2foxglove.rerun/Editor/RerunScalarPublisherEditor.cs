@@ -43,7 +43,7 @@ namespace Unity.RerunSDK.Editor
             }
 
             // Shared fields from base
-            RerunInspectorGui.DrawPublisherFields(serializedObject, publisher,
+            RerunInspectorGui.DrawPublisherFields(serializedObject,
                 "_source", "_constantValue", "_target");
 
             RerunInspectorGui.DrawPublisherPreflight(serializedObject, publisher);

@@ -24,7 +24,7 @@ namespace Unity.RerunSDK.Editor
             var publisher = (RerunPublisherBase)target;
 
             serializedObject.Update();
-            RerunInspectorGui.DrawPublisherFields(serializedObject, publisher);
+            RerunInspectorGui.DrawPublisherFields(serializedObject);
             RerunInspectorGui.DrawPublisherPreflight(serializedObject, publisher);
             serializedObject.ApplyModifiedProperties();
         }

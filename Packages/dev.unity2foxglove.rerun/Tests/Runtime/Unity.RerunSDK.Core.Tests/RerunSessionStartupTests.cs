@@ -18,7 +18,9 @@ public sealed class RerunSessionStartupTests : IDisposable
 
     public void Dispose()
     {
-        if (File.Exists(_path)) File.Delete(_path);
+        foreach (var file in Directory.GetFiles(
+            Path.GetTempPath(), Path.GetFileNameWithoutExtension(_path) + "*.rrd"))
+            File.Delete(file);
     }
 
     [Fact]
@@ -53,6 +55,59 @@ public sealed class RerunSessionStartupTests : IDisposable
         Assert.Equal(1, session.Diagnostics.Faulted);
         Assert.NotEmpty(session.Diagnostics.LastError);
         Assert.False(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+    }
+
+    [Fact]
+    public void RecordingsWithTheSameNameAreAllKept()
+    {
+        var options = StartupSettings(RerunOutputMode.FileOnly);
+        options.KeepExistingFiles = true;
+        var finished = new RerunOutputSession(options);
+        Assert.True(finished.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        finished.Stop();
+        var finishedBytes = File.ReadAllBytes(_path);
+
+        using var second = new RerunOutputSession(options);
+        using var third = new RerunOutputSession(options);
+        Assert.True(second.WriteScalar("value", 2, RerunTimelineSnapshot.Create(2, 2)));
+        Assert.True(third.WriteScalar("value", 3, RerunTimelineSnapshot.Create(3, 3)));
+        second.Stop();
+        third.Stop();
+
+        Assert.Equal(_path, finished.FilePath);
+        Assert.Equal(finishedBytes, File.ReadAllBytes(_path));
+        var numbered = Path.ChangeExtension(_path, null);
+        Assert.Equal(new[] { numbered + "_2.rrd", numbered + "_3.rrd" },
+            new[] { second.FilePath, third.FilePath }.OrderBy(path => path, StringComparer.Ordinal));
+        Assert.Equal(1, RrdInspector.InspectFile(second.FilePath).ArrowMsgCount);
+        Assert.Equal(1, RrdInspector.InspectFile(third.FilePath).ArrowMsgCount);
+    }
+
+    [Fact]
+    public void ExplicitPathIsReplaced()
+    {
+        File.WriteAllText(_path, "older content");
+        using var session = new RerunOutputSession(StartupSettings(RerunOutputMode.FileOnly));
+        Assert.True(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        session.Stop();
+        Assert.Equal(_path, session.FilePath);
+        Assert.Equal(1, RrdInspector.InspectFile(_path).ArrowMsgCount);
+    }
+
+    [Fact]
+    public void InvalidRecordingFolderDoesNotStopLiveOutput()
+    {
+        var stream = new MessageOrderStream();
+        var options = StartupSettings(RerunOutputMode.FileAndLive);
+        options.RrdPath = RerunRecordingPath.Build(
+            "bad\0folder", "run", Path.GetTempPath(), Path.GetTempPath(), DateTime.UtcNow);
+        using var session = new RerunOutputSession(options, null, ScriptedClient(null, stream));
+        Assert.True(SpinWait.SpinUntil(() => session.Diagnostics.IsFaulted, 5000));
+        Assert.True(session.IsRunning);
+        Assert.True(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        Assert.True(SpinWait.SpinUntil(() => stream.Received.Count == 2, 5000));
+        Assert.Equal(new[] { "SetStoreInfo", "Scalars" }, stream.Received);
+        Assert.NotEmpty(session.Diagnostics.LastError);
     }
 
     [Fact]
@@ -105,12 +160,14 @@ public sealed class RerunSessionStartupTests : IDisposable
     public void StopCancelsPreparation()
     {
         using var entered = new ManualResetEventSlim();
+        using var ended = new ManualResetEventSlim();
         var cancelled = false;
         var stream = new MessageOrderStream();
         var client = ScriptedClient(token =>
         {
             entered.Set();
             cancelled = token.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+            ended.Set();
             token.ThrowIfCancellationRequested();
             return RerunGrpcEndpoint.Default;
         }, stream);
@@ -119,6 +176,7 @@ public sealed class RerunSessionStartupTests : IDisposable
         var clock = Stopwatch.StartNew();
         session.Stop();
         Assert.True(clock.ElapsedMilliseconds < 1000, $"Stop took {clock.ElapsedMilliseconds} ms.");
+        Assert.True(ended.Wait(5000));
         Assert.True(cancelled);
         Assert.False(session.LiveStopTimedOut);
         Assert.Equal(RerunLiveState.Disconnected, session.LiveDiagnostics.LiveState);
@@ -146,6 +204,49 @@ public sealed class RerunSessionStartupTests : IDisposable
             Assert.False(session.LiveStopTimedOut);
         }
         finally { release.Set(); }
+    }
+
+    [Fact]
+    public void PreparationCanUseItsTokenUntilItEnds()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var stopped = new ManualResetEventSlim();
+        using var ended = new ManualResetEventSlim();
+        var cancelled = false;
+        Exception? problem = null;
+        var client = ScriptedClient(token =>
+        {
+            entered.Set();
+            stopped.Wait(TimeSpan.FromSeconds(10));
+            problem = Record.Exception(() => cancelled = token.WaitHandle.WaitOne(0));
+            ended.Set();
+            return RerunGrpcEndpoint.Default;
+        }, new MessageOrderStream());
+        using var session = new RerunOutputSession(StartupSettings(RerunOutputMode.LiveOnly), null, client);
+        Assert.True(entered.Wait(5000));
+        session.Stop();
+        stopped.Set();
+        Assert.True(ended.Wait(5000));
+        Assert.Null(problem);
+        Assert.True(cancelled);
+    }
+
+    [Theory]
+    [InlineData("SetStoreInfo")]
+    [InlineData("ViewCoordinates")]
+    public void OpeningMessageWithoutAnAnswerCountsAsAWriteTimeout(string stalled)
+    {
+        var stream = new MessageOrderStream { StallOn = stalled };
+        var client = new RerunGrpcClient(RerunGrpcEndpoint.Default, connectTimeoutMs: 50, reconnect: false)
+        {
+            CustomStreamFactory = (_, _) => Task.FromResult<RerunGrpcClient.IWriteStreamAdapter>(stream)
+        };
+        var options = StartupSettings(RerunOutputMode.LiveOnly);
+        options.WriteViewCoordinates = true;
+        using var session = new RerunOutputSession(options, null, client);
+        Assert.True(SpinWait.SpinUntil(() => !session.IsRunning, 5000));
+        Assert.Contains("no answer within 50 ms", session.LiveDiagnostics.LastError);
+        Assert.Equal(1, session.LiveDiagnostics.WriteTimeoutCount);
     }
 
     [Fact]
@@ -262,11 +363,13 @@ public sealed class RerunSessionStartupTests : IDisposable
     {
         internal readonly ConcurrentQueue<string> Received = new();
         internal string? FailOn;
+        internal string? StallOn;
 
         public Task WriteAsync(WriteMessagesRequest request, CancellationToken ct)
         {
             var kind = Describe(request.LogMsg);
             if (kind == FailOn) throw new IOException("stream closed");
+            if (kind == StallOn) return Task.Delay(Timeout.Infinite, ct);
             Received.Enqueue(kind);
             return Task.CompletedTask;
         }

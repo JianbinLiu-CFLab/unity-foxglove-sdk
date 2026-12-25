@@ -13,7 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `Recording Directory` and `Recording Prefix` on `RerunManager`. Every file name
   contains the UTC start time, so recordings no longer overwrite each other.
 - `Default Publish Rate Hz` on `RerunManager` and `Publish Rate Source` on
-  publishers. New publishers follow the Manager.
+  publishers. Publishers added in the Editor follow the Manager. Publishers a script
+  adds at runtime use their own rate until `PublishRateSource` is `UseManagerDefault`.
 - `Reconnect` on `RerunManager`, `LastError` and `GetRecordingDiagnostics()`.
 - The `RerunManager` Inspector is grouped like the `FoxgloveManager` Inspector. It starts
   with the state of the recording and explains problems. **Open Rerun Viewer** and
