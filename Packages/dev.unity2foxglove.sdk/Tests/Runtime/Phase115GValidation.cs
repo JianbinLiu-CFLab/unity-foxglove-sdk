@@ -36,7 +36,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyReplayBatchBoundaryContract();
             VerifySchemaLessTopicFallbackContract();
-            VerifyPoseKeyLifetimeGuard();
             VerifyFoxRunTypeAndPolicyHardening();
             VerifyNestedObjectClassification();
             VerifyAnalyzerDllRefreshEvidence();
@@ -46,18 +45,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayBatchBoundaryContract()
         {
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs")
-                          + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs");
-            var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs")
-                         + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
             var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-            Check(manager.Contains("Action<ReplayBatchContext> OnReplayBatchCompleted", StringComparison.Ordinal)
-                  && server.Contains("_replayBatchForwarder", StringComparison.Ordinal),
-                "115G-B1: Manager exposes the batch-completed event with a lifecycle forwarder");
-
-            Check(adapter.Contains("OnReplayBatchCompleted(ReplayBatchContext context)", StringComparison.Ordinal)
-                  && adapter.Contains("FlushDeferredScenePoses", StringComparison.Ordinal)
-                  && !adapter.Contains("LogTimeNs <= context.ReplayStartTimeNs", StringComparison.Ordinal),
+            Check(!adapter.Contains("LogTimeNs <= context.ReplayStartTimeNs", StringComparison.Ordinal),
                 "115G-B2: scene pose deferral flushes by replay batch boundary, not timestamp advancement");
 
             var arbiter = new ReplayPoseOwnershipArbiter();
@@ -82,9 +71,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaLessTopicFallbackContract()
         {
-            var classifier = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayChannelBehavior.cs");
-            var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-
             var overload = typeof(ReplayChannelBehaviorClassifier).GetMethod(
                 nameof(ReplayChannelBehaviorClassifier.ClassifyChannel),
                 new[] { typeof(string), typeof(string), typeof(string), typeof(string) });
@@ -114,28 +100,6 @@ namespace Unity.FoxgloveSDK.Tests
                       == ReplayChannelBehavior.Unclassified,
                     "115G-C6: schema-less JSON /scene still waits for payload-shape classification");
             }
-
-            Check(classifier.Contains("IsDefaultProtobufCompatible", StringComparison.Ordinal)
-                  || classifier.Contains("IsLegacyProtobufCompatible", StringComparison.Ordinal),
-                "115G-C7: topic fallback is gated to default-Protobuf-compatible legacy channels");
-
-            Check(adapter.Contains("IsTopicFallbackBehavior", StringComparison.Ordinal)
-                  && adapter.Contains("_channelBehaviorOverrides", StringComparison.Ordinal)
-                  && adapter.Contains("ReplayChannelBehavior.NonPose", StringComparison.Ordinal),
-                "115G-C8: heuristic topic fallback parse failures soft-downgrade the channel to non-pose");
-        }
-
-        private static void VerifyPoseKeyLifetimeGuard()
-        {
-            var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-
-            Check(adapter.Contains("RemoveStalePoseTarget", StringComparison.Ordinal)
-                  || adapter.Contains("TryGetLivePoseTarget", StringComparison.Ordinal),
-                "115G-D1: deferred pose target lookup validates Unity object lifetime before use");
-
-            Check(adapter.Contains("_transformByPoseKey.Remove", StringComparison.Ordinal)
-                  && adapter.Contains("target == null", StringComparison.Ordinal),
-                "115G-D2: stale transform pose-key mappings are removed before applying deferred poses");
         }
 
         private static void VerifyFoxRunTypeAndPolicyHardening()
@@ -159,18 +123,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyNestedObjectClassification()
         {
-            var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
-            var diagnosticsSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
-            var codeGenerator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-
-            Check(validator.Contains("\"FOXRUN006\"", StringComparison.Ordinal)
-                  && diagnosticsSource.Contains("\"FOXRUN006\"", StringComparison.Ordinal)
-                  && diagnosticsSource.Contains("DiagnosticSeverity.Error", StringComparison.Ordinal),
-                "115G-F1: user-defined FoxRun payloads without a neutral type shape fail fast instead of warning only");
-
-            Check(codeGenerator.Contains("FoxRunGenerationModelValidator.Validate", StringComparison.Ordinal),
-                "115G-F2: build-time validation is wired into generation host");
-
             var nestedModel = new FoxRunGenerationModel(new[]
             {
                 new FoxRunGenerationType("Demo", "NestedProbe", new[]

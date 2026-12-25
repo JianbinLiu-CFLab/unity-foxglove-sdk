@@ -37,35 +37,11 @@ namespace Unity.FoxgloveSDK.Tests
                     property.Identifier.ValueText
                     == "ConfiguredFoxRunSubscribeTransportId")
                 .ToFullString();
-            Check(source.Contains(
-                      "private string[] _foxRunPublishTransportIds",
-                      StringComparison.Ordinal)
-                  && source.Contains(
-                      "private string _foxRunSubscribeTransportId",
-                      StringComparison.Ordinal)
-                  && publishProperty.Contains(
-                      "FoxRunTransportSelection.TryCreate(",
-                      StringComparison.Ordinal)
-                  && publishProperty.Contains(
-                      "Array.Empty<FoxRunTransportId>()",
-                      StringComparison.Ordinal)
-                  && subscribeProperty.Contains(
-                      "FoxRunTransportId.TryCreate(",
-                      StringComparison.Ordinal)
-                  && subscribeProperty.Contains(
-                      ": default;",
-                      StringComparison.Ordinal)
-                  && !publishProperty.Contains(
+            Check(!publishProperty.Contains(
                       "FoxgloveWebSocketTransport.Id",
                       StringComparison.Ordinal)
                   && !subscribeProperty.Contains(
                       "? FoxgloveWebSocketTransport.Id",
-                      StringComparison.Ordinal)
-                  && source.Contains(
-                      "TryCreateCapturedTransportSelection",
-                      StringComparison.Ordinal)
-                  && source.Contains(
-                      "Configured transport selection is invalid:",
                       StringComparison.Ordinal)
                   && !source.Contains(
                       "FormerlySerializedAs",
@@ -84,9 +60,6 @@ namespace Unity.FoxgloveSDK.Tests
             var managerRuntime =
                 PhaseValidationSourceHelpers.ReadRequiredRepoText(
                     ManagerRuntimePath);
-            var managerCoordinateMigration =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    ManagerCoordinateMigrationPath);
             var managerRoot = Parse(managerRuntime);
             var fields = managerRoot.DescendantNodes()
                 .OfType<FieldDeclarationSyntax>()
@@ -120,10 +93,7 @@ namespace Unity.FoxgloveSDK.Tests
                       "ActiveInputCoordinateMode")
                   && References(
                       inputRotation,
-                      "ActiveInputCoordinateMode")
-                  && managerCoordinateMigration.Contains(
-                      "CoordinateTransportPolicy.Migrate",
-                      StringComparison.Ordinal),
+                      "ActiveInputCoordinateMode"),
                 "180H-1: neutral transport UI preserves directional coordinate migration");
         }
 

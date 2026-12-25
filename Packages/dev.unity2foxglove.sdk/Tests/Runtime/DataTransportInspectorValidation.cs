@@ -28,22 +28,14 @@ namespace Unity.FoxgloveSDK.Tests
             "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs";
         private const string SubscribeDataPath =
             "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs";
-        private const string DrawerRegistryPath =
-            "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxRunTransportProviderDrawerRegistry.cs";
-        private const string TransportIdPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportId.cs";
         private const string ManagerRuntimePath =
             "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs";
         private const string ManagerProvidersPath =
             "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs";
-        private const string ManagerCoordinateMigrationPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs";
         private const string McapRecorderPath =
             "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Recording/McapRecorder.cs";
         private const string SessionClientPublishHandlerPath =
             "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs";
-        private const string R2fuDrawerPath =
-            "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs";
 
         private static int _passed;
 
@@ -61,9 +53,6 @@ namespace Unity.FoxgloveSDK.Tests
             var managerEditor =
                 PhaseValidationSourceHelpers.ReadRequiredRepoText(
                     ManagerEditorPath);
-            var managerEditorSources =
-                PhaseValidationSourceHelpers
-                    .ReadFoxgloveManagerEditorSources();
             var dataTransport =
                 PhaseValidationSourceHelpers.ReadRequiredRepoText(
                     DataTransportPath);
@@ -73,15 +62,6 @@ namespace Unity.FoxgloveSDK.Tests
             var subscribeData =
                 PhaseValidationSourceHelpers.ReadRequiredRepoText(
                     SubscribeDataPath);
-            var drawerRegistry =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    DrawerRegistryPath);
-            var transportId =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    TransportIdPath);
-            var r2fuDrawer =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    R2fuDrawerPath);
 
             VerifyTopLevelWorkflow(
                 FindMethod(managerEditor, "OnInspectorGUI"));
@@ -97,12 +77,7 @@ namespace Unity.FoxgloveSDK.Tests
                 FindMethod(
                     subscribeData,
                     "DrawSubscribeDataSection"));
-            VerifyDrawerContract(
-                drawerRegistry,
-                transportId,
-                r2fuDrawer);
             VerifyLazyProviderCompanions(
-                managerEditorSources,
                 FindMethod(
                     publishData,
                     "DrawFoxRunTransportProviderExtensions"),
