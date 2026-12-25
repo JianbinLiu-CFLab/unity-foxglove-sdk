@@ -4279,7 +4279,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "3f2aff7172408099cbecb6ae57970506dfc372112439ccad43dfd38c62e74b5b",
-      "head_signature": "2911f06e8b0a185b69ec68bb2bd53e188d7caa1abdaba918e9265867cd2d831c",
+      "head_signature": "ad319b2d900b8e4f44b126174bbcc1e4783e6106bf161dd2ac573db7de24a7cc",
       "reason": "Update harness signature for CameraSourceFallbackUsesUnityNullSemantics.cs after retiring 14 Class C checks in Plan 230-P38.",
       "replacement": "SensorReviewAndAuthorityContractsTests"
     },
@@ -4317,7 +4317,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "e6673c602c2838116edfbf1330301a552335206f340edbd2db5cb5daba878a9b",
-      "head_signature": "05368911ac94760a3f1a4c94215acd520d0356a95baedb0b79764ca995dc2d43",
+      "head_signature": "91767536f1c8fb1c142d28430969cf554f9826840cb00a576075e30988e9d9a5",
       "reason": "Update harness signature for VideoDrainUsesAStablePerTickBudget.cs after retiring 39 Class C checks in Plan 230-P38.",
       "replacement": "SensorReviewAndAuthorityContractsTests"
     },
@@ -4498,7 +4498,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "daf54bc0bac36db3ecbf5167a655a8c963e2eb4e2530e4028d48b27781a76d10",
-      "head_signature": "2879a817bc99a03e3a8875c79064b05675fcc3718b66a21e1243b40452a38b47",
+      "head_signature": "a397bb53adb21ba9675fc209876ad0dfdc250af05036261bc75993c5d19f3e60",
       "reason": "Update harness signature for RuntimeReviewFindingTests.cs after retiring 7 Class C checks in Plan 230-P38.",
       "replacement": "SensorReviewAndAuthorityContractsTests"
     },
