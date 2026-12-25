@@ -295,7 +295,11 @@ namespace Unity.FoxgloveSDK.Tests
             }
             catch (InvalidDataException exception)
             {
-                if (exception.Message.Contains(expectedText, StringComparison.OrdinalIgnoreCase))
+                if (System.Text.RegularExpressions.Regex.IsMatch(
+                        exception.Message,
+                        System.Text.RegularExpressions.Regex.Escape(expectedText),
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+                        | System.Text.RegularExpressions.RegexOptions.CultureInvariant))
                     return;
                 throw new InvalidOperationException(
                     "Expected failure containing '" + expectedText + "', got: " + exception.Message,

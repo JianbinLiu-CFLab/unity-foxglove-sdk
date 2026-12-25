@@ -253,9 +253,10 @@ namespace Unity.FoxgloveSDK.Tests
                 && string.Equals(evidenceJson.Value<string>("verdict"), "PASS", StringComparison.Ordinal)
                 && evidenceJson["runId"]?.Type == JTokenType.String
                 && !string.IsNullOrWhiteSpace(evidenceJson.Value<string>("runId"))
-                && logs.Any(path => File.ReadAllText(path).Contains(
-                    "PHASE185_BATCH_GENERATOR_PASS",
-                    StringComparison.Ordinal)),
+                && logs.Any(path => System.Text.RegularExpressions.Regex.IsMatch(
+                    File.ReadAllText(path),
+                    System.Text.RegularExpressions.Regex.Escape("PHASE185_BATCH_GENERATOR_PASS"),
+                    System.Text.RegularExpressions.RegexOptions.CultureInvariant)),
                 "185E-10: exited Unity batch run left bounded PASS evidence and the terminal log marker");
         }
 
