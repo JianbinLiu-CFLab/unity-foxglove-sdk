@@ -10,7 +10,7 @@ Custom Inspectors include a **Preflight** section with edit-time diagnostics. Pr
 
 Safe repair buttons are explicit and Undo-friendly:
 
-- reset `.rrd` output to `../build/RRD/unity_recording_{TIMESTAMP}.rrd`;
+- reset the recording folder and file name to `Recordings` and `unity_recording`;
 - clear an invalid Viewer executable path;
 - reset live timeout and queue settings to defaults;
 - enable Run In Background for live workflows;
@@ -24,18 +24,21 @@ Preflight never chooses between multiple managers. If a scene has more than one 
 | --- | --- | --- |
 | Application Id | Application name shown in Rerun Viewer. | Defaults to `unity_app`. |
 | Output Mode | Selects file output, live output, or both. | `FileOnly` is the dependency-light default. |
-| Output Path | `.rrd` output path. | Relative paths resolve from the Unity project root. `{TIMESTAMP}` is supported. |
+| Recording Directory | Folder for `.rrd` files. | Empty means `Recordings` in the Unity project. Relative folders start at the project; `{PERSISTENT}` and `{TIMESTAMP}` are replaced. |
+| Recording Prefix | Start of the file name. | The UTC start time is added, for example `unity_recording_20261225_143000_1234567Z.rrd`. |
 | Recording Compression | Compression for file recording. | Applies to `.rrd` Arrow payloads only; live gRPC remains uncompressed. |
-| Record On Start | Starts recording automatically when the component starts. | Disable if code or UI should call `StartRecording()`. |
+| Record On Start | Starts recording automatically when the component starts. | Disable if code or UI should call `StartRecording()`. Disabling the component stops recording; enabling it again starts a new file. |
 | Run In Background | Keeps Unity updating while another app has focus. | Recommended when using Rerun Viewer or the sidecar panel. |
+| Default Publish Rate Hz | Rate for publishers whose Publish Rate Source is Use Manager Default. | `0` or negative means every frame. |
 | Write View Coordinates | Writes the world coordinate convention at recording start. | Keep enabled unless you intentionally manage coordinates yourself. |
 | Live Endpoint | Rerun gRPC endpoint. | Default is `rerun+http://127.0.0.1:9876/proxy`. Non-loopback endpoints require `rerun+https://` by default. |
-| Auto Launch Viewer | Starts Rerun Viewer if needed. | Allocates an ephemeral loopback port for the owned Viewer by default. |
+| Auto Launch Viewer | Opens one Rerun Viewer on this computer and uses it for every recording. | The Viewer stays open after recording stops. |
 | Viewer Executable Path | Full path to the `rerun` executable. | Leave empty to auto-detect from PATH. |
-| Allow Attach To Existing Viewer | Allows attaching to an already-running Viewer on the configured endpoint. | Disabled by default so auto-launch prefers an owned ephemeral loopback Viewer. |
+| Allow Attach To Existing Viewer | First looks for a Viewer that you started yourself at Live Endpoint. | Disabled by default. |
 | Allow Insecure Remote Endpoint | Permits plaintext `rerun+http://` for non-loopback hosts. | Disabled by default; prefer `rerun+https://`. |
 | Live Expected Server Cert Sha256 | Optional 64-character hex SHA-256 certificate pin for `rerun+https://` peers. | Applies only to TLS endpoints. Bearer tokens remain runtime-only via `SetLiveAuthToken(...)` or `UNITY2RERUN_LIVE_AUTH_TOKEN` and are never serialized. |
 | Connect Timeout Ms | Live connection timeout. | Increase on slow machines. |
+| Reconnect | Keeps trying after a failed or lost connection. | When off, the first failure ends live output for this recording. |
 | Reconnect Delay Ms | Delay between live reconnect attempts. | Used after live transport failures. |
 | Live Write Timeout Ms | Per-message live gRPC write deadline before cancelling and reconnecting. | Defaults to `3000` ms. |
 | Max Live Queue Messages | Live queue message count limit before dropping. | File output is not dropped by this queue. |
@@ -44,7 +47,7 @@ Preflight never chooses between multiple managers. If a scene has more than one 
 
 During Play Mode, the custom Inspector also shows status and transport health: recording state, live state, resolved output path, live support/running flags, queue depth, queued bytes, dropped count, write timeout count, reconnect count, sent StoreInfo count, sent data count, last error, sidecar control URL, command count, and an **Open Authorized Control Panel** shortcut when the sidecar is running.
 
-Edit Mode Preflight checks include blank Application Id, file output with a blank or package-local output path, missing `{TIMESTAMP}` overwrite risk, invalid live endpoint, non-loopback plaintext `rerun+http://` rejection risk, invalid TLS certificate SHA-256 pin format or non-HTTPS pin mismatch, invalid Viewer executable path, invalid live numeric/byte/timeout settings, and Run In Background being disabled for live or sidecar workflows.
+Edit Mode Preflight checks include blank Application Id, a recording folder inside the package, a recording prefix that cannot be a file name, invalid live endpoint, non-loopback plaintext `rerun+http://` rejection risk, invalid TLS certificate SHA-256 pin format or non-HTTPS pin mismatch, invalid Viewer executable path, invalid live numeric/byte/timeout settings, and Run In Background being disabled for live or sidecar workflows.
 
 ## Shared Publisher Fields
 
@@ -54,7 +57,8 @@ All `RerunPublisherBase` publishers share these fields:
 | --- | --- | --- |
 | Manager | Target `RerunManager`. | Leave empty to auto-detect one in the scene. |
 | Entity Path | Rerun entity path. | Leave empty to derive from the GameObject hierarchy where supported. |
-| Publish Rate Hz | Publish cadence. | `0` or negative means every frame. |
+| Publish Rate Source | Follows the Manager's Default Publish Rate Hz, or uses the rate of this component. | New components follow the Manager. Components from older scenes keep their own rate. |
+| Publish Rate Hz | Publish cadence. | `0` or negative means every frame. Setting it from code selects Override Local. |
 | Publish On Enable | Starts publishing when enabled. | Disable for manual `PublishOnce()` workflows. |
 | Warn If Manager Missing | Logs a warning if no manager is found. | Useful while setting up scenes. |
 
@@ -68,7 +72,7 @@ Publisher Preflight shows manager resolution, entity path preview, publish caden
 | Rerun Scalar Publisher | Source, Constant Value, Target | Source includes FPS, delta times, frame count, transform position/rotation axes, and constant values. Target appears for transform-based sources. |
 | Rerun Transform Publisher | Target | Publishes the target transform, or this GameObject's transform when empty. |
 | Rerun Camera Image Publisher | Camera, Width, Height, Format, JPEG Quality, Max Encoded Bytes | Captures a camera to JPEG or PNG. Oversized frames can be dropped and logged. |
-| Rerun Pinhole Camera Publisher | Camera, Width, Height, Image Plane Distance, Frustum Color, Line Width, Publish Camera Pose | Publishes static pinhole metadata once, then optionally publishes the camera pose on the same entity path. |
+| Rerun Pinhole Camera Publisher | Camera, Width, Height, Image Plane Distance, Frustum Color, Line Width, Publish Camera Pose | Publishes the camera settings at every publish tick, so a changed focal length is recorded, and optionally the camera pose on the same entity path. |
 | Rerun Points3D Publisher | Point Count, Cloud Radius, Point Radius, Color, Animate | Generates a synthetic point cloud around the component transform. |
 | Rerun Point Cloud Publisher | Sources, Use Children When Sources Empty, Default Color, Default Radius | Publishes transform-derived points or frames provided from code through `SetFrame(...)`. |
 | Rerun Laser Scan Publisher | Beam Count, Angle Min/Max, Range Min/Max, Publish Points, Publish Line Strip, Animate Synthetic Ranges, Point Color, Line Color, Point Radius | Publishes scan points and an optional outline line strip. External ranges can be provided from code. |

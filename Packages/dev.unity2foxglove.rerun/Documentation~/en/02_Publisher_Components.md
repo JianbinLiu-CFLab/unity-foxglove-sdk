@@ -10,7 +10,9 @@ The central hub. One per scene, typically on a dedicated `Rerun` GameObject.
 |-------|-------------|
 | Application Id | Name shown in Rerun Viewer |
 | Output Mode | FileOnly / LiveOnly / FileAndLive |
-| Output Path | `.rrd` file path. Use `{TIMESTAMP}` for auto-naming |
+| Recording Directory | Folder for `.rrd` files. Empty = `Recordings` in the Unity project |
+| Recording Prefix | Start of the file name. The UTC start time is added to every file |
+| Default Publish Rate Hz | Rate for publishers that follow the Manager |
 | Recording Compression | `.rrd` file payload compression: None or Lz4. Live output remains uncompressed |
 | Record On Start | Start recording automatically on Play |
 | Write View Coordinates | Write `RIGHT_HAND_Y_UP` on `world` entity |
@@ -23,6 +25,7 @@ Publishes a Transform's position and rotation to `world/<entity>`.
 |-------|-------------|
 | Target | Transform to publish. Empty = self |
 | Entity Path | Custom path. Empty = auto from GameObject |
+| Publish Rate Source | Follow the Manager's rate (default for new components) or use this component's own rate |
 | Publish Rate Hz | 0 = every frame, 10 = 10 Hz |
 
 ## RerunScalarPublisher

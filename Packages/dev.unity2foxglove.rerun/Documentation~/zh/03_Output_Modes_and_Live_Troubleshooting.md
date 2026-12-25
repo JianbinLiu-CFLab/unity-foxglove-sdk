@@ -5,7 +5,7 @@
 | 模式 | `.rrd` 文件 | 实时 Viewer | 行为 |
 |------|------------|------------|------|
 | FileOnly | 是 | 否 | 默认模式，只保存到磁盘。 |
-| LiveOnly | 否 | 必须 | 仅实时流。如果没有 Viewer 运行则失败。 |
+| LiveOnly | 否 | 必须 | 仅实时流。会一直重试，直到 Viewer 响应。 |
 | FileAndLive | 是 | 可选 | 同时写文件和实时流。实时失败不影响文件输出。 |
 
 ## 实时传输设置
@@ -13,7 +13,17 @@
 1. 安装 `YetAnotherHttpHandler`，见前置条件。
 2. 将 `Output Mode` 设为 `File And Live`。
 3. 启用 `Auto Launch Viewer`，或手动启动 `rerun`。
-4. 确认 Console 显示：`Using Cysharp YetAnotherHttpHandler for HTTP/2 live gRPC`。
+4. 进入 Play Mode，`RerunManager` Inspector 中的 `Live State` 变为 `Connected`。
+
+开始录制时不会等待文件或 Viewer：两者都在后台打开，期间写入的数据先进入队列。停止时会等文件写完，最多 3 秒。
+
+## 本机 Viewer
+
+启用 `Auto Launch Viewer` 后，第一次开始录制会在本机空闲端口打开一个 Rerun Viewer。停止录制后它保持打开，下次开始时继续使用。不需要时直接关闭窗口，下次开始会在同一端口重新打开。
+
+- `Allow Attach To Existing Viewer`：先连接你自己在 `Live Endpoint` 上打开的 Viewer；没有时在该地址的端口上打开一个。
+- 关闭 `Auto Launch Viewer`，或地址在另一台电脑上：不启动任何程序，每隔 `Reconnect Delay Ms` 重试一次，直到 Viewer 响应。
+- 关闭 `Reconnect`：第一次连接失败或断开后，本次录制不再有实时输出。
 
 ## Transport Health
 
@@ -49,12 +59,6 @@ rerun rrd stats path/to/file.rrd
 **原因：** Unity 内置 HTTP 栈不支持 HTTP/2。
 
 **修复：** 在 `Packages/manifest.json` 中安装 `YetAnotherHttpHandler`。
-
-### Cysharp YetAnotherHttpHandler loaded, but Http2Only property was not found.
-
-**原因：** SDK 与 `YetAnotherHttpHandler` 之间存在版本/API 不匹配，或 Unity 仍在使用旧编译缓存。
-
-**修复：** 使用前置条件中验证过的 `1.11.5` Git 依赖，然后等待 Unity 重新编译。如果 warning 仍存在，重启 Editor。
 
 ### Cancelled / No grpc-status found（关闭时出现）
 

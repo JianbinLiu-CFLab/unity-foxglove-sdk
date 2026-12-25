@@ -10,12 +10,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- `Recording Directory` and `Recording Prefix` on `RerunManager`. Every file name
+  contains the UTC start time, so recordings no longer overwrite each other.
+- `Default Publish Rate Hz` on `RerunManager` and `Publish Rate Source` on
+  publishers. New publishers follow the Manager.
+- `Reconnect` on `RerunManager`, `LastError` and `GetRecordingDiagnostics()`.
+- `log_tick` and `source_time` timelines. Rows logged in the same frame share
+  their `source_time`.
 - Optional LZ4 compression for `.rrd` file Arrow payloads through `RerunManager.RecordingCompression`.
 - Phase 13 LZ4 smoke `.rrd` writer covering TextLog, Scalar, Transform3D, Points3D, and ViewCoordinates chunks.
 - Bundled minimal K4os LZ4 runtime DLLs and third-party notice coverage for RRD compression.
 
 ### Changed
 
+- `RerunManager` opens files, Viewers and connections in the background. Play Mode
+  no longer waits for the Viewer, and file and live output no longer stop each other.
+- New `RerunManager` components record to `Recordings` in the Unity project.
+  Components from older scenes keep their folder; `Output Path` is converted
+  automatically, and fixed file names now get the start time too.
+- The automatically opened Viewer stays open after recording stops and is used again.
+- Disabling `RerunManager` stops recording. Enabling it again starts a new file when
+  `Record On Start` is on.
+- Camera settings are recorded at every publish tick instead of once.
 - The package is now `dev.unity2foxglove.rerun` and is developed in the Unity2Foxglove repository.
   It was `dev.unity2rerun.sdk`. Assembly names, namespaces and script references are
   unchanged, so scenes keep their components.
