@@ -63,6 +63,24 @@ public sealed class RerunViewerLauncherTests : IDisposable
         Assert.Single(_started);
     }
 
+    [Theory]
+    [InlineData("127.0.0.1", "[::1]")]
+    [InlineData("[::1]", "127.0.0.1")]
+    [InlineData("localhost", "[::1]")]
+    public void RunningViewerIsReusedAtItsOwnAddress(string firstHost, string nextHost)
+    {
+        var request = LocalRequest();
+        request.Endpoint = RerunGrpcEndpoint.Parse($"rerun+http://{firstHost}:9876/proxy");
+        var first = LauncherWith(LongLived).EnsureReady(request, CancellationToken.None);
+        request.Endpoint = RerunGrpcEndpoint.Parse($"rerun+http://{nextHost}:9876/proxy");
+        var next = LauncherWith(LongLived).EnsureReady(request, CancellationToken.None);
+
+        Assert.Single(_started);
+        var boundHost = firstHost == "localhost" ? "127.0.0.1" : firstHost;
+        Assert.Equal($"http://{boundHost}:{first.Port}/proxy", next.GrpcAddress);
+        Assert.True(next.IsLoopback);
+    }
+
     [Fact]
     public void ClosedViewerIsReplacedOnTheSamePortUnlessItIsTaken()
     {

@@ -11,6 +11,8 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Net;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Unity.RerunSDK.Transport.Grpc;
@@ -35,7 +37,7 @@ namespace Unity.RerunSDK.Transport
     /// </summary>
     internal sealed class RerunViewerLauncher
     {
-        /// <summary>Remembers "process id;start time;port" across Unity script reloads.</summary>
+        /// <summary>Remembers "process id;start time;port;address" across Unity script reloads.</summary>
         internal const string ProcessVariable = "UNITY2RERUN_VIEWER_PROCESS";
 
         private const int ProbeTimeoutMs = 500;
@@ -108,14 +110,15 @@ namespace Unity.RerunSDK.Transport
 
         private RerunGrpcEndpoint ReuseOrLaunch(RerunViewerRequest request, CancellationToken token)
         {
-            if (TryReadLastViewer(out var viewer, out var port))
+            if (TryReadLastViewer(out var viewer, out var port, out var host))
             {
-                var last = request.Endpoint.WithPort(port);
                 using (viewer)
                 {
+                    // The endpoint may have changed since; the Viewer still listens where it was started.
                     if (viewer != null)
-                        return WaitUntilReady(request, last, viewer, token);
+                        return WaitUntilReady(request, request.Endpoint.WithAddress(host, port), viewer, token);
                 }
+                var last = request.Endpoint.WithPort(port);
                 // Without its process nobody knows which program holds the port, so only AllowAttach may use it.
                 if (!IsTaken(last))
                     return Launch(request, last, token);
@@ -127,8 +130,7 @@ namespace Unity.RerunSDK.Transport
         private RerunGrpcEndpoint Launch(
             RerunViewerRequest request, RerunGrpcEndpoint endpoint, CancellationToken token)
         {
-            var host = endpoint.Host.Trim('[', ']');
-            var address = string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase) ? "127.0.0.1" : host;
+            var address = LoopbackAddress(endpoint);
             var command = ResolveCommand(request.ExecutablePath, token, out var prefix);
             var info = new ProcessStartInfo(
                 command, $"{prefix}--port {endpoint.Port} --bind {address} --expect-data-soon")
@@ -141,7 +143,7 @@ namespace Unity.RerunSDK.Transport
 
             token.ThrowIfCancellationRequested();
             using var viewer = Start(info);
-            RememberViewer(viewer, endpoint.Port);
+            RememberViewer(viewer, endpoint.Port, address);
             return WaitUntilReady(request, endpoint, viewer, token);
         }
 
@@ -183,21 +185,25 @@ namespace Unity.RerunSDK.Transport
         }
 
         private static bool IsTaken(RerunGrpcEndpoint endpoint)
-            => RerunGrpcViewerProbe.IsPortOpenStatic(endpoint.GrpcAddress, PortCheckTimeoutMs);
+            => RerunGrpcViewerProbe.IsLocalPortOpen(LoopbackAddress(endpoint), endpoint.Port, PortCheckTimeoutMs);
 
-        private static void RememberViewer(Process? viewer, int port)
+        /// <summary>The endpoints this class handles are "localhost" or a loopback address.</summary>
+        private static IPAddress LoopbackAddress(RerunGrpcEndpoint endpoint)
+            => IPAddress.TryParse(endpoint.Host.Trim('[', ']'), out var address) ? address : IPAddress.Loopback;
+
+        private static void RememberViewer(Process? viewer, int port, IPAddress address)
         {
             string? value = null;
             try
             {
                 if (viewer != null)
-                    value = string.Format(CultureInfo.InvariantCulture, "{0};{1};{2}",
-                        viewer.Id, viewer.StartTime.ToUniversalTime().Ticks, port);
+                    value = string.Format(CultureInfo.InvariantCulture, "{0};{1};{2};{3}",
+                        viewer.Id, viewer.StartTime.ToUniversalTime().Ticks, port, address);
             }
             catch (Exception error) when (error is InvalidOperationException || error is Win32Exception)
             {
                 // The process has already ended; its port can still be used again.
-                value = string.Format(CultureInfo.InvariantCulture, "0;0;{0}", port);
+                value = string.Format(CultureInfo.InvariantCulture, "0;0;{0};{1}", port, address);
             }
             Environment.SetEnvironmentVariable(ProcessVariable, value);
         }
@@ -205,17 +211,20 @@ namespace Unity.RerunSDK.Transport
         /// <summary>
         /// Reads the last Viewer. <paramref name="viewer"/> is null when that process has ended.
         /// </summary>
-        private static bool TryReadLastViewer(out Process? viewer, out int port)
+        private static bool TryReadLastViewer(out Process? viewer, out int port, out string host)
         {
             viewer = null;
             port = 0;
+            host = string.Empty;
             var parts = (Environment.GetEnvironmentVariable(ProcessVariable) ?? string.Empty).Split(';');
-            if (parts.Length != 3
+            if (parts.Length != 4
                 || !int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var id)
                 || !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var started)
                 || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out port)
-                || port <= 0 || port > 65535)
+                || port <= 0 || port > 65535
+                || !IPAddress.TryParse(parts[3], out var address) || !IPAddress.IsLoopback(address))
                 return false;
+            host = address.AddressFamily == AddressFamily.InterNetworkV6 ? $"[{address}]" : address.ToString();
 
             Process? candidate = null;
             try
