@@ -178,7 +178,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(unshippedLines, l => l.IndexOf(oldId, StringComparison.Ordinal) >= 0
                     && l.IndexOf("Retired; renumbered as " + newId + " and permanently reserved.", StringComparison.Ordinal) >= 0);
             }
-            foreach (var activeId in new[] { "FOXRUN200", "FOXRUN202", "FOXRUN203", "FOXRUN600", "FOXRUN602", "FOXRUN603", "FOXRUN604", "FOXRUN605" })
+            foreach (var activeId in new[]
+                     {
+                         "FOXRUN200", "FOXRUN202", "FOXRUN203", "FOXRUN215", "FOXRUN216",
+                         "FOXRUN600", "FOXRUN602", "FOXRUN603", "FOXRUN604", "FOXRUN605",
+                         "FOXRUN609", "FOXRUN610", "FOXRUN616", "FOXRUN617", "FOXRUN618",
+                         "FOXRUN619", "FOXRUN620", "FOXRUN621", "FOXRUN622",
+                     })
             {
                 Assert.Contains(unshippedLines, l => l.IndexOf(activeId + " | FoxRun |", StringComparison.Ordinal) >= 0);
             }
