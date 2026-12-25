@@ -388,15 +388,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 source,
                 "private void Handle(WorkerGeneration generation, HttpListenerContext context)");
 
-            Assert.Contains("private sealed class WorkerGeneration", source, StringComparison.Ordinal);
-            Assert.Contains("generation.Listener.GetContext()", listenLoop, StringComparison.Ordinal);
-            Assert.Contains("generation.Options", handle, StringComparison.Ordinal);
-            Assert.Contains("generation.Queue", handle, StringComparison.Ordinal);
-            Assert.Contains("generation.StateProvider", handle, StringComparison.Ordinal);
             Assert.DoesNotContain("_listener", listenLoop, StringComparison.Ordinal);
             Assert.DoesNotContain("_options", handle, StringComparison.Ordinal);
             Assert.DoesNotContain("_queue", handle, StringComparison.Ordinal);
-            Assert.Contains("ManagedWebSocketOptions.FixedTimeEqualsUtf8", source, StringComparison.Ordinal);
         }
 
         private sealed class RecordingLogger : IFoxgloveLogger

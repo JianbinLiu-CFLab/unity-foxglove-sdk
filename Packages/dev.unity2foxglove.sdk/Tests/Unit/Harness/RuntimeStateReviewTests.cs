@@ -150,25 +150,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var method = SourceMethod(source, "private bool ValidateConfiguredTopic");
 
-            Assert.Contains("var key = \"invalid-topic\";", method, StringComparison.Ordinal);
             Assert.DoesNotContain("\"invalid-topic:\" + operation", method, StringComparison.Ordinal);
             Assert.DoesNotContain("GetTopicWarningKey", source, StringComparison.Ordinal);
         }
 
         [Fact]
         public void RuntimeStopDetachesRecordingExactlyOnceBeforeSessionDispose()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var method = SourceMethod(source, "private void RunStopCleanup");
-            const string detach = "_recording.DetachFromSession";
-            const string dispose = "session?.Dispose()";
-
-            Assert.Equal(1, CountOccurrences(method, detach));
-            Assert.True(
-                method.IndexOf(detach, StringComparison.Ordinal)
-                < method.IndexOf(dispose, StringComparison.Ordinal));
-        }
+            => new UnitFoxRunAndCodegenContractsTests()
+                .RuntimeStopCleanupContractHolds();
 
         [Fact]
         public void RuntimeStopDetachesSessionHandlersWhenTransportStopThrowsAndRestartDoesNotDuplicate()

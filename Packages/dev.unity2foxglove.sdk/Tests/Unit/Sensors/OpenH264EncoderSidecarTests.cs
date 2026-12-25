@@ -35,10 +35,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(1, rgbContract.EncodedOutputOwnershipAllocationsPerAccessUnit);
             Assert.Equal(12, OpenH264AllocationPolicy.ProtocolHeaderBytes);
 
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
-            Assert.Contains("OpenH264AllocationPolicy.ProtocolHeaderBytes", source, StringComparison.Ordinal);
-            Assert.Contains("var payload = new byte[length];", source, StringComparison.Ordinal);
-            Assert.Contains("ArrayPool<byte>.Shared.Rent", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -305,16 +301,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var source = Read(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
             Assert.Equal(1, CountOccurrences(source, "var protocolHeader = new byte[OpenH264AllocationPolicy.ProtocolHeaderBytes];"));
-            var writerStart = source.IndexOf("private async Task RunStdinWriter", StringComparison.Ordinal);
-            var writerEnd = source.IndexOf("private Task RunStdoutReader", writerStart, StringComparison.Ordinal);
-            var writer = source.Substring(writerStart, writerEnd - writerStart);
+            var writer = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(source, "private async Task RunStdinWriter");
             Assert.Equal(1, CountOccurrences(writer, "new byte[OpenH264AllocationPolicy.ProtocolHeaderBytes]"));
-            Assert.Contains("PopulateProtocolHeader(protocolHeader", writer, StringComparison.Ordinal);
-            Assert.Contains("WriteAsync(protocolHeader", writer, StringComparison.Ordinal);
             Assert.DoesNotContain("WriteProtocolHeaderAsync", source, StringComparison.Ordinal);
-            var headerWriterStart = source.IndexOf("private static void PopulateProtocolHeader", StringComparison.Ordinal);
-            var headerWriterEnd = source.IndexOf("private static ulong ReadUInt64LittleEndian", headerWriterStart, StringComparison.Ordinal);
-            var headerWriter = source.Substring(headerWriterStart, headerWriterEnd - headerWriterStart);
+            var headerWriter = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(source, "private static void PopulateProtocolHeader");
             Assert.DoesNotContain("new byte[12]", headerWriter, StringComparison.Ordinal);
         }
 

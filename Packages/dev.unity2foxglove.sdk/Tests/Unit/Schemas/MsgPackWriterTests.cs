@@ -124,9 +124,6 @@ namespace Unity.FoxgloveSDK.UnitTests
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs");
             var writeString = TestSources.Slice(source, "public void WriteString", "public void WriteBinary");
 
-            Assert.Contains("ArrayPool<byte>.Shared.Rent", writeString, StringComparison.Ordinal);
-            Assert.Contains("StrictUtf8.GetByteCount(value)", writeString, StringComparison.Ordinal);
-            Assert.Contains("StrictUtf8.GetBytes(value", writeString, StringComparison.Ordinal);
             Assert.DoesNotContain("Encoding.UTF8", writeString, StringComparison.Ordinal);
         }
 

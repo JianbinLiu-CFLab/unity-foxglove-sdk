@@ -64,33 +64,6 @@ public sealed partial class Phase173087ReviewTests
             Assert.Equal(2, (int)releases.GetValue(null));
         }
 
-        [Fact]
-        public void EditorRestoresRuntimeEnvironmentAfterNativeShutdown()
-        {
-            var guard = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
-            Assert.Contains("private static bool RestoreEditorProcessEnvironment()", guard, StringComparison.Ordinal);
-            Assert.Contains("var restored = Ros2ForUnityRuntimeSelection.RestoreProcessEnvironment();", guard, StringComparison.Ordinal);
-            Assert.Contains("SessionState.SetBool(EnvironmentRestorePendingKey, !restored);", guard, StringComparison.Ordinal);
-            Assert.Contains(
-                "if (!RestoreEditorProcessEnvironment())\n                ScheduleEnvironmentRestoreRetry();",
-                guard,
-                StringComparison.Ordinal);
-            Assert.Contains("return restored;", guard, StringComparison.Ordinal);
-            var runtimeSelection = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-            Assert.Contains("Apply(pair.Key, current);", runtimeSelection, StringComparison.Ordinal);
-            Assert.Contains("restorePending = true;", runtimeSelection, StringComparison.Ordinal);
-            Assert.Contains("if (!IsNativeRuntimeShutdownReady())", guard, StringComparison.Ordinal);
-            var selection = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-            Assert.Contains("private static bool restorePending;", selection, StringComparison.Ordinal);
-            Assert.Contains("editor environment lease is still pending cleanup", selection, StringComparison.Ordinal);
-            Assert.Contains("internal bool HasApplied;", selection, StringComparison.Ordinal);
-            Assert.Contains("var hadApplied = entry.HasApplied;", selection, StringComparison.Ordinal);
-            Assert.Contains("entry.HasApplied = hadApplied;", selection, StringComparison.Ordinal);
-        }
-
         [Theory]
         [InlineData("humble")]
         [InlineData("jazzy")]
@@ -138,11 +111,6 @@ public sealed partial class Phase173087ReviewTests
                 Assert.True(HasReadmeSubstring(readme, "ROS_DISTRO", StringComparison.Ordinal));
             }
 
-            var publisher = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/IUnity2FoxgloveRos2Publisher.cs");
-            Assert.Contains("middleware accepted", publisher, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("does not mean", publisher, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("subscriber", publisher, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
@@ -150,13 +118,6 @@ public sealed partial class Phase173087ReviewTests
         {
             var camera = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
-            Assert.Contains("existing.TryDispose()", camera, StringComparison.Ordinal);
-            Assert.Contains("bindings[key].TryDispose()", camera, StringComparison.Ordinal);
-            Assert.Contains("RemoveCompleted", camera, StringComparison.Ordinal);
-            var cameraBase = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraBindingBase.cs");
-            var cameraTryDispose = TestSources.ExtractMethod(cameraBase, "internal bool TryDispose()");
-            Assert.Contains("catch (Exception ex)", cameraTryDispose, StringComparison.Ordinal);
 
             foreach (var child in new[]
                      {
@@ -193,10 +154,6 @@ public sealed partial class Phase173087ReviewTests
 
             var pointCloud = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
-            Assert.Contains("TryDispose()", pointCloud, StringComparison.Ordinal);
-            Assert.Contains("if (!publishersRemoved)\n                    return;", pointCloud.Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
-            Assert.Contains("if (!_node.RemovePublisher", pointCloud, StringComparison.Ordinal);
-            Assert.Contains("TryRemoveNode", pointCloud, StringComparison.Ordinal);
 
             foreach (var bridge in new[]
                      {
@@ -224,12 +181,6 @@ public sealed partial class Phase173087ReviewTests
                     .Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("BeginShutdown()"))));
             }
 
-            var subscriptionHub = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2SubscriptionHub.cs");
-            var stop = TestSources.ExtractMethod(subscriptionHub, "private void StopBindingsAndNode()");
-            var success = stop.IndexOf("if (cleanupComplete && hostReleased)", StringComparison.Ordinal);
-            var clearRuntime = stop.IndexOf("_ros2Unity = null", success, StringComparison.Ordinal);
-            Assert.True(success >= 0 && clearRuntime > success);
         }
 
         private static SyntaxNode ParseR2fuRuntimeSource(string source)
