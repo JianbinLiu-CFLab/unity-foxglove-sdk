@@ -95,7 +95,7 @@ print('OK')
 
             var staticCmakeTokens = P47FxLexCmake("Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Ros2Package~/CMakeLists.txt");
             Assert.True(P47FxHasSeq(staticCmakeTokens, "project", "(", rosPkgName, ")"));
-            Assert.Contains("rosidl_generate_interfaces", staticCmakeTokens);
+            Assert.True(P47FxHasSeq(staticCmakeTokens, "rosidl_generate_interfaces", "("));
 
             var (panelTokens, panelStrings) = P47FxLexTs("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
             Assert.True(panelStrings.Any(s => s.IndexOf("msgpack", StringComparison.OrdinalIgnoreCase) >= 0)
