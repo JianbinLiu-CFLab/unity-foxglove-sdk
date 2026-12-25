@@ -3,6 +3,7 @@
   "rootNamespace": "Unity.FoxgloveSDK.Rerun.Editor",
   "references": [
     "Unity.FoxgloveSDK",
+    "Unity.FoxgloveSDK.Editor",
     "Unity.FoxgloveSDK.Rerun",
     "Unity.RerunSDK"
   ],

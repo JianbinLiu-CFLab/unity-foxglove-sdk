@@ -1,0 +1,23 @@
+{
+  "name": "Unity.FoxgloveSDK.Rerun.EditorTests",
+  "rootNamespace": "Unity.FoxgloveSDK.Rerun.EditorTests",
+  "references": [
+    "Unity.FoxgloveSDK",
+    "Unity.FoxgloveSDK.Editor",
+    "Unity.FoxgloveSDK.Rerun",
+    "Unity.FoxgloveSDK.Rerun.Editor",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ]
+}
