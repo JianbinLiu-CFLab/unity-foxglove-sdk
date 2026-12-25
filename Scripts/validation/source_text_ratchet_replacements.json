@@ -1764,8 +1764,8 @@
       "validation_flag": "--phase53",
       "class": "C",
       "base_signature": "c156160380f754214bea3ac5201c6ba2e453bfc143e4c55184e62baec7882d3d",
-      "head_signature": "d65a9669d58ca6465147721d01ea90fb9929612425a999f3b49a423a2b3efbcc",
-      "reason": "Retire 10 Class C checks from Phase53Validation.cs to FoxRunInboundHubAndPublishingContractsTests (sdk-xunit) in Plan 230-P42.",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire all 12 Class C checks from Phase53Validation.cs (replacing ExtractMethodBody with Roslyn SourceMethod) to FoxRunInboundHubAndPublishingContractsTests in Plan 230-P42.",
       "replacement": "FoxRunInboundHubAndPublishingContractsTests (FoxgloveLogHubTriggerAndReplaySuppressionContractsHold).",
       "behavior_tests": [
         {
@@ -1781,8 +1781,8 @@
       "validation_flag": "--phase53",
       "class": "HARNESS",
       "base_signature": "f05854c4300fa35def23877d59e8494f845ce8a261cee4e9226459772c940ff5",
-      "head_signature": "30405d255ae3e01a876fd821477a477bcbf65dc5d6712670f285971dcdecab23",
-      "reason": "Update harness signature for Phase53Validation.cs after retiring Class C checks in Plan 230-P42.",
+      "head_signature": "099271721cb4ae5b1f122991c1ca9248b8cc262914296a5f2b00d714e8352d6f",
+      "reason": "Update harness signature for Phase53Validation.cs after retiring all 12 Class C checks in Plan 230-P42.",
       "replacement": "FoxRunInboundHubAndPublishingContractsTests"
     },
     {
@@ -6446,13 +6446,13 @@
       "validation_flag": "--phase82",
       "class": "C",
       "base_signature": "200b974b4617ad614f3788ffdb696308a4213f81d9ed39099038ab3f54e0235a",
-      "head_signature": "bd086ccd038bd70b9e3a7a376160e104092169143278539c56f44d86e3af16ba",
-      "reason": "Retire 12 Class C checks from VerifyCameraIntegrationSource.cs to CameraVideoAndPointCloudContractsTests (sdk-xunit) in Plan 230-P42.",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Retire all 14 Class C checks from VerifyCameraIntegrationSource.cs (including CheckOrdered) to CameraVideoAndPointCloudContractsTests in Plan 230-P42.",
       "replacement": "CameraVideoAndPointCloudContractsTests (MediaFoundationAndH265CameraVideoContractsHold).",
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraVideoAndPointCloudContractsTests.cs",
-          "sha256": "14a46b109fef85c910ab8ec1d12a704348ae917d292d922ceb886075fb083954",
+          "sha256": "28c0b94a2c677397e18cfd6c8882743278637fd7d2be27764ff4d346a237ae03",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraVideoAndPointCloudContractsTests.MediaFoundationAndH265CameraVideoContractsHold",
           "lane": "sdk-xunit"
         }
@@ -6463,8 +6463,8 @@
       "validation_flag": "--phase82",
       "class": "HARNESS",
       "base_signature": "cd40c6fd651129771a1d1acc85284d07545c7ec7a147cd3298e59c637cd3b5fd",
-      "head_signature": "f76d0cfff252f35736f17ae4fc84f7999e6a0dd8f0eb5837853b1d9605fffb01",
-      "reason": "Update harness signature for VerifyCameraIntegrationSource.cs after retiring Class C checks in Plan 230-P42.",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Update harness signature for VerifyCameraIntegrationSource.cs after retiring all 14 Class C checks in Plan 230-P42.",
       "replacement": "CameraVideoAndPointCloudContractsTests"
     },
     {
@@ -6587,7 +6587,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraVideoAndPointCloudContractsTests.cs",
-          "sha256": "14a46b109fef85c910ab8ec1d12a704348ae917d292d922ceb886075fb083954",
+          "sha256": "28c0b94a2c677397e18cfd6c8882743278637fd7d2be27764ff4d346a237ae03",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraVideoAndPointCloudContractsTests.CompressedVideoAndPointCloudPublisherContractsHold",
           "lane": "sdk-xunit"
         }
@@ -6639,8 +6639,8 @@
       "validation_flag": "--phase82",
       "class": "HARNESS",
       "base_signature": "a60b34357a55711e6412e7446a46e13631c5af0051ee82e93406945191c2774b",
-      "head_signature": "a94a4f9f84b2646f6795e72e6347d0918341f1b7561b16bb09f86c59fc308202",
-      "reason": "Update partial sibling harness signature for Phase82Validation.cs after retiring Class C checks from VerifyCameraIntegrationSource.cs in Plan 230-P42.",
+      "head_signature": "610b3497b4f7dc169830b7c95e0639b50cbf7de8d4d0cb4d826461eea79d0751",
+      "reason": "Update partial sibling harness signature for Phase82Validation.cs after migrating CheckOrdered calls to CameraVideoAndPointCloudContractsTests in Plan 230-P42.",
       "replacement": "CameraVideoAndPointCloudContractsTests"
     },
     {
@@ -6654,7 +6654,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraVideoAndPointCloudContractsTests.cs",
-          "sha256": "14a46b109fef85c910ab8ec1d12a704348ae917d292d922ceb886075fb083954",
+          "sha256": "28c0b94a2c677397e18cfd6c8882743278637fd7d2be27764ff4d346a237ae03",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraVideoAndPointCloudContractsTests.CompressedVideoAndPointCloudPublisherContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13716,7 +13716,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraVideoAndPointCloudContractsTests.cs",
-          "sha256": "14a46b109fef85c910ab8ec1d12a704348ae917d292d922ceb886075fb083954",
+          "sha256": "28c0b94a2c677397e18cfd6c8882743278637fd7d2be27764ff4d346a237ae03",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraVideoAndPointCloudContractsTests.MediaFoundationAndH265CameraVideoContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13730,6 +13730,15 @@
       "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "Remove unused private ReadRepoText helper from Phase83Validation.cs after migrating all 11 Class C source checks to CameraVideoAndPointCloudContractsTests in Plan 230-P42.",
       "replacement": "CameraVideoAndPointCloudContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
+      "validation_flag": "--phase53",
+      "class": "A",
+      "base_signature": "ccdd593f376e5ec915f7e28a5eb14bccf1e0036d68fd0fd310bc42eb4066ca3a",
+      "head_signature": "5eba6ffe46c45f3806be980dfb303665de6097e7f14fd4bedc76df96ebe00d3d",
+      "reason": "Update Class A signature for Phase53Validation.cs after replacing ExtractMethodBody with PhaseValidationSourceHelpers.SourceMethod in Plan 230-P42; both Class A checks remain.",
+      "replacement": "Retained Class A checks in Phase53Validation.cs and FoxRunInboundHubAndPublishingContractsTests."
     }
   ],
   "required_behavior_runs": {
