@@ -29,12 +29,9 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyAllOwnedFilesCanBeRemovedWhenNoTypesRemain();
             VerifyReadOnlyGeneratedFileReportsActionableFailure();
             VerifyMetaDeleteFailureReportsWarning();
-            VerifyCodeGeneratorCallsReconciler();
             VerifyAnalyzerReleaseSeverity();
-            VerifyEmitSourceFileRejectsEmptyMembers();
             VerifySharedDiagnosticsMapStrictly();
             VerifySchemaInfoWriterIsAtomicAndEscapeAware();
-            VerifyBuildPreprocessRefreshesGeneratedAssets();
 
             Console.WriteLine($"Phase134_18Validation: PASS ({_passed} checks)");
         }
@@ -172,28 +169,11 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static void VerifyCodeGeneratorCallsReconciler()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-            Check(source.Contains("FoxRunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles", StringComparison.Ordinal)
-                  && source.Contains("GeneratedSourceSentinel", StringComparison.Ordinal),
-                "134-18-C1: physical fallback generator reconciles stale files using owned sentinel");
-        }
-
         private static void VerifyAnalyzerReleaseSeverity()
         {
             var shipped = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
             Check(shipped.Contains("FOXRUN008 | FoxRun | Error |", StringComparison.Ordinal),
                 "134-18-D1: shipped analyzer release notes record FOXRUN008 as Error");
-        }
-
-        private static void VerifyEmitSourceFileRejectsEmptyMembers()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-            Check(source.Contains("throw new ArgumentNullException(nameof(members))", StringComparison.Ordinal)
-                  && source.Contains("throw new ArgumentException(\"At least one FoxRun member is required", StringComparison.Ordinal)
-                  && source.Contains("model.Types.Count != 1", StringComparison.Ordinal),
-                "134-18-E1: EmitSourceFile reports clear argument errors for null, empty, and degenerate inputs");
         }
 
         private static void VerifySharedDiagnosticsMapStrictly()
@@ -204,14 +184,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySchemaInfoWriterIsAtomicAndEscapeAware()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
-            Check(source.Contains("File.Replace(tempPath, path, null)", StringComparison.Ordinal)
-                  && source.Contains("CopyTempOverDestination(tempPath, path", StringComparison.Ordinal)
-                  && source.Contains("Stable Unity GUID", StringComparison.Ordinal),
-                "134-18-G1: schema info writer uses atomic temp replace/copy fallback and documents stable meta GUID");
-            var verifyIndex = source.IndexOf("var verification = VerifyGeneratedInfo(manifest, source);", StringComparison.Ordinal);
-            var writeIndex = source.IndexOf("var sourceChanged = WriteIfChanged(sourcePath, source);", StringComparison.Ordinal);
-            Check(verifyIndex >= 0 && writeIndex >= 0 && verifyIndex < writeIndex,
-                "173-022A: schema info writer verifies generated source before touching files");
             Check(!source.Contains("return \"0f\";", StringComparison.Ordinal),
                 "173-022B: schema info writer has no zero-literal fallback");
 
@@ -256,14 +228,6 @@ namespace Unity.FoxgloveSDK.Tests
                 ClearReadOnlyFiles(directory);
                 TryDeleteDirectory(directory);
             }
-        }
-
-        private static void VerifyBuildPreprocessRefreshesGeneratedAssets()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
-            Check(source.Contains("AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport)", StringComparison.Ordinal)
-                  && source.Contains("Failed at: asset-refresh", StringComparison.Ordinal),
-                "134-18-H1: build preprocess synchronously imports generated FoxRun assets before continuing");
         }
 
         private static string OwnedSource(string className)

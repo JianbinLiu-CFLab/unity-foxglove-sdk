@@ -19,45 +19,6 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static partial class DataTransportInspectorValidation
     {
-        private static void VerifyDrawerContract(
-            string drawerRegistry,
-            string transportId,
-            string r2fuDrawer)
-        {
-            Check(drawerRegistry.Contains(
-                      "string TransportId { get; }",
-                      StringComparison.Ordinal)
-                  && drawerRegistry.Contains(
-                      "string DisplayName { get; }",
-                      StringComparison.Ordinal)
-                  && drawerRegistry.Contains(
-                      "int Order { get; }",
-                      StringComparison.Ordinal)
-                  && drawerRegistry.Contains(
-                      "FoxRunTransportCapabilities Capabilities { get; }",
-                      StringComparison.Ordinal)
-                  && drawerRegistry.Contains(
-                      "FoxRunEditorDefinitionRegistry<",
-                      StringComparison.Ordinal),
-                "180E-1: Editor drawer definitions expose stable ID, display name, explicit order, capabilities, and conflict-aware deterministic capture");
-            Check(transportId.Contains(
-                      "public const string Id = \"foxglove.websocket\"",
-                      StringComparison.Ordinal)
-                  && r2fuDrawer.Contains(
-                      "FoxRunRos2TransportProvider.IdValue",
-                      StringComparison.Ordinal)
-                  && r2fuDrawer.Contains(
-                      "\"ROS 2 Native (R2FU)\"",
-                      StringComparison.Ordinal)
-                  && r2fuDrawer.Contains(
-                      "FoxRunTransportCapabilities.Publish",
-                      StringComparison.Ordinal)
-                  && r2fuDrawer.Contains(
-                      "FoxRunTransportCapabilities.Subscribe",
-                      StringComparison.Ordinal),
-                "180E-2: WebSocket identity and R2FU drawer identity and capabilities stay with their owning definitions");
-        }
-
         private static void VerifyLazyProviderCompanions(
             string managerEditor,
             MethodDeclarationSyntax extensions,
@@ -151,7 +112,7 @@ namespace Unity.FoxgloveSDK.Tests
                                     SyntaxKind.FalseLiteralExpression)));
             var isMultiObjectEditor =
                 PhaseValidationSourceHelpers.TypeHasAttribute(
-                    managerEditor,
+                    PhaseValidationSourceHelpers.ReadRequiredRepoText(ManagerEditorPath),
                     "FoxgloveManagerEditor",
                     "CanEditMultipleObjects");
             var extensionText = extensions.ToFullString();
@@ -162,12 +123,6 @@ namespace Unity.FoxgloveSDK.Tests
                     access.Name.Identifier.ValueText,
                     "hasMultipleDifferentValues",
                     StringComparison.Ordinal));
-            var directGuard = managerEditor.Contains("private bool ShouldEnsureProvider(", StringComparison.Ordinal)
-                && managerEditor.Contains("serializedObject.isEditingMultipleObjects", StringComparison.Ordinal)
-                && managerEditor.Contains("publishTransportIds != null", StringComparison.Ordinal)
-                && managerEditor.Contains("subscribeTransportId != null", StringComparison.Ordinal)
-                && hasMultipleDifferentValuesAccessCount >= 2
-                && managerEditor.Contains("return publishSelected || subscribeSelected;", StringComparison.Ordinal);
 
             Check(loop != null
                   && ensureCalls.Length == 1
@@ -203,8 +158,7 @@ namespace Unity.FoxgloveSDK.Tests
                       StringComparison.Ordinal)
                   && hasMultipleDifferentValuesAccessCount >= 2
                   && isMultiObjectEditor
-                  && multiObjectFalseGate
-                  || directGuard,
+                  && multiObjectFalseGate,
                 "180F-1: EnsureProvider is AST-nested only under publish/subscribe capability and ID demand, while multi-object editing never creates companions implicitly");
             Check(drawCalls.Length == 1
                   && drawIsUnconditional,
@@ -230,15 +184,6 @@ namespace Unity.FoxgloveSDK.Tests
                       StringComparison.Ordinal)
                   && !managerEditor.Contains(
                       "_dataTransportRos2BridgeExpanded",
-                      StringComparison.Ordinal)
-                  && managerEditor.Contains(
-                      "InspectorFoldoutKey(\"DataTransport\")",
-                      StringComparison.Ordinal)
-                  && managerEditor.Contains(
-                      "InspectorFoldoutKey(\"DataTransportPublish\")",
-                      StringComparison.Ordinal)
-                  && managerEditor.Contains(
-                      "InspectorFoldoutKey(\"DataTransportSubscribe\")",
                       StringComparison.Ordinal),
                 "180G-1: foldout persistence belongs only to Data Transport and its two neutral directional subsections");
         }

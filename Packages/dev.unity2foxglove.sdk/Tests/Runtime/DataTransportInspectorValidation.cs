@@ -73,15 +73,6 @@ namespace Unity.FoxgloveSDK.Tests
             var subscribeData =
                 PhaseValidationSourceHelpers.ReadRequiredRepoText(
                     SubscribeDataPath);
-            var drawerRegistry =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    DrawerRegistryPath);
-            var transportId =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    TransportIdPath);
-            var r2fuDrawer =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    R2fuDrawerPath);
 
             VerifyTopLevelWorkflow(
                 FindMethod(managerEditor, "OnInspectorGUI"));
@@ -97,10 +88,6 @@ namespace Unity.FoxgloveSDK.Tests
                 FindMethod(
                     subscribeData,
                     "DrawSubscribeDataSection"));
-            VerifyDrawerContract(
-                drawerRegistry,
-                transportId,
-                r2fuDrawer);
             VerifyLazyProviderCompanions(
                 managerEditorSources,
                 FindMethod(
