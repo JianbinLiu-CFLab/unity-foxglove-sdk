@@ -51,6 +51,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Disabling `RerunManager` stops recording. Enabling it again starts a new file when
   `Record On Start` is on.
 - Camera settings are recorded at every publish tick instead of once.
+- Recordings store up to 0.2 seconds of small rows of one entity together. A file with ten scalars
+  at 50 Hz is about 89 % smaller. Point clouds and large images are written as before.
 - Camera images are read back and encoded without blocking the main thread, and point
   clouds are encoded in the background. Stopping a recording waits for the last ones.
   Camera images now need a graphics device with asynchronous readback.
