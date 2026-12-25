@@ -288,7 +288,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "sha256": "9ea5f815ab8fb2fc3651d59028259e975b683ba74d7d6d6b1cd4d916fff97e69",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2ForUnityRuntimeSelectorAndDistroLifecycleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -433,7 +433,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "sha256": "9ea5f815ab8fb2fc3651d59028259e975b683ba74d7d6d6b1cd4d916fff97e69",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2ForUnityRuntimeSelectorAndDistroLifecycleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -902,7 +902,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "sha256": "9ea5f815ab8fb2fc3651d59028259e975b683ba74d7d6d6b1cd4d916fff97e69",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2ForUnityRuntimeSelectorAndDistroLifecycleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -1343,7 +1343,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "sha256": "9ea5f815ab8fb2fc3651d59028259e975b683ba74d7d6d6b1cd4d916fff97e69",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -1461,7 +1461,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "sha256": "9ea5f815ab8fb2fc3651d59028259e975b683ba74d7d6d6b1cd4d916fff97e69",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -1892,7 +1892,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "sha256": "9ea5f815ab8fb2fc3651d59028259e975b683ba74d7d6d6b1cd4d916fff97e69",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -2405,7 +2405,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorLidarCameraAndImuBridgeContractsTests.cs",
-          "sha256": "d17efdb63558d584b1a8a0524eeafda7f79a0bbbf3112c769285524d41bc3cb9",
+          "sha256": "f03c88c2a974bb8f9561391afd19b53b185d20fe20a0ecfe167542bc51baea2e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorLidarCameraAndImuBridgeContractsTests.SensorKinematicsVideoDiagAndBuilderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -4886,7 +4886,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorLidarCameraAndImuBridgeContractsTests.cs",
-          "sha256": "d17efdb63558d584b1a8a0524eeafda7f79a0bbbf3112c769285524d41bc3cb9",
+          "sha256": "f03c88c2a974bb8f9561391afd19b53b185d20fe20a0ecfe167542bc51baea2e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorLidarCameraAndImuBridgeContractsTests.PublisherLifecycleMediaFoundationAndCertDistributorContractsHold",
           "lane": "sdk-xunit"
         }
@@ -6576,7 +6576,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorLidarCameraAndImuBridgeContractsTests.cs",
-          "sha256": "d17efdb63558d584b1a8a0524eeafda7f79a0bbbf3112c769285524d41bc3cb9",
+          "sha256": "f03c88c2a974bb8f9561391afd19b53b185d20fe20a0ecfe167542bc51baea2e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorLidarCameraAndImuBridgeContractsTests.PublisherLifecycleMediaFoundationAndCertDistributorContractsHold",
           "lane": "sdk-xunit"
         }
@@ -9306,7 +9306,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorLidarCameraAndImuBridgeContractsTests.cs",
-          "sha256": "d17efdb63558d584b1a8a0524eeafda7f79a0bbbf3112c769285524d41bc3cb9",
+          "sha256": "f03c88c2a974bb8f9561391afd19b53b185d20fe20a0ecfe167542bc51baea2e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorLidarCameraAndImuBridgeContractsTests.SensorKinematicsVideoDiagAndBuilderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -9611,7 +9611,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorLidarCameraAndImuBridgeContractsTests.cs",
-          "sha256": "d17efdb63558d584b1a8a0524eeafda7f79a0bbbf3112c769285524d41bc3cb9",
+          "sha256": "f03c88c2a974bb8f9561391afd19b53b185d20fe20a0ecfe167542bc51baea2e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorLidarCameraAndImuBridgeContractsTests.SensorKinematicsVideoDiagAndBuilderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -10313,7 +10313,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorLidarCameraAndImuBridgeContractsTests.cs",
-          "sha256": "d17efdb63558d584b1a8a0524eeafda7f79a0bbbf3112c769285524d41bc3cb9",
+          "sha256": "f03c88c2a974bb8f9561391afd19b53b185d20fe20a0ecfe167542bc51baea2e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorLidarCameraAndImuBridgeContractsTests.SensorKinematicsVideoDiagAndBuilderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -11042,7 +11042,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "sha256": "9ea5f815ab8fb2fc3651d59028259e975b683ba74d7d6d6b1cd4d916fff97e69",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2ForUnityRuntimeSelectorAndDistroLifecycleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13821,7 +13821,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorLidarCameraAndImuBridgeContractsTests.cs",
-          "sha256": "d17efdb63558d584b1a8a0524eeafda7f79a0bbbf3112c769285524d41bc3cb9",
+          "sha256": "f03c88c2a974bb8f9561391afd19b53b185d20fe20a0ecfe167542bc51baea2e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorLidarCameraAndImuBridgeContractsTests.SensorKinematicsVideoDiagAndBuilderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13847,7 +13847,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SensorLidarCameraAndImuBridgeContractsTests.cs",
-          "sha256": "d17efdb63558d584b1a8a0524eeafda7f79a0bbbf3112c769285524d41bc3cb9",
+          "sha256": "f03c88c2a974bb8f9561391afd19b53b185d20fe20a0ecfe167542bc51baea2e",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SensorLidarCameraAndImuBridgeContractsTests.PublisherLifecycleMediaFoundationAndCertDistributorContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13942,7 +13942,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "sha256": "9ea5f815ab8fb2fc3651d59028259e975b683ba74d7d6d6b1cd4d916fff97e69",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13968,7 +13968,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.cs",
-          "sha256": "b8b449481f6e8b5082551e9feb2f1144cad8be4a06abc11207440ce840385768",
+          "sha256": "9ea5f815ab8fb2fc3651d59028259e975b683ba74d7d6d6b1cd4d916fff97e69",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold",
           "lane": "sdk-xunit"
         }

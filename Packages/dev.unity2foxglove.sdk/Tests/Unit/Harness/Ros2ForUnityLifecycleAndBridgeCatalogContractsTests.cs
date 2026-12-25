@@ -174,8 +174,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             };
             foreach (var (oldId, newId) in retired)
             {
-                Assert.Contains(shippedLines, l => l.IndexOf(oldId + " | FoxRun |", StringComparison.Ordinal) >= 0);
-                Assert.Contains(unshippedLines, l => l.IndexOf(oldId, StringComparison.Ordinal) >= 0
+                Assert.Contains(shippedLines, l => l.StartsWith(oldId + " | FoxRun |", StringComparison.Ordinal));
+                Assert.Contains(unshippedLines, l => l.StartsWith(oldId + " | FoxRun |", StringComparison.Ordinal)
                     && l.IndexOf("Retired; renumbered as " + newId + " and permanently reserved.", StringComparison.Ordinal) >= 0);
             }
             foreach (var activeId in new[]
@@ -186,7 +186,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                          "FOXRUN619", "FOXRUN620", "FOXRUN621", "FOXRUN622",
                      })
             {
-                Assert.Contains(unshippedLines, l => l.IndexOf(activeId + " | FoxRun |", StringComparison.Ordinal) >= 0);
+                Assert.Contains(unshippedLines, l => l.StartsWith(activeId + " | FoxRun |", StringComparison.Ordinal));
             }
             Assert.Contains(unshippedLines, l => l.IndexOf(
                 "FOXRUN204, FOXRUN207-FOXRUN212, FOXRUN402, FOXRUN606-FOXRUN608, and FOXRUN611-FOXRUN615 are retired before release with the removed closed transport model and remain permanently reserved.",
@@ -203,7 +203,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 var id = "FOXR2F" + n.ToString("000");
                 Assert.Contains(id, r2fuLiterals);
-                Assert.Contains(r2fuUnshippedLines, l => l.IndexOf(id + " | FoxRun.R2FU |", StringComparison.Ordinal) >= 0);
+                Assert.Contains(r2fuUnshippedLines, l => l.StartsWith(id + " | FoxRun.R2FU |", StringComparison.Ordinal));
             }
         }
 
