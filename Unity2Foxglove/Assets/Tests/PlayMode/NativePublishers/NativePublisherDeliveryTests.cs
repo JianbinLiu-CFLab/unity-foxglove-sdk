@@ -22,7 +22,7 @@ using Object = UnityEngine.Object;
 namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
 {
     [Category("DirectoryValidationMigration")]
-    public sealed class NativePublisherDeliveryTests
+    public sealed partial class NativePublisherDeliveryTests
     {
         private const string FixtureScenePath = "Assets/Scenes/SampleScene.unity";
         private AsyncOperation _fixtureLoad;
@@ -71,8 +71,12 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             var raw = new ConcurrentQueue<(uint Width, uint Height, uint Step, byte Endian, string Encoding, byte[] Data)>();
             var calibration = new ConcurrentQueue<(uint Width, uint Height, double Fx, string Distortion)>();
             var transforms = new ConcurrentQueue<(string Parent, string Child, double W)>();
+            var transformStamps = new ConcurrentQueue<(int Sec, uint Nanosec, double X)>();
             var clouds = new ConcurrentQueue<(string Topic, int Sec, uint Height, uint Width, uint PointStep, string Fields, byte[] Data)>();
             var cloudAnchors = new ConcurrentQueue<(string Parent, int Sec, Vector3 Translation, Quaternion Rotation)>();
+            var clampWarnings = 0;
+            Application.LogCallback countClampWarnings = (message, _, type) =>
+                clampWarnings += type == LogType.Warning && message.Contains("Transform timestamp seconds exceeded") ? 1 : 0;
             ROS2UnityComponent executor = null;
             ROS2Node node = null;
 
@@ -121,6 +125,12 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 var transformSource = host.AddComponent<FoxgloveTransformPublisher>();
                 SetNativeFixtureField(typeof(FoxglovePublisherBase), transformSource, "_manager", manager);
                 SetNativeFixtureField(typeof(FoxgloveTransformPublisher), transformSource, "_childFrameId", transformId);
+                var secondTransformId = transformId + "_second";
+                var secondHost = new GameObject(secondTransformId);
+                secondHost.transform.SetParent(host.transform);
+                var secondTransformSource = secondHost.AddComponent<FoxgloveTransformPublisher>();
+                SetNativeFixtureField(typeof(FoxglovePublisherBase), secondTransformSource, "_manager", manager);
+                SetNativeFixtureField(typeof(FoxgloveTransformPublisher), secondTransformSource, "_childFrameId", secondTransformId);
                 host.AddComponent<Rigidbody>().isKinematic = true;
                 var imu = host.AddComponent<VirtualImu>();
                 SetNativeFixtureField(typeof(VirtualImu), imu, "_topic", prefix + "/imu");
@@ -208,8 +218,10 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 {
                     foreach (var pose in message.Transforms)
                     {
-                        if (pose.Child_frame_id == cameraId || pose.Child_frame_id == transformId)
+                        if (pose.Child_frame_id == cameraId || pose.Child_frame_id == transformId || pose.Child_frame_id == secondTransformId)
                             transforms.Enqueue((pose.Header.Frame_id, pose.Child_frame_id, pose.Transform.Rotation.W));
+                        if (pose.Child_frame_id == transformId)
+                            transformStamps.Enqueue((pose.Header.Stamp.Sec, pose.Header.Stamp.Nanosec, pose.Transform.Translation.X));
                         if (pose.Child_frame_id == cloudId)
                         {
                             var (translation, rotation) = (pose.Transform.Translation, pose.Transform.Rotation);
@@ -242,10 +254,12 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                         CameraFrameHandler<SensorRawImageFrame>(camera, nameof(camera.SensorRawImageReady))?.Invoke(rawFrame);
                         CameraFrameHandler<SensorCameraInfoFrame>(info, nameof(info.SensorCameraInfoReady))?.Invoke(infoFrame);
                         InvokeTransformUpdate(transformSource);
+                        InvokeTransformUpdate(secondTransformSource);
                     }
                     if (!compressed.IsEmpty && !raw.IsEmpty && !calibration.IsEmpty
                         && transforms.Any(frame => frame.Child == cameraId)
-                        && transforms.Any(frame => frame.Child == transformId))
+                        && transforms.Any(frame => frame.Child == transformId)
+                        && transforms.Any(frame => frame.Child == secondTransformId))
                         break;
                     yield return null;
                 }
@@ -263,6 +277,31 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     "The CameraInfo binding did not publish its /tf anchor.");
                 Assert.That(transforms.Any(frame => frame == ("unity_world", transformId, 1d)), Is.True,
                     "The Transform binding did not publish its /tf frame.");
+
+                // ROS 2 stores the seconds as int32, so later times stay at the last value it can represent.
+                Application.logMessageReceived += countClampWarnings;
+                void PublishTime(FoxgloveTransformPublisher source, ulong seconds, double x)
+                    => FrameTransformHandler(source).Invoke(new FrameTransformMessage
+                    {
+                        Timestamp = new FoxgloveTime { Sec = seconds, Nsec = 100 },
+                        ParentFrameId = "unity_world",
+                        ChildFrameId = transformId,
+                        Translation = new FoxgloveVector3 { X = x },
+                    });
+                PublishTime(transformSource, int.MaxValue, 1);
+                Assert.That(clampWarnings, Is.Zero);
+                PublishTime(transformSource, int.MaxValue + 1UL, 2);
+                PublishTime(secondTransformSource, int.MaxValue + 1UL, 3);
+                Assert.That(clampWarnings, Is.EqualTo(1), "All bindings together warn once.");
+                deadline = Time.realtimeSinceStartupAsDouble + 5;
+                while (transformStamps.Count(stamped => stamped.X > 0) < 3 && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Assert.That(transformStamps.Where(stamped => stamped.X > 0).OrderBy(stamped => stamped.X), Is.EqualTo(new[]
+                {
+                    (int.MaxValue, 100u, 1d),
+                    (int.MaxValue, 999_999_999u, 2d),
+                    (int.MaxValue, 999_999_999u, 3d)
+                }));
 
                 var imuFrame = new ImuNativeFrame(stamp, "imu", System.Numerics.Vector3.Zero,
                     System.Numerics.Vector3.Zero, System.Numerics.Quaternion.Identity, true);
@@ -320,6 +359,11 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                         "A scan or a hierarchy change replaced a native publisher that was in use.");
                 }
 
+                var settings = PointCloudPublishersFollowTheSettings(activeBridges, pointCloud, deskewedTopic, node, (topic, second) =>
+                    cloudHandler.Invoke(new PackedPointCloudFrame((ulong)second * 1_000_000_000UL, cloudId, 1, 2, fields, 8, points, true, topic)));
+                while (settings.MoveNext())
+                    yield return settings.Current;
+
                 provider.enabled = false;
                 var retireDeadline = Time.realtimeSinceStartupAsDouble + 5;
                 while (Time.realtimeSinceStartupAsDouble < retireDeadline
@@ -332,6 +376,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             }
             finally
             {
+                Application.logMessageReceived -= countClampWarnings;
                 if (node != null && executor != null)
                     executor.RemoveNode(node);
                 if (host != null)
