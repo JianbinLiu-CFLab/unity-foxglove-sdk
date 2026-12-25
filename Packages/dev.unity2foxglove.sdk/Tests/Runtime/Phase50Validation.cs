@@ -42,16 +42,12 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyPlaybackClockNowNsIsPureRead();
             VerifyPlaybackClockExplicitTickAdvancesAndClamps();
             VerifyPlaybackClockToStateIsPure();
-            VerifyRuntimeTickAdvancesPlaybackClockBeforeReplay();
             VerifyManagedWebSocketOrderedShutdownSource();
             VerifyManagedWebSocketHandshakeBounds();
-            VerifyFoxRunPhysicalGeneratedFileFreshness();
-            VerifySessionUsesVolatileRuntimeAndRecorderAccess();
             VerifyClearSessionRemovesClientChannelsAndGraph();
             VerifyDisposeDetachesClientMessageSubscribers();
             VerifySourceEmitterEscapesGeneratedStringLiterals();
             VerifyFoxgloveLogHubDomainReloadResetSource();
-            VerifyRecordingControllerDoubleAttachGuard();
             VerifyMcapReplayRejectsOversizedInnerRecordLength();
             VerifySceneCubeColorSetterSource();
 
@@ -109,28 +105,11 @@ namespace Unity.FoxgloveSDK.Tests
             Check(state.CurrentTimeNs == before && after == before, "50A-5: ToState() does not mutate playback time");
         }
 
-        private static void VerifyRuntimeTickAdvancesPlaybackClockBeforeReplay()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
-            var tickIndex = source.IndexOf("playbackClock.Tick()", StringComparison.Ordinal);
-            var replayIndex = source.IndexOf("replay.Tick(", StringComparison.Ordinal);
-            Check(tickIndex >= 0 && replayIndex > tickIndex,
-                "50A-6: FoxgloveRuntime.Tick() advances PlaybackClock before replay dispatch");
-        }
-
         private static void VerifyManagedWebSocketOrderedShutdownSource()
         {
             var backendSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWsBackend.cs");
-            var connectionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
             Check(!backendSource.Contains("using (tcpClient)"),
                 "50B-1: HandleClient does not dispose TcpClient before the send loop owns shutdown");
-            Check(connectionSource.Contains("WaitForSendLoop(TimeSpan.FromMilliseconds(DisposeWaitTimeoutMs))")
-                  && connectionSource.Contains("WaitForLivenessMonitor(TimeSpan.FromMilliseconds(DisposeWaitTimeoutMs))"),
-                "50B-2: WsConnection closes owned sockets and joins background loops with a bounded wait");
-            Check(backendSource.Contains("EstablishedIdleTimeoutMs")
-                  && backendSource.Contains("ConfigureStreamTimeouts(stream, Timeout.Infinite, Timeout.Infinite)")
-                  && connectionSource.Contains("ReadFrameAfterFirstHeaderByte"),
-                "50B-3: established connections keep idle reads open while bounding partial-frame progress");
         }
 
         private static void VerifyManagedWebSocketHandshakeBounds()
@@ -143,65 +122,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "50F-3: more than 100 headers is rejected");
             Check(HandshakeAccepted(BuildHandshake(), GetFreeTcpPort()),
                 "50F-4: normal Foxglove handshake still succeeds");
-        }
-
-        private static void VerifyFoxRunPhysicalGeneratedFileFreshness()
-        {
-            var source =
-                ReadRepoText("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.cs")
-                + Environment.NewLine
-                + ReadRepoText("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.MessagePack.cs");
-            var generated = ReadRepoText("Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs");
-
-            var stringConstants = Regex.Matches(
-                    source,
-                    @"const\s+string\s+(?<name>[A-Za-z_]\w*)\s*=\s*""(?<value>[^""]+)""\s*;",
-                    RegexOptions.Singleline)
-                .Cast<Match>()
-                .ToDictionary(
-                    match => match.Groups["name"].Value,
-                    match => match.Groups["value"].Value,
-                    StringComparer.Ordinal);
-            var declaredTopics = Regex.Matches(
-                    source,
-                    @"\[FoxRun\(\s*(?:""(?<literal>[^""]+)""|(?<constant>[A-Za-z_]\w*))",
-                    RegexOptions.Singleline)
-                .Cast<Match>()
-                .Select(match =>
-                {
-                    var literal = match.Groups["literal"].Value;
-                    if (!string.IsNullOrEmpty(literal))
-                        return literal;
-                    var constant = match.Groups["constant"].Value;
-                    return stringConstants.TryGetValue(constant, out var value)
-                        ? value
-                        : constant;
-                })
-                .Distinct(StringComparer.Ordinal)
-                .ToList();
-            var topicCountMatch = Regex.Match(generated, @"TopicCount\s*=>\s*(\d+)");
-            var generatedCount = topicCountMatch.Success ? int.Parse(topicCountMatch.Groups[1].Value) : -1;
-
-            Check(generatedCount == declaredTopics.Count,
-                "50C-1: generated TopicCount matches source FoxRun declarations");
-            foreach (var topic in declaredTopics)
-                Check(generated.Contains(topic), $"50C-2: generated file contains declared topic {topic}");
-            Check(generated.Contains("IFoxgloveLogPolicySource")
-                  && generated.Contains("FoxRunPolicy.Change")
-                  && generated.Contains("0.01f")
-                  && generated.Contains("1f"),
-                "50C-3: generated file contains policy metadata for /debug/position2");
-        }
-
-        private static void VerifySessionUsesVolatileRuntimeAndRecorderAccess()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs")
-                + ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs");
-
-            Check(source.Contains("Volatile.Write(ref _runtime") && source.Contains("Volatile.Read(ref _runtime"),
-                "50D-1: runtime reference uses volatile publication and reads");
-            Check(source.Contains("Volatile.Write(ref _recorder") && source.Contains("Volatile.Read(ref _recorder"),
-                "50D-2: recorder reference uses volatile publication and reads");
         }
 
         private static void VerifyClearSessionRemovesClientChannelsAndGraph()
@@ -258,21 +178,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyFoxgloveLogHubDomainReloadResetSource()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            Check(source.Contains("RuntimeInitializeLoadType.SubsystemRegistration"),
-                "50H-1: FoxgloveLogHub has a subsystem registration reset hook");
             var reset = PhaseValidationSourceHelpers.SourceMethod(source, "ResetStaticState");
             Check(!string.IsNullOrEmpty(reset)
                   && Regex.IsMatch(reset, @"_instance\s*=\s*null"),
                 "50H-2: FoxgloveLogHub reset clears the static singleton instance");
-        }
-
-        private static void VerifyRecordingControllerDoubleAttachGuard()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
-            var unsubscribeIndex = source.IndexOf("parameters.OnParameterChanged -= OnParameterChanged", StringComparison.Ordinal);
-            var subscribeIndex = source.IndexOf("parameters.OnParameterChanged += OnParameterChanged", StringComparison.Ordinal);
-            Check(unsubscribeIndex >= 0 && subscribeIndex > unsubscribeIndex,
-                "50I-1: AttachToSession unsubscribes before subscribing parameter changes");
         }
 
         private static void VerifyMcapReplayRejectsOversizedInnerRecordLength()

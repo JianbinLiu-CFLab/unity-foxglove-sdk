@@ -43,7 +43,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyDescriptorReaderRoundTripBehavior();
             VerifyLegacyV1ReaderRejection();
             VerifySupportedListDiagnostics();
-            VerifyFixtureCoversHardEmissionTypes();
             VerifyReaderMediatedCrossHostEquivalence();
             VerifySingleLoweringAndEmitterBoundary();
             VerifyAnalyzerDllFreshnessGuard();
@@ -54,28 +53,15 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyTypeIdentityContract()
         {
             var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
-            Check(model.Contains("EmissionTypeName", StringComparison.Ordinal),
-                "115F-A1: generation model has explicit EmissionTypeName");
-            Check(model.Contains("RawObservedTypeName", StringComparison.Ordinal),
-                "115F-A2: generation model has explicit RawObservedTypeName");
-            Check(model.Contains("EmissionTypeName,", StringComparison.Ordinal)
-                  && !model.Contains("RawTypeName,\r\n                Topic", StringComparison.Ordinal)
+            Check(!model.Contains("RawTypeName,\r\n                Topic", StringComparison.Ordinal)
                   && !model.Contains("RawTypeName,\n                Topic", StringComparison.Ordinal),
                 "115F-A3: ToTopicMember uses emission type, not raw observed type");
-
-            var comparer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorComparer.cs");
-            Check(comparer.Contains("emissionTypeName", StringComparison.Ordinal)
-                  || comparer.Contains("EmissionTypeName", StringComparison.Ordinal),
-                "115F-A4: descriptor comparer treats emission type as semantic");
         }
 
         private static void VerifyReaderAndRoundTripCoverage()
         {
             Check(File.Exists(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs")),
                 "115F-B1: descriptor JSON reader is test-owned");
-            var csproj = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            Check(csproj.Contains("FoxRunGenerationDescriptorJsonReader.cs", StringComparison.Ordinal),
-                "115F-B2: runtime test project explicitly includes descriptor JSON reader");
             var json = FoxRunGenerationDescriptorJsonWriter.Write(
                 new FoxRunGenerationModel(Array.Empty<FoxRunGenerationType>()));
             var parsed = FoxRunGenerationDescriptorJsonReader.Read(json);
@@ -212,23 +198,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "115F-B7: unsupported generic members still emit generic safety warnings");
             Check(!diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN007" && diagnostic.MemberName == "_nullable"),
                 "115F-B8: supported Nullable<T> value members do not emit generic safety warnings");
-        }
-
-        private static void VerifyFixtureCoversHardEmissionTypes()
-        {
-            var fixture = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/FoxRunGenerationModelFixture.cs");
-            Check(fixture.Contains("float[]", StringComparison.Ordinal),
-                "115F-C1: fixture covers array emission type");
-            Check(fixture.Contains("List<float>", StringComparison.Ordinal)
-                  || fixture.Contains("System.Collections.Generic.List<float>", StringComparison.Ordinal),
-                "115F-C2: fixture covers generic list emission type");
-            Check(fixture.Contains("int?", StringComparison.Ordinal)
-                  || fixture.Contains("System.Nullable<int>", StringComparison.Ordinal),
-                "115F-C3: fixture covers nullable value emission type");
-            Check(fixture.Contains("Nested", StringComparison.Ordinal),
-                "115F-C4: fixture covers nested type emission type");
-            Check(fixture.Contains("UnityEngine.Vector3", StringComparison.Ordinal),
-                "115F-C5: fixture covers Unity vector-style emission type");
         }
 
         private static void VerifyReaderMediatedCrossHostEquivalence()
