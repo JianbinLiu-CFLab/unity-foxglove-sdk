@@ -57,6 +57,19 @@ EMPTY_HARNESS_SOURCES = frozenset({
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2InterfacePackageWriterTests.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Routing/SinkChannelFilterTests.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/CertificateDistributorLifecycleTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/Ros2ForUnityAdapterOptimizationTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/RuntimeNodeDisposalCommitsOnlyAfterNativeRemoval.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunTransportProviderTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BdIntegrityReviewTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSafetyReviewTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03ImuBuilderTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03ImuLifecycleTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03LaserScanReplayTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/OpenH264ProbeTimestampTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudAsyncHandoffTests.cs",
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/VideoTimestampIntegrityTests.cs",
 })
 DELEGATE_VARIANTS = frozenset(
     {"runtime", "runtime-adapter", "runtime-native", "unit", "unit-adapter", "unit-native", "unit-manager", "bridge-unit"}

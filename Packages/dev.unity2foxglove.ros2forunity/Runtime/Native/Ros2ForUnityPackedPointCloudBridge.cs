@@ -6,6 +6,7 @@
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using ROS2;
 using Unity.FoxgloveSDK.Components;
@@ -479,6 +480,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 }
 
                 _publishers.Clear();
+                _disposedPublishers = new ConcurrentQueue<IPublisherBase>();
                 _readyLoggedTopics.Clear();
                 _tfAnchorPublisher = null;
                 _node = null;

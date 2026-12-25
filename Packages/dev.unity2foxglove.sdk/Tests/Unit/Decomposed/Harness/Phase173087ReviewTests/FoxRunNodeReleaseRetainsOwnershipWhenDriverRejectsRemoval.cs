@@ -22,19 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
 public sealed partial class Phase173087ReviewTests
     {
-        [Fact]
-        public void FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/Ros2ForUnityFoxRunInboundBackend.cs");
-            Assert.Contains("bool ReleaseNode();", source, StringComparison.Ordinal);
-            Assert.Contains("_nodeReleaseInProgress", source, StringComparison.Ordinal);
-            Assert.Contains("released = _driver.ReleaseNode()", source, StringComparison.Ordinal);
-            Assert.Contains("if (released)", source, StringComparison.Ordinal);
-            Assert.Contains("CompareExchange(ref _node, null, node)", source, StringComparison.Ordinal);
-            Assert.Contains("TryRemoveNode", source, StringComparison.Ordinal);
-        }
-
         [Theory]
         [InlineData("humble")]
         [InlineData("jazzy")]

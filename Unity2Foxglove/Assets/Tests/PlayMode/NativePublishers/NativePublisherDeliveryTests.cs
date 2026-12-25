@@ -22,7 +22,7 @@ using Object = UnityEngine.Object;
 namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
 {
     [Category("DirectoryValidationMigration")]
-    public sealed class NativePublisherDeliveryTests
+    public sealed partial class NativePublisherDeliveryTests
     {
         private const string FixtureScenePath = "Assets/Scenes/SampleScene.unity";
         private AsyncOperation _fixtureLoad;
@@ -358,6 +358,11 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     Assert.That(NativeNodes(activeBridges, host), Is.EqualTo(nativeNodes),
                         "A scan or a hierarchy change replaced a native publisher that was in use.");
                 }
+
+                var settings = PointCloudPublishersFollowTheSettings(activeBridges, pointCloud, deskewedTopic, node, (topic, second) =>
+                    cloudHandler.Invoke(new PackedPointCloudFrame((ulong)second * 1_000_000_000UL, cloudId, 1, 2, fields, 8, points, true, topic)));
+                while (settings.MoveNext())
+                    yield return settings.Current;
 
                 provider.enabled = false;
                 var retireDeadline = Time.realtimeSinceStartupAsDouble + 5;

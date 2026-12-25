@@ -6,14 +6,17 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.Camera;
+using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity2Foxglove.Ros2Bridge;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
@@ -114,6 +117,11 @@ namespace Unity2Foxglove.Tests.PlayMode
                 host.SetActive(true);
                 yield return null;
                 Assert.That(manager.ActiveFoxRunTransportSession.TryGetPublishTransport(provider.Id, out var session), Is.True);
+                Assert.That(new[] { typeof(PackedPointCloudFrame), typeof(SensorCompressedImageFrame), typeof(string) }
+                    .Select(((IFoxRunOrdinaryValueSession)session).HasOrdinaryDemand), Is.EqualTo(new[] { true, true, false }));
+                var text = new FoxRunOrdinaryPayloadRequest("text", "/u2f_test/text", typeof(string).FullName, "text", 1, 1,
+                    FoxRunDeliveryPolicy.ProviderDefault);
+                Assert.That(manager.PublishOrdinaryTransports(in text).Rejected, Is.EqualTo(1));
 
                 FoxRunTransportPublishResult Publish(string schema, string encoding, string schemaEncoding)
                 {
@@ -144,6 +152,148 @@ namespace Unity2Foxglove.Tests.PlayMode
             }
         }
 
+        public enum ContentSource
+        {
+            Value,
+            Payload,
+            PayloadOfMappedMessage,
+            PayloadOfRejectedMessage
+        }
+
+        [UnityTest]
+        public IEnumerator PublishedContentDoesNotFollowLaterChangesOfItsSource([Values] ContentSource contentSource)
+        {
+            var fields = new[] { new PointCloudPackedField("x", 0, PointCloudPackedNumericType.Float32) };
+            var points = Enumerable.Range(1, 32).Select(value => (byte)value).ToArray();
+            var expected = Ros2CdrSensorPointCloud2Builder.Serialize(7, "source", 1, 8, fields, 4, points, true);
+            var source = contentSource == ContentSource.Value ? points : expected.ToArray();
+            var receiver = new TcpListener(IPAddress.Loopback, 0);
+            var host = new GameObject(nameof(ManagerOrdinaryBridgePublishTests));
+            host.SetActive(false);
+            var sourceChanged = new TaskCompletionSource<bool>();
+
+            try
+            {
+                receiver.Start(1);
+                var received = ReceiveBridgePublish(receiver, sourceChanged.Task);
+                var manager = host.AddComponent<FoxgloveManager>();
+                var provider = host.AddComponent<Ros2BridgeTransportProvider>();
+                SetTransportConfiguration(manager, "_startOnEnable", false);
+                SetTransportConfiguration(provider, "_port", ((IPEndPoint)receiver.LocalEndpoint).Port);
+                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+                    subscriptionsEnabled: false, subscribeTransportId: null);
+                host.SetActive(true);
+
+                var deadline = Time.realtimeSinceStartupAsDouble + 15;
+                while (!Publish(manager, provider.Id) && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Array.Clear(source, 0, source.Length);
+                sourceChanged.SetResult(true);
+
+                while (!received.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Assert.That(received.IsCompleted, Is.True, provider.GetStatsSnapshot().LastError);
+                Assert.That(received.GetAwaiter().GetResult().Payload, Is.EqualTo(expected));
+            }
+            finally
+            {
+                sourceChanged.TrySetResult(true);
+                host.SetActive(false);
+                Object.Destroy(host);
+                receiver.Stop();
+            }
+
+            bool Publish(FoxgloveManager manager, FoxRunTransportId id)
+            {
+                const string topic = "/u2f_test/source";
+                var frame = new PackedPointCloudFrame(7, "source", 1, 8, fields, 4, points, true);
+                var request = new FoxRunOrdinaryPayloadRequest("source", topic,
+                    typeof(PackedPointCloudFrame).FullName, frame, 7, 1, FoxRunDeliveryPolicy.ProviderDefault);
+                if (contentSource == ContentSource.Value)
+                    return manager.PublishOrdinaryTransports(in request).AnyAccepted;
+
+                if (manager.ActiveFoxRunTransportSession is not { } active
+                    || !active.TryGetPublishTransport(id, out var session))
+                {
+                    return false;
+                }
+                if (contentSource != ContentSource.Payload)
+                {
+                    Assert.That(((IFoxRunOrdinaryPayloadMapper)session).TryMap(in request, out var mapped, out var reason),
+                        Is.True, reason);
+                    Assert.That(MemoryMarshal.TryGetArray(mapped.Payload, out var buffer), Is.True);
+                    source = buffer.Array;
+                    if (contentSource == ContentSource.PayloadOfRejectedMessage)
+                        Assert.That(PublishAs("json", mapped.Payload), Is.EqualTo(FoxRunTransportRouteResultState.Rejected));
+                    return PublishAs("cdr", mapped.Payload) == FoxRunTransportRouteResultState.Accepted;
+                }
+                return PublishAs("cdr", source) == FoxRunTransportRouteResultState.Accepted;
+
+                FoxRunTransportRouteResultState PublishAs(string encoding, ReadOnlyMemory<byte> payload)
+                {
+                    var route = new FoxRunTransportPublishRoute("source", topic, "sensor_msgs/msg/PointCloud2",
+                        payload, 7, 1, FoxRunDeliveryPolicy.ProviderDefault, encoding);
+                    return session.Publish(in route).State;
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LargeCloudIsSerializedIntoOneBuffer()
+        {
+            const int size = 2 * 1024 * 1024;
+            var fields = new[] { new PointCloudPackedField("x", 0, PointCloudPackedNumericType.Float32) };
+            var receiver = new TcpListener(IPAddress.Loopback, 0);
+            var host = new GameObject(nameof(ManagerOrdinaryBridgePublishTests));
+            host.SetActive(false);
+            var measured = new TaskCompletionSource<bool>();
+
+            try
+            {
+                receiver.Start(1);
+                var received = ReceiveBridgePublish(receiver, measured.Task);
+                var manager = host.AddComponent<FoxgloveManager>();
+                var provider = host.AddComponent<Ros2BridgeTransportProvider>();
+                SetTransportConfiguration(manager, "_startOnEnable", false);
+                SetTransportConfiguration(provider, "_port", ((IPEndPoint)receiver.LocalEndpoint).Port);
+                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+                    subscriptionsEnabled: false, subscribeTransportId: null);
+                host.SetActive(true);
+
+                var deadline = Time.realtimeSinceStartupAsDouble + 15;
+                while (!Publish(new byte[4]) && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                var points = new byte[size];
+                yield return null;
+
+                using var allocated = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 4);
+                Assert.That(Publish(points), Is.True);
+                for (var frame = 0; frame < 3; frame++)
+                    yield return null;
+                Assert.That(allocated.ToArray().Max(sample => sample.Value), Is.InRange(size, size * 3 / 2));
+
+                measured.SetResult(true);
+                while (!received.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Assert.That(received.IsCompletedSuccessfully, Is.True, provider.GetStatsSnapshot().LastError);
+
+                bool Publish(byte[] data)
+                {
+                    var frame = new PackedPointCloudFrame(7, "cloud", 1, (uint)data.Length / 4, fields, 4, data, true);
+                    var request = new FoxRunOrdinaryPayloadRequest("cloud", "/u2f_test/cloud",
+                        typeof(PackedPointCloudFrame).FullName, frame, 7, 1, FoxRunDeliveryPolicy.ProviderDefault);
+                    return manager.PublishOrdinaryTransports(in request).AnyAccepted;
+                }
+            }
+            finally
+            {
+                measured.TrySetResult(true);
+                host.SetActive(false);
+                Object.Destroy(host);
+                receiver.Stop();
+            }
+        }
+
         private static void SetTransportConfiguration(object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
@@ -151,7 +301,9 @@ namespace Unity2Foxglove.Tests.PlayMode
             field.SetValue(target, value);
         }
 
-        private static async Task<(U2R2Message Message, byte[] Payload)> ReceiveBridgePublish(TcpListener listener)
+        private static async Task<(U2R2Message Message, byte[] Payload)> ReceiveBridgePublish(
+            TcpListener listener,
+            Task beforePublisherIsReady = null)
         {
             using var client = await listener.AcceptTcpClientAsync().ConfigureAwait(false);
             client.ReceiveTimeout = 12000;
@@ -175,6 +327,8 @@ namespace Unity2Foxglove.Tests.PlayMode
 
             var preparation = U2R2ProtocolCodec.ParseV2(ReadBridgeFrame(stream));
             Assert.That(preparation.Operation, Is.EqualTo(U2R2Operation.PreparePublisher));
+            if (beforePublisherIsReady != null)
+                await beforePublisherIsReady.ConfigureAwait(false);
             WriteBridgeReply(stream, BridgeSuccess(preparation, "publisher_ready"));
 
             var publishFrame = ReadBridgeFrame(stream);

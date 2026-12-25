@@ -329,74 +329,20 @@ namespace Demo
 
         [Fact]
         public void InputHubSafelyRebindsSessionPolicyAndAppliesTheCurrentSnapshotImmediately()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
-            var setManager = TestSources.ExtractMethod(source, "private void SetManager(FoxgloveManager manager)");
-            var unsubscribeIndex = setManager.IndexOf(
-                "_manager.FoxRunSubscriptionSessionChanged -= OnFoxRunSubscriptionSessionChanged;",
-                StringComparison.Ordinal);
-            var assignIndex = setManager.IndexOf("_manager = manager;", StringComparison.Ordinal);
-            var subscribeIndex = setManager.IndexOf(
-                "_manager.FoxRunSubscriptionSessionChanged += OnFoxRunSubscriptionSessionChanged;",
-                StringComparison.Ordinal);
-            var applyIndex = setManager.IndexOf("ApplyManagerPolicy();", StringComparison.Ordinal);
-
-            Assert.True(unsubscribeIndex >= 0, "SetManager must unsubscribe the previous Manager session event.");
-            Assert.True(assignIndex >= 0, "SetManager must assign the new Manager.");
-            Assert.True(subscribeIndex >= 0, "SetManager must subscribe the new Manager session event.");
-            Assert.True(applyIndex >= 0, "SetManager must immediately apply the current session snapshot.");
-            Assert.True(unsubscribeIndex < assignIndex, "Unsubscribe must happen before Manager assignment.");
-            Assert.True(assignIndex < subscribeIndex, "Manager assignment must happen before subscription.");
-            Assert.True(subscribeIndex < applyIndex, "Subscription must happen before the current snapshot is applied.");
-
-            var onDisable = TestSources.ExtractMethod(source, "private void OnDisable()");
-            var onDestroy = TestSources.ExtractMethod(source, "private void OnDestroy()");
-            Assert.Contains("SetManager(null);", onDisable, StringComparison.Ordinal);
-            Assert.Contains("SetManager(null);", onDestroy, StringComparison.Ordinal);
-        }
-
-
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunAndCodegenContractsTests()
+                .InputHubSessionRebindContractHolds();
 
         [Fact]
         public void InputHubRefreshesSessionPolicyBeforeFirstMessageDispatch()
         {
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunAndCodegenContractsTests()
+                .InputHubDispatchAuthorizationContractHolds();
             var source = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
             var dispatch = TestSources.ExtractMethod(
                 source,
                 "private void OnClientMessage(uint clientId, uint channelId, string topic, string encoding, byte[] payload)");
-            var refreshIndex = dispatch.IndexOf("ApplyManagerPolicy();", StringComparison.Ordinal);
-            var enabledIndex = dispatch.IndexOf("if (!_subscriptionsEnabled)", StringComparison.Ordinal);
-
-            Assert.True(refreshIndex >= 0, "Dispatch must refresh the current session snapshot.");
-            Assert.True(enabledIndex > refreshIndex, "Snapshot refresh must happen before the enabled-state gate.");
             Assert.DoesNotContain("EnableFoxRunInbound", dispatch, StringComparison.Ordinal);
-            Assert.Contains("IsFoxRunInboundAuthorized", dispatch, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        [Trait("Phase", "187-R2-E05")]
-        public void InputHubReportsDiagnosticForPartialStaging()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
-            var dispatch = TestSources.ExtractMethod(
-                source,
-                "private void OnClientMessage(uint clientId, uint channelId, string topic, string encoding, byte[] payload)");
-
-            Assert.Contains(
-                "result.Status != FoxRunInputDispatchStatus.UnknownTopic",
-                dispatch,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "result.Status != FoxRunInputDispatchStatus.Staged",
-                dispatch,
-                StringComparison.Ordinal);
-            Assert.True(
-                dispatch.IndexOf("result.Status != FoxRunInputDispatchStatus.Staged", StringComparison.Ordinal)
-                < dispatch.IndexOf("!string.IsNullOrEmpty(result.Diagnostic)", StringComparison.Ordinal),
-                "The Staged branch must inspect its retained diagnostic before suppressing the warning.");
         }
 
     }

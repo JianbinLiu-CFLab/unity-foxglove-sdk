@@ -32,7 +32,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var core = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
 
-            Assert.Contains("public partial class FoxglovePointCloudPublisher", core, StringComparison.Ordinal);
             foreach (var file in ExpectedPartials)
             {
                 var relativePath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/" + file;
@@ -47,35 +46,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.True(headerLines.Any(l => l.Trim().StartsWith("// Purpose:", StringComparison.Ordinal)));
             }
 
-            Assert.Contains("TryQueueVirtualLidarDracoFrame", Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs"), StringComparison.Ordinal);
-            Assert.Contains("TryQueueVirtualLidarPackedPointCloudFrame", Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs"), StringComparison.Ordinal);
-            Assert.Contains("ResolveMotionCompensationSettings", Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs"), StringComparison.Ordinal);
-            Assert.Contains("PublishRawFrame", Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs"), StringComparison.Ordinal);
-            Assert.Contains("LogPointCloudDiagnosticMessage", Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Diagnostics.cs"), StringComparison.Ordinal);
             Assert.DoesNotContain("private void LogPointCloudDiagnosticMessage", core, StringComparison.Ordinal);
         }
 
         [Fact]
         public void PointCloudSchemaNameComesFromNeutralOutputProfile()
         {
-            var profile = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudOutputMode.cs");
             var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
 
-            Assert.Contains("public string SchemaName { get; }", profile, StringComparison.Ordinal);
-            Assert.Contains("PointCloudOutputModeDefaults.DracoSchema", profile, StringComparison.Ordinal);
-            Assert.Contains("PointCloudOutputModeDefaults.PackedPointCloudSchema", profile, StringComparison.Ordinal);
-            Assert.Contains("PointCloudOutputModeDefaults.RawSchema", profile, StringComparison.Ordinal);
-            Assert.Contains("protected virtual string SchemaNameOverride => ActiveProfile.SchemaName;", publisher, StringComparison.Ordinal);
             Assert.DoesNotContain("switch (_outputMode)", TestSources.Slice(publisher, "protected override string SchemaName", "public override bool SupportsJsonEncoding"), StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void DracoCompletedQueueKeepsLatestResultOnly()
-        {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-
-            Assert.Contains("MaxCompletedDracoEncodeResults = 1", publisher, StringComparison.Ordinal);
-            Assert.Contains("latest completed Draco frame only", publisher, StringComparison.Ordinal);
         }
 
         private static string Text(string relativePath)

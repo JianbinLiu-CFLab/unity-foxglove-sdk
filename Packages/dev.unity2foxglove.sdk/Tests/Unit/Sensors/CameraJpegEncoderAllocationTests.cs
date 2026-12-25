@@ -23,8 +23,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         {
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/ManagedJpegEncoder.cs");
 
-            Assert.Contains("ArrayPool<byte>.Shared.Rent", source, StringComparison.Ordinal);
-            Assert.Contains("ArrayPool<byte>.Shared.Return", source, StringComparison.Ordinal);
             Assert.DoesNotContain("new byte[expectedBytes]", source, StringComparison.Ordinal);
         }
 

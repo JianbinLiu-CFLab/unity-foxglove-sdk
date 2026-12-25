@@ -138,35 +138,12 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
             }
 
-            try
-            {
-                var encodedWire = Ros2BridgeFrameWriter.EncodeOwned(
-                    frame,
-                    measurement);
-                prepared = new Ros2BridgePreparedOutboundEnqueue(
-                    this,
-                    frame,
-                    measurement,
-                    encodedWire,
-                    transientLease);
-                return Ros2BridgeOutboundEnqueueDisposition.Accepted;
-            }
-            catch (Exception error)
-            {
-                lock (_gate)
-                {
-                    var existingContract = FindContract(identity);
-                    if (!TryReleaseTransient(
-                            transientLease,
-                            existingContract))
-                    {
-                        return Ros2BridgeOutboundEnqueueDisposition.Faulted;
-                    }
-                    FaultCore(error);
-                    IncrementContractFaulted(existingContract);
-                }
-                return Ros2BridgeOutboundEnqueueDisposition.Faulted;
-            }
+            prepared = new Ros2BridgePreparedOutboundEnqueue(
+                this,
+                frame,
+                measurement,
+                transientLease);
+            return Ros2BridgeOutboundEnqueueDisposition.Accepted;
         }
 
         internal Ros2BridgeOutboundEnqueueDisposition CommitPrepared(

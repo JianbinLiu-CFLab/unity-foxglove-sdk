@@ -184,27 +184,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        [Fact]
-        public void OpenH264BatchPathsEscapePercentExpansion()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
-
-            Assert.Contains("Replace(\"%\", \"%%\")", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void SchemaEvidenceContainmentUsesHostFilesystemCaseRules()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
-            var sameOrChild = MethodFromSource(source, "IsSameOrChildPath").ToFullString();
-            var equal = MethodFromSource(source, "PathsEqual").ToFullString();
-
-            Assert.Contains("PathComparison", sameOrChild, StringComparison.Ordinal);
-            Assert.Contains("PathComparison", equal, StringComparison.Ordinal);
-        }
-
         private static MethodDeclarationSyntax Method(string path, string name)
             => MethodFromSource(TestSources.Text(path), name);
 

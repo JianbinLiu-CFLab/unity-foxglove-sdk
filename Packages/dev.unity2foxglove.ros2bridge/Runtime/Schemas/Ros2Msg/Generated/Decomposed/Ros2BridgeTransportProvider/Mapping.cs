@@ -23,13 +23,20 @@ namespace Unity2Foxglove.Ros2Bridge
 #if UNITY_5_3_OR_NEWER
     public sealed partial class Ros2BridgeTransportProvider
     {
+        /// <summary>The value types that <see cref="TryMapOrdinary"/> accepts.</summary>
+        private static bool MapsOrdinary(Type valueType)
+            => valueType == typeof(SensorCompressedImageFrame)
+               || valueType == typeof(SensorCameraInfoFrame)
+               || valueType == typeof(PackedPointCloudFrame)
+               || Ros2CdrSerializerRegistry.TryGetByClrType(valueType, out _);
+
         private static bool TryMapOrdinary(
             in FoxRunOrdinaryPayloadRequest request,
             out FoxRunOrdinaryPayloadContribution contribution,
             out string reason)
         {
             string schemaName;
-            byte[] payload;
+            ReadOnlyMemory<byte> payload;
             if (request.Value is SensorCompressedImageFrame compressedImage)
             {
                 if (!MatchesLogicalType<SensorCompressedImageFrame>(
@@ -43,7 +50,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
 
                 schemaName = Ros2PublisherSchemaNames.SensorCompressedImage;
-                payload = Ros2CdrSensorCompressedImageBuilder.Serialize(
+                payload = Ros2CdrSensorCompressedImageBuilder.SerializeOwned(
                     compressedImage.UnixNs,
                     compressedImage.FrameId,
                     compressedImage.Data,
@@ -86,7 +93,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
 
                 schemaName = Ros2PublisherSchemaNames.SensorPointCloud2;
-                payload = Ros2CdrSensorPointCloud2Builder.Serialize(
+                payload = Ros2CdrSensorPointCloud2Builder.SerializeOwned(
                     pointCloud2.UnixNs,
                     pointCloud2.FrameId,
                     pointCloud2.Height,

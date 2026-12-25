@@ -5,6 +5,7 @@
 // Purpose: Loopback TCP sink for the experimental Unity-to-ROS2 bridge.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -24,9 +25,21 @@ namespace Unity2Foxglove.Ros2Bridge
     {
         private readonly object _gate = new object();
         private readonly object _ioGate = new object();
+        private readonly Func<Socket, IList<ArraySegment<byte>>, int> _send;
         private TcpClient _client;
         private int _sendTimeoutMs;
         private U2R2Dialect _socketDialect;
+
+        public Ros2BridgeTcpClient()
+            : this((socket, parts) => socket.Send(parts, SocketFlags.None))
+        {
+        }
+
+        /// <summary>Lets a test see what each call of the socket gets, and accept only a part of it.</summary>
+        internal Ros2BridgeTcpClient(Func<Socket, IList<ArraySegment<byte>>, int> send)
+        {
+            _send = send;
+        }
 
         public bool IsConnected
         {
@@ -133,6 +146,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
         void IRos2BridgeRawWireSink.SendWire(
             ReadOnlyMemory<byte> wireBytes,
+            ReadOnlyMemory<byte> payload,
             int timeoutMs)
         {
             if (wireBytes.IsEmpty)
@@ -141,25 +155,14 @@ namespace Unity2Foxglove.Ros2Bridge
                     "ROS 2 bridge wire frame is empty.",
                     nameof(wireBytes));
             }
-            if (!MemoryMarshal.TryGetArray(
-                    wireBytes,
-                    out ArraySegment<byte> segment)
-                || segment.Array == null)
-            {
-                throw new InvalidOperationException(
-                    "ROS 2 bridge owned wire memory is not array-backed.");
-            }
 
             lock (_ioGate)
             {
                 var client = GetConnectedClient(timeoutMs);
                 LatchDialect(U2R2Dialect.V1);
-                var stream = client.GetStream();
-                stream.Write(
-                    segment.Array,
-                    segment.Offset,
-                    segment.Count);
-                stream.Flush();
+                var deadline = new ExchangeDeadline(timeoutMs);
+                deadline.BeginPhase((ulong)timeoutMs);
+                WriteMemory(client.Client, wireBytes, deadline, payload);
             }
         }
 
@@ -238,6 +241,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
         void IRos2BridgeSessionTransport.WriteV2(
             ReadOnlyMemory<byte> wireBytes,
+            ReadOnlyMemory<byte> payload,
             U2R2ProtocolLimits limits,
             int timeoutMs)
         {
@@ -254,7 +258,7 @@ namespace Unity2Foxglove.Ros2Bridge
             LatchDialect(U2R2Dialect.V2);
             var deadline = new ExchangeDeadline(timeoutMs);
             deadline.BeginPhase(limits.WriteTimeoutMs);
-            WriteMemory(client.Client, wireBytes, deadline);
+            WriteMemory(client.Client, wireBytes, deadline, payload);
         }
 
         byte[] IRos2BridgeSessionTransport.ReadV2(
@@ -332,33 +336,27 @@ namespace Unity2Foxglove.Ros2Bridge
             return client;
         }
 
-        private static void WriteMemory(
+        /// <summary>
+        /// Sends both parts with one call. A relay such as the one of WSL delays the second part of a small message
+        /// by about 40 ms if it is sent on its own.
+        /// </summary>
+        private void WriteMemory(
             Socket socket,
             ReadOnlyMemory<byte> memory,
-            ExchangeDeadline deadline)
+            ExchangeDeadline deadline,
+            ReadOnlyMemory<byte> payload = default)
         {
-            if (!MemoryMarshal.TryGetArray(
-                    memory,
-                    out ArraySegment<byte> segment)
-                || segment.Array == null)
-            {
-                throw new InvalidOperationException(
-                    "ROS 2 bridge owned wire memory is not array-backed.");
-            }
-            var offset = segment.Offset;
-            var remaining = segment.Count;
-            while (remaining > 0)
+            var parts = new List<ArraySegment<byte>>(2) { GetArray(memory) };
+            if (!payload.IsEmpty)
+                parts.Add(GetArray(payload));
+            while (parts.Count > 0)
             {
                 socket.SendTimeout = deadline.RemainingMilliseconds(
                     includePartialStall: false);
                 int sent;
                 try
                 {
-                    sent = socket.Send(
-                        segment.Array,
-                        offset,
-                        remaining,
-                        SocketFlags.None);
+                    sent = _send(socket, parts);
                 }
                 catch (SocketException exception)
                     when (exception.SocketErrorCode
@@ -375,9 +373,27 @@ namespace Unity2Foxglove.Ros2Bridge
                         "The peer closed during a U2R2 request.",
                         terminal: true);
                 }
-                offset += sent;
-                remaining -= sent;
+                while (parts.Count > 0 && sent >= parts[0].Count)
+                {
+                    sent -= parts[0].Count;
+                    parts.RemoveAt(0);
+                }
+                if (sent > 0)
+                    parts[0] = parts[0].Slice(sent);
             }
+        }
+
+        private static ArraySegment<byte> GetArray(ReadOnlyMemory<byte> memory)
+        {
+            if (!MemoryMarshal.TryGetArray(
+                    memory,
+                    out ArraySegment<byte> segment)
+                || segment.Array == null)
+            {
+                throw new InvalidOperationException(
+                    "ROS 2 bridge owned wire memory is not array-backed.");
+            }
+            return segment;
         }
 
         private static byte[] ReadV2Frame(

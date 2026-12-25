@@ -250,13 +250,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
                 Assert.False(await connect);
                 Assert.True(reservation.TryReturn(workerIndex: 0));
-                Assert.True(
-                    owner.TryReserveExclusive(
-                        providerId,
-                        FoxRunTransportDirection.Publish,
-                        generation: 2,
-                        workerCount: 3,
-                        out replacement),
+                replacement = ReserveAllWorkers(
+                    owner,
+                    providerId,
                     "the abandoned connection retained reader/writer retirement slots");
             }
             finally
@@ -365,14 +361,10 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     .Connection);
 
             runtime.Stop();
-            Assert.True(
-                owner.TryReserveExclusive(
-                    providerId,
-                    FoxRunTransportDirection.Publish,
-                    generation: 2,
-                    workerCount: 3,
-                    out var replacement));
-            replacement.Dispose();
+            ReserveAllWorkers(
+                owner,
+                providerId,
+                "the stopped runtime retained retirement slots").Dispose();
         }
 
     }

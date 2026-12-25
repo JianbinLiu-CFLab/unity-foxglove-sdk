@@ -8,6 +8,7 @@ using System;
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using Unity.FoxgloveSDK.Components;
@@ -198,10 +199,10 @@ catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }");
         {
             internal byte[] Wire { get; private set; }
 
-            void IRos2BridgeRawWireSink.SendWire(ReadOnlyMemory<byte> wireBytes, int timeoutMs)
+            void IRos2BridgeRawWireSink.SendWire(ReadOnlyMemory<byte> wireBytes, ReadOnlyMemory<byte> payload, int timeoutMs)
             {
                 SendCount++;
-                Wire = wireBytes.ToArray();
+                Wire = wireBytes.ToArray().Concat(payload.ToArray()).ToArray();
                 SendTimeout = timeoutMs;
             }
         }

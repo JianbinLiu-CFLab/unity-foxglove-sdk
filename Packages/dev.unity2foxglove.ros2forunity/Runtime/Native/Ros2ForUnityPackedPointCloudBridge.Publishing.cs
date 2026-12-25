@@ -6,8 +6,10 @@
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
+using System.Threading.Tasks;
 using ROS2;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
@@ -20,11 +22,16 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     {
         private sealed partial class Binding
         {
+            private readonly List<string> _unusedTopics = new List<string>();
+            private ConcurrentQueue<IPublisherBase> _disposedPublishers = new ConcurrentQueue<IPublisherBase>();
+            private Task _forgetPublishers = Task.CompletedTask;
+
             public void PrewarmPublishers(ROS2UnityComponent ros2Unity)
             {
                 if (ros2Unity == null || _source == null || _owner.IsShuttingDown)
                     return;
 
+                RemoveUnusedPublishers();
                 if (!TryEnsurePublisher(ros2Unity, Topic, out _))
                     return;
 
@@ -189,9 +196,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 if (_node != null && _publishers.TryGetValue(topic, out publisher) && publisher != null)
                     return true;
 
-                // The raw and the deskewed topic share the node, so a missing publisher alone does not replace it.
-                var nodeIsInUse = _publishers.Count > 0 && _publishers.Keys.All(IsKnownFrameTopic);
-                if (!nodeIsInUse && (_node != null || _publishers.Count > 0 || _tfAnchorPublisher != null))
+                // The raw and the deskewed topic share the node. It is only removed after its last publisher,
+                // so without one an earlier cleanup did not finish.
+                if (_publishers.Count == 0 && (_node != null || _tfAnchorPublisher != null))
                 {
                     CleanupRos2();
                     if (!CleanupComplete)
@@ -213,6 +220,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     catch (Exception ex)
                     {
                         lastException = ex;
+                        // The other topic still works, so only this one is missing until a later scan can create it.
+                        if (_publishers.Count > 0)
+                            break;
+
                         CleanupRos2();
 
                         if (!CleanupComplete)
@@ -227,6 +238,64 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     "Unable to create ROS2 PointCloud2 publisher for " + topic + ": "
                     + (lastException == null ? "unknown failure" : lastException.Message));
                 return false;
+            }
+
+            /// <summary>
+            /// Disposes the publishers of topics that the settings no longer use. The node and its other publishers stay.
+            /// ROS2Node.RemovePublisher would wait up to 250 ms on the main thread while a callback of the executor runs.
+            /// The executor does not wait on publishers, so disposing one is safe at any time.
+            /// </summary>
+            private void RemoveUnusedPublishers()
+            {
+                _unusedTopics.Clear();
+                foreach (var topic in _publishers.Keys)
+                {
+                    if (!IsKnownFrameTopic(topic))
+                        _unusedTopics.Add(topic);
+                }
+
+                foreach (var topic in _unusedTopics)
+                {
+                    var publisher = _publishers[topic];
+                    _publishers.Remove(topic);
+                    _readyLoggedTopics.Remove(topic);
+                    try
+                    {
+                        publisher.Dispose();
+                    }
+                    catch (Exception ex)
+                    {
+                        RecordPublishFailure("Unable to remove the ROS2 PointCloud2 publisher for " + topic + ": " + ex.Message);
+                    }
+                    _disposedPublishers.Enqueue(publisher);
+                }
+
+                ForgetDisposedPublishers();
+            }
+
+            /// <summary>
+            /// Removes the disposed publishers from the node, which would keep a reference to each of them.
+            /// This can wait for the executor, so it runs on another thread. The next scan tries again what is left.
+            /// </summary>
+            private void ForgetDisposedPublishers()
+            {
+                if (_disposedPublishers.IsEmpty || !_forgetPublishers.IsCompleted)
+                    return;
+
+                var node = _node;
+                var publishers = _disposedPublishers;
+                _forgetPublishers = Task.Run(() =>
+                {
+                    try
+                    {
+                        while (publishers.TryPeek(out var publisher) && node.RemovePublisher(publisher))
+                            publishers.TryDequeue(out _);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // The node is being released, and its publishers with it.
+                    }
+                });
             }
 
             private string ResolveFrameTopic(PackedPointCloudFrame frame)

@@ -100,10 +100,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 arg => arg.NameColon?.Name.Identifier.ValueText == "clonePayload"
                        && arg.Expression is LiteralExpressionSyntax lit
                        && lit.IsKind(SyntaxKind.FalseLiteralExpression));
-            var createWireView = Assert.Single(frameClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CreateWireOwnedView");
-            Assert.True(HasModifier(createWireView.Modifiers, SyntaxKind.InternalKeyword));
-            Assert.True(HasModifier(createWireView.Modifiers, SyntaxKind.StaticKeyword));
-            Assert.Equal("Ros2BridgeFrame", createWireView.ReturnType.ToString());
             var payloadMemory = Assert.Single(frameClass.Members.OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "PayloadMemory");
             Assert.True(HasModifier(payloadMemory.Modifiers, SyntaxKind.PublicKeyword));
             Assert.Equal("ReadOnlyMemory<byte>", payloadMemory.Type.ToString());
