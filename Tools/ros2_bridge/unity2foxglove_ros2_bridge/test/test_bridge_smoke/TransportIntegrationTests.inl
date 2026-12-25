@@ -507,45 +507,122 @@ TEST(
 }
 
 #ifdef TCP_QUICKACK
-TEST(
-  Unity2FoxgloveRos2BridgeProtocol,
-  ReaderDoesNotKeepASenderWithNagleWaiting)
+// The other tests use Unix sockets, which have no acknowledgements.
+struct TcpPair
 {
-  // The other tests use Unix sockets, which have no acknowledgements.
-  ScopedFd listener(::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
-  sockaddr_in address {};
-  address.sin_family = AF_INET;
-  address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-  auto length = static_cast<SocketLength>(sizeof(address));
-  auto * const generic = reinterpret_cast<sockaddr *>(&address);
-  ASSERT_EQ(0, ::bind(listener.get(), generic, length));
-  ASSERT_EQ(0, ::listen(listener.get(), 1));
-  ASSERT_EQ(0, ::getsockname(listener.get(), generic, &length));
-  ScopedFd sender(::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
-  ASSERT_EQ(0, ::connect(sender.get(), generic, length));
-  ScopedFd reader(::accept(listener.get(), nullptr, nullptr));
-  ASSERT_TRUE(reader.valid());
+  std::array<SocketHandle, 2> sockets = MakeConnectedTcpPair();
+  ScopedFd sender{sockets[0]};
+  ScopedFd reader{sockets[1]};
 
-  uint8_t byte = 0;
-  const auto started = std::chrono::steady_clock::now();
-  for (int round = 0; round < 10; ++round) {
-    // Linux goes into this state by itself when a connection also sends answers.
-    const int delay_acknowledgements = 0;
-    ASSERT_EQ(
+  void acknowledge_immediately(int enabled)
+  {
+    EXPECT_EQ(
       0,
       set_socket_option(
         reader.get(),
         IPPROTO_TCP,
         TCP_QUICKACK,
-        &delay_acknowledgements,
-        sizeof(delay_acknowledgements)));
+        &enabled,
+        sizeof(enabled)));
+  }
+};
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  ReaderDoesNotKeepASenderWithNagleWaiting)
+{
+  TcpPair tcp;
+  ASSERT_TRUE(tcp.reader.valid());
+  uint8_t byte = 0;
+  const auto started = std::chrono::steady_clock::now();
+  for (int round = 0; round < 10; ++round) {
+    // Linux goes into this state by itself when a connection also sends answers.
+    tcp.acknowledge_immediately(0);
     // The second byte leaves the sender only after the first one is acknowledged.
-    ASSERT_EQ(1, send_socket(sender.get(), &byte, 1));
-    ASSERT_EQ(1, send_socket(sender.get(), &byte, 1));
-    ASSERT_EQ(1, receive_socket(reader.get(), &byte, 1));
-    ASSERT_EQ(1, receive_socket(reader.get(), &byte, 1));
+    ASSERT_EQ(1, send_socket(tcp.sender.get(), &byte, 1));
+    ASSERT_EQ(1, send_socket(tcp.sender.get(), &byte, 1));
+    ASSERT_EQ(1, receive_socket(tcp.reader.get(), &byte, 1));
+    ASSERT_EQ(1, receive_socket(tcp.reader.get(), &byte, 1));
   }
   // A delayed acknowledgement takes 40 ms, so ten of them take 400 ms.
   EXPECT_LT(elapsed_milliseconds(started), 200U);
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  OnlyTheLast64KiBOfAMessageAreAcknowledgedImmediately)
+{
+  TcpPair tcp;
+  ASSERT_TRUE(tcp.reader.valid());
+  std::vector<uint8_t> buffer(4U * 1024U * 1024U);
+  for (const auto & [remaining, immediate] : std::vector<std::pair<size_t, bool>>{
+      {1U, true}, {65535U, true}, {65536U, true}, {65537U, false}, {buffer.size(), false}})
+  {
+    ASSERT_EQ(1, send_socket(tcp.sender.get(), buffer.data(), 1));
+    ASSERT_EQ(1, ::recv(tcp.reader.get(), buffer.data(), 1, MSG_PEEK));
+    // The first call acknowledges the byte, so no timer of Linux changes the state.
+    tcp.acknowledge_immediately(1);
+    tcp.acknowledge_immediately(0);
+    ASSERT_EQ(1, receive_socket(tcp.reader.get(), buffer.data(), remaining));
+    int enabled = -1;
+    auto length = static_cast<SocketLength>(sizeof(enabled));
+    ASSERT_EQ(
+      0,
+      ::getsockopt(
+        tcp.reader.get(), IPPROTO_TCP, TCP_QUICKACK, &enabled, &length));
+    EXPECT_EQ(immediate, enabled != 0) << remaining;
+  }
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  EndOfALargeMessageDoesNotWaitForADelayedAcknowledgement)
+{
+  TcpPair tcp;
+  ASSERT_TRUE(tcp.reader.valid());
+  configure_client_timeouts(tcp.sender.get());
+  configure_client_timeouts(tcp.reader.get());
+  constexpr int kRounds = 10;
+  const std::vector<uint8_t> body(1024U * 1024U, 0x11);
+  const std::vector<uint8_t> end(1000U, 0x22);
+  std::exception_ptr sender_error;
+  std::thread sender(
+    [&]() {
+      try {
+        for (int round = 0; round < kRounds; ++round) {
+          // Like the relay, this sends the end of a message in small parts.
+          write_all(tcp.sender.get(), body);
+          write_all(tcp.sender.get(), end);
+          write_all(tcp.sender.get(), end);
+          (void)ReadSocketBytes(tcp.sender.get(), 1U);
+        }
+      } catch (...) {
+        sender_error = std::current_exception();
+      }
+    });
+  SocketThreadJoiner sender_joiner(tcp.reader.get(), sender);
+
+  std::vector<uint8_t> message(body.size() + 2U * end.size());
+  const auto started = std::chrono::steady_clock::now();
+  for (int round = 0; round < kRounds; ++round) {
+    tcp.acknowledge_immediately(0);
+    AccountedReadClock clock;
+    ASSERT_TRUE(
+      read_exact_accounted(
+        tcp.reader.get(),
+        message.data(),
+        message.size(),
+        []() {return true;},
+        u2r2::ProtocolLimits::defaults(),
+        u2r2::TimeoutKind::read,
+        clock));
+    ASSERT_EQ(1, send_socket(tcp.reader.get(), message.data(), 1));
+  }
+  EXPECT_LT(elapsed_milliseconds(started), 200U);
+  sender.join();
+  EXPECT_EQ(nullptr, sender_error);
+  EXPECT_TRUE(std::equal(body.begin(), body.end(), message.begin()));
+  EXPECT_EQ(0x22, message[body.size()]);
+  EXPECT_EQ(0x22, message.back());
 }
 #endif
