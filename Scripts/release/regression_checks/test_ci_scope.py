@@ -362,6 +362,19 @@ class CiScopeTests(unittest.TestCase):
                     {f"{rerun}/Runtime/Core/RerunRuntime.cs": "x"},
                     dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=("rerun-only",), rerun_il2cpp="all"),
                 ),
+                *((
+                    f"rerun build input {source} builds the rerun player",
+                    {f"{rerun}/Editor/{source}": "x"},
+                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=("rerun-only",), rerun_il2cpp="all"),
+                ) for source in (
+                    "RerunLogBuildPreprocess.cs", "RerunLogCodeGenerator.cs", "Shared/RerunSourceEmitter.cs",
+                    "SourceGenerators/src/RerunLogSourceGenerator.cs",
+                    "SourceGenerators/analyzers/dotnet/cs/RerunLogSourceGenerator.dll")),
+                (
+                    "rerun inspector stays in the editor",
+                    {f"{rerun}/Editor/RerunManagerEditor.cs": "x"},
+                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=("rerun-only",), rerun_il2cpp="none"),
+                ),
                 (
                     "rerun manifest builds only the rerun player",
                     {f"{rerun}/package.json": "x"},

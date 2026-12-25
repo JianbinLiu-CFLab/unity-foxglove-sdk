@@ -128,7 +128,10 @@ _PRODUCT_RULES = (
         False,
     ),
     (
-        re.compile(r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|package\.json$)"),
+        re.compile(
+            r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|package\.json$|"
+            r"Editor/(?:RerunLog(?:BuildPreprocess|CodeGenerator)\.cs$|Shared/|SourceGenerators/))"
+        ),
         ("rerun-only",),
         True,
     ),
