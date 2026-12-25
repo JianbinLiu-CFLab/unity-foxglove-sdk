@@ -14,7 +14,7 @@ using Unity.RerunSDK.IO.Rrd;
 /// <summary>
 /// Writes Phase 14 None/LZ4 RRD comparison smoke recordings.
 /// </summary>
-public static class Phase14RrdWriter
+public static class CompressionComparisonRrdWriter
 {
     public static Phase14CompressionComparison WriteCompressionComparison(string outputPrefix)
     {

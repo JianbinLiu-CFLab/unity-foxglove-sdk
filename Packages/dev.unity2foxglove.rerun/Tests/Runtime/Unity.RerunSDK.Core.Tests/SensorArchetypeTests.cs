@@ -15,7 +15,7 @@ using RerunLogMsg = Rerun.LogMsg.V1Alpha1;
 /// <summary>
 /// Regression tests for Phase11 Sensor Tests.
 /// </summary>
-public class Phase11SensorTests
+public class SensorArchetypeTests
 {
     [Fact]
     public void Pinhole_projection_from_vertical_fov_uses_expected_intrinsics()

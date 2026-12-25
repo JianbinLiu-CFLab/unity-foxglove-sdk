@@ -2,24 +2,24 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime/Unity.RerunSDK.Core.Tests
-// Purpose: Exercises Phase10 Rrd Writer behavior for release and regression validation.
+// Purpose: Exercises Phase8 Rrd Writer behavior for release and regression validation.
 
-// Phase10 RRD writer - interactive parity smoke including Points3D.
+// Phase8 RRD writer - EncodedImage + Boxes3D + LineStrips3D smoke.
 using System.Collections.Generic;
 using System.IO;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
 using Unity.RerunSDK.IO.Rrd;
 /// <summary>
-/// Regression tests for Phase10 RRD Writer.
+/// Regression tests for Phase8 RRD Writer.
 /// </summary>
-public static class Phase10RrdWriter
+public static class ArchetypeRrdWriter
 {
-    public static void WritePhase10Rrd(string path)
+    public static void WritePhase8Rrd(string path)
     {
         var encoder = new ManagedRerunEncoder();
-        var recordingId = "phase10-test";
-        var appId = "unity2rerun_phase10";
+        var recordingId = "phase8-test";
+        var appId = "unity2rerun_phase8";
 
         using var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
         using var writer = new RrdWriter(fs);
@@ -40,12 +40,6 @@ public static class Phase10RrdWriter
 
         WriteMsg(encoder.EncodeEncodedImageMessage(
             recordingId, appId, "camera/main", OnePixelPng, "image/png", timelines));
-
-        WriteMsg(encoder.EncodeScalarMessage(
-            recordingId, appId, "metrics/interactive/command_count", 2, timelines));
-
-        WriteMsg(encoder.EncodeScalarMessage(
-            recordingId, appId, "metrics/interactive/fps", 60, timelines));
 
         WriteMsg(encoder.EncodeTransform3DMessage(
             recordingId, appId, "world/cube",
@@ -71,15 +65,6 @@ public static class Phase10RrdWriter
             0xFFAA00FF);
         WriteMsg(encoder.EncodeLineStrips3DMessage(
             recordingId, appId, "world/cube_trajectory", new[] { strip }, timelines));
-
-        var points = new[]
-        {
-            new RerunPoint3D(new RerunVec3(-0.5f, 0.0f, -0.5f), 0x33CCFFFF, 0.05f),
-            new RerunPoint3D(new RerunVec3(0.0f, 0.5f, 0.0f), 0x33CCFFFF, 0.05f),
-            new RerunPoint3D(new RerunVec3(0.5f, 0.0f, 0.5f), 0x33CCFFFF, 0.05f)
-        };
-        WriteMsg(encoder.EncodePoints3DMessage(
-            recordingId, appId, "world/points", points, timelines));
 
         backend.Shutdown();
     }

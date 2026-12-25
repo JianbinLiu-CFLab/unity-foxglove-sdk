@@ -18,7 +18,7 @@ using RerunLogMsg = Rerun.LogMsg.V1Alpha1;
 /// <summary>
 /// Regression tests for Phase 13 RRD compression behavior.
 /// </summary>
-public class Phase13CompressionTests
+public class Lz4CompressionTests
 {
     private static readonly List<RerunTimelineEntry> Timeline = new()
     {
@@ -100,7 +100,7 @@ public class Phase13CompressionTests
         var path = Path.Combine(Path.GetTempPath(), $"phase13_lz4_{Path.GetRandomFileName()}.rrd");
         try
         {
-            Phase13RrdWriter.WritePhase13Lz4Rrd(path);
+            Lz4RrdWriter.WritePhase13Lz4Rrd(path);
 
             var result = ReadRrdCompressionSummary(path);
 

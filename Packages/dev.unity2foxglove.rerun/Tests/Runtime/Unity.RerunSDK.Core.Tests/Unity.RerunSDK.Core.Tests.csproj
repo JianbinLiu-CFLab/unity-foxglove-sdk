@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -42,14 +41,14 @@
     <Compile Include="../../../Runtime/Encoding/RerunGeometry.cs" Link="Encoding/RerunGeometry.cs" />
     <Compile Include="../../../Runtime/Encoding/RerunPinhole.cs" Link="Encoding/RerunPinhole.cs" />
     <Compile Include="../../../Runtime/Encoding/RerunLaserScanProjection.cs" Link="Encoding/RerunLaserScanProjection.cs" />
-    <Compile Include="../../../Runtime/Encoding/Protos/Common.cs" Link="Encoding/Common.cs" />
-    <Compile Include="../../../Runtime/Encoding/Protos/LogMsg.cs" Link="Encoding/LogMsg.cs" />
+    <Compile Include="../../../Runtime/Encoding/Protos/Generated/Common.cs" Link="Encoding/Common.cs" />
+    <Compile Include="../../../Runtime/Encoding/Protos/Generated/LogMsg.cs" Link="Encoding/LogMsg.cs" />
     <Compile Include="../../../Runtime/Encoding/RerunProtobufEncoding.cs" Link="Encoding/RerunProtobufEncoding.cs" />
     <Compile Include="../../../Runtime/Encoding/RerunArrowPayloadCompression.cs" Link="Encoding/RerunArrowPayloadCompression.cs" />
     <Compile Include="../../../Runtime/Encoding/EncodedRerunMessage.cs" Link="Encoding/EncodedRerunMessage.cs" />
     <Compile Include="../../../Runtime/Encoding/RrdManifestChunkInfo.cs" Link="Encoding/RrdManifestChunkInfo.cs" />
-    <Compile Include="../../../Runtime/Transport/Grpc/Protos/SdkComms.cs" Link="Grpc/SdkComms.cs" />
-    <Compile Include="../../../Runtime/Transport/Grpc/Protos/SdkCommsGrpc.cs" Link="Grpc/SdkCommsGrpc.cs" />
+    <Compile Include="../../../Runtime/Transport/Grpc/Protos/Generated/SdkComms.cs" Link="Grpc/SdkComms.cs" />
+    <Compile Include="../../../Runtime/Transport/Grpc/Protos/Generated/SdkCommsGrpc.cs" Link="Grpc/SdkCommsGrpc.cs" />
     <Compile Include="../../../Runtime/Encoding/RerunArrowIpcEncoder.cs" Link="Encoding/RerunArrowIpcEncoder.cs" />
     <Compile Include="../../../Runtime/Encoding/ManagedRerunEncoder.cs" Link="Encoding/ManagedRerunEncoder.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdWriter.cs" Link="IO/RrdWriter.cs" />

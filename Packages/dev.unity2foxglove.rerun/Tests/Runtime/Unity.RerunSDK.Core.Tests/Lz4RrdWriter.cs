@@ -13,7 +13,7 @@ using Unity.RerunSDK.IO.Rrd;
 /// <summary>
 /// Writes the Phase 13 LZ4 RRD smoke recording.
 /// </summary>
-public static class Phase13RrdWriter
+public static class Lz4RrdWriter
 {
     public static void WritePhase13Lz4Rrd(string path)
     {

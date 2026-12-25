@@ -5,8 +5,7 @@ PluginImporter:
   serializedVersion: 3
   iconMap: {}
   executionOrder: {}
-  defineConstraints:
-  - '!UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS'
+  defineConstraints: []
   isPreloaded: 0
   isOverridable: 1
   isExplicitlyReferenced: 0

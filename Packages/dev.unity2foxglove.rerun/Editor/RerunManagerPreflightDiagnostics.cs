@@ -255,8 +255,8 @@ namespace Unity.RerunSDK.Editor
                 var fullPath = ResolveProjectRelativePath(outputPath)
                     .Replace('\\', '/')
                     .TrimEnd('/');
-                return fullPath.EndsWith("/Packages/dev.unity2rerun.sdk", StringComparison.OrdinalIgnoreCase) ||
-                       fullPath.IndexOf("/Packages/dev.unity2rerun.sdk/", StringComparison.OrdinalIgnoreCase) >= 0;
+                return fullPath.EndsWith("/Packages/dev.unity2foxglove.rerun", StringComparison.OrdinalIgnoreCase) ||
+                       fullPath.IndexOf("/Packages/dev.unity2foxglove.rerun/", StringComparison.OrdinalIgnoreCase) >= 0;
             }
             catch
             {

@@ -16,7 +16,7 @@ using RerunLogMsg = Rerun.LogMsg.V1Alpha1;
 /// <summary>
 /// Regression tests for Phase9 RRD Footer Tests.
 /// </summary>
-public class Phase9RrdFooterTests
+public class RrdFooterTests
 {
     private const int StreamHeaderSize = 12;
     private const uint StreamFooterCrcSeed = 7850921;

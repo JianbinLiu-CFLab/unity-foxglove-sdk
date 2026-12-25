@@ -128,7 +128,7 @@ namespace Unity.RerunSDK.Editor.Tests
             var manager = new GameObject("Rerun").AddComponent<RerunManager>();
             var serialized = new SerializedObject(manager);
             serialized.FindProperty("_applicationId").stringValue = "   ";
-            serialized.FindProperty("_outputPath").stringValue = "../Packages/dev.unity2rerun.sdk/Recordings/fixed.rrd";
+            serialized.FindProperty("_outputPath").stringValue = "../Packages/dev.unity2foxglove.rerun/Recordings/fixed.rrd";
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             var diagnostics = RerunInspectorDiagnostics.CollectManagerDiagnostics(serialized, manager).ToList();
@@ -151,7 +151,7 @@ namespace Unity.RerunSDK.Editor.Tests
 
             Undo.PerformUndo();
             serialized.Update();
-            Assert.AreEqual("../Packages/dev.unity2rerun.sdk/Recordings/fixed.rrd", serialized.FindProperty("_outputPath").stringValue);
+            Assert.AreEqual("../Packages/dev.unity2foxglove.rerun/Recordings/fixed.rrd", serialized.FindProperty("_outputPath").stringValue);
         }
 
         [Test]
@@ -871,7 +871,7 @@ namespace Unity.RerunSDK.Editor.Tests
                 resolvedPath = manager.ResolvedOutputPath;
                 Assert.IsFalse(string.IsNullOrEmpty(resolvedPath));
                 Assert.IsFalse(
-                    resolvedPath.Replace('\\', '/').Contains("/Packages/dev.unity2rerun.sdk/"),
+                    resolvedPath.Replace('\\', '/').Contains("/Packages/dev.unity2foxglove.rerun/"),
                     $"Expected recording outside package, got: {resolvedPath}");
 
                 manager.LogText("logs/phase17/smoke", "Phase 17 Unity EditMode smoke", "INFO");

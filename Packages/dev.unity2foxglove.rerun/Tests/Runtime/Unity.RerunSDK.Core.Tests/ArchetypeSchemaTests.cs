@@ -18,7 +18,7 @@ using RerunLogMsg = Rerun.LogMsg.V1Alpha1;
 /// <summary>
 /// Regression tests for Phase8 Archetype Tests.
 /// </summary>
-public class Phase8ArchetypeTests
+public class ArchetypeSchemaTests
 {
     private static readonly List<RerunTimelineEntry> DefTl = new() {
         new("frame", 8, RerunTimelineKind.Sequence) };
@@ -132,11 +132,9 @@ public class Phase8ArchetypeTests
         var path = Path.Combine(Path.GetTempPath(), $"phase8_{Guid.NewGuid():N}.rrd");
         try
         {
-            Phase8RrdWriter.WritePhase8Rrd(path);
+            ArchetypeRrdWriter.WritePhase8Rrd(path);
 
-            var boxes3DEntityPaths = ReadBoxes3DEntityPaths(path);
-            Assert.Contains("world/cube", boxes3DEntityPaths);
-            Assert.DoesNotContain("world/cube_box", boxes3DEntityPaths);
+            Assert.Equal(new[] { "world/cube" }, ReadBoxes3DEntityPaths(path));
         }
         finally
         {

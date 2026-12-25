@@ -10,7 +10,7 @@ using Xunit;
 /// <summary>
 /// Regression tests for Phase 14 compression evidence smoke generation.
 /// </summary>
-public class Phase14CompressionComparisonTests
+public class CompressionComparisonTests
 {
     [Fact]
     public void Comparison_writer_outputs_none_and_lz4_rrd_with_matching_inspector_results()
@@ -20,7 +20,7 @@ public class Phase14CompressionComparisonTests
 
         try
         {
-            var comparison = Phase14RrdWriter.WriteCompressionComparison(prefix);
+            var comparison = CompressionComparisonRrdWriter.WriteCompressionComparison(prefix);
 
             Assert.Equal(Path.GetFullPath(prefix + "_none.rrd"), comparison.NonePath);
             Assert.Equal(Path.GetFullPath(prefix + "_lz4.rrd"), comparison.Lz4Path);
@@ -37,7 +37,7 @@ public class Phase14CompressionComparisonTests
             Assert.Equal(0, comparison.Lz4Result.CompressionNoneCount);
             Assert.True(comparison.Lz4Result.IsReleaseEvidenceAccepted);
 
-            var summary = Phase14RrdWriter.FormatComparisonSummary(comparison);
+            var summary = CompressionComparisonRrdWriter.FormatComparisonSummary(comparison);
             Assert.Contains("Phase14 Compression Comparison", summary);
             Assert.Contains("None Recording", summary);
             Assert.Contains("LZ4 Recording", summary);
