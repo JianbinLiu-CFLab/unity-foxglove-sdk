@@ -156,7 +156,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var onEnable = pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "OnEnable");
-            var assigns = onEnable.DescendantNodes().OfType<AssignmentExpressionSyntax>().ToList();
+            var assigns = onEnable.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Where(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression))
+                .ToList();
             Assert.Contains(assigns, a => a.Left.ToString() == "_publishRateState" && a.Right.ToString() == "default");
             Assert.Contains(assigns, a => a.Left.ToString() == "_lastEncodingFallbackWarningKey" && a.Right.ToString() == "0");
             Assert.Contains(assigns, a => a.Left.ToString() == "_lastEncodingMismatchWarningKey" && a.Right.ToString() == "0");
@@ -174,13 +176,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var mfStart = mfTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Single(m => m.Identifier.ValueText == "Start" && m.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.Contains(
-                mfStart.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                mfStart.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                    .Where(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)),
                 a => a.Left.ToString() == "_maxOutputQueue"
                     && a.Right.ToString() == "Math.Max(1, _options.MaxOutputQueue)");
             var mfStop = mfTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Single(m => m.Identifier.ValueText == "Stop" && m.ParameterList.Parameters.Count == 1);
             Assert.Contains(
-                mfStop.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                mfStop.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                    .Where(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)),
                 a => a.Left.ToString() == "_maxOutputQueue" && a.Right.ToString() == "4");
             var mfEnqueue = mfTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Single(m => m.Identifier.ValueText == "EnqueueAccessUnit");
