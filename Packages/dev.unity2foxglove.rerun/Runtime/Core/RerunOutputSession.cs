@@ -359,57 +359,69 @@ namespace Unity.RerunSDK.Core
             else Interlocked.Increment(ref _liveUnavailable);
         }
 
+        /// <summary>
+        /// Writes the queue to the file until the session stops.
+        /// </summary>
+        /// <remarks>
+        /// The loop stays in its own method: when a loop is the first statement of a try block, IL2CPP runs the
+        /// finally block on every pass, and the file would be closed after one row.
+        /// </remarks>
         private void WorkerLoop()
         {
             try
             {
-                while (true)
-                {
-                    QueuedMessage item;
-                    lock (_queueGate)
-                    {
-                        if (_abortDrain)
-                        {
-                            DrainAbandonedQueueLocked();
-                            break;
-                        }
-
-                        if (_queue.TryDequeue(out item))
-                        {
-                            _queueBytes -= item.Bytes;
-                        }
-                        else if (!_accepting)
-                        {
-                            break;
-                        }
-                        else
-                        {
-                            _signal.Reset();
-                            item = default;
-                        }
-                    }
-
-                    if (item.Message.RrdPayload == null)
-                    {
-                        _signal.Wait(50);
-                        continue;
-                    }
-
-                    try
-                    {
-                        _backend.Write(item.Message);
-                        Interlocked.Increment(ref _written);
-                    }
-                    catch (Exception exception)
-                    {
-                        FailFile(exception);
-                        break;
-                    }
-                }
+                WriteQueuedMessages();
             }
             finally
             {
                 FinalizeOwnedResources();
+            }
+        }
+
+        private void WriteQueuedMessages()
+        {
+            while (true)
+            {
+                QueuedMessage item;
+                lock (_queueGate)
+                {
+                    if (_abortDrain)
+                    {
+                        DrainAbandonedQueueLocked();
+                        return;
+                    }
+
+                    if (_queue.TryDequeue(out item))
+                    {
+                        _queueBytes -= item.Bytes;
+                    }
+                    else if (!_accepting)
+                    {
+                        return;
+                    }
+                    else
+                    {
+                        _signal.Reset();
+                        item = default;
+                    }
+                }
+
+                if (item.Message.RrdPayload == null)
+                {
+                    _signal.Wait(50);
+                    continue;
+                }
+
+                try
+                {
+                    _backend.Write(item.Message);
+                    Interlocked.Increment(ref _written);
+                }
+                catch (Exception exception)
+                {
+                    FailFile(exception);
+                    return;
+                }
             }
         }
 
