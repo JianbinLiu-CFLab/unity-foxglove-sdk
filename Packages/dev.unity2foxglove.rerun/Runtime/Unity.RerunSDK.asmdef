@@ -24,6 +24,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "dev.unity2foxglove.sdk",
+            "expression": "",
+            "define": "UNITY2FOXGLOVE_SDK_INSTALLED"
+        }
+    ],
     "noEngineReferences": false
 }

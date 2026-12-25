@@ -8,6 +8,7 @@
   "dependencies": {
     "com.unity.collections": "2.5.5"
   },
+  "unity2foxgloveConflicts": ["dev.unity2foxglove.sdk"],
   "keywords": ["rerun", "visualization", "robotics", "debugging", "rrd"],
   "author": {
     "name": "Unity2Rerun"

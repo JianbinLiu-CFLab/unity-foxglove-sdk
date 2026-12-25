@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Validate the optional Rerun adapter package boundary and release contents."""
+"""Validate the standalone Rerun package boundary and release contents."""
 
 from __future__ import annotations
 
@@ -12,30 +12,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.rerun"
-SAMPLE = PACKAGE / "Samples~" / "MultiEndpointTelemetry"
-LOCK_PATH = ROOT / "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json"
+PACKAGE_VERSION = "0.4.0"
+FOXGLOVE_PACKAGE = "dev.unity2foxglove.sdk"
 GUID_RE = re.compile(r"(?m)^guid:\s*([0-9a-f]{32})\s*$")
 FILE_FORMAT_RE = re.compile(r"(?m)^fileFormatVersion:\s*2\s*$")
 FOLDER_ASSET_RE = re.compile(r"(?m)^folderAsset:\s*yes\s*$")
-UNITY_ASSET_EXTENSIONS = {".asmdef", ".asset", ".cs", ".json", ".prefab", ".shader", ".unity", ".xml"}
+UNITY_ASSET_EXTENSIONS = {".asmdef", ".asset", ".cs", ".dll", ".json", ".prefab", ".shader", ".unity", ".xml"}
 FORBIDDEN_PARTS = {"Library", "Logs", "Temp", "build", "bin", "obj", "__pycache__"}
-REQUIRED_FILES = (
-    "package.json", "package.json.meta", "README.md", "README.md.meta",
-    "LICENSE.md", "LICENSE.md.meta", "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_NOTICES.md.meta",
-    "Runtime/Unity.FoxgloveSDK.Rerun.asmdef", "Runtime/Unity.FoxgloveSDK.Rerun.asmdef.meta",
-    "Editor/Unity.FoxgloveSDK.Rerun.Editor.asmdef", "Editor/Unity.FoxgloveSDK.Rerun.Editor.asmdef.meta",
-    "Editor/RerunTransportProviderEditor.cs", "Editor/RerunTransportProviderEditor.cs.meta",
-    "Samples~/MultiEndpointTelemetry/MultiEndpointTelemetry.unity",
-    "Samples~/MultiEndpointTelemetry/MultiEndpointTelemetry.unity.meta",
-    "Samples~/MultiEndpointTelemetry/MultiEndpointTelemetry.asmdef",
-    "Samples~/MultiEndpointTelemetry/MultiEndpointTelemetry.asmdef.meta",
-    "Samples~/MultiEndpointTelemetry/MultiEndpointTelemetry.cs",
-    "Samples~/MultiEndpointTelemetry/MultiEndpointTelemetry.cs.meta",
-    "Samples~/MultiEndpointTelemetry/link.xml", "Samples~/MultiEndpointTelemetry/link.xml.meta",
-    "Samples~/MultiEndpointTelemetry/README.md", "Samples~/MultiEndpointTelemetry/README.md.meta",
-)
-NOTICE_TOKENS = ("Unity2Rerun SDK", "Apache.Arrow", "Grpc.Core.Api", "Google.Protobuf", "K4os.Compression.LZ4", "Cysharp YetAnotherHttpHandler")
-RERUN_COMMIT_RE = re.compile(r"unity-rerun-sdk(?:\.git)?(?:/tree/|[^\s#]*#)([0-9a-f]{7,40})", re.IGNORECASE)
+REQUIRED_FILES = tuple(name + suffix for name in (
+    "package.json", "README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
+    "Runtime/Unity.RerunSDK.asmdef", "Runtime/PackageExclusivity.cs", "Runtime/link.xml",
+    "Runtime/Components/RerunManager.cs", "Editor/Unity.RerunSDK.Editor.asmdef",
+    "Editor/SourceGenerators/analyzers/dotnet/cs/RerunLogSourceGenerator.dll",
+) for suffix in ("", ".meta"))
+NOTICE_TOKENS = ("Rerun", "Apache Arrow", "Google.Protobuf", "grpc-dotnet", "K4os.Compression.LZ4")
 
 
 def _result(name: str, ok: bool, detail: str) -> tuple[str, bool, str]:
@@ -44,39 +34,79 @@ def _result(name: str, ok: bool, detail: str) -> tuple[str, bool, str]:
 
 
 def _load_manifest(results: list[tuple[str, bool, str]]) -> dict:
-    """Load and identify the adapter manifest."""
+    """Load and identify the package manifest."""
     path = PACKAGE / "package.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         results.append(_result("manifest parses", False, f"{path}: {error}"))
         return {}
-    valid = isinstance(data, dict) and data.get("name") == "dev.unity2foxglove.rerun" and data.get("version") == "0.1.0" and data.get("license") == "Apache-2.0"
+    valid = isinstance(data, dict) and data.get("name") == "dev.unity2foxglove.rerun" and data.get("version") == PACKAGE_VERSION and data.get("license") == "Apache-2.0"
     results.append(_result("manifest identity", valid, str(path)))
     return data if isinstance(data, dict) else {}
 
 
 def _check_manifest_samples(results: list[tuple[str, bool, str]], manifest: dict) -> None:
-    """Ensure the declared sample is the shipped sample and has a root."""
-    expected = [{"displayName": "Multi-Endpoint Telemetry", "description": "Switch between Foxglove with Rerun, Rerun alone and optional ROS2 Native output on a rotating sensor rig.", "path": "Samples~/MultiEndpointTelemetry"}]
-    results.append(_result("sample declaration", manifest.get("samples") == expected and SAMPLE.is_dir(), str(SAMPLE)))
+    """Ensure the manifest declares exactly the shipped sample folders."""
+    declared = sorted(sample["path"] for sample in manifest.get("samples", ()))
+    shipped = sorted(f"Samples~/{path.name}" for path in PACKAGE.glob("Samples~/*") if path.is_dir())
+    results.append(_result("sample declaration", bool(declared) and declared == shipped, f"declared={declared} shipped={shipped}"))
 
 
 def _check_dependencies(results: list[tuple[str, bool, str]], manifest: dict) -> None:
-    """Ensure the adapter depends on the tested package identities."""
-    expected = {"dev.unity2foxglove.sdk": "1.9.7", "dev.unity2rerun.sdk": "0.4.0"}
+    """Ensure the package depends only on the tested Unity package."""
     actual = manifest.get("dependencies")
-    results.append(_result("dependency pins", actual == expected, repr(actual)))
+    results.append(_result("dependency pins", actual == {"com.unity.collections": "2.5.5"}, repr(actual)))
+
+
+def _check_exclusivity(results: list[tuple[str, bool, str]], manifest: dict) -> None:
+    """Ensure the Foxglove SDK is blocked in the compiler and in the manifest composer."""
+    asmdef = json.loads((PACKAGE / "Runtime/Unity.RerunSDK.asmdef").read_text(encoding="utf-8"))
+    guarded = any(
+        entry.get("name") == FOXGLOVE_PACKAGE and entry.get("expression") == ""
+        for entry in asmdef.get("versionDefines", ()))
+    conflicts = manifest.get("unity2foxgloveConflicts")
+    results.append(_result(
+        "package exclusivity", guarded and conflicts == [FOXGLOVE_PACKAGE],
+        f"versionDefines={guarded} unity2foxgloveConflicts={conflicts}"))
+
+
+def find_cross_references(packages: Path) -> list[str]:
+    """Return every package or assembly reference that crosses the Rerun package boundary."""
+    owners: dict[str, tuple[str, str]] = {}
+    edges: list[tuple[str, Path, str]] = []
+    for manifest in packages.glob("*/package.json"):
+        package = manifest.parent.name
+        owners[package] = (package, package)
+        dependencies = json.loads(manifest.read_text(encoding="utf-8")).get("dependencies") or {}
+        edges.extend((package, manifest, name) for name in dependencies)
+        for path in manifest.parent.rglob("*.asmdef"):
+            assembly = json.loads(path.read_text(encoding="utf-8-sig"))
+            owners[assembly["name"]] = (package, assembly["name"])
+            meta = Path(str(path) + ".meta")
+            guid = GUID_RE.search(meta.read_text(encoding="utf-8")) if meta.is_file() else None
+            if guid:
+                owners["guid:" + guid.group(1)] = (package, assembly["name"])
+            edges.extend((package, path, name) for name in assembly.get("references") or ())
+        for path in manifest.parent.rglob("*.asmref"):
+            edges.append((package, path, json.loads(path.read_text(encoding="utf-8-sig"))["reference"]))
+    offenders = []
+    for source, path, name in edges:
+        key = name.lower() if name.lower().startswith("guid:") else name
+        target, label = owners.get(key, (source, name))
+        if source != target and PACKAGE.name in (source, target):
+            offenders.append(f"{path.relative_to(packages).as_posix()} -> {label}")
+    return sorted(offenders)
 
 
 def _check_required_files(results: list[tuple[str, bool, str]]) -> None:
-    """Check release-critical adapter, documentation, and sample files."""
+    """Check release-critical package files and their Unity metadata."""
     missing = [path for path in REQUIRED_FILES if not (PACKAGE / path).is_file()]
     results.append(_result("required files", not missing, ", ".join(missing) or "complete"))
 
 
 def _iter_meta_scope() -> list[Path]:
-    """Return adapter assets requiring Unity metadata."""
+    """Return package assets requiring Unity metadata."""
     return sorted(path for path in PACKAGE.rglob("*") if path.is_file() and not path.name.endswith(".meta") and "Documentation~" not in path.parts and path.suffix.casefold() in UNITY_ASSET_EXTENSIONS)
 
 
@@ -121,7 +151,7 @@ def _check_content(results: list[tuple[str, bool, str]]) -> None:
     for path in PACKAGE.rglob("*"):
         if any(part.casefold() in forbidden_names for part in path.relative_to(PACKAGE).parts):
             forbidden.append(str(path.relative_to(PACKAGE)))
-    public_files = [PACKAGE / "README.md", PACKAGE / "THIRD_PARTY_NOTICES.md", *PACKAGE.joinpath("Documentation~").rglob("*.md"), SAMPLE / "README.md"]
+    public_files = [PACKAGE / "README.md", PACKAGE / "THIRD_PARTY_NOTICES.md", *PACKAGE.joinpath("Documentation~").rglob("*.md"), *PACKAGE.glob("Samples~/*/README.md")]
     for path in public_files:
         if path.is_file() and re.search(r"\b(?:TODO|FIXME|TBD)\b|\b[A-Za-z]:[\\/]|!\[\[", path.read_text(encoding="utf-8", errors="replace")):
             forbidden.append(str(path.relative_to(ROOT)))
@@ -136,42 +166,19 @@ def _check_notice(results: list[tuple[str, bool, str]]) -> None:
     results.append(_result("third-party notices", not missing, ", ".join(missing) or str(path)))
 
 
-def _check_dependency_revision(results: list[tuple[str, bool, str]]) -> None:
-    """Require public Rerun commit references to match the dependency lock."""
-    try:
-        lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
-        expected = lock["rerun_repository"]["commit"].lower()
-    except (OSError, KeyError, TypeError, ValueError) as error:
-        results.append(_result("Rerun dependency revision", False, f"{LOCK_PATH}: {error}"))
-        return
-    references: list[tuple[str, str]] = []
-    public_files = [PACKAGE / "README.md", PACKAGE / "THIRD_PARTY_NOTICES.md", *PACKAGE.joinpath("Documentation~").rglob("*.md"), SAMPLE / "README.md"]
-    for path in public_files:
-        if path.is_file():
-            for match in RERUN_COMMIT_RE.finditer(path.read_text(encoding="utf-8", errors="replace")):
-                try:
-                    display_path = str(path.relative_to(ROOT))
-                except ValueError:
-                    display_path = str(path)
-                references.append((display_path, match.group(1).lower()))
-    invalid = [f"{path}={commit}" for path, commit in references if commit != expected]
-    results.append(_result(
-        "Rerun dependency revision",
-        bool(references) and not invalid,
-        ", ".join(invalid) if invalid else f"{len(references)} references match {expected}"))
-
-
 def validate() -> list[tuple[str, bool, str]]:
     """Run all Rerun package release checks."""
     results: list[tuple[str, bool, str]] = []
     manifest = _load_manifest(results)
     _check_dependencies(results, manifest)
+    _check_exclusivity(results, manifest)
     _check_manifest_samples(results, manifest)
     _check_required_files(results)
     _check_meta_files(results)
     _check_content(results)
     _check_notice(results)
-    _check_dependency_revision(results)
+    crossing = find_cross_references(PACKAGE.parent)
+    results.append(_result("package isolation", not crossing, ", ".join(crossing) or "no cross-package references"))
     return results
 
 
