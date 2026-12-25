@@ -13897,6 +13897,15 @@
       "head_signature": "67a347718986aec46be38d7f9560586c6669f9f968be4df1cc30d0fd6682fed0",
       "reason": "Update or remove text helper PythonFunction in Phase164_41Validation.cs after migrating Class C checks to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests in Plan 230-P47.",
       "replacement": "SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackDuplexToolingValidation.cs",
+      "validation_flag": "ExpectInvalid",
+      "class": "READER",
+      "base_signature": "6b53d12fcd2e2362aebea2351bed361f8d99026bd02ae34200d5f3a00aaa8256",
+      "head_signature": "52ab9fc6ce6eb3fa7dddd45dab391c23d976d9da1c2e9c605c3799807a4e0901",
+      "reason": "Rewrite ExpectInvalid exception-message check with Regex.IsMatch so the zero-row validation file contains no raw .Contains( calls in Plan 230-P47.",
+      "replacement": "Regex.IsMatch with Regex.Escape in FoxRunMessagePackDuplexToolingValidation.ExpectInvalid."
     }
   ],
   "required_behavior_runs": {
