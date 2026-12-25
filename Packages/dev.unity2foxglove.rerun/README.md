@@ -11,7 +11,15 @@ Unity-native SDK for [Rerun](https://rerun.io): record Unity runtime data to `.r
 
 ## Installation
 
-Install the package through Unity Package Manager by selecting `Packages/dev.unity2rerun.sdk/package.json`, or by using the repository Git URL with the package path suffix `?path=/Packages/dev.unity2rerun.sdk`.
+In Unity Package Manager, choose **Add package from disk...** and select `Packages/dev.unity2foxglove.rerun/package.json`, or choose **Add package from git URL...** and enter:
+
+```text
+https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.rerun
+```
+
+Unity installs the `com.unity.collections` dependency automatically.
+
+Do not install this package together with the Foxglove SDK (`dev.unity2foxglove.sdk`). The two products are independent, and compilation stops with an error when a project contains both. If you used `dev.unity2rerun.sdk` before, see [Troubleshooting](Documentation~/en/11_Troubleshooting.md#moving-from-devunity2rerunsdk).
 
 For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as described in [Prerequisites](Documentation~/en/00_Prerequisites.md). FileOnly `.rrd` output does not require that dependency.
 
@@ -109,7 +117,7 @@ after stopping for actual writes, drops and faults.
 
 ## Type Coverage
 
-Unity2Rerun implements a curated Rerun runtime subset instead of mirroring every official schema at once. The current encoder surface covers 9 runtime archetypes and 16 emitted components. The public coverage matrix lives at `../../../docs/releases/RERUN_TYPE_COVERAGE_MATRIX.md`.
+Unity2Rerun implements a curated Rerun runtime subset instead of mirroring every official schema at once. The current encoder surface covers 9 runtime archetypes and 16 emitted components.
 
 ## Supported Platforms
 

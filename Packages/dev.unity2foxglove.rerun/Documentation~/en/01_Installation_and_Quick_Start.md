@@ -4,8 +4,8 @@
 
 1. Open Unity, go to `Window > Package Manager`
 2. Click `+` > `Add package from disk...`
-3. Select `Packages/dev.unity2rerun.sdk/package.json`
-4. Click `Import`
+3. Select `Packages/dev.unity2foxglove.rerun/package.json`
+4. Click `Open`. Unity also installs `com.unity.collections`
 
 ## Quick Start (No Code)
 

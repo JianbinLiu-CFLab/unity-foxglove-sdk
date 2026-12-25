@@ -4,8 +4,8 @@
 
 1. 打开 Unity，进入 `Window > Package Manager`
 2. 点击 `+` > `Add package from disk...`
-3. 选择 `Packages/dev.unity2rerun.sdk/package.json`
-4. 点击 `Import`
+3. 选择 `Packages/dev.unity2foxglove.rerun/package.json`
+4. 点击 `Open`。Unity 会同时安装 `com.unity.collections`
 
 ## 快速上手（无需写代码）
 

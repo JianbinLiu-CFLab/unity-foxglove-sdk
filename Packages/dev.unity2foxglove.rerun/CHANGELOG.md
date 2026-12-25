@@ -16,7 +16,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 
+- The package is now `dev.unity2foxglove.rerun` and is developed in the Unity2Foxglove repository.
+  It was `dev.unity2rerun.sdk`. Assembly names, namespaces and script references are
+  unchanged, so scenes keep their components.
+- The package depends on `com.unity.collections` 2.5.5. Unity installs it
+  automatically. Without it a new project had no `System.Runtime.CompilerServices.Unsafe`.
+- Compilation stops with an explanation when the Foxglove SDK
+  (`dev.unity2foxglove.sdk`) is installed in the same project.
 - Live gRPC output is encoded from uncompressed Arrow messages even when `.rrd` file recording uses LZ4.
+
+### Removed
+
+- The scripting define that turned off the bundled Protobuf and LZ4 DLLs in
+  projects that also contained the Foxglove SDK. The two packages can no longer
+  share a project.
 
 ## 0.4.0 - 2026-05-17
 

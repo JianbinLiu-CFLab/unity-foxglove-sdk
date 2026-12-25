@@ -4,14 +4,14 @@
 
 - Unity 6000.0 LTSC 或更高版本（开发环境为 6000.3.14f1 LTSC；兼容 6000.0.74f1 LTSC）
 - 通过 Unity Hub 安装 Windows Build Support (IL2CPP)
-- Cysharp `YetAnotherHttpHandler`（Git 依赖，见前置条件）
-- `Scripts/build_unity_il2cpp.py`（Python 3.9+）
+- Cysharp `YetAnotherHttpHandler`，仅实时输出需要（Git 依赖，见前置条件）
 
 ## 构建
 
-```powershell
-python Scripts/build_unity_il2cpp.py --unity-path "<Unity.exe 的完整路径>"
-```
+1. 打开 `Edit > Project Settings > Player`，把 `Scripting Backend` 设为 `IL2CPP`
+2. 打开 `File > Build Profiles`，选择 `Windows` 平台
+3. 把包含 `RerunManager` 的场景加入场景列表
+4. 点击 `Build`，选择 `Assets` 以外的输出目录
 
 ## Player.log 位置
 
@@ -36,6 +36,5 @@ python Scripts/build_unity_il2cpp.py --unity-path "<Unity.exe 的完整路径>"
 
 ### RRD footer verify 失败
 
-- `rerun rrd verify` 需要 SDK 尚未写入的 footer manifest
-- 使用 `rerun rrd stats <file>` 或直接在 Rerun Viewer 中打开文件
-- 完整 footer 支持将在 Phase 9 中处理
+- SDK 在停止录制时写入 footer，请先正常退出 Player 再验证
+- 被强制结束的 Player 留下的文件没有 footer，仍可在 Rerun Viewer 中打开

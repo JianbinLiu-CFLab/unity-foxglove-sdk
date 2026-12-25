@@ -144,13 +144,14 @@ packages resolved by that project's `Packages/manifest.json` are active.
 
 | Role | Package | Add it only when you need it |
 | --- | --- | --- |
-| Core | `dev.unity2foxglove.sdk` | Always. This is the normal and sufficient Foxglove installation. |
+| Core | `dev.unity2foxglove.sdk` | Always, except for a Rerun project. This is the normal and sufficient Foxglove installation. |
 | ROS2 Bridge | `dev.unity2foxglove.ros2bridge` | Loopback sidecar ROS2 publish and subscribe. It depends only on the core SDK and does not require R2FU. |
 | Remote gateway | `dev.unity2foxglove.remotegateway.win64` | Preview Windows x64 Foxglove Cloud remote-access gateway. It depends on the core SDK and needs a Foxglove Pro or Enterprise plan. |
 | ROS2 facade | `dev.unity2foxglove.ros2forunity` | Direct native ROS2 communication through ROS2 For Unity. It depends on the core SDK but has no runtime by itself. |
 | ROS2 runtime | One of `dev.unity2foxglove.ros2forunity.runtime.humble.win64`, `dev.unity2foxglove.ros2forunity.runtime.jazzy.win64`, or `dev.unity2foxglove.ros2forunity.runtime.lyrical.win64` | Direct native ROS2 on Windows x64. Select exactly one distro. Lyrical Fast DDS versus Zenoh is a communication-mode setting, not another package. |
 | Custom interface source | `dev.unity2foxglove.foxrun.ros2.interfaces` | Native ROS2 for generated custom FoxRun DTOs. This is a locked source and schema package, not a runtime. |
 | Custom typesupport | The matching `dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.<distro>.win64` | Only with the custom-interface source package and its same-distro runtime. Select exactly one add-on. |
+| Rerun (separate product) | `dev.unity2foxglove.rerun` | Rerun Viewer streaming and `.rrd` recording without Foxglove. It does not use the core SDK and cannot be installed with it: compilation stops when a project contains both. |
 
 Choose one active set rather than accumulating packages:
 
@@ -162,6 +163,7 @@ Choose one active set rather than accumulating packages:
 | Direct native ROS2 using packaged standard messages | Core + `dev.unity2foxglove.ros2forunity` + exactly one matching runtime | Custom interface and custom typesupport packages. |
 | Direct native ROS2 using generated custom FoxRun DTOs | Core + facade + exactly one runtime + `dev.unity2foxglove.foxrun.ros2.interfaces` + the exact matching typesupport add-on | Every other runtime and every other typesupport add-on. |
 | Existing external ROS2 For Unity import | Core + facade + the external ROS2 For Unity runtime | All packaged `dev.unity2foxglove.ros2forunity.runtime.*` packages. |
+| Rerun Viewer or `.rrd` recordings | `dev.unity2foxglove.rerun` | Core and every package above. |
 
 From a repository checkout, compose the selected row before opening Unity. The
 command writes the required `file:` references into the target project's
@@ -174,7 +176,9 @@ python -m Scripts.package.compose_unity_manifest --project <unity-project-dir> -
 Use `--dry-run` to inspect the result without writing. The [`Unity2Foxglove/Packages/manifest.json`](Unity2Foxglove/Packages/manifest.json)
 file is a working combined-project example, not a list to copy wholesale. As
 a fallback, use Unity Package Manager's **Add package from disk...** command
-for each `Packages/<package-id>/package.json` in the selected row.
+for each `Packages/<package-id>/package.json` in the selected row. The Rerun row has
+no profile, so always add that package with Package Manager. See the
+[Rerun package guide](Packages/dev.unity2foxglove.rerun/README.md).
 For Lyrical, choose `Zenoh (rmw_zenoh_cpp)` in the FoxgloveManager Inspector at
 **Data Transport > ROS 2 Native Runtime (R2FU) — Shared** before entering Play
 Mode. The [ROS2 For Unity package guide](Packages/dev.unity2foxglove.ros2forunity/README.md)

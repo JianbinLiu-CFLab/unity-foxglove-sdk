@@ -31,16 +31,12 @@ manager.StartRecording();
 
 ## Validation
 
-Generate comparable None and LZ4 smoke recordings, then verify both files with the Rerun CLI:
+From a repository checkout, run the test that writes the same data with `None` and `Lz4` and compares both files:
 
 ```powershell
-dotnet run --project Packages/dev.unity2rerun.sdk/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj -- --write-phase14-compression-comparison build/RRD/phase14_compression
-rerun rrd verify build/RRD/phase14_compression_none.rrd
-rerun rrd verify build/RRD/phase14_compression_lz4.rrd
+dotnet test Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj --filter "FullyQualifiedName~CompressionComparisonTests"
 ```
 
-The comparison command prints an RRD inspection summary for both files. The important release evidence is the ArrowMsg compression field:
+It checks the compression field of every ArrowMsg: all of them are uncompressed in the `None` file and LZ4-compressed in the `Lz4` file.
 
-- the None recording should report `CompressionNone` equal to `ArrowMsg`;
-- the LZ4 recording should report `CompressionLz4` equal to `ArrowMsg`;
-- `CompressionOther` must be `0` for both recordings.
+To check a recording of your own, run `rerun rrd verify <file>`.

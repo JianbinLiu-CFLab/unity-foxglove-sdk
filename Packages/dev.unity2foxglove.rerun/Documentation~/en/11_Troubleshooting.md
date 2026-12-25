@@ -4,13 +4,27 @@
 
 Use this page when Unity2Rerun output does not match the expected sample or validation result.
 
+## Compilation Stops Because The Foxglove SDK Is Installed
+
+The Console shows:
+
+```text
+Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxglove.rerun) cannot be installed in the same project. Remove one of them in Window > Package Manager.
+```
+
+The two products are independent and bundle different builds of the same libraries. Keep the one you need and remove the other. If Unity asks to enter Safe Mode, exit Safe Mode first, or delete the package line from `Packages/manifest.json`. To use both, create one Unity project for each.
+
+## Moving From dev.unity2rerun.sdk
+
+This package replaces `dev.unity2rerun.sdk`. Remove the old package first, then install this one. Do not keep both: they contain the same scripts. Component references in scenes and prefabs stay valid because the script GUIDs are unchanged.
+
 ## Inspector Preflight Warning Appears
 
 The custom Inspector checks common setup issues before Play Mode. Warnings are advisory unless the field value is clearly invalid.
 
 Common fixes:
 
-1. Use the reset button if Output Path points inside `Packages/dev.unity2rerun.sdk`.
+1. Use the reset button if Output Path points inside `Packages/dev.unity2foxglove.rerun`.
 2. Add one `RerunManager`, or assign a specific Manager when the scene has more than one.
 3. Use `rerun+http://127.0.0.1:9876/proxy` for loopback or `rerun+https://host:port/proxy` for non-loopback live endpoints (plaintext remote endpoints are rejected unless Allow Insecure Remote Endpoint is enabled).
 4. If Live Expected Server Cert Sha256 is set, use a `rerun+https://` endpoint and a 64-character hex SHA-256 fingerprint.
@@ -73,7 +87,7 @@ rerun rrd stats build/RRD/example.rrd
 
 ## How To Verify LZ4 Is Active
 
-File compression is recorded in Rerun ArrowMsg metadata. Do not rely only on file size. Use the compression comparison command in `12_Validation_and_Acceptance.md` and confirm the LZ4 recording reports LZ4-compressed Arrow messages.
+File compression is recorded in Rerun ArrowMsg metadata. Do not rely only on file size. Run the comparison test in [RRD compression](08_RRD_Compression.md#validation), which reads that metadata from both kinds of file.
 
 Live gRPC payloads remain uncompressed even when file recording compression is LZ4.
 

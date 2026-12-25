@@ -27,7 +27,6 @@ English documentation is the canonical documentation for this package line. Chin
 - [Architecture](en/04_Architecture.md): understand runtime modules, data flow, and Rerun type coverage boundaries.
 - [Inspector reference](en/10_Inspector_Reference.md): field-by-field reference for `RerunManager`, publishers, and sidecar control.
 - [Troubleshooting](en/11_Troubleshooting.md): symptom-based fixes for file output, live output, images, generated logs, sidecar control, and builds.
-- [Rerun type coverage matrix](../../../docs/releases/RERUN_TYPE_COVERAGE_MATRIX.md): audited coverage against official Rerun runtime archetypes and components.
 
 ## Validation and Acceptance
 

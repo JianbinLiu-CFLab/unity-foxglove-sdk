@@ -9,56 +9,33 @@ Use this page before publishing a release, merging documentation changes, or clo
 Run from the repository root:
 
 ```powershell
-python Scripts/release/validate_package.py
-python Scripts/release/check_rerun_type_coverage.py
-dotnet test Packages/dev.unity2rerun.sdk/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj --no-restore
+python -B Scripts/package/validate_rerun_package.py
+dotnet test Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj
+python -B Scripts/release/run_rerun_integration_validation.py --modes rerun-only --il2cpp all --output build/rerun-integration
 git diff --check
 ```
 
+The third command needs Unity 6000.3.14f1 with Windows IL2CPP support, and the Rerun CLI. It creates a new Unity project that contains only this package, runs the EditMode tests, builds a Player and verifies the file that the Player recorded.
+
 Expected pass signals:
 
-- package validation prints `Unity2Rerun release package validation passed`;
-- type coverage reports 48 official runtime archetypes, 78 official runtime components, 9 emitted archetypes, and 16 emitted components;
+- package validation reports `PASS` for every check;
 - runtime tests pass with zero failures;
+- `build/rerun-integration/summary.json` reports `PASS` for every step;
 - `git diff --check` prints no whitespace errors.
-
-## RRD Evidence
-
-Use repository-level `build/RRD` for generated recordings.
-
-Compression comparison:
-
-```powershell
-dotnet run --project Packages/dev.unity2rerun.sdk/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj -- --write-phase14-compression-comparison build/RRD/phase14_compression
-```
-
-Verify generated files:
-
-```powershell
-rerun rrd verify build/RRD/phase14_compression_none.rrd
-rerun rrd verify build/RRD/phase14_compression_lz4.rrd
-rerun rrd stats build/RRD/phase14_compression_lz4.rrd
-```
-
-Expected pass signals:
-
-- both files verify successfully;
-- the None recording reports uncompressed Arrow messages;
-- the LZ4 recording reports LZ4-compressed Arrow messages;
-- the LZ4 stored payload bytes are lower than declared uncompressed bytes for the comparison recording.
 
 ## Manual Unity Acceptance
 
 ### Project Open
 
-1. Open the `Unity2Rerun` project in Unity.
+1. Run `python -B Scripts/release/run_rerun_integration_validation.py --create-project build/rerun-dev` and open `build/rerun-dev` in Unity.
 2. Wait for import and compilation to finish.
 3. Confirm the Console has no compile errors, missing script warnings, missing type warnings, or namespace resolution errors.
 
 ### Inspector Preflight
 
 1. Select a default `RerunManager` and confirm the Preflight section shows no blocking setup errors.
-2. Set Output Path under `Packages/dev.unity2rerun.sdk` and confirm the package-local output warning appears.
+2. Set Output Path under `Packages/dev.unity2foxglove.rerun` and confirm the package-local output warning appears.
 3. Click the reset output button and confirm the path returns to `../build/RRD/unity_recording_{TIMESTAMP}.rrd`.
 4. Set Output Mode to `FileAndLive`, enter an invalid Live Endpoint or a non-loopback plaintext `rerun+http://` endpoint, and confirm an endpoint warning appears.
 5. Enter an invalid TLS certificate pin or a pin on a `rerun+http://` endpoint and confirm a certificate-pin warning appears.
@@ -151,15 +128,4 @@ Optional streams:
 
 ## Public Documentation Hygiene
 
-Before committing documentation changes, confirm user-facing docs do not include local machine paths, Obsidian embeds, or private planning notes.
-
-```powershell
-rg -n -e "Developer[\\/]" -e "\bTODO\b" -e "\bTBD\b" -e "\bFIXME\b" -e "!\[\[" README.md Packages/dev.unity2rerun.sdk/README.md Packages/dev.unity2rerun.sdk/Documentation~ Packages/dev.unity2rerun.sdk/Samples~
-```
-
-If `rg` is unavailable:
-
-```powershell
-Get-ChildItem README.md, Packages/dev.unity2rerun.sdk/README.md, Packages/dev.unity2rerun.sdk/Documentation~, Packages/dev.unity2rerun.sdk/Samples~ -Recurse -File |
-  Select-String -Pattern 'Developer[\\/]', '\bTODO\b', '\bTBD\b', '\bFIXME\b', '!\[\['
-```
+The `docs check` workflow scans these pages for local machine paths, placeholders, broken links and Obsidian embeds. Run it by opening a pull request, or copy its two steps from `.github/workflows/docs-check.yml`.

@@ -36,12 +36,4 @@
 
 ## 已知限制
 
-- `.rrd` 文件尚未包含 footer manifest（`rerun rrd verify` 会失败）
-  文件本身仍然有效，可以在 Rerun Viewer 和 `rerun rrd stats/print` 中正常使用
 - `LiveOnly` 模式需要 Viewer 正在运行；建议使用自动启动
-
-## 联合工程中的共享依赖
-
-SDK 为独立 Rerun 工程内置 `Google.Protobuf`（`3.29.3.0`）、`K4os.Compression.LZ4`（`1.3.8.0`）和 `K4os.Hash.xxHash`（`1.0.8`）。当 Unity 工程同时安装了其他提供这三份同版本程序集的包（例如同时安装 `dev.unity2foxglove.sdk` 与 `dev.unity2rerun.sdk`，**即使未安装 `dev.unity2foxglove.rerun`**）时，需在所有加载这些包的构建目标（Editor 与 Player）的脚本宏中加入 `UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS`。该宏会通过 PluginImporter 约束停用 Rerun 内置的三份副本，同时保留磁盘文件以兼容独立 Rerun 工程。
-
-从联合工程切回独立 Rerun 工程，或卸载外部依赖提供方（例如卸载 `dev.unity2foxglove.sdk`）时，请务必从所有构建目标的脚本宏中移除 `UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS` 并触发 Unity 重新编译，以重新启用 Rerun 内置的三份 DLL；否则这些程序集将继续保持停用状态，导致缺少依赖的编译错误。

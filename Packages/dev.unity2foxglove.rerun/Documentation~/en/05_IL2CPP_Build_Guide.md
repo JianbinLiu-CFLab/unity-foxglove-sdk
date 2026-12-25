@@ -4,14 +4,14 @@
 
 - Unity 6000.0 LTSC or later (developed on 6000.3.14f1 LTSC; compatible with 6000.0.74f1 LTSC)
 - Windows Build Support (IL2CPP) installed via Unity Hub
-- Cysharp `YetAnotherHttpHandler` (Git dependency, see Prerequisites)
-- `Scripts/build_unity_il2cpp.py` (Python 3.9+)
+- Cysharp `YetAnotherHttpHandler`, only for live output (Git dependency, see Prerequisites)
 
 ## Build
 
-```powershell
-python Scripts/build_unity_il2cpp.py --unity-path "<path-to-Unity.exe>"
-```
+1. Open `Edit > Project Settings > Player` and set `Scripting Backend` to `IL2CPP`
+2. Open `File > Build Profiles` and select the `Windows` platform
+3. Add the scene that contains `RerunManager` to the scene list
+4. Click `Build` and choose an output folder outside `Assets`
 
 ## Player.log Location
 
@@ -36,6 +36,5 @@ python Scripts/build_unity_il2cpp.py --unity-path "<path-to-Unity.exe>"
 
 ### RRD footer verify fails
 
-- `rerun rrd verify` requires a footer manifest not yet written by the SDK
-- Use `rerun rrd stats <file>` or open the file directly in Rerun Viewer
-- Full footer support is tracked for Phase 9
+- The SDK writes the footer when recording stops, so quit the Player normally before you verify
+- A Player that was killed leaves a file without a footer. You can still open it in Rerun Viewer

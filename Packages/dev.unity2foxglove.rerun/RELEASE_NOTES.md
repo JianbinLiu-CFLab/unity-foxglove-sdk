@@ -1,5 +1,7 @@
 # Unity2Rerun SDK Release Notes
 
+The notes below were written for `dev.unity2rerun.sdk`, before this package replaced it. Their validation commands do not run in this repository. Use [Validation and acceptance](Documentation~/en/12_Validation_and_Acceptance.md) instead.
+
 ## Unreleased - Phase 13 RRD LZ4 Recording Closeout
 
 Phase 13 adds optional LZ4 compression for Rerun `.rrd` file recording. The setting is exposed as `RerunManager.RecordingCompression` and in the Inspector under RRD Output.

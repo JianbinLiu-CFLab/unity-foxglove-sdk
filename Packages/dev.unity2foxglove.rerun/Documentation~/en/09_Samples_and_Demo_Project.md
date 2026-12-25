@@ -8,8 +8,8 @@ Use this page to choose the right Unity2Rerun entry point before opening Unity o
 
 | Entry point | Use when | Notes |
 | --- | --- | --- |
-| Your own Unity project | You want to add Unity2Rerun to an existing scene or application. | Install the package from `Packages/dev.unity2rerun.sdk/package.json`, then add `RerunManager` and the publishers you need. |
-| Repository `Unity2Rerun` project | You want a ready-made project for local smoke testing. | Keep it inside the repository so its local package reference can resolve. |
+| Your own Unity project | You want to add Unity2Rerun to an existing scene or application. | Install the package from `Packages/dev.unity2foxglove.rerun/package.json`, then add `RerunManager` and the publishers you need. |
+| Generated project | You want a ready-made project for local smoke testing. | From a repository checkout, run `python -B Scripts/release/run_rerun_integration_validation.py --create-project build/rerun-dev`, then open `build/rerun-dev` in Unity. It contains every sample. |
 | UPM samples | You want importable examples inside another Unity project. | Import samples from Package Manager after installing the package. |
 
 Generated `.rrd` recordings should stay outside the package, normally under repository-level `build/RRD` or a project-specific output directory.
