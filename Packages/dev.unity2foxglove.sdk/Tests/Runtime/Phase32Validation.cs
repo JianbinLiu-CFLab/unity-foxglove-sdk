@@ -104,7 +104,9 @@ internal static class Phase32Validation
         Check(serverInfoJson != null, "32C-2: ServerInfo was sent on connect");
         var serverInfo = JObject.Parse(serverInfoJson);
         var encodings = serverInfo["supportedEncodings"]?.ToObject<string[]>();
-        Check(encodings != null && encodings.Contains("json") && encodings.Contains("protobuf"),
+        Check(encodings != null
+              && encodings.Any(e => string.Equals(e, "json", StringComparison.Ordinal))
+              && encodings.Any(e => string.Equals(e, "protobuf", StringComparison.Ordinal)),
             "32C-2b: supportedEncodings includes both 'json' and 'protobuf'");
 
         // 32C-3: Register protobuf channel and verify advertise message

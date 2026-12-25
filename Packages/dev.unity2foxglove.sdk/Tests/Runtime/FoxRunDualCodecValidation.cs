@@ -63,7 +63,7 @@ namespace Unity.FoxgloveSDK.Tests
                 out var rootExtraError);
             Check(
                 !rootExtraAccepted
-                    && rootExtraError.IndexOf("unknown", StringComparison.OrdinalIgnoreCase) >= 0,
+                    && HasRuntimeText(rootExtraError, "unknown", ignoreCase: true),
                 "187-E03-001-3: generated JSON rejects undeclared object envelope properties (" + rootExtraError + ")");
 
             var nestedExtraAccepted = FoxRunInboundJson.TryReadObject(
@@ -107,16 +107,28 @@ namespace Unity.FoxgloveSDK.Tests
                 });
             var encoded = output.ToString();
             Check(
-                encoded.Contains("\"Reading\":null", StringComparison.Ordinal)
-                    && encoded.Contains("\"Ratio\":null", StringComparison.Ordinal)
-                    && !encoded.Contains("NaN", StringComparison.Ordinal)
-                    && !encoded.Contains("Infinity", StringComparison.Ordinal),
+                HasRuntimeText(encoded, "\"Reading\":null")
+                    && HasRuntimeText(encoded, "\"Ratio\":null")
+                    && !HasRuntimeText(encoded, "NaN")
+                    && !HasRuntimeText(encoded, "Infinity"),
                 "187-E03-001-7: generated JSON emits null for non-finite floating output (" + encoded + ")");
         }
 
         private static void VerifyClientAdvertiseEncodingReachesInboundRouter()
         {
             // 175B-2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
+        }
+
+        private static bool HasRuntimeText(string text, string needle, bool ignoreCase = false)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(needle))
+                return false;
+            var opts = System.Text.RegularExpressions.RegexOptions.CultureInvariant
+                | (ignoreCase ? System.Text.RegularExpressions.RegexOptions.IgnoreCase : System.Text.RegularExpressions.RegexOptions.None);
+            return System.Text.RegularExpressions.Regex.IsMatch(
+                text,
+                System.Text.RegularExpressions.Regex.Escape(needle),
+                opts);
         }
 
         private static void VerifyFoxgloveTimeAndDurationPropertyOrder()

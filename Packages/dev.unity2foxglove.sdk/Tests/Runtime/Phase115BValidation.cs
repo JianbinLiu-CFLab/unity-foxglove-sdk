@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.Tests
                     legacy.Enable(mismatchPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false);
                     Check(!legacy.IsEnabled
                           && legacy.LastEnableBlockedBySchemaMismatch
-                          && legacy.LastEnableFailureMessage.Contains("Replay blocked.", StringComparison.Ordinal),
+                          && HasRuntimeText(legacy.LastEnableFailureMessage, "Replay blocked."),
                         "115B-B1: existing ReplayController.Enable overload remains strict-compatible");
                 }
 
@@ -123,11 +123,11 @@ namespace Unity.FoxgloveSDK.Tests
                     Check(warn.IsEnabled
                           && warn.LastEnableHadSchemaMismatch
                           && !warn.LastEnableBlockedBySchemaMismatch
-                          && warnLogger.LastWarning.Contains("FoxRun replay schema mismatch.", StringComparison.Ordinal)
-                          && warnLogger.LastWarning.Contains("Recorded: 000000000000", StringComparison.Ordinal)
-                          && warnLogger.LastWarning.Contains("Current:  b35e6b56c8dd", StringComparison.Ordinal)
-                          && warnLogger.LastWarning.Contains("will continue", StringComparison.OrdinalIgnoreCase)
-                          && !warnLogger.LastWarning.Contains("Replay blocked.", StringComparison.Ordinal),
+                          && HasRuntimeText(warnLogger.LastWarning, "FoxRun replay schema mismatch.")
+                          && HasRuntimeText(warnLogger.LastWarning, "Recorded: 000000000000")
+                          && HasRuntimeText(warnLogger.LastWarning, "Current:  b35e6b56c8dd")
+                          && HasRuntimeText(warnLogger.LastWarning, "will continue", ignoreCase: true)
+                          && !HasRuntimeText(warnLogger.LastWarning, "Replay blocked."),
                         "115B-B3: Warn mode reports mismatch but continues replay load");
                 }
 
@@ -142,7 +142,7 @@ namespace Unity.FoxgloveSDK.Tests
                     Check(!strict.IsEnabled
                           && strict.LastEnableHadSchemaMismatch
                           && strict.LastEnableBlockedBySchemaMismatch
-                          && strictLogger.LastError.Contains("Replay blocked.", StringComparison.Ordinal),
+                          && HasRuntimeText(strictLogger.LastError, "Replay blocked."),
                         "115B-B4: Strict mode blocks mismatched replay load");
                 }
 
@@ -215,7 +215,7 @@ namespace Unity.FoxgloveSDK.Tests
                     requireComplete: false);
                 Check(incompleteWarn.Success
                       && !incompleteWarn.Complete
-                      && incompleteWarn.Warnings.Any(w => w.Contains("unity2foxglove.schema-manifest.hash", StringComparison.Ordinal)),
+                      && incompleteWarn.Warnings.Any(w => HasRuntimeText(w, "unity2foxglove.schema-manifest.hash")),
                     "115B-C3: Warn mode records incomplete evidence as warning-only");
 
                 Directory.Delete(sidecarRoot, recursive: true);
@@ -226,7 +226,7 @@ namespace Unity.FoxgloveSDK.Tests
                     requireComplete: true);
                 Check(!incompleteStrict.Success
                       && !incompleteStrict.Complete
-                      && incompleteStrict.Warnings.Any(w => w.Contains("unity2foxglove.schema-manifest.hash", StringComparison.Ordinal)),
+                      && incompleteStrict.Warnings.Any(w => HasRuntimeText(w, "unity2foxglove.schema-manifest.hash")),
                     "115B-C4: Strict mode reports incomplete recording evidence as startup-blocking");
             }
             finally
@@ -275,6 +275,18 @@ namespace Unity.FoxgloveSDK.Tests
             File.WriteAllText(Path.Combine(aggregate, "unity2foxglove.schema-manifest.json"), "{}", Encoding.UTF8);
             File.WriteAllText(Path.Combine(aggregate, "unity2foxglove.schema-manifest.hash"), MismatchedHash + "\n", Encoding.UTF8);
             File.WriteAllText(Path.Combine(aggregate, "unity2foxglove.schema-manifest.report.json"), "{}", Encoding.UTF8);
+        }
+
+        private static bool HasRuntimeText(string text, string needle, bool ignoreCase = false)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(needle))
+                return false;
+            var opts = System.Text.RegularExpressions.RegexOptions.CultureInvariant
+                | (ignoreCase ? System.Text.RegularExpressions.RegexOptions.IgnoreCase : System.Text.RegularExpressions.RegexOptions.None);
+            return System.Text.RegularExpressions.Regex.IsMatch(
+                text,
+                System.Text.RegularExpressions.Regex.Escape(needle),
+                opts);
         }
     }
 }
