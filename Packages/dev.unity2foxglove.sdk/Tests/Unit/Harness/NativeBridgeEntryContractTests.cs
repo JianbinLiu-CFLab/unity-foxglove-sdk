@@ -16,11 +16,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Theory]
         [InlineData("Ros2ForUnityImuNativeBridge", "OnFrameReady")]
         [InlineData("Ros2ForUnityCameraNativeBridge", null)]
-        [InlineData("Ros2ForUnityPackedPointCloudBridge", "OnPackedPointCloudFrameReady")]
-        [InlineData("Ros2ForUnityTransformNativeBridge", "OnFrameTransformReady")]
-        public void BridgeStartupAndColdInitializationAreGuardedBeforeUnityCalls(string bridge, string callback)
+        [InlineData("Ros2ForUnityPackedPointCloudBridge", "OnPackedPointCloudFrameReady", "Ros2ForUnityPackedPointCloudBridge.Publishing")]
+        [InlineData("Ros2ForUnityTransformNativeBridge", "OnFrameTransformReady", "Ros2ForUnityTransformNativeBridge.Publishing")]
+        public void BridgeStartupAndColdInitializationAreGuardedBeforeUnityCalls(
+            string bridge,
+            string callback,
+            string bindingFile = null)
         {
             var type = ParseNativeBridgeType(bridge);
+            var binding = ParseNativeBridgeType(bindingFile ?? bridge, bridge);
             var bootstrap = NativeBridgeMethod(type, "Bootstrap");
             AssertBridgeLoadPhase(bootstrap, "AfterSceneLoad");
             AssertBridgeLoadPhase(NativeBridgeMethod(type, "ResetStatics"), "SubsystemRegistration");
@@ -58,24 +62,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(update.DescendantTokens(), token => token.ValueText == "FindObjectsByType");
             Assert.DoesNotContain(update.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 member => SyntaxFactory.AreEquivalent(member, SyntaxFactory.ParseExpression("Time.unscaledTime")));
-            Assert.DoesNotContain(type.DescendantTokens(), token => token.ValueText is
-                "Ros2ForUnityNativeBridgeSceneGate" or "InitializeEditorPlayModeGate" or "IsEditorPlayModeTransition" or "IsBackupScene");
-            Assert.DoesNotContain(type.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                member => SyntaxFactory.AreEquivalent(member, SyntaxFactory.ParseExpression("EditorApplication.timeSinceStartup")));
+            foreach (var file in Directory.GetFiles(NativeSourceDirectory, bridge + "*.cs"))
+            {
+                var part = ParseNativeBridgeType(Path.GetFileNameWithoutExtension(file), bridge);
+                Assert.DoesNotContain(part.DescendantTokens(), token => token.ValueText is
+                    "Ros2ForUnityNativeBridgeSceneGate" or "InitializeEditorPlayModeGate" or "IsEditorPlayModeTransition" or "IsBackupScene");
+                Assert.DoesNotContain(part.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                    member => SyntaxFactory.AreEquivalent(member, SyntaxFactory.ParseExpression("EditorApplication.timeSinceStartup")));
+            }
             AssertNoBridgeSceneQuery(update);
             AssertNoBridgeSceneQuery(ensure);
             AssertNoBridgeSceneQuery(NativeBridgeMethod(type, "TryGetRos2Unity"));
             if (callback == null)
                 return;
             var readyMethod = bridge == "Ros2ForUnityPackedPointCloudBridge" ? "LogReady" : "LogReadyOnce";
-            var ready = type.DescendantNodes().OfType<MethodDeclarationSyntax>()
+            var ready = binding.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(method => method.Identifier.ValueText == readyMethod);
             var log = Assert.Single(ready.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("Debug.LogFormat")));
             Assert.True(SyntaxFactory.AreEquivalent(log.ArgumentList.Arguments[1].Expression,
                 SyntaxFactory.ParseExpression("LogOption.NoStacktrace")));
             foreach (var name in new[] { callback, "TryEnsurePublisher" })
-                AssertNoBridgeSceneQuery(type.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                AssertNoBridgeSceneQuery(binding.DescendantNodes().OfType<MethodDeclarationSyntax>()
                     .Single(method => method.Identifier.ValueText == name));
         }
 
@@ -116,9 +124,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertNoBridgeSceneQuery(NativeBridgeMethod(gate, "IsBridgeSceneUnsafe"));
         }
 
+        private static string NativeSourceDirectory
+            => Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native");
+
         private static ClassDeclarationSyntax ParseNativeBridgeType(string name, string owner = null)
         {
-            var path = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native", name + ".cs");
+            var path = Path.Combine(NativeSourceDirectory, name + ".cs");
             var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN", "UNITY_EDITOR")).GetRoot();
             Assert.DoesNotContain(root.GetDiagnostics(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);

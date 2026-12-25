@@ -127,35 +127,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void Phase138PPointCloudTfRotationAndWorkerGenerationContracts()
         {
-            // Packed PointCloud TF rotation propagation into R2FU bridge dynamic TF anchor with argument-order binding.
+            // A PlayMode test covers how the R2FU bridge applies this rotation to its /tf anchor.
             var pcRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             Assert.Contains(pcRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "PackedPointCloudTfRotationRos");
-
-            var bridgeRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
-            var resolveAnchor = Assert.Single(bridgeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ResolveDynamicTfAnchor");
-            var resolverCall = Assert.Single(
-                resolveAnchor.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "PackedPointCloudTfAnchorResolver.Resolve");
-            Assert.Equal(14, resolverCall.ArgumentList.Arguments.Count);
-            Assert.Equal("_source.PackedPointCloudTfRotationRos.x", resolverCall.ArgumentList.Arguments[10].Expression.ToString());
-            Assert.Equal("_source.PackedPointCloudTfRotationRos.y", resolverCall.ArgumentList.Arguments[11].Expression.ToString());
-            Assert.Equal("_source.PackedPointCloudTfRotationRos.z", resolverCall.ArgumentList.Arguments[12].Expression.ToString());
-            Assert.Equal("_source.PackedPointCloudTfRotationRos.w", resolverCall.ArgumentList.Arguments[13].Expression.ToString());
-            Assert.Contains(resolveAnchor.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
-                     && a.Left.ToString() == "rotation"
-                     && a.Right.ToString() == "new Quaternion(pose.RotationX, pose.RotationY, pose.RotationZ, pose.RotationW)");
-
-            var buildTfMsg = Assert.Single(bridgeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "BuildTfAnchorMessage");
-            Assert.Contains(buildTfMsg.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => SensorContractInvokedName(i) == "ResolveDynamicTfAnchor");
-            var tfAssignments = buildTfMsg.DescendantNodes().OfType<AssignmentExpressionSyntax>()
-                .Where(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression))
-                .ToArray();
-            Assert.Contains(tfAssignments, a => a.Left.ToString() == "_tfAnchorTransform.Transform.Rotation.X" && a.Right.ToString() == "rotation.x");
-            Assert.Contains(tfAssignments, a => a.Left.ToString() == "_tfAnchorTransform.Transform.Rotation.Y" && a.Right.ToString() == "rotation.y");
-            Assert.Contains(tfAssignments, a => a.Left.ToString() == "_tfAnchorTransform.Transform.Rotation.Z" && a.Right.ToString() == "rotation.z");
-            Assert.Contains(tfAssignments, a => a.Left.ToString() == "_tfAnchorTransform.Transform.Rotation.W" && a.Right.ToString() == "rotation.w");
 
             // PointCloud worker generation wiring: EnsureEncodePipelines initializes both pipelines and callers invoke it before Queue/Drain.
             var encodePipelineRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
