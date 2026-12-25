@@ -46,8 +46,8 @@ This disables the duplicate copies of `Google.Protobuf` (`3.29.3`), `K4os.Compre
 
 Select the Foxglove Manager and tick **Rerun** under **Data Transport →
 Publish Data → Publish Destinations**. The Manager adds the Rerun Transport
-Provider to its GameObject and shows the provider settings there. You can also
-select `unity2foxglove.rerun` on a topic.
+Provider to its GameObject and shows the provider settings there. To select
+`unity2foxglove.rerun` only on individual topics, add the component yourself.
 A topic without explicit IDs inherits the Manager defaults. The following
 declaration selects both outputs even when the Manager defaults to WebSocket.
 
