@@ -1,6 +1,7 @@
 #if UNITY_EDITOR_WIN
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -17,13 +18,15 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
     {
         /// <summary>
         /// Changes the motion compensation settings in Play Mode. The bridge has one publisher per topic in use,
-        /// and keeps the node and the publishers that a change does not affect.
+        /// and keeps the node and the publishers that a change does not affect. After each change a subscriber gets
+        /// new frames on exactly these topics, and the ROS graph has no publisher for the others.
         /// </summary>
         private static IEnumerator PointCloudPublishersFollowTheSettings(
             IEnumerable<GameObject> bridges,
             FoxglovePointCloudPublisher source,
             string deskewedTopic,
-            Action<string> publish)
+            ROS2Node subscriber,
+            Action<string, int> publish)
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var bridge = bridges.Select(owner => owner.GetComponent<MonoBehaviour>())
@@ -44,6 +47,38 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             var node = Read("_node");
             var rawOnly = new[] { rawTopic };
             var both = new[] { rawTopic, deskewedTopic };
+
+            var allTopics = new[] { rawTopic, deskewedTopic, renamedTopic };
+            var received = new ConcurrentDictionary<string, int>();
+            using (var sensorQos = new QualityOfServiceProfile(QosPresetProfile.SENSOR_DATA))
+            {
+                foreach (var topic in allTopics)
+                {
+                    subscriber.CreateSubscription<sensor_msgs.msg.PointCloud2>(
+                        topic, message => received[topic] = message.Header.Stamp.Sec, sensorQos);
+                }
+            }
+            var graph = (INode)typeof(ROS2Node).GetField("node", flags).GetValue(subscriber);
+            var second = 1_800_000_000;
+            IEnumerator NewFramesArriveOnlyOn(string[] topics)
+            {
+                second++;
+                string[] Arrived() => allTopics.Where(topic => received.TryGetValue(topic, out var last) && last == second).ToArray();
+                string[] Published() => allTopics.Where(topic => graph.CountPublishers(topic) > 0).ToArray();
+                var deadline = Time.realtimeSinceStartupAsDouble + 10;
+                for (var frame = 0;
+                     frame < 60 || ((!Arrived().SequenceEqual(topics) || !Published().SequenceEqual(topics))
+                         && Time.realtimeSinceStartupAsDouble < deadline);
+                     frame++)
+                {
+                    foreach (var topic in topics)
+                        publish(topic, second);
+                    yield return null;
+                }
+                Assert.That(Arrived(), Is.EqualTo(topics), "Topics that delivered a new frame after the change.");
+                Assert.That(Published(), Is.EqualTo(topics), "Topics that have a publisher in the ROS graph after the change.");
+            }
+
             foreach (var (change, topics) in new (Action, string[])[]
                      {
                          (() => { }, both),
@@ -68,20 +103,16 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 Assert.That(before.Where(old => !publishers.ContainsKey(old.Key)).Select(old => old.Value),
                     Is.All.Property(nameof(IExtendedDisposable.IsDisposed)).True);
 
-                for (var frame = 0; frame < 60; frame++)
-                {
-                    foreach (var topic in topics)
-                        publish(topic);
-                    yield return null;
-                }
+                var frames = NewFramesArriveOnlyOn(topics);
+                while (frames.MoveNext())
+                    yield return frames.Current;
                 Assert.That(Publishers(), Is.EquivalentTo(publishers), "Publishing replaced a publisher that was in use.");
                 Assert.That(publishers[rawTopic], Is.SameAs(raw));
                 Assert.That(Read("_node"), Is.SameAs(node));
             }
 
-            // The executor holds this gate while a callback runs, and a publisher cannot be removed in that time.
+            // The executor holds this gate while a callback runs. A change of the settings must not wait for it.
             var gate = typeof(ROS2Node).GetField("spinGate", flags).GetValue(node);
-            var renamed = Publishers()[renamedTopic];
             var held = new ManualResetEventSlim();
             var release = new ManualResetEventSlim();
             var holder = Task.Run(() =>
@@ -95,10 +126,21 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             try
             {
                 Assert.That(held.Wait(TimeSpan.FromSeconds(5)), Is.True);
-                Set("_enableMotionCompensation", false);
-                yield return new WaitForSecondsRealtime(1.2f);
-                Assert.That(Publishers().Keys, Is.EquivalentTo(new[] { rawTopic, renamedTopic }));
-                publish(rawTopic);
+                var scanSeconds = new List<double>();
+                for (var change = 0; change < 3; change++)
+                {
+                    Set("_enableMotionCompensation", true);
+                    PrepareNativeBridge(bridge.gameObject);
+                    var unused = Publishers()[renamedTopic];
+                    Set("_enableMotionCompensation", false);
+                    var start = Time.realtimeSinceStartupAsDouble;
+                    PrepareNativeBridge(bridge.gameObject);
+                    scanSeconds.Add(Time.realtimeSinceStartupAsDouble - start);
+                    Assert.That(Publishers(), Is.EquivalentTo(new Dictionary<string, object> { [rawTopic] = raw }));
+                    Assert.That(((IExtendedDisposable)unused).IsDisposed, Is.True);
+                }
+                // The shortest one, because the computer can delay a single scan. Waiting for the gate takes 0.25 s each time.
+                Assert.That(scanSeconds.Min(), Is.LessThan(0.2));
             }
             finally
             {
@@ -106,11 +148,15 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 holder.Wait(TimeSpan.FromSeconds(5));
             }
 
-            var removalDeadline = Time.realtimeSinceStartupAsDouble + 5;
-            while (Publishers().Count > 1 && Time.realtimeSinceStartupAsDouble < removalDeadline)
-                yield return null;
-            Assert.That(Publishers(), Is.EquivalentTo(new Dictionary<string, object> { [rawTopic] = raw }));
-            Assert.That(((IExtendedDisposable)renamed).IsDisposed, Is.True);
+            foreach (var topics in new[] { rawOnly, new[] { rawTopic, renamedTopic } })
+            {
+                Set("_enableMotionCompensation", topics.Length > 1);
+                PrepareNativeBridge(bridge.gameObject);
+                var frames = NewFramesArriveOnlyOn(topics);
+                while (frames.MoveNext())
+                    yield return frames.Current;
+            }
+            Assert.That(Publishers()[rawTopic], Is.SameAs(raw));
             Assert.That(Read("_node"), Is.SameAs(node));
         }
     }

@@ -237,8 +237,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             }
 
             /// <summary>
-            /// Removes the publishers of topics that the settings no longer use. The node and its other publishers stay.
-            /// A publisher that cannot be removed now is tried again with the next scan.
+            /// Disposes the publishers of topics that the settings no longer use. The node and its other publishers stay.
+            /// ROS2Node.RemovePublisher would wait up to 250 ms on the main thread while a callback of the executor runs.
+            /// The executor does not wait on publishers, so disposing one is safe at any time. The node keeps only the
+            /// disposed object until it is removed itself.
             /// </summary>
             private void RemoveUnusedPublishers()
             {
@@ -251,13 +253,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
                 foreach (var topic in _unusedTopics)
                 {
+                    var publisher = _publishers[topic];
+                    _publishers.Remove(topic);
+                    _readyLoggedTopics.Remove(topic);
                     try
                     {
-                        if (!_node.RemovePublisher<sensor_msgs.msg.PointCloud2>(_publishers[topic]))
-                            continue;
-
-                        _publishers.Remove(topic);
-                        _readyLoggedTopics.Remove(topic);
+                        publisher.Dispose();
                     }
                     catch (Exception ex)
                     {

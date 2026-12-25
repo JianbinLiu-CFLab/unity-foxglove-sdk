@@ -359,8 +359,8 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                         "A scan or a hierarchy change replaced a native publisher that was in use.");
                 }
 
-                var settings = PointCloudPublishersFollowTheSettings(activeBridges, pointCloud, deskewedTopic, topic =>
-                    cloudHandler.Invoke(new PackedPointCloudFrame(stamp, cloudId, 1, 2, fields, 8, points, true, topic)));
+                var settings = PointCloudPublishersFollowTheSettings(activeBridges, pointCloud, deskewedTopic, node, (topic, second) =>
+                    cloudHandler.Invoke(new PackedPointCloudFrame((ulong)second * 1_000_000_000UL, cloudId, 1, 2, fields, 8, points, true, topic)));
                 while (settings.MoveNext())
                     yield return settings.Current;
 
