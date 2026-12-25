@@ -242,8 +242,8 @@ namespace Unity2Foxglove.Ros2Bridge
                                 if (sink is IRos2BridgeRawWireSink rawWireSink)
                                 {
                                     rawWireSink.SendWire(
-                                        outboundLease.EncodeV1Wire(),
-                                        _sendTimeoutMs);
+                                        outboundLease.EncodeV1WithoutPayload(),
+                                        outboundLease.Payload, _sendTimeoutMs);
                                 }
                                 else if (outboundLease.SourceFrame != null)
                                 {

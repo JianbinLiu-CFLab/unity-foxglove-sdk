@@ -25,9 +25,21 @@ namespace Unity2Foxglove.Ros2Bridge
     {
         private readonly object _gate = new object();
         private readonly object _ioGate = new object();
+        private readonly Func<Socket, IList<ArraySegment<byte>>, int> _send;
         private TcpClient _client;
         private int _sendTimeoutMs;
         private U2R2Dialect _socketDialect;
+
+        public Ros2BridgeTcpClient()
+            : this((socket, parts) => socket.Send(parts, SocketFlags.None))
+        {
+        }
+
+        /// <summary>Lets a test see what each call of the socket gets, and accept only a part of it.</summary>
+        internal Ros2BridgeTcpClient(Func<Socket, IList<ArraySegment<byte>>, int> send)
+        {
+            _send = send;
+        }
 
         public bool IsConnected
         {
@@ -134,6 +146,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
         void IRos2BridgeRawWireSink.SendWire(
             ReadOnlyMemory<byte> wireBytes,
+            ReadOnlyMemory<byte> payload,
             int timeoutMs)
         {
             if (wireBytes.IsEmpty)
@@ -142,25 +155,14 @@ namespace Unity2Foxglove.Ros2Bridge
                     "ROS 2 bridge wire frame is empty.",
                     nameof(wireBytes));
             }
-            if (!MemoryMarshal.TryGetArray(
-                    wireBytes,
-                    out ArraySegment<byte> segment)
-                || segment.Array == null)
-            {
-                throw new InvalidOperationException(
-                    "ROS 2 bridge owned wire memory is not array-backed.");
-            }
 
             lock (_ioGate)
             {
                 var client = GetConnectedClient(timeoutMs);
                 LatchDialect(U2R2Dialect.V1);
-                var stream = client.GetStream();
-                stream.Write(
-                    segment.Array,
-                    segment.Offset,
-                    segment.Count);
-                stream.Flush();
+                var deadline = new ExchangeDeadline(timeoutMs);
+                deadline.BeginPhase((ulong)timeoutMs);
+                WriteMemory(client.Client, wireBytes, deadline, payload);
             }
         }
 
@@ -338,30 +340,23 @@ namespace Unity2Foxglove.Ros2Bridge
         /// Sends both parts with one call. A relay such as the one of WSL delays the second part of a small message
         /// by about 40 ms if it is sent on its own.
         /// </summary>
-        private static void WriteMemory(
+        private void WriteMemory(
             Socket socket,
             ReadOnlyMemory<byte> memory,
             ExchangeDeadline deadline,
             ReadOnlyMemory<byte> payload = default)
         {
-            var remaining = GetArray(memory);
-            var next = payload.IsEmpty ? default : GetArray(payload);
-            while (remaining.Count > 0)
+            var parts = new List<ArraySegment<byte>>(2) { GetArray(memory) };
+            if (!payload.IsEmpty)
+                parts.Add(GetArray(payload));
+            while (parts.Count > 0)
             {
                 socket.SendTimeout = deadline.RemainingMilliseconds(
                     includePartialStall: false);
                 int sent;
                 try
                 {
-                    sent = next.Count == 0
-                        ? socket.Send(
-                            remaining.Array,
-                            remaining.Offset,
-                            remaining.Count,
-                            SocketFlags.None)
-                        : socket.Send(
-                            new List<ArraySegment<byte>>(2) { remaining, next },
-                            SocketFlags.None);
+                    sent = _send(socket, parts);
                 }
                 catch (SocketException exception)
                     when (exception.SocketErrorCode
@@ -378,28 +373,13 @@ namespace Unity2Foxglove.Ros2Bridge
                         "The peer closed during a U2R2 request.",
                         terminal: true);
                 }
-                SkipSent(ref remaining, ref next, sent);
-            }
-        }
-
-        /// <summary>Removes the bytes that the socket accepted from the two parts of a message.</summary>
-        internal static void SkipSent(
-            ref ArraySegment<byte> remaining,
-            ref ArraySegment<byte> next,
-            int sent)
-        {
-            if (sent >= remaining.Count)
-            {
-                sent -= remaining.Count;
-                remaining = next;
-                next = default;
-            }
-            if (sent > 0)
-            {
-                remaining = new ArraySegment<byte>(
-                    remaining.Array,
-                    remaining.Offset + sent,
-                    remaining.Count - sent);
+                while (parts.Count > 0 && sent >= parts[0].Count)
+                {
+                    sent -= parts[0].Count;
+                    parts.RemoveAt(0);
+                }
+                if (sent > 0)
+                    parts[0] = parts[0].Slice(sent);
             }
         }
 

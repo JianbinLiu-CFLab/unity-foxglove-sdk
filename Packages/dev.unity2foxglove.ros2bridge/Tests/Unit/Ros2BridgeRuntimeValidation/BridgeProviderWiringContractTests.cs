@@ -48,7 +48,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 assignment => SyntaxFactory.AreEquivalent(assignment, SyntaxFactory.ParseExpression("sink = _sink")));
             var gate = snapshot.Ancestors().OfType<LockStatementSyntax>().First();
             Assert.True(SyntaxFactory.AreEquivalent(gate.Expression, SyntaxFactory.ParseExpression("_gate")));
-            var wire = AssertBridgeInvocation(loop, "rawWireSink.SendWire(outboundLease.EncodeV1Wire(), _sendTimeoutMs)");
+            var wire = AssertBridgeInvocation(loop, "rawWireSink.SendWire(outboundLease.EncodeV1WithoutPayload(), outboundLease.Payload, _sendTimeoutMs)");
             var frame = AssertBridgeInvocation(loop, "sink.Send(outboundLease.SourceFrame, _sendTimeoutMs)");
             var route = wire.Ancestors().OfType<IfStatementSyntax>().First();
             Assert.True(SyntaxFactory.AreEquivalent(route.Condition,

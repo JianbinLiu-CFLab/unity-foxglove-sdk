@@ -118,11 +118,17 @@ namespace Unity2Foxglove.Ros2Bridge
         internal U2R2ContractKey ContractKey =>
             _entry == null ? default : _entry.Contract.Key;
 
-        /// <summary>Encodes a data frame for protocol version 1. Version 2 sends <see cref="SourceFrame"/> itself.</summary>
-        internal ReadOnlyMemory<byte> EncodeV1Wire()
+        /// <summary>
+        /// Encodes a control frame, or what precedes the payload of a data frame in protocol version 1.
+        /// The queue already counts the header and the payload, so sending needs no other budget.
+        /// </summary>
+        internal ReadOnlyMemory<byte> EncodeV1WithoutPayload()
             => _entry == null
                 ? _inner?.Frame.Bytes ?? ReadOnlyMemory<byte>.Empty
-                : Ros2BridgeFrameWriter.Write(_entry.Frame);
+                : Ros2BridgeFrameWriter.EncodeHeader(_entry.Frame);
+
+        internal ReadOnlyMemory<byte> Payload =>
+            _entry?.Frame.PayloadMemory ?? ReadOnlyMemory<byte>.Empty;
 
         internal Ros2BridgeFrame SourceFrame => _entry?.Frame;
 

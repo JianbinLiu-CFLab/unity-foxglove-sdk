@@ -225,6 +225,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             public void SendWire(
                 ReadOnlyMemory<byte> wireBytes,
+                ReadOnlyMemory<byte> payload,
                 int timeoutMs)
             {
                 _ = timeoutMs;
@@ -233,7 +234,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     _rawWrites.Add(
                         new CapturedRawWrite(
                             Volatile.Read(ref _currentConnection),
-                            wireBytes.ToArray()));
+                            wireBytes.ToArray().Concat(payload.ToArray()).ToArray()));
                 }
             }
 

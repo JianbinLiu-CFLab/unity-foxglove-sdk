@@ -394,9 +394,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             public void SendWire(
                 ReadOnlyMemory<byte> wireBytes,
+                ReadOnlyMemory<byte> payload,
                 int timeoutMs)
             {
                 _ = wireBytes;
+                _ = payload;
                 _ = timeoutMs;
                 lock (_gate)
                 {

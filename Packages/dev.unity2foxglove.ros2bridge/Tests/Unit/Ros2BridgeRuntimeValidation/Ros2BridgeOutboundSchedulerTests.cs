@@ -95,7 +95,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 Assert.Same(frame, lease.SourceFrame);
                 Assert.Equal(
                     Ros2BridgeFrameWriter.Write(frame),
-                    lease.EncodeV1Wire().ToArray());
+                    lease.EncodeV1WithoutPayload().ToArray().Concat(lease.Payload.ToArray()));
                 lease.Complete();
             }
         }
