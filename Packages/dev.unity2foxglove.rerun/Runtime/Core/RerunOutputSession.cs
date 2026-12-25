@@ -69,7 +69,13 @@ namespace Unity.RerunSDK.Core
             var targets = HasFile ? RerunPayloadTargets.Rrd : RerunPayloadTargets.Grpc;
             if (HasLive) targets |= RerunPayloadTargets.Grpc;
             _encoder = new ManagedRerunEncoder(_options.RecordingCompression, targets);
-            var store = _encoder.EncodeSetStoreInfoMessage(_recordingId, _options.ApplicationId);
+            var opening = new List<EncodedRerunMessage>
+            {
+                _encoder.EncodeSetStoreInfoMessage(_recordingId, _options.ApplicationId)
+            };
+            if (_options.WriteViewCoordinates)
+                opening.Add(_encoder.EncodeViewCoordinatesMessage(
+                    _recordingId, _options.ApplicationId, "world", 3, 1, 6));
 
             if (HasLive)
             {
@@ -77,11 +83,19 @@ namespace Unity.RerunSDK.Core
                 {
                     var client = liveClient ?? new RerunGrpcClient(
                         RerunGrpcEndpoint.Parse(_options.GrpcEndpoint),
+                        connectTimeoutMs: _options.ConnectTimeoutMilliseconds,
+                        reconnectDelayMs: _options.ReconnectDelayMilliseconds,
+                        writeTimeoutMs: _options.WriteTimeoutMilliseconds,
+                        authToken: _options.AuthToken,
+                        expectedServerCertSha256: _options.ExpectedServerCertSha256,
+                        allowInsecureRemote: _options.AllowInsecureRemoteEndpoint,
+                        prepareEndpoint: _options.PrepareLiveEndpoint,
                         maxQueueMessages: _options.MaximumLiveQueueMessages,
                         maxQueueBytes: _options.MaximumLiveQueueBytes,
                         maxSingleMessageBytes: _options.MaximumLiveMessageBytes,
                         reconnect: _options.Reconnect);
-                    client.Write(store);
+                    client.Write(opening[0]);
+                    if (opening.Count > 1) client.SetOpeningMessage(opening[1]);
                     client.Start();
                     _live = client;
                 }
@@ -94,14 +108,9 @@ namespace Unity.RerunSDK.Core
             _accepting = HasFile || _live != null;
             if (!HasFile) return;
 
-            if (!HasLive && !OpenFile(backendFactory, store))
-            {
-                FinalizeOwnedResources();
-                return;
-            }
             _worker = Task.Factory.StartNew(() =>
             {
-                if (!HasLive || OpenFile(backendFactory, store))
+                if (OpenFile(backendFactory, opening))
                     WorkerLoop();
                 else
                     FinalizeOwnedResources();
@@ -112,7 +121,8 @@ namespace Unity.RerunSDK.Core
         private bool HasLive => _options.OutputMode != RerunOutputMode.FileOnly;
         private bool LiveRunning => _live != null && _live.GetStatsSnapshot().IsRunning;
 
-        private bool OpenFile(Func<FileStream, IRerunBackend> backendFactory, EncodedRerunMessage store)
+        private bool OpenFile(
+            Func<FileStream, IRerunBackend> backendFactory, IEnumerable<EncodedRerunMessage> opening)
         {
             try
             {
@@ -127,7 +137,8 @@ namespace Unity.RerunSDK.Core
                     throw new InvalidOperationException("Rerun output backend factory returned null.");
                 _runtime = new RerunRuntime(_options.ApplicationId, _backend, _recordingId);
                 _runtime.Start();
-                _backend.Write(store);
+                foreach (var message in opening)
+                    _backend.Write(message);
                 lock (_queueGate)
                     _fileReady = true;
                 return true;

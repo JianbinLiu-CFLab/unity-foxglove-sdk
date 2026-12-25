@@ -61,6 +61,7 @@
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcEndpoint.cs" Link="Transport/RerunGrpcEndpoint.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcViewerProbe.cs" Link="Transport/RerunGrpcViewerProbe.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcClient.cs" Link="Transport/RerunGrpcClient.cs" />
+    <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcHttpHandler.cs" Link="Transport/RerunGrpcHttpHandler.cs" />
     <Compile Include="../../../Runtime/Components/Publishing/RerunPublishRateLimiter.cs" Link="Components/Publishing/RerunPublishRateLimiter.cs" />
     <Compile Include="../../../Runtime/Components/Control/RerunControlContracts.cs" Link="Components/Control/RerunControlContracts.cs" />
     <Compile Include="../../../Runtime/Components/Control/RerunControlHttpParser.cs" Link="Components/Control/RerunControlHttpParser.cs" />

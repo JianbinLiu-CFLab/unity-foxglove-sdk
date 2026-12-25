@@ -1,0 +1,207 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Rerun contributors.
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+using Rerun.SdkComms.V1Alpha1;
+using Unity.RerunSDK.Core;
+using Unity.RerunSDK.IO.Rrd;
+using Unity.RerunSDK.Transport.Grpc;
+using Xunit;
+using LogMsgCase = Rerun.LogMsg.V1Alpha1.LogMsg.MsgOneofCase;
+
+public sealed class RerunSessionStartupTests : IDisposable
+{
+    private readonly string _path = Path.Combine(Path.GetTempPath(), $"rerun-startup-{Guid.NewGuid():N}.rrd");
+
+    public void Dispose()
+    {
+        if (File.Exists(_path)) File.Delete(_path);
+    }
+
+    [Fact]
+    public void SlowFileOpenDoesNotBlockTheCaller()
+    {
+        using var release = new ManualResetEventSlim();
+        var clock = Stopwatch.StartNew();
+        using var session = new RerunOutputSession(StartupSettings(RerunOutputMode.FileOnly), file =>
+        {
+            release.Wait(TimeSpan.FromSeconds(10));
+            return new RrdRerunBackend(new RrdWriter(file));
+        });
+        try
+        {
+            Assert.True(clock.ElapsedMilliseconds < 500, $"Construction took {clock.ElapsedMilliseconds} ms.");
+            Assert.True(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        }
+        finally { release.Set(); }
+        session.Stop();
+        Assert.Equal(1, session.Diagnostics.Written);
+        Assert.Equal(1, RrdInspector.InspectFile(_path).ArrowMsgCount);
+    }
+
+    [Fact]
+    public void UnwritableFileIsReportedAfterStartup()
+    {
+        File.WriteAllText(_path, "a file, not a folder");
+        var options = StartupSettings(RerunOutputMode.FileOnly);
+        options.RrdPath = Path.Combine(_path, "recording.rrd");
+        using var session = new RerunOutputSession(options);
+        Assert.True(SpinWait.SpinUntil(() => !session.IsRunning, 5000));
+        Assert.Equal(1, session.Diagnostics.Faulted);
+        Assert.NotEmpty(session.Diagnostics.LastError);
+        Assert.False(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+    }
+
+    [Fact]
+    public void LiveStreamWaitsForThePreparedEndpoint()
+    {
+        using var release = new ManualResetEventSlim();
+        var stream = new MessageOrderStream();
+        var client = ScriptedClient(_ =>
+        {
+            release.Wait(TimeSpan.FromSeconds(10));
+            return RerunGrpcEndpoint.Default;
+        }, stream);
+        var options = StartupSettings(RerunOutputMode.LiveOnly);
+        options.WriteViewCoordinates = true;
+        using var session = new RerunOutputSession(options, null, client);
+        try
+        {
+            Assert.True(SpinWait.SpinUntil(
+                () => session.LiveDiagnostics.LiveState == RerunLiveState.LaunchingViewer, 5000));
+            Assert.True(session.IsRunning);
+            Assert.True(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+            Assert.Empty(stream.Received);
+        }
+        finally { release.Set(); }
+        Assert.True(SpinWait.SpinUntil(() => stream.Received.Count == 3, 5000));
+        Assert.Equal(new[] { "SetStoreInfo", "ViewCoordinates", "Scalars" }, stream.Received);
+        Assert.Equal(1, session.LiveDiagnostics.SentDataCount);
+    }
+
+    [Fact]
+    public void FailedPreparationKeepsTheFile()
+    {
+        var calls = 0;
+        var client = ScriptedClient(_ =>
+        {
+            Interlocked.Increment(ref calls);
+            throw new InvalidOperationException("Viewer missing");
+        }, new MessageOrderStream());
+        using var session = new RerunOutputSession(StartupSettings(RerunOutputMode.FileAndLive), null, client);
+        Assert.True(SpinWait.SpinUntil(() => session.LiveDiagnostics.LiveState == RerunLiveState.Failed, 5000));
+        Assert.Equal("Viewer missing", session.LiveDiagnostics.LastError);
+        Assert.True(session.IsRunning);
+        Assert.True(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        session.Stop();
+        Assert.Equal(1, calls);
+        Assert.Equal(1, session.Diagnostics.Written);
+    }
+
+    [Fact]
+    public void StopCancelsPreparation()
+    {
+        using var entered = new ManualResetEventSlim();
+        var cancelled = false;
+        var stream = new MessageOrderStream();
+        var client = ScriptedClient(token =>
+        {
+            entered.Set();
+            cancelled = token.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+            token.ThrowIfCancellationRequested();
+            return RerunGrpcEndpoint.Default;
+        }, stream);
+        using var session = new RerunOutputSession(StartupSettings(RerunOutputMode.LiveOnly), null, client);
+        Assert.True(entered.Wait(5000));
+        var clock = Stopwatch.StartNew();
+        session.Stop();
+        Assert.True(clock.ElapsedMilliseconds < 1000, $"Stop took {clock.ElapsedMilliseconds} ms.");
+        Assert.True(cancelled);
+        Assert.False(session.LiveStopTimedOut);
+        Assert.Equal(RerunLiveState.Disconnected, session.LiveDiagnostics.LiveState);
+        Assert.Empty(stream.Received);
+    }
+
+    [Fact]
+    public void StopIsQuickWhenNothingListens()
+    {
+        var closedPort = new TcpListener(IPAddress.Loopback, 0);
+        closedPort.Start();
+        var port = ((IPEndPoint)closedPort.LocalEndpoint).Port;
+        closedPort.Stop();
+        var options = StartupSettings(RerunOutputMode.LiveOnly);
+        options.GrpcEndpoint = $"rerun+http://127.0.0.1:{port}/proxy";
+        using var session = new RerunOutputSession(options);
+        Assert.True(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        Thread.Sleep(200);
+        var clock = Stopwatch.StartNew();
+        session.Stop();
+        Assert.True(clock.ElapsedMilliseconds < 1000, $"Stop took {clock.ElapsedMilliseconds} ms.");
+        Assert.Equal(0, session.LiveDiagnostics.SentDataCount);
+    }
+
+    [Fact]
+    public void EveryNewStreamStartsWithViewCoordinates()
+    {
+        var first = new MessageOrderStream { FailOn = "Scalars" };
+        var second = new MessageOrderStream();
+        var options = StartupSettings(RerunOutputMode.FileAndLive);
+        options.WriteViewCoordinates = true;
+        using var session = new RerunOutputSession(options, null, ScriptedClient(null, first, second));
+        Assert.True(session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        Assert.True(SpinWait.SpinUntil(() => second.Received.Count == 2, 5000));
+        Assert.Equal(new[] { "SetStoreInfo", "ViewCoordinates" }, second.Received);
+        session.Stop();
+        Assert.Equal(2, RrdInspector.InspectFile(_path).ArrowMsgCount);
+        Assert.Equal(1, session.Diagnostics.Written);
+    }
+
+    private RerunOutputSessionOptions StartupSettings(RerunOutputMode mode) => new()
+    {
+        ApplicationId = "startup",
+        OutputMode = mode,
+        RrdPath = mode == RerunOutputMode.LiveOnly ? string.Empty : _path,
+        ShutdownTimeoutMilliseconds = 3000
+    };
+
+    private static RerunGrpcClient ScriptedClient(
+        Func<CancellationToken, RerunGrpcEndpoint>? prepare, params MessageOrderStream[] streams)
+    {
+        var opened = -1;
+        return new RerunGrpcClient(RerunGrpcEndpoint.Default, reconnectDelayMs: 50, prepareEndpoint: prepare)
+        {
+            CustomStreamFactory = (_, _) => Task.FromResult<RerunGrpcClient.IWriteStreamAdapter>(
+                streams[Math.Min(Interlocked.Increment(ref opened), streams.Length - 1)])
+        };
+    }
+
+    private sealed class MessageOrderStream : RerunGrpcClient.IWriteStreamAdapter
+    {
+        internal readonly ConcurrentQueue<string> Received = new();
+        internal string? FailOn;
+
+        public Task WriteAsync(WriteMessagesRequest request, CancellationToken ct)
+        {
+            var kind = Describe(request.LogMsg);
+            if (kind == FailOn) throw new IOException("stream closed");
+            Received.Enqueue(kind);
+            return Task.CompletedTask;
+        }
+
+        public Task CompleteAsync() => Task.CompletedTask;
+        public Task ResponseAsync => Task.CompletedTask;
+        void IDisposable.Dispose() { }
+
+        private static string Describe(Rerun.LogMsg.V1Alpha1.LogMsg message)
+        {
+            if (message.MsgCase != LogMsgCase.ArrowMsg) return message.MsgCase.ToString();
+            using var table = new Apache.Arrow.Ipc.ArrowStreamReader(message.ArrowMsg.Payload.ToByteArray());
+            return table.Schema.FieldsList.Any(field => field.Name.Contains("ViewCoordinates"))
+                ? "ViewCoordinates"
+                : "Scalars";
+        }
+    }
+}

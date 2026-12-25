@@ -186,12 +186,8 @@ public class TransportTests
     [Fact]
     public void Cysharp_http2_handler_is_used_when_loaded()
     {
-        var method = typeof(RerunGrpcClient).GetMethod("TryCreateCysharpHttp2Handler",
-            BindingFlags.Static | BindingFlags.NonPublic);
-        Assert.NotNull(method);
-
         using var handler = Assert.IsType<Cysharp.Net.Http.YetAnotherHttpHandler>(
-            method.Invoke(null, null));
+            RerunGrpcHttpHandler.Http2Handler());
         Assert.True(handler.Http2Only);
     }
 
