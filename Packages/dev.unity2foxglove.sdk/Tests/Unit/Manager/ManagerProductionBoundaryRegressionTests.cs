@@ -621,7 +621,9 @@ namespace Unity.FoxgloveSDK.Tests.Manager
 
         private static string NormalizeInterfaceBody(string source, string interfaceName)
         {
-            var iface = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source).GetRoot()
+            var options = Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default
+                .WithPreprocessorSymbols("MANAGER_PRODUCTION_BOUNDARY");
+            var iface = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source, options).GetRoot()
                 .DescendantNodes()
                 .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InterfaceDeclarationSyntax>()
                 .Single(i => i.Identifier.ValueText == interfaceName);
@@ -631,7 +633,9 @@ namespace Unity.FoxgloveSDK.Tests.Manager
 
         private static string NormalizeInterfaceDeclaration(string source, string interfaceName)
         {
-            var iface = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source).GetRoot()
+            var options = Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default
+                .WithPreprocessorSymbols("MANAGER_PRODUCTION_BOUNDARY");
+            var iface = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source, options).GetRoot()
                 .DescendantNodes()
                 .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InterfaceDeclarationSyntax>()
                 .Single(i => i.Identifier.ValueText == interfaceName);
