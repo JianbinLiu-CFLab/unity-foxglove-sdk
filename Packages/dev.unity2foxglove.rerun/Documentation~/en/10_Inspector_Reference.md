@@ -88,7 +88,7 @@ Edit Mode Preflight checks include blank Application Id, a recording folder insi
 
 ## Shared Publisher Fields
 
-All `RerunPublisherBase` publishers share these fields:
+The Inspector of every publisher has the same order: the settings of the component, **Publish Rate**, **Entity** and **Preflight**. All `RerunPublisherBase` publishers share these fields:
 
 | Field | Meaning | Notes |
 | --- | --- | --- |
@@ -99,6 +99,8 @@ All `RerunPublisherBase` publishers share these fields:
 | Publish On Enable | Starts publishing when enabled. | Disable for manual `PublishOnce()` workflows. |
 | Warn If Manager Missing | Logs a warning if no manager is found. | Useful while setting up scenes. |
 
+In Play Mode, **Actual Rate** shows how often the component really publishes. **Skipped** appears when images, point clouds or hierarchies were left out because earlier data was still being encoded.
+
 Publisher Preflight shows manager resolution, entity path preview, publish cadence, and component-specific setup warnings. `0` or negative Publish Rate Hz means every frame; camera image, point cloud, and laser scan publishers warn when configured this way because they can be heavier than text, scalar, or transform publishers.
 
 ## Publisher-Specific Fields
@@ -107,7 +109,9 @@ Publisher Preflight shows manager resolution, entity path preview, publish caden
 | --- | --- | --- |
 | Rerun Text Log Publisher | Message, Level, Repeat, Append Frame Count | Publishes TextLog entries. If Repeat is false, it publishes once then stops. |
 | Rerun Scalar Publisher | Source, Constant Value, Target | Source includes FPS, delta times, frame count, transform position/rotation axes, and constant values. Target appears for transform-based sources. |
-| Rerun Transform Publisher | Target | Publishes the target transform, or this GameObject's transform when empty. |
+| Rerun Transform Publisher | Target, Use Local Transform, Include Children | Publishes the target transform, or this GameObject's transform when empty. Preflight warns when publishers in one hierarchy move an object twice or when objects share an entity path. |
+| Rerun Box Publisher | Target, Size, Color | Publishes the object as a box together with its pose. |
+| Rerun System Info Publisher | None | Publishes frame rate and memory below `system`, at most five times per second. |
 | Rerun Camera Image Publisher | Camera, Width, Height, Format, JPEG Quality, Max Encoded Bytes | Captures a camera to JPEG or PNG and encodes in the background. Oversized frames can be dropped and logged. |
 | Rerun Pinhole Camera Publisher | Camera, Width, Height, Image Plane Distance, Frustum Color, Line Width, Publish Camera Pose | Publishes the camera settings at every publish tick, so a changed focal length is recorded, and optionally the camera pose on the same entity path. |
 | Rerun Points3D Publisher | Point Count, Cloud Radius, Point Radius, Color, Animate | Generates a synthetic point cloud around the component transform to test the 3D view. |
@@ -120,4 +124,4 @@ Publisher Preflight shows manager resolution, entity path preview, publish caden
 - Keep `Run In Background` enabled when using live Viewer or sidecar control.
 - Keep `FileOnly` for dependency-light file smoke tests.
 - Use `FileAndLive` when you want live Viewer updates while retaining a reliable `.rrd` artifact.
-- Keep camera image and pinhole entity paths aligned when you want the Viewer to associate image and camera metadata.
+- Leave the entity paths of camera image and pinhole empty, or set both to the same path, so the Viewer draws the image into the frustum. Preflight warns when their resolutions differ.

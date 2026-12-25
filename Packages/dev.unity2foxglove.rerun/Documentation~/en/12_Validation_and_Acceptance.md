@@ -135,7 +135,7 @@ Expected streams:
 Optional streams:
 
 - `world/points`
-- `world/camera`
+- `world/Main Camera`, or the path of the camera you use
 - `world/laser_scan`
 - `world/laser_scan_outline`
 

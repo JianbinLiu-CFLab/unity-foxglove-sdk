@@ -6,6 +6,7 @@
 
 - 标注所在类型必须是 `partial`。
 - 标注所在类型必须最终继承 `UnityEngine.MonoBehaviour`，可以是间接继承。
+- 脚本不能属于 assembly definition（`.asmdef`）。打包时生成的代码在 `Assembly-CSharp` 中。
 - 场景里必须有一个可见的 `RerunManager`。
 - 可以在用户脚本里正常定义 `OnEnable`、`OnDisable`、`OnDestroy`。`RerunManager` 会在录制期间发现 active 的 generated log source。
 

@@ -23,6 +23,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   their `source_time`.
 - `RerunPointCloudPublisher.PublishPoints(...)` publishes a cloud from a script right away.
   `Voxel Size Meters` and `Max Points` thin out large clouds. Both are off by default.
+- `Use Local Transform` and `Include Children` on `RerunTransformPublisher`. One component can
+  publish a whole robot, with every pose captured at the same moment.
+- `RerunBoxPublisher` shows an object as a box. `RerunSystemInfoPublisher` records frame rate,
+  memory use and a description of the device.
+- `RerunLaserScanPublisher.PublishRanges(...)` publishes a scan from a script right away.
+- `RerunManager.LogClear(...)` removes an entity, or everything below it, from the Viewer.
+- `isStatic` on the `RerunManager` methods for poses, pinholes, boxes, line strips and points
+  writes data that is valid at every time, for example a map.
+- The Inspector of every publisher has the same order and shows the measured publish rate in
+  Play Mode. It explains objects that are moved twice, objects that share an entity path, and
+  images that do not fit their pinhole.
 - `SkippedFrames` and `SkippedClouds` count what a publisher left out because it could
   not encode fast enough.
 - Optional LZ4 compression for `.rrd` file Arrow payloads through `RerunManager.RecordingCompression`.
@@ -43,7 +54,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Camera images are read back and encoded without blocking the main thread, and point
   clouds are encoded in the background. Stopping a recording waits for the last ones.
   Camera images now need a graphics device with asynchronous readback.
-- A point cloud whose points disappear is cleared in the Viewer.
+- A point cloud whose points disappear is cleared in the Viewer, and so is a laser scan without
+  valid ranges.
+- `RerunPinholeCameraPublisher` without an `Entity Path` uses the path of its camera, like
+  `RerunCameraImagePublisher`, instead of `world/camera`. The Viewer then draws the image into the
+  camera frustum. Set `Entity Path` to `world/camera` to keep the old path.
+- `RerunPinholeCameraPublisher` leaves the camera pose to a `RerunTransformPublisher` that already
+  writes it.
 - The package is now `dev.unity2foxglove.rerun` and is developed in the Unity2Foxglove repository.
   It was `dev.unity2rerun.sdk`. Assembly names, namespaces and script references are
   unchanged, so scenes keep their components.

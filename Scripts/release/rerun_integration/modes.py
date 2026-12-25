@@ -52,13 +52,15 @@ def select_modes(selected: tuple[str, ...] | None) -> tuple[ValidationMode, ...]
 def _run_editmode_tests(
     unity: Path, project: Path, mode: str, environment: dict[str, str], timeout: int, output: Path,
 ) -> tuple[Path, dict[str, object]]:
-    """Run the temporary project's EditMode suite and return its results path and summary."""
+    """Run the temporary project's EditMode suite and return its results path and summary.
+
+    Camera images need a graphics device, and a skipped test fails the gate.
+    """
     tests = output / "editmode-results.xml"
     test_log = output / "editmode.log"
     test_command = [
         str(unity),
         "-batchmode",
-        "-nographics",
         "-runTests",
         "-testPlatform",
         "EditMode",
@@ -99,7 +101,7 @@ def _build_and_capture_player(
         return result
     player_log = output / "player.log"
     player_code, log_text = run_logged(
-        [str(il2cpp_output), "-batchmode", "-nographics", "-logFile", str(player_log)],
+        [str(il2cpp_output), "-batchmode", "-logFile", str(player_log)],
         player_log, environment, min(timeout, 120),
     )
     files = list(capture_dir.glob("*.rrd"))

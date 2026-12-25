@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -214,20 +215,33 @@ class RerunIntegrationValidationTests(unittest.TestCase):
                             checks.resolve_rerun_cli()
                     run_cli.assert_called_once_with("pinned-rerun", "--version", timeout=60)
 
-    def test_player_recording_needs_every_timeline(self) -> None:
-        """A Player recording without one of the three timelines is rejected and the timeline is named."""
-        timelines = ("log_tick", "log_time", "source_time")
-        rows = [f"entity_path: {checks.PLAYER_ENTITY_PATH}", "2023-11-14T22:13:20.000000123", "[1.0]"]
-        for missing in (None, *timelines):
-            text = "\n".join(rows + [f"index_name: {name}" for name in timelines if name != missing])
-            completed = subprocess.CompletedProcess(["rerun"], 0, text, "")
-            with self.subTest(missing=missing), \
+    def test_player_recording_needs_every_expected_value(self) -> None:
+        """A Player recording that lacks one expected value is rejected, and entity and value are named."""
+        printed = {
+            "/telemetry/player/value": (
+                "2023-11-14T22:13:20.000000123", "[1.0]",
+                "index_name: log_tick", "index_name: log_time", "index_name: source_time"),
+            "/world/Arm": ("[[1.0, 2.0, -3.0]]",),
+            "/logs/player": ("generated in the player",),
+            "/world/Camera": ("[[255, 216, 255, ", "[image/jpeg]"),
+        }
+        self.assertEqual(printed, checks.PLAYER_ROWS)
+        cases = [(None, None), *((entity, value) for entity, values in printed.items() for value in values)]
+        for missing_entity, missing_value in cases:
+            def run_cli(_cli: str, _group: str, command: str, *arguments: str) -> subprocess.CompletedProcess[str]:
+                """Print the rows of the requested entity without the missing value."""
+                entity = arguments[arguments.index("--entity") + 1] if command == "print" else None
+                values = [f"entity_path: {entity}", *printed.get(entity, ())]
+                if entity == missing_entity and missing_value:
+                    values.remove(missing_value)
+                return subprocess.CompletedProcess(["rerun"], 0, "\n".join(values), "")
+            with self.subTest(entity=missing_entity, value=missing_value), \
                     mock.patch.object(checks, "resolve_rerun_cli", return_value="rerun"), \
-                    mock.patch.object(checks, "_run_cli", return_value=completed):
-                if missing is None:
-                    self.assertEqual(list(timelines), checks.verify_player_rrd(Path("player.rrd"))["timelines"])
+                    mock.patch.object(checks, "_run_cli", side_effect=run_cli):
+                if missing_entity is None:
+                    self.assertEqual(list(printed), checks.verify_player_rrd(Path("player.rrd"))["entities"])
                 else:
-                    with self.assertRaisesRegex(RuntimeError, missing):
+                    with self.assertRaisesRegex(RuntimeError, re.escape(f"{missing_entity}: {missing_value}")):
                         checks.verify_player_rrd(Path("player.rrd"))
 
     def test_rerun_workflow_pins_the_cli_and_uploads_nested_evidence(self) -> None:
