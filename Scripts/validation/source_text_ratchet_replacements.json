@@ -4250,7 +4250,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "4057d0fca5fd6c9e3ceadf018fdec6b93d332bca31446baaa9f27f5fdb430afc",
-      "head_signature": "a8d8474370d682e1d53a4585ef2d39136b09ee8706e1f244c5dc1521659db4e2",
+      "head_signature": "f6f7bd88cd1177a1f94448a64ec84c4204c1c666dc8274190ca5c1e71ef7ac27",
       "reason": "Update harness signature for GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs after retiring 13 Class C checks in Plan 230-P40.",
       "replacement": "UnitFoxRunAndCodegenContractsTests"
     },
@@ -4259,7 +4259,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "42364bf2baf7429f7d264be540050917fd2319abbf35b662f2bdfeb1ad46df26",
-      "head_signature": "e05d78291aa5a48e3c5ba470f163cecb37827e03c6b8ac84227cad9dba4e8616",
+      "head_signature": "7a68f0a05727f5bb64b32a9e519b68b62d0bfecc369d26442ce2b2f0eb126b00",
       "reason": "Update harness signature for RouterIsolatesAssignmentExceptionsAndContinuesInRegistrationOrder.cs after retiring 1 Class C checks in Plan 230-P40.",
       "replacement": "UnitFoxRunAndCodegenContractsTests"
     },
@@ -6908,7 +6908,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "7934a1890515f9851448ff7cd8ecf5d7287a0a2bb0d23d46c2545c809cbb9048",
-      "head_signature": "377d552609a61e03ed0e37d6a9435563cd14530b8db8f074b8ecc97b1fd8c509",
+      "head_signature": "f3cb29a3a9b3b80afc9d95ce8ff66afbd579b4cd3e609d56496e25f6241f73b7",
       "reason": "Update harness signature for RuntimeStartRollsBackFactoryConstructorSubscriptions.cs after retiring 3 Class C checks in Plan 230-P40.",
       "replacement": "UnitFoxRunAndCodegenContractsTests"
     },
@@ -6917,7 +6917,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "1464e1850ffbe570be8a73d067fc0e413ad4747bdb38e3fe876a7cce105305cf",
-      "head_signature": "715d444f65bdf1323de9d49cea0fb1543ceb330ca2ca1b9ce6147f3ac23c0c86",
+      "head_signature": "b6ab96c081501e73d6f2c4defa30e2fa3f7a705326dc98dd13acf7f3a0dafdfb",
       "reason": "Update harness signature for RuntimeStateReviewTests.cs after retiring 3 Class C checks in Plan 230-P40.",
       "replacement": "UnitFoxRunAndCodegenContractsTests"
     },
