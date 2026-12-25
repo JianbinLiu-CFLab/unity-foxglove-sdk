@@ -58,9 +58,18 @@ class CiScopeUnitNativeTests(unittest.TestCase):
                 f"{sdk_unit}/Harness/TestSources.cs": "namespace H { static class TestSources {} }\n",
                 f"{sdk_unit}/Harness/OpenH264SafePairPublisherTests.cs": (
                     "namespace H { public class OpenH264SafePairPublisherTests "
-                    "{ void F() { _ = typeof(SharedHelper); } } }\n"
+                    "{ void F() { _ = typeof(WrapperHelper); } } }\n"
+                ),
+                f"{sdk_unit}/Harness/WrapperHelper.cs": (
+                    "namespace H { public static class WrapperHelper "
+                    "{ public static void Call() { _ = typeof(SharedHelper); } } }\n"
                 ),
                 f"{sdk_unit}/Harness/SharedHelper.cs": "namespace H { public static class SharedHelper {} }\n",
+                f"{sdk_unit}/Harness/RenamedNativeContainer.cs": (
+                    "namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity "
+                    "{ public sealed class OtherTests { void Run() { _ = typeof(IndirectLeaf); } } }\n"
+                ),
+                f"{sdk_unit}/Harness/IndirectLeaf.cs": "namespace H { public static class IndirectLeaf {} }\n",
                 f"{sdk_unit}/Harness/PureHarnessContractTests.cs": (
                     "namespace H { public sealed class PureHarnessContractTests {} }\n"
                 ),
@@ -115,19 +124,25 @@ class CiScopeUnitNativeTests(unittest.TestCase):
                 {
                     f"{sdk_unit}/Harness/StringOnlyContractTests.cs": (
                         'namespace H { public sealed class StringOnlyContractTests '
-                        '{ const string A = "DllImport UNITY_EDITOR_WIN class SharedHelper"; } }\n'
+                        '{ const string A = "DllImport UNITY_EDITOR_WIN UNITY2FOXGLOVE_ROS2_FOR_UNITY class SharedHelper"; } }\n'
                     ),
                 },
                 "string literals only",
             )
             self.assertFalse(self._eval(repo, h_meta, h_str))
 
-    def test_native_windows_shared_and_unreadable_changes_fail_closed(self) -> None:
+    def test_native_transitive_namespace_substring_preproc_and_unreadable_fail_closed(self) -> None:
         sdk_unit = "Packages/dev.unity2foxglove.sdk/Tests/Unit"
         cases: list[tuple[str, dict[str, str | bytes]]] = [
             ("r2fu_path", {f"{sdk_unit}/Ros2ForUnity/FooTests.cs": "namespace R { class FooTests {} }\n"}),
             ("openh264_path", {f"{sdk_unit}/Harness/OpenH264SafePairPublisherTests.cs": "namespace H { public class OpenH264SafePairPublisherTests { int Y; } }\n"}),
-            ("shared_helper_ref", {f"{sdk_unit}/Harness/SharedHelper.cs": "namespace H { public static class SharedHelper { public static int V; } }\n"}),
+            ("transitive_helper", {f"{sdk_unit}/Harness/SharedHelper.cs": "namespace H { public static class SharedHelper { public static int V; } }\n"}),
+            ("native_namespace_unrelated_path", {f"{sdk_unit}/Harness/OtherTests.cs": "namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity { public sealed class OtherTests {} }\n"}),
+            ("native_filter_substring", {f"{sdk_unit}/Harness/PrefixTests.cs": "namespace X { public sealed class MyOpenH264WindowsSafeFileHelperTests {} }\n"}),
+            ("dep_of_mismatched_filename_native_class", {f"{sdk_unit}/Harness/IndirectLeaf.cs": "namespace H { public static class IndirectLeaf { public static int Z; } }\n"}),
+            ("r2fu_conditional_compile", {f"{sdk_unit}/Harness/PathContractTests.cs": "namespace P { public sealed class PathContractTests {\n#if UNITY2FOXGLOVE_ROS2_FOR_UNITY\nvoid T(){}\n#endif\n} }\n"}),
+            ("any_if_directive", {f"{sdk_unit}/Harness/CustomCondTests.cs": "namespace P { public sealed class CustomCondTests {\n#if SOME_FUTURE_SYMBOL\nvoid T(){}\n#endif\n} }\n"}),
+            ("raw_string_literal", {f"{sdk_unit}/Harness/RawStrTests.cs": 'namespace P { public sealed class RawStrTests { const string S = """hi"""; } }\n'}),
             ("test_sources", {f"{sdk_unit}/Harness/TestSources.cs": "namespace H { static class TestSources { int Z; } }\n"}),
             ("windows_marker", {f"{sdk_unit}/Harness/WinOnlyTests.cs": "namespace H { class WinOnlyTests { bool B => OperatingSystem.IsWindows(); } }\n"}),
             ("csproj", {f"{sdk_unit}/FoxgloveSdk.UnitTests.csproj": "<Project />\n"}),
