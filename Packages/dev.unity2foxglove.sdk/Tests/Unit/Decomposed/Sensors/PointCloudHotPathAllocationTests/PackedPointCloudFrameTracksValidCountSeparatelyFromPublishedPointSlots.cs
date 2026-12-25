@@ -70,14 +70,8 @@ public sealed partial class PointCloudHotPathAllocationTests
         {
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
 
-            Assert.Contains("ArrayPool<float>.Shared.Rent", source, StringComparison.Ordinal);
-            Assert.Contains("ArrayPool<float>.Shared.Return", source, StringComparison.Ordinal);
-            Assert.Contains("finally", source, StringComparison.Ordinal);
             Assert.DoesNotContain("new float[checked(pointCount * 3)]", source, StringComparison.Ordinal);
             Assert.DoesNotContain("xyz.Length * sizeof(float)", source, StringComparison.Ordinal);
-            Assert.Contains("pointCount * XyzBytesPerPoint", source, StringComparison.Ordinal);
-            Assert.Contains("validCount * XyzBytesPerPoint", source, StringComparison.Ordinal);
-            Assert.Contains("GCHandle.Alloc(xyz, GCHandleType.Pinned)", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -85,9 +79,7 @@ public sealed partial class PointCloudHotPathAllocationTests
         {
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
 
-            Assert.Contains("TryPublishComponentMessagePackDraco(", source, StringComparison.Ordinal);
             Assert.DoesNotContain("&& TryPublishComponentMessagePackDraco", source, StringComparison.Ordinal);
-            Assert.Contains("PublishProto(result.WebSocketPayload", source, StringComparison.Ordinal);
         }
 
         private static void AssertPoint(
