@@ -19,7 +19,7 @@ Starting never waits for the file or the Viewer: both are opened in the backgrou
 
 ## The Local Viewer
 
-With `Auto Launch Viewer` on, the first start opens one Rerun Viewer on a free port of this computer. It stays open after recording stops, and the next start uses it again. Close its window when you no longer need it; the next start then opens a new one on the same port.
+With `Auto Launch Viewer` on, the first start opens one Rerun Viewer on a free port of this computer. It stays open after recording stops, and the next start uses it again. Close its window when you no longer need it; the next start then opens a new one on the same port. Unity finds this Viewer only until Unity itself is closed: after a restart, the first start opens another one, and the old window stays open until you close it.
 
 **Open Rerun Viewer** in the `RerunManager` Inspector opens the same Viewer without recording, for example before entering Play Mode.
 

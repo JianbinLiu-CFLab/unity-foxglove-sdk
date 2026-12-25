@@ -19,7 +19,7 @@
 
 ## 本机 Viewer
 
-启用 `Auto Launch Viewer` 后，第一次开始录制会在本机空闲端口打开一个 Rerun Viewer。停止录制后它保持打开，下次开始时继续使用。不需要时直接关闭窗口，下次开始会在同一端口重新打开。
+启用 `Auto Launch Viewer` 后，第一次开始录制会在本机空闲端口打开一个 Rerun Viewer。停止录制后它保持打开，下次开始时继续使用。不需要时直接关闭窗口，下次开始会在同一端口重新打开。重启 Unity 后，第一次开始录制会另开一个 Viewer；旧窗口保持打开，需要自己关闭。
 
 `RerunManager` Inspector 中的 **Open Rerun Viewer** 按钮不用录制也能打开同一个 Viewer，例如在进入 Play Mode 之前。
 
