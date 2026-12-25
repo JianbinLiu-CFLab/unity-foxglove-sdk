@@ -3,6 +3,32 @@ from .foundation import *
 
 UNITY_TEST_RUNNER_PATH = ROOT / "Scripts" / "release" / "run_unity_tests.py"
 
+CONSOLE_HOST = load_module("unity_tests_console_host", UNITY_TEST_RUNNER_PATH).CONSOLE_HOST
+CLIENT = {"pid": 11, "ppid": 1, "name": "Unity.Licensing.Client.exe", "exe": "Data/Unity.Licensing.Client.exe"}
+CONSOLE = {"pid": 12, "ppid": 11, "name": "conhost.exe", "exe": CONSOLE_HOST}
+# Processes that are left after Unity, the ones that survive their termination, and the ones that fail the run.
+RESIDUAL_CASES = (
+    ([CLIENT], (), []),
+    ([CONSOLE, CLIENT], (), []),
+    ([CLIENT], (11,), [11]),
+    ([CLIENT, {**CONSOLE, "pid": 13, "ppid": 1}], (), [13]),
+    ([CLIENT, {**CONSOLE, "exe": None}], (), [12]),
+    ([CLIENT, {**CONSOLE, "exe": "Data/conhost.exe"}], (), [12]),
+    ([CLIENT, {"pid": 14, "ppid": 11, "name": "other.exe", "exe": "Data/other.exe"}], (), [14]),
+    ([CONSOLE], (), [12]),
+    ([CONSOLE, {**CLIENT, "exe": "../Unity.Licensing.Client.exe"}], (), [12, 11]),
+    ([{**CLIENT, "exe": None}], (), [11]),
+)
+
+
+def describe_in(unity_directory: Path, processes: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Return the processes with their paths inside the directory of the fake Unity. The console host is in Windows."""
+    return [
+        {**entry, "exe": exe and str(exe if exe == CONSOLE_HOST else unity_directory / exe)}
+        for entry in processes
+        for exe in (entry["exe"],)
+    ]
+
 class UnityBatchCompileGateTests(unittest.TestCase):
     """Regression coverage for the non-interactive Unity gate wrapper."""
 
@@ -202,6 +228,49 @@ class UnityBatchCompileGateTests(unittest.TestCase):
             self.assertEqual(str(unity.resolve()), command[0])
             self.assertEqual(str(project.resolve()), command[command.index("-projectPath") + 1])
 
+    def test_run_accepts_only_the_licensing_client_after_unity(self) -> None:
+        """Apply the same rule as the Unity Test Runner to processes that outlive Unity."""
+        for processes, survivors, unexpected in RESIDUAL_CASES:
+            with self.subTest(processes=processes, survivors=survivors), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                project = root / "Project"
+                project.mkdir()
+                unity = root / "Unity.exe"
+                unity.write_text("stub", encoding="utf-8")
+                log_path = root / "unity.log"
+                tree = mock.Mock()
+                tree.process.wait.side_effect = lambda timeout, log=log_path: log.write_text("Done\n", encoding="utf-8") * 0
+                tree.terminate.return_value = list(survivors)
+                launcher = "Scripts.unity_build.unity_il2cpp"
+                with contextlib.ExitStack() as stack:
+                    environment = {name: "present" for name in self.gate.REQUIRED_ENVIRONMENT}
+                    stack.enter_context(mock.patch.dict(os.environ, environment, clear=False))
+                    stack.enter_context(mock.patch.object(self.gate, "_active_unity_project", return_value=False))
+                    stack.enter_context(mock.patch(f"{launcher}.start_owned_process", return_value=tree))
+                    stack.enter_context(
+                        mock.patch(
+                            f"{launcher}.await_tree_quiescence",
+                            return_value=[process["pid"] for process in processes],
+                        )
+                    )
+                    stack.enter_context(
+                        mock.patch(
+                            "Scripts.release.run_unity_tests.describe_processes",
+                            return_value=describe_in(root, processes),
+                        )
+                    )
+                    stack.enter_context(mock.patch("sys.stdout", new_callable=io.StringIO))
+                    result = self.gate.run(unity, project, log_path)
+                payload = json.loads(log_path.with_suffix(".json").read_text(encoding="utf-8"))
+                self.assertEqual("FAIL" if unexpected else "PASS", payload["verdict"])
+                self.assertEqual(1 if unexpected else 0, result)
+                self.assertEqual(sorted(unexpected), payload["residual_pids"])
+                self.assertEqual(
+                    [process["pid"] for process in processes],
+                    [process["pid"] for process in payload["residual_processes"]],
+                )
+
+
 UnityBatchCompileGateTests.__module__ = 'Scripts.release.regression_checks.test_release_tooling'
 
 
@@ -356,8 +425,16 @@ class UnityTestRunnerTests(unittest.TestCase):
         self.assertEqual("NOT_RUN", payload["verdict"])
         self.assertEqual([], payload["residual_processes"])
 
-    def test_run_marks_timeout_and_failed_test(self) -> None:
-        """Classify a timed-out process and preserve the failed test name."""
+    def _run_unity(
+        self,
+        case_result: str,
+        *,
+        times_out: bool = False,
+        residual: tuple[int, ...] = (),
+        survivors: tuple[int, ...] = (),
+        described: list[dict[str, object]] | None = None,
+    ) -> tuple[int, dict]:
+        """Run one test case in a fake Unity and return the exit code and the JSON verdict."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             project = root / "Project"
@@ -365,100 +442,78 @@ class UnityTestRunnerTests(unittest.TestCase):
             unity = root / "Unity.exe"
             unity.write_text("stub", encoding="utf-8")
             results = root / "results.xml"
-            process = mock.Mock()
 
-            def timeout_with_results(*_args, **_kwargs):
-                """Leave a failed NUnit result before the controlled timeout."""
+            def finish(*_args, **_kwargs):
+                """Write the NUnit result, then exit or time out."""
+                passed = int(case_result == "Passed")
                 results.write_text(
-                    '<test-run total="1" passed="0" failed="1" inconclusive="0" skipped="0">'
-                    '<test-case fullname="Smoke.Fails" result="Failed" />'
-                    '</test-run>',
+                    f'<test-run total="1" passed="{passed}" failed="{1 - passed}" inconclusive="0" skipped="0">'
+                    f'<test-case fullname="Smoke.Case" result="{case_result}" /></test-run>',
                     encoding="utf-8",
                 )
-                raise subprocess.TimeoutExpired(["unity"], 1)
-
-            process.wait.side_effect = timeout_with_results
-            tree = mock.Mock(process=process)
-            tree.terminate.return_value = []
-            environment = {name: "present" for name in self.runner.REQUIRED_ENVIRONMENT}
-            with mock.patch.dict(os.environ, environment, clear=False):
-                with mock.patch.object(self.runner, "_active_unity_project", return_value=False):
-                    with mock.patch(
-                        "Scripts.unity_build.unity_il2cpp.start_owned_process",
-                        return_value=tree,
-                    ):
-                        with mock.patch(
-                            "Scripts.unity_build.unity_il2cpp.await_tree_quiescence",
-                            return_value=[],
-                        ):
-                            result = self.runner.run(
-                                unity,
-                                project,
-                                "PlayMode",
-                                results,
-                                root / "unity.log",
-                                timeout_seconds=1,
-                            )
-            payload = json.loads(results.with_suffix(".json").read_text(encoding="utf-8"))
-        self.assertEqual(1, result)
-        self.assertEqual("FAIL", payload["verdict"])
-        self.assertIn("Smoke.Fails", payload["failed_tests"])
-        self.assertTrue(payload["timed_out"])
-
-        with tempfile.TemporaryDirectory(dir=ROOT) as residual_temp:
-            residual_root = Path(residual_temp)
-            residual_project = residual_root / "Unity2Foxglove"
-            residual_project.mkdir()
-            residual_unity = residual_root / "Unity.exe"
-            residual_unity.write_text("", encoding="utf-8")
-            residual_results = residual_root / "results.xml"
-            residual_log = residual_root / "unity.log"
-            residual_process = mock.Mock()
-
-            def finish_with_results(*_args, **_kwargs):
-                """Write a passing NUnit result before reporting normal exit."""
-                residual_results.write_text(
-                    '<test-run total="1" passed="1" failed="0" inconclusive="0" skipped="0">'
-                    '<test-case fullname="Smoke.Passes" result="Passed" />'
-                    '</test-run>',
-                    encoding="utf-8",
-                )
+                if times_out:
+                    raise subprocess.TimeoutExpired(["unity"], 1)
                 return 0
 
-            residual_process.wait.side_effect = finish_with_results
-            residual_tree = mock.Mock(process=residual_process)
-            residual_tree.terminate.return_value = []
-            with mock.patch.dict(
-                os.environ,
-                {name: "present" for name in self.runner.REQUIRED_ENVIRONMENT},
-                clear=False,
-            ):
-                with mock.patch.object(self.runner, "_active_unity_project", return_value=False):
-                    with mock.patch(
-                        "Scripts.unity_build.unity_il2cpp.start_owned_process",
-                        return_value=residual_tree,
-                    ):
-                        with mock.patch(
-                            "Scripts.unity_build.unity_il2cpp.await_tree_quiescence",
-                            return_value=[424242, os.getpid()],
-                        ):
-                            residual_result = self.runner.run(
-                                residual_unity,
-                                residual_project,
-                                "PlayMode",
-                                residual_results,
-                                residual_log,
-                                timeout_seconds=1,
-                            )
-            residual_payload = json.loads(residual_results.with_suffix(".json").read_text(encoding="utf-8"))
-        self.assertEqual(1, residual_result)
-        self.assertIn("Unity process tree did not quiesce after exit", residual_payload["diagnostics"])
-        self.assertEqual([424242, os.getpid()], residual_payload["residual_pids"])
-        described = {entry["pid"]: entry for entry in residual_payload["residual_processes"]}
-        self.assertEqual([424242, os.getpid()], list(described))
+            tree = mock.Mock()
+            tree.process.wait.side_effect = finish
+            tree.terminate.return_value = list(survivors)
+            launcher = "Scripts.unity_build.unity_il2cpp"
+            with contextlib.ExitStack() as stack:
+                environment = {name: "present" for name in self.runner.REQUIRED_ENVIRONMENT}
+                stack.enter_context(mock.patch.dict(os.environ, environment, clear=False))
+                stack.enter_context(mock.patch.object(self.runner, "_active_unity_project", return_value=False))
+                stack.enter_context(mock.patch(f"{launcher}.start_owned_process", return_value=tree))
+                stack.enter_context(mock.patch(f"{launcher}.await_tree_quiescence", return_value=list(residual)))
+                if described is not None:
+                    stack.enter_context(
+                        mock.patch.object(self.runner, "describe_processes", return_value=describe_in(root, described))
+                    )
+                exit_code = self.runner.run(
+                    unity, project, "PlayMode", results, root / "unity.log", timeout_seconds=1
+                )
+            self.assertEqual(bool(residual) or times_out, tree.terminate.called)
+            return exit_code, json.loads(results.with_suffix(".json").read_text(encoding="utf-8"))
+
+    def test_run_marks_timeout_and_failed_test(self) -> None:
+        """Classify a timed-out process and preserve the failed test name."""
+        result, payload = self._run_unity("Failed", times_out=True)
+        self.assertEqual(1, result)
+        self.assertEqual("FAIL", payload["verdict"])
+        self.assertIn("Smoke.Case", payload["failed_tests"])
+        self.assertTrue(payload["timed_out"])
+
+    def test_run_fails_and_names_processes_that_outlive_unity(self) -> None:
+        """Reject a passing run that leaves processes behind."""
         import psutil
 
+        result, payload = self._run_unity("Passed", residual=(424242, os.getpid()))
+        self.assertEqual(1, result)
+        self.assertIn("Unity process tree did not quiesce after exit", payload["diagnostics"])
+        self.assertEqual([424242, os.getpid()], payload["residual_pids"])
+        described = {entry["pid"]: entry for entry in payload["residual_processes"]}
+        self.assertEqual([424242, os.getpid()], list(described))
         self.assertEqual(psutil.Process().name(), described[os.getpid()]["name"])
+        self.assertEqual(os.getppid(), described[os.getpid()]["ppid"])
+        self.assertEqual(psutil.Process().exe(), described[os.getpid()]["exe"])
+
+    def test_run_accepts_only_the_licensing_client_after_unity(self) -> None:
+        """The licensing client ends by its own timer, so it can outlive Unity. Nothing else may."""
+        for processes, survivors, unexpected in RESIDUAL_CASES:
+            with self.subTest(processes=processes, survivors=survivors):
+                result, payload = self._run_unity(
+                    "Passed",
+                    residual=tuple(process["pid"] for process in processes),
+                    survivors=survivors,
+                    described=processes,
+                )
+                self.assertEqual("FAIL" if unexpected else "PASS", payload["verdict"])
+                self.assertEqual(1 if unexpected else 0, result)
+                self.assertEqual(unexpected, payload["residual_pids"])
+                self.assertEqual(
+                    [process["pid"] for process in processes],
+                    [process["pid"] for process in payload["residual_processes"]],
+                )
 
     def test_main_forwards_platform_and_paths(self) -> None:
         """Forward command-line test platform and output paths to run."""

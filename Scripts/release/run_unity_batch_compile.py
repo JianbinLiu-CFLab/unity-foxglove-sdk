@@ -88,6 +88,7 @@ def _not_run(log_path: Path, reason: str) -> int:
         "diagnostics": [reason],
         "timed_out": False,
         "residual_pids": [],
+        "residual_processes": [],
     }
     _write_result(log_path, result)
     return 7
@@ -129,6 +130,7 @@ def run(
         "-logFile",
         str(log_path),
     ]
+    from Scripts.release.run_unity_tests import describe_processes, unexpected_residuals
     from Scripts.unity_build.unity_il2cpp import await_tree_quiescence, start_owned_process
 
     try:
@@ -136,6 +138,7 @@ def run(
     except OSError as exc:
         return _not_run(log_path, f"failed to launch Unity: {exc}")
     residual = []
+    residual_processes: list[dict[str, object]] = []
     residual_detected = False
     timed_out = False
     try:
@@ -146,11 +149,12 @@ def run(
             exit_code = 124
             residual = tree.terminate()
         else:
-            residual = await_tree_quiescence(tree, 2.0)
-            if residual:
-                residual_detected = True
-                observed_residual = list(residual)
-                residual = sorted(set(observed_residual) | set(tree.terminate()))
+            observed_residual = await_tree_quiescence(tree, 2.0)
+            if observed_residual:
+                residual_processes = describe_processes(observed_residual)
+                unexpected = unexpected_residuals(residual_processes, unity)
+                residual = sorted({*unexpected, *tree.terminate()})
+                residual_detected = bool(residual)
     finally:
         tree.close()
 
@@ -182,6 +186,7 @@ def run(
         "diagnostics": first + second,
         "timed_out": timed_out,
         "residual_pids": residual,
+        "residual_processes": residual_processes,
     }
     _write_result(log_path, result)
     return 0 if verdict == "PASS" else (7 if verdict == "NOT_RUN" else 1)
