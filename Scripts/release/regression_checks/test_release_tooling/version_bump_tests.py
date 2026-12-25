@@ -144,7 +144,6 @@ class VersionBumpTests(unittest.TestCase):
                     "Packages/dev.unity2foxglove.ros2forunity/package.json",
                     "Packages/dev.unity2foxglove.ros2bridge/package.json",
                     "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
-                    "Packages/dev.unity2foxglove.rerun/package.json",
                 )
             ]
             for path in paths:
@@ -165,32 +164,6 @@ class VersionBumpTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertIn('"dev.unity2foxglove.sdk": "9.9.9"', text)
                 self.assertNotIn('"dev.unity2foxglove.sdk": "1.2.3"', text)
-
-    def test_update_optional_package_readmes_syncs_rerun_sdk_pin(self) -> None:
-        """Optional package README installation snippets should follow core SDK releases."""
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            readme = root / "Packages/dev.unity2foxglove.rerun/README.md"
-            readme.parent.mkdir(parents=True, exist_ok=True)
-            readme.write_text(
-                '```json\n'
-                '{\n'
-                '  "dependencies": {\n'
-                '    "dev.unity2foxglove.sdk": "1.2.3",\n'
-                '    "dev.unity2rerun.sdk": "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#15b45af02d4a437dd620584dfa583db2fc5c0d17"\n'
-                '  }\n'
-                '}\n'
-                '```\n',
-                encoding="utf-8",
-            )
-
-            bump = self.bump_module.VersionBump(root, "9.9.9", "2026-06-08", False)
-            bump.update_optional_package_readmes()
-
-            text = readme.read_text(encoding="utf-8")
-            self.assertIn('"dev.unity2foxglove.sdk": "9.9.9"', text)
-            self.assertNotIn('"dev.unity2foxglove.sdk": "1.2.3"', text)
-            self.assertIn("?path=/Packages/dev.unity2rerun.sdk#15b45af02d4a437dd620584dfa583db2fc5c0d17", text)
 
     def test_invalid_release_date_is_rejected_before_repository_writes(self) -> None:
         """Release dates must be canonical, real ISO calendar dates."""
@@ -527,8 +500,6 @@ class VersionBumpTests(unittest.TestCase):
             "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
             "Packages/dev.unity2foxglove.ros2bridge/package.json",
             "Packages/dev.unity2foxglove.ros2forunity/package.json",
-            "Packages/dev.unity2foxglove.rerun/package.json",
-            "Packages/dev.unity2foxglove.rerun/README.md",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackArtifactAcceptanceValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
@@ -543,9 +514,7 @@ class VersionBumpTests(unittest.TestCase):
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests.cs",
             "Scripts/package/regression_checks/test_validate_phase186_package_matrix/cross_package_boundary_tests.py",
             "Scripts/package/regression_checks/test_validate_phase186_package_matrix/package_manifest_tests.py",
-            "Scripts/package/regression_checks/test_validate_rerun_package.py",
             "Scripts/package/regression_checks/test_validate_unity_package/package_structure_tests.py",
-            "Scripts/package/validate_rerun_package.py",
             "Scripts/package/validate_phase186_package_matrix.py",
             "Scripts/package/validate_unity_package/package_contracts.py",
             "Scripts/ros2forunity/windows/humble/validate_ros2forunity_package/package_metadata.py",

@@ -90,7 +90,7 @@ class CiScopeTests(unittest.TestCase):
     """Verify fail-closed module routing for dotnet and Unity self-hosted lanes."""
 
     def test_rerun_routes_ci_orchestration_to_editor_and_keeps_player_builds(self) -> None:
-        """Run the four Editor modes for orchestration and all Player builds for shared build inputs."""
+        """Run both products in the Editor for orchestration and build their Players for shared build inputs."""
         path = ".github/workflows/unity-compile.yml"
         workflow = (ROOT / path).read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as temp:
@@ -108,7 +108,7 @@ class CiScopeTests(unittest.TestCase):
             for head, expected in ((orchestration, "none"), (player_build, "all")):
                 with self.subTest(expected=expected):
                     decision, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head, lane="unity")
-                    self.assertTrue(decision.rerun_integration)
+                    self.assertEqual(("foxglove-only", "rerun-only"), decision.rerun_modes)
                     self.assertEqual(expected, decision.rerun_il2cpp)
 
     def test_rerun_workflow_routes_player_configuration_changes_to_full_il2cpp(self) -> None:
@@ -119,14 +119,14 @@ class CiScopeTests(unittest.TestCase):
             ("workflow display name", "name: Unity batch compile and path-aware gate", "name: Unity CI", "none"),
             (
                 "job scheduling",
-                "    needs: [unity_scope, unity_compile]\n    if: >-\n      needs.unity_scope.outputs.rerun_integration == 'true'\n      && needs.unity_compile.result == 'success'\n",
                 "    needs: unity_scope\n    if: >-\n      needs.unity_scope.outputs.rerun_integration == 'true'\n",
+                "    needs: [unity_scope, unity_compile]\n    if: >-\n      needs.unity_scope.outputs.rerun_integration == 'true'\n",
                 "none",
             ),
             ("artifact name", "name: unity-rerun-integration-${{", "name: rerun-diagnostics-${{", "none"),
-            ("Python dependencies", "dnfile==0.18.0 psutil==7.0.0", "dnfile==0.18.0 psutil==7.1.0", "all"),
-            ("Player args", "--timeout-seconds 3600\n          --il2cpp", "--timeout-seconds 3000\n          --il2cpp", "all"),
-            ("IL2CPP input", "--il2cpp ${{ needs.unity_scope.outputs.rerun_il2cpp }}", "--il2cpp combined-positive", "all"),
+            ("Python dependencies", " rerun-sdk==0.31.4", " rerun-sdk==0.32.0", "all"),
+            ("Player args", "--timeout-seconds 3600\n          --modes", "--timeout-seconds 3000\n          --modes", "all"),
+            ("IL2CPP input", "--il2cpp ${{ needs.unity_scope.outputs.rerun_il2cpp }}", "--il2cpp none", "all"),
             ("shared Node runner", "$requiredVersion = [version]'2.327.1'", "$requiredVersion = [version]'2.328.0'", "all"),
             ("workflow environment", "\npermissions:\n", "\nenv:\n  UNITY_PATH: alternate\n\npermissions:\n", "all"),
             ("unrecognized job", "  unity_rerun_integration:", "  rerun_replacement:", "all"),
@@ -172,17 +172,19 @@ class CiScopeTests(unittest.TestCase):
         steps = parse_workflow_jobs(workflow)["unity_rerun_integration"]["steps"]
         commands = [str(step["run"]) for step in steps if entrypoint in str(step.get("run", ""))]
         self.assertEqual(1, len(commands))
-        for changed_path, expected in (
-            ("Scripts/release/ci_scope.py", "none"),
-            ("Packages/dev.unity2foxglove.rerun/package.json", "combined-positive"),
-            (entrypoint, "all"),
+        both = ("foxglove-only", "rerun-only")
+        for changed_path, modes, il2cpp in (
+            ("Scripts/release/ci_scope.py", both, False),
+            ("Packages/dev.unity2foxglove.rerun/Editor/RerunManagerEditor.cs", ("rerun-only",), False),
+            ("Packages/dev.unity2foxglove.rerun/package.json", ("rerun-only",), True),
+            ("Packages/dev.unity2foxglove.sdk/package.json", ("foxglove-only",), True),
+            (entrypoint, both, True),
         ):
             with self.subTest(path=changed_path):
                 with mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", changed_path)]):
                     decision, _ = ci_scope.evaluate_scope(ROOT, event="pull_request", base="base", head="head", lane="unity")
                 outputs = decision.to_output_map()
                 self.assertEqual("true", outputs["rerun_integration"])
-                self.assertEqual(expected, outputs["rerun_il2cpp"])
                 command = re.sub(
                     r"\$\{\{\s*needs\.unity_scope\.outputs\.(\w+)\s*\}\}",
                     lambda match: outputs[match[1]],
@@ -193,8 +195,7 @@ class CiScopeTests(unittest.TestCase):
                 with mock.patch.object(rerun, "run", return_value=0) as execute:
                     self.assertEqual(0, rerun.main(argv[argv.index(entrypoint) + 1:]))
                 execute.assert_called_once()
-                self.assertEqual(outputs["rerun_il2cpp"], execute.call_args.args[4])
-                self.assertFalse(execute.call_args.kwargs["selected_modes"])
+                self.assertEqual((il2cpp, modes), execute.call_args.args[3:])
 
     def test_unity_distro_matrix_contains_only_requested_legs(self) -> None:
         """The matrix is valid and nonempty even when the job-level distro gate is off."""
@@ -222,15 +223,6 @@ class CiScopeTests(unittest.TestCase):
             )
 
             must_trigger = (
-                "Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs",
-                "Packages/dev.unity2foxglove.rerun/Runtime/Mapping/RerunIngressMapper.cs",
-                "Packages/dev.unity2foxglove.rerun/Runtime/Mapping/RerunPointCloudIngressMapper.cs",
-                "Packages/dev.unity2foxglove.rerun/Tests/Unit/RerunNativeIngressTests.cs",
-                "Packages/dev.unity2foxglove.rerun/Tests/Unit/Unity.FoxgloveSDK.Rerun.UnitTests.csproj",
-                "Packages/dev.unity2foxglove.rerun/Tests/Unit/Directory.Build.props",
-                "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json",
-                "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host/LiveRos2Facades.cs",
-                "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host/BridgeHarness.cs",
                 f"{sdk}/Runtime/IO/Mcap/Writer/McapWriter.cs",
                 f"{sdk}/Editor/Certificates/FoxgloveCertificatePairTransaction.cs",
                 f"{sdk}/Editor/Shared/FoxgloveSourceEmitter/Emitter.cs",
@@ -281,8 +273,9 @@ class CiScopeTests(unittest.TestCase):
                 "Scripts/release/run_ci.py",
                 "Scripts/validation/trusted_inventory_artifact_cache.py",
                 "Packages/dev.unity2foxglove.rerun/README.md",
-                "Packages/dev.unity2foxglove.rerun/Tests/Runtime/RerunIngressManagerTests.cs",
-                "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host/Other.cs",
+                "Packages/dev.unity2foxglove.rerun/Runtime/Core/RerunRuntime.cs",
+                "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",
+                "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host/LiveRos2Facades.cs",
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Bridge.cs",
                 "Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md",
                 "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Gateway.cs",
@@ -306,8 +299,10 @@ class CiScopeTests(unittest.TestCase):
                     self.assertFalse(decision.windows_ros2_native, path)
 
     def test_unity_per_distro_graphics_and_rerun_routing(self) -> None:
-        """Distro, graphics, and Rerun outputs trigger only for their real dependencies."""
+        """Distro, graphics, and per-product outputs trigger only for their real dependencies."""
         sdk = "Packages/dev.unity2foxglove.sdk"
+        rerun = "Packages/dev.unity2foxglove.rerun"
+        both = ("foxglove-only", "rerun-only")
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / "repo"
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
@@ -317,12 +312,12 @@ class CiScopeTests(unittest.TestCase):
                 (
                     "humble only",
                     {"Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/A.cs": "x"},
-                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="humble", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="humble", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "lyrical only",
                     {"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64/Runtime/A.cs": "x"},
-                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="lyrical", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="lyrical", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "both distros",
@@ -330,57 +325,99 @@ class CiScopeTests(unittest.TestCase):
                         "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/A.cs": "x",
                         "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/B.cs": "x",
                     },
-                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="both", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="both", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "jazzy typesupport only",
                     {"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/A.cs": "x"},
-                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "shared r2fu race test triggers both distros",
                     {"Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs": "x"},
-                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="both", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="both", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "non-camera sdk runtime skips graphics",
                     {f"{sdk}/Runtime/IO/Mcap/Writer/McapWriter.cs": "x"},
-                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
-                    "camera runtime triggers graphics and rerun",
+                    "camera runtime triggers graphics without rerun",
                     {f"{sdk}/Runtime/Schemas/Camera/CameraModel.cs": "x"},
-                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_integration=True, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "video runtime triggers graphics",
                     {f"{sdk}/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs": "x"},
-                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "camera acceptance test triggers graphics",
                     {"Unity2Foxglove/Assets/Tests/PlayMode/CameraGraphicsAcceptanceTests.cs": "x"},
-                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=True, graphics_required=True, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
-                    "rerun adapter skips graphics and distros",
-                    {"Packages/dev.unity2foxglove.rerun/Runtime/Provider/RerunTransportProvider.cs": "x"},
-                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=True, rerun_il2cpp="combined-positive"),
+                    "rerun runtime builds only the rerun player",
+                    {f"{rerun}/Runtime/Core/RerunRuntime.cs": "x"},
+                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=("rerun-only",), rerun_il2cpp="all"),
                 ),
                 (
-                    "core foxrun coordinator triggers rerun combined il2cpp",
-                    {f"{sdk}/Runtime/Components/Manager/FoxRunTransportCoordinator.cs": "x"},
-                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=True, rerun_il2cpp="combined-positive"),
+                    "rerun manifest builds only the rerun player",
+                    {f"{rerun}/package.json": "x"},
+                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=("rerun-only",), rerun_il2cpp="all"),
+                ),
+                *((
+                    f"rerun {folder} stays in the editor",
+                    {f"{rerun}/{folder}/A.cs.meta": "x"},
+                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=("rerun-only",), rerun_il2cpp="none"),
+                ) for folder in ("Editor", "Tests/Runtime", "Samples~/LiveViewer")),
+                *((
+                    f"rerun document {document} skips everything",
+                    {f"{rerun}/{document}": "x"},
+                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
+                ) for document in ("README.md", "CHANGELOG.md", "Documentation~/en/00_Prerequisites.md")),
+                *((
+                    f"foxglove {dependency} builds only the foxglove player",
+                    {f"{sdk}/{dependency}": "x"},
+                    dict(unity_required=True, packaged_typesupport=False, distro_targets="none", rerun_modes=("foxglove-only",), rerun_il2cpp="all"),
+                ) for dependency in (
+                    "Plugins/Google.Protobuf/Google.Protobuf.dll", "Runtime/Plugins/A.dll", "package.json", "Runtime/A.asmdef")),
+                *((
+                    f"foxglove {feature} skips the product gate",
+                    {f"{sdk}/Runtime/{feature}.cs": "x"},
+                    dict(unity_required=True, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
+                ) for feature in (
+                    "Sensors/Imu/A", "Components/Publishing/FoxglovePublisherBase", "Components/Manager/FoxRunTransportCoordinator")),
+                (
+                    "ros2 bridge skips the product gate",
+                    {"Packages/dev.unity2foxglove.ros2bridge/Runtime/A.cs": "x"},
+                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
-                    "shared protobuf plugin triggers rerun all il2cpp",
-                    {f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll": "x"},
-                    dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=True, rerun_il2cpp="all"),
+                    "project settings build both products",
+                    {"Unity2Foxglove/ProjectSettings/ProjectVersion.txt": "x"},
+                    dict(unity_required=True, packaged_typesupport=False, distro_targets="none", rerun_modes=both, rerun_il2cpp="all"),
+                ),
+                (
+                    "integration scripts build both products",
+                    {"Scripts/release/rerun_integration/checks.py": "x"},
+                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=both, rerun_il2cpp="all"),
+                ),
+                (
+                    "scope script checks both products in the editor",
+                    {"Scripts/release/push_evidence.py": "x"},
+                    dict(unity_required=True, graphics_required=True, distro_targets="both", rerun_modes=both, rerun_il2cpp="none"),
+                ),
+                (
+                    "both products in one change",
+                    {f"{rerun}/Editor/A.cs": "x", f"{sdk}/package.json": "x"},
+                    dict(unity_required=True, rerun_modes=both, rerun_il2cpp="all"),
                 ),
                 (
                     "docs only skips everything",
                     {"docs/notes.md": "x"},
-                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_integration=False, rerun_il2cpp="none"),
+                    dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
             )
             for label, changes, expected in cases:
@@ -529,7 +566,7 @@ class CiScopeTests(unittest.TestCase):
                 repo, event="workflow_dispatch", head=head, distro_input="humble", rerun_input="editor",
             )
             self.assertEqual("humble", dispatch_humble.distro_targets)
-            self.assertTrue(dispatch_humble.rerun_integration)
+            self.assertEqual(("foxglove-only", "rerun-only"), dispatch_humble.rerun_modes)
             self.assertEqual("none", dispatch_humble.rerun_il2cpp)
 
             nightly, _ = ci_scope.evaluate_scope(repo, event="schedule", head=head)
@@ -537,6 +574,7 @@ class CiScopeTests(unittest.TestCase):
             self.assertTrue(nightly.unity_required)
             self.assertTrue(nightly.graphics_required)
             self.assertEqual("both", nightly.distro_targets)
+            self.assertEqual(("foxglove-only", "rerun-only"), nightly.rerun_modes)
             self.assertEqual("all", nightly.rerun_il2cpp)
 
             output_file = Path(temp) / "github_output.txt"
@@ -607,7 +645,7 @@ class CiScopeTests(unittest.TestCase):
 
         rerun = "dev.unity2foxglove.rerun"
         reachable = set()
-        pending = local_project | {rerun}
+        pending = set(local_project)
         while pending:
             package = pending.pop()
             reachable.add(package)
@@ -624,15 +662,12 @@ class CiScopeTests(unittest.TestCase):
         missed = [path.as_posix() for path in inputs if not scope(path).unity_required]
         self.assertFalse(missed, missed[:10])
 
-        adapter = next(path for path, assembly in assemblies.items() if assembly["name"] == "Unity.FoxgloveSDK.Rerun")
-        for path in (manifests[rerun], adapter):
-            self.assertEqual("combined-positive", scope(path).rerun_il2cpp, path)
-        for dependency in dependencies[rerun] - {rerun}:
-            self.assertEqual("all", scope(manifests[dependency]).rerun_il2cpp, dependency)
-        for ref in assemblies[adapter]["references"]:
-            for path in assembly_paths.get(ref, ()):
-                if path.parts[0] == "Packages" and path.parts[1] != rerun:
-                    self.assertEqual("all", scope(path).rerun_il2cpp, path)
+        self.assertNotIn(rerun, reachable)
+        for path in (path for path in paths if path.parts[:2] == ("Packages", rerun)):
+            decision = scope(path)
+            document = path.parts[2] == "Documentation~" or (len(path.parts) == 3 and ".md" in path.suffixes)
+            self.assertEqual(() if document else ("rerun-only",), decision.rerun_modes, path)
+            self.assertFalse(decision.unity_required, path)
 
         for distro in ("humble", "jazzy", "lyrical"):
             for family in ("ros2forunity.runtime", "foxrun.ros2.interfaces.typesupport"):
@@ -878,8 +913,6 @@ class CiScopeTests(unittest.TestCase):
         queue: list[Path] = [
             ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
             ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Directory.Build.props",
-            ROOT / "Packages/dev.unity2foxglove.rerun/Tests/Unit/Unity.FoxgloveSDK.Rerun.UnitTests.csproj",
-            ROOT / "Packages/dev.unity2foxglove.rerun/Tests/Unit/Directory.Build.props",
         ]
         visited: set[Path] = set()
         checked_inputs: set[str] = set()
@@ -901,11 +934,6 @@ class CiScopeTests(unittest.TestCase):
             for group in xml_root.findall("ItemGroup"):
                 if group.get("Condition") == "'$(IncludeRos2ForUnityNative)' != 'true'":
                     xml_root.remove(group)
-            properties = {
-                f"$({prop.tag})": prop.text.strip()
-                for prop in xml_root.findall("PropertyGroup/*")
-                if prop.tag in {"SdkTests", "LiveHost"} and prop.text
-            }
             for elem in xml_root.iter():
                 tag = elem.tag.split("}")[-1]
                 condition = elem.attrib.get("Condition", "")
@@ -923,16 +951,12 @@ class CiScopeTests(unittest.TestCase):
                 elif tag == "HintPath" and elem.text and elem.text.strip():
                     raw_paths.append((tag, elem.text.strip()))
                 for item_tag, raw in raw_paths:
-                    for variable, value in properties.items():
-                        raw = raw.replace(variable, value)
                     normalized = (
                         raw.replace("$(MSBuildThisFileDirectory)", "")
                         .replace("$(FoxDelegateTargetsRepoRoot)", "")
                         .replace("\\", "/")
                     )
-                    if normalized.startswith("$(_RerunRuntimeDir)/"):
-                        resolved = "Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json"
-                    elif raw.startswith("$(FoxDelegateTargetsRepoRoot)"):
+                    if raw.startswith("$(FoxDelegateTargetsRepoRoot)"):
                         resolved = posixpath.normpath(normalized)
                     else:
                         resolved = posixpath.normpath(posixpath.join(base_dir, normalized))
@@ -951,11 +975,6 @@ class CiScopeTests(unittest.TestCase):
         self.assertIn("Tools/source_text_delegate_targets/Directory.Build.props", visited_rel)
         self.assertIn("Tools/source_text_delegate_targets/Unity2Foxglove.SourceTextDelegateTargets.csproj", visited_rel)
         self.assertIn("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props", visited_rel)
-        self.assertIn("Packages/dev.unity2foxglove.rerun/Tests/Unit/RerunNativeIngressTests.cs", checked_inputs)
-        live_host = "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host"
-        self.assertIn(f"{live_host}/LiveRos2Facades.cs", checked_inputs)
-        self.assertIn(f"{live_host}/BridgeHarness.cs", checked_inputs)
-        self.assertIn("Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json", checked_inputs)
         self.assertIn("Scripts/validation/source_text_delegate_targets.tsv", checked_inputs)
         self.assertTrue(ci_scope.matches_windows_ros2_native("NuGet.config"))
         self.assertGreater(len(checked_inputs), 60)

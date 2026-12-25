@@ -29,12 +29,6 @@ CATALOG_PATH = "Scripts/validation/source_text_ratchet_replacements.json"
 UNITY_WORKFLOW_PATH = ".github/workflows/unity-compile.yml"
 
 _WINDOWS_ROS2_NATIVE_PATTERNS = (
-    re.compile(r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|Tests/Unit/)"),
-    re.compile(r"^Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock\.json$"),
-    re.compile(
-        r"^Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/"
-        r"PointCloud2InboundTopicSwitchProbe/Host/(?:LiveRos2Facades|BridgeHarness)\.cs$"
-    ),
     re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/"),
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Editor/"
@@ -70,8 +64,9 @@ _HOSTED_CONTRACT_TEST_PATTERN = re.compile(
     r"(?!RosSimulationTimestamp)\w+Contracts?Tests\.cs(?:\.meta)?$"
 )
 
+# The Unity2Foxglove project never installs the Rerun package, so its files cannot change that project.
 _UNITY_IMPORT_SENSITIVE_PATTERN = re.compile(
-    r"^(?:Packages/[^/]+/(?:Runtime|Editor|Plugins|Tests/(?:Runtime|Unit))/|"
+    r"^(?!Packages/dev\.unity2foxglove\.rerun/)(?:Packages/[^/]+/(?:Runtime|Editor|Plugins|Tests/(?:Runtime|Unit))/|"
     r"Packages/[^/]+/package\.json$|"
     r"Unity2Foxglove/(?:Assets|Packages|ProjectSettings)/|"
     r".*\.(?:asmdef|asmref|meta)$)"
@@ -124,28 +119,35 @@ _GRAPHICS_ACCEPTANCE_PATTERNS = (
     re.compile(r"^Unity2Foxglove/Assets/Tests/PlayMode(?:/|\.meta$)"),
     re.compile(r"^Scripts/release/run_(?:unity_tests|unity_batch_compile)\.py$"),
 )
-_RERUN_EDITOR_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\.ros2bridge/(?:Runtime/|package\.json$)|"
-    r"^Packages/dev\.unity2foxglove\.rerun/|"
-    r"^Packages/dev\.unity2foxglove\.sdk/Runtime/(?:Sensors/(?:Imu|Lidar)/|"
-    r"Schemas/(?:Camera|Imu|PointCloud|Proto/(?:Publishers|Builders))/|"
-    r"Components/Publishing/FoxglovePublisherBase(?:\.\w+)?\.cs$)|"
-    r"^Scripts/release/regression_checks/"
-    r"(?:test_rerun_dependency_gates|test_rerun_sensor_evidence|"
-    r"test_release_tooling/rerun_dependency_uniqueness_tests)\.py$"
-)
-_RERUN_COMBINED_IL2CPP_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|package\.json$)|"
-    r"^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/"
-    r"(?:FoxRun/Transport/|Manager/(?:Decomposed/)?(?:FoxRunTransportCoordinator|"
-    r"FoxgloveManager\.FoxRun(?:TransportProviders|Publishing))(?:\.cs$|/))"
-)
-_RERUN_ALL_IL2CPP_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\.sdk/(?:Plugins/|Runtime/Plugins/|package\.json$|"
-    r"(?:Runtime|Editor)/.*\.(?:asmdef|asmref)(?:\.meta)?$)|"
-    r"^Unity2Foxglove/ProjectSettings/Project(?:Settings\.asset|Version\.txt)$|"
-    r"^Scripts/release/(?:run_rerun_integration_validation\.py|rerun_integration/[^/]+\.py|"
-    r"regression_checks/test_release_tooling/rerun_dependency_lock\.json)$"
+PRODUCT_MODES = ("foxglove-only", "rerun-only")
+# Each rule names the products a path belongs to and whether their IL2CPP Players must be rebuilt.
+_PRODUCT_RULES = (
+    (
+        re.compile(r"^Packages/dev\.unity2foxglove\.rerun/(?!Documentation~/|[^/]+\.md(?:\.meta)?$)"),
+        ("rerun-only",),
+        False,
+    ),
+    (
+        re.compile(r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|package\.json$)"),
+        ("rerun-only",),
+        True,
+    ),
+    (
+        re.compile(
+            r"^Packages/dev\.unity2foxglove\.sdk/(?:Plugins/|Runtime/Plugins/|package\.json$|"
+            r"(?:Runtime|Editor)/.*\.(?:asmdef|asmref)(?:\.meta)?$)"
+        ),
+        ("foxglove-only",),
+        True,
+    ),
+    (
+        re.compile(
+            r"^Unity2Foxglove/ProjectSettings/Project(?:Settings\.asset|Version\.txt)$|"
+            r"^Scripts/release/(?:run_rerun_integration_validation|rerun_integration/[^/]+)\.py$"
+        ),
+        PRODUCT_MODES,
+        True,
+    ),
 )
 
 
@@ -158,8 +160,13 @@ class ScopeDecision:
     graphics_required: bool = False
     packaged_typesupport: bool = False
     distro_targets: str = "none"
-    rerun_integration: bool = False
+    rerun_modes: tuple[str, ...] = ()
     rerun_il2cpp: str = "none"
+
+    @property
+    def rerun_integration(self) -> bool:
+        """Return whether any product must be validated in its own Unity project."""
+        return bool(self.rerun_modes)
 
     @property
     def distro_compile(self) -> bool:
@@ -178,6 +185,7 @@ class ScopeDecision:
             "distro_targets": self.distro_targets,
             "distro_matrix": json.dumps(matrix, separators=(",", ":")),
             "rerun_integration": str(self.rerun_integration).lower(),
+            "rerun_modes": ",".join(self.rerun_modes),
             "rerun_il2cpp": self.rerun_il2cpp,
         }
 
@@ -328,7 +336,7 @@ def evaluate_scope(
                 graphics_required=True,
                 packaged_typesupport=True,
                 distro_targets="both",
-                rerun_integration=True,
+                rerun_modes=PRODUCT_MODES,
                 rerun_il2cpp="all",
             ),
             [],
@@ -341,7 +349,6 @@ def evaluate_scope(
         rerun_normalized = (rerun_input or "skip").strip()
         if rerun_normalized not in {"skip", "editor", "il2cpp"}:
             raise ValueError(f"Unsupported rerun input: {rerun_input}")
-        rerun_integration = rerun_normalized in {"editor", "il2cpp"}
         rerun_il2cpp = "all" if rerun_normalized == "il2cpp" else "none"
         return (
             ScopeDecision(
@@ -350,7 +357,7 @@ def evaluate_scope(
                 graphics_required=True,
                 packaged_typesupport=True,
                 distro_targets=distro_normalized,
-                rerun_integration=rerun_integration,
+                rerun_modes=() if rerun_normalized == "skip" else PRODUCT_MODES,
                 rerun_il2cpp=rerun_il2cpp,
             ),
             [],
@@ -378,7 +385,7 @@ def evaluate_scope(
     packaged_typesupport = False
     humble_distro = False
     lyrical_distro = False
-    rerun_integration = False
+    rerun_modes: set[str] = set()
     rerun_il2cpp = "none"
     catalog_status: str | None = None
 
@@ -412,17 +419,15 @@ def evaluate_scope(
             packaged_typesupport = True
             unity_required = True
 
-        if path in _UNITY_GATE_INPUTS or _RERUN_EDITOR_PATTERN.search(path):
-            rerun_integration = True
-        if _RERUN_COMBINED_IL2CPP_PATTERN.search(path):
-            rerun_integration = True
-            if rerun_il2cpp != "all":
-                rerun_il2cpp = "combined-positive"
-        if _RERUN_ALL_IL2CPP_PATTERN.search(path) or (
-            path == UNITY_WORKFLOW_PATH and _rerun_workflow_build_changed(repo, diff_base, head.strip(), status)
-        ):
-            rerun_integration = True
+        if path in _UNITY_GATE_INPUTS:
+            rerun_modes.update(PRODUCT_MODES)
+        if path == UNITY_WORKFLOW_PATH and _rerun_workflow_build_changed(repo, diff_base, head.strip(), status):
             rerun_il2cpp = "all"
+        for pattern, modes, players in _PRODUCT_RULES:
+            if pattern.search(path):
+                rerun_modes.update(modes)
+                if players:
+                    rerun_il2cpp = "all"
 
     if catalog_status is not None:
         base_runs = _read_catalog_lanes(repo, diff_base, catalog_status != "A")
@@ -435,7 +440,7 @@ def evaluate_scope(
         if base_runs.get("windows-ros2-native", set()) != head_runs.get("windows-ros2-native", set()):
             windows_ros2_native = True
 
-    if rerun_integration or graphics_required:
+    if graphics_required:
         unity_required = True
 
     decision = ScopeDecision(
@@ -444,7 +449,7 @@ def evaluate_scope(
         graphics_required=graphics_required,
         packaged_typesupport=packaged_typesupport,
         distro_targets=_resolve_distro_targets(humble_distro, lyrical_distro),
-        rerun_integration=rerun_integration,
+        rerun_modes=tuple(mode for mode in PRODUCT_MODES if mode in rerun_modes),
         rerun_il2cpp=rerun_il2cpp,
     )
     return decision, entries

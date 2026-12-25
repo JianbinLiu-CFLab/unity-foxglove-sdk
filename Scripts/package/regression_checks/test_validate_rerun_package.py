@@ -43,7 +43,7 @@ class ValidateRerunPackageTests(unittest.TestCase):
         validator = load_validator()
         for dependencies, accepted in (
             ({"com.unity.collections": "2.5.5"}, True),
-            ({"com.unity.collections": "2.5.5", "dev.unity2foxglove.sdk": "1.9.7"}, False),
+            ({"com.unity.collections": "2.5.5", "dev.unity2foxglove.sdk": "1.0.0"}, False),
             ({}, False),
         ):
             with self.subTest(dependencies=dependencies):
@@ -107,7 +107,7 @@ class ValidateRerunPackageTests(unittest.TestCase):
                 "name": "Unity.RerunSDK.Editor", "references": ["Unity.RerunSDK"]})
             write_json(sdk / "package.json", {"dependencies": {}})
             write_json(sdk / "Runtime/Unity.FoxgloveSDK.asmdef", {"name": "Unity.FoxgloveSDK", "references": []})
-            write_json(bridge / "package.json", {"dependencies": {"dev.unity2foxglove.sdk": "1.9.7"}})
+            write_json(bridge / "package.json", {"dependencies": {"dev.unity2foxglove.sdk": "1.0.0"}})
             self.assertEqual([], validator.find_cross_references(packages))
 
             write_json(rerun / "Editor/Unity.RerunSDK.Editor.asmdef", {
