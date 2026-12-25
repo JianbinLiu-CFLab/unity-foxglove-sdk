@@ -77,10 +77,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CertificateDistributorHonorsCancellationAndAvoidsSizeCheckRace()
         {
             var source = ReadRepoText(CertificateDistributorPath);
-            var writeFile = PhaseValidationSourceHelpers.TrySourceMethod(source, "private static void WriteFile") ?? string.Empty;
 
             // Positive cancellation and ReadFileWithinLimit checks migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(!writeFile.Contains("new FileInfo(path)", StringComparison.Ordinal),
+            Check(!source.Contains("new FileInfo(", StringComparison.Ordinal),
                 "140-6E-2: certificate distributor enforces response size while reading the file");
         }
 

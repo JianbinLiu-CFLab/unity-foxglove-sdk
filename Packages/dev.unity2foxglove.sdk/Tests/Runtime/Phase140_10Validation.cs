@@ -137,7 +137,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void HistorySortsOnceBeforeTrimmingCappedQueries()
         {
-            var history = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/History.cs");
+            var history = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
             // Positive Sort-before-Trim ordering check migrated to SessionReplayAndTransportSecurityContractsTests.
             Check(!history.Contains("result.Insert(", StringComparison.Ordinal),
                 "140-10F-1: capped History sorts once before retaining its latest-message window");
