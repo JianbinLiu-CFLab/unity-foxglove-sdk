@@ -344,13 +344,8 @@ namespace Unity2Foxglove.Ros2Bridge
             ExchangeDeadline deadline,
             ReadOnlyMemory<byte> payload = default)
         {
-            var remaining = new List<ArraySegment<byte>>(2)
-            {
-                GetArray(memory)
-            };
-            if (!payload.IsEmpty)
-                remaining.Add(GetArray(payload));
-
+            var remaining = GetArray(memory);
+            var next = payload.IsEmpty ? default : GetArray(payload);
             while (remaining.Count > 0)
             {
                 socket.SendTimeout = deadline.RemainingMilliseconds(
@@ -358,7 +353,15 @@ namespace Unity2Foxglove.Ros2Bridge
                 int sent;
                 try
                 {
-                    sent = socket.Send(remaining, SocketFlags.None);
+                    sent = next.Count == 0
+                        ? socket.Send(
+                            remaining.Array,
+                            remaining.Offset,
+                            remaining.Count,
+                            SocketFlags.None)
+                        : socket.Send(
+                            new List<ArraySegment<byte>>(2) { remaining, next },
+                            SocketFlags.None);
                 }
                 catch (SocketException exception)
                     when (exception.SocketErrorCode
@@ -375,17 +378,18 @@ namespace Unity2Foxglove.Ros2Bridge
                         "The peer closed during a U2R2 request.",
                         terminal: true);
                 }
-                while (remaining.Count > 0 && sent >= remaining[0].Count)
+                if (sent >= remaining.Count)
                 {
-                    sent -= remaining[0].Count;
-                    remaining.RemoveAt(0);
+                    sent -= remaining.Count;
+                    remaining = next;
+                    next = default;
                 }
                 if (sent > 0)
                 {
-                    remaining[0] = new ArraySegment<byte>(
-                        remaining[0].Array,
-                        remaining[0].Offset + sent,
-                        remaining[0].Count - sent);
+                    remaining = new ArraySegment<byte>(
+                        remaining.Array,
+                        remaining.Offset + sent,
+                        remaining.Count - sent);
                 }
             }
         }
