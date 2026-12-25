@@ -39,11 +39,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyContextStatusReads()
         {
             var context = ReadRepoText(ContextPath);
-            var isAvailableIndex = context.IndexOf("public bool IsAvailable", StringComparison.Ordinal);
-            var tryEnsureIndex = context.IndexOf("public bool TryEnsureReady()", StringComparison.Ordinal);
-            var isAvailableBlock = isAvailableIndex >= 0 && tryEnsureIndex > isAvailableIndex
-                ? context.Substring(isAvailableIndex, tryEnsureIndex - isAvailableIndex)
-                : string.Empty;
+            var parsed = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(
+                context,
+                Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetRoot();
+            var isAvailableProp = System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.PropertyDeclarationSyntax>(parsed.DescendantNodes()),
+                p => p.Identifier.ValueText == "IsAvailable");
+            var isAvailableBlock = isAvailableProp?.ToFullString() ?? string.Empty;
             Check(isAvailableBlock.Length > 0
                   && !isAvailableBlock.Contains("TryEnsureReady()", StringComparison.Ordinal)
                   && !isAvailableBlock.Contains("AddComponent<ROS2UnityComponent>()", StringComparison.Ordinal),

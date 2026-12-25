@@ -187,13 +187,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiringAndReleaseMetadata(ValidationRun run)
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 141C-14, 141C-17, and 141C-19 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             var releases = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
-            var generatorProject = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj");
 
-            run.Check(project.Contains("FoxServiceDtoSerializationAnalyzerValidation.cs", StringComparison.Ordinal),
-                "141C-14: runtime test project includes FoxService DTO validation");
             run.Check(registry.Contains("--phase141c", StringComparison.Ordinal)
                   && registry.Contains("FoxServiceDtoSerializationAnalyzerValidation.Validate", StringComparison.Ordinal),
                 "141C-15: validation registry wires --phase141c");
@@ -202,11 +199,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "141C-16: analyzer release metadata lists DTO warning and cycle diagnostics");
             run.Check(releases.Contains("FOXSERVICE009", StringComparison.Ordinal),
                 "141D-12: analyzer release metadata lists DTO depth-limit diagnostic");
-            run.Check(generatorProject.Contains("FoxServiceDtoValidation", StringComparison.Ordinal),
-                "141C-17: source generator project includes shared DTO validation helpers");
-            var reflectionValidator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxServiceDtoReflectionValidator.cs");
-            run.Check(reflectionValidator.Contains("validatedTypes", StringComparison.Ordinal),
-                "141C-19: reflection DTO walker memoizes already validated type graphs");
         }
 
         private static bool HasDiagnostic(IEnumerable<Diagnostic> diagnostics, string id, string pathFragment, string typeFragment)

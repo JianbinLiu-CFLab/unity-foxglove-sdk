@@ -257,13 +257,7 @@ namespace Unity.FoxgloveSDK.Tests
             // 115B-D2 is covered behaviorally by ReplayCallbackAndSessionContractTests.
 
             // 115B-D4..D7 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.SchemaEvidenceIdentityUxAndSidecarWiringHold.
-
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase115BValidation.cs", StringComparison.Ordinal)
-                  && validationRegistry.Contains("--phase115b", StringComparison.Ordinal)
-                  && validationRegistry.Contains("Phase115BValidation.Validate", StringComparison.Ordinal),
-                "115B-D8: runtime validation project compiles Phase115B tests and validation registry dispatches them");
+            // 115B-D8 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static void CreateCurrentEvidenceFixture(string currentRoot)

@@ -116,13 +116,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyClientAdvertiseEncodingReachesInboundRouter()
         {
-            var events = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
-            var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
-
-            Check(events.Contains("evt.Encoding", StringComparison.Ordinal)
-                  && hub.Contains("string encoding, byte[] payload", StringComparison.Ordinal)
-                  && hub.Contains("encoding,", StringComparison.Ordinal),
-                "175B-2: Manager forwards the encoding and the FoxRun router accepts it");
+            // 175B-2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
         }
 
         private static void VerifyFoxgloveTimeAndDurationPropertyOrder()

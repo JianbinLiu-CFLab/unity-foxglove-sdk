@@ -292,14 +292,7 @@ internal static class Phase32Validation
             "32G-5: Publisher with no supported encodings resolves to Unsupported");
 
 
-        var publisherBaseSource = TryReadRepoText(
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs",
-            "32G-7");
-        if (publisherBaseSource != null)
-        {
-            Check(publisherBaseSource.Contains("_manager != null ? _manager.DefaultPublisherEncoding : GlobalEncoding.Json"),
-                "32G-7: publisher base unresolved-manager fallback matches JSON-only base capability");
-        }
+        // 32G-7 migrated to ManagerMcapCodecAndBoundaryContractsTests.
 
         string TryReadRepoText(string relativePath, string label)
         {

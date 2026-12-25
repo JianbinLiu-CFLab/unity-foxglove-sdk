@@ -55,7 +55,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "Core Manager exposes no retired ROS-specific profiler or publish boundary");
 
             var pointCloud2 = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
-            var serialize = ExtractMethod(pointCloud2, "public static byte[] Serialize(");
+            var serialize = PhaseValidationSourceHelpers.SourceMethod(pointCloud2, "public static byte[] Serialize(PointCloudFrame frame)");
             Check(!serialize.Contains("EnsureLittleEndianRuntime();", StringComparison.Ordinal),
                 "PointCloud2 CDR Serialize does not repeat the static endian guard");
         }
@@ -68,16 +68,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && !script.Contains("BeginSample($", StringComparison.Ordinal)
                   && !script.Contains("Sample($", StringComparison.Ordinal),
                 "Phase151 manual acceptance script uses no dynamic marker names");
-        }
-
-        private static string ExtractMethod(string source, string startToken)
-        {
-            var start = source.IndexOf(startToken, StringComparison.Ordinal);
-            if (start < 0)
-                return string.Empty;
-
-            var nextMember = source.IndexOf("\n        private static", start + startToken.Length, StringComparison.Ordinal);
-            return nextMember < 0 ? source.Substring(start) : source.Substring(start, nextMember - start);
         }
 
         private static string ReadRepoText(string relativePath)
