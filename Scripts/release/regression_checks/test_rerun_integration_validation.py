@@ -125,6 +125,54 @@ class RerunIntegrationValidationTests(unittest.TestCase):
             self.assertEqual(["notes.txt"], [path.name for path in project.iterdir()])
             self.assertEqual("keep", (project / "notes.txt").read_text(encoding="utf-8"))
 
+    def test_full_rerun_validation_rejects_the_foxglove_sdk(self) -> None:
+        """The packages fail together with one clear error, and removing the SDK repairs the project."""
+        guard = ("Packages/dev.unity2foxglove.rerun/Runtime/PackageExclusivity.cs(8,8): error CS1029: #error: "
+                 f"'Unity2Foxglove SDK ({_FOXGLOVE}) and Unity2Rerun SDK ({_RERUN}) cannot be installed in the "
+                 "same project. Remove one of them in Window > Package Manager.'\n")
+        other = "Packages/A.cs(1,1): error CS0433: The type 'B' exists in both 'C' and 'D'\n"
+        for rejected, repaired, accepted in (
+            ((1, guard * 3), (0, ""), True),
+            ((0, ""), (0, ""), False),
+            ((1, other), (0, ""), False),
+            ((1, guard + other), (0, ""), False),
+            ((1, guard), (1, other), False),
+        ):
+            with self.subTest(rejected=rejected, repaired=repaired), tempfile.TemporaryDirectory() as temp:
+                project = Path(temp) / "project"
+                project_files.create_project(project, _RERUN)
+                original = _manifest(project)
+                installed = []
+
+                def compile_project(*_arguments: object) -> tuple[int, str]:
+                    """Record the installed packages and return the next Unity result."""
+                    installed.append(_manifest(project)["dependencies"])
+                    return (rejected, repaired)[len(installed) - 1]
+
+                with mock.patch.object(modes, "run_logged", side_effect=compile_project):
+                    if accepted:
+                        modes.verify_exclusivity(Path("Unity.exe"), project, {}, 60, Path(temp) / "out")
+                    else:
+                        with self.assertRaises(RuntimeError):
+                            modes.verify_exclusivity(Path("Unity.exe"), project, {}, 60, Path(temp) / "out")
+                self.assertTrue({_FOXGLOVE, _RERUN} <= set(installed[0]))
+                for dependencies in installed[1:]:
+                    self.assertEqual(original["dependencies"], dependencies)
+
+    def test_exclusivity_runs_only_with_the_rerun_player_build(self) -> None:
+        """Editor-only and Foxglove runs do not pay for the two extra compilations."""
+        for mode, il2cpp, expected in (
+            ("rerun-only", True, 1), ("rerun-only", False, 0), ("foxglove-only", True, 0),
+        ):
+            with self.subTest(mode=mode, il2cpp=il2cpp), \
+                    mock.patch.object(modes, "run_logged", return_value=(0, "")), \
+                    mock.patch.object(modes, "_run_editmode_tests", return_value=(Path("results.xml"), {})), \
+                    mock.patch.object(modes, "_build_and_capture_player", return_value={}), \
+                    mock.patch.object(modes, "verify_exclusivity") as verify:
+                result = modes.run_mode(Path("Unity.exe"), Path("project"), mode, il2cpp, 60, Path("out"))
+                self.assertEqual(expected, verify.call_count)
+                self.assertEqual("PASS" if expected else None, result.get("exclusivity"))
+
     def test_test_results_fail_closed(self) -> None:
         """Skipped, failed, empty, or missing tests cannot count as a pass."""
         with tempfile.TemporaryDirectory() as temp:

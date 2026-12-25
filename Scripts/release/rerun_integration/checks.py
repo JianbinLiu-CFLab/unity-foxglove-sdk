@@ -14,7 +14,7 @@ import subprocess
 import sysconfig
 import xml.etree.ElementTree as ET
 
-from .common import REPO_ROOT, RERUN_CLI_VERSION
+from .common import FOXGLOVE_PACKAGE, REPO_ROOT, RERUN_CLI_VERSION, RERUN_PACKAGE
 
 PLAYER_ENTITY_PATH = "/telemetry/player/value"
 PLAYER_SOURCE_TIME_NS = 1_700_000_000_000_000_123
@@ -46,6 +46,15 @@ def parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] = 
         "skipped": skipped,
         "cases": cases,
     }
+
+
+def verify_exclusivity_error(log_text: str) -> str:
+    """Require the package conflict message as the only compiler error and return it."""
+    errors = sorted(set(re.findall(r"error CS\d+: .*", log_text)))
+    expected = ("error CS1029:", FOXGLOVE_PACKAGE, RERUN_PACKAGE, "cannot be installed in the same project")
+    if len(errors) != 1 or any(part not in errors[0] for part in expected):
+        raise RuntimeError(f"Expected only the package conflict error, found: {errors}")
+    return errors[0]
 
 
 def _run_cli(cli: str, *arguments: str, timeout: int = 120) -> subprocess.CompletedProcess[str]:

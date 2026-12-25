@@ -6,12 +6,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path
 import tempfile
 
-from .checks import parse_nunit_results, verify_player_rrd
-from .common import CAPTURE_PREFIX, FOXGLOVE_PACKAGE, RERUN_PACKAGE, run_logged, unity_command
+from .checks import parse_nunit_results, verify_exclusivity_error, verify_player_rrd
+from .common import CAPTURE_PREFIX, FOXGLOVE_PACKAGE, REPO_ROOT, RERUN_PACKAGE, run_logged, unity_command, write_json
 
 
 @dataclass(frozen=True)
@@ -112,6 +113,28 @@ def _build_and_capture_player(
     return result
 
 
+def verify_exclusivity(
+    unity: Path, project: Path, environment: dict[str, str], timeout: int, output: Path,
+) -> str:
+    """Add the Foxglove SDK, require the conflict error, and require a clean compile after its removal."""
+    manifest = project / "Packages" / "manifest.json"
+    original = manifest.read_bytes()
+    value = json.loads(original)
+    value["dependencies"][FOXGLOVE_PACKAGE] = "file:" + (REPO_ROOT / "Packages" / FOXGLOVE_PACKAGE).as_posix()
+    write_json(manifest, value)
+    log = output / "both-installed.log"
+    code, text = run_logged(unity_command(unity, project, log), log, environment, timeout)
+    if code == 0:
+        raise RuntimeError(f"Unity accepted both products in one project, see {log}")
+    error = verify_exclusivity_error(text)
+    manifest.write_bytes(original)
+    log = output / "foxglove-removed.log"
+    code, _ = run_logged(unity_command(unity, project, log), log, environment, timeout)
+    if code != 0:
+        raise RuntimeError(f"The project did not recover after removing {FOXGLOVE_PACKAGE}, see {log}")
+    return error
+
+
 def run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: int, output: Path) -> dict:
     """Execute Unity compile, EditMode tests, and the optional IL2CPP build for one mode."""
     log = output / "compile.log"
@@ -129,4 +152,7 @@ def run_mode(unity: Path, project: Path, mode: str, run_il2cpp: bool, timeout: i
     }
     if run_il2cpp:
         result.update(_build_and_capture_player(unity, project, mode, environment, timeout, output))
+        if mode == "rerun-only":
+            result["exclusivity_error"] = verify_exclusivity(unity, project, environment, timeout, output)
+            result["exclusivity"] = "PASS"
     return result
