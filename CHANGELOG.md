@@ -70,6 +70,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The ROS2 Bridge sidecar now accepts messages up to the protocol limit of 64 MiB.
   It rejected everything above about 3.9 MiB, for example point clouds of a
   128-line LiDAR with 2048 columns. Build the sidecar again to get the fix.
+- With Unity on Windows and the ROS2 Bridge sidecar in WSL, a larger message, such as
+  a point cloud, no longer waits up to about 40 ms at the sidecar. Other topics, such
+  as `/clock`, waited behind it. Build the sidecar again to get the fix.
 
 ## 1.9.7 - 2026-11-02
 

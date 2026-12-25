@@ -505,3 +505,47 @@ TEST(
   EXPECT_TRUE(ros_owner.stop());
   context->shutdown("Phase186-D owned subscription probe complete");
 }
+
+#ifdef TCP_QUICKACK
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  ReaderDoesNotKeepASenderWithNagleWaiting)
+{
+  // The other tests use Unix sockets, which have no acknowledgements.
+  ScopedFd listener(::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
+  sockaddr_in address {};
+  address.sin_family = AF_INET;
+  address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  auto length = static_cast<SocketLength>(sizeof(address));
+  auto * const generic = reinterpret_cast<sockaddr *>(&address);
+  ASSERT_EQ(0, ::bind(listener.get(), generic, length));
+  ASSERT_EQ(0, ::listen(listener.get(), 1));
+  ASSERT_EQ(0, ::getsockname(listener.get(), generic, &length));
+  ScopedFd sender(::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
+  ASSERT_EQ(0, ::connect(sender.get(), generic, length));
+  ScopedFd reader(::accept(listener.get(), nullptr, nullptr));
+  ASSERT_TRUE(reader.valid());
+
+  uint8_t byte = 0;
+  const auto started = std::chrono::steady_clock::now();
+  for (int round = 0; round < 10; ++round) {
+    // Linux goes into this state by itself when a connection also sends answers.
+    const int delay_acknowledgements = 0;
+    ASSERT_EQ(
+      0,
+      set_socket_option(
+        reader.get(),
+        IPPROTO_TCP,
+        TCP_QUICKACK,
+        &delay_acknowledgements,
+        sizeof(delay_acknowledgements)));
+    // The second byte leaves the sender only after the first one is acknowledged.
+    ASSERT_EQ(1, send_socket(sender.get(), &byte, 1));
+    ASSERT_EQ(1, send_socket(sender.get(), &byte, 1));
+    ASSERT_EQ(1, receive_socket(reader.get(), &byte, 1));
+    ASSERT_EQ(1, receive_socket(reader.get(), &byte, 1));
+  }
+  // A delayed acknowledgement takes 40 ms, so ten of them take 400 ms.
+  EXPECT_LT(elapsed_milliseconds(started), 200U);
+}
+#endif

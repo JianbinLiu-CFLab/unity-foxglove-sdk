@@ -123,6 +123,18 @@ std::ptrdiff_t receive_socket(SocketHandle socket, uint8_t * data, size_t size)
   return static_cast<std::ptrdiff_t>(
     ::recv(socket, reinterpret_cast<char *>(data), bounded, 0));
 #else
+#ifdef TCP_QUICKACK
+  // The WSL localhost relay sends with Nagle's algorithm: it holds back the end of
+  // a message until the bytes before it are acknowledged. Linux delays that by
+  // about 40 ms, and it resets this option by itself, so every read sets it.
+  const int enabled = 1;
+  (void)set_socket_option(
+    socket,
+    IPPROTO_TCP,
+    TCP_QUICKACK,
+    &enabled,
+    static_cast<SocketLength>(sizeof(enabled)));
+#endif
   return static_cast<std::ptrdiff_t>(::recv(socket, data, static_cast<size_t>(bounded), 0));
 #endif
 }
