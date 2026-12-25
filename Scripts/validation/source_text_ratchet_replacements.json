@@ -238,7 +238,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -1481,7 +1481,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -1763,7 +1763,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase164_21FoxRunHubOptimizationContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "be8876cfc4149e3570f720f6ee87cfe1fb677932fd43d693b1d73406ef67500a",
           "lane": "sdk-xunit"
         }
       ]
@@ -2481,7 +2481,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -2836,7 +2836,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -3643,7 +3643,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -4075,7 +4075,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -6230,7 +6230,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -6835,7 +6835,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -7463,7 +7463,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -11028,7 +11028,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -11391,7 +11391,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -11462,7 +11462,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase163_14PublisherAndChannelLifecycleContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "be8876cfc4149e3570f720f6ee87cfe1fb677932fd43d693b1d73406ef67500a",
           "lane": "sdk-xunit"
         }
       ]
@@ -11488,7 +11488,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase164_18SensorOptimizationContracts",
-          "sha256": "8bb840de930d44e683d42c7d780d8600dfbe61f4acf09e0a01601a780520a386",
+          "sha256": "be8876cfc4149e3570f720f6ee87cfe1fb677932fd43d693b1d73406ef67500a",
           "lane": "sdk-xunit"
         }
       ]
@@ -11532,7 +11532,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase163_49ValidationHardeningContracts",
-          "sha256": "dc5cd399a4555a24eaaaf21bfeb5a0a62d9555e476f876606178a0b2b8eceaf3",
+          "sha256": "be8876cfc4149e3570f720f6ee87cfe1fb677932fd43d693b1d73406ef67500a",
           "lane": "sdk-xunit"
         },
         {
@@ -11573,7 +11573,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase126GovernanceAndRegistryContracts",
-          "sha256": "dc5cd399a4555a24eaaaf21bfeb5a0a62d9555e476f876606178a0b2b8eceaf3",
+          "sha256": "be8876cfc4149e3570f720f6ee87cfe1fb677932fd43d693b1d73406ef67500a",
           "lane": "sdk-xunit"
         },
         {
@@ -11614,13 +11614,13 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSplitAndValidationRobustnessStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.EditorSplitAndValidationRobustnessStructuralContractTests.FoxgloveManagerEditorSplitContracts",
-          "sha256": "50da447e0b7e92938469b7344cbd87a3a73ac2d82516371d73ff442be5677ccf",
+          "sha256": "6df3d441e69b22c91e39e856465fbdbf29ab3ce9827ed960caa6accff625be13",
           "lane": "sdk-xunit"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSplitAndValidationRobustnessStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.EditorSplitAndValidationRobustnessStructuralContractTests.ValidationRobustnessContracts",
-          "sha256": "50da447e0b7e92938469b7344cbd87a3a73ac2d82516371d73ff442be5677ccf",
+          "sha256": "6df3d441e69b22c91e39e856465fbdbf29ab3ce9827ed960caa6accff625be13",
           "lane": "sdk-xunit"
         }
       ]
@@ -12278,7 +12278,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13802,7 +13802,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13828,7 +13828,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13863,7 +13863,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13889,7 +13889,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13915,7 +13915,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13941,7 +13941,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13976,7 +13976,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.ManagerBoundaryEncodingAssetAndMcapReaderContractsHold",
           "lane": "sdk-xunit"
         }
@@ -13993,7 +13993,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -14019,7 +14019,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ManagerMcapCodecAndBoundaryContractsTests.cs",
-          "sha256": "35e4fe4e044c7189da4a9e1df265fe59ab66895d978c49ed876558eee8bcf239",
+          "sha256": "a4f971f2472d28000e8704d3ce3b2e172003e95b1f0f82e834e8b2c4db5c8843",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ManagerMcapCodecAndBoundaryContractsTests.Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold",
           "lane": "sdk-xunit"
         }
