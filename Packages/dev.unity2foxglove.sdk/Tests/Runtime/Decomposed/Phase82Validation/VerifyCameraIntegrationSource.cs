@@ -21,35 +21,13 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyCameraIntegrationSource()
         {
-            var videoPipelineSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            var factorySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarOptionsFactory.cs");
-            var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
-            Check(sessionSource.Contains("ICameraVideoEncoderSidecar _sidecar"),
-                "82D-1: camera publisher stores codec-neutral sidecar");
-            Check(sessionSource.Contains("CameraOutputMode.H264MediaFoundationExperimental"),
-                "82D-2: camera publisher routes native H.264 mode");
-            Check(sessionSource.Contains("MediaFoundationH264EncoderSidecar")
-                  && sessionSource.Contains("CameraVideoSidecarOptionsFactory.CreateMediaFoundationH264Options(")
-                  && factorySource.Contains("MediaFoundationH264EncoderOptions"),
-                "82D-3: camera publisher starts the Media Foundation sidecar");
+            // 82D-1..82D-3 and 82D-7 source checks migrated to CameraVideoAndPointCloudContractsTests.
             // 82D-5, 82D-6, and SubmitVideoFrame -> DrainEncodedAccessUnits ordering in 82D-7 are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherDemandPreflightAndVideoFailureOrderContracts.
-            Check(videoPipelineSource.Contains("_videoSidecarSession.TrySubmitFrame(ownedFrameBytes, identity.TimestampNs)"),
-                "82D-7: camera publisher drains encoded video immediately after sidecar submit");
         }
 
         private static void VerifyInspectorUxSource()
         {
-            var editorSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            var profileSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs");
-            Check(editorSource.Contains("BuildCameraOutputModeLabels")
-                  && profileSource.Contains("\"H.264 (Windows Native, Experimental)\""),
-                "82E-1: camera editor exposes native Windows H.264 label");
-            Check(editorSource.Contains("DrawNativeH264Section"),
-                "82E-2: camera editor has a dedicated native H.264 section");
-            Check(editorSource.Contains("does not use FFmpeg") || editorSource.Contains("no external FFmpeg"),
-                "82E-3: camera editor explains native mode does not need FFmpeg");
-            Check(editorSource.Contains("Media Foundation"),
-                "82E-4: camera editor names Media Foundation as the backend");
+            // 82E-1..82E-4 source checks migrated to CameraVideoAndPointCloudContractsTests.
         }
 
         private static void VerifyMediaFoundationGuidTable(Type sidecarType)

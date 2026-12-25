@@ -135,26 +135,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyTriggerApiSourceContract()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var managerPublishing = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             var trigger = ExtractMethodBody(source, "public static bool Trigger(");
-            var publish = ExtractMethodBody(source, "private bool TryPublish(");
-
-            Check(!string.IsNullOrEmpty(trigger)
-                  && source.Contains("public static bool Trigger(", StringComparison.Ordinal)
-                  && source.Contains("IFoxgloveLogSource source,", StringComparison.Ordinal)
-                  && source.Contains("int topicIndex)", StringComparison.Ordinal),
-                "53D-1: FoxgloveLogHub exposes stable trigger API");
-            Check(managerPublishing.Contains("SuppressLivePublishersForReplay", StringComparison.Ordinal),
-                "53D-3: WebSocket replay suppression remains at the transport boundary");
-            Check(publish.Contains("topicIndex < 0", StringComparison.Ordinal)
-                  && publish.Contains(">= state.Topics.Length", StringComparison.Ordinal),
-                "53D-4: shared trigger dispatcher checks both topic index bounds");
-            Check(trigger.Contains("return instance.TryPublish(", StringComparison.Ordinal)
-                  && trigger.Contains("explicitTrigger: true", StringComparison.Ordinal)
-                  && publish.Contains("FoxgloveLog_BeginCapture(", StringComparison.Ordinal)
-                  && publish.Contains("FoxgloveLog_EndCapture(", StringComparison.Ordinal),
-                "53D-5: trigger API delegates one explicit capture to the shared Provider-aware dispatcher");
+            // 53D-1 and 53D-3..53D-5 source checks migrated to FoxRunInboundHubAndPublishingContractsTests.
             Check(!trigger.Contains("StartServer", StringComparison.Ordinal)
                   && !trigger.Contains("Start(", StringComparison.Ordinal),
                 "53D-6: trigger API does not start or create manager lifecycle");
