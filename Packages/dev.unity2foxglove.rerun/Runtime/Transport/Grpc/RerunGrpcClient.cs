@@ -365,6 +365,22 @@ namespace Unity.RerunSDK.Transport.Grpc
             }
         }
 
+        /// <summary>
+        /// Fails when nothing answers. YetAnotherHttpHandler accepts writes before it is connected and would lose them.
+        /// </summary>
+        private async Task WaitForViewerAnswerAsync(CancellationToken ct)
+        {
+            var endpoint = _endpoint;
+            // Unity cannot run the full check over TLS, so only the port is checked there.
+            var answer = Task.Run(() => endpoint.IsSecure
+                ? RerunGrpcViewerProbe.IsPortOpenStatic(endpoint.GrpcAddress, _connectTimeoutMs)
+                : RerunGrpcViewerProbe.IsViewerListening(endpoint.GrpcAddress, _connectTimeoutMs));
+            if (!await WaitForTask(answer, ct).ConfigureAwait(false))
+                ct.ThrowIfCancellationRequested();
+            if (!await answer.ConfigureAwait(false))
+                throw new TimeoutException("no Viewer answered");
+        }
+
         private async Task ConnectAndStream(CancellationToken ct)
         {
             _connected = false;
@@ -382,6 +398,7 @@ namespace Unity.RerunSDK.Transport.Grpc
                 }
                 else
                 {
+                    await WaitForViewerAnswerAsync(ct).ConfigureAwait(false);
                     channel = GrpcChannel.ForAddress(
                         _endpoint.GrpcAddress,
                         CreateChannelOptionsForEndpoint(_endpoint, _expectedServerCertSha256));
