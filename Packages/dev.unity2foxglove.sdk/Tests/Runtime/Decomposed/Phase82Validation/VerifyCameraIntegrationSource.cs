@@ -138,13 +138,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void InvokeCacheParameterSets(Type type, object normalizer, byte[] data)
             => type.GetMethod("CacheParameterSets").Invoke(normalizer, new object[] { data });
 
-        private static void CheckOrdered(string text, string first, string second, string name)
-        {
-            var firstIdx = text.IndexOf(first, StringComparison.Ordinal);
-            var secondIdx = text.IndexOf(second, StringComparison.Ordinal);
-            Check(firstIdx >= 0 && secondIdx >= 0 && firstIdx < secondIdx, name);
-        }
-
         private static byte[] H264AnnexBNal(byte type, params byte[] payload)
         {
             var nal = new byte[5 + payload.Length];

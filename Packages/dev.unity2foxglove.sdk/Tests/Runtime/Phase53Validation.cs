@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.Tests
                     (int)FoxRunPolicy.FixedRate, 0f)
             });
 
-            var body = ExtractMethodBody(emitted, "FoxRun_Publish_event");
+            var body = PhaseValidationSourceHelpers.SourceMethod(emitted, "FoxRun_Publish_event");
             Check(body.Contains("FoxgloveLogHub.Trigger(this, 1)") && body.Contains("FoxgloveLogHub.Trigger(this, 2)"),
                 "53B-7: same member trigger method calls every trigger topic index after ordinal topic ordering");
             Check(!body.Contains("FoxgloveLogHub.Trigger(this, 0)"),
@@ -135,31 +135,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyTriggerApiSourceContract()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var trigger = ExtractMethodBody(source, "public static bool Trigger(");
+            var trigger = PhaseValidationSourceHelpers.SourceMethod(source, "Trigger");
             // 53D-1 and 53D-3..53D-5 source checks migrated to FoxRunInboundHubAndPublishingContractsTests.
             Check(!trigger.Contains("StartServer", StringComparison.Ordinal)
                   && !trigger.Contains("Start(", StringComparison.Ordinal),
                 "53D-6: trigger API does not start or create manager lifecycle");
-        }
-
-        private static string ExtractMethodBody(string source, string methodName)
-        {
-            var start = source.IndexOf(methodName, StringComparison.Ordinal);
-            if (start < 0) return "";
-            var brace = source.IndexOf('{', start);
-            if (brace < 0) return "";
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{') depth++;
-                if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(brace, i - brace + 1);
-                }
-            }
-            return "";
         }
 
         private static string ReadRepoText(string relativePath)
