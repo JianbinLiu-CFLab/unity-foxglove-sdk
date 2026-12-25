@@ -37,7 +37,7 @@ Expected pass signals:
 
 ### Inspector Preflight
 
-1. Select a default `RerunManager` and confirm the Preflight section shows no blocking setup errors.
+1. Select a default `RerunManager` and confirm Preflight is a single line without problems.
 2. Set Recording Directory to a folder under `Packages/dev.unity2foxglove.rerun` and confirm the warning about the package folder appears.
 3. Click the reset button and confirm Recording Directory is empty and Recording Prefix is `unity_recording`.
 4. Set Output Mode to `FileAndLive`, enter an invalid Live Endpoint or a non-loopback plaintext `rerun+http://` endpoint, and confirm an endpoint warning appears.
@@ -48,9 +48,19 @@ Expected pass signals:
 9. Add exactly one `RerunManager` and confirm the publisher offers Assign Found Manager.
 10. Add a second `RerunManager`, clear the publisher Manager field, and confirm the Inspector asks for explicit assignment instead of guessing.
 11. Set a heavy publisher such as Camera Image, Point Cloud, or Laser Scan to Publish Rate Hz `0` and confirm the every-frame warning appears.
-12. During Play Mode, confirm `RerunManager` Transport Health displays `Queued Bytes` and `Write Timeouts`, and `RerunInteractiveControlBridge` exposes explicit Start/Open/Copy actions without logging the session token.
+12. During Play Mode, confirm the Diagnostics section of `RerunManager` shows `Queued Bytes` and `Write Timeouts`, and `RerunInteractiveControlBridge` exposes explicit Start/Open/Copy actions without logging the session token.
 
 Expected result: Preflight warnings are specific, repair buttons only change fields when clicked, and Unity Undo can revert the repair.
+
+### Manager Inspector With The Mouse Only
+
+1. Add `RerunManager` to an empty scene and confirm Status Summary shows Recording `Off` and Live `Off`.
+2. With Output Mode `File Only`, confirm Open Rerun Viewer is disabled and the reason is shown.
+3. Set Output Mode to `File And Live`, click Open Rerun Viewer and confirm one Viewer opens while Unity stays responsive.
+4. Enter Play Mode and confirm Recording `Recording`, Live `Connected` and data in the same Viewer.
+5. Click Stop, then Start, and confirm a second file and still one Viewer.
+6. Click Open Folder and confirm the last recording is selected.
+7. Leave Play Mode, set Viewer Executable Path to a missing file, click Open Rerun Viewer and confirm the reason is shown.
 
 ### Basic RRD File Smoke
 

@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `Default Publish Rate Hz` on `RerunManager` and `Publish Rate Source` on
   publishers. New publishers follow the Manager.
 - `Reconnect` on `RerunManager`, `LastError` and `GetRecordingDiagnostics()`.
+- The `RerunManager` Inspector is grouped like the `FoxgloveManager` Inspector. It starts
+  with the state of the recording and explains problems. **Open Rerun Viewer** and
+  **Open Folder** work with the mouse only.
 - `log_tick` and `source_time` timelines. Rows logged in the same frame share
   their `source_time`.
 - Optional LZ4 compression for `.rrd` file Arrow payloads through `RerunManager.RecordingCompression`.

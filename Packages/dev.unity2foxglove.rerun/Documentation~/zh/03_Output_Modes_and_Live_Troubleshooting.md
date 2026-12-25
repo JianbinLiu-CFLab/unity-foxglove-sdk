@@ -13,7 +13,7 @@
 1. 安装 `YetAnotherHttpHandler`，见前置条件。
 2. 将 `Output Mode` 设为 `File And Live`。
 3. 启用 `Auto Launch Viewer`，或手动启动 `rerun`。
-4. 进入 Play Mode，`RerunManager` Inspector 中的 `Live State` 变为 `Connected`。
+4. 进入 Play Mode，`RerunManager` Inspector 的 Status Summary 中，`Live` 变为 `Connected`。没有连上时，原因也显示在这里。
 
 开始录制时不会等待文件或 Viewer：两者都在后台打开，期间写入的数据先进入队列。停止时会等文件写完，最多 3 秒。
 
@@ -21,25 +21,20 @@
 
 启用 `Auto Launch Viewer` 后，第一次开始录制会在本机空闲端口打开一个 Rerun Viewer。停止录制后它保持打开，下次开始时继续使用。不需要时直接关闭窗口，下次开始会在同一端口重新打开。
 
+`RerunManager` Inspector 中的 **Open Rerun Viewer** 按钮不用录制也能打开同一个 Viewer，例如在进入 Play Mode 之前。
+
 - `Allow Attach To Existing Viewer`：先连接你自己在 `Live Endpoint` 上打开的 Viewer；没有时在该地址的端口上打开一个。
 - 关闭 `Auto Launch Viewer`，或地址在另一台电脑上：不启动任何程序，每隔 `Reconnect Delay Ms` 重试一次，直到 Viewer 响应。
 - 关闭 `Reconnect`：第一次连接失败或断开后，本次录制不再有实时输出。
 
-## Transport Health
+## 诊断
 
-Play Mode 中，`RerunManager` Inspector 会显示只读的 Transport Health：
+Play Mode 中，`RerunManager` Inspector 的 **Diagnostics** 分区显示两个输出的数据：
 
-- `Live State`
-- `Supported`
-- `Running`
-- `Queue Depth`
-- `Dropped`
-- `Reconnects`
-- `Sent StoreInfo`
-- `Sent Data`
-- `Last Error`
+- RRD File：`Queued Messages`、`Queued Bytes`、`Written`、`Dropped`、`Last Error`
+- Live Connection：`Live State`、`Queued Messages`、`Queued Bytes`、`Sent`、`Dropped`、`Reconnects`、`Write Timeouts`、`Last Error`
 
-同样的数据也可以通过 `RerunManager.GetTransportStatsSnapshot()` 读取。这些计数仅用于诊断，不改变 `FileAndLive` 的 file-first 行为。
+同样的数据也可以通过 `RerunManager.GetRecordingDiagnostics()` 和 `RerunManager.GetTransportStatsSnapshot()` 读取。这些计数仅用于诊断，不改变 `FileAndLive` 的 file-first 行为。
 
 ## RRD 验证
 
