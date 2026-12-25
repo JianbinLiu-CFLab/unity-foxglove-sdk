@@ -86,33 +86,34 @@ namespace Unity.RerunSDK.Core
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Escapes a name like the official library: letters and digits of every language stay as they are.
+        /// </summary>
         private static string EscapePart(string part)
         {
-            // Characters that don't need escaping in Rerun entity paths
             var sb = new StringBuilder(part.Length);
-            foreach (char c in part)
+            for (var i = 0; i < part.Length; i++)
             {
-                if ((c >= 'a' && c <= 'z') ||
-                    (c >= 'A' && c <= 'Z') ||
-                    (c >= '0' && c <= '9') ||
-                    c == '_' || c == '-' || c == '.')
+                var c = part[i];
+                if (char.IsSurrogatePair(part, i))
                 {
-                    sb.Append(c);
+                    if (char.IsLetterOrDigit(part, i)) sb.Append(part, i, 2);
+                    else AppendCodePoint(sb, char.ConvertToUtf32(part, i));
+                    i++;
                 }
-                else if (c == '/')
-                {
-                    throw new ArgumentException(
-                        $"Entity path part contains '/' separator: '{part}'");
-                }
-                else
-                {
-                    // Non-ASCII or special -> escape
-                    sb.Append('\\');
-                    sb.Append((int)c);
-                }
+                else if (char.IsLetterOrDigit(c) || c == '_' || c == '-' || c == '.') sb.Append(c);
+                else if (c == '\n') sb.Append("\\n");
+                else if (c == '\r') sb.Append("\\r");
+                else if (c == '\t') sb.Append("\\t");
+                else if (c >= ' ' && c <= '~') sb.Append('\\').Append(c);
+                else AppendCodePoint(sb, char.IsSurrogate(c) ? 0xFFFD : c);
             }
             return sb.ToString();
         }
+
+        private static void AppendCodePoint(StringBuilder path, int codePoint)
+            => path.Append("\\u{").Append(codePoint.ToString("X4")).Append('}');
+
         /// <summary>
         /// Handles the Equals workflow for this component.
         /// </summary>

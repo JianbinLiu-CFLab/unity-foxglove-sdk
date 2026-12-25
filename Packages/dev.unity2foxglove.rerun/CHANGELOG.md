@@ -80,6 +80,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - Recordings of IL2CPP builds stopped after the first row, without an error. The Editor was
   not affected.
+- Object names with spaces, punctuation or letters outside of English appeared as numbers in the
+  Viewer. `Demo Points` was `Demo32Points`. Their entity paths change in new recordings.
 
 ## 0.4.0 - 2026-05-17
 
