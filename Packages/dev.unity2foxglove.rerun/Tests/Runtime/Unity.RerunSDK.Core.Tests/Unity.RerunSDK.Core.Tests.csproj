@@ -30,6 +30,7 @@
     <Compile Include="../../../Runtime/Core/RerunTimeline.cs" Link="Core/RerunTimeline.cs" />
     <Compile Include="../../../Runtime/Core/RerunTimelineEntry.cs" Link="Core/RerunTimelineEntry.cs" />
     <Compile Include="../../../Runtime/Core/RerunTimelineClock.cs" Link="Core/RerunTimelineClock.cs" />
+    <Compile Include="../../../Runtime/Core/RerunRecordingPath.cs" Link="Core/RerunRecordingPath.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSessionOptions.cs" Link="Core/RerunOutputSessionOptions.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputDiagnostics.cs" Link="Core/RerunOutputDiagnostics.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.cs" Link="Core/RerunOutputSession.cs" />
