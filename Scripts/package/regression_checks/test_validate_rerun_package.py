@@ -1,4 +1,4 @@
-"""Regression tests for the optional Rerun package release validator."""
+"""Regression tests for the standalone Rerun package release validator."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 VALIDATOR_PATH = ROOT / "Scripts/package/validate_rerun_package.py"
@@ -23,72 +24,124 @@ def load_validator():
     return module
 
 
+def write_json(path: Path, value: object) -> None:
+    """Write one JSON fixture and create its parent directories."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value), encoding="utf-8")
+
+
 class ValidateRerunPackageTests(unittest.TestCase):
-    """Keep the optional package release contract fail-closed."""
+    """Keep the standalone package release contract fail-closed."""
 
     def test_current_package_passes_all_release_checks(self) -> None:
-        """The checked-in adapter package satisfies its release boundary."""
+        """The checked-in package satisfies its release boundary."""
         validator = load_validator()
-        self.assertTrue(all(ok for _name, ok, _detail in validator.validate()))
+        self.assertEqual([], [(name, detail) for name, ok, detail in validator.validate() if not ok])
 
     def test_manifest_dependency_drift_is_rejected(self) -> None:
-        """A tested dependency pin cannot silently change."""
+        """The package cannot depend on the Foxglove SDK again."""
         validator = load_validator()
-        original = validator.PACKAGE
-        with tempfile.TemporaryDirectory() as temporary:
-            package = Path(temporary) / "dev.unity2foxglove.rerun"
-            package.mkdir()
-            (package / "package.json").write_text(
-                '{"name":"dev.unity2foxglove.rerun","version":"0.1.0",'
-                '"license":"Apache-2.0","dependencies":{"dev.unity2foxglove.sdk":"1.9.7",'
-                '"dev.unity2rerun.sdk":"0.4.1"},"samples":[]}',
-                encoding="utf-8",
-            )
-            validator.PACKAGE = package
-            results: list[tuple[str, bool, str]] = []
-            manifest = validator._load_manifest(results)
-            validator._check_dependencies(results, manifest)
-        validator.PACKAGE = original
-        self.assertFalse(results[-1][1])
+        for dependencies, accepted in (
+            ({"com.unity.collections": "2.5.7"}, True),
+            ({"com.unity.collections": "2.5.7", "dev.unity2foxglove.sdk": "1.0.0"}, False),
+            ({}, False),
+        ):
+            with self.subTest(dependencies=dependencies):
+                results: list[tuple[str, bool, str]] = []
+                validator._check_dependencies(results, {"dependencies": dependencies})
+                self.assertEqual(accepted, results[-1][1])
 
     def test_missing_sample_sidecar_is_rejected(self) -> None:
         """A Unity sample asset without its meta sidecar is a release failure."""
         validator = load_validator()
-        original = validator.PACKAGE
         with tempfile.TemporaryDirectory() as temporary:
             package = Path(temporary) / "dev.unity2foxglove.rerun"
-            sample = package / "Samples~" / "MultiEndpointTelemetry"
+            sample = package / "Samples~" / "BasicRrdRecording"
             sample.mkdir(parents=True)
             (sample / "Probe.cs").write_text("class Probe {}", encoding="utf-8")
-            validator.PACKAGE = package
             results: list[tuple[str, bool, str]] = []
-            validator._check_meta_files(results)
-        validator.PACKAGE = original
+            with mock.patch.object(validator, "PACKAGE", package):
+                validator._check_meta_files(results)
         self.assertFalse(results[-1][1])
         self.assertIn("Probe.cs", results[-1][2])
 
-    def test_public_rerun_revision_must_match_dependency_lock(self) -> None:
-        """Public installation references cannot drift from the checked lock."""
+    def test_missing_exclusivity_guard_is_rejected(self) -> None:
+        """Both the compile guard and the composer conflict must name the Foxglove SDK."""
         validator = load_validator()
-        original_package = validator.PACKAGE
-        original_lock = validator.LOCK_PATH
+        define = {"name": "dev.unity2foxglove.sdk", "expression": "", "define": "UNITY2FOXGLOVE_SDK_INSTALLED"}
+        conflicts = ["dev.unity2foxglove.sdk"]
+        for version_defines, declared, accepted in (
+            ([define], conflicts, True),
+            ([], conflicts, False),
+            ([{**define, "expression": "[2.0,3.0)"}], conflicts, False),
+            ([define], [], False),
+        ):
+            with self.subTest(version_defines=version_defines, declared=declared), \
+                    tempfile.TemporaryDirectory() as temporary:
+                package = Path(temporary) / "dev.unity2foxglove.rerun"
+                write_json(package / "Runtime/Unity.RerunSDK.asmdef", {"versionDefines": version_defines})
+                results: list[tuple[str, bool, str]] = []
+                with mock.patch.object(validator, "PACKAGE", package):
+                    validator._check_exclusivity(results, {"unity2foxgloveConflicts": declared})
+                self.assertEqual(accepted, results[-1][1])
+
+    def test_stale_source_generator_is_rejected_until_updated(self) -> None:
+        """Unity loads the checked-in DLL, so it must equal a fresh build of its sources."""
+        validator = load_validator()
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            package = root / "dev.unity2foxglove.rerun"
-            package.mkdir()
-            (package / "README.md").write_text(
-                "https://github.com/JianbinLiu-CFLab/unity-rerun-sdk.git?path=/Packages/dev.unity2rerun.sdk#deadbeef",
-                encoding="utf-8")
-            (package / "THIRD_PARTY_NOTICES.md").write_text("Unity2Rerun SDK", encoding="utf-8")
-            lock = root / "lock.json"
-            lock.write_text(json.dumps({"rerun_repository": {"commit": "0123456789abcdef0123456789abcdef01234567"}}), encoding="utf-8")
-            validator.PACKAGE = package
-            validator.LOCK_PATH = lock
-            results: list[tuple[str, bool, str]] = []
-            validator._check_dependency_revision(results)
-        validator.PACKAGE = original_package
-        validator.LOCK_PATH = original_lock
-        self.assertFalse(results[-1][1])
+            checked_in = Path(temporary) / "RerunLogSourceGenerator.dll"
+            checked_in.write_bytes(b"old")
+
+            def build(command: list[str], **_options: object) -> None:
+                """Write the fresh generator where the real build would."""
+                (Path(command[command.index("-o") + 1]) / checked_in.name).write_bytes(b"new")
+
+            with mock.patch.object(validator, "GENERATOR", checked_in), \
+                    mock.patch.object(validator.subprocess, "run", side_effect=build), \
+                    mock.patch("builtins.print"):
+                self.assertEqual(1, validator.main(["--generator", "check"]))
+                self.assertEqual(b"old", checked_in.read_bytes())
+                self.assertEqual(0, validator.main(["--generator", "update"]))
+                self.assertEqual(b"new", checked_in.read_bytes())
+                self.assertEqual(0, validator.main(["--generator", "check"]))
+
+    def test_cross_references_are_reported(self) -> None:
+        """References in either direction are found by name, GUID, and package dependency."""
+        validator = load_validator()
+        with tempfile.TemporaryDirectory() as temporary:
+            packages = Path(temporary)
+            rerun = packages / "dev.unity2foxglove.rerun"
+            sdk = packages / "dev.unity2foxglove.sdk"
+            bridge = packages / "dev.unity2foxglove.ros2bridge"
+            write_json(rerun / "package.json", {
+                "dependencies": {"com.unity.collections": "2.5.7"},
+                "unity2foxgloveConflicts": ["dev.unity2foxglove.sdk"],
+            })
+            write_json(rerun / "Runtime/Unity.RerunSDK.asmdef", {
+                "name": "Unity.RerunSDK", "references": ["Google.Protobuf"],
+                "versionDefines": [{"name": "dev.unity2foxglove.sdk", "expression": "", "define": "X"}],
+            })
+            (rerun / "Runtime/Unity.RerunSDK.asmdef.meta").write_text(
+                "fileFormatVersion: 2\nguid: 0123456789abcdef0123456789abcdef\n", encoding="utf-8")
+            write_json(rerun / "Editor/Unity.RerunSDK.Editor.asmdef", {
+                "name": "Unity.RerunSDK.Editor", "references": ["Unity.RerunSDK"]})
+            write_json(sdk / "package.json", {"dependencies": {}})
+            write_json(sdk / "Runtime/Unity.FoxgloveSDK.asmdef", {"name": "Unity.FoxgloveSDK", "references": []})
+            write_json(bridge / "package.json", {"dependencies": {"dev.unity2foxglove.sdk": "1.0.0"}})
+            self.assertEqual([], validator.find_cross_references(packages))
+
+            write_json(rerun / "Editor/Unity.RerunSDK.Editor.asmdef", {
+                "name": "Unity.RerunSDK.Editor", "references": ["Unity.RerunSDK", "Unity.FoxgloveSDK"]})
+            write_json(sdk / "Runtime/Unity.FoxgloveSDK.asmdef", {
+                "name": "Unity.FoxgloveSDK", "references": ["GUID:0123456789ABCDEF0123456789abcdef"]})
+            write_json(sdk / "Tests/Rerun.asmref", {"reference": "Unity.RerunSDK"})
+            write_json(bridge / "package.json", {"dependencies": {"dev.unity2foxglove.rerun": "0.4.0"}})
+            self.assertEqual([
+                "dev.unity2foxglove.rerun/Editor/Unity.RerunSDK.Editor.asmdef -> Unity.FoxgloveSDK",
+                "dev.unity2foxglove.ros2bridge/package.json -> dev.unity2foxglove.rerun",
+                "dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef -> Unity.RerunSDK",
+                "dev.unity2foxglove.sdk/Tests/Rerun.asmref -> Unity.RerunSDK",
+            ], validator.find_cross_references(packages))
 
 
 if __name__ == "__main__":

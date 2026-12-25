@@ -1,124 +1,56 @@
 # Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Scaffold one isolated temporary Unity project per Rerun integration mode."""
+"""Scaffold one isolated Unity project that contains a single product."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import re
 import shutil
 
-from .common import REPO_ROOT, STANDARD_UNITY_MODULES, write_json
-from .editmode_tests import write_integration_tests
-from .foxrun_generation import generate_foxrun_sources
-from .il2cpp_builder import write_il2cpp_builder
+from .common import (
+    LIVE_TRANSPORT_PACKAGES,
+    LIVE_TRANSPORT_REGISTRY,
+    REPO_ROOT,
+    RERUN_PACKAGE,
+    STANDARD_UNITY_PACKAGES,
+    write_json,
+)
 
-_CAPTURE_PROBES = ("RerunCaptureProbe.cs", "RerunExplicitProbe.cs")
 
-
-def write_project_settings(source: Path, destination: Path, defines: tuple[str, ...]) -> None:
-    """Rewrite scriptingDefineSymbols in ProjectSettings.asset for one validation mode."""
-    text = source.read_text(encoding="utf-8")
-    pattern = re.compile(r"(?m)^  scriptingDefineSymbols:(?: \{\})?\r?\n(?:    .*\r?\n)*")
-    if defines:
-        value = ";".join(defines)
-        replacement = f"  scriptingDefineSymbols:\n    Standalone: {value}\n"
-    else:
-        replacement = "  scriptingDefineSymbols: {}\n"
-    text, count = pattern.subn(replacement, text, count=1)
+def write_project_settings(source: Path, destination: Path) -> None:
+    """Copy ProjectSettings.asset without the host project's scripting defines."""
+    text, count = re.subn(
+        r"(?m)^  scriptingDefineSymbols:(?: \{\})?\r?\n(?:    .*\r?\n)*",
+        "  scriptingDefineSymbols: {}\n",
+        source.read_text(encoding="utf-8"),
+        count=1,
+    )
     if count != 1:
         raise RuntimeError("ProjectSettings.asset has no scriptingDefineSymbols block")
-    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(text, encoding="utf-8")
 
 
-def write_capture_probes(project: Path, adapter_package: Path) -> Path:
-    """Move the adapter's FoxRun capture probes into a project assembly the generator can target."""
-    probe_root = project / "Assets" / "CaptureProbes"
-    probe_root.mkdir(parents=True, exist_ok=True)
-    runtime_tests = adapter_package / "Tests" / "Runtime"
-    for name in _CAPTURE_PROBES:
-        shutil.copy2(runtime_tests / name, probe_root / name)
-    write_json(
-        probe_root / "RerunCaptureProbes.asmdef",
-        {
-            "name": "RerunCaptureProbes",
-            "references": ["Unity.FoxgloveSDK", "Unity.FoxgloveSDK.Rerun", "Unity.RerunSDK"],
-            "autoReferenced": False,
-        },
-    )
-    tests_asmdef = runtime_tests / "Unity.FoxgloveSDK.Rerun.Tests.asmdef"
-    tests = json.loads(tests_asmdef.read_text(encoding="utf-8"))
-    tests["references"] = [*tests.get("references", []), "RerunCaptureProbes"]
-    write_json(tests_asmdef, tests)
-    for name in _CAPTURE_PROBES:
-        (runtime_tests / name).unlink()
-    return probe_root
-
-
-def manifest_path(project: Path) -> Path:
-    """Return the UPM manifest.json path for a temporary Unity validation project."""
-    return project / "Packages" / "manifest.json"
-
-
-def enable_sensor_bridge(project: Path) -> None:
-    """Include the optional Bridge only for the final sensor PlayMode run."""
-    bridge = "dev.unity2foxglove.ros2bridge"
-    path = manifest_path(project)
-    manifest = json.loads(path.read_text(encoding="utf-8"))
-    manifest["dependencies"][bridge] = "file:" + (REPO_ROOT / "Packages" / bridge).resolve().as_posix()
-    tests = project / "PackageSources" / "dev.unity2foxglove.rerun" / "Tests" / "PlayMode"
-    asmdef = tests / "Unity.FoxgloveSDK.Rerun.PlayModeTests.asmdef"
-    assembly = json.loads(asmdef.read_text(encoding="utf-8"))
-    assembly["references"].extend(["Unity2Foxglove.Ros2Bridge", "Unity2Foxglove.Ros2Bridge.Generated"])
-    assembly["versionDefines"].append({
-        "name": bridge, "expression": "", "define": "RERUN_SENSOR_BRIDGE_TEST",
-    })
-    write_json(asmdef, assembly)
-    write_json(path, manifest)
-
-
-def create_project(
-    unity: Path,
-    project: Path,
-    rerun_sdk: Path,
-    mode: str,
-    include_sdk: bool,
-    include_rerun: bool,
-    include_adapter: bool,
-    defines: tuple[str, ...],
-) -> None:
-    """Create a fresh isolated Unity project configured for one validation mode."""
-    if project.exists():
-        shutil.rmtree(project)
-    project.mkdir(parents=True)
-    (project / "Assets").mkdir()
+def create_project(project: Path, package: str, live_transport: bool = False) -> None:
+    """Create a Unity project that installs one product from this repository and imports its Rerun samples."""
+    if project.exists() and any(project.iterdir()):
+        raise RuntimeError(f"Project folder is not empty: {project}")
     settings = project / "ProjectSettings"
-    settings.mkdir()
+    settings.mkdir(parents=True)
+    (project / "Assets").mkdir()
     source_settings = REPO_ROOT / "Unity2Foxglove" / "ProjectSettings"
     shutil.copy2(source_settings / "ProjectVersion.txt", settings / "ProjectVersion.txt")
-    shutil.copy2(source_settings / "ProjectSettings.asset", settings / "ProjectSettings.asset")
-    write_project_settings(settings / "ProjectSettings.asset", settings / "ProjectSettings.asset", defines)
-    write_il2cpp_builder(project, mode)
-    write_integration_tests(project, mode)
-
-    packages = dict(STANDARD_UNITY_MODULES)
-    if include_sdk:
-        packages["dev.unity2foxglove.sdk"] = "file:" + (REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk").resolve().as_posix()
-    if include_rerun:
-        packages["dev.unity2rerun.sdk"] = "file:" + (rerun_sdk / "Packages" / "dev.unity2rerun.sdk").resolve().as_posix()
-    if include_adapter:
-        adapter_package = project / "PackageSources" / "dev.unity2foxglove.rerun"
-        shutil.copytree(REPO_ROOT / "Packages" / "dev.unity2foxglove.rerun", adapter_package)
-        packages["dev.unity2foxglove.rerun"] = "file:" + adapter_package.resolve().as_posix()
-        if mode == "combined-positive":
-            probe_root = write_capture_probes(project, adapter_package)
-            generate_foxrun_sources(unity, project, probe_root)
-    manifest: dict[str, object] = {"dependencies": packages}
-    if mode == "rerun-only":
-        manifest["testables"] = ["dev.unity2rerun.sdk"]
-    elif mode == "combined-positive":
-        manifest["testables"] = ["dev.unity2foxglove.rerun"]
-    write_json(manifest_path(project), manifest)
+    write_project_settings(source_settings / "ProjectSettings.asset", settings / "ProjectSettings.asset")
+    source = REPO_ROOT / "Packages" / package
+    manifest: dict[str, object] = {"dependencies": {
+        **STANDARD_UNITY_PACKAGES,
+        **(LIVE_TRANSPORT_PACKAGES if live_transport else {}),
+        package: "file:" + source.resolve().as_posix(),
+    }}
+    if live_transport:
+        manifest["scopedRegistries"] = [LIVE_TRANSPORT_REGISTRY]
+    if package == RERUN_PACKAGE:
+        shutil.copytree(source / "Samples~", project / "Assets" / "Samples" / "Rerun")
+        manifest["testables"] = [package]
+    write_json(project / "Packages" / "manifest.json", manifest)

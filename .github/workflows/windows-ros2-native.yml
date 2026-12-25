@@ -181,40 +181,6 @@ jobs:
         shell: pwsh
         run: python -I -B Scripts/validation/source_text_inventory_behavior.py windows-ros2-native build/TestResults/WindowsRos2Native/unit-tests-windows-native.trx
 
-      - name: Read pinned Rerun revision
-        id: rerun-pin
-        shell: pwsh
-        run: |
-          $lock = Get-Content -Raw Scripts/release/regression_checks/test_release_tooling/rerun_dependency_lock.json | ConvertFrom-Json
-          $revision = $lock.rerun_repository.commit
-          if ($revision -cnotmatch '^[a-f0-9]{40}$') { throw 'Missing Rerun revision.' }
-          "revision=$revision" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-
-      - name: Checkout pinned Unity2Rerun for native ingress
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: JianbinLiu-CFLab/unity-rerun-sdk
-          ref: ${{ steps.rerun-pin.outputs.revision }}
-          path: build/external/unity-rerun-sdk
-          persist-credentials: false
-
-      - name: Record and verify local Jazzy sensor traffic without WebSocket
-        shell: pwsh
-        env:
-          ROS_LOCALHOST_ONLY: '1'
-          ROS_DOMAIN_ID: '97'
-        run: |
-          $results = Join-Path $env:GITHUB_WORKSPACE 'build/TestResults/WindowsRos2Native/Ingress'
-          $env:ROS2_INGRESS_RESULTS = (New-Item -ItemType Directory -Force -Path $results).FullName
-          $env:ROS_LOG_DIR = Join-Path $env:TEMP 'ros-logs'
-          dotnet test Packages/dev.unity2foxglove.rerun/Tests/Unit/Unity.FoxgloveSDK.Rerun.UnitTests.csproj -p:IncludeRos2ForUnityNative=true --filter FullyQualifiedName~RerunNativeIngressTests --logger 'trx;LogFileName=ingress.trx' --results-directory $results -- RunConfiguration.TreatNoTestsAsError=true
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $recordings = @(Get-ChildItem -LiteralPath $results -Filter '*.rrd' -File)
-          if ($recordings.Count -ne 1) { throw 'Expected one Native ingress recording.' }
-          python -m pip install --disable-pip-version-check --no-input rerun-sdk==0.31.4
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          rerun rrd verify $recordings[0].FullName
-
       - name: Upload Windows ROS2 Native test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

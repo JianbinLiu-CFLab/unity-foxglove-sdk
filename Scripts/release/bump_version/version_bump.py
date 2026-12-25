@@ -148,24 +148,6 @@ class VersionBump:
                 f"update optional package SDK dependency to {self.version}",
             )
 
-    def update_optional_package_readmes(self) -> None:
-        """Update optional package README examples that pin the core SDK version."""
-        for relative in SDK_DEPENDENT_PACKAGE_READMES:
-            path = self.root / relative
-            text = self.read(path)
-            text = self.sub_exactly_once(
-                path,
-                text,
-                r'("dev\.unity2foxglove\.sdk"\s*:\s*")(\d+\.\d+\.\d+)(")',
-                rf"\g<1>{self.version}\g<3>",
-                "optional package README SDK dependency version",
-            )
-            self.write_if_changed(
-                path,
-                text,
-                f"update optional package README SDK dependency to {self.version}",
-            )
-
     def update_phase16_assertions(self) -> None:
         """Update release metadata assertions used by the runtime package validator."""
         adapter_pattern = r'(\\\"dev\.unity2foxglove\.sdk\\\": \\\")([0-9]+\.[0-9]+\.[0-9]+)(\\\")'
@@ -265,11 +247,9 @@ class VersionBump:
         paths = (
             self.root / "Scripts/package/validate_unity_package/package_contracts.py",
             self.root / "Scripts/package/validate_phase186_package_matrix.py",
-            self.root / "Scripts/package/validate_rerun_package.py",
             self.root / "Scripts/package/regression_checks/test_validate_unity_package/package_structure_tests.py",
             self.root / "Scripts/package/regression_checks/test_validate_phase186_package_matrix/package_manifest_tests.py",
             self.root / "Scripts/package/regression_checks/test_validate_phase186_package_matrix/cross_package_boundary_tests.py",
-            self.root / "Scripts/package/regression_checks/test_validate_rerun_package.py",
         )
         pattern = re.compile(rf"(?<![0-9.]){re.escape(old_version)}(?![0-9.])")
         for path in paths:
@@ -564,7 +544,6 @@ class VersionBump:
             self.update_imported_sample_paths(old_version)
             self.update_readme(old_version)
             self.update_package_readme(old_version)
-            self.update_optional_package_readmes()
             self.update_citation()
             self.update_changelog()
             if old_version != self.version:

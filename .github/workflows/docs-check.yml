@@ -23,8 +23,8 @@ on:
       - "Packages/dev.unity2foxglove.sdk/Documentation~/zh/**"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/deu/**"
       - "Packages/dev.unity2foxglove.sdk/Samples~/**/README.md"
-      - "Packages/dev.unity2foxglove.rerun/Documentation~/en/**"
-      - "Packages/dev.unity2foxglove.rerun/Samples~/MultiEndpointTelemetry/README.md"
+      - "Packages/dev.unity2foxglove.rerun/Documentation~/**"
+      - "Packages/dev.unity2foxglove.rerun/Samples~/**/README.md"
       - "Unity2Foxglove/README.md"
       - "Unity2Foxglove/Docs/**"
       - "Tools/foxglove-extensions/foxrun-publish-panel/README.md"
@@ -52,8 +52,8 @@ on:
       - "Packages/dev.unity2foxglove.sdk/Documentation~/zh/**"
       - "Packages/dev.unity2foxglove.sdk/Documentation~/deu/**"
       - "Packages/dev.unity2foxglove.sdk/Samples~/**/README.md"
-      - "Packages/dev.unity2foxglove.rerun/Documentation~/en/**"
-      - "Packages/dev.unity2foxglove.rerun/Samples~/MultiEndpointTelemetry/README.md"
+      - "Packages/dev.unity2foxglove.rerun/Documentation~/**"
+      - "Packages/dev.unity2foxglove.rerun/Samples~/**/README.md"
       - "Unity2Foxglove/README.md"
       - "Unity2Foxglove/Docs/**"
       - "Tools/foxglove-extensions/foxrun-publish-panel/README.md"
@@ -91,8 +91,8 @@ jobs:
             "Packages/dev.unity2foxglove.sdk/Documentation~/zh"
             "Packages/dev.unity2foxglove.sdk/Documentation~/deu"
             "Packages/dev.unity2foxglove.sdk/Samples~"
-            "Packages/dev.unity2foxglove.rerun/Documentation~/en"
-            "Packages/dev.unity2foxglove.rerun/Samples~/MultiEndpointTelemetry"
+            "Packages/dev.unity2foxglove.rerun/Documentation~"
+            "Packages/dev.unity2foxglove.rerun/Samples~"
             "Unity2Foxglove/README.md"
             "Unity2Foxglove/Docs"
           )
@@ -144,8 +144,8 @@ jobs:
               Path("Packages/dev.unity2foxglove.sdk/Documentation~/zh"),
               Path("Packages/dev.unity2foxglove.sdk/Documentation~/deu"),
               Path("Packages/dev.unity2foxglove.sdk/Samples~"),
-              Path("Packages/dev.unity2foxglove.rerun/Documentation~/en"),
-              Path("Packages/dev.unity2foxglove.rerun/Samples~/MultiEndpointTelemetry"),
+              Path("Packages/dev.unity2foxglove.rerun/Documentation~"),
+              Path("Packages/dev.unity2foxglove.rerun/Samples~"),
               Path("Unity2Foxglove/README.md"),
               Path("Unity2Foxglove/Docs"),
               Path("Scripts"),
