@@ -436,7 +436,12 @@ void BridgeSessionProtocol::bind_v2_identity(u2r2::SessionIdentity identity)
 u2r2::Message BridgeSessionProtocol::parse_v2_request(
   const std::vector<uint8_t> & wire_bytes) const
 {
-  const auto frame = u2r2::decode_frame(wire_bytes, impl_->limits);
+  return parse_v2_request(u2r2::decode_frame(wire_bytes, impl_->limits));
+}
+
+u2r2::Message BridgeSessionProtocol::parse_v2_request(
+  const u2r2::Frame & frame) const
+{
   return impl_->parse_active_v2_request(frame);
 }
 
@@ -505,7 +510,7 @@ void BridgeSessionProtocol::require_publisher_ready(
 }
 
 u2r2::ReplayDecision BridgeSessionProtocol::execute_replayable(
-  const std::vector<uint8_t> & request_wire,
+  const u2r2::Frame & request_frame,
   const u2r2::Message & request,
   uint64_t maximum_response_bytes,
   const std::function<ReplayMutationResult()> & mutation)
@@ -513,16 +518,14 @@ u2r2::ReplayDecision BridgeSessionProtocol::execute_replayable(
   if (!mutation) {
     throw std::invalid_argument("replayable mutation callback is required");
   }
-  auto frame = u2r2::decode_frame(request_wire, impl_->limits);
-  const auto parsed = impl_->parse_active_v2_request(frame);
+  const auto parsed = impl_->parse_active_v2_request(request_frame);
   ValidateSameRequest(request, parsed);
-  auto canonical =
-    u2r2::encode_frame(frame.header, frame.payload, impl_->limits);
-  // The payload can be large, and the mutation needs only the caller's copy.
-  frame = {};
   auto admission = impl_->replay.admit(
     parsed.request_id,
-    std::move(canonical),
+    u2r2::encode_frame(
+      request_frame.header,
+      request_frame.payload,
+      impl_->limits),
     maximum_response_bytes,
     impl_->writer.scheduler());
   if (admission.decision() == u2r2::ReplayDecision::replay_cached) {

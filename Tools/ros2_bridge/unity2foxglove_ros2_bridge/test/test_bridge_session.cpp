@@ -694,7 +694,7 @@ TEST(BridgeV2Session, ReplayReservationOccursBeforeMutationAndDuplicatesDoNotMut
     {});
 
   const auto first = session.execute_replayable(
-    request_wire,
+    u2r2::decode_frame(request_wire),
     request,
     65552,
     [&]() {
@@ -708,7 +708,7 @@ TEST(BridgeV2Session, ReplayReservationOccursBeforeMutationAndDuplicatesDoNotMut
   first_write->release();
 
   const auto duplicate = session.execute_replayable(
-    request_wire,
+    u2r2::decode_frame(request_wire),
     request,
     65552,
     [&]() {
@@ -726,7 +726,7 @@ TEST(BridgeV2Session, ReplayReservationOccursBeforeMutationAndDuplicatesDoNotMut
   const auto conflicting = session.parse_v2_request(conflicting_wire);
   EXPECT_THROW(
     session.execute_replayable(
-      conflicting_wire,
+      u2r2::decode_frame(conflicting_wire),
       conflicting,
       65552,
       [&]() {
@@ -761,7 +761,7 @@ TEST(BridgeV2Session, PublishesOfTheMaximumSizeAreAcceptedAndReplayed)
       response_header["messageId"] = message_id;
       response_header["status"] = "ok";
       return session.execute_replayable(
-        wire,
+        u2r2::decode_frame(wire),
         session.parse_v2_request(wire),
         response_bytes,
         [&]() {
@@ -818,7 +818,7 @@ TEST(BridgeV2Session, ExhaustedControlCapacityPreventsMutation)
   std::size_t mutations = 0;
   try {
     (void)session.execute_replayable(
-      request_wire,
+      u2r2::decode_frame(request_wire),
       request,
       1,
       [&]() {

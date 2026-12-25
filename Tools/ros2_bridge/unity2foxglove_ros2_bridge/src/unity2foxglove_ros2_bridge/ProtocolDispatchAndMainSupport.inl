@@ -153,16 +153,15 @@ bool schedule_v2_protocol_error(
   return false;
 }
 
-BridgeFrame bridge_frame_from_v2_wire(
-  const std::vector<uint8_t> & wire,
-  u2r2::Operation operation,
-  const u2r2::ProtocolLimits & limits)
+// The payload can be large, so the caller moves it into the result when it publishes.
+BridgeFrame bridge_frame_from_v2_header(
+  const nlohmann::json & header,
+  u2r2::Operation operation)
 {
-  auto raw = raw_frame_from_wire(wire, limits);
+  RawFrame raw{header, {0}};
   if (operation == u2r2::Operation::PreparePublisher) {
     raw.header["logTimeNs"] = 0;
     raw.header["sequence"] = 0;
-    raw.payload = {0};
   }
   return parse_publish_frame(raw);
 }
@@ -381,7 +380,8 @@ void run_owned_v2_data_session(
       const auto wire =
         read_accounted_wire_frame(client_fd, protocol, context_ok);
       try {
-        const auto request = protocol.parse_v2_request(wire.bytes);
+        auto frame = u2r2::decode_frame(wire.bytes, protocol.limits());
+        const auto request = protocol.parse_v2_request(frame);
         if (request.operation == u2r2::Operation::RegisterSubscription) {
           (void)protocol.register_subscription(
             wire.bytes,
@@ -407,16 +407,18 @@ void run_owned_v2_data_session(
           request.operation == u2r2::Operation::PreparePublisher ||
           request.operation == u2r2::Operation::Publish)
         {
-          bridge_frame.emplace(bridge_frame_from_v2_wire(
-              wire.bytes,
-              request.operation,
-              protocol.limits()));
+          bridge_frame.emplace(bridge_frame_from_v2_header(
+              frame.header,
+              request.operation));
         }
         (void)protocol.execute_replayable(
-          wire.bytes,
+          frame,
           request,
           kControlResponseReservationBytes,
           [&]() {
+            if (request.operation == u2r2::Operation::Publish) {
+              bridge_frame->payload = std::move(frame.payload);
+            }
             return dispatch_owned_v2_request(
               request,
               bridge_frame ? &*bridge_frame : nullptr,

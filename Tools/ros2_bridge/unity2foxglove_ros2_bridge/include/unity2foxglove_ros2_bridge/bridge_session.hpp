@@ -70,6 +70,7 @@ public:
   void bind_v2_identity(u2r2::SessionIdentity identity);
   u2r2::Message parse_v2_request(
     const std::vector<uint8_t> & wire_bytes) const;
+  u2r2::Message parse_v2_request(const u2r2::Frame & frame) const;
 
   const std::string & session_id() const;
   uint64_t connection_generation() const;
@@ -80,8 +81,9 @@ public:
   void mark_publisher_ready(const u2r2::Message & preparation);
   void require_publisher_ready(const u2r2::Message & publish) const;
 
+  // The mutation may move the payload out of request_frame.
   u2r2::ReplayDecision execute_replayable(
-    const std::vector<uint8_t> & request_wire,
+    const u2r2::Frame & request_frame,
     const u2r2::Message & request,
     uint64_t maximum_response_bytes,
     const std::function<ReplayMutationResult()> & mutation);

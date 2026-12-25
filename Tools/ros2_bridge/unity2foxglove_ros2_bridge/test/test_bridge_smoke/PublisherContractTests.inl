@@ -546,3 +546,138 @@ TEST(
   }
   context->shutdown("phase184 bridge typesupport test complete");
 }
+
+// Counts blocks that can hold a whole message. Zero turns the counter off.
+std::atomic<size_t> large_block_size{0};
+std::atomic<int> large_blocks{0};
+
+void * operator new(size_t size)
+{
+  const auto large = large_block_size.load();
+  if (large != 0U && size >= large) {
+    ++large_blocks;
+  }
+  if (void * const block = std::malloc(size == 0U ? 1U : size)) {
+    return block;
+  }
+  throw std::bad_alloc();
+}
+
+void operator delete(void * block) noexcept {std::free(block);}
+void operator delete(void * block, size_t) noexcept {std::free(block);}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  OwnedV2PublishKeepsLargePayloadIntactWithFewCopies)
+{
+  const auto sockets = MakeConnectedSocketPair();
+  ASSERT_NE(kInvalidSocket, sockets[0]);
+  ASSERT_NE(kInvalidSocket, sockets[1]);
+  ScopedFd client_socket(sockets[0]);
+  ScopedFd server_socket(sockets[1]);
+  configure_client_timeouts(client_socket.get());
+  configure_client_timeouts(server_socket.get());
+
+  std::vector<uint8_t> payload(4U * 1024U * 1024U);
+  for (size_t index = 4U; index < payload.size(); ++index) {
+    payload[index] = static_cast<uint8_t>(index * 31U >> 3U);
+  }
+  payload[1] = 1U;
+  std::atomic<int> intact{0};
+  std::atomic<int> published{0};
+  bridge_runtime::ProcessConnectionAuthority authority(
+    u2r2::ProtocolLimits::defaults());
+  std::exception_ptr server_error;
+  BridgeGenerationFactory generation_factory =
+    [&]() -> std::unique_ptr<BridgeNode> {
+      GenericPublisherFactory publisher_factory =
+        [&](const std::string &, const std::string &, const rclcpp::QoS &) {
+          return [&](const rclcpp::SerializedMessage & message) {
+                   const auto & bytes = message.get_rcl_serialized_message();
+                   ++published;
+                   intact += bytes.buffer_length == payload.size() &&
+                     std::equal(payload.begin(), payload.end(), bytes.buffer);
+                 };
+        };
+      return std::make_unique<BridgeNode>(
+        PayloadFormat::CdrWithEncapsulation,
+        std::move(publisher_factory));
+    };
+  std::thread server(
+    [&]() {
+      try {
+        process_owned_client(
+          server_socket.get(),
+          authority,
+          generation_factory,
+          rclcpp::get_logger("large_publish_test"),
+          []() {return true;});
+      } catch (...) {
+        server_error = std::current_exception();
+      }
+    });
+  SocketThreadJoiner server_joiner(client_socket.get(), server);
+
+  const auto exchange = [&](const std::vector<uint8_t> & request) {
+      write_all(client_socket.get(), request);
+      return ReadSocketWireFrame(client_socket.get());
+    };
+  const auto hello_ack = u2r2::parse_v2(
+    u2r2::decode_frame(
+      exchange(
+        u2r2::encode_frame(
+          {
+            {"op", "hello"},
+            {"protocolVersion", 2},
+            {"requestId", 1},
+            {"clientName", "large-publish"},
+            {"capabilities", nlohmann::json::array({"publish"})},
+          },
+          {}))));
+  ASSERT_EQ(u2r2::Operation::HelloAck, hello_ack.operation);
+
+  nlohmann::json header = {
+    {"op", "prepare_publisher"},
+    {"protocolVersion", 2},
+    {"requestId", 2},
+    {"sessionId", hello_ack.session_id},
+    {"connectionGeneration", hello_ack.connection_generation},
+    {"topic", "/large"},
+    {"schemaName", "std_msgs/msg/String"},
+    {"encoding", "cdr"},
+    {"qos", {
+        {"profile", "default"},
+        {"reliability", "reliable"},
+        {"durability", "volatile"},
+        {"history", "keep_last"},
+        {"depth", 10},
+      }},
+  };
+  ASSERT_EQ(
+    "ok",
+    u2r2::parse_v2(
+      u2r2::decode_frame(exchange(u2r2::encode_frame(header, {})))).status);
+
+  header["op"] = "publish";
+  header["requestId"] = 3;
+  header["messageId"] = 1;
+  header["sequence"] = 1;
+  header["logTimeNs"] = 1;
+  const auto request = u2r2::encode_frame(header, payload);
+  large_blocks = 0;
+  large_block_size = payload.size();
+  const auto response = exchange(request);
+  large_block_size = 0U;
+  EXPECT_EQ("ok", u2r2::parse_v2(u2r2::decode_frame(response)).status);
+  // One each for the received frame, the decoded frame and the replay store.
+  EXPECT_EQ(3, large_blocks.load());
+
+  // The replay store still holds the whole request.
+  EXPECT_EQ(response, exchange(request));
+  EXPECT_EQ(1, published.load());
+  EXPECT_EQ(1, intact.load());
+
+  EXPECT_EQ(0, ShutdownSocketWrite(client_socket.get()));
+  server.join();
+  EXPECT_EQ(nullptr, server_error);
+}
