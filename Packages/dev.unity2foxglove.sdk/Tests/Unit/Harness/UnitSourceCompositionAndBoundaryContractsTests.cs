@@ -176,23 +176,64 @@ print('OK')
             var stubEvents = P49CmpParseSingle(
                 "Packages/dev.unity2foxglove.sdk/Tests/Unit/Fixtures/ManagerProductionBoundaryCompileStubs.cs",
                 "MANAGER_PRODUCTION_BOUNDARY");
+            var expectedClientEventFields = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "public readonly ulong Generation",
+                "public readonly uint ClientId",
+                "public readonly uint ChannelId",
+                "public readonly string Topic",
+                "public readonly string Encoding",
+                "public readonly byte[] Payload",
+                "public readonly bool IsConnect",
+                "public readonly bool IsMessage",
+            };
+            var expectedClientEventCtor =
+                "private ClientEvent(ulong generation, uint clientId, uint channelId, string topic, string encoding, byte[] payload, bool isConnect, bool isMessage)";
+            var expectedClientEventFactories = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "public static ClientEvent Connect(uint clientId)",
+                "public static ClientEvent Connect(ulong generation, uint clientId)",
+                "public static ClientEvent Disconnect(uint clientId)",
+                "public static ClientEvent Disconnect(ulong generation, uint clientId)",
+                "public static ClientEvent Message(uint clientId, uint channelId, string topic, string encoding, byte[] payload)",
+                "public static ClientEvent Message(ulong generation, uint clientId, uint channelId, string topic, string encoding, byte[] payload)",
+            };
             foreach (var root in new[] { prodEvents, stubEvents })
             {
                 var st = root.DescendantNodes().OfType<StructDeclarationSyntax>()
                     .Single(s => s.Identifier.ValueText == "ClientEvent");
-                Assert.True(st.Modifiers.Any(SyntaxKind.InternalKeyword) && st.Modifiers.Any(SyntaxKind.ReadOnlyKeyword));
-                var fieldNames = st.DescendantNodes().OfType<FieldDeclarationSyntax>()
-                    .Where(f => f.Modifiers.Any(SyntaxKind.PublicKeyword) && f.Modifiers.Any(SyntaxKind.ReadOnlyKeyword))
-                    .SelectMany(f => f.Declaration.Variables.Select(v => v.Identifier.ValueText))
+                Assert.Equal(
+                    new[] { "internal", "readonly" },
+                    st.Modifiers.Select(m => m.Text).ToArray());
+
+                var actualFields = st.Members.OfType<FieldDeclarationSyntax>()
+                    .SelectMany(f => f.Declaration.Variables.Select(v =>
+                        string.Join(" ", f.Modifiers.Select(m => m.Text))
+                        + " " + f.Declaration.Type.ToString()
+                        + " " + v.Identifier.ValueText))
                     .ToHashSet(StringComparer.Ordinal);
-                foreach (var name in new[] { "Generation", "ClientId", "ChannelId", "Topic", "Encoding", "Payload", "IsConnect", "IsMessage" })
-                    Assert.Contains(name, fieldNames);
-                var methods = st.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                    .Where(m => m.Modifiers.Any(SyntaxKind.PublicKeyword) && m.Modifiers.Any(SyntaxKind.StaticKeyword))
+                Assert.Equal(expectedClientEventFields, actualFields);
+
+                var ctors = st.Members.OfType<ConstructorDeclarationSyntax>()
+                    .Select(c =>
+                        string.Join(" ", c.Modifiers.Select(m => m.Text))
+                        + " " + c.Identifier.ValueText
+                        + "(" + string.Join(", ", c.ParameterList.Parameters.Select(p =>
+                            (p.Modifiers.Count > 0 ? string.Join(" ", p.Modifiers.Select(m => m.Text)) + " " : string.Empty)
+                            + p.Type?.ToString() + " " + p.Identifier.ValueText)) + ")")
                     .ToList();
-                Assert.True(methods.Count(m => m.Identifier.ValueText == "Connect") >= 2);
-                Assert.True(methods.Count(m => m.Identifier.ValueText == "Disconnect") >= 2);
-                Assert.True(methods.Count(m => m.Identifier.ValueText == "Message") >= 2);
+                Assert.Equal(new[] { expectedClientEventCtor }, ctors);
+
+                var actualFactories = st.Members.OfType<MethodDeclarationSyntax>()
+                    .Select(m =>
+                        string.Join(" ", m.Modifiers.Select(mod => mod.Text))
+                        + " " + m.ReturnType.ToString()
+                        + " " + m.Identifier.ValueText
+                        + "(" + string.Join(", ", m.ParameterList.Parameters.Select(p =>
+                            (p.Modifiers.Count > 0 ? string.Join(" ", p.Modifiers.Select(mod => mod.Text)) + " " : string.Empty)
+                            + p.Type?.ToString() + " " + p.Identifier.ValueText)) + ")")
+                    .ToHashSet(StringComparer.Ordinal);
+                Assert.Equal(expectedClientEventFactories, actualFactories);
             }
 
             var gatewayReg = P49CmpParseSingle(

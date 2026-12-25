@@ -42,10 +42,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var bashTokens = P49HrnLexBash(
                 "Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.sh");
-            Assert.Contains(bashTokens, t => t.IndexOf("PORT must be a number between 1 and 65535.", StringComparison.Ordinal) >= 0);
-            Assert.Contains(bashTokens, t => t.IndexOf("10#$PORT", StringComparison.Ordinal) >= 0);
-            Assert.Contains(bashTokens, t => t.IndexOf("PAYLOAD_FORMAT must be one of", StringComparison.Ordinal) >= 0);
-            Assert.Contains(bashTokens, t => t == "cdr-with-encapsulation|cdr-body-only)");
+            Assert.True(P49HrnHasTokenContaining(bashTokens, "PORT must be a number between 1 and 65535."));
+            Assert.True(P49HrnHasTokenContaining(bashTokens, "10#$PORT"));
+            Assert.True(P49HrnHasTokenContaining(bashTokens, "PAYLOAD_FORMAT must be one of"));
+            Assert.True(P49HrnHasSeq(bashTokens, "cdr-with-encapsulation|cdr-body-only)"));
 
             var sgDoc = XDocument.Load(P49HrnResolveFile(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
@@ -150,22 +150,6 @@ print('OK')
             Assert.Contains(mcapReaderCls.BaseList.Types, t => t.Type.ToString() == "IDisposable");
             var readerTrivia = string.Join("\n", mcapReader.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.True(readerTrivia.IndexOf("reader borrows the supplied stream", StringComparison.Ordinal) >= 0);
-
-            var lyricalVal = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_32Validation.cs");
-            Assert.Contains(lyricalVal.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "completeShutdown"
-                     && v.Initializer?.Value is InvocationExpressionSyntax inv
-                     && inv.Expression.ToString() == "ExtractCSharpMethod"
-                     && inv.ArgumentList.Arguments.Count == 2
-                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "runtime"
-                     && inv.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax lit
-                     && lit.Token.ValueText == "CompleteShutdownShared");
-            Assert.Contains(lyricalVal.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "completeShutdown.Contains"
-                       && inv.ArgumentList.Arguments.Count >= 1
-                       && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
-                       && lit.Token.ValueText == "CompleteNativeShutdownLocked();");
 
             var imuBridge = P49HrnParseSingle(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs",
@@ -346,6 +330,16 @@ print('OK')
                     && tokens[i + 2] == "Error"
                     && tokens[i + 3] == "("
                     && tokens[i + 4].StartsWith("`" + prefix, StringComparison.Ordinal))
+                    return true;
+            }
+            return false;
+        }
+
+        private static bool P49HrnHasTokenContaining(IReadOnlyList<string> tokens, string needle)
+        {
+            for (var i = 0; i < tokens.Count; i++)
+            {
+                if (tokens[i].IndexOf(needle, StringComparison.Ordinal) >= 0)
                     return true;
             }
             return false;
