@@ -154,10 +154,12 @@ counts them as failed frames with the error `the request and response reservatio
 exceed replay bytes`. Build the sidecar again from the same version as the package.
 
 Large messages also need time on the way to ROS 2. In a test with the Unity Editor
-on Windows and the sidecar in WSL on the same computer, 4 MiB point clouds at 10 Hz
-all arrived and Unity kept almost 100 fps. With 12 MiB clouds at 10 Hz, the frame
-rate fell to about 65 fps, six clouds per second arrived, and other topics such as
-`/clock` lost most of their messages. Reduce the points or the rate in this case.
+on Windows and the sidecar in WSL on the same computer, point clouds of 4, 7.5 and
+12 MiB at 10 Hz all arrived. Unity kept more than 90 fps up to 7.5 MiB and about
+80 fps with 12 MiB. The Bridge sends one message at a time, so other topics wait
+behind a large cloud: `/clock` lost up to half of its messages with 7.5 MiB clouds
+and about half to two thirds with 12 MiB clouds. Other programs that need the CPU
+make this worse. Reduce the points or the rate in this case.
 
 64 MiB is the limit of the protocol, not a size that the default settings can send.
 A message has to reach ROS 2 within **Send Timeout (ms)** of the Bridge settings,
