@@ -461,12 +461,12 @@ jobs:
             "reason": "Reviewed parser maintenance: allow an exact trusted HARNESS_BLOB pair and matching HARNESS approvals to retire a base-row file to zero rows while retaining other assertions, without changing parser inventory rows."
           }
           MIGRATION_APPROVAL
-          elif [ "$trusted_revision" = "414731bc64ddb2e89886a69508600160fa469171" ] &&
+          elif [ "$trusted_revision" = "f4de660cd972946f69d16368c385036740290479" ] &&
                [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
-            "base_revision": "414731bc64ddb2e89886a69508600160fa469171",
+            "base_revision": "f4de660cd972946f69d16368c385036740290479",
             "checker_sha256": "aff9bedc7e9733e7144c22b0ad3d4c1b4001d6b5225aa3b23fc875a188d4c5e9",
             "base_inventory_sha256": "e46f57d958848f857d5ae33b23c75934a75b965bcc2cf914249959bcb02e26df",
             "current_inventory_sha256": "e46f57d958848f857d5ae33b23c75934a75b965bcc2cf914249959bcb02e26df",
