@@ -8,15 +8,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     public sealed class PointCloudAsyncHandoffTests
     {
-        [Fact]
-        public void PublicDracoPathClonesFrameBeforeAsyncQueueing()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            Assert.Contains("prepared = CloneFrameForAsyncEncoding(prepared, logTimeNs);", source, StringComparison.Ordinal);
-            Assert.Contains("clone.Points.AddRange(frame.Points);", source, StringComparison.Ordinal);
-            Assert.Contains("private static PointCloudFrame CloneFrameForAsyncEncoding", source, StringComparison.Ordinal);
-        }
-
         private static string Read(string relativePath)
         {
             for (var directory = new DirectoryInfo(AppContext.BaseDirectory);

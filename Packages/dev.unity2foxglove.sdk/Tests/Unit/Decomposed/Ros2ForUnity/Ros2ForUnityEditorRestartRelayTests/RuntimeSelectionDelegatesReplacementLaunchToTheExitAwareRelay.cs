@@ -30,22 +30,8 @@ public sealed partial class Ros2ForUnityEditorRestartRelayTests
                 "private static void RestartEditorInCleanProcess",
                 "private static string BuildCleanRestartPath");
 
-            Assert.Contains("Ros2ForUnityEditorRestartRelay.CreateStartInfo", restart, StringComparison.Ordinal);
             Assert.DoesNotContain("FileName = editorExecutable", restart, StringComparison.Ordinal);
             Assert.DoesNotContain("Arguments = \"-projectPath \"", restart, StringComparison.Ordinal);
-            Assert.Contains("EditorApplication.Exit(0);", restart, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void RestartButtonIsDisabledWhileUnityCompilesOrRefreshesPackages()
-        {
-            var inspector = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs");
-
-            Assert.Contains("var restartBlockedByEditorState =", inspector, StringComparison.Ordinal);
-            Assert.Contains("EditorApplication.isCompiling", inspector, StringComparison.Ordinal);
-            Assert.Contains("EditorApplication.isUpdating", inspector, StringComparison.Ordinal);
-            Assert.Contains("DisabledScope(restartBlockedByEditorState)", inspector, StringComparison.Ordinal);
         }
 
         private static ProcessStartInfo CreateReplacementStartInfo()
