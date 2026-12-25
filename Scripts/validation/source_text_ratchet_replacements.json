@@ -6118,7 +6118,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Core/Session/SessionClientPublishEncodingTests.cs",
-          "sha256": "2759e21e799e4e42579f2609bb28de200bb588c87a73c8ddad3d70866f5614e0",
+          "sha256": "952420b00c26f73480d15f0469abb3cee9ab9a1005c57523f1e9b98ea2494841",
           "test": "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionClientPublishEncodingTests.RecorderPersistsOriginalInboundPayloadBeforeSubscriberMutation",
           "lane": "sdk-xunit"
         },
