@@ -49,6 +49,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   publishers for as long as they are in use. Since 1.9.7 it destroyed and
   recreated each ROS 2 node and publisher every 0.5 s, so subscribers had to
   discover them again and could miss messages.
+- With motion compensation, the ROS 2 For Unity adapter no longer recreates its
+  `PointCloud2` publishers with every frame. Since 1.9.7 the raw and the deskewed
+  topic replaced each other's publisher, so subscribers had to discover them again
+  each time.
 - In the Unity Editor, a new or removed GameObject no longer makes the ROS 2 For
   Unity bridges drop their publishers and subscriptions.
 - `FoxgloveManager` clears topic contracts and publishing channel caches when
