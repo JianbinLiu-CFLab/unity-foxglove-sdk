@@ -13461,7 +13461,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "0963b266c7ca35f88173ad852bc2c0e6dc89eafc",
-      "head_signature": "edfc2650a76b3b406173f1373caeb7dfdc8b7d93",
+      "head_signature": "7c64032d32d094a8a6eaa556c6d6da1d9a9d2e66",
       "reason": "Retire all remaining Class C source checks from G03ImuLifecycleTests.cs to zero inventory rows in Plan 230-P40.",
       "replacement": "UnitSensorAndVideoContractsTests"
     },
@@ -13470,7 +13470,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "e393c4488d2e3d93160240c13de301330d4b47e4",
-      "head_signature": "e47601e343633fe98f8feba133fb4a2986500919",
+      "head_signature": "0787c8fb7b89b1ea6a0666daaf4afeb042e231e6",
       "reason": "Retire all remaining Class C source checks from G03LaserScanReplayTests.cs to zero inventory rows in Plan 230-P40.",
       "replacement": "UnitSensorAndVideoContractsTests"
     },
@@ -13479,7 +13479,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "9a79bf124e3058a844306a0f4b33084f93634890",
-      "head_signature": "86c3bdef390b252107d0718cbf8fc007212b6708",
+      "head_signature": "85705bc9040c8e9d902a4bc90ae80235911b81e2",
       "reason": "Retire all remaining Class C source checks from OpenH264ProbeTimestampTests.cs to zero inventory rows in Plan 230-P40.",
       "replacement": "UnitSensorAndVideoContractsTests"
     },
@@ -13488,7 +13488,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "20b85d5d2370bcc82b6361b98fb44d3c24025c11",
-      "head_signature": "7adf2b12bf6dee47182d0cd43691a5ac3b2aed1a",
+      "head_signature": "084d5e5d6c735227f629c4756acb9509beadceba",
       "reason": "Retire all remaining Class C source checks from PointCloudAsyncHandoffTests.cs to zero inventory rows in Plan 230-P40.",
       "replacement": "UnitSensorAndVideoContractsTests"
     },
