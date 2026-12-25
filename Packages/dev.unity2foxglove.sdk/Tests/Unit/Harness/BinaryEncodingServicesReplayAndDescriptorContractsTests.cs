@@ -261,11 +261,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 regAll.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "RawContent" && a.Right.ToString() == "kv.Value.Bytes");
-            var getFds = P43BeSingleMethod(protoReg, "GetFileDescriptorSet");
+            var getFds = protoReg.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "GetFileDescriptorSet"
+                    && m.ParameterList.Parameters.Count == 1
+                    && m.ParameterList.Parameters[0].Type?.ToString() == "string");
             Assert.True(P43BeHasExactMods(getFds, SyntaxKind.PublicKeyword));
             Assert.Equal("byte[]", getFds.ReturnType.ToString());
-            Assert.Single(getFds.ParameterList.Parameters);
-            Assert.Equal("string", getFds.ParameterList.Parameters[0].Type?.ToString());
+            var fdsParam = Assert.Single(getFds.ParameterList.Parameters);
+            Assert.Equal("string", fdsParam.Type?.ToString());
+            Assert.Equal("schemaName", fdsParam.Identifier.ValueText);
+            Assert.Empty(fdsParam.Modifiers);
             var buildMap = P43BeSingleMethod(protoReg, "BuildDescriptorMap");
             Assert.Contains(
                 buildMap.DescendantNodes().OfType<VariableDeclaratorSyntax>(),

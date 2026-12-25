@@ -1745,7 +1745,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase164_21FoxRunHubOptimizationContracts",
-          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
+          "sha256": "c860d7533be71acceacb7a060f5ee09d03a421ca2c326c033749687c1c4fd116",
           "lane": "sdk-xunit"
         }
       ]
@@ -2700,7 +2700,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BinaryEncodingServicesReplayAndDescriptorContractsTests.cs",
-          "sha256": "c5f26f38116cbfc82645eaf78c45e18e1f9bf13bcbf871f2032cc0c01b174731",
+          "sha256": "b9d142e179920a86f8ee61ec98e0c759d59afd9edd29317bb2f074a669772f43",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BinaryEncodingServicesReplayAndDescriptorContractsTests.BinaryEncodingServiceRegistryAndPriorityContractsHold",
           "lane": "sdk-xunit"
         }
@@ -4603,7 +4603,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BinaryEncodingServicesReplayAndDescriptorContractsTests.cs",
-          "sha256": "c5f26f38116cbfc82645eaf78c45e18e1f9bf13bcbf871f2032cc0c01b174731",
+          "sha256": "b9d142e179920a86f8ee61ec98e0c759d59afd9edd29317bb2f074a669772f43",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BinaryEncodingServicesReplayAndDescriptorContractsTests.BinaryEncodingServiceRegistryAndPriorityContractsHold",
           "lane": "sdk-xunit"
         }
@@ -6059,7 +6059,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BinaryEncodingServicesReplayAndDescriptorContractsTests.cs",
-          "sha256": "c5f26f38116cbfc82645eaf78c45e18e1f9bf13bcbf871f2032cc0c01b174731",
+          "sha256": "b9d142e179920a86f8ee61ec98e0c759d59afd9edd29317bb2f074a669772f43",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BinaryEncodingServicesReplayAndDescriptorContractsTests.ReplaySnapshotCacheAndProtobufDescriptorContractsHold",
           "lane": "sdk-xunit"
         }
@@ -7079,7 +7079,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BinaryEncodingServicesReplayAndDescriptorContractsTests.cs",
-          "sha256": "c5f26f38116cbfc82645eaf78c45e18e1f9bf13bcbf871f2032cc0c01b174731",
+          "sha256": "b9d142e179920a86f8ee61ec98e0c759d59afd9edd29317bb2f074a669772f43",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BinaryEncodingServicesReplayAndDescriptorContractsTests.ReplaySnapshotCacheAndProtobufDescriptorContractsHold",
           "lane": "sdk-xunit"
         }
@@ -8094,7 +8094,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BinaryEncodingServicesReplayAndDescriptorContractsTests.cs",
-          "sha256": "c5f26f38116cbfc82645eaf78c45e18e1f9bf13bcbf871f2032cc0c01b174731",
+          "sha256": "b9d142e179920a86f8ee61ec98e0c759d59afd9edd29317bb2f074a669772f43",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BinaryEncodingServicesReplayAndDescriptorContractsTests.BinaryEncodingServiceRegistryAndPriorityContractsHold",
           "lane": "sdk-xunit"
         }
@@ -11404,7 +11404,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase163_14PublisherAndChannelLifecycleContracts",
-          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
+          "sha256": "c860d7533be71acceacb7a060f5ee09d03a421ca2c326c033749687c1c4fd116",
           "lane": "sdk-xunit"
         }
       ]
@@ -11430,7 +11430,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase164_18SensorOptimizationContracts",
-          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
+          "sha256": "c860d7533be71acceacb7a060f5ee09d03a421ca2c326c033749687c1c4fd116",
           "lane": "sdk-xunit"
         }
       ]
@@ -11474,7 +11474,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase163_49ValidationHardeningContracts",
-          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
+          "sha256": "c860d7533be71acceacb7a060f5ee09d03a421ca2c326c033749687c1c4fd116",
           "lane": "sdk-xunit"
         }
       ]
@@ -11509,7 +11509,7 @@
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSensorHubAndGovernanceStructuralContractTests.Phase126GovernanceAndRegistryContracts",
-          "sha256": "376807099d5a892de660d518d591815aea5bec6400f7efc73237c63dfd39b9bb",
+          "sha256": "c860d7533be71acceacb7a060f5ee09d03a421ca2c326c033749687c1c4fd116",
           "lane": "sdk-xunit"
         }
       ]
@@ -13834,7 +13834,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BinaryEncodingServicesReplayAndDescriptorContractsTests.cs",
-          "sha256": "c5f26f38116cbfc82645eaf78c45e18e1f9bf13bcbf871f2032cc0c01b174731",
+          "sha256": "b9d142e179920a86f8ee61ec98e0c759d59afd9edd29317bb2f074a669772f43",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BinaryEncodingServicesReplayAndDescriptorContractsTests.BinaryEncodingServiceRegistryAndPriorityContractsHold",
           "lane": "sdk-xunit"
         }
