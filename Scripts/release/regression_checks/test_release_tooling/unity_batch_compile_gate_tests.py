@@ -3,14 +3,17 @@ from .foundation import *
 
 UNITY_TEST_RUNNER_PATH = ROOT / "Scripts" / "release" / "run_unity_tests.py"
 
+CONSOLE_HOST = load_module("unity_tests_console_host", UNITY_TEST_RUNNER_PATH).CONSOLE_HOST
 CLIENT = {"pid": 11, "ppid": 1, "name": "Unity.Licensing.Client.exe", "exe": "Data/Unity.Licensing.Client.exe"}
-CONSOLE = {"pid": 12, "ppid": 11, "name": "conhost.exe", "exe": None}
+CONSOLE = {"pid": 12, "ppid": 11, "name": "conhost.exe", "exe": CONSOLE_HOST}
 # Processes that are left after Unity, the ones that survive their termination, and the ones that fail the run.
 RESIDUAL_CASES = (
     ([CLIENT], (), []),
     ([CONSOLE, CLIENT], (), []),
     ([CLIENT], (11,), [11]),
     ([CLIENT, {**CONSOLE, "pid": 13, "ppid": 1}], (), [13]),
+    ([CLIENT, {**CONSOLE, "exe": None}], (), [12]),
+    ([CLIENT, {**CONSOLE, "exe": "Data/conhost.exe"}], (), [12]),
     ([CLIENT, {"pid": 14, "ppid": 11, "name": "other.exe", "exe": "Data/other.exe"}], (), [14]),
     ([CONSOLE], (), [12]),
     ([CONSOLE, {**CLIENT, "exe": "../Unity.Licensing.Client.exe"}], (), [12, 11]),
@@ -19,8 +22,12 @@ RESIDUAL_CASES = (
 
 
 def describe_in(unity_directory: Path, processes: list[dict[str, object]]) -> list[dict[str, object]]:
-    """Return the processes with their paths inside the directory of the fake Unity."""
-    return [{**entry, "exe": entry["exe"] and str(unity_directory / entry["exe"])} for entry in processes]
+    """Return the processes with their paths inside the directory of the fake Unity. The console host is in Windows."""
+    return [
+        {**entry, "exe": exe and str(exe if exe == CONSOLE_HOST else unity_directory / exe)}
+        for entry in processes
+        for exe in (entry["exe"],)
+    ]
 
 class UnityBatchCompileGateTests(unittest.TestCase):
     """Regression coverage for the non-interactive Unity gate wrapper."""
