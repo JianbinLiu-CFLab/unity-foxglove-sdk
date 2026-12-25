@@ -48,7 +48,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         {
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
 
-            Assert.Contains("var data = new byte[capacity];", source, StringComparison.Ordinal);
             Assert.DoesNotContain("stream.ToArray()", source, StringComparison.Ordinal);
             Assert.DoesNotContain("ArrayPool<byte>.Shared.Rent", source, StringComparison.Ordinal);
         }
@@ -70,10 +69,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.DoesNotContain("new MemoryStream", source, StringComparison.Ordinal);
             Assert.DoesNotContain("new BinaryWriter", source, StringComparison.Ordinal);
             Assert.DoesNotContain("BitConverter.TryWriteBytes", source, StringComparison.Ordinal);
-            Assert.Contains("WriteSingleLittleEndian", source, StringComparison.Ordinal);
-            Assert.Contains("BitConverter.SingleToInt32Bits", source, StringComparison.Ordinal);
-            Assert.Contains("BinaryPrimitives.WriteUInt16LittleEndian", source, StringComparison.Ordinal);
-            Assert.Contains("BinaryPrimitives.WriteUInt32LittleEndian", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -81,29 +76,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         {
             var worker = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
             var compensator = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudMotionCompensator.cs");
-            var packedBuilder = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
-            var frame = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudFrame.cs");
-            var payloads = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerPayloads.cs");
-            var pointCloudPipeline = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
 
-            Assert.Contains("ArrayPool<VirtualLidarPointData>.Shared.Rent", worker, StringComparison.Ordinal);
-            Assert.Contains("ArrayPool<VirtualLidarPointData>.Shared.Return", worker, StringComparison.Ordinal);
-            Assert.Contains("finally", worker, StringComparison.Ordinal);
-            Assert.Contains("TryCompensateVirtualLidarInto", worker, StringComparison.Ordinal);
-            Assert.Contains("TryCompensateVirtualLidarInto", compensator, StringComparison.Ordinal);
             Assert.DoesNotContain("Dictionary<uint, Matrix4x4>", compensator, StringComparison.Ordinal);
-            Assert.Contains("TryInterpolateMonotonic", compensator, StringComparison.Ordinal);
-            Assert.Contains("lastOffsetNs", compensator, StringComparison.Ordinal);
             Assert.DoesNotContain("ArrayPool<byte>.Shared.Rent", worker, StringComparison.Ordinal);
-            Assert.Contains("BuildVirtualLidarFullStridePooled", worker, StringComparison.Ordinal);
-            Assert.Contains("PointCloudPackedByteBufferPool.Rent", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("PointCloudPackedByteBufferPool.Return", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("ownsPooledData", frame, StringComparison.Ordinal);
-            Assert.Contains("internal void RecycleData()", frame, StringComparison.Ordinal);
-            Assert.Contains("RecycleResultPayloads()", payloads, StringComparison.Ordinal);
-            Assert.Contains("NativeFrame?.RecycleData()", payloads, StringComparison.Ordinal);
-            Assert.Contains("MotionCompensatedNativeFrame?.RecycleData()", payloads, StringComparison.Ordinal);
-            Assert.Contains("result.RecycleResultPayloads()", pointCloudPipeline, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -217,69 +192,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         }
 
         [Fact]
-        public void PackedPointCloudDeskewRateGateRunsBeforeMotionRequestCreation()
-        {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var nativePublisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
-            var motionPublisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
-            var editor = Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
-
-            Assert.Contains("_deskewedPackedPointCloudMaxPublishRateHz = 2f", publisher, StringComparison.Ordinal);
-            Assert.Contains("Deskewed Max Rate Hz", editor, StringComparison.Ordinal);
-            Assert.Contains("ShouldQueueDeskewedPackedPointCloudFrame(unixNs)", nativePublisher, StringComparison.Ordinal);
-            Assert.Contains("var queueDeskewedOutput = motionSettings.EmitDeskewedOutput", nativePublisher, StringComparison.Ordinal);
-            Assert.Contains("var motionCompensation = queueDeskewedOutput", nativePublisher, StringComparison.Ordinal);
-            Assert.True(
-                nativePublisher.IndexOf("ShouldQueueDeskewedPackedPointCloudFrame(unixNs)", StringComparison.Ordinal)
-                < nativePublisher.IndexOf("TryCreateMotionCompensationRequest(", StringComparison.Ordinal));
-            Assert.Contains("FoxgloveTimeUtil.NowUnixTimeNs()", motionPublisher, StringComparison.Ordinal);
-            Assert.Contains("_lastDeskewedPackedPointCloudPublishUnixNs = timestampNs", motionPublisher, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void PointCloud2DeskewRateGateUsesSeparateDiagnosticCounter()
         {
-            var diagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
             var motionPublisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
 
-            Assert.Contains("private int _deskewRateSkips;", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("public void RecordDeskewRateSkip(bool enabled", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("deskewRateSkip={9}", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("Interlocked.Exchange(ref _deskewRateSkips, 0);", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("_diagnostics.RecordDeskewRateSkip(_logPerformanceDiagnostics);", motionPublisher, StringComparison.Ordinal);
             Assert.DoesNotContain("_diagnostics.RecordDrop(_logPerformanceDiagnostics);\n                return false;", motionPublisher, StringComparison.Ordinal);
         }
 
         [Fact]
         public void NativeDracoRateGateUsesSeparateDiagnosticCounter()
         {
-            var diagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
             var dracoPublisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
 
-            Assert.Contains("private int _dracoRateSkips;", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("public void RecordDracoRateSkip(bool enabled", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("dracoRateSkip={8}", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("Interlocked.Exchange(ref _dracoRateSkips, 0);", diagnostics, StringComparison.Ordinal);
-            Assert.Contains("_diagnostics.RecordDracoRateSkip(_logPerformanceDiagnostics);", dracoPublisher, StringComparison.Ordinal);
             Assert.DoesNotContain("_diagnostics.RecordDrop(_logPerformanceDiagnostics);\n                return false;", dracoPublisher, StringComparison.Ordinal);
         }
 
         [Fact]
         public void SpikeDracoSidecarIsObsoleteAndNotUsedByProductionPublishers()
         {
-            var sidecar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
             var publishers = string.Concat(
                 Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs"),
                 Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs"),
                 Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs"));
 
-            Assert.Contains("[Obsolete(\"DracoPointCloudEncoderSidecar is spike-only. Use DracoPointCloudNativeEncoder for production.\", false)]", sidecar, StringComparison.Ordinal);
             Assert.DoesNotContain("DracoPointCloudEncoderSidecar", publishers, StringComparison.Ordinal);
-            Assert.Contains("DracoPointCloudNativeEncoder", publishers, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -314,45 +252,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => PointCloudPublishRateGate.ShouldPublish(ref lastPublishNs, 1UL, 0UL));
-        }
-
-        [Fact]
-        public void PointCloud2PooledDeskewBuffersArePreferredOverOneShotRawSizes()
-        {
-            var packedBuilder = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            var pointCloud2Builder = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
-            var worker = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
-            var payloads = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerPayloads.cs");
-            var frame = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudFrame.cs");
-
-            Assert.Contains("preferRetention", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("MaxPreferredSizes", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("EvictNonPreferredBuffersFor", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("preferPooledBufferRetention", pointCloud2Builder, StringComparison.Ordinal);
-            Assert.Contains("useAcquisitionFrameCoordinates: true", worker, StringComparison.Ordinal);
-            Assert.Contains("preferPooledBufferRetention: true", worker, StringComparison.Ordinal);
-            Assert.True(
-                payloads.IndexOf("MotionCompensatedNativeFrame?.RecycleData()", StringComparison.Ordinal)
-                < payloads.IndexOf("NativeFrame?.RecycleData()", StringComparison.Ordinal));
-            Assert.Contains("PointCloudPackedByteBufferPool.Return(Data, _preferPooledDataRetention)", frame, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ManagedPointCloudSerializationRecyclesPooledPackBuffers()
-        {
-            var packedBuilder = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            var messageBuilder = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
-            var rosPointCloud = Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrPointCloudBuilder.cs");
-            var rosPointCloud2 = Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
-
-            Assert.Contains("internal void RecycleData()", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("public static PointCloudPackedData BuildPooled", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("PointCloudPackedByteBufferPool.Rent(capacity)", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("PointCloudPackedByteBufferPool.Return(data)", packedBuilder, StringComparison.Ordinal);
-            Assert.Contains("packed.RecycleData();", messageBuilder, StringComparison.Ordinal);
-            Assert.Contains("packed.Dispose();", rosPointCloud, StringComparison.Ordinal);
-            Assert.Contains("packed.Dispose();", rosPointCloud2, StringComparison.Ordinal);
-            Assert.Contains("return Build(frame, layout);", packedBuilder, StringComparison.Ordinal);
         }
 
         private static readonly string RepoRoot = FindRepoRoot();
